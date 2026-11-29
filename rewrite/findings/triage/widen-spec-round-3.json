@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "files": [
+   "schemas/closure-record.schema.json"
+  ],
+  "packages": [
+   "C1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-lint-r3-C1-3",
+  "files": [
+   "tables/callers.toml"
+  ],
+  "packages": [
+   "C2"
+  ],
+  "on_slice_path": false
+ }
+]

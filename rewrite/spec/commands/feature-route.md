@@ -82,6 +82,10 @@ and no `--delta-file`
 change before hub-state. The file failing its grammar is `passed: false` with each problem a failure
 line, nothing written.
 
+The items of `readiness` and `stories` are typed by the shipped [[schema:route-data]], not as story
+units, because the route is derived before any story exists: a readiness item is
+`{need, kind, method, repo, depends_on}`, a cross-repository story descriptor `{repo, depends_on}`.
+
 ## Team use (decision D33; built when the build widens)
 
 On the standard route the command takes the `spec` claim, and answers `ok: false` with the holder when

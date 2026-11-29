@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-lint-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session (02:04 on 2026-11-29), whose tool wrote the line. Measured again: with pytest 8.4.2, 'tests/hooks tests/hooks/test_step_results.py' collects 16 tests where 'tests/hooks' alone collects 985, so a set that names a folder and a file inside it runs only the file. The round's confirmer ran the hooks suite by itself (983 passed), and the orchestrating session ran the round's corrected set on the stack before the landing. The tool that writes a trunk round's arguments (the session's fix_round.py) now refuses such a line, and its four rows that had the shape are corrected; a scan of every launch file under rewrite/plans/widen/launch found the shape in fix-lint.json alone (the three other files the entry names give the folder without a file of it). The lesson is in rewrite/STATE.md.",
+  "where": "rewrite/STATE.md (What has been learned); rewrite/plans/widen/launch/fix-lint.json"
+ },
+ {
+  "id": "fix-lint-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Not on the path of ordinary use, and the branch is right today: when a session is given --basetemp, tests/conftest.py's _temp_roots answers that folder, and no test reaches the branch (nothing under next/tests passes --basetemp), so a break of it would let the cache-folder guard pass a leak silently. _child_session of tests/lint/test_lint_cache.py takes extra pytest arguments, and a child session with --basetemp whose one test leaks against its own tmp_path must exit 1 with 'FAIL cache-folder'; break: the branch made to answer [].",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ }
+]

@@ -15,3 +15,6 @@ of the registration, with the candidate's summary as the body; a settled `ideas`
 `status` by its select lists and `decided` with the settled date, keeping the body and the score as
 stored (the state function `registers.apply_selection`). A `score` is the quoted
 decimal `f"{score:.2f}"` — the frontmatter reader refuses floats.
+The settled date `registers.apply_selection` takes is `YYYY-MM-DD`, the date part of the decision
+record's `settled` timestamp: the settle step that calls it cuts the date, and the function refuses
+the timestamp whole (`bad_selection`).

@@ -179,6 +179,14 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   half of `WB-agents-analysis-4`: `rewrite/spec/skills/retro.md` says who gathers a retrospective's facts (pass
   counts, findings by perimeter, spikes, failures) and puts them inline in the task, since every wall row denies
   the researcher the runs (the workflow's half is `wf-release`'s, wave 5).
+- `gate-sweep` (G7): from the unit wave-checks (G6a): `WB-wave-checks-2` (its plan's WC-2, part of `P3COV-04`):
+  `rewrite/spec/commands/gate-sweep.md` says the fidelity check runs "(when service clones exist)", which a gate
+  cannot know; the wave gate's page words it "when it is set" (`commands.fidelity`), and your page takes the same
+  words, with the sweep's part of the `commands.fidelity` row of `rewrite/spec/tables/config-keys.toml`.
+- `wf-spike-discover` (W1, W10): from the unit agents-product (A2a): `WB-agents-product-4` (its D12): 10 is best on
+  every dimension of an idea's score, "least effort" as much as "best withstands challenge", because the discover
+  script takes a geometric mean; `methods/score-ideas.md` says so and no spec page does. W10's spec page states it
+  once ("10 best on every dimension; the script takes a geometric mean"), and `score-data.value` stays a number.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

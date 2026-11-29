@@ -4214,13 +4214,13 @@
    "H4"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "SL1-17",
-   "outcome": "left-for-builder",
-   "what_was_done": "No action at this depth: the frontmatter reader under next/ already implements the hooks.md superset with both module docstrings stating the subset relation, and tests/unit holds its tests. Nothing in the runner overrides it.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py (existing, unchanged)",
-   "recorded_in": "step3-hook-runner.json"
+   "outcome": "fixed",
+   "what_was_done": "The reader keeps the hooks.md superset; flatness and the 200-character line are held for artifacts by the registry check and proven through the rule (r::content: a nested map and a 203-character frontmatter line are frontmatter_invalid), and rules/artifacts.md now says which constraint holds where: the reader's superset in its last paragraph, the artifact's narrower flat form named as [[topic:artifact-rules]]'s.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; next/tests/hooks/test_artifacts_rule_rule.py (r::content); rewrite/spec/rules/artifacts.md",
+   "recorded_in": "widen-artifacts-rule.json"
   }
  },
  {
@@ -4244,13 +4244,13 @@
    "H1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "SL1-18",
-   "outcome": "left-for-builder",
-   "what_was_done": "No action at this depth: the reader's date scalar handling is in next/ from layer 2, documented in its docstring, with the differential test in tests/unit.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py (existing, unchanged)",
-   "recorded_in": "step3-hook-runner.json"
+   "outcome": "fixed",
+   "what_was_done": "rules/artifacts.md lists a bare ISO date among the scalars the reader takes; the reader itself already read it (tests/unit/test_frontmatter.py, built at the slice), so only the spec sentence was owed.",
+   "where": "rewrite/spec/rules/artifacts.md (last paragraph); next/tests/unit/test_frontmatter.py",
+   "recorded_in": "widen-artifacts-rule.json"
   }
  },
  {
@@ -15294,6 +15294,39 @@
   }
  },
  {
+  "id": "STACK-status-1",
+  "origin": "the orchestrating session, from the measured set of the units artifacts-rule and status stacked on the trunk's tip (00:22 to 00:43 on 2026-11-29); given to the round widen-status-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/cross/test_config_set__hook_core.py (test_team_added_between_two_starts_is_announced, line 64); next/plugins/vsdd-factory/py/vsdd/state/status_report.py (the Next line and the Problem line of a route that raised)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On the stack, the set of artifacts-rule and status fails in one test (one process: build check clean, static passed, node 132 of 132, pytest 2,028 passed, 11 skipped, 2 expected failures, 1 failed; it fails again alone). tests/cross/test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced asserts that the first SessionStart of a fresh fixture project prints nothing (code == 0 and out == \"\"); with the rule session-briefing in the registry that start prints the briefing. It is the premise the unit already corrected, as named hunks, in tests/hooks/test_hook_core_fingerprint.py and tests/hooks/test_runner.py; this file is a cross test of config-set and hook-core, and the unit's measured set held no cross test. Beside it, what that briefing says on the fixture project, which is no git repository: 'Next: the route could not be computed: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128.' and 'Problem: the route raised: Command '['git', 'ls-files', '-z']' returned non-zero exit status 128. Fix: vsdd status': the text of a subprocess error reaches a person's briefing twice, where every other refusal of the tool says the cause in words.",
+  "proposed_resolution": "(1) The cross test says what it means: the first start announces no change of the configuration (the fingerprint's notice is absent from whatever the start prints), and the second, after [team] enabled = true is added, announces it; it reads the notice out of the start's output as the unit's hunks in test_hook_core_fingerprint.py do, and no assertion rests on the start being silent. Break: the announcement dropped from the second start fails it; a briefing added to the first start does not. Then search tests/cross and tests/unit for any other assertion that a SessionStart, a hook or the launcher prints nothing where the briefing row now speaks (out == \"\" after a brief or a SessionStart payload): correct each that is in a file of your hunk lines, and name the others. (2) The briefing's two lines for a route that cannot be computed: measure which conditions reach them (a project that is no git repository; a git that fails), and say the cause in words a person can act on, once, with the command line's text kept out of the briefing (the full error stays in vsdd status --json). If a project without git is a condition the tool refuses earlier everywhere else, say which refusal and give the briefing its sentence. Tests in the unit's own files, each with its break.",
+  "packages": [
+   "H9",
+   "S2c"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-wave-checks-1",
+  "origin": "the orchestrating session, from the measured set of the unit wave-checks stacked on artifacts-rule on the trunk's tip (01:10 to 01:35 on 2026-11-29); given to the round widen-wave-checks-r3",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py (test_derive_joins_the_maps_critical_modules, line 45; test_no_map_on_the_stack_is_a_reason)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On the stack, the set of wave-checks fails in one test (one process: build check clean, static passed, node 132 of 132, pytest 794 passed, 12 skipped, 2 expected failures, 1 failed; /Users/jmagady/dev2/vsdd-factory-units/.check/wave-checks-stack/own.txt holds the tail). tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules: 'AssertionError: (set(), ['the module map cannot be read (No such file or directory): no trivial route'])'. The test was written by the unit gate-plan (landed) against promise P25 of rewrite/plans/widen/wave-2/ORDER.md before wave-checks existed, and meets the real reader here for the first time. Measured by reading both sides: the reader vsdd.gates.checks.modules takes the map's place from the artifact registry (load_policy('artifacts')['module-map']['glob'], which is .factory/specs/architecture/modules.toml in policy/artifacts.toml), and the test writes the map to <tmp>/.factory/modules.toml, a place it typed. The test's setup is the wrong side; gate-plan's product code (feature_route._critical_modules) calls the reader as promised. Two more things in the same file, of the classes the stack has shown before: (2) with the real reader on the tree the test returns before its second half, so the reason for a map that cannot be read ('no trivial route', the route then standard) is asserted only through the stand-in gp.modules_installed and never through the real reader; (3) test_no_map_on_the_stack_is_a_reason skips once wave-checks is stacked, so from this stack on nothing measures the path of feature_route._critical_modules that answers 'the module map is not built yet' when the reader cannot be imported: the test rests on the provider's absence from the tree.",
+  "proposed_resolution": "In tests/cross/test_wave_checks__gate_plan.py only (a hunk of this round; no product file changes). (1) The test writes the map at the place the registry gives, derived from the policy table as the reader derives it and not typed, under a project root shaped as the reader needs; it keeps what it proves (a module the map calls critical makes the fast route standard; a module with no row is named). Break: feature_route._critical_modules made to ignore the map's critical rows (or the reader made to answer no module), which must fail it. (2) Through the real reader as well: a map that does not parse gives the reason that holds 'no trivial route' and FR.derive's route is not trivial; break: the ModuleMapError branch of _critical_modules made to answer no reason. (3) test_no_map_on_the_stack_is_a_reason makes the provider absent itself (monkeypatch puts None under sys.modules['vsdd.gates.checks.modules'] and drops the parent package's attribute, and puts back what was there; or gate_plan_project.make_absent where it does both on this tree) and asserts the 'not built yet' reason on every tree; it no longer skips; break: the ImportError branch made to answer no reason. Proof: the file's tests pass on the stack and fail on their breaks; the set in one process green.",
+  "packages": [
+   "['G6a', 'G5']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
   "id": "ORCH-12",
   "origin": "orchestrating session, from the second confirming read of the wave 1 unit init-detect (WR-init-detect-C2-2), which measured the gap through the trial runner and named its owner",
   "severity": "major",
@@ -18160,7 +18193,14 @@
   ],
   "unit": "artifacts-rule",
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "PR9-tools-2",
+   "outcome": "fixed",
+   "what_was_done": "edits.result is worded for Edit alone: no MultiEdit row is modelled and a call naming another tool is not_an_edit; the two normalising rows the probe measured are built (a CRLF target matched with line ends folded to LF and written back CRLF, new_string included; an old_string found only after curly/straight quote folding applied, new_string taking the file's quote style); the unit's registry row and hooks contributions carry Edit and Write only. The 'byte-for-byte new_string' sentence of the finding is not built, per the launch note. The MultiEdit mentions in files other units own are recorded as WB-artifacts-rule-1.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py; next/tests/unit/test_artifacts_rule_edits.py; next/tests/hooks/test_artifacts_rule_rule.py; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+   "recorded_in": "widen-artifacts-rule.json"
+  }
  },
  {
   "id": "PR9-tools-3",
@@ -18179,7 +18219,14 @@
   ],
   "unit": "artifacts-rule",
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "PR9-tools-3",
+   "outcome": "fixed",
+   "what_was_done": "As the launch note rules: file_path is judged exactly as the hook gives it - absolute, dot segments resolved, links not followed - and that is where the file lands (the typed-path claims of the finding are withdrawn, and the stray-folder half needs no row because hooks see trailing whitespace stripped for non-.md/.mdx paths); the checks judge the hook-logged tool_input, never a dictated expectation.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; next/plugins/vsdd-factory/py/vsdd/hooks/edits.py; rewrite/spec/rules/artifacts.md",
+   "recorded_in": "widen-artifacts-rule.json"
+  }
  },
  {
   "id": "PR3-1",
@@ -29844,13 +29891,13 @@
    "B6"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-agents-builders-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3, WB-survey-plan-3 and the three wordings the second spec round left): in rewrite/spec/tables/step-methods.toml the story `implement` note names security-scan beside proofs, fuzzing, mutation, performance and clone-fidelity for the verifier (it is reached by impl_method, as L-METHOD's last clause says).",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-agents-builders.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/step-methods.toml, the note of the story `implement` row: 'proofs, fuzzing, mutation, performance or clone-fidelity (verifier, harness)' is now 'proofs, fuzzing, mutation, security-scan, performance or clone-fidelity (verifier, harness)', in the order of tables/methods.toml. The verifier's list is now the six methods tables/methods.toml gives the verifier alone, as agents/verifier.md lists them (fix-findings, which it shares, is the fix row's). Nothing else of the row or the table changed; the line is 359 characters. The lint reads a note only for the word 'positional' (step_tie_problems in next/tests/lint/shipped_lint.py), and the row has no agents and no methods, so no tie moves. Checks after this change alone, from next/ with python -B: build --check 'all generated copies are current'; check.py static 30/30 'check: static passed'; pytest '781 passed, 2 skipped, 2 xfailed'; spec_lint '0 problem(s)'.",
+   "where": "rewrite/spec/tables/step-methods.toml",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -30432,13 +30479,13 @@
    "S1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-agents-support-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): rewrite/spec/config/delivery.md says who sets delivery.ci after a CI chore: a person, on the line `ci = \"required\"` of [delivery] that the ci method names in its summary (devops cannot write factory.toml: its wall row grants no config write). The other remedy the entry names, delivery deriving ci_required from a closed chore story with impl_method ci, is not built and not planned.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-agents-support.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/config/delivery.md: one paragraph added between the two that stood, no existing line changed: 'After a CI chore only a person changes `delivery.ci`: the `ci` method names the line `ci = \"required\"` of `[delivery]` in its summary, for a person to set once the pipeline has run ([[command:config-set]]); `devops` cannot write `factory.toml`, as its wall row grants no configuration write ([[table:walls]]). Delivery does not wait for the line: what `none` counts for once that chore is delivered is in [[command:story-deliver]].' The first sentence is the assigned one. It holds as built: the class `config` of policy/classes.toml is written by no agent, the devops row of walls.toml grants ci, repo-config, manifests and the two repo-setup creations, `config set` is person-only, and the method's sentence is pinned by TestPinnedSentences in next/tests/lint/test_agents_support_files.py. The second sentence corrects the assignment, which said that delivery deriving ci_required from a closed chore story with impl_method ci 'is not built and not planned'. It is built and on the trunk: ci_required in next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (commit facaf946b, delivery-pr's D9) answers true when the key is `required` or when a story closure of any cycle holds delivery.merged_sha and its story is a chore with impl_method ci; delivery/pr.py and the plan gate's readiness read it; tests/unit/test_delivery_pr_findings.py::test_ci_required holds it; and commands/story-deliver.md already says '`none` stops counting once a chore story whose `impl_method` is `ci` is delivered'. So the page links that sentence and does not restate it. Both of the finding's remedies now stand: the tool's behaviour needs no hand, and the key in the file is the person's. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/config/delivery.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -30457,13 +30504,13 @@
    "B6"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-agents-support-4",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): the six rows ci, toolchain, observability, docs-drift, claude-md and release-notes of rewrite/spec/tables/methods.toml gain their description cells, from the When headings of the six method files as the entry gives them.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-agents-support.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/methods.toml: five rows gained a description cell, one line each after the row's owner line, in the form of the older rows; no existing line changed and no row moved. ci: 'The `implement` step of a chore story that builds or changes the pipeline.' toolchain: 'The `implement` step of a chore story that makes the configured commands run and report.' observability: 'The `implement` step of a chore story that sets up the product's own monitoring configuration.' claude-md: 'The `implement` step of a docs story about the project's `CLAUDE.md`.' release-notes: 'The `implement` step of a docs story that asks for the notes of a release.' Each is the '## When' of its file under next/plugins/vsdd-factory/methods/, in the words the finding gives. The sixth row, docs-drift, is unchanged: it has carried a description since the table's first commit ('The maintenance sweep: compares the documentation with the code and returns findings and which are mechanically fixable.'), which names the sweep in the form pattern-sweep's cell has, so the finding's 'six have no description cells' was true of five. The table still parses to 77 rows; the file is 11,045 bytes. The lint reads name and owner of each row (step_tie_problems, reach_problems, TestSeam2Tables) and searches the text for the word 'provisional'; no test reads a description. Checks after this change alone, from next/ with python -B: build --check 'all generated copies are current'; check.py static 30/30 'check: static passed'; pytest '781 passed, 2 skipped, 2 xfailed'; spec_lint '0 problem(s)'.",
+   "where": "rewrite/spec/tables/methods.toml",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -30513,6 +30560,748 @@
    "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/; in a clone with the six method files of this unit added, the seam's confirmation measured 78 of 78. Measured again by the orchestrating session on the stack with the seam below the unit, before its full check.",
    "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)",
    "recorded_in": "orchestrator-widen-agents-support.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-C2-1",
+  "origin": "widening artifacts-rule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_artifacts_rule_edits.py (_Reference.apply, TestSecond.test_three_hundred_seeded_edits)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-artifacts-rule-15. The clause it mirrored into _Reference.apply reads (\"\u2018\" in span and '\"' in new): for the single family it tests the straight double quote, not \"'\". Measured: _Reference.apply('say \u2018hi\u2019 now', \"say 'hi' now\", \"say 'yo' now\", False) returns 'say \u2019yo\u2019 now', where edits.result raises unnormalized. With new 'say \"yo\" now' it returns 'unnormalized', where edits.result computes 'say \"yo\" now'. e::second cannot see this, because its alphabet holds neither \u2018 nor \u201d: no seeded span holds a single opening quote or a closing double. Measured on a clone of the mark: with the new raise removed from edits._replace, the 300 seeded edits still pass, and only the hand test fails. The fix's account says the two cases are 'mirrored in _Reference'.",
+  "proposed_resolution": "In _Reference.apply, test \"'\" in new for the single family. Add '\u2018' and '\u201d' to TestSecond's alphabet, and put _Reference's refusals in the code's order (unnormalized before old_ambiguous), keeping 'agreed > 150'. If WR-artifacts-rule-15's one rule is adopted, write _Reference from that rule instead. Break: the new raise removed from edits._replace must fail test_three_hundred_seeded_edits as well as the hand test.",
+  "packages": [
+   "H4"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-artifacts-rule-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The second implementation of the edit model in tests/unit/test_artifacts_rule_edits.py (_Reference.apply) tests the wrong character for the single-quote family, and the seeded alphabet has neither a left single nor a right double quote, so no seeded edit reaches the case: the reference follows the rule WR-artifacts-rule-15 settles, the alphabet gains both characters, and removing the raise fails test_three_hundred_seeded_edits.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-C2-2",
+  "origin": "widening artifacts-rule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_tree_problems, tree_problems), rewrite/spec/rules/artifacts.md (the lock-order paragraph, lines 69-73)",
+  "sections": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
+  "problem": "Caused by the fix of WR-artifacts-rule-C1-2, together with the earlier split of WR-artifacts-rule-15. The lock paragraph now says 'a stem no record of the kind can carry is refused id_mismatch', and the spec's Backstop says the same module backs vsdd validate. Validate's lock check does otherwise. _tree_problems calls write_lock for each changed path, and the LockUnmeasured with cause unplaced_stem reaches tree_problems' catch. The catch turns it into one whole-tree lock_unreadable ('the lock of the state directory cannot be read: ...: no record can carry this stem') and drops every other lock row of the run. Measured on the unit's fixture (test_artifacts_rule_validate.locked_project): a changed prd under a stale approval, beside a new .factory/specs/architecture/decisions/ADR-0~2.md. bin/vsdd validate --json (whole tree, and with that path) exits 1 with frontmatter_invalid and id_mismatch for the ADR and lock_unreadable at .factory; the prd's artifact_frozen row is missing. The exit is still 1, so nothing passes; the message misleads, and the frozen file's row appears only after the stem is fixed.",
+  "proposed_resolution": "In artifact_lock._tree_problems, catch LockUnmeasured for each path. For cause unplaced_stem, add no frozen row for that path (the content check's id_mismatch already names the file, as measured), still weigh its guidance and set locks as write_lock does after its frozen step, and go on with the loop. Cause unanswered_cell, StoreError, GitError and OSError keep the one lock_unreadable. If the whole-tree answer is meant instead, say so in rules/artifacts.md's lock paragraph and in commands/validate.md. Test in test_artifacts_rule_validate.py: the case above gives id_mismatch for the ADR, artifact_frozen for the prd and no lock_unreadable. Break: the current catch.",
+  "packages": [
+   "H4",
+   "S1"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-artifacts-rule-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. vsdd validate's lock check answers one whole-tree lock_unreadable when one path has a stem no record can carry, and drops every other lock row (a changed prd under a stale approval beside a new decisions/ADR-0~2.md loses its artifact_frozen row; the exit is still 1, so nothing passes). _tree_problems catches LockUnmeasured per path: for the cause unplaced_stem no frozen row (the content check's id_mismatch names the file), the other paths weighed; every other cause keeps the one lock_unreadable. The test and break as the entry gives them.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-C1-1",
+  "origin": "widening artifacts-rule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_hook_core_ctx.py (line 8; the local import at line 413, in the WR-hook-core-4 test)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-artifacts-rule-5. That fix removed the one use of the module-level 'import importlib' (the BoomFinder phase's importlib.import_module) but kept the import. The default ruff set now reports F401 ('importlib' imported but unused, line 8) and F811 (redefinition at line 413). The same file is ruff-clean at the base 3d300090 and at the built mark 4cc9cc0f: a ruff finding added in an edited file (wave-2/ORDER.md 7, rule 4).",
+  "proposed_resolution": "Delete 'import importlib' at line 8 of the hunk; the local import at line 413 stays. Check: 'uv run --no-sync ruff check --no-cache tests/hooks/test_hook_core_ctx.py' prints 'All checks passed!'.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The module-level 'import importlib' at line 8 is deleted. The first fix round's restructure of the fake_edits fixture removed its only use; the local import inside test_tx_strength_spelling (line 413) remains the module's one importer, which also clears the F811 redefinition. ruff check --no-cache on the file reports no findings (verified with the unit's static checks).",
+   "where": "next/tests/hooks/test_hook_core_ctx.py (former line 8)",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-C1-2",
+  "origin": "widening artifacts-rule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/rules/artifacts.md (lines 44, 45, 47, 71-72); rewrite/plans/widen/wave-2/artifacts-rule.md 5.1 (line 267)",
+  "sections": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
+  "problem": "Caused by the fix of WR-artifacts-rule-15. The rule now answers id_mismatch for a stem no record can carry (test_r_unplaced_stem), but the spec still says otherwise: line 45 gives 'a path the lock cannot place' as lock_unreadable, and lines 71-72 say 'a stem no record can carry \u2014 is refused lock_unreadable'. Plan 5.1's row 'a stem no record can carry -> lock_unreadable' also differs from the code now. Line 44's list of edit_unmeasured calls lacks the two rows the same fix added (a file mixing CRLF and lone LF line ends; a replaced span holding only opening quotes). Line 47's id_mismatch row does not name the unplaceable stem.",
+  "proposed_resolution": "In the spec pass hunk of rules/artifacts.md: line 44 adds the mixed line ends and the opening-only quote span to the edit_unmeasured cases; line 45 keeps lock_unreadable for a record that does not parse, a lock cell nothing answers for and a form the project cannot place; line 47 adds 'or the file's stem is one no record can carry'; lines 71-72 say the unplaced lock cell is lock_unreadable and the uncarriable stem id_mismatch. The orchestrating session records this as a departure from plan 5.1's row, which this unit cannot edit.",
+  "packages": [
+   "H4"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-artifacts-rule-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Line 44 of rewrite/spec/rules/artifacts.md disagrees with test_opening_only_quote_span_is_unmeasured under either reading; it takes the sentence of the rule WR-artifacts-rule-15 settles (until then the code's two refusals are: a replaced span holding an opening quote without its closing partner, or an opening quote while new_string holds a straight quote of that family).",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-C1-3",
+  "origin": "widening artifacts-rule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (write_lock, LockUnmeasured)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-artifacts-rule-15. The rule tells the two causes of LockUnmeasured apart by a substring of the message, 'no record can carry this stem' in str(exc), a sentence spelled again from artifact_lock.write_lock's raise. Any change to that sentence turns the id_mismatch back into lock_unreadable without a word (still a block, so nothing is let through), and the text then has two homes.",
+  "proposed_resolution": "Give LockUnmeasured a 'cause' attribute ('unplaced_stem' or 'unanswered_cell'), set at the two raise sites in write_lock, and have _form_outcomes test exc.cause == 'unplaced_stem'. Add a test in test_artifacts_rule_lock.py asserting the cause of each raise. Break: reword the stem message in write_lock; with the attribute in place test_r_unplaced_stem still passes, and the new test fails if the cause is dropped.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "LockUnmeasured gained a cause attribute, 'unanswered_cell' at the lock-cell raise and 'unplaced_stem' at the stem raise, both set in write_lock; the message sentences are unchanged. _form_outcomes tests exc.cause == 'unplaced_stem' instead of the message substring 'no record can carry this stem', so rewording the sentence can no longer turn the id_mismatch back into lock_unreadable. test_l_unplaced asserts each raise's cause at its two raises. Break verified: with the cause argument dropped at the stem raise, the constructor's required cause turns the raise into a TypeError and the test fails.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (LockUnmeasured, write_lock), next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py::_form_outcomes, next/tests/unit/test_artifacts_rule_lock.py::test_l_unplaced",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-1",
+  "origin": "widening artifacts-rule, review",
+  "severity": "blocker",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (SELFTEST_CASES)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The rule's one selftest case does not block as the rule, so the shipped `vsdd hooks selftest` (used by a person, by `vsdd doctor` and by CI) fails on every installation, and three tests of the whole suite fail. The suite run for this step leaves out tests/unit/test_session_rules_selftest.py, and the builder did not report it. Two faults in the case: (1) its files write `.statemachine/HEAD` but `.factory/.git` says `gitdir: {root}/statemachine` (no dot), so mount.detect answers `partial` and write-scopes blocks first with `state_unmounted`; (2) once the pointer is corrected, the payload has no agent, so write-scopes blocks the main session's write under `.factory/stories/` with `class_not_granted`. Reproduction from the mark (scratch clone, cwd an empty temporary directory): `vsdd hooks selftest --json` gives ok false, confirmed 6 of 7 gates, artifacts case `wrong_block` 'blocked as write-scopes/state_unmounted instead of artifacts/unknown_artifact_path'. `pytest tests/unit/test_session_rules_selftest.py`: test_shipped_cases, test_uncovered and test_clean fail at the mark 4cc9cc0f and all 9 pass at the base 3d300090.",
+  "proposed_resolution": "In SELFTEST_CASES set `.factory/.git` to `gitdir: {root}/.statemachine\\n` and add `\"agent_type\": \"vsdd-factory:story-writer\", \"agent_id\": \"selftest\"` to the payload. With both changes (measured in a clone), `vsdd hooks selftest` gives ok true, 7 of 7 gates, the artifacts case `blocked`, and test_session_rules_selftest.py passes 9 of 9. Add a test to the unit's own files (r::selftest in tests/hooks/test_artifacts_rule_rule.py) that runs the artifacts case through cmd_hooks' real launcher path and expects status `blocked`. Break: restore `{root}/statemachine`; the test fails. Put test_session_rules_selftest.py in the unit's pytest line.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-1",
+   "outcome": "fixed",
+   "what_was_done": "SELFTEST_CASES' pointer file now reads 'gitdir: {root}/.statemachine' and the payload carries agent_type 'vsdd-factory:story-writer' and agent_id 'selftest'. tests/unit/test_session_rules_selftest.py: 9 passed (3 failed at the mark). Added r::selftest (test_r_selftest) running the case through the real launcher via cmd_hooks._run_case, asserting blocked as artifacts/unknown_artifact_path and wrong_block with write-scopes/state_unmounted when the gitdir typo is restored; the wrong_block assertion is the typo break.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (SELFTEST_CASES); test at next/tests/hooks/test_artifacts_rule_rule.py::test_r_selftest",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-2",
+  "origin": "widening artifacts-rule, review",
+  "severity": "blocker",
+  "on_slice_path": false,
+  "where": "next/tests/cross/test_hook_core__artifacts_rule.py (x2, x3)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The unit's cross test fails in two of its three cases. The account says it was 'syntactically checked, first runs stacked above hook-core', but hook-core is already below this unit (launch notes), and tests/cross is in pyproject's testpaths, so the full check of the landing commit runs it. Measured in a clone of the mark: 2 failed, 1 passed. Parts: (1) x2 and x3 run in a bare tmp_path that is not a factory project; gate-guard crashes ('AttributeError: NoneType object has no attribute rule_config', so gate-guard/rule_error) and the runner judges nothing. (2) x2's second edit replaces `\"a\": 1` with `{\"disableAllHooks\": true}`, which leaves `{{...}}`, not JSON, so the answer is settings_unmeasured where the case expects settings_disables. (3) x3's fixture row comes from runner_helpers.entries_for, whose default `on` is PreToolUse Bash, so the fixture rule never runs on the Edit (seen == []).",
+  "proposed_resolution": "In x2 and x3 use `project = helpers.make_project(tmp_path)` as the root, with the settings file and doc.md under it. Make x2's second edit `'\"a\": 1' -> '\"disableAllHooks\": true'`. Give x3's entry `\"on\": ((\"PreToolUse\", (\"Edit\",)),)`. With these three changes the file passes 3 of 3 (measured in a clone). Since hook-core is below, run the file before reporting. Break: leave `edits.result` raising (the plan's break); x1 and x3 fail.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-2",
+   "outcome": "fixed",
+   "what_was_done": "x2 and x3 build their project with helpers.make_project(tmp_path) so gate-guard runs inside a project; x2's second edit is '\"a\": 1' to '\"disableAllHooks\": true', which keeps the settings file valid JSON and lands settings_disables; x3's fixture entry is given on=(('PreToolUse', ('Edit',),),) so the rule runs on the Edit.",
+   "where": "next/tests/cross/test_hook_core__artifacts_rule.py; tests/cross/test_hook_core__artifacts_rule.py: 3 passed",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-3",
+  "origin": "widening artifacts-rule, review",
+  "severity": "blocker",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_registry.py (test_main_write_of_the_brief_and_the_implementer_source); recorded by the builder as WB-artifacts-rule-10",
+  "sections": [],
+  "spec_files": [],
+  "problem": "With this unit's row in the registry, walls-read's registry test fails. Measured: in the pytest line (1 failed, 1355 passed, the same count as the builder's), and again alone. Main's Write of the brief carries the bare content 'the brief'; the artifacts rule blocks it `artifacts/frontmatter_invalid` ('Keys of a brief: title, status'), so the case exits 10 where it expects 0. By the checklist the failure is this unit's ('a broken test of an earlier unit included'). The fix is in a file walls-read (H3) owns, for which paths.txt holds no hunk of this unit, so the check line stays red until the orchestrating session sanctions the change.",
+  "proposed_resolution": "The orchestrating session adds `artifacts-rule hunk next/tests/hooks/test_walls_read_registry.py`. The fixer changes only the payload's content to a valid brief, `'---\\ntitle: The brief\\nstatus: draft\\n---\\n\\nthe brief\\n'`, and leaves the case-variant spelling the test exercises untouched. The test then passes alone and in the line. Break: restore 'the brief'; the test fails.",
+  "packages": [
+   "H3",
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-3",
+   "outcome": "fixed",
+   "what_was_done": "The sanctioned hunk: main's Write of the brief in the registry test carries a valid brief ('---\\ntitle: The brief\\nstatus: draft\\n---\\n\\nthe brief\\n'); the case-variant path spelling it exercises is untouched. Hunk owner H3; the hunk line for next/tests/hooks/test_walls_read_*.py sits in paths.txt already.",
+   "where": "next/tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source; tests/hooks/test_walls_read_registry.py: 5 passed",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-4",
+  "origin": "widening artifacts-rule, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_mentions_state, check); next/tests/hooks/test_artifacts_rule_rule.py (test_r_names); rewrite/spec/rules/artifacts.md",
+  "sections": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
+  "problem": "Where the filesystem folds case (the macOS default), a call that spells the state directory in another case skips the rule entirely. Plan 5.1 names this row ('a spelling in another case: judged by its form', r::names), and it fails. `_mentions_state` compares each component with `== \".factory\"` before forms_of runs, even though forms_of respells every form on disk below the root (paths._forms, D7). Reproduction on this machine (paths._folds true), project approved with the cycle open: Write of `<root>/.factory/specs/product/prd.md` gives exit 10 `artifacts/artifact_frozen`. Writes of `<root>/.FACTORY/specs/product/prd.md` and `<root>/.Factory/specs/product/prd.md` (content 'garbage') give exit 0 with no tag, with the artifacts row alone and with the whole registry. A case variant below the state directory (`.factory/STORIES/notes.txt`, `.factory/specs/product/PRD.md`) is judged, because forms_of respells it. r::names covers only a space and an accent, not the case row (nor `*` or `[`). The spec sentence 'a call none of whose paths has a `.factory` component is left alone' is the same hole.",
+  "proposed_resolution": "Make the early exit fold case: `part.casefold() == \".factory\"`. The cost is at most the state import for a path that respells away, and forms_of's region `state` stays the judge. Alternatively, return None early only when no component casefolds to `.factory`. Word the spec as 'no component that names the state directory, in any spelling the filesystem folds to'. Extend r::names: on a locked spec, a Write of `{root}/.FACTORY/specs/product/prd.md` blocks `artifact_frozen` when `paths._folds(root)` (skip otherwise), plus a stem with `*` and one with `[` judged without a crash. Break: restore the exact comparison; r::names fails.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-4",
+   "outcome": "fixed",
+   "what_was_done": "_mentions_state compares each path component case-insensitively (part.casefold() == '.factory'), so a case variant of the directory cannot skip the rule on a folding filesystem. The spec sentence in rewrite/spec/rules/artifacts.md now states the case-insensitive comparison. r::names gained a '*' name, a '[' name and, under hook_paths._folds, Writes of '.FACTORY/...' and '.Factory/...' onto the locked prd, each asserted artifact_frozen. Break verified: reverting to the exact comparison fails test_r_names.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_mentions_state); next/tests/hooks/test_artifacts_rule_rule.py::test_r_names; rewrite/spec/rules/artifacts.md",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-5",
+  "origin": "widening artifacts-rule, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_hook_core_ctx.py (test_tx_new_content_absent, the named hunk of launch note 3)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The hunk weakened a guard an earlier pass confirmed (WR-hook-core-3: only the absent module is quarantined, not every ImportError on the path). The last phase used to read `new_content` with a meta-path finder raising ImportError('other') for vsdd.hooks.edits and expect the ImportError. It now calls `importlib.import_module(\"vsdd.hooks.unimported_colleague\")`, which tests Python's import machinery and not the property. Break, applied in model.py's new_content: `if exc.name == \"vsdd.hooks\" and \"cannot import name 'edits'\" in str(exc):` changed to `if True:` (every ImportError of the import read as ContextUnavailable). At the base 3d300090, test_tx_new_content_absent fails. At the mark, tests/hooks/test_hook_core_ctx.py passes 11 of 11.",
+  "proposed_resolution": "Keep the property-level assertion with the real module on the tree, as the AbsentFinder phase already does. Delete sys.modules['vsdd.hooks.edits'] and the vsdd.hooks.edits attribute through monkeypatch, put a BoomFinder that raises ImportError('other') for the name 'vsdd.hooks.edits' first in sys.meta_path, then expect `pytest.raises(ImportError)` on `make_ctx(...).new_content`, with 'other' in the message. Drop the unimported_colleague import. Break: the `if True:` above; the test fails.",
+  "packages": [
+   "H1",
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-5",
+   "outcome": "fixed",
+   "what_was_done": "test_tx_new_content_absent carries every phase of the base's test, changing only the stand-in. The base's None-entry phase is restored with the real module present: the parent attribute vsdd.hooks.edits is deleted and sys.modules['vsdd.hooks.edits'] set to None, and the property reads ContextUnavailable - a probe confirms CPython's import machinery raises ModuleNotFoundError('import of vsdd.hooks.edits halted; None in sys.modules', name='vsdd.hooks.edits') there, which reaches the ModuleNotFoundError translation the AbsentFinder phase misses. The AbsentFinder phase is kept and its comment corrected: a finder's ModuleNotFoundError is folded by the from-list handling into ImportError \"cannot import name 'edits'\", so it exercises the cannot-import translation (probe-measured), not the branch the plan's break named. Each phase now names its exit by its break: the ModuleNotFoundError translation, the cannot-import translation, no translation of any other ImportError, and the unqualified AttributeError of a module without result.",
+   "where": "next/tests/hooks/test_hook_core_ctx.py::test_tx_new_content_absent",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-6",
+  "origin": "widening artifacts-rule, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_artifacts_rule_rule.py (test_r_content, story_with); rewrite/findings/outcomes/widen-artifacts-rule.json (SL1-17)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The outcome marks SL1-17 'fixed' with 'proven through the rule (r::content: a nested map and a 203-character frontmatter line are frontmatter_invalid)'. Neither case reaches the flat-frontmatter check. story_with(extra_key='nest:', body='  a: 1') inserts the unknown key `nest` into the frontmatter and appends '  a: 1' to the body after the criteria. extra_key='x'*200 + ': 1' is an unknown 200-character key. Both are refused by the unknown-key check. Break: delete `problems.extend(_check_flat_frontmatter(kind, rel, text))` from check_text in state/artifacts.py; tests/hooks/test_artifacts_rule_rule.py passes 25 of 25. Part (2) of SL1-17, 'flatness and the 200-character line held for artifacts, proven through the rule', is therefore not measured.",
+  "proposed_resolution": "In r::content, build the two cases from keys the story row allows. Nested: an indented line `  a: 1` inside the frontmatter under `title:` (or a block list under `contracts:`). Long: `title: ` followed by 194 characters, which makes a 201-character line. Assert that the reason names the flat rule (the message of _check_flat_frontmatter). Break: the deletion above; r::content fails. Keep SL1-17 open until then.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-6",
+   "outcome": "fixed",
+   "what_was_done": "The nested-map and long-line cases of _story_cases are built from allowed keys: 'notes:' with an indented 'deep: 1' child, and 'title: ' plus 194 x's (201 characters). test_r_content asserts the flat rule's own messages ('not a flat key', '201 characters', 'at most 200'), so removing _check_flat_frontmatter from check_text now fails the assertions; the unknown-key reasons that masked the flat check are gone from both cases.",
+   "where": "next/tests/hooks/test_artifacts_rule_rule.py (_story_cases, test_r_content)",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-7",
+  "origin": "widening artifacts-rule, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_artifacts_rule_rule.py, next/tests/unit/test_artifacts_rule_edits.py, next/tests/unit/test_artifacts_rule_lock.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "These breaks of guarded behaviour fail no test (each applied in a clone of the mark and run against the unit's tests). (1) 5.1 row 'a neighbour of an item file unreadable: unreadable, a block (r::taken)'. Break: `continue` in place of the `unreadable` append in artifact_lock._neighbour_items; r:: and l:: pass 30 of 30. The behaviour itself is right: a domain file holding \\xff\\xfe blocks `artifacts/unreadable`. (2) D3's literal form, the plan's break 'judge ctx.target only' for the r::demo..r::unknown row. Change forms_of(ctx.target_literal, ...) to forms_of(ctx.target, ...); r:: passes 25 of 25. r::forms asserts only that the prd's frozen block is present, so the literal form's own verdict (a link in the state directory that points outside it) is unguarded, and the alias half of r::forms asserts only a pass. (3) 5.4 item 2's measure, the plan's break 'count overlapping matches'. Change edits._occurrences to `start = index + 1`; e:: passes 25 of 25. The seeds never produce an overlapping occurrence, and `_Reference.apply` is a line-for-line transcription of `_replace`/`_restyle`, not a second implementation written from 3.1's sentences. (4) 3.2's taken message 'naming ... the next free id': `nxt = ''` fails nothing (the message measured: '... defines it; the next free id is CAP-002'). (5) 3.3's remedies: listing a glob of no kind in `_kind_globs` (the plan's break for r::remedy) and naming a wrong id in the adr fix ('one whose supersedes names {id}') both pass 25 of 25.",
+  "proposed_resolution": "(1) r::taken gains a neighbour domain file written as bytes b'---\\ntitle: B\\n---\\n\\n\\xff\\xfe\\n' and expects `artifacts/unreadable`. (2) r::forms gains a link `.factory/stories/E-9/S-9.03.md -> <tmp outside the project>/x.md` with invalid content, expecting a block on the literal form; the alias half writes the locked prd through the alias and expects `artifact_frozen`. (3) e::second takes old strings that overlap themselves ('aa', 'aba') over bodies that repeat them, asserts that at least one seed gives an overlapping case, and checks against a reference written from the sentences: count with str.count, compose with str.replace, CRLF by folding. Add a hand case to e::examples: 'aaa' with 'aa' gives 'Xa' when replace_all is set. (4) r::taken asserts 'the next free id is CAP-002'. (5) r::unknown asserts that every listed glob belongs to a registry kind; r::locks asserts 'supersedes names ADR-001'. Each with the break named above.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-7",
+   "outcome": "fixed",
+   "what_was_done": "Part (2): test_r_forms gains the link-out case - the locked prd path is replaced by a symlink to <root>/elsewhere-prd.md (outside .factory), a Write of the prd's literal path is made, and exit 10 with artifacts/artifact_frozen is asserted; the break (paths.forms_of(ctx.target, ...) in check) judges the physical target alone, which names no state form, and passes 0. Part (5): test_r_unknown now takes the remedy text after 'Kinds here: ', strips the sentence's final '.', splits it on '; ' and asserts each 'name glob' pair's glob equals one of that kind's comma-separated raw_glob alternatives, so appending '.bak' to the listed glob in _kind_globs fails it; the old regex-and-containment check is gone. Parts 1, 3 and 4 and the supersedes half of part 5 stand from the first fix round, unchanged.",
+   "where": "next/tests/hooks/test_artifacts_rule_rule.py::test_r_forms, next/tests/hooks/test_artifacts_rule_rule.py::test_r_unknown",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-8",
+  "origin": "widening artifacts-rule, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Promise 3.3 says 'each state form of no kind ... None', and the plan's D2 and step order compute the text only for an artifact. `_form_outcomes` goes on for kind_of(rel) None: it calls write_lock, edits.result and check_text. So an Edit of a non-artifact state file is blocked whenever the model cannot compute it. Measured: an Edit of `<root>/.factory/local/notes.txt` whose old_string is absent gives exit 10 `artifacts/edit_unmeasured`, while the Write of the same path gives [] (no outcome). The departure is not reported. Effect today: every kind-None state path is a code or none class (local, cycles, notes.json, factory.toml, research/inputs), which write-scopes refuses anyway, so in the whole registry the extra block loses nothing.",
+  "proposed_resolution": "In `_form_outcomes`, return right after `kind_name = A.kind_of(rel)` when kind_name is None, before the lock and the edit. write_lock answers None there in any case, because the specification territory is never kind None. r::silent gains the Edit above and expects exit 0 with no tag. Break: remove the early return; r::silent fails.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-8",
+   "outcome": "fixed",
+   "what_was_done": "_form_outcomes returns when kind_of(rel) is None, before the lock and the edit, as promise 3.3 states. r::silent gains an Edit of .factory/local/x.txt with an absent old_string, asserted outcome-free. Break verified: disabling the early return fails test_r_silent (the Edit answers edit_unmeasured).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/tests/hooks/test_artifacts_rule_rule.py::test_r_silent",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-9",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_project_rel)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "No test reaches the fallback branch of `_project_rel`. Instrumented in a clone, neither r:: nor the case table, launcher cases included, called it once, because forms_of already gives every form below the resolved root. The builder's departure ('/var and /private spellings differ between the call and the project root') was not reproduced. When the fallback does run, it resolves the leaf, so a link's literal form would be judged as its destination, and its `return None` drops a state form silently.",
+  "proposed_resolution": "Compute rel as `path.relative_to(Path(os.path.realpath(project.root)))` without resolving the path. For a state-region form that still has no rel, answer `lock_unreadable` naming the path, never skip it. Alternatively, remove the branch. If a fallback is kept, test it: a project root spelled through a symlinked ancestor, with a link at the leaf, judged at both forms. Break: return None; the test fails.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-9",
+   "outcome": "fixed",
+   "what_was_done": "The fallback of _project_rel measures the form against realpath(project.root) without resolving the form, so a form travelling through a link is judged by its own spelling; a state form with no rel is refused lock_unreadable instead of skipped. test_r_unplaced_form injects a state form outside the project through the forms_of seam and asserts the lock_unreadable block. Break verified: restoring the leaf-resolving silent fallback fails the test. Interface note: _project_rel remains internal; the observable change is that the impossible-placement branch blocks rather than passes.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_project_rel, _form_outcomes); next/tests/hooks/test_artifacts_rule_rule.py::test_r_unplaced_form",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-10",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (tree_problems)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Plan 5.1 and 3.2 name `except (GitError, OSError, StoreError, LockUnmeasured)` and 'never raises'. The code catches StoreCorrupt in place of StoreError, so StoreRefused or StoreBusy raised by a predicate or by root_of escapes and crashes `vsdd validate` instead of giving lock_unreadable. The rule itself catches StoreError, so the two readers of one lock disagree. records-locks promises that only StoreCorrupt leaves, so this is not reachable today.",
+  "proposed_resolution": "Catch StoreError, as the plan says. v::corrupt gains a case with DEC.spec_locked patched to raise StoreBusy and expects one lock_unreadable and exit 1. Break: catch StoreCorrupt only; the case fails.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-10",
+   "outcome": "fixed",
+   "what_was_done": "tree_problems catches StoreError (StoreCorrupt among it, StoreRefused and StoreBusy with it), as the plan's 5.1 and 3.2 say. test_v_store_busy drives a done story's write with a predicate raising StoreBusy, in process, and asserts one lock_unreadable; a second phase faults spec_locked the same way. Break verified: restoring the StoreCorrupt catch fails the test.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (tree_problems); next/tests/unit/test_artifacts_rule_validate.py::test_v_store_busy",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-11",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/validate.md; rewrite/spec/rules/artifacts.md; rewrite/spec/tables/rules.toml",
+  "sections": [],
+  "spec_files": [
+   "commands/validate.md",
+   "rules/artifacts.md",
+   "tables/rules.toml"
+  ],
+  "problem": "Spec sentences that now disagree with the code or with each other. (1) validate.md, 'What it does', still ends 'The check of the lock itself is `artifacts-rule`'s (the hook design's batch side), not this command's', which contradicts the new 'The lock' section. (2) validate.md, 'Output', says 'a usage or environment error exits 2', but D6 makes an unmounted state directory exit 1 (lock_unreadable). The exception is stated only in 'The lock'. (3) The 'Backstop' paragraph of rules/artifacts.md says that what reaches the disk another way 'is judged by flush and by vsdd validate'. flush checks content but not the lock (F1, WB-artifacts-rule-2). (4) tables/rules.toml `[rules.artifacts] tools` still lists MultiEdit, while rules/artifacts.md and the registry row say Edit and Write.",
+  "proposed_resolution": "(1) Delete the last sentence of 'What it does' (the lock is the command's now; 'The lock' says how). (2) In 'Output', add 'an unmounted state directory is the lock's negative answer, exit 1 (The lock)'. (3) Write 'is judged by flush (content) and by vsdd validate (content and the lock)' until S2b lands F1. (4) Set `tools = [\"Edit\", \"Write\"]` in tables/rules.toml; this needs the spec pass's hunk, since the file is outside this unit's lines.",
+  "packages": [
+   "H4",
+   "S1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-11",
+   "outcome": "fixed",
+   "what_was_done": "validate.md: the stale sentence 'The check of the lock itself is artifacts-rule's ..., not this command's' is deleted; the Output section states the no-mount exception, the lock_unreadable error with exit 1; the Backstop of rules/artifacts.md now says flush checks the content a commit carries and vsdd validate the lock; the tools cell of [rules.artifacts] in rewrite/spec/tables/rules.toml is [\"Edit\", \"Write\"] (spec-pass hunk; rules.toml is outside this unit's paths.txt lines and is named as a hunk in the return).",
+   "where": "rewrite/spec/commands/validate.md, rewrite/spec/rules/artifacts.md, rewrite/spec/tables/rules.toml",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-12",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/findings/sources/extra-widen-artifacts-rule.json (WB-artifacts-rule-1, WB-artifacts-rule-5)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two of the builder's remainders are incomplete or misaddressed. (1) WB-artifacts-rule-1 carries the rest of PR9-tools-2 (an outcome marked fixed) but leaves out sites that still name MultiEdit: hooks/model.py _FILE_TOOL_FIELDS (line 252) and the new_content docstring; rules/tests_first.py _FILE_TOOLS (line 20, package H5, named by PR9-tools-2); rules/purity_advice.py (lines 59 and 107, the MultiEdit branch); rules/gate_guard.py (line 387, docstrings); rewrite/spec/tables/rules.toml; and the tests tests/unit/test_session_rules_rules_cmd.py:46, tests/lint/test_ci_validate.py:497, tests/lint/test_hooks_wiring.py:22 and 356, tests/hooks/test_tests_first.py:16, and the gate-guard and walls-write multiedit payloads. Its owners name H1 and H3 only. (2) WB-artifacts-rule-5 sends the class-name tie to S1, but digests.py is S2a's (rewrite/spec/packages/S2a.md; the plan's F5 says S2a).",
+  "proposed_resolution": "Rewrite WB-artifacts-rule-1's resolution to list every site above by its owning package (H1: TOOL_ATOMS, the built rows, model._FILE_TOOL_FIELDS; H3: paths.FILE_TOOLS; H5: tests_first._FILE_TOOLS; session-rules: purity_advice; gate-guard: its tool check; the spec pass: tables/rules.toml), with the tests that enumerate tools. Address WB-artifacts-rule-5 to S2a.",
+  "packages": [
+   "H1",
+   "H3",
+   "H5",
+   "S2a"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-12",
+   "outcome": "fixed",
+   "what_was_done": "WB-artifacts-rule-1 now names every site that spells MultiEdit under its owning package. Spec prose of H1: topics/rule-model.md:19, :44 and :47 (the new_content row) and topics/hook-runner.md:53 (the edits.py line) and tables/events.toml:36. Spec prose of other packages: topics/hook-wiring.md:38 (B4b), rules/tests-first.md:17 (H5), rules/gate-guard.md:15 and :148 and rules/auto-allow.md:151 (H6), rules/purity-advice.md:15 and :36 (H9), rules/write-scopes.md:16 and topics/seams-hooks.md:20 (H3). Payload fixtures: gate-guard-multiedit.json (H6) and walls-write-multiedit.json (H3). The sentence 'the tests that enumerate tools (their owners)' now names its files and owners: test_tests_first.py (its ATOMS) and test_rules_fail_closed.py (the expected tests-first row) for H5; test_gate_guard_paths.py and test_gate_guard_faults.py for H6; test_session_rules_purity.py and test_session_rules_rules_cmd.py for H9; test_hooks_wiring.py and test_ci_validate.py for the lint suite; test_hook_core_ctx.py stays named for H1. The packages list grows B4b. Per the proposed fix, the rule-model.md:47 and hook-runner.md:53 sentences themselves are left to the spec-pass hunk.",
+   "where": "rewrite/findings/sources/extra-widen-artifacts-rule.json (WB-artifacts-rule-1)",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-13",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_hook_core_ctx.py; rewrite/plans/widen/wave-2/paths.txt",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The unit changed next/tests/hooks/test_hook_core_ctx.py (hook-core's file), which has no line in paths.txt among the unit's lines 500 to 514. Launch note 3 sanctions it, and the account lists it in files_changed. The account's summary says 'two hook-core test files migrate to attribute patches', but only one changed: tests/hooks/test_gate_guard_paths.py is untouched and passes as it stands.",
+  "proposed_resolution": "The orchestrating session adds `artifacts-rule hunk next/tests/hooks/test_hook_core_ctx.py` before the seal (with WR-artifacts-rule-5's fix in the same hunk) and records one changed test file in place of the account's two.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-13",
+   "outcome": "fixed",
+   "what_was_done": "No paths.txt edit was made in this worktree, per the standing rule that the orchestrating session decides each hunk. This record names all three changed files lying outside the unit's lines (500 to 514) of rewrite/plans/widen/wave-2/paths.txt, each of which needs a hunk line before the seal: next/tests/hooks/test_hook_core_ctx.py (the stand-in change of launch note 3), next/tests/hooks/test_walls_read_registry.py (WR-artifacts-rule-3's brief fixture) and rewrite/spec/tables/rules.toml (WR-artifacts-rule-11). The first fix round's correction ('the one changed file outside the unit's lines') was wrong for this tree; this account supersedes it.",
+   "where": "this record; rewrite/plans/widen/wave-2/paths.txt is the orchestrating session's",
+   "recorded_in": "widen-artifacts-rule-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-14",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_artifacts_rule_rule.py (test_r_locks)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Plan 1.4 says rule rows run through run_hook with the artifacts row, but r::locks runs only part of a5 and b2 that way. Not run through the rule: the locked brief passes; conventions.md passes with no cycle open; a new contract and an unaccepted ADR pass under a live amendment; an asset is blocked while locked; a proven property and a done story are blocked under a live amendment. The predicate matrix is in l::locks. I ran each of these rows through run_hook and each holds: brief 0, conventions 0, BC-2.03.009 0, ADR-003 0, asset 10 artifact_frozen, VP-001 10 artifact_frozen, S-7.01 10 artifact_frozen.",
+  "proposed_resolution": "r::locks runs the seven rows above through run_hook with SAMPLES' valid texts and asserts the exit and the tag of each. Break: test `set` before `frozen` in write_lock; the amendment rows for VP-001 and S-7.01 fail.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-artifacts-rule-14",
+   "outcome": "fixed",
+   "what_was_done": "test_r_locks runs every a5 and b2 row through run_hook: the brief passes while the set is locked; the plain-state rows prd, new contract, unaccepted ADR, conventions and asset are blocked; the proven property and the done story are blocked with their own reason sentences; under the amendment prd, the contract, the asset and the unaccepted ADR pass; the conventions passes with no cycle open; the accepted ADR stays blocked with the supersedes remedy. The 'test set before frozen' break loses the frozen reason sentences and the amendment-pass rows.",
+   "where": "next/tests/hooks/test_artifacts_rule_rule.py::test_r_locks",
+   "recorded_in": "widen-artifacts-rule-fix.json"
+  }
+ },
+ {
+  "id": "WR-artifacts-rule-15",
+  "origin": "widening artifacts-rule, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py (_replace, _restyle); next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Open list for H4 (5.4 item 2, the edit model, and one lock answer). (a) A file with mixed line ends, b'a\\r\\nb\\nc', counts as CRLF, and `joined.replace(\"\\n\", \"\\r\\n\")` rewrites every LF as CRLF. What the platform leaves on disk is unmeasured, and the extra bytes count against the cap. (b) The quote restyle maps a straight `\"` to the closing `\u201d` only and `'` to `\u2019` only, so `\"walk\"` replacing `\u201crun\u201d` is modelled as `\u201dwalk\u201d`. A span holding only opening quotes (`\u2018`, `\u201c`) gets no mapping, and new_string keeps straight quotes. (c) A story named `S-9.0*.md` answers `lock_unreadable` 'Return blocked, kind environment' (D4's unplaced stem), a remedy that sends an agent to the environment for a file-name fault the id check would name.",
+  "proposed_resolution": "Close (a) and (b) by fail-closed rows in place of guesses: answer edit_unmeasured when the file mixes CRLF and bare LF, and when the quote row's span holds an opening curly quote, unless a probe records the platform's rule, in which case that becomes a row of ED.result. For (c), when write_lock refuses an unplaceable stem whose name the kind's id pattern also refuses, report check_text's id_mismatch (or word the lock_unreadable fix 'Name the file by its id'). Tests: e::examples gains the mixed-ending and opening-quote cases; r::names gains `S-9.0*.md`.",
+  "packages": [
+   "H4"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-artifacts-rule-15",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The third case of the quote restyle on one mechanism (the opening-only span, the both-member span, now the closing-only span): the hook's text and the disk can differ by a quote glyph where the placement of a straight quote of new_string is not measured. The remedy the second confirmation gives is a change of approach: one rule over new_string's quotes in place of the span shapes of _replace and _restyle (a straight quote in a closing position takes the closing form; one in an opening position answers EditUnreadable('unnormalized'); a curly old_string matched on a straight file answers unnormalized), stated in the docstring and in rules/artifacts.md, with the tests the entry names. With it WR-artifacts-rule-C1-2 and -C2-1.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-1",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (TOOL_ATOMS and the rows of the built rules), next/plugins/vsdd-factory/hooks/hooks.json, next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (FILE_TOOLS), next/plugins/vsdd-factory/py/vsdd/hooks/model.py (_FILE_TOOL_FIELDS), next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py (_FILE_TOOLS), next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py (its tool list), next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py, next/tests/hooks/test_hook_core_ctx.py (the tool list of test_tx_new_content), rewrite/spec/tables/rules.toml (the tools cells of the built rules), rewrite/spec/tables/events.toml:36, and the spec prose that names MultiEdit: rewrite/spec/topics/rule-model.md:19, :44 and :47 and rewrite/spec/topics/hook-runner.md:53 (H1, the new_content row and the edits.py line), rewrite/spec/topics/hook-wiring.md:38 (B4b), rewrite/spec/rules/tests-first.md:17 (H5), rewrite/spec/rules/gate-guard.md:15 and :148 and rewrite/spec/rules/auto-allow.md:151 (H6), rewrite/spec/rules/purity-advice.md:15 and :36 (H9), rewrite/spec/rules/write-scopes.md:16 and rewrite/spec/topics/seams-hooks.md:20 (H3), the payload fixtures next/tests/hooks/payloads/PreToolUse/gate-guard-multiedit.json (H6) and next/tests/hooks/payloads/PreToolUse/walls-write-multiedit.json (H3), and the tests that enumerate tools: next/tests/hooks/test_tests_first.py (its ATOMS) and next/tests/hooks/test_rules_fail_closed.py (the expected tests-first row) (H5), next/tests/hooks/test_gate_guard_paths.py and next/tests/hooks/test_gate_guard_faults.py (H6), next/tests/hooks/test_session_rules_purity.py and next/tests/unit/test_session_rules_rules_cmd.py (H9), next/tests/lint/test_hooks_wiring.py and next/tests/lint/test_ci_validate.py (the lint suite)",
+  "sections": [],
+  "spec_files": [
+   "rules/auto-allow.md",
+   "rules/gate-guard.md",
+   "rules/purity-advice.md",
+   "rules/tests-first.md",
+   "rules/write-scopes.md",
+   "tables/events.toml",
+   "tables/rules.toml",
+   "topics/hook-runner.md",
+   "topics/hook-wiring.md",
+   "topics/rule-model.md",
+   "topics/seams-hooks.md"
+  ],
+  "problem": "Launch note [1] removes MultiEdit from the matchers, the atom lists and the lint and test constants (PR9-tools-2). This unit removed it from its own module, its tests and its registry row, and the generated hooks.json is unchanged because the matcher is the union of the rows' atoms; the atom list and the built rows are the hook core's, and FILE_TOOLS is walls-write's, so those mentions stand. Correction of the fixer round (WR-artifacts-rule-12): the record left out further sites, each named here with its owning package \u2014 model._FILE_TOOL_FIELDS (H1), tests_first._FILE_TOOLS (H5), purity_advice's tool list (H9), gate_guard's tool spellings (H6), the tools cells of the spec table tables/rules.toml (the rules' own packages), and the tests that enumerate tools (their owners). Correction of the second round (WR-artifacts-rule-12): the spec prose of the packages above, the two payload fixtures and the tool-enumerating tests, each named in where with its owner, also spell MultiEdit; the sentence \"the tests that enumerate tools (their owners)\" now names its files and owners.",
+  "proposed_resolution": "By owning package: H1 drops MultiEdit from TOOL_ATOMS in hooks/registry.py, from _FILE_TOOL_FIELDS in hooks/model.py and from the built rows' on tuples that still name it (tests-first is H5's, purity-advice H9's, write-scopes H3's, gate-guard and auto-allow H6's), regenerating hooks.json; H5 drops it from rules/tests_first._FILE_TOOLS; H9 from rules/purity_advice.py; H6 from rules/gate_guard.py; H3 drops it from paths.FILE_TOOLS; the spec table's tools cells lose it (spec pass); the tests that enumerate tools follow their owners. No behaviour change is expected: the platform has no MultiEdit tool. The two sentences describing this unit's module, rule-model.md:47 and hook-runner.md:53, are corrected in a spec-pass hunk to say Write and Edit.",
+  "packages": [
+   "B4b",
+   "H1",
+   "H3",
+   "H5",
+   "H6",
+   "H9"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "Through the unit close-out (wave 6), in its run over the hook core, for the packages the entry lists (H1, H3, H5, H6, H9): MultiEdit, a tool the platform does not have (probe round 9, PR9-tools-2), goes from TOOL_ATOMS and the built rows of hooks/registry.py, hooks/model._FILE_TOOL_FIELDS, paths.FILE_TOOLS, rules/tests_first._FILE_TOOLS, rules/purity_advice.py and rules/gate_guard.py, with hooks.json regenerated, the tools cells of rewrite/spec/tables/rules.toml and events.toml and the spec prose that names it, and the tests that enumerate tools, in one change (the cells are tied to the registry by a test, so code and table move together). No behaviour changes: no call names that tool. A unit that edits one of those files before then (rules-order: tests_first) may drop its own mention.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-2",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "F1 of the plan: flush commits a frozen file that was changed behind the hook, because the flush path reads no lock. The commit should leave the file uncommitted, decided by artifact_lock.tree_problems, once the checkpoint's order (closure, then flush) is settled for an edit made before the freeze.",
+  "proposed_resolution": "S2b (the status unit) adds the lock read to flush's reject set when it settles the checkpoint order; the test is v::tree's case 2 driven through flush.",
+  "packages": [
+   "S2b"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For S2b, through the unit close-out (wave 6); the unit status, which the entry names, was already in its fix passes when this was assigned. F1 of the plan: flush commits a frozen file that was changed behind the hook, because the flush path reads no lock; the lock read (artifact_lock.tree_problems) joins flush's reject set once the checkpoint's order (closure, then flush) is settled for an edit made before the freeze; the test is v::tree's case 2 driven through flush. Until then vsdd validate reports such a file (artifact_frozen).",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-3",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "F2 of the plan: NotebookEdit into the state directory meets no artifact check, because the rule's row names Edit and Write only and hooks/edits.py models Write and Edit.",
+  "proposed_resolution": "A later H4 unit adds the NotebookEdit atom to the row, a notebook branch in edits.result, and the block for an unknown notebook path.",
+  "packages": [
+   "H4"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, through the unit close-out (wave 6): a NotebookEdit into the state directory meets no artifact check (the row names Edit and Write, and hooks/edits.py models those two). The row gains the NotebookEdit atom, edits.result a notebook branch, and an unknown notebook path blocks. No artifact kind is a notebook, and the write walls judge the path.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-4",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (changed_paths)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "F3 of the plan: changed_paths leaves deletions out of its answer only as paths of the vanished file, so a deleted done story is reported by nothing in vsdd validate.",
+  "proposed_resolution": "S1 teaches changed_paths to answer deletions (git status D records) and tree_problems to weigh them; the test deletes a done story and expects the lock row.",
+  "packages": [
+   "S1"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. F3 of the plan, taken into the same round since validate's lock check is this unit's: state/artifacts.changed_paths answers deletions too (git's D records) and artifact_lock.tree_problems weighs them, so that a deleted done story is reported by vsdd validate; the test deletes a done story and expects the lock row. A hunk line for state/artifacts.py stands for the round.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-5",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/digests.py (_SPEC_CLASSES, _OUTSIDE_CLASSES), next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "F5 of the plan: the five class names are held privately by digests.spec_file_set and spelled a second time in artifact_lock; the tie is kept by a test (l::tie), not by one definition.",
+  "proposed_resolution": "S1 publishes the class names from digests (public constants) and artifact_lock reads them; l::tie then holds the two modules without spelling the names twice.",
+  "packages": [
+   "S2a"
+  ],
+  "unit": "fix-artifacts-rule",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-5",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. F5 of the plan, in the same round: the five class names are public constants of state/digests.py and state/artifact_lock.py reads them; l::tie then holds the two modules without the names being spelled twice. A hunk line for state/digests.py stands for the round.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-6",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (taken)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "F6 of the plan: 'already taken' is decided on the item heading alone; one number in two spellings (ADR-0005 against ADR-5) is the registry's business, and taken does not compare an id with what mint renders for its number.",
+  "proposed_resolution": "C2 makes the mint render the one spelling and compares item ids through it when the taken check runs.",
+  "packages": [
+   "C2"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-6",
+   "outcome": "left-for-builder",
+   "what_was_done": "For C2, through the unit close-out (wave 6): 'already taken' is decided on the item heading alone, so one number in two spellings (ADR-0005 and ADR-5) is not seen as one; the mint renders the one spelling and the taken check compares item ids through it.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-7",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py, rewrite/spec/rules/artifacts.md",
+  "sections": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
+  "problem": "F7 of the plan: outside the two normalisation rows the probe measured, the platform's own normalisations of an edit are unmeasured - a hard link into the state directory and a ~ in a path are judged by the form the hook names. The limit is written in the spec (the write-time check reads the call as edits.result models it; what reaches the disk another way is judged by flush and by vsdd validate), so the finding stands as the recorded limit, not as open work.",
+  "proposed_resolution": "Closed as the limit: rules/artifacts.md states it. Reopen only if a probe shows a normalisation large enough to need its own row of edits.result.",
+  "packages": [
+   "H4"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WB-artifacts-rule-7",
+   "outcome": "fixed",
+   "what_was_done": "Closed as the stated limit, as the entry says: rewrite/spec/rules/artifacts.md says that the write-time check reads the call as hooks/edits.result models it, and that what reaches the disk another way is judged by flush and by vsdd validate. Reopened only if a probe shows a normalisation that needs its own row of edits.result.",
+   "where": "rewrite/spec/rules/artifacts.md",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-8",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/rule-model.md",
+  "sections": [],
+  "spec_files": [
+   "topics/rule-model.md"
+  ],
+  "problem": "F8 of the plan: hook-core's section 2 was to write the new_content row of topics/rule-model.md when the field could be read; with hooks/edits.py landed, the topic file's last state still describes the field as the built-later H4 answer.",
+  "proposed_resolution": "H1's next touch rewords the row to the built delegation: Ctx.new_content is vsdd.hooks.edits.result of the call, computed once, its EditUnreadable raised again at each read.",
+  "packages": [
+   "H1"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-8",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): the new_content row of rewrite/spec/topics/rule-model.md says what is built: Ctx.new_content is vsdd.hooks.edits.result of the call, computed once, its EditUnreadable raised again at each read.",
+   "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-10",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_registry.py (test_main_write_of_the_brief_and_the_implementer_source, the fire() payload)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The case runs the full registry and main's Write of the brief carries the bare content 'the brief', with no frontmatter. Once the artifacts rule's row is in the registry (this unit), that write is blocked frontmatter_invalid (status is required of a brief), so the case that should prove the case-variant respelling exits 10 first: measured on this tree, the test fails alone, not only under load.",
+  "proposed_resolution": "The test's payload gets a valid brief as its content ('---\\ntitle: The brief\\nstatus: draft\\n---\\n\\nthe brief\\n'); the path spelling it exercises is untouched. Owner of the file: walls-read (H3, wave 1); no hunk for it in this unit's paths.txt.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WB-artifacts-rule-10",
+   "outcome": "fixed",
+   "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'artifacts-rule  hunk next/tests/hooks/test_walls_read_registry.py' stands in rewrite/plans/widen/wave-2/paths.txt with its reason; the payload of test_main_write_of_the_brief_and_the_implementer_source writes a valid brief, so that the case it proves (the case-variant respelling) is reached with this unit's rule in the registry. unit.sh scope is clean on the commit that lands.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt; next/tests/hooks/test_walls_read_registry.py",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+  }
+ },
+ {
+  "id": "WB-artifacts-rule-9",
+  "origin": "widening artifacts-rule, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/spec/topics/spec-lock.md, rewrite/spec/topics/artifact-rules.md",
+  "sections": [],
+  "spec_files": [
+   "topics/artifact-rules.md",
+   "topics/spec-lock.md"
+  ],
+  "problem": "F9 of the plan: the two topic files do not yet name validate's lock check, and the size-cap wording there predates D8 ('a write that makes the file smaller is always allowed' versus the built 'does not make an over-cap file larger'). Both files are outside this unit's spec hunks.",
+  "proposed_resolution": "The spec pass adds the lock pointer to both topic files ([[command:validate]], 'The lock') and takes D8's wording.",
+  "packages": [
+   "H4",
+   "S1"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-artifacts-rule-9",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): rewrite/spec/topics/spec-lock.md and rewrite/spec/topics/artifact-rules.md name validate's lock check ([[command:validate]], 'The lock') and take D8's wording of the size cap ('does not make an over-cap file larger').",
+   "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)",
+   "recorded_in": "orchestrator-widen-artifacts-rule.json"
   }
  },
  {
@@ -38141,13 +38930,13 @@
    "G5"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-plan-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): one sentence where the design's pipeline section fed the field list of the route data: the readiness items and the cross-repository story descriptors are typed by the shipped route-data.schema.json ({need, kind, method, repo, depends_on}; {repo, depends_on}), not as story units. The built shape stands.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-gate-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/commands/feature-route.md, 'Output and failure cases': one sentence added as a paragraph of its own at the section's end, no existing line changed: 'The items of `readiness` and `stories` are typed by the shipped [[schema:route-data]], not as story units, because the route is derived before any story exists: a readiness item is `{need, kind, method, repo, depends_on}`, a cross-repository story descriptor `{repo, depends_on}`.' The built shape stands: the two arrays' items in next/plugins/vsdd-factory/schemas/route-data.schema.json require exactly those keys, and _readiness in gates/feature_route.py builds them. The page did not link the schema before (it said 'the `route-data` shape'); it does now. The design copy schemas/route-data.schema.json is already a pointer to the shipped file. The one test that names the page (tests/unit/test_gate_plan_route.py, test_t17_differential) cites it in a docstring and does not read it. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/commands/feature-route.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -38166,13 +38955,13 @@
    "G5"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-plan-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): rewrite/spec/commands/plan-schedule.md, D5's estimate reads 'one per configured convergence.passes', so that the configured default (3) is not taken for a literal 1.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-gate-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/commands/plan-schedule.md, 'What it does', the estimate (D5): '`convergence.passes` for its passes' is now 'one per pass of the configured `convergence.passes`', so the sentence reads 'a story counts 4, 1 for a tests stage, one per pass of the configured `convergence.passes`, 1 if `demo`; plus 3 a wave'. The two lines that hold the clause changed and no other. The wording says a little more than the assigned 'one per configured convergence.passes': it names the pass as the unit, so neither the default (3) nor the key's name can be read as a literal 1. It is the built weight (estimate in gates/schedule.py adds int(config.get('convergence', 'passes'))), and T24's example holds with it: three feature stories in two waves are 3 x (4 + 1 + 3) + 2 x 3 = 30. The estimate is stated in no other spec file. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/commands/plan-schedule.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -38189,13 +38978,13 @@
    "G5"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-plan-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): one sentence in topics/stored-and-derived.md or records/closure.md: an emptied wave is the footprint of a move, not staleness (the rule schedule.py compares stored waves by).",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-gate-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/records/closure.md, 'What a closure record holds', the bullet on the plan's `waves` map: two lines added under it, no existing line changed: 'A wave the map holds with no story is the footprint of a move, not staleness: the plan gate compares the stored map with the fresh layering after dropping the empty waves of both ([[command:gate-plan]]).' It is the built rule: _p_waves in next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py drops the waves with no story from the stored map and from schedule.layer_now's result before it compares them (P-WAVES:stale), and move_stories in gates/schedule.py is what leaves the empty wave. The page chosen is records/closure.md, not topics/stored-and-derived.md: a reader who finds an empty wave in plan.json opens the record's page, where `waves` is defined; stored-and-derived only points there for the wave schedule, and its Staleness bullet is about approvals and digests. topics/stored-and-derived.md is unchanged. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/records/closure.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -40871,14 +41660,14 @@
    "C2"
   ],
   "unit": "fix-lint",
-  "triaged": false,
+  "triaged": true,
   "status": "left-for-builder",
   "outcome": {
    "id": "widen-lint-r3-C1-3",
    "outcome": "left-for-builder",
-   "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Two sentences still name the design's tables/callers.toml as the copy that is read, where since this unit's GG-3 test_policy.py and tools/check.py read the code. (1) The round rewords the comment of test_person_only_subcommands_are_in_no_group in tests/unit/test_policy.py (near line 274): 'The HUMAN_ONLY constant of the tool's code (vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'; a hunk line stands for it. (2) The closing note of rewrite/spec/tables/callers.toml is the next spec round's (widen-spec-round-3): 'This file keeps the design's copy; test_s4_tables_tie and test_s4_governed_tie of tests/hooks/test_gate_guard_subcommands.py hold it equal to the code, which test_policy.py and tools/check.py read (GG-3).' Prose only: spec_lint stays at 0.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint); rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-lint.json"
+   "what_was_done": "Part 2 made, part 1 left to the round fix-lint, which is in flight. Made: the closing note of rewrite/spec/tables/callers.toml. 'This file keeps the design's copy; a test holds it equal to the code, and it is the copy `test_policy.py` and `tools/check.py` read until they read the code.' is now 'This file keeps the design's copy; `test_s4_tables_tie` and `test_s4_governed_tie` of `tests/hooks/test_gate_guard_subcommands.py` hold it equal to the code, which `test_policy.py` and `tools/check.py` read (GG-3).' Three comment lines replaced by three; the two lists and every other line are as they were, and the file still parses to the same HUMAN_ONLY and GOVERNED. Both tests exist and read this file; test_policy.py imports the constants from vsdd.rules.gate_guard and vsdd.rules.merge_guard, and policy_constants in tools/check.py does the same. Left, for C2's file in the round fix-lint: the comment of test_person_only_subcommands_are_in_no_group in next/tests/unit/test_policy.py (lines 274 and 275) still says '(one copy, in the design's tables/callers.toml)'; it becomes '(vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'. This round may not write under next/. Checks after this change alone, from next/ with python -B: build --check 'all generated copies are current'; check.py static 30/30 'check: static passed'; pytest '781 passed, 2 skipped, 2 xfailed' (the two s4 ties among them); spec_lint '0 problem(s)'.",
+   "where": "rewrite/spec/tables/callers.toml (made); next/tests/unit/test_policy.py (left for the round fix-lint)",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -41384,13 +42173,13 @@
    "B6"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "LINT-F2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed: in rewrite/spec/topics/tool-sets.md the sentence 'not a second table the lint reads' goes, or the topic says that the shell sources L-SH reads are derived from the tree (every *.sh under the plugin and every regular file of bin/), as D13 built it.",
-   "where": "rewrite/STATE.md (Next actions, the spec round)",
-   "recorded_in": "orchestrator-widen-lint.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/tool-sets.md, the opening paragraph: the stale clause '(the per-agent assignment below is prose, not a second table the lint reads)' is gone. In its place, on the same line and one new one: '(and holds each file's tools line equal to its row below, written out; the sets and the rows it compares with are literals of the lint, which reads no table of this page)'. Both statements of the old clause were wrong as built: the per-agent rows are enforced (agent_file_problems in next/tests/lint/test_agent_files.py holds every agent file's tools equal to _tools_expected(AGENT_TOOL_SETS[name]), and test_agents_analysis_files.py does the same for its files), and the lint reads no table from the page (BUILTIN_TOOLS and MCP_SERVER_TOOLS in test_roster_lint.py, TOOL_SETS and AGENT_TOOL_SETS in test_agent_files.py are literals). Rejected: the finding's other remedy, saying in this topic that L-SH's shell sources are derived from the tree. That fact is in the L-SH row of tables/lint-checks.toml ('every *.sh under the plugin and every regular file of bin/, derived from the tree') and has nothing to do with agents' tool sets; a second copy here would break README rule 1. The tests under next/ name the page only in comments and messages. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/topics/tool-sets.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -45641,13 +46430,13 @@
   "problem": "The does cell of [environment.VSDD_EVENTS_DIR], as corrected for widen-spec-round-2-C1-7, says vsdd hooks selftest sets the variable '(the case project's own directory)'. The code sets it to the case project's event directory, <case root>/.factory/local/events (next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py line 204), not to the case project's directory. The cell is about the event log directory, but the bare clause can be read as the case project's root, which would put the case's event log in the wrong place. The checkpoint's clause beside it ('the directory it resolved') does not have this problem, because the checkpoint resolves an event directory.",
   "proposed_resolution": "In that cell only, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. The line stays under 400 characters. No program reads the table.",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-spec-round-2-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: in the VSDD_EVENTS_DIR cell of rewrite/spec/tables/environment.toml, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. survey-story changes what the selftest sets to a call of events_dir_default (widen-survey-plan-r3-C2-2); the cell names the directory either way.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-spec-round-2.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/environment.toml, the does cell of [environment.VSDD_EVENTS_DIR]: '(the case project's own directory)' is now '(the case project's own event directory, .factory/local/events under its root)'. Nothing else of the line or the table changed; the line is 350 characters. It is what the code sets: next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py line 204, env['VSDD_EVENTS_DIR'] = str(root / '.factory' / 'local' / 'events'). The cell names the directory, not the call that computes it, so it holds when survey-story changes the selftest to events_dir_default. No test or tool under next/ reads the table. Checks after this change alone, from next/ with python -B: build --check 'all generated copies are current'; check.py static 30/30 'check: static passed'; pytest '781 passed, 2 skipped, 2 xfailed'; spec_lint '0 problem(s)'.",
+   "where": "rewrite/spec/tables/environment.toml",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -45768,19 +46557,21 @@
   "where": "rewrite/spec/topics/waves.md; rewrite/spec/schemas/closure-record.schema.json",
   "sections": [],
   "spec_files": [
-   "schemas/closure-record.schema.json",
-   "topics/waves.md"
+   "schemas/closure-record.schema.json"
   ],
   "problem": "WB-gate-wave-2 reworded records/closure.md: a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids). Two other copies of the old sentence remain. topics/waves.md line 29 says 'A wave's closure record holds its stories and its gate rounds.' The x-notes of schemas/closure-record.schema.json (line 91) say 'a wave's record holds its stories and its gate rounds'. The three copies now differ, and the two old ones still suggest the stories are a list beside the rounds, which is the reading the finding removed.",
   "proposed_resolution": "In topics/waves.md, the sentence becomes 'What a wave's closure record holds is [[record:closure]].' In the schema's x-notes, the clause becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round'. Do this in a spec round that holds those two files.",
-  "triaged": false,
+  "packages": [
+   "C1"
+  ],
+  "triaged": true,
   "status": "left-for-builder",
   "outcome": {
    "id": "widen-spec-round-2-C1-5",
    "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: rewrite/spec/topics/waves.md line 29 becomes 'What a wave's closure record holds is [[record:closure]].'; in the x-note of rewrite/spec/schemas/closure-record.schema.json 'a wave's record holds its stories and its gate rounds' becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories' (345 characters, within the 400 limit), with the shipped copy of the schema brought level in the same round if a test holds the two equal.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-spec-round-2.json"
+   "what_was_done": "Half made, half left. Made: rewrite/spec/topics/waves.md, 'What the schedule step computes', the first sentence of the second paragraph: 'A wave's closure record holds its stories and its gate rounds.' is now 'What a wave's closure record holds is [[record:closure]].' Only that sentence changed; the rest of the line and the paragraph stand as they were. Left, for package C1 (the registry's package of schema:closure-record), in a unit that holds both copies of the schema: the third x-note of rewrite/spec/schemas/closure-record.schema.json still reads 'a wave's record holds its stories and its gate rounds'; it becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories'. This round may not write a schema: a design copy changes only together with its shipped copy, which is under next/. What that unit will find: the shipped next/plugins/vsdd-factory/schemas/closure-record.schema.json carries no x-notes, the two copies already differ in their descriptions and in several properties, and the tie under next/ is on the schemas' file names (tests/lint/test_seam_2_schema_names.py), not on their text; so the unit either rewords the x-note or shrinks the design copy to a pointer, as schemas/route-data.schema.json is (README rule 7). A search of rewrite/spec for 'its stories and its gate rounds' now finds the x-note alone. Checks after the group of page changes and on the final text: build --check current; check.py static 30/30; pytest 781 passed, 2 skipped, 2 xfailed; spec_lint 0 problems.",
+   "where": "rewrite/spec/topics/waves.md (made); rewrite/spec/schemas/closure-record.schema.json (left for C1)",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {
@@ -47010,13 +47801,13 @@
    "S6"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-survey-plan-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: the orchestrating session gave this round a page that does not exist (topics/idea-register.md); the sentence belongs in rewrite/spec/artifacts/idea.md, as the round found: after '(the state function `registers.apply_selection`).' the sentence 'The settled date is `YYYY-MM-DD`, the date part of the decision record's `settled` timestamp: the settle step cuts it, and the function refuses the timestamp whole (`bad_selection`).' No code is owed.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-spec-round-2.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/artifacts/idea.md, the paragraph on the idea registry: three lines added at its end, no existing line changed: 'The settled date `registers.apply_selection` takes is `YYYY-MM-DD`, the date part of the decision record's `settled` timestamp: the settle step that calls it cuts the date, and the function refuses the timestamp whole (`bad_selection`).' It is the built rule: apply_selection in next/plugins/vsdd-factory/py/vsdd/state/registers.py refuses a `decided` that is not YYYY-MM-DD with StoreRefused('bad_selection'), and _apply_selection in state/surveys/settle.py passes str(record['settled'])[:10]. The function's docstring already names the form, so no code is owed. The fact stands once: commands/idea-register.md says only 'called with the settled values and date' and links [[artifact:idea]]. No test or tool under next/ names the page. Checks, run after the seven page changes of this round as one group and again on the final text, from next/ with python -B: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed'; pytest of tests/lint, tests/unit/test_policy.py, test_schema.py, test_schema_fixtures.py and tests/hooks/test_gate_guard_subcommands.py '781 passed, 2 skipped, 2 xfailed'; rewrite/tools/spec_lint.py '0 problem(s)'. The same four results stood before the first change.",
+   "where": "rewrite/spec/artifacts/idea.md",
+   "recorded_in": "widen-spec-round-3.json"
   }
  },
  {

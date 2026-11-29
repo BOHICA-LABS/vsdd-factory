@@ -368,6 +368,19 @@ The independent check's list, unit by unit, word for word:
   shipped sentences cover `story deliver` only, and the clerk cannot know which other command is a job. The clause
   becomes "`story deliver`, until the relay says which command is a job" (the unit's D7; the relay's own line is
   `prelude`'s, wave 3).
+- `jobs-rest` (G1): from the unit wave-checks (G6a): `WB-wave-checks-4` (its plan's WC-4): a wave check that runs in
+  a tree of its own leaves `.worktrees/_tmp-<check>-<job key>` and files under `.factory/local/tmp/<job key>.*`; the
+  frame removes them on the next run of the same job, and nothing removes them when that job is gone for good (a
+  killed worker, another head). Your reaper removes a `_tmp-*` tree and the temporary files whose recorded job no
+  longer exists, or you say in your return why that belongs to the status sweep (S2c) and write the finding for it.
+- `agents-architect` (A2b): from the unit agents-product (A2a): the architect's half of `WB-agents-product-2` (its
+  D8): `methods/requirements.md` pins a `## Criticality` section in `prd.md` that states each capability's
+  criticality; your `architecture` method gives each `[[module]]` row of `modules.toml` the highest criticality of
+  the capabilities it serves, and the module map's spec page says so (the sentence for `rewrite/spec/artifacts/prd.md`
+  is the spec round's). And from its third round (`WR-agents-product-C1-1`): `methods/intake.md` names the
+  architect's fixed-name files by their registry places (`overview.md` and `modules.toml` under the architecture
+  directory), and its lint derives those places from `policy/artifacts.toml`: your methods name the same places, and
+  a test of yours never types a place the registry gives.
 - `rules-order` (H5): from the unit agents-analysis (A3): `WR-agents-analysis-12` with `-F1-1`: two read-only commands
   the codebase-analyzer may improvise to count the source files it covered are refused at the project root as
   `merge-guard`/`opaque_git`, measured through the real hook runner with the full registry: `wc -l $(git ls-files

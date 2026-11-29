@@ -1,0 +1,34 @@
+[
+ {
+  "id": "WR-wave-checks-14",
+  "unit": "fix-wave-checks"
+ },
+ {
+  "id": "WR-wave-checks-C1-1",
+  "unit": "fix-wave-checks"
+ },
+ {
+  "id": "WR-wave-checks-C2-1",
+  "unit": "fix-wave-checks"
+ },
+ {
+  "id": "WB-wave-checks-1",
+  "unit": "fix-wave-checks"
+ },
+ {
+  "id": "WB-wave-checks-2",
+  "unit": "gate-sweep"
+ },
+ {
+  "id": "WB-wave-checks-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-wave-checks-4",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "WB-wave-checks-5",
+  "unit": "close-out"
+ }
+]

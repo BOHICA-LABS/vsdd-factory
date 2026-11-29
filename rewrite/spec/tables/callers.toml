@@ -6,9 +6,9 @@
 #
 # The person-only (HUMAN_ONLY) and governed (GOVERNED) subcommand lists are constants of the
 # tool's code: `HUMAN_ONLY` in `vsdd/rules/gate_guard.py`, `GOVERNED` in `vsdd/rules/merge_guard.py`.
-# They change only when the tool's code changes. This file keeps the design's copy; a test holds it
-# equal to the code, and it is the copy `test_policy.py` and `tools/check.py` read until they read
-# the code.
+# They change only when the tool's code changes. This file keeps the design's copy;
+# `test_s4_tables_tie` and `test_s4_governed_tie` of `tests/hooks/test_gate_guard_subcommands.py`
+# hold it equal to the code, which `test_policy.py` and `tools/check.py` read (GG-3).
 # Both are matched on the longest subcommand, so "import" is person-only while "import --dry-run"
 # is not. GOVERNED names the only routes onto the integration and release branches
 # ([[rule:merge-guard]]); HUMAN_ONLY is refused for every caller, the main session's model included.

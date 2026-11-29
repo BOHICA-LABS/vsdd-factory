@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WB-agents-product-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-agents-product-2",
+  "unit": "agents-architect"
+ },
+ {
+  "id": "WB-agents-product-4",
+  "unit": "wf-spike-discover"
+ },
+ {
+  "id": "WR-agents-product-F1-1",
+  "unit": "fix-gate-guard"
+ },
+ {
+  "id": "WR-agents-product-F1-2",
+  "unit": "fix-gate-guard"
+ },
+ {
+  "id": "WR-agents-product-F1-3",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-agents-product-F1-4",
+  "unit": "lint-close"
+ }
+]

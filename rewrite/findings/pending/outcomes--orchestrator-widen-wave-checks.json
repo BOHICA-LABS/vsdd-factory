@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-wave-checks-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The code and T8 are right (fidelity._due is keyed on the kind; T8 fails on the break 'due on impl_method'). The cross test's half stands: tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due passes with that break, because the fixture's story builder fills impl_method 'service-clone' for a story of kind facade. Both projects are built with story_fields={'kind': 'facade', 'impl_method': 'fix-findings'}, so that the kind alone decides; both halves kept (due and passing with commands.fidelity set through config set; due and failing with the unset line without it). Break: _due keyed on impl_method.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
+ },
+ {
+  "id": "WR-wave-checks-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The measured-run repro is fixed (quoted root, absolute cd; T3 fails on a relative cd). The class is open in the package's other repro builders: mutation.py _repro_of (two lines), _judge's source-class repro and _unmapped's repro, and checks/__init__.py ('vsdd -C {root} config --json', 'cd {scope.tree} && {shell}', 'cd {entry.cwd} && {shell}'): a project path with a space splits. And the measured-run repro's tree is named for the job key and nothing removes it, so a second use fails at worktree add (it fails safe). One repro builder in checks/__init__.py that shlex-quotes every path it is given and is used by every repro of the package; for the measured run a fresh tree per use (a mktemp template under .worktrees/), no deletion. Test: T3 once more with a project root that holds a space; every finding's repro carries root, tree or cwd as one word. Break: any one path unquoted, or a fixed tree name.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
+ },
+ {
+  "id": "WR-wave-checks-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Both need a project root of roughly 270 to 335 characters. (1) _kept_line cuts the kept path only when the room is negative; with a room of 0 to 9 the line loses its 'mutation: ' head. (2) The old-report line ('mutation: the old report cannot be removed: ...') is not fitted and passes FAILURE_LENGTH at such a root. Both lines are built through one fitting helper that cuts the path whenever the room is less than the head's fixed clause; tests and the break ('room < 0' restored; the old-report line built without the helper) as the entry gives them.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
+ },
+ {
+  "id": "WB-wave-checks-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The plan's WC-1 (S1, A4), now that agents-builders has landed the two methods: in rewrite/spec/tables/config-keys.toml the row commands.mutation gains its meaning (the mutation run; it must name {report}, the path at which it writes a mutation-testing-elements JSON report); methods/mutation.md and methods/clone-fidelity.md say that the harness is what that command runs and that the fidelity command exits non-zero on a mismatch. The round reads how the lint suite and check.py static hold the table and the method files before it changes them.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
+ },
+ {
+  "id": "WB-wave-checks-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7 (the unit gate-sweep, wave 3, which owns the page; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): gate-sweep.md's '(when service clones exist)' becomes 'when it is set', as the wave gate's page words it, with the sweep's part of the commands.fidelity row of config-keys.toml.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (gate-sweep)"
+ },
+ {
+  "id": "WB-wave-checks-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G2 and S1, through the unit close-out (wave 6): no unit of the order builds a reader of [[component]] commands for a gate. Until one does, a component that sets one of the three command keys fails its wave check with a line that names the component commands (the unit's T7); when component commands are built, the wave gate's command rows read them and that refusal goes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-wave-checks-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2, not cut yet; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it): the job layer's reaper removes a .worktrees/_tmp-* tree and the files under .factory/local/tmp/<key>.* whose recorded job no longer exists, or jobs-rest says why that is the status sweep's (S2c).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (jobs-rest)"
+ },
+ {
+  "id": "WB-wave-checks-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, through the unit close-out (wave 6): the open list of the report grammar G-R. Reports in another interchange form (cargo-mutants, mutmut, PIT), keys with backslashes and absolute keys under another tree are refused by the reader with a line that says so; each form joins the grammar or keeps the refusal by the finding that asks for it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-wave-checks-6",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's fix of WR-wave-checks-9, which replaced this entry: tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons pins the three rows' own reasons and leaves 'not built yet' to flags. Sanctioned by the orchestrating session before the seal: the hunk line 'wave-checks  hunk next/tests/unit/test_gate_wave_cli.py' stands in rewrite/plans/widen/wave-2/paths.txt with its reason.",
+  "where": "next/tests/unit/test_gate_wave_cli.py; rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WB-wave-checks-7",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's fix of WR-wave-checks-1, which replaced this entry and was confirmed: treejob._plan_of records the cwd it builds for every command (the detached tree for a command that runs in its own tree, the integration tree for a shared one) and _judge_all stamps each Ran with it, so a report whose file keys are absolute under the tree the command ran in is read (U7, through TJ.run_checks and through bin/vsdd gate wave).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py"
+ }
+]

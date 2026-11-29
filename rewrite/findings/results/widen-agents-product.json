@@ -1,0 +1,260 @@
+{
+ "logs": [
+  "Review of agents-product: Not done yet: one major on the path of ordinary use (WR-agents-product-1) earns another fix round. The checks reproduce the builder's numbers exactly. The working tree is identical to the mark ecf1bbfc, and that is the tree I judged. The unit changed 20 files. 18 are its lines in wave-2/paths.txt. The other 2 are the builder's two records under rewrite/findings (outcomes/widen-agents-product.json and sources/extra-widen-agents-product.json); plan section 6 directs those, so neither is a finding. No path into /Users/jmagady/dev2/vsdd-factory appears in the diff, and git ignores nothing the tests read except next/.venv.\n\nResults of the checks: build --check: all generated copies are current. check.py static: 30/30 checks passed, gen_reference skipped (D2 not built), static passed. node: 132 tests, 132 pass, 0 fail. spec_lint: 0 problems. ruff (F821,F822 and the default set) over L, X and XS: all checks passed. The pytest line, run as given and so including tests/cross even though the task's text says to leave it out: 1 failed, 675 passed, 11 skipped, 1 xfailed in 449.89s. The one failure is tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents ('15 agent files'). It fails again when run alone, and the launch notes name it as foreign. No target of the line was dropped. Under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space, the unit's tests (plus AF and RL) give 169 passed, 1 skipped. No 'FAIL cache-folder' line appeared.\n\nRows of 1.4, run through the real launcher and the in-process gate hook with the whole registry:\n- W1, W2, W3, W5 and W6 hold.\n- W4 holds for bare and single-quoted forms. Every double-quoted argument is refused with gate-guard/tool_only, including a path holding no space, and P3's 'a path with a space quoted' leads agents to that form (WR-1, major, on the path).\n- R2, R3 and R4 hold.\n- R1 holds for grants but not for reveals: a method span that reveals holdout to a denied owner fails no test (WR-3).\n\nBreaks, applied in a clone of the mark (made as ORCHESTRATION section 3 gives it) and run with the worktree's .venv python:\n- All twelve of the plan's breaks are caught (L1 to L8, RL, XS, X1/X2, X3), and so is the break for P3BLD-24's built part.\n- Four of my own breaks pass the whole tests/lint suite (509 passed): two that change P2's words and two that change P4's. PLANNER_TEXT['P2'] and ['P4'] are held verbatim by none of the eleven methods (WR-2).\n- The break that cites a missing asset is caught by the lint package's citation check, so it is not a finding.\n\nDepartures:\n- Right: score-ideas' rewording under agents-support's lint (though the new form is a double negative, WR-5); L5 judging only owners that have a shell; the per-method summary labels.\n- Not right as given: pinning P2 by fragment, because the stated reason justifies leaving out design-system and design-variants, not fragment pinning. Also not reported: the unreported seventh key P3_CLOSE, and P4 being unchecked.\n\nInterfaces: 10 of 11 as promised; PLANNER_TEXT differs. Outcomes: P3BLD-24 is left-for-builder and is confirmed. The built part fails on its break, and the remainder is owned, but item 4 of the remainder is now settled by T5 and A2a (WR-11). Findings are written to rewrite/findings/sources/extra-widen-agents-product-review.json, which parses as an array: 3 majors and 9 minors.. 12 findings, 3 blocker or major.",
+  "Round 1 for agents-product: 9 of 12 fixes confirmed, 5 still open.",
+  "Round 2 for agents-product: 4 of 5 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-agents-product",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/agents-product",
+  "base": "650a078691049634f4808a6f7e3dbba74d02497c",
+  "marks": {
+   "built": "ecf1bbfc637de1b55fe03d8688c59f186aacc317",
+   "fix-1": "831c295d2ebc0358a07c823c7a09a0a802281da6",
+   "fix-2": "cfd404689f1c73f68a718d97a414957c20a9cd17"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-agents-product.json",
+    "widen-agents-product-fix.json",
+    "widen-agents-product-confirm.json",
+    "widen-agents-product-fix-2.json",
+    "widen-agents-product-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-agents-product.json",
+    "rewrite/findings/sources/extra-widen-agents-product-review.json",
+    "rewrite/findings/sources/extra-widen-agents-product-fix.json",
+    "rewrite/findings/sources/extra-widen-agents-product-confirm.json"
+   ]
+  },
+  "build": {
+   "summary": "Built package A2a on the worktree at 650a0786: agents product-owner and ux-designer (stamped by tools/build.py), their eleven method files carrying the shared planner text, the unit lint test_agents_product_files.py with PLANNER_TEXT as its one code home, and the two cross tests X (walls-read) and XS (score-data). Edited the two spec files' \"Returns in data\" hunks. Recorded P3BLD-24's A2a part as built (left-for-builder for the remainder) and six new minor findings. All twelve plan breaks were applied in scratch copies and caught by their named tests. Final checks: build --check clean; check.py static passed; pytest line 675 passed, 11 skipped, 1 xfailed and the one launch-note failure test_allowed_tools_cover_story_agents (foreign, seam's second round); node suites 132/132; spec_lint 0 problems. Mark recorded. Mark printed: ecf1bbfc637de1b55fe03d8688c59f186aacc317 (work itself is uncommitted, as staged).",
+   "mark": "ecf1bbfc637de1b55fe03d8688c59f186aacc317",
+   "files_changed": 20,
+   "tests": [
+    {
+     "test": "L1 test_frame (TestFrame::test_frame, word/subcommand, loudness)",
+     "state": "passed"
+    },
+    {
+     "test": "L2 test_closing_line (TestClosingLine, both agents + loudness)",
+     "state": "passed"
+    },
+    {
+     "test": "L3 test_planner_text (TestPlannerText: P1, P2, P3, P5, P6, no-background-sentence, 120-line flag methods)",
+     "state": "passed"
+    },
+    {
+     "test": "L4 test_data_fields (TestDataFields: fix-data, intake-data, score-data+role lines, recommended, stop sentence, architect directory)",
+     "state": "passed"
+    },
+    {
+     "test": "L5 test_grants (TestGrants::test_by_hand, test_every_span_is_granted_to_its_owners)",
+     "state": "passed"
+    },
+    {
+     "test": "L6 test_cited_paths (TestCitedPaths: registry cells, disk, design-system assets)",
+     "state": "passed"
+    },
+    {
+     "test": "L7 test_frontmatter_words (TestFrontmatterWords: registry-tied words, off-registry value named)",
+     "state": "passed"
+    },
+    {
+     "test": "L8 test_commands (TestCommands: path exit 1/exists false then true, validate dangling_reference then 0, P2/P3 words)",
+     "state": "passed"
+    },
+    {
+     "test": "RL TestLiveTree::test_plugin_tree_is_clean over both agents",
+     "state": "passed"
+    },
+    {
+     "test": "X1/X2 tests/cross/test_walls_read__agents_product.py::test_calls_pass (+ loud rows test)",
+     "state": "passed"
+    },
+    {
+     "test": "X3 tests/cross/test_walls_read__agents_product.py::test_controls_block",
+     "state": "passed"
+    },
+    {
+     "test": "XS tests/cross/test_schemas__agents_product.py (required fields, value a number)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents",
+     "state": "failed (known foreign cause: counts agent files, 15 on tree vs 10 expected; seam's second round is changing it; not edited per launch notes)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "L1: dropped '## Do not' from a scratch-copy brief.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestFrame::test_frame"
+    },
+    {
+     "applied": "L2: deleted the builders' closing line from ux-designer.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestClosingLine::test_closing_line"
+    },
+    {
+     "applied": "L3: added the background re-run sentence to requirements.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestPlannerText::test_no_background_rerun_sentence"
+    },
+    {
+     "applied": "L4: deleted `covers` from intake.md's Result",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestDataFields::test_intake_data"
+    },
+    {
+     "applied": "L5: wrote the span `vsdd -C <project dir> new <kind>` into requirements.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestGrants::test_every_span_is_granted_to_its_owners"
+    },
+    {
+     "applied": "L6: cited templates/contracts.md (no such file) in requirements.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestCitedPaths::test_cited_templates"
+    },
+    {
+     "applied": "L7: wrote origin: recover (off-registry value) in requirements.md",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestFrontmatterWords::test_words_against_the_registry"
+    },
+    {
+     "applied": "L8: renamed validate to check in holdout-scenarios.md's Finish",
+     "test_that_failed": "tests/lint/test_agents_product_files.py::TestCommands::test_p2_and_p3_hold_those_words"
+    },
+    {
+     "applied": "RL: model: sonnet in product-owner.md",
+     "test_that_failed": "tests/lint/test_roster_lint.py::TestLiveTree::test_plugin_tree_is_clean"
+    },
+    {
+     "applied": "X1/X2: dropped \"path\" from [callers].read in walls.toml",
+     "test_that_failed": "tests/cross/test_walls_read__agents_product.py::test_calls_pass"
+    },
+    {
+     "applied": "X3: dropped holdout from the ux-designer's read_deny in walls.toml",
+     "test_that_failed": "tests/cross/test_walls_read__agents_product.py::test_controls_block"
+    },
+    {
+     "applied": "XS: renamed evidence to basis in score-ideas.md",
+     "test_that_failed": "tests/cross/test_schemas__agents_product.py::test_result_names_every_required_field"
+    }
+   ],
+   "spec_readback": "rewrite/spec/agents/product-owner.md now reads \"Returns in `data`: the fields of the step's schema (`resolutions`, `covers`, `scores`); the other role fields are labelled lines of `summary`. It holds no `author` group: a new identifier is one above the highest `vsdd list` shows. `requirements` states each capability's criticality in `prd.md`; the architect carries it to the module map. A scenario seed an ingest writes is a holdout scenario with `must_pass: false`.\" rewrite/spec/agents/ux-designer.md now reads \"Returns in `data`: `resolutions` when fixing ([[schema:fix-data]]); `recommended` for variants; the rest of the role fields are labelled lines of `summary`. A variant is a section of its screen's file. The design system starts as a copy of `<plugin>/assets/design-system/`.\" Searches over rewrite/spec/: `ids_added` gives no hits anywhere; \"Returns in `data`\" appears in my two files in the new words and unchanged in the other agents' files, which are other units' hunks.",
+   "check_output": "build.py --check: \"build --check: all generated copies are current\". check.py static (final): \"check: static passed\" with \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\". pytest line (final): \"1 failed, 675 passed, 11 skipped, 1 xfailed in 356.02s (0:05:56)\" and \"FAILED tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents\" \u2014 that one test is the known failure the launch notes name, being changed by the seam's second round; it is unedited. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 132, pass 132, fail 0\". spec_lint.py: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow / 0 problem(s)\". ruff over L, X, XS: \"All checks passed!\". JSON-array check of the two findings files: passed. unit.sh mark: \"ecf1bbfc637de1b55fe03d8688c59f186aacc317\". First full run of the line (before the final one) additionally failed four lint tests that were mid-edit states of my own files, all green on re-run; none was a load failure.",
+   "tests_passed": 675,
+   "tests_failed": 1,
+   "findings_fixed": 1,
+   "findings_left": [
+    "P3BLD-24 remainder (A5, B4a, H7 and the orchestrating session: items 1 to 4 of the earlier outcome) \u2014 the A2a citation part is built and recorded left-for-builder in rewrite/findings/outcomes/widen-agents-product.json"
+   ],
+   "new_findings": 6,
+   "departures_from_plan": [
+    "score-ideas.md's Do-not bullet 'Write anything: this method writes no file.' was reworded to 'Write no file: the step's result is the scores themselves.': agents-support's shipped lint (TestPinnedSentences::test_no_do_not_bullet_is_a_negated_sentence, a whole-tree check over every method file) reads the first form as a double negative. A deviation my unit's file had to take under another unit's shipped check.",
+    "L5's span judging skips owners without Bash (the plan's text implies all owners): only product-owner, architect and ux-designer have shells, so only they can be judged by decide_tool_call; the loader-side judgement for reviewer co-owners is vacuous and was left to their own units.",
+    "P2's full paragraph is pinned by fragment in L3 rather than one joined string, because the design-system method legitimately applies P3/P5/P6 without P2 (it copies the starter instead of starting from a skeleton), so P2_METHODS excludes design-system and design-variants.",
+    "The eleven files carry each method's own summary labels (Added:, Changed:, Retired:, Requests:, Scenarios:, Covers:, Uncertain:) rather than one identical P4 label set, since 3.4 gives different role facts per method."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/agents/product-owner.md",
+    "rewrite/spec/agents/ux-designer.md"
+   ],
+   "deferred": [
+    "Moving assets/design-system/ ownership to A2a: rejected per plan D-series; ORDER.md gives P/assets/ to export (export owns it)",
+    "Flag-duty fulfilment of requirements/spec-delta/recover-contracts: taken by unit flags-duties (wave 6); within the 120-line bound here",
+    "Typed homes for `recommended` and the role facts: schemas' C1 (score-data ships; recommended stays agreement-typed)",
+    "toy-build.js method rename evaluate -> holdout-eval: the fence's owner (SE), before the roster completes",
+    "Other agents' methods listing intake/score-ideas (agents-architect, agents-reviewers) and their lints reading PLANNER_TEXT: those units, cut after this one"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_walls_read__agents_product.py",
+    "next/tests/cross/test_schemas__agents_product.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done yet: one major on the path of ordinary use (WR-agents-product-1) earns another fix round. The checks reproduce the builder's numbers exactly. The working tree is identical to the mark ecf1bbfc, and that is the tree I judged. The unit changed 20 files. 18 are its lines in wave-2/paths.txt. The other 2 are the builder's two records under rewrite/findings (outcomes/widen-agents-product.json and sources/extra-widen-agents-product.json); plan section 6 directs those, so neither is a finding. No path into /Users/jmagady/dev2/vsdd-factory appears in the diff, and git ignores nothing the tests read except next/.venv.\n\nResults of the checks: build --check: all generated copies are current. check.py static: 30/30 checks passed, gen_reference skipped (D2 not built), static passed. node: 132 tests, 132 pass, 0 fail. spec_lint: 0 problems. ruff (F821,F822 and the default set) over L, X and XS: all checks passed. The pytest line, run as given and so including tests/cross even though the task's text says to leave it out: 1 failed, 675 passed, 11 skipped, 1 xfailed in 449.89s. The one failure is tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents ('15 agent files'). It fails again when run alone, and the launch notes name it as foreign. No target of the line was dropped. Under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space, the unit's tests (plus AF and RL) give 169 passed, 1 skipped. No 'FAIL cache-folder' line appeared.\n\nRows of 1.4, run through the real launcher and the in-process gate hook with the whole registry:\n- W1, W2, W3, W5 and W6 hold.\n- W4 holds for bare and single-quoted forms. Every double-quoted argument is refused with gate-guard/tool_only, including a path holding no space, and P3's 'a path with a space quoted' leads agents to that form (WR-1, major, on the path).\n- R2, R3 and R4 hold.\n- R1 holds for grants but not for reveals: a method span that reveals holdout to a denied owner fails no test (WR-3).\n\nBreaks, applied in a clone of the mark (made as ORCHESTRATION section 3 gives it) and run with the worktree's .venv python:\n- All twelve of the plan's breaks are caught (L1 to L8, RL, XS, X1/X2, X3), and so is the break for P3BLD-24's built part.\n- Four of my own breaks pass the whole tests/lint suite (509 passed): two that change P2's words and two that change P4's. PLANNER_TEXT['P2'] and ['P4'] are held verbatim by none of the eleven methods (WR-2).\n- The break that cites a missing asset is caught by the lint package's citation check, so it is not a finding.\n\nDepartures:\n- Right: score-ideas' rewording under agents-support's lint (though the new form is a double negative, WR-5); L5 judging only owners that have a shell; the per-method summary labels.\n- Not right as given: pinning P2 by fragment, because the stated reason justifies leaving out design-system and design-variants, not fragment pinning. Also not reported: the unreported seventh key P3_CLOSE, and P4 being unchecked.\n\nInterfaces: 10 of 11 as promised; PLANNER_TEXT differs. Outcomes: P3BLD-24 is left-for-builder and is confirmed. The built part fails on its break, and the remainder is owned, but item 4 of the remainder is now settled by T5 and A2a (WR-11). Findings are written to rewrite/findings/sources/extra-widen-agents-product-review.json, which parses as an array: 3 majors and 9 minors.",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed'. Pytest line, run as given (tests/cross included): '1 failed, 675 passed, 11 skipped, 1 xfailed in 449.89s'. The failure is FAILED tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents ('AssertionError: 15 agent files'); it fails again alone ('1 failed in 0.21s') and is the foreign test the launch notes name. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 132, pass 132, fail 0'. spec_lint.py: '0 problem(s)'. ruff --select F821,F822 and default ruff over L, X and XS: 'All checks passed!'. Environment rerun (git config off, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space) of L, X, XS, RL and AF: '169 passed, 1 skipped'. Break runs in a clone of the mark: all 12 plan breaks and the P3BLD-24 break fail their named tests. The R-P2-drift, R-P4-drift and R-R1-reveal breaks pass all of tests/lint ('509 passed, 2 skipped, 1 xfailed').",
+   "interfaces_checked": 11,
+   "interfaces_as_promised": 10,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 12,
+   "blockers": 0,
+   "majors": 3
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All twelve review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/agents-product (unit agents-product, worktree branch). (1) P1/P3 and PLANNER_TEXT now say \"a path with a space in single quotes; a double-quoted argument is refused\" in all eleven Inputs and ten Finishes; L5 fills every span with a spaced single-quoted project directory (granted via decide_tool_call AND the caller grammar) and pins the double-quoted fill to the grammar refusal the hook answers with gate-guard/tool_only (measured exit 10 vs 0 through the whole registry). (2) PLANNER_TEXT split at the method-insertion points (P2a/P2b, P4a/P4_NOCLOSE/P4_DATA_OPEN/P4_DATA_CLOSE/P4_SUMMARY, P1_NO_SHELL); every entry asserted verbatim in every method of its set, with a loudness test mutating two P2 and two P4 words; spec-delta restored to \"The file goes at the `path`\"; the PLANNER_TEXT key set (interface consumed by agents-architect) grew from six keys to thirteen, recorded in the module docstring and the outcomes file. (3) X4 runs every vsdd/gate span of the eleven through run_hook with the whole registry as each shell owner, exit 0 (catches the ux-spec coverage-reveal break). (4) Item ids take one above the highest heading of their prefix Grep finds; spec hunk carries the carve-out; L8 pins list-capability exit 2 and path kind=''/path=''. (5) score-ideas Do-not bullet in the positive. (6) spec-delta gains origin: new; intake names the architect's six skeletons and the fixed-name places; FRONTMATTER_WORDS extended; L6 reads .toml skeletons. (7) One predicate per check with loud and live callers, non-empty required lists, 120/121-line fixtures, TestCommands on tmp_path with stdin=DEVNULL, plan-7 name mapping recorded. (8) L4 types the five score-data names; X and XS skip naming walls-read P12 / schemas P26 when their provider is absent. (9) X1 and L5 use --only product; ux-designer template Read, ux-designer Glob of assets/design-system and product-owner asset Read rows added. (10) design-system gains \"When none exists: copy ... a file already there is kept, never written over\" and \"When one exists: extend it in place, never forked\", pinned by L3. (11) The product-owner spec's Result-schema sentence names fix-data/intake-data/score-data correctly; P3BLD-24 item 4 recorded settled. (12) score-ideas step 3 and brief's P5 removed. Interface note: PLANNER_TEXT's key set changed (above) - agents-architect, not yet cut, reads it from tests/lint/test_agents_product_files.py and must use the new keys. Checks, each as one Bash call: build.py --check clean (\"all generated copies are current\"); check.py static \"30/30 checks passed\"; the pytest line in one process = 681 passed, 11 skipped, 1 xfailed, 1 failed (tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents, the known fenced agent-file counter: 15 agent files vs 10 on my tree, owned by the seam's second round - reported by name, not edited); node suites 132/132; spec_lint.py \"0 problem(s)\". No load-failure repeat was needed. Four foreign defects recorded in rewrite/findings/sources/extra-widen-agents-product-fix.json (all non-blocking): the tool_only fix line not naming the quote (gate_guard.py, H6), the missing product-owner corpus rows for the quoted forms (ordinary-commands.toml, H6), the missing public shipped_lint.inline_spans alias (shipped_lint.py, B6), and the agents-support double-negative check missing the \"- Write no file\" spelling (test_agents_support_files.py, B6). Outcomes in rewrite/findings/outcomes/widen-agents-product-fix.json (13 objects, incl. the P3BLD-24 update); both JSONs parse as arrays. Scratch directories removed by their exact mktemp paths.",
+     "mark": "831c295d2ebc0358a07c823c7a09a0a802281da6",
+     "tests_passed": 681,
+     "tests_failed": 1,
+     "checks": "build.py --check: \"all generated copies are current\"; check.py static: \"30/30 checks passed\" (\"check: static passed\"); pytest line in one process: 681 passed, 11 skipped, 1 xfailed, 1 failed - tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents, the known fenced agent-file counter (15 agent files on my tree vs 10; owned by the seam's second round, not edited, as directed); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 passed of 132; spec_lint.py: \"0 problem(s)\". Both record JSONs parse as arrays. Mark printed: 831c295d2ebc0358a07c823c7a09a0a802281da6.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-product-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+       "package": "H6",
+       "blocking": false
+      },
+      {
+       "id": "WR-agents-product-F1-2",
+       "file": "next/tests/hooks/cases/ordinary-commands.toml",
+       "package": "H6",
+       "blocking": false
+      },
+      {
+       "id": "WR-agents-product-F1-3",
+       "file": "next/tests/lint/shipped_lint.py",
+       "package": "B6",
+       "blocking": false
+      },
+      {
+       "id": "WR-agents-product-F1-4",
+       "file": "next/tests/lint/test_agents_support_files.py",
+       "package": "B6",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the unit's last mark. The worktree is HEAD 650a0786 plus uncommitted files, and every file in it is byte-identical to refs/widen/agents-product/last (831c295d), so the tree has not changed since the mark.\n\nChecks, run as given:\n- tools/build.py --check: \"all generated copies are current\", exit 0.\n- tools/check.py static: 30/30 passed (gen_reference skipped, D2 not built), \"check: static passed\".\n- spec_lint.py: 0 problems.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail.\n- ruff --select F821,F822 and the default rule set over test_agents_product_files.py and the two cross files: \"All checks passed!\".\n- The pytest line, in one process: 1 failed, 681 passed, 11 skipped, 1 xfailed in 5:24.\n  - The one failure is the known one, tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents (\"15 agent files\", 10 expected). It is not edited and not a finding.\n  - No \"FAIL cache-folder\" was printed.\n  - None of the 11 skips is this unit's.\n  - The task's command includes tests/cross although another sentence says to leave it out; I ran it as given. Every target of the line exists.\n- The unit's own three files, run apart: 38 passed, 0 skipped. That includes X4 test_method_spans_pass and the XS schema tests, since both providers are on the tree.\n\nBreaks, each in a clone of the mark made as ORCHESTRATION.md section 3 gives it, run with next/.venv/bin/python -B -m pytest from the clone's next/. The baseline was 32 passed. These fail as they should:\n- WR-1: the quote words reverted in ux-spec's Finish, brief's Inputs and score-ideas' Inputs each fail test_planner_text_verbatim.\n- WR-2: spec-delta 'A new contract goes at the `path`', a P4 word in ux-spec and a P4_DATA_CLOSE word in intake each fail it.\n- WR-3: a `coverage --include-walled` span added to ux-spec fails X4 as ux-designer with read-walls/reveal_denied, while all of L passes. A `new <kind>` span fails both L5 and X4.\n- WR-4: reverting the item clause in domain-spec fails test_planner_text_verbatim.\n- WR-6: removing `origin: new` from spec-delta fails test_words_against_the_registry; citing templates/module-maps.toml fails test_cited_templates.\n- WR-7: a blind closing-line checker, a bound off by one and a blind enum check each fail their loudness test.\n- WR-8: XS skips with \"schemas P26: ...\" when the schema file is moved away; X skips with \"walls-read P12: ...\" when the read-walls row is filtered out; renaming `evidence` in score-ideas fails XS.\n- WR-10: each of the three clauses removed fails test_design_system_conditions.\n\nThese pass when they should fail:\n- PLANNER_TEXT['P6'] drifted: 32 passed. P6 occurs verbatim in 0 methods.\n- 'Use paths as given.' dropped from score-ideas: 77 passed.\n- intake's architect skeleton list removed, or its fixed-name sentence removed: 77 passed each.\n- score-ideas' resolutions step put back: 79 passed. brief's P5 put back: 77 passed.\n- 'You commit nothing: the tool commits state.' deleted from requirements.md: 161 passed across L, AF and the three agent lints. The old test_p3_finish asserted it before the fix.\n- WR-5's double negative put back: 136 passed. That check is B6's, recorded by the fixer as F1-4.\n\nMeasured through run_hook with the whole registry, on a project whose path holds a space:\n- Double-quoted `vsdd -C \"<P>\" validate ...` (product-owner) and `path SCR-001 --json` (ux-designer) exit 10 with gate-guard/tool_only; the single-quoted forms exit 0.\n- ux-designer `coverage --include-walled` exits 10 with read-walls/reveal_denied.\n- Architect Write of .factory/specs/architecture/architecture-overview.md exits 0. `vsdd validate` of that file then exits 1 with unknown_artifact_path; the registry's path is .factory/specs/architecture/overview.md. This is the new finding C1-1.\n\nRows of 1.4 run again:\n- By hand through bin/vsdd with a spaced path: path --json of a new id exits 1 with exists false; path of an existing id exits 0 and prints the path; validate with absent references exits 1; `list capability --json` exits 2.\n- L1 to L8 and X1 to X4 pass, so W1 to W6 and R1 to R4 hold.\n\nFiles and interfaces:\n- Every file the fixer changed is inside the unit's lines of wave-2/paths.txt.\n- One departure to pass on to agents-architect: the PLANNER_TEXT keys are no longer P1 to P6. They are P1, P1_NO_SHELL, P2a, P2b, P3, P3_CLOSE, P4a, P4_NOCLOSE, P4_DATA_OPEN, P4_DATA_CLOSE, P4_SUMMARY, P5 and P6. The fixer reported this, and it is what the reviewer proposed.\n- WR-11's spec sentence reads back correctly. P3BLD-24 item 4 is recorded as settled in widen-agents-product-fix.json.\n- I met no new foreign defect beyond the fixer's F1-1 to F1-4 (H6, B6).\n\nWritten:\n- rewrite/findings/outcomes/widen-agents-product-confirm.json (WR-2, WR-6, WR-12)\n- rewrite/findings/sources/extra-widen-agents-product-confirm.json (C1-1, C1-2)\n\nBoth parse as arrays. Every scratch directory I made has been removed.",
+     "checked": 12,
+     "confirmed": 9,
+     "still_open": 5
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All five findings fixed in the agents-product worktree, each with a test that fails without the fix. WR-2: PLANNER_TEXT's P6 is one key a sentence (P6a/P6b/P6c) asserted verbatim in every Do-not via P6_KEYS, replacing the retyped P6_FRAGMENTS (a drifted P6b now names 11 problems); P1 split into P1a ('Use paths as given.' + id clause) and P1b (blocked sentence) around P1_NO_SHELL, so score-ideas' head is checked; docstring records the full key set. WR-6: intake's Steps must cite the registry template cell (read from artifacts.toml) of the six architect kinds, and the fixed-name sentence is pinned. WR-12: planner_problems gained the negative half - P5 verbatim and any `resolutions` entry are named in brief and score-ideas, with a loudness test that restores both. C1-1: intake now says `overview.md` under the architecture directory, and the new fixed_name_problems predicate holds every '<file>` under the <stage> directory' to a placeholder-free registry glob under that stage, covered by a walls-row write class of a method owner (walls.toml through classes.toml); the break (`architecture-overview.md` back) is named. C1-2: new key P3_END ('You commit nothing: the tool commits state.') asserted in the ten Finishes, break performed on requirements.md. INTERFACE CHANGE (for agents-architect, whose plan reads PLANNER_TEXT by path): keys P1 and P6 are gone, split into P1a/P1b and P6a/P6b/P6c, and P3_END is new; the key set is recorded in the lint file's module docstring. Every finding's break was exercised and caught (proved by running the predicate under each mutation). Foreign defects: none - extra-widen-agents-product-fix-2.json is an empty array. The pytest line's single failure is the known tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents (counts files of agents/; owned by the seam's second round; not touched, as directed). Scratch directory removed by its exact mktemp path.",
+     "mark": "cfd404689f1c73f68a718d97a414957c20a9cd17",
+     "tests_passed": 688,
+     "tests_failed": 1,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: 30/30 checks passed (1 SKIP: gen_reference not built, package D2). Pytest line, one process (tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/cross tests/lint): 1 failed, 688 passed, 11 skipped, 1 xfailed in 458s - the one failure is the known tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents (counts the files of agents/; the seam's second round is changing it; not edited, per the task). Node suites: 132 pass, 0 fail (tests/workflows + tests/conformance). rewrite/tools/spec_lint.py: 0 problem(s). Unit lint file alone before and after: 32 and 39 passed. Outcomes file rewrite/findings/outcomes/widen-agents-product-fix-2.json and rewrite/findings/sources/extra-widen-agents-product-fix-2.json (empty array) parse as arrays. Mark: cfd404689f1c73f68a718d97a414957c20a9cd17.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the mark refs/widen/agents-product/last = cfd40468. The worktree's 27 files changed against 650a0786 are byte-equal to the mark's (checked with cmp), so the tree has not changed since its last mark.\n\nChecks, each run as one Bash call:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: 30/30 checks passed (SKIP gen_reference, D2 not built), exit 0.\n- ruff --select F821,F822 and default ruff over the unit's three Python files: \"All checks passed!\" both times.\n- pytest line, as given, one process: 1 failed, 688 passed, 11 skipped, 1 xfailed in 306 s. No \"FAIL cache-folder\". The one failure is the known one: tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents (\"15 agent files\", 15 == 10; it counts agents/, and the fix-story-methods seam's second round is changing it). It is fenced and not this unit's; no finding filed, as the notes direct.\n- node --test workflows + conformance: 132 pass, 0 fail.\n- spec_lint: 0 problems.\n- No target was dropped: every file of the line exists.\n\nContradiction in the task: it lists tests/cross in the pytest line and also says tests/cross stays out. I ran the line as given. Re-run alone with -rs, tests/cross gave 87 passed, 9 skipped. This unit's two cross tests ran and passed. The skips name other units not on the stack: verdicts-rest, baseline, importer, spike-bounds and review show.\n\nbuild.py (the sixth command) was not run, because no source changed.\n\nBreak copy: ORCHESTRATION.md section 3 as the task gives it. A clone of the mark ran 39 passed with no break. Breaks were made in the clone only and restored by saved copies:\n- WR-2: PLANNER_TEXT['P6b'] -> 'Delete an artifact.' fails test_planner_text_verbatim. Deleting 'Use paths as given. ' from score-ideas.md fails it and test_p1_head_and_p6_entry_drifts_are_named.\n- WR-6: deleting intake's architect skeleton list fails test_intake_cites_the_architects_skeletons. Deleting the fixed-name sentence fails test_intake_states_both_fixed_places and test_a_wrong_fixed_name_is_named.\n- WR-12: restoring score-ideas' step 3, or P5 as brief's step 3, fails test_planner_text_verbatim and test_p5_and_resolutions_stay_out_of_brief_and_score_ideas.\n- C1-2: deleting ' You commit nothing: the tool commits state.' from requirements.md fails test_planner_text_verbatim and test_the_commit_sentence_ends_the_ten_finishes.\n- C1-1: writing `architecture-overview.md` back fails test_fixed_name_files_sit_where_the_registry_says and test_intake_states_both_fixed_places.\n- C1-1, owner clause: `if False and not any(` in fixed_name_problems leaves 39 passed.\n\nConfirmed: WR-2, WR-6, WR-12, C1-2. The module map's missing fixed place is also what is left of WR-6's original part 2 (\"where its fixed-name files go\"); it is carried under C1-1 as one class, not counted twice.\n\nDeparture reported by the fixer, and right: PLANNER_TEXT's keys are now P1a, P1_NO_SHELL, P1b, P2a, P2b, P3, P3_END, P3_CLOSE, P4a, P4_NOCLOSE, P4_DATA_OPEN, P4_DATA_CLOSE, P4_SUMMARY, P5, P6a, P6b and P6c, not plan 3.3's \"keys P1 to P6\". The split was asked for by the findings. Pass it to agents-architect: its L4 reads \"P1 to P6 as PT.PLANNER_TEXT holds them\", so its plan needs the new key set. No other importer reads the removed keys; the walls-read cross test imports only METHODS and method_spans.\n\nRows of 1.4: W2 and W3 run through the shipped launcher on a scratch project. path of a new id gave exit 1 with exists false; validate gave dangling_reference; path of the written id printed the path alone, exit 0. W1 and W4 to W6 and R1 to R4 pass in the line (L1 to L8, X1 to X3).\n\nNo spec sentence went stale. No __pycache__ under next/plugins; nothing stray in git status --ignored.\n\nFiles written: rewrite/findings/outcomes/widen-agents-product-confirm-2.json (one entry, C1-1; it parses as an array). No sources file: there are no new ids.\n\nThe three mktemp -d directories I made (logs, clone, project) were each removed by their exact path.",
+     "checked": 5,
+     "confirmed": 4,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-agents-product-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/methods/intake.md; next/plugins/vsdd-factory/methods/requirements.md; next/tests/lint/test_agents_product_files.py",
+    "problem": "Class not closed. The example is fixed: intake now says '`overview.md` under the architecture directory', and writing `architecture-overview.md` back fails two tests. But the fix types two places by hand, and fixed_name_problems judges only the places a method states, by file name and stage.\n(1) module-map: intake cites `templates/module-map.toml` for the architect and states no place. The registry's place is .factory/specs/architecture/modules.toml, and no command gives it: `vsdd path module-map --json` prints kind and path empty, and `vsdd list module-map --json` prints rows []. Measured on a story-ready project with a space in its path: the architect's Write of .factory/specs/architecture/module-map.toml passes the whole registry (hook exit 0), then `vsdd validate` exits 1 with unknown_artifact_path. modules.toml validates.\n(2) supplement: intake and requirements (steps 2 and 3) cite `templates/supplement.md` and state no place. The registry's places are supplements/nfr.md, supplements/errors.md and supplements/interfaces.md under the product directory. The PO's Write of .factory/specs/product/supplement.md passes the hook (exit 0), then validate exits 1 with unknown_artifact_path.\n(3) The check passes a wrong place. It compares only the glob's last part and stage, and drops the comma alternates. Adding '`nfr.md` under the product directory' to intake gives fixed_name_problems [], yet .factory/specs/product/nfr.md is unknown_artifact_path.\n(4) The owner clause has no test that fails without it: `if False and not any(` leaves the unit lint at 39 passed.\nOn the path of ordinary use: plan 5.1 says 'none guesses a path', and the shipped intake.md leads the architect to the module map's skeleton with no place. The plan's 1.4 has no row for the architect's intake or for writing supplements, which is a gap in the plan.",
+    "proposed_fix": "Change of approach: derive the required places from artifacts.toml instead of checking the places a method happens to state.\n- For each P2 method and intake, take every kind whose `templates/<cell>` it cites and whose glob has no placeholder.\n- Every file of that glob is required, comma alternates in the first alternate's directory, each as its path relative to the stage directory.\n- The method states each as '`<rel>` under the <stage> directory'; FIXED_NAME_SPAN allows '/'.\n- A differential test asserts, per method, that the stated set equals the required set, comparing the full directory.\n- The owner clause gets a loudness test.\nText changes:\n- intake step 2: '`prd.md`, `supplements/nfr.md`, `supplements/errors.md` and `supplements/interfaces.md` under the product directory, `overview.md` and `modules.toml` under the architecture directory'.\n- requirements: the same for prd and the supplements.\n- ux-spec: '`overview.md` under the ux directory'.\nBreaks, each of which must fail:\n- drop `modules.toml` from intake;\n- write '`nfr.md` under the product directory';\n- place '`prd.md` under the product directory' in design-system.md.",
+    "packages": [
+     "A2a"
+    ]
+   }
+  ]
+ }
+}

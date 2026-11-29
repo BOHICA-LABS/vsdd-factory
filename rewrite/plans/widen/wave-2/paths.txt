@@ -586,6 +586,19 @@ artifacts-rule  hunk next/tests/hooks/test_hook_core_ctx.py
 artifacts-rule  hunk next/tests/hooks/test_walls_read_registry.py
 artifacts-rule  hunk rewrite/spec/tables/rules.toml
 
+# The round on the trunk after the landing of artifacts-rule (2026-11-29, the orchestrating session): four findings
+# of its confirmations and two tickets of its builder, none on the path of ordinary use (one rule over a new string's
+# quotes in the edit model; validate's lock check per path; deletions in changed_paths; the class names published once).
+fix-artifacts-rule  own  rewrite/findings/outcomes/fix-artifacts-rule*.json
+fix-artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/hooks/edits.py
+fix-artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py
+fix-artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/digests.py
+fix-artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+fix-artifacts-rule  hunk next/tests/unit/test_artifacts_rule_*.py
+fix-artifacts-rule  hunk next/tests/hooks/test_artifacts_rule_*.py
+fix-artifacts-rule  hunk rewrite/spec/rules/artifacts.md
+
 spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
 spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py
 spike-bounds  own  next/plugins/vsdd-factory/schemas/spike-admission.schema.json
@@ -602,6 +615,13 @@ spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
 spike-bounds  hunk next/tests/hooks/test_walls_read_*.py
 # Three entries, spike-bounds-*.
 spike-bounds  hunk next/tests/hooks/cases/ordinary-commands.toml
+# Added at its cut (2026-11-29), by its launch notes: search_root calls paths.physical_form (fix-walls-read-C1-3).
+spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+# The stand-in under sys.modules['vsdd.hooks.admissions'] gives way to one patched attribute of the real module.
+spike-bounds  hunk next/tests/unit/test_registers_spikes_limits.py
+spike-bounds  hunk next/tests/unit/test_registers_spikes_open.py
+# A third `where` for a spike worktree in the corpus loader, if that way of WB-agents-analysis-3 is taken.
+spike-bounds  hunk next/tests/hooks/test_ordinary_commands.py
 spike-bounds  hunk rewrite/spec/rules/spike-bounds.md
 spike-bounds  hunk rewrite/spec/records/spike-admission.md
 spike-bounds  hunk rewrite/spec/schemas/spike-admission.schema.json
@@ -612,6 +632,8 @@ rules-secrets  own  next/tests/hooks/test_rules_secrets_*.py
 rules-secrets  own  next/tests/hooks/cases/secrets.toml
 rules-secrets  own  next/tests/hooks/payloads/PreToolUse/rules-secrets-*.json
 rules-secrets  own  next/tests/cross/test_hook_core__rules_secrets*.py
+# Its fourth round (2026-11-29): the recorded help text of curl and wget, from which the tests take the options.
+rules-secrets  own  next/tests/hooks/fixtures/rules-secrets/*
 # The secrets row; the auto-allow row changed in place: WebFetch, WebSearch and the two MCP atoms.
 rules-secrets  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 # The rows web, loopback, loopback-browser; their cases flip from none to allow; test_ties.
@@ -740,6 +762,38 @@ wave-checks  hunk next/tests/unit/test_gate_wave_fix.py
 wave-checks  hunk next/tests/unit/test_gate_wave_tree.py
 # And, from gate-wave's second confirmation (WR-gate-wave-C2-2, in the unit's launch notes): the kill test with two lanes.
 wave-checks  hunk next/tests/unit/test_gate_wave_job.py
+# Sanctioned at its close (2026-11-29): the landed test's pinned dict follows the three rows this unit builds
+# (WR-wave-checks-9, which closes WB-wave-checks-6: 'not built yet' is left to flags).
+wave-checks  hunk next/tests/unit/test_gate_wave_cli.py
+# Its third round (2026-11-29): gate-plan's cross test meets the real reader of the module map for the first time
+# and writes the map at a place it typed (STACK-wave-checks-1).
+wave-checks  hunk next/tests/cross/test_wave_checks__gate_plan.py
+
+# The round on the trunk after the landing of wave-checks (2026-11-29, the orchestrating session): three findings of
+# its second confirmation, none on the path of ordinary use (a cross test that cannot tell the kind rule from the
+# method rule; one repro builder for the package; one fitting helper for two failure lines), and WB-wave-checks-1
+# (the meaning of commands.mutation and what the two methods say of the harness).
+fix-wave-checks  own  rewrite/findings/outcomes/fix-wave-checks*.json
+# widen-baseline-r3-C1-1 (2026-11-29): the reference the wave gate gives judge_tests where the base wrote no report.
+fix-wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-wave-checks  hunk next/tests/unit/test_gate_wave_job.py
+fix-wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py
+fix-wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py
+fix-wave-checks  hunk next/tests/unit/test_wave_checks_*.py
+fix-wave-checks  hunk next/tests/cross/test_config_set__wave_checks.py
+fix-wave-checks  hunk next/plugins/vsdd-factory/methods/mutation.md
+fix-wave-checks  hunk next/plugins/vsdd-factory/methods/clone-fidelity.md
+fix-wave-checks  hunk rewrite/spec/tables/config-keys.toml
+fix-wave-checks  hunk rewrite/spec/commands/gate-wave.md
+
+# A round on the trunk for two findings the unit agents-product raised about gate-guard (H6), which landed in wave 1
+# (2026-11-29, the orchestrating session): the tool_only fix line names the accepted quoting; two corpus rows.
+# The grammar itself is not changed by the round.
+fix-gate-guard  own  rewrite/findings/outcomes/fix-gate-guard*.json
+fix-gate-guard  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+fix-gate-guard  hunk next/tests/hooks/test_gate_guard_*.py
+fix-gate-guard  hunk next/tests/hooks/cases/gate-guard.toml
+fix-gate-guard  hunk next/tests/hooks/cases/ordinary-commands.toml
 
 # D/ is delivery-pr's this wave: added lines and keywords with today's default (ORDER.md 1).
 delivery-pr  own  next/plugins/vsdd-factory/py/vsdd/delivery/*

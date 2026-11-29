@@ -619,3 +619,11 @@ widen-lint-r3-2.json
 widen-lint-r3-confirm-2.json
 orchestrator-widen-lint.json
 orchestrator-widen-land-nine.json
+widen-spec-round-3.json
+widen-spec-round-3-confirm.json
+widen-artifacts-rule.json
+widen-artifacts-rule-fix.json
+widen-artifacts-rule-confirm.json
+widen-artifacts-rule-fix-2.json
+widen-artifacts-rule-confirm-2.json
+orchestrator-widen-artifacts-rule.json

@@ -19,7 +19,7 @@ workflow = "story"
 stage = "implement"
 agents = []
 methods = []
-note = "By story kind: tdd (implementer, feature), fix-findings (implementer, fix), port-translation (implementer, port), service-clone (implementer, facade), docs (technical-writer, docs), repo-setup, ci or toolchain (devops, chore), proofs, fuzzing, mutation, performance or clone-fidelity (verifier, harness); or the story's impl_method key"
+note = "By story kind: tdd (implementer, feature), fix-findings (implementer, fix), port-translation (implementer, port), service-clone (implementer, facade), docs (technical-writer, docs), repo-setup, ci or toolchain (devops, chore), proofs, fuzzing, mutation, security-scan, performance or clone-fidelity (verifier, harness); or the story's impl_method key"
 
 [[step]]
 workflow = "story"

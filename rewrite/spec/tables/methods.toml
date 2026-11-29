@@ -269,10 +269,12 @@ description = "The maintenance sweep: compares the documentation with the code a
 [[method]]
 name = "claude-md"
 owner = ["technical-writer"]
+description = "The `implement` step of a docs story about the project's `CLAUDE.md`."
 
 [[method]]
 name = "release-notes"
 owner = ["technical-writer"]
+description = "The `implement` step of a docs story that asks for the notes of a release."
 
 [[method]]
 name = "repo-setup"
@@ -281,14 +283,17 @@ owner = ["devops"]
 [[method]]
 name = "ci"
 owner = ["devops"]
+description = "The `implement` step of a chore story that builds or changes the pipeline."
 
 [[method]]
 name = "toolchain"
 owner = ["devops"]
+description = "The `implement` step of a chore story that makes the configured commands run and report."
 
 [[method]]
 name = "observability"
 owner = ["devops"]
+description = "The `implement` step of a chore story that sets up the product's own monitoring configuration."
 
 [[method]]
 name = "review-specs"

@@ -26,7 +26,7 @@ wave schedule by topological layering with priority and the stories-per-wave lim
 ([[artifact:holdout-scenario]]); the plan gate result; the baseline check; and an estimate of stories, waves
 and agents.
 
-A wave's closure record holds its stories and its gate rounds. A story's closure record holds `admitted_by`
+What a wave's closure record holds is [[record:closure]]. A story's closure record holds `admitted_by`
 and its gate evidence identities ([[record:closure]], [[topic:status-report]]). Whether a story is in
 progress is derived: its wave is open and it is not done ([[topic:stored-and-derived]]).
 

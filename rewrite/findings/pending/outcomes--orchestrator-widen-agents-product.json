@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WB-agents-product-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1, through the unit close-out (wave 6): no unit of the order writes a schema for the packets. `recommended` (design-variants; the packet reads it) is returned in `data` and named in the method's Result, and spec-delta's `Scenarios:` answer is a summary line; when a packet schema is written, `recommended` is typed as an array of '<screen id>: <letter>' strings and the 'scenarios needed' answer is settled beside delta-data.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-agents-product-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Two halves. The architect's (A2b, the unit agents-architect of wave 2, not cut yet; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it): each [[module]] row of modules.toml carries the highest criticality of the capabilities it serves, and the module map's spec page says so. The spec's (S1): For the spec round the orchestrating session runs on the trunk after this unit has landed (with rewrite/workflows/spec-fix-open.js). rewrite/spec/artifacts/prd.md says that it states each capability's criticality (the `## Criticality` section that methods/requirements.md pins).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (agents-architect); rewrite/STATE.md (Next actions, the spec round after agents-product)"
+ },
+ {
+  "id": "WB-agents-product-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with rewrite/workflows/spec-fix-open.js). The stage list of `covers` is written once, where the checkpoint reads it: from `domain`, `contracts` and `scenarios` as the product-owner, from `architecture` and `assessments` as the architect, a partly filled stage left out and its lack in `summary` (as methods/intake.md pins it). rewrite/spec/commands/checkpoint.md is held by a unit in flight at this writing: the round takes the page that is free then, or rewrite/spec/agents/product-owner.md.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after agents-product)"
+ },
+ {
+  "id": "WB-agents-product-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W10 (the unit wf-spike-discover, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): W10's spec page states once that 10 is best on every dimension and that the script takes a geometric mean.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (wf-spike-discover)"
+ },
+ {
+  "id": "WB-agents-product-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with rewrite/workflows/spec-fix-open.js). rewrite/spec/commands/gate-spec.md gains the form `gate spec --only <part>`, which the command as landed (gate-plan, G5) registers, the nine writing methods close with and the walls' [callers] row grants.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after agents-product)"
+ },
+ {
+  "id": "WB-agents-product-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with rewrite/workflows/spec-fix-open.js). rewrite/spec/topics/research-and-browser-tools.md records the answer of probe round 9's row 5 (an agent with an explicit, quoted tools list gets an MCP tool named in both spellings: the plugin spelling for the plugin's server, the bare spelling when the project or the user registers the same server) and drops the fallback wording a 'no' would have needed.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after agents-product)"
+ },
+ {
+  "id": "WR-agents-product-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H6, in a round on the trunk (fix-gate-guard; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use of this unit; the unit lands with it open. The tool_only fix line of rules/gate_guard.py names the accepted form of an argument with a space (single quotes), since a double-quoted argument is refused with gate-guard/tool_only and the line as shipped cannot tell an agent what to change; the rule's test asserts the wording. The round does not change the grammar (caller.ARGUMENT_PATTERN): whether a double-quoted literal with no $, backtick, backslash or ! is admitted is a question for H1 or H6, and the round writes it as a finding if it measures a reason.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-guard)"
+ },
+ {
+  "id": "WR-agents-product-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H6, in a round on the trunk (fix-gate-guard; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use of this unit; the unit lands with it open. The corpus of ordinary commands gains a product-owner row that passes (vsdd -C '<root>' validate .factory/specs/product/prd.md) and a block row (vsdd -C \"<root>\" path BC-1.01.001 --json, gate-guard/tool_only), so that the tool-only grammar's reading of quotes is held beside the other units' rows.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-guard)"
+ },
+ {
+  "id": "WR-agents-product-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6): tests/lint/shipped_lint.py publishes inline_spans as a public name for _inline_spans; the consumers in tests/lint/test_agents_product_files.py (method_spans) and the walls-read cross test then import the public name.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-agents-product-F1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6): the double-negative check of tests/lint/test_agents_support_files.py (_do_not_problems) reads the bullet's first clause, so that a negation word (no, not, never, nothing, none) before the clause's colon or sentence end is the finding and '- Write no file: ...' is named wherever it recurs.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ }
+]

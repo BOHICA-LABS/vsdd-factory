@@ -7,15 +7,21 @@
  },
  {
   "id": "WR-baseline-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "For G7, in the unit's round on the stack that first holds it with agents-analysis (widen-baseline-r3; the orchestrating session runs the two units' cross test there, WR-agents-analysis-4). gates/gate_ingest.py holds the line 'return not_attempted(\"ingest\", \"ingest\", error, sha=head)' twice inside 'if error:', left over from a break test; the second can never run. It goes; ing::test_job_refused_record_row stays the guard of the branch.",
-  "where": "rewrite/STATE.md (In flight, the row of baseline)"
+  "outcome": "fixed",
+  "what_was_done": "By the unit's third round (widen-baseline-r3, reported 01:31 on 2026-11-29, confirmed): the second, dead return line of gates/gate_ingest.py is gone, and ing::test_job_refused_record_row fails on the break of the branch it guards.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py"
  },
  {
   "id": "WB-baseline-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's third round (widen-baseline-r3, confirmed): the design file rewrite/spec/schemas/baseline.schema.json holds the shipped schema's content, byte for byte. No check compares the two and none was added: the design files of shipped schemas are pointers to the shipped file (40 of 51 on the round's tree), tools/build.py reads nothing under rewrite/, and tools/check.py compares the names only. The file takes the pointer form when C1 next passes over it, at the close-out.",
+  "where": "rewrite/spec/schemas/baseline.schema.json"
+ },
+ {
+  "id": "widen-baseline-r3-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "For G7, in the unit's round on the stack that first holds it with agents-analysis (widen-baseline-r3; the orchestrating session runs the two units' cross test there, WR-agents-analysis-4). The design copy rewrite/spec/schemas/baseline.schema.json is still the stub from before the build; it takes the content of the shipped schemas/baseline.schema.json (a oneOf of the summary and the page), and the round says whether tools/build.py --check holds the two equal afterwards (the name joins the list the build compares, if it is not on it). A hunk line stands for the round.",
-  "where": "rewrite/STATE.md (In flight, the row of baseline)"
+  "what_was_done": "For G6a, in the round on the trunk after the landing of wave-checks and of this unit (fix-wave-checks; two hunk lines stand for it). Not on the path of ordinary use, and not this unit's code: gate_wave._suite_baseline calls judge_tests with a reference of {} where the wave's base wrote no report, and the green gate passes None there (D4 of this unit's plan), so a recorded inherited failure passes the green gate and fails the wave gate at such a base. The wave gate errs on the strict side. The round passes None as the green path does, with the test and the break the entry gives, or writes the strict reading into the wave gate's page and tests that.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
  },
  {
   "id": "WB-baseline-2",

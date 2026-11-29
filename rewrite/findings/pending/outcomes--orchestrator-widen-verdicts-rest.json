@@ -28,5 +28,11 @@
   "outcome": "fixed",
   "what_was_done": "Settled in the build, as the entry says, and found right by the review (D4 needs it and every expected verdict is unchanged): the arbitration step's identity carries the pass the script arbitrated at (r10 pass 2; r16 loop 1 pass 2 and loop 2 pass 2; r22 pass 3; test_verdicts.py::test_storing_the_summary_moves_nothing pass 3).",
   "where": "next/tests/conformance/cases/r10-arbitration-record.json, r16-fix-order-last-wins.json, r22-cap-after-arbitration.json; next/tests/unit/test_verdicts.py"
+ },
+ {
+  "id": "STACK-verdicts-rest-r4-3",
+  "outcome": "fixed",
+  "what_was_done": "The same defect as STACK-status-1, met by this unit's fourth round on the stack above status: tests/cross/test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced expected a silent first session start, and status's rule session-briefing prints the briefing there. It is not this unit's (the round's confirmation measured that it fails at the status level without this unit and passes one level below). Settled by status's third round (widen-status-r3), whose outcome files say what was changed; this unit's set is run again above that round before the unit lands.",
+  "where": "next/tests/cross/test_config_set__hook_core.py (the round widen-status-r3)"
  }
 ]

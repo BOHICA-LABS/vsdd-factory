@@ -32,8 +32,8 @@ the stories whose dependencies are done or placed earlier, by priority then id, 
 `limits.stories_per_wave_run`. So the scaffold chore, then the test-harness chore, each in a wave
 of its own. A scenario (D13) belongs to the first wave by which every contract it cites is built;
 a wave with no scenario is explained when its stories cite no contract or a later wave's scenario
-cites one. The estimate (D5): a story counts 4, 1 for a tests stage, `convergence.passes` for its
-passes, 1 if `demo`; plus 3 a wave. The job is keyed by the plan's digest: a plan edited while the
+cites one. The estimate (D5): a story counts 4, 1 for a tests stage, one per pass of the configured
+`convergence.passes`, 1 if `demo`; plus 3 a wave. The job is keyed by the plan's digest: a plan edited while the
 job runs is named inside the closure's write, and nothing is stored ([[command:gate-plan]] 3.3's
 staleness is its cure).
 

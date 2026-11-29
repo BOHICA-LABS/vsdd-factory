@@ -21,7 +21,7 @@ does = "Captures the JSON Claude Code sends on stdin as recorded payloads for th
 who = ""
 
 [environment.VSDD_EVENTS_DIR]
-does = "Overrides the event log directory, for tests. The tool also sets it for processes it starts itself: vsdd hooks selftest for each case it runs through the launcher (the case project's own directory), and vsdd checkpoint for its detached notify worker (the directory it resolved; [[config:notify]])."
+does = "Overrides the event log directory, for tests. The tool also sets it for processes it starts itself: vsdd hooks selftest for each case it runs through the launcher (the case project's own event directory, .factory/local/events under its root), and vsdd checkpoint for its detached notify worker (the directory it resolved; [[config:notify]])."
 who = ""
 
 [environment.VSDD_FACTORY_ROOT]

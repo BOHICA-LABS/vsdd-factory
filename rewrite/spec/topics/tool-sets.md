@@ -8,7 +8,8 @@ sources: [agents-skills.md#2.5, BLUEPRINT.md#4.3]
 
 Tool lists are written out in each agent file. Named sets keep the roster readable; the agent-file lint
 checks each entry of a file's tools line against the union of these sets and rejects the tools no set holds
-(the per-agent assignment below is prose, not a second table the lint reads).
+(and holds each file's tools line equal to its row below, written out; the sets and the rows it compares
+with are literals of the lint, which reads no table of this page).
 
 | Set | Tools |
 |---|---|
