@@ -2768,3 +2768,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `b9c877b6`) and are regenerated at their cut; the three rows of `fix_round.py` take the landing's date from
   their argument now.
 
+### 2026-11-29 00:26: two rounds on the trunk launched; the story run from the stack of two passed
+
+- 00:25: the story run from `status`'s worktree, above `artifacts-rule` on the tip, passed (13 of 13, one
+  attempt, 161 s; `results/widen-stack-13-story.json`).
+- Worktrees cut from `e4cd8d6b` for `fix-walls-glob`, `fix-lint` and `fix-gate-plan`; their launch files
+  written with that base. Launched: `fix-walls-glob` (`w456pegg5`, `wf_74dfc92d-685`: the Grep-glob reader as
+  a grammar closed toward refusal, held to `rg` by a differential test) and `fix-gate-plan` (`wpefrs20f`,
+  `wf_b2160546-2e3`: a finding's key carries its subject; the test helper's `make_absent`). `fix-lint` is cut
+  and waits for its launch, with `spike-bounds` and the spec round after it.
+
