@@ -470,25 +470,59 @@ def _on_disk(path: Path, root: Path, listing: dict) -> Path:
     directory's own listing spells it: NFC, case-folded names, compared
     component by component (D7, finding F2). A component that exists only in
     the call's spelling — a file not yet written — keeps that spelling, and
-    so does everything below it. A directory that cannot be listed raises
-    the :class:`OSError` of ``os.listdir`` (plan 3.1; the runner's
-    ``rule_error``)."""
+    so does everything below it: once a component is not found — its
+    directory's listing is empty or absent, or holds no folded spelling of
+    it — nothing below it is listed, so a path that does not exist is never
+    handed to :func:`os.listdir` and no word can build a path the system
+    could never spell (finding ORCH-25). Four faults of ``listdir`` say
+    only that a directory cannot exist as typed, and read like absence:
+    :class:`FileNotFoundError`; :class:`NotADirectoryError`, a word that
+    continues below a file; and an :class:`OSError` whose ``errno`` is
+    ``ENAMETOOLONG`` or ``ELOOP`` — the listing of a directory that exists
+    but cannot be named by its absolute path: an existing chain whose
+    length is past the system's path limit, or a word that crosses a
+    symlink loop. A component past the file-name limit is caught by the
+    absent rule before any listing. The component and everything below
+    keep the typed spelling. A directory that exists and cannot be listed
+    raises the remaining :class:`OSError` of ``os.listdir`` —
+    :class:`PermissionError` among them (plan 3.1; finding
+    WR-walls-write-3; the runner's ``rule_error``)."""
+    import errno
+
     try:
         rest = path.relative_to(root)
     except ValueError:
         return path
     current = root
     parts: list[str] = []
+    absent = False
     for part in rest.parts:
+        if absent:
+            # a component that is not there spells the rest as typed, and a
+            # directory below it cannot exist: nothing below is listed
+            parts.append(part)
+            continue
         key = str(current)
         if key not in listing:
             try:
                 listing[key] = os.listdir(current)
-            except FileNotFoundError:
-                # a component that does not exist yet is spelled as typed;
-                # every other fault of listdir surfaces (finding
-                # WR-walls-write-3: a directory that cannot be listed is
-                # OSError, the runner's rule_error)
+            except (FileNotFoundError, NotADirectoryError):
+                # FileNotFoundError: the component does not exist yet;
+                # NotADirectoryError: the word continues below a file —
+                # both read as absence (finding ORCH-25); every other
+                # fault of listdir surfaces (finding WR-walls-write-3:
+                # a directory that cannot be listed is OSError, the
+                # runner's rule_error)
+                listing[key] = None
+            except OSError as exc:
+                if exc.errno not in (errno.ENAMETOOLONG, errno.ELOOP):
+                    raise
+                # ENAMETOOLONG: an existing chain whose absolute path is
+                # past the system's path limit — a component past the
+                # file-name limit is caught by the absent rule above;
+                # ELOOP: a word that crosses a symlink loop. Either way
+                # the directory cannot exist as typed (findings ORCH-25,
+                # fix-paths-long-C1-3)
                 listing[key] = None
         names = listing[key]
         chosen = part
@@ -499,6 +533,12 @@ def _on_disk(path: Path, root: Path, listing: dict) -> Path:
                     if _folded(name) == folded:
                         chosen = name
                         break
+                else:
+                    # the listing holds no spelling of the component: it is
+                    # not there, and nothing below it is listed
+                    absent = True
+        else:
+            absent = True
         parts.append(chosen)
         current = current / chosen
     return root.joinpath(*parts)

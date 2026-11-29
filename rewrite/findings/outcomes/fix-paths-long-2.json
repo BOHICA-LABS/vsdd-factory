@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-25",
+    "outcome": "fixed",
+    "what_was_done": "The entry's fix stands; this round closes its two untested parts, each with a test that fails on its break, both verified in a scratch copy of the tree. Part (1), the ENAMETOOLONG arm: test_existing_chain_past_the_path_limit builds a real directory chain whose absolute path passes the system's own limit (os.pathconf PC_PATH_MAX of the temporary root; components of 200 characters, created stepwise with os.mkdir(name, dir_fd=...), which no path limit holds), then asserts paths._on_disk(chain / 'X', root, {}) == chain / 'X' — the typed spelling, the arm reached by an existing chain alone, since a component past the file-name limit is marked absent before any listing. test_enametoolong_listing_reads_as_absence adds the certain form, a patched os.listdir answering OSError(errno.ENAMETOOLONG) past a marked length. Break verified: with the arm replaced by an unconditional raise in a scratch copy, both tests fail (2 failed). Part (2), the stop after an empty or absent listing: test_calls_stop_after_a_file_listing (src/lib.rs/x/y lists only [root, root/src, root/src/lib.rs]) and test_calls_stop_after_an_empty_listing (empty/a/b below an existing empty directory lists only [root, root/empty]). Break verified: with the else: absent = True of if names: deleted in a scratch copy, both fail, while the round's earlier test_missing_directory_keeps_typed_and_stops_listing — its missing component in a listing that is not empty — still passes, reproducing the gap the check named and closing it.",
+    "where": "next/tests/hooks/test_paths_unlistable.py (test_existing_chain_past_the_path_limit, test_enametoolong_listing_reads_as_absence, test_calls_stop_after_a_file_listing, test_calls_stop_after_an_empty_listing)"
+  },
+  {
+    "id": "fix-paths-long-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_classes_do_not_move asserts the case-variant rows (SRC/LIB.RS, TESTS/TEST_LIB.RS, .FACTORY/SPECS/PRODUCT/BRIEF.MD, BRAND NEW DIR/NOTE.MD) only under if paths._folds(project):, as test_classes.py::test_case_variant guards the same kind of rows. The rows stay spelled as stored, the plain rows and the OUTSIDE.TXT row (which holds whatever the volume does) stay unconditional, and the twin with _folds stubbed stays unconditional. Measured: on a case-sensitive APFS image in scratch (hdiutil create -fs 'Case-sensitive APFS', TMPDIR on it) the guarded test passes and its break — the guard removed in a scratch copy — fails at SRC/LIB.RS with ('unclassified', 'project') != ('source', 'project'); on the default volume the guarded test passes.",
+    "where": "next/tests/hooks/test_paths_unlistable.py (test_classes_do_not_move)"
+  },
+  {
+    "id": "fix-paths-long-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The docstring of test_measurement_passes now says thirteen rows crashed before the fix (1 to 13) and eleven passed (14 to 24). The _on_disk docstring, the comment on its errno arm and the test's module docstring now say ENAMETOOLONG is the listing of an existing directory chain whose absolute path is past the system's path limit, that a component past the file-name limit is caught by the absent rule before any listing, and — with fix-paths-long-C1-3 — that ELOOP is the word crossing a symlink loop; the arm's comment carries the same statement.",
+    "where": "next/tests/hooks/test_paths_unlistable.py (module docstring, test_measurement_passes); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk docstring and the comment of its errno arm)"
+  },
+  {
+    "id": "fix-paths-long-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In paths._on_disk, the except OSError clause compares exc.errno against the set (errno.ENAMETOOLONG, errno.ELOOP) through the errno module: ELOOP, the listing of a word that crosses a symlink loop, reads as absence, the component and everything below kept as typed, and every other fault still raises (WR-walls-write-3; the two unchanged tests test_classes.py::test_unlistable_directory and test_walls_write_rule.py::test_unlistable_directory_is_rule_error pass). No number is typed and the change sits inside _on_disk and its docstring alone. Tests: test_symlink_loop_through_the_runner (a project holding loop -> loop, cat loop/x through the whole registry, main session and vsdd-factory:implementer, exit 0 with no rule_error) and test_symlink_loop_direct (the direct _on_disk call returns the typed path). Break verified: with ELOOP raised again in a scratch copy, all three fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk, the except OSError clause); next/tests/hooks/test_paths_unlistable.py (test_symlink_loop_through_the_runner, test_symlink_loop_direct)"
+  }
+]

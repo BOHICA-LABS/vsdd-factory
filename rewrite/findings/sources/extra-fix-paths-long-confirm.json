@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-paths-long-C1-1",
+    "origin": "fix-paths-long, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_paths_unlistable.py (test_classes_do_not_move)",
+    "problem": "Caused by the fix. A test that passes only on a filesystem that folds case. The first loop of test_classes_do_not_move asserts the folded answers for SRC/LIB.RS, TESTS/TEST_LIB.RS and .FACTORY/SPECS/PRODUCT/BRIEF.MD with no guard, while the existing test_classes.py::test_case_variant puts the same kind of rows under if paths._folds(project):. Measured on a case-sensitive APFS image in scratch (TMPDIR on it), clone of the mark 0c106dda: FAILED test_classes_do_not_move, assert ('unclassified', 'project') == ('source', 'project') at factory-project/SRC/LIB.RS; 1 failed, 51 passed, 1 skipped. test_case_variant passes on the same volume. .github/workflows/next.yml runs pytest on ubuntu-latest as well as macos-latest, so the Linux leg goes red when this lands.",
+    "proposed_resolution": "In test_classes_do_not_move, keep the rows spelled as stored unconditional and assert the case-variant rows (SRC/LIB.RS, TESTS/TEST_LIB.RS, .FACTORY/SPECS/PRODUCT/BRIEF.MD, BRAND NEW DIR/NOTE.MD) only under if paths._folds(project):, as test_classes.py::test_case_variant does. Keep the twin with _folds stubbed unconditional. Check: the test passes with TMPDIR on a case-sensitive volume and on the default macOS volume.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-paths-long-C1-2",
+    "origin": "fix-paths-long, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_paths_unlistable.py (module docstring, test_measurement_passes); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk docstring and the comment of its ENAMETOOLONG arm)",
+    "problem": "Caused by the fix. Text that misstates the code. (1) The docstring of test_measurement_passes says 'the eleven that crashed with rule_error before the fix, and the thirteen that passed'. With the base's paths.py in the mark's clone (break A), rows 1 to 13 fail for both callers and rows 14 to 24 pass: thirteen crash and eleven pass. (2) The _on_disk docstring and the test's module docstring say ENAMETOOLONG comes from 'a joined path past the system's path limit or a component past the file-name limit'. Since fix (a), a component past the file-name limit is never handed to os.listdir: it is never in a listing, so it is marked absent first. The arm is reached only by an existing directory chain past PATH_MAX, which does exist but cannot be named by that absolute path.",
+    "proposed_resolution": "Correct (1) to thirteen rows that crashed (1 to 13) and eleven that passed (14 to 24), or drop the count. Correct (2) in the docstring of paths._on_disk, the comment on its ENAMETOOLONG arm and the test's module docstring: ENAMETOOLONG is the listing of an existing directory chain whose absolute path is past PATH_MAX, which no call can name by that path either. A component past the file-name limit is caught by the absent rule before any listing.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-paths-long-C1-3",
+    "origin": "fix-paths-long, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk, the except OSError clause)",
+    "problem": "Not caused by the fix: the base crashes the same way. It is a fourth fault of ORCH-25's class, a listdir fault that only means the path cannot be reached as typed, and this round, which made the entry's three faults and nothing beyond, left it alone. In a project holding a symlink loop (loop -> loop), cat loop/x as main and as vsdd-factory:implementer, through py/hook.py gate on a folding filesystem, gives exit 10 [read-walls/rule_error] OSError: [Errno 62] Too many levels of symbolic links, on both c9a2e8c7 and the fixed tree. paths._on_disk(root/'loop'/'x', root, {}) raises OSError 62. ls loop/ passes. Not on the path of ordinary use: it needs a symlink loop inside the project.",
+    "proposed_resolution": "In paths._on_disk, read ELOOP like ENAMETOOLONG: the errno set {errno.ENAMETOOLONG, errno.ELOOP}, compared through the errno module, keeps the component and the rest as typed. Every other fault still raises (WR-walls-write-3). Tests in tests/hooks/test_paths_unlistable.py: a project with loop -> loop, cat loop/x through the runner as main and as the implementer answers exit 0 with no rule_error, and the direct _on_disk call returns the typed path. Break: ELOOP raised again fails both; break D still fails the two WR-walls-write-3 tests. If the orchestrating session counts this as a second case of the class, the change of approach is one rule in place of the errno list: a listdir fault on a path that is not an existing directory reads as absence, and EACCES or EPERM on one that is raises.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
