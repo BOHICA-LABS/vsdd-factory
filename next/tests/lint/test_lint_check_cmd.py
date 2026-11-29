@@ -586,7 +586,9 @@ class TestShellSources(unittest.TestCase):
 
     def test_the_real_tree(self):
         names = [p.relative_to(CK.PLUGIN).as_posix() for p in CK.shell_sources()]
-        self.assertEqual(names, ["bin/vsdd", "py/find-root.sh", "py/launch.sh"])
+        # py/vsdd/doctor/shim.sh is doctor's (T1, WR-doctor-C1-1)
+        self.assertEqual(names, ["bin/vsdd", "py/find-root.sh", "py/launch.sh",
+                                 "py/vsdd/doctor/shim.sh"])
 
     def test_a_bash_shebang_fails_shell_syntax(self):
         # WR-lint-9: the shebang clause is held through the check itself, with

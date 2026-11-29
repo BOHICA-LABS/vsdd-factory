@@ -340,6 +340,26 @@ def _h_sleep(directory: Path, args: dict, stdout) -> int:
     return 0
 
 
+def _h_api(directory: Path, args: dict, stdout) -> int:
+    """``api -i <path>`` (plan doctor.md 3.4, WR-doctor-2): the status line
+    and headers framed as the real tool frames them — every header ends
+    ``\\r\\n`` and the header block closes with a ``\\r\\n`` blank line — and
+    the exit the real tool gives: 0 under 400, 1 at 400 or above, 404 for a
+    path with no entry."""
+    state = read_state(directory)
+    path = args["words"][1] if len(args["words"]) > 1 else ""
+    entry = state.get("api", {}).get(path)
+    if entry is None:
+        stdout.write("HTTP/2.0 404 Not Found\r\n"
+                     "X-GitHub-Api-Version: test\r\n\r\n"
+                     + json.dumps({"message": "Not Found"}) + "\n")
+        return 1
+    status, body = entry
+    code = int(status)
+    stdout.write(f"HTTP/2.0 {code}\r\nX-GitHub-Api-Version: test\r\n\r\n{body}\n")
+    return 1 if code >= 400 else 0
+
+
 for _key, _fn in (
     (("pr", "list"), _h_list),
     (("pr", "view"), _h_view),
@@ -348,6 +368,7 @@ for _key, _fn in (
     (("pr", "merge"), _h_merge),
     (("pr", "close"), _h_close),
     (("test", "sleep"), _h_sleep),
+    (("api",), _h_api),
 ):
     HANDLERS[_key] = _fn
 
@@ -400,6 +421,9 @@ def main(argv: list[str]) -> int:
     args = _parse(argv)
     words = tuple(args["words"][:2])
     handler = HANDLERS.get(words)
+    if handler is None and words:
+        # a one-word key: `api` answers every path through one row
+        handler = HANDLERS.get((words[0],))
     if handler is None:
         sys.stderr.write("unsupported in the test double\n")
         return 1

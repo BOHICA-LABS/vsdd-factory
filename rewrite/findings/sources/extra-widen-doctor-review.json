@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-doctor-1",
+    "origin": "widening doctor, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (no claude_version); next/plugins/vsdd-factory/py/vsdd/doctor/proc.py:82 (where it is)",
+    "problem": "Plan 3.3 promises `checks_machine.claude_version(environ) -> dict`, and origin-manifest is built against exactly that name: its row calls `checks_machine.claude_version(env.environ)[\"version\"]` (rewrite/plans/widen/wave-2/origin-manifest.md 3.3, line 192, and 4.2, line 215). The function was built in `proc.py` and `checks_machine` neither defines nor re-exports it. Reproduction: `python -B -c \"from vsdd.doctor import checks_machine; checks_machine.claude_version({'PATH': ''})\"` raises `AttributeError: module 'vsdd.doctor.checks_machine' has no attribute 'claude_version'`. Once origin-manifest's row lands it crashes, which D2 turns into a fail line, so every `vsdd doctor` run exits 1. The builder's account lists five departures and not this one.",
+    "proposed_resolution": "Give `claude_version` its promised home: define it in `checks_machine.py` (move it, or `from .proc import claude_version` and add it to `__all__`), and keep one definition. Add a test in tests/unit/test_doctor_machine.py that calls `checks_machine.claude_version` with a session `CLAUDE_CODE_EXECPATH=/x/versions/2.1.331` and asserts the keys `version`, `source`, `path_version`, `reason`. Break: remove the name from `checks_machine`, and the test fails.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-2",
+    "origin": "widening doctor, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, _api); next/tests/doubles/gh/gh_double.py (_h_api)",
+    "problem": "Neither `tool_status` nor `_api` can read the real tool's `api -i` answer. Both split the headers from the body only at \"\\n\\n\". gh frames the answer differently. In pkg/cmd/api/api.go it prints the status line with `fmt.Fprintln(headersWriter, resp.Proto, resp.Status)`, then each header with `fmt.Fprintf(w, \"%s%s%s: %s\\r\\n\", ...)`, then `fmt.Fprint(headersWriter, \"\\r\\n\")`. The format string `%s%s%s: %s\\r\\n` is present in the installed /opt/homebrew/bin/gh (2.104.0), beside the api error format `%s (HTTP %d)`. So a real answer never contains \"\\n\\n\", and every real answer is `answer_unreadable`. Reproduction (a gh stand-in that frames as gh does, run against the mark's host.py): `tool_status` answers `{'found': True, 'login': '', 'reason': 'answer_unreadable'}` for a logged-in 200, and `protection` answers `unmeasured`/`rules_unreadable` for a ruleset with `current_user_can_bypass: never`. With the real tool, then: `machine.host-tool` is never ok; `sandbox.host-api` is never ok; both branch lines are always unmeasured; and ORCH-7's check never gives `protected` or `not protected`. The tests cannot see any of this, because the double's `_h_api` writes `HTTP/2.0 <status>\\n\\n<body>` and exits 0 for every status, where gh exits 1 (cmdutil.SilentError, `gh: Not Found (HTTP 404)` on stderr) at or above 400.",
+    "proposed_resolution": "Add one helper in host.py that splits `api -i` output at the first blank line, tolerating CRLF (`re.split(r\"\\r?\\n\\r?\\n\", out, maxsplit=1)`), and reads the status from the first line. Use it in both `tool_status` and `_api`. In the double's `_h_api`, write the status line with \"\\n\", one or more headers each ending \"\\r\\n\", and a \"\\r\\n\" separator, and exit 1 with `gh: <message> (HTTP <n>)` on stderr when the status is 400 or above, as gh does. Add a test that the double's framing reaches `protection` as `protected`. Break: the \"\\n\\n\" split, which must fail tc and td. Record the real tool's framing as fact 6 of the plan, and probe the real gh once (Q1).",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-3",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_protection_b, _swap_held_for_bypass, _is_admin, _protection_answer)",
+    "problem": "D10's B answers `protected` when it has not measured that the login cannot bypass the rule. This breaks 5.1 (\"never `protected` for a cause of the host\") and commands/doctor.md (\"Nothing but a host's answer that shows both things gives `protected`\"). Each case below was run with `host._get_json` answering the table (probe against the mark). (1) `bypass_pull_request_allowances` is read at the top level of the protection answer. GitHub nests it inside `required_pull_request_reviews`: the OpenAPI schema `protected-branch-pull-request-review` lists it among its properties. With GitHub's shape and the login `octo` in its `users`, the answer is `protected`. The unit's own fixture places the allowances at the top level (tests/unit/test_doctor_delivery.py lines 131 and 149), so it matches the code and not the host. (2) When `teams` or `apps` is not empty, the code appends `unread` but keeps `held`, so the answer is `protected` (D10: unread). (3) The login lookup `_login_of` runs after `held` was appended. When it times out or is unreadable, `protection()` catches the HostError and `held` remains: `protected`. (4) `_is_admin` returns False on any HostError, so with `enforce_admins.enabled` false and the repository lookup failing, the answer is `protected`. Today WR-doctor-2 hides all four behind `unmeasured`; fixing the framing exposes them.",
+    "proposed_resolution": "In `_protection_b`, read the allowances from `required_pull_request_reviews.bypass_pull_request_allowances`. Mark `held` only after every lookup it depends on has answered: `teams` or `apps` not empty is `unread`, never beside `held`; the login in `users` is `bypass`; a HostError from `_login_of` or `_is_admin` is `unread`; `enforce_admins` off with admin true is `bypass`. Add td:judge cases for (1) to (4) with GitHub's nesting. Breaks: the top-level read; `held` kept beside `unread`; an admin lookup failure read as not admin. Each break must fail its case.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-4",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status); next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py (host_api)",
+    "problem": "`tool_status` does not map a failed call to `no_answer`. For any exit other than 4 and 127 it parses stdout, so gh's exit 1 with nothing on stdout comes back `answer_unreadable`. That is what gh gives when the network to the API is blocked, for example by the Bash sandbox: `error connecting to api.github.com` on stderr. Plan 3.4 maps `failed` to `no_answer`, and D8 makes `sandbox.host-api` fail on `no_answer`. So the need that exists to catch a sandbox that blocks the host's API answers `unmeasured`, which does not stop a factory run, and `machine.host-tool` says `gh answered what could not be read`. Reproduction (probe 3, a stand-in that exits 1 with stderr only): `{'found': True, 'login': '', 'reason': 'answer_unreadable'}`. The only test, test_host_api_reads_the_cached_status, injects the cached status by hand. A second, smaller case: HTTP 401 (a revoked token) also comes back `answer_unreadable`.",
+    "proposed_resolution": "In `tool_status`, treat a non-zero exit with no status line as `failed`, which is `no_answer`, as `_call` and `_need_zero` do elsewhere in the module. A 401 status line is `not_logged_in`. Add a ts:needs test through the double, `control.fail` with exit 1 and an empty stdout on `api -i user`, asserting `sandbox.host-api` fail and exit 1. Break: the present mapping.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-5",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (_before_host, _branch_line)",
+    "problem": "(1) D10 says \"First, for both branches, `branch_remote(root, branches.integration)`\", and the spec says \"The host is the one behind the integration branch's remote\". `_before_host` instead calls `remotes.branch_remote(env.root, branch)` for each branch. Take a repository with two remotes where the release branch has no `branch.main.remote`, which is the common case for a fork. `branch_remote` answers `ambiguous` for `main` (state/remotes.py: \"unset with several: ambiguous\"), so the release line reads `unmeasured`/`remote_ambiguous` although the integration branch's remote is known. (2) D10 orders the causes remote, then `serves`, then the login. The code asks the login before `serves`. A GitLab remote with gh missing therefore reads `tool_missing` (\"gh is not on PATH: install it\") instead of `host_unserved`, and the person installs a tool that cannot help.",
+    "proposed_resolution": "Take one `Choice` of `branches.integration` in `branches()` and pass it to both branch lines. Order the causes as D10 does: no remote or ambiguous, then `serves`, then the login. Add a td:causes test with two remotes and a release branch without an upstream, where both lines answer the integration remote's host; break: the per-branch lookup. Add a second test with a GitLab remote and no gh that expects `host_unserved`.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-6",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_mode, _grade)",
+    "problem": "`_mode` answers `pr` when `env.config` is None. In the conditions none, legacy and unmounted (no root) and with an invalid factory.toml, a missing or logged-out gh is therefore a fail line and exits 1. Plan 3.2 says \"fail in `pr` mode, else warn\", and commands/doctor.md says \"Outside an initialised project there is no delivery mode\". Reproduction through the real entry point: `bin/vsdd doctor` in an empty scratch directory with a scratch HOME and PATH=<uv dir>:/usr/bin:/bin printed `Failed: fail machine.host-tool: gh is not on PATH` and `doctor: 7 ok, 4 warnings, 1 unmeasured, 1 failed, 15 skipped`, exit 1. This is row 2 of 1.4 (any of the five conditions). It hits a person who runs doctor before init, or in a pre-1.0 project, without gh.",
+    "proposed_resolution": "`_mode` answers \"\" when there is no configuration, and `_grade` gives fail only for `pr`. Add a tp:conditions case: condition none with no gh gives `machine.host-tool` warn and exit 0. Break: the `pr` default.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-7",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_doctor_sandbox.py, next/tests/hooks/test_doctor_hooks.py, next/tests/unit/test_doctor_delivery.py, next/tests/unit/test_doctor_shim.py",
+    "problem": "Several guards have no test that fails. Each break was applied in a clone of the mark 9c64e409 and the named file run with the checkout's .venv python. Three of these breaks are ones the builder reports as failing a test, and they do not. (1) ts:lock's command, fact 1 (`--refresh` exits 0 in a read-only admin directory). Break: `update-index -q --refresh` in place of `--force-write-index`. Result: test_doctor_sandbox.py 16 passed. The builder says it failed test_foreign_index_lock_unmeasured_and_kept; that test cannot see it, because the lock is checked before git runs. (2) th:selftest's exit-1 rule (1.4 R2). Break: `if True:` before the ok line of `selftest_row`. Result: tests/hooks/test_doctor_hooks.py 6 passed. The test's `off` half calls `cmd_hooks.selftest` directly, not the row. The builder says it failed. (3) td:lines' \"`local`: no call\" (1.4 row 4). Break: the local-mode skip removed from `branches()`. Result: test_local_mode_makes_no_host_call_but_the_login passed. The test sets no `user` answer, so `tool_status` is unreadable and `_before_host` stops before any host call. The builder says it failed. (4) tsh:install's \"a kill keeps the old file\" (5.2). Break: written in place, no temporary. Result: test_doctor_shim.py 17 passed, 1 xfailed. (5) ts:needs' \"a `.worktrees/` it made goes\" (5.3). test_worktrees_made_by_the_call_go_again asserts nothing; break `if False:` before the rmdir. Result: 16 passed. (6) D8's fourth signing case, \"no identity: unmeasured\", has no test. (7) The `machine.python` half of test_launcher_ties_of_the_shim compares `_msg_py_floor` with itself (see WR-doctor-11).",
+    "proposed_resolution": "Add one test per part and check that each fails on its break. (1) A `.factory` admin directory made read-only (chmod 555 on `.git/worktrees/<name>`) must give `sandbox.git-worktrees` fail; break: `--refresh`. (2) Run `selftest_row` with `VSDD_FACTORY_HOOKS=off` in `env.environ` and assert fail, naming the cases; break: exit 1 ignored. (3) Set the `user` answer, run local mode, and assert `control.calls` holds only `api -i user`; break: the host asked. (4) Patch `os.replace` to raise between write and replace, and assert the old target's bytes are unchanged; break: in place. (5) No `.worktrees` before the run and none after; an existing empty `.worktrees` kept; break: never removed. (6) An empty identity (`GIT_CONFIG_GLOBAL` empty and no `user.*` in the repository) gives unmeasured. (7) Assert equality with the launcher's value (WR-doctor-11).",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-8",
+    "origin": "widening doctor, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-doctor.json",
+    "problem": "Five outcomes say `fixed` when they are not fixed in every part. Plan section 6: \"Outcomes: `left-for-builder`, 'Built here: <a>; remainder for <b>', unless said\". (1) ORCH-7: the plan does not say fixed. Its parts (3), setup's step, and (4), the documents, are K1's and D2's. The built check also does not work with the real tool (WR-doctor-2) and can answer protected for a bypassing login (WR-doctor-3). (2) P3COV-12: part (2), setup's step, is K1's (F3). The built line holds: the storybook break fails test_storybook_lines. (3) P3COV-13: part (2) is K1's (F3). The built line holds: the M2 break fails test_local_mode. (4) and (5) PR4-1 and PR4C-06 are said fixed in the plan, but part (2) has no test that fails on `--refresh` (WR-doctor-7 part 1). The signing need's private directory, which the outcome says is \"removed afterwards\", is left behind (WR-doctor-9). D36-14's left-for-builder is right. Its \"Built for it: ... claude_version\" holds only once WR-doctor-1 is fixed.",
+    "proposed_resolution": "Rewrite ORCH-7, P3COV-12 and P3COV-13 as left-for-builder: \"Built here: <the check / the line>; remainder for K1 (skills-control): setup's step (F3)\", with D2 named for ORCH-7's documents. Keep PR4-1 and PR4C-06 open until WR-doctor-7 part 1 and WR-doctor-9 are fixed and their breaks fail.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-9",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py (_drop_scratch)",
+    "problem": "The signing probe leaves its private directory behind on every passing run. `_drop_scratch` unlinks the files under the `mkdtemp` directory and then calls rmdir on its top. The `objects/<xx>/` directories that `git commit-tree` created remain, so the rmdir fails and the error is swallowed. Reproduction (scratch repository, a passing `gpg.program`, TMPDIR a scratch directory): `_sign_probe` answered ok and left ['vsdd-doctor-signing-ozk_cx94', 'vsdd-doctor-signing-ozk_cx94/objects', 'vsdd-doctor-signing-ozk_cx94/objects/3b']. packaging/sandbox-needs.md, as this unit changed it, says the directory is \"removed afterwards\". Plan 5.2 allows an empty directory to be left only after a kill.",
+    "proposed_resolution": "Use `shutil.rmtree(scratch, ignore_errors=True)` on the exact path `mkdtemp` returned (5.3: this call made it). In ts:signing, run the passing case with TMPDIR set to a directory the test owns and assert that no `vsdd-doctor-signing-*` is left there. Break: the present loop.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-10",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (_sweep_leftovers, probe_write); checks_sandbox.py (worktrees_dir); shim.py (_sweep_temporaries)",
+    "problem": "Open list for T1, races between overlapping calls. Nothing is lost and the next call heals. (1) The sweep in `probe_write` removes any `.vsdd-doctor-*-*.tmp` that holds its own name. That includes the live probe of a second doctor between its write and its unlink, whose unlink then fails with FileNotFoundError, which is reported as a false fail line and exit 1. Measured: three processes running 1500 `probe_write` calls each in one directory gave 37, 60 and 53 faults, for example `FileNotFoundError: [Errno 2] No such file or directory: '.../shared/.vsdd-doctor-48175-cb1f82dd.tmp'`. (2) `worktrees_dir`: two runs that both found no `.worktrees`. One removes it while the other's probe is in flight. (3) `_sweep_temporaries` removes another install's in-progress `.vsdd-<pid>.tmp`, because its bytes are a prefix of the shim; that install's `os.replace` then fails and it exits 2. Change of approach that closes the class: a leftover belongs to the sweep only when the pid in its name is not alive (`os.kill(pid, 0)` raises ProcessLookupError), and `probe_write` treats FileNotFoundError on its own unlink as a write that succeeded.",
+    "proposed_resolution": "Add the pid test to both sweeps, and treat a missing own file as success in `probe_write`. Test: two processes probing one directory give no fault. Break: the sweep without the pid test.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-11",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_msg_py_floor, python); next/tests/unit/test_doctor_shim.py::test_launcher_ties_of_the_shim",
+    "problem": "(1) `machine.python`'s fail message is never read from launch.sh. `shlex.split('msg_py_floor=\"...\"')` gives one word, so `[1]` raises IndexError and the copied fallback is used. Measured: the result is 'uv found no Python 3.11 or newer. In your own terminal run: uv python install 3.12, then restart Claude Code.', without the launcher's 'If the problem persists, check: uv --version, and: uv cache dir.' So the docstring's claim that the message has one home does not hold. The tie test cannot fail: it asserts `_msg_py_floor(x) == _msg_py_floor(x)` and a phrase that the fallback also holds. (2) The row runs `uv python find` with the person's `UV_CACHE_DIR`. The launcher's `interpreter_ok` gives that probe its own cache for a stated reason: otherwise \"a broken cache is misreported as a missing Python\". With the sandbox blocking the uv cache, doctor therefore reports a missing Python.",
+    "proposed_resolution": "Parse the value as `shlex.split(line.split('=', 1)[1])[0]`. With no fallback text, an unreadable launcher makes the line say so. Assert equality with the launcher's value in the tie test, with the break \"the fallback returned\". Run the find with `UV_CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/vsdd-factory/probe-cache`, as `interpreter_ok` does.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-12",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/ (table.py, checks_machine.py, checks_sandbox.py, checks_delivery.py, checks_project.py); next/plugins/vsdd-factory/py/vsdd/cli/cmd_doctor.py",
+    "problem": "Plan 5.1 allows one broad except, the loop's. Six more were found. (1) table.environment wraps `inv.config` in `except Exception`; `load` raises ConfigError or OSError. (2) checks_machine._tool_status, (3) checks_sandbox.host_api and (4) checks_delivery._tool_status each wrap `host.tool_status`, which never raises, so these are dead code. (5) checks_delivery._branch_line turns any exception from `remote.address` or `serves` into `host_unserved`. (6) checks_project.test_report turns a git fault in `tracked_of_class` into an empty list, which gives a silent and wrong warn: \"does not say which file a failed case is\". Some facts also have two homes (K8). (7) The tool_status cache helper is written twice (checks_machine._tool_status, checks_delivery._tool_status). (8) The mode reading is written twice (checks_machine._mode, checks_sandbox.host_api). (9) The counts dictionary is written twice (cmd_doctor._BLANK_COUNTS, report._EMPTY_COUNTS), and `--install-shim` builds its report object outside `report.build`, against 3.1's \"One builder\". (10) M4's text is written twice (checks_sandbox._SANDBOX_FIX, the literal in checks_project.events). (11) `machine.node`'s fix says \"install Node.js 20 or newer\" while export's `NODE_FLOOR` is 22.13.0 (export/engine.py:77), so the remedy installs a Node that still fails the floor. `node_status` already returns `floor`.",
+    "proposed_resolution": "Catch `(ConfigError, OSError)` in `environment`. Drop the catches around functions that never raise. Map a GitError from `tracked_of_class` to unmeasured. Keep one `_tool_status` and one `_mode` in one module (for example `checks_machine`), import them where needed, and build the `--install-shim` object through `report`. Take the Node floor from `status['floor']`. Test: the Node fix names 22.13.0; break: the literal 20.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-13",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-doctor.json; rewrite/findings/sources/extra-widen-doctor.json; next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (attribution)",
+    "problem": "Work the ledger, the plan and the launch notes assign to this unit was not recorded or built. (1) PR9-session-3 (status open, unit doctor) and launch note [2] ask for the command-line sentence in D6/M8 and a note that a model may still write its own 'Generated with Claude Code' line in a free-form commit. Neither is in the code or the spec, and there is no outcome. (2) WB-export-2 (left-for-builder, unit doctor) has no outcome. Its Node line is built, but with the wrong floor (WR-doctor-12 part 11). (3) Plan section 2's findings F1 (B3: packaging/python-package.md does not list `py/vsdd/doctor/`) and F2 (S1: init gives no warning when the report names no files) are not in extra-widen-doctor.json. F3 is already in wave-2 ORDER.md under skills-control.",
+    "proposed_resolution": "Add the two sentences to the warn line and to D6's spec text. Write the outcomes of PR9-session-3 and WB-export-2. Record F1 and F2 as source findings for B3 and S1.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-14",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/doctor.md; rewrite/spec/packaging/terminal-shim.md; next/plugins/vsdd-factory/py/vsdd/doctor/shim.py, shim.sh",
+    "problem": "The spec files do not yet say everything section 2 asks of them, and in places they say what the code does not do. (1) commands/doctor.md lacks D6 (the three settings files highest first, the off rule, M8), D7, 1.3's placeholder lines (`team.pending` unmeasured; a hub's one unmeasured `delivery.branches.hub` line) and `project.storybook` with M5. (2) Its branch section still says \"in a hub the lines of each member repository\", which the code does not do yet. (3) It has the typo \"a row that begun\". (4) terminal-shim.md says \"the next install removes a leftover whose bytes are a prefix of the shim\". An empty leftover, from a kill right after `open`, is kept by `if data and ...`. (5) The resolver accepts a key `vsdd-factory` with no `@<marketplace>`, where the spec says `vsdd-factory@<marketplace>`.",
+    "proposed_resolution": "Add the D6, D7, 1.3 and storybook sentences to commands/doctor.md, and say that the hub's lines come with hub-state. Either remove an empty `.vsdd-<pid>.tmp` (an empty file is a prefix) or say that it is kept. Match keys only on `vsdd-factory@`.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-15",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugin",
+    "problem": "The mark 9c64e409 adds `next/plugin`, a 21-byte executable reading `#!/bin/sh\\necho FIXED\\n`, written at 00:08:21. It is outside the unit's lines in wave-2 paths.txt and section 2, and the builder's files_changed does not list it. Its text is the body that test_doctor_shim's `claude` stand-in writes, so it is a leftover of an earlier test version or a hand run that wrote relative to `next/`. The measured pytest line run in this review did not write it again (its time is unchanged).",
+    "proposed_resolution": "Remove `next/plugin` from the unit's tree before it lands.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-16",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_doctor_delivery.py::test_double_handler_pin_excludes_api; next/tests/unit/test_doctor_shim.py::test_shell_sources_pin_excludes_the_shim; next/plugins/vsdd-factory/py/vsdd/doctor/shim.sh (header)",
+    "problem": "(1) Two xfail stand-in tests can never pass and test nothing of doctor. The first asserts `('api',) not in gh_double.HANDLERS`, the opposite of the unit's own hunk. The second runs lint's TestShellSources from doctor's file. Both carry `strict=False`, so they stay xfailed for good. WB-doctor-4 and WB-doctor-5 are the record of those pins. (2) shim.sh's header says its tests \"run them under sh, bash and dash\". run_shim runs `sh` only. In this review the shim did resolve and run under /bin/sh, /bin/bash 3.2.57 and /bin/dash from a directory named `pro j é`, so only the claim is unproven by the tests.",
+    "proposed_resolution": "Delete the two stand-in tests. Run `run_shim` over `sh`, `bash` and `dash` (skip a shell that is not installed, with a reason).",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-17",
+    "origin": "widening doctor, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (detect); checks_sandbox.py (host_api); checks_delivery.py (mode); checks_machine.py (_judged)",
+    "problem": "Several messages mislead. (1) `detect` appends the unclassed files to whichever detection line is not ok, so a `missing` run-port warning lists unrelated unclassed files. (2) `sandbox.host-api` with reason `answer_unreadable` says \"is not logged in\". (3) The ok line of `delivery.mode` in pr mode says \"the integration and release branches are guarded on the host\", which nothing has measured; the branch lines may say otherwise. (4) D6 says \"The line says managed and command-line settings are not read\", but the ok line of `machine.attribution` does not say it; only the warn's fix does.",
+    "proposed_resolution": "Append the unclassed files to `project.detect.path-classes` only. Give `answer_unreadable` its own sentence. In pr mode the line says \"delivery.mode is pr: the branch lines below say whether the host guards them\". Put the not-read sentence on both attribution lines.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-doctor-1",
+    "origin": "widening doctor, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/ORDER.md section 6.2 (R6 marker) and next/plugins/vsdd-factory/py/vsdd/doctor/table.py",
+    "problem": "Plan doctor.md 3.2 says a later unit adds its row between the `# >>> checks` and `# <<< checks` markers, but the table's CHECKS tuple is the default argument of run_checks, so the markers and the row form are only honoured by the report builder, which reads the module attribute afresh. A later unit that adds a row by editing the tuple is safe; a unit that passes a sliced or cached copy of CHECKS would freeze the table. The marker rule lives only in the plan, not in the spec file that owns the check.",
+    "proposed_resolution": "The spec pass adds one sentence to rewrite/spec/commands/doctor.md: rows are added whole between the markers and the table is read afresh each run; no code change.",
+    "packages": [
+      "T1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-doctor-2",
+    "origin": "widening doctor, builder",
+    "severity": "minor",
+    "where": "next/tests/doubles/gh/gh_double.py (lookup of one-word handlers) and next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, protection, _api)",
+    "problem": "The gh double's HANDLERS are keyed by the call's first two words; the `api` form has one word plus a path, so the dispatch needed a one-word fallback (`HANDLERS.get(words) or HANDLERS.get(words[:1])`) beyond the single sanctioned HANDLERS row of plan doctor.md 3.4. The fallback is inside the unit's hunk, but delivery-pr's tests do not pin it and a future rewrite of the lookup could break doctor's api answers silently.",
+    "proposed_resolution": "delivery-pr (or lint-close) adds one sentence to the double's docstring: a one-word key answers every path of that verb; a test of the fallback belongs to the double's owner.",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-doctor-3",
+    "origin": "widening doctor, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (report_names_files, file_from)",
+    "problem": "D7's `report_names_files(cases, tests_files)` needs `junit.file_from_classname`, so the doctor package imports across package lines (`vsdd.doctor` into `vsdd.gates`) at call time. The layering rules name no doctor-to-gates dependency, and a future split of the gates package would strand the row.",
+    "proposed_resolution": "Either bless the read-only import in conventions (readers of tables and helpers may import gates), or move `file_from_classname` to a shared grounding module at the next chance.",
+    "packages": [
+      "T1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-doctor-4",
+    "origin": "widening doctor, builder",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 (package G4a)",
+    "problem": "delivery-pr's test pins the gh double's HANDLERS to an exact set, so doctor's sanctioned hunk (one HANDLERS row for the `api` form, plan doctor.md 3.4) turns the test red: set(HANDLERS) gained ('api',). The pin contradicts the wave's additive-row rule for the double.",
+    "proposed_resolution": "delivery-pr changes the exact-set pin to a containment assertion (every D2 form present), or names ('api',) beside it; until then test_handlers_cover_d2 fails in any run that holds doctor.",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-doctor-5",
+    "origin": "widening doctor, builder",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_check_cmd.py::TestShellSources::test_the_real_tree (package B6, unit lint)",
+    "problem": "The shell-sources lint pins the shipped shell files to an exact list of three (bin/vsdd, py/find-root.sh, py/launch.sh); doctor's own py/vsdd/doctor/shim.sh, which the wave sanctions, turns the pin red. The exact pin contradicts the wave's additive rule a second time.",
+    "proposed_resolution": "lint broadens the pin to a containment assertion, or lists py/vsdd/doctor/shim.sh beside the three; until then test_the_real_tree fails in any run that holds doctor.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": true
+  }
+]

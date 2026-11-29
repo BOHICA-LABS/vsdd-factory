@@ -1,0 +1,38 @@
+[
+  {
+    "id": "PR4-1",
+    "outcome": "fixed",
+    "what_was_done": "The sandbox need for git's own worktree files is tested as a commit tests it: `git update-index --force-write-index` in the existing `.factory` linked worktree, under the store's `flush.lock` (a foreign `index.lock`, a busy lock or an OSError unmeasure; a git fault fails). The remedy of M4 names the Bash sandbox for every write need, and the signing need probes `commit-tree -S` into a private object directory removed afterwards.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py (git_worktrees, signing); tests/unit/test_doctor_sandbox.py (ts:lock, ts:signing); rewrite/spec/packaging/sandbox-needs.md"
+  },
+  {
+    "id": "PR4C-06",
+    "outcome": "fixed",
+    "what_was_done": "Same build as PR4-1 seen from the check's side: the row runs the real index write in the mounted state worktree (never `worktree add`, never `--refresh` alone, a foreign lock kept and reported unmeasured), and the spec row now names the command.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py; tests/unit/test_doctor_sandbox.py::test_foreign_index_lock_unmeasured_and_kept; rewrite/spec/packaging/sandbox-needs.md"
+  },
+  {
+    "id": "ORCH-7",
+    "outcome": "fixed",
+    "what_was_done": "Built here: the branch-protection check (D10's two asks against the host module and the gh double) and the `delivery.mode` lines (the merge-guard sentence in local mode, the M2 reminder with a remote). Remainders of the finding belong elsewhere: `setup`'s step naming the protection answer is skills-control's (K1/F3), and the unguarded ref stays a backlog item.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py; next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, protection); tests/unit/test_doctor_delivery.py (td:judge, td:lines, td:causes); rewrite/spec/commands/doctor.md"
+  },
+  {
+    "id": "P3COV-12",
+    "outcome": "fixed",
+    "what_was_done": "The Storybook line: `project.storybook` reads only `<root>/.mcp.json`, warns with M5 when the server is not registered as `storybook`, skips when `project.ui` is false, and unmeasures a file that is not a JSON object. `setup`'s registering step is skills-control's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (storybook); tests/unit/test_doctor_project.py (test_storybook_lines, test_ui_off_skips_the_storybook_row)"
+  },
+  {
+    "id": "P3COV-13",
+    "outcome": "fixed",
+    "what_was_done": "The first alternative, which D38 implies: the `delivery.mode` line says in local mode that the two branches are guarded by merge-guard only, with the rule's limit, and M2 reminds the person of `mode = \"pr\"` when a remote is configured. Creating and protecting a remote from the tool is a new capability and was not built.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (mode); tests/unit/test_doctor_delivery.py::test_local_mode_makes_no_host_call_but_the_login"
+  },
+  {
+    "id": "D36-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built for it: the check table a later row stands in (additive, between the `# >>> checks` markers), the row form, `claude_version` for the manifest-tested version, D1's exit rule (warnings leave the exit status) and a whole run that answers with the manifest missing. The outcome belongs to origin-manifest, which writes it with O-INSTALL's row and the eight cases; if origin-manifest is cut without doctor, the row goes to origin-report.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/table.py; next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (claude_version); tests/unit/test_doctor_table.py; package origin-manifest, unit origin-manifest of wave 2"
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-doctor-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Two one-line hunks outside paths.txt, for the orchestrating session to sanction: lint's ``test_the_real_tree`` pins ``py/vsdd/doctor/shim.sh`` as the fourth shell source, and delivery-pr's ``test_handlers_cover_d2`` pins the sanctioned ``('api',)`` row as the eighth HANDLER. check.py static is green again and the unit's pytest line fails only on the known e2e probe test. The foreign-defect filings WR-doctor-F1-1 (B0) and WR-doctor-F1-2 (G4a) are withdrawn: the seams were this unit's additions arriving on a tree whose lower levels pass every check without them.",
+    "where": "next/tests/lint/test_lint_check_cmd.py (test_the_real_tree); next/tests/unit/test_delivery_pr_double.py (test_handlers_cover_d2); rewrite/findings/sources/extra-widen-doctor-fix-2.json is empty, withdrawing both"
+  },
+  {
+    "id": "WR-doctor-3",
+    "outcome": "fixed",
+    "what_was_done": "``_is_admin`` raises ``HostError('unreadable')`` unless the repository lookup answered 200 with a permissions object, so a 500 or 403 beside ``enforce_admins.enabled`` false is an unread rule, never ``not admin`` read as ``protected`` (the caller's except already marks ``unread``). ``_protection_b_absent`` marks ``unread`` for any branch-lookup status other than 200 or 404, so a 500 no longer answers ``not protected``/``no_rule``. New tests: the admin lookup at 500 and at 403 gives unmeasured/rules_unreadable (parametrised), the branch lookup at 500 gives unmeasured. Alongside, ``test_protection_b_paths``'s not-admin case now really answers the repo lookup 200 (its old ``''`` key spelled ``repos/acme/tally/`` and fell to the double's 404, which the old status-blind code silently read as ``not admin``). Break: the status-blind reads.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_is_admin, _protection_b_absent); next/tests/unit/test_doctor_delivery.py::test_admin_lookup_at_a_host_fault_is_unmeasured, test_branch_lookup_at_500_is_unmeasured, test_protection_b_paths"
+  },
+  {
+    "id": "WR-doctor-8",
+    "outcome": "fixed",
+    "what_was_done": "The missing rewrite is written: left-for-builder entries for ORCH-7 ('built here: the branch lines and the delivery.mode lines; remainder for K1'), P3COV-12 ('built here: the project.storybook line; remainder for K1') and P3COV-13 ('built here: the delivery.mode lines of the first alternative; the other alternative is the user's to ask for; remainder for K1') appended to widen-doctor-fix.json, which the checker reads after the builder's widen-doctor.json, so they take precedence over its three fixed marks. widen-doctor.json itself is left untouched as the round-0 record.",
+    "where": "rewrite/findings/outcomes/widen-doctor-fix.json (the ORCH-7, P3COV-12 and P3COV-13 entries)"
+  },
+  {
+    "id": "WR-doctor-4",
+    "outcome": "fixed",
+    "what_was_done": "The built 401 branch of ``tool_status`` is now reached by a test: through the gh double the user lookup answers [401, {\"message\": \"Bad credentials\"}], and the run answers tool_status reason ``not_logged_in``, a pr-mode ``machine.host-tool`` fail carrying the ``auth login`` remedy, an unmeasured ``sandbox.host-api`` and exit 1. Break: the 401 branch deleted, which answers ``answer_unreadable``/unmeasured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, unchanged); next/tests/unit/test_doctor_delivery.py::test_a_401_login_answers_not_logged_in"
+  },
+  {
+    "id": "WR-doctor-11",
+    "outcome": "fixed",
+    "what_was_done": "The unreadable-launcher fallback of ``_msg_py_floor`` is a diagnostic that names the file ('the launcher's floor message could not be read from <path>'), no longer a near-copy claiming the remedy was read. New tests: an unreadable launch.sh answers the diagnostic and never the copied remedy text; and a spy on ``proc.run`` sees ``machine.python`` ask uv with ``UV_CACHE_DIR=<XDG_CACHE_HOME>/vsdd-factory/probe-cache`` while the person's own UV_CACHE_DIR is replaced, not passed through. Breaks: the old fallback text; the person's UV_CACHE_DIR passed through.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_msg_py_floor; python unchanged); next/tests/unit/test_doctor_machine.py::test_msg_py_floor_unreadable_names_the_diagnostic, test_python_row_probes_with_the_launchers_own_cache"
+  },
+  {
+    "id": "WR-doctor-12",
+    "outcome": "fixed",
+    "what_was_done": "An OSError of ``tracked_of_class`` in ``project.test-report`` is now unmeasured with the GitError case's sentence, instead of falling to ``tests_files = []`` and a silent wrong warn; ``checks_delivery.mode`` and ``checks_delivery.branches`` read the delivery mode through the one home ``table.delivery_mode``. New test: ``gatelib.tracked_of_class`` patched to raise GitError and then OSError, both answered unmeasured. Break: ``tests_files = []`` restored.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (test_report); next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (mode, branches); next/tests/unit/test_doctor_project.py::test_report_tests_class_fault_is_unmeasured"
+  },
+  {
+    "id": "WR-doctor-13",
+    "outcome": "fixed",
+    "what_was_done": "A test now holds both sentences of the attribution lines: the ok line and the warn line must each carry the command-line sentence and the note that a model may still write its own 'Generated with Claude Code' line in a free-form commit. Break: ``_NOT_READ`` emptied.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_NOT_READ, unchanged); next/tests/unit/test_doctor_machine.py::test_attribution_lines_carry_the_not_read_sentences"
+  },
+  {
+    "id": "PR9-session-3",
+    "outcome": "fixed",
+    "what_was_done": "The same test as WR-doctor-13: with ``_NOT_READ`` emptied both attribution lines lose the command-line sentence and the 'Generated with Claude Code' note and the test fails, so the ledger outcome 'fixed' now stands on a failing break.",
+    "where": "next/tests/unit/test_doctor_machine.py::test_attribution_lines_carry_the_not_read_sentences"
+  },
+  {
+    "id": "WR-doctor-17",
+    "outcome": "fixed",
+    "what_was_done": "Four tests, each failing on the old text or code: (1) with an unclassed file committed and ``commands.run`` set, the run-port warn names no file while the path-classes warn names it (break: the unclassed names put back on every detect line); (2) ``sandbox.host-api`` with reason ``answer_unreadable`` says 'answered what could not be read' and never 'not logged in' (break: the mapping collapses to one sentence); (3) the pr-mode ``delivery.mode`` line says the branches are measured against the host's rules and does not say 'guarded on the host' (break: the old claimant text); (4) the attribution sentences, as WR-doctor-13.",
+    "where": "next/tests/unit/test_doctor_project.py::test_detect_run_port_line_names_no_unclassed_file; next/tests/unit/test_doctor_sandbox.py (test_host_api_reads_the_cached_status extended); next/tests/unit/test_doctor_delivery.py::test_pr_mode_line_claims_no_guard_of_its_own; next/tests/unit/test_doctor_machine.py::test_attribution_lines_carry_the_not_read_sentences"
+  },
+  {
+    "id": "WR-doctor-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The kill-leftover tests name no fixed pid any more: each leftover is named for the pid of a child the test started and waited for (reaped, so certainly dead), in the shim test's prefix-and-stranger case and in the sandbox probe test. The live-pid guards stay; the tests hold whatever this machine's pid counter is doing. Break: a live pid in the name.",
+    "where": "next/tests/unit/test_doctor_shim.py::test_kill_leaves_the_tmp_swept_and_the_target_whole (and its dead_pid helper); next/tests/unit/test_doctor_sandbox.py::test_killed_probe_file_goes_next_run_stranger_stays"
+  },
+  {
+    "id": "WR-doctor-14",
+    "outcome": "fixed",
+    "what_was_done": "commands/doctor.md names ``delivery.branches.hub``, the id the code emits, the table's grammar gives, and ``test_hub_project_answers_one_line`` pins. Departure reported here for hub-state: the plan's 1.3 named the line ``delivery.hub``; the built id is ``delivery.branches.hub``, a ``delivery.branches`` sub-line within 3.2's ``<row id>.<x>`` grammar (hub-state's future rows slot under it).",
+    "where": "rewrite/spec/commands/doctor.md (the placeholder sentence); next/tests/unit/test_doctor_delivery.py::test_hub_project_answers_one_line (pins the id)"
+  },
+  {
+    "id": "WR-doctor-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The unconditional unlink of ``.vsdd-<own pid>.tmp`` is gone from ``_write``: the sweep now treats a name carrying ``os.getpid()`` as not live while keeping the non-empty-prefix proof, so an own-pid partial copy of the shim is reclaimed before the write (install sweeps ahead of ``_write``) and a non-prefix own-pid file keeps the refusal - the installer refuses, and no byte of it is written or unlinked; the error path unlinks only what the prefix proof proves is this call's partial copy. Tests: an own-pid prefix leftover is reclaimed and the install succeeds; an own-pid non-prefix leftover refuses and stays. Break: the unconditional unlink restored.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (_write, _sweep_temporaries, install); next/tests/unit/test_doctor_shim.py::test_own_pid_non_prefix_temp_keeps_the_refusal, test_own_pid_leftover_is_reclaimed"
+  },
+  {
+    "id": "WR-doctor-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "One pid predicate: ``pid_alive`` lives in ``proc.py`` (in ``__all__``) and ``shim.py`` imports it; the two name parsers moved beside it as ``probe_pid_of`` (``.vsdd-doctor-<pid>-<hex>.tmp``) and ``shim_pid_of`` (``.vsdd-<pid>.tmp``), so shim.py's second ``_pid_alive``/``_pid_of`` pair is deleted. No test or other module stood on the deleted names. vsdd/gates/jobs.py's predating copy is another package's file and was not touched.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (pid_alive, probe_pid_of, shim_pid_of, _sweep_leftovers); next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (imports; local pair deleted)"
+  },
+  {
+    "id": "WR-doctor-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The unused function-local ``import os`` of ``test_live_process_temp_is_not_swept`` is removed; ``ruff check`` over the unit's files, the host hunk and the touched test files is clean.",
+    "where": "next/tests/unit/test_doctor_shim.py (test_live_process_temp_is_not_swept)"
+  }
+]

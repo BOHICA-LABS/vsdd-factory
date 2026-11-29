@@ -29,8 +29,13 @@ own git calls. So the requirement stands in 1.0: a factory run needs the Bash sa
 "Headless runs"). The route a later probe tries ([[package:B8]], ledger entry PR7-4) is one helper through
 which the factory makes every git write, excluded as a whole command; the requirement is revisited only when
 that probe shows a step, a hook and a detached worker committing in a linked worktree with the sandbox on.
-The doctor tests the row by taking the index lock of an existing linked worktree, the `.factory` mount's, as a
-commit does. Adding a worktree is not the test: a refused `git worktree add -b` leaves its branch behind.
+The doctor tests the row by running `git update-index --force-write-index` in the existing linked worktree, the
+`.factory` mount's, under the store's `flush.lock`, as a commit does: exit 0 is the pass, and the row answers
+`unmeasured` when a foreign `index.lock` sits there (the lock stays) or another run holds the flush lock. Adding a
+worktree is not the test: a refused `git worktree add -b` leaves its branch behind. The signing row answers
+`skipped` unless `commit.gpgsign` is true; then it runs `git commit-tree -S` on the empty tree with
+`GIT_OBJECT_DIRECTORY` pointed into a private directory removed afterwards, so the probe's object never lands in
+the repository, and it names the one fix: the gpg home and its agent socket, or the sandbox off.
 
 With the sandbox on, the tool and the hook runner also differ in their temporary folder: a Bash child's
 `TMPDIR` is `/tmp/claude-<uid>`, while a hook process and an unsandboxed Bash call see the per-user temporary

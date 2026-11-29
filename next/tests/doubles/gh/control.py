@@ -108,3 +108,16 @@ def calls(directory) -> list:
         if line:
             out.append(json.loads(line))
     return out
+
+
+def set_api(directory, answers: dict) -> None:
+    """Answers of ``api -i <path>`` (plan doctor.md 3.4): each key a path,
+    each value ``[<status>, <body>]``. A path with no entry answers 404 with
+    the tool's not-found object; a login fault is set with ``fail``."""
+    def mutate(state: dict) -> dict:
+        table = state.setdefault("api", {})
+        for path, value in answers.items():
+            table[path] = [str(value[0]), value[1]]
+        return state
+
+    gh_double.update_state(Path(directory), mutate)

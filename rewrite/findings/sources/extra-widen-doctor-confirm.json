@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-doctor-C1-1",
+    "origin": "widening doctor, confirmation",
+    "severity": "blocker",
+    "where": "next/tests/lint/test_lint_check_cmd.py (TestShellSources.test_the_real_tree); next/tests/unit/test_delivery_pr_double.py (test_handlers_cover_d2)",
+    "problem": "The unit's measured line and `tools/check.py static` are red on the unit's tree, and this unit's own additions caused it. The fix of WR-doctor-16 deleted the two xfail stand-ins, which had been hiding the failures. (1) lint's real-tree pin lists three shell sources; doctor's own py/vsdd/doctor/shim.sh is a fourth. check.py static gives '1 failed, 480 passed ... check: static failed', exit 1. (2) delivery-pr's pin of the double's HANDLERS is an exact set of seven; doctor's sanctioned `(\"api\",)` row is an eighth. The pytest line gives 3 failed, 953 passed: these two and the known test_e2e_probe one. The fixer filed them as foreign defects (WR-doctor-F1-1 for B0, WR-doctor-F1-2 for G4a). But lint and delivery-pr are levels below on the stack, passed every check there, and fail only with doctor's files. Under the checklist the failures are this unit's. The plan's 'No existing test changes' was written before the two pins existed.",
+    "proposed_resolution": "The unit's next fixer makes two one-line hunks and names each in its return as a hunk outside paths.txt, with its reason, for the orchestrating session to sanction. In test_the_real_tree, add 'py/vsdd/doctor/shim.sh' to the expected list (sorted after 'py/launch.sh'). In test_handlers_cover_d2, add (\"api\",) to the pinned set. WR-doctor-F1-1 and WR-doctor-F1-2 are withdrawn in favour of this entry. Check: both tests pass and check.py static is green. Break: remove shim.sh from the list, or the api row from the set, and the pin fails.",
+    "packages": ["T1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-C1-2",
+    "origin": "widening doctor, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_doctor_sandbox.py::test_killed_probe_file_goes_next_run_stranger_stays (pid 12345); next/tests/unit/test_doctor_shim.py::test_kill_leaves_the_tmp_swept_and_the_target_whole (pids 999999, 888888)",
+    "problem": "The fix of WR-doctor-10 made both sweeps skip a leftover whose pid is alive. The kill-leftover tests still name fixed pids, so they pass only while those pids are dead. On this macOS, pids run to about 99999 with about 1100 processes live, so pid 12345 can be live. On Linux with a large pid_max, 999999 and 888888 can be live too. Shown in a clone of the mark: with the leftover named for a live process's pid, test_killed_probe_file_goes_next_run_stranger_stays fails at 'assert not leftover.exists()'.",
+    "proposed_resolution": "Name each leftover for a pid that is certainly dead: start a child (`subprocess.Popen(['true'])`), wait for it, and use its pid; or monkeypatch proc._pid_alive and shim._pid_alive to answer False for that one pid and restore them afterwards. Keep one test that a live pid's file stays. Break: a live pid in the leftover's name, and the test fails. It does not pass by chance.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-C1-3",
+    "origin": "widening doctor, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (_write); rewrite/spec/packaging/terminal-shim.md",
+    "problem": "The fix of WR-doctor-10 added a delete with no proof. `_write` unlinks `.vsdd-<own pid>.tmp` beside the target whatever it holds. 5.2 and 5.3 allow removing only a leftover whose bytes are a non-empty prefix of shim.sh, and the fixer's own new sentence in terminal-shim.md says no other file is touched. A file of that name holding other bytes, or empty, is now removed, where before the install refused. Reaching it needs pid reuse, and the file is almost surely the tool's own, so it loses little. But 5.3 lists no such delete, and the spec now contradicts the code.",
+    "proposed_resolution": "Drop the unconditional unlink in `_write`. In `_sweep_temporaries`, treat a name carrying os.getpid() as not live, since it is this process's own earlier leftover, and keep the non-empty-prefix proof. A non-prefix file of that name keeps the refusal. Test: an own-pid file holding foreign bytes stays and the install refuses, and an own-pid prefix is reclaimed. Break: the unconditional unlink.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-C1-4",
+    "origin": "widening doctor, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (_pid_of, _pid_alive); next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (_pid_of, _pid_alive)",
+    "problem": "The fix of WR-doctor-10 defined the pid-liveness predicate twice in this unit, in proc.py and shim.py, beside an existing vsdd/gates/jobs.py:_pid_alive. These are second homes of one predicate, which is the class WR-doctor-12 closed elsewhere.",
+    "proposed_resolution": "Keep one `pid_alive` in proc.py (public, or imported by shim.py) and have shim.py use it. Keep the name parsers beside their own patterns, or make one parser that takes the pattern. A one-home search of next/ finds a single definition within the unit.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-C1-5",
+    "origin": "widening doctor, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_doctor_shim.py:140 (test_live_process_temp_is_not_swept)",
+    "problem": "Default ruff over the unit's files reports F401: `os` is imported but unused, in a test the fixer added to a new file of wave 2 (wave-2/ORDER.md 7, rule 4). The F821/F822 run is clean.",
+    "proposed_resolution": "Remove the unused `import os`. `uv run --no-sync ruff check --no-cache` over the unit's files then reports nothing.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  }
+]

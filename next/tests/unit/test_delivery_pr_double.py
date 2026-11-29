@@ -119,5 +119,6 @@ def test_handlers_cover_d2(tmp_path):
     assert set(gh_double.HANDLERS) == {
         ("pr", "list"), ("pr", "view"), ("pr", "create"), ("pr", "checks"),
         ("pr", "merge"), ("pr", "close"), ("test", "sleep"),
+        ("api",),  # doctor's api -i read-only row (T1, WR-doctor-C1-1)
     }
     _ = tmp_path, _repo

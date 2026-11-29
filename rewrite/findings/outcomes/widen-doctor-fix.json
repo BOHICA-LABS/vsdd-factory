@@ -1,0 +1,134 @@
+[
+  {
+    "id": "WR-doctor-1",
+    "outcome": "fixed",
+    "what_was_done": "One definition stays in ``proc``; ``checks_machine`` re-exports it as the plan-3.3 name (``claude_version = proc.claude_version``, in ``__all__``), so origin-manifest's ``checks_machine.claude_version(env.environ)[\"version\"]`` works. Interface kept: same keys, same behaviour.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py; next/tests/unit/test_doctor_machine.py::test_claude_version_is_promised_on_checks_machine (break: the name removed)"
+  },
+  {
+    "id": "WR-doctor-2",
+    "outcome": "fixed",
+    "what_was_done": "One helper ``host._split_answer`` splits at the first blank line and tolerates CRLF; ``_api`` and ``tool_status`` both go through it. The gh double frames its api answers the way the tool does (every header ``\\r\\n``-ended, ``\\r\\n`` blank line) and exits 1 at a status of 400 or above, 0 below, as gh does; the whole td set now runs through that framing. The real-gh live probe was not run: this unit is barred from pointing the real gh at a host, so the framing stands on the reviewer's probe of gh 2.104.0 and the tool's documented format; this outcome is the fact-6 record the plan file (fenced) cannot hold. Break: the LF-only ``\\n\\n`` split.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_split_answer, _api, tool_status); next/tests/doubles/gh/gh_double.py::_h_api; next/tests/unit/test_doctor_delivery.py (td:judge through the framed double)"
+  },
+  {
+    "id": "WR-doctor-3",
+    "outcome": "fixed",
+    "what_was_done": "D10's B reads the allowances from ``required_pull_request_reviews`` (the top level only as a fallback); ``held`` is marked once, after the teams/apps check, the login lookup and the admin lookup have all answered; non-empty ``teams`` or ``apps`` answer ``unread`` alone, never beside ``held``; a ``HostError`` of the login or admin lookup marks ``unread`` instead of disappearing (``_is_admin`` raises again, ``_protection_b`` catches); the now-dead ``_swap_held_for_bypass`` is gone. Four td:judge cases with GitHub's nested shape, each with its break (the reviewer's four probes).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_protection_b, _is_admin); next/tests/unit/test_doctor_delivery.py::test_nested_allowance_users_bypass, test_nested_teams_are_unread_never_beside_held, test_a_failing_login_lookup_is_unread_not_held, test_a_failing_admin_lookup_is_unread_not_held"
+  },
+  {
+    "id": "WR-doctor-4",
+    "outcome": "fixed",
+    "what_was_done": "``tool_status`` maps a non-zero exit with no status line to ``no_answer`` and a 401 to ``not_logged_in`` (3.4's mapping, one branch); a status line present is read as before. Through the double's ``control.fail`` (exit 1, empty stdout) ``machine.host-tool`` unmeasures and ``sandbox.host-api`` fails with exit 1. Break: the old answer_unreadable mapping.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py::tool_status; next/tests/unit/test_doctor_delivery.py::test_blocked_api_is_a_fail_line_and_exit_1"
+  },
+  {
+    "id": "WR-doctor-5",
+    "outcome": "fixed",
+    "what_was_done": "``delivery.branches`` asks ``remotes.branch_remote`` once, of the integration branch, and both lines go through that choice (D10); the causes run in D10's order - remote choice, then the host the remote is served by, then the tool's login - so a GitLab remote with the tool missing reads ``host_unserved``. Added: a two-remote test (release without an upstream still measured; break: the per-branch lookup) and a GitLab-without-the-tool test expecting ``host_unserved``. Interface note: ``checks_delivery._before_host`` is gone; the row's lines and reasons are unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (branches, _remote_choice, _served); next/tests/unit/test_doctor_delivery.py::test_two_remotes_use_the_integration_choice_for_both, test_gitlab_remote_without_the_tool_is_host_unserved"
+  },
+  {
+    "id": "WR-doctor-6",
+    "outcome": "fixed",
+    "what_was_done": "One mode reader, ``table.delivery_mode(env)``, answers ``\"\"`` when no configuration loaded; ``machine.host-tool`` grades warn then (3.2: fail in pr mode, else warn), so outside a project or on an invalid toml a missing tool warns and the run exits 0. Tests: the row-level warn case and a full-run case (none-condition, no tool on PATH, exit 0). Break: the pr default.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/table.py (delivery_mode); next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_grade); next/tests/unit/test_doctor_machine.py::test_no_configuration_anywhere_keeps_the_exit_at_zero, and the rootless warn case in test_host_tool_found_login_missing_and_slow"
+  },
+  {
+    "id": "WR-doctor-7",
+    "outcome": "fixed",
+    "what_was_done": "A test per part, each failing on its break: (1) the index write runs ``--force-write-index`` (spy on gitrun.git; ``--refresh`` passes nothing); (2) ``checks_hooks.selftest_row`` with ``VSDD_FACTORY_HOOKS=off`` answers a fail line naming the cases; (3) local mode with a cold cache makes no call at all (the warm cache hid it); (4) the install goes through ``os.replace`` (spy) and a raising replace refuses with the target whole; (5) the ``.worktrees`` the call made is gone after the run, and a pre-existing one with content stays; (6) signing with ``commit.gpgsign true`` and no author identity is unmeasured; (7) ``_msg_py_floor`` equals the launcher's own value, not itself.",
+    "where": "next/tests/unit/test_doctor_sandbox.py (test_index_write_uses_force_write_index, test_worktrees_made_by_the_call_go_again, test_signing_without_identity_is_unmeasured); next/tests/hooks/test_doctor_hooks.py::test_selftest_exit_one_fails_the_row; next/tests/unit/test_doctor_delivery.py::test_local_mode_with_a_cold_cache_makes_no_call; next/tests/unit/test_doctor_shim.py (test_install_goes_through_replace_and_a_raising_replace_refuses, test_launcher_ties_of_the_shim)"
+  },
+  {
+    "id": "WR-doctor-8",
+    "outcome": "fixed",
+    "what_was_done": "ORCH-7, P3COV-12 and P3COV-13 rewritten as left-for-builder with the 'Built here / remainder for K1' split. PR4-1 and PR4C-06 stay fixed now that the two missing guards have landed in this round (the --force-write-index spy and the whole-scratch removal test): WR-doctor-7 (1) and WR-doctor-9. D36-14 unchanged, as the reviewer found it right. This file is that rewrite.",
+    "where": "rewrite/findings/outcomes/widen-doctor-fix.json (the ORCH-7, P3COV-12, P3COV-13, PR9-session-3 and WB-export-2 entries below); rewrite/findings/outcomes/widen-doctor.json stays as the builder's round-0 record"
+  },
+  {
+    "id": "WR-doctor-9",
+    "outcome": "fixed",
+    "what_was_done": "``_drop_scratch`` is ``shutil.rmtree`` on the exact ``mkdtemp`` path (ignore_errors), objects subdirectories with it. Test with a temporary folder the test owns: after a passing signing probe nothing matching ``vsdd-doctor-signing-*`` is left. Break: the old unlink-files-rmdir-top loop.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py (_drop_scratch); next/tests/unit/test_doctor_sandbox.py::test_signing_scratch_is_removed_whole"
+  },
+  {
+    "id": "WR-doctor-10",
+    "outcome": "fixed",
+    "what_was_done": "A sweep takes a file only when the pid in its name is dead (``os.kill(pid, 0)``; PermissionError counts as alive); ``probe_write`` treats FileNotFoundError on its own unlink as success; the shim's sweep gained the same live-pid guard, and the installer reclaims a temp named for its own pid (5.3: its own leftover) so a same-pid rerun is not refused. Tests: a live process's probe file and a live process's ``.vsdd-<pid>.tmp`` stay, two probe processes in parallel answer no fault, and the own-pid leftover is reclaimed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (_sweep_leftovers, _pid_of, _pid_alive, probe_write); next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (_sweep_temporaries, _write); next/tests/unit/test_doctor_sandbox.py (test_live_process_probe_file_is_not_swept, test_concurrent_probes_answer_no_fault); next/tests/unit/test_doctor_shim.py (test_live_process_temp_is_not_swept, test_own_pid_leftover_is_reclaimed)"
+  },
+  {
+    "id": "WR-doctor-11",
+    "outcome": "fixed",
+    "what_was_done": "``_msg_py_floor`` parses the value after '=' on the ``msg_py_floor=`` line and strips the quoting; the copied fallback text is gone (an unreadable launcher answers a diagnostic sentence, not a near-copy). The tie test asserts equality with the launcher's value. ``machine.python`` asks ``uv python find`` with the launcher's probe cache (``${XDG_CACHE_HOME:-$HOME/.cache}/vsdd-factory/probe-cache``), as ``interpreter_ok`` does, so a broken session cache is not misreported as a missing Python.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (python, _msg_py_floor); next/tests/unit/test_doctor_shim.py::test_launcher_ties_of_the_shim"
+  },
+  {
+    "id": "WR-doctor-12",
+    "outcome": "fixed",
+    "what_was_done": "Broad excepts: ``table.environment`` catches (ValueError, OSError) (ConfigError is a ValueError); the three around ``tool_status`` are dropped (the host function never raises); ``_served`` maps a GitError or OSError of the address read to ``host_unserved``; ``tracked_of_class`` faults make ``project.test-report`` unmeasured instead of a silent wrong warn; ``run_checks``'s one broad except remains. Second homes: one ``tool_status`` helper (checks_machine, cached; the delivery and host-api rows read it), one mode reader (``table.delivery_mode``), one counts dict (``report.EMPTY_COUNTS``), ``--install-shim`` builds through ``report.install_report``, one M4 text (``checks_sandbox.SANDBOX_FIX``, the events row imports it). ``machine.node``'s fix takes the floor from ``status['floor']``, with a test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/table.py; checks_machine.py; checks_delivery.py; checks_sandbox.py; checks_project.py; next/plugins/vsdd-factory/py/vsdd/doctor/report.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_doctor.py; next/tests/unit/test_doctor_machine.py::test_node_fix_carries_the_engine_floor"
+  },
+  {
+    "id": "WR-doctor-13",
+    "outcome": "fixed",
+    "what_was_done": "PR9-session-3's two sentences (command-line settings are not read, so an override can make the reported status differ; a model may still write its own 'Generated with Claude Code' line in a free-form commit) are on both attribution lines and in the spec's D6 text; the PR9-session-3 and WB-export-2 outcomes are written below. F1 (B3) and F2 (S1) are recorded in the extra-findings file this round writes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_judged, _NOT_READ); rewrite/spec/commands/doctor.md; rewrite/findings/outcomes/widen-doctor-fix.json (the two entries below); rewrite/findings/sources/extra-widen-doctor-fix.json"
+  },
+  {
+    "id": "WR-doctor-14",
+    "outcome": "fixed",
+    "what_was_done": "commands/doctor.md gains D6 (the three files and their order, what off means), D7, the 1.3 placeholder lines (team.pending, delivery.hub, the empty origin section), the storybook row with M5, the hub sentence now says one unmeasured line and no call, and 'a row that begun' is 'a row that began'. terminal-shim.md now says a leftover is removed when its bytes are a non-empty prefix of the shim and its pid is dead - an empty leftover is kept, as the code keeps it. The resolver matches keys only on ``vsdd-factory@``; a bare ``vsdd-factory`` key is refused with M6, with a test.",
+    "where": "rewrite/spec/commands/doctor.md; rewrite/spec/packaging/terminal-shim.md; next/plugins/vsdd-factory/py/vsdd/doctor/shim.sh; next/tests/unit/test_doctor_shim.py::test_resolver_bare_key_is_not_matched"
+  },
+  {
+    "id": "WR-doctor-15",
+    "outcome": "fixed",
+    "what_was_done": "The stray 21-byte executable ``next/plugin`` is removed from the tree.",
+    "where": "next/plugin (deleted)"
+  },
+  {
+    "id": "WR-doctor-16",
+    "outcome": "fixed",
+    "what_was_done": "Both xfail stand-ins are deleted (the HANDLERS-pin one and the shell-sources one). ``run_shim`` takes a shell and the shim is run under sh, bash and dash, skipping a shell that is not installed. Deleting the shell-sources stand-in exposed the real seam: tests/lint's ``test_the_real_tree`` pins three shell sources and fails on any tree that holds doctor's ``shim.sh`` - recorded as a foreign defect (WR-doctor-F1-1) for the lint owner, since tests/lint is outside this unit's lines.",
+    "where": "next/tests/unit/test_doctor_delivery.py; next/tests/unit/test_doctor_shim.py (test_shim_runs_under_the_posix_shells); rewrite/findings/sources/extra-widen-doctor-fix.json (WR-doctor-F1-1)"
+  },
+  {
+    "id": "WR-doctor-17",
+    "outcome": "fixed",
+    "what_was_done": "The unclassed files are named on the path-classes line only; ``sandbox.host-api``'s answer_unreadable has its own sentence ('answered what could not be read (...)') instead of 'not logged in'; pr mode's ok line now says the branches are measured against the host's rules by the branch rows below, not that they are 'guarded on the host'; both attribution lines carry the 'managed settings and command-line flags are not read' sentence.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (detect); checks_sandbox.py (host_api); checks_delivery.py (mode); checks_machine.py (_NOT_READ, _judged)"
+  },
+  {
+    "id": "PR9-session-3",
+    "outcome": "fixed",
+    "what_was_done": "The command-line sentence and the model's own 'Generated with Claude Code' note are on both machine.attribution lines and in D6's spec text, as the launch note's second line asks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_NOT_READ, _judged); rewrite/spec/commands/doctor.md"
+  },
+  {
+    "id": "WB-export-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here (XF2, T1's part): the row ``machine.node`` calls ``vsdd.export.engine.node_status`` and names the three consumers (the npx servers, the export engines, the preview server); its remedy carries the engine's own floor. Remainder: the sentences and rows of packaging/repo-layout.md and packaging/sandbox-needs.md for the npm cache and the two browser caches, after Q1 has run (B8's sandbox legs).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (node); next/tests/unit/test_doctor_machine.py::test_node_fix_carries_the_engine_floor; remainder for package B8"
+  },
+  {
+    "id": "ORCH-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the branch lines (``delivery.branches`` measuring both branches against the host's rules, D10, with its causes) and the delivery.mode lines (local's merge-guard sentence and M2, pr's measured line). Remainder for K1 (setup's steps): the setup step that offers to protect the branches on the host when a person chooses pr mode.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (mode, branches); next/tests/unit/test_doctor_delivery.py (td:lines, td:judge, td:causes); remainder for package K1. Takes precedence over the builder's fixed entry in rewrite/findings/outcomes/widen-doctor.json (WR-doctor-8, fix round 2)"
+  },
+  {
+    "id": "P3COV-12",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the ``project.storybook`` line (M5's warn when the server is not registered in <root>/.mcp.json, skipped with no interface). Remainder for K1 (setup's steps): the setup step that registers the project's Storybook server under the name ``storybook``.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (storybook); next/tests/unit/test_doctor_project.py::test_storybook_lines, test_ui_off_skips_the_storybook_row; remainder for package K1. Takes precedence over the builder's fixed entry in rewrite/findings/outcomes/widen-doctor.json (WR-doctor-8, fix round 2)"
+  },
+  {
+    "id": "P3COV-13",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the delivery.mode lines of the first alternative D38 implies - local mode's warning beside a configured remote (M2) naming the mode = \"pr\" setting, gone once pr is set. The other alternative (setup creating the remote and protecting its branches) is a new capability, the user's to ask for: not built. Remainder for K1 (setup's steps): a setup step offering to create the remote and set ``delivery.mode``.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (mode); next/tests/unit/test_doctor_delivery.py::test_local_mode_makes_no_host_call_but_the_login, test_pr_mode_line_claims_no_guard_of_its_own; remainder for package K1. Takes precedence over the builder's fixed entry in rewrite/findings/outcomes/widen-doctor.json (WR-doctor-8, fix round 2)"
+  }
+]

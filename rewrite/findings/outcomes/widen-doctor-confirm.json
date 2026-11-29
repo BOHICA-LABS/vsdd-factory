@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-doctor-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (3) and the HostError half of (4) hold: each of the four new td:judge tests fails on its break in a clone of the mark. Part (4)'s class is not closed. `_is_admin` still reads any answer that has a status line as an answer: the admin lookup of `repos/<o>/<r>` answering 500 {\"message\": \"Server Error\"}, 403 {\"message\": \"API rate limit exceeded\"} or 404 (no entry in the double), beside `enforce_admins.enabled` false, gives {answer: protected}. Probed through the framed double. A second case of the same status-blind read: `_protection_b_absent` turns `branches/<b>` answering 500 into {answer: 'not protected', reason: no_rule} where it should be unread.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_is_admin, _protection_b_absent)"
+  },
+  {
+    "id": "WR-doctor-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Non-zero exit with no status line giving no_answer is built, and test_blocked_api_is_a_fail_line_and_exit_1 fails on its break. The other part of the finding, a 401 mapped to not_logged_in, is built but no test reaches that branch: no doctor or delivery-pr test sets a 401. A probe through the double shows that 401 gives not_logged_in today.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, the 401 branch); next/tests/unit/test_doctor_delivery.py"
+  },
+  {
+    "id": "WR-doctor-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The rewrite this outcome claims does not exist. widen-doctor-fix.json has no entry for ORCH-7, P3COV-12 or P3COV-13; its only entries are the WR ids, PR9-session-3 and WB-export-2. widen-doctor.json still marks all three `fixed`. No outcome file in the tree gives them left-for-builder with 'Built here: ...; remainder for K1'.",
+    "where": "rewrite/findings/outcomes/widen-doctor-fix.json; rewrite/findings/outcomes/widen-doctor.json"
+  },
+  {
+    "id": "WR-doctor-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The parse after '=' and the equality tie test hold, and the tie fails on its break. Two parts are not done. (a) The copied fallback is still returned when launch.sh is unreadable ('uv found no Python 3.11 or newer ... then restart Claude Code.', without the 'If the problem persists' clause), although the account says it is gone and the reviewer asked for it to be dropped. (b) No test holds the probe-cache UV_CACHE_DIR: with that assignment deleted from machine.python, test_doctor_machine.py and test_doctor_shim.py still pass, 43 passed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_msg_py_floor, python)"
+  },
+  {
+    "id": "WR-doctor-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Built: the narrower catches, one tool_status, install_report, SANDBOX_FIX, and the node floor (its test fails on its break). Still wrong: (a) no test reaches the GitError-to-unmeasured branch of project.test-report: with it reverted to tests_files = [], test_doctor_project.py passes, 16 passed. (b) An OSError still falls to tests_files = [], the silent wrong warning. (c) checks_delivery.mode and checks_delivery.branches still read env.config.get('delivery', 'mode') themselves, beside table.delivery_mode.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (test_report); next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py (mode, branches)"
+  },
+  {
+    "id": "WR-doctor-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The two sentences are in both machine.attribution lines and in D6's spec text. PR9-session-3 and WB-export-2 have outcomes, and F1 and F2 are recorded. No test holds the sentences: with _NOT_READ emptied, test_doctor_machine.py passes, 19 passed. The account's claim that the test_attribution_* assertions check both lines' texts is untrue.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_NOT_READ, _judged); next/tests/unit/test_doctor_machine.py"
+  },
+  {
+    "id": "WR-doctor-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Built, and the bare-key test fails on its break: D6, D7, the storybook row with M5, the hub sentence, the typo, the terminal-shim prefix sentence, and the resolver key match. The new placeholder sentence of commands/doctor.md names the hub line `delivery.hub`. The code emits `delivery.branches.hub`, and test_hub_project_answers_one_line pins that id, so the spec does not say what the code does. The code's id fits 3.2's id grammar. Plan 1.3's `delivery.hub` does not fit it, and this departure from 1.3 is not reported.",
+    "where": "rewrite/spec/commands/doctor.md (placeholder rows paragraph)"
+  },
+  {
+    "id": "WR-doctor-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The four message changes are in the code, but no test holds any of them. (a) With the run-port line listing unclassed files again, test_doctor_project.py passes, 16 passed. (b) With host-api's answer_unreadable reading 'is not logged in' again, test_doctor_sandbox.py and test_doctor_delivery.py pass, 42 passed. test_host_api_reads_the_cached_status is unchanged and has no answer_unreadable case, so the 'extended cases' in the account do not exist. (c) No test asserts the pr-mode delivery.mode text. (d) The attribution sentence is as in WR-doctor-13.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py (detect); checks_sandbox.py (host_api); checks_delivery.py (mode); checks_machine.py (_judged)"
+  },
+  {
+    "id": "PR9-session-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Built: the command-line sentence and the note on a model's own 'Generated with Claude Code' line are in both machine.attribution lines and in D6's spec text. No test fails when they are removed (see WR-doctor-13), so 'fixed' is not yet confirmed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py (_NOT_READ); next/tests/unit/test_doctor_machine.py"
+  }
+]

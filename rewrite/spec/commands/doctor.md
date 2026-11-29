@@ -15,12 +15,48 @@ writable. Warns about Docker and Node, which only the observability stack and th
 first thing `docs/troubleshooting.md` tells a person to run, in place of the diagnostics section of the old
 `CLAUDE.md`.
 
+Three rows read the project's own surfaces. `project.test-report`: the configured JUnit report's cases must name
+the file of a failure — a report configured and readable whose cases name no file is a warning; no file or no case
+is unmeasured; a git fault measuring the tests class is unmeasured, never a wrong warning. `project.storybook`:
+when `project.ui` is on, the project's Storybook server must be registered as `storybook`, read from
+`<root>/.mcp.json` only; absent is a warning ("register the project's Storybook server as `storybook`; only
+`<root>/.mcp.json` is read") and a file that is not a JSON object is unmeasured. `machine.attribution`: the
+setting that empties the commit and pull-request trailers is read from `<top>/.claude/settings.local.json`,
+`<top>/.claude/settings.json` and `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`, highest first — off when the
+first file with an `attribution` object holds `commit` and `pr` empty, or when none does and the first with
+`includeCoAuthoredBy` holds `false`. Managed settings and command-line flags are not read, so a command-line
+override can make the reported status differ from the session's actual trailers; and a model may still write its
+own 'Generated with Claude Code' line in a free-form commit.
+
+Rows that are placeholders until their package lands: with `[team] enabled = true` a line `team.pending`
+(unmeasured; team-sync builds the team lines); with `project.layout = "hub"` a line `delivery.branches.hub`
+(unmeasured, no call; hub-state builds a hub's repository lines); the `origin` section is origin-manifest's and
+holds no row yet, so no manifest need exist.
+
+The checks are a table (plan `widen/wave-2/doctor.md` 3.2): every row is data, a row's function imported when it
+runs, and a row that crashes costs one `fail` line, "the check crashed: <Type>: <text>", while the rest of the
+table runs — so `doctor` runs with the workflow manifest missing. A row declares a need (`none`, `project`,
+`config`, `ready`); a need unmet is `skipped` with no project and `unmeasured` otherwise. Past ninety seconds the
+rows left answer `unmeasured`; a row that began before it runs to its end. Later packages add one row each
+(origin-manifest the `origin.install` row, jobs-rest the `machine.curl` row, team-sync every team line): a row's
+id is the row's or `<row id>.<x>`, and a row whose spec says "does not change the exit status" never gives `fail`.
+
+The report has one shape on every path: `state` (a condition), `root`, `checks` (id, section, status, summary,
+fix, data), `branches` (branch, login, answer, reason), `counts` and `shim` (path, action). Only a `fail` line
+gives exit 1 (an invalid `factory.toml` is a fail line, never exit 2); warnings and unmeasured lines print under
+`Warnings:` and never change the exit. `--install-shim` answers with empty `checks` and `branches` and zero
+counts, exit 0, or the dispatcher's exit 2 (an unknown option; a shim this plugin did not write).
+
 `vsdd doctor --install-shim` writes the terminal shim ([[packaging:terminal-shim]]). `doctor` also checks each
 sandbox need ([[packaging:sandbox-needs]]) — it is run through the Bash tool by `setup` — the attribution setting,
 that `commands.run` takes its port from `{port}` or `$VSDD_PORT`, tracked product files that fall in no path class,
 Node for the export tools, and whether the hooks are live: run through the Bash tool it looks for the caller marker
 of its own call, as the survey does ([[topic:caller-identity]]); run in a terminal it says the hooks cannot be
-checked from there. Only the main session may run `doctor` through the Bash tool.
+checked from there. Only the main session may run `doctor` through the Bash tool. The Claude Code version comes
+from the session's `CLAUDE_CODE_EXECPATH` when it carries `N.N.N`, else from `claude --version`; the session's wins
+and, where they differ, the line prints both. `gh` and its login are asked by the `machine.host-tool` row in every
+delivery mode — the login is also what the branch lines name — and the `sandbox.host-api` row reads that answer
+again, never asking twice.
 
 A missing Python 3.11 or newer is not something the plugin fixes. `vsdd doctor` starts through the launcher with
 `--no-python-downloads`, so it cannot start on the very machine that lacks one; the launcher's message names the
@@ -35,9 +71,10 @@ is stated there only. This section is the check that decision names. It is not o
 
 In a project whose `delivery.mode` is `pr`, `doctor` asks the host about the integration branch and the
 release branch ([[config:branches]]) and prints one line for each: one line where both names are one
-branch, and in a hub the lines of each member repository in `pr` mode, with its own branch names
-([[config:repo]]). The host is the one behind the integration branch's remote, found as delivery finds
-it ([[topic:worktrees]]). A branch counts as protected when the host's answer shows two things: a rule
+branch. The host is the one behind the integration branch's remote, found as delivery finds
+it ([[topic:worktrees]]); the remote is asked once, of the integration branch, and both lines go through
+it. A hub's repositories are their own check later; meanwhile a hub answers one
+unmeasured line and no call. A branch counts as protected when the host's answer shows two things: a rule
 in force on the branch requires a pull request for every change to it, and the login that asked may
 not push past that rule. Each line gives one of three answers.
 

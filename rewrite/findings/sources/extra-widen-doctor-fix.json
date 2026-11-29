@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-doctor-F1-1",
+    "origin": "widening doctor, fixer round 1",
+    "severity": "blocker",
+    "where": "next/tests/lint/test_lint_check_cmd.py (TestShellSources.test_the_real_tree, the pin of ['bin/vsdd', 'py/find-root.sh', 'py/launch.sh'])",
+    "problem": "The shell-sources pin holds exactly three files, but doctor's py/vsdd/doctor/shim.sh is a regular .sh under the plugin and tools/check.py shell_sources rglobs *.sh, so on any tree that holds the doctor unit the real-tree test fails (the pinned list of three vs four), taking tests/lint and check.py static down with it (probed twice). The unit's xfail stand-in that absorbed this was deleted on review (WR-doctor-16); the file the pin lives in is outside the doctor unit's paths.",
+    "proposed_resolution": "Lint's owner adds py/vsdd/doctor/shim.sh to the pinned list (and thereby to the shell-syntax checks of tools/check.py, which already pass: the shim runs under sh, bash and dash).",
+    "packages": ["B0"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-F1-2",
+    "origin": "widening doctor, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_pr_double.py (test_handlers_cover_d2)",
+    "problem": "The double's own pin test asserts the exact HANDLERS key set of seven rows, while delivery-pr's sanctioned plan-2 hunk of the doctor unit adds the (\"api\",) row to gh_double.py - so the exact-set pin fails on any tree that carries both units (probed: one failure of the unit's measured line). The test file is outside the doctor unit's paths.",
+    "proposed_resolution": "delivery-pr's owner adds (\"api\",) to the pinned set in test_handlers_cover_d2 (the row is the doctor plan's sanctioned extension of the double).",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-doctor-F1-3",
+    "origin": "widening doctor, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/python-package.md",
+    "problem": "The plan's finding F1 (B3): the packaging spec of the python package does not list py/vsdd/doctor/ among the paths the shipped python package carries, although the module ships in 1.0.",
+    "proposed_resolution": "B3 adds py/vsdd/doctor/ to the packaged paths in packaging/python-package.md.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-doctor-F1-4",
+    "origin": "widening doctor, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-red.md",
+    "problem": "The plan's finding F2 (S1): init gives no warning for the case where the test report is configured and readable but names no files - the gate's red record cannot say which file a failed case is in, and nothing tells the person to record file attributes.",
+    "proposed_resolution": "S1 adds the warning to init (and the sentence to commands/gate-red.md) telling the person to record file=\"<path>\" in the test report.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

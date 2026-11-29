@@ -136,9 +136,11 @@ def job_run(ctx) -> Callable[..., tuple]:
     return run
 
 
-def plain_run(cwd, *, timeout: float = 20.0) -> Callable[..., tuple]:
+def plain_run(cwd, *, timeout: float = 20.0, environ: dict | None = None) -> Callable[..., tuple]:
     """A ``Run`` for a caller outside a job (3.4): input closed, the process
-    group killed at the limit, one process group of its own."""
+    group killed at the limit, one process group of its own. ``environ``
+    (doctor's keyword, 3.4) adds keys over the ambient environment; ``None``
+    is today's behaviour."""
 
     def run(argv: Sequence[str]) -> tuple[int, str, str]:
         process = subprocess.Popen(  # noqa: S603 - argv never passes a shell
@@ -147,7 +149,7 @@ def plain_run(cwd, *, timeout: float = 20.0) -> Callable[..., tuple]:
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env={**os.environ, **_RUN_ENV},
+            env={**os.environ, **_RUN_ENV, **(environ or {})},
             start_new_session=True,
         )
         try:
@@ -470,3 +472,303 @@ def merge(run, repo: Repo, number: int, head: str, strategy: str, subject: str, 
     _exit, _out, err = _call(run, argv)
     line = "" if _exit == 0 else _last_line(err)
     return read(run, repo, number), line
+
+
+# ---------------------------------------------------- doctor's read-only asks ---
+# (plan doctor.md 3.4, D10; package T1's one addition to this module. GET only,
+# read-only, answers never raise: the reason is one of the words below.)
+
+
+#: The mapping of :class:`HostError` codes to the reason words doctor prints.
+DOCTOR_REASONS = {
+    "missing": "tool_missing",
+    "login": "not_logged_in",
+    "timeout": "no_answer",
+    "failed": "no_answer",
+    "unreadable": "answer_unreadable",
+}
+
+_BYPASS_ALWAYS = ("always", "exempt")
+_BYPASS_NEVER = ("never", "pull_requests_only")
+
+_SAFE_CHARS = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!/"
+)
+
+_USER_AGENT = "gh"
+
+
+def _percent(text: str) -> str:
+    """The branch name as a path part: percent-encoded but ``/`` (D10)."""
+    return "".join(
+        char if char in _SAFE_CHARS else
+        "".join(f"%{byte:02X}" for byte in char.encode("utf-8"))
+        for char in text
+    )
+
+
+def _split_answer(out: str) -> tuple[int, str]:
+    """Headers and body of one ``api -i`` answer, split at the first blank
+    line (WR-doctor-2, the one home of the framing): the tool prints every
+    header with a ``\\r\\n`` ending and closes the header block with one
+    ``\\r\\n`` blank line, so the split tolerates CRLF and a lone ``LF``.
+    Answers ``(http status, body)``; a status of 0 means no status line."""
+    text = (out or "").replace("\r\n", "\n")
+    if "\n\n" in text:
+        head, body = text.split("\n\n", 1)
+    else:
+        head, body = text, ""
+    first = head.split("\n")[0].strip()
+    parts = first.split(" ")
+    status = 0
+    if len(parts) >= 2 and parts[1].isdigit():
+        status = int(parts[1])
+    return status, body
+
+
+def _api(cwd, *, environ, timeout: float, path: str) -> tuple[int, str]:
+    """One ``api -i <path>``; answers ``(http status, body)``. Raises
+    :class:`HostError` with the module's own codes."""
+    run = plain_run(cwd, timeout=timeout, environ={**environ, "GH_PROMPT_DISABLED": "1"})
+    code, out, err = _call(run, [_USER_AGENT, "api", "-i", path])
+    status, body = _split_answer(out)
+    if status == 0 and code != 0:
+        raise HostError("unreadable", f"the answer to {path} carries no status line: "
+                        f"{_last_line(err)}")
+    return status, body
+
+
+def _login_of(cwd, *, environ, timeout: float) -> str:
+    """The login ``api -i user`` names; raises :class:`HostError`."""
+    _status, body = _api(cwd, environ=environ, timeout=timeout, path="user")
+    try:
+        value = json.loads(body)
+    except ValueError as exc:
+        raise HostError("unreadable", f"the login's answer is not JSON ({exc})") from exc
+    if not isinstance(value, dict) or not isinstance(value.get("login"), str):
+        raise HostError("unreadable", "the login's answer is not the tables'")
+    return value["login"]
+
+
+def tool_status(cwd, *, environ, timeout: float = 10.0) -> dict:
+    """The host tool's reach, for ``machine.host-tool`` and friends (3.4):
+    keys ``tool``, ``found``, ``login`` and ``reason`` — the reason one of
+    :data:`DOCTOR_REASONS`' values, or ``""``. Never raises."""
+    answer = {"tool": _USER_AGENT, "found": True, "login": "", "reason": ""}
+    run = plain_run(cwd, timeout=timeout, environ={**environ, "GH_PROMPT_DISABLED": "1"})
+    try:
+        exit_, out, _err = run([_USER_AGENT, "api", "-i", "user"])
+    except HostError as exc:
+        return {**answer, "found": exc.code != "missing",
+                "reason": DOCTOR_REASONS.get(exc.code, "no_answer")}
+    except OSError as exc:
+        return {**answer, "found": False, "reason": "tool_missing", "message": str(exc)}
+    if exit_ == 127:
+        return {**answer, "found": False, "reason": "tool_missing"}
+    if exit_ == 4:
+        return {**answer, "found": True, "login": "", "reason": "not_logged_in"}
+    status, body = _split_answer(out)
+    if exit_ != 0:
+        # the tool exits 1 at a status of 400 or above, and for a transport
+        # fault it prints nothing at all: no status line is no_answer (3.4,
+        # WR-doctor-4), a 401 is the login
+        if status == 401:
+            return {**answer, "found": True, "login": "", "reason": "not_logged_in"}
+        if status == 0:
+            return {**answer, "reason": "no_answer"}
+    try:
+        value = json.loads(body)
+    except ValueError:
+        return {**answer, "reason": "answer_unreadable"}
+    login = value.get("login") if isinstance(value, dict) else None
+    if not isinstance(login, str):
+        return {**answer, "reason": "answer_unreadable"}
+    return {**answer, "login": login, "reason": ""}
+
+
+def _get_json(cwd, *, environ, timeout: float, path: str) -> tuple[int, object]:
+    status, body = _api(cwd, environ=environ, timeout=timeout, path=path)
+    if not body.strip():
+        raise HostError("unreadable", f"the answer to {path} is empty")
+    try:
+        return status, json.loads(body)
+    except ValueError as exc:
+        raise HostError("unreadable", f"the answer to {path} is not JSON ({exc})") from exc
+
+
+def _is_ruleset_held(value: object) -> str:
+    """``held``, ``bypass`` or ``unread`` for one ruleset's answer."""
+    if not isinstance(value, dict):
+        return "unread"
+    bypass = value.get("current_user_can_bypass")
+    if bypass in _BYPASS_NEVER:
+        return "held"
+    if bypass in _BYPASS_ALWAYS:
+        return "bypass"
+    return "unread"
+
+
+def _protection_a(cwd, repo, branch, *, environ, timeout, marks: list) -> None:
+    """D10's A: the branch's rules and the rulesets that carry them. A 404
+    says the branch has no rules; it is not unread."""
+    try:
+        status, rules = _get_json(
+            cwd, environ=environ, timeout=timeout,
+            path=f"repos/{repo.owner}/{repo.name}/rules/branches/{_percent(branch)}")
+    except HostError as exc:
+        if exc.code in ("missing", "login"):
+            raise
+        marks.append("unread")
+        return
+    if status == 404:
+        return
+    if not isinstance(rules, list):
+        marks.append("unread")
+        return
+    seen: list = []
+    for row in rules:
+        if isinstance(row, dict) and row.get("type") == "pull_request":
+            rid = row.get("ruleset_id")
+            if isinstance(rid, int) and rid not in seen:
+                seen.append(rid)
+    for rid in seen:
+        _status, ruleset = _get_json(cwd, environ=environ, timeout=timeout,
+                                     path=f"repos/{repo.owner}/{repo.name}/rulesets/{rid}")
+        marks.append(_is_ruleset_held(ruleset))
+
+
+def protection(cwd, repo: Repo, branch: str, *, environ, timeout: float = 10.0) -> dict:
+    """D10's whole question for one branch (3.4): ``branch``, ``answer``
+    (``protected``, ``not protected``, ``unmeasured``) and ``reason`` — ``""``,
+    ``no_rule``, ``bypass``, ``rules_unreadable`` or one of
+    :data:`DOCTOR_REASONS`' values. Never raises. GET only."""
+    marks: list = []
+    fault = ""
+    try:
+        _protection_a(cwd, repo, branch, environ=environ, timeout=timeout, marks=marks)
+    except HostError as exc:
+        if exc.code == "missing" or exc.code == "login":
+            return _protection_answer(branch, marks, DOCTOR_REASONS[exc.code])
+        fault = DOCTOR_REASONS.get(exc.code, "answer_unreadable")
+    if not any(mark == "held" for mark in marks):
+        try:
+            _protection_b(cwd, repo, branch, environ=environ, timeout=timeout, marks=marks)
+        except HostError as exc:
+            if exc.code == "missing" or exc.code == "login":
+                return _protection_answer(branch, marks, DOCTOR_REASONS[exc.code])
+            fault = DOCTOR_REASONS.get(exc.code, "answer_unreadable")
+    return _protection_answer(branch, marks, fault)
+
+
+def _protection_answer(branch: str, marks: list, fault: str) -> dict:
+    """D10's precedence: something holds; else something unread; else a
+    bypass; else no rule. A cause never answers ``protected``."""
+    if "held" in marks:
+        return {"branch": branch, "answer": "protected", "reason": ""}
+    if "unread" in marks:
+        return {"branch": branch, "answer": "unmeasured", "reason": "rules_unreadable"}
+    if "fault" in marks or fault == "answer_unreadable":
+        return {"branch": branch, "answer": "unmeasured", "reason": "answer_unreadable"}
+    if "bypass" in marks:
+        return {"branch": branch, "answer": "not protected", "reason": "bypass"}
+    if fault:
+        return {"branch": branch, "answer": "unmeasured", "reason": fault}
+    return {"branch": branch, "answer": "not protected", "reason": "no_rule"}
+
+
+def _protection_b(cwd, repo, branch, *, environ, timeout, marks: list) -> None:
+    """D10's B: the classic branch protection, when A held nothing. ``held``
+    is marked only after every lookup has answered (WR-doctor-3): a failing
+    login or admin lookup is an unread rule, never a silent ``protected``.
+    GitHub nests ``bypass_pull_request_allowances`` inside
+    ``required_pull_request_reviews``; the top level is read when the nested
+    one is absent."""
+    try:
+        status, protection_raw = _get_json(
+            cwd, environ=environ, timeout=timeout,
+            path=f"repos/{repo.owner}/{repo.name}/branches/{_percent(branch)}/protection")
+    except HostError as exc:
+        if exc.code in ("missing", "login"):
+            raise
+        _protection_b_absent(cwd, repo, branch, environ=environ, timeout=timeout,
+                             marks=marks)
+        return
+    if status == 404:
+        _protection_b_absent(cwd, repo, branch, environ=environ, timeout=timeout,
+                             marks=marks)
+        return
+    if status != 200 or not isinstance(protection_raw, dict):
+        marks.append("unread")
+        return
+    reviews = protection_raw.get("required_pull_request_reviews")
+    if not isinstance(reviews, dict):
+        return  # nothing holds: a bypass and no rule is the same answer
+    allowances = reviews.get("bypass_pull_request_allowances")
+    if not isinstance(allowances, dict):
+        allowances = protection_raw.get("bypass_pull_request_allowances")
+    if not isinstance(allowances, dict):
+        allowances = {}
+    try:
+        if allowances.get("teams") or allowances.get("apps"):
+            # team or app allowances are unread, never beside held (WR-doctor-3)
+            marks.append("unread")
+            return
+        login = _login_of(cwd, environ=environ, timeout=timeout)
+        users = [one.get("login") for one in allowances.get("users", [])
+                 if isinstance(one, dict)]
+        if login in users:
+            # this login may push past the rule: the branch does not hold for it
+            marks.append("bypass")
+            return
+        admins = protection_raw.get("enforce_admins")
+        if isinstance(admins, dict) and admins.get("enabled") is False:
+            if _is_admin(cwd, repo, environ=environ, timeout=timeout):
+                marks.append("bypass")
+                return
+        marks.append("held")
+    except HostError as exc:
+        if exc.code in ("missing", "login"):
+            raise
+        marks.append("unread")
+
+
+def _protection_b_absent(cwd, repo, branch, *, environ, timeout, marks: list) -> None:
+    """The protection is gone: the branch's own ``protected`` flag decides
+    between nothing and an unread rule (D10's 404 answers)."""
+    try:
+        status, branch_raw = _get_json(
+            cwd, environ=environ, timeout=timeout,
+            path=f"repos/{repo.owner}/{repo.name}/branches/{_percent(branch)}")
+    except HostError as exc:
+        if exc.code in ("missing", "login"):
+            raise
+        if exc.code == "unreadable":
+            marks.append("fault")
+            return
+        marks.append("unread")
+        return
+    if status == 404:
+        marks.append("fault")
+        return
+    if status != 200:
+        # a host fault is not "not protected" (WR-doctor-3): the branch's
+        # answer at any status other than 200 or 404 is an unread rule
+        marks.append("unread")
+        return
+    if isinstance(branch_raw, dict) and branch_raw.get("protected") is True:
+        marks.append("unread")
+
+
+def _is_admin(cwd, repo, *, environ, timeout) -> bool:
+    """The asking login's admin bit; a lookup that did not answer 200 with a
+    permissions object raises, so the caller marks the rule unread instead of
+    reading ``not admin`` from a fault (WR-doctor-3, WR-doctor-C1 fix: the
+    status is read, a 500 or 403 is never ``not admin``)."""
+    status, raw = _get_json(cwd, environ=environ, timeout=timeout,
+                            path=f"repos/{repo.owner}/{repo.name}")
+    permissions = raw.get("permissions") if isinstance(raw, dict) else None
+    if status != 200 or not isinstance(permissions, dict):
+        raise HostError(
+            "unreadable", f"the repository's permissions are not the tables' (status {status})"
+        )
+    return permissions.get("admin") is True
