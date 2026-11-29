@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-agents-analysis-1",
+    "outcome": "fixed",
+    "what_was_done": "The fenced test 'every method is dispatched by some scenario' no longer lists every file of methods/: its set is now the story tier's own methods, derived from the policy file it protects -- the implement_method and tests_method cells of the [[story-kind]] rows of py/vsdd/policy/artifacts.toml (tdd, failing-tests, fix-findings, regression-test, equivalence-tests, port-translation, service-clone, docs, repo-setup, proofs) plus the story workflow's own step methods (test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo). spike is held in a named PENDING_SCENARIO constant until story-rest (3) lands the story-tier spike scenario (S5P-N7's remainder): demanding it today would fail the suite on a scenario another unit owes, and the constant names that removal. Break kept: a story kind whose method no scenario dispatches fails the test. Hunk: next/tests/workflows/story.test.mjs is outside this unit's paths.txt lines; the finding sanctions the change.",
+    "where": "next/tests/workflows/story.test.mjs (the fenced test); node suites now print pass 132, fail 0 (were pass 131, fail 1); tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node passes"
+  },
+  {
+    "id": "WR-agents-analysis-2",
+    "outcome": "fixed",
+    "what_was_done": "retrospective.md: the Inputs now carry, before the closing frame sentence, 'The facts are not a required input: a missing fact goes under `Inconclusive:` and this method never returns `blocked`.', and the Result carries 'This method never stops `blocked`.'. ingest-broad.md: the Result carries 3.4's stop '`blocked`, `environment`: no codebase path or no source file.', and the Do-not bullet reads 'Return no module you have not bounded.' The same 3.4 stop went into the other four analyzer Results, and the researcher stop ('no topic or no input path') into the four blocking researcher Results. f8 gained STOP_SENTENCES, the table of 3.4's Stops column, and the never-blocked assertion for retrospective. Caught failing mid-round ('## Result lacks the 3.4 stop', '## Inputs must end with the blocked sentence') before the sentences landed.",
+    "where": "next/plugins/vsdd-factory/methods/retrospective.md; next/plugins/vsdd-factory/methods/ingest-broad.md; test: next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_data_fields (STOP_SENTENCES in method_problems)"
+  },
+  {
+    "id": "WR-agents-analysis-3",
+    "outcome": "fixed",
+    "what_was_done": "C3's sentences now sit in all five analyzer methods in the same words: the write steps name the analysis directory (<project dir>/.factory/analysis/<scope>/...md for synthesis, port and disposition, which had no directory), the frontmatter keys `title` and `pass`, and 'The shell is for read-only commands.' C5's not-a-query line ('Query project code, a secret or file content in a query.') sits in all five researcher methods in one wording (research and market-intel gained 'in a query', risk-sweep and retrospective the bullet). f5 derives each policy row's directory and frontmatter keys from artifacts.toml (and the row's kind enum for the researcher kinds) and asserts them per method instead of restating them; method_problems checks the directory, key, read-only and C5 sentences.",
+    "where": "next/plugins/vsdd-factory/methods/{ingest-broad,ingest-deepen,ingest-synthesis,port-analysis,disposition,research,market-intel,discovery,risk-sweep,retrospective}.md; test: next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_registry_ties and the method_problems checks"
+  },
+  {
+    "id": "WR-agents-analysis-4",
+    "outcome": "fixed",
+    "what_was_done": "x2 now asserts the gate's own counts and the uncited remainder, not mere occurrence in the dumped JSON: ok is asserted with no default (answer.get('ok') is True); cited == 2 and total == 3 are read from the answer (top level or metrics) and fail loudly when absent; the uncited listing must hold src/silent.py and neither cited file; and git's quoted form is tested against the answer's decoded strings -- the needle 'port alg na\\\\303\\\\257ve' (one backslash per octal group) fed through a _strings walker, never through json.dumps, whose escaping doubled every backslash and made the old check vacuous. The fixture's pass is the D3 word 'deepen'.",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py (whole file rewritten); skips on this tree while baseline is not on the stack, decided by registered_gate('ingest')"
+  },
+  {
+    "id": "WR-agents-analysis-5",
+    "outcome": "fixed",
+    "what_was_done": "x1 asks the hook about the literal /tmp names of D7 -- both read from methods/spike.md by regex (<six letters> and <ledger id> slots), so a move of either name fails the test rather than drifting from it -- while the runner's real question and finding files live under the test's own tmp_path, and nothing is written under /tmp. The refusal half of P27 is exercised before the open: a Read of project code and a Bash heredoc write are asserted refused (exit 10) after the method-Read and question-Write allows. The hook is also asked about the record command, after the finding Write it follows. The six letters are letters only (random.ascii_lowercase), never hex.",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py (rewritten); skips on this tree while spike-bounds is not on the stack, decided by the rule's registry row"
+  },
+  {
+    "id": "WR-agents-analysis-6",
+    "outcome": "fixed",
+    "what_was_done": "Every interpolated path in the unit's test commands is quoted with shlex.quote: h2's 'vsdd -C <root> config --json', h3's spike-open command, and x1's open and record commands. Demonstrated under K6's condition outside the test (a scratch project under 'dir with space', removed afterwards): the quoted command is allowed (exit 0) and the unquoted one is blocked (exit 10, gate-guard/not_granted).",
+    "where": "next/tests/hooks/test_agents_analysis_calls.py (test_analyzer_writes, test_spike_runner_opening); next/tests/cross/test_spike_bounds__agents_analysis.py"
+  },
+  {
+    "id": "WR-agents-analysis-7",
+    "outcome": "fixed",
+    "what_was_done": "spike.md step 5 now opens 'Named (the opening carries `--name`), instead of steps 3 and 4:', so a named runner does not run a plain record first; step 4 retries busy 'three times at most' beside the invalid-shortening retry; steps 1 and 4 write their files 'with the Write tool'; the Inputs map a blocked stop to a finding -- 'A `blocked` stop is a finding with `verdict` `refused` and the reason in `answer`.' -- with the frame's blocked sentence kept last; and the Finish names `closed` for a close beside recorded and incremented. f4 asserts each of these (the instead-of wording, both Write-tool mentions, both three-times bounds, `closed` in Finish, the refused mapping in Inputs).",
+    "where": "next/plugins/vsdd-factory/methods/spike.md; test: next/tests/lint/test_agents_analysis_files.py::_spike_method_problems (test_spike_schemas)"
+  },
+  {
+    "id": "WR-agents-analysis-8",
+    "outcome": "fixed",
+    "what_was_done": "market-intel's When names discover's research step and the same workflow's `research and synthesis (assess)` step; maintain is gone from it. New check owner_problems reads the shipped step-methods table and holds each of the unit's methods to its owners: every owning workflow must be named in the When (backticked) and no workflow whose rows give the method nothing may be; methods no step names yet (AA-1's ingest-synthesis, the research skill's method) are exempt from the second half until an owner exists. The break is asserted: writing 'the `assess` stage of `maintain`' back into market-intel fails the check.",
+    "where": "next/plugins/vsdd-factory/methods/market-intel.md; test: next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_when_names_its_owner (owner_problems, also in the f9 set)"
+  },
+  {
+    "id": "WR-agents-analysis-9",
+    "outcome": "fixed",
+    "what_was_done": "(1) research-and-browser-tools.md: the sentence ends after 'the tools used' -- the workflow-refuses clause, which no script reads and C5 contradicts, is gone. (2) rewrite/spec/agents/researcher.md: the first line no longer lists 'opportunity scoring' (D8: score-ideas belongs to product-owner, architect and adversary). (3) topics/risks-agents.md item 5 names the schema-checked field `modules` (the module map) where it cited `tools_used`, which is a summary line since D5. Spec lint clean after the edits. Hunk note: risks-agents.md is outside this unit's paths.txt lines; the finding sanctions the edit.",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md; rewrite/spec/agents/researcher.md; rewrite/spec/topics/risks-agents.md"
+  },
+  {
+    "id": "WR-agents-analysis-10",
+    "outcome": "fixed",
+    "what_was_done": "S5P-N7's remainder in the build round's outcomes file now reads 'H8 (spike-bounds), the story-tier spike scenario that story-rest (W2) owes (ORDER.md's row and the ledger's add-a-spike-scenario-to-the-story-tier), and E2 the spike probe' instead of naming H8 and E2 only. The packages cells of the handed findings WB-agents-analysis-1, -2 and -4 in the build round's sources file are the ledger's package ids now: WB-1 [W9] (was wf-ingest), WB-2 [K3b] (was skills-tools), WB-4 [W7, K3b] (was wf-release, K3b).",
+    "where": "rewrite/findings/outcomes/widen-agents-analysis.json (S5P-N7); rewrite/findings/sources/extra-widen-agents-analysis.json (WB-1, WB-2, WB-4)"
+  },
+  {
+    "id": "WR-agents-analysis-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_missing_rule_rows_fail_loudly can fail now: it asserts the two looked-up ids are exactly write-scopes and gate-guard, each appearing once in the shipped registry (a rename or duplicate fails it). (2) f3 and f7 assert their own messages by mutation: dropping RESEARCH_NO_SHELL from research.md, or the zero-source sentence from market-intel.md, makes each test fail naming the dropped sentence, instead of only f9 noticing. (3) f1 counts the body against the plan's 60-line budget (frontmatter stripped), not 70 lines with it. (4) METHOD_HEADINGS is imported from AF, the unused M1_ID is gone, and the three frame Method sentences are held to their home in agents/architect.md as well as to each agent file. (5) x3 resolves $ref items through the schema's own definitions and fails when no item required is found, so an indirect items object can no longer pass vacuously.",
+    "where": "next/tests/lint/test_agents_analysis_files.py; next/tests/cross/test_schemas__agents_analysis.py (x3)"
+  },
+  {
+    "id": "WR-agents-analysis-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The unit's part is done: methods/ingest-broad.md now names the passing pipe form ('git -C <project dir> ls-files -z | xargs -0 wc -l' as one whole command that counts the files), so a session that follows the method meets no block. The finding's fix itself belongs to rules-order's files -- a [[corpus_block]] for merge-guard/opaque_git in the corpus, or reading a read-verb-only git substitution with no -C or cd as plain in merge_guard.py -- which this unit may not edit; it is filed as WR-agents-analysis-F1-1 in rewrite/findings/sources/extra-widen-agents-analysis-fix.json, packages [H5], not blocking.",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md (unit's part); rewrite/findings/sources/extra-widen-agents-analysis-fix.json (the handed defect)"
+  }
+]

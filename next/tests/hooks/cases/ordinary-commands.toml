@@ -599,3 +599,23 @@ name = "uv-run-module-cprofile-check-static"
 command = "uv run --no-sync -m cProfile tools/check.py static"
 where = "root"
 caller = ""
+
+# --- the analysis and research agents (agents-analysis) -----------------------
+
+[[entry]]
+name = "agents-analysis-1"
+command = "git ls-files | wc -l"
+where = "root"
+caller = "vsdd-factory:codebase-analyzer"
+
+[[entry]]
+name = "agents-analysis-2"
+command = "git log --oneline -20 -- src"
+where = "root"
+caller = "vsdd-factory:codebase-analyzer"
+
+[[entry]]
+name = "agents-analysis-3"
+command = 'grep -rn "def " src | head -50'
+where = "root"
+caller = "vsdd-factory:codebase-analyzer"

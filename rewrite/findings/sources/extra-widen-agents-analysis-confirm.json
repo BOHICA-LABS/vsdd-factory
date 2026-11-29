@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-agents-analysis-C1-1",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md (step 4)",
+    "problem": "Caused by the fix of WR-agents-analysis-12. Step 4 now reads 'One whole command that counts them: `git -C <project dir> ls-files -z | xargs -0 wc -l`.' (1) The command counts lines, not files. wc -l prints each file's line count and a total of lines, so the 'Covered: <n> of <m> files' line of this builder-tier pass can take a line total as m. (2) It lists <project dir>, not the codebase. ingest's `source` is a path or URL (default the project), and `as: reference` ingests another repository (SP/workflows/ingest.md). Whenever the codebase is not the project, the count is of the wrong repository. Step 1 rightly says 'in the codebase'. (3) git ls-files lists every tracked file, not the source class. Probed through the full hook registry as codebase-analyzer: 'git -C <dir> ls-files | wc -l' and 'git -C <dir> ls-files -z | xargs -0 wc -l' are both allowed (exit 0), also for a repository outside the project.",
+    "proposed_resolution": "ingest-broad.md step 4: '`git -C <codebase path> ls-files | wc -l` counts the tracked files; the source files are those the `[paths]` source globs match.' If the line-count pipe is kept, it moves to step 2 for the module bounds, with <codebase path>. method_problems (f8 or f5) asserts that ingest-broad names no 'git -C <project dir>' and that its count command is a file count. Break: write the current sentence back; the check fails.",
+    "packages": ["A3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-analysis-C1-2",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_analysis_files.py (owner_problems, problems)",
+    "problem": "Caused by the fix of WR-agents-analysis-8. owner_problems reads rewrite/spec/tables/step-methods.toml through NEXT.parent. The fixer's account calls this 'the shipped step-methods table', but no such table ships under next/. Plan section 2 says the f-tests read files under next/ only. The read also joins CI-F2's class (a test that reads rewrite/spec) without CI-F2's _spec_dir helper and without being on its list. With rewrite/ moved away from beside next/ in a clone (as after X3 or X8), test_when_names_its_owner fails with FileNotFoundError. Also: the fix extended problems() with owner_problems, and its docstring says f9 asserts it, but no test calls problems(); f9 calls frame_problems and method_problems only.",
+    "proposed_resolution": "Hold the method-to-workflow owners as a literal table in the lint file (the seven step-methods rows that name the unit's methods). One test compares the literal with the spec table, read through AF's _spec_dir(), and the file is added to CI-F2's list. owner_problems reads the literal. f9 calls problems(), or the function is removed. Break: with rewrite/ removed in a copy only the comparison test fails; writing maintain back into market-intel's When fails the owner test.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-C1-3",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py:20; next/tests/cross/test_spike_bounds__agents_analysis.py:28",
+    "problem": "Caused by the fix of WR-agents-analysis-4 and -5. Running 'uv run --no-sync ruff check --no-cache' over the unit's five test files prints two F401 errors: 'json' imported but unused in test_baseline__agents_analysis.py, and 'pathlib.Path' imported but unused in test_spike_bounds__agents_analysis.py. Both files were clean at a5383124; the fix dropped json.dumps and the tempfile path. These are new files of the unit (wave-2 ORDER.md 7, rule 4).",
+    "proposed_resolution": "Remove both imports. Test: ruff check --no-cache over the five files prints 'All checks passed!'.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-C1-4",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/story.test.mjs (PENDING_SCENARIO)",
+    "problem": "Caused by the fix of WR-agents-analysis-1. The narrowed test removes spike from the demanded set through PENDING_SCENARIO = ['spike']. story-rest's D9 (rewrite/plans/widen/wave-3/story-rest.md) puts spike in the set but adds 'if the base at the cut already narrowed it, the narrower stands'. Read literally, story-rest keeps the exclusion. Its own break, 'drop spikeServed from the scenarios' (story-rest section 7), would then fail no test.",
+    "proposed_resolution": "story-rest (W2) empties or removes PENDING_SCENARIO in the change that adds the spikeServed scenario. D9's 'the narrower stands' does not cover that constant. Test: the D9 test with spikeServed dropped fails with 'no scenario dispatches the method spike'.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-C1-5",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/spike.md (step 5)",
+    "problem": "Met on the way; not caused by the fix. Step 5 now says 'instead of steps 3 and 4', but its close sentence, 'the final finding as in step 4, then `vsdd spike close --name <name> --json-file <path>`', brings step 4 back whole. Step 4's record command is a plain record. On an open named spike, spike record refuses a plain record with named_needs_close (SP/commands/spike-record.md). The refusal names the two commands, so the runner recovers after one refused call.",
+    "proposed_resolution": "Step 5: 'When the task says to close: write the final finding with the Write tool as step 4 writes it and, instead of the record command, run `vsdd spike close --name <name> --json-file <path>`.' _spike_method_problems asserts that the close sentence names no record command. Break: write 'as in step 4' back; f4 fails.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  }
+]

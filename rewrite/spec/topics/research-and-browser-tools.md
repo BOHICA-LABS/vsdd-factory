@@ -30,7 +30,8 @@ because the platform drops the plugin's copy of a server when the user or the pr
 one, so the surviving tool name differs from machine to machine. A user who already runs these servers keeps
 using them, and a user who has none enters the keys once in the plugin's configuration. The choice of "name
 both" over "bundle only" and "user registers only" needs no setup in either case and no agent file changes
-when a user moves from one to the other.
+when a user moves from one to the other. In an agent file the whole `tools` value is written in double
+quotes.
 
 Who gets what is the table in [[topic:tool-sets]]. The principle: deep research tools (DEEP) are held only by
 `researcher`; quick lookups (LOOKUP, DOCS, WEB) go to the roles that make technology or domain claims;
@@ -41,8 +42,10 @@ request.
 ## When a server is missing
 
 Nothing fails. The `research` method tells the researcher to prefer Perplexity, Context7 and Tavily, to fall
-back to `WebSearch` and `WebFetch`, and to record which tools it used. Its result carries `sources_count` and
-`tools_used`, so the workflow can refuse a report with no sources. Browser roles fall back to the Playwright
+back to `WebSearch` and `WebFetch`, and to record which tools it used. Its `summary` names the count of sources
+and the tools used. `WebFetch` refuses a host without a
+dot and upgrades `http://127.0.0.1` to HTTPS: an agent with a shell reaches a local server with `curl`, an
+agent without one cannot. Browser roles fall back to the Playwright
 command line through `Bash`.
 
 ## Storybook

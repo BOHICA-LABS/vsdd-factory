@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PR3-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, parts 1 and 3 of the plan's section 6: LOCAL_SHELL in next/plugins/vsdd-factory/methods/spike.md (a local server is reached with curl through Bash, never with WebFetch), LOCAL_NONE in next/plugins/vsdd-factory/agents/researcher.md, and the spec text in rewrite/spec/topics/research-and-browser-tools.md ('When a server is missing') and in the researcher and spike-runner agent pages. Part 2, the wall probe that verifies the shell route, remains for the probe round (E1, the orchestrating session's probes; the spike-bounds package H8 owns the rule side the probe exercises).",
+    "where": "next/plugins/vsdd-factory/methods/spike.md; next/plugins/vsdd-factory/agents/researcher.md; rewrite/spec/topics/research-and-browser-tools.md; test: next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_local_and_sources"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, the A3 part: the spike-runner agent file and its spike method (the opening commands, the question and finding files, the record and close, the named-spike increment), tied to runSpike()'s prompt and to the spike-finding schema by next/tests/lint/test_agents_analysis_files.py (test_prelude_tie, test_spike_schemas). Remainder: H8 (spike-bounds), the story-tier spike scenario that story-rest (W2) owes (ORDER.md's row and the ledger's 'add a spike scenario to the story tier'), and E2 the spike probe.",
+    "where": "next/plugins/vsdd-factory/agents/spike-runner.md; next/plugins/vsdd-factory/methods/spike.md; next/tests/cross/test_spike_bounds__agents_analysis.py"
+  }
+]

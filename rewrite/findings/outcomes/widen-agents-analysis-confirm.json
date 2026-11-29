@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-agents-analysis-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed fixed: ingest-broad's and the other analyzer and researcher Results carry 3.4's stops, and retrospective's Result carries 'This method never stops `blocked`.'; f8 fails when either is dropped (seen in a clone of the mark). Still wrong: (1) ingest-broad's Do not reads '- Return no module you have not bounded.' Under the '## Do not' heading that is a double negative ('do not return no module you have not bounded'). It states neither the builder's rule (no unbounded module) nor 3.3's 'Not: ... return no module', which the map gate makes concrete ('at least one module', SP/workflows/ingest.md, map). No test holds the bullet: with '- Return a module you have not bounded.' written back, all 10 lint tests pass. (2) retrospective's Inputs sentence 'The facts are not a required input: ... this method never returns `blocked`.' is held by no test: dropping it passes all 10 lint tests. (3) Left over: retrospective's Inputs still carry RESEARCH_NO_SHELL ('an input named only by an id ... means `blocked`'), and its Result's frame stop sentence offers `blocked` straight after 'never stops `blocked`'. Here the plan's C4 and 3.4 disagree for this one method.",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md; next/plugins/vsdd-factory/methods/retrospective.md; next/tests/lint/test_agents_analysis_files.py"
+  },
+  {
+    "id": "WR-agents-analysis-4",
+    "outcome": "not-fixed",
+    "what_was_done": "x2 now asserts ok with no default, reads the gate's counts, and tests the quoted form on decoded strings. But it cannot pass once stacked on baseline, so P28 is still not measured. (1) It calls the gate with an empty run: ingested(root, '', '', wait=0, retry=0). baseline.md 3.4 answers an unknown run with not_attempted (ok false). On this tree vsdd.state.runs.run_require(root, '') raises StoreRefused('path segment must not be empty'). So 'assert answer.get(\"ok\") is True' fails before any count is read. (2) The asserted total of 3 is wrong for the fixture. tests.unit._repo.make_project already commits src/module.py, and init's detection sets paths.source = ['src/**']. In a scratch build of the fixture, git ls-files lists four source files: src/greeting.py, src/module.py, 'src/port alg naïve.py' and src/silent.py. So total is 4, and uncited also holds src/module.py, not only src/silent.py. The account's 'cited 2 of total 3' was not measured.",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py"
+  },
+  {
+    "id": "WR-agents-analysis-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed fixed: x1 and h3 ask the hook about the literal /tmp names; x1 keeps its real files under tmp_path, has P27's refusal half (a project Read and a Bash heredoc write before the open), asks about the record command, and uses six letters. h3 fails when /tmp is dropped from the tmp region (hooks/paths.py _slash_tmp) in a clone. Still wrong: 'it hardcodes the calls instead of reading methods/spike.md'. Only the two /tmp names are read, by a regex that is itself the literal. The open command 'vsdd spike open --question-file <path> --json' and the record command remain literals in the test. The record command x1 asks about and runs ('vsdd spike record --id <id> --json-file <path> --json') is not the method's step 4 command, which has no --json. A changed option in the method's open or record command leaves x1 unchanged.",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py"
+  }
+]

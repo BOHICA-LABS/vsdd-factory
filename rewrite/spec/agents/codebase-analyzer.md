@@ -23,13 +23,14 @@ What it deliberately lacks: no web search: its claims must come from the code. T
 
 ## Is given / writes / returns
 
-Is given: method name; codebase path; the module or the targets, verbatim from the workflow; paths of earlier
-output.
+Is given: method name; codebase path; the scope (`codebase` or the reference's name); the module or the
+targets, verbatim from the workflow; paths of earlier output.
 
-Writes: analysis files.
+Writes: analysis files `analysis/<scope>/<slug>.md`, `pass` one of `broad`, `deepen`, `synthesis`, `port`,
+`disposition`, each claim citing `<path>:<line>`, the path relative to the codebase root, in backticks.
 
-Returns in `data`: module-map data for `ingest-broad` (`modules`) ([[schema:module-map-data]]);
-`files_covered`, `files_total`; `low_confidence` (areas it could not establish).
+Returns in `data`: `modules` for the broad pass ([[schema:module-map-data]]); `resolutions` in a correction
+round; the counts and low-confidence areas in `summary` (`Covered: <n> of <m> files`, `Low confidence:`).
 
 Result schema: the common fields of [[schema:step-result]].
 

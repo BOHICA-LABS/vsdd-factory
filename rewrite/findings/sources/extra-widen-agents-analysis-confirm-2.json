@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-agents-analysis-C2-1",
+    "origin": "widening agents-analysis, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_analysis_files.py (TestAgentFiles::test_owner_table_matches_spec, line 592)",
+    "problem": "This is the part of WR-agents-analysis-C1-2 that this unit cannot settle; it follows from the fix. test_owner_table_matches_spec reads rewrite/spec/tables/step-methods.toml through AF._spec_dir(), the helper of tests/lint/test_agent_files.py. The file is not on CI-F2's list of tests that read rewrite/spec (rewrite/plans/widen/wave-1/ci.md, CI-F2; wave-1 ORDER.md 9, item 6). The fixer's outcome calls the read 'on CI-F2's list', but no list was changed: the round's sources file is []. Measured in a clone of the mark (cecbea1c) with rewrite/ moved away: only this test fails (FileNotFoundError on step-methods.toml), and the other ten tests of the file pass. When seam-2-C1-3 replaces AF's _spec_dir with release-tools' design_path, this call raises AttributeError. After X3 or X8 it has no spec to read.",
+    "proposed_resolution": "Add tests/lint/test_agents_analysis_files.py (test_owner_table_matches_spec) to CI-F2's list. When seam-2-C1-3 moves test_agent_files.py's _spec_dir to design_path, move the call at test_agents_analysis_files.py line 592 to design_path in the same change. Test: CI-F2's after-X3 copy runs this file and the test passes. With the table removed from the spec home, it fails and names the path.",
+    "packages": ["B0"],
+    "on_slice_path": false
+  }
+]

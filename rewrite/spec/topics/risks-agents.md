@@ -32,8 +32,8 @@ The risks the design names and what mitigates each.
 4. **Merged agents can become grab-bags.** `devops` has ten methods. The split rule is the control
    ([[topic:agent-design-rules]]); the lint limit on agent file length is the alarm.
 5. **A method file may not be read.** An agent could act without reading the method its task names. The
-   control is that results carry fields only the method defines (the score scale, `novelty`, `tools_used`), so
-   a skipped method shows up as a failed schema or a failed gate.
+   control is that results carry fields only the method defines (the score scale, `novelty`, the module
+   map's `modules`), so a skipped method shows up as a failed schema or a failed gate.
 6. **Explicit tool lists keep project tools out.** A project's own MCP servers do not reach builders in 1.0.
    If this hurts, the fix is a project configuration list of extra tool names stamped into builder files at
    setup, which this design leaves out to keep agent files static.

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "WB-agents-analysis-1",
+    "origin": "widening agents-analysis, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md; rewrite/spec/tables/step-methods.toml",
+    "problem": "AA-1 of the plan (W9): no step and no skill names ingest-synthesis, so the workflow never starts the one method that writes synthesis.md, although the agent page and the methods table ship it. Built anyway (plan decision D9).",
+    "proposed_resolution": "A step of the ingest workflow (or the map step's second pass) names method ingest-synthesis; the step-methods table gains its row.",
+    "packages": [
+      "W9"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-analysis-2",
+    "origin": "widening agents-analysis, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/research.md",
+    "problem": "AA-3 of the plan (K3b): the research skill gives the forked researcher no report path and no method file, and its page still says the result carries sources_count and tools_used, names the step-result rule moved to summary (plan D5; this unit's spec edit to topics/research-and-browser-tools.md already says summary).",
+    "proposed_resolution": "skills-tools' pass rewrites the research skill page: the reply's facts go in summary (Sources:, Tools:), and the skill body names the method and the research directory as D2 and D11 have it.",
+    "packages": [
+      "K3b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-analysis-3",
+    "origin": "widening agents-analysis, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_ordinary_commands.py",
+    "problem": "AA-4 of the plan (seam 1): the corpus's where accepts only root and worktree, and the runner's cwd is the platform's throwaway worktree, which is neither, so a corpus entry cannot stand in the runner's real working directory. The unit's three entries use where = root, which under-states the wall the runner actually meets (its cwd class differs).",
+    "proposed_resolution": "A third where value for a spike worktree, or a note tying spike-runner entries to root as the nearest mount, in the corpus loader seam 1 built.",
+    "packages": [
+      "seam-1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-analysis-4",
+    "origin": "widening agents-analysis, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/release.md; rewrite/spec/skills/retro.md",
+    "problem": "AA-5 of the plan (W7, K3b): a retrospective's facts (pass counts, findings by perimeter, spikes, failures) must arrive inline in the task, because every wall row denies runs, including the researcher's; neither the release workflow page nor the retro skill page says who gathers the facts and puts them in the prompt.",
+    "proposed_resolution": "The release workflow (or the retro skill) states that its clerk or the person assembles the facts inline before the researcher step starts.",
+    "packages": [
+      "W7",
+      "K3b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-analysis-5",
+    "origin": "widening agents-analysis, builder",
+    "severity": "major",
+    "where": "next/tests/workflows/story.test.mjs ('every method is dispatched by some scenario'); next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node",
+    "problem": "The story test asserts that every shipped method file is dispatched by some story scenario. It passed while only the 15 story methods were shipped; the eleven method files this unit ships (and the 51 the other agent units ship) belong to ingest, discover, maintain, release and spike, which no story scenario runs, so the test fails once any agent unit's methods land. The file is fenced (tw/), so the unit does not edit it.",
+    "proposed_resolution": "The fence's owner scopes the test to the methods the story workflow dispatches (the step-methods table's story rows), or the test reads each method's workflow from tables/step-methods.toml instead of the directory listing.",
+    "packages": [
+      "W2"
+    ],
+    "on_slice_path": true
+  }
+]

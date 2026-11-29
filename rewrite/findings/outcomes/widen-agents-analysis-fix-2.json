@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-agents-analysis-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (2): ingest-broad's ## Do not now carries the two positive bullets '- Return a module you have not bounded.' and '- Return with no module: a codebase with no source file is `blocked`, `environment`.' (the map gate's one-module floor), replacing the double negative. Part (1): the retrospective's never-blocked sentence in ## Inputs now states what replaces each blocked case -- 'an earlier retrospective named only by an id is skipped and named under `Inconclusive:`' -- beside the missing-fact case; the Result's NEVR_BLOCKED sentence was already checked and stays. Tests: method_problems (f8) asserts both bullets in ingest-broad's ## Do not and RETRO_INPUTS_NEVER_BLOCKED in the retrospective's ## Inputs. Breaks verified by mutation: writing the double negative back fails f9 ('## Do not lacks the bullet'), and dropping the id-only clause fails f9 ('## Inputs lacks the never-blocked sentence'); both passed before only because no test held them.",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md; next/plugins/vsdd-factory/methods/retrospective.md; test next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_checks_are_loud"
+  },
+  {
+    "id": "WR-agents-analysis-4",
+    "outcome": "fixed",
+    "what_was_done": "x2 no longer calls the gate with an empty run: it opens a live run of the ingest workflow on the fixture project with vsdd.state.runs.run_open(workflow='ingest', cycle='_standing') and passes its id as measure's third argument (the subject stays '', which baseline plan 3.4 says is ignored); an unknown run would answer not_attempted with ok false. The fixture's source set becomes exactly the three files: src/module.py is removed from the index (git rm --cached, file left on disk), so the detected paths.source ['src/**'] matches exactly src/greeting.py, 'src/port alg naïve.py' and src/silent.py. Assertions now read cited 2, total 3, uncited_total 1 and uncited == ['src/silent.py']; the ok-true, cited-names-present and quoted-needle checks stand. The test still skips, decided by registered_gate('ingest'), while baseline is not on this tree (the gate module is not built here), so the counts are the checker's measurement, now asserted literally.",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py (test_x2_the_two_cited_files_count)"
+  },
+  {
+    "id": "WR-agents-analysis-5",
+    "outcome": "fixed",
+    "what_was_done": "x1 reads both commands from methods/spike.md: a new _method_span(prefix) returns the one backticked span that starts 'vsdd spike open --question-file' (step 1) or 'vsdd spike record --id' (step 4), asserting exactly one match. The test fills the slots (<that path>, <ledger id>, <path>) as the runner fills them, asks the hook about the commands as read, and runs them through the dispatcher with shlex.split -- the record command no longer carries the '--json' the method's step 4 lacks. _vsdd now takes the command string, splits it, and dispatches argv after the leading vsdd. Break verified on a mutated copy of the method with --question-file renamed: the span read asserts (x1 fails at its read); a changed command text otherwise reaches the asks and the run.",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py (test_x1_opening_calls_in_order_end_recorded)"
+  },
+  {
+    "id": "WR-agents-analysis-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "ingest-broad's step 4 now reads '`git -C <codebase path> ls-files | wc -l` counts the tracked files; the source files are those the `[paths]` source globs match.' -- a file count in the codebase, not a line total and not the project repository (right for an ingest whose source is a reference or a source path); the ls-files -z | xargs -0 wc -l pipe is dropped. Tests: method_problems asserts ingest-broad names no 'git -C <project dir>', carries the FILE_COUNT_COMMAND span, and names no xargs. Break verified by mutation: the old sentence written back fails f9 with 'counts in the project, not the codebase' and '## Steps lacks the file count'. The probe-round note stands: 'git -C <dir> ls-files | wc -l' is allowed for the analyzer also outside the project, so the corpus entry 'git ls-files | wc -l' is untouched.",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md; test next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_checks_are_loud"
+  },
+  {
+    "id": "WR-agents-analysis-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "owner_problems no longer reads rewrite/spec/tables/step-methods.toml through NEXT.parent: it reads the new literals STEP_WORKFLOWS (the owning workflows of each of the eleven methods, discovery held by discover and maintain) and STEP_WORKFLOW_NAMES, so the module collects with no spec on the tree (CI-F2). One comparison test, test_owner_table_matches_spec, reads the spec table through AF._spec_dir() and holds both literals to it -- the file's single spec read, on CI-F2's list of tests that read rewrite/spec. f9 (test_checks_are_loud) now calls problems() and asserts it empty (a local rename stops the module-level function being shadowed). Break verified: with rewrite/ moved away only test_owner_table_matches_spec fails (FileNotFound from the spec read) and the owner test passes; writing 'maintain' back into market-intel's When still fails test_when_names_its_owner.",
+    "where": "next/tests/lint/test_agents_analysis_files.py (TestAgentFiles::test_owner_table_matches_spec, ::test_when_names_its_owner, ::test_checks_are_loud)"
+  },
+  {
+    "id": "WR-agents-analysis-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Removed the unused import json from test_baseline__agents_analysis.py and the unused from pathlib import Path from test_spike_bounds__agents_analysis.py. ruff check --no-cache over the unit's five test files prints 'All checks passed!'.",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py; next/tests/cross/test_spike_bounds__agents_analysis.py"
+  },
+  {
+    "id": "WR-agents-analysis-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "PENDING_SCENARIO and its delete loop are removed from story.test.mjs: storyMethods() subtracts nothing, so the demanded set is exactly STORY_STEP_METHODS plus the policy rows' implement and tests methods. The comment records that the spike served inside the story run is story-rest (3)'s scenario (S5P-N7) and its landing adds the demand for the spike method with it, since D9's 'the narrower stands' does not cover a constant that filters this set. Verified: with 'spike' added to STORY_STEP_METHODS (as story-rest's change will do), the every-method test fails with exactly 'no scenario dispatches the method spike' -- the break story-rest's D9 test needs -- and with the constant gone nothing shields a demanded method. This file is outside this unit's paths.txt lines (the change continues this worktree's own uncommitted fix of WR-1, which introduced the constant): a hunk for the orchestrating session.",
+    "where": "next/tests/workflows/story.test.mjs (test 'every method is dispatched by some scenario')"
+  },
+  {
+    "id": "WR-agents-analysis-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "spike.md's step 5 close sentence no longer routes through step 4: 'When the task says to close: write the final finding with the Write tool as step 4 writes it and, instead of the record command, run `vsdd spike close --name <name> --json-file <path>`.' -- no plain record command, which refuses named_needs_close on an open named spike. Test: _spike_method_problems asserts 'as in step 4' is absent from ## Steps. Break verified by mutation: the old close sentence written back fails f4 (test_spike_schemas) with 'routes a named spike''s close through step 4''s record command'. The f4 tallies still hold (the sentence's second 'with the Write tool' raises the count to two).",
+    "where": "next/plugins/vsdd-factory/methods/spike.md; test next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_spike_schemas"
+  }
+]

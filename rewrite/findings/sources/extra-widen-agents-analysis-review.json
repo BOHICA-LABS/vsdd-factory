@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-agents-analysis-1",
+    "origin": "widening agents-analysis, review",
+    "severity": "blocker",
+    "where": "next/tests/workflows/story.test.mjs ('every method is dispatched by some scenario'), run also by next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node",
+    "problem": "The same defect as the builder's WB-agents-analysis-5, confirmed and raised to blocker for the landing. Rule broken: the story-path tests and the node suites must pass unchanged on the unit (the task; wave-2/ORDER.md section 1). Reproduction on the mark's tree (equal to the worktree): `cd next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` prints 'pass 131, fail 1', the failure '✖ every method is dispatched by some scenario ... no scenario dispatches the method discovery'; the pytest line prints '1 failed, 279 passed, 2 skipped', FAILED tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, for the same assertion. It is deterministic (not load): the test lists every file of plugins/vsdd-factory/methods/ and requires a story scenario to dispatch each; at the base the 15 shipped methods were all story methods, and the unit adds eleven that belong to ingest, discover, maintain, release and spike. Every wave-2 agent unit trips it. The file is in the fence (wave-2/ORDER.md section 1: TW/ belongs to step 6 and the first real run), so the unit cannot fix it, and the full check of the landing commit fails until it is changed.",
+    "proposed_resolution": "The fence's owner applies story-rest's D9 now, before or with the first wave-2 agent landing (rewrite/plans/widen/wave-3/story-rest.md D9): in next/tests/workflows/story.test.mjs, test 'every method is dispatched by some scenario', replace the directory listing by the methods of the [[story-kind]] rows of py/vsdd/policy/artifacts.toml plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike. Break: add a story kind whose method no scenario dispatches; the test fails naming it. The ledger merges this entry with WB-agents-analysis-5.",
+    "packages": ["W2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-analysis-2",
+    "origin": "widening agents-analysis, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/retrospective.md; next/plugins/vsdd-factory/methods/ingest-broad.md; next/tests/lint/test_agents_analysis_files.py",
+    "problem": "The per-method stops of the plan's 3.4 table (a promise of section 3, not reported as a departure) are not built, and no test holds them. (1) 3.4 and 3.3 say `retrospective` never blocks: a missing fact goes under `Inconclusive:`. methods/retrospective.md says the opposite in two places and the plan's rule in a third: ## Inputs lists 'The facts of the run, inline in the task' as an input and ends 'A required input that is missing means `blocked`, not a substitute.', ## Result offers 'A stop is `needs_spike` ... or `blocked` with a reason and a kind', and only ## Finish says 'The retrospective never stops for a missing fact'. A retro step whose task carries no facts (AA-5, WB-agents-analysis-4: nobody is yet named to gather them) is told by its Inputs to block. Break: delete the Finish sentence in a clone of the mark; tests/lint/test_agents_analysis_files.py and tests/lint/test_agent_files.py still pass (51 passed). (2) 3.4's ingest-broad stop 'blocked, environment: no codebase path or no source file' is not written; its ## Do not reads 'Return a module you have not bounded.' where 3.3 says 'Not: ... return no module'.",
+    "proposed_resolution": "methods/retrospective.md ## Inputs, before the closing blocked sentence (which AF and f1 require last): 'The facts are not a required input: a missing fact goes under `Inconclusive:` and this method never returns `blocked`.'; ## Result after the stop sentence: 'This method never stops `blocked`.' methods/ingest-broad.md ## Result: 'No codebase path, or no source file in it, means `blocked`, kind `environment`.'; ## Do not: 'Return no module.' Test: f8 (test_data_fields) gains a table of 3.4's stop sentences per method and asserts each in ## Result. Break: drop the never-blocked sentence; f8 fails naming retrospective.",
+    "packages": ["A3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-analysis-3",
+    "origin": "widening agents-analysis, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/{ingest-synthesis,port-analysis,disposition,risk-sweep,retrospective,discovery}.md; next/tests/lint/test_agents_analysis_files.py::TestAgentFiles::test_registry_ties",
+    "problem": "The common texts C3 and C5 of the plan's 3.3 ('in the same words wherever they apply') and the path rule D2 are not written everywhere, and f5 does not hold the tie its row of section 7 promises ('Paths, keys, caps, each method's kind and pass against the two rows'). Parts: (1) D2/C3 path: ingest-synthesis, port-analysis and disposition write `synthesis.md`, `port.md`, `disposition.md` with no directory; only ingest-broad and ingest-deepen give `<project dir>/.factory/analysis/<scope>/`. (2) C3 'The shell is for read-only commands.' is in none of the five analyzer methods. (3) C3's key `title` is named in no analyzer method. (4) C5's 'Not: project code, a secret or file content in a query' is missing from risk-sweep.md, the method that is handed a domain specification to judge against web sources, and from retrospective.md; discovery.md words it 'Query project code, a secret or file content in a query.' (5) f5 reads only max_bytes, max_files and template from py/vsdd/policy/artifacts.toml; the glob, the frontmatter keys and the kind enum are never read. Breaks in a clone of the mark, each with the whole lint file passing (9 passed): `.factory/analysis/<scope>/<slug>.md` -> `.factory/analyses/...` in ingest-deepen.md; `.factory/research/` -> `.factory/reports/` in research.md; kind `market` -> `markets` in market-intel.md; key `question` -> `topic` in research.md.",
+    "proposed_resolution": "Write C3's path sentence ('Write `<project dir>/.factory/analysis/<scope>/<file>.md` from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`.') and 'The shell is for read-only commands.' into all five analyzer methods, and C5's Not line in the same words into the five researcher methods' ## Do not. In test_registry_ties: derive the directory of each row's `glob` and assert it in every method of its writer, assert each frontmatter key of the row in backticks, assert each method's KINDS entry is a subset of the row's `kind` enum and that every kind of KINDS[name] is named; add the C3 and C5 sentences to method_problems. Breaks: the four above, each now failing f5.",
+    "packages": ["A3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-analysis-4",
+    "origin": "widening agents-analysis, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_baseline__agents_analysis.py::test_x2_the_two_cited_files_count",
+    "problem": "x2, the cross test of promise P28 (need N3: 'counts its two cited files'), cannot fail on the promise. Parts: (1) it asserts only that each cited name occurs somewhere in json.dumps(answer); a gate answer that counts nothing as cited but lists every file (for example under `uncited`) passes. (2) The negative check (line 76, the needle git's quoted form 'port alg na' + backslash + '303' + backslash + '257ve.py') can never fire: the needle holds one backslash before each octal group, while json.dumps writes each backslash of the answer as two, so the quoted form, if the answer carries it, never matches. Reproduction: python3 -c with answer = {\"ok\": True, \"uncited\": [the quoted form, \"src/greeting.py\", \"src/port alg naïve.py\", \"src/silent.py\"]} prints 'needle in dump: False' and 'both CITED in dump: True', so x2 passes. (3) `answer.get(\"ok\", True)` passes an answer with no `ok`. (4) The uncited file `src/silent.py` is never asserted uncited, and the count (2 of 3) is never read. (5) The fixture is not 'written as C3 says': `narrow.md` with `pass: broaden the map`, not a pass word of D3.",
+    "proposed_resolution": "Read the count from the field baseline's P4/P28 answer names (e.g. answer['metrics'] cited and total, whatever baseline 3.x calls them) and assert cited == 2 and total == 3, assert `src/silent.py` is the one uncited file, assert answer['ok'] is True with no default, test the quoted form against the decoded answer values (not the dump), and write the fixture as C3 says (`<scope>/deepen-greeting.md`, `title`, `pass: deepen`). Break: make the gate count the quoted form, or count every file; x2 fails.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-5",
+    "origin": "widening agents-analysis, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py; next/tests/hooks/test_agents_analysis_calls.py::test_spike_runner_opening",
+    "problem": "The tests of the runner's opening do not measure the path the method and the promise name. D7 and P27 name `/tmp/vsdd-spike-question-<six letters>.json`, chosen because a sandboxed Bash child's TMPDIR differs from the hook's (platform item 80); x1 and h3 ask the hook about `tempfile.gettempdir()/vsdd-spike-question-...` instead, which in the test process is the hook's own TMPDIR, the easy case (paths.tmp_root); the `/tmp` spelling (paths._slash_tmp, read-walls' `_under_region(absolute, Path(\"/tmp\"))`) is never exercised, so a regression that drops it passes both. Further parts of x1: (2) P27 says the rule passes 'exactly these' before an entry is open; x1 asserts only the allows, never that another call (a Read under the project, a Bash heredoc writing the question file) is refused before the entry exists; (3) it hardcodes the calls instead of reading them from methods/spike.md, so the method and the rule can drift apart with x1 green; (4) it never asks the hook about the record command of step 4; (5) the names use hex digits, not 'six letters'; (6) it writes the question and finding files into the shared temporary directory and never removes them (on Linux that is /tmp, against the plan's 'create nothing under /tmp').",
+    "proposed_resolution": "In x1 and h3 ask the hook about the literal `/tmp/vsdd-spike-question-abcdef.json` and `/tmp/vsdd-spike-finding-<id>.json` (a hook question writes nothing), and give the dispatcher a copy of the file under tmp_path; read the question-file name pattern and the opening command from methods/spike.md's step 1; add the refusal half (a Read of `{root}/src/x` and `Bash cat > /tmp/... <<EOF` before the open each block with spike-bounds' tag); ask the hook about `vsdd spike record --id <id> --json-file <path>`; use letters only; write every file under tmp_path. Break: remove `/tmp` from read-walls' and paths' tmp region in a copy; x1 and h3 fail.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-6",
+    "origin": "widening agents-analysis, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_agents_analysis_calls.py::test_analyzer_writes",
+    "problem": "h2 passes only where the temporary directory has no space (checklist step 12, K6). It builds the command f\"vsdd -C {root} config --json\" with the path unquoted. Reproduction: `cd next && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=de_DE.UTF-8 TMPDIR=<a symlink to a directory named 'tmp with space'> uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/lint/test_agents_analysis_files.py tests/hooks/test_agents_analysis_calls.py < /dev/null` prints '1 failed, 12 passed': test_analyzer_writes, 'vsdd-factory blocked this Bash call. [gate-guard/not_granted ...]', because the command splits at the space and gate-guard reads `with` as the subcommand. The same with TMPDIR set to the spaced directory itself.",
+    "proposed_resolution": "Quote every interpolated path in the unit's test commands with shlex.quote (h2's `vsdd -C`, h3's and x1's `--question-file`), as an agent would type them. Test: the environment run above passes. Break: drop the quoting; it fails again.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-7",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/spike.md",
+    "problem": "The spike method's handling of named spikes, retries and stops leaves gaps a runner can fall into. (1) ## Finish checks that the record command answered `recorded` or `incremented`; a close answers `state: closed` (commands/spike-close.md), so a close is never checked. (2) Step 5 (named) is not marked as replacing steps 3 and 4, so a runner that follows the steps in order runs a plain `spike record` first, which spike-record refuses `named_needs_close` on a named entry; step 4 retries only on `finding_invalid` or `entry_invalid`, not on `busy` (cmd_spike._guarded: 'run the same command again') or `named_needs_close`. (3) D7 and the spec say the two files are 'written with the Write tool'; steps 1 and 4 say only 'write', and before an entry is open spike-bounds passes only a Write-tool write in region tmp (its S3), so a heredoc write of the question file would be refused. (4) The Inputs' 'means `blocked`' and the stamped 'return blocked' (and read-walls' interim remedy 'Return blocked: spike containment is not built yet.') name a status the runner's finding does not have; the method does not say that for a runner a block is a finding with verdict `refused` and the reason in `answer`. The step-2 bound 'three times at most' is held by no test (break: 'as often as needed'; the lint passes).",
+    "proposed_resolution": "Step 5 begins 'Named (the opening carries `--name`), instead of steps 3 and 4: ...'; step 4 adds 'on `busy`, run it again, three times at most'; steps 1 and 4 say 'with the Write tool'; ## Inputs adds 'For you, `blocked` is a finding with verdict `refused` and the reason in `answer`.' before the closing sentence; ## Finish names `closed` for a close. f4 asserts 'instead of steps 3 and 4', 'with the Write tool', `closed` and the retry bound. Break: drop each; f4 fails.",
+    "packages": ["A3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-analysis-8",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/market-intel.md",
+    "problem": "## When says market-intel runs in 'the `assess` stage of `maintain`'. `assess` is a mode of `discover` (rewrite/spec/workflows/discover.md, '`assess` mode'; rewrite/spec/tables/step-methods.toml: workflow `discover`, stage 'research and synthesis (assess)'); maintain gives the researcher only risk-sweep and discovery.",
+    "proposed_resolution": "'The `research` step of a `discover` scan with a market subject, and the research step of `discover`'s `assess` mode.' Test: f1's or f8's table holds each method's When workflow names against step-methods.toml rows of its owner. Break: write `maintain` back; the check fails.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-9",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md; rewrite/spec/agents/researcher.md; rewrite/spec/topics/risks-agents.md",
+    "problem": "Spec sentences the unit's D5 made stale. (1) research-and-browser-tools.md, 'When a server is missing', still ends the edited sentence 'so the workflow can refuse a report with no sources'; the plan (section 2) replaced the whole clause 'Its result carries ... no sources', and with the count now a `summary` line no script reads it (RESOLUTIONS-agents SB.2), while C5 says no source found is `done`. (2) agents/researcher.md's first line still lists 'opportunity scoring' among the researcher's work, which D8 gives to product-owner, architect and adversary (tables/methods.toml: score-ideas). (3) topics/risks-agents.md item 5 names `tools_used` as a result field only the method defines, the control against an unread method; it is now a `summary` line, which no schema checks.",
+    "proposed_resolution": "(1) End the sentence at 'Its `summary` names the count of sources and the tools used.'; (2) drop 'opportunity scoring' from the researcher's first line; (3) in risks-agents.md item 5 replace `tools_used` by a field a schema checks (the score scale, `novelty`) and say the summary labels are not checked. Search: no spec file claims a script reads `Sources:` or `Tools:`.",
+    "packages": ["A3", "close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-10",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-agents-analysis.json; rewrite/findings/sources/extra-widen-agents-analysis.json",
+    "problem": "Bookkeeping of the unit's records. (1) S5P-N7's outcome names the remainder 'H8 (spike-bounds) ... and E2'; wave-2/ORDER.md's row (which holds over the plan) says 'spike-bounds records H8; the remainder is story-rest (3) and E2', and the ledger's resolution ends 'then add a spike scenario to the story tier', which is story-rest's (W2): the outcome drops it. (2) WB-agents-analysis-1, -2 and -4 put unit names in `packages` (`wf-ingest`, `skills-tools`, `wf-release`) where the ledger uses package ids (W9, K3b, W7; PACKAGES.md).",
+    "proposed_resolution": "S5P-N7's what_was_done names the remainder 'H8 (spike-bounds), the spike scenario of the story tier (story-rest, W2) and the spike probe (E2)'; WB-1 packages [\"W9\"], WB-2 [\"K3b\"], WB-4 [\"W7\", \"K3b\"].",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-11",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_analysis_files.py; next/tests/hooks/test_agents_analysis_calls.py; next/tests/cross/test_schemas__agents_analysis.py",
+    "problem": "Test hygiene. (1) test_missing_rule_rows_fail_loudly cannot fail: it asserts `row.id` of rows already found by `next(...)` at import. (2) f3 and f7 filter method_problems so their own checks' breaks pass them: dropping RESEARCH_NO_SHELL from market-intel.md passes test_researcher_has_no_shell, and dropping C5's zero-source sentence from risk-sweep.md passes test_local_and_sources (only f9 catches both). (3) f1's budget is 70 lines with the frontmatter; 3.1 says the body is at most 60. (4) Second definitions: METHOD_HEADINGS repeats AF.METHOD_HEADINGS; M1_ID repeats AF.ID_PATH_SENTENCE and is never used; f1 writes the frame sentences inline where the plan's section 4 makes A/architect.md their one home. (5) x3 reads the item's `required` only from an inline `properties.modules.items`; a schema that types the item through `$ref` gives no names and x3 passes vacuously.",
+    "proposed_resolution": "(1) Delete the test, or make it check the two ids against a fresh registry read; (2) f3 asserts every 'RESEARCH_NO_SHELL' and id-sentence message, f7 every C5 message; (3) count the body after the frontmatter against 60; (4) import AF.METHOD_HEADINGS, drop M1_ID, read the Method and Result sentences from agents/architect.md; (5) resolve a `$ref` item through the schema's `$defs`, and fail when no item `required` is found. Breaks: the two of (2) fail f3 and f7.",
+    "packages": ["A3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-analysis-12",
+    "origin": "widening agents-analysis, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (merge-guard, opaque_git); next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "Open list for H5 (rules-order, merge-guard 'as built'): two read-only commands the codebase-analyzer improvises for ingest-broad's step 4 ('Count the source files you covered') block at the project root, where the integration branch is checked out, through the real hook runner with the full registry: `wc -l $(git ls-files src)` -> merge-guard/opaque_git; `for f in $(git ls-files src); do wc -l \"$f\"; done` -> merge-guard/opaque_git. The pipe form `git -C <root> ls-files -z | xargs -0 wc -l` passes. Measured with a reviewer probe (tests.hooks.rule_projects.story_project, run_hook with entries=None, CLAUDE_PLUGIN_ROOT set). rules-order's M2 already lists `$(git ...)` substitutions as blocked by design; these are the analyzer's spellings of the class.",
+    "proposed_resolution": "rules-order adds both commands to the corpus with caller vsdd-factory:codebase-analyzer and a [[corpus_block]] naming merge-guard/opaque_git, or reads a substitution whose only git segment is a read verb (`ls-files`, `log`, `show`, `rev-parse`, `diff --stat`) with no `-C`/`cd` as plain; meanwhile ingest-broad's step 4 may name the passing form `git ls-files -z | xargs -0 wc -l`.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  }
+]

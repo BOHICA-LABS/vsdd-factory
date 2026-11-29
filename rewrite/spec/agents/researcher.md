@@ -8,7 +8,7 @@ sources: [agents-skills.md#2.4, agents-skills.md#2.5, agents-skills.md#2.6, agen
 # researcher
 
 Planner. Gathers outside evidence with citations and analyses signals: domain and technology research, market
-intelligence, feedback, analytics, opportunity scoring, retrospectives.
+intelligence, feedback, analytics, retrospectives.
 
 ## Tier and effort
 
@@ -18,7 +18,9 @@ planner — `model: fable`, `effort: xhigh` ([[topic:model-tiers]], [[table:rost
 
 READ, EDIT, SPAWN, RESULT, WEB, LOOKUP, DEEP, DOCS.
 
-What it deliberately lacks: no shell: it reads untrusted web content, so it cannot run commands. The named sets
+It reaches a source on `localhost`, a host without a dot or a loopback address never: `WebFetch` refuses it
+and it has no shell, so it names such a source under `Inconclusive:`. What it deliberately lacks: no shell: it
+reads untrusted web content, so it cannot run commands. The named sets
 are defined in [[topic:tool-sets]]; how the research tools reach it, and what happens when a server is missing,
 in [[topic:research-and-browser-tools]].
 
@@ -26,11 +28,12 @@ in [[topic:research-and-browser-tools]].
 
 Is given: method name; the question or topic; paths of earlier research and of collected inputs.
 
-Writes: one dated report (a retrospective is one, with its proposals).
+Writes: one dated report (a retrospective is one, with its proposals), at
+`research/<yyyy-mm-dd>-<slug>.md`; with no result schema the reply ends with the superseded paths under
+`SUPERSEDED`.
 
-Returns in `data`: `artifacts` holds the report path; `sources_count`; `tools_used` (tool name to call count);
-`inconclusive` (questions left open); `superseded` (paths of earlier reports this one replaces, which the
-checkpoint retires); score data for `score-ideas` ([[schema:score-data]]).
+Returns in `data`: `superseded`, which the checkpoint retires; the source count, tools used and open questions
+in `summary` (`Sources: <n>`, `Tools: <name> <count>, ...`, `Inconclusive:`).
 
 Result schema: the common fields of [[schema:step-result]].
 

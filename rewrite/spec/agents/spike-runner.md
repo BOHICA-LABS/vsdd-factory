@@ -21,7 +21,8 @@ second section of the shared block, because a spike cannot start a spike: `spike
 
 READ, EDIT, SHELL, RESULT, WEB, LOOKUP, DOCS.
 
-What it deliberately lacks: no SPAWN: a spike cannot start a spike. The named sets are defined in
+It reaches a local server with `curl` through its shell, never with `WebFetch`. What it deliberately lacks: no
+SPAWN: a spike cannot start a spike. The named sets are defined in
 [[topic:tool-sets]]; how MCP tools are named in [[topic:research-and-browser-tools]].
 
 ## Is given / writes / returns
@@ -29,8 +30,10 @@ What it deliberately lacks: no SPAWN: a spike cannot start a spike. The named se
 Is given: the question, why it blocks the asker, a suggested method, the starting commit, and its opening
 command. Not who asked: the tool takes that from a hook-written record.
 
-Writes: experiment files inside its own worktree, and the question or finding file in the temporary directory.
-The ledger entry is written by `vsdd spike open` and `vsdd spike record`, not by a tool call.
+Writes: experiment files inside its own worktree; the question file
+`/tmp/vsdd-spike-question-<six letters>.json` and the finding file
+`/tmp/vsdd-spike-finding-<ledger id>.json`, written with the Write tool. The ledger entry is written by
+`vsdd spike open` and `vsdd spike record`, not by a tool call.
 
 Returns: the spike-finding schema of [[schema:spike-finding]], as its whole result: `ledger_id`, `question`,
 `verdict` (`confirmed`, `refuted`, `answered`, `inconclusive`, `refused`), `answer`, `method`, `evidence`,
