@@ -1,0 +1,46 @@
+{
+  "name": "h10-spread-at-the-threshold",
+  "about": "Worked example: scores 0.5 and 1.0 at stddev max 0.25 build the spread finding (spread 0.25) \u2014 over the threshold at, not strictly above.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-008",
+        "satisfaction": 0.5,
+        "must_pass": true,
+        "ran": true
+      },
+      {
+        "scenario": "HS-009",
+        "satisfaction": 1.0,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.5,
+      "mean_min": 0.75,
+      "stddev_max": 0.25
+    }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:W-01:spread",
+        "title": "Hidden-scenario spread 0.25, over the threshold of 0.25",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "2 scenarios",
+        "observed": "Standard deviation 0.25.",
+        "expected": "Below 0.25."
+      }
+    ]
+  }
+}

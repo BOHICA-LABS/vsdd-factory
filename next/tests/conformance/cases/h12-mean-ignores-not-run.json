@@ -1,0 +1,46 @@
+{
+  "name": "h12-mean-ignores-not-run",
+  "about": "Worked example: an unrun must-pass scenario scores 0 and joins no aggregate \u2014 the mean is built from the scenarios that ran alone.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-012",
+        "satisfaction": 0.9,
+        "must_pass": true,
+        "ran": true
+      },
+      {
+        "scenario": "HS-013",
+        "satisfaction": 0.1,
+        "must_pass": true,
+        "ran": false
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.6,
+      "mean_min": 0.75,
+      "stddev_max": 1
+    }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:HS-013",
+        "title": "Hidden scenario HS-013 scored 0.00, under its floor of 0.60",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "HS-013",
+        "observed": "Must-pass scenario scored 0.00.",
+        "expected": "At least 0.60."
+      }
+    ]
+  }
+}

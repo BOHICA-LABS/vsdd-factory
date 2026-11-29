@@ -1,0 +1,24 @@
+{
+  "name": "h06-floor-at-the-boundary",
+  "about": "Worked example: floor 0.5, a scenario at 0.5 is none \u2014 the score is under the floor strictly below (<), not at it.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-003",
+        "satisfaction": 0.5,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.5,
+      "mean_min": 0,
+      "stddev_max": 1
+    }
+  },
+  "expect": {
+    "findings": []
+  }
+}

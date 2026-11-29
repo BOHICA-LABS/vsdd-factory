@@ -1,0 +1,40 @@
+{
+  "name": "h07-floor-quarter",
+  "about": "Worked example: floor 0.5, a scenario at 0.25 is one blocking holdout finding.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-004",
+        "satisfaction": 0.25,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.5,
+      "mean_min": 0,
+      "stddev_max": 1
+    }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:HS-004",
+        "title": "Hidden scenario HS-004 scored 0.25, under its floor of 0.50",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "HS-004",
+        "observed": "Must-pass scenario scored 0.25.",
+        "expected": "At least 0.50."
+      }
+    ]
+  }
+}

@@ -73,31 +73,6 @@ def step_path(project, run_id: str, key: str) -> Path:
     )
 
 
-def _has_holdout_finding(result: dict) -> bool:
-    """A finding whose location lies under ``.factory/holdout/`` (or under a
-    ``holdout/`` directory, the state-relative spelling) needs the holdout
-    evaluation file, which is not built yet; ``walled_not_built``. Only
-    findings' locations count: a summary that merely mentions the wall does
-    not wedge a step."""
-    found: list[bool] = []
-
-    def walk(node) -> None:
-        if isinstance(node, dict):
-            location = node.get("location")
-            if isinstance(location, dict):
-                path = location.get("path", "")
-                if isinstance(path, str) and _under_holdout(path):
-                    found.append(True)
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for item in node:
-                walk(item)
-
-    walk(result)
-    return bool(found)
-
-
 def _under_holdout(path: str) -> bool:
     """Whether a location path lies in the holdout wall, dot segments
     normalised (``.factory/./holdout/x`` too; S4R-rules-25). One definition:
@@ -110,11 +85,19 @@ def _under_holdout(path: str) -> bool:
     )
 
 
+#: The public name (interface 3.3, N3): the rules' walled-findings work reads
+#: the same predicate the verdict reads.
+under_holdout = _under_holdout
+
+
 def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: str = "") -> dict:
     """Store one step result with ``agent_type``, ``worktree_head = head`` and
     ``agent_id`` at the path of record step. Refuses ``bad_identity``,
-    ``run_not_live``, ``schema_invalid``, ``over_cap``, ``step_exists`` and
-    ``walled_not_built``; returns the stored record."""
+    ``run_not_live``, ``schema_invalid``, ``over_cap`` and ``step_exists``;
+    returns the stored record. A walled finding is stored whole — the step
+    record keeps its full form, and the holdout evaluation file carries it
+    into the wall (topic walled-findings; the ``step-results`` rule still
+    blocks one until the wall's rule takes it)."""
     if not isinstance(agent_type, str) or not agent_type:
         raise StoreRefused("bad_identity", "store_step needs the calling agent's type")
     if not isinstance(head, str):
@@ -133,12 +116,6 @@ def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: s
         from .runs import ended_message
 
         raise StoreRefused("run_not_live", ended_message(run_record))
-    if _has_holdout_finding(result):
-        raise StoreRefused(
-            "walled_not_built",
-            "a finding under .factory/holdout/ needs the holdout evaluation file, "
-            "which is not built yet",
-        )
     record = dict(result)
     record["agent_type"] = agent_type
     record["worktree_head"] = head

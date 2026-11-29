@@ -8,10 +8,12 @@ sources: [BLUEPRINT.md#4.13, state.md#2.8]
 # Evidence lookup
 
 `evidence(project, gate, subject)` depends on the gate. For `red` it returns the latest passing record, or
-re-freeze record, on any commit between the story's base and its head; that record lists the frozen test
-identities and stays valid as the implementer commits. For `green` and `demo` it returns the record for the
-head commit, or one whose patch id equals the head's after a clean rebase. For `review` it returns the
-verdict the tool computes from the stored passes, or the one in the closure record.
+re-freeze record, on a commit between the story's base and its head, or one whose patch id equals the diff
+from the base to such a commit: the same change committed again, as after an amended message or a clean
+rebase; that record lists the frozen test identities and stays valid as the implementer commits. For
+`green` and `demo` it returns the record for the head commit, or one whose patch id equals the head's
+after a clean rebase. For `review` it returns the verdict the tool computes from the stored passes, or the
+one in the closure record.
 
 The lookup rests on the facts the evidence record carries: one record per gate and commit, each with the
 `git patch-id` of the subject's diff (see [[record:evidence]]). A review verdict outlives the run that

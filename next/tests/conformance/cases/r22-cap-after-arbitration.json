@@ -177,7 +177,7 @@
           "attempt": 1,
           "method": "arbitrate",
           "loop": 1,
-          "pass": 1
+          "pass": 3
         },
         "status": "done",
         "summary": "s",

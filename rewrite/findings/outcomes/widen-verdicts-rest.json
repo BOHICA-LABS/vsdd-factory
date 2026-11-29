@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S4R-verdicts-15",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 4, from the arbitration record's pass - (1) replay with the script's used (D4, case r25, perim::used); (2) rounds_used as the largest of the loop-1 passes, the closure's count and each loop-1 verdict's rounds_used (perim::rounds_stable); (3) the comment in _rebuild on a clone's records replaced; (4) the probe (closure count 1, cap 3, no earlier record, a dispute ruled not_defect) reading converged, clean, rounds_used 3, covered (perim::clone_probe). Remainder for M3 with S3: the survey records the figure it hands out, for a failed arbiter step on a clone with short records.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_rebuild, rounds_used); tests/unit/test_verdicts_rest_perim.py (test_used_derived, test_clone_probe, test_rounds_stable); tests/conformance/cases/r25-used-from-arbitration.json"
+  },
+  {
+    "id": "S4B-verdicts-1",
+    "outcome": "fixed",
+    "what_was_done": "Two records cases whose stored passes continue after a blocked review: r23 (pass 3 checks no claim, the finding stays open) and r24 (pass 3 checks the rebuilt claim resolved, converged).",
+    "where": "next/tests/conformance/cases/r23-continue-after-blocked-open.json; next/tests/conformance/cases/r24-continue-after-blocked-resolved.json"
+  },
+  {
+    "id": "S4B-delivery-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 built: the red lookup also takes the latest passing or re-freeze record whose patch_id equals patch_id(tree, base, c) for a commit c of git rev-list --first-parent base..head, at most RED_WALK = 30, no hash condition (red::examples, ::walk_bound). Part 2 rejected: when the frozen files' hashes still match is not read - the green gate measures it, and a frozen file the rebase changed must reach gate red --refreeze, which refuses without a record. Part 3: the sentence of topics/evidence-lookup.md (VR-5).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (RED_WALK, _branch_patch_ids, _red_by_patch_id); tests/unit/test_verdicts_rest_red.py; rewrite/spec/topics/evidence-lookup.md"
+  }
+]

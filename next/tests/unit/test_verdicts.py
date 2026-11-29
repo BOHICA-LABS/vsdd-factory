@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from vsdd.state import cycles, runs, store_step, verdicts
-from vsdd.state.store import SCHEMA_DIR, StoreCorrupt, StoreRefused
+from vsdd.state.store import SCHEMA_DIR, StoreCorrupt
 
 from . import story_ready
 
@@ -663,6 +663,7 @@ def test_storing_the_summary_moves_nothing(tmp_path):
         head,
         name="arbitrate-u-l1",
         method="arbitrate",
+        pass_=3,
         agent_type="vsdd-factory:architect",
         data={"rulings": [{"key": "code:a", "ruling": "not_defect", "reason": "r"}]},
     )
@@ -804,30 +805,26 @@ def test_public_verdict_hides_walled(tmp_path, monkeypatch):
     normal = dict(FINDING, key="code:n", severity="medium")
     stored = _store(root, run, head, data=_review_data(head, findings=[normal]))
 
-    # The store refuses a finding whose location lies under the wall.
-    with pytest.raises(StoreRefused) as exc:
-        _store(
-            root,
-            run,
-            head,
-            name="review-a-l1-p2",
-            pass_=2,
-            data=_review_data(head, findings=[walled]),
-        )
-    assert exc.value.code == "walled_not_built"
-
-    # Through the pure rebuild: the verdict is computed from the stored record
-    # adjusted to carry the walled finding, which is the only way one reaches
-    # the tool today, and public_verdict replaces exactly that one.
-    import json
-
-    record = json.loads(json.dumps(stored))
-    record["data"] = _review_data(head, findings=[walled, normal])
-    result = verdicts.rebuild(
-        [record], subject=SUBJECT, cap=3, waived=[], acs=["AC-1"], changed=lambda a, b: None
+    # The store keeps a finding whose location lies under the wall: the
+    # step record holds the full form (the evaluation file is the
+    # checkpoint's copy inside the wall).
+    stored_walled = _store(
+        root,
+        run,
+        head,
+        name="review-a-l1-p2",
+        pass_=2,
+        data=_review_data(head, findings=[walled, normal]),
     )
+    assert stored_walled["data"]["findings"][0]["key"] == "holdout:HS-9"
+
+    # Through the pure rebuild: the verdict is computed from the stored
+    # records, and public_verdict replaces exactly the walled one.
+    result = verdicts.rebuilt(root, SUBJECT)
     assert result["walled"] == ["holdout:HS-9"]
-    monkeypatch.setattr(verdicts, "_compute", lambda project, subject: (result["verdict"], result))
+    monkeypatch.setattr(
+        verdicts, "_compute", lambda project, subject, workflow="story": (result["verdict"], result)
+    )
     public = verdicts.public_verdict(root, SUBJECT)
     digest = hashlib.sha256(b"holdout:HS-9").hexdigest()[:12]
     assert public["advisory"] == [
@@ -839,6 +836,8 @@ def test_public_verdict_hides_walled(tmp_path, monkeypatch):
     # with the reason beside it; public_verdict maps the key and drops the
     # reason (S4R-verdicts-11).
     walled_high = dict(walled, severity="high")
+    import json
+
     first = json.loads(json.dumps(stored))
     first["data"] = _review_data(head, findings=[walled_high])
     second = json.loads(json.dumps(stored))
@@ -856,7 +855,9 @@ def test_public_verdict_hides_walled(tmp_path, monkeypatch):
     assert result["verdict"]["dismissed"] == [
         {"key": "holdout:HS-9", "by": "reviewer", "reason": "Withdrawn on re-review."}
     ]
-    monkeypatch.setattr(verdicts, "_compute", lambda project, subject: (result["verdict"], result))
+    monkeypatch.setattr(
+        verdicts, "_compute", lambda project, subject, workflow="story": (result["verdict"], result)
+    )
     public = verdicts.public_verdict(root, SUBJECT)
     assert public["dismissed"] == [
         {"key": f"walled:{digest}", "by": "reviewer", "reason": ""}

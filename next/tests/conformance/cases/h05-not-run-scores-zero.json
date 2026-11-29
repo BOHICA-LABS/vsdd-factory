@@ -1,0 +1,29 @@
+{
+  "name": "h05-not-run-scores-zero",
+  "about": "A must-pass scenario that never ran scores 0 and no aggregate is built from it.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      { "scenario": "HS-002", "satisfaction": 0.9, "must_pass": true, "ran": false }
+    ],
+    "opts": { "must_pass_min": 0.6 }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:HS-002",
+        "title": "Hidden scenario HS-002 scored 0.00, under its floor of 0.60",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": { "path": "" },
+        "spec_ref": "",
+        "repro": "HS-002",
+        "observed": "Must-pass scenario scored 0.00.",
+        "expected": "At least 0.60."
+      }
+    ]
+  }
+}

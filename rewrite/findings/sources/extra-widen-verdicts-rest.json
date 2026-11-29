@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WB-verdicts-rest-1",
+    "origin": "widening verdicts-rest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md item 6; rewrite/spec/topics/state-api.md; rewrite/spec/records/step.md",
+    "problem": "VR-1: the step record keeps its full form, and vsdd checkpoint writes it to the evaluation file - the three spec files still say the walled finding's full form lives only in the evaluation file, without the step record's own copy.",
+    "proposed_resolution": "Say in rules/step-results.md item 6, topics/state-api.md and records/step.md: the step record keeps its full form, and vsdd checkpoint writes it to the evaluation file.",
+    "packages": ["H7", "S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-verdicts-rest-2",
+    "origin": "widening verdicts-rest, builder",
+    "severity": "minor",
+    "where": "workflow-lib/prelude.js judge() (the waiver read)",
+    "problem": "VR-2: judge() cannot match a waiver that names a walled key: the prelude's judge compares the waiver words to the findings' keys, and a walled finding's key on the script side is never the walled hash the tool's waiver carries.",
+    "proposed_resolution": "prelude (3) builds judge()'s waiver read so a walled key waived as walled:<12 hex> is compared after the same hash, or the script is handed the expanded words; a conformance fixture pins the answer.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-verdicts-rest-3",
+    "origin": "widening verdicts-rest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/ (the main-session wall rows); rewrite/spec/topics/state-api.md",
+    "problem": "VR-3: nothing outside a hook gives the main row as hooks.main_session_wall relaxes it; and no retention covers local/evidence/on-demand/ - a review prepare's patch files accumulate there for a person's session that no rule relaxes and no store trims.",
+    "proposed_resolution": "hook-core (2) states what the relaxation reads and S2c states a retention for local/evidence/on-demand/.",
+    "packages": ["H1", "S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-verdicts-rest-4",
+    "origin": "widening verdicts-rest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/holdout-evaluation.md; next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+    "problem": "VR-4: a unit's walled findings over 24,000 bytes cannot be recorded - the evaluation file refuses over_cap, so a checkpoint on a unit with a fat wall leaves the full form only in the step records.",
+    "proposed_resolution": "S3 states the limit in the record file's lifecycle and what a checkpoint does then (the step records keep the full form; the tool's verdict stays whole).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-verdicts-rest-5",
+    "origin": "widening verdicts-rest, builder",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/r10-arbitration-record.json, r16-fix-order-last-wins.json, r22-cap-after-arbitration.json; next/tests/unit/test_verdicts.py (test_storing_the_summary_moves_nothing)",
+    "problem": "D4's encoding - the arbitration step's identity carries the pass the script arbitrated at - postdates the slice's fixtures: three conformance cases and one unit-test fixture stored the arbitrate step at pass 1 while the replay applied it at the cap pass, and the case for S4R-verdicts-15 kept its arbiter on its pass only because the pass field was unread.",
+    "proposed_resolution": "Settled here: the identities now carry the cap pass (r10 pass 2, r16 loop 1 pass 2 and loop 2 pass 2, r22 pass 3; the unit test passes pass 3), which keeps every expected verdict and pins the encoding; conformance authors carry it forward.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  }
+]

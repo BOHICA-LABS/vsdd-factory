@@ -1,0 +1,29 @@
+{
+  "name": "h01-must-pass-under-floor",
+  "about": "A must-pass scenario at 0.5, floor 0.6, blocks: the holdout exemption makes it a finding.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      { "scenario": "HS-001", "satisfaction": 0.5, "must_pass": true, "ran": true }
+    ],
+    "opts": { "must_pass_min": 0.6, "mean_min": 0, "stddev_max": 1, "scope": "integration" }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:HS-001",
+        "title": "Hidden scenario HS-001 scored 0.50, under its floor of 0.60",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": { "path": "" },
+        "spec_ref": "",
+        "repro": "HS-001",
+        "observed": "Must-pass scenario scored 0.50.",
+        "expected": "At least 0.60."
+      }
+    ]
+  }
+}

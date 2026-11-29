@@ -1,0 +1,24 @@
+{
+  "name": "h08-mean-at-the-threshold",
+  "about": "Worked example: mean threshold 0.75, a mean of 0.75 is none \u2014 under the threshold strictly below (<), not at it.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-005",
+        "satisfaction": 0.75,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.6,
+      "mean_min": 0.75,
+      "stddev_max": 1
+    }
+  },
+  "expect": {
+    "findings": []
+  }
+}

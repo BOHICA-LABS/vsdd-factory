@@ -1,0 +1,113 @@
+{
+  "name": "r34-wave-scores-head",
+  "about": "A passed round's scores record sits at another head than the round's: the pass is not ok (R7).",
+  "kind": "records",
+  "input": {
+    "subject": "W-01",
+    "cap": 3,
+    "perimeter": "wave",
+    "workflow": "wave",
+    "rounds": [
+      {
+        "run": "r1",
+        "round": 1,
+        "sha": "bbb000000022",
+        "passed": true,
+        "findings": [],
+        "needs": {
+          "security": false,
+          "ui": false
+        },
+        "batches": 1,
+        "holdout": {
+          "seed": "",
+          "contracts": {}
+        }
+      }
+    ],
+    "records": [
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "wave",
+          "name": "review-a-l1-p1",
+          "subject": "W-01",
+          "attempt": 1,
+          "method": "review-wave",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "bbb000000022",
+        "data": {
+          "reviewed_sha": "bbb000000022",
+          "findings": [],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "wave",
+          "name": "hs-eval-l1-p1",
+          "subject": "W-01",
+          "attempt": 1,
+          "method": "holdout-eval",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "ccc000000033",
+        "data": {
+          "scores": [
+            {
+              "scenario": "HS-001",
+              "satisfaction": 0.9,
+              "must_pass": true,
+              "ran": true
+            }
+          ],
+          "symptoms": []
+        },
+        "agent_type": "vsdd-factory:holdout-evaluator"
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "wave",
+      "subject": "W-01",
+      "head": "",
+      "passes": 1,
+      "rounds_used": 1,
+      "outcome": "failed",
+      "reason": "no_result",
+      "blocking": [],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "loops": [
+      {
+        "run": "r1",
+        "loop": 1,
+        "outcome": "failed",
+        "reason": "no_result"
+      }
+    ],
+    "skipped": [],
+    "chain": false,
+    "passes_used": 1
+  }
+}

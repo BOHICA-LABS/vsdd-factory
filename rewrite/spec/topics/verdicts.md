@@ -20,17 +20,36 @@ first. The schema is [[schema:verdict]].
 
 Every step record carries the identity its step was given ([[schema:step-result]]): the `method`, and for a
 review, fix or arbitrate step the `loop` and the `pass`. The tool reads those fields and never parses a step
-name.
+name. Which records are passes is one table of five **perimeters**, each with its workflows, its review
+methods and owners, its arbiter, its cap and its fix kind:
 
-- A **review record** is a `done` record that carries a `pass`, whose `method` belongs in
-  [[table:methods]] to an agent of the reviewer tier ([[table:roster]]), and whose stored `agent_type` is
-  that owner. A record that fails any of the three is not a review record, so a builder that returns a
-  clean review, under its own method or a reviewer's, changes nothing. The hook runner stores the calling
-  agent's type with every record ([[record:step]]); the stored type is also what `vsdd spike open` reads as
-  the asker of a `needs_spike` result.
+| Perimeter | Workflows | Review methods (owner; `*` accounts for items) | Arbiter | Cap | Fix |
+|---|---|---|---|---|---|
+| story | story | `review-story-diff`* adversary; `security-review` security-reviewer | architect | `passes` | gated |
+| spec | spec, feature, ingest | `review-specs`* adversary; `ui-review` ui-reviewer; `review-scenarios`* scenario-reviewer | none | `passes`; ingest 2 | plain |
+| plan | plan | `review-stories`* adversary | architect | 2 | plain |
+| wave | wave | `review-wave` adversary; `security-review` security-reviewer; `ui-review` ui-reviewer | architect | `rounds` | implicit |
+| release | verify, multi | `review-system` adversary; the wave row's other two | architect | `rounds` | implicit |
+
+A wave and a release are **measured** rows: their passes carry the rotation's holdout scores
+([[topic:holdout-findings]]) and their rounds come from the wave and release gates. The caller names the
+workflow and the table gives the perimeter (a method cannot: `security-review` serves four perimeters, and
+a failed round has no review record). Loops are read by workflow and subject: two loops that must not share
+claims carry different subjects.
+
+- A **review record** is a `done` record that carries a `pass`, whose `method` is a review method of the
+  row and whose stored `agent_type` is that owner. A record that fails either is not a review record, so a
+  builder that returns a clean review, under its own method or a reviewer's, changes nothing. The hook
+  runner stores the calling agent's type with every record ([[record:step]]); the stored type is also what
+  `vsdd spike open` reads as the asker of a `needs_spike` result.
 - A **fix record** is a `done` record that carries a `pass`, is not a review record and holds fix data
-  ([[schema:fix-data]]). An **arbitration record** is a `done` record with the method `arbitrate` from the
-  agent that owns it.
+  ([[schema:fix-data]]). At the story the fix is **gated** (a green gate at its head besides the data); at
+  spec and plan it is **plain** (the data alone); a wave and a release fix **implicitly** — a pass
+  followed by another of its loop has `{ok: true, resolutions: []}`, the last has none, because the script
+  claims every open finding fixed. An **arbitration record** is a `done` record with the arbiter's method
+  from the agent that owns it; its identity carries the pass the script arbitrated at.
+- A **scores record** is a `done` record of the measured row's evaluator method and owner holding valid
+  holdout data; per run, loop, pass and step name the highest attempt counts.
 - The tool validates each record against its schema and honours the stored grounding mark before it
   counts the record: a finding stored with ``grounded: false`` is counted as the mark says, and no
   grounding check runs at count time (see Grounding below).
@@ -43,24 +62,37 @@ takes the unit's records from every run, ordered by the start of the run, then `
 replays `converge()` ([[topic:prelude-converge]]) over each loop with these inputs:
 
 - **A pass** is the review records that share a run, a loop and a pass number. Its findings, claim checks
-  and coverage are theirs joined; its head is their `reviewed_sha`, which must be one commit.
-- **Items to account for.** In the first loop, the story's acceptance criteria (for another perimeter, the
-  items its gate names). In a later loop, the files changed between the commit the loop before it converged
-  on and the head it reviewed.
+  and coverage are theirs joined in the row's method order; its head is their `reviewed_sha`, which must be
+  one commit. At a measured row a pass takes the round with its run and number: none answers not ok; a
+  failed round gives the pass the round's findings and head and skips the pass's own reviewer records; a
+  passed round is ok only with the row's first review method, the `security-review` and `ui-review` records
+  the round's `needs` ask for, and the round's `batches` scores records, none blocked or invalid, each at
+  the round's head — the findings then are the review records' in row order, then the holdout findings
+  built from the scores at the row's thresholds and the round's seed and contracts.
+- **Items to account for.** In the first loop, the items the perimeter's sources name, joined in order
+  (the story's acceptance criteria; at spec and plan what the gates name), `[]` at a measured row; a
+  source that is missing, fails or answers nothing makes the loop's passes not ok. In a later loop, the
+  files changed between the commit the loop before it converged on and the head it reviewed.
 - **Disputes and claims** come from the `resolutions` of the fix records of the same loop and pass.
 - **Rulings** come from the arbitration record of the loop.
 - **Waivers** are the keys and coverage items of settled `finding` decisions for the unit
-  ([[record:decision]]).
-- **The cap** is `convergence.passes` (rounds, for a wave or a release) for a loop 1 and 2 for a later
-  loop; `used` is the number of loop-1 passes recorded for the unit in earlier runs, and 0 for a later
-  loop.
+  ([[record:decision]]); a waiver word `walled:<12 hex>` also waives every walled finding key of the unit
+  that hashes to it.
+- **The cap** is `convergence.passes` (rounds, for a wave or a release; 2 at plan and ingest) for a loop 1
+  and 2 for a later loop. `used` is the number of loop-1 passes recorded for the unit in earlier runs;
+  when the loop has an arbitration record at pass `p` it is `max(0, cap - p)`, the figure the script was
+  given, because the script arbitrates at the first pass with `used + pass` at the cap and the
+  arbitration step's identity carries that pass; and 0 for a later loop.
 
 The replay does not stop at the first pass with nothing open: the verdict of a loop is the one its last
 recorded pass gives. A unit's verdict is the verdict of the last loop in that order. It covers a head when,
 counting back from that loop to the nearest loop 1, every loop converged in the recorded order, and the last
 one's head is that head or a commit with the same `git patch-id` ([[topic:evidence-lookup]]). The loops are
 tied to one another by their recorded order and subject alone: no review pass stores the commit the loop
-before it converged on, so no covering condition reads one. The conformance fixtures hold one case for each input above, and one in which
+before it converged on, so no covering condition reads one. A unit's `rounds_used` is the largest of its
+distinct loop-1 `(run, pass)` pairs, the closure's stored count and each loop-1 verdict's own
+`rounds_used`, so a capped arbitration tells its extra pass and a clone with no run records never lowers
+it. The conformance fixtures hold one case for each input above, and one in which
 a builder echoes a reviewer's method ([[packaging:tests-conformance]]).
 
 ## Grounding

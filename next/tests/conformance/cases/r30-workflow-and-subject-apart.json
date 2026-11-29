@@ -1,0 +1,242 @@
+{
+  "name": "r30-workflow-and-subject-apart",
+  "about": "Records of other workflows or subjects do not enter a loop: the specification perimeter's verdict reads only its own workflow and subject (3.2). A story-workflow record of the same subject is apart too.",
+  "kind": "records",
+  "input": {
+    "subject": "SPEC-1",
+    "cap": 2,
+    "perimeter": "spec",
+    "workflow": "spec",
+    "records": [
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "story",
+          "name": "review-a-l1-p1",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "review-story-diff",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "story:x",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "spec",
+          "name": "review-a-l1-p1",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "review-specs",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "spec:other",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r2",
+          "workflow": "spec",
+          "name": "review-a-l1-p1",
+          "subject": "SPEC-1",
+          "attempt": 1,
+          "method": "review-specs",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "spec:a",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r3",
+          "workflow": "story",
+          "name": "review-a-l1-p1",
+          "subject": "SPEC-1",
+          "attempt": 1,
+          "method": "review-specs",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "spec:same-subject-other-workflow",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "SPEC-1",
+      "head": "",
+      "passes": 1,
+      "rounds_used": 1,
+      "outcome": "failed",
+      "reason": "no_result",
+      "blocking": [
+        {
+          "key": "spec:a",
+          "title": "t",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "x.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "loops": [
+      {
+        "run": "r2",
+        "loop": 1,
+        "outcome": "failed",
+        "reason": "no_result"
+      }
+    ],
+    "skipped": [],
+    "chain": false,
+    "passes_used": 1
+  }
+}

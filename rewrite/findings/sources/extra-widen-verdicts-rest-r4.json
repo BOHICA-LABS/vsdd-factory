@@ -1,0 +1,15 @@
+[
+ {
+  "id": "STACK-verdicts-rest-r4-3",
+  "origin": "widening verdicts-rest, replay round r4 (measured pytest line)",
+  "severity": "major",
+  "where": "next/tests/cross/test_config_set__hook_core.py (test_team_added_between_two_starts_is_announced, the first run_hook assert near line 64); the behaviour that breaks it is next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py, the status unit's landed session-briefing rule",
+  "problem": "On the replayed tree (trunk b9c877b6 with artifacts-rule and status above it, verdicts-rest's replay stopped at 72af86135) the cross test fails, and it fails alone, so it is not the machine's load: the test's first hook run asserts `code == 0 and out == \"\"` (a first session start announces nothing), but the session-briefing rule composes and prints the status briefing at every SessionStart of a main session (the rule's own docstring: 'at every SessionStart'), so out carries the briefing JSON — 'vsdd-factory: factory-project. No cycle is open.', the route problems of the git-less make_project fixture (git ls-files exit 128, the partial-condition problem), 'Full report: /vsdd-factory:status'. The test and the rule are both right by their own plans (hook-core's WR-hook-core-6 wrote the test when the core said nothing at a first start; status's 3.6/D6 built the always-on briefing); they meet on one tree for the first time here. Nothing of verdicts-rest is in the path: its diff touches none of hooks/main.py, hooks/registry.py, rules/session_briefing.py, state/status_checks.py, state/status_report.py, tests/hooks/runner_helpers.py or the cross test (git diff 9f7d7a142 20b999914 --stat), so the same failure appears with status stacked above hook-core with or without this unit.",
+  "proposed_resolution": "The owner of the cross test, hook-core (its own line in rewrite/plans/widen/wave-2/paths.txt, 492), updates the first-start expectation to the standing behaviour: on the first run the printed additionalContext is the status briefing and the systemMessage carries no 'gate-bearing configuration changed' (the fingerprint's state is 'first'); on the second run, after the [team] edit, the announcement appears as the test already asserts. If instead the design wants a first start silent when nothing changed, that change is status's (rules/session_briefing.py or status_report.render), not the test's. Decided between hook-core and status by the orchestrating session; no change was made in this round, which is held to the one conflict in state/steps.py.",
+  "packages": [
+   "H1",
+   "S2c"
+  ],
+  "on_slice_path": false
+ }
+]

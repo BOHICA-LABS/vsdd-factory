@@ -1,0 +1,9 @@
+{
+  "commit": "",
+  "seed": "",
+  "scores": [
+    { "scenario": "HS-001", "satisfaction": 0.5, "must_pass": true }
+  ],
+  "symptoms": [],
+  "walled_findings": []
+}

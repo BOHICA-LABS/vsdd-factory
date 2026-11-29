@@ -1,0 +1,46 @@
+{
+  "name": "h09-mean-under-from-two",
+  "about": "Worked example: scores 0.5 and 0.75 at mean threshold 0.75 build the mean finding (mean 0.63), and no floor finding at floor 0.5.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-006",
+        "satisfaction": 0.5,
+        "must_pass": true,
+        "ran": true
+      },
+      {
+        "scenario": "HS-007",
+        "satisfaction": 0.75,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.5,
+      "mean_min": 0.75,
+      "stddev_max": 0.25
+    }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:W-01:mean",
+        "title": "Mean hidden-scenario satisfaction 0.63, under the threshold of 0.75",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "2 scenarios",
+        "observed": "Mean satisfaction 0.63.",
+        "expected": "At least 0.75."
+      }
+    ]
+  }
+}

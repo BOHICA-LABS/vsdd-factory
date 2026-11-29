@@ -10,13 +10,16 @@ two copies of the rule cannot drift.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
 
 import pytest
 
-from vsdd.schema import is_valid, load_registry
+from vsdd.schema import is_valid, load_registry, validate
 from vsdd.state import convergence, verdicts
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -53,15 +56,19 @@ SPEC_ROWS = {
         "r20-walk-on-after-clean",
     ],
     "Claims after a fix": ["l09-claims-shape"],
+    "A must-pass scenario at 0.5 (floor 0.6)": ["h01-must-pass-under-floor"],
+    "A mean of 0.8 (threshold 0.85)": ["h02-mean-under-threshold"],
+    "A pass recorded after a blocked review": [
+        "r23-continue-after-blocked-open",
+        "r24-continue-after-blocked-resolved",
+    ],
+    "An arbitration record at pass `p` of a cap-3 loop": ["r25-used-from-arbitration"],
+    "A wave round that failed": ["r26-wave-failed-round"],
+    "A wave round that passed": ["r27-wave-passed-round"],
+    "The specification perimeter's row, no arbiter": ["r28-spec-row"],
+    "The plan perimeter's row": ["r29-plan-row"],
+    "Records of other workflows or subjects": ["r30-workflow-and-subject-apart"],
 }
-
-#: The holdout-score rows of the spec table: the slice defers both to G6a,
-#: where holdout findings are scored in Python too (plan step-4 verdicts.md 1;
-#: S4R-verdicts-9). They name no case until then.
-DEFERRED_TO_G6A = (
-    "A must-pass scenario at 0.5 (floor 0.6)",
-    "A mean of 0.8 (threshold 0.85)",
-)
 
 
 def _load() -> list[dict]:
@@ -82,7 +89,8 @@ def _verdict_errors(verdict) -> list[str]:
 
 
 @pytest.mark.parametrize(
-    "case", [case for case in _load() if case["kind"] in ("judge", "loop")], ids=lambda c: c["name"]
+    "case", [case for case in _load() if case["kind"] in ("judge", "loop", "holdout")],
+    ids=lambda c: c["name"],
 )
 def test_case(case):
     """One case through the Python copy; the same file runs in Node."""
@@ -90,6 +98,13 @@ def test_case(case):
         input_ = case["input"]
         result = convergence.judge(input_["findings"], input_["perimeter"], input_["waived"])
         assert result == case["expect"]["result"]
+        return
+    if case["kind"] == "holdout":
+        input_ = case["input"]
+        findings = convergence.holdout_findings(
+            input_["unit"], input_["scores"], input_.get("opts") or {}
+        )
+        assert findings == case["expect"]["findings"], case["name"]
         return
     trace: list = []
     verdict = convergence.replay(case["input"], trace)
@@ -100,11 +115,11 @@ def test_case(case):
 
 def test_every_case_is_well_formed():
     """``name`` is the file stem, every expected verdict is valid against
-    ``verdict.schema.json``, no case carries an unknown kind, and a records
-    case never repeats an identity the store keeps once (S4R-verdicts-C1-2):
-    ``steps_list`` can only return one record per
-    ``(run, workflow, subject, name, attempt)``."""
-    kinds = {"judge", "loop", "records"}
+    ``verdict.schema.json``, every holdout finding against ``finding.schema.json``,
+    no case carries an unknown kind, and a records case never repeats an
+    identity the store keeps once (S4R-verdicts-C1-2): ``steps_list`` can only
+    return one record per ``(run, workflow, subject, name, attempt)``."""
+    kinds = {"judge", "loop", "records", "holdout"}
     seen = set()
     for path in sorted(CASES.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
@@ -114,6 +129,15 @@ def test_every_case_is_well_formed():
         if case["kind"] in ("loop", "records"):
             problems = _verdict_errors(case["expect"]["verdict"])
             assert not problems, f"{path.name}: {problems}"
+        if case["kind"] == "holdout":
+            for finding in case["expect"]["findings"]:
+                faults = [
+                    f"{problem.path}: {problem.message}"
+                    for problem in validate(
+                        finding, _registry()["finding.schema.json"], _registry()
+                    )
+                ]
+                assert not faults, f"{path.name}: {faults}"
         if case["kind"] == "records":
             identities = [
                 (
@@ -133,12 +157,10 @@ def test_every_case_is_well_formed():
 
 
 def test_spec_rows_have_cases():
-    """Each row of the fixture table the spec keeps names a case file, and the
-    rows deferred to G6a name none (they are listed in DEFERRED_TO_G6A)."""
+    """Each row of the fixture table the spec keeps names a case file."""
     stems = {path.stem for path in CASES.glob("*.json")}
     for row, names in SPEC_ROWS.items():
         assert names, f"the spec row {row!r} names no case"
-        assert row not in DEFERRED_TO_G6A
         for name in names:
             assert name in stems, f"the spec row {row!r} names the missing case {name!r}"
 
@@ -183,6 +205,10 @@ def test_records_case(case):
         waived=input_.get("waived", []),
         acs=input_.get("acs", []),
         changed=_changed_from(input_.get("changed", {})),
+        perimeter=input_.get("perimeter", "story"),
+        workflow=input_.get("workflow", ""),
+        rounds=input_.get("rounds"),
+        holdout=input_.get("holdout"),
     )
     got = {
         "verdict": rebuilt["verdict"],
@@ -197,9 +223,96 @@ def test_records_case(case):
         "chain": rebuilt["chain"],
         "passes_used": rebuilt["passes_used"],
     }
+    if "problems" in case["expect"]:
+        got["problems"] = rebuilt["problems"]
     assert got == case["expect"], case["name"]
     problems = _verdict_errors(rebuilt["verdict"])
     assert not problems, f"{case['name']}: {problems}"
     assert is_valid(
         rebuilt["verdict"], _registry()["verdict.schema.json"], _registry()
     )
+
+
+# ----------------------------------------------------- holdout differential
+
+
+def _differential_cases(count: int = 300) -> list[dict]:
+    """Deterministic score lists over the tie values (.125, .625), floors and
+    thresholds on the ties, some seeds, contracts and symptoms."""
+    import random
+
+    rng = random.Random(20261128)
+    pool = [0.0, 0.1, 0.125, 0.25, 0.5, 0.625, 0.75, 0.8, 0.9, 1.0]
+    scopes = ["integration", "system"]
+    cases = []
+    for index in range(count):
+        scores = []
+        for s in range(rng.randint(0, 4)):
+            scores.append(
+                {
+                    "scenario": f"HS-{s + 1:03d}",
+                    "satisfaction": rng.choice(pool),
+                    "must_pass": rng.random() < 0.7,
+                    "ran": rng.random() < 0.8,
+                }
+            )
+        opts: dict = {}
+        if rng.random() < 0.9:
+            opts["mean_min"] = rng.choice([0.0, 0.125, 0.625, 0.85])
+            opts["must_pass_min"] = rng.choice([0.0, 0.125, 0.625, 0.6])
+            opts["stddev_max"] = rng.choice([0.0, 0.125, 0.15, 0.625])
+        if rng.random() < 0.5:
+            opts["seed"] = f"rotation-{index}"
+        if rng.random() < 0.4:
+            opts["contracts"] = {f"HS-{s + 1:03d}": [f"BC-1.00.{s:03d}"] for s in range(len(scores))}
+        opts["scope"] = rng.choice(scopes)
+        if rng.random() < 0.5 and scores:
+            opts["symptoms"] = [
+                {
+                    "scenario": scores[0]["scenario"],
+                    "observed": f"Symptom {index}.",
+                    "expected": f"Expected {index}.",
+                }
+            ]
+        cases.append(
+            {
+                "name": f"dif-{index:03d}",
+                "kind": "holdout",
+                "input": {"unit": "W-01", "scores": scores, "opts": opts},
+            }
+        )
+    return cases
+
+
+def test_holdout_differential():
+    """300 generated score lists through both copies of ``holdoutFindings``:
+    the Python port and the prelude agree finding for finding, titles
+    included, ties at .125 and .625 among them."""
+    cases = _differential_cases()
+    mine = {
+        case["name"]: convergence.holdout_findings(
+            case["input"]["unit"], case["input"]["scores"], case["input"]["opts"]
+        )
+        for case in cases
+    }
+    directory = pathlib.Path(tempfile.mkdtemp(prefix="holdout-differential-"))
+    cases_path = directory / "cases.json"
+    out_path = directory / "out.json"
+    try:
+        cases_path.write_text(json.dumps(cases), encoding="utf-8")
+        environment = dict(os.environ, CONFORMANCE_CASES=str(cases_path), CONFORMANCE_OUT=str(out_path))
+        proc = subprocess.run(
+            ["node", "--test", str(HERE / "conformance.test.mjs")],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env=environment,
+        )
+        assert proc.returncode == 0, f"the Node batch failed:\n{proc.stdout}\n{proc.stderr}"
+        theirs = json.loads(out_path.read_text(encoding="utf-8"))
+    finally:
+        shutil.rmtree(directory, ignore_errors=True)
+    assert len(theirs) == len(cases)
+    for name, findings in mine.items():
+        assert theirs[name]["findings"] == findings, name

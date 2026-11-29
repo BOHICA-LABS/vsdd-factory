@@ -1,0 +1,27 @@
+{
+  "commit": "0f52e854abc",
+  "seed": "rotation-7",
+  "scores": [
+    { "scenario": "HS-001", "satisfaction": 0.5, "must_pass": true, "ran": true },
+    { "scenario": "HS-002", "satisfaction": 0.9, "must_pass": false, "ran": true },
+    { "scenario": "HS-003", "satisfaction": 0.0, "must_pass": true, "ran": false }
+  ],
+  "symptoms": [
+    { "scenario": "HS-001", "observed": "The flow stalled at the second step.", "expected": "The flow completes." }
+  ],
+  "walled_findings": [
+    {
+      "key": "holdout/HS-001.md#2: scenario ambiguous",
+      "title": "Scenario ambiguity",
+      "severity": "high",
+      "category": "code",
+      "scope": "integration",
+      "owner": "product-owner",
+      "location": { "path": ".factory/holdout/HS-001.md", "line_start": 2, "line_end": 5 },
+      "spec_ref": "BC-1.00.001",
+      "repro": "vsdd gate wave",
+      "observed": "Two readings of the clause.",
+      "expected": "One reading."
+    }
+  ]
+}

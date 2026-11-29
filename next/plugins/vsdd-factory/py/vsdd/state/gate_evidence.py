@@ -16,6 +16,7 @@ their measuring functions here at import (the survey imports no gate package).
 from __future__ import annotations
 
 import importlib
+import re
 import shutil
 from pathlib import Path
 
@@ -37,6 +38,11 @@ EVIDENCE_CAP = 8_000
 LOG_CUT = 256 * 1024
 EVIDENCE_LOCK_WAIT = 2.0
 _LOOKUPS = ("red", "green", "demo", "review")
+#: How far the ``red`` patch-id walk goes (decision D5, plan widen wave-2
+#: verdicts-rest.md): the lookup walks at most this many commits of
+#: ``git rev-list --first-parent <base>..<head>`` looking for a record whose
+#: patch id matches the branch's diff at one of them.
+RED_WALK = 30
 #: The public gate list (wave 2 ORDER section 3, item 4): the gate names
 #: ``evidence_write`` admits, in the design's order. A gate whose lookup module
 #: is not built yet stores evidence and answers no lookup — ``_LOOKUPS`` holds
@@ -248,6 +254,57 @@ def _is_ancestor(tree: Path, older: str, younger: str) -> bool:
         return False
 
 
+_HEX_COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+
+
+def _branch_patch_ids(tree, base: str, head: str) -> list[str]:
+    """The patch ids of the story's diff at the first ``RED_WALK`` commits of
+    ``git rev-list --first-parent <base>..<head>``, newest first (decision
+    D5): the walk is bounded by commits, not by ids found. Git's lines are
+    held to 40- or 64-character hex (5.4 (3)); git trouble and an unknowable
+    id are not lookup faults: they leave the walk empty."""
+    from .gitrun import GitError
+    from .store import git
+
+    try:
+        out = git(tree, "rev-list", "--first-parent", f"{base}..{head}")
+    except (GitError, StoreRefused):
+        return []
+    commits = [c for c in out.split() if _HEX_COMMIT.fullmatch(c)][:RED_WALK]
+    ids: list[str] = []
+    for commit in commits:
+        try:
+            mark = patch_id(tree, base, commit)
+        except (GitError, StoreRefused):
+            continue
+        if mark:
+            ids.append(mark)
+    return ids
+
+
+def _red_by_patch_id(tree, base: str, head: str, records: list[dict]) -> dict | None:
+    """D5's second pass, after the record-by-commit loop: the latest passing
+    or re-freeze record whose ``patch_id`` equals the story's diff at a commit
+    of the branch — the same change committed again, as after a message-only
+    amend or a clean rebase. No candidate record, no walk (5.1: the lookup
+    costs nothing on a red miss with nothing to match). No hash condition
+    stands beside it: a frozen file the rebase changed must reach
+    ``gate red --refreeze``, which refuses without a record."""
+    candidates = [
+        record
+        for record in reversed(records)
+        if (record.get("passed") or record.get("refreeze")) and record.get("patch_id", "")
+    ]
+    if not candidates:
+        return None
+    ids = _branch_patch_ids(tree, base, head)
+    for record in candidates:
+        mark = record.get("patch_id", "")
+        if mark and mark in ids:
+            return record
+    return None
+
+
 def evidence(project, gate: str, subject: str) -> dict | None:
     """The per-gate lookup; ``None`` when nothing covers the head, or without
     a worktree or a base. Any other gate refuses ``gate_lookup_not_built``
@@ -275,7 +332,7 @@ def evidence(project, gate: str, subject: str) -> dict | None:
             if sha == head or _is_ancestor(tree, sha, head):
                 if sha == base or _is_ancestor(tree, base, sha):
                     return record
-        return None
+        return _red_by_patch_id(tree, base, head, records)
     if gate in ("green", "demo"):
         current = patch_id(tree, base, head)
         for record in reversed(records):

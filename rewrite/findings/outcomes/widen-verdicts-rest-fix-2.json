@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-verdicts-rest-4",
+    "outcome": "fixed",
+    "what_was_done": "The code was already right (``rev-parse HEAD`` sits inside the ``GitError`` guard of ``_prepare_diff``); what was missing was the test. test_prepare_paths now ends with a project whose root sits on an unborn branch (``git checkout --orphan``): ``vsdd review prepare diff <base> --json`` exits 1, carries all eight keys, and has an error containing git's ``fatal`` line with no ``internal error``. The break is verified: lifting ``rev-parse HEAD`` out of the guard (an escape to the dispatcher's internal-error handler) fails the test; with the guard, it passes.",
+    "where": "next/tests/unit/test_verdicts_rest_review.py::test_prepare_paths (last section); code next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py::_prepare_diff unchanged"
+  },
+  {
+    "id": "WR-verdicts-rest-5",
+    "outcome": "fixed",
+    "what_was_done": "Added the owner test on both sides. perim::scores_owner: a passed round with batches 1, an adversary review-wave record, and a holdout-eval record stored by vsdd-factory:implementer — the verdict skips {run, step: 'hs-eval-l1-p1.1', why: 'agent_type'} and the pass is not ok. eval::scores_owner: the same stranger's record gives written false with scores 0 and path '', while the holdout-evaluator's record beside it joins (scores 1). Breaks verified: calling ``_owner_of(method, row)`` without ``scores`` in ``_classify`` fails the perim test; dropping the ``agent_type`` condition in ``evaluation_write`` fails the eval test.",
+    "where": "next/tests/unit/test_verdicts_rest_perim.py::test_scores_owner and next/tests/unit/test_verdicts_rest_eval.py::test_scores_owner; code next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_classify and next/plugins/vsdd-factory/py/vsdd/state/evaluations.py::evaluation_write unchanged"
+  },
+  {
+    "id": "WR-verdicts-rest-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_walled_paths gains a spike-row section whose row the tables cannot provide (the shipped spike-runner also denies holdout, so the guard was unreachable): hooks.policy.tables is monkeypatched to a stub whose row is spike true with read_deny [] and walled_shown is false; dropping the guard fails it. (3) test_summary_patch_id_story_only is rewritten: the reviewer's literal probe (commit in the W-01 worktree) cannot bite, because a ``W-01`` directory never classifies as a story worktree (project.classify_worktree knows the story grammar only), so ``_story_tree`` is None and a computed wave patch id is '' whatever is committed; the test instead runs the wave workflow on a story-shaped subject (S-9.01) whose worktree, base and head exist and whose diff has an id (premise asserted), asserts the wave summary's patch_id is '', and contrasts the story row of the same worktree, base and head computing exactly that id. Dropping ``if workflow == \"story\"`` fails it. (5) test_prepare_unicode commits 'a é.txt' in the story worktree and asserts the patch is written holding the name. (6) the two tests are renamed to the plan's names: perim::used (was test_used_derived) and perim::wave (was test_wave_measured).",
+    "where": "next/tests/unit/test_verdicts_rest_review.py (test_walled_paths, new test_prepare_unicode, new OPEN_HIGH/OPEN_LOW constants), next/tests/unit/test_verdicts_rest_perim.py (test_used, test_wave, test_summary_patch_id_story_only)"
+  },
+  {
+    "id": "WR-verdicts-rest-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_wave extends to a two-round run and asserts loops[0].input.passes directly: passes[0].fix is {ok: True, resolutions: []} and passes[-1].fix is None; giving the last pass the implicit fix too fails it. (4) test_items_source_artifact_error: use_items with a spec source that raises ArtifactError gives verdict failed/no_result, problems ['no items for spec: tests.unit.verdicts_rest_fixtures.stub_items failed'], and nothing raised; re-raising from every row fails it. (6) test_cap_table_failure_raises: with vsdd.policy.load monkeypatched to raise, evaluation_write raises (OSError) and writes nothing; a default handler falling back to 24,000 fails it.",
+    "where": "next/tests/unit/test_verdicts_rest_perim.py (test_wave, test_items_source_artifact_error) and next/tests/unit/test_verdicts_rest_eval.py::test_cap_table_failure_raises; code next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_fix_of, _items_from_sources) and next/plugins/vsdd-factory/py/vsdd/state/evaluations.py::_evaluation_cap unchanged"
+  },
+  {
+    "id": "WR-verdicts-rest-12",
+    "outcome": "fixed",
+    "what_was_done": "The three untested guards of ``_branch_patch_ids`` are pinned. (1) test_walk_bound gains a second-deepest commit whose tree equals the base's (empty patch id) among the 30 walked, with the matching commit 31st: the commit-bound walk returns None, while a walk bounded by ids found keeps going to the 31st commit and answers — the test fails on that break. (3) test_patch_id_trouble_is_no_crash: gate_evidence.patch_id monkeypatched to raise StoreRefused('git_failed'); evidence(root, 'red', story) is None; without the inner try the refusal propagates and the test fails. (4) test_rev_list_lines_held_to_hex: the store's git answers a non-hex line ('not-a-commit') before the real commits, and every ``patch_id`` call observed carries a 40- or 64-hex argument; dropping the hex filter fails it.",
+    "where": "next/tests/unit/test_verdicts_rest_red.py (test_walk_bound, new test_patch_id_trouble_is_no_crash, new test_rev_list_lines_held_to_hex); code next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::_branch_patch_ids unchanged"
+  },
+  {
+    "id": "WR-verdicts-rest-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The bug: ``_rounds_from_sources`` looked ``ROUND_SOURCES`` up with the workflow, so the release row's source (keyed 'release') was never read for its workflows verify and multi — every release verdict would be failed/no_result with ['no measured rounds for release: no source']. Fixed: the lookup is ``ROUND_SOURCES.get(_row_of(workflow).name)``. The fixture ``use_rounds`` now keys the table by the row's name (the workflow's row resolved through WORKFLOW_PERIMETER), so use_rounds(workflow='verify') stands the release source in. New test perim::release_measured: verify and multi runs with a stood-in release round and a review-system record converge with problems []; the lookup by workflow fails it. No promised interface changed: ROUND_SOURCES keeps its shape and its row-name keys, as the plan's 3.3 already states.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_rounds_from_sources (the fix), next/tests/unit/verdicts_rest_fixtures.py::use_rounds, next/tests/unit/test_verdicts_rest_perim.py::test_release_measured"
+  },
+  {
+    "id": "WR-verdicts-rest-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The owner test is public: ``owner_of = _owner_of`` in verdicts.py (the shape of steps' ``under_holdout`` alias), and evaluations.py imports ``owner_of`` — no other-module underscore name any more. A grep for ``_owner_of`` outside verdicts.py comes back empty. New shared name for other units: ``vsdd.state.verdicts.owner_of(method, row, scores=())``.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (alias after ``_owner_of``), next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (import and call)"
+  },
+  {
+    "id": "WR-verdicts-rest-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "``_render_findings`` now prints a ``Blocking:``, ``Advisory:`` or ``Deferred:`` sub-heading for every non-empty list — so a line says whether its finding is blocking, advisory or deferred — keeps ``- none.`` for a verdict with nothing open, and keeps the notice (M1) the last line. The layout is stated in rewrite/spec/commands/review-show.md. New tests: review::show_render_none (a converged unit renders '- none.' and no sub-heading), review::show_render_sections (one blocking and one advisory finding render under their own headings, blocking first), review::show_render_notice_last (M1 is the last line, after the findings). Breaks verified: dropping '- none.', printing the advisory under the blocking heading, and printing M1 first each fail their test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py::_render_findings (the fix), rewrite/spec/commands/review-show.md (layout sentence), next/tests/unit/test_verdicts_rest_review.py (test_show_render_none, test_show_render_sections, test_show_render_notice_last)"
+  }
+]

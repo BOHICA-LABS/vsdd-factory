@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-verdicts-rest-1",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_measured_review, the `not round_entry.get(\"passed\")` branch); next/tests/conformance/cases/r26-wave-failed-round.json; next/tests/unit/test_verdicts_rest_perim.py::test_wave_measured; next/tests/cross/test_gate_wave__verdicts_rest.py",
+    "problem": "Rule broken: R7 of plan 3.3 (\"`passed` false: `{ok, head: sha, findings: the round's, claim_checks: [], coverage_missing: []}`\"), the wave script it mirrors (rewrite/spec/topics/wave-script.md line 72: `if (!g.passed) return { ok: true, head: g.sha, findings: g.findings, claim_checks: [], coverage_missing: [] }`) and the sentence this unit wrote into topics/verdicts.md (\"a failed round gives the pass the round's findings and head\"). The code returns `\"ok\": False` for a failed round, so replay never judges the gate's findings: it answers failed/no_result at that pass and the findings never enter `raised`. Measured by probe (rebuild over r26's input, and over r26 plus a second round that passed with a clean review-wave record and no claim check): as built, one failed round gives `failed no_result head '' blocking []` and the two rounds give `converged clean`; with `ok: True` (the script's reading) they give `failed no_result head 'aaa000000011' blocking ['wave:integration:failed']` and, for two rounds, `failed no_result blocking ['wave:integration:failed']`. So (1) `vsdd review show wave.W-01` after a failed gate round shows none of the gate's findings and an empty head; (2) a wave whose failed round's finding was never checked resolved reads converged, a grant the script does not make. gate-wave is on the trunk, so `gate_wave.review_rounds` feeds this today. Three tests pin the wrong reading: r26 (its expected head \"\" and empty blocking contradict its own `about`, \"the review carries the round's findings and head\"), test_wave_measured (asserts `review[\"ok\"] is False`) and the cross test (asserts `passes[0][\"review\"][\"ok\"] is False`).",
+    "proposed_resolution": "In _measured_review return `{\"ok\": True, \"head\": sha, \"findings\": list(round_entry[\"findings\"]), \"claim_checks\": [], \"coverage_missing\": []}` for a failed round (its reviewer records stay skipped `round_failed`). Correct r26's expected verdict (head the round's sha, the finding blocking), add r31: round 1 failed with a finding, round 2 passed with a clean review that checks no claim (expect failed/no_result, the finding open) and r32: the same with the claim checked resolved (expect converged). Correct test_wave_measured and tests/cross/test_gate_wave__verdicts_rest.py to `ok is True`. Break: `\"ok\": False` again fails r26, r31 and test_wave_measured.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-verdicts-rest-2",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_show); next/tests/unit/test_verdicts_rest_review.py (test_show, test_walled_denied); rewrite/spec/commands/review-show.md",
+    "problem": "Rule broken: plan 3.5 and commands/review-show.md, \"A hidden finding prints as `- walled:<hex> [<severity>] details are inside the holdout wall`\", and row 1 (\"Findings\") and row 7 (\"Summarised, M1\") of 1.4. Parts: (1) no code renders findings for a person: without --json `vsdd review show S-9.01` prints the indented JSON reply (the dispatcher's default when `text` is None); no file under next/plugins holds the words \"details are inside the holdout wall\" outside a docstring. (2) With the flag denied, `Reply(text=notice)` replaces the whole output: `vsdd review show S-9.01 --include-walled` as an implementer caller printed only the M1 line, and no finding at all, summarised or not. (3) With --json the denied flag is silent: the reply carries M1 in no key (`error` is \"\"), so an agent's call never learns why walled findings stayed summarised. The tests check only the JSON verdict and that M1 appears in the text, so none fails on any of the three.",
+    "proposed_resolution": "Build the rendering in cmd_review._show: a heading line with unit, outcome and reason, then one line per finding of blocking, advisory and deferred (`- <key> [<severity>] <title>`), a walled entry as `- walled:<hex> [<severity>] details are inside the holdout wall`, the skipped and problems lines, and M1 appended after the findings when the flag is denied (never replacing them). Carry M1 in the JSON too (a `notice` key, or `error`), and say so in commands/review-show.md's key list. Tests: test_show asserts the walled line and the plain finding's line in the text form; test_walled_denied asserts the summarised line and M1 both present in the text and M1 in the JSON. Break: return `text=notice` again, or drop the renderer.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-verdicts-rest-3",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_unit_of, _show)",
+    "problem": "Promised grammar refused: 3.5 and commands/review-show.md give `<unit>` as `<workflow>.<subject>` or `<workflow>` alone for a workflow of the perimeter table (the closure stem `plan.json`, `verify.json` when the subject is empty, cycles.closure_path). `_unit_of` returns subject \"\" for the second form and `_show` then calls `safe_segment(\"\")`, which refuses: `vsdd review show wave --json` answered exit 2 `{\"ok\": false, \"error\": \"vsdd review show: path segment must not be empty: ''\"}`. Beside it: (a) the Refuse message carries its own label, so stderr reads `vsdd review show: vsdd review show: ...` (also for the corrupt-record line); (b) an ArtifactError from `rebuilt` (a story whose records exist and whose file is gone) escapes as `internal error: ArtifactError: ...` rather than a Refuse. No test covers the workflow-alone form (the plan's `review::show_paths` does not exist).",
+    "proposed_resolution": "In _show call safe_segment only for a non-empty subject (the workflow is already a row of WORKFLOW_PERIMETER); drop the `vsdd review show:` prefix from the Refuse texts; catch ArtifactError around `rebuilt`/`public_verdict` as `Refuse(str(exc))` (exit 2). Add test_show_paths: `review show plan` and `review show wave` answer exit 1 with M2 and the keys of 3.5 (subject \"\"), `review show wave.W-01` the same with subject W-01, and stderr carries the label once. Break: safe_segment the empty subject again.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-4",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_prepare, _prepare_code, _prepare_diff); next/tests/unit/test_verdicts_rest_review.py::test_prepare_refused; rewrite/spec/commands/review-prepare.md",
+    "problem": "The refusal and failure paths of `vsdd review prepare` (plan 3.5; and review-prepare.md, which now states them) are not built. Parts, each run through dispatch.main: (1) a target beginning `-` is not refused exit 2: `review prepare --json diff -- -R` answered exit 1 `git rev-parse --verify --quiet -R^{commit} exited 1:`, and `diff -- --output=<path>` the same; only rev-parse's failure keeps the text out of `git diff` inside write_patch (an option injection the refusal exists to stop); `review prepare --json code -- -x` answered exit 2 `internal error: StoreRefused: '-x' is not a safe path segment`. (2) An unsafe story id, `review prepare code ../x`, is `internal error: StoreRefused: ...` instead of a Refuse. (3) When the default base cannot be computed — no local integration branch, as in a clone with only `main` checked out — `review prepare diff --json` answered exit 2 `internal error: GitError: git merge-base HEAD develop exited 128: fatal: Not a valid object name develop`, where 3.5 gives exit 1 with git's line; (4) `git rev-parse HEAD` failing is uncaught the same way. (5) The exit-1 line for a base that is no commit is `... exited 1:` with git's stderr empty (`--quiet`), not git's line. No test covers (1), (3) or (4); the plan's `review::prepare_paths` does not exist.",
+    "proposed_resolution": "In _prepare, before the lens dispatch: `if args.target and args.target.startswith(\"-\"): raise Refuse(...)`; for `code`, safe_segment the target and turn StoreRefused into a Refuse. In _prepare_diff wrap `rev-parse HEAD` and `merge-base` in `except gitrun.GitError` and answer exit 1 with `_prepare_data(..., error=<git's stderr line>)`; verify the base without `--quiet` (or name it in the line) so `error` carries git's words. Tests: test_prepare_refused gains `diff -- -R` and `code -- -x` (exit 2); a new test_prepare_paths covers the merge-base failure (integration branch deleted: exit 1, every key present) and the unsafe id. Break: drop the `-` check; let GitError escape.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-5",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_classify, the `scores and method == scores[0]` branch); next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (evaluation_write)",
+    "problem": "Rule broken: R2 of 3.3 (\"A scores record is `done` with the method and owner of `scores` and valid `holdout-data`\"), 5.4 (1) (\"a method of the row, the owner's stored type\") and topics/verdicts.md (\"a done record of the measured row's evaluator method and owner\"). `_owner_of` knows only the row's review methods and the arbiter, so a `holdout-eval` record is counted whoever stored it. Probe: a wave round that passed with batches 1, a review-wave record by the adversary, and one `holdout-eval` record stored with agent_type `vsdd-factory:implementer` (satisfaction 1.0) gave `converged clean`, skipped `[]`; `evaluation_write` for the same run joined it (`scores: 1`). The verdict grants convergence on scores no evaluator returned.",
+    "proposed_resolution": "In _classify, for `method == scores[0]`, skip the record with `why: \"agent_type\"` unless `record[\"agent_type\"] == \"vsdd-factory:\" + scores[1]` (extend `_owner_of` to the row's `scores` pair so one test serves both); in evaluation_write take scores only from records whose agent_type is the evaluator's. Tests: perim (an implementer's holdout-eval record leaves the passed round's pass not ok and is skipped `agent_type`) and eval (it is not joined). Break: drop the owner test.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-6",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (items, _items_from_sources)",
+    "problem": "Promised interface differs: LAUNCH-NOTES [2] gives the join over ITEM_SOURCES the public name `verdicts.items(root, workflow, subject) -> list[str] | None` for the survey of wave 3, and R8 of 3.3 says \"Loop-1 items: the sources joined, `[]` for a measured row\". `items` answers `None` (\"no items for wave: no source\") for wave, verify and multi: probe `items(root, \"wave\", \"W-01\") -> None`, `items(root, \"verify\", \"\") -> None`. A caller that reads None as \"cannot say\", as R8 defines it, refuses every wave and release; only `_compute` special-cases the measured rows.",
+    "proposed_resolution": "In _items_from_sources return `([], [])` for a measured row before walking ITEM_SOURCES, and let `_compute` call it for every row (dropping its own measured branch). Test in test_verdicts_rest_perim.py: `items(root, w, s) == []` for wave, verify and multi. Break: let a measured row fall through to the source walk.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-7",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_verdicts_rest_review.py::test_numbering",
+    "problem": "A test that passes only on the builder's day: test_numbering seeds `.factory/reviews/` with names dated `2026-11-28` and expects `-security-2.md` and `-security-4.md`, while `_report_path` dates the name with `store.now()[:10]`, wall-clock UTC. From 2026-11-29 00:00 UTC the seeded files are \"another date\" and the next number is 1, so the test fails on every machine and the landing's full check is red. Measured: it passed in the reviewer's run at 23:3x UTC on 2026-11-28 and, run alone at 2026-11-29 00:00:08 UTC, failed at line 311 (`assert name_of(ask(\"security\")).endswith(\"-security-2.md\")`, 1 failed). The test of 5.1's numbering row therefore fails.",
+    "proposed_resolution": "Build the seeded names from the same date the command uses: `date = vsdd.state.store.now()[:10]` in the test (or monkeypatch `vsdd.state.store.now` to a fixed stamp for the dispatcher run), keeping the other-date case with a date one year back. Break: hard-code a date again; run under a fixed clock of another day.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-verdicts-rest-8",
+    "origin": "widening verdicts-rest, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_verdicts_rest_review.py; next/tests/unit/test_verdicts_rest_eval.py; next/tests/unit/test_verdicts_rest_perim.py; next/tests/unit/test_verdicts_rest_red.py; next/tests/conformance/cases/r30-workflow-and-subject-apart.json",
+    "problem": "Guards and paths that no test reaches (checklist step 7, each break applied in a clone of refs/widen/verdicts-rest/last and run with the worktree's interpreter): (1) the wall decision `_walled_shown`: dropping the terminal condition (`caller_key is None` alone), ignoring the spike row, showing when the marker is missing, and showing on PolicyInvalid each leave test_verdicts_rest_review.py green (7 passed) — `story_ready.run_vsdd` always passes `stdin_tty=True`, and only an implementer row is tried; 5.1's row \"review show: no marker, PolicyInvalid\" names review::walled_denied, which tests neither. (2) evaluation_write: removing the `flush.lock` block passes (6 passed); the StoreBusy and StoreCorrupt paths of 3.4's table have no test; `eval::no_overwrite` (5.3) does not exist; test_refusals's \"writes nothing\" asserts `S-9.01-2.json` is absent where a write would land at `-1.json`. (3) Measured and plain rows: ignoring a round's `batches`, ignoring the scores record's head, giving the implicit fix `None`, reading the spec and plan fixes as gated, and keeping `patch_id` in a non-story summary each pass every test of tests/conformance and the perim file. (4) Dropping the workflow filter of `_classify` passes r30 and test_scenario_apart: r30's other-workflow record also differs in subject, so only the subject half of \"a loop is read by workflow and subject\" is held. (5) `RED_WALK = 29` passes test_walk_bound: its second half records the patch id of the last commit made (`deep2` is the head), so \"30 found\" is untested; 5.1's \"git fails\" row of the walk has no test; the plan's file named with a space and `é` is used by neither the red nor the prepare tests. (6) Section 7 names that do not exist: `perim::paths`, `review::show_paths`, `review::prepare_paths`, `eval::no_overwrite`, `red::delivery` (the `D/checks.red_record` seam of section 4); renamed: `perim::used` is test_used_derived, `perim::wave` is test_wave_measured; test_clone_probe does not assert the \"covered\" of S4R-verdicts-15 part 4 (it holds: a probe of the same records gave covering() converged at the head). test_table_ties's lines 95-96 assert a file exists inside `if` it exists.",
+    "proposed_resolution": "Add, each with its break: (1) a dispatcher run with stdin_tty=False and no caller key (denied), a spike-row caller (denied), a VSDD_CALLER with no marker (denied), PolicyInvalid monkeypatched onto hooks.policy.tables (denied); (2) a held flush.lock (StoreBusy, nothing written), a newest file that fails its schema (StoreCorrupt), test_no_overwrite (a file planted at the next number is never replaced), and the over-cap assertion on `-1.json`; (3) records cases: a passed round with batches 2 and one scores record (not ok), a scores record at another head (not ok), a two-round wave with a finding in round 1 (the implicit fix claims it), a spec fix with no gate (counted), and a perim assertion that a wave summary has patch_id \"\"; (4) an r30 record of workflow `story` and subject SPEC-1 with a spec method; (5) the second half of test_walk_bound records the patch id of the 30th commit back, plus a walk where `rev-list` fails, and the file `a é.txt` in the red and prepare tests; (6) the missing names, red::delivery through `delivery.checks.red_record` after a message-only amend, and `covering(root, SUBJECT)` in test_clone_probe; delete the tautology in test_table_ties.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-verdicts-rest-9",
+    "origin": "widening verdicts-rest, review",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/h01-must-pass-under-floor.json .. h05-not-run-scores-zero.json",
+    "problem": "Computed rule without its worked examples as tests ([K16]): section 7 works the thresholds by hand and says \"each is a test\" (floor 0.5: 0.5 none, 0.25 one, not run one; mean floor 0.75: 0.75 and 0.75 none, 0.5 and 0.75 one; spread max 0.25: 0.5 and 1.0 one, max 0.5 none; no scores none). No h case sits on a boundary, so `<=` for `<` at the floor and the mean, `>` for `>=` at the spread, and counting a scenario not run in the mean each leave h01 to h05 green (5 passed); only test_holdout_differential fails, i.e. the two copies are held to each other and not to the spec's sentence. Worked by hand and run through both copies (the Python port and the prelude in Node): all eight examples and two of mine (floor 0.6 at 0.6 none; 0.625 titled \"0.63\") agree with config-keys' \"at least this\" and \"below this\", so the rule itself is right.",
+    "proposed_resolution": "Add holdout cases h06 to h12, one per worked example of section 7, so the Node and Python copies are each held to the sentence; break: `<=` for `<` fails h06 in both suites.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-10",
+    "origin": "widening verdicts-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_report_path)",
+    "problem": "A second home for the report number: LAUNCH-NOTES [1] says `verdicts-rest` numbers a review report with `artifacts.next_id` (artifacts.toml `[review-report]` carries mint `{group}-{n}` and its group regex; catalogue's `vsdd new review-report` refuses naming this unit). `_report_path` retypes the numbering with its own regex and calls itself \"the numbering's one home\". It agrees today: `next_id(root, \"review-report\", \"2026-11-28-security\")` gave -1, -2, -4 and -1 for the four layouts of test_numbering.",
+    "proposed_resolution": "`_report_path` returns `.factory/reviews/` + `artifacts.next_id(root, \"review-report\", f\"{date}-{lens}\")` + `.md`, and its docstring names next_id as the home; test_numbering (fixed as WR-verdicts-rest-7) stands; break: a hand-rolled numbering that counts files.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-11",
+    "origin": "widening verdicts-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_fix_of, is_walled, _walled_from, _compute, _items_from_sources); next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (_evaluation_cap); next/tests/conformance/test_conformance.py (SPEC_ROWS); next/tests/unit/test_verdicts.py; rewrite/spec/topics/verdicts.md",
+    "problem": "Spec read-back, one home and small departures: (1) topics/verdicts.md (and R4) say the implicit fix gives `{ok: true, resolutions: []}` to a pass followed by another and none to the last; `_fix_of` gives every pass one (no verdict moves: replay ends failed/no_result either way, but `loops[].input` differs from the sentence). (2) packaging/tests-conformance.md gains seven rows, and SPEC_ROWS (\"A new row needs a row here\") gains none, so test_spec_rows_have_cases holds none of them to r23-r30. (3) `is_walled` is a second copy of `_walled_from`'s predicate instead of its one home, and `_walled_from` still imports the private `_under_holdout`; `_compute` reads a story's items through `_story_acs` and not through the ITEM_SOURCES row it ships, so the table is not what the store layer reads for the story. (4) `_items_from_sources` re-raises ArtifactError from every source, where the plan keeps that for the story row. (5) With no review record, a round source that raises or lacks a key loses its problems line: `_compute` returns `(empty, None)` before attaching `round_problems`, and `rebuilt` answers `problems: []`, so `review show wave.W-01` says M2 and nothing of the broken source. (6) `_evaluation_cap` returns the constant from a handler of OSError, ValueError and KeyError, which is no row of 5.1. (7) ruff (default set) finds a new F401 in tests/unit/test_verdicts.py: `StoreRefused` is unused once the raises blocks went (wave-2 ORDER 7 rule 4). (8) The step docstring of store_step cites \"decision D15\", which the plan does not have.",
+    "proposed_resolution": "(1) `_fix_of` returns None for the last pass of an implicit loop (pass it the loop's last pass number); (2) add the seven rows to SPEC_ROWS with r23..r30; (3) `_walled_from` calls `is_walled(record[\"agent_type\"], finding)` and both import `under_holdout`; `_compute` takes the story's items through `_items_from_sources`; (4) re-raise ArtifactError only for the story row; (5) attach round_problems in `rebuilt`'s fallback (or return them from `_compute` beside the empty verdict) with a perim test where the source raises and no record exists; (6) let a broken shipped table raise (the `policy_tables_are_consistent` check covers the file) or make it a row of 5.1; (7) drop the import; (8) name the plan decision it means.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-12",
+    "origin": "widening verdicts-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (_branch_patch_ids, _red_by_patch_id)",
+    "problem": "The red patch-id walk (D5): (1) the bound counts patch ids found, not commits walked: a commit whose diff from the base is empty adds no id, so the walk can pass more than RED_WALK commits; (2) the walk runs before any record is looked at, so every red miss costs one `rev-list` and two git calls per commit (up to 61) even when no passing record carries a patch id — on the path of the tests-first rule (`rules/tests_first.py:189` calls `evidence(.., \"red\", ..)` on writes inside a story before its red gate passes); (3) a failing `patch_id(tree, base, commit)` call raises out of `evidence` (only the `rev-list` call is guarded, where 5.1 says git trouble gives None); (4) git's output is not held to lines of 40 or 64 hex (5.4 (3)).",
+    "proposed_resolution": "In _red_by_patch_id first collect the candidate records (passed or refreeze, non-empty patch_id) and return None when there are none; in _branch_patch_ids slice the commit list to RED_WALK before computing ids, keep only tokens matching `^[0-9a-f]{40}([0-9a-f]{24})?$`, and wrap each patch_id call in the same `except (GitError, StoreRefused)` (returning []). Tests: a red miss with no candidate runs no patch-id call (monkeypatch patch_id to raise); a branch of 30 commits whose first commit after the base carries the match (found); a failing patch-id call answers None.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

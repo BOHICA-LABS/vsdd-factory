@@ -1,0 +1,11 @@
+{
+  "name": "h03-no-scores",
+  "about": "No scores at all: no finding, no aggregate.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [],
+    "opts": {}
+  },
+  "expect": { "findings": [] }
+}

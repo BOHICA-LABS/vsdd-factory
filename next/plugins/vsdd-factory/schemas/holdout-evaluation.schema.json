@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "holdout-evaluation.schema.json",
+  "type": "object",
+  "description": "One unit's evaluation file inside the holdout wall (.factory/holdout/evaluations/<cycle>/<unit>-<n>.json): the run's holdout scores and symptoms, and the full form of every walled finding, kept where only a reader that may read holdout follows. Only code writes the file (record:holdout-evaluation); the checkpoint's evaluation_write is its writer.",
+  "properties": {
+    "commit": { "type": "string", "description": "The head the run's records carry; empty when the records carry none." },
+    "seed": { "type": "string", "description": "The rotation seed the scenarios were drawn with; empty when none was recorded." },
+    "scores": {
+      "type": "array",
+      "description": "What the holdout-evaluator returned, joined over the run's scores records.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": { "type": "string" },
+          "satisfaction": { "type": "number", "minimum": 0, "maximum": 1 },
+          "must_pass": { "type": "boolean" },
+          "ran": { "type": "boolean" }
+        },
+        "required": ["scenario", "satisfaction", "must_pass", "ran"]
+      }
+    },
+    "symptoms": {
+      "type": "array",
+      "description": "Observed and expected behaviour; no location and no scenario text.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": { "type": "string" },
+          "observed": { "type": "string" },
+          "expected": { "type": "string" }
+        },
+        "required": ["scenario", "observed", "expected"]
+      }
+    },
+    "walled_findings": {
+      "type": "array",
+      "description": "Every walled finding of the unit's done step records, in full; the last record holding a key wins.",
+      "items": { "$ref": "finding.schema.json" }
+    }
+  },
+  "required": ["commit", "seed", "scores", "symptoms", "walled_findings"]
+}

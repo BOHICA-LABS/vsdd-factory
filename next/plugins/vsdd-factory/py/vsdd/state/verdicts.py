@@ -15,6 +15,10 @@ skipping it could turn an open loop into a converged one.
 
 from __future__ import annotations
 
+import importlib
+import re
+from dataclasses import dataclass, field
+
 __all__ = ["verdict"]
 
 _PLUGIN_PREFIX = "vsdd-factory:"
@@ -33,6 +37,131 @@ ARBITER = ("arbitrate", "architect")
 
 #: The fix method whose resolutions join first (decision D6).
 FIX_FIRST = "test-fixes"
+
+
+# ------------------------------------------------------------ the perimeters --
+
+
+@dataclass(frozen=True)
+class Perimeter:
+    """One row of the perimeter table (interface 3.2, plan widen wave-2
+    verdicts-rest.md): which workflows it serves, the review methods with
+    their owners and whether a method's ``coverage`` accounts for the items,
+    the arbiter (``None`` at the specification), the loop-1 cap — a key of
+    ``[convergence]`` or a number, with per-workflow overrides — and how the
+    fix step is read. A measured row (wave, release) reads its rounds from
+    :data:`ROUND_SOURCES` and builds holdout findings at its ``scope``."""
+
+    name: str
+    workflows: tuple[str, ...]
+    methods: dict[str, tuple[str, bool]]
+    arbiter: tuple[str, str] | None
+    cap: object  # "passes" | "rounds" | int
+    fix: str  # "gated" | "plain" | "implicit"
+    cap_overrides: dict = field(default_factory=dict)
+    measured: bool = False
+    scores: tuple[str, str] = ()
+    scope: str = ""
+
+
+#: The five perimeters and their rows (interface 3.2). ``story`` keeps
+#: ``REVIEW_METHODS`` and ``ARBITER`` and the gated fix as built.
+PERIMETERS: dict[str, Perimeter] = {
+    "story": Perimeter(
+        name="story",
+        workflows=("story",),
+        methods=dict(REVIEW_METHODS),
+        arbiter=ARBITER,
+        cap="passes",
+        fix="gated",
+    ),
+    "spec": Perimeter(
+        name="spec",
+        workflows=("spec", "feature", "ingest"),
+        methods={
+            "review-specs": ("adversary", True),
+            "ui-review": ("ui-reviewer", False),
+            "review-scenarios": ("scenario-reviewer", True),
+        },
+        arbiter=None,
+        cap="passes",
+        fix="plain",
+        cap_overrides={"ingest": 2},
+    ),
+    "plan": Perimeter(
+        name="plan",
+        workflows=("plan",),
+        methods={"review-stories": ("adversary", True)},
+        arbiter=ARBITER,
+        cap=2,
+        fix="plain",
+    ),
+    "wave": Perimeter(
+        name="wave",
+        workflows=("wave",),
+        methods={
+            "review-wave": ("adversary", False),
+            "security-review": ("security-reviewer", False),
+            "ui-review": ("ui-reviewer", False),
+        },
+        arbiter=ARBITER,
+        cap="rounds",
+        fix="implicit",
+        measured=True,
+        scores=("holdout-eval", "holdout-evaluator"),
+        scope="integration",
+    ),
+    "release": Perimeter(
+        name="release",
+        workflows=("verify", "multi"),
+        methods={
+            "review-system": ("adversary", False),
+            "security-review": ("security-reviewer", False),
+            "ui-review": ("ui-reviewer", False),
+        },
+        arbiter=ARBITER,
+        cap="rounds",
+        fix="implicit",
+        measured=True,
+        scores=("holdout-eval", "holdout-evaluator"),
+        scope="system",
+    ),
+}
+
+#: ``workflows`` inverted: one workflow names its perimeter.
+WORKFLOW_PERIMETER: dict[str, str] = {
+    workflow: name for name, row in PERIMETERS.items() for workflow in row.workflows
+}
+
+#: The loop-1 item sources, in join order (interface 3.3, N2): a perimeter's
+#: items come from every row named for it, each
+#: ``fn(project, workflow, subject) -> list[str] | None``, imported when read.
+#: ``vsdd.gates.gate_spec.items`` and ``gate_plan.items`` are the N2 promise.
+ITEM_SOURCES: list[tuple[str, str, str]] = [
+    ("story", "vsdd.state.verdicts", "story_items"),
+    ("spec", "vsdd.gates.gate_spec", "items"),
+    ("plan", "vsdd.gates.gate_plan", "items"),
+]
+
+#: The measured-round sources of the measured rows (N1): the module and
+#: function that read a wave's or a release's rounds.
+ROUND_SOURCES: dict[str, tuple[str, str]] = {
+    "wave": ("vsdd.gates.gate_wave", "review_rounds"),
+    "release": ("vsdd.gates.gate_release", "review_rounds"),
+}
+
+_WAIVED_WALLED = re.compile(r"^walled:([0-9a-f]{12})$")
+
+
+def _row_of(workflow: str) -> Perimeter:
+    """The perimeter row a workflow is served by; ``bad_perimeter`` for a
+    workflow of no row (interface 3.3)."""
+    name = WORKFLOW_PERIMETER.get(workflow)
+    if name is None:
+        from .store import StoreRefused
+
+        raise StoreRefused("bad_perimeter", f"no perimeter serves the workflow {workflow!r}")
+    return PERIMETERS[name]
 
 _EMPTY_VERDICT = {
     "perimeter": "story",
@@ -92,30 +221,54 @@ def _valid(data, schema: str) -> bool:
     return isinstance(data, dict) and is_valid(data, schema_of(schema), _registry())
 
 
-def _owner_of(method: str) -> str | None:
+def _owner_of(method: str, row: Perimeter | None = None, scores: tuple[str, str] = ()) -> str | None:
     """The stored ``agent_type`` that owns ``method``, or ``None`` for a
-    method that is neither a review method nor the arbiter's."""
-    if method in REVIEW_METHODS:
-        return _PLUGIN_PREFIX + REVIEW_METHODS[method][0]
-    if method == ARBITER[0]:
-        return _PLUGIN_PREFIX + ARBITER[1]
+    method that is neither a review method of the row nor the arbiter's —
+    and, when ``scores`` is the row's pair, the evaluator's owner (R2: a
+    scores record carries the owner of ``scores``). One owner test for every
+    record kind."""
+    row = row or PERIMETERS["story"]
+    if method in row.methods:
+        return _PLUGIN_PREFIX + row.methods[method][0]
+    if row.arbiter is not None and method == row.arbiter[0]:
+        return _PLUGIN_PREFIX + row.arbiter[1]
+    if scores and method == scores[0]:
+        return _PLUGIN_PREFIX + scores[1]
     return None
 
 
-def _classify(records, subject: str) -> dict:
+#: The one owner test, read across module lines by the evaluation writer
+#: (the one-home rule; the shape of ``steps.under_holdout``).
+owner_of = _owner_of
+
+
+def _classify(
+    records,
+    subject: str,
+    *,
+    workflows: tuple[str, ...] = ("story",),
+    fix_mode: str = "gated",
+    scores: tuple[str, str] = (),
+    arbiter: tuple[str, str] | None = ARBITER,
+) -> dict:
     """Rules 2 to 5 of the plan's rebuild: which records count, and why the
     rest do not. The winner of one ``(run, loop, pass, method)`` is its
-    highest attempt; the loser is skipped with ``attempt``."""
+    highest attempt; the loser is skipped with ``attempt``. ``workflows``
+    carries the perimeter's workflows (records of other workflows are
+    unread); ``fix_mode`` is the row's fix kind; ``scores``, when given,
+    collects the measured row's holdout score records."""
     reviews: dict = {}
     arbitrations: dict = {}
     fixes: dict = {}
+    scores_found: dict = {}
     skipped: list = []
     walled: list = []
     first_index_of_run: dict = {}
     order = 0
+    row = PERIMETERS[_row_name_of(workflows)]
     for index, record in enumerate(records):
         step = record.get("step") or {}
-        if step.get("workflow") != "story" or step.get("subject") != subject:
+        if step.get("workflow") not in workflows or step.get("subject") != subject:
             continue
         run = str(step.get("run", "") or "")
         first_index_of_run.setdefault(run, order)
@@ -130,11 +283,11 @@ def _classify(records, subject: str) -> dict:
         status = record.get("status", "")
         step_key = f"{step.get('name', '')}.{attempt}"
 
-        owner = _owner_of(method)
+        owner = _owner_of(method, row, scores)
         if owner is not None and record.get("agent_type", "") != owner:
             skipped.append({"index": index, "run": run, "step": step_key, "why": "agent_type"})
             continue
-        if method in REVIEW_METHODS:
+        if method in row.methods:
             if status == "blocked":
                 state = "blocked"
             elif status == "done":
@@ -160,7 +313,36 @@ def _classify(records, subject: str) -> dict:
             else:
                 skipped.append({"index": index, "run": run, "step": step_key, "why": "attempt"})
             continue
-        if method == ARBITER[0]:
+        if scores and method == scores[0]:
+            # A scores record of the measured row (R2): done with valid
+            # holdout-data; per run, loop, pass and step name the highest
+            # attempt counts.
+            if status == "blocked":
+                state = "blocked"
+            elif status == "done":
+                state = "ok" if _valid(record.get("data"), "holdout-data") else "invalid"
+            else:
+                continue
+            key = (run, loop_no, pass_no, step.get("name", ""))
+            candidate = {
+                "attempt": attempt,
+                "index": index,
+                "step": step_key,
+                "state": state,
+                "head": record.get("head", ""),
+                "data": record.get("data") or {},
+            }
+            prior = scores_found.get(key)
+            if prior is None or attempt > prior["attempt"]:
+                if prior is not None:
+                    skipped.append(
+                        {"index": prior["index"], "run": run, "step": prior["step"], "why": "attempt"}
+                    )
+                scores_found[key] = candidate
+            else:
+                skipped.append({"index": index, "run": run, "step": step_key, "why": "attempt"})
+            continue
+        if arbiter is not None and method == arbiter[0]:
             if status != "done":
                 continue
             if not _valid(record.get("data"), "ruling-data"):
@@ -177,6 +359,7 @@ def _classify(records, subject: str) -> dict:
                     "attempt": attempt,
                     "index": index,
                     "step": step_key,
+                    "pass": pass_no,
                     "data": record.get("data") or {},
                 }
             else:
@@ -186,6 +369,12 @@ def _classify(records, subject: str) -> dict:
             continue
         if not _valid(record.get("data"), "fix-data"):
             skipped.append({"index": index, "run": run, "step": step_key, "why": "data"})
+            continue
+        if fix_mode == "plain":
+            # R4, plain: done, a pass, valid fix-data — no gate of its own.
+            fixes.setdefault((run, loop_no, pass_no), []).append(
+                {"method": method, "data": record.get("data") or {}}
+            )
             continue
         head = record.get("head", "")
         if not any(
@@ -202,42 +391,48 @@ def _classify(records, subject: str) -> dict:
         "reviews": reviews,
         "arbitrations": arbitrations,
         "fixes": fixes,
+        "scores": scores_found,
         "skipped": skipped,
         "walled": walled,
         "first_index_of_run": first_index_of_run,
     }
 
 
+def _row_name_of(workflows: tuple[str, ...]) -> str:
+    """The perimeter name whose workflows this tuple is — the rows' own
+    tuples are identified by identity, so a caller cannot pass a stranger."""
+    for name, row in PERIMETERS.items():
+        if row.workflows == tuple(workflows):
+            return name
+    return "story"
+
+
 def _walled_from(record: dict, walled: list) -> None:
     """A walled finding is one returned by ``vsdd-factory:scenario-reviewer``
-    or located under ``.factory/holdout/`` (topic walled-findings)."""
+    or located under ``.factory/holdout/`` (topic walled-findings). The
+    predicate is :func:`is_walled`'s — one test, one definition."""
     data = record.get("data")
     if not isinstance(data, dict) or record.get("status", "") != "done":
         return
     findings = data.get("findings")
     if not isinstance(findings, list):
         return
-    from .steps import _under_holdout
-
+    agent_type = record.get("agent_type", "")
     for finding in findings:
         if not isinstance(finding, dict) or not finding.get("key"):
             continue
-        location = finding.get("location") or {}
-        path = location.get("path", "") if isinstance(location, dict) else ""
-        if record.get("agent_type", "") == _PLUGIN_PREFIX + "scenario-reviewer" or (
-            isinstance(path, str) and _under_holdout(path)
-        ):
-            if finding["key"] not in walled:
-                walled.append(finding["key"])
+        if is_walled(agent_type, finding) and finding["key"] not in walled:
+            walled.append(finding["key"])
 
 
-def _coverage_missing(items, winners) -> list:
+def _coverage_missing(items, winners, row=None) -> list:
     """Rule 7: the loop's items that no record of an accounting method marks
     ``checked`` or ``not_checkable`` (S5P-N9: only the lens that owns the
     items accounts for them)."""
+    row = row or PERIMETERS["story"]
     accounted: set = set()
     for winner in winners:
-        if not REVIEW_METHODS[winner["method"]][1] or winner["state"] != "ok":
+        if not row.methods.get(winner["method"], ("", False))[1] or winner["state"] != "ok":
             continue
         for entry in winner["data"].get("coverage") or []:
             if entry.get("state") in ("checked", "not_checkable"):
@@ -249,7 +444,7 @@ def _first_pass_head(groups) -> str | None:
     """The head of the loop's first pass: the one ``reviewed_sha`` its valid
     winners agree on; ``None`` when that first pass is not ok."""
     for pass_no in sorted({key[2] for key in groups}):
-        winners = [groups[key] for key in groups if key[2] == pass_no]
+        winners = [groups[key] for key in groups if key[2] == pass_no and groups[key] is not None]
         blocked = any(w["state"] == "blocked" for w in winners)
         invalid = any(w["state"] == "invalid" for w in winners)
         valid = [w for w in winners if w["state"] == "ok"]
@@ -260,25 +455,105 @@ def _first_pass_head(groups) -> str | None:
     return None
 
 
-def rebuild(records, *, subject: str, cap: int, waived, acs, changed) -> dict:
+def rebuild(
+    records,
+    *,
+    subject: str,
+    cap: int,
+    waived,
+    acs,
+    changed,
+    perimeter: str = "story",
+    workflow: str = "",
+    rounds=None,
+    holdout=None,
+) -> dict:
     """The pure core: the same result :func:`rebuilt` returns, from step
     records in stored order. ``changed(since, head)`` returns a list or
-    ``None`` (plan step-4 verdicts.md 3.3, rules 1 to 9)."""
-    classified = _classify(records, subject)
-    return _rebuild(classified, subject=subject, cap=cap, waived=waived, acs=acs, changed=changed)
+    ``None`` (plan step-4 verdicts.md 3.3, rules 1 to 9). ``perimeter`` names
+    the row of :data:`PERIMETERS` the records are read as; ``workflow``, when
+    given, must be one of the row's workflows. ``acs`` carries the loop-1
+    items — ``None`` when they cannot be said, which makes the loop's passes
+    not ok; ``rounds`` the measured rounds of N1 for a measured row;
+    ``holdout`` the three thresholds. ``problems`` is ``[]`` here: the whys
+    of missing sources are the store layer's (:func:`rebuilt`)."""
+    if perimeter not in PERIMETERS:
+        from .store import StoreRefused
+
+        raise StoreRefused("bad_perimeter", f"no perimeter named {perimeter!r}")
+    row = PERIMETERS[perimeter]
+    if workflow and workflow not in row.workflows:
+        from .store import StoreRefused
+
+        raise StoreRefused(
+            "bad_perimeter", f"no perimeter serves the workflow {workflow!r} as {perimeter!r}"
+        )
+    classified = _classify(
+        records,
+        subject,
+        workflows=row.workflows,
+        fix_mode=row.fix,
+        scores=row.scores,
+        arbiter=row.arbiter,
+    )
+    return _rebuild(
+        classified,
+        subject=subject,
+        cap=cap,
+        waived=waived,
+        acs=acs,
+        changed=changed,
+        row=row,
+        rounds=rounds,
+        holdout=holdout,
+    )
 
 
-def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
+def _waived_expanded(waived, walled_keys) -> list:
+    """R1 of the waiver rule: an entry ``^walled:<12 hex>$`` also waives every
+    walled finding key of the unit that hashes to it."""
+    out = list(waived)
+    for entry in waived:
+        matched = _WAIVED_WALLED.match(str(entry))
+        if not matched:
+            continue
+        for key in walled_keys:
+            if key not in out and walled_key(key) == entry:
+                out.append(key)
+    return out
+
+
+def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None):
     from .convergence import replay
 
-    empty = dict(_EMPTY_VERDICT, subject=subject)
+    row = row or PERIMETERS["story"]
+    measured = row.measured
     skipped = [
         {"run": entry["run"], "step": entry["step"], "why": entry["why"]}
         for entry in classified["skipped"]
     ]
+    waived = _waived_expanded(waived, classified["walled"])
+    empty = dict(_EMPTY_VERDICT, perimeter=row.name, subject=subject)
     loop_map: dict = {}
     for key in classified["reviews"]:
         loop_map.setdefault((key[0], key[1]), {})[key] = classified["reviews"][key]
+    rounds_by_run: dict = {}
+    if measured:
+        for entry in rounds or []:
+            run = str(entry.get("run", "") or "")
+            try:
+                round_no = int(entry.get("round", 0))
+            except (TypeError, ValueError):
+                round_no = 0
+            if run and round_no >= 1:
+                rounds_by_run.setdefault(run, {})[round_no] = entry
+        # A measured row's passes exist for its rounds even where no review
+        # record reached the store (a failed round has none to enrich it).
+        for run, rounds_here in rounds_by_run.items():
+            groups = loop_map.setdefault((run, 1), {})
+            for round_no in rounds_here:
+                if not any(key[2] == round_no for key in groups):
+                    groups[(run, 1, round_no, "__round__")] = None
     if not loop_map:
         return {
             "verdict": empty,
@@ -287,10 +562,15 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
             "chain": False,
             "passes_used": 0,
             "walled": classified["walled"],
+            "problems": [],
         }
     first_of_run = classified["first_index_of_run"]
-    ordered_loops = sorted(loop_map, key=lambda k: (first_of_run.get(k[0], 0), k[1]))
+    ordered_loops = sorted(
+        loop_map,
+        key=lambda k: (first_of_run.get(k[0], 1 << 30), k[1]),
+    )
     loops = []
+    problems: list = []
     previous_head = None
     verdict = empty
     for loop_key in ordered_loops:
@@ -298,7 +578,12 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
         groups = loop_map[loop_key]
         first_pass_head = _first_pass_head(groups)
         if loop_no == 1:
-            items: list | None = list(acs)
+            if measured:
+                # R8: a measured row has no items — the script is handed
+                # coverage_missing [] (decision D3).
+                items: list | None = []
+            else:
+                items = None if acs is None else list(acs)
         else:
             # A later loop accounts for the files changed since the verdict of
             # the loop before it, at the head its own first pass reviewed;
@@ -309,42 +594,69 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
                 items = changed(previous_head, first_pass_head)
         used = 0
         if loop_no == 1:
-            # Rule 9: the loop-1 passes of earlier runs only. The stored
-            # closure count is not a floor here (S4R-verdicts-C1-1): it
-            # cannot tell an earlier run's passes from this run's own, so a
-            # checkpoint would move the arbiter onto another pass and make
-            # every converged story read not reviewed after it. What the run
-            # was given reaches the script through the survey (S3/W2), and a
-            # clone with no or short records follows the closure's stored
-            # verdict through ``covering`` (decision D8).
-            used = len(
-                {
-                    (pair_run, pass_no)
-                    for (pair_run, pair_loop, pass_no, _method) in classified["reviews"]
-                    if pair_loop == 1 and first_of_run.get(pair_run, 0) < first_of_run.get(run, 0)
-                }
-            )
+            # Rule 9 with D4: the script arbitrates at the first pass where
+            # ``used + pass`` reaches the cap, and the arbitration step's
+            # identity carries that pass — so an arbitration record at pass
+            # ``p`` replays with the figure the script was given,
+            # ``max(0, cap - p)``. Without one, the loop-1 passes of earlier
+            # runs only. The stored closure count is not a floor here
+            # (S4R-verdicts-C1-1, S4R-verdicts-15): it cannot tell an earlier
+            # run's passes from this run's own.
+            arbitration = classified["arbitrations"].get(loop_key)
+            if arbitration is not None and isinstance(arbitration.get("pass"), int):
+                used = max(0, cap - arbitration["pass"])
+            else:
+                used = len(
+                    {
+                        (pair_run, pass_no)
+                        for (pair_run, pair_loop, pass_no, _method) in classified["reviews"]
+                        if pair_loop == 1
+                        and first_of_run.get(pair_run, 0) < first_of_run.get(run, 0)
+                    }
+                )
         passes = []
-        for pass_no in sorted({key[2] for key in groups}):
+        rounds_here = rounds_by_run.get(run) if measured else None
+        score_keys = [
+            key for key in classified["scores"] if key[0] == run and key[1] == loop_no
+        ]
+        pass_numbers = sorted({key[2] for key in groups})
+        for pass_no in pass_numbers:
             winners = [groups[key] for key in groups if key[2] == pass_no]
-            winners.sort(key=lambda w: list(REVIEW_METHODS).index(w["method"]))
+            winners = [w for w in winners if w is not None]
+            winners.sort(key=lambda w: list(row.methods).index(w["method"]))
             blocked = any(w["state"] == "blocked" for w in winners)
             invalid = any(w["state"] == "invalid" for w in winners)
             valid = [w for w in winners if w["state"] == "ok"]
             heads = {str(w["data"].get("reviewed_sha", "")) for w in valid}
-            ok = (
+            round_entry = rounds_here.get(pass_no) if rounds_here else None
+            if round_entry is not None:
+                review = _measured_review(
+                    classified,
+                    row,
+                    score_keys,
+                    (run, loop_no, pass_no),
+                    round_entry,
+                    winners,
+                    items,
+                    subject,
+                    holdout or {},
+                )
+            elif measured:
+                # R7: a pass takes the round with its run and number; none
+                # answers not ok.
+                review = {"ok": False}
+            elif blocked:
+                review = {"ok": False, "blocked": True}
+            elif (
                 bool(valid)
                 and not blocked
                 and not invalid
                 and len(heads) == 1
                 and items is not None
-            )
-            if blocked:
-                review = {"ok": False, "blocked": True}
-            elif ok:
+            ):
                 findings: list = []
                 checks: list = []
-                for method in REVIEW_METHODS:
+                for method in row.methods:
                     for winner in valid:
                         if winner["method"] == method:
                             findings.extend(winner["data"].get("findings") or [])
@@ -354,28 +666,31 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
                     "head": next(iter(heads)),
                     "findings": findings,
                     "claim_checks": checks,
-                    "coverage_missing": _coverage_missing(items, winners),
+                    "coverage_missing": _coverage_missing(items, winners, row),
                 }
             else:
                 review = {"ok": False}
-            entries = classified["fixes"].get((run, loop_no, pass_no), [])
-            resolutions: list = []
-            for entry in sorted(entries, key=lambda e: (0 if e["method"] == FIX_FIRST else 1,)):
-                resolutions.extend(entry["data"].get("resolutions") or [])
+            if round_entry is not None and not round_entry.get("passed"):
+                # R7: the pass's own reviewer records are skipped when the
+                # round they belong to failed.
+                for winner in winners:
+                    skipped.append(
+                        {"run": run, "step": winner["step"], "why": "round_failed"}
+                    )
             passes.append(
                 {
                     "review": review,
-                    "fix": {"ok": True, "resolutions": resolutions} if entries else None,
+                    "fix": _fix_of(classified, row, run, loop_no, pass_no, pass_numbers[-1]),
                 }
             )
         ruling = classified["arbitrations"].get(loop_key)
         input_ = {
-            "perimeter": "story",
+            "perimeter": row.name,
             "subject": subject,
             "cap": cap if loop_no == 1 else 2,
             "used": used if loop_no == 1 else 0,
             "waived": list(waived),
-            "arbiter": True,
+            "arbiter": row.arbiter is not None,
             "passes": passes,
             "arbitration": (ruling or {}).get("data"),
         }
@@ -395,6 +710,95 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed) -> dict:
             }
         ),
         "walled": classified["walled"],
+        "problems": problems,
+    }
+
+
+def _fix_of(classified, row, run, loop_no, pass_no, last_pass: int = 1):
+    """R4: the fix entry of one pass. ``gated`` reads the pass's stored fix
+    records as built; ``plain`` the same without a gate of its own — both
+    from :func:`_classify`. ``implicit`` fixes nothing on record: a pass
+    followed by another of its loop has ``{ok: True, resolutions: []}`` (the
+    script claims every open finding fixed), the last has none."""
+    if row.fix == "implicit":
+        return {"ok": True, "resolutions": []} if pass_no != last_pass else None
+    entries = classified["fixes"].get((run, loop_no, pass_no), [])
+    resolutions: list = []
+    for entry in sorted(entries, key=lambda e: (0 if e["method"] == FIX_FIRST else 1,)):
+        resolutions.extend(entry["data"].get("resolutions") or [])
+    return {"ok": True, "resolutions": resolutions} if entries else None
+
+
+_ROUND_KEYS = ("run", "round", "sha", "passed", "findings", "needs", "batches", "holdout")
+
+
+def _measured_review(classified, row, score_keys, pass_key, round_entry, winners, items, subject, holdout_cfg):
+    """R7: the review of one measured pass, from its round and its stored
+    records. ``score_keys`` are the pass's scores-record keys, run and loop
+    already filtered."""
+    run, loop_no, pass_no = pass_key
+    sha = str(round_entry.get("sha", "") or "")
+    if not round_entry.get("passed"):
+        # R7, and the wave script's own review step (`if (!g.passed) return
+        # { ok: true, head: g.sha, findings: g.findings, ... }`): a failed
+        # round gives the pass the round's findings and head, so the replay
+        # judges them — its own reviewer records are skipped below.
+        return {
+            "ok": True,
+            "head": sha,
+            "findings": list(round_entry.get("findings") or []),
+            "claim_checks": [],
+            "coverage_missing": [],
+        }
+    needs = round_entry.get("needs") or {}
+    first_method = next(iter(row.methods), None)
+    wanted = [first_method] if first_method else []
+    if needs.get("security"):
+        wanted.append("security-review")
+    if needs.get("ui"):
+        wanted.append("ui-review")
+    for method in wanted:
+        if not any(w["method"] == method and w["state"] == "ok" for w in winners):
+            return {"ok": False}
+        for winner in winners:
+            if winner["method"] == method and str(
+                winner["data"].get("reviewed_sha", "")
+            ) != sha:
+                return {"ok": False}
+    entries = [classified["scores"][key] for key in score_keys if key[2] == pass_no]
+    blocked_or_invalid = [e for e in entries if e["state"] != "ok"]
+    if len(entries) != int(round_entry.get("batches", 0)) or blocked_or_invalid:
+        return {"ok": False}
+    scores_values: list = []
+    symptoms: list = []
+    for entry in entries:
+        data = entry["data"]
+        if entry["head"] and sha and entry["head"] != sha:
+            return {"ok": False}
+        if data.get("reviewed_sha") and str(data["reviewed_sha"]) != sha:
+            return {"ok": False}
+        scores_values.extend(data.get("scores") or [])
+        symptoms.extend(data.get("symptoms") or [])
+    opts = dict(holdout_cfg)
+    opts.update(round_entry.get("holdout") or {})
+    opts["scope"] = row.scope
+    opts["symptoms"] = symptoms
+    from .convergence import holdout_findings
+
+    findings: list = []
+    checks: list = []
+    for method in row.methods:
+        for winner in winners:
+            if winner["method"] == method:
+                findings.extend(winner["data"].get("findings") or [])
+                checks.extend(winner["data"].get("claim_checks") or [])
+    findings.extend(holdout_findings(subject, scores_values, opts))
+    return {
+        "ok": True,
+        "head": sha,
+        "findings": findings,
+        "claim_checks": checks,
+        "coverage_missing": [],
     }
 
 
@@ -460,13 +864,184 @@ def waivers(project, subject: str) -> list[str]:
     return out
 
 
-def passes_used(project, subject: str) -> int:
+def walled_key(key) -> str:
+    """The walled key of a finding key: ``walled:`` and the first 12 hex
+    characters of the SHA-256 of the key's UTF-8 (topic walled-findings)."""
+    import hashlib
+
+    return f"walled:{hashlib.sha256(str(key).encode('utf-8')).hexdigest()[:12]}"
+
+
+def is_walled(agent_type: str, finding) -> bool:
+    """Whether a finding is walled: one returned by the
+    ``vsdd-factory:scenario-reviewer``, or one whose location lies under
+    ``.factory/holdout/`` (topic walled-findings). One test with
+    :func:`_walled_from`."""
+    if not isinstance(finding, dict) or not finding.get("key"):
+        return False
+    if agent_type == _PLUGIN_PREFIX + "scenario-reviewer":
+        return True
+    from .steps import under_holdout
+
+    location = finding.get("location") or {}
+    path = location.get("path", "") if isinstance(location, dict) else ""
+    return isinstance(path, str) and under_holdout(path)
+
+
+def story_items(project, workflow: str, subject: str) -> list[str] | None:
+    """The loop-1 items of the story row: the story's acceptance criteria,
+    read from the artifact (decision D9). ``ArtifactError`` when the story
+    file is gone, as built."""
+    from .store import root_of
+
+    return _story_acs(root_of(project), subject)
+
+
+def items(project, workflow: str, subject: str) -> list[str] | None:
+    """The loop-1 items of one unit (interface 3.3, R8; LAUNCH-NOTES [2]):
+    the :data:`ITEM_SOURCES` rows of its perimeter, joined in list order —
+    ``[]`` for a measured row, which has no items (the script is handed
+    ``coverage_missing: []``). ``None`` — the passes cannot be ok — when the
+    perimeter has no source, a source fails to import or answer, or answers
+    ``None``. ``ArtifactError`` from the story row is raised, as built."""
+    values, _problems = _items_from_sources(project, workflow, subject)
+    return values
+
+
+def _items_from_sources(project, workflow: str, subject: str):
+    """:func:`items` with the whys of a ``None`` answer beside it, for
+    :func:`rebuilt`'s ``problems``."""
+    row = _row_of(workflow)
+    problems: list = []
+    joined: list = []
+    matched = False
+    from .artifacts import ArtifactError
+
+    for perimeter_name, module_name, function_name in ITEM_SOURCES:
+        if perimeter_name != row.name:
+            continue
+        matched = True
+        try:
+            module = importlib.import_module(module_name)
+            function = getattr(module, function_name)
+            got = function(project, workflow, subject)
+        except ArtifactError:
+            # The story row's error is the store's (as built): the story
+            # file is gone. Another row's source that cannot read its
+            # artifact is a problems line, like every other fault (5.1).
+            if row.name == "story":
+                raise
+            problems.append(f"no items for {row.name}: {module_name}.{function_name} failed")
+            continue
+        except Exception as exc:  # noqa: BLE001 — the broad except of 5.1
+            problems.append(f"no items for {row.name}: {module_name}.{function_name} failed: {exc}")
+            continue
+        if got is None:
+            problems.append(
+                f"no items for {row.name}: {module_name}.{function_name} returned nothing"
+            )
+            continue
+        joined.extend(got)
+    if not matched:
+        if row.measured:
+            # R8: a measured row has no items — not a missing source.
+            return [], []
+        problems.append(f"no items for {row.name}: no source")
+        return None, problems
+    if problems:
+        return None, problems
+    return joined, []
+
+
+def _no_rounds(workflow: str, why: str) -> str:
+    return f"no measured rounds for {_row_of(workflow).name}: {why}"
+
+
+def _rounds_from_sources(project, workflow: str, subject: str):
+    """The measured rounds of a measured row, read through
+    :data:`ROUND_SOURCES` (N1); ``(rounds, problems)``. A source that is
+    missing, raises or answers ``None``, and a round that lacks a key of the
+    promise, is ``None`` with the why — the passes cannot be measured. The
+    table is keyed by the row's name, not by the workflow: the release row
+    serves both ``verify`` and ``multi``."""
+    source = ROUND_SOURCES.get(_row_of(workflow).name)
+    if source is None:
+        return None, [_no_rounds(workflow, "no source")]
+    module_name, function_name = source
+    try:
+        module = importlib.import_module(module_name)
+        function = getattr(module, function_name)
+        got = function(project, subject)
+    except Exception as exc:  # noqa: BLE001 — the broad except of 5.1
+        return None, [_no_rounds(workflow, str(exc))]
+    if got is None:
+        return None, [_no_rounds(workflow, "no rounds")]
+    for entry in got:
+        for key in _ROUND_KEYS:
+            if key not in entry:
+                return None, [_no_rounds(workflow, f"a round lacks {key}")]
+    return list(got), []
+
+
+def cap_of(project, workflow: str = "story") -> int:
+    """The loop-1 cap of one workflow: the row's key of ``[convergence]`` or
+    its own number, with the row's per-workflow overrides (``ingest`` 2)."""
+    row = _row_of(workflow)
+    if workflow in row.cap_overrides:
+        return row.cap_overrides[workflow]
+    from .store import root_of
+
+    if isinstance(row.cap, int) and not isinstance(row.cap, bool):
+        return row.cap
+    return max(1, _config_value(root_of(project), "convergence", row.cap, 3))
+
+
+def _config_value(root, section: str, key: str, default: int) -> int:
+    from ..config import load
+
+    config = load(root / ".factory" / "factory.toml")
+    data = getattr(config, "data", config)
+    value = (data.get(section) or {}).get(key, default)
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+        return value
+    return default
+
+
+def _config_cap(root) -> int:
+    """The story's loop-1 cap: ``convergence.passes`` — the one reader of
+    that key, which ``story_unit._passes_cap`` calls."""
+    return _config_value(root, "convergence", "passes", 3)
+
+
+def _holdout_thresholds(root) -> dict:
+    """The three thresholds of ``[holdout]``, as the survey hands them to the
+    script (topic holdout-findings)."""
+    from ..config import load
+
+    config = load(root / ".factory" / "factory.toml")
+    data = getattr(config, "data", config).get("holdout") or {}
+    out: dict = {}
+    for key in ("mean_min", "must_pass_min", "stddev_max"):
+        if key in data:
+            out[key] = data[key]
+    return out
+
+
+def passes_used(project, subject: str, *, workflow: str = "story") -> int:
     """The number of distinct ``(run, pass)`` pairs of loop 1 that hold a
     reviewer record, over every run."""
     from . import steps
 
-    records = steps.steps_list(project, workflow="story", subject=subject)
-    classified = _classify(records, subject)
+    row = _row_of(workflow)
+    records = steps.steps_list(project, workflow=workflow, subject=subject)
+    classified = _classify(
+        records,
+        subject,
+        workflows=row.workflows,
+        fix_mode=row.fix,
+        scores=row.scores,
+        arbiter=row.arbiter,
+    )
     return len(
         {
             (run, pass_no)
@@ -476,11 +1051,11 @@ def passes_used(project, subject: str) -> int:
     )
 
 
-def _closure_rounds_used(project, subject: str) -> int:
+def _closure_rounds_used(project, subject: str, workflow: str = "story") -> int:
     """The stored closure verdict's ``rounds_used`` (0 without one)."""
     from .cycles import closure_find
 
-    closure = closure_find(project, "story", subject)
+    closure = closure_find(project, workflow, subject)
     if closure is None:
         return 0
     value = (closure.get("verdict") or {}).get("rounds_used")
@@ -489,23 +1064,31 @@ def _closure_rounds_used(project, subject: str) -> int:
     return 0
 
 
-def rounds_used(project, subject: str) -> int:
-    """The larger of :func:`passes_used` and the stored closure verdict's
-    ``rounds_used`` (0 without one), so a clone with no run records never
-    lowers it. The story unit's ``rounds_used``, which the script passes as
-    ``used`` (decision D13)."""
-    return max(passes_used(project, subject), _closure_rounds_used(project, subject))
+def rounds_used(project, subject: str, *, workflow: str = "story") -> int:
+    """The largest of :func:`passes_used` (a round counts as a pass), the
+    stored closure verdict's ``rounds_used``, and each loop-1 verdict's
+    ``rounds_used``, so a clone with no run records never lowers it and a
+    capped arbitration tells its extra pass. The figure the script is handed
+    as ``used`` (decision D13, D4)."""
+    largest = max(
+        passes_used(project, subject, workflow=workflow),
+        _closure_rounds_used(project, subject, workflow),
+    )
+    from .artifacts import ArtifactError
 
-
-def _config_cap(root) -> int:
-    from ..config import load
-
-    config = load(root / ".factory" / "factory.toml")
-    data = getattr(config, "data", config)
-    value = (data.get("convergence") or {}).get("passes", 3)
-    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
-        return value
-    return 3
+    try:
+        _computed, rebuilt_ = _compute(project, subject, workflow)
+    except ArtifactError:
+        return largest
+    if rebuilt_ is None:
+        return largest
+    for loop in rebuilt_["loops"]:
+        if loop["loop"] != 1:
+            continue
+        value = loop["verdict"].get("rounds_used")
+        if isinstance(value, int) and not isinstance(value, bool) and value > largest:
+            largest = value
+    return largest
 
 
 def _story_acs(root, subject: str) -> list[str]:
@@ -519,30 +1102,54 @@ def _story_acs(root, subject: str) -> list[str]:
     return acs(load_artifact(root, subject).body)
 
 
-def _compute(project, subject: str) -> tuple[dict, dict | None]:
+def _compute(project, subject: str, workflow: str = "story") -> tuple[dict, dict | None]:
     """The verdict and its rebuild, or ``(empty, None)`` when no counted
-    reviewer record exists in any run."""
+    reviewer record exists and, for a measured row, no round does."""
     from . import steps
     from .store import root_of
 
-    records = steps.steps_list(project, workflow="story", subject=subject)
-    classified = _classify(records, subject)
-    if not classified["reviews"]:
-        return dict(_EMPTY_VERDICT, subject=subject), None
+    row = _row_of(workflow)
+    records = steps.steps_list(project, workflow=workflow, subject=subject)
+    classified = _classify(
+        records,
+        subject,
+        workflows=row.workflows,
+        fix_mode=row.fix,
+        scores=row.scores,
+        arbiter=row.arbiter,
+    )
     root = root_of(project)
+    if row.measured:
+        rounds, round_problems = _rounds_from_sources(project, workflow, subject)
+    else:
+        rounds, round_problems = None, []
+    if not classified["reviews"] and not (row.measured and rounds):
+        # No counted record and no round: the empty verdict, and ``None``
+        # for the rebuild — ``summary`` answers None on this path (PL4-4).
+        # The whys of a failed round source are the fallback's (``rebuilt``).
+        return dict(_EMPTY_VERDICT, perimeter=row.name, subject=subject), None
+    # One items read for every row: the story row through ITEM_SOURCES too,
+    # a measured row's ``[]`` (R8).
+    acs, item_problems = _items_from_sources(project, workflow, subject)
     rebuilt_ = _rebuild(
         classified,
         subject=subject,
-        cap=_config_cap(root),
+        cap=cap_of(project, workflow),
         waived=waivers(project, subject),
-        acs=_story_acs(root, subject),
+        acs=acs,
         changed=lambda since, head: changed_files(project, since, head),
+        row=row,
+        rounds=rounds,
+        holdout=_holdout_thresholds(root),
+    )
+    rebuilt_["problems"] = (
+        list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])
     )
     return rebuilt_["verdict"], rebuilt_
 
 
-def verdict(project, subject: str) -> dict:
-    """The verdict of the story's last loop, valid against
+def verdict(project, subject: str, *, workflow: str = "story") -> dict:
+    """The verdict of the unit's last loop, valid against
     ``verdict.schema.json``; findings keep their stored ``grounded`` mark.
 
     With no counted reviewer record: ``passes`` 0, ``rounds_used`` 0,
@@ -550,19 +1157,26 @@ def verdict(project, subject: str) -> dict:
     ``None``; "no pass is stored" is tested as ``summary(...) is None``
     (PL4-4). Raises records' ``StoreCorrupt`` for an unreadable step record
     and the artifact registry's ``ArtifactError`` when loops exist and the
-    story file is gone. Any id is read as a story id."""
-    computed, _rebuilt = _compute(project, subject)
+    story file is gone. A workflow of no row raises ``bad_perimeter``;
+    without one, any id is read as a story id."""
+    computed, _rebuilt = _compute(project, subject, workflow)
     return computed
 
 
-def rebuilt(project, subject: str) -> dict:
-    """``{verdict, loops, skipped, chain, passes_used, walled}``: what
-    :func:`verdict` computes, with the loops' inputs, the reasons a record was
-    left out, and the walled findings' keys (decision D12)."""
-    computed, rebuilt_ = _compute(project, subject)
+def rebuilt(project, subject: str, *, workflow: str = "story") -> dict:
+    """``{verdict, loops, skipped, chain, passes_used, walled, problems}``:
+    what :func:`verdict` computes, with the loops' inputs, the reasons a
+    record was left out, the walled findings' keys (decision D12) and the
+    whys of sources that could not be read — on the empty path a round
+    source that failed or is missing is named here too (5.1)."""
+    computed, rebuilt_ = _compute(project, subject, workflow)
     if rebuilt_ is not None:
         return rebuilt_
-    classified = _classify(_records(project, subject), subject)
+    classified = _classify(_records(project, subject, workflow), subject, **_row_kwargs(workflow))
+    problems: list = []
+    if _row_of(workflow).measured:
+        _rounds, round_problems = _rounds_from_sources(project, workflow, subject)
+        problems.extend(round_problems)
     return {
         "verdict": computed,
         "loops": [],
@@ -571,84 +1185,94 @@ def rebuilt(project, subject: str) -> dict:
             for entry in classified["skipped"]
         ],
         "chain": False,
-        "passes_used": passes_used(project, subject),
+        "passes_used": passes_used(project, subject, workflow=workflow),
         "walled": classified["walled"],
+        "problems": problems,
     }
 
 
-def _records(project, subject: str) -> list:
+def _row_kwargs(workflow: str) -> dict:
+    row = _row_of(workflow)
+    return {
+        "workflows": row.workflows,
+        "fix_mode": row.fix,
+        "scores": row.scores,
+        "arbiter": row.arbiter,
+    }
+
+
+def _records(project, subject: str, workflow: str = "story") -> list:
     from . import steps
 
-    return steps.steps_list(project, workflow="story", subject=subject)
+    return steps.steps_list(project, workflow=workflow, subject=subject)
 
 
-def public_verdict(project, subject: str) -> dict:
+def public_verdict(project, subject: str, *, workflow: str = "story") -> dict:
     """:func:`verdict` with each walled finding replaced by its walled key,
     severity and the ``walled`` mark: all a packet or a closure may carry."""
-    import hashlib
-
-    computed, rebuilt_ = _compute(project, subject)
+    computed, rebuilt_ = _compute(project, subject, workflow)
     if rebuilt_ is None:
         return computed
     walled = set(rebuilt_["walled"])
 
-    def walled_key(key) -> str | None:
+    def walled_as(key) -> str | None:
         if key in walled:
-            digest = hashlib.sha256(str(key).encode("utf-8")).hexdigest()[:12]
-            return f"walled:{digest}"
+            return walled_key(key)
         return None
 
     def replace(finding):
-        walled_as = walled_key(finding.get("key"))
-        if walled_as is not None:
+        walled_as_ = walled_as(finding.get("key"))
+        if walled_as_ is not None:
             return {
-                "key": walled_as,
+                "key": walled_as_,
                 "severity": finding.get("severity", ""),
                 "walled": True,
             }
         return finding
 
     out = dict(computed)
-    for field in ("blocking", "advisory", "deferred"):
-        out[field] = [replace(finding) for finding in computed[field]]
+    for field_name in ("blocking", "advisory", "deferred"):
+        out[field_name] = [replace(finding) for finding in computed[field_name]]
     # A walled finding that was withdrawn or dismissed keeps its key in clear
     # here otherwise, and the arbiter's reason with it (S4R-verdicts-11); the
     # empty reason keeps the entry valid against verdict.schema.json.
     dismissed = []
     for entry in computed["dismissed"]:
-        walled_as = walled_key(entry.get("key"))
-        if walled_as is not None:
-            dismissed.append({"key": walled_as, "by": entry.get("by", ""), "reason": ""})
+        walled_as_ = walled_as(entry.get("key"))
+        if walled_as_ is not None:
+            dismissed.append({"key": walled_as_, "by": entry.get("by", ""), "reason": ""})
         else:
             dismissed.append(entry)
     out["dismissed"] = dismissed
     return out
 
 
-def summary(project, subject: str) -> dict | None:
+def summary(project, subject: str, *, workflow: str = "story") -> dict | None:
     """The closure form of the computed verdict — what the checkpoint stores
-    as the closure's ``verdict``. ``None`` exactly when the story has no
+    as the closure's ``verdict``. ``None`` exactly when the unit has no
     counted reviewer record in any run; the closure then keeps what it has."""
-    computed, rebuilt_ = _compute(project, subject)
+    computed, rebuilt_ = _compute(project, subject, workflow)
     if rebuilt_ is None:
         return None
-    return _closure_form(project, subject, computed)
+    return _closure_form(project, subject, computed, workflow)
 
 
-def _closure_form(project, subject: str, computed: dict) -> dict:
+def _closure_form(project, subject: str, computed: dict, workflow: str = "story") -> dict:
     from .cycles import closure_find
     from .store import root_of
 
     root = root_of(project)
     tree = _story_tree(root, subject)
-    closure = closure_find(project, "story", subject) or {}
+    closure = closure_find(project, workflow, subject) or {}
     base = (closure.get("delivery") or {}).get("base", "")
     return {
         "perimeter": computed["perimeter"],
         "head": computed["head"],
-        "patch_id": _patch_id(tree, base, str(computed["head"] or "")),
+        "patch_id": _patch_id(tree, base, str(computed["head"] or ""))
+        if workflow == "story"
+        else "",
         "passes": computed["passes"],
-        "rounds_used": rounds_used(project, subject),
+        "rounds_used": rounds_used(project, subject, workflow=workflow),
         "outcome": computed["outcome"],
         "advisory": len(computed["advisory"]),
         "dismissed": len(computed["dismissed"]),

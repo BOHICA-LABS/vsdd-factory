@@ -11,7 +11,11 @@ For an on-demand review: writes the diff patch and returns the next free report 
 
 ## Syntax
 
-`vsdd review prepare <lens> [base]`
+`vsdd review prepare <lens> [target]`
+
+The eight lenses are the review skill's ([[skill:review]]): `specs`, `stories`, `code <story>`, `system`,
+`extraction`, `diff [base]`, `security` and `ui`. `target` is the story for `code` (required there) and a
+commit for `diff` (default `git merge-base HEAD <[branches].integration>`); another lens takes no target.
 
 ## What it does
 
@@ -19,6 +23,14 @@ For an on-demand review: writes the diff patch and returns the next free report 
 `review` skill "first runs `vsdd review prepare <lens> [base]`, one command that writes the" patch, so the
 reviewer's inputs and the report destination are chosen by code, not by the reviewer. `review diff` and
 `review path` are one `review prepare`.
+
+For `code` and `diff` the patch is the story's or the tree's diff, written by the one patch writer; for
+`code` the story's worktree and its recorded base give the range, for `diff` the base is the target or the
+merge default and the range ends at the head. `code` without a worktree or a base answers exit 1 with
+"vsdd review prepare code: story <id> has no worktree to review."; `diff` whose base is no commit answers
+exit 1 with git's line. The report is the reviewer's to create: the command only names
+`.factory/reviews/<date>-<lens>-<n>.md`, `n` one above the highest number in a name
+`<date>-<lens>-<n>.md` there, 1 for none, a stray name ignored.
 
 ## Who may call it
 
@@ -30,7 +42,9 @@ The diff patch and the report path it names.
 
 ## Output and failure cases
 
-The patch path and the next free report path. No other behaviour is specified.
+Every answer carries the keys `lens`, `agent`, `method`, `patch`, `base`, `head`, `report` and `error`;
+`patch`, `base` and `head` are filled for `code` and `diff` and empty for the other lenses. An unknown
+lens, a missing or surplus target, and a target beginning `-` exit 2.
 
 ## Team use (decision D33; built when the build widens)
 

@@ -1,0 +1,191 @@
+{
+  "name": "r23-continue-after-blocked-open",
+  "about": "A blocked pass between two reviews: pass 3 is reviewed with the rebuilt claims and checks none of them, so the finding is still open (S4B-verdicts-1).",
+  "kind": "records",
+  "input": {
+    "subject": "S-9.01",
+    "cap": 3,
+    "records": [
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "story",
+          "name": "review-a-l1-p1",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "review-story-diff",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "code:a",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.py",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "story",
+          "name": "fix-i-l1-p1",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "fix-findings",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "resolutions": [
+            {
+              "key": "code:a",
+              "resolution": "disputed",
+              "commit": "",
+              "note": "because"
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:implementer",
+        "gates": [
+          {
+            "gate": "green",
+            "passed": true,
+            "sha": ""
+          }
+        ]
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "story",
+          "name": "review-b-l1-p2",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "review-story-diff",
+          "loop": 1,
+          "pass": 2
+        },
+        "status": "blocked",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "story",
+          "name": "review-a-l1-p3",
+          "subject": "S-9.01",
+          "attempt": 1,
+          "method": "review-story-diff",
+          "loop": 1,
+          "pass": 3
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "S-9.01",
+      "head": "",
+      "passes": 3,
+      "rounds_used": 3,
+      "outcome": "failed",
+      "reason": "no_result",
+      "blocking": [
+        {
+          "key": "code:a",
+          "title": "t",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "x.py",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "loops": [
+      {
+        "run": "r1",
+        "loop": 1,
+        "outcome": "failed",
+        "reason": "no_result"
+      }
+    ],
+    "skipped": [],
+    "chain": false,
+    "passes_used": 3
+  }
+}

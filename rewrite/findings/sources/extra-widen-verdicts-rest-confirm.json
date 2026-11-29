@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-verdicts-rest-C1-1",
+    "origin": "widening verdicts-rest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_rounds_from_sources); next/tests/unit/verdicts_rest_fixtures.py (use_rounds)",
+    "problem": "Promised interface unreachable, and not caused by the fix: it is in the build mark already. Plan 3.3 ships ROUND_SOURCES keyed by row name ({'wave': ..., 'release': (vsdd.gates.gate_release, review_rounds)}), and _rounds_from_sources reads it as ROUND_SOURCES.get(workflow). The release row serves the workflows verify and multi, so its source is never read. Probe in a clone of the mark: with ROUND_SOURCES['release'] stood in by the stub, a verify run with a passed round and an adversary review-system record gives rebuilt(root, '', workflow='verify') -> failed/no_result with problems ['no measured rounds for release: no source']; with the stub keyed 'verify' instead it gives converged/clean. `vsdd review show verify --json` and `multi --json` now print that problems line even with nothing stored (the fixer's new fallback in rebuilt). No test tries the release row, and use_rounds keys the table by workflow, which would hide the gap. When gate-release lands, every release verdict is failed/no_result. Not on the path of ordinary use today: gate-release is a unit of wave 3.",
+    "proposed_resolution": "In verdicts._rounds_from_sources look the source up by the row: ROUND_SOURCES.get(_row_of(workflow).name), and name the row in _no_rounds as now. Make verdicts_rest_fixtures.use_rounds key the table by the row name (_row_of(workflow).name). Add perim::release_measured: a verify run and a multi run, each with a stood-in 'release' round and a review-system record, converge, with problems []. Break: the lookup by workflow fails it.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-C1-2",
+    "origin": "widening verdicts-rest, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (evaluation_write); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_owner_of)",
+    "problem": "Caused by the fix of WR-verdicts-rest-5. evaluation_write now imports verdicts._owner_of, another module's underscore name (one home [K8]), the same class that WR-verdicts-rest-11 (3) removed for _under_holdout.",
+    "proposed_resolution": "Give the owner test a public name in verdicts.py (owner_of(method, row, scores=()) -> str | None, with _classify calling it) and import that in evaluations.py. Test: perim::table_ties or eval::scores_joined call verdicts.owner_of. Break: none needed (a rename); ruff and a grep for 'import .*_owner_of' outside verdicts.py stay clean.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-verdicts-rest-C1-3",
+    "origin": "widening verdicts-rest, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_render_findings); next/tests/unit/test_verdicts_rest_review.py",
+    "problem": "Caused by the fix of WR-verdicts-rest-2: branches of the new rendering that no test reaches. (1) The '- none.' line of a unit with nothing open: no test asserts it (grep finds no '- none.' in tests/unit). (2) Advisory and deferred lines: every test's finding is blocking. (3) M1 after the findings: test_walled_denied asserts that the heading comes before the walled line, not that M1 follows the findings. Beside them, the lines do not say which list a finding is in, so a person cannot tell a blocking finding from an advisory one in the text output (the spec says only 'Rendered findings').",
+    "proposed_resolution": "In _render_findings, put a sub-heading per non-empty list ('Blocking:', 'Advisory:', 'Deferred:') and keep '- none.' for an empty verdict; state the layout in commands/review-show.md. Add review::show_render: a converged unit prints '- none.'; a unit with one blocking and one advisory finding prints each under its heading; with the flag denied, M1 is the last line. Breaks: drop the '- none.' line; print advisory under the blocking heading; print M1 first.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

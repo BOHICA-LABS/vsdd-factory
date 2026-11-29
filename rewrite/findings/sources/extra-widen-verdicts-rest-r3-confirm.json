@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-verdicts-rest-r3-C1-1",
+    "origin": "widen-verdicts-rest-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/verdicts_rest_fixtures.py (make_absent, its module branch and docstring; new in this round's fix)",
+    "problem": "The fix's new make_absent masks a module by putting None into sys.modules, and its docstring says every import of the module then raises ImportError. That is not true of one import form. Once the parent package carries the module as an attribute (any earlier import sets it), `from <package> import <module>` still returns the real module, because a from-import reads the parent's attribute before it looks in sys.modules. Reproduction (python3 -I -B, standard library): import json.decoder; sys.modules['json.decoder'] = None. Then `import json.decoder` raises ImportError, importlib.import_module('json.decoder') raises ImportError, but `from json import decoder` returns the real json.decoder. Nothing measures wrong today: the unit calls make_absent once, in attribute form (vsdd.gates.gate_spec.items, through test_verdicts_rest_perim._absent_source), and verdicts reads its sources through importlib.import_module, which the mask stops. But a later test that masks a module whose consumer imports it as `from vsdd.gates import gate_x` (the form the unit's cross tests use in _providers) would measure the present provider while saying it measured the absent one.",
+    "proposed_resolution": "In next/tests/unit/verdicts_rest_fixtures.py, in make_absent's module branch, also run monkeypatch.delattr(sys.modules[parent], leaf, raising=False) when the parent is imported, so that every import form takes the absent path (or narrow the docstring to the forms the mask stops). Test: in test_verdicts_rest_perim.py, import vsdd.gates.gate_spec, call support.make_absent(monkeypatch, 'vsdd.gates.gate_spec'), and assert that importlib.import_module('vsdd.gates.gate_spec') and `from vsdd.gates import gate_spec` both raise ImportError, and that both return the module after monkeypatch.undo(). Break: drop the delattr, and the from-import returns the module, so the test fails.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-verdicts-rest-r3-C1-2",
+    "origin": "widen-verdicts-rest-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/gate_plan_project.py (make_absent, its module branch and docstring)",
+    "problem": "This is the same class as widen-verdicts-rest-r3-C1-1, in the helper that the verdicts-rest pair was copied from. This unit did not cause it. The module branch masks a module with None in sys.modules, and the docstring says every import of it then raises ImportError. `from <package> import <module>` still returns the real module once the parent package carries the attribute (reproduction as in C1-1: with sys.modules['json.decoder'] = None, `from json import decoder` returns the module). I checked only the two consumers of gate-plan's module-form calls that this tree ships: vsdd/gates/feature_route.py:48 and :58, and vsdd/state/preconditions.py:89, which import `from ..state.surveys.feature import NAME`. The mask stops that form, so I found nothing mismeasured. I did not sweep gate-plan's tests further.",
+    "proposed_resolution": "In next/tests/unit/gate_plan_project.py, in make_absent's module branch, also run monkeypatch.delattr(sys.modules[parent], leaf, raising=False) when the parent is imported (or narrow the docstring to the forms the mask stops). Test: a gate-plan unit test that imports a real module, masks it with make_absent, and asserts that both importlib.import_module and the `from <package> import <module>` form raise ImportError. Break: drop the delattr, and the from-import returns the module, so the test fails.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

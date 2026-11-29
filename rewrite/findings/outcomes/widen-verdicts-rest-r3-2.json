@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-verdicts-rest-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In make_absent's module branch, after the None sentinels go into sys.modules, the parent's attribute is dropped too (monkeypatch.delattr(holder, leaf, raising=False) when the parent module is imported, skipping a parent that is not in sys.modules or is itself masked), so `from <parent> import <module>` now takes the absent path like `import` and importlib.import_module do; the docstring says the parent-package attribute goes with the mask. The new test imports vsdd.gates.gate_spec, calls support.make_absent(monkeypatch, 'vsdd.gates.gate_spec'), and asserts importlib.import_module and the from-import both raise ImportError and both return the module after monkeypatch.undo(). Break confirmed in a scratch copy with the delattr dropped: the test fails there with 'DID NOT RAISE <class ImportError>' at the from-import assertion, and passes in the worktree (1 passed alone; the attribute-form test_no_source trio also green, 4 passed).",
+    "where": "next/tests/unit/verdicts_rest_fixtures.py (make_absent module branch and docstring); test next/tests/unit/test_verdicts_rest_perim.py::test_make_absent_module_stops_every_import_form"
+  }
+]

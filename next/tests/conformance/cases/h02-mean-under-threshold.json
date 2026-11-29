@@ -1,0 +1,30 @@
+{
+  "name": "h02-mean-under-threshold",
+  "about": "A mean of 0.8, threshold 0.85, blocks with the aggregate finding.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      { "scenario": "HS-001", "satisfaction": 0.8, "must_pass": true, "ran": true },
+      { "scenario": "HS-002", "satisfaction": 0.8, "must_pass": false, "ran": true }
+    ],
+    "opts": { "mean_min": 0.85, "stddev_max": 0.15 }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:W-01:mean",
+        "title": "Mean hidden-scenario satisfaction 0.80, under the threshold of 0.85",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": { "path": "" },
+        "spec_ref": "",
+        "repro": "2 scenarios",
+        "observed": "Mean satisfaction 0.80.",
+        "expected": "At least 0.85."
+      }
+    ]
+  }
+}

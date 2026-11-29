@@ -1,0 +1,170 @@
+{
+  "name": "r28-spec-row",
+  "about": "The specification perimeter: the review-specs method, a plain fix and no arbiter, so findings still open at the cap leave the loop blocked (3.2).",
+  "kind": "records",
+  "input": {
+    "subject": "SPEC-1",
+    "cap": 2,
+    "perimeter": "spec",
+    "workflow": "spec",
+    "records": [
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "spec",
+          "name": "review-a-l1-p1",
+          "subject": "SPEC-1",
+          "attempt": 1,
+          "method": "review-specs",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [
+            {
+              "key": "spec:a",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.md",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "spec",
+          "name": "fix-i-l1-p1",
+          "subject": "SPEC-1",
+          "attempt": 1,
+          "method": "fix-findings",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "resolutions": [
+            {
+              "key": "spec:a",
+              "resolution": "disputed",
+              "commit": "",
+              "note": "because"
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:implementer",
+        "gates": [
+          {
+            "gate": "green",
+            "passed": true,
+            "sha": ""
+          }
+        ]
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "spec",
+          "name": "review-a-l1-p2",
+          "subject": "SPEC-1",
+          "attempt": 1,
+          "method": "review-specs",
+          "loop": 1,
+          "pass": 2
+        },
+        "status": "done",
+        "summary": "",
+        "head": "",
+        "data": {
+          "reviewed_sha": "",
+          "findings": [],
+          "claim_checks": [
+            {
+              "key": "spec:a",
+              "outcome": "not_resolved"
+            }
+          ],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "spec",
+      "subject": "SPEC-1",
+      "head": "",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "spec:a",
+          "title": "t",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "x.md",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "loops": [
+      {
+        "run": "r1",
+        "loop": 1,
+        "outcome": "blocked",
+        "reason": "cap"
+      }
+    ],
+    "skipped": [],
+    "chain": false,
+    "passes_used": 2
+  }
+}

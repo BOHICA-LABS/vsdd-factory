@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-verdicts-rest-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (2), (3) and (5) are fixed and their breaks fail test_prepare_paths (no dash refusal; code without safe_segment gives 'internal error: StoreRefused'; merge-base outside the guard gives exit 2; --quiet back leaves the error without 'fatal'). Part (4) is fixed in code (a probe on an orphan, unborn HEAD answers exit 1 with git's 'fatal: ambiguous argument HEAD' line) but no test reaches it: moving `rev-parse HEAD` out of the GitError guard in _prepare_diff passes all of test_verdicts_rest_review.py. Not on the path of ordinary use (a project with no commit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py (_prepare_diff); next/tests/unit/test_verdicts_rest_review.py::test_prepare_paths"
+  },
+  {
+    "id": "WR-verdicts-rest-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code holds R2 (probe: a holdout-eval record stored by vsdd-factory:implementer under a passed round with batches 1 is skipped with why agent_type, the verdict is failed/no_result, and evaluation_write answers written false, scores 0). No test fails without the owner test on either side: in _classify, `owner = _owner_of(method, row)` (scores dropped) passes test_conformance.py, test_verdicts_rest_perim.py and test_verdicts_rest_eval.py (100 passed); in evaluation_write, dropping the `agent_type == _owner_of(...)` condition passes test_verdicts_rest_eval.py (9 passed). r33 and r34 test batches and the scores head, not the owner; test_scores_joined fails only when _owner_of's scores branch is deleted, because the evaluator's own record is then refused. Not on the path of ordinary use (a guard).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_classify, _owner_of); next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (evaluation_write)"
+  },
+  {
+    "id": "WR-verdicts-rest-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and failing on their breaks: (1) the terminal condition, the missing marker and PolicyInvalid (test_walled_paths); (2) the lock, StoreCorrupt, the -1.json name and the over-cap path (test_busy, test_newest_corrupt, test_no_overwrite, test_paths, test_refusals); (3) batches (r33), scores head (r34), the plain fix (r35); (4) the workflow filter (r30); (5) RED_WALK=29 (test_walk_bound) and the rev-list guard (test_rev_list_fails); (6) the missing names, covering() in test_clone_probe, the tautology. Still open: (1) deleting `if row.spike: return False` passes every walled test, because the only spike row (vsdd-factory:spike-runner) also has holdout in read_deny; (3) an implicit fix of None for every pass passes test_conformance.py and test_verdicts_rest_perim.py (r31 and r32 give the same verdict either way, since the replay reads a missing fix as no resolutions); test_summary_patch_id_story_only is vacuous: computing patch_id for every workflow passes it, because the W-01 worktree has no commit, so head == base and the patch id is '' anyway; (5) no prepare test uses the file named with a space and 'é' (plan section 7); (6) perim::used and perim::wave are still test_used_derived and test_wave_measured. Not on the path of ordinary use.",
+    "where": "next/tests/unit/test_verdicts_rest_review.py::test_walled_paths; next/tests/unit/test_verdicts_rest_perim.py (test_summary_patch_id_story_only, test_wave_measured, test_used_derived); next/tests/conformance/cases/r31, r32"
+  },
+  {
+    "id": "WR-verdicts-rest-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and confirmed: (2) the seven SPEC_ROWS rows, which match tests-conformance.md; (3) _walled_from calls is_walled, the _under_holdout import is gone, _compute reads every row through _items_from_sources; (5) the round problems in rebuilt's fallback (deleting them fails perim::test_paths); (7) ruff is clean of F401 in test_verdicts.py; (8) the D15 citation is gone. Code right but no test fails on the break: (1) `_fix_of` returning {ok: True, resolutions: []} for the last implicit pass too passes test_conformance.py, test_verdicts_rest_perim.py and test_verdicts.py (116 passed): r31 does not pin it, because the conformance case compares the verdict and the loops' outcomes, not loops[].input; (4) re-raising ArtifactError from every row passes the same 116 tests; (6) putting back the default from a handler in _evaluation_cap passes test_verdicts_rest_eval.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_fix_of, _items_from_sources); next/plugins/vsdd-factory/py/vsdd/state/evaluations.py (_evaluation_cap)"
+  },
+  {
+    "id": "WR-verdicts-rest-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and failing on their breaks: (2) no candidate, no walk (dropping the early return fails test_no_candidate_no_walk), and the walk reaches the thirtieth commit (RED_WALK=29 fails test_walk_bound). Code right but no test: (1) putting back the id-counting loop (`if len(ids) >= RED_WALK: break` over every commit) passes test_verdicts_rest_red.py and test_state_gate_evidence.py (21 passed), because every commit of the test branches has a non-empty patch id; (3) calling patch_id without its try passes the same 21 (test_rev_list_fails exercises the rev-list guard, which was there before the fix); (4) `out.split()[:RED_WALK]` without the hex filter passes the same 21.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (_branch_patch_ids); next/tests/unit/test_verdicts_rest_red.py"
+  }
+]

@@ -9,10 +9,13 @@ sources: [packaging.md#layer-2b-conformance-fixtures, BLUEPRINT.md#5.5]
 
 The convergence rule exists twice: `judge()`, `converge()` and `holdoutFindings()` in the prelude, and the Python
 the tool's verdict function uses. `tests/conformance/` holds JSON cases (findings, claims, coverage, rulings, the
-expected verdict). The Node tests run each case through the prelude functions, the pytest suite runs the same files
-through the tool, and both must produce the expected verdict. The route rule is not duplicated: only the tool
-computes it. The Python cases marked so below start from step records, because how the tool finds passes, fixes and
-rulings among them ([[topic:verdicts]]) has no counterpart in the script.
+expected verdict). A case is of kind `judge`, `loop`, `holdout` or — Python only — `records`; the holdout cases run
+the scores through `holdoutFindings()` and the port, and a differential test holds the two copies together over
+generated score lists, ties at the decimal round included. The Node tests run each case through the prelude
+functions, the pytest suite runs the same files through the tool, and both must produce the expected verdict. The
+route rule is not duplicated: only the tool computes it. The Python cases marked so below start from step records,
+because how the tool finds passes, fixes and rulings among them ([[topic:verdicts]]) has no counterpart in the
+script.
 
 Blueprint 4.14 names the prelude's `judge()` and `converge()` as the single source of the rule
 ([[topic:single-sources]]), and the only rendering of that code in the design is the skeleton in the pipeline
@@ -36,6 +39,13 @@ package G3 writes them before it ports the code. A port of an older reading fail
 | Two loops in one run: the first converged, the second (after a repair) not | The unit's verdict is the second loop's; the first loop's records are intact (Python only) |
 | A loop whose records go on after a pass with nothing open | The verdict is the one the last recorded pass gives (Python only) |
 | Claims after a fix | Each has `key`, `path`, `line_start`, `line_end`, `resolution`, `commit` and nothing else; a `holdout` claim has no path |
+| A pass recorded after a blocked review | The following pass is reviewed with the rebuilt claims: still open, or converged when it checks them resolved (Python only) |
+| An arbitration record at pass `p` of a cap-3 loop | The loop replays with the figure the script was given, `cap - p`, and the disputed finding is dismissed at that pass (Python only) |
+| A wave round that failed | The pass takes the round's findings and head; its own reviewer records are skipped as `round_failed` (Python only) |
+| A wave round that passed | Ok with the row's first review method and the round's `batches` scores records at the round's head (Python only) |
+| The specification perimeter's row, no arbiter | Findings still open at the cap leave the loop `blocked`, `cap` (Python only) |
+| The plan perimeter's row | The `review-stories` method and the arbiter at the cap of 2 (Python only) |
+| Records of other workflows or subjects | They never enter a loop: a loop is read by workflow and subject (Python only) |
 
 ## Scenario tests
 

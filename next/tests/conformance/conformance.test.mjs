@@ -28,16 +28,27 @@ const cases = fs.readdirSync(CASES).filter((f) => f.endsWith('.json')).sort().ma
   return parsed
 })
 
+// Batch mode for the differential test (test_holdout_differential): the cases
+// come from $CONFORMANCE_CASES and the results go to $CONFORMANCE_OUT, so the
+// pytest side can compare its copy of holdoutFindings against the prelude's
+// without a workflow file of its own.
+const BATCH = process.env.CONFORMANCE_CASES && process.env.CONFORMANCE_OUT
+const batchCases = BATCH
+  ? JSON.parse(fs.readFileSync(process.env.CONFORMANCE_CASES, 'utf8'))
+  : []
+
 const roundTrip = (value) => JSON.parse(JSON.stringify(value))
 
 // The driver body: one result per case, computed inside the harness's VM
-// with the prelude's own judge() and converge().
+// with the prelude's own judge(), converge() and holdoutFindings().
 const DRIVER = `
 const copy = (value) => JSON.parse(JSON.stringify(value))
 const results = {}
 for (const c of args.cases) {
   if (c.kind === 'judge') {
     results[c.name] = { result: judge(c.input.findings, c.input.perimeter, c.input.waived) }
+  } else if (c.kind === 'holdout') {
+    results[c.name] = { findings: holdoutFindings(c.input.unit, c.input.scores, c.input.opts || {}) }
   } else if (c.kind === 'loop') {
     const passes = c.input.passes || []
     const trace = []
@@ -109,28 +120,40 @@ async function runCases(selected) {
   }
 }
 
-const judgeAndLoop = cases.filter((c) => c.kind === 'judge' || c.kind === 'loop')
+const judgeAndLoop = cases.filter((c) => c.kind === 'judge' || c.kind === 'loop' || c.kind === 'holdout')
 
-// The results are computed once; one test per case, named by its file stem,
-// so a failing case never hides a later disagreement
-// (plan step-4 verdicts.md 7; S4R-verdicts-14).
-let resultsPromise = null
-const resultsOnce = () => (resultsPromise ??= runCases(judgeAndLoop))
+if (BATCH) {
+  runCases(batchCases)
+    .then((results) => {
+      fs.writeFileSync(process.env.CONFORMANCE_OUT, JSON.stringify(results, null, 1))
+    })
+    .catch((error) => {
+      console.error(error)
+      process.exit(1)
+    })
+} else {
+  // The results are computed once; one test per case, named by its file stem,
+  // so a failing case never hides a later disagreement
+  // (plan step-4 verdicts.md 7; S4R-verdicts-14).
+  let resultsPromise = null
+  const resultsOnce = () => (resultsPromise ??= runCases(judgeAndLoop))
 
-for (const c of judgeAndLoop) {
-  test(c.name, async () => {
-    const results = await resultsOnce()
-    const got = results[c.name]
-    assert.ok(got, `case ${c.name} produced no result`)
-    assert.deepEqual(
-      roundTrip(got.verdict ?? got.result),
-      roundTrip(c.expect.verdict ?? c.expect.result),
-      `case ${c.name}`,
-    )
-    if (c.expect.trace !== undefined) {
-      assert.deepEqual(roundTrip(got.trace), roundTrip(c.expect.trace), `case ${c.name} trace`)
-    }
-  })
+  for (const c of judgeAndLoop) {
+    test(c.name, async () => {
+      const results = await resultsOnce()
+      const got = results[c.name]
+      assert.ok(got, `case ${c.name} produced no result`)
+      const want = c.kind === 'holdout' ? { findings: c.expect.findings } : c.expect
+      assert.deepEqual(
+        roundTrip(got.findings ?? got.verdict ?? got.result),
+        roundTrip(want.verdict ?? want.result ?? want.findings),
+        `case ${c.name}`,
+      )
+      if (c.expect.trace !== undefined) {
+        assert.deepEqual(roundTrip(got.trace), roundTrip(c.expect.trace), `case ${c.name} trace`)
+      }
+    })
+  }
 }
 
 test('a case that runs out of passes fails', async () => {

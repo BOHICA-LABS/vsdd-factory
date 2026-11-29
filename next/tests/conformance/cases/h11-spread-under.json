@@ -1,0 +1,30 @@
+{
+  "name": "h11-spread-under",
+  "about": "Worked example: scores 0.5 and 1.0 at stddev max 0.5 are none (spread 0.25 is below), with the mean at its threshold and both scores at the floor.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      {
+        "scenario": "HS-010",
+        "satisfaction": 0.5,
+        "must_pass": true,
+        "ran": true
+      },
+      {
+        "scenario": "HS-011",
+        "satisfaction": 1.0,
+        "must_pass": true,
+        "ran": true
+      }
+    ],
+    "opts": {
+      "must_pass_min": 0.5,
+      "mean_min": 0.75,
+      "stddev_max": 0.5
+    }
+  },
+  "expect": {
+    "findings": []
+  }
+}

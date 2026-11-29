@@ -1,0 +1,35 @@
+{
+  "name": "h04-title-tie",
+  "about": "A score on the .125 tie prints 0.13 in both copies: toFixed, not the Python format.",
+  "kind": "holdout",
+  "input": {
+    "unit": "W-01",
+    "scores": [
+      { "scenario": "HS-009", "satisfaction": 0.125, "must_pass": true, "ran": true }
+    ],
+    "opts": {
+      "must_pass_min": 0.6,
+      "mean_min": 0,
+      "stddev_max": 1,
+      "seed": "seed-9",
+      "contracts": { "HS-009": ["BC-1.00.001", "BC-1.00.002"] }
+    }
+  },
+  "expect": {
+    "findings": [
+      {
+        "key": "holdout:HS-009",
+        "title": "Hidden scenario HS-009 scored 0.13, under its floor of 0.60",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "integration",
+        "owner": "product-owner",
+        "location": { "path": "" },
+        "spec_ref": "BC-1.00.001, BC-1.00.002",
+        "repro": "HS-009 rotation seed seed-9",
+        "observed": "Must-pass scenario scored 0.13.",
+        "expected": "At least 0.60."
+      }
+    ]
+  }
+}

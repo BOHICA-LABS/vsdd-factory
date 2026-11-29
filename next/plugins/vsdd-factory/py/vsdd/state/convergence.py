@@ -23,6 +23,9 @@ Three differences from the script, per the plan:
 
 from __future__ import annotations
 
+import math
+from decimal import Decimal, ROUND_HALF_UP
+
 __all__ = []  # the facade lists only state-api names
 
 HARD = ("critical", "high")
@@ -285,3 +288,122 @@ def replay(loop, trace=None) -> dict:
             # The fix failed, or the loop was cut off after its last fix.
             outcome = ("failed", "no_result")
     return verdict(*outcome)
+
+
+# ------------------------------------------------------- holdout findings ---
+
+_TWO = Decimal("0.01")
+
+
+def _fixed2(x) -> str:
+    """The prelude's ``toFixed(2)``: two decimals, half away from zero.
+
+    JavaScript's ``toFixed`` rounds the binary value half up (``0.125`` is
+    ``"0.13"``), where Python's ``f"{x:.2f}"`` rounds half to even
+    (``"0.12"``); the two copies must print one title
+    (``test_holdout_differential``).
+    """
+    return str(Decimal(float(x)).quantize(_TWO, rounding=ROUND_HALF_UP))
+
+
+def holdout_findings(unit, scores, opts=None) -> list[dict]:
+    """Turn holdout scores into findings, in the shape pipeline.md 2.7 fixes —
+    :data:`holdoutFindings <workflow-lib/prelude.js>` statement for statement
+    (topic holdout-findings; interface 3.1, plan widen wave-2 verdicts-rest.md).
+
+    ``opts`` holds the three thresholds (``mean_min``, ``must_pass_min``,
+    ``stddev_max``), the rotation ``seed``, the scenario ``contracts`` map,
+    the ``scope`` the findings take and the evaluator's ``symptoms``. A
+    must-pass scenario that never ran scores 0: it has not demonstrated its
+    behaviour, which is a failure of the scenario, not a pass. Pure.
+    """
+    opts = opts or {}
+    mean_min = opts.get("mean_min", 0.85)
+    spread_max = opts.get("stddev_max", 0.15)
+    floor = opts.get("must_pass_min", 0.6)
+    cite = f" rotation seed {opts['seed']}" if opts.get("seed") else ""
+    symptoms = opts.get("symptoms") or []
+
+    def symptom(scenario, fallback):
+        for entry in symptoms:
+            if entry.get("scenario") == scenario:
+                return entry
+        return fallback
+
+    def build(key, title, how, repro, scenario):
+        contracts = (opts.get("contracts") or {}).get(scenario) or []
+        return {
+            "key": key,
+            "title": title,
+            "severity": "high",
+            "category": "holdout",
+            "scope": opts.get("scope") or "integration",
+            "owner": "product-owner",
+            "location": {"path": ""},
+            "spec_ref": ", ".join(contracts),
+            "repro": repro,
+            "observed": how.get("observed"),
+            "expected": how.get("expected"),
+        }
+
+    out = []
+    for s in scores or []:
+        if not s.get("must_pass"):
+            continue
+        score = s.get("satisfaction") if s.get("ran") else 0
+        if score < floor:
+            out.append(
+                build(
+                    f"holdout:{s['scenario']}",
+                    f"Hidden scenario {s['scenario']} scored {_fixed2(score)},"
+                    f" under its floor of {_fixed2(floor)}",
+                    symptom(
+                        s["scenario"],
+                        {
+                            "observed": f"Must-pass scenario scored {_fixed2(score)}.",
+                            "expected": f"At least {_fixed2(floor)}.",
+                        },
+                    ),
+                    f"{s['scenario']}{cite}",
+                    s["scenario"],
+                )
+            )
+    ran = [s for s in (scores or []) if s.get("ran")]
+    if ran:
+        mean = sum(s["satisfaction"] for s in ran) / len(ran)
+        spread = math.sqrt(sum((s["satisfaction"] - mean) ** 2 for s in ran) / len(ran))
+        if mean < mean_min:
+            out.append(
+                build(
+                    f"holdout:{unit}:mean",
+                    f"Mean hidden-scenario satisfaction {_fixed2(mean)},"
+                    f" under the threshold of {_fixed2(mean_min)}",
+                    symptom(
+                        "mean",
+                        {
+                            "observed": f"Mean satisfaction {_fixed2(mean)}.",
+                            "expected": f"At least {_fixed2(mean_min)}.",
+                        },
+                    ),
+                    f"{len(ran)} scenarios{cite}",
+                    "mean",
+                )
+            )
+        if spread >= spread_max:
+            out.append(
+                build(
+                    f"holdout:{unit}:spread",
+                    f"Hidden-scenario spread {_fixed2(spread)},"
+                    f" over the threshold of {_fixed2(spread_max)}",
+                    symptom(
+                        "spread",
+                        {
+                            "observed": f"Standard deviation {_fixed2(spread)}.",
+                            "expected": f"Below {_fixed2(spread_max)}.",
+                        },
+                    ),
+                    f"{len(ran)} scenarios{cite}",
+                    "spread",
+                )
+            )
+    return out

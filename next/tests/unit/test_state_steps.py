@@ -69,23 +69,25 @@ def test_store_step(tmp_path):
         steps.store_step(root, broken, "b", "", agent_id="a")
     assert exc.value.code == "bad_identity"
 
-    # A finding located under .factory/holdout/ needs the evaluation file,
-    # unbuilt; the rule reads the finding's location, not any string anywhere.
+    # A finding located under .factory/holdout/ stores whole: the step
+    # record keeps its full form, and the holdout evaluation file carries it
+    # into the wall (verdicts-rest; the step-results rule still blocks one
+    # until the wall's rule takes it).
     walled = _result(run["id"], name="scenario-reviewer")
     walled["data"] = {"findings": [{"key": "F-1", "location": {"path": ".factory/holdout/HS-001.md"}}]}
-    with pytest.raises(StoreRefused) as exc:
-        steps.store_step(root, walled, "reviewer", "", agent_id="a")
-    assert exc.value.code == "walled_not_built"
+    stored_walled = steps.store_step(root, walled, "reviewer", "", agent_id="a")
+    assert stored_walled["data"]["findings"][0]["location"]["path"] == (
+        ".factory/holdout/HS-001.md"
+    )
 
-    # The state-relative spelling is walled too, and dot segments are
-    # normalised before the wall test: they do not carry a path out
+    # The state-relative spelling stores too, and dot segments are normalised
+    # before the wall test the verdict reads: they do not carry a path out
     # (S4R-rules-25).
-    for path in ("holdout/HS-002.md", ".factory/./holdout/HS-003.md"):
-        walled2 = _result(run["id"], name="scenario-reviewer")
+    for index, path in enumerate(("holdout/HS-002.md", ".factory/./holdout/HS-003.md")):
+        walled2 = _result(run["id"], name="scenario-reviewer", attempt=index + 2)
         walled2["data"] = {"findings": [{"key": "F-2", "location": {"path": path}}]}
-        with pytest.raises(StoreRefused) as exc:
-            steps.store_step(root, walled2, "reviewer", "", agent_id="a")
-        assert exc.value.code == "walled_not_built", path
+        stored = steps.store_step(root, walled2, "reviewer", "", agent_id="a")
+        assert stored["data"]["findings"][0]["location"]["path"] == path, path
 
     # A summary that merely mentions the wall is not a walled finding: the
     # step stores, or a review mentioning the wall would wedge the step.
