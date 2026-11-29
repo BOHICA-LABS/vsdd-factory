@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-delivery-pr-r4-C1-1",
+  "origin": "widen-delivery-pr-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_branch_remote and chosen_remote_name, the 'except ImportError: # P10 is not on the stack' branches); plan wave-2/delivery-pr.md D10 and the 5.1 row 'G9 or G10 not on the stack ... P4b (tu::kept_table, tf::refusals)'",
+  "problem": "Not caused by this round's fix; met while confirming part (3) of STACK-delivery-pr-2. The ImportError branch of pr._branch_remote (P4b with 'the remote of <target> cannot be read') and the one of pr.chosen_remote_name (answers '') are reached by no test. Plan 5.1 names tf::refusals as the test of 'G10 not on the stack', but test_refusals never removes the module: a search of next/tests for sys.modules manipulation of vsdd.state.remotes and for the text 'cannot be read' finds nothing in the delivery tests, at HEAD f23c8622 as now (the old stand-in always installed a module, and since team-core landed the real module is always present). So the branch D10 keeps is untested on the trunk, against the rule 'a branch that no test reaches is tested or removed' (REVIEW-CHECKLIST reviewer step 7).",
+  "proposed_resolution": "Keep the branch (D10 asks for it) and test it: in next/tests/unit/test_delivery_pr_flow.py (or test_delivery_pr_remote.py), after fp.deliverable_pr has initialised the project, monkeypatch.setitem(sys.modules, 'vsdd.state.remotes', None) so the lazy import in pr._branch_remote raises ImportError, run fp.work and assert state 'refused', error == 'the remote of develop cannot be read', and that nothing was pushed to the bare remote (refs/heads/story/<id> absent); assert pr.chosen_remote_name(root, 'develop') == '' under the same patch. Measured in a clone of refs/widen/delivery-pr/last: that test passes today (state 'refused', error 'the remote of develop cannot be read', chosen_remote_name ''), and with the 'except ImportError' clause of _branch_remote removed it fails with 'ModuleNotFoundError: import of vsdd.state.remotes halted; None in sys.modules'. Or, if the orchestrating session amends D10 and the 5.1 row to drop 'not on the stack' now that P10 is on the trunk, remove both branches instead. Owner G4a; with the unit closed, close-out takes it.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "WR-delivery-pr-1",
+    "origin": "widening delivery-pr, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_built_rows row 11; _conflict_answer through deliver._conflict_files)",
+    "problem": "Rule D1 (and the spec sentence 'In pr mode the local target branch is never moved or read') is broken: pr mode reads refs/heads/<target> in two places. (1) Row 11: _built_rows computes the story's files as changed_files(merge_base_of(root, target, head), head), and checks.merge_base_of reads refs/heads/<target>. In pr mode nothing moves the local target (worktrees._remote_head cuts story branches from the fetched remote head, 'the person's own branch is not moved'), so after the first delivery every later story's merge base is the stale local target and its file list holds every file other deliveries changed. Reproduction (scratch copy): a teammate's .github/workflows/ci.yml change on the remote develop, brought into the story branch, local develop not moved, evidence and verdict refreshed at the head -> {state: refused, needs_person: protected_path, error: \"S-9.01 needs a person's merge decision (protected_path: .github/workflows/ci.yml)\"}. With the default protected paths ('.github/**') and dependency_changes = 'human', a project whose first story is the CI chore refuses every later story with needs_person: 1.4 row 1 fails for the second story. (2) The conflict answer's changed_files (deliver._conflict_files) take the same merge base, so they list every file delivered since the local target's commit. The section-7 break 'read refs/heads/<target> for N' fails no test either (see WR-delivery-pr-10 part 4): the fixtures keep the local develop equal to the remote's.",
+    "proposed_resolution": "In pr mode never call checks.merge_base_of with the target's name: give _built_rows and the conflict files a commit, the fetched head N (fetch the target before row 11 through remote.fetch, or use the recorded base delivery.base, which admission takes from the remote head), and compute merge_base(N, head) by commit id; pass that commit to _conflict_files instead of letting it read refs/heads/<target> (a keyword with today's default for local mode). Test tf::row11_remote_target: the remote develop gains a .github change that the story branch merges in, the local develop stays behind -> merged; a second case where the story itself changes .github -> needs_person. Break: read refs/heads/<target> -> the first case refuses. Also make tu::conflict's local develop differ from the remote's.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-2",
+    "origin": "widening delivery-pr, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_conflict_answer, deliver, _built_rows)",
+    "problem": "The conflict answer is not 'as S4 3.2, with pr' (3.1), and the repair loop of 1.4 row 5 breaks through WF/story.js. (1) _conflict_answer sets reviewed_sha '' and never sets pr. Reproduction: {state: conflict, ok: true, pr: '', reviewed_sha: '', changed_files: ['src/module.py']}. Local mode's conflict carries the verdict's head (S4 3.2: detail, reviewed_sha, changed_files). WF/story.js builds the repair step's closing command as `${gate('green')} --since ${safe(d.reviewed_sha)}` and the scoped review from d.reviewed_sha, so the step is told to run `vsdd -C <dir> gate green --story S --run R --since  --wait 540 --json`, a usage error, and the review range is empty. (2) S4 D2's 'a story worktree with MERGE_HEAD set is answered conflict again before row 6' is not built in pr mode: a second call before the repair concludes (a repair step that died) answers {state: refused, error: 'uncommitted changes in .worktrees/S-9.01: commit them, then run the gates again: src/module.py'}, and story.js ends the run blocked instead of repairing again. tf::path_table covers only the merged and refused paths, so neither was seen.",
+    "proposed_resolution": "_conflict_answer takes the row-9 review (checks.review_state_pr's sha) and the pull request's link: reviewed_sha = the covered verdict's head, pr = the link. In pr.deliver, before row 6, answer conflict again when the story worktree has MERGE_HEAD set, as _after_run does (through a public wrapper of deliver._merge_head_set and _conflict_again with the link). Tests: tf::path_table extended to every path of 3.1 (pending, ci_failed, conflict, review_stale, the \"\" row) with each promised field; tu::conflict asserts reviewed_sha == the verdict's head and pr == the link, and calls the delivery twice before the repair, expecting conflict both times. Breaks: reviewed_sha '' -> fails; drop the MERGE_HEAD check -> fails.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-3",
+    "origin": "widening delivery-pr, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated: _record_rebase_base before _reset_story_worktree; _finish_rebase_record reached only after the rows)",
+    "problem": "A kill at the record_base write of a kept rebase (5.2 names it) leaves a state no later call can finish, so 1.4 row 6 ('run again after a kill at any write: merged, once') fails there. The builder moved record_base(N) before the reset (WB-delivery-pr-1) instead of D8's order, and 5.2's resumption (_finish_rebase_record) runs only inside _updated and _brought_up_to_date, after admission and the rows. Reproduction (scratch copy, the fixture of tu::kill_points, kill at local._point('based')): the closure holds base = N, rebased = {from: P, to: H'}, pushed = P, the story worktree at P; the next call and the one after both answer {state: refused, error: 'story S-9.01: the head 550c5ee96d1d of story/S-9.01 does not descend from the recorded base 085ca198268f; the history was rewritten after the base was recorded. Put the rewritten commits back, or record the rewritten base anew (the delivery does after it rebases)'} from admission (row 3). D8's own order (reset, then record_base) has the mirror window: after the reset with the base still B, row 7's red lookup cannot reach the red record before the resumption runs. tu::kill_points kills only at 'rebased' and 'reset'. WB-delivery-pr-1's resolution is therefore wrong: the reorder moves the window, it does not close it.",
+    "proposed_resolution": "Keep D8's order (rebased; reset --hard H'; record_base(N); build; lease push) and run 5.2's resumption before anything that reads the base: at the start of pr mode, before admission's base test and the rows (in _after_run when delivery_mode is pr, before checks.admission), finish a kept rebase whose rebased.to is the head and whose base is not rebased.onto (record_base(onto)); also handle a kill after record_base with the head still at rebased.from by resetting only under 5.3's proofs. Re-read the spec after the resumption. Test tu::kill_points over every write of the form: 'rebased', 'reset', 'based', the lease push, each followed by a call without a kill -> merged, one merge commit, one pr.merged. Break: the resumption after the rows -> the 'based' or 'reset' case refuses.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-4",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_sequence returning _ci_wait's ci_failed; _updated returning _conflict_answer)",
+    "problem": "Rule of 3.3 / S4 3.4: every outcome after row 2 is recorded in the closure (state, detail, needs_person, run, at). Two outcomes of pr mode are returned without deliver.record: (1) ci_failed from the CI wait: after {state: ci_failed, detail: 'ci: https://ci/9'} the closure's delivery holds no state at all ({at, base, branch, pr, pushed, run}); (2) conflict from the merge form: the recorded state stays None -> None. The decision packet (state/packets.py, 'Last delivery state: ...', 'Delivery said: ...') and the checkpoint, which read delivery.state and detail where delivery.run is their run (S4 3.4, VSA-09), then show a stale or empty state. The build failure after a kept rebase is recorded, so the two forms of ci_failed differ.",
+    "proposed_resolution": "Return both through _remembered (deliver.record) as every other outcome is. Tests: tf::ci_failed and tu::conflict assert the closure's delivery.state and detail equal the answer's. Break: return the dict without the record -> both fail.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-5",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_opened: open_pull, _created_event, _point('created')); rewrite/spec/commands/story-deliver.md (Pull-request mode)",
+    "problem": "5.2's row 'open_pull: the pull request is adopted, pr.created written when the log holds none for the link' is not built, and the spec says it is ('a kill after the create is repaired by the adoption, which writes the event only when the log holds none for the link'). The adoption branch of _opened (an open pull request with the trailer) never calls _created_event, and the only kill point, 'created', sits after the event, so tf::kill_points and tx::trailer_event_once cannot reach the window. Reproduction (scratch copy): _created_event raising once after the host opened the pull request, then a second call -> merged, and the event log holds no pr.created at all.",
+    "proposed_resolution": "In _opened's adoption of an open pull request with the trailer, call _created_event (it already checks the log for the link); put the kill point right after host.open_pull (before the closure write and the event). Test: kill between open_pull and the event, run again -> exactly one pr.created naming the link; break: drop the adoption's event -> zero.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-6",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated's merge form returning None after a clean merge-in; _waited_and_merged taking the head from the worktree tip)",
+    "problem": "The merge can land a head no verdict covers (5.3: 'the merge: the trailer, the head, the verdict'). (1) When the host says conflicting and the rebase form is not kept, local.merge_in commits a clean merge-in M; _updated pushes M and returns None, and the CI wait and the merge follow at M. Local mode answers conflict for a clean merge-in too (_conflict_from_merge, S4 D10), which sends it to the repair step and a scoped review. Reproduction (pinned conflicting, hand_commits set, the target's commit in another file): {state: merged, reviewed_sha: e76cf1e2...} while the converged verdict's head is b390fdfc...; reviewed_sha then names a commit no review covered. 1.4 row 5 ('a conflicting pull request: conflict') gives merged for this case. (2) _waited_and_merged reads head = _head_of(tree) before taking the lock and passes it to --match-head-commit; D6's 'under it: the head test of S4 D4' is not built, so a commit made in the story worktree during a 30-minute CI wait becomes the merge head (only the host's refusal, the head not being pushed, stops it, as P19a).",
+    "proposed_resolution": "After a clean merge-in answer conflict as local mode does (detail 'the integration branch's head was merged in and committed; the story's files in the merge: ...', reviewed_sha the verdict's head, pr the link). Under the lock, compare the worktree tip with the head the rows passed (the verdict's head, or rebased.to after a kept rebase) and act as S4 D4 (back to row 3 once, then story_moved). Tests: tu::clean_merge_in (pinned conflicting, hand_commits, a target change in another file) -> conflict, not merged; tf::head_moved_during_wait (a commit in the story worktree from _sleep) -> not merged at it. Breaks: return None after the clean merge-in; drop the head test.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-7",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (ci_required)",
+    "problem": "D9 (promise P23, P3REQ-03): 'a story closure of any cycle holds delivery.merged_sha and its story is a chore with impl_method: ci'. ci_required iterates cycles.cycles_open, which excludes every closed cycle and _standing. Reproduction (scratch copy): delivery.ci = 'none', a delivered ci chore -> True; the same cycle written with closed set -> False. So once the cycle that delivered the CI chore closes, the CI wait is skipped again and gate-plan's readiness schedules another CI chore: exactly the P3REQ-03 problem, which is marked fixed. tx::ci_required has no closed cycle.",
+    "proposed_resolution": "Iterate every cycle directory under cycles.cycles_dir (open, closed and _standing) with closures_list. tx::ci_required gains a closed cycle and the _standing cycle. Break: cycles_open -> fails.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-8",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-delivery-pr.json (S4R-delivery-15, S4R-delivery-C1-2, D33-17); next/tests/unit/test_delivery_pr_findings.py; next/tests/unit/test_delivery_pr_update.py (test_lease)",
+    "problem": "Outcomes marked fixed whose test does not fail on its break (applied in a clone of the mark). (1) S4R-delivery-15: the outcome asks for a conflict test of local mode's _conflict_from_merge that wraps local.merge_in so a person's commit lands on the target after old is read, and shows that reading the target's current head fails it. tx::conflict_files runs pr mode's merge form and wraps nothing. Break: _conflict_from_merge passes _target_head(root, target) for old -> tx::conflict_files and the local conflict tests: 6 passed. (2) S4R-delivery-C1-2: the outcome asks for the trailer route with the intent lost (kill at 'moved', remove the intent, kill the trailer route before its event, resume, the single event's branch is the integration branch) and shows that removing _after_run's fallback to delivery.branch fails it. tx::trailer_event_once tests a pr-mode kill after the create. Break: drop the fallback -> tx::trailer_event_once and tx::resumed_event_carries_the_link: 2 passed. (3) D33-17's 'the lease with its value': tu::lease passes with a bare --force-with-lease (break applied: 1 passed), because no fetch moves refs/remotes/up/story/<id> to the teammate's commit, and the bare lease then also refuses. The builder's account says this break failed tu::lease; it does not.",
+    "proposed_resolution": "(1) Write the outcome's test in test_delivery_pr_findings.py against local mode (wrap local.merge_in, commit a new file on the target after old is read, assert it is not in changed_files). (2) Write the outcome's trailer-route test as stated. (3) In tu::lease fetch the remote after the teammate's push (the tracking ref now holds the teammate's commit) before the lease push: the bare lease then overwrites it and the valued lease refuses. Each with its break shown failing.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-9",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-delivery-pr.json; rewrite/findings/sources/extra-widen-delivery-pr.json",
+    "problem": "The ledger record of section 6 is not as the plan gives it. (1) D33-18, D33-17, VSA-01 and P3REQ-03 are recorded fixed, but section 6 prescribes left-for-builder with named remainders ('remainder for H5, T1, M2, G7: their calls'; 'remainder for M4: ...'; 'remainder for G3: 2 (verdicts-rest) and G3-1 (close-out); S3: the sentence'; 'remainder for G5 ..., S2c ..., E4 ..., S1, W6 ...'); written as fixed, the ledger closes them and the remainders survive only as prose. VSA-01's text also claims record_base before the reset 'leaves the base readable' after any kill, which WR-delivery-pr-3 disproves. (2) E2RUN-5 is recorded fixed although its G1 part (job.started and job.done for a call with no session) is left; the ledger entry names G1 and G4a. (3) The four findings section 6 says are 'Written here' (G3-1 for G3, CO-1, E1-1, H5-1) are in no source file: the builder's source holds WB-delivery-pr-1 to -4 only.",
+    "proposed_resolution": "Rewrite the four outcomes as left-for-builder with the plan's built-here and remainder texts; give E2RUN-5 a left-for-builder remainder for G1; add G3-1 (close-out), CO-1 (the row-order fold, section 4), E1-1 (three packaging files name tests/e2e/fakebin/gh) and H5-1 (merge-guard.md names the tool; rules-bash) to sources/extra-widen-delivery-pr.json with their packages and texts from section 6.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-10",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_pr_host.py, test_delivery_pr_flow.py, test_delivery_pr_update.py, test_delivery_pr_cmd.py",
+    "problem": "Guards whose tests cannot fail on the plan's section-7 break (each applied in a clone of the mark). (1) th::serves_table and th::serves_diff vs 'accept any host ending in github.com' (all three host patterns given [^/@\\s]* before github\\.com): 8 passed. serves_diff's checker is not written from 5.4's sentence (owner and name [^/\\s]+, not [A-Za-z0-9._-]) and its generated texts are all inside the grammar. (2) th::trailer_diff compares its own expression (line in body.splitlines()) with hand-written answers and never calls pr._trailer_ok; break 'the trailer as a substring' in _trailer_ok -> th::trailer_diff and tf::trailer_remedy: 2 passed. (3) tf::lock_span: the store lock re-enters within one process (state/store.py _held_locks counts holders), so the inner delivery run from _sleep cannot be blocked and 'lock before the wait' cannot fail it (the builder reported this). (4) 'Read refs/heads/<target> for N' in _updated -> tu::conflict and tu::clean_rebase: 2 passed (the fixtures keep the local develop equal to the remote's). (5) tc::pending vs 'skip the CI wait' (_ci_wait returning None): tc::pending passed, because with --wait 0 the job is pending whatever the CI does (tf::ci_failed did fail). (6) tf::refusals_at_the_pull and tf::merged_elsewhere assert fx.target_head(root) unchanged: the local target, which pr mode never moves, so 'nothing merged' cannot fail. (7) tf::refusals' P5 case asserts that 'jane' and 'pw' are absent from an address that carries no credentials.",
+    "proposed_resolution": "(1) A checker written from the sentence with re.ASCII and generated texts outside the grammar (other hosts with github.com as a suffix or a subdomain, non-ASCII owners, ports, a trailing slash on the scp and ssh forms); (2) drive pr._trailer_ok over the generated bodies; (3) run the second delivery in another process (a second story through the launcher) while the first waits; (4) make the local develop lag the remote's in tu::conflict and tu::clean_rebase; (5) tc::pending polls until the checks change and asserts the job was still waiting on CI (the double's call log shows pr checks); (6) assert on the bare repository's develop; (7) give the P5 remote credentials (https://jane:pw@gitlab.com/...). Each with its break shown failing.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-11",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_pull_of, merge); next/tests/doubles/gh/gh_double.py (_form)",
+    "problem": "5.4 (3), a closed grant ('the fields and values of host.py's tables; else unreadable'), is closed only for state and mergeable. _pull_of passes url, headRefOid, headRefName, baseRefName, mergeCommit and body through str() with .get defaults, so any JSON value is read: (1) mergeCommit {\"oid\": X}, the form gh exports for a commit object, is read as merged = \"{'oid': 'X'}\" and would be recorded as merged_sha and named in pr.merged; (2) a MERGED pull request with mergeCommit null and headRefOid null reads merged '' and head 'None' (scratch probe), and _waited_and_merged then records merged_sha ''; (3) a missing headRefOid reads ''. The double answers mergeCommit as a bare string, so the tests encode the assumption rather than the tool's shape (open question 1, probe P-GH, is still to run).",
+    "proposed_resolution": "Type every field of the table: number an int, url a https URL, oids 40 hex characters, names strings; read mergeCommit by its object form ({oid}) and refuse anything else; state merged requires a merge commit; any other value is unreadable. The double answers mergeCommit as {\"oid\": ...}. th::unknown_values over each field with a wrong type and null; break: str() of the value -> fails. P-GH confirms the shapes.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-12",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated, _brought_up_to_date)",
+    "problem": "5.1's row 'a fetch or a push fails: P13, P20, P4; \"the push failed\" is never \"not taken\"' holds in _pushed only. (1) Both pushes of the two forms (the lease push after a kept rebase, the push after the merge-in) answer push_not_taken_refusal for every state but accepted, so unknown (the judging fetch failed) and arrived (a teammate's commit, which P13b names) are both reported as 'was not taken'. (2) remote.fetch in _updated is not caught: a failed fetch of the target is a crash, the job layer's \"\" row, not a refusal. (3) _brought_up_to_date swallows a failed fetch and answers UPDATE, which leads to (2).",
+    "proposed_resolution": "One mapping from remote.push's states to P13a, P13b (with _arrived_commits) and P13c, used at the three pushes; catch RemoteError around the fetches of _updated and _ci_wait and refuse with the fetch's line. Tests: the lease push meets a teammate's commit -> P13b naming it; a failed judging fetch -> P13c; the target's fetch failing in _updated -> refused, not \"\". Break: push_not_taken_refusal for every state -> fails.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-13",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_delivery_update, _closure_delivery, _cycle_of, chosen_remote_name, _head_of, _finish_rebase_record, _branch_remote, _run_build); next/plugins/vsdd-factory/py/vsdd/delivery/host.py (job_run)",
+    "problem": "Plan 5.1: 'No broad except is added.' Nine except Exception handlers were added, and several are silent failures. (1) _delivery_update drops a failed closure write of pushed, rebased or pr with no log line (deliver._remembered logs its own); a lost rebased before the reset leaves the next call at P13d ('put the pushed commits back'). (2) _closure_delivery and _cycle_of read a closure that does not parse as empty, where 5.1 gives the job layer's \"\" row. (3) _run_build turns any exception, JobTimeout included, into ci_failed 'the build was cut at the job's time limit', which story.js sends to an implementer's repair. (4) host.job_run turns any exception of ctx.run, JobTimeout included, into HostError timeout and so a P12 refusal, where 5.1 says the limit passing in a host call is the \"\" row; tc::limit checks only the number on the spec. (5) _branch_remote catches everything, not GitError; chosen_remote_name, _head_of and _finish_rebase_record return defaults from any exception.",
+    "proposed_resolution": "Narrow each handler to the exceptions its 5.1 row names (GitError, StoreBusy, StoreRefused, OSError); let JobTimeout reach the job layer; log a failed closure write and refuse when the write is rebased or pushed (the next call must not meet P13d). Tests: a closure_update that raises during the rebased write -> refused and logged; JobTimeout from ctx.run in a host call -> the \"\" row naming the log; the same in the build -> not ci_failed.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-14",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_reset_story_worktree, _updated)",
+    "problem": "5.3: 'reset --hard H' only with the story worktree clean, its head P, P taken by the remote, and D8's proof (each failing, nothing moved)'. _reset_story_worktree returns silently when a proof fails, and _updated goes on: it runs the build in the unmoved worktree, pushes H' with the lease, and records pushed = H'. The remote's story branch then moves while the story worktree stays at P, and the next call is P13d. tu::reset_proofs calls the function alone, so the caller's continuation is untested.",
+    "proposed_resolution": "Return a refusal from a failed proof and stop before the build and the push (nothing recorded but the answer). Test through the delivery: the worktree made dirty between _rebase_kept and the reset (a monkeypatched hook) -> refused, the bare repository's story branch and delivery.pushed unchanged. Break: continue after a failed proof -> fails.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-15",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (find, PULL_FIELDS); next/tests/doubles/gh/gh_double.py (_h_list)",
+    "problem": "3.4 promises find(...) answers 'this repository's own pull requests of that head and base'. find asks gh pr list --head <branch> --base <base>, which also lists pull requests from forks whose branch has the same name, and no field that tells them apart (isCrossRepository, headRepositoryOwner) is asked or checked. A fork's open pull request carrying the trailer line would be adopted and merged; one without it is P14 and blocks the story.",
+    "proposed_resolution": "Add isCrossRepository (or headRepositoryOwner) to PULL_FIELDS and keep only same-repository pulls in find; the double models a cross-repository pull. Test th::find_own: a fork's pull of the same branch name is not returned; break: no filter -> fails.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-16",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_team_core__delivery_pr.py (test_foreign_answer_is_p4b); next/tests/cross/test_verdicts_rest__delivery_pr.py",
+    "problem": "Both cross tests fail when the unit is stacked. (1) test_foreign_answer_is_p4b adds the remote 'two' and removes 'up' ('two remotes and no upstream', says the comment): one remote with the upstream unset is team-core's 'single', which is .ok (team-core plan 3: 'unset with one remote, single'), so assert not choice.ok fails; had it passed, the delivery would push to the real https://github.com/acme/other.git, which no insteadOf rewrites. (2) test_clean_rebase_merged_with_no_second_review appends to src/module.py on the target, a file the story changes, and pins nothing: run in a scratch copy with the unit's own stand-ins (remote_choice and red_by_patch), the delivery does not end merged (error '', the conflict path), so the rebase form is never reached. The unit's own tu::clean_rebase changes docs/target-note.md and pins conflicting. Both use delivery_fixtures.work, whose 600 s budget the builder found too short under load.",
+    "proposed_resolution": "(1) Keep both remotes (add 'two' without removing 'up', unset branch.develop.remote) so branch_remote answers ambiguous, and assert P4b's message. (2) Change another file on the target and pin conflicting with control.pin_next, as tu::clean_rebase does. Use delivery_pr_fixtures.work. Run each once with the stand-ins before stacking.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-17",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_ci_wait refusals, deliver's P12, deliver_stale_output); next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (merged_otherwise_refusal)",
+    "problem": "3.1 and 3.2 promise fields the answers lack. (1) 'refused: error; pr once known': P17a, P17b and P18 from the CI wait, and a P12 raised after the pull request is known (in the CI wait or under the lock), carry pr ''; P14, P15, P16, P19 and P20 set it. (2) review_stale 'with pr': deliver_stale_output answers pr '' even when the closure already holds delivery.pr from an earlier call. (3) P16 'names both heads': merged_otherwise_refusal is given first.merged, the merge commit, as the head it was 'merged at', not the pull request's head; the tests force merged == head, so they cannot tell.",
+    "proposed_resolution": "Set pr on every refusal once _opened has answered (one wrapper around _sequence's refusals) and from delivery.pr for review_stale; pass first.head to the P16 text. Tests: tf::ci_table's refusals and a HostError in the CI wait assert pr; tf::refusals_at_the_pull forces a head different from the merge commit and asserts both are named.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-18",
+    "origin": "widening delivery-pr, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_pr_flow.py (test_refusals, test_path_table); next/tests/unit/test_delivery_pr_cmd.py (test_launcher, test_limit)",
+    "problem": "Refusals and paths without a test through the delivery. (1) 1.4 row 8's 'gh missing or logged out' and 'a person needed' are not driven through the delivery in tf::refusals (th calls the module alone); row 11 has no pr-mode test, which is how WR-delivery-pr-1 went unseen. (2) 3.2's remedies are to run as tests: P17b's 'run the story again' is only matched as text (tf::ci_table), and tf::host_queues reseeds the double before running again. (3) tf::path_table covers the merged and refused paths, not pending, ci_failed, conflict, review_stale or the \"\" row (WR-delivery-pr-2's empty fields went unseen). (4) 5.1's cases a remote named team/up, a title with a newline and the limit passing in a host call are not tested (tc::limit checks the spec's number). (5) tc::launcher does not check 1.4 row 1's 'merged at the head, worktree gone'. (6) Section 7's 'each refused test first runs the same project to merged with the reason absent' holds for tf::refusals' first case only. (7) tu::kept_table lacks three of section 7's D8 cases: two commits kept, one commit whose patch changes, and a frozen file changed on the target (5.1: 'a frozen file absent at H''); the pair-by-pair patch-id comparison and the frozen-file comparison of _rebase_kept, both guards of the reset that follows, fail no test when removed (each break applied in a clone of the mark: tu::kept_table and tu::clean_rebase, 2 passed).",
+    "proposed_resolution": "Add the cases to tf::refusals through deliver.work (an empty PATH directory for missing; control.fail exit 4 for login; protected_paths matching the story's files for needs_person), run each remedy, extend tf::path_table to every row of 3.1, add the three 5.1 cases, assert the merge at the head and the worktree's removal in tc::launcher, and add the three D8 cases to tu::kept_table with the breaks 'skip the patch-id comparison' and 'skip the frozen-file comparison'.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-delivery-pr-19",
+    "origin": "widening delivery-pr, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (open_pull, close, checks)",
+    "problem": "D2: 'Only the exit statuses 4 and 127 decide anything; otherwise the state is read again.' open_pull raises HostError failed on any non-zero exit of pr create instead of reading the state again with find (a lost answer, or 'a pull request for branch ... already exists', is a P12 refusal until the next call); close raises likewise instead of reading the pull request back; checks refuses every non-zero exit (gh documents an additional exit status for pending checks, which probe P-GH should settle).",
+    "proposed_resolution": "After a create or a close that did not exit 0 (and was not 4 or 127), read the state again (find, read) and answer from it; for checks, parse the JSON on a non-zero exit when it is present. Test th::create_lost_answer: the double fails the create with exit 1 after recording the pull -> adopted.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-20",
+    "origin": "widening delivery-pr, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (_SERVES, serves)",
+    "problem": "Open list for G4a, surface 5.4 (1), the remote's address (closed): texts outside the grammar that serves accepts. (1) 'https://github.com/acmé/tally' -> Repo(owner='acmé'); 'git@github.com:acme/tälly.git' -> name 'tälly': owner and name use \\w, Unicode word characters, not [A-Za-z0-9._-]. (2) 'git@github.com:acme/tally/' and 'ssh://git@github.com/acme/tally/' are served: the grammar gives the trailing slash to the https form only. (3) '  https://github.com/acme/tally' is served: the text is stripped. 'https://evilgithub.com/acme/tally' is None. Each accepted text names a repository gh then refuses, or the same one; nothing else runs.",
+    "proposed_resolution": "Owner and name [A-Za-z0-9._-] with re.ASCII, '/?' on the https form only, no strip; the differential test of WR-delivery-pr-10 (1) covers the class.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-21",
+    "origin": "widening delivery-pr, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_local.py; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_events_and_flush); next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_deliver.py (_limit_seconds); rewrite/plans/widen/wave-2/ORDER.md (section 1, the story-path table)",
+    "problem": "Changes beyond the unit's lines and the plan's scope. (1) next/tests/unit/test_delivery_local.py is changed (the two _events_and_flush wrappers take url=) and is outside the unit's lines of wave-2/paths.txt; the builder reported it. (2) deliver.py::_events_and_flush's condition 'if session and not ...' became 'if not ...' with the session 'terminal' (E2RUN-5, handed on by launch note 1); the changed statement is not in ORDER.md's story-path table, which the file asks a reviewer to report. (3) _limit_seconds applies (gate_minutes + ci_wait_minutes) * 60 in local mode too, where 3.1 sets it for pr mode; a local delivery's limit grows by 30 minutes and its message still reads '(limits.gate_minutes)'.",
+    "proposed_resolution": "The orchestrating session adds a hunk line for test_delivery_local.py and a story-path row for _events_and_flush (held by test_delivery_local.py's event tests), or the unit reverts; _limit_seconds sets the sum only when delivery_mode is pr (None otherwise, today's limit).",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-22",
+    "origin": "widening delivery-pr, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/plugins/vsdd-factory/py/vsdd/delivery/remote.py; next/tests/unit/test_delivery_pr_*.py; next/tests/doubles/gh/gh_double.py",
+    "problem": "Code hygiene. (1) ruff's default rules report 10 findings in new files: pr.py's unused imports (locked twice, deliver_mod), and in the tests unused imports and f-strings without placeholders. (2) tu::conflict keeps debug prints ('DBG READ', 'DBG TREE'). (3) Dead code: _updated's FORM_ATTEMPTS loop returns on every path, so its 'moved 5 times' refusal is unreachable; remote.remote_head is unused and a second definition of pr.remote_head_of; '_ = gitrun' and '_ = runner, repo' placeholders. (4) One home: pr.py imports deliver's underscore names (_title, _story_patch_id, _conflict_files) and host.py local._log_lines beside the public wrappers the plan added; the trailer line is built in four places (checks.trailer_line, pr._trailer_ok, pr._waited_and_merged, pr.body). (5) Row 5's refusal in pr mode says 'is not built for local delivery'. (6) The double reads state.json without the lock while writers truncate and rewrite it, so a concurrent reader can see an empty state.",
+    "proposed_resolution": "Fix the ruff findings, drop the prints and the dead code, use public names or add them to the wrappers, build the trailer line through checks.trailer_line alone, give row 5 a mode-neutral text, and read the double's state under its lock.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-23",
+    "origin": "widening delivery-pr, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "Spec read-back. (1) 'What it refuses' lost its CI condition: the bullet 'in pr mode with delivery.ci = \"required\", CI is green' was replaced by the ci_required sentence, so the list of what must hold before a merge no longer names CI. (2) Sentences the code does not do: 'In pr mode the local target branch is never moved or read' (WR-delivery-pr-1); 'a kill after the create is repaired by the adoption, which writes the event only when the log holds none for the link' (WR-delivery-pr-5); 'Not kept, or the repair path: the target's head is merged into the story branch (the conflict answer names the files) ... and the repair step concludes the merge' and '--match-head-commit with the reviewed head' (WR-delivery-pr-6); 'a field or value outside the module's tables is unreadable' (WR-delivery-pr-11); 'record_base records the fetched target as the base before the reset, so the next call's lookups find the red record' (WR-delivery-pr-3).",
+    "proposed_resolution": "Restore the CI bullet beside the ci_required sentence; correct each sentence with its fix, or the code to the sentence.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  }
+]

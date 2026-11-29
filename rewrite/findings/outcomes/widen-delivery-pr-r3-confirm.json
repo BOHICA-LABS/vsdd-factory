@@ -1,0 +1,8 @@
+[
+  {
+    "id": "STACK-delivery-pr-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The cause is measured and the team-core half holds. The old test (HEAD eb15beec), run alone in a clone of refs/widen/delivery-pr/last, fails with 'the remote of develop cannot be read', from pr._branch_remote's ImportError branch: vsdd.state.remotes is not on this tree. The new test, run alone, gives 1 skipped with the team-core/P10 reason. With both stand-ins installed by a scratch -p plugin (fp.remote_choice, fp.red_by_patch) it gives 1 passed in 10.60 s. The verdicts-rest half does not work. _red_lookup_reads_patch_ids slices the source of gate_evidence.evidence from 'if gate == \"red\"' to the end of the function, so the slice also takes in the green/demo branch, which reads patch_id(tree, base, head) and record.get(\"patch_id\"). On this tree the probe answers True, while 'patch_id' in the red branch alone is False, so the module-level skip that names verdicts-rest/P9 never fires. With team-core's stand-in alone, which is the state of a trunk that has team-core but not verdicts-rest, the module is not skipped. Its one test then fails at line 109, `assert seen[\"found\"] is not None`, with {'found': None}: the trunk goes red as soon as team-core lands. When the slice was ended at the next 'if gate in (' in the clone, the team-core-only run gave 1 skipped with the verdicts-rest reason and the run with both stand-ins gave 1 passed.",
+    "where": "next/tests/cross/test_verdicts_rest__delivery_pr.py (_red_lookup_reads_patch_ids)"
+  }
+]

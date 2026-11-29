@@ -113,14 +113,20 @@ def test_refuses_detached_story_worktree(tmp_path):
     assert "detached head" in out["error"]
 
 
-def test_refuses_pr_mode_and_rebase_strategy(tmp_path):
+def test_refuses_pr_mode_and_rebase_strategy(tmp_path, monkeypatch):
     from tests.unit._repo import set_keys
 
+    # pr mode is built now: without a remote the real ``branch_remote``
+    # answers ``none`` and the row refuses with P4a (STACK-delivery-pr-2)
     ns = fx.deliverable(tmp_path)
     set_keys(ns.root, "delivery", mode="pr")
     out = _work(ns)
-    assert out["error"] == 'delivery.mode = "pr" is not built yet: only local delivery is'
+    assert out["error"] == (
+        'delivery.mode = "pr" needs a remote: add one, '
+        'or a person sets delivery.mode = "local"'
+    )
 
+    # local mode keeps the rebase refusal of the slice, word for word
     ns2 = fx.deliverable(tmp_path / "rebase", strategy="rebase")
     out = fx.work(ns2.root, run=ns2.run)
     assert out["error"] == (
@@ -381,10 +387,10 @@ def test_needs_person_three_kinds_refuse(tmp_path):
     assert "manifest.lock" in out["error"]
 
 
-def test_refusal_order_names_the_first(tmp_path):
+def test_refusal_order_names_the_first(tmp_path, monkeypatch):
     from tests.unit._repo import set_keys
 
-    # pr mode (row 4) and a dirty worktree (row 6): the mode is named
+    # pr mode (the remote row) and a dirty worktree (row 6): the remote is named
     ns = fx.deliverable(tmp_path)
     set_keys(ns.root, "delivery", mode="pr")
     (ns.tree / "junk.txt").write_text("dirty\n", encoding="utf-8")

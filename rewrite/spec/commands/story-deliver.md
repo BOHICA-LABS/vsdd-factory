@@ -50,11 +50,81 @@ The tool merges only when every one of these holds, and returns `refused` naming
 - the demo gate holds ([[command:gate-demo]]);
 - in `pr` mode with `delivery.ci = "required"`, CI is green. With `delivery.ci = "none"` (the repository has
   no CI, recorded by `vsdd init`) it does not wait for checks; only then does "no checks" count as a pass.
+  `none` stops counting once a chore story whose `impl_method` is `ci` is delivered
+  ([[command:gate-plan]] reads the same fact through `vsdd.delivery.checks.ci_required`);
 
 Verdict binding: "The verdict and the green evidence are bound to the head commit and to the `git patch-id`
 of the story's diff. After a clean rebase the patch id is unchanged, so both still hold and the tool runs
-the build command only. After a repair, or when a rebase changed the patch, the review loop runs once more
+the build command only; the base is then recorded anew and the red record is found by its patch id. After
+a repair, or when a rebase changed the patch, the review loop runs once more
 with a cap of 2 over only the new commits" ([[topic:verdicts]]).
+
+## Pull-request mode
+
+`pr` is the default `delivery.mode`; the machine has a remote where `vsdd init` set it. `pr` starts
+after the admission row and runs the built rows in the built order — the remote (P4), the host (P5),
+the strategy (P6), the worktree clean, the red record, the green record, the verdict match, the demo
+gate, needs-person — then the push, the pull request, the two forms, the CI wait and the merge. In
+`pr` mode the local target branch is never moved or read: the fetched head travels by commit id.
+
+The remote of the target branch is `vsdd.state.remotes.branch_remote` ([[command:sync]]'s read);
+`none` is refused with "add one, or a person sets `delivery.mode = "local"`" and any other answer
+that is not `.ok` carries its message. The host is reached through one module, `vsdd.delivery.host`,
+the only file that names the vendor's tool ([[topic:team-use]], "Delivery"): it answers which
+repository an address names (`https://[<user>[:<pw>]@]github.com/<owner>/<name>[.git][/]`,
+`git@github.com:...`, `ssh://git@...`; anything else is not served, and the address is named
+without credentials), and finds, reads, opens, merges and closes pull requests. Every function
+raises one `HostError` (`missing`, `login`, `failed`, `unreadable`, `timeout`) whose message names
+the fix; a field or value outside the module's tables is `unreadable`, so an unknown answer is
+never read as `pass`, `yes` or `merged`. What a rule guards is the module's `MERGE_ARGV`
+([[rule:merge-guard]]).
+
+The story branch is pushed to the remote of its target, never to an upstream ref (T-REMOTE), by one
+table: with the remote's head equal to the local one, no push; with the pushed head empty or an
+ancestor, a plain push (`-u` while the branch has no upstream); after the tool's own rebase — the
+rebased head, or a repair commit descended from it —
+`--force-with-lease=refs/heads/<branch>:<pushed>` (T-NEVER); otherwise the branch was rewritten
+outside the tool and is refused: put the pushed commits back. A push that did not report success is
+judged by a fetch into the remote-tracking ref and a comparison of commits, never by its exit
+status: the pushed commit contained in the fetched head is accepted; the fetched head equal to the
+recorded pushed head is `not_taken`; commits that arrived are named and refused (bringing them in is
+not built yet); a failing fetch is `unknown`. Exit 0 is accepted. The pushed head is recorded in the
+closure's `delivery.pushed` (T-BRANCH reads it; a push of the state branch is T-PUSH's own row).
+
+Of the pull requests of that head and base: an open one with the trailer line
+`Factory-Story: <id>` is adopted, without it the refusal names the line and its remedy; one merged
+at the pushed head is adopted whole; merged at another head, or closed at this one, is refused
+(adoption beyond the pushed head is not built yet); else one is opened with a body of the story's
+title, criteria and trailer. `pr.created` is written once for the link; a kill after the create is
+repaired by the adoption, which writes the event only when the log holds none for the link.
+
+"Bring the story branch up to date" is one function with two forms, reached only when the pull
+request conflicts. The rebase form is tried when the closure holds no `hand_commits`, the story's
+own commits contain no merge commit, and the branch head is the pushed head: the commits are
+replayed onto the fetched target in a detached worktree, and kept only when the replay exits 0, the
+commit counts match pair by pair in `git patch-id`, and every frozen file of the red record is the
+same blob. Kept: `delivery.rebased` records `{from, to, base, onto, built}`, `built` saying
+whether the build has passed; then the reset, and
+`record_base` records the fetched target as the base — D8's order; the next call finishes a kill at
+either write before its rows read the base (5.2 of the unit's plan), and its lookups then find the
+red record by its patch id, so nothing is written again; the build command runs at the head the
+push would take — the rebased head, or a repair commit upon it — before any push, in this call or,
+when a kill or a repair commit left it owed, in the next one (its failure is
+`ci_failed` at that head, and the remote's story branch keeps the pushed head until the build has
+passed); the push carries the lease. Not kept, or the repair path: the target's head is merged into the story
+branch (the conflict answer names the files), the branch is pushed, and the repair step concludes
+the merge. One behind, or blocked by a repository rule, is the repository's own affair
+(T-DELIVERY, `unmeasured`): the host's refusal is quoted.
+
+`delivery.ci = "required"` waits for the checks, polled every 15 s until `ci_wait_minutes`. A
+`fail` or `cancel` bucket answers `ci_failed` with `<check>: <link>`; the deadline with no check,
+a pending one, or an unknown mergeability is refused ("run the story again"); with `delivery.ci =
+"none"` nothing is asked (see "What it refuses"). The merge holds the delivery lock from the last read of the
+pull request to the merged record, not across the CI wait; it passes `--match-head-commit` with the
+reviewed head and the story trailer, then the target is fetched and the merge recorded with
+`delivery.pr`. A delivery writes its events whoever calls it: with no session in the environment
+(a person at a terminal) the line carries the fixed name of a terminal call
+([[topic:event-log]]).
 
 ## Local mode
 

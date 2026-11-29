@@ -1,0 +1,99 @@
+[
+  {
+    "id": "WB-delivery-pr-1",
+    "origin": "widening delivery-pr, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/delivery-pr.md (3.3, the push table) and next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated)",
+    "problem": "REWRITTEN in the fix round 2 (WR-delivery-pr-C1-5; the fix of WR-delivery-pr-3 restored D8's order). The plan's order of the kept rebase - rebased, reset --hard H', record_base(N) - stands as built. A kill at the reset or at the record is answered by the resumption before admission (5.2): the next call completes record_base(onto) before the rows read the base, so the red row's lookup by patch id reaches the record. The build the rebase owes rides with the closure (rebased.built, WR-delivery-pr-C1-2) and is run by the resumption too, before anything merges.",
+    "proposed_resolution": "No change to the plan or the spec: D8's order holds, and the resumption before admission is the answer to a kill at either write (with WR-delivery-pr-C1-2 for the build it skips).",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-delivery-pr-2",
+    "origin": "widening delivery-pr, builder",
+    "severity": "minor",
+    "where": "next/tests/doubles/gh/gh_double.py (the merge handler, the pull form)",
+    "problem": "A test double that pins a pull request's head at create time cannot serve the resumption cases, where the story branch moves after the pull request exists: a real host follows the branch, so --match-head-commit is judged against the branch's live head. The double now answers the branch's live head and re-computes mergeable unless a test pins the value (control.force with mergeable, control.pin_next for the next create). Recorded so the doctor hunk and the wave-4 team-harness double inherit the behaviour.",
+    "proposed_resolution": "Keep the live head as the double's default. The pinning escape hatch covers the set-in-advance cases.",
+    "packages": [
+      "G4a",
+      "T1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-delivery-pr-3",
+    "origin": "widening delivery-pr, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_opened, P16) and rewrite/spec/commands/story-deliver.md (Pull-request mode)",
+    "problem": "Adopting a pull request merged at another head (P16) is refused as the plan orders, but the squash merge the double performs (as a real squash merge does) makes the merged commit differ from the pushed head, so an adoption that later arrives must match by pull-request head and patch id, not by the merged commit id. The adoption built here matches the pull request's head against the reviewed head; T-DELIVERY's merged_by law is the place that finally settles what a host-merged pull request may adopt.",
+    "proposed_resolution": "For M4 (team-delivery): when adoption widens past the pushed head, match by the pull request's head reference and the patch id the verdict covers, never by the merge commit's id.",
+    "packages": [
+      "M4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-delivery-pr-4",
+    "origin": "widening delivery-pr, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end (line 389)",
+    "problem": "In the full-suite run the test failed once under a load average near 300 (elapsed 1.76 s against a 1.5 s bound) and passed at once when run alone: the wall-clock window around the held flush lock is a load race, like the two the base records for test_jobs and test_unit_outcome.",
+    "proposed_resolution": "The owner widens the wall-clock bound (or retries the observation once) so a loaded machine does not fail it; hook-core owns hooks/liveness.py in this wave, the test itself is the base slices.",
+    "packages": [
+      "hook-core"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "G3-1",
+    "origin": "widening delivery-pr, plan section 6 (written by the unit, unfiled until the fix round)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (review_state_pr) and the survey's reviewed rung",
+    "problem": "After a kept rebase that did not end merged, covering and the survey's reviewed rung do not hold and the story is reviewed once more: a verdict covering delivery.rebased.from should cover .to.",
+    "proposed_resolution": "close-out (G3) takes it after the first real run: where review_state_pr rescues the verdict about rebased.from, the survey's reviewed rung reads the same rescue.",
+    "packages": [
+      "G3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "CO-1",
+    "origin": "widening delivery-pr, plan section 6 (written by the unit, unfiled until the fix round)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run) and next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_built_rows)",
+    "problem": "The row order exists twice, in _after_run (local mode) and pr.deliver; tf::row_tie drives both through one table of failing preconditions and compares the row named, but the texts themselves stay two bodies that a later change can part.",
+    "proposed_resolution": "The fold of the two row sequences into one list of row functions is close-out's, after the first real run.",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "E1-1",
+    "origin": "widening delivery-pr, plan section 6 (written by the unit, unfiled until the fix round)",
+    "severity": "minor",
+    "where": "the packaging spec files (rewrite/spec/packaging/*)",
+    "problem": "Three packaging files name tests/e2e/fakebin/gh, the slice's scratch double, as the place a host double lives; the shipped double is next/tests/doubles/gh.",
+    "proposed_resolution": "The packaging pass renames the doubled tool's home in the three files (and the fixture move rides with it).",
+    "packages": [
+      "E1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "H5-1",
+    "origin": "widening delivery-pr, plan section 6 (written by the unit, unfiled until the fix round)",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md",
+    "problem": "merge-guard.md names the vendor's tool in its text, although the rule reads host.MERGE_ARGV and D33-18 lets no rule spell a host.",
+    "proposed_resolution": "rules-bash rewords the rule's text to the module's MERGE_ARGV when it builds the rule.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  }
+]

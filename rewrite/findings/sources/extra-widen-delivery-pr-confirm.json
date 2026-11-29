@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-delivery-pr-C1-1",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver, the loop over _MOVED)",
+    "problem": "Caused by the fix of WR-delivery-pr-6. After one move of the story branch during the CI wait, the head test under the lock answers 'story/<id> moved twice during delivery'. The rows are re-run on the unchanged spec, so they cannot see the move, and the second _sequence waits for CI again. S4 D4 re-runs from row 3 with the new head and refuses only on a second move. Probe through deliver.work (one commit during the wait): refused 'story/S-9.01 moved twice during delivery', 3 check polls, 1 move. A message that misleads, and a second CI wait that can exceed the job's limit; no uncovered head is merged.",
+    "proposed_resolution": "On the first _MOVED, pr.deliver returns the local mode's retry sentinel (deliver._AGAIN), so deliver.work runs again from row 1 with retrying=True and admission reads the new head; story_moved is refused only on the retry. Test tf::head_moved_during_wait: one commit during the wait is answered from the rows at the new head (no green evidence, or review_stale) after one CI wait. Break: re-running _built_rows on the old spec.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C1-2",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_finish_rebase_record, resume_kept_rebase, _updated)",
+    "problem": "Not caused by the fix; met in the resumption the fix of WR-delivery-pr-3 moved before admission. When a kill falls at 'reset' or 'based' of a kept rebase, the next call records the base and goes on to the push and the merge without D8's commands.build, so a rebased head whose build fails is merged. Probe in a clone (commands.build = 'exit 3', a clean replay, conflicting pinned): no kill gives ci_failed 'the build failed'; a kill at reset gives merged; a kill at based gives merged. This fails 5.2's row for the reset ('record_base(onto), then on') and D8 ('a failure is ci_failed'), and the spec's Pull-request mode paragraph says the build runs. On the path of ordinary use (a row of 5.2).",
+    "proposed_resolution": "Write the owed build into the closure with the rebase (for example rebased.built = false, set true once the build passes). In pr._finish_rebase_record or pr._updated, run _run_build in the story worktree before the push whenever rebased.to is the head and the build is still owed, and answer ci_failed on its failure. Test: tu::kill_points with commands.build = 'exit 3'; every kill point ends ci_failed. Break: dropping the owed build.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C1-3",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_finish_rebase_record)",
+    "problem": "Caused by the fix of WR-delivery-pr-3. The branch for rebased.from == head and base == onto (a 'missed reset', completed under 5.3's proofs) cannot be reached in D8's order, where record_base follows the reset, and no test reaches it. With the branch replaced by 'if False:' in a clone, test_delivery_pr_update.py and tf::test_kill_points pass (15 passed). The branch holds a broad except Exception around _config_of and calls the destructive reset.",
+    "proposed_resolution": "Remove the branch and its handler (a branch no test reaches is tested or removed). Otherwise, write a test that brings that state about and show the break failing.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C1-4",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated, the merge form's conflict answer)",
+    "problem": "Caused by the fixes of WR-delivery-pr-1 and WR-delivery-pr-6. After a clean merge-in, the conflict answer lists no files. _conflict_answer takes merge_base_of_commits(root, fetched, moved), where moved is the committed merge, so the merge base is N itself and the target's range is empty. Probe through deliver.work (the target's commit on docs/target-note.md, hand_commits set, conflicting pinned): conflict, changed_files [], detail 'the integration branch's head was merged in and committed; the story's files in the merge: ' with the list empty. Local mode lists the target's files. The detail's wording is local mode's ('integration branch').",
+    "proposed_resolution": "Take the merge base of N with the head before the merge-in (spec head, or the tip read before local.merge_in), and give pr mode its own text for a clean merge-in. Test tu::clean_merge_in (WR-delivery-pr-6) asserts the target's file in changed_files. Break: the merge base taken against the merge commit.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C1-5",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-delivery-pr.json (WB-delivery-pr-1)",
+    "problem": "Caused by the fix of WR-delivery-pr-3. WB-delivery-pr-1 still says 'record_base(N) before the reset, as built' and proposes to keep that order. The fix restored D8's order (rebased, reset, record_base) and finishes a kill at either write before admission, so the source now contradicts the code and the spec.",
+    "proposed_resolution": "Withdraw WB-delivery-pr-1, or rewrite it to record that D8's order stands, with the resumption before admission as the answer to the kill (and WR-delivery-pr-C1-2 for the build it skips).",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C1-6",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (strategy); next/tests/unit/test_delivery_checks.py (test_refuses_pr_mode_and_rebase_strategy)",
+    "problem": "Caused by the fix of WR-delivery-pr-22 (row 5 made mode-neutral). The text of checks.strategy is a statement of local mode's story-path code, and it changed from 'is not built for local delivery: use ...' to 'is not built: use ...'. test_delivery_checks.py's rebase expectation was edited to match, beyond the sanctioned hunk, which covers the P4a expectations. The statement is not in wave-2/ORDER.md section 1's table, and the fix's account does not name it as a changed statement.",
+    "proposed_resolution": "Keep local mode's statement and its test unchanged, and give pr mode its own row-5 text through a new function in checks.py that pr.deliver calls. Otherwise, the orchestrating session lists the statement in ORDER.md section 1 with test_delivery_checks.py as its holder.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  }
+]

@@ -935,11 +935,11 @@ def test_kill_between_record_and_event_still_emits(tmp_path, monkeypatch):
     real = deliver._events_and_flush
     fired = {"n": 0}
 
-    def die_before_the_event(ctx, root, story, branch, new):
+    def die_before_the_event(ctx, root, story, branch, new, url=""):
         if fired["n"] == 0:
             fired["n"] += 1
             raise RuntimeError("killed before the event")
-        return real(ctx, root, story, branch, new)
+        return real(ctx, root, story, branch, new, url=url)
 
     monkeypatch.setattr(deliver, "_events_and_flush", die_before_the_event)
     with pytest.raises(RuntimeError):
@@ -969,11 +969,11 @@ def test_two_kills_still_emit_the_branch(tmp_path, monkeypatch):
     real_cleanup = deliver._cleanup
     stage = {"n": 0}
 
-    def die_first_event(ctx, root, story, branch, new):
+    def die_first_event(ctx, root, story, branch, new, url=""):
         if stage["n"] == 0:
             stage["n"] += 1
             raise RuntimeError("killed before the event")
-        return real_events(ctx, root, story, branch, new)
+        return real_events(ctx, root, story, branch, new, url=url)
 
     def die_first_cleanup(ctx, root, story, head):
         if stage["n"] == 1:

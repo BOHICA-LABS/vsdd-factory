@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-delivery-pr-C2-1",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_push_row); rewrite/plans/widen/wave-2/delivery-pr.md 3.3 (the push table's third row)",
+    "problem": "Not caused by this round's fix; met while checking WR-delivery-pr-C1-2. After a kept rebase whose build fails (ci_failed; the remote's story branch and delivery.pushed at P, the story worktree at H'), a repair commit on H' makes the next delivery refuse P13d, with a remedy that would undo the tool's own rebase. The push table's third row (3.3, pr._push_row) takes the lease only when delivery.rebased is {from: P, to: L}; with L a descendant of rebased.to it falls to the fourth row, 'rewritten outside the tool'. Probe through deliver.work in a clone of the mark (commands.build = 'exit 3', a clean replay, conflicting pinned): ci_failed 'the build failed'; then commands.build = 'true', a commit of src/fix.py on H', the evidence refreshed at the new head (fx.refresh): refused 'story/S-9.01 at 71c33bf15d14 lacks the pushed head 0939092c465c: put the pushed commits back', with delivery.rebased {from 0939092c465c, to 91f3b7aa5983, built false} and delivery.pushed 0939092c465c. D8's review_state_pr already lets rebased.to stand for the head or its descendant; the push table does not. On the path of ordinary use: 1.4's row 7 (the target moved, the replay is clean) followed by row 3's repair loop (a check, here D8's build, fails and the implementer repairs).",
+    "proposed_resolution": "Extend 3.3's third row and pr._push_row: L lacks P, rebased.from == P and rebased.to is L or an ancestor of L: --force-with-lease=refs/heads/<b>:<P>. Test in test_delivery_pr_update.py (tu::repair_after_rebase_build): a kept rebase whose build fails answers ci_failed with the remote at P; then a passing build, a repair commit on H' and the evidence refreshed: merged, the lease naming P, one merge commit, delivery.pushed = L. Break: the third row requiring rebased.to == L exactly (P13d). The plan's 3.3 table and story-deliver.md's push sentence ('after the tool's own rebase') say the descendant case.",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C2-2",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver)",
+    "problem": "Caused by the fix of WR-delivery-pr-C1-1. pr.deliver returns deliver_mod._AGAIN, an underscore name of another module (REVIEW-CHECKLIST step 10, [K8]); the plan gives pr.py public names of deliver's internals for this reason (record, stale_output, merged_answer). grep: pr.py:96 'return deliver_mod._AGAIN' is the only such reference.",
+    "proposed_resolution": "Add a public name beside deliver._AGAIN in deliver.py (an added line, e.g. AGAIN = _AGAIN, the sentinel work() compares) and return it from pr.deliver. Test: a test in test_delivery_pr_flow.py that parses pr.py with ast and finds no attribute of the deliver module whose name starts with '_'; break: the _AGAIN reference put back.",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-pr-C2-3",
+    "origin": "widening delivery-pr, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (test_ci_required_counts_closed_cycles)",
+    "problem": "Caused by the fix of WR-delivery-pr-7. The default ruff rule set over the unit's files (uv run --no-sync ruff check --no-cache, REVIEW-CHECKLIST step 3; wave-2/ORDER.md 7, rule 4) reports F841 at tests/unit/test_delivery_pr_findings.py:211: 'record = closure_find(world.root, \"story\", story)' is assigned and never used since the fix moves the closure file instead of writing the record. The file is new, so the finding counts.",
+    "proposed_resolution": "Drop the assignment and the closure_find import it alone uses. Test: the ruff line of REVIEW-CHECKLIST step 3 over the unit's files reports nothing new against the base; break: the assignment put back (F841).",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  }
+]

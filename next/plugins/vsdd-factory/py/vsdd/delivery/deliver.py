@@ -49,6 +49,11 @@ TARGET_ATTEMPTS = 5
 #: the merge, so the checks run again from row 3 — once.
 _AGAIN = object()
 
+#: The public name of :data:`_AGAIN` (UNIT-TEMPLATE [K8]): the sentinel
+#: crosses module bounds — ``pr.deliver`` returns it — and a module's
+#: underscore names do not.
+AGAIN = _AGAIN
+
 
 def work(ctx) -> dict:
     """The whole delivery of ``ctx.args["story"]`` in local mode."""
@@ -58,6 +63,11 @@ def work(ctx) -> dict:
         result = _guarded(ctx, story, retrying=True)
     result = {**EMPTY, **result}
     result["run"] = str(ctx.args.get("run", ""))
+    if not result.get("pr"):
+        # 3.1 (r3-C1-2): answers given before ``pr`` mode runs — rows 2 and
+        # 3, a WorktreeError — carry the link once the closure knows it.
+        # Local mode writes none, so its answers are unchanged.
+        result["pr"] = str(_closure_delivery(ctx.root, story).get("pr", "") or "")
     _checked(ctx, result)
     return result
 
@@ -122,7 +132,8 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
         intent = local.read_intent(root, story)
         branch = str((intent or {}).get("branch", "")) or str(delivery.get("branch", ""))
         return _cleaned(ctx, root, story, str(delivery.get("merged_sha", "")),
-                        str(delivery.get("head", "")), branch=branch)
+                        str(delivery.get("head", "")), branch=branch,
+                        url=str(delivery.get("pr", "")))
 
     from ..config import load
 
@@ -135,9 +146,21 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
             return adopted
         local.drop_intent(root, story)
 
+    if checks.delivery_mode(config) == "pr":
+        # 5.2's resumption runs before anything reads the base: a kill inside
+        # a kept rebase is finished before admission's descent test and the
+        # rows read it (delivery-pr 5.2).
+        from . import pr as _pr
+
+        _pr.resume_kept_rebase(root, story)
+
     spec, admission_refusal = checks.admission(root, run, story)      # row 3
     if admission_refusal is not None:
         return _remembered(root, story, run, admission_refusal, log=ctx.log)
+    if checks.delivery_mode(config) == "pr":                          # row 4's pr side
+        from . import pr
+
+        return pr.deliver(ctx, root, story, run, spec, config, retrying=retrying)
     refusal = checks.mode(config)                                     # row 4
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
@@ -322,22 +345,24 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
 
 
 def _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
-                   *, moved_point: bool) -> dict:
+                   *, moved_point: bool, pr: str = "", patch_id: str = "") -> dict:
     """The target holds the merge commit: record it, then the event, the
     flush and the cleanup. A record that fails keeps the intent and answers
     refused with its cause (S4R-delivery-2); the next call adopts the intent
-    and finishes. No cleanup happens before the record stands."""
+    and finishes. No cleanup happens before the record stands. ``pr`` is the
+    pull request's link; ``patch_id``, a precomputed one."""
     if moved_point:
         local._point("moved")
-    patch_id = _story_patch_id(tree, base, head_now)
-    cause = _remember_merged(root, story, run, cycle, new, head_now, patch_id, log=ctx.log)
+    mark = patch_id or _story_patch_id(tree, base, head_now)
+    cause = _remember_merged(root, story, run, cycle, new, head_now, mark, log=ctx.log,
+                             pr=pr)
     if cause:
         return _remembered(
             root, story, run,
             checks.record_failure_refusal(new, target_branch, cause),
             log=ctx.log,
         )
-    _events_and_flush(ctx, root, story, target_branch, new)
+    _events_and_flush(ctx, root, story, target_branch, new, url=pr)
     # The intent outlives the event: a kill before the event leaves it for
     # the resumption's own event, which then carries the branch (S4R-delivery-15a).
     local.drop_intent(root, story)
@@ -345,7 +370,7 @@ def _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new,
     note = _cleanup(ctx, root, story, head_now)
     _refresh_detail(root, story, note, log=ctx.log)
     return {"ok": True, "state": checks.MERGED, "merged_sha": new,
-            "reviewed_sha": head_now, "detail": note}
+            "reviewed_sha": head_now, "detail": note, "pr": pr}
 
 
 def _merge_refusal(ctx, line: str, integration) -> dict:
@@ -389,10 +414,12 @@ def _remembered(root, story, run, result: dict, log=None) -> dict:
     return result
 
 
-def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None) -> str:
+def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None,
+                     pr: str = "") -> str:
     """The merged record (3.4). Returns ``''`` when written, else the cause
     (S4R-delivery-2): the caller keeps the intent, does no cleanup and
-    answers refused, so the next call adopts the intent."""
+    answers refused, so the next call adopts the intent. ``pr`` is the link
+    of the pull request the merge went through (plan delivery-pr.md 3.4)."""
     from ..state.cycles import closure_update
     from ..state.store import now as now_stamp
 
@@ -404,7 +431,7 @@ def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None) -> 
         delivery["run"] = run
         delivery["at"] = now_stamp()
         delivery["merged_sha"] = new
-        delivery["pr"] = ""
+        delivery["pr"] = pr
         delivery["head"] = head
         delivery["patch_id"] = patch_id
 
@@ -523,16 +550,19 @@ def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title
     }
 
 
-def _conflict_files(root, spec, reviewed: str, old: str) -> list[str]:
+def _conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "") -> list[str]:
     """The files of the conflict (D10): the story's change joined with what
     the target brings in — G3's ``changed_files`` for both ranges, against
-    ``old``, the head the integration worktree was reset to."""
+    ``old``, the head the integration worktree was reset to. ``merge_base``
+    is the commit the ranges start from; ``pr`` mode passes the one it took
+    by commit id, local mode reads the target's branch (S4 D10)."""
     from ..state.verdicts import changed_files as changed_between
 
     files: list[str] = []
     if reviewed:
         files.extend(changed_between(root, reviewed, spec["head"]) or [])
-    merge_base = checks.merge_base_of(root, spec["target"], spec["head"])
+    if not merge_base:
+        merge_base = checks.merge_base_of(root, spec["target"], spec["head"])
     if merge_base and old:
         files.extend(changed_between(root, merge_base, old) or [])
     seen: set[str] = set()
@@ -582,7 +612,7 @@ def _adopt(ctx, root, story, run, intent: dict) -> dict | None:
             "reviewed_sha": head, "detail": note}
 
 
-def _cleaned(ctx, root, story, new, head, branch: str = "") -> dict:
+def _cleaned(ctx, root, story, new, head, branch: str = "", url: str = "") -> dict:
     """The resumption answer: the record stands, the cleanup and the event
     finish here. A kill between the merged record and the event lost
     ``pr.merged`` for good; the event log is consulted and the event emitted
@@ -590,10 +620,10 @@ def _cleaned(ctx, root, story, new, head, branch: str = "") -> dict:
     event may still need, is dropped only after the event (S4R-delivery-C1-2)."""
     note = _cleanup(ctx, root, story, head)
     _refresh_detail(root, story, note, log=ctx.log)
-    _events_and_flush(ctx, root, story, branch, new)
+    _events_and_flush(ctx, root, story, branch, new, url=url)
     local.drop_intent(root, story)
     return {"ok": True, "state": checks.MERGED, "merged_sha": new,
-            "reviewed_sha": head, "detail": note}
+            "reviewed_sha": head, "detail": note, "pr": url}
 
 
 def _cleanup(ctx, root, story, head: str) -> str:
@@ -623,18 +653,21 @@ def _cleanup(ctx, root, story, head: str) -> str:
     return "; ".join(notes)
 
 
-def _events_and_flush(ctx, root, story, branch, new) -> None:
+def _events_and_flush(ctx, root, story, branch, new, url: str = "") -> None:
     """The event (D14) and one flush after the merge is recorded (D13). The
     event is emitted once for a delivered commit: a kill between the merged
     record and the event is repaired by the resumption, which finds no
-    ``pr.merged`` for the commit and emits it (S4R-delivery-15a)."""
+    ``pr.merged`` for the commit and emits it (S4R-delivery-15a). A delivery
+    writes its event whoever calls it (E2RUN-5): without a session — a
+    person at a terminal — the line carries the fixed name of a terminal
+    call, as ``vsdd state decide`` writes its own."""
     session = str(ctx.args.get("session", "") or "")
-    if session and not _merged_event_fired(root, story, new):
+    if not _merged_event_fired(root, story, new):
         try:
             from ..events import EventError, EventLog, events_dir_for
 
-            EventLog(events_dir_for(root), session).log(
-                "pr.merged", head=new, branch=branch, story=story, url=""
+            EventLog(events_dir_for(root), session or "terminal").log(
+                "pr.merged", head=new, branch=branch, story=story, url=url
             )
         except (EventError, OSError):
             pass  # an event failure never fails the delivery
@@ -766,3 +799,51 @@ def _now() -> str:
     from ..state.store import now as now_stamp
 
     return now_stamp()
+
+
+# ------------------------------------------------- the wrappers of pr mode ---
+# The public faces the ``pr`` sequence calls (plan delivery-pr.md 2): the
+# record, the ``review_stale`` output and the merged answer are this module's
+# to make, in both modes.
+
+
+def record(root, story, run, result: dict, log=None) -> dict:
+    """Record the outcome in the closure, as every outcome after row 2 (3.4)."""
+    return _remembered(root, story, run, result, log=log)
+
+
+def stale_output(root, story, reviewed, head, base, tree) -> dict:
+    """The ``review_stale`` output (3.1)."""
+    return _stale_output(root, story, reviewed, head, base, tree)
+
+
+def merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new, head_now,
+                  *, moved_point: bool, pr: str = "", patch_id: str = "") -> dict:
+    """The merged answer: the record, the event, the flush and the cleanup."""
+    return _merged_answer(ctx, root, story, run, cycle, tree, base, target_branch, new,
+                          head_now, moved_point=moved_point, pr=pr, patch_id=patch_id)
+
+
+def title(root, story: str) -> str:
+    """The story's title, as the merge subject names it."""
+    return _title(root, story)
+
+
+def conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "") -> list:
+    """The files of the conflict (D10), against ``old`` and ``merge_base``."""
+    return _conflict_files(root, spec, reviewed, old, merge_base=merge_base)
+
+
+def story_patch_id(tree, base: str, head: str) -> str:
+    """The patch id of the story's diff at ``head`` against ``base``."""
+    return _story_patch_id(tree, base, head)
+
+
+def merge_head_commit(tree) -> str:
+    """The commit a merge in progress brought in; empty when none is waiting."""
+    return _merge_head_commit(tree)
+
+
+def log_line(log, text: str) -> None:
+    """One diagnostic line on the job's log, whoever is reporting (5.1)."""
+    _log_line(log, text)

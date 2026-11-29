@@ -22,6 +22,7 @@ CHECKOUT_DIRTY = "checkout_dirty"
 REVIEW_STALE = "review_stale"
 CONFLICT = "conflict"
 MERGED = "merged"
+CI_FAILED = "ci_failed"
 
 
 def refused(error: str, needs_person: str = "") -> dict:
@@ -143,13 +144,27 @@ def mode(config) -> dict | None:
 
 
 def strategy(config) -> str | dict:
-    """Row 5: the merge strategy is ``squash`` or ``merge``."""
+    """Row 5 in local mode: the merge strategy is ``squash`` or ``merge``."""
     data = getattr(config, "data", config)
     delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
     strategy_now = str((delivery or {}).get("merge_strategy", "squash"))
     if strategy_now not in ("squash", "merge"):
         return refused(
             f'delivery.merge_strategy = "{strategy_now}" is not built for local '
+            'delivery: use "squash" or "merge"'
+        )
+    return strategy_now
+
+
+def pr_strategy(config) -> str | dict:
+    """Row 5 in ``pr`` mode, whose statement is its own (P6, plan
+    delivery-pr.md 2): the value named, with pr delivery's remedy."""
+    data = getattr(config, "data", config)
+    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
+    strategy_now = str((delivery or {}).get("merge_strategy", "squash"))
+    if strategy_now not in ("squash", "merge"):
+        return refused(
+            f'delivery.merge_strategy = "{strategy_now}" is not built for pr '
             'delivery: use "squash" or "merge"'
         )
     return strategy_now
@@ -335,3 +350,212 @@ def merge_base_of(root, target_branch: str, head: str) -> str:
         return gitrun.git(root, "merge-base", f"refs/heads/{target_branch}", head).strip()
     except gitrun.GitError:
         return ""
+
+
+def merge_base_of_commits(root, one: str, other: str) -> str:
+    """The merge-base of two commits, by id — no branch is read (D1: in ``pr``
+    mode the local target branch is never read); empty when git cannot say."""
+    from ..state import gitrun
+
+    try:
+        return gitrun.git(root, "merge-base", one, other).strip()
+    except gitrun.GitError:
+        return ""
+
+
+# ----------------------------------------------------- pull-request mode (3.2) ---
+
+#: The rows of ``pr`` mode, built here and nowhere else (AU-S2-01), in the
+#: order of plan delivery-pr.md 3.2.
+
+
+def delivery_mode(config) -> str:
+    """The configured ``delivery.mode`` (row 4's own read): ``pr`` by default."""
+    data = getattr(config, "data", config)
+    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
+    return str((delivery or {}).get("mode", "pr"))
+
+
+def configured_strategy(config) -> str:
+    """The configured ``delivery.merge_strategy``, read for P6."""
+    data = getattr(config, "data", config)
+    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
+    return str((delivery or {}).get("merge_strategy", "squash"))
+
+
+def pr_mode_no_remote_refusal() -> dict:
+    """P4a: ``branch_remote`` answers ``none``."""
+    return refused(
+        'delivery.mode = "pr" needs a remote: add one, '
+        'or a person sets delivery.mode = "local"'
+    )
+
+
+def host_unservable_refusal(remote_name: str, shown_address: str) -> dict:
+    """P5: the host module cannot serve the remote's address; the address is
+    named without credentials (D3, 5.4)."""
+    return refused(
+        f"the host module serves github.com only: the remote {remote_name} "
+        f"points at {shown_address}"
+    )
+
+
+def rebase_strategy_refusal() -> dict:
+    """P6."""
+    return refused(
+        'delivery.merge_strategy = "rebase" delivers commits without the trailer: '
+        'use "squash" or "merge"'
+    )
+
+
+def push_not_taken_refusal(branch: str, line: str) -> dict:
+    """P13a."""
+    return refused(f"the push of {branch} was not taken: {line}")
+
+
+def commits_arrived_refusal(branch: str, commits: list) -> dict:
+    """P13b; bringing the commits in is not built yet (1.3)."""
+    named = ", ".join(one[:12] for one in commits) or "an unknown commit"
+    return refused(
+        f"commits arrived on {branch} while the delivery ran: {named}: "
+        "bringing them in is not built yet"
+    )
+
+
+def push_unknown_refusal(branch: str, line: str) -> dict:
+    """P13c."""
+    return refused(f"whether the push of {branch} was taken is unknown: {line}")
+
+
+def rewritten_branch_refusal(branch: str, head: str, pushed: str) -> dict:
+    """P13d."""
+    return refused(
+        f"{branch} at {head[:12]} lacks the pushed head {pushed[:12]}: "
+        "put the pushed commits back"
+    )
+
+
+def trailer_refusal(url: str, story: str) -> dict:
+    """P14; the remedy runs as a test (``tf::trailer_remedy``)."""
+    return refused(
+        f'{url} lacks the line "{trailer_line(story)}": add it to the body, '
+        "or close the pull request"
+    )
+
+
+def trailer_line(story: str) -> str:
+    """The one trailer line a pull request of ``story`` carries (5.4 (2))."""
+    from .local import TRAILER
+
+    return f"{TRAILER}: {story}"
+
+
+def closed_unmerged_refusal(url: str, head: str) -> dict:
+    """P15."""
+    return refused(f"{url} was closed unmerged at {head[:12]}: reopen it")
+
+
+def merged_otherwise_refusal(url: str, merged: str, head: str) -> dict:
+    """P16; adopting it is not built yet (1.3)."""
+    return refused(
+        f"{url} was merged at {merged[:12]}, not at the pushed head {head[:12]}: "
+        "adopting it is not built yet"
+    )
+
+
+def ci_no_check_refusal(url: str, minutes: int) -> dict:
+    """P17a."""
+    return refused(f"CI on {url} has no check after {minutes} minutes: "
+                   'delivery.ci = "required" waits for one')
+
+
+def ci_pending_refusal(url: str, minutes: int) -> dict:
+    """P17b; its remedy runs as a test (``tf::refusals``)."""
+    return refused(f"CI on {url} still runs after {minutes} minutes: run the story again")
+
+
+def mergeable_unknown_refusal(url: str) -> dict:
+    """P18."""
+    return refused(f"the host has not said whether {url} can merge: run the story again")
+
+
+def host_merge_refused(url: str, line: str) -> dict:
+    """P19a: the host did not merge; its last line is quoted (5.4 (4))."""
+    return refused(f"the host did not merge {url}: {line}")
+
+
+def host_accepted_refusal(url: str) -> dict:
+    """P19b; its remedy runs as a test (``tf::refusals``)."""
+    return refused(f"the host accepted {url} and has not merged it: run the story again")
+
+
+def target_unfetched_refusal(url: str, merged: str, target: str, cause) -> dict:
+    """P20."""
+    detail = str(getattr(cause, "message", "") or cause)
+    return refused(
+        f"{url} is merged as {merged[:12]} but {target} could not be fetched: "
+        f"run the story again ({detail})"
+    )
+
+
+def review_state_pr(root, story: str, spec: dict) -> dict:
+    """Row 9 in ``pr`` mode (D8, VSA-01): where :func:`review_state` finds
+    nothing and the closure's ``rebased.to`` is the head or its ancestor, the
+    verdict about ``rebased.from`` stands for it."""
+    review = review_state(root, story, spec)
+    if review["kind"] != "none":
+        return review
+    from ..state.cycles import closure_find
+    from ..state.verdicts import covering
+    from ..state.worktrees import is_ancestor
+
+    closure = closure_find(root, "story", story) or {}
+    rebased = (closure.get("delivery") or {}).get("rebased") or {}
+    to = str(rebased.get("to", ""))
+    frm = str(rebased.get("from", ""))
+    head = str(spec["head"])
+    if not to or not frm or not (to == head or is_ancestor(root, to, head)):
+        return review
+    covered = covering(root, story, head=frm)
+    if covered is not None:
+        return {"kind": "covered", "sha": str(covered.get("head", "")),
+                "patch_id": str(covered.get("patch_id", ""))}
+    return review
+
+
+def ci_required(root, config) -> bool:
+    """D9 (P3REQ-03, P11): ``delivery.ci`` is ``required``, or a story closure
+    of any cycle holds ``delivery.merged_sha`` and its story is a ``chore``
+    with ``impl_method: ci``. A delivered story whose file cannot be read
+    counts as one. Every cycle counts — closed cycles and ``_standing`` too
+    (D9: a story closure of any cycle)."""
+    data = getattr(config, "data", config)
+    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
+    if str((delivery or {}).get("ci", "required")) == "required":
+        return True
+    from ..state.artifacts import ArtifactError, load_artifact
+    from ..state.cycles import closures_list, cycles_dir
+    from ..state.story_unit import story_kind
+
+    directory = cycles_dir(root)
+    if not directory.is_dir():
+        return False
+    for entry in sorted(directory.iterdir()):
+        if not entry.is_dir():
+            continue
+        for closure in closures_list(root, entry.name):
+            if closure.get("workflow") != "story":
+                continue
+            delivered = closure.get("delivery") or {}
+            if not delivered.get("merged_sha"):
+                continue
+            subject = str(closure.get("subject", ""))
+            try:
+                meta = load_artifact(root, subject).frontmatter
+            except ArtifactError:
+                return True  # an unreadable story file counts as one (D9)
+            if story_kind(root, subject) != "chore":
+                continue
+            if str(meta.get("impl_method", "") or "") == "ci":
+                return True
+    return False

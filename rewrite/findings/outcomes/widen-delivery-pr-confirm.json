@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-delivery-pr-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (pr._opened calls _created_event when it adopts an open pull request; local.point('open_pull') sits right after host.open_pull), but no test fails without it. tf::kill_points kills at open_pull and counts only pr.merged; tx::trailer_event_once kills at 'created', after the event was already written. Break in a clone of the mark (drop the adoption's _created_event): tf::test_kill_points and tx::test_trailer_event_once, 2 passed. Still to do: assert exactly one pr.created naming the link after a kill at open_pull, and show the break failing.",
+    "where": "next/tests/unit/test_delivery_pr_flow.py (test_kill_points); next/tests/unit/test_delivery_pr_findings.py (test_trailer_event_once)"
+  },
+  {
+    "id": "WR-delivery-pr-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) holds: dropping the head test under the lock fails tf::test_head_moved_during_wait. Part (1) has no test: the clean merge-in now answers conflict, but tu::clean_merge_in was not written. Break in a clone (pr._updated: 'if not in_progress: return None' after the forms' push): test_delivery_pr_update.py, test_delivery_pr_flow.py and test_delivery_pr_findings.py, 43 passed. Still to do: tu::clean_merge_in (the target's commit on another file, hand_commits set, conflicting pinned): conflict with reviewed_sha the verdict's head, pr the link, the target's file in changed_files, the state recorded; break: the clean merge-in going on to the wait.",
+    "where": "next/tests/unit/test_delivery_pr_update.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated)"
+  },
+  {
+    "id": "WR-delivery-pr-7",
+    "outcome": "not-fixed",
+    "what_was_done": "checks.ci_required now walks every directory under cycles_dir (the code is fixed), but tx::ci_required_counts_closed_cycles cannot fail on its break: it copies the delivered ci chore into C-2 and _standing and leaves the open cycle's closure in place, so a walk that skips closed cycles and _standing still answers true. Break in a clone (skip _standing and any cycle whose cycle.json has closed): tx::test_ci_required_counts_closed_cycles and tx::test_ci_required, 2 passed. The test's closed cycle.json also holds closed: true, which fails the cycle-record schema (cycles_open raises StoreCorrupt on it). Still to do: move the closure out of the open cycle into a valid closed cycle (closed a timestamp string), then into _standing alone, asserting true each time; show the break failing.",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (test_ci_required_counts_closed_cycles)"
+  },
+  {
+    "id": "WR-delivery-pr-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (3) hold: 'read the target's current head' fails tx::conflict_files_hold_the_read_target, and a bare --force-with-lease fails tu::lease. Part (2) is not fixed: tx::trailer_route_event_carries_the_branch never reaches D5's second route. Its trailer commit on the target carries only src/module.py, while the fixture's story also adds src/extra.py, so the squash is not empty and the ordinary route writes an intent that names the branch. Break in a clone (deliver._after_run without the delivery.branch fallback): 1 passed. Still to do: put the story's whole tree in the trailer commit, assert that no intent exists after the first call, and show the break failing.",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (test_trailer_route_event_carries_the_branch)"
+  },
+  {
+    "id": "WR-delivery-pr-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (3) hold: D33-18, D33-17, VSA-01 and P3REQ-03 are left-for-builder with the plan's texts, and G3-1, CO-1, E1-1 and H5-1 are in sources/extra-widen-delivery-pr.json. Part (2) is not fixed: E2RUN-5 is still outcome fixed, with 'Remainder for G1' only in its prose. Its packages are G1 and G4a, and rewrite/tools/findings.py counts only open, not-fixed and left-for-builder as active, so 'fixed' also closes G1's part (job.started and job.done for a call with no session). Still to do: record E2RUN-5 as left-for-builder: 'Built here: pr.merged for a call with no session (tx::no_session_writes_the_event); remainder for G1 (jobs-rest): job.started and job.done for a delivery with no session, under the fixed name terminal; test: story deliver with no caller marker and no session leaves both; break: the session requirement back in gates/jobs.py.'",
+    "where": "rewrite/findings/outcomes/widen-delivery-pr.json (E2RUN-5)"
+  },
+  {
+    "id": "WR-delivery-pr-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The tested parts hold: JobTimeout raises through host.job_run and pr._run_build; a failed pushed write is refused; a defective closure read reaches the '' row. Four broad handlers are still in the unit's new code, although the account says they were narrowed. (1) pr._run_build's except Exception answers any failure to start the build as ci_failed, with the false text 'the build was cut at the job's time limit'. (2) pr._delivery_update's except Exception turns a defect in the closure write into a refusal, and its pr writes ignore the answer. (3) pr._finish_rebase_record's except Exception around _config_of, in a branch no test reaches (WR-delivery-pr-C1-3). (4) host.job_run's except Exception maps any exception from ctx.run to HostError code 'timeout'. 5.1 says no broad except is added. Still to do: narrow each handler to OSError, StoreRefused or StoreBusy as its row needs, give each a truthful text, and test that a TypeError reaches the '' row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_run_build, _delivery_update, _finish_rebase_record); next/plugins/vsdd-factory/py/vsdd/delivery/host.py (job_run)"
+  },
+  {
+    "id": "WR-delivery-pr-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) is built as the finding proposed (another file, pin_next('conflicting'), fp.work). Part (1) is not fixed. deliverable_pr pushes develop with -u, so branch.develop.remote is up and branch.develop.merge is refs/heads/develop. With both remotes kept, team-core 3.3's branch_remote answers upstream (.ok), and 'assert not choice.ok' fails once the units are stacked. A probe in a clone, under the unit's own stand-in, which reads the same configuration, printed: holder 'up', merge 'refs/heads/develop', status upstream, ok True. All three tests also still call fx.work (the slice fixture's 600 s budget), not fp.work. Still to do: run git branch --unset-upstream develop after adding the remote two, assert not .ok and the P4b message, and use fp.work.",
+    "where": "next/tests/cross/test_team_core__delivery_pr.py (test_foreign_answer_is_p4b)"
+  },
+  {
+    "id": "WR-delivery-pr-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The tested parts hold: breaks fail tf::test_pending_remedy (P17b pr), tf::test_refusals_at_the_pull (P16 names the merge commit) and tf::test_path_shapes_on_every_path (review_stale pr). Some refusals after _opened still carry pr '': P13a, P13b and P13c of the forms' push (pr._update_push returns _push_answer's refusals, which are built without pr); P13c of the CI wait's fetch (pr._ci_wait); the lock refusal under D6 (pr._waited_and_merged, StoreBusy); story_moved (pr.deliver); and the closure-write refusals 'could not record the push' and 'could not record the rebase'. A probe through deliver.work, with the forms' push answering arrived, gave refused with pr ''. This is on the path of ordinary use (a promise of 3.1). Still to do: give _push_answer the link, set pr on every refusal after _opened, and assert it in tu::test_arrived_push_state_answers_p13b and tu::test_update_push_states.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_push_answer, _update_push, _ci_wait, _waited_and_merged, deliver)"
+  },
+  {
+    "id": "WR-delivery-pr-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (3) and (6) hold, and the frozen-file break fails tu::test_kept_pair_and_frozen. Not fixed: (2) tf::host_queues tests P19b's remedy only after control.seed has dropped the pull request and its queue, so 'run the story again' never meets the state the refusal left. (4) No title with a newline is tested. tf::test_title_and_upstream_shapes reads 5.1's 'a remote team/up' as an upstream on another ref (remote team, ref up) and asserts merged. 5.1 row 2 says that case is P4, and team-core 3.3 answers it other_ref (not .ok); the test passes only because the stand-in ignores branch.<b>.merge. (5) tc::launcher asserts neither the merge at the reviewed head, nor the worktree's removal, nor the trailer, though the account says it does; no pr-mode test checks the worktree's removal. (7) The patch-id proof has no test that fails: with the pair check broken so that it never refuses, tu::test_kept_pair_and_frozen and tu::test_kept_table pass (1 passed each). The 'one changed' assertion 'kept is None or kept[1] != one_changed' holds for every kept rebase, since H' always differs from P.",
+    "where": "next/tests/unit/test_delivery_pr_flow.py (test_host_queues, test_title_and_upstream_shapes); next/tests/unit/test_delivery_pr_cmd.py (test_launcher); next/tests/unit/test_delivery_pr_update.py (test_kept_pair_and_frozen)"
+  },
+  {
+    "id": "WR-delivery-pr-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Most parts hold: ruff is clean on the unit's files, the debug prints are gone, the double locks its reads, the public seams are used, and pr mode builds the trailer through checks.trailer_line. Not done, though the account says they are: the '_ = runner, repo' placeholder in pr._adopted; remote.remote_head, which nothing uses and which pr.remote_head_of defines a second time; and pr.ACCEPTED, an alias nothing uses.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_adopted, remote_head_of, ACCEPTED); next/plugins/vsdd-factory/py/vsdd/delivery/remote.py (remote_head)"
+  }
+]

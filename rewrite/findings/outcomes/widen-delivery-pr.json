@@ -1,0 +1,50 @@
+[
+  {
+    "id": "D33-18",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the one host module vsdd.delivery.host (serves/read/find/open_pull/close/checks/merge, HostError with the five codes, MERGE_ARGV, plain_run and job_run), P5 refusing an address the module cannot serve, and th::tool_named_once holding that no other plugin file spells the tool as a command (rules/merge_guard.py exempt by name). left-for-builder: 'Built here: the module, P5, MERGE_ARGV; remainder for H5, T1, M2, G7: their calls.'",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py; next/tests/unit/test_delivery_pr_host.py (th); next/tests/doubles/gh/gh (td)"
+  },
+  {
+    "id": "D33-17",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: refs written out on both sides (remote.push names refs/heads/<branch> on both ends), one function with the two forms of bringing the branch up to date (pr._updated), a rebase only from the pushed head, the lease with its value (--force-with-lease=refs/heads/<branch>:<pushed>, tu::lease with the tracking ref fetched), and a push judged by a fetch and a comparison of commits (remote._judged; tu::push_table with a lost answer F3); delivery.pushed recorded in the closure. left-for-builder: 'remainder for M4: its refusals, merged_by, landed, hand_commits, queued, T-BRANCH.'",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/tests/unit/test_delivery_pr_update.py (tu)"
+  },
+  {
+    "id": "VSA-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, parts 1 and 4: the base is recorded anew after a kept rebase in D8's order (the reset, then admission.record_base with the fetched target), and the unit's resumption (pr.resume_kept_rebase) finishes a kill at either write before the next call's rows read the base, under 5.3's proofs; the fixture tu::clean_rebase proves a kept rebase is merged with no second review and no red record written again. No kill leaves the base unreadable: the resumption records the base, or completes the missed reset, before admission and the rows. Part 2 (the lookup by patch id) is verdicts-rest's, stood in by the fixture red_by_patch in the tests; part 3's spec sentence is in commands/story-deliver.md (Pull-request mode); worktrees.md stays handed on. left-for-builder: 'Built here: 1, 4; remainder for G3: 2 (verdicts-rest) and G3-1 (close-out); S3: the sentence.'",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (resume_kept_rebase, _updated); next/tests/unit/test_delivery_pr_update.py (tu::clean_rebase, tu::kill_points); next/tests/unit/delivery_pr_fixtures.py (red_by_patch)"
+  },
+  {
+    "id": "P3REQ-03",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: checks.ci_required answers true when delivery.ci is required, or when a story closure of any cycle holds delivery.merged_sha and its story is a chore with impl_method ci (an unreadable story file counts as one) \u2014 every cycle, closed ones and _standing too, walked from cycles_dir; the CI wait runs on it (pr._ci_wait, D5, polled every 15 s to ci_wait_minutes). tx::ci_required and tx::ci_required_counts_closed_cycles hold the truth table by hand. left-for-builder: 'remainder for G5: readiness lists no CI chore when ci_required (gate-plan, G11); S2c: the briefing line (close-out); E4: the assertion; S1, W6: the sentence in config/delivery.md, workflows/feature.md.'",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (ci_required), next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_ci_wait); next/tests/unit/test_delivery_pr_findings.py (tx::ci_required, tx::ci_required_counts_closed_cycles)"
+  },
+  {
+    "id": "S4R-delivery-15",
+    "outcome": "fixed",
+    "what_was_done": "A test each, as the outcomes give it. tx::conflict_files proves pr mode's conflict names the files of the merge the tool made and threw away, against the merge base taken by commit id (D1); tx::conflict_files_hold_the_read_target proves local mode's _conflict_from_merge ranges against old, the head the delivery read: a person's commit landing after the read (merge_in wrapped) is not listed, and the break 'read the target's current head' fails the test.",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (tx::conflict_files, tx::conflict_files_hold_the_read_target)"
+  },
+  {
+    "id": "S4R-delivery-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "A test each, as the outcomes give it. tx::trailer_event_once proves the events are written once for a delivered commit and a link: a kill after the create is repaired by the resumption, which writes no second pr.created, and exactly one pr.merged names the merged commit. tx::trailer_route_event_carries_the_branch drives the D5 second route (an empty merge whose trailer commit sits on the target, no intent written): the kill before the event is repaired with the branch read from delivery.branch, and the break 'drop the delivery.branch fallback' fails the test.",
+    "where": "next/tests/unit/test_delivery_pr_findings.py (tx::trailer_event_once, tx::trailer_route_event_carries_the_branch)"
+  },
+  {
+    "id": "E2RUN-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here (G4a): a delivery writes its events whoever calls it - _events_and_flush no longer requires a session; with none (a person at a terminal) the line is written under the fixed name 'terminal', the form vsdd state decide already uses. tx::no_session_writes_the_event runs the delivery with no session and holds exactly one pr.merged naming the merged commit. Remainder for G1 (jobs-rest): the job events job.started and job.done for a delivery with no session are still to be written in the job layer, under the same name; their acceptance test is that no caller marker and no session leave both events.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_events_and_flush); next/tests/unit/test_delivery_pr_findings.py (tx::no_session_writes_the_event)"
+  },
+  {
+    "id": "S4R-delivery-C2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "D11 (for_record, the one rewritten body) belongs to close-out after the first real run, as RG WG2-gates-12 decided: what is left in D/ are added lines and keywords with today's default. The package is G4a, the unit is close-out (wave 6).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (for_record unchanged)"
+  }
+]

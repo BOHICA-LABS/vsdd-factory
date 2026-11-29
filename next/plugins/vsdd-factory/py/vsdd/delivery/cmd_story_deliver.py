@@ -8,6 +8,8 @@ same job by running the command again.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from ..cli.dispatch import Command, Refuse, Reply
 from ..gates import jobs
 from .deliver import EMPTY
@@ -39,6 +41,22 @@ def _marker_of(inv) -> dict | None:
     return caller(inv.caller_key, project=inv.root)
 
 
+def _limit_seconds(root) -> int:
+    """The job's limit (plan delivery-pr.md 3.1): in ``pr`` mode the CI wait
+    rides on the gates' minutes, so the limit is
+    ``(limits.gate_minutes + delivery.ci_wait_minutes) * 60``. Local mode
+    waits for no CI: its limit is the gates' minutes alone."""
+    from ..config import load
+    from . import checks
+
+    config = load(Path(root) / ".factory" / "factory.toml")
+    gate = int(config.get("limits", "gate_minutes"))
+    if checks.delivery_mode(config) != "pr":
+        return gate * 60
+    wait = int(config.get("delivery", "ci_wait_minutes"))
+    return (gate + wait) * 60
+
+
 def run(inv, args) -> Reply:
     story = _story_id(getattr(args, "story", ""))
     run_id = str(getattr(args, "run", "") or "")
@@ -54,6 +72,7 @@ def run(inv, args) -> Reply:
         args={"story": story, "run": run_id, "session": session},
         error_shape=dict(EMPTY),
         session_id=session or None,
+        limit_seconds=_limit_seconds(inv.root),
     )
     outcome = jobs.attach(inv.root, spec, wait=inv.wait, retry=inv.retry_command())
     result = outcome.output

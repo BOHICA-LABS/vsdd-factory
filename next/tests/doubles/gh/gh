@@ -1,0 +1,4 @@
+#!/bin/sh
+# The gh test double (plan delivery-pr.md 3.6): a sh wrapper so the double sits
+# on PATH and is started the way the real tool is.
+exec "${GH_DOUBLE_PYTHON:-python3}" "$(dirname "$0")/gh_double.py" "$@"

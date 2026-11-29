@@ -1,0 +1,44 @@
+[
+ {
+  "id": "STACK-delivery-pr-1",
+  "outcome": "fixed",
+  "what_was_done": "Cause found by running the test alone on the trunk tree: `fp.work` answers refused with 'the remote of develop cannot be read', which is the ImportError branch of pr._branch_remote -- the test never installs the fixture's stand-in, and `vsdd.state.remotes` (team-core, P10) is not on the trunk. The test needs both crossed units: P10 (without it the delivery refuses before any row) and P9 (the trunk's red lookup in gate_evidence.evidence matches shas alone, so its final lookup assertion cannot pass at a rebased head). Fixed the test, not pr mode: it now skips at module level with importorskip('vsdd.state.remotes') naming team-core and P10, plus a source-probe skip naming verdicts-rest and P9 when the red branch of evidence() does not read patch ids; it stamps the red record with its patch id (fp.stamp_red_patch, D5's record shape), reads the fetched target before the delivery (the old text read it after the merge, when develop has moved past N -- the test could not have passed stacked either), and probes the lookup at the promise's moment, the 'based' write inside the run (after the delivery the story worktree is removed, which the lookup reads by). Measurement: alone on the trunk it failed with 'the remote of develop cannot be read'; after the fix it is collected and reports '1 skipped' with the reason 'P10, team-core: the delivery reads the remote of the target branch through vsdd.state.remotes (STACK-delivery-pr-1)' -- the same shape as tests/cross/test_team_core__delivery_pr.py; and with the fixture's own stand-ins installed by a throwaway pytest plugin (fp.remote_choice, fp.red_by_patch, the stamp) it passes (1 passed in 14.3 s), so it runs once its conditions hold.",
+  "where": "next/tests/cross/test_verdicts_rest__delivery_pr.py (the whole change; no product file touched)"
+ },
+ {
+  "id": "WR-delivery-pr-17",
+  "outcome": "fixed",
+  "what_was_done": "One rule in one place, as the entry's proposed_fix gives it: pr.deliver now wraps the rows -- every dict answer whose pr is empty takes the closure's delivery.pr, read at the exit by _known_pr. In its place, the per-refusal pr lines are gone from pr.py (_push_answer's three, _pushed's P13c, _opened's P14/P16/P15, _sequence's P12 HostError, _waited_and_merged's P15/P19a/P19b/P20/lock, _ci_wait's P13c/P17a/P18/P17b, _updated's P13c/reset/rebase-record/merge-form, _adopted's P20, the retry refusal's own line, and _built_rows' review_stale); _opened's P16 branch gained the closure write of the discovered link the rule then reads; _push_answer and _update_push dropped their link threading. Differential table in tf: test_refusals_after_the_pull_request, eight preconditions each refusing after a pull request exists (rows 6, 7, 8 and 11 on a later call; P15; P19a; P13a and P13c of the forms' push), each asserting out['pr'] == the closure's delivery.pr. Break, applied and reverted in the worktree: the rule under `if False`, the whole table fails (1 failed in 9.7 s); with the rule restored the table passes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver, _deliver_rows, _push_answer, _update_push and the refusal sites); next/tests/unit/test_delivery_pr_flow.py::test_refusals_after_the_pull_request/_refuse_by_row"
+ },
+ {
+  "id": "WR-delivery-pr-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The push table's third row (_push_row) now also takes a local head that descends from rebased.to: when rebased.from is the pushed head and rebased.to is the head or an ancestor of it, the row answers lease naming the pushed head, so the repair loop after a failed rebase build pushes the tool's own rebase plus the repair instead of refusing P13d (whose remedy would undo the tool's rebase). tu::test_repair_descendant_after_failed_rebase_build: a kept rebase whose build fails (ci_failed, remote and delivery.pushed at P), then a passing build, an empty repair commit on the rebased head, the gates refreshed; the next delivery merges, the wrapped push carries lease == P, one merge commit lands on the target, delivery.pushed is the repair head. Break, applied and reverted: the third row back to strict equality rebased.to == L, the test fails with the P13d refusal (1 failed in 12.2 s). Reported as a departure of plan 3.3, with the spec's push sentence amended to say the descendant case.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_push_row); next/tests/unit/test_delivery_pr_update.py::test_repair_descendant_after_failed_rebase_build; rewrite/spec/commands/story-deliver.md (push-table sentence)"
+ },
+ {
+  "id": "WR-delivery-pr-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The owed build moved from the top of _updated to pr._sequence, before _pushed, with _known_pr as its link: the lease push always follows a passing build, and a kill at reset or based leaves the remote's story branch and delivery.pushed at the pushed head when the next call answers ci_failed. tu::kill_points_owed_build strengthened as the entry asks: at every kill point (pushed, pushed_recorded, rebased, reset, based) it now asserts, beside the ci_failed state, that the bare repository's story branch and delivery.pushed are still the pushed head. Break, applied and reverted: the owed call replaced by `owed = None`, the strengthened assertions fail at the reset and based kills (the lease push runs first and the remote moves to the failing head; 1 failed in 58 s). The new key `built` of delivery.rebased is written into the spec's rebased sentence ({from, to, base, onto, built}, with the build's place before any push) and is reported as a departure of plan 3.3.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_sequence, _updated); next/tests/unit/test_delivery_pr_update.py::test_kill_points_owed_build; rewrite/spec/commands/story-deliver.md (rebase sentence)"
+ },
+ {
+  "id": "WR-delivery-pr-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "tf::head_moved_during_wait rewritten to make the fix observable: a person's commit with --allow-empty during the CI wait changes the head but not the patch, so the rows re-run from row 1 at the moved head and the delivery merges there -- one merge call, the host's --match-head-commit equal to the person's commit, reviewed_sha the person's commit (the commit head is kept in the sleep hook, the merged delivery removes the worktree). New tf::test_head_moved_twice_refuses_with_the_link for the retry pass's second move: a second person's commit lands in the retry pass after its push recorded (the local.point seam), the head test under the lock sends the retrying delivery to checks.story_moved_refusal, and the test asserts the '<branch> moved twice during delivery' text with the pull request's link, no merge call, and the remote's target unmoved. Breaks, applied and reverted: the retry seam replaced by `if False` (the old spec) -- the one-move test fails, the first move refusing; the seam made unconditional -- the moved-twice test fails with the TypeError of _AGAIN reaching the work function's dict merge. Both runs failed as they should, both restorations verified green.",
+  "where": "next/tests/unit/test_delivery_pr_flow.py::test_head_moved_during_wait/test_head_moved_twice_refuses_with_the_link (_empty_commit/_mover helpers); no product change (the code was already right)"
+ },
+ {
+  "id": "WR-delivery-pr-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "A public name beside _AGAIN in deliver.py -- `AGAIN = _AGAIN`, with the docstring noting the sentinel crosses module bounds -- and pr.deliver returns deliver_mod.AGAIN. The ast test demanded by the entry: tf::test_pr_uses_no_underscore_attribute_of_deliver parses pr.py and asserts it uses no underscore attribute of the deliver module. Break, applied and reverted: _AGAIN put back at the return, the ast test fails (1 failed in 0.3 s).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (AGAIN); next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (deliver); next/tests/unit/test_delivery_pr_flow.py::test_pr_uses_no_underscore_attribute_of_deliver"
+ },
+ {
+  "id": "WR-delivery-pr-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The unused assignment `record = closure_find(...)` dropped from test_ci_required_counts_closed_cycles, and the closure_find import that only it used dropped from the statement (cycles_dir stays). The ruff line of REVIEW-CHECKLIST step 3 over the touched files reports nothing: 'All checks passed!' (the pre-existing F841 of test_delivery_local.py:457 is at the base, not this unit's change, and the file was not touched). Break, applied and reverted: the assignment put back, ruff reports exactly one F841 at that line.",
+  "where": "next/tests/unit/test_delivery_pr_findings.py (test_ci_required_counts_closed_cycles)"
+ }
+]

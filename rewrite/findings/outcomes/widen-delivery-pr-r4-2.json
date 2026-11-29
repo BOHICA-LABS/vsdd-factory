@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-delivery-pr-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The branch stayed, as D10 and the 5.1 row ask ('not on the stack, P4b with the remote of <target> cannot be read'); the test that reaches both ImportError branches now exists. tests/unit/test_delivery_pr_flow.py::test_refusals_p10_not_on_the_stack (new, sits beside test_refusals, the 5.1-row test the plan names): after fp.deliverable_pr has initialised the project it stands None into sys.modules under 'vsdd.state.remotes' (monkeypatch.setitem, undone after the test, so the lazy 'from ..state.remotes import branch_remote' in pr.py raises ImportError), then asserts pr.chosen_remote_name(world.root, 'develop') == '', runs fp.work and asserts state 'refused' with error 'the remote of develop cannot be read', and asserts the bare remote holds no refs/heads/story/<id> (git for-each-ref answers nothing). Guard proof on this tree: with the except ImportError clause of _branch_remote temporarily stripped the test fails (the import error surfaces as UnboundLocalError: branch_remote at pr.py:181); with the clause restored it passes, and pr.py is back at its HEAD text (git diff of the file is empty) — the unit's product code is unchanged, the finding needed a test, not a change. Passed alone (3.97s) and beside test_refusals in one process.",
+  "where": "next/tests/unit/test_delivery_pr_flow.py (test_refusals_p10_not_on_the_stack, new); product file next/plugins/vsdd-factory/py/vsdd/delivery/pr.py deliberately unchanged"
+ }
+]

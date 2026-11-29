@@ -41,6 +41,12 @@ def _point(name: str) -> None:
     a delivery dies at ``merged``, ``intent``, ``moved`` or ``recorded``."""
 
 
+def point(name: str) -> None:
+    """The public seam of ``_point`` (5.2): the tests raise at a named
+    write through this one name."""
+    _point(name)
+
+
 # ---------------------------------------------------------------- the paths ---
 
 
@@ -162,6 +168,11 @@ def _log_lines(log, text: str) -> None:
             handle.write(text.encode("utf-8"))
     except OSError:
         pass  # a log write never fails a delivery
+
+
+def log_lines(log, text: str) -> None:
+    """The public seam of ``_log_lines``, for the modules beside delivery."""
+    _log_lines(log, text)
 
 
 def hooks_of(tree) -> list[str]:
