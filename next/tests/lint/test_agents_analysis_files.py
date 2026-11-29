@@ -74,8 +74,12 @@ STOP_SENTENCES: dict[str, tuple[str, ...]] = {
     "ingest-synthesis": ("`blocked`, `environment`: no codebase path or no source file",),
     "port-analysis": ("`blocked`, `environment`: no codebase path or no source file",),
     "disposition": ("`blocked`, `environment`: no codebase path or no source file",),
-    "research": ("`blocked`, `environment`: no topic or no input path",),
-    "market-intel": ("`blocked`, `environment`: no topic or no input path",),
+    # WR-skills-tools-F1-1: research and market-intel word the stop so a
+    # typed run (no result schema, no earlier report, no input path and no
+    # collected inputs given) does not read itself blocked; discovery and
+    # risk-sweep keep the older wording until their owner rewords them.
+    "research": ("`blocked`, `environment`: no topic, no input named, and no collected inputs",),
+    "market-intel": ("`blocked`, `environment`: no topic, no input named, and no collected inputs",),
     "discovery": ("`blocked`, `environment`: no topic or no input path",),
     "risk-sweep": ("`blocked`, `environment`: no topic or no input path",),
     "retrospective": (),

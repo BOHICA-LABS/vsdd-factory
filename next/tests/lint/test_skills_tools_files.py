@@ -325,12 +325,13 @@ def _front_rows(plugin: Path, name: str, problems: list[str]):
 
 def _framing_line_problems(label: str, text: str) -> list[str]:
     """F-g, every line of the file, a fenced block's lines included: no
-    ``${CLAUDE_}`` variable expansion, no Markdown link, no path into
+    ``${CLAUDE_}`` variable expansion, braced, defaulted or bare
+    (``\\$\\{?CLAUDE_[A-Z0-9_]``), no Markdown link, no path into
     ``skills/``. The one home of the variable would be a ``text`` line, and
     these four files hold no text block, so no line of them is excused."""
     found: list[str] = []
     for line in text.split("\n"):
-        if re.search(r"\$\{CLAUDE_[A-Z0-9_]+\}", line):
+        if re.search(r"\$\{?CLAUDE_[A-Z0-9_]", line):
             found.append(
                 f"{label}: a ${{CLAUDE_}} variable stands in the file: {line.strip()!r}"
             )
@@ -994,6 +995,36 @@ def test_checks_are_loud(tmp_path):
         "vsdd obs status --json", "sh ${CLAUDE_PLUGIN_ROOT}/bin/vsdd obs status --json", 1))
     problems = frame_problems(plugin)
     assert problems and any("${CLAUDE_" in problem for problem in problems), problems
+
+    # F-g, the defaulted form on its own: a prose line of research holding
+    # only the defaulted expansion is named (WR-skills-tools-C2-1). With a
+    # pattern that lets the defaulted form through -- the bare-plus-closed
+    # \$CLAUDE_[A-Z0-9_]|\$\{CLAUDE_[A-Z0-9_]+\}, and the old brace-closed
+    # one, which cannot read the :-., the line goes unnamed and the case
+    # fails: the break for the defaulted form.
+    plugin = _scratch(tmp_path / "f-g-defaulted")
+    _write(plugin, "research", _text_of(plugin, "research").replace(
+        "Run /vsdd-factory:setup,",
+        "The plugin's files are under ${CLAUDE_PLUGIN_ROOT:-.}.\n\nRun /vsdd-factory:setup,",
+        1,
+    ))
+    problems = frame_problems(plugin)
+    assert problems and any("${CLAUDE_PLUGIN_ROOT:-.}" in problem for problem in problems), problems
+
+    # F-g, the bare form on its own, in its own tree so the defaulted
+    # spelling of a shared line cannot name it for it
+    # (WR-skills-tools-C2-1). With a pattern that lets the bare form through
+    # -- the brace-requiring \$\{CLAUDE_[A-Z0-9_], and the old brace-closed
+    # one -- the line goes unnamed and the case fails: the break for the
+    # bare form.
+    plugin = _scratch(tmp_path / "f-g-bare")
+    _write(plugin, "research", _text_of(plugin, "research").replace(
+        "Run /vsdd-factory:setup,",
+        "The plugin's files are under $CLAUDE_PLUGIN_ROOT.\n\nRun /vsdd-factory:setup,",
+        1,
+    ))
+    problems = frame_problems(plugin)
+    assert problems and any("$CLAUDE_PLUGIN_ROOT" in problem for problem in problems), problems
 
     # s5: a block line added with no corpus entry is named.
     plugin = _scratch(tmp_path / "corpus")

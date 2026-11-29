@@ -276,7 +276,10 @@ def test_export_lines(tmp_path):
     """c2: the block lines run as printed. The ``--css`` line meets the
     not-set-up refusal: exit 2, step 4's phrase, the remedy of corpus entry
     17; after the set-up the same command runs again, exit 0 and rendered
-    (1.4 W6, step 4's ``then the first command again``). The out line
+    (1.4 W6, step 4's ``then the first command again``) -- the rerun's
+    environment follows the double's installed marker, which only the
+    set-up form writes, so the set-up line is what the rerun measures
+    (WR-skills-tools-C1-2). The out line
     without ``--replace`` refuses an existing target with its bytes
     unchanged, and the same line with ``--replace`` replaces."""
     root = _export_project(tmp_path)
@@ -300,14 +303,25 @@ def test_export_lines(tmp_path):
     after_again = error.split("again: ", 1)[1] if "again: " in error else ""
     assert after_again.strip() == _corpus_entry_17(), (after_again, _corpus_entry_17())
 
+    # the double's not-set-up state is not the environment's choice: its
+    # set-up form (`npx -y`) alone writes the installed marker, and a render
+    # runs `npx --no --`, so after the refusal the marker is absent
+    # (WR-skills-tools-C1-2)
+    installed = Path(env_setup["DOUBLE_STATE"]) / "installed"
+    assert not installed.exists(), installed
+
     # the set-up command (entry 17) runs, then the refused command again:
-    # exit 0, rendered, the default target there (WR-skills-tools-C1-2)
+    # exit 0, rendered, the default target there. The rerun's environment
+    # follows the marker, not a mode of its own: with the set-up line
+    # dropped the marker stays absent, the rerun is refused again, and the
+    # assertion under this comment fails -- the break.
     env_ok = _export_env(tmp_path)
     setup_line = _corpus_entry_17()
     proc = subprocess.run(["sh", "-c", setup_line], cwd=str(root), env=env_ok,
                           capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, (proc.stdout, proc.stderr)
-    code, payload, err = _export_run(root, env_ok, second)
+    rerun_env = env_ok if installed.exists() else env_setup
+    code, payload, err = _export_run(root, rerun_env, second)
     assert code == 0, (payload, err)
     assert payload["rendered"] is True, (payload, err)
     target = Path(payload["output"])

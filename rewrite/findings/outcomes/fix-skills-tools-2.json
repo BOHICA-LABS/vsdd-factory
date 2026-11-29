@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-skills-tools-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "test_checks_are_loud's one combined case is split into two scratch trees, one per form, so neither form hides behind the other on a shared line. 'f-g-defaulted' holds a prose line in research reading 'The plugin's files are under ${CLAUDE_PLUGIN_ROOT:-.}.' and 'f-g-bare' one reading 'The plugin's files are under $CLAUDE_PLUGIN_ROOT.'; each asserts frame_problems names its line. _framing_line_problems is unchanged (the pattern stays \\$\\{?CLAUDE_[A-Z0-9_). Breaks, each measured in a scratch copy of next/ (rsync, .venv and rewrite symlinked) against the new cases: with \\$\\{CLAUDE_[A-Z0-9_] (the bare form let through) the case fails at the f-g-bare assertion, frame_problems returning []; with \\$CLAUDE_[A-Z0-9_|\\$\\{CLAUDE_[A-Z0-9_]+\\} (the defaulted form let through) it fails at the f-g-defaulted assertion, also []; with the old brace-closed \\$\\{CLAUDE_[A-Z0-9_]+\\} it fails at the defaulted assertion first. With the real pattern restored, all 8 tests of the file pass in the scratch copy and in the worktree.",
+  "where": "next/tests/lint/test_skills_tools_files.py::test_checks_are_loud (the f-g-defaulted and f-g-bare cases)"
+ }
+]

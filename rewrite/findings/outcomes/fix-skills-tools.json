@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WR-skills-tools-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "test_export_lines now measures the set-up by its effect, not by the environment. The double was already correct (its set-up form, the `npx -y` of corpus entry 17, alone writes $DOUBLE_STATE/installed; renders run `npx --no --` and write nothing), so the change is in the unit's own file and not in the double: after the not-set-up refusal on the --css line the test asserts the installed marker is absent, runs entry 17 (exit 0), then chooses the rerun's environment from the marker -- env_ok when it exists, else env_setup -- and expects exit 0, rendered true and the default target on disk. Break tried in a scratch copy of next/ (rsync of next, .venv symlinked): with the entry-17 run dropped the marker stays absent, the rerun is refused again, exits 2 with the not-set-up message, and the test fails at the 0-and-rendered assertion (assert 2 == 0); with the set-up restored it passes (1 passed).",
+  "where": "next/tests/unit/test_skills_tools_commands.py::test_export_lines; the break in a scratch copy of the tree"
+ },
+ {
+  "id": "WR-skills-tools-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "_framing_line_problems refuses a plugin variable in its braced, defaulted and bare form on every line, as before over every line of the four files: the pattern is now \\$\\{?CLAUDE_[A-Z0-9_] (was the brace-closed \\$\\{CLAUDE_[A-Z0-9_]+\\}). s8 gained the f-g-defaulted case: a new prose line in research holding `${CLAUDE_PLUGIN_ROOT:-.} and $CLAUDE_PLUGIN_ROOT`, expected named by frame_problems. The four shipped skill files carry no CLAUDE_ expansion anywhere (grep), so the shipped lints still pass: all 12 tests of test_skills_tools_files.py green, and test_agents_analysis_files.py/test_agent_files.py green after the F1-1 change. Break tried in a scratch copy: with the old brace-closed pattern restored and the new case kept, the case passes (frame_problems returns []), so test_checks_are_loud fails -- the break holds.",
+  "where": "next/tests/lint/test_skills_tools_files.py::_framing_line_problems, ::test_checks_are_loud (the f-g-defaulted case); the break in a scratch copy of the tree"
+ },
+ {
+  "id": "WR-skills-tools-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The Result clause of methods/research.md and methods/market-intel.md now reads '`blocked`, `environment`: no topic, no input named, and no collected inputs.' -- a typed research run (no result schema, no earlier report, no input path, no collected inputs) no longer reads itself blocked on a healthy run. The pinning test was brought level in the same change: next/tests/lint/test_agents_analysis_files.py STOP_SENTENCES rows for research and market-intel now carry the new clause (a hunk beyond my paths.txt lines, named here; discovery and risk-sweep keep the old wording and their rows, their files unchanged). Nothing else pins the old clause (grep over next/ and rewrite/spec/: only STOP_SENTENCES and the four method files; no spec file names it, so no spec change). The files stay inside the agents units' frame and line budgets. Break tried in a scratch copy: with research.md reverted to the old clause and the row level, two tests of the file fail ('methods/research.md: ## Result lacks the 3.4 stop (no topic, no input named, and no collected inputs)').",
+  "where": "next/plugins/vsdd-factory/methods/research.md and next/plugins/vsdd-factory/methods/market-intel.md, section Result; next/tests/lint/test_agents_analysis_files.py::STOP_SENTENCES, TestAgentFiles::test_data_fields; the break in a scratch copy of the tree"
+ }
+]
