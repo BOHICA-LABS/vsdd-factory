@@ -3,13 +3,18 @@ redirect in pytest_configure, the measuring in pytest_sessionfinish, and the
 verdicts -- a write under the session cache passes, a foreign write passes, a
 write mirroring this checkout or a temporary folder of pytest fails, an
 unmeasurable (mode 000) mirroring folder fails, the launcher environments use
-the test's own folder against a sentinel, and the session's cache folder is
-removed."""
+the test's own folder against a sentinel, the session's cache folder is
+removed, a child session that leaks against its own temporary number fails,
+one that leaks against another run's number passes (fix-lint-C1-1), one that
+leaks nothing leaves one numbered folder (WR-lint-C2-1), and a getbasetemp
+that raises is not swallowed."""
 
 from __future__ import annotations
 
+import getpass
 import importlib.util
 import os
+import pytest
 import subprocess
 import sys
 from pathlib import Path
@@ -231,3 +236,170 @@ def test_a_child_pytest_session_leaves_no_folder_behind(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     left = list(scratch.glob("vsdd-session-cache-*"))
     assert not left, "the child's session cache folder is still there"
+
+
+_CHILD_CONFTEST = '''\
+"""Child session: the suite's own hook, loaded from the shipped file."""
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location("child_vsdd_suite_conftest", {conftest!r})
+_mod = importlib.util.module_from_spec(_spec)
+assert _spec.loader is not None
+_spec.loader.exec_module(_mod)
+
+pytest_configure = _mod.pytest_configure
+pytest_sessionfinish = _mod.pytest_sessionfinish
+'''
+
+_LEAK_TEST = '''\
+import os
+from pathlib import Path
+
+
+def test_a_copy_compiles_against_the_real_cache(tmp_path):
+    # The defeat of the redirect: the run's temporary plugin copy is
+    # compiled where the real cache folder can see it, mirroring this very
+    # tmp_path. The real cache root travels in a key the hook does not
+    # point elsewhere.
+    root = Path(os.environ["VSDD_TEST_REAL_CACHE"]) / "vsdd-factory" / "pycache"
+    mirror = root.joinpath(*tmp_path.absolute().parts[1:], "plugin", "py", "vsdd")
+    mirror.mkdir(parents=True, exist_ok=True)
+    (mirror / "__init__.cpython-312.pyc").write_bytes(b"")
+'''
+
+_FOREIGN_LEAK_TEST = '''\
+import os
+from pathlib import Path
+
+
+def test_another_runs_number_leaks(tmp_path_factory):
+    # Another run's numbered basetemp, a sibling of this run's own under the
+    # same pytest-of-<user> holder: a leak against it is not this run's to
+    # answer for. The real cache root travels in a key the hook does not
+    # point elsewhere.
+    holder = tmp_path_factory.getbasetemp().parent
+    root = Path(os.environ["VSDD_TEST_REAL_CACHE"]) / "vsdd-factory" / "pycache"
+    mirror = root.joinpath(
+        *(holder / "pytest-999999" / "test_x0" / "plugin" / "py" / "vsdd").absolute().parts[1:]
+    )
+    mirror.mkdir(parents=True, exist_ok=True)
+    (mirror / "__init__.cpython-312.pyc").write_bytes(b"")
+'''
+
+_USER_TEST = '''\
+def test_uses_the_tmp_path_fixture(tmp_path):
+    (tmp_path / "keep.txt").write_text("")
+'''
+
+
+def _child_session(tmp_path: Path, files: dict[str, str], **env_keys: str):
+    """One child pytest session: the suite's own interpreter with -B, in a
+    room of its own under tmp_path, carrying the suite's hook. Nothing the
+    child touches points at the person's real cache folder: the session's
+    cache keys are given here, under tmp_path, and the hook's redirect keeps
+    the child's own writes on top of that."""
+    room = tmp_path / "room"
+    room.mkdir()
+    (room / "conftest.py").write_text(
+        _CHILD_CONFTEST.format(conftest=str(NEXT / "tests" / "conftest.py")),
+        encoding="utf-8",
+    )
+    for name, text in files.items():
+        (room / name).write_text(text, encoding="utf-8")
+    env = dict(os.environ)
+    env.update(env_keys)
+    return subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "."],
+        cwd=str(room), env=env, capture_output=True, text=True, timeout=300,
+        stdin=subprocess.DEVNULL,
+    )
+
+
+def test_a_child_session_leaking_against_its_own_temp_number_fails(tmp_path):
+    # WR-lint-2 (b) and ORCH-19, measured on a real run: the hook takes the
+    # temporary root from pytest's own factory -- the numbered folder the
+    # run's tmp_path fixtures really use -- so a leak that mirrors it is
+    # seen and fails the child's run. With the hook's private TempPathFactory
+    # back, the child measured a second, empty number and exited 0.
+    temproot = tmp_path / "temproot"
+    temproot.mkdir()
+    scratch = tmp_path / "cache-home"
+    result = _child_session(
+        tmp_path,
+        {"test_leak.py": _LEAK_TEST},
+        XDG_CACHE_HOME=str(scratch),
+        PYTEST_DEBUG_TEMPROOT=str(temproot),
+        TMPDIR=str(tmp_path),
+        VSDD_TEST_REAL_CACHE=str(scratch),
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "FAIL cache-folder" in result.stdout, result.stdout
+    # the leak the child saw is the one planted in the scratch stand-in:
+    # nothing of the child reached for the person's own cache folder.
+    leaked = list(scratch.rglob("*.pyc"))
+    assert leaked and all(scratch in p.parents for p in leaked), leaked
+
+
+def test_a_child_session_ignores_a_leak_against_another_runs_number(tmp_path):
+    # fix-lint-C1-1: what the trylast order buys is the precise number. A
+    # leak against ANOTHER run's number -- a sibling of this run's basetemp
+    # under the same pytest-of-<user> holder -- mirrors outside this run's
+    # measured subtrees and passes. With the trylast order gone, the hook
+    # reads no factory and falls back to the coarse holder, the sibling
+    # lands inside the measured mirror and the child exits 1.
+    temproot = tmp_path / "temproot"
+    temproot.mkdir()
+    scratch = tmp_path / "cache-home"
+    result = _child_session(
+        tmp_path,
+        {"test_foreign_leak.py": _FOREIGN_LEAK_TEST},
+        XDG_CACHE_HOME=str(scratch),
+        PYTEST_DEBUG_TEMPROOT=str(temproot),
+        TMPDIR=str(tmp_path),
+        VSDD_TEST_REAL_CACHE=str(scratch),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL cache-folder" not in result.stdout, result.stdout
+    # the leak the child planted is the one in the scratch stand-in: nothing
+    # of the child reached for the person's own cache folder.
+    leaked = list(scratch.rglob("*.pyc"))
+    assert leaked and all(scratch in p.parents for p in leaked), leaked
+
+
+def test_a_raising_getbasetemp_takes_no_silent_fallback():
+    # fix-lint-C1-1 (2): only an ABSENT factory falls back to the coarse
+    # pytest-of-<user> root, as _temp_roots's docstring says; a factory that
+    # raises -- an OSError from getbasetemp, say -- fails loudly. With the
+    # except back at Exception, the OSError is swallowed and the coarse
+    # fallback answers.
+    class _RaisingFactory:
+        def getbasetemp(self):
+            raise OSError("denied")
+
+    class _Config:
+        option = None
+        _tmp_path_factory = _RaisingFactory()
+
+    with pytest.raises(OSError):
+        CT._temp_roots(_Config())
+
+
+def test_a_child_session_reserves_one_numbered_temp_folder(tmp_path):
+    # WR-lint-C2-1: the hook reads pytest's own factory instead of building
+    # one, so the child reserves no second, empty numbered basetemp beside
+    # the one its tmp_path fixtures use. With the private factory back, the
+    # temproot holds two numbered folders when the run is done.
+    temproot = tmp_path / "temproot"
+    temproot.mkdir()
+    result = _child_session(
+        tmp_path,
+        {"test_user.py": _USER_TEST},
+        PYTEST_DEBUG_TEMPROOT=str(temproot),
+        TMPDIR=str(tmp_path),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    holder = temproot / f"pytest-of-{getpass.getuser()}"
+    # pytest 8.4 lays a pytest-current symlink beside the numbered folders;
+    # the count is of the numbered folders themselves.
+    numbered = sorted(p.name for p in holder.iterdir() if p.is_dir() and not p.is_symlink())
+    assert len(numbered) == 1, numbered

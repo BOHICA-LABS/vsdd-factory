@@ -271,8 +271,9 @@ class TestWallTableInvariants:
         assert "--version" not in GROUPS["operator"]
 
     def test_person_only_subcommands_are_in_no_group(self):
-        # The HUMAN_ONLY constant of the tool's code (one copy, in the design's
-        # tables/callers.toml), matched on the longest subcommand; a shorter
+        # The HUMAN_ONLY constant of the tool's code (vsdd/rules/gate_guard.py;
+        # the design's copy in tables/callers.toml is held equal by the s4
+        # tie), matched on the longest subcommand; a shorter
         # group entry that prefixes one is still a distinct subcommand (author
         # holds "lock release" and "import --dry-run", neither of which is
         # person-only).

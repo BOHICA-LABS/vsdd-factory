@@ -161,6 +161,25 @@ class TestCommandShape(unittest.TestCase):
             SL.subprocess.run = original_run
         self.assertIn("cannot measure: git is not installed", str(second.exception))
 
+    def test_git_absent_on_the_tag_listing_cannot_measure(self):
+        # WR-lint-4: the tag listing of version_tagged carries its own
+        # git-absent mapping. A stub that answers the rev-parse and fails the
+        # listing reaches it, where the reader-wide stub above stops at the
+        # first call; dropping the second mapping fails this test.
+        def fake_run(command, **kwargs):
+            if "rev-parse" in command:
+                return subprocess.CompletedProcess(command, 0, stdout="true\n", stderr="")
+            raise FileNotFoundError("git: command not found")
+
+        original = SL.subprocess.run
+        SL.subprocess.run = fake_run
+        try:
+            with self.assertRaises(SL._check.CheckError) as ctx:
+                SL.version_tagged(CK.NEXT, "1.0.0")
+        finally:
+            SL.subprocess.run = original
+        self.assertIn("cannot measure: git is not installed", str(ctx.exception))
+
     def test_children_carry_no_time_limit(self):
         # 3.1: the children have a closed standard input and no time limit
         # (WR-lint-4: the 3600-second pytest ceiling starved a loaded run).

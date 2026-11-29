@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-lint-2",
+    "outcome": "fixed",
+    "what_was_done": "pytest_configure is now @pytest.hookimpl(trylast=True) and _temp_roots takes the temporary root from config._tmp_path_factory.getbasetemp() -- pytest's own factory, the one the tmp_path fixtures reuse -- read in that one place, with an absent attribute taking the fallback branch; the given-basetemp branch stays. No private TempPathFactory is built, so the hook measures the numbered folder the run's temporary plugin copies really live in. Breaks were made in a scratch copy: with the private TempPathFactory put back the leak-probe child exits 0 ('1 passed') where the test demands exit 1, and the numbered-count test sees pytest-0 and pytest-1.",
+    "where": "next/tests/conftest.py; test: next/tests/lint/test_lint_cache.py::test_a_child_session_leaking_against_its_own_temp_number_fails (child pytest session under tmp_path, XDG_CACHE_HOME at a scratch stand-in, one test writing a .pyc that mirrors its own tmp_path, expecting exit 1 with 'FAIL cache-folder')"
+  },
+  {
+    "id": "ORCH-19",
+    "outcome": "fixed",
+    "what_was_done": "The measuring half, by WR-lint-2's remedy: the trylast pytest_configure reads the root from pytest's own factory, so the measured roots include the folder the run's tmp_path fixtures use and a leak mirroring it fails the run. The new child-session test plants that exact leak in a scratch stand-in cache and asserts the child exits 1 printing 'FAIL cache-folder'; with the private factory back it passes silently, which was the old fault.",
+    "where": "next/tests/conftest.py; test: next/tests/lint/test_lint_cache.py::test_a_child_session_leaking_against_its_own_temp_number_fails"
+  },
+  {
+    "id": "WR-lint-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Resolved inside WR-lint-2's remedy: the hook builds no factory of its own, so a session reserves no second, empty numbered basetemp; _temp_roots's docstring now says the root comes from pytest's own factory read through config._tmp_path_factory with a fallback when it is absent; the unread _SESSION['config'] is dropped from pytest_configure. Break in the scratch copy: with the private factory back the child's temproot holds pytest-0 and pytest-1 and the count test fails.",
+    "where": "next/tests/conftest.py; test: next/tests/lint/test_lint_cache.py::test_a_child_session_reserves_one_numbered_temp_folder (child session with PYTEST_DEBUG_TEMPROOT under tmp_path and one tmp_path test leaves exactly one numbered folder)"
+  },
+  {
+    "id": "WR-lint-4",
+    "outcome": "fixed",
+    "what_was_done": "The remainder is closed by the finding's second remedy, chosen as the smaller one: a stub that answers the rev-parse call and raises FileNotFoundError on the tag listing drives version_tagged past its first mapping and asserts the CheckError 'cannot measure: git is not installed' from the tag-listing mapping. Break in the scratch copy: with the second mapping caught as ZeroDivisionError instead of FileNotFoundError (and equally when it is dropped), the FileNotFoundError escapes and the test fails.",
+    "where": "test: next/tests/lint/test_lint_check_cmd.py::TestCommandShape::test_git_absent_on_the_tag_listing_cannot_measure, against next/tests/lint/shipped_lint.py::version_tagged"
+  },
+  {
+    "id": "widen-lint-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Under env_only, launch now sets CLAUDE_PROJECT_DIR with environment.setdefault, as VSDD_EVENTS_DIR and XDG_CACHE_HOME already are, so a key given in env wins in both modes as the docstring says; the direct assignment stays in the default mode, where env is merged afterwards. The test gains the fourth, env_only call with dict(minimal, CLAUDE_PROJECT_DIR=str(other)). Break in the scratch copy: the direct assignment under env_only put back turns the child's recorded cpd back to the project path and the case fails.",
+    "where": "next/tests/hooks/runner_helpers.py (launch); test: next/tests/hooks/test_hook_core_helpers.py::test_launch_env_only_and_env_wins"
+  },
+  {
+    "id": "widen-lint-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) only, as the finding directs: the comment of test_person_only_subcommands_are_in_no_group now reads 'The HUMAN_ONLY constant of the tool's code (vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'. Part (2), the closing note of rewrite/spec/tables/callers.toml, is a spec round's and was left alone; no test, the change is prose.",
+    "where": "next/tests/unit/test_policy.py (comment at test_person_only_subcommands_are_in_no_group)"
+  }
+]

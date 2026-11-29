@@ -28,6 +28,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 sys.dont_write_bytecode = True
 
 NEXT = Path(__file__).resolve().parents[1]
@@ -44,19 +46,20 @@ def _cache_root(cache_home: str | None = None) -> Path:
 def _temp_roots(config) -> list[Path]:
     """The folder whose mirror holds the temporary plugin copies this run
     makes (the very case ORCH-19 names): the given basetemp when one is,
-    else this session's numbered basetemp, reserved through pytest's own
-    factory; without it the pytest-of-<user> root, coarse but whole. A
-    concurrent run reserves another number, so its leaks are not measured
-    here: the verdict of a run is about the run."""
+    else the numbered basetemp of pytest's own factory -- the one the
+    ``tmp_path`` fixtures reuse, so the measured root is the folder the
+    run's temporary copies really live in. That factory hangs off
+    ``config._tmp_path_factory``, a private name of the pinned pytest; it
+    is read here and nowhere else, and an absent one (a run that has no
+    tmpdir plugin) falls back to the pytest-of-<user> root, coarse but
+    whole. A concurrent run reserves another number, so its leaks are not
+    measured here: the verdict of a run is about the run."""
     basetemp = getattr(getattr(config, "option", None), "basetemp", None)
     if basetemp:
         return [Path(basetemp)]
     try:
-        from pytest import TempPathFactory
-
-        factory = TempPathFactory.from_config(config, _ispytest=True)
-        return [factory.getbasetemp()]
-    except Exception:
+        return [config._tmp_path_factory.getbasetemp()]
+    except AttributeError:
         temproot = Path(os.environ.get("PYTEST_DEBUG_TEMPROOT") or tempfile.gettempdir())
         return [temproot / f"pytest-of-{getpass.getuser()}"]
 
@@ -99,10 +102,14 @@ def _snapshot(roots) -> dict:
     return state
 
 
+@pytest.hookimpl(trylast=True)
 def pytest_configure(config) -> None:
     """Record the real cache root, then point ``XDG_CACHE_HOME`` at a folder
-    of the session's own, so every child inherits a private cache."""
-    _SESSION["config"] = config
+    of the session's own, so every child inherits a private cache. The hook
+    runs trylast so that pytest's own temporary factory already hangs off
+    the config when the measurement reads it (WR-lint-2): no factory of the
+    hook's own is built, so the session reserves no numbered basetemp
+    besides the one the ``tmp_path`` fixtures use (WR-lint-C2-1)."""
     _SESSION["real_root"] = _cache_root()
     _SESSION["roots"] = tuple(
         _mirror(_SESSION["real_root"], base) for base in _measured_bases(config)

@@ -151,9 +151,13 @@ def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
     else:
         environment = os.environ.copy()
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
-    # The keys this helper sets come before `env` is merged, so a key given
-    # in env wins over them, as the docstring says (WR-hook-core-12).
-    environment["CLAUDE_PROJECT_DIR"] = str(where)
+    # The keys this helper sets lose to a key given in `env`: the default
+    # mode merges `env` afterwards (WR-hook-core-12), and the env_only mode,
+    # which started from `env`, defaults them (widen-lint-r3-C1-1).
+    if env_only:
+        environment.setdefault("CLAUDE_PROJECT_DIR", str(where))
+    else:
+        environment["CLAUDE_PROJECT_DIR"] = str(where)
     environment.setdefault("VSDD_EVENTS_DIR", str(where / ".factory" / "local" / "events"))
     # ORCH-19: the launcher writes its bytecode under the cache folder the
     # environment names, in a tree that mirrors each source path. A test's

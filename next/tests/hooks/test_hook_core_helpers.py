@@ -106,3 +106,16 @@ def test_launch_env_only_and_env_wins(tmp_path, monkeypatch):
         env=dict(base_env(project), CLAUDE_PROJECT_DIR=str(other)),
     )
     assert f"cpd={other}" in third.stderr, third.stderr
+
+    # And it wins in the env_only mode too (widen-lint-r3-C1-1): the helper
+    # starts from `env` and defaults the key, it does not assign it.
+    fourth = helpers.launch(
+        "sh",
+        launch_sh,
+        argv,
+        project,
+        stdin_text=payload,
+        env=dict(minimal, CLAUDE_PROJECT_DIR=str(other)),
+        env_only=True,
+    )
+    assert f"cpd={other}" in fourth.stderr, fourth.stderr
