@@ -1018,6 +1018,17 @@ jobs-rest  hunk next/tests/unit/test_cmd_env.py
 jobs-rest  hunk rewrite/spec/commands/env-start.md
 jobs-rest  hunk rewrite/spec/records/job.md
 jobs-rest  hunk rewrite/spec/topics/long-commands.md
+# Sanctioned at its close (2026-11-29, the orchestrating session), each named by the unit's builder or its rounds: the
+# session name of a person at a terminal gets one home, events.TERMINAL_SESSION, and its three other writers import it,
+# one line each (WR-jobs-rest-13); a test of the job layer that held a wall-clock bound measures against a control
+# attempt (ORCH-18, WR-jobs-rest-1); the design copies of the unit's two schemas stand beside the shipped ones.
+jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py
+jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+jobs-rest  hunk next/tests/unit/test_jobs.py
+jobs-rest  own  rewrite/spec/schemas/job-record.schema.json
+jobs-rest  own  rewrite/spec/schemas/env-result.schema.json
 
 # ---------------------------------------------------------------- tools group
 

@@ -392,4 +392,11 @@ the units (its section 6), unit by unit.
   `rules/merge-guard.md` states); you may unite a substitution's literal output with the outer option words.
   Not yours: the resolver of a git directory (`widen-rules-order-r4-C2-1`, `-C2-2`, `-C2-3`) is the round
   `fix-rules-order`'s, cut after rules-order has landed.
+- `story-rest` (W2): from the orchestrating session's finding `ORCH-31` (a real story run of 2026-11-29 ended
+  partial with a clean review): the adversary returned its step without `loop` and `pass`, the script's test of a
+  usable result (`step` in the story workflow: name, subject and method only) took it, and the verdict reader
+  counts no review record without a pass, so the delivery found no verdict. The step-results rule refuses such a
+  result from the fifth round of rules-order on. Yours, in the script: a result whose `step.loop` or `step.pass`
+  differs from the identity the step was given is unusable, and the step is started again as for a wrong name;
+  a test of the workflow's own harness holds it.
 

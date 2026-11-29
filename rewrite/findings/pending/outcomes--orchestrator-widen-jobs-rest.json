@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WR-jobs-rest-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "What the finding asked of the code and of the record's page is made and confirmed (the cut reads the tail, adds an earlier cut's count, and copies back what the reads saw; rewrite/spec/records/job.md states the residual). One sentence of cut_log's docstring is left, which contradicts the one after it. For G1, through the unit close-out (wave 6), or sooner by a round that changes gates/jobs.py: replace 'bytes appended between the read and the truncate are copied back behind the payload before it lands' with 'bytes appended while the tail was being read are copied back behind the payload'. Documentation only.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-jobs-rest-1",
+  "outcome": "fixed",
+  "what_was_done": "The plan is amended by the orchestrating session (rewrite/plans/widen/wave-2/jobs-rest.md, 3.4, 'Amended on 2026-11-29'): the minimal record's state is any of the four values the code writes, queued, running, done and starting; the sketch's 'five' counted running twice. No code changes.",
+  "where": "rewrite/plans/widen/wave-2/jobs-rest.md (3.4)"
+ },
+ {
+  "id": "WB-jobs-rest-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "A test of the trunk that failed once under machine load in the unit's first line and passed alone twice (tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports); nothing in the product is implicated, and the unit's storm test holds the same overlap. For G1, through the unit close-out (wave 6), with the other tests that fail only under load: the four threads meet a barrier before they call start.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "JR-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "A limit the unit ships on purpose and tests (plan 5.2, the case pid_unwritten): a start call killed between the fork and the write of the product's process id leaves a product the tool did not record; the tool never kills what it did not record, so the next start waits and refuses, loudly. The repair the builder proposes, the launched shell writing its own process id before it runs the command, is for G1 in a later round, through the unit close-out (wave 6).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "JR-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "A window the unit mitigates and tests (plan 5.2, loop::record_rewritten): a stopper that read a key as free can remove a record a start has just written; the start writes the whole record again with the process id and at every later change of state, which heals it. The repair the builder proposes, stoppers taking the subject's settle lock before they delete, is for G1 in a later round, through the unit close-out (wave 6).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "JR-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's file. For S1 (init-detect), through the unit close-out (wave 6): the worker's own kill after a job's deadline is redundant now that the deadline branch of the job context stops and reaps the whole group (ORCH-12); it is harmless where it stands.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-jobs-rest-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's file and not tied to its change: tests/unit/test_gate_demo.py::test_passing_record_returned_unmeasured failed once under machine load in a confirmer's line (exit 2 where 0 was expected) and passed alone. For G2, through the unit close-out (wave 6): the assertion carries its evidence (the code, the first record and the error text), so that the next sighting names its cause.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

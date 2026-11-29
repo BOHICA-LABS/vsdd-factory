@@ -165,7 +165,9 @@ is "answers". `_record(store, key) -> dict | None`: the record when it parses, v
   required, the writer sheds them; the worker's `command_started` optional), *product*
   (`_product_record`), *minimal* (`_minimal_record`). Types as written: `v` [1]; `key`, `nonce`
   strings of length 16; `kind` and `state` enums (`job`: `queued`, `running`, `done`; `product`:
-  `starting`, `running`; minimal: any of the five); `command`, `subject` non-empty strings; a key
+  `starting`, `running`; minimal: any of the four values the code writes, `queued`, `running`, `done`
+  and `starting`. Amended on 2026-11-29: the sketch said five and counted `running` twice,
+  `WB-jobs-rest-1`); `command`, `subject` non-empty strings; a key
   the code first writes as `None` is its type or null; `starts` integer from 1; `port` integer
   28100 to 28199.
 - `env-result`, `anyOf` of `{ok [true], url, port 28100 to 28199, pid from 1, ready boolean, log}`

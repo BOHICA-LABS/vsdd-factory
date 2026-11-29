@@ -3745,4 +3745,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `widen-gate-release`, `widen-delivery-governed`, the two real runs), `ORCH-28` to `ORCH-30` and
   `STACK-spike-bounds-2` in the stack's source file, the owner record of `rules-order` (pending), `paths.txt` of
   both waves, the launch notes, `STATE.md`, `LOG.md`.
+- The record commit was made at 15:45 (`fc953e46`); the two landed worktrees dropped.
+- **The failed story run diagnosed from its own files (`ORCH-31`)**: the brief gave the adversary its step with
+  `loop` and `pass` and said to return it unchanged; the adversary returned it without the two; the script
+  compares name, subject and method only; the verdict reader counts no review without a pass. Landed code, on
+  the path of ordinary use, one run in about thirteen.
+- `rules-order` replayed onto the stack at 15:46 (`21bd119e` on `flags-core`), no conflict. **Its fifth round
+  launched at 15:49** (`wnc91v163`): the step-results rule refuses a review, fix or arbitrate result without
+  its loop and pass; the three minors of the fourth round go with it (one git-directory resolver that accepts
+  what git accepts). A launch note for `story-rest` holds the script's side.
+- `jobs-rest`: seven hunks sanctioned, the plan's 3.4 amended, the owner record written, sealed; `rules-secrets`
+  (`f6fe7714`) and `jobs-rest` (`05e8671f`) replayed above `rules-order` at 15:50; its set and its story run
+  started at 15:50. The plugin is 3,830,185 bytes at the top of the waiting stack.
+- **`origin-verdict` (P4, wave 3) cut from `21bd119e` at 15:51 and launched at 15:53** (`w4ma7pvym`).
 

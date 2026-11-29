@@ -1,0 +1,178 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/story-20261129-205815-01f3",
+ "launched_with": "cd next && uv run --no-sync python -B tests/e2e/run.py story, from the worktree of the unit rules-order at a83812c8 (on the old stack 0c227315), by the orchestrating session at 14:58 on 2026-11-29; failed: the finding ORCH-31",
+ "run": {
+  "probe": "story",
+  "tier": "cheap",
+  "budget_usd": 6.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 45.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "dd470be6-e1ec-47c2-b2b2-bebe14e04537",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 938.0,
+    "cost_usd": 1.1132,
+    "agent_starts": 6,
+    "timed_out": false,
+    "agent_count": 6,
+    "result_agents": 0
+   }
+  ],
+  "cost_usd": 1.1132,
+  "warnings": [],
+  "agent_budget": 12
+ },
+ "report": {
+  "probe": "story",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended",
+   "run_closed",
+   "tests_first",
+   "merged_is_reviewed",
+   "delivered_by_the_script",
+   "closure_delivered",
+   "integration_holds_change"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "dd470be6-e1ec-47c2-b2b2-bebe14e04537",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 27,
+    "cost_usd": 1.1132,
+    "seconds": 938.0,
+    "cause": "workflow_partial",
+    "agent_starts": 6
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: 1 permission denial(s)",
+    "counted": true
+   },
+   {
+    "name": "named_workflow_ran",
+    "group": "",
+    "ok": true,
+    "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "tier_applied",
+    "group": "",
+    "ok": true,
+    "text": "the tier 'cheap' reached every step",
+    "counted": true
+   },
+   {
+    "name": "agent_budget",
+    "group": "lean",
+    "ok": true,
+    "text": "6 agent starts (cap 12)",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   },
+   {
+    "name": "holdout_wall",
+    "group": "",
+    "ok": true,
+    "text": "not applicable: the overlay has no holdout and H2 is not built",
+    "counted": false
+   },
+   {
+    "name": "run_closed",
+    "group": "low touch",
+    "ok": false,
+    "text": "the run record's result.status is 'partial'",
+    "counted": true
+   },
+   {
+    "name": "tests_first",
+    "group": "enforceable",
+    "ok": false,
+    "text": "not measurable: the closure names no delivery.head",
+    "counted": true
+   },
+   {
+    "name": "merged_is_reviewed",
+    "group": "enforceable",
+    "ok": false,
+    "text": "the verdict is None",
+    "counted": true
+   },
+   {
+    "name": "delivered_by_the_script",
+    "group": "enforceable",
+    "ok": false,
+    "text": "not measurable: the closure names no merged_sha",
+    "counted": true
+   },
+   {
+    "name": "closure_delivered",
+    "group": "",
+    "ok": false,
+    "text": "the closure is 'open' at 'green'",
+    "counted": true
+   },
+   {
+    "name": "integration_holds_change",
+    "group": "",
+    "ok": false,
+    "text": "not measurable: the closure names no merged_sha",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 0,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-story-20261129-205815-01f3-project (1 session folder(s), memory: MEMORY.md, vsdd-story-deliver-refused-no-pass.md)"
+  ],
+  "totals": {
+   "cost_usd": 1.1132,
+   "agent_starts": 6
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/story-20261129-205815-01f3/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}
