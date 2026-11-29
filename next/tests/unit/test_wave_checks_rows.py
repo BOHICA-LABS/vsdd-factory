@@ -25,8 +25,10 @@ EDGE_REPORT = {"files": {"tools/edge.py": {"mutants": [{"status": "Killed"}] * 1
 
 
 def _printer(payload: dict) -> str:
-    """A fake mutation tool: write the payload at ``{report}`` and exit 0."""
-    return "printf '%s' '" + json.dumps(payload) + "' > {report}"
+    """A fake mutation tool: write the payload at ``{report}`` and exit 0.
+    The JSON is compact, so the repro line of a finding, which carries the
+    command, stays within the finding's repro cap (WR-wave-checks-C1-1)."""
+    return "printf '%s' '" + json.dumps(payload, separators=(",", ":")) + "' > {report}"
 
 
 def test_rows():
@@ -101,10 +103,13 @@ def test_path_table(tmp_path):
             assert validate(one, schema, registry) == [], one
 
 
-def test_finding_table(tmp_path):
+@pytest.mark.parametrize("root_name", ["plain", "a project"])
+def test_finding_table(tmp_path, root_name, monkeypatch):
     """T3: 3.5 — each case's category, level, owner, path and exact line,
     every failure line within ``FAILURE_LENGTH`` and every repro free of a
-    literal ``{report}`` (WR-wave-checks-13)."""
+    literal ``{report}`` (WR-wave-checks-13). Run once more with a project
+    root that holds a space (WR-wave-checks-C1-1, U4): a repro is a line a
+    person or an agent pastes, so it survives such a root."""
     under_line = ("mutation: module tally (medium) kill rate 0.7 is under 0.8: "
                   "7 of 10 mutants detected")
     unscored_line = ("mutation: module tally was touched and has no kill rate: "
@@ -157,7 +162,7 @@ def test_finding_table(tmp_path):
     for label, payload, line, fields, path in cases:
         if label in ("command failed", "due and unset", "component"):
             ns = sample.project(
-                tmp_path / label.replace(" ", "-"),
+                tmp_path / root_name / label.replace(" ", "-"),
                 commands={} if label == "due and unset" else {"ui_check": "exit 3"
                                                               if label == "command failed"
                                                               else "true"},
@@ -176,7 +181,7 @@ def test_finding_table(tmp_path):
             if label == "file in no module":
                 changed = {"tools/edge.py": "x = 1\n"}
             ns = sample.project(
-                tmp_path / label.replace(" ", "-"),
+                tmp_path / root_name / label.replace(" ", "-"),
                 commands={"mutation": commands[label]}, modules=MAP,
                 changes={STORY: changed})
             if label == "map unreadable":
@@ -197,12 +202,26 @@ def test_finding_table(tmp_path):
         assert "{report}" not in finding["repro"], (label, finding["repro"])
         if label == "unreadable":  # a refused report is kept for the person
             assert "it is kept at" in " ".join(measured.failures), measured.failures
+        # WR-wave-checks-C1-1: a repro is a line a person or an agent pastes,
+        # so it runs from any directory and survives a project path with a
+        # space: shlex.split carries the root, tree or cwd it names as one
+        # word equal to the absolute path, and the measured-run repro builds
+        # a fresh tree per use from a mktemp template, never a fixed tree
+        # name. The measured line's configured-command tail may be cut by the
+        # finding's 800-character repro cap, so a measured repro is asserted
+        # on the scaffold the builder composes, ahead of the command.
         if "worktree add" in finding["repro"]:
-            # WR-wave-checks-C1-1: the cd target is an absolute, quoted path
-            # named for the job key, so the repro runs from any directory
-            walked = finding["repro"].split("&& cd ", 1)[1].split(" && ", 1)[0]
-            expected_cd = str(Path(ns.root) / ".worktrees" / f"_repro-{ns.scope.key}")
-            assert shlex.split(walked) == [expected_cd], finding["repro"]
+            scaffold = finding["repro"].split('&& cd "$T" &&')[0]
+            words = shlex.split(scaffold)
+            assert str(ns.root) in words, (label, finding["repro"], words)
+            assert "mktemp -d" in finding["repro"], finding["repro"]
+            template = f"{ns.root}/.worktrees/_repro-{ns.scope.key}.XXXXXX"
+            assert any(one.startswith(template) for one in words), \
+                (label, finding["repro"], words)
+        else:
+            words = shlex.split(finding["repro"])
+            assert str(ns.root) in words or str(ns.scope.tree) in words, \
+                (label, finding["repro"], words)
         if label == "map not utf-8":
             # WR-wave-checks-C1-2: the exact line, the fault the bare reason,
             # and the finding at the map itself
@@ -213,6 +232,56 @@ def test_finding_table(tmp_path):
             assert measured.failures == [
                 f"mutation: the module map {ns.root / sample.MAP_REL} "
                 f"cannot be read: {excinfo.value.fault}"], measured.failures
+
+    # WR-wave-checks-C1-1, the three branches of the package's repro lines
+    # the table above does not reach, each run under both roots: the range
+    # git cannot list (mutation._repro_of, clause range), the source class
+    # that cannot be told (_judge) and the due ui check whose command did
+    # not run (command_row, judge with no entry in ran). Every one of them
+    # is a line a person or an agent pastes: shlex.split carries the root,
+    # tree or cwd it names as one word equal to the absolute path — a break
+    # back to an unquoted f-string fails the 'a project' run.
+    from vsdd.gates.checks import ui as ui_check
+    import vsdd.project
+
+    labelled = tmp_path / root_name
+
+    ranged = sample.project(labelled / "range-cannot-be-listed",
+                            commands={"mutation": _printer(UNDER_REPORT)},
+                            modules=MAP, changes={STORY: {"tally/blade.py": "x = 1\n"}})
+    ranged.scope.base = "0" * 40  # no such commit: git cannot list the range
+    measured = sample.run(ranged, only="mutation")
+    assert not measured.passed, measured.metrics
+    assert any("cannot be listed" in one for one in measured.failures), measured.failures
+    words = shlex.split(measured.findings[0]["repro"])
+    assert str(ranged.root) in words, (measured.findings[0]["repro"], words)
+
+    def broken(path, *, root=None, config=None):
+        raise ValueError("the classes' precedence cannot be read")
+
+    classes = sample.project(labelled / "source-class-cannot-be-told",
+                             commands={"mutation": _printer(EDGE_REPORT)},
+                             modules=MAP, changes={STORY: {"tools/edge.py": "x = 1\n"}})
+    monkeypatch.setattr(vsdd.project, "path_class", broken)
+    measured = sample.run(classes, only="mutation")
+    monkeypatch.undo()
+    assert measured.failures == [
+        "mutation: the source class cannot be told: the classes' precedence cannot be read"
+    ], measured.failures
+    repro = measured.findings[0]["repro"]
+    assert repro.startswith("vsdd -C "), repro
+    words = shlex.split(repro)
+    assert str(classes.root) in words, (repro, words)
+
+    not_run = sample.project(labelled / "ui-command-not-run",
+                             commands={"ui_check": "true"},
+                             story_fields={"ui": "true"})
+    outcome = ui_check.CHECK.judge(not_run.scope, {})
+    assert outcome.failures == ["ui: the command did not run"], outcome.failures
+    repro = outcome.findings[0]["repro"]
+    assert repro.startswith("cd "), repro
+    words = shlex.split(repro)
+    assert str(not_run.scope.tree) in words, (repro, words)
 
 
 def test_line_fits_when_the_kept_path_alone_passes_the_cap(tmp_path, monkeypatch):
@@ -233,6 +302,41 @@ def test_line_fits_when_the_kept_path_alone_passes_the_cap(tmp_path, monkeypatch
     payload = {"files": {f"/{deep}/elsewhere.py": {"mutants": [{"status": "Killed"}]}}}
     path = mutation_check.report_path(ns.scope)
     assert len(str(path)) > 250  # the tail alone passes the lowered cap
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(gatelib, "FAILURE_LENGTH", 250)
+    ran = {"mutation": treejob.Ran(0, 0.1, "", str(ns.scope.tree))}
+    outcome = mutation_check.CHECK.judge(ns.scope, ran)
+
+    assert len(outcome.failures) == 1, outcome.failures
+    line = outcome.failures[0]
+    assert len(line) <= gatelib.FAILURE_LENGTH, (len(line), line)
+    assert line.startswith("mutation: the report cannot be read: "), line
+    assert "; it is kept at " in line, line
+    assert line.endswith(".mutation.json"), line  # the kept file's name survives
+    made = outcome.findings[0]
+    assert (made["category"], made["scope"], made["owner"]) == \
+        ("test", "integration", "verifier"), made
+
+
+def test_line_keeps_its_head_when_the_room_is_five(tmp_path, monkeypatch):
+    """T3, WR-wave-checks-C2-1 (1): a kept path that leaves the line a few
+    characters of room — five here, not a negative room — still leaves the
+    head's fixed clause standing: the path is cut to its end, and the line
+    begins ``mutation: the report cannot be read: ``, not a head cut
+    mid-word."""
+    from vsdd.gates import gatelib
+
+    ns = sample.project(tmp_path / "roomy", commands={"mutation": "true {report}"},
+                        modules=MAP, changes={STORY: {"tally/blade.py": "x = 1\n"}})
+    wanted = 229  # at the cap of 250 the kept tail leaves exactly five of room
+    key_length = wanted - len(".mutation.json") - len(str(mutation_check.report_path(ns.scope).parent) + "/")
+    assert key_length > 0
+    ns.scope.key = "k" * key_length
+    path = mutation_check.report_path(ns.scope)
+    assert len(str(path)) == wanted, len(str(path))
+    assert 250 - (len("; it is kept at ") + len(str(path))) == 5
+    payload = {"files": {"/elsewhere.py": {"mutants": [{"status": "Zapped"}]}}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload), encoding="utf-8")
     monkeypatch.setattr(gatelib, "FAILURE_LENGTH", 250)

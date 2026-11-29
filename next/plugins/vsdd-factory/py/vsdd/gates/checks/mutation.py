@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .. import treejob
 from . import modules, report
-from . import component_sets
+from . import component_sets, repro
 from ...config import ConfigError
 from ...state.store import root_of, safe_segment
 
@@ -182,8 +182,8 @@ def _measure(scope, ran):
         # (a) could not remove (WR-wave-checks-12) — it is never trusted
         raise Unmeasured(
             "old-report",
-            (f"mutation: the old report cannot be removed: no command ran and "
-             f"one still lies at {path}",),
+            (_fitted("mutation: the old report cannot be removed: no command "
+                     "ran and one still lies at", "", str(path), " "),),
         )
     tree = Path(getattr(entry, "cwd", "") or scope.tree)
     try:
@@ -191,7 +191,8 @@ def _measure(scope, ran):
     except report.ReportError as exc:
         raise Unmeasured(
             "report",
-            (_kept_line(f"mutation: the report cannot be read: {exc}", path),),
+            (_fitted("mutation: the report cannot be read: ", str(exc),
+                     str(path)),),
         ) from exc
     return counts, mods
 
@@ -199,22 +200,23 @@ def _measure(scope, ran):
 _KEPT_AT = "; it is kept at "
 
 
-def _kept_line(head: str, path: Path) -> str:
-    """The cannot-read line with the kept path at its tail, fitted to
-    ``FAILURE_LENGTH`` (WR-wave-checks-13): the cap cuts the reason, never
-    ``it is kept at <path>``. A kept path that alone passes the cap (a job
-    key under a deep root) is cut to its end, which names the file, and the
-    reason keeps the other half — the line keeps its ``mutation:`` head
-    (plan 3.3) and stays within the cap."""
+def _fitted(fixed: str, reason: str, path: str, sep: str = _KEPT_AT) -> str:
+    """One fitting helper for the two failure lines of the check that name a
+    path (WR-wave-checks-13, WR-wave-checks-C2-1): the line is ``fixed`` +
+    ``reason`` + ``sep`` + ``path``, within ``FAILURE_LENGTH``. The head's
+    fixed clause survives whole, so the line begins ``mutation: `` (plan
+    3.3); the path is cut to its end, which names the file, whenever the room
+    left is less than that clause — not only when the room is negative — and
+    the reason keeps what the room holds."""
     from .. import gatelib
 
-    tail = f"{_KEPT_AT}{path}"
+    tail = f"{sep}{path}"
     room = gatelib.FAILURE_LENGTH - len(tail)
-    if room < 0:
-        keep = gatelib.FAILURE_LENGTH // 2 - len(_KEPT_AT)
-        tail = f"{_KEPT_AT}{str(path)[-keep:]}"
+    if room < len(fixed):
+        keep = max(gatelib.FAILURE_LENGTH // 2 - len(sep), 1)
+        tail = f"{sep}{path[-keep:]}"
         room = gatelib.FAILURE_LENGTH - len(tail)
-    return f"{head[:room]}{tail}"
+    return f"{fixed}{reason[:max(room - len(fixed), 0)]}{tail}"
 
 
 def scores(scope, ran) -> dict:
@@ -266,26 +268,26 @@ def _finding_fields(clause: str, path: str) -> dict:
 
 
 def _repro_command(scope, shell: str) -> str:
-    """The repro of a measured-run finding (WR-wave-checks-13): the command
-    rewrites source, so the repro builds a detached worktree of its own —
-    named for the job key, so a second use is its own tree — and runs the
-    command there, with the report path substituted, never a literal
-    ``{report}`` in the shared tree. Root, tree and ``cd`` target are quoted
-    absolute paths, so a root with a space survives and the ``cd`` holds from
-    any directory the reader starts in (WR-wave-checks-C1-1)."""
-    root = root_of(scope.root)
-    where = shlex.quote(str(root / ".worktrees" / f"_repro-{safe_segment(scope.key)}"))
+    """The repro of a measured-run finding (WR-wave-checks-13), through the
+    package's one repro builder (WR-wave-checks-C1-1): the command rewrites
+    source, so the repro builds a detached worktree of its own — a fresh tree
+    per use from a mktemp template, so two findings of one job, or a second
+    run, never meet a tree that is already there — and runs the command in
+    it, with the report path substituted, never a literal ``{report}`` in the
+    shared tree. Root, tree and ``cd`` target are quoted absolute paths, so a
+    root with a space survives and the ``cd`` holds from any directory the
+    reader starts in."""
     substituted = shell.replace(PLACEHOLDER, shlex.quote(str(report_path(scope))))
-    return (f"git -C {shlex.quote(str(root))} worktree add --detach {where} "
-            f"{scope.head} && cd {where} && {substituted}")
+    return repro("measured", root=root_of(scope.root), head=scope.head,
+                 key=safe_segment(scope.key), shell=substituted)
 
 
 def _repro_of(scope, exc: Unmeasured) -> str:
     if exc.clause in ("placeholder", "module-map", "component"):
-        return f"vsdd -C {root_of(scope.root)} config --json"
+        return repro("config", root=root_of(scope.root))
     if exc.clause == "range":
-        return (f"git -C {root_of(scope.root)} log --no-renames --name-only "
-                f"{scope.base}..{scope.head}")
+        return repro("range", root=root_of(scope.root),
+                     rng=f"{scope.base}..{scope.head}")
     return _repro_command(scope, scope.config.command("mutation") or "true")
 
 
@@ -396,7 +398,7 @@ def _judge(scope, ran) -> treejob.Outcome:
             "mutation",
             title="the source class cannot be told",
             observed=f"mutation: the source class cannot be told: {exc}",
-            repro=f"vsdd -C {root_of(scope.root)} config --json",
+            repro=repro("config", root=root_of(scope.root)),
             clause="source-class",
             category="traceability",
             level="spec",
@@ -449,7 +451,7 @@ def _unmapped(scope, mods, changed, failures: list, findings: list):
             "mutation",
             title="changed source files are in no module",
             observed=line,
-            repro=f"vsdd -C {root_of(scope.root)} config --json",
+            repro=repro("config", root=root_of(scope.root)),
             clause="unmapped",
             category="traceability",
             level="spec",

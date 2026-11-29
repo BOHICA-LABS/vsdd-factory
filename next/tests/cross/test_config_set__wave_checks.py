@@ -72,8 +72,12 @@ def test_facade_story_is_due(tmp_path):
     """U6 through the real Config: a ``facade`` story — the kind decides, an
     ``impl_method`` alone does not (WR-wave-checks-14) — makes the check due,
     and the command set through ``config set`` runs for it; without the
-    command the due check fails with the remedy, it is never skipped."""
-    ns = sample.project(tmp_path / "due", story_fields={"kind": "facade"})
+    command the due check fails with the remedy, it is never skipped. The
+    method is overridden as T8's row has it, so the kind alone decides: the
+    fixture's builder fills ``service-clone``, which cannot tell the kind
+    rule from the method rule."""
+    fields = {"kind": "facade", "impl_method": "fix-findings"}
+    ns = sample.project(tmp_path / "due", story_fields=dict(fields))
     _config_set(ns, "commands.fidelity", "true", home=tmp_path)
     from vsdd.config import load
 
@@ -82,7 +86,7 @@ def test_facade_story_is_due(tmp_path):
     assert measured.passed, measured.failures
     assert "fidelity" not in measured.metrics["skipped"]
 
-    unset = sample.project(tmp_path / "unset", story_fields={"kind": "facade"})
+    unset = sample.project(tmp_path / "unset", story_fields=dict(fields))
     measured = sample.run(unset, only="fidelity")
     assert "fidelity" not in measured.metrics["skipped"], measured.metrics
     assert not measured.passed

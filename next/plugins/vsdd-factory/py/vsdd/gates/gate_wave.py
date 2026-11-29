@@ -1619,10 +1619,12 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         if record is None:
             return "no-record", [], []
         # P3's terms: judge_tests takes the identities of the failing cases
-        # (plan 3.3's examples), and the reference is a read_report dict.
+        # (plan 3.3's examples), and the reference is a read_report dict —
+        # None when the base wrote no report (D4, widen-baseline-r3-C1-1),
+        # never an empty set a recorded failure would look new against.
         failing = [one.identity for one in cases.values() if one.failed or one.harness_error]
         verdict = bl.judge_tests(
-            record.parts["tests"], failing, reference=getattr(scope, "reference", {}) or {}, own=scope.own
+            record.parts["tests"], failing, reference=getattr(scope, "reference", None) or None, own=scope.own
         )
         if verdict.rerun and scope.run is not None:
             relative = gatelib.report_relative(scope.config)
@@ -1643,7 +1645,7 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
                         ]
                         verdict = bl.judge_tests(
                             record.parts["tests"], failing, second=failing_second,
-                            reference=getattr(scope, "reference", {}) or {}, own=scope.own,
+                            reference=getattr(scope, "reference", None) or None, own=scope.own,
                         )
                     except JUnitError:
                         pass

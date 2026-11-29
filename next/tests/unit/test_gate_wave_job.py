@@ -851,6 +851,93 @@ def test_baseline_reference(tmp_path, monkeypatch):
     assert output["metrics"]["baseline"] == "not applied"
 
 
+def test_baseline_reference_none_when_the_base_wrote_no_report(tmp_path):
+    """widen-baseline-r3-C1-1: when the wave's base test command writes no
+    report, the comparison's reference is None — D4's 'None when the base has
+    none', what the green gate passes at an empty base set — so a failure the
+    ingest record lists is judged inherited and the suite passes. Judged
+    against an empty reference, the same record and the same failure come out
+    new, and the suite fails on what the baseline does list."""
+    from vsdd.gates import baseline as BL
+    from vsdd.state.cycles import cycle_read, cycle_write
+
+    # the base has no tests/test_broken.py to deliver: the command writes no
+    # report there, while the head's run does
+    test_cmd = "if [ -f tests/test_broken.py ]; then python tools/junit_runner.py; fi"
+    ns = delivered(tmp_path, failing=FAILING_TEST, test_cmd=test_cmd)
+    record = cycle_read(ns.root, ns.cycle)
+    record["baseline"] = "ingest"
+    cycle_write(ns.root, record)
+    head = _head(ns.root)
+    BL.create(ns.root, "ingest", head=head)
+    taken = BL.take_job(ns.root, "ingest", head, wait=180)
+    assert taken.get("ok") is True, taken.get("error")
+
+    output, _ctx = _work(ns)
+    assert output["passed"] is True, output["failures"]
+    suite = output["metrics"]["checks"]["suite"]
+    assert suite["baseline"] == "applied", suite
+    assert suite["inherited"] == 1, suite
+    assert not any("new" in one for one in output["failures"]), output["failures"]
+
+
+ONCE_TEST = '''import os
+import unittest
+
+
+class TestOnce(unittest.TestCase):
+    def test_once(self):
+        marker = os.path.join("build", "once")
+        if os.path.exists(marker):
+            return
+        os.makedirs("build", exist_ok=True)
+        with open(marker, "w", encoding="utf-8"):
+            pass
+        self.fail("the first run in a tree fails, the rerun does not")
+'''
+
+
+def test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call(tmp_path):
+    """widen-baseline-r3-C1-1, the second ``judge_tests`` call (the one with
+    ``second=failing_second``): with the no-report base and an ingest record
+    that lists case A alone, a second failing case B the record does not list
+    — and no red record does — is rerun, and its verdict is judged at the
+    second call, where the reference is None as at the first (D4). B fails on
+    the first run and passes on the rerun (a marker file, as
+    ``test_rerun_report``'s build/once), so the suite passes with A inherited
+    and B flaky. Judged against an empty reference, the same run comes out
+    new — A beside B — and the suite fails on what the baseline does not
+    list."""
+    from vsdd.gates import baseline as BL
+    from vsdd.state.cycles import cycle_read, cycle_write
+
+    test_cmd = "if [ -f tests/test_broken.py ]; then python tools/junit_runner.py; fi"
+    ns = wave_project.make(tmp_path, [STORY, "S-9.02"])
+    wave_project.deliver(ns, STORY, {"tally/blade.py": GOOD_SOURCE,
+                                     "tests/test_broken.py": FAILING_TEST})
+    _set_commands(ns.root, build="true", lint="true", test=test_cmd,
+                  test_report="junit:build/junit.xml")
+    record = cycle_read(ns.root, ns.cycle)
+    record["baseline"] = "ingest"
+    cycle_write(ns.root, record)
+    head = _head(ns.root)
+    BL.create(ns.root, "ingest", head=head)
+    taken = BL.take_job(ns.root, "ingest", head, wait=180)
+    assert taken.get("ok") is True, taken.get("error")
+
+    # B is delivered after the record is taken, so the record cannot list it
+    wave_project.deliver(ns, "S-9.02", {"tests/test_once.py": ONCE_TEST},
+                         message="the second delivery")
+
+    output, _ctx = _work(ns)
+    assert output["passed"] is True, output["failures"]
+    suite = output["metrics"]["checks"]["suite"]
+    assert suite["baseline"] == "applied", suite
+    assert suite["inherited"] == 1, suite
+    assert "tests.test_once.TestOnce::test_once" in output["flaky"], output["flaky"]
+    assert not any("new" in one for one in output["failures"]), output["failures"]
+
+
 def test_place_of_failure_locates_by_classname(tmp_path):
     """WB-gate-wave-3 as finding 14 shapes it: a failing case without a file
     attribute is located by the classname rule the red and green gates share

@@ -11,10 +11,12 @@ here; the readers of the module map and of a mutation report are
 
 from __future__ import annotations
 
+import shlex
+
 from ...state.store import root_of
 from .. import treejob
 
-__all__ = ["NAMES", "ROWS", "command_row", "component_sets"]
+__all__ = ["NAMES", "ROWS", "command_row", "component_sets", "repro"]
 
 #: The three checks of this package, in table order (plan 3.1).
 NAMES = ("mutation", "fidelity", "ui")
@@ -26,6 +28,36 @@ ROWS = (
     ("fidelity", "vsdd.gates.checks.fidelity:CHECK"),
     ("ui", "vsdd.gates.checks.ui:CHECK"),
 )
+
+
+def repro(kind: str, *, root="", where="", shell="", head="", rng="", key=""):
+    """The package's one repro builder (WR-wave-checks-C1-1). A repro is a
+    line a person or an agent pastes: it runs from any directory and survives
+    a project path with a space (U4), so every path it is given — root, tree,
+    cwd — is shlex-quoted, and the tree of a measured run is a mktemp
+    template, a fresh detached worktree per use, never a fixed name. `kind`:
+
+    - ``config`` — the effective configuration of ``root``;
+    - ``range`` — the files ``rng`` (``<base>..<head>``) touch at ``root``;
+    - ``at`` — ``shell`` in ``where``, a check's tree or a command's cwd;
+    - ``measured`` — ``shell`` in a fresh detached worktree of ``root`` at
+      ``head``, for a command that rewrites source; ``key`` (a safe segment)
+      names the template. ``git worktree add`` takes the empty directory
+      ``mktemp`` made, so the line is the repro of every run of the job. The
+      template hangs under ``.worktrees/``, which the gate that found the
+      defect made for the check's own tree.
+    """
+    if kind == "config":
+        return f"vsdd -C {shlex.quote(str(root))} config --json"
+    if kind == "range":
+        return (f"git -C {shlex.quote(str(root))} log --no-renames --name-only "
+                f"{shlex.quote(str(rng))}")
+    if kind == "at":
+        return f"cd {shlex.quote(str(where))} && {shell}"
+    template = shlex.quote(f"{root}/.worktrees/_repro-{key}.XXXXXX")
+    return (f"T=$(mktemp -d {template}) && "
+            f"git -C {shlex.quote(str(root))} worktree add --detach \"$T\" {head} "
+            f"&& cd \"$T\" && {shell}")
 
 
 def command_row(check: str, key: str, due) -> treejob.Check:
@@ -55,7 +87,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"a [[component]] sets commands.{key}",
                         observed=line,
-                        repro=f"vsdd -C {root_of(scope.root)} config --json",
+                        repro=repro("config", root=root_of(scope.root)),
                         clause="component",
                         category="spec",
                         level="spec",
@@ -77,7 +109,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"commands.{key} is not configured",
                         observed=line,
-                        repro=f"vsdd -C {root_of(scope.root)} config --json",
+                        repro=repro("config", root=root_of(scope.root)),
                         clause="unset",
                         category="spec",
                         level="spec",
@@ -99,7 +131,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"commands.{key} did not run",
                         observed=line,
-                        repro=f"cd {scope.tree} && {shell}",
+                        repro=repro("at", where=scope.tree, shell=shell),
                         clause="not-run",
                         category="integration",
                         level="integration",
@@ -119,7 +151,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"commands.{key} failed",
                         observed=line,
-                        repro=f"cd {entry.cwd} && {shell}",
+                        repro=repro("at", where=entry.cwd, shell=shell),
                         clause=key,
                         category="integration",
                         level="integration",

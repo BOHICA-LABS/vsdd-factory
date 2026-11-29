@@ -365,15 +365,24 @@ def test_unremovable_old_report_fails(tmp_path, monkeypatch):
     """WR-wave-checks-12 (3): an old report that cannot be removed is a
     cannot-measure — one failure of the check's own, within the cap, and one
     verifier finding — never a stale report silently read, and never a crash
-    of ``commands`` the frame answers with a failure that has no finding."""
+    of ``commands`` the frame answers with a failure that has no finding.
+    WR-wave-checks-C2-1 (2): the line is fitted by the check's own helper —
+    a report path that alone pushes the line past the lowered cap leaves the
+    line within it, headed, and naming the file, which a cut by the cap
+    alone would not."""
+    from vsdd.gates import gatelib
     from vsdd.gates.gatelib import FAILURE_LENGTH
 
     ns = sample.project(tmp_path / "stuck", commands={"mutation": "true {report}"},
                         modules=MAP, changes={STORY: {"tally/blade.py": "x = 1\n"}})
-    stuck_dir = ns.root / ".factory" / "local" / "tmp-stuck"
+    deep = "/".join(f"directory-{number:02d}" for number in range(30))
+    stuck_dir = ns.root / ".factory" / "local" / "tmp-stuck" / deep
     stuck_dir.mkdir(parents=True, exist_ok=True)
     planted = stuck_dir / "wave0000checks00.mutation.json"
     planted.write_text(json.dumps(_files(**{"tally/blade.py": ["Killed"] * 10})))
+    assert len("mutation: the old report cannot be removed: no command ran and "
+               "one still lies at") + 1 + len(str(planted)) > 250  # past the cap
+    monkeypatch.setattr(gatelib, "FAILURE_LENGTH", 250)
     monkeypatch.setattr(
         mutation, "report_path",
         lambda scope: stuck_dir / f"{scope.key}.mutation.json")
@@ -387,6 +396,7 @@ def test_unremovable_old_report_fails(tmp_path, monkeypatch):
     assert measured.failures[0].startswith("mutation: "), measured.failures
     assert "cannot be removed" in measured.failures[0], measured.failures
     assert len(measured.failures[0]) <= FAILURE_LENGTH, measured.failures
+    assert measured.failures[0].endswith(".mutation.json"), measured.failures
     assert len(measured.findings) == 1, measured.findings
     made = measured.findings[0]
     assert (made["category"], made["scope"], made["owner"]) == \

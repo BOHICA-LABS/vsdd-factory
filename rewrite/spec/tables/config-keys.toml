@@ -1,11 +1,9 @@
-# sources: state.md#2.12, BLUEPRINT.md#4.12, hooks.md#2.6, state.md#2.14
-# This table, with [[table:flag-config-keys]], [[table:team-config-keys]] and
-# [[table:hooks-config-keys]], is the one key list. `default`
-# is what the loader takes when the key is absent; `init = "detected"` marks a key `vsdd init` detects.
-# Owners: the state design owns schema, project, branches, commands, paths, state, caps, component,
-# reference and repo; the pipeline design owns delivery, convergence, holdout, mutation, limits, stops,
-# evidence, notify, maintain, release and discover; the pipeline and hooks designs own spikes; the hooks
-# design owns hooks. A key without a meaning has none in the originals.
+# sources: state.md#2.12, BLUEPRINT.md#4.12, hooks.md#2.6, state.md#2.14. This table, with
+# [[table:flag-config-keys]], [[table:team-config-keys]] and [[table:hooks-config-keys]], is the one key
+# list: `default` is the loader's absent value; `init = "detected"` marks a key `vsdd init` detects. Owners: state owns schema, project, branches, commands, paths, state, caps,
+# component, reference and repo; the pipeline owns delivery, convergence, holdout, mutation, limits, stops,
+# evidence, notify, maintain, release and discover; pipeline and hooks own spikes; hooks owns hooks. A key
+# without a meaning has none in the originals.
 
 [[config_key]]
 key = "schema"
@@ -134,6 +132,7 @@ key = "commands.mutation"
 type = "string (shell command)"
 default = "empty"
 owner = "state"
+meaning = "The mutation run. It must name {report}: the path at which it writes a mutation-testing-elements JSON report."
 
 [[config_key]]
 key = "commands.scan"
