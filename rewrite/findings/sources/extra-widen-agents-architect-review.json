@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-agents-architect-1",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/delta-analysis.md (## Finish)",
+    "problem": "Rule broken: plan 3.4's promise to the workflow units, 'the agent adds the delta file to the `feature route` closing' (and 3.3: 'the command (`vsdd feature route`) gets `--delta-file <that file>`'). The shipped Finish never tells the agent to add the flag. It says 'If the task ends with a command to finish with, run it exactly as written.' and then only describes the command: 'The task's last command is `vsdd feature route`, with `--run <run id>` and `--delta-file <that file>`.' The architect's closing line (agents/architect.md ## Method, D3, word for word) repeats 'run it exactly as written'. brief() (next/workflow-lib/prelude.js 3933) emits the closing verbatim as `vsdd -C <dir> <closing> --wait 540 --json`, and step 3 has the agent choose the /tmp file name, so the workflow cannot put the path in the closing. Run as written, the command lacks the flag. `feature route` then refuses with `no_stored_delta` ('no stored change analysis for run r1; give --delta-file <path>', py/vsdd/gates/feature_route.py 374, Reply ok false). The method's own PE sentence turns that into `blocked`, kind `environment`, so the feature run stops on its ordinary path. The builder's reported departure (P3_CLOSE not used, because of agents-support's whole-disk L::rerun rule against 'closing command' over no `gate <name>` span) is right. The rewording is what lost the instruction.",
+    "proposed_resolution": "In delta-analysis.md ## Finish replace the descriptive sentence with an instruction, keeping clear of the words 'closing command' (agents-support's L::rerun clause ii): 'The task's last command is `vsdd feature route`: add `--delta-file <that file>`, the file of step 3, before `--wait`, and run the rest exactly as written.' In tests/lint/test_agents_architect_files.py closing_problems, require that delta-analysis's Finish carries `--delta-file <that file>` next to the word 'add'. Break: restore the descriptive sentence, and the test fails.",
+    "packages": ["A2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-architect-2",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_agents_architect_walls.py (TestClosingFlagsExist)",
+    "problem": "Rule broken: H4 must hold that each flag delta-analysis.md names is an option of the real command (plan 7), and its break is 'name `--delta <path>`'. `_span_flags` reads only spans that start with `vsdd` or `gate`. The method names its closing flags in spans of their own (`--run <run id>`, `--delta-file <that file>`), so H4 never reads them. `test_the_three_closing_flags` types `--delta-file` and checks only the command side. Reproduction in a clone of the mark: replace `--delta-file <that file>` with `--delta <that file>` in delta-analysis.md. Then tests/hooks/test_agents_architect_walls.py, tests/lint/test_agents_architect_files.py and the X1 file print '54 passed', and the whole tests/lint prints '559 passed, 2 skipped, 1 xfailed'. The loudness test `test_a_dropped_delta_file_flag_is_named` edits the span `vsdd feature route` into `vsdd feature route --delta <path>`, a shape the file does not have, so it cannot catch the real break.",
+    "proposed_resolution": "In TestClosingFlagsExist._span_flags, also collect every backticked span that starts with `--` in a method's ## Finish, and attribute it to the command of the `vsdd`/`gate` span in the same Finish (for delta-analysis, ('feature', 'route')). test_every_named_flag_is_an_option then checks them against Command.configure. Rewrite the loudness test to rename the flag in the file's own text and run the same predicate. Break: `--delta <that file>` in delta-analysis.md, and test_every_named_flag_is_an_option fails.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-3",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_architect_files.py (TestArchitectGrowsAndKeeps)",
+    "problem": "Rule broken: D1, 'every sentence in it stays byte for byte' (the story run dispatches architect.md for arbitrate). L2 holds eight hand-picked base sentences. Several base sentences are held by nothing: the second sentence of the opening, 'You design the shape the builders work in and record the decisions behind it.'; ## Method's 'A method not in this list, or a missing file, means blocked.' and 'Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.'; ## Result's 'Fill in the result schema you were given. ...'; and the description and tools lines. Two breaks run in a clone of the mark: (1) 'You design the shape the builders work in and record the decisions behind it.' cut to 'You design the shape the builders work in.'; (2) 'A method not in this list, or a missing file, means blocked.' cut to 'A method not in this list means blocked.'. With the unit lint and tests/lint/test_agent_files.py, each prints '83 passed'. The loudness test `test_a_reworded_opening_is_named` builds its own `problems` list and never calls the guard.",
+    "proposed_resolution": "In TestArchitectGrowsAndKeeps, hold every sentence of the base file. Record the base file's sentences once, as the D1 snapshot: the base text split by sentence, with the three places the plan lets grow (the method list, the Inputs and Result insertions) allowed. Assert each sentence `in` the live file. Make the loudness test reword one sentence of the live text and pass it through that same predicate. Break: either reword above, and the test fails.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-4",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_architect_files.py (_rel_for, citation_problems, fixed_place_problems); next/tests/hooks/test_agents_architect_walls.py (TestPlacesPassHooksAndValidate)",
+    "problem": "Rule broken: the launch note's place rule as the task states it: a method takes a fixed place from the registry row, and a test derives it from there and never types it. Also the checklist's 'a check that passes when it cannot measure'. `_rel_for` keeps only the last path component of a cited pattern and takes the whole directory from the registry glob. The cited sub-path (`decisions/`, `properties/`, `assessments/`, `assets/`) is typed in CITATIONS and never compared with the registry. `fixed_place_problems` reads only '`<name>` under the <stage> directory' with a name that has no slash. Parts: (1) in a clone of the mark, the registry's adr glob was changed to `.factory/specs/architecture/adrs/ADR-<NNN>.md` while decision-record.md still cites `decisions/ADR-<NNN>.md`; TestCitedFilesAreTheirKinds and TestPlacesPassHooksAndValidate print '4 passed'. (2) clone-assessment.md was made to say '`assessments/service-clones.md` under the project directory'; the unit lint and the place test print '39 passed'. (3) The assessment and asset places (`assessments/service-clones.md`, `assessments/clone-<service>.md`, `assessments/port-<name>.md`, `assessments/verification.md`, `assessments/data-model.md`, `assets/<name>.mmd`) are stated with no base, unlike overview.md or modules.toml ('under the architecture directory'). No `vsdd path` id reaches them. An agent that reads one as relative to the project directory is refused with `write-scopes/class_not_granted`. I probed this; the refusal is loud, not silent.",
+    "proposed_resolution": "In citation_problems, compare the cited text's directory part with the registry glob's path below the stage directory: for `adr`, `decisions/` is derived from `.factory/specs/architecture/decisions/ADR-<NNN>.md`. Extend fixed_place_problems' grammar to names with a slash and to slug patterns. In the six assessment and asset steps, state '… under the architecture directory', as architecture.md does. Breaks: parts (1) and (2), and L8 fails on each.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-5",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_agents_architect_walls.py (TestOrdinaryCalls, TestViolations)",
+    "problem": "Rule broken: every row of plan 1.4 has its test (H1, H2), and 'no test that fails for a path' is major. Rows no test reaches: (1) o3's `Edit` for A and W: there is no Edit call anywhere in the file. (2) o3's A `Write` of `/tmp/delta-r1.json`, the delta file of delta-analysis: `_places()` holds only registry places. (3) b1 for each caller: `ls` is run only for A and `| cat` only for W. I ran the missing rows in a clone of the mark through runner_helpers.run_hook. Edit of existing overview.md and modules.toml (A) and of S-1.01.md and epic.md (W) exits 0. A's Write of /tmp/delta-r1.json, /private/tmp/delta-r1.json and $TMPDIR/delta-r1.json exits 0 on both the fresh and the story project. Through the real launcher (sh py/launch.sh hook gate), eleven rows of o1 to b3 gave the expected 0 or 2 with the expected tags. So the rows hold today, but no test fails if a rule change breaks them.",
+    "proposed_resolution": "In TestOrdinaryCalls add: an Edit row per agent on a file of its class written first (overview.md for A, S-1.01.md and epic.md for W); A's Write of a delta file under the temporary directory (`tempfile.gettempdir()` and `/tmp`); and in TestViolations, both b1 twins for both callers. Break: give the architect's walls row `write = [\"stories\"]`, or drop the tmp region, and the new rows fail.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-6",
+    "origin": "widening agents-architect, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_agents_architect_walls.py (TestEnforcedBulletsBacked)",
+    "problem": "Rule broken: H3, 'each `(enforced)` bullet of the two files maps to a row of H2', and the checklist's 'a check that passes when it cannot measure'. H3 counts a bullet as backed when it contains any of the substrings 'write', 'shell', 'vsdd', 'holdout', 'agent' or 'spike'. MAPPING's values are prose, not test rows. Reproduction in a clone of the mark: mark story-writer rule (e) '(enforced)', so it reads '- You write `depends_on` and `priority`, never a wave plan: the tool computes the waves (enforced).'. No H2 row blocks a wave plan, yet TestEnforcedBulletsBacked plus the frame print '47 passed'. The loudness test copies the predicate inline instead of calling it.",
+    "proposed_resolution": "Key MAPPING by each enforced bullet's exact text and map it to the H2 test, by name, that blocks the bullet's plain violation. Collect TestViolations' test names and assert that each named test exists. A bullet with no entry is a named problem. Factor the check into one function, which the loudness test calls on the marked text. Break: rule (e) marked (enforced), and H3 fails.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-7",
+    "origin": "widening agents-architect, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_architect_files.py; next/tests/hooks/test_agents_architect_walls.py; next/tests/cross/test_schemas__agents_architect.py",
+    "problem": "Rule broken: a break test must run the guard's own predicate on the broken text. Several loudness tests cannot fail, or never call the guard. The builder's account names each as 'the test that failed on the break'. Parts: (1) test_a_dropped_method_name_is_named runs `assertNotIn(AF.listed_methods(text), self.FIFTEEN)`; a list is never an element of a list of strings, so it passes with or without the break. (2) test_an_added_flag_heading_is_named asserts '## Feature flags' is in the text only where it is in the text, a tautology. (3) test_the_bound_judges_120_and_121 tests a local `over()` function, not the check. (4) test_a_reworded_opening_is_named and (5) test_a_dropped_architect_line_is_named build their own `problems` list. (6) test_an_off_list_method_is_named builds the implementer list by hand and never runs `_stage_methods` on a broken story.md. (7) H3's test_marking_plain_guidance_enforced_is_named and (8) X1's test_a_renamed_field_is_named copy the predicate inline. Measured: the real guards behind parts 1 to 6 do fail on breaks made on disk; I ran 15 such breaks in a clone of the mark and each failed its named guard. So no guard is unprotected, except those of WR-agents-architect-2, -3 and -6.",
+    "proposed_resolution": "Factor each guard into a `*_problems(texts)` function, as planner_problems already is: fifteen_names_problems, flag_heading_problems, line_bound_problems, shared_method_problems, stage_method_problems, enforced_problems, x1_problems. Each loudness test passes the broken text through that function. Delete the tautological assertions. Break: each part's own break, and its loudness test fails only when it calls the predicate.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-8",
+    "origin": "widening agents-architect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/{clone-assessment,port-assessment,verification-assessment,data-model,conventions,multi-repo-synthesis,feasibility,diagram,story,decompose,delta-analysis,verification-properties}.md; next/plugins/vsdd-factory/agents/story-writer.md",
+    "problem": "Text defects in shipped files that real sessions read. Parts: (1) 'the architecture directory' is doubled in ## Inputs of eight methods. In clone-assessment, port-assessment, verification-assessment, data-model, conventions and multi-repo-synthesis it reads '…; the architecture directory; the architecture directory.'; in feasibility, '…, to judge them against; the architecture directory'; in diagram, '…, whose `assets` folder receives it; the architecture directory'. (2) diagram.md's ## Do not cites '(D39 answer 13)', a design-process id no session can read, and the only such id in agents/ or methods/. (3) story.md and decompose.md write artifacts and carry P5 (the `resolutions` step), but their ## Result does not name `resolutions`. Plan 3.3 gives every writing method `resolutions` among its fields; agents/story-writer.md and rewrite/spec/agents/story-writer.md say '`resolutions` for a fix', and the spec says 'A fix step uses `story`'. L6's DATA_SCHEMAS gives fix-data only to WRITERS, so nothing catches the gap. (4) story.md step 1 writes 'under the outline's identifier' but carries P2b's 'A new identifier is one above the highest …' with no 'mint none', which the spec page now states ('parallel write steps mint none'). (5) delta-analysis step 2 names `list contract`, where 3.1 asks for a placeholder argument (`list <kind>`); it is harmless, since L7 passes. (6) In story-writer.md the closing line is the third physical line of ## Method, because the first sentence wraps; 3.2 says the second. (7) In clone-assessment, port-assessment, verification-assessment, data-model, conventions, multi-repo-synthesis, verification-properties, diagram, delta-analysis, decompose and story, the method's fields stand after a full stop ('… with neither, `{}`. `resolutions` when fixing.'), where architecture.md uses P4's colon ('`{}`: `feasibility` …').",
+    "proposed_resolution": "Drop the doubled input in the eight files, and add to planner_problems that 'the architecture directory' occurs once in ## Inputs. Drop '(D39 answer 13)'. Add '`resolutions` when fixing' to story's and decompose's ## Result, and give both fix-data in DATA_SCHEMAS. Add 'it mints none: the outline gives the identifier' to story step 1. Write `list <kind>` for `contract` as 3.3 words it. Join the wrapped Method line. Use the colon after `{}` in every Result. Break: drop `resolutions` from story's Result, and L6 fails.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-9",
+    "origin": "widening agents-architect, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_agents_architect_walls.py (_sample_of, import of _rel_for); next/tests/lint/test_agents_architect_files.py (module docstring, two test_fixed_places); next/tests/cross/test_schemas__agents_architect.py (module docstring)",
+    "problem": "One home and claims the code does not support. Parts: (1) `_sample_of` in the hook test is a second definition of the lint's `_sample`, the same replace chain. (2) The hook test imports the private name `_rel_for` from the lint module. (3) TestCommonTexts.test_fixed_places and TestCitedFilesAreTheirKinds.test_fixed_places run the same check twice. (4) The lint's module docstring calls L3's class `TestMethodsMeetTheFrame`; the class is `TestFrame`. (5) X1's docstring promises 'every top-level data field the method names is a property of the shipped schema'. The code checks only required ⊆ named and properties ⊆ named, never method → schema: an added backticked field that the schema lacks passes.",
+    "proposed_resolution": "Make `sample` and `rel_for` public in the lint module and import both; delete `_sample_of`. Keep one test_fixed_places. Fix the docstring's class name. Either build X1's method → schema direction over the fields of the Result's data clause (from 'no other; with neither, `{}`' to 'On a stop'), or drop that sentence from the docstring.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-10",
+    "origin": "widening agents-architect, review",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/module-map.md; rewrite/plans/widen/wave-2/paths.txt",
+    "problem": "A changed file outside the unit's lines in wave-2/paths.txt (checklist step 2, [K6]): `rewrite/spec/artifacts/module-map.md`. The builder reported it as a departure that its launch note directs (the module map's per-row criticality rule). The worktree's paths.txt has no `agents-architect hunk` line for it. Nothing else changed outside the unit's lines; the record files under rewrite/findings/ are allowed. The diff shows no sign of a read or write under the main checkout.",
+    "proposed_resolution": "Before the seal, the orchestrating session adds `agents-architect  hunk rewrite/spec/artifacts/module-map.md` to wave-2/paths.txt, with a comment that names the launch note's second numbered line. Otherwise the hunk moves to the unit that owns the page.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-11",
+    "origin": "widening agents-architect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/architecture.md (step 3); next/tests/lint/test_agents_architect_files.py (result_field_problems); rewrite/findings/outcomes/widen-agents-architect.json (WB-agents-product-2)",
+    "problem": "The A2b half of WB-agents-product-2 is built, and left-for-builder is the right outcome. But no test holds the rule's words. result_field_problems asserts only that '`criticality`' appears in architecture.md's ## Steps. Break in a clone of the mark: 'the highest of the capabilities it serves in `prd.md`'s `## Criticality`' changed to 'the lowest of the capabilities it serves'; the unit lint prints '38 passed'. The outcome's `where` names that test as the rule's holder. The method's wording ('the highest of the capabilities') also differs from the spec page's ('the highest of the criticalities of the capabilities'). Finally, the outcome names A2a as owner of the remainder, while the ledger finding's resolution gives the prd.md sentence to S1, the spec pass; rewrite/spec/artifacts/prd.md still has no criticality sentence.",
+    "proposed_resolution": "Hold the rule as one constant of the unit lint, worded as the spec page words it ('each `[[module]]` row carries `criticality`, the highest of the criticalities of the capabilities it serves in `prd.md`'s `## Criticality`'). Assert it in architecture.md's ## Steps. Name the remainder's owner as the ledger finding does (S1), or name the agents-product round that the launch note gives it to. Break: 'highest' changed to 'lowest', and L6 fails.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WB-agents-architect-1",
+    "origin": "widening agents-architect, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/; next/plugins/vsdd-factory/schemas/",
+    "problem": "AA-1 (C1, W4): no schema types `feasibility` (with `ok` and `issues`), `clones_required`, `port_candidates` or `recommended`, although the spec script and the packet read `data.feasibility.issues` and `data.recommended`. Until a schema types them, the fields stay in `data` and are named in the methods' Result (plan D5; the unit lint holds the names).",
+    "proposed_resolution": "A schemas unit of a later wave types the four fields in a data schema and moves what that makes stale out of the `summary` lines; the consumers (survey-plan's packet, the spec script) keep reading `data`.",
+    "packages": ["C1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-architect-2",
+    "origin": "widening agents-architect, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/plan.md; rewrite/spec/commands/gate-plan.md",
+    "problem": "AA-3 (G5): 'the story size limit' that story.md's step 3 names (split, or name it in `summary`) has no key and no number anywhere in the spec, so the method cannot name what 'over the size' is.",
+    "proposed_resolution": "The gates group's spec page for `gate plan` states the size limit as a configuration key with its number, and story.md cites that key.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-architect-3",
+    "origin": "widening agents-architect, builder",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "Foreign defect, not this unit's file (paths.txt gives the file to agents-product): the cross test writes a product contract through a story-ready project, whose specification set the artifacts rule (landed below it, H4/S1) freezes once the spec decision is approved; the write is refused with `artifacts/artifact_frozen` and the test fails. The test was written before artifacts-rule was stacked and meets it unchanged. Observed on this unit's base commit 6562de8d, failing alone, not under load.",
+    "proposed_resolution": "agents-product's third round writes the spec-set files on a project whose spec decision is not yet approved (a real `init` project, as this unit's own write rows do), or the case moves into a [[corpus_block]]-style expectation naming the freezing rule.",
+    "packages": ["A2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-architect-4",
+    "origin": "widening agents-architect, builder",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "Foreign defect, not this unit's file (paths.txt gives the file to gate-plan): the cross test writes the module map to `.factory/modules.toml`, but the registry places it at `.factory/specs/architecture/modules.toml` (the fixed place of the `module-map` kind, which this unit's methods name and measure). The real reader answers 'the module map cannot be read (No such file or directory)' and the test fails. Observed on this unit's base commit 6562de8d, failing alone, not under load.",
+    "proposed_resolution": "gate-plan writes the map at the registry's place (derive the directory from the `module-map` glob as this unit's place test does, never typed) in the cross test's setup.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  }
+]

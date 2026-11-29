@@ -906,3 +906,59 @@ name = "agents-reviewers-20"
 command = "sh -c 'for i in 1 2 3; do curl -sf http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done'; curl -s http://127.0.0.1:3000/ | tee /dev/stderr | grep -c item"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
+
+# --- the two planners of the architecture and the plan (agents-architect) ------
+
+[[entry]]
+name = "agents-architect-1"
+command = "vsdd -C {root} path S-9.01 --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-2"
+command = "vsdd -C {root} list adr --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-3"
+command = "vsdd -C {root} validate .factory/specs/architecture/overview.md --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-4"
+command = "vsdd -C {root} refs BC-1.01.001 --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-5"
+command = "vsdd -C {root} coverage --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-6"
+command = "vsdd -C {root} config --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-7"
+command = "vsdd -C {root} gate spec --only architecture --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-8"
+command = "vsdd -C {root} feature route --run r1 --delta-file {tmp}/delta-r1.json --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "agents-architect-9"
+command = "vsdd -C {root} gate plan --story S-1.01 --run r1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:story-writer"

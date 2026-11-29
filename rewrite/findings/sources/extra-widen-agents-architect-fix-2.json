@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-agents-architect-F2-1",
+    "origin": "widening agents-architect, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/paths.txt",
+    "problem": "The worktree's wave-2/paths.txt still has no 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' line (the unit's lines end with the architect and story-writer spec hunks), while the tree changes rewrite/spec/artifacts/module-map.md to add the criticality sentence of the launch note's second numbered line (the architect's half of WB-agents-product-2, its D8). Same finding as WR-agents-architect-10: the unit may not edit paths.txt, so the line is the orchestrating session's to add before the seal.",
+    "proposed_resolution": "Before the seal, the orchestrating session adds 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' to rewrite/plans/widen/wave-2/paths.txt, citing the launch note's second numbered line.",
+    "packages": ["A2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-architect-F2-2",
+    "origin": "widening agents-architect, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py",
+    "problem": "test_derive_joins_the_maps_critical_modules, real-reader branch, writes its module map at '<root>/.factory/modules.toml' but the wave-checks reader reads the registry place: vsdd/gates/checks/modules.py map_path takes the glob from the registry cell, '.factory/specs/architecture/modules.toml' ('one home'). The written map is never read, _critical_modules answers 'the module map cannot be read (No such file or directory)', and the test fails on this tree ('app' not critical, set()). The stand-in branch (provider absent) passes, so the file is green on trees without the wave-checks provider and red on this one. Not this unit's defect: the unit changes no python under vsdd/ and no cross test of another unit.",
+    "proposed_resolution": "The fixture writes the map at '<root>/.factory/specs/architecture/modules.toml' (the registry place the reader derives), or the reader's home and the fixture move together if the registry glob has changed since the test was written.",
+    "packages": ["P13", "G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-F2-3",
+    "origin": "widening agents-architect, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py",
+    "problem": "test_calls_pass, W5 branch: the product-owner's Write of a new contract at '.factory/specs/product/contracts/1.01/BC-1.01.001.md' is refused by the write hook with 'artifacts/artifact_frozen b-d4e910 ... it changes in an amendment run' (exit 10, expected 0) under the story_ready.make_project fixture. The specification lock is by path class and landed with the edit model of artifacts-rule (H4, S1); the cross test predates that behaviour, so its W5 fixture now writes through a frozen path class. Not this unit's defect: the unit changes no wall, no lock and no hook, and its only product-file change is prose in methods/story.md, which no part of this test reads.",
+    "proposed_resolution": "The fixture (story_ready.make_project or the test's own setup) either leaves the specification set unlocked for the W5 writes, or the W5 branch performs its contract write as an amendment run prescribes, matching the current edit model of the artifacts rule.",
+    "packages": ["W5", "A2a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-agents-architect-C1-1",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_architect_files.py (DATA_SCHEMAS; result_field_problems, L6)",
+    "problem": "Caused by the fix of WR-agents-architect-8 part 3. The loop that gives fix-data to decompose and story replaces their entries instead of adding to them: `for _name in WRITERS + (\"decompose\", \"story\"): DATA_SCHEMAS[_name] = (\"fix-data\",)` overwrites decompose's (\"outline-data\",) and story's (\"story-draft-data\",). L6 therefore no longer holds `epics` in decompose's ## Result or `units` in story's ## Result. Plan 7's L6 proves 'each `required` of a shipped schema'. This regresses the first build, where both were held. Reproduced in a clone of the mark. Deleting '`units`, each copied from the `unit` of its story's passing gate output; ' from methods/story.md leaves test_fields_and_lines, test_frame and test_common_texts at 3 passed. Over tests/lint, the X1 cross test and tests/unit/test_story_ready.py, the only failure (569 passed) is the loudness test test_a_dropped_field_is_named, and only because its own replace string no longer matched. Deleting '`epics`, ' from decompose's ## Result leaves L6 passing; only the cross test X1, which is not part of a unit's run, still holds `epics`. Nothing in the measured set holds story's `units`.",
+    "proposed_resolution": "In test_agents_architect_files.py, add to each entry instead of replacing it: `DATA_SCHEMAS[_name] = DATA_SCHEMAS.get(_name, ()) + (\"fix-data\",)`. Extend TestResultNamesEveryField.test_a_dropped_field_is_named so that it passes, through result_field_problems, one text with `units` dropped from story's Result and one with `epics` dropped from decompose's, and expects each named. Break: put the overwriting loop back, and those two assertions fail.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-C1-2",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/story.md (## Steps, step 1)",
+    "problem": "Caused by the fix of WR-agents-architect-8 part 4. Step 1 now says, with no condition, 'the outline gives every story its identifier, so the step mints none'. But the method also serves the story-draft step of a `feature` fast route (its ## When; its ## Inputs give 'on a fast route, the delta record path, the route's stories and the readiness chores to write'), and a fast route has no outline. The route names no story identifier: feature_route._readiness gives items of need, kind, method, repo and depends_on, and the route's `stories` list is always []. So on a fast route the story-writer must mint each story's identifier by step 5's rule ('A new identifier is one above the highest ...'), which the new sentence denies. The spec words it with the condition: rewrite/spec/agents/story-writer.md says 'The outline gives every story its identifier, so parallel write steps mint none.' A fast-route agent meets a contradiction and may return blocked for a missing input. The feature workflow is not built yet, so the slice does not reach this.",
+    "proposed_resolution": "Word step 1 with the spec's condition, for example: 'Per story, under its identifier: in a `plan` run the outline gives every story its identifier, so the parallel write steps mint none; on a fast route each story the route lists gets a new identifier by the rule below.' Hold that sentence in planner_problems (or a story-only check) of test_agents_architect_files.py. Break: restore the unconditional 'so the step mints none', and the check names story.md.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-C1-3",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "Seen again at confirmation, not caused by this unit. It is the same defect as WB-agents-architect-3 and WR-agents-architect-F1-2; merge it with them. The cross test expects the product-owner's Write of .factory/specs/product/contracts/1.01/BC-1.01.001.md to pass, but the story-ready project has the spec decision approved, so the artifacts rule refuses it: artifacts/artifact_frozen, exit 10. It fails in this unit's pytest line, alone in the worktree, and alone in a clone of the base commit 6562de8d.",
+    "proposed_resolution": "Build the project before the spec decision approves the specification set, as the agent units' hook tests do with a fresh `init` project. Or move the frozen-write case into a refusal row with its exact tag.",
+    "packages": ["A2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-architect-C1-4",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "Seen again at confirmation, not caused by this unit. It is the same defect as WB-agents-architect-4 and WR-agents-architect-F1-1; merge it with them. The test writes the module map to .factory/modules.toml, but the real reader takes the `module-map` registry place, .factory/specs/architecture/modules.toml. _critical_modules answers 'the module map cannot be read (No such file or directory): no trivial route', and `\"app\" in critical` fails on an empty set. It fails in this unit's pytest line, alone in the worktree, and alone in a clone of the base commit 6562de8d.",
+    "proposed_resolution": "In the test's real-reader branch, write the map at the place derived from the `module-map` row's glob in policy/artifacts.toml, never a literal path.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  }
+]

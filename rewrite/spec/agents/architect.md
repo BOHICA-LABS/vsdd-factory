@@ -24,15 +24,21 @@ What it deliberately lacks: no general shell: an experiment is a spike. It ends 
 
 ## Is given / writes / returns
 
-Is given: method name; product spec paths; for delta analysis, the change request path; for a fix, the findings
-inline; for arbitration, the open findings and the builder's dispute notes.
+Is given: method name; product spec paths; for a method that writes, the architecture directory; for delta
+analysis, the change request path; for a fix, the findings inline; for arbitration, the open findings and the
+builder's dispute notes.
 
-Writes: architecture sections, decision records, verification properties, assessments, `dependencies.toml`,
-`toolchain.toml`, `conventions.md`, `review-rules.md`.
+Writes: the module map, diagram sources under `specs/architecture/assets/`, architecture sections, decision
+records, verification properties, assessments, `dependencies.toml`, `toolchain.toml`, `conventions.md`,
+`review-rules.md`. During delta analysis it writes no specification file: the set is locked until the route
+marks an amendment, and the delta data goes to `vsdd feature route` as a file. A fix step uses the method
+that wrote the artifact.
 
-Returns in `data`: `decisions`, `properties`; `feasibility` (`ok`, `issues`); delta data for `delta-analysis`
-([[schema:delta-data]]), with the route gate result in `gates`; `rulings` for `arbitrate` (`key`, `ruling`,
-`reason`) ([[schema:ruling-data]]); `requests`; `clones_required`, `port_candidates`.
+Returns in `data`: `feasibility` (`ok`, `issues`); `recommended` (a list of one string, `topology: single` or
+`topology: split`); delta data for `delta-analysis` ([[schema:delta-data]]), with the route gate result in
+`gates`; `rulings` for `arbitrate` (`key`, `ruling`, `reason`) ([[schema:ruling-data]]);
+`clones_required`, `port_candidates`; `resolutions` when fixing. `decisions`, `properties` and `requests`
+are labelled lines of `summary`.
 
 Result schema: the common fields of [[schema:step-result]].
 

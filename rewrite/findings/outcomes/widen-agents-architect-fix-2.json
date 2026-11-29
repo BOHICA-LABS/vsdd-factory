@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-agents-architect-4",
+    "outcome": "fixed",
+    "what_was_done": "The fixed-place judge now measures something. fixed_place_problems builds KIND_BY_CITED, the kind each cited name stands for, from the typed CITATIONS table (one kind a name, checked), and judges every SPAN_PLACE match by kind_of at the stated place against that kind: a wrong stage, a wrong directory or a wrong pattern is named even where some other kind holds the path (kind_of answers '_unknown', never None, under .factory/specs, so the old 'is None' judge named nothing there). A cited name the table does not know falls back to rejecting None and '_unknown'. STATED_BASES is kept. New loudness test TestCitedFilesAreTheirKinds.test_a_place_under_the_wrong_stage_is_named passes '`overview.md` under the product directory' through the predicate and expects it named; with the 'is None' judge restored it fails (verified by revert-and-run: 7 failed under the five regressions, 47 passed restored).",
+    "where": "next/tests/lint/test_agents_architect_files.py (KIND_BY_CITED, fixed_place_problems; TestCitedFilesAreTheirKinds::test_a_place_under_the_wrong_stage_is_named)"
+  },
+  {
+    "id": "WR-agents-architect-7",
+    "outcome": "fixed",
+    "what_was_done": "Both untrue parts repaired. Part 2: TestFlagRoom.test_flag_sentence_and_no_heading no longer checks inline -- it asserts flag_room_problems(_texts()) == [], the same predicate the loudness tests judge; and a second loudness test, test_a_dropped_flag_sentence_is_named, covers the predicate's flag-sentence direction, so gutting either check of flag_room_problems fails a loudness test. Part 8: X1 now has one predicate, schema_method_problems(schema_name, method_text), shared by the guard (test_schemas_and_methods_agree asserts it is empty) and the break (test_a_renamed_field_is_named asserts its output names `ui`, every problem of it does); the data-clause direction is built into the predicate -- each required name must sit in the data clause itself, true of both live methods -- and the old clause_extra closure assertion (a direction no guard could hold: the live decompose clause legitimately names `id`, `title`, `contracts`, `stories`, `depends_on` beyond the schema's properties) is dropped. Verified by revert-and-run: gutting flag_room_problems's checks or the shared predicate fails the respective loudness tests.",
+    "where": "next/tests/lint/test_agents_architect_files.py (TestFlagRoom); next/tests/cross/test_schemas__agents_architect.py (schema_method_problems, test_schemas_and_methods_agree, test_a_renamed_field_is_named)"
+  },
+  {
+    "id": "WR-agents-architect-10",
+    "outcome": "not-fixed",
+    "what_was_done": "No unit-side fix is possible and none was attempted: paths.txt may not be edited in the worktree (the orchestrating session decides each hunk), and the tree does change rewrite/spec/artifacts/module-map.md -- the criticality sentence of the launch note's second numbered line (the architect's half of WB-agents-product-2). Before the seal the orchestrating session adds the line 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' to rewrite/plans/widen/wave-2/paths.txt. Surfaced as foreign defect WR-agents-architect-F2-1 in rewrite/findings/sources/extra-widen-agents-architect-fix-2.json so it cannot be missed.",
+    "where": "rewrite/findings/sources/extra-widen-agents-architect-fix-2.json (WR-agents-architect-F2-1)"
+  },
+  {
+    "id": "WR-agents-architect-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The loop now extends instead of replacing: DATA_SCHEMAS[_name] = DATA_SCHEMAS.get(_name, ()) + ('fix-data',), so decompose keeps outline-data and story keeps story-draft-data beside fix-data, and L6 holds `epics` in decompose and `units` in story again (plan 7's L6). test_a_dropped_field_is_named additionally drops `units` from story's Result and `epics` from decompose's and expects result_field_problems to name each; with the overwriting loop restored those assertions fail (verified by revert-and-run).",
+    "where": "next/tests/lint/test_agents_architect_files.py (DATA_SCHEMAS loop; TestResultNamesEveryField::test_a_dropped_field_is_named)"
+  },
+  {
+    "id": "WR-agents-architect-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Step 1 of methods/story.md is worded with the spec's condition: 'Per story, the `story` skeleton at the `path` the rule below gives: in a `plan` run under the outline's identifier -- the outline gives every story its identifier, so the parallel write steps mint none; on a fast route each story the route lists gets a new identifier by the rule below.' The unconditional 'so the step mints none', which denied the fast-route story-writer its minting, is gone. The unit lint holds the sentence: STORY_ID_CONDITIONS in planner_problems requires both fragments in story.md's ## Steps, and TestCommonTexts.test_the_unconditional_minting_sentence_is_named restores the unconditional wording and expects story.md named (with it restored the check fails; verified by revert-and-run). No interface of plan section 3 changes: the method's When, Inputs, steps 2 to 6, Finish and Result stand.",
+    "where": "next/plugins/vsdd-factory/methods/story.md (step 1); next/tests/lint/test_agents_architect_files.py (STORY_ID_CONDITIONS, planner_problems; TestCommonTexts::test_the_unconditional_minting_sentence_is_named)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-agents-architect-C2-1",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_architect_files.py (fixed_place_problems, the fallback branch `elif got in (None, \"_unknown\")`)",
+    "problem": "Caused by the fix of WR-agents-architect-4. The fallback branch of fixed_place_problems names a stated place whose cited name KIND_BY_CITED lacks ('no registry kind holds that place'). No test reaches it: every SPAN_PLACE match in the live methods and in every loudness test is a CITATIONS name, so the kind-equality branch judges all of them. In a clone of the mark 1595692a, replacing the branch with `elif False:` leaves tests/lint/test_agents_architect_files.py at 45 passed. Reached by hand, the branch works: '`brief.md` under the architecture directory' added to architecture.md is named, and so is '`assessment/data-model.md` under the architecture directory' in data-model.md (kind_of answers '_unknown' for both). So a method that states a new fixed name the table lacks, at a place no kind holds, is caught today only by a guard with no test that fails on its break.",
+    "proposed_resolution": "Add TestCitedFilesAreTheirKinds.test_an_uncited_place_no_kind_holds_is_named. It appends ' and `brief.md` under the architecture directory' to step 1 of architecture.md, passes the text through fixed_place_problems, and expects a problem that names architecture.md, `brief.md` and 'no registry kind holds that place'. Break: the branch as `elif False:`, and the test fails. Another way: drop the branch and make an uncited SPAN_PLACE name a problem of its own (every stated place must be a CITATIONS name), held by the same test.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-C2-2",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "Seen again at the second confirmation. This unit did not cause it. It is the same defect as WB-agents-architect-3, WR-agents-architect-F1-2, WR-agents-architect-C1-3 and WR-agents-architect-F2-3; merge it with them. The product-owner's Write of .factory/specs/product/contracts/1.01/BC-1.01.001.md is refused by the write hook with 'artifacts/artifact_frozen ... it changes in an amendment run'. The test expects exit 0. The failure shows in this unit's pytest line on the worktree, and alone in a fresh clone of the base commit 6562de8d (2 failed, 3 passed, 1 skipped together with the other cross test below). The specification lock of artifacts-rule (H4, S1) freezes the path class. The cross test's fixture predates that lock.",
+    "proposed_resolution": "The W5 branch of the test stops writing through a frozen path class. Either its project leaves the specification set unlocked for the W5 writes, or it makes the contract write the way an amendment run does. The test is owned by agents-product (wave-2/paths.txt: 'agents-product  own  next/tests/cross/test_walls_read__agents_product*.py').",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-architect-C2-3",
+    "origin": "widening agents-architect, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "Seen again at the second confirmation. This unit did not cause it. It is the same defect as WB-agents-architect-4, WR-agents-architect-F1-1, WR-agents-architect-C1-4 and WR-agents-architect-F2-2; merge it with them. In the branch with the real reader, the test writes its module map at '<root>/.factory/modules.toml'. The wave-checks reader takes the registry place of `module-map`, '.factory/specs/architecture/modules.toml'. So _critical_modules answers 'the module map cannot be read (No such file or directory): no trivial route', and `\"app\" in critical` fails on set(). The failure shows in this unit's pytest line on the worktree, and alone in a fresh clone of the base commit 6562de8d.",
+    "proposed_resolution": "The fixture writes the map at the place the registry row gives for `module-map`, derived from policy/artifacts.toml and never typed. gate-plan owns the file and wave-checks has a hunk in it (wave-2/paths.txt). wave-checks is on the stack below and not yet landed, so it is the natural one to change the fixture.",
+    "packages": ["G6a", "G5"],
+    "on_slice_path": false
+  }
+]

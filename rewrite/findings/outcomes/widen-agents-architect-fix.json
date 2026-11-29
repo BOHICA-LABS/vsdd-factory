@@ -1,0 +1,79 @@
+[
+  {
+    "id": "WR-agents-architect-1",
+    "outcome": "fixed",
+    "what_was_done": "The Finish of methods/delta-analysis.md now instructs instead of describing: 'The task's last command is `vsdd feature route`: add `--delta-file <that file>`, the file of step 3, before `--wait`, and run the rest exactly as written.' -- the wording avoids 'closing command', which the agents-support rerun rule ties to a backticked `gate <name>` span. closing_problems (the L5 predicate) now requires that instruction verbatim in the Finish.",
+    "where": "next/plugins/vsdd-factory/methods/delta-analysis.md (## Finish); next/tests/lint/test_agents_architect_files.py closing_problems and TestFinishNamesItsClosing.test_the_descriptive_delta_route_finish_is_named",
+    "test": "Restoring the descriptive sentence ('... with `--run <run id>` and `--delta-file <that file>`') in place of the instruction is named by closing_problems; run green against the fixed file."
+  },
+  {
+    "id": "WR-agents-architect-2",
+    "outcome": "fixed",
+    "what_was_done": "H4's _span_flags now also collects the backticked `--` spans of a method's ## Finish and attributes them to the command of the Finish's own vsdd/gate span (single-command Finishes), and _flag_problems judges every attributed flag against Command.configure; the loudness test edits the real Finish flag span (--delta-file <that file> to --delta <that file>). Through finding 1's rewritten instruction the delta file's flag and --wait now reach the check.",
+    "where": "next/tests/hooks/test_agents_architect_walls.py::TestClosingFlagsExist (_span_key, _span_flags, _flag_problems, test_a_dropped_delta_file_flag_is_named)",
+    "test": "`--delta` in the Finish's flag span is named ('feature route: --delta is no option') by _flag_problems on the broken text; the live file gives no problems."
+  },
+  {
+    "id": "WR-agents-architect-3",
+    "outcome": "fixed",
+    "what_was_done": "The lint holds a D1 snapshot of agents/architect.md: DESCRIPTION, BASE_SENTENCES (every sentence of the file before the unit grew it, taken from the base diff) and GROWN_SENTENCES (the growth points' additions: the four rules bullets, the Inputs sentence, the D3 closing line, the Result fields sentence), each asserted in the live file by the one predicate architect_growth_problems; both L2 loudness tests pass their broken text through it. The description, tools line (via the L1 frame check) and Result sentences are covered.",
+    "where": "next/tests/lint/test_agents_architect_files.py (constants and TestArchitectGrowsAndKeeps)",
+    "test": "The opening rewording ('and you decide.') is named 'a sentence is gone or reworded'; the method-list drop still fails the FIFTEEN check; the live file is clean."
+  },
+  {
+    "id": "WR-agents-architect-4",
+    "outcome": "fixed",
+    "what_was_done": "citation_problems compares a cited directory with the registry glob's directory below the stage (new registry_directory, alt-splitter tolerant of the asset row's parenthesised alternation). fixed_place_problems' grammar now takes names with a slash and slug patterns and judges the sampled project path with kind_of, so a wrong stage, directory or pattern is named; and the six assessment and asset steps state '<pattern> under the architecture directory' (STATED_BASES enforced in the same predicate).",
+    "where": "next/plugins/vsdd-factory/methods/{clone-assessment,port-assessment,verification-assessment,data-model,diagram}.md (stated bases); next/tests/lint/test_agents_architect_files.py citation_problems, fixed_place_problems, TestCitedFilesAreTheirKinds",
+    "test": "The moved-registry loudness (adr glob to adrs/ while the method cites decisions/, via a patched registry) and the 'under the project directory' break are both named; the live files are clean."
+  },
+  {
+    "id": "WR-agents-architect-5",
+    "outcome": "fixed",
+    "what_was_done": "Added the unreached rows of 1.4: TestOrdinaryCalls.test_o3_edit_rows (Write then Edit for the architect on overview.md and modules.toml and for the story-writer on S-1.01.md and epic.md, each file first written to disk), TestOrdinaryCalls.test_o3_the_delta_file_write (the architect's Write of /tmp/delta-r1.json, the walls' tmp region), and the b1 twins for both callers (`ls .` and the piped `vsdd ... | cat`, each blocked under both ARCH and SW).",
+    "where": "next/tests/hooks/test_agents_architect_walls.py::TestOrdinaryCalls, TestViolations.test_b1_the_tool_only_shell",
+    "test": "The architect's walls row reduced to write=['stories'] would fail the Edit and delta-file rows; dropping the tmp region would fail the delta-file row; both probed behaviours are now held by passing tests."
+  },
+  {
+    "id": "WR-agents-architect-6",
+    "outcome": "fixed",
+    "what_was_done": "H3's mapping is keyed by each enforced bullet's exact text, mapped to the (test class, test method) pairs of this file that block its violation or allow its obedience, with the backing tests asserted to exist; the predicate _unbacked names any enforced bullet the map lacks; the loudness test marks story-writer rule (d) and runs the same predicate.",
+    "where": "next/tests/hooks/test_agents_architect_walls.py::TestEnforcedBulletsBacked",
+    "test": "Marking 'Every criterion names one contract in its heading.' (enforced) is named unbacked; the seven live enforced bullets of the two files all map, and their backing tests exist."
+  },
+  {
+    "id": "WR-agents-architect-7",
+    "outcome": "fixed",
+    "what_was_done": "Every guard is a predicate the loudness tests break: architect_growth_problems (L2, replacing the vacuous assertNotIn and the self-built problems list), flag_room_problems and line_budget_problems (L9; the tautological heading test and the local-lambda 120/121 test replaced by synthetic texts through the real predicate), shared_method_problems (L10), story_method_problems over a broken story.md text (L11), _unbacked (H3) and _flag_problems (H4, the loudness editing the real span). No loudness test builds its own problem list any more.",
+    "where": "next/tests/lint/test_agents_architect_files.py; next/tests/hooks/test_agents_architect_walls.py",
+    "test": "Each loudness test fails on its named break and passes on the live files (the whole unit set run green)."
+  },
+  {
+    "id": "WR-agents-architect-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) The doubled 'the architecture directory' dropped from the eight Inputs that carried it twice (feasibility, clone-assessment, port-assessment, verification-assessment, data-model, conventions, multi-repo-synthesis, diagram) and planner_problems refuses a second occurrence. (2) diagram.md's '(D39 answer 13)' dropped. (3) `resolutions` added to the Result of story and decompose, and DATA_SCHEMAS maps fix-data to both, so L6 holds it. (4) story step 1 states the outline gives every story its identifier, so the step mints none. (5) delta-analysis step 2 uses the placeholder `list <kind> --json` with `contract`. (6) The story-writer closing line is the second physical line of ## Method (the wrapped sentence joined), asserted for both agent files. (7) The fields follow P4's colon ('with neither, `{}`:') in the twelve methods that lacked it, asserted by planner_problems.",
+    "where": "next/plugins/vsdd-factory/methods/*.md (fourteen files), next/plugins/vsdd-factory/agents/story-writer.md; next/tests/lint/test_agents_architect_files.py (planner_problems, DATA_SCHEMAS, TestStoryWriterFrame.test_the_closing_line_is_the_second_physical_line, TestResultNamesEveryField)",
+    "test": "Dropping `resolutions` from story's Result fails result_field_problems (named in the extended loudness); a second 'the architecture directory' and a missing P4 colon are named by planner_problems."
+  },
+  {
+    "id": "WR-agents-architect-9",
+    "outcome": "fixed",
+    "what_was_done": "sample and rel_for are public in the lint module and the hook test imports them, its own _sample_of deleted; test_fixed_places runs once (in TestCitedFilesAreTheirKinds); the lint docstring names L3's class TestFrame; X1's docstring now states what the code checks -- every required name in, every property named, the clause the method's promise and not a closed set -- and its break test additionally shows the renamed token named in the data clause and carried by no property.",
+    "where": "next/tests/lint/test_agents_architect_files.py, next/tests/hooks/test_agents_architect_walls.py, next/tests/cross/test_schemas__agents_architect.py",
+    "test": "The whole unit set runs green with the shared helpers imported by path; no private name crosses the two modules."
+  },
+  {
+    "id": "WR-agents-architect-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing was left for the unit: the change to rewrite/spec/artifacts/module-map.md was directed by the launch note's second numbered line (the architect's half of WB-agents-product-2, the module map's criticality sentence), and rewrite/plans/widen/wave-2/paths.txt is not this unit's file to edit. The hunk is named here for the orchestrating session: add 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' to wave-2/paths.txt before the seal, citing the launch note's second numbered line.",
+    "where": "rewrite/spec/artifacts/module-map.md (in the worktree diff since the build); rewrite/plans/widen/wave-2/paths.txt untouched",
+    "test": "The orchestrating session's paths.txt line and the seal's path check; no unit-side test can hold it."
+  },
+  {
+    "id": "WR-agents-architect-11",
+    "outcome": "fixed",
+    "what_was_done": "The criticality rule is one lint constant, CRITICALITY_RULE, worded as the spec page (rewrite/spec/artifacts/module-map.md) words it: 'the highest of the criticalities of the capabilities the module serves in `prd.md`'s `## Criticality` section'. result_field_problems asserts it in architecture.md's ## Steps, whose sentence now matches the spec page's wording. The remainder's owner is recorded as the ledger names it: S1 (the spec scripts), with the prd.md sentence the spec round's, not A2a's.",
+    "where": "next/plugins/vsdd-factory/methods/architecture.md (step 3); next/tests/lint/test_agents_architect_files.py (CRITICALITY_RULE, result_field_problems, TestResultNamesEveryField.test_the_criticality_rule_is_held)",
+    "test": "'highest' changed to 'lowest' is named by result_field_problems; the live file is clean."
+  }
+]

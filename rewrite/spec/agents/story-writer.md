@@ -28,13 +28,14 @@ Is given: method name; spec paths; existing stories; for a fast route, the delta
 stories to write; for a fix, the findings inline.
 
 Writes: epics and stories. It writes `depends_on` and `priority`; it writes no wave plan, because
-`vsdd plan schedule` computes the waves.
+`vsdd plan schedule` computes the waves. The outline gives every story its identifier, so parallel write
+steps mint none. A fix step uses `story`.
 
 Returns in `data`: outline data for `decompose` (`epics` with `stories`) ([[schema:outline-data]]);
-`stories` (identifiers); `oversized` (stories it could not split); `untraced` (contracts no story covers); on
-a fast route, where it ran `vsdd gate plan --story` once for each story it wrote, those gate results in
+on a fast route, where it ran `vsdd gate plan --story` once for each story it wrote, those gate results in
 `gates` and `units`, the admitted story unit of each story, copied from its gate result's `unit` (required by
-the step's data schema, [[schema:story-unit]]).
+the step's data schema, [[schema:story-unit]]); `resolutions` for a fix. `oversized` (stories it could not
+split) and `untraced` (contracts no story covers) are labelled lines of `summary`.
 
 Result schema: the common fields of [[schema:step-result]].
 

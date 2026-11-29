@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WB-export-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "The A2b side the ruling asks for is built: methods/diagram.md's ## Do not carries 'Render it: the source is the artifact (D39 answer 13)' and the method's Finish has no rendering step, so the architect's diagram step writes the Mermaid source and renders nothing; tests/lint/test_agents_architect_files.py holds the method to the frame and the unit's own checks. What remains is not this package's: K2 (skills-authoring) and S2b must settle where a derived render may live and extend resolve_target's managed-directory rule with the settled answer, giving the [asset] row of policy/artifacts.toml the matching glob; until then vsdd render diagram refuses a target inside .factory/. The wave-3 unit skills-authoring must take the remainder.",
+    "where": "next/plugins/vsdd-factory/methods/diagram.md (## Do not), next/tests/lint/test_agents_architect_files.py"
+  },
+  {
+    "id": "WB-agents-product-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "The architect's half of the finding, as the unit's launch note hands it over: methods/architecture.md's module-map step states 'each [[module]] row carries criticality, the highest of the capabilities it serves in prd.md's ## Criticality', and rewrite/spec/artifacts/module-map.md says the same of the registry row (the sentence for rewrite/spec/artifacts/prd.md is the spec round's). The rest of the finding belongs to the agents-product unit (A2a), which owns methods/requirements.md; its third round was in flight while this unit built, so the finding's record and remainder stay with A2a.",
+    "where": "next/plugins/vsdd-factory/methods/architecture.md (step 3), rewrite/spec/artifacts/module-map.md, next/tests/lint/test_agents_architect_files.py (TestResultNamesEveryField.test_fields_and_lines)"
+  }
+]

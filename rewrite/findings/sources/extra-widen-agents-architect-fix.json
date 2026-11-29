@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-agents-architect-F1-1",
+    "origin": "widening agents-architect, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "With the real wave-checks reader on the stack, the test writes the module map to `.factory/modules.toml`, but the real reader reads the registry cell: `vsdd.gates.checks.modules._map_path` takes the `module-map` row's glob from policy/artifacts.toml (`.factory/specs/architecture/modules.toml`). `_critical_modules` therefore answers 'the module map cannot be read (No such file or directory): no trivial route', `derive` returns standard rather than trivial, and the assertion `\"app\" in critical` fails on an empty set. The test passes only its stand-in branch. It fails on this worktree as cut (base 6562de8d) and still fails with this unit's changes reverted from consideration; nothing of agents-architect is in its path.",
+    "proposed_resolution": "In the cross test's real-reader branch, write the map at the registry place the reader reads -- derive the path from the `module-map` row's glob in policy/artifacts.toml, as the lint units do -- instead of the literal `.factory/modules.toml`.",
+    "packages": ["gate-plan"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-architect-F1-2",
+    "origin": "widening agents-architect, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "The test expects the product-owner's Write of `.factory/specs/product/contracts/1.01/BC-1.01.001.md` to pass, but the project the fixture builds has the specification decision approved, so the `artifacts` rule freezes the contract (artifacts/artifact_frozen b-464755) and the hook answers exit 10. The allowed-write expectation predates the specification-set freeze of the closed artifacts-rule unit. The failure reproduces on this worktree as cut; nothing of agents-architect is in its path.",
+    "proposed_resolution": "Either build the cross test's project before the spec decision approves the specification set (as the agent units' hook tests do with a fresh project for the frozen set), or move the frozen-write expectation into a refusal row with its exact tag.",
+    "packages": ["agents-product"],
+    "on_slice_path": true
+  }
+]
