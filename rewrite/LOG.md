@@ -2760,9 +2760,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   to a round `fix-status` after its landing; path lines written. Sealed.
 - **The stack on the tip:** `artifacts-rule` replayed onto `b9c877b6` (`98f7b04f`), `status` onto it
   (`72af8613`; the registry's additive rows resolved by the tool). Their set and a story run from the top
-  started at 00:27. `verdicts-rest`'s replay onto `status` stopped on one real conflict in `state/steps.py`,
+  started at 00:22. `verdicts-rest`'s replay onto `status` stopped on one real conflict in `state/steps.py`,
   the one the wave's order foresaw (status changed the text of `run_not_live`; verdicts-rest removed
-  `walled_not_built` beside it): the round `widen-verdicts-rest-r4` with `stopped_sync` launched at 00:26
+  `walled_not_built` beside it): the round `widen-verdicts-rest-r4` with `stopped_sync` launched at 00:22
   (`w1jmidbo5`, `wf_5f467a42-42b`).
 - The launch files of `fix-gate-plan`, `fix-lint` and `fix-walls-glob` were generated as a trial (base
   `b9c877b6`) and are regenerated at their cut; the three rows of `fix_round.py` take the landing's date from
