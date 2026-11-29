@@ -367,6 +367,13 @@ gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 # Entries gate-release-1, gate-release-2.
 gate-release  hunk next/tests/hooks/cases/ordinary-commands.toml
 gate-release  hunk rewrite/spec/commands/gate-release.md
+# Sanctioned at its close (2026-11-29, the orchestrating session): the exact pin of the baseline's parts gains the
+# mutation part this unit adds, with a test that a record taken before the part reads it as none
+# (WR-gate-release-12); a wave record's fixture and its test carry a reason due() gives, never the plan's
+# placeholder (fix-schemas-C2-1, handed to the unit).
+gate-release  hunk next/tests/unit/test_baseline_record.py
+gate-release  hunk next/tests/unit/fixtures/schemas/evidence-record/valid_wave.json
+gate-release  hunk next/tests/unit/test_schemas_widen.py
 
 # After gate-wave, schemas, gate-plan, wave-checks, config-set; After gate-release.
 gate-sweep  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py
@@ -404,6 +411,10 @@ delivery-governed  hunk next/tests/unit/test_delivery_checks.py
 delivery-governed  hunk next/tests/unit/test_delivery_pr_*.py
 delivery-governed  hunk rewrite/spec/topics/governed-delivery.md
 delivery-governed  hunk rewrite/spec/commands/story-new-fix.md
+# Sanctioned at its close (2026-11-29, the orchestrating session): the lint test of commands named in prose used
+# 'vsdd story new-fix' as its example of a command that is design only; this unit builds it, so the example
+# becomes 'vsdd repos scan' (wave 4).
+delivery-governed  hunk next/tests/lint/test_lint_xref.py
 
 # After team-core, delivery-pr, config-set; After team-sync.
 team-harness  own  next/tests/team/*

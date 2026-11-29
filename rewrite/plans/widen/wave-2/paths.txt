@@ -87,6 +87,19 @@ fix-trunk-smalls  hunk next/plugins/vsdd-factory/templates/research-report.md
 fix-trunk-smalls  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
 fix-trunk-smalls  hunk next/tests/unit/test_gate_wave_tree.py
 fix-trunk-smalls  hunk next/tests/unit/test_export_engine.py
+# Sanctioned on 2026-11-29 after the round reported: the one spec sentence its notes allow for ORCH-24 (a repro over the cap ends in the mark).
+fix-trunk-smalls  hunk rewrite/spec/topics/convergence.md
+# The round fix-walls-identity (2026-11-29, on the trunk, cut from the top of the stack fix-walls-anchor and
+# fix-trunk-smalls): the read-walls rule's containment by file identity where the resolved text fails, and the
+# on-disk spelling of the working directory read as getcwd reads it (ORCH-28, ORCH-29 and the four entries the
+# further round on fix-walls-anchor left).
+fix-walls-identity  own  rewrite/findings/outcomes/fix-walls-identity*.json
+fix-walls-identity  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-identity  hunk next/tests/hooks/test_walls_read_*.py
+fix-walls-identity  hunk next/tests/hooks/cases/read-walls.toml
+fix-walls-identity  hunk rewrite/spec/rules/read-walls.md
+fix-walls-identity  hunk rewrite/spec/topics/grep-glob-readings.md
+fix-walls-identity  hunk rewrite/spec/topics/hook-platform-facts.md
 
 # The round on the trunk after team-core's landing (2026-11-28, the orchestrating session): WR-team-core-C1-1 and
 # -C2-1 (one character reader of the git configuration with a generated differential test) and WB-team-core-4 (the
@@ -691,6 +704,10 @@ rules-order  hunk next/tests/hooks/test_step_results.py
 # command fields too (WR-rules-order-12); it stays an expected failure until lint-close quotes the nine rows of
 # other units that are left.
 rules-order  hunk next/tests/lint/test_lint_xref.py
+# Sanctioned at the close of its fourth round (2026-11-29), as that round's notes allow: the resolver of a place's git
+# directory gets its public name, git_dir, with no change of behaviour, so that the rebase reader reads through the one
+# resolver (WR-rules-order-C2-2).
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
 
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/hooks/edits.py

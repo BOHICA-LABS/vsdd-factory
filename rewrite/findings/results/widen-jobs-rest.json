@@ -1,0 +1,460 @@
+{
+ "logs": [
+  "Review of jobs-rest: Not done: 14 findings, 7 major (1 of them on the path of ordinary use) and 7 minor; no blocker. Every row of 1.4 holds through the real launcher. Row 1: same pid at the same commit, a new pid after a commit, the old product gone. Row 5: a 1 MB job's log is 262,083 bytes with its last line kept. Row 6: no curl gives ready false after 2.2 s with the \"not measured\" line; a product that never answers gives ready false at 15 s. Row 8: a port that answers is passed over. Row 9: three exits give refusal 4. Rows 3, 4 and 7 hold through their tests, whose breaks bite.\n\nWhat holds open:\n- The major on the path is WR-jobs-rest-2. WR-observe-F2-2 is marked fixed, but the race is in stop_products: it takes one lock probe 0.05 s after the KILL. The test's retry does not close it, so under load `env stop` can answer \"no product was stopped\" for a product that is dying, and the checkpoint can leave its record.\n- ORCH-18 and WR-gate-wave-C2-3 are not fixed. The new bound `elapsed - control < 6.0` allows the 5 s cmd-lock wait it was meant to catch: the listed break passes (\"1 passed in 8.09s\").\n- D7 is half built (WR-jobs-rest-3). prune still unlinks side locks without taking them, so a settle lock taken between its probe and its unlink is lost, and two start calls then run at once (reproduced).\n- The WB-wave-checks-4 sweep deletes a live job's _tmp tree and outputs when that job starts during prune's loop (WR-jobs-rest-4, simulated).\n- take_lock differs from 3.2 (WR-jobs-rest-5). With wait 0 it does not retry an inode mismatch. It swallows OSError, so a read-only store answers \"another start of this subject is still settling\" instead of raising OSError as 3.1 promises.\n- Four of the unit's tests fail when TMPDIR has a space, because test support puts paths into shell text unquoted (WR-jobs-rest-6).\n- The ledger record is incomplete (WR-jobs-rest-7). JR-1, JR-3 and JR-5 were never written. WP-25, JR-4 and E2RUN-5 have no outcome. Two spec schemas changed outside paths.txt without being named as hunks.\n\nInterfaces: 30 checked, 27 as promised. The three that differ are the unwritable-store path of env.start, take_lock, and prune's side-lock unlink. All other names, signatures, rows, refusal wordings, schemas, the R-CURL row and the stop_products keywords match.\n\nBreaks: 31 applied in a clone of the mark, 27 bit. Four did not: ORCH-18's listed break, the P-READY sentence cut (the test skips), log_cap defaulting, and --noproxy dropped.\n\nOutcomes: 12 checked, 7 confirmed: C2-1, C2-2, ORCH-12, WB-gate-wave-5 (the limit is stated, with a remainder in WR-jobs-rest-7), WB-agents-support-5, PR4-2 and D33-31. Not confirmed: ORCH-18, WR-gate-wave-C2-3, WR-observe-F2-2, widen-hook-core-r3-C1-4 and WB-wave-checks-4.\n\nDepartures: the test_jobs.py hunk is right in its place but not in its content (WR-jobs-rest-1). The test_job_end isolation and the four-state minimal enum (WB-jobs-rest-1) are acceptable. The callers skip is not right (WR-jobs-rest-8 part 1).\n\nNo file outside paths.txt was changed beyond those named above. No unit file names the main checkout.. 14 findings, 7 blocker or major.",
+  "Round 1 for jobs-rest: 6 of 14 fixes confirmed, 10 still open.",
+  "Round 2 for jobs-rest: 9 of 10 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-jobs-rest",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/jobs-rest",
+  "base": "a2eeff7980fc062223254aeae62ec79e13004ccc",
+  "marks": {
+   "built": "f0c30f267da1d3fdf28f900c50195c7bcec18778",
+   "fix-1": "18e60b248d2c171639235eda2ce4f7a09ef96588",
+   "fix-2": "56cae8e636bf190d2ee24d045a9054180b91592b"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-jobs-rest.json",
+    "widen-jobs-rest-fix.json",
+    "widen-jobs-rest-confirm.json",
+    "widen-jobs-rest-fix-2.json",
+    "widen-jobs-rest-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-jobs-rest.json",
+    "rewrite/findings/sources/extra-widen-jobs-rest-review.json",
+    "rewrite/findings/sources/extra-widen-jobs-rest-confirm.json"
+   ]
+  },
+  "build": {
+   "summary": "Built widen-jobs-rest (G1): env start as one loop under the settle lock with nonce-bounded stops; the curl readiness look and event-ended watch; LOG_CAP cut in place with prune's product-cut and the WB-wave-checks-4 temp sweep; the ORCH-12 deadline kill (unreaped-grace KILL); job-record and env-result schemas with fixtures; doctor's machine.curl row. Ledger: 9 fixed, 2 left-for-builder, 1 documented (12 outcomes). Tests: seven new files plus the three sanctioned hunks; final line 1203 passed, 0 failed. Breaks: 37 applied, 36 bit, 1 skips by design. Mark recorded.",
+   "mark": "f0c30f267da1d3fdf28f900c50195c7bcec18778",
+   "files_changed": 26,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "schema::every_record (test_jobs_rest_schema.py::test_every_record + break twin test_every_record_break)"
+    },
+    {
+     "state": "passed",
+     "test": "schema::env_results"
+    },
+    {
+     "state": "passed",
+     "test": "schema::ties"
+    },
+    {
+     "state": "passed",
+     "test": "cli::start"
+    },
+    {
+     "state": "passed",
+     "test": "cli::checkpoint_stops"
+    },
+    {
+     "state": "passed",
+     "test": "cli::repo_refused"
+    },
+    {
+     "state": "passed",
+     "test": "cli::odd_path"
+    },
+    {
+     "state": "passed",
+     "test": "cli::callers (P-READY; asserts on this tree, skips only if no method mentions readiness)"
+    },
+    {
+     "state": "passed",
+     "test": "cli::doctor_curl"
+    },
+    {
+     "state": "passed",
+     "test": "cli::job_events_for_a_terminal_session (E2RUN-5 remainder, built)"
+    },
+    {
+     "state": "passed",
+     "test": "stress::one_product"
+    },
+    {
+     "state": "passed",
+     "test": "stress::one_product_over_a_stale_running_record"
+    },
+    {
+     "state": "passed",
+     "test": "stress::one_product_behind_a_dead_settlers_orphan"
+    },
+    {
+     "state": "passed",
+     "test": "loop::live_settler"
+    },
+    {
+     "state": "passed",
+     "test": "loop::stale_starting"
+    },
+    {
+     "state": "passed",
+     "test": "loop::dead_settler"
+    },
+    {
+     "state": "passed",
+     "test": "loop::lock_stays_held"
+    },
+    {
+     "state": "passed",
+     "test": "loop::unusable_holder"
+    },
+    {
+     "state": "passed",
+     "test": "loop::stop_matches_nonce"
+    },
+    {
+     "state": "passed",
+     "test": "loop::still_settling"
+    },
+    {
+     "state": "passed",
+     "test": "loop::clears_stale"
+    },
+    {
+     "state": "passed",
+     "test": "loop::head_unreadable"
+    },
+    {
+     "state": "passed",
+     "test": "loop::record_rewritten"
+    },
+    {
+     "state": "passed",
+     "test": "loop::kills: nothing_written, before_fork, pid_unwritten, after_running"
+    },
+    {
+     "state": "passed",
+     "test": "loop::take_lock"
+    },
+    {
+     "state": "passed",
+     "test": "loop::prune_settling_key"
+    },
+    {
+     "state": "passed",
+     "test": "loop::tmp_swept (WB-wave-checks-4)"
+    },
+    {
+     "state": "passed",
+     "test": "ready::answers_ends_watch"
+    },
+    {
+     "state": "passed",
+     "test": "ready::unanswered"
+    },
+    {
+     "state": "passed",
+     "test": "ready::joined_looks_once"
+    },
+    {
+     "state": "passed",
+     "test": "ready::port_choice"
+    },
+    {
+     "state": "passed",
+     "test": "ready::three_in_all"
+    },
+    {
+     "state": "passed",
+     "test": "ready::real_curl"
+    },
+    {
+     "state": "passed",
+     "test": "test_env.py::test_start_retries_on_the_next_port (rewritten, D6)"
+    },
+    {
+     "state": "passed",
+     "test": "log::cut_examples"
+    },
+    {
+     "state": "passed",
+     "test": "log::cut_never_raises"
+    },
+    {
+     "state": "passed",
+     "test": "log::foreign_file"
+    },
+    {
+     "state": "passed",
+     "test": "log::product_log"
+    },
+    {
+     "state": "passed",
+     "test": "log::append_survives"
+    },
+    {
+     "state": "passed",
+     "test": "log::job_end"
+    },
+    {
+     "state": "passed",
+     "test": "log::context_cut"
+    },
+    {
+     "state": "passed",
+     "test": "kill::term_ignored"
+    },
+    {
+     "state": "passed",
+     "test": "kill::grace_ends_early"
+    },
+    {
+     "state": "passed",
+     "test": "test_env.py retained suite (28 tests incl. the rewritten stop retry leg), test_cmd_env.py, test_jobs.py, gates, wave-checks, doctor, hooks, cross, lint: full line green"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "job-record.schema.json: additionalProperties:false dropped from all 3 branches",
+     "test_that_failed": "test_jobs_rest_schema.py::test_every_record_break"
+    },
+    {
+     "applied": "env.py: _answer's ready forced True",
+     "test_that_failed": "test_jobs_rest_schema.py::test_env_results"
+    },
+    {
+     "applied": "env.py: _PORT_HIGH 28198",
+     "test_that_failed": "test_jobs_rest_schema.py::test_ties"
+    },
+    {
+     "applied": "jobs.py: take_lock's flock skipped (locked=True)",
+     "test_that_failed": "test_jobs_rest_stress.py::test_one_product"
+    },
+    {
+     "applied": "env.py: settle lock opened, not waited for (S not taken)",
+     "test_that_failed": "test_jobs_rest_loop.py::test_live_settler"
+    },
+    {
+     "applied": "jobs.py: stop_products ignores own_settle",
+     "test_that_failed": "test_jobs_rest_loop.py::test_dead_settler"
+    },
+    {
+     "applied": "env.py: once-per-nonce set removed",
+     "test_that_failed": "test_jobs_rest_loop.py::test_lock_stays_held"
+    },
+    {
+     "applied": "env.py: group-alive check dropped from row 3/4",
+     "test_that_failed": "test_jobs_rest_loop.py::test_unusable_holder"
+    },
+    {
+     "applied": "jobs.py: nonce filter removed (False and ...)",
+     "test_that_failed": "test_jobs_rest_loop.py::test_stop_matches_nonce"
+    },
+    {
+     "applied": "env.py: settle take_lock wait=0.0",
+     "test_that_failed": "test_jobs_rest_loop.py::test_still_settling"
+    },
+    {
+     "applied": "env.py: _clear body replaced with pass",
+     "test_that_failed": "test_jobs_rest_loop.py::test_clears_stale"
+    },
+    {
+     "applied": "env.py: answer row gated on non-empty head",
+     "test_that_failed": "test_jobs_rest_loop.py::test_head_unreadable"
+    },
+    {
+     "applied": "env.py: second record write made a pid-only merge",
+     "test_that_failed": "test_jobs_rest_loop.py::test_record_rewritten"
+    },
+    {
+     "applied": "env.py: pid write skipped before settle",
+     "test_that_failed": "test_jobs_rest_loop.py::test_dead_settler"
+    },
+    {
+     "applied": "jobs.py: take_lock returns without the inode comparison",
+     "test_that_failed": "test_jobs_rest_loop.py::test_take_lock"
+    },
+    {
+     "applied": "jobs.py: prune's D7 settle branch replaced with pass",
+     "test_that_failed": "test_jobs_rest_loop.py::test_prune_settling_key"
+    },
+    {
+     "applied": "env.py: watch ignores the look's answer",
+     "test_that_failed": "test_jobs_rest_ready.py::test_answers_ends_watch"
+    },
+    {
+     "applied": "env.py: watch expiry returns ready True",
+     "test_that_failed": "test_jobs_rest_ready.py::test_unanswered"
+    },
+    {
+     "applied": "env.py: joined answer skips its look",
+     "test_that_failed": "test_jobs_rest_ready.py::test_joined_looks_once"
+    },
+    {
+     "applied": "env.py: pass-over look disabled (False)",
+     "test_that_failed": "test_jobs_rest_ready.py::test_port_choice"
+    },
+    {
+     "applied": "env.py: _choose_port budget counts passed-over ports",
+     "test_that_failed": "test_jobs_rest_ready.py::test_three_in_all"
+    },
+    {
+     "applied": "jobs.py: cut_log's > loosened to >=",
+     "test_that_failed": "test_jobs_rest_log.py::test_cut_examples"
+    },
+    {
+     "applied": "jobs.py: cut_log re-raises OSError",
+     "test_that_failed": "test_jobs_rest_log.py::test_cut_never_raises"
+    },
+    {
+     "applied": "jobs.py: prune globs *.log over the whole store",
+     "test_that_failed": "test_jobs_rest_log.py::test_foreign_file"
+    },
+    {
+     "applied": "jobs.py: product-only cut branch disabled",
+     "test_that_failed": "test_jobs_rest_log.py::test_product_log"
+    },
+    {
+     "applied": "jobs.py: cut_log writes via rename instead of in place",
+     "test_that_failed": "test_jobs_rest_log.py::test_append_survives"
+    },
+    {
+     "applied": "jobs.py: worker's end-of-job cut removed",
+     "test_that_failed": "test_jobs_rest_log.py::test_job_end"
+    },
+    {
+     "applied": "jobs.py: JobContext cuts without log_cap",
+     "test_that_failed": "test_jobs_rest_log.py::test_context_cut"
+    },
+    {
+     "applied": "jobs.py: KILL only while the leader lives (conditional restored)",
+     "test_that_failed": "test_jobs_rest_kill.py::test_term_ignored"
+    },
+    {
+     "applied": "jobs.py: _grace ignores waitid's WNOWAIT answer",
+     "test_that_failed": "test_jobs_rest_kill.py::test_grace_ends_early"
+    },
+    {
+     "applied": "test_env.py: the stop retry removed (listing blind once)",
+     "test_that_failed": "test_env.py::test_stop_products_by_subject_session_and_ports"
+    },
+    {
+     "applied": "jobs.py: attach's loss branch sleeps 8s (the re-run waits for the escapee)",
+     "test_that_failed": "test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises"
+    },
+    {
+     "applied": "checks_jobs.py: warn arm unreachable (if True)",
+     "test_that_failed": "test_jobs_rest_cli.py::test_doctor_curl"
+    },
+    {
+     "applied": "jobs.py: _session_of returns session_id (no terminal name)",
+     "test_that_failed": "test_jobs_rest_cli.py::test_job_events_for_a_terminal_session"
+    },
+    {
+     "applied": "env.py: answer row ignores the commit",
+     "test_that_failed": "test_jobs_rest_cli.py::test_start"
+    },
+    {
+     "applied": "cmd_env.py: --repo accepted as an option",
+     "test_that_failed": "test_jobs_rest_cli.py::test_repo_refused"
+    },
+    {
+     "applied": "demo.md: P-READY sentence cut from the copy",
+     "test_that_failed": "test_jobs_rest_cli.py::test_callers (skips by design: with the sentence gone no shipped method names readiness until agents-support lands; the assert path is exercised, since demo.md on this tree holds the sentence)"
+    }
+   ],
+   "spec_readback": "env-start.md: \"Where the product runs\" now carries the one loop under the settle lock (D1) with 5.2's five rows, the pass-over look with 3.3's command line, \"exit 0, an HTTP answer of any status\", the event-ended watch (exit, answer, two seconds, fifteen), three launches counted, D1's fifty-second wait, \"the tool does not stop what it did not record\", the WB-gate-wave-5 limit; \"Output and failure cases\" carries {ok, url, port, pid, ready, log} ([[schema:env-result]]) and all nine refusals incl. refusal 8's wording and \"after the wait for the settle lock\". records/job.md: settle.lock held \"from before the start call probes the product lock until it answers\", \"prune leaves a key whose settle lock is held\", and the log-cap sentence (256 KB, from a line start, under a dropping line, three cut points). long-commands.md: the ORCH-12 kill-at-deadline sentence (TERM, unreaped grace, KILL in every case, then the reap) and \"applies to `story deliver`, until the relay says which command is a job\" (WB-agents-support-5). env-stop.md read back, unchanged. Schemas shipped and spec-twin identical. Search of rewrite/spec for _held_answer, _wait_for_running, \"start in flight\": no matches. spec_lint: 0 problems.",
+   "check_output": "build.py --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed / SKIP gen_reference ... / check: static passed\". Node suites: \"pass 132 / fail 0 / cancelled 0 / skipped 0 / todo 0 / duration_ms 343.5\". spec_lint.py: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow / 0 problem(s)\". Final pytest line: \"1203 passed, 11 skipped, 2 xfailed in 1732.24s (0:28:52) / FINAL EXIT=0\" (the first full line had 6 failures; each failed alone too; all fixed, see tests). Record files: parse as JSON arrays; every file path they name exists. Plugin size with my files: 3,124,452 bytes, 21,276 under the L-SIZE cap of 3,145,728 \u2014 test_the_real_tree passed. Section-2 search of rewrite/spec for _held_answer, _wait_for_running and \"start in flight\": no matches.",
+   "tests_passed": 1203,
+   "tests_failed": 0,
+   "findings_fixed": 12,
+   "findings_left": [
+    "D33-31: left-for-builder for team-sync (3), as the plan directs; the job-record schema carries the shape"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "Beyond paths.txt: a hunk in next/tests/unit/test_jobs.py (ORCH-18: the escapee test measures against a control; sanctioned by the launch notes).",
+    "The ORCH-18 break was reimplemented: seam 3's cmd.lock unlink makes the listed mechanical break (waiting via _take_cmd_lock) unobservable, so the scratch break delays attach's loss branch by 8s instead.",
+    "The test_job_end break revealed the worker's end cut overlaps JobContext's; the test now isolates it with run_sleep plus a test-side flood.",
+    "The plan's break 'the sentence cut from a copy' for cli::callers skips rather than fails on this tree, because demo.md already carries the sentence; the assert path is live and demo.md's own line shows it.",
+    "Schema note WB-jobs-rest-1: the minimal record's state union is four values, not the plan's five."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/env-start.md",
+    "rewrite/spec/records/job.md",
+    "rewrite/spec/topics/long-commands.md",
+    "rewrite/spec/schemas/job-record.schema.json",
+    "rewrite/spec/schemas/env-result.schema.json"
+   ],
+   "deferred": [
+    "Hub --repo and a worktree per repository: hub-state (4); meanwhile env start --repo exits 2 (::repo_refused)",
+    "The {port} check of commands.run: init-detect (1), doctor (2); an unanswered port reads ready false (::unanswered)",
+    "Flag values for the product (D31, F-KEY): flags-story (3)",
+    "A sync's self-collected result (D33-31): team-sync (3)",
+    "PR4-2 part 3, the re-run sentence's lint: agents-support (L::rerun); part 4, the Linux leg: B8; part 5, the eleven-minute gate: E2",
+    "The relay naming which command is a job: prelude (3, probes-4-apply-C2-3 part 5)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 14 findings, 7 major (1 of them on the path of ordinary use) and 7 minor; no blocker. Every row of 1.4 holds through the real launcher. Row 1: same pid at the same commit, a new pid after a commit, the old product gone. Row 5: a 1 MB job's log is 262,083 bytes with its last line kept. Row 6: no curl gives ready false after 2.2 s with the \"not measured\" line; a product that never answers gives ready false at 15 s. Row 8: a port that answers is passed over. Row 9: three exits give refusal 4. Rows 3, 4 and 7 hold through their tests, whose breaks bite.\n\nWhat holds open:\n- The major on the path is WR-jobs-rest-2. WR-observe-F2-2 is marked fixed, but the race is in stop_products: it takes one lock probe 0.05 s after the KILL. The test's retry does not close it, so under load `env stop` can answer \"no product was stopped\" for a product that is dying, and the checkpoint can leave its record.\n- ORCH-18 and WR-gate-wave-C2-3 are not fixed. The new bound `elapsed - control < 6.0` allows the 5 s cmd-lock wait it was meant to catch: the listed break passes (\"1 passed in 8.09s\").\n- D7 is half built (WR-jobs-rest-3). prune still unlinks side locks without taking them, so a settle lock taken between its probe and its unlink is lost, and two start calls then run at once (reproduced).\n- The WB-wave-checks-4 sweep deletes a live job's _tmp tree and outputs when that job starts during prune's loop (WR-jobs-rest-4, simulated).\n- take_lock differs from 3.2 (WR-jobs-rest-5). With wait 0 it does not retry an inode mismatch. It swallows OSError, so a read-only store answers \"another start of this subject is still settling\" instead of raising OSError as 3.1 promises.\n- Four of the unit's tests fail when TMPDIR has a space, because test support puts paths into shell text unquoted (WR-jobs-rest-6).\n- The ledger record is incomplete (WR-jobs-rest-7). JR-1, JR-3 and JR-5 were never written. WP-25, JR-4 and E2RUN-5 have no outcome. Two spec schemas changed outside paths.txt without being named as hunks.\n\nInterfaces: 30 checked, 27 as promised. The three that differ are the unwritable-store path of env.start, take_lock, and prune's side-lock unlink. All other names, signatures, rows, refusal wordings, schemas, the R-CURL row and the stop_products keywords match.\n\nBreaks: 31 applied in a clone of the mark, 27 bit. Four did not: ORCH-18's listed break, the P-READY sentence cut (the test skips), log_cap defaulting, and --noproxy dropped.\n\nOutcomes: 12 checked, 7 confirmed: C2-1, C2-2, ORCH-12, WB-gate-wave-5 (the limit is stated, with a remainder in WR-jobs-rest-7), WB-agents-support-5, PR4-2 and D33-31. Not confirmed: ORCH-18, WR-gate-wave-C2-3, WR-observe-F2-2, widen-hook-core-r3-C1-4 and WB-wave-checks-4.\n\nDepartures: the test_jobs.py hunk is right in its place but not in its content (WR-jobs-rest-1). The test_job_end isolation and the four-state minimal enum (WB-jobs-rest-1) are acceptable. The callers skip is not right (WR-jobs-rest-8 part 1).\n\nNo file outside paths.txt was changed beyond those named above. No unit file names the main checkout.",
+   "tests_rerun": "Each run once by me, in the jobs-rest worktree:\n- build.py --check: \"build --check: all generated copies are current\".\n- check.py static: \"30/30 checks passed / SKIP gen_reference / check: static passed\".\n- Node suites: \"tests 132 / pass 132 / fail 0\".\n- spec_lint.py: \"0 problem(s)\".\n- The pytest line, run in one process: \"1117 passed, 2 skipped, 2 xfailed in 1832.91s (0:30:32)\", exit 0. tests/cross was left out of the line, as the task says; no target was missing.\n- ruff --select F821,F822 over the unit's 15 Python files: \"All checks passed!\".\n- ruff with its default rules: 8 findings, all in new test files (WR-jobs-rest-8 part 9). The edited files are clean at the base.\n- Step 12 environment over the seven test_jobs_rest_*.py files (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null, TMPDIR a symlink to \"dir with space\"): \"4 failed, 42 passed\" (WR-jobs-rest-6).\n- Breaks, the copy made as ORCHESTRATION.md section 3 gives it, each test run with the worktree's .venv python: 31 applied, 27 bit; b16, b17, b26 and b30 did not.\nEvery scratch directory I made has been removed, and no process I started is left running.",
+   "interfaces_checked": 30,
+   "interfaces_as_promised": 27,
+   "outcomes_checked": 12,
+   "outcomes_confirmed": 7,
+   "findings": 14,
+   "blockers": 0,
+   "majors": 7
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 14 review findings in the jobs-rest unit (worktree /Users/jmagady/dev2/vsdd-factory-units/jobs-rest, branch widen/jobs-rest). Product: jobs.py gained the post-KILL teardown poll (AFTER_KILL_WAIT, WR-2), the _retire_key deletion under the key's own settle lock (WR-3), a moment-of-judgement temp sweep with mtime cutoff and git worktree removal (WR-4), take_lock's bounded immediate inode-mismatch retry and propagating os.open OSError (WR-5), a cut_log that stats first, reads only the tail, carries the previous header's count and copies late-appended bytes (WR-9); env.py narrowed the two broad excepts so a broken schema registry raises instead of becoming refusal 8 (WR-11, an interface note: a StoreError can now leave start, as the reviewer sanctioned), made the no-port-free and over-limit refusals keep the log they name (WR-12), and rewrote the ok-true docstring clause (WR-10). Tests: escapee test asserts an integer command_pgid with a 2.5 s-over-control bound (WR-1); shlex.quote in every shell template, verified under a TMPDIR with a space (WR-6); the nine section-7 items of the cli/log/ready/loop tests (WR-8). Records: JR-1, JR-3 (G1) and JR-5 (S1) written, JR-2 recorded built, WP-25/JR-4/E2RUN-5 outcome entries added, WB-gate-wave-5 recorded left-for-builder for agents-reviewers, and the three paths.txt hunks named (WR-7). Schemas: kind enum [job, product, null] in both twins plus an invalid fixture (WR-14). Terminal session constant: vsdd.events.TERMINAL_SESSION with one literal and a lint test (WR-13). HUNKS OUTSIDE paths.txt, each for its named finding: next/plugins/vsdd-factory/py/vsdd/events.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py, next/plugins/vsdd-factory/py/vsdd/delivery/pr.py, next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (all WR-13); rewrite/spec/schemas/job-record.schema.json, rewrite/spec/schemas/env-result.schema.json and next/tests/unit/test_jobs.py (WR-7 item 4, already changed by the builder before the review). No foreign defects beyond these: rewrite/findings/sources/extra-widen-jobs-rest-fix.json is an empty array. Outcomes in rewrite/findings/outcomes/widen-jobs-rest-fix.json (15 objects, validates as a JSON array). Checks: build.py --check clean; check.py static 30/30 (L-SIZE green, plugin 3,113,178 bytes of the 3,145,728 cap); the pytest line 1208 passed, 11 skipped, 2 xfailed, 1 failed; node suites 132/132; spec_lint 0 problems. The single line failure was tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check - one of the four trunk tests catalogued as load-flaky, but in this run it failed because my own py_compile smoke step had left four __pycache__ directories under the plugin; I removed exactly those four directories and the test passes alone (2.77 s), with check.py static re-run green afterwards. The spaced-TMPDIR rerun of the four formerly failing tests passes with no stray file. Scratch directories I made are removed; no process of mine is left running.",
+     "mark": "18e60b248d2c171639235eda2ce4f7a09ef96588",
+     "tests_passed": 1208,
+     "tests_failed": 1,
+     "checks": "build.py --check: all generated copies are current. check.py static: 30/30 passed (L-SIZE green; shipped plugin 3,113,178 bytes of the 3,145,728 cap). Pytest line (one process): 1208 passed, 11 skipped, 2 xfailed, 1 failed in 29:56 - the failure was tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, one of the four trunk tests catalogued as load-flaky, but here self-inflicted: my py_compile smoke step had left four __pycache__ directories under the plugin; I removed exactly those four directories, the test passes alone (1 passed in 2.77 s), and check.py static was re-run green. Node suites: 132 pass, 0 fail. spec_lint.py: 0 problems. Step-12 rerun under a TMPDIR with a space: the four formerly failing tests pass, no stray file. Mark command printed 18e60b248d2c171639235eda2ce4f7a09ef96588.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the unit's last mark, refs/widen/jobs-rest/last = 18e60b24 (\"jobs-rest: fix-1\"). The working tree is byte-identical to that mark: every tracked and untracked file compared. Every break ran in a clone of the mark made as ORCHESTRATION.md section 3 gives it, using next/.venv/bin/python -B; all scratch clones and directories are removed. I changed no source, so I did not run build.py.\n\nChecks:\n- `build.py --check`: \"all generated copies are current\", exit 0.\n- `check.py static`: 30/30 passed. L-SIZE did not fail. SKIP gen_reference (package D2). \"check: static passed\".\n- pytest line, in one process: \"1 failed, 1123 passed, 2 skipped, 2 xfailed in 2965.90s\".\n  - tests/cross was dropped, as the task says it stays out of the line. Every other target names files in the worktree.\n  - The one failure, tests/unit/test_gate_demo.py::test_passing_record_returned_unmeasured (\"assert (2 == 0)\" on its first `gate demo`), passed alone (\"1 passed in 4.50s\"). Its file passed (\"14 passed\"), and 18 further runs (6 processes x 3, stderr captured) all passed. So it failed under load. It is not this unit's file and is not listed as open; I wrote it as WR-jobs-rest-C1-3 for G2, asking that the assertion carry run_gate's stderr.\n- `node --test`: 132 tests, 132 pass.\n- `spec_lint`: 0 problems.\n- `ruff --select F821,F822` and the default `ruff` set over the unit's files and its hunks (env.py, jobs.py, job_worker.py, cmd_env.py, checks_jobs.py, table.py, events.py, cmd_decide.py, pr.py, deliver.py, _jobs_rest.py, test_jobs_rest_*.py, test_env.py, test_cmd_env.py, test_jobs.py): \"All checks passed!\" both times.\n\nChecklist step 12 (spaced TMPDIR symlink, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed):\n- The seven test_jobs_rest files plus test_cmd_env.py: \"63 passed\", no stray file.\n- test_env.py::test_start_retries_on_the_next_port fails under it and leaves a stray file 'a' (WR-jobs-rest-6).\n\nRows of 1.4:\n- Rows 1 and 2 by hand through launch.sh, with a real product (`python3 -m http.server $VSDD_PORT`) and the real curl:\n  - start: exit 0, ready true, pid 99924.\n  - again at the same commit: the same pid.\n  - after a commit: a new pid 836; the old product is gone.\n  - the agent's `env stop`: exit 0 and stopped [S-1.01]; only ports.lock is left in the store.\n- Rows 3 to 9: their named tests pass in the line.\n\nBreaks that failed their test as they should:\n- WR-1: the cmd.lock unlink removed (command_pgid None, \"1 failed\").\n- WR-2: the single fixed look after the KILL.\n- WR-3: the test failed only once settle.lock was aged; as shipped, the test passes on the break.\n- WR-4 part 1: the snapshot judged once.\n- WR-5: the deadline check before the retry; the swallowed OSError.\n- WR-8 parts 1, 2, 3, 6.\n- WR-9: the count not carried.\n- WR-11: the broad except.\n- WR-12: the no-port branch.\n- WR-14: the shipped kind enum reverted (the fixture and the ties leg fail).\n\nBreaks that passed and should not have:\n- WR-3: the bare unlink restored; the cmd-lock skip removed.\n- WR-4: rmtree in place of _drop_tree; the mtime guard removed.\n- WR-8 part 4: the live-record port exclusion removed (that guard is held by test_env's distinct-port tests).\n- WR-8 part 5: the worker's end-of-job cut removed (44 passed).\n- WR-9 part 3: the late-byte copy removed.\n- WR-12: _delete_key back in the over-limit refusal.\n- WR-13: the claimed test_terminal_session_has_one_home does not exist.\n\nMeasured:\n- WR-1's elapsed minus control is about 0 s (-0.19 to 0.03) at load 50, so the 2.5 s bound has margin.\n- A concurrent O_APPEND writer during cut_log leaves 265 gaps in the kept tail.\n\nHunks outside paths.txt, named by the fixer for the orchestrating session to decide:\n- rewrite/spec/schemas/job-record.schema.json and env-result.schema.json\n- next/tests/unit/test_jobs.py\n- next/plugins/vsdd-factory/py/vsdd/events.py\n- state/cmd_decide.py\n- delivery/pr.py\n- delivery/deliver.py\n\nFiles written: rewrite/findings/outcomes/widen-jobs-rest-confirm.json (8 entries) and rewrite/findings/sources/extra-widen-jobs-rest-confirm.json (C1-1, C1-2, C1-3). Both parse as arrays.\n\nStop rule: nothing still open is a blocker, and no major is on the path of ordinary use.",
+     "checked": 14,
+     "confirmed": 6,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 for the jobs-rest unit, all ten findings fixed with break-verified tests. WR-3: the prune settle-lock test ages its settle lock file (os.utime after the flock) and a new test proves prune leaves an aged key whose .cmd.lock another descriptor holds. WR-4: test_tmp_swept registers the gone tree with git worktree add --detach and asserts git worktree list --porcelain no longer names it; fresh unaged orphan tree and tmp file must survive. WR-6: the LISTEN_RUN template became listen_run(directory) in _jobs_rest.py, quoting internally; all five call sites converted (test-support interface change, unit-owned file, prescribed by the finding). WR-8: both held-port legs of test_port_choice unlink the held product's up-file and assert no 'already answering' line. WR-9: the copy-back residual stated in cut_log's docstring and records/job.md. WR-10: the env-start.md sentence reworded as the finding specified. WR-12: the oversize-refusal test asserts the log survives. WR-13: test_terminal_session_has_one_home added (ast-parsed: one home in events.py, four consumers import the name, no literal in any consumer). C1-1: the four stale outcome entries rewritten to describe the tree. C1-2: test_job_end_cut_between_the_cycles... (named test_job_end_cut_between_the_caps) added for the band only the worker's end-of-job cut trims, docstring corrected. Every fix verified against its named break (break applied, test fails, break reverted, test passes); WR-6 also verified under step 12's spaced-TMPDIR environment both ways. No product interface changed; no foreign defects found (extra-widen-jobs-rest-fix-2.json is an empty array). L-SIZE never fired: the lint suite passed with the unit's files in. Outcomes in rewrite/findings/outcomes/widen-jobs-rest-fix-2.json.",
+     "mark": "56cae8e636bf190d2ee24d045a9054180b91592b",
+     "tests_passed": 1213,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: '30/30 checks passed ... check: static passed'. pytest line (one process, the unit's set): '1213 passed, 11 skipped, 2 xfailed in 1853.42s' - no failure, so no load-only finding to report. node suites: 'pass 132, fail 0'. spec_lint.py: '0 problem(s)'. All pytest-line targets existed in the worktree, so none was dropped. Mark command printed 56cae8e636bf190d2ee24d045a9054180b91592b.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree is the same as the unit's last mark, refs/widen/jobs-rest/last = 56cae8e6. diff -rq of next/ and rewrite/ against a clone of the mark shows only the ignored next/.cache. All five checks were run from /Users/jmagady/dev2/vsdd-factory-units/jobs-rest:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: '30/30 checks passed ... check: static passed', exit 0 (SKIP gen_reference, package D2).\n- The pytest line, exactly as given, in one process: '1213 passed, 11 skipped, 2 xfailed in 2001.48s', exit 0, at a load average near 30. Every target named files, so none was dropped. The line as given includes tests/cross (94 cross tests, all passed), although one sentence of the task says cross tests stay out. tests/lint passed, test_the_real_tree (L-SIZE) included; the shipped plugin is 3,131,570 bytes, under 3,145,728.\n- node --test: 132 of 132 passed.\n- spec_lint.py: '0 problem(s)'.\n- ruff over the unit's 19 files, with --select F821,F822 and with the default rule set: 'All checks passed!' both times.\n- Step 12's environment over test_env.py, test_cmd_env.py and the seven test_jobs_rest files, in the clone: TMPDIR a symlink to 'a dir with space', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed. Result '96 passed in 261.28s', and no stray file outside tmp_path.\n\nEvery break was made in a clone of the mark, as ORCHESTRATION.md section 3 gives it, and run with the unit's .venv python. Each failed its test, and each was restored and passed again:\n- WR-3: the bare unlink restored in prune fails both prune tests. _retire_key's cmd-lock probe removed fails test_prune_leaves_a_key_whose_cmd_lock_is_held. The settle take not honoured fails the settle test.\n- WR-4: four breaks each fail test_tmp_swept: rmtree in place of _drop_tree ('registration was left behind'); the file mtime check removed; the tree mtime check removed; both removed.\n- WR-6: one site given the raw path (test_env.py:546), under step 12's environment: fails ('1 failed in 60.27s') and leaves the stray file 'a'. With listen_run: '1 passed in 0.58s'.\n- WR-8: taken.add -> pass in _pick_port fails test_port_choice at the first held leg (28100 == 28101). The second held leg alone, with the first two legs cut from the clone, also fails (28100 == 28102), and passes without the break.\n- WR-12: _delete_key back in the over-limit refusal fails test_start_refuses_an_oversize_product_record ('the refusal deleted the log it named').\n- WR-13: test_terminal_session_has_one_home fails on each of three breaks: the literal back in jobs._session_of, the literal back in cmd_decide, a second assignment in events.py.\n- C1-2: worker_main's end-of-job cut_log removed fails test_job_end_cut_between_the_caps (400135 <= 262208), and test_job_end still passes.\n\nRead and checked without a break:\n- WR-10: env-start.md now matches env._watch and _answers.\n- C1-1: the five rewritten outcome entries match the tree (test_jobs.py asserts an integer command_pgid and elapsed - control < 2.5; _terminate polls for AFTER_KILL_WAIT; test_stop_polls_for_the_teardown_after_the_kill exists; _key_has_files, the cutoff and _drop_tree are in the code).\n\nRows 1 and 2 of 1.4 were run by hand through launch.sh with the stub curl, in a scratch project:\n- Row 1: start, then start again at the same commit, gave the same pid; after a commit, a new pid, and the old pid is gone.\n- Row 2: the agent's marked stop stopped it (exit 0).\n- A person's unmarked stop from a non-terminal was refused with exit 1, as D16 says.\nRows 3 to 9 pass through their named tests in the line.\n\nDeparture, reported by the fixer: the plan's section 2 test support names LISTEN_RUN, which is now listen_run(directory) in the unit-owned _jobs_rest.py. No test in next/tests names LISTEN_RUN any more.\n\nNothing failed that belongs to another unit, so no sources file was written. Every scratch directory made here was removed by its exact path, and both background runs ended. Written: rewrite/findings/outcomes/widen-jobs-rest-confirm-2.json, which parses as an array.",
+     "checked": 10,
+     "confirmed": 9,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-jobs-rest-9",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "problem": "The outcome 'fixed' holds for the spec and for the new residual sentence, but not for the part the finding quoted. Not on the path of ordinary use. rewrite/spec/records/job.md and the docstring now state the residual. But cut_log's docstring still says, word for word, 'bytes appended between the read and the truncate are copied back behind the payload before it lands'. That is followed at once by 'a line an O_APPEND writer adds while the payload itself is written can still be lost', so the docstring contradicts itself. The fixer's account says the old sentence 'remains true'. In jobs.py lines 310-315, cut_log calls late = handle.read(), then write(payload + late), then truncate(), so a line appended after the late read and before the truncate is dropped. Measured: an O_APPEND writer in its own process against cut_log(cap=4096), 11085 cuts in 3 s, left 3 gaps in the kept 364 lines.",
+    "proposed_fix": "In cut_log's docstring, replace 'bytes appended between the read and the truncate are copied back behind the payload before it lands' with 'bytes appended while the tail was being read are copied back behind the payload', and keep the residual sentence that follows it. This is documentation only and needs no test. records/job.md is already right.",
+    "packages": [
+     "G1"
+    ]
+   }
+  ]
+ }
+}

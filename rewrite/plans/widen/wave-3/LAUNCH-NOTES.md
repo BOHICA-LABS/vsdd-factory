@@ -382,3 +382,14 @@ the units (its section 6), unit by unit.
 - `skills-authoring` (K2): P10-1 is a yes: F-b as written (`Arguments: $ARGUMENTS`), no fallback sentence.
 - `skills-tools` (K3b): P10-1 is a yes: F-b as written; the two forks stay typed `context: fork` skills, with
   `$ARGUMENTS` once on the labelled line of the task. P10-2 is still owed after your unit is built.
+- `rules-bash` (H2): three more from the unit rules-order, by its owner record of 2026-11-29
+  (`rewrite/findings/pending/outcomes--orchestrator-widen-rules-order.json` until it lands). `WB-rules-order-1`: a
+  substitution inside a `for` or `case` header is not read and the position scan still sees its git words, so
+  `for f in $(git ls-files src); do wc -l "$f"; done` is refused as `opaque_git` at the project root on the
+  integration branch; give the header its own inner reading. `WB-rules-order-2`: a here-document's body keeps its
+  delimiter's line, one phantom segment; cut the body at the delimiter line's start in `hooks/shell.py`.
+  `WB-rules-order-4`: `git $(echo -C) <guarded root> commit -m x` from outside the project passes (a limit that
+  `rules/merge-guard.md` states); you may unite a substitution's literal output with the outer option words.
+  Not yours: the resolver of a git directory (`widen-rules-order-r4-C2-1`, `-C2-2`, `-C2-3`) is the round
+  `fix-rules-order`'s, cut after rules-order has landed.
+

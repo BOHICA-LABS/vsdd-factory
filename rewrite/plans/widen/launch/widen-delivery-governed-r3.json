@@ -1,0 +1,52 @@
+{
+ "name": "widen-delivery-governed-r3",
+ "key": "delivery-governed",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/delivery-governed",
+ "base": "0c2273154c49ddc8977ee22d9be8f1541d403a69",
+ "plan": "rewrite/plans/widen/wave-3/delivery-governed.md",
+ "about": "A short third round on the unit delivery-governed of wave 3 (package G4b: the need a delivery measures and waits on, the closure's delivery keys, dependencies, close_pull, the one push that creates a hotfix branch, vsdd story new-fix). The unit is built, reviewed and fixed in two rounds, and it is sealed: your HEAD ddef4f20 is its commit, on the commit 0c227315, the top of a stack of closed levels that have not landed. The code stands as confirmed. Four findings are left, all in tests: a sort rule that no test holds, a branch of a fix that no test reaches, a cross test that asserts less than it should, and a dead branch in a test oracle. This round makes the four, in test files.",
+ "findings": [
+  {
+   "id": "WR-delivery-governed-9",
+   "severity": "major",
+   "file": "next/tests/unit/test_delivery_governed_newfix.py (test_severity_tie_orders_by_key); next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_serve)",
+   "packages": [
+    "G4b"
+   ],
+   "problem": "Parts 1, 3, 7, 8 and 10 are fixed, and each fails its test on its break. Part 5 is not fixed and no test was added. The fixer's reason does not hold. In nf::severity_tie, audit:c (critical) comes first only because its kind, docs, comes before chore in the [[story-kind]] rows, and both chores are high. Measured: _serve's sort key reduced to the key alone leaves the newfix and cmd files passing (21 passed). So D9's 'a kind's findings severity, then key' has no test that fails on its break. Not on the path of ordinary use: the code is right, the test is missing.",
+   "proposed_fix": "Add a case in which two findings share one kind (devops-owned): audit:a with severity low and audit:b with severity critical, served by new_fix --maintain. Assert that the fixes order is [audit:b, audit:a]. Break: order by key only; the test fails."
+  },
+  {
+   "id": "WR-delivery-governed-C1-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_show); next/tests/unit/test_delivery_governed_deps.py",
+   "packages": [
+    "G4b"
+   ],
+   "problem": "The TimeoutExpired mapping is fixed and test_a_show_timeout_is_an_unread_manifest fails on its break. The OSError mapping (a git that cannot start) has no test: with 'except OSError' removed from _show, the deps and need files pass (26 passed). A branch the fix added is reached by no test. Not on the path of ordinary use.",
+   "proposed_fix": "Beside the timeout test, patch subprocess.run to raise FileNotFoundError for ['git', 'show', ...]. Assert that dependencies.changes answers unread (('requirements.txt', 'git show failed'),) and new == (). Break: drop the OSError clause; FileNotFoundError escapes and the test fails."
+  },
+  {
+   "id": "WR-delivery-governed-8",
+   "severity": "minor",
+   "file": "next/tests/cross/test_survey_build__delivery_governed.py (test_reject_runs_the_real_descope)",
+   "packages": [
+    "G4b"
+   ],
+   "problem": "Q7 now runs the real checkpoint through dispatch, and Q8 calls survey-build's descope and asserts one 'pr close'. The names match survey-build's plan (FR/units.py, descope(root, cycle, story, decision, *, config)). One part of the proposed fix is missing: Q8 asserts only that the closure has no merged_sha, which holds whether or not descope wrote anything to the closure, and it ignores descope's answer. The reviewer asked for 'the closure descoped'.",
+   "proposed_fix": "Assert that descope(...)['state'] == 'descoped', and that the closure holds state 'closed' and descoped == f'merge.{STORY}@{cycle}' (survey-build D2). Check these against survey-build's code when the unit is stacked."
+  },
+  {
+   "id": "WR-delivery-governed-C2-2",
+   "severity": "minor",
+   "file": "next/tests/unit/delivery_governed_oracle.py (generated_rows, rows_toml)",
+   "packages": [
+    "G4b"
+   ],
+   "problem": "New, caused by the fix of WR-9 (8). generated_rows has a dead branch ('if rng.random() < 0.15: return rows' followed by 'return rows'), and its comment describes nothing that branch does. rows_toml's docstring promises a top-level table of another name, which nothing generates. So the generated differential never makes the 'top-level key other than dependency' form of 5.4 (2).",
+   "proposed_fix": "Make the 0.15 branch write a document that holds a top-level key other than 'dependency', or remove the branch. Correct both docstrings. Break: drop 'set(document) - {\"dependency\"}' in dependencies._note_of_file; test_differential_four_hundred_documents fails."
+  }
+ ],
+ "notes": "This round is held to its four entries, and it changes test files only. No product file changes: if a test you add fails on your tree, stop, change nothing in the product and say which test and what it printed. (1) WR-delivery-governed-9, its part 5: the case the entry gives (two findings of one kind, low and critical, served by new_fix --maintain; the order is by severity, then key), with its break (order by key only). (2) WR-delivery-governed-C1-1: the OSError test beside the timeout test, as the entry gives it, with its break. (3) WR-delivery-governed-8: the assertions the entry gives in the cross test (descope's answer and the closure's state and descoped key); the test stays skipped until survey-build is on the stack: show that it is collected and skipped with its reason, and say what it asserts when it runs. (4) WR-delivery-governed-C2-2: the oracle's 0.15 branch writes a document with a top-level key other than 'dependency' (or goes), both docstrings corrected, and the break the entry names fails the differential. NOT THIS ROUND'S: WR-delivery-governed-C2-1 (a public seam in state/gitrun.py in place of the private names _show copies): the unit flags-core, closed and not on your tree, adds a bytes reader to that module, and the seam is made in a round after both have landed; change nothing for it. WHAT STANDS: every test of tests/unit/test_delivery_*.py passes as at your HEAD. One check fails on your tree and is not yours: L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, and check.py static with it), the plugin's size cap, a question with the user; name it and go on. The full statements of the entries are in your worktree, in rewrite/findings/sources/extra-widen-delivery-governed-review.json, -confirm.json and -confirm-2.json, and rewrite/findings/outcomes/widen-delivery-governed-confirm-2.json says what the last confirmation measured. Your lines are those of delivery-governed in rewrite/plans/widen/wave-3/paths.txt of the main checkout (read it from there; never edit paths.txt in your worktree). You change no other file. Scratch copies live under a directory your own mktemp -d call printed and nowhere else. TO THE CONFIRMER: run the four breaks; and run the rows of the plan's 1.4 through bin/vsdd once more (a delivery that waits, one that merges after the approval, a descoped one refused before the push, story new-fix serving a wave's findings).  Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Four tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_delivery_*.py tests/unit/test_gate_wave_fix.py tests/unit/test_state_runs.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/cross tests/lint"
+}

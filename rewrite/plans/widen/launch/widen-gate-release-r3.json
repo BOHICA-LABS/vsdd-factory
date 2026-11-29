@@ -1,0 +1,82 @@
+{
+ "name": "widen-gate-release-r3",
+ "key": "gate-release",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/gate-release",
+ "base": "0c2273154c49ddc8977ee22d9be8f1541d403a69",
+ "plan": "rewrite/plans/widen/wave-3/gate-release.md",
+ "about": "A short third round on the unit gate-release of wave 3 (package G6b: vsdd gate release as one job over its row table, the rounds of the release perimeter, standing, the baseline's mutation part). The unit is built, reviewed and fixed in two rounds, and it is sealed: your HEAD debac32c is its commit, on the commit 0c227315, the top of a stack of closed levels that have not landed. Nothing major is left. Seven minors of its own package stand, most of them made by the fixes: reasons repeated in a served answer, a phase's log appended once for every check of the phase, a test that asserts the triplication, a test whose assertion can never fail, a path no test reaches, broad excepts that answer defaults silently, and a cross test that will fail on its own side when its partner lands. This round makes the seven.",
+ "findings": [
+  {
+   "id": "WR-gate-release-C1-2",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_merge, _measured)",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "The log-append fix of WR-gate-release-10 appends _worker_log(answer) on every _merge. The second phase merges once per check (formal, perf, ui) with the same answer, so the merged record's log holds the second phase's lines three times and the footer '# outputs in .factory/local/tmp/' once per merge. One full call measured in a clone of the mark gave four copies of the footer in an 8-line log. That log is what test_output gives the caller.",
+   "proposed_fix": "Append each phase's log once: in the first merge of the phase, or by writing the log after the phase. A test: one full call whose proofs row runs, and the record's log holds each row line once. Break: the append in every merge."
+  },
+  {
+   "id": "WR-gate-release-C2-3",
+   "severity": "minor",
+   "file": "next/tests/unit/test_gate_release_cli.py",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "Caused by the WR-10 fix. test_log_and_report_kept asserts 4 footers in the merged log: one for the baseline phase plus three, because the second phase's single log is appended once per check merged (formal, perf, ui). That triplication is the defect WR-gate-release-C1-2 (minor, G6b) names. Measured: four baseline row lines, then the footer four times. The test pins the defect and will fail once C1-2 is fixed.",
+   "proposed_fix": "Settle it with WR-gate-release-C1-2: append each phase's log once. The test then asserts two footers and each row line once, keeps its breaks (_kept_log '', report=None), and adds 'append in every merge' as a third break."
+  },
+  {
+   "id": "WR-gate-release-C2-1",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "Caused by the WR-9 fix. The route-skip merge writes the reason into every row of the check, and _served joins the row reasons without removing repeats. Measured on route trivial with `--only formal`: the first call answered skipped.formal 'the route trivial keeps no row of it', and the served repeat answered that text three times joined by '; '. The comment at gate_release.py:754-755 still says the entry is 'recorded passed with no rows'.",
+   "proposed_fix": "Add one helper giving a check's row reasons de-duplicated in row order (dict.fromkeys), used by _measured's skipped loop and by _served, and correct the comment. Extend test_route_skip_reason with --only formal on trivial: the served skipped.formal equals the first call's. Break: no de-duplication."
+  },
+  {
+   "id": "WR-gate-release-C2-2",
+   "severity": "minor",
+   "file": "next/tests/unit/test_gate_release_cli.py",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "Caused by the WR-10 fix. test_drives_the_paths asserts gr.review_rounds(ns.root, ns.cycle) == [], which cannot fail. record_round writes into the verify closure with subject '' (units/verify.json), so a read with the cycle id as subject looks at units/verify.c-1.json and always answers []. Measured: after G, review_rounds(root, ns.cycle) was [] while review_rounds(root, '') held round 1. With the guard dropped, H rewrote that round (1 finding became 0) and the assertion still passed.",
+   "proposed_fix": "Read gr.review_rounds(ns.root, '') before the H call and assert the same list after it. Break: _finish's ok-false guard dropped, so the lists differ."
+  },
+  {
+   "id": "WR-gate-release-C1-1",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_needs_of, _ui_due)",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "The fix of WR-gate-release-1 rewrote _ui_due to call release_rows.UI.due, but no test reaches needs.ui. With _ui_due put back to a predicate over the stories alone (return any(unit.get('ui') is True for unit in stories)), test_gate_release_rounds.py and test_gate_release_cmds.py pass, 8 of 8. A project with project.ui true and no ui story would then have needs.ui false, and its verify round would not ask the ui review.",
+   "proposed_fix": "A rounds test: project.ui true, no ui story, the standard route, ui_check 'true'. After a passing `gate release --run R` the round's needs.ui is true. Break: _ui_due reading the stories alone."
+  },
+  {
+   "id": "WR-gate-release-16",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "Parts 1 and 3 are fixed. Part 2 is half fixed: a corrupt units/verify.json now names the file, but _delivered_units' StoreError handler still labels every store fault 'the story closure'. Measured through dispatch: exit 1, 'the story closure does not load: .../.factory/cycles/c-1/units/verify.json: does not parse: ...'. The cycle's verify closure is not a story closure.",
+   "proposed_fix": "In _delivered_units (and the identical text in _base_of and _delivered_ids), word the store fault after the file, for example 'a closure record does not load: <the file the store names>'. test_closure_faults asserts that the verify case's error does not contain 'story closure'. Break: the old label back."
+  },
+  {
+   "id": "WR-gate-release-19",
+   "severity": "minor",
+   "file": "next/tests/cross/test_survey_build__gate_release.py",
+   "packages": [
+    "G6b"
+   ],
+   "problem": "The failing body is fixed. The finding's second sentence is untouched: _routes_from_table still pulls the four typed words trivial|bugfix|hotfix|standard out of rewrite/spec/tables/routes.toml by regex. That file is the project-state table and names cycle routes only in comments, so a new route is never checked, and the docstring's 'reads them, it does not type them' is untrue.",
+   "proposed_fix": "Read the cycle routes from their one shipped declaration: the route enum of plugins/vsdd-factory/schemas/route-data.schema.json, without the empty value. Assert that the routes read are exactly that enum's non-empty values. Break: a reader that misses one route."
+  }
+ ],
+ "notes": "This round is held to its seven entries: make what each gives, measured, and nothing beyond; if you see another problem, write it as a finding and leave the code. Each is small. (1) WR-gate-release-C1-2 and WR-gate-release-C2-3 TOGETHER: a phase's log is appended once (in the first merge of the phase, or after the phase), and test_log_and_report_kept asserts two footers, one a phase, and each row line of each phase once; it keeps the two breaks it guards today and gains the append in every merge as a third. (2) WR-gate-release-C2-1: the one helper that gives a check's row reasons without repeats, used by the first answer and by the served one, with the row of the entry. (3) WR-gate-release-C2-2: as its entry gives it. (4) WR-gate-release-C1-1: the rounds test the entry gives (project.ui true, no ui story), with its break. (5) WR-gate-release-16: each broad except narrowed to the store's own errors and answered on path H with its line, as the entry gives it, with the three tests and the break. (6) WR-gate-release-19: the cross test as the entry gives it; it stays skipped until survey-build is on the stack: say what it asserts when it runs, and show that it is collected and skipped with its reason. WHAT STANDS: the rows of the plan's 1.4 through bin/vsdd (O1 to O4, R1, R2) answer as they do at your HEAD; the story gates read gates/gatelib.py and gates/baseline.py, where you hold hunks: no verdict of a story gate changes, and tests/unit/test_gate_*.py and tests/unit/test_baseline_*.py stay green. One check fails on your tree and is not yours: L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, and check.py static with it), the plugin's size cap, a question with the user; name it and go on; never shrink a file or change the cap. The findings that are other packages' (the public names of gate_wave.py and checks/mutation.py, the spec pages, the methods) are not this round's: they have their owners. The full statements of the seven entries are in your worktree, in rewrite/findings/sources/extra-widen-gate-release-review.json, -fix.json, -fix-2.json and -confirm-2.json and in the outcome files of the two confirmations. Your lines are those of gate-release in rewrite/plans/widen/wave-3/paths.txt of the main checkout (read it from there; never edit paths.txt in your worktree). You change no other file; a file you must change beyond them is named in your return as a hunk with its reason, and left alone. Scratch copies live under a directory your own mktemp -d call printed and nowhere else. TO THE CONFIRMER: run every break; run the full call and the served repeat of --only formal on the trivial route and give both answers' metrics.skipped; give the merged record's log of one full call, line by line; and run the rows O1 to O4 of the plan's 1.4 through bin/vsdd once more.  Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Four tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_gate_*.py tests/unit/test_baseline_*.py tests/unit/test_wave_checks_*.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/cross tests/lint"
+}

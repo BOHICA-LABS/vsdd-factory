@@ -1,0 +1,73 @@
+{
+ "what": "The real run of the research skill owed for the round fix-trunk-smalls (ORCH-21: two research methods name the body-line cap), made by the orchestrating session; not a story run.",
+ "leg": "ts1",
+ "times": [
+  "started 14:02:56",
+  "ended 14:08:03"
+ ],
+ "rc": "0",
+ "plugin": "<S>/plugin5: the tree of next/plugins/vsdd-factory at 124a02eb (fix-trunk-smalls on fix-walls-anchor b2d4a5a0 on the trunk 9a5eec8b), 370 files, by git archive",
+ "project": "<S>/project5: tests/e2e/make_sample_repo.sh -n, then the product's own vsdd init (ready, created, mounted)",
+ "launcher": "<S>/launch5.sh ts1 6 project5 plugin5: launch4.sh of probe P10-2 with a pattern that removes CLAUDECODE (15 names removed) and its own stand-in log; --strict-mcp-config with four stand-in servers under the plugin's names, --setting-sources project,local, no key of the user's; prompt.txt of the probe",
+ "S": "~/.vsdd-probes/p10-2.pMwzr6",
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 0,
+  "total_cost_usd": 2.39297819,
+  "duration_ms": 305468
+ },
+ "permission_denials": [],
+ "pretooluse_payloads_the_plugin_hooks_captured": [
+  {
+   "tool": "Read",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{root}/.factory/factory.toml"
+  },
+  {
+   "tool": "Read",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin5/methods/research.md"
+  },
+  {
+   "tool": "Glob",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{root}/.factory/research"
+  },
+  {
+   "tool": "Read",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin5/templates/research-report.md"
+  },
+  {
+   "tool": "Write",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{root}/.factory/research/2026-11-29-semver-cli-breaking-changes.md"
+  },
+  {
+   "tool": "Grep",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{root}/.factory/research/2026-11-29-semver-cli-breaking-changes.md"
+  },
+  {
+   "tool": "Glob",
+   "agent_type": "vsdd-factory:researcher",
+   "path": "{root}/.factory/research"
+  }
+ ],
+ "writes_of_the_report": 1,
+ "hook_blocks": 0,
+ "report": {
+  "path": "<S>/project5/.factory/research/2026-11-29-semver-cli-breaking-changes.md",
+  "bytes": 17265,
+  "lines": 225,
+  "longest_line": 284
+ },
+ "validate": "vsdd validate in the project: problems [], warnings []",
+ "stand_in_server_calls": [
+  "perplexity_search",
+  "tavily_search",
+  "perplexity_ask"
+ ],
+ "reading": "One Write of the report, not refused: the researcher read methods/research.md, which now names the cap, and wrote no line over 284 characters. In the four legs of probe P10-2 (plugins without the sentence) the first Write of every report that was written was refused by artifacts/size_cap."
+}

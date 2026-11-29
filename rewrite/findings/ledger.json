@@ -13235,6 +13235,319 @@
   }
  },
  {
+  "id": "fix-trunk-smalls-C1-1",
+  "origin": "fix-trunk-smalls, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/methods/discovery.md (step 6); next/plugins/vsdd-factory/methods/risk-sweep.md (step 4); next/plugins/vsdd-factory/methods/retrospective.md (step 4)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The researcher has five methods, and all five write the same report, <project dir>/.factory/research/<yyyy-mm-dd>-<slug>.md, from the same skeleton templates/research-report.md, under the same body-line cap of 1,000 characters. ORCH-21's round put the sentence 'A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.' into the write step of research.md (step 4) and market-intel.md (step 5) only. The write steps of discovery.md (step 6), risk-sweep.md (step 4) and retrospective.md (step 4) still do not name the cap, so a discovery, risk-sweep or retrospective run pays the same refused first Write (size_cap) that ORCH-21 describes. ORCH-21's outcome, asked to name the other writers that meet this cap, names the five analyzer methods and spike but not these three. The gap is older than this round, which did not cause it, and the three files are not on fix-trunk-smalls's lines of paths.txt. Nothing is lost: the refusal's text is enough to recover.",
+  "proposed_resolution": "Add the same sentence to the write step of methods/discovery.md (step 6), methods/risk-sweep.md (step 4) and methods/retrospective.md (step 4), inside the frame that tests/lint/test_agents_analysis_files.py holds, changing no pinned sentence. Or put it once in templates/research-report.md, the skeleton all five methods name, as a comment line where the body begins, and then drop it from research.md and market-intel.md so that it has one home. Test: the frame lint stays green; grep -L 'at most 1,000 characters' over the five methods prints nothing. Proof by a real run is the orchestrating session's: a discovery run's first Write of its report passes.",
+  "packages": [
+   "A3"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-trunk-smalls-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not caused by the round, and the three files are not on its lines. For A3, through the unit close-out (wave 6), or sooner by a round that changes those methods once the plugin has room (the question of its size cap is with the user: rewrite/STATE.md, Waiting on the user, item 27; the sentence costs about 100 bytes a method and the plugin is 3,843 bytes under the cap at the top of this stack): the write steps of methods/discovery.md (step 6), methods/risk-sweep.md (step 4) and methods/retrospective.md (step 4) get the sentence that research.md and market-intel.md now hold, 'A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.' Until then a discovery, risk-sweep or retrospective run may pay one refused first Write, whose text is enough to recover. The real run of the research skill from this stack (14:02 to 14:08 on 2026-11-29, rewrite/findings/results/fix-trunk-smalls-research-run.json) wrote its report in one Write, not refused.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-fix-trunk-smalls.json"
+  }
+ },
+ {
+  "id": "fix-trunk-smalls-C1-2",
+  "origin": "fix-trunk-smalls, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_artifacts.py (test_size_cap_names_the_body_line_number, its docstring)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of ORCH-22. The new test's docstring says 'a long line at the file's line 16 is told of as body line 7'. In the text the test builds (_story_with_body: ten lines of front matter, then six filler lines and the long line), the long line is the file's line 17: enumerate(text.splitlines(), 1) over that text gives [17]. The assertions are right; only the number in the docstring is wrong, in a test whose subject is which line number the message names.",
+  "proposed_resolution": "In the docstring of test_size_cap_names_the_body_line_number, write 'the file's line 17'. No code changes; the test stays as it is.",
+  "packages": [
+   "S1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-trunk-smalls-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The docstring of test_size_cap_names_the_body_line_number now says 'a long line at the file's line 17': the built text is ten front-matter lines, six filler lines (11-16) and the long line, which enumerate(text.splitlines(), 1) numbers 17 \u2014 body line 7 \u2014 as computed directly on the constructed text. No code or assertion changes; the assertions were already right.",
+   "where": "next/tests/unit/test_artifacts.py \u2014 test_size_cap_names_the_body_line_number (docstring only)",
+   "recorded_in": "fix-trunk-smalls-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-C2-1",
+  "origin": "fix-walls-anchor, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_grep_glob_differential_against_rg); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_state_readings, the cwd-empty branch; _byname_readings, strips)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Class not closed: some readings of _state_readings only add refusals, and no test pins them. This round's fix of fix-walls-glob-r2-C2-2 adds two more cases, and it keeps the case of fix-walls-glob-r2-C2-1 part (b). The earlier case is fix-walls-glob-r2-C1-3, where the differential did not measure three readings. The six canaries say 'they detect the change or drop of any reading', but they cover neither the cwd-link branch nor the cwd-empty branch. Measured in a clone of the mark 693c40c7 through py/hook.py, with ripgrep 15.2.0 and a project at <lay>/factory-project with <lay>/cwdlink a link to it. (1) The cwd text as a strip base, fix-walls-glob-r2-C2-1 (b). With strips = [os.path.realpath(cwd)], both walls test files pass (28 passed). Payload cwd the root's /tmp spelling, path the physical root, glob '**/lay1/**': exit 10 at the mark, 0 with the base dropped. (2) The cwd-empty branch's lexical walked text, read at every byte offset. With walked_texts = [physical], both files pass (28 passed). Payload cwd '', path <lay>/cwdlink, glob 'cwdlink/**': exit 10 at the mark, 0 under the break. 'rg --hidden -n attacker -g cwdlink/** <lay>/cwdlink' run from <lay> prints .../lay1/cwdlink/.factory/holdout/HS-001.md. (3) The cwd-empty branch's typed walked text. Dropping the append of an absolute typed path is covered by the break of (2), which passed all tests. Payload cwd '', path <lay>/sub/../cwdlink, glob 'sub/**': exit 10 at the mark, 0 with the typed text dropped. rg run by name from <lay> with that target prints the holdout line. Cases (2) and (3) are let-throughs that no test would catch if the readings were dropped. Not on the path of ordinary use: (1) matters only under rg's PWD fallback, and (2) and (3) only for a payload without cwd, which the platform always sends.",
+  "proposed_resolution": "Change the approach: make the proof generated rather than built from chosen cases, in tests/hooks/test_walls_read_rule.py. (a) test_grep_glob_differential_against_rg gains cwd-empty placements: ('cwd-empty-abs', '', str(project)), ('cwd-empty-link', '', str(cwdlink)) and ('cwd-empty-climb', '', str(tmp_path) + '/sub/../cwdlink'). For these, _rg_spawn_lines runs the by-name spawn from every ancestor directory of each spelling of the target (lexical, physical and as typed, '/' included). The rule must refuse wherever any of those runs prints. The globs are generated from the chains of those runs. (b) The six hand canaries become one pin per placement: the exact list _state_readings returns for that placement, written out once in the test and asserted, cwd-link included. Dropping any reading then changes a pinned list. (c) Three T12 rows go in test_search_verdicts, each refused for main with 'a Grep glob overrides the exclusion': cwd str(cwdlink), path str(project), glob '**/' + tmp_path.name + '/**'; cwd '', path str(cwdlink), glob 'cwdlink/**'; and cwd '', path str(tmp_path / 'sub') + '/../cwdlink' (the directory 'sub' created), glob 'sub/**'. The first two were verified in a clone: they pass at the mark and fail at their rows under the breaks strips = [os.path.realpath(cwd)] and walked_texts = [physical]. Breaks: those two, and the typed append removed, each fail (a) or (c).",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "Closed the reading set in tests, per the proposed fix, in next/tests/hooks/test_walls_read_rule.py; rules/read_walls.py needed no change, every reading it returns agreeing with the measurements. (a) The differential gained three cwd-empty placements ('' with str(project), with str(cwdlink), and with str(tmp_path)+'/sub/../cwdlink'); for them the by-name spawn is measured from every ancestor directory of each spelling of the target (lexical, physical, typed, '/' included) in _rg_spawn_lines, the rule must refuse wherever any of those runs prints, and the globs are generated from the runs' chains, each printed line cut against the spelling and the ancestor it came from (_walked_chains gained the sweep's own suffix tails as cuts, so no run-shaped trunk reaches the generated globs). (b) The six hand canaries became one pin per placement, cwd-link included: the exact list _state_readings returns is asserted against _pinned_state_readings, the test's own statement of the rule (bare name, working-directory relative, typed join, parts below E, two strip bases with the whole fallback, and the cwd-empty byte-offset sweep with the typed spelling among the walked texts). (c) Three T12 rows added in test_search_verdicts, each refused for main with 'a Grep glob overrides the exclusion': cwd str(cwdlink), path str(project), '**/<tmp name>/**'; cwd '', path str(cwdlink), 'cwdlink/**'; cwd '', path str(tmp_path)+'/sub/../cwdlink', 'sub/**'. Each of the three breaks the entry names was shown failing a test in a scratch copy: strips = [os.path.realpath(cwd)] fails test_search_verdicts and the differential (cwd-link pin and row); walked_texts = [physical] fails the differential (the cwd-empty-climb pin loses the lexical walked text's offsets); the typed append removed fails test_search_verdicts (the 'sub/**' row) and the differential. The over-refusals the new placements produced are listed by name in CLOSED_AT_PLACEMENTS.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_grep_glob_differential_against_rg, _pinned_state_readings, _swept_spellings, _rg_spawn_lines, _walked_chains, CLOSED_AT_PLACEMENTS)",
+   "recorded_in": "fix-walls-anchor-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-C2-2",
+  "origin": "fix-walls-anchor, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (CLOSED_AT_PLACEMENTS; test_grep_glob_differential_against_rg)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix. CLOSED_AT_PLACEMENTS now lists ('factory-project/**', ... 'cwd-link') as an over-refusal at cwd-link, but the rule allows that glob there. Measured through py/hook.py with payload cwd <lay>/cwdlink and no path: glob 'factory-project/**' exits 0, and rg spawned both ways prints nothing. The fixer's own account names four over-refusals at cwd-link ('**/factory-project/**' and the three 'cwdlink'-named globs); the diff lists five. The differential checks the closed lists one way only: a listed pair is never required to be an over-refusal. So the entry is never read, it misstates what was measured, and it would hide a future over-refusal of that glob at cwd-link.",
+  "proposed_resolution": "Remove 'cwd-link' from the ('factory-project/**', ...) entry of CLOSED_AT_PLACEMENTS. In test_grep_glob_differential_against_rg, make the check two-way: for each (label, glob) of CLOSED_AT_PLACEMENTS whose glob is generated at that placement, assert that the rule refuses and that rg prints nothing. Clean any other entry the new check rejects. Break: putting the cwd-link entry back fails the two-way check.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-C2-2",
+   "outcome": "fixed",
+   "what_was_done": "Removed 'cwd-link' from the ('factory-project/**', ...) entry of CLOSED_AT_PLACEMENTS: the rule allows that glob at cwd-link (measured, exit 0) and the entry claimed an over-refusal that does not happen. The differential's closed-list check is now two-way: each listed (label, glob) that is generated at its placement must be refused while rg prints nothing, so a stale entry can no longer hide behind the one-way check. The new check rejected two more entries and they were cleaned: the 'link-abs' label of 'diff-link/*' and of 'diff-link/.[f]actory' (the rule allows both there since the strip rule landed; allowed while rg prints nothing is no over-refusal). Shown in a scratch copy: putting 'cwd-link' back into the entry fails the differential with AssertionError ('cwd-link', 'factory-project/**', False).",
+   "where": "next/tests/hooks/test_walls_read_rule.py (CLOSED_AT_PLACEMENTS and the two-way check in test_grep_glob_differential_against_rg)",
+   "recorded_in": "fix-walls-anchor-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-C2-3",
+  "origin": "fix-walls-anchor, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/rules/read-walls.md (the Grep, Glob bullet, lines 75 to 89); rewrite/spec/topics/grep-glob-readings.md (Where rg matches a glob)",
+  "sections": [],
+  "spec_files": [
+   "rules/read-walls.md",
+   "topics/grep-glob-readings.md"
+  ],
+  "problem": "Caused by this round's spec edits, in two places. (1) The move split the list of conditions under 'the call is an ancestor_search when'. The Grep-glob condition and the D6 condition now sit in a new sentence of their own: 'A glob that can match the state directory at one of those readings is an `ancestor_search` (...), or the measured allowance (D6) fails'. Read as written, it offers a choice between the refusal and D6 failing, where D6 failing is a separate refusal. (2) grep-glob-readings.md says 'the walked path read whole wherever the real path of the working directory is not a prefix, the working directory's text read beside it, failing closed'. The code keeps the walked path whole wherever either base fails to be a prefix: _byname_readings, stripped_all. Measured through py/hook.py: payload cwd the root's /tmp spelling, path the physical root, glob '**/lay1/**' exits 10. Read alone, the first clause would allow that call, because the real path is a prefix of the physical walked text.",
+  "proposed_resolution": "(1) In rules/read-walls.md: '... A glob that can match the state directory at one of those readings is an `ancestor_search` (\"a Grep glob overrides the exclusion\"; ...); so is any call above a denied class for which the measured allowance (D6) fails. D6: ...'. (2) In topics/grep-glob-readings.md: 'the walked path read whole wherever the real path or the text of the working directory is not a prefix (each a strip base: rg's getcwd and its PWD fallback), failing closed'. Check: python3 -B rewrite/tools/spec_lint.py prints 0 problem(s).",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-C2-3",
+   "outcome": "fixed",
+   "what_was_done": "Both spec sentences rewritten as the entry words them. (1) rewrite/spec/rules/read-walls.md: 'A glob that can match the state directory at one of those readings is an `ancestor_search` (...) ; so is any call above a denied class for which the measured allowance (D6) fails.' \u2014 the choice between refusal and D6 failing is gone. (2) rewrite/spec/topics/grep-glob-readings.md: 'the walked path read whole wherever the real path or the text of the working directory is not a prefix (each a strip base: rg's `getcwd` and its `PWD` fallback), failing closed' \u2014 matching the code's stripped_all reading, where either base failing keeps the path whole. spec_lint prints 0 problem(s); read-walls.md is 14,488 bytes, under 16 KB.",
+   "where": "rewrite/spec/rules/read-walls.md (the Grep glob bullet), rewrite/spec/topics/grep-glob-readings.md (the strip paragraph)",
+   "recorded_in": "fix-walls-anchor-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-C1-1",
+  "origin": "fix-walls-anchor, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/spec/rules/read-walls.md (the Grep, Glob bullet)",
+  "sections": [],
+  "spec_files": [
+   "rules/read-walls.md"
+  ],
+  "problem": "This round's change to the spec caused it: it dropped two facts about the Glob pattern split that the code still implements, with no code change behind the removal. (1) 'A leading `./` or `~` component is no mark: `./` is kept and resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the shell reader expands a home.' This is the ruling of fix-walls-read-C2-2, marked fixed and pinned in T9 as <base>/~/x. (2) The example '`src/link/../holdout/*.md`, with `src/link` a link into the state directory, only at the physical one', cut to '(`.factory/stories/../holdout/*.md` searches `.factory/holdout`)'. git diff HEAD shows both removals. reads.py's split is unchanged apart from docstrings. The file is now 16271 bytes, against spec_lint's MAX_BYTES of 16384, which suggests the lines were cut to make room. The spec no longer says what the code does for these patterns, a regression of a sentence an earlier pass confirmed. Not on the path of ordinary use.",
+  "proposed_resolution": "Restore both sentences verbatim in the Grep, Glob bullet of rewrite/spec/rules/read-walls.md. To stay under spec_lint's 16 KB limit, move the Grep glob reading (the split, the strip rule, the over-approximations, the cwd-empty rule and the stem confinement, now lines 69 to 107) into its own spec file, following the layout in rewrite/spec/README.md, with its registry entry, and link it from the bullet as [[topic:<its id>]]. Check: python3 -B rewrite/tools/spec_lint.py prints 0 problems, and the T9 rows of tests/hooks/test_walls_read_reads.py that pin './' and '~' still pass. Break: restoring the sentences without the split fails spec_lint's size check.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "Both sentences restored verbatim to the Grep, Glob bullet: 'A leading `./` or `~` component is no mark: `./` is kept and resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the shell reader expands a home' (beside the one-spelling-among-the-walked-paths clause), and the example parenthetical regained \u2014 '(.factory/stories/../holdout/*.md searches .factory/holdout at both forms; src/link/../holdout/*.md, with src/link a link into the state directory, only at the physical one)'. To stay under spec_lint's 16 KB limit, the Grep glob reading (the field's split, the gitignore judgement of a piece, the strip rule of the two rg spawns, the over-approximations, the cwd-empty rule and the stem confinement) moved to the new topic file rewrite/spec/topics/grep-glob-readings.md, registered as [topic.grep-glob-readings] in rewrite/spec/registry.d/grep-glob-readings.toml (the registry.d additions are the mechanism for concurrent registration), and linked from the bullet as [[topic:grep-glob-readings]]. read-walls.md is 14445 bytes (was 16271 against the 16384 limit); the topic file carries the strip and cwd-empty wording as amended for fix-walls-glob-r2-C2-1 and fix-walls-glob-r2-C2-2. spec_lint prints 0 problem(s), and the './' and '~' readings of the split stand (the T9 rows and the split live in tests/hooks/test_walls_read_reads.py, untouched; the whole hooks suite passes in the round's pytest line).",
+   "where": "rewrite/spec/rules/read-walls.md; rewrite/spec/topics/grep-glob-readings.md (new); rewrite/spec/registry.d/grep-glob-readings.toml (new)",
+   "recorded_in": "fix-walls-anchor-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-1",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_resolved_parts, _same_or_below, _above_any, _search_judged; _folded_parts_below and its call in _state_readings)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Class not closed: a case variant of a spelling on a case-folding file system, the class of fix-walls-anchor-r2-C1-2, now in the D5 containment measure. Not caused by this round: measured the same at the mark c0ae8629, at HEAD 63ab627d and at the base 9bb9a5d8. Not on the path of ordinary use (it needs a search root typed in a case the disk does not carry). Where the search root E is a directory above the project spelled in another case, the governing project is found from neither the target nor the cwd and falls back to the root as spelled on disk; _above_any (through _same_or_below and _resolved_parts) compares realpath strings with relative_to, case-sensitively, so E is read as above no denied class and _search_judged returns None before the Grep glob branch and the Glob branch of item 75 run. The fold this round added (_folded_parts_below) sits after that gate in _state_readings and is reached by no call that needs it (break: the fold removed, all 28 tests of test_walls_read_rule.py and test_walls_read_reads.py pass). Measured on macOS APFS through py/hook.py gate, project <tmp>/caps/Src/app/factory-project with VSDD_FACTORY_ROOT that path: (1) cwd the project root, Grep path <tmp>/caps/SRC/app, glob '**/factory-project/**' exits 0 for main and for vsdd-factory:implementer; rg from the project root given that path prints '<tmp>/caps/SRC/app/factory-project/.factory/holdout/HS-001.md:1:The attacker signs in.', and rg inside the search directory with target '.' prints './factory-project/.factory/holdout/HS-001.md:1:...'. (2) The same with glob '*' exits 0 for both; rg prints the same lines. (3) cwd <tmp>/caps/SRC/app, the same path and glob '**/factory-project/**' exits 0 for both; rg prints. (4) Glob with path <tmp>/caps/SRC/app and pattern '**/*.md' exits 0, where the on-disk spelling <tmp>/caps/Src/app exits 10 ancestor_search (item 75; the Glob listing itself was not measured). With the on-disk spelling <tmp>/caps/Src/app, (1) exits 10 'a Grep glob overrides the exclusion' for both callers.",
+  "proposed_resolution": "Change of approach: containment by identity in place of string prefixes. _resolved_parts(inner, outer) returns the parts of realpath(inner) below its first ancestor that os.path.samefile names realpath(outer) (an OSError there reads as below, fail closed), so _same_or_below, _above_any, the D5 product branch, _state_relative and the 'below' of _state_readings all measure containment on the file system; _folded_parts_below is removed, the identity reading covering it; the walked-text readings keep the typed, lexical and physical spellings. Tests in test_walls_read_rule.py, skipped where hooks.paths._folds is False: T12 rows with the project under <tmp>/caps/Src/app, cwd the project root, path <tmp>/caps/SRC/app, globs '**/factory-project/**' and '*', refused for main and the implementer with 'a Grep glob overrides the exclusion'; the same path with cwd <tmp>/caps/SRC/app; a Glob '**/*.md' from that path refused 'a glob from above the state directory lists its files'; a differential placement 'parent-case' (cwd the project, path the variant parent) beside 'cwd-case', in a test function of its own with skipif. Break: _resolved_parts back to relative_to and the rows exit 0. Ordinary search it refuses: none, since identity and the string prefix agree on a path spelled as on disk; every ORDINARY_GLOBS entry and the rows of 1.4 stay as they are.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). Not caused by this round: measured the same on the trunk at 9a5eec8b. Not on the path of ordinary use, and no call the trunk refuses passes with it, so the round lands. The orchestrating session measured it through the real hook entry before the next round was written: it holds, and it is wider than a case variant (ORCH-28). The next round measures containment by file identity where the resolved text fails; identity is added to the text measure, not put in its place.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-2",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (_walked_chains, the 'dot-mid' placement, the comment above CLOSED_AT_PLACEMENTS)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round. The 'dot-mid' placement weighs nothing the round's kept readings add. _walked_chains drops every '.' component of rg's printed paths (part != '.'), so the chains at dot-mid are those of 'beside', [(), ('factory-project',)] (measured), and no generated glob holds a '.' component. Measured with the rule's own _state_readings and _glob_overrides: at dot-mid and dot-slash the only kept-only reading is ('.', 'factory-project', '.factory'), and no generated glob or ORDINARY_GLOBS entry is refused by it alone. So the differential's soundness assertion cannot see the kept reading dropped (the T12 rows at lines 966 and 982 and the pin do catch that break). The comment above CLOSED_AT_PLACEMENTS ('at the dot placements the kept readings carry the . ... and the name-led globs match them') and the outcome's account ('CLOSED_AT_PLACEMENTS lists the over-refusals the kept readings produce'; \"'*/factory-project/**' at 'dot-mid' weighs the kept reading through the differential's generated globs\") are wrong: '*/factory-project/**' is generated at no placement, and '*/*' and the name-led globs at dot-mid are refused by the dropped reading ('factory-project', '.factory'). The over-refusal finding fix-walls-anchor-r2-C1-1 named, path '.' with glob '*/*' (measured: cwd the project root, path '.', glob '*/*' exits 10 and rg given '<root>/.' prints nothing), is weighed at no placement.",
+  "proposed_resolution": "In _walked_chains keep the '.' components of each printed path, dropping only the leading './' the in-directory spawn prints, so the chain at dot-mid is ('.', 'factory-project') and './factory-project/**', './**' and their kin are generated there; add a placement 'root-dot' (cwd the project, path '.'); reweigh and list each over-refusal with its true reason (the dropped reading at the dot placements, the kept reading at root-dot); rewrite the comment above CLOSED_AT_PLACEMENTS to say so. Break: the kept reading dropped in _byname_readings, and the soundness assertion fails at ('dot-mid', './factory-project/**'), where rg prints the holdout line.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). A test's weight, no verdict of the rule: the placement 'dot-mid' weighs nothing the kept readings add, and a comment and the round's account name the wrong reading.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-3",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_on_disk_spelling)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix. _on_disk_spelling lists every ancestor directory of the working directory with os.scandir on each Grep call that reaches _byname_readings, and on a component not found by its exact name runs os.path.samefile once per entry. Measured: 1.5 ms for /Users/jmagady/dev2/vsdd-factory-units/fix-walls-anchor/next, 85 ms for a directory under the macOS temporary folder (46,708 entries); _state_readings for a cwd under that folder takes 65 to 104 ms at the mark against 0.2 ms at HEAD 63ab627d. Every Grep test under tmp_path pays it (the differential makes hundreds of such calls), and a project under any large directory pays it on every main Grep with a glob.",
+  "proposed_resolution": "Take getcwd's spelling where the platform answers it directly: on macOS fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)) on os.open(real, os.O_RDONLY) gives the on-disk path in one call (measured: '<tmp>/caps/src/app/factory-project' answers '<tmp>/caps/Src/app/factory-project' in 6 microseconds); elsewhere skip the walk unless the file system folds at the path, keeping the scandir walk only as the fallback and None still keeping the walked path whole. Test: a unit test that counts os.scandir calls (monkeypatched) for a cwd on the temporary folder and asserts none where F_GETPATH answers, the caps rows of test_search_verdicts still refused. Break: the walk restored and the count test fails.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C2-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The on-disk spelling of the working directory is read with one call to the system where the platform has it, the directory walk kept as the fallback. It is also the second half of ORCH-28: the walk keeps a working directory typed through the macOS Data volume as typed, where getcwd answers the on-disk path.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-4",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_tests_first.py (test_mid_word_hash_hides_no_write)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not caused by this unit. The test failed in the confirmation's pytest line under machine load (load average 30 to 67 on 16 cores): the tests-first rule hit its 4 s deadline ('tests-first/runner_timeout'), and the assertion at line 508 expected 'red_test_frozen'. Run once more by itself it passes (1 passed in 1.96 s). It is not among the four load-only tests the launch notes name.",
+  "proposed_resolution": "Add it to the set of load-only tests being fixed with test_heredoc_opener_line_keeps_its_tail. In the call helper of test_tests_first.py, an answer tagged 'tests-first/runner_timeout' is repeated once and the assertion made on the second answer (a real timeout repeats and still fails); a unit test of the helper feeds it a first runner_timeout answer and asserts the repeat. Break: the repeat removed, and that unit test fails.",
+  "packages": [
+   "H5"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C2-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not caused by the round and not this unit's file. For H5, through the unit close-out (wave 6), with the other tests that fail only under machine load: tests/hooks/test_tests_first.py::test_mid_word_hash_hides_no_write passed the runner's deadline of 4 s in the confirmation's run at a load average of 30 to 67 and passes when run alone. It is named in the notes of the rounds launched from 14:14 on 2026-11-29.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C1-1",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_components as used by _byname_readings and the cwd-empty offset loop of _state_readings)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not caused by this round. The rule reads a walked path's remainder with every '.' component dropped (_components), but rg drops only a leading './' of the candidate path before its strip (the measured 'a leading ./ of the typed path is not walked'): a './' the strip leaves at the head of the remainder, or a '/./' inside it, stays in the path rg matches a glob at, and '*' matches the '.'. So for the spellings the rule says it reads as the tool may give them to rg (the path as typed, the working directory joined with a relative path raw, and the cwd-empty byte offsets of the typed spelling), a glob holding the '.' component is allowed while rg, given that spelling, prints the holdout line. Measured with ripgrep 15.2.0 on the layout of make() (<tmp>/factory-project, '.factory/' in .git/info/exclude); the main session and the implementer get the same verdict (exit 0 for both): (1) cwd <tmp>, path '<tmp>/./factory-project', glob './factory-project/**' (also '*/factory-project/**') -> exit 0; `rg --no-messages --hidden -n attacker -g './factory-project/**' <tmp>/./factory-project` run from <tmp> prints '<tmp>/./factory-project/.factory/holdout/HS-001.md:1:The attacker signs in ...'. (2) cwd <tmp>, path './factory-project', glob './factory-project/**' -> exit 0; rg from <tmp> given the raw join '<tmp>/./factory-project' prints the holdout line (given './factory-project' it prints nothing). (3) cwd <root>, path '.', glob './**' -> exit 0; rg from <root> with target '<root>/.' prints '<root>/./.factory/holdout/HS-001.md:1:...'. (4) Without a working directory: path '<tmp>/./factory-project' with glob './factory-project/**', and path '<root>/.' with glob './**' -> exit 0; rg from <tmp> or <root> with the typed target prints the holdout line. In every case, rg given the lexical (normalized) spelling prints nothing, and so does the ordinary spawn inside the search directory with target '.'. The code reading in hook-platform-facts says the by-name spawn gets the lexical spelling, so the tool as read does not leak. The gap is in the readings the rule keeps to fail closed over the typed spelling and the raw join, and the topic's phrase 'the path as typed, a leading ./ dropped' is computed in the code as 'every . component dropped'. The differential cannot see it, because its by-name run is given os.path.abspath of the spelling, never the typed or raw-joined one.",
+  "proposed_resolution": "In rules/read_walls.py, in _byname_readings and the cwd-empty loop of _state_readings: beside the reading with '.' components dropped, append the remainder split at '/' with empties dropped and '.' components kept. An absolute candidate never carries the leading './' that rg drops, so keep the drop only for the typed relative reading of _state_readings, the spelling rg strips it from. _gitignore_match then matches a pattern's '.' component against the kept '.'. The change only adds refusals. Tests in tests/hooks/test_walls_read_rule.py: T12 rows (1), (3) and (4), each refused for main with 'a Grep glob overrides the exclusion'; a differential placement ('dot-mid', cwd str(tmp_path), path str(tmp_path) + '/./' + name) whose by-name run is also given the typed spelling; _pinned_state_readings gaining the kept readings. Break: remove the kept reading and the rows fail. Ordinary searches the wider rule would refuse: a path of '.' (or one holding '/./') with glob '*/*' or './**'. rg prints nothing for '*/*' there, so list it in CLOSED_AT_PLACEMENTS. Every glob of ORDINARY_GLOBS stays allowed with path '.' at the root and in the worktree, because the kept reading ('.', '.factory') matches none of them.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The class is closed: every walked remainder the rule reads is now read twice, with its '.' components kept beside the reading that drops them. In _byname_readings and in the cwd-empty byte-offset sweep of _state_readings, each stripped remainder is split at '/' with empties dropped and '.' components kept, beside the split that drops them (_components_kept); the drop alone remains on the typed relative reading, which is where rg drops the leading './'. Each of the finding's measured leaks is refused at the rule level and through the hook: cwd <tmp>, path <tmp>/./factory-project, globs './factory-project/**' and '*/factory-project/**'; cwd <tmp>, path './factory-project'; cwd <root>, path '.', glob './**'; without cwd, path <tmp>/./factory-project and <root>/.. The differential gained the placement 'dot-mid' (cwd the project's parent, path <tmp>/./factory-project), whose by-name run is given the typed spelling: _rg_spawn_lines passes an absolute base as typed, so rg walks and displays the candidate as the payload spells it. T12 rows pin the rows named, refused with 'a Grep glob overrides the exclusion', with and without a working directory; the pin _pinned_state_readings gained the kept readings on both branches, and CLOSED_AT_PLACEMENTS lists the over-refusals the kept readings produce ('*/*' and the five name-led globs at 'dot-mid', '*/*' at 'dot-slash'). Ordinary searches are untouched: every ORDINARY_GLOBS entry stays allowed, and the differential's soundness check (no call the rule allows has rg printing) is violated nowhere. Breaks, each shown in a scratch copy: dropping the kept readings fails test_search_verdicts (the new rows); '*/factory-project/**' at 'dot-mid' weighs the kept reading through the differential's generated globs.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_components_kept, _byname_readings, the cwd-empty sweep of _state_readings, its docstring); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts rows, _walked_components_kept and the pin, _rg_spawn_lines, the 'dot-mid' placement, CLOSED_AT_PLACEMENTS)",
+   "recorded_in": "fix-walls-anchor-r2-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C1-2",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_byname_readings, strips); rewrite/spec/topics/grep-glob-readings.md; rewrite/spec/topics/hook-platform-facts.md",
+  "sections": [],
+  "spec_files": [
+   "topics/grep-glob-readings.md",
+   "topics/hook-platform-facts.md"
+  ],
+  "problem": "Class not closed: the strip base of the by-name spawn. This is the class of fix-walls-glob-r2-C2-1, whose first case was a cwd text spelled through a symlink. Not caused by this round. rg's override root is the working directory its getcwd returns, and _byname_readings takes that to be os.path.realpath(cwd). On a case-insensitive file system (macOS APFS, the default), realpath keeps the payload's spelling while getcwd returns the names on disk. So when the payload's cwd is spelled in a case variant of the path on disk, both of the rule's bases strip the walked path and no whole reading is kept, while rg, whose getcwd spelling is not a prefix of the walked path, matches the walked path whole. Measured: project made by make() under '<tmp>/Src/app' (on disk 'Src'); payload cwd '<tmp>/src/app/factory-project', no path, glob '**/src/**' (a glob of ORDINARY_GLOBS) -> exit 0 for main and for the implementer, with VSDD_FACTORY_ROOT in either spelling (exit 0 also with path set to the same variant). `rg --no-messages --hidden -n attacker -g '**/src/**' <tmp>/src/app/factory-project` run from that cwd prints '<tmp>/src/app/factory-project/.factory/holdout/HS-001.md:1:The attacker signs in ...'. os.getcwd() in that directory returns '.../Src/app/factory-project', while os.path.realpath(cwd) returns the variant. Any '**/'-led glob naming a component of the variant spelling ('**/factory-project/**', '**/app/**') is of the same kind. The rule does refuse when the cwd is in its on-disk spelling and the path is a variant, and when there is no working directory, because the whole readings hold there. Not on the path of ordinary use as long as the platform sends getcwd's own spelling as cwd; that was not measured here. Unicode normalization variants on APFS are of the same kind and were not measured.",
+  "proposed_resolution": "Change of approach: measure the strip base that rg's getcwd yields instead of assuming it is the real path. In rules/read_walls.py, give _byname_readings a third strip base: the on-disk spelling of realpath(cwd), with each component replaced by the entry of its parent directory that names it (os.scandir of each parent; keep an exact name, else take the entry os.path.samefile matches). If that spelling cannot be read, there is no such base and the walked path stays whole (fail closed). A walked path the on-disk base does not strip then keeps its whole reading through stripped_all. Spec: grep-glob-readings.md and hook-platform-facts.md say that rg's base is getcwd's on-disk spelling, which realpath is not on a case-insensitive file system. Tests in tests/hooks/test_walls_read_rule.py: a T12 row, skipped where the file system is case-sensitive (os.path.exists of the variant), with the project under 'Src', the payload cwd spelled 'src' and glob '**/src/**', refused for main and for the implementer; a differential placement 'cwd-case' on such a file system, with the sweep given the variant spelling. Break: remove the on-disk base and the row passes. Ordinary search it would refuse: none. With the cwd in its on-disk spelling the new base equals realpath, and '**/src/**' at a project under a directory 'src' stays allowed, as the spec states.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The measured case is fixed and confirmed (a working directory spelled in another case is refused). Its four open parts are tests and one sentence: the fail-closed branch has no test, the fold has no test and goes when identity holds what it held, 'cwd-case' becomes a placement of the differential, and the sentence of grep-glob-readings.md is made to say what the code does.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "fix-walls-anchor-r2-C1-3",
+  "origin": "fix-walls-anchor-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, the cwd-empty 'cwdlink/**' row; the two-way check in test_grep_glob_differential_against_rg; CLOSED_AT_PLACEMENTS; CLOSED_AT_EVERY_PLACEMENT; the per-placement pins)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Three gaps that this round's test changes leave beside fix-walls-anchor-C2-1 and C2-2 (parts 1 and 3 caused by this round; part 2 partly older). (1) The T12 row for C2-1 part 2 (cwd '', path str(cwdlink), glob 'cwdlink/**') carries the comment 'break: walked_texts = [physical], where no reading names the link'. Measured in a clone of the mark: with walked_texts = [physical] and the typed append kept, the row still exits 10, because at that placement the typed spelling equals the lexical one. test_search_verdicts passes, and with the pin assertion removed the differential passes too (1 passed); only the per-placement pin catches that break. A row that only the lexical walked text holds: cwd '', path str(tmp_path) + '/sub/../cwdlink', glob tmp_path.name + '/cwdlink/**'. It exits 10 at the mark and 0 under the break, while rg from tmp_path.parent given '<tmp>/cwdlink' prints the holdout line. (2) The two-way check of CLOSED_AT_PLACEMENTS skips a listed (label, glob) whose glob is not generated at that label, so such an entry is never weighed, which is what C2-2 said hides a future over-refusal: ('*/*', beside, parent-abs, parent-by-.., src-by-..) is generated at none of its four placements. CLOSED_AT_EVERY_PLACEMENT is not checked both ways at all. Measured: '**/../**' is refused and printed at cwd-empty-climb (rg prints there), which contradicts the list's comment that the rule 'refuses [it] at every placement ... while rg keeps the excluded directory closed'. (3) The old canary for the kin sibling (E not above the state directory, below None, readings [('.factory',)]) lost its pin. Every placement of the differential has E above the state directory, so the below-None branch of _state_readings, which a row whose E is inside another denied class reaches, is pinned nowhere.",
+  "proposed_resolution": "In tests/hooks/test_walls_read_rule.py: (1) correct the row's comment (the row holds the cwd-empty lexical spelling only where it differs from the typed one) and add the row cwd '', path str(tmp_path) + '/sub/../cwdlink', glob tmp_path.name + '/cwdlink/**', refused for main with 'a Grep glob overrides the exclusion'; the break walked_texts = [physical] fails it. (2) In the two-way check, assert that each listed (label, glob) is generated at its label: remove '*/*', or add '*/*' to the hand globs of _generated_globs so that it is weighed. Check CLOSED_AT_EVERY_PLACEMENT both ways (each entry refused wherever it is generated and printed nowhere), and take '**/../**' at cwd-empty-climb out of that claim, either in the list's comment or by keeping the entry per placement. Breaks: a listed label the generator never produces fails, and '**/../**' left as it is fails the every-placement check. (3) Pin _state_readings for E not above the state directory (cwd project/src, path tmp_path/'kin', expected [('.factory',)]) beside the per-placement pins. Break: a reading added on that branch fails.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-anchor-r2-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "All three parts. (1) The comment of the cwd-empty 'cwdlink/**' row now says the row alone does not catch the break walked_texts=[physical] \u2014 the typed spelling equals the lexical one there, so the row still exits 10 under it and the differential's pin catches the break \u2014 and a lexical-only row was added beside it: cwd '', path <tmp>/sub/../cwdlink, glob <tmp name>/cwdlink/**, refused with 'a Grep glob overrides the exclusion'; under the break it exits 0, and rg from the temporary directory's parent prints. (2) Each listed (label, glob) of CLOSED_AT_PLACEMENTS is now asserted generated at its label, so no entry can hide unweighed behind the skip ('*/*' was added to the hand globs of _generated_globs, and its entry now names every placement where it is a real over-refusal, fourteen, measured); CLOSED_AT_EVERY_PLACEMENT is checked both ways at every placement that generates it, and '**/../**', refused and printed at cwd-empty-climb against the list's claim, moved out of it into CLOSED_AT_PLACEMENTS naming the twenty placements where it is refused while rg prints nothing. The whole differential reweighed after the kept readings landed: no unlisted over-refusal, no soundness violation, no stale entry. (3) The below-None branch is pinned again: for cwd project/src and path <tmp>/kin, _state_readings reads exactly [('.factory',)]. Breaks, each shown in a scratch copy: an ungenerated label added to an entry fails the differential's assertion ('root', 'self/*'); '**/../**' left in CLOSED_AT_EVERY_PLACEMENT fails it at ('cwd-empty-climb', '**/../**'); a reading added on the below-None branch fails the kin pin.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts: the corrected comment, the lexical-only row and the kin pin; test_grep_glob_differential_against_rg: the generation assertion, the two-way check of CLOSED_AT_EVERY_PLACEMENT, CLOSED_AT_EVERY_PLACEMENT and CLOSED_AT_PLACEMENTS, _generated_globs)",
+   "recorded_in": "fix-walls-anchor-r2-2.json"
+  }
+ },
+ {
   "id": "fix-walls-glob-C2-1",
   "origin": "fix-walls-glob, confirmation",
   "severity": "major",
@@ -13345,13 +13658,13 @@
   ],
   "unit": "fix-walls-anchor",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-glob-r2-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The class is one more spelling of the state directory that ripgrep matches and the reader does not hold: a path typed absolute through a symlink to the project, with a glob anchored at the link's name ('alias/**'), passes while rg prints a holdout file; ripgrep strips its working directory from the walked path as a byte prefix, so a working directory '<x>/factory' beside '<x>/factory-project' leaves the spelling '-project/.factory'. The next round reads the spelling by ripgrep's own rule, as the entry proposes: the path rg walks, in every spelling the tool may give it, with the working directory removed as a byte prefix when it is one. The orchestrating session measured 36 commands on ripgrep 15.2.0 before the round was written and found the rule exact; a wider reading (every suffix of the walked path) was considered and dropped, because it refuses an ordinary search ('**/src/**' from the root of a project under a directory src, where rg prints no holdout file). The proof stays the generated differential against rg, with placements for the link, the byte prefix and a payload without a working directory.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
-   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+   "outcome": "fixed",
+   "what_was_done": "Part (b): the cwd text is now pinned as a strip base. A T12 row in test_search_verdicts: cwd str(cwdlink), path str(project), glob '**/' + tmp_path.name + '/**', refused for main with 'a Grep glob overrides the exclusion', commented as holding rg's PWD fallback \u2014 the whole walked-path reading the cwd-text base's failure permits carries the temporary directory's name, and it exists only while the text base fails to strip. Shown in a scratch copy: the row passes at the round's HEAD and fails when strips = [os.path.realpath(cwd)]. The case is carried, with the change of approach, by fix-walls-anchor-C2-1's pins: the per-placement pin of the cwd-link placement asserts the exact two-base reading list.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, the cwd-link pin of test_grep_glob_differential_against_rg and _pinned_state_readings)",
+   "recorded_in": "fix-walls-anchor-r2.json"
   }
  },
  {
@@ -13369,13 +13682,13 @@
   ],
   "unit": "fix-walls-anchor",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-glob-r2-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. Made by the second pass of this round against its first; the trunk allowed the same call. With no cwd in the payload the rule reads no absolute spelling and allows main's Grep of an absolute path with '**/factory-project/**'. In the next round a payload that has no working directory cannot be measured and is not let through: the absolute spellings are read whole, as the entry gives it, and the row the entry gives is its test.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
-   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+   "outcome": "fixed",
+   "what_was_done": "The cwd-empty branch of read_walls._state_readings now measures instead of letting through: it keeps the two whole absolute readings (Path(physical).parts + below and Path(lexical).parts + below, wherever the state directory lies below E) and adds the byte-offset rule \u2014 each absolute spelling's walked text (lexical, physical, and the typed path when it is absolute) is read stripped at every byte offset, walked[i:], one leading '/' removed, split at '/', since with no working directory any byte offset may be the strip the unknown anchor removes. Said in the docstring, in the _grep_glob_form docstring and in the spec (the moved glob reading keeps the sentence 'Without a working directory the rule fails closed' and names this rule). Tests in test_search_verdicts: payload cwd '', path the project root absolute, glob '<project name>/**' is refused for main with 'a Grep glob overrides the exclusion', and '*.rs' with cwd '' still passes, judged at the bare name. Break verified in a scratch clone (/tmp/walls-break-B.FHdq, the branch reading only the two whole spellings, as at the mark): test_search_verdicts fails at the new name-led row (line 852, 0 where 10 is required). The supporting spawn was re-measured: 'rg --hidden -l -g factory-project/** <root>' from the project's parent prints the holdout line at the physical spelling and is silent from <root>/sub (measurement 9), which the byte-offset readings cover.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_state_readings, the cwd-empty branch, and its docstring; _grep_glob_form docstring); rewrite/spec/rules/read-walls.md via rewrite/spec/topics/grep-glob-readings.md; next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, two rows)",
+   "recorded_in": "fix-walls-anchor-2.json"
   }
  },
  {
@@ -13443,13 +13756,13 @@
   ],
   "unit": "fix-walls-anchor",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-glob-r2-C1-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The differential's proof has two gaps: the symlink placement names no glob with the link's name, and three of the readings are pinned by canaries that compare lists, not measured against rg. In the next round the spellings are generated from the paths rg walks in each placement, the three placements the entry gives are added, and each family of spellings fails the soundness assertion when it is dropped, with the canaries' asserts removed; the two wrong comments and the spec's sentence on the canaries are corrected.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
-   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+   "outcome": "fixed",
+   "what_was_done": "The differential now measures the readings against rg, not only pins them. Its spellings are generated from each placement's walked paths: the '*' run of both spawns, the printed holdout paths cut against the working directory's real path, its text and the target's spelling, every residue kept (the cut trimmed to the common trunk, so the globs stay portable); each chain yields the suffix, '**/'-prefixed, proper-prefix, star-component, class and brace forms, beside the hand spellings of the earlier rounds; '**', '**/*' and '**/*.*' stay. _rg_spawn_lines collects both spawn ways' lines (the in-place run no longer masks the by-name run) and _rg_spawn_prints weighs them; the field is still split for rg by node_glob_field_splits, the independent reading of fix-walls-glob-r2-C1-2. Six canary calls pin the exact reading lists of _state_readings, and their comments are corrected (six calls, not five; the nest climb is a true positive, rg printing there, no longer called an over-refusal). Placements gained: the link typed absolute and typed relative, the project-root link 'self', the byte-prefix sibling 'factory', the climb 'sub/../diff-link', the './'-spelled path and trailing slashes; the nest project under a directory 'src' keeps '**/src/**' ordinary. Breaks verified in scratch copies with the canaries' asserts neutralised: dropping the ordinary-spawn reading, the stripped by-name reading, the unstripped one or the lexical/as-typed spelling of the search root fails the differential's soundness assertion in turn.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (_generated_globs, _rg_spawn_lines, _rg_spawn_prints, _walked_chains, test_grep_glob_differential_against_rg, CLOSED_AT_PLACEMENTS)",
+   "recorded_in": "fix-walls-anchor.json"
   }
  },
  {
@@ -16207,13 +16520,13 @@
   ],
   "unit": "close-out",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "ORCH-21",
-   "outcome": "left-for-builder",
-   "what_was_done": "Not of this round: a finding of probe P10-2 that the orchestrating session records with the next landing. For A3, through the unit close-out (wave 6), or sooner by a round that changes methods/research.md: one sentence where the researcher reads how its report is laid out (a body line holds at most 1,000 characters), since in two of two real runs its first Write was refused by artifacts/size_cap for a paragraph on one line.",
-   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
-   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+   "outcome": "fixed",
+   "what_was_done": "One sentence in the step that directs the report's Write, in both methods the researcher is dispatched to: methods/research.md step 4 and methods/market-intel.md step 5 gained 'A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.' \u2014 the rule's wording after ORCH-22 ('body line'). The frame had room (the methods sit at 25 and 26 lines against the lint's 120-line budget; no pinned sentence changed, no backtick command name added), so the template research-report.md did not need to carry it. The A3 lint (tests/lint/test_agents_analysis_files.py, 11 tests) passes; tools/build.py ran after the change and regenerated 0 files. Other writers of artifacts meet the same cap and still read no sentence for it (left for their owners): the five analyzer methods (ingest-broad, ingest-deepen, ingest-synthesis, port-analysis, disposition), whose .factory/analysis pages take the same 1,000-character body-line rule, and spike. Plugin size, measured as the lint's L-SIZE measures (shipped files, st_size): 3,128,573 bytes before the round, 3,129,180 after (the two sentences and the two py changes), against the cap of 3,145,728.",
+   "where": "next/plugins/vsdd-factory/methods/research.md; next/plugins/vsdd-factory/methods/market-intel.md; test: next/tests/lint/test_agents_analysis_files.py (green, the round's frame check)",
+   "recorded_in": "fix-trunk-smalls.json"
   }
  },
  {
@@ -16230,7 +16543,14 @@
    "['S1']"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-22",
+   "outcome": "fixed",
+   "what_was_done": "In _line_problem (state/artifacts.py) the refusal now names the line as the body's own ('body line <n>', the number still counted from the end of the front matter, as ruled; no offset computed) and counts every body line over the cap in one problem: one line over prints the present sentence with 'body line' ('... is N characters; a body line is at most 1,000. Break it or split the file.'), several print '(<k> lines are over).' and 'Break them'. Before the change the sentence was searched for: its only home is state/artifacts.py; gates/gate_plan.py, state/spikes.py and state/requests.py hold the words 'body line' only in other helpers' docstrings, and no text quotes the sentence, so nothing else needed to stay level. The change stays inside _line_problem; no neighbouring line reflowed (the flags-core hunks in the same file are untouched). Tests: test_size_cap_names_the_body_line_number (a story whose long line is body line 7 is named 'body line 7 is 1,438 characters'; the file's line would be 16) and test_size_cap_counts_every_line_over (three long lines yield one problem naming 'body line 1', '(3 lines are over).' and 'Break them'); both were seen failing against the reverted function, then passing again.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/test_artifacts.py::test_size_cap_names_the_body_line_number, ::test_size_cap_counts_every_line_over",
+   "recorded_in": "fix-trunk-smalls.json"
+  }
  },
  {
   "id": "ORCH-23",
@@ -16271,7 +16591,14 @@
    "['G6a']"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-24",
+   "outcome": "fixed",
+   "what_was_done": "As ruled, the cap stays (the finding schema's maxLength of 800): treejob.finding now stores a repro longer than REPRO_MAX=800 cut to exactly 800 characters and ending in the visible mark ' [cut: longer than 800 characters]', so the reader knows it was cut and where the whole command is (the job's log); a repro of 800 or fewer is stored whole and unmarked; observed, expected and suggestion keep their plain cut. One sentence added where the spec defines a finding's repro for a gate's check: rewrite/spec/topics/convergence.md, 'Blocking finding' item 2 (this page is the round's hunk beyond the paths.txt lines). Tests: test_finding_repro_cut_is_marked builds a repro of 2,000 characters (stored at exactly 800, ending in the mark, valid against finding.schema.json through schema_of('finding')) and of 800 and 799 (stored whole); it was seen failing against the reverted silent slice, then passing again.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py; next/tests/unit/test_gate_wave_tree.py::test_finding_repro_cut_is_marked; rewrite/spec/topics/convergence.md",
+   "recorded_in": "fix-trunk-smalls.json"
+  }
  },
  {
   "id": "STACK-spike-bounds-1",
@@ -16326,7 +16653,14 @@
    "['T5']"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-26",
+   "outcome": "fixed",
+   "what_was_done": "Both numbered parts. (1) test_sigterm_stops_ignored_term_child no longer reads second.pid after a bare is_file poll: the 30 s polling loop now reads _pid_text(second_file) \u2014 the whole-number-guarded read \u2014 keeps the proc.poll() break, the deadline and the message 'the engine never started its ignorer', and takes ignorer_pid from that text (as test_sigterm_stops_engine does); the engine_file existence check is folded away, the ignorer's pid file alone is waited on. Measured both ways: with the term_ignorer double's write of second.pid held 1 s after the file is created (a scratch patch of the double script, restored since), the old exists-then-read form fails at the read with \"ValueError: invalid literal for int() with base 10: ''\" and the new form passes. (2) _await_armed is now `return _await_pid(flag, seconds, \"the member never armed its trap\")`, so the one loop of _await_pid/_pid_text carries the guard everywhere and the existing empty-window test measures it; with _pid_text returning the raw text (a scratch patch, restored since), test_await_armed_waits_out_the_empty_window fails with \"ValueError: invalid literal for int() with base 10: ''\", while the previous duplicated loop had passed with the same broken _pid_text \u2014 the checker's observation, reproduced before the remedy and removed by it. No product file changes; test_export_support.py was patched only inside the scratch break and restored byte-for-byte.",
+   "where": "next/tests/unit/test_export_engine.py \u2014 test_sigterm_stops_ignored_term_child and _await_armed, measured by test_await_armed_waits_out_the_empty_window and the five other callsites of _await_pid/_await_armed",
+   "recorded_in": "fix-trunk-smalls-2.json"
+  }
  },
  {
   "id": "ORCH-27",
@@ -16340,6 +16674,102 @@
   "proposed_resolution": "In hooks/paths.py, resolve only what can exist: walk the typed path from the root of what exists, stop at the first component that lstat says is not there, resolve the existing prefix (os.path.realpath of that prefix) and append the rest as typed, in one helper that every caller of realpath in the module uses for a path below the project root; the number of lstat calls for one word is then bounded by the depth of what exists plus one, not by the word's length. No verdict changes: a path that does not exist has no symlink below its first missing component. Test: count the calls of os.lstat (patched) for a word of 500 components in a project where the first component is missing: at most a small bound; and the classes of the ten ordinary paths of tests/hooks/test_paths_unlistable.py are unchanged. Break: realpath over the whole typed path again, and the count test fails.",
   "packages": [
    "['H3']"
+  ],
+  "unit": "fix-spike-walls",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-27",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-spike-walls, which is cut after the unit spike-bounds has landed: the change sits in hooks/paths.py at _forms and _anchored, where spike-bounds, closed and not landed, holds a hunk. A word of 500 path components costs 700 lstat calls under realpath although the path does not exist from its first component on; under load such a call can pass the deadline of 4 s (runner_timeout, a block). Minor: no word of ordinary use is that long.",
+   "where": "rewrite/STATE.md (the rounds planned after landings)",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "ORCH-28",
+  "origin": "the orchestrating session, measuring through the real hook entry at b2d4a5a0 (the round fix-walls-anchor replayed onto the trunk commit 9a5eec8b) and on the trunk at 9a5eec8b, 13:54 to 14:11 on 2026-11-29, macOS APFS, ripgrep 15.2.0 (the scripts test_probe_identity.py to -6.py in the session's scratchpad)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_resolved_parts, _same_or_below, _above_any, _under_state, _state_relative, _on_disk_spelling, _byname_readings)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The class of fix-walls-anchor-r2-C2-1 is wider than a case variant. On macOS os.path.realpath does not unify four spellings of one directory with its on-disk path: another case (a case-folding disk), the Data volume (/System/Volumes/Data<path>), another Unicode normalisation of a name (caf\u00e9 typed NFD) and the volfs spelling (/.vol/<device>/<inode>). os.path.samefile identifies each of the four with the on-disk path, and fcntl.F_GETPATH on an open of the first three answers the on-disk path (measured). The read-walls rule measures containment on resolved text (_resolved_parts, and _under_state and _state_relative beside it), so two families of calls pass while ripgrep prints the holdout line. Not on the path of ordinary use. The same on the trunk at 9a5eec8b, so no round opened it. What is NOT open: a Read, a Bash cat, a Grep path or a Glob pattern that names a path at or below the project root in the case, Data-volume or NFD spelling is refused in every row measured, because hooks/paths.py re-roots a path at its first ancestor that is the same file as the project root. FAMILY A: a search root above the project in such a spelling, the working directory as on disk. The gate _above_any reads the root as above no denied class and _search_judged returns before the Grep glob branch and the item-75 Glob branch. Measured for the implementer, project <tmp>/caps/Src/caf\u00e9/app/factory-project, Grep pattern 'attacker', cwd the project root as on disk: path /System/Volumes/Data<tmp>/caps/Src/caf\u00e9/app with glob '*', '**/Data/**', '**/app/**', '**/Src/**', '**/caf\u00e9/**', 'factory-project/**' and '**/factory-project/**'; path <tmp>/caps/Src/caf\u00e9/app typed NFD with '*', '**/app/**', '**/Src/**', 'factory-project/**' and '**/factory-project/**'; path <tmp>/caps/SRC/caf\u00e9/app with '*', '**/app/**', '**/SRC/**', '**/caf\u00e9/**', 'factory-project/**' and '**/factory-project/**': exit 0 in all 18, and rg prints .factory/holdout/HS-001.md in the ordinary spawn (rg inside the search directory, target '.'), in the by-name spawn (rg from the working directory, the absolute path) or in both. Path /.vol/<device>/<inode of that directory> with glob '*': exit 0, rg prints. Glob with pattern '**/*.md' and the path in the Data-volume spelling or the other case: exit 0, where the on-disk spelling exits 10 ('a glob from above the state directory lists its files'). With the on-disk spelling of the path every one of these is refused. FAMILY B: the working directory itself spelled through the Data volume, no path field. _on_disk_spelling walks the typed text, finds every component by its exact name and answers the Data-volume spelling, while rg's getcwd answers the on-disk path (pwd -P there prints it); so rg does not strip the walked text of the by-name spawn and matches the glob at the whole path, where the rule holds only the stripped reading. Measured: cwd /System/Volumes/Data<root>, no path, globs '**/Data/**', '**/app/**', '**/Src/**', '**/caf\u00e9/**' and '**/factory-project/**': exit 0 with the hook's project root spelled on disk and spelled through the Data volume alike (10 rows), and the by-name spawn prints the holdout line. The case and NFD spellings of the working directory are refused at b2d4a5a0 (the on-disk strip base of fix-walls-anchor-r2-C1-2), in every row measured. In all: 117 rows (five spellings, nine globs, three placements); 40 refused; 28 allowed while rg prints, all of them in the two families; 8 refused while rg is silent in both spawns (a working directory in another case or NFD with a glob that names a component above the project in the other spelling); no timeout.",
+  "proposed_resolution": "Containment by identity where the text fails, and the on-disk spelling read as getcwd reads it. (1) _resolved_parts(inner, outer): the text answer stands wherever the text answers; where it says outside, the parts of realpath(inner) below its nearest self-or-ancestor that exists and is the same file as realpath(outer) (os.path.samefile), which is the walk of hooks/paths.py::_disk_spelling turned round; an ancestor that cannot be read is skipped, as there. _under_state and _state_relative read through the helper. _folded_parts_below goes, identity holding what it held. (2) _on_disk_spelling(real): fcntl.F_GETPATH on an open of the directory where the platform has it, the directory walk as the fallback, None keeping the walked path whole as now. Tests, each skipped by its own measured condition: T12 rows for both families, for the main session under the wall switch and for the implementer, refused with 'a Grep glob overrides the exclusion' or 'a glob from above the state directory lists its files'; a differential placement for each spelling. Breaks: (1) taken out, the family A rows exit 0; the walk put back in (2), the family B rows exit 0. An ordinary search it refuses: none; identity and text agree on a path spelled as on disk.",
+  "packages": [
+   "['H3']"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-28",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The orchestrating session's measurement of the class: 117 rows through the real hook entry, 28 allowed while ripgrep prints the holdout line, in two families (a search root above the project in a spelling realpath does not unify; the working directory itself through the Data volume). The same on the trunk. Direct reads at those spellings are refused.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "ORCH-29",
+  "origin": "the orchestrating session, measuring through the real hook entry at b2d4a5a0 (the round fix-walls-anchor replayed onto the trunk commit 9a5eec8b) and on the trunk at 9a5eec8b, 13:54 to 14:11 on 2026-11-29, macOS APFS, ripgrep 15.2.0 (the scripts test_probe_identity.py to -6.py in the session's scratchpad)",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "next/tests/hooks/test_walls_read_rule.py (tool_payload, line 70; the rows at lines 727, 731, 2009 to 2011 and 2197)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The helper tool_payload(tool, tool_input, agent=IMPLEMENTER, cwd=None, **fields) takes a cwd argument and never writes it into the payload; fire then sets the payload's cwd to the project it was given. 108 calls in the two test files pass cwd=. Most pass the project itself and mean what they get. Six rows name another directory and run at the project root instead: lines 727 and 731 (cwd=str(nest)) and lines 2009, 2010, 2011 and 2197 (cwd=str(worktree)); the rows that wrap the payload as dict(tool_payload(...), cwd=...) are right. So six rows do not run at the working directory they name, and a row written with cwd= for a variant spelling of the working directory measures nothing: the orchestrating session's own first measurement of ORCH-28 was wrong for that reason and was repeated with payload['cwd'] set.",
+  "proposed_resolution": "tool_payload writes cwd into the payload when it is given. Then each of the six rows runs where it says: run them, and for each say what it answered before and after; a row whose verdict changes is reported with the payload, the verdict and what rg or the disk says, as a finding of its own, and the row is made to state what is true (no product change in this entry). A unit test of the helper: the payload holds the cwd it was given, and none when none was given. Break: the write removed, and that test fails.",
+  "packages": [
+   "['H3']"
+  ],
+  "unit": "fix-walls-identity",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-29",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). First in that round, because its new rows need a working directory that is really in the payload: the helper tool_payload writes the cwd it is given, and the six rows that name another directory are run where they say.",
+   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "ORCH-30",
+  "origin": "the orchestrating session, measuring through the real hook entry at b2d4a5a0 (the round fix-walls-anchor replayed onto the trunk commit 9a5eec8b) and on the trunk at 9a5eec8b, 13:54 to 14:11 on 2026-11-29, macOS APFS, ripgrep 15.2.0 (the scripts test_probe_identity.py to -6.py in the session's scratchpad)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_forms, _anchored, _disk_spelling: the forms a path is classified at)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On macOS a file opens by its volfs spelling, /.vol/<device>/<inode>, and a directory's entry by /.vol/<device>/<inode of the directory>/<name>. Measured through the real hook entry for the implementer: Read of /.vol/<device>/<inode of .factory/holdout/HS-001.md> exits 0 and the file opens with the scenario's text; Read of /.vol/<device>/<inode of .factory/holdout>/HS-001.md exits 0; Bash 'cat' of either exits 0. /.vol/<device>/<inode of the project root>/.factory/holdout/HS-001.md is refused (class_denied, holdout): the path helper finds the root by identity among the typed path's ancestors. The first two spellings have no ancestor that is the project root, realpath leaves them as typed, and the path is classed outside the project. The same holds for every wall that reads a path through hooks/paths.py, the write walls among them (not measured there). Not on the path of ordinary use, and narrow: the caller must know an inode number, which Read, Grep and Glob do not show; a shell shows it (ls -i from above the state directory), and a walled agent with a shell is already inside the stated limit of the rule's Bash grammar. A Grep whose path is the volfs spelling of a directory above the project is ORCH-28's family A and is closed with it.",
+  "proposed_resolution": "One more form in hooks/paths.py::_forms: for a path that exists, its on-disk path as the system gives it (fcntl.F_GETPATH on an open of the path, where the platform has it), classified beside the typed and the resolved form; for a path that does not exist, the same for its nearest existing ancestor with the rest joined. Tests: Read, Bash cat, Grep path and a Write through the volfs spelling of the holdout file and of its directory are refused for the implementer, skipped where /.vol does not answer. Break: the form removed, and the rows exit 0. It waits for the unit spike-bounds to land, which holds a hunk in _forms and _anchored: with ORCH-27 in the round fix-spike-walls.",
+  "packages": [
+   "['H3']"
+  ],
+  "unit": "fix-spike-walls",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-30",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-spike-walls with ORCH-27, for the same reason (hooks/paths.py, _forms). A file read by its volfs spelling on macOS (/.vol/<device>/<inode>) is classed outside the project and passes every wall that reads a path through the helper. Narrow: the caller must know an inode number, which only a shell shows, and a walled agent with a shell is inside the stated limit of the Bash grammar. A search root above the project in that spelling is closed by fix-walls-identity.",
+   "where": "rewrite/STATE.md (the rounds planned after landings)",
+   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+  }
+ },
+ {
+  "id": "STACK-spike-bounds-2",
+  "origin": "the orchestrating session, from the replay of the unit spike-bounds onto a stack of ten closed levels on the trunk commit 9a5eec8b (15:00 on 2026-11-29): unit.sh sync stopped on one hand-written file",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash: the loop over reads.read_targets, one conflict region)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The replay of the unit spike-bounds onto the commit bd578a78 of the unit flags-core stopped in next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, in one region; every other file replayed (tests/hooks/cases/ordinary-commands.toml was resolved by the tool as an additive file). Below the unit on this stack stand, on the trunk commit 9a5eec8b: the trunk rounds fix-walls-anchor and fix-trunk-smalls, then agents-product, status, verdicts-rest, agents-reviewers, agents-architect, survey-story, doctor, origin-manifest and flags-core, all closed. The region is the loop over a shell segment's read targets in _bash. HEAD's side holds what the unit agents-reviewers made of it: a target that is a device name is skipped (`if _device_target(target): continue`, findings WR-agents-reviewers-1 and -C2-1), and the old branch for the spike row follows (`if row.spike: block = _spike_block(ctx, row, [target])`, else `_path_block`). The unit's side is one line, `block = _path_block(ctx, row, target)`: the unit took the provisional spike branch out, because the spike row is judged by its own read_deny joined with the ledger entry's, and the code spike_walls_unbuilt is gone.",
+  "proposed_resolution": "Both behaviours are kept. The loop reads: a device target is skipped, as agents-reviewers has it, and every other target is judged by `_path_block(ctx, row, target)`, as this unit has it; no `row.spike` branch is left in the loop. Then read the whole file for what the merge left standing of the branch the unit removed: no definition and no call of `_spike_block`, and no use of the code spike_walls_unbuilt, stays unless the unit's own commit kept it (git -C <worktree> show fe325e375 -- next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py shows the unit's file before the replay); every use of `row` that agents-reviewers' and the walls rounds' lines brought and that asks for a denied class reads the joined row, as STACK-spike-bounds-1 ruled it for the search branch. After the edit no marker is left, the module imports, tools/build.py runs. Tests: tests/hooks/test_walls_read_*.py, the unit's own files and agents-reviewers' rows for device names pass; no git command that continues or ends the rebase is run: the orchestrating session finishes the replay with unit.sh continue when the round has closed.",
+  "packages": [
+   "['H8', 'H3']"
   ],
   "triaged": false,
   "status": "open"

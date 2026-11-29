@@ -3682,4 +3682,67 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   short trunk round next).
 - **Record commit** at 13:26: the landing's record, the results and launch files since 11:53, `paths.txt`,
   `STATE.md`, `LOG.md`.
+- **After the record** (`9a5eec8b`, signed, 13:26; 129 ahead of the remote, nothing pushed): the worktree of
+  `fix-paths-long` dropped. `ORCH-27` goes to the round after `spike-bounds` lands: its change sits where that
+  unit holds a hunk.
+- **`gate-release` reported at 13:21** (wave 3): nothing major left, twenty-one minors without a fixed
+  outcome. Three hunks sanctioned, the unit sealed (`debac32c`), **a short third round launched at 13:28** for
+  the seven minors of its own package; the others get owners at its close.
+- **`delivery-governed` reported at 13:37** (wave 3): the code stands as confirmed; five findings left, four
+  in tests. One hunk sanctioned, the unit sealed (`ddef4f20`), **a short third round launched at 13:38**, tests
+  only; the fifth goes to the round after `flags-core` lands.
+- **`fix-walls-anchor-r2` reported at 13:49** (two passes, 1,737 passed in its line; `results/fix-walls-anchor-r2.json`):
+  every leak it was given is refused and confirmed; four entries left (`-C1-2` tests and a sentence, `-C2-1` a
+  leak the round did not open, `-C2-2`, `-C2-3`). Sealed, replayed onto the tip at 13:57: `b2d4a5a0` on `9a5eec8b`;
+  its set started at 13:57.
+- **Measured before a round was written (13:54 to 14:11), through the real hook entry**: the open leak holds and is
+  wider. `realpath` does not unify another case, the Data volume, an NFD name or the volfs spelling of a directory
+  with its on-disk path; `samefile` does. 117 rows: 40 refused, 28 allowed while rg prints the holdout line (a
+  search root above the project in such a spelling; the working directory through the Data volume), 8 refused
+  while rg is silent, no timeout. The same on the trunk. Direct reads at those spellings are refused. `ORCH-28`
+  (major), `ORCH-29` (a test helper drops the working directory it is given; the first measurement was wrong for
+  that reason and was repeated), `ORCH-30` (a file read by `/.vol/<device>/<inode>` passes; owner
+  `fix-spike-walls`) written to the stack's source file.
+- **`fix-trunk-smalls` reported at 14:00**, nothing open (two passes; `ORCH-21`, `-22`, `-24`, `-26` fixed and
+  confirmed; `fix-trunk-smalls-C1-1`, three more methods that do not name the cap, to the close-out). One spec
+  hunk sanctioned. Sealed, replayed above `fix-walls-anchor` at 14:01: `124a02eb`; the plugin is 3,141,885 bytes
+  there, 3,843 under the cap.
+- **Two real runs from the top of the stack, both passed**: a story run at 14:02 (13 of 13, $0.46) and a run of
+  the research skill at 14:02 to 14:08 (leg `ts1`, four stand-in servers, no key, $2.39): one `Write` of the
+  report, not refused, where every earlier leg paid a refused first `Write`.
+- **`fix-walls-identity` launched at 14:14** (`w6nma79ai`), cut from `124a02eb`: containment by file identity
+  where the resolved text fails (added to the text measure, not in its place), the on-disk spelling by
+  `F_GETPATH`, the four entries left by `fix-walls-anchor-r2`, `ORCH-29`. At most 1,500 bytes more plugin.
+- Owner records of `fix-walls-anchor` and `fix-trunk-smalls` written (pending) at 14:16.
+- **The full check of the stack's top started at 14:18** (`fix-trunk-smalls`, `124a02eb`; `U/.check/stack-29/full.txt`).
+  No record commit until it has ended and the two rounds have landed.
+- The set of `fix-walls-anchor` on the tip ended green at 14:22 (13:57 to 14:22: 1,797 passed, 7 skipped, 2
+  expected failures; the whole hooks suite, cross and lint).
+- **The fourth round of `rules-order` reported at 14:56; the unit is closed** (two passes; five entries fixed and
+  confirmed; 1,835 passed in its line, the one failure L-SIZE). Three minors of one class are left (the reader
+  takes for a git directory what git would not; one of them in landed `hooks/gitfs.py`) and go to the round
+  `fix-rules-order` after its landing, with the ruling that the one resolver accepts a candidate as git's
+  discovery does and no rule gains a git subprocess. Sealed at 14:58 (`a83812c8`), `hooks/gitfs.py` sanctioned,
+  the owner record and the launch note for `rules-bash` written, its story run started at 14:58.
+- **The waiting units were replayed as one stack onto the top of the trunk stack (14:59 to 15:00)**:
+  `agents-product`, `status`, `verdicts-rest`, `agents-reviewers`, `agents-architect`, `survey-story`, `doctor`,
+  `origin-manifest`, `flags-core`, nine without a conflict. `spike-bounds` stopped on one region of
+  `rules/read_walls.py` (a device skip of `agents-reviewers` beside the spike branch `spike-bounds` removed).
+- **`widen-spike-bounds-r4` launched at 15:03** (`wphzwi2qa`; `stopped_sync`): the region resolved with both
+  behaviours kept, and two corpus rows that show `widen-spike-bounds-r3-C2-1` closed on the merged tree.
+- **`fix-walls-anchor` and `fix-trunk-smalls` landed at 15:40** (`b2d4a5a0`, `124a02eb`) on one full check of the
+  top (14:18 to 15:40: 4,229 passed, 13 skipped, 2 expected failures, in 80 minutes, nothing rerun). The trunk
+  holds fifty-three levels; the plugin is 3,141,885 bytes, 3,843 under the cap.
+- **The story run of `rules-order` failed** (14:58 to 15:13, `workflow_partial`): the adversary's recorded result
+  names its step without `loop` and `pass`, the verdict reader counts no review without a pass, and the delivery
+  is refused for want of a verdict. Every earlier run's review record holds both. The unit changes nothing that
+  writes or checks that header: by the first diagnosis a defect of landed code, to be confirmed before the unit
+  is held closed.
+- **`jobs-rest` reported at 15:41**: built, reviewed (14 findings), two fix rounds, 9 of 10 confirmed; one
+  docstring sentence left (`WR-jobs-rest-9`).
+- **Record commit** at 15:44: the landing's record, the owner records of the two rounds, the results and launch
+  files since 13:26 (`fix-walls-anchor-r2`, `fix-trunk-smalls`, `widen-rules-order-r4`, `widen-jobs-rest`,
+  `widen-gate-release`, `widen-delivery-governed`, the two real runs), `ORCH-28` to `ORCH-30` and
+  `STACK-spike-bounds-2` in the stack's source file, the owner record of `rules-order` (pending), `paths.txt` of
+  both waves, the launch notes, `STATE.md`, `LOG.md`.
 

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fix-walls-anchor-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). Not caused by this round: measured the same on the trunk at 9a5eec8b. Not on the path of ordinary use, and no call the trunk refuses passes with it, so the round lands. The orchestrating session measured it through the real hook entry before the next round was written: it holds, and it is wider than a case variant (ORCH-28). The next round measures containment by file identity where the resolved text fails; identity is added to the text measure, not put in its place.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "fix-walls-anchor-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The measured case is fixed and confirmed (a working directory spelled in another case is refused). Its four open parts are tests and one sentence: the fail-closed branch has no test, the fold has no test and goes when identity holds what it held, 'cwd-case' becomes a placement of the differential, and the sentence of grep-glob-readings.md is made to say what the code does.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). A test's weight, no verdict of the rule: the placement 'dot-mid' weighs nothing the kept readings add, and a comment and the round's account name the wrong reading.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The on-disk spelling of the working directory is read with one call to the system where the platform has it, the directory walk kept as the fallback. It is also the second half of ORCH-28: the walk keeps a working directory typed through the macOS Data volume as typed, where getcwd answers the on-disk path.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "ORCH-28",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The orchestrating session's measurement of the class: 117 rows through the real hook entry, 28 allowed while ripgrep prints the holdout line, in two families (a search root above the project in a spelling realpath does not unify; the working directory itself through the Data volume). The same on the trunk. Direct reads at those spellings are refused.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "ORCH-29",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). First in that round, because its new rows need a working directory that is really in the payload: the helper tool_payload writes the cwd it is given, and the six rows that name another directory are run where they say.",
+  "where": "rewrite/plans/widen/launch/fix-walls-identity.json"
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by the round and not this unit's file. For H5, through the unit close-out (wave 6), with the other tests that fail only under machine load: tests/hooks/test_tests_first.py::test_mid_word_hash_hides_no_write passed the runner's deadline of 4 s in the confirmation's run at a load average of 30 to 67 and passes when run alone. It is named in the notes of the rounds launched from 14:14 on 2026-11-29.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-27",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls, which is cut after the unit spike-bounds has landed: the change sits in hooks/paths.py at _forms and _anchored, where spike-bounds, closed and not landed, holds a hunk. A word of 500 path components costs 700 lstat calls under realpath although the path does not exist from its first component on; under load such a call can pass the deadline of 4 s (runner_timeout, a block). Minor: no word of ordinary use is that long.",
+  "where": "rewrite/STATE.md (the rounds planned after landings)"
+ },
+ {
+  "id": "ORCH-30",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls with ORCH-27, for the same reason (hooks/paths.py, _forms). A file read by its volfs spelling on macOS (/.vol/<device>/<inode>) is classed outside the project and passes every wall that reads a path through the helper. Narrow: the caller must know an inode number, which only a shell shows, and a walled agent with a shell is inside the stated limit of the Bash grammar. A search root above the project in that spelling is closed by fix-walls-identity.",
+  "where": "rewrite/STATE.md (the rounds planned after landings)"
+ }
+]
