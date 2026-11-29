@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-skills-tools-F1-1",
+    "origin": "widening skills-tools, fixer round 1 (the alternative wording of review finding WR-skills-tools-12)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/research.md and next/plugins/vsdd-factory/methods/market-intel.md, section Result",
+    "problem": "Both methods' Result section says '`blocked`, `environment`: no topic or no input path.' A typed research run of the skill is given no result schema, no earlier report, no input path and no collected inputs; read alone, the clause has the researcher stop blocked (W1). The skill-side fix of WR-skills-tools-12 (the task's line now says 'no result schema, no earlier report and no collected inputs') covers the forked run, but the method files keep wording that only P10-2 can measure end to end.",
+    "proposed_resolution": "Word the clause 'no topic, no input named, and no collected inputs' in both methods, or leave it for the P10-2 probe: if the probe shows the researcher stopping blocked on a healthy run, this is why. Owner agents-analysis (A3).",
+    "packages": ["A3"],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3COV-09",
+    "outcome": "left-for-builder",
+    "what_was_done": "Parts 2 and 3 rejected, each held by a test: `background: false` is outside the frontmatter key set the frame and shipped_lint.skill_problems hold (tests/lint/test_skills_tools_files.py::test_frame; the fork returned in the same run in probes items 32, round 7 and 89), and no body names a plugin root, so V1's fallback is moot (test_frame: the only ${CLAUDE_PLUGIN_ROOT} reading is F-g's). Part 4's fallback sentence for items 11 and 32 is written into rewrite/spec/skills/research.md only -- its sentence names this skill and retro; retro.md carries none (review finding WR-skills-tools-11). Part 1: items 32, round 7 and 89 already sit in section 10; the forked-skill leg stays open for B8: probe Q1 = P10-2, which the orchestrating session runs with the built files after this unit (P10-1 is answered yes: F-b as written, the forks stay typed context: fork skills).",
+    "where": "rewrite/spec/skills/research.md; next/tests/lint/test_skills_tools_files.py::test_frame, ::test_texts; remainder: package B8 (probe P10-2, items 10 and 89 corrected for its result)"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "left-for-builder",
+    "what_was_done": "K3b's sentence is built: step 6 of the export-pdf skill carries the printed-as-typed list word for word, held by texts_problems (s2) against the shipped file. The remainder is T5's Markdown grammar, a stated limit of 1.0 (close-out), not this unit's.",
+    "where": "next/plugins/vsdd-factory/skills/export-pdf/SKILL.md step 6; next/tests/lint/test_skills_tools_files.py::test_texts; remainder: package T5 through close-out"
+  },
+  {
+    "id": "WB-agents-analysis-2",
+    "outcome": "fixed",
+    "what_was_done": "K3b part built: rewrite/spec/skills/research.md now says the reply's facts go in the summary (its `summary` names the count of sources and the tools used), not in data fields sources_count and tools_used, and the built skill body names the method with its relative file (F-h form) and the research directory (lines 1 and 5 of the body). Held by s2 and s3.",
+    "where": "rewrite/spec/skills/research.md; next/plugins/vsdd-factory/skills/research/SKILL.md; next/tests/lint/test_skills_tools_files.py::test_texts, ::test_method_ties"
+  },
+  {
+    "id": "WB-agents-analysis-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "K3b half built: rewrite/spec/skills/retro.md says who gathers a retrospective's facts -- the researcher itself, from the records the task names (the cycles, the spike ledger, the event log, earlier retrospectives), run records closed to every caller so the run's cost is inconclusive -- and the built retro body lists exactly the four places a file the researcher's row may read (s7: no shared denied class; a run record is denied; h1 exercises the reads). Recorded left-for-builder, not fixed, because the workflow half is still owed: remainder for W7 (wf-release) -- workflows/release.md says the clerk assembles the facts inline in the researcher step's task, which methods/retrospective.md still expects (review finding WR-skills-tools-3; findings.py's ACTIVE set excludes fixed, so this keeps the remainder owned).",
+    "where": "rewrite/spec/skills/retro.md; next/plugins/vsdd-factory/skills/retro/SKILL.md; next/tests/lint/test_skills_tools_files.py::test_texts, ::test_fact_places, ::test_checks_are_loud; next/tests/hooks/test_skills_tools_calls.py; remainder: W7 (wf-release), wave 5"
+  }
+]

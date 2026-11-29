@@ -633,3 +633,127 @@ name = "agents-support-2"
 command = "vsdd -C {root} config --json"
 where = "worktree"
 caller = "vsdd-factory:devops"
+
+# --- the skills-tools units (wave-3, K3b): the lines of the observe and
+# --- export-pdf skill blocks, the retire command of the research skill's
+# --- message, and the export engine's set-up command. Placeholders: the
+# --- observe block's <path> is {root}; the retire entry runs on the report
+# --- path M1 leads to, a state path of the project (WR-skills-tools-C1-1);
+# --- the single quotes of the skill lines stay (F-e).
+
+[[entry]]
+name = "skills-tools-1"
+command = "vsdd obs status --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-2"
+command = "vsdd obs up --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-3"
+command = "vsdd obs down --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-4"
+command = "vsdd obs logs --tail 50 --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-5"
+command = "vsdd obs dashboard --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-6"
+command = "vsdd obs list --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-7"
+command = "vsdd obs register '{root}' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-8"
+command = "vsdd obs unregister '{root}' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-9"
+command = "vsdd obs telemetry --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-10"
+command = "vsdd obs telemetry --off --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-11"
+command = "vsdd obs telemetry --replace --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-12"
+command = "vsdd obs reset --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-13"
+command = "vsdd export pdf 'docs/report.md' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-14"
+command = "vsdd export pdf 'docs/report.md' --css 'docs/house.css' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-15"
+command = "vsdd export pdf 'docs/report.md' --out 'build/r.pdf' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-16"
+command = "vsdd retire '.factory/research/2026-11-01-old-report.md'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-17"
+command = "npx -y playwright@1.65.1 install --no-remove --only-shell chromium"
+where = "root"
+caller = ""
+
+# The composed forms of the export block (WR-skills-tools-1): the typed
+# options together, and the person's own path, which holds a space, é and
+# [v1]*, with --css and the typed --replace.
+[[entry]]
+name = "skills-tools-18"
+command = "vsdd export pdf 'docs/report.md' --css 'docs/house.css' --out 'build/r.pdf' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-tools-19"
+command = "vsdd export pdf 'my docs/rapport é [v1]*.md' --css 'my docs/house é.css' --replace --json"
+where = "root"
+caller = ""

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-skills-tools-1",
+    "outcome": "fixed",
+    "what_was_done": "Block line 3 is now `vsdd export pdf '<markdown file>' --out '<pdf file>' --json` (--replace out of the block, so an existing target is overwritten only by the person's word), and step 2 says the typed options go before --json in the fixed order --css then --out, with --replace only when typed or after step 4's yes. Corpus entry 15 follows the line (no --replace) and the composed forms joined as entries 18 (css+out) and 19 (the person's path with a space, é and [v1]*, --css and the typed --replace); s5 derives all of them from the block. c2 runs the out line without --replace on an existing target and expects exit 2 with the bytes unchanged, then the same line with --replace: 0 -- the break (--replace back in the line) fails that case. The plan amendment of 3.5 is recorded here: rewrite/plans/ is outside this unit's writable paths, so the orchestrating session amends the plan text.",
+    "where": "next/plugins/vsdd-factory/skills/export-pdf/SKILL.md; next/tests/hooks/cases/ordinary-commands.toml entries 15, 18, 19; next/tests/lint/test_skills_tools_files.py::test_corpus_tie, ::test_texts; next/tests/unit/test_skills_tools_commands.py::test_export_lines"
+  },
+  {
+    "id": "WR-skills-tools-2",
+    "outcome": "fixed",
+    "what_was_done": "test_author_types now parses the type table by its header cells Type, Agent and Method and splits each Type cell into its backticked spans, so the provider's planned one-cell-two-types row reads as two rows; it asserts the Agent spans are exactly ('architect',) and the first Method span is 'conventions'. Four scratch tests demonstrate the parser on the provider's row shape and each break: the planned form parses, a renamed type misses, the method decision-record fails the exact match, the agent product-owner fails the exact match. The file test still skips, naming the unit and the promise, while skills-authoring is not built.",
+    "where": "next/tests/cross/test_skills_authoring__skills_tools.py::test_author_types, ::test_planned_row_shape_parses, ::test_break_renamed_type, ::test_break_other_method, ::test_break_other_agent"
+  },
+  {
+    "id": "WR-skills-tools-3",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-skills-tools.json records WB-agents-analysis-4 as left-for-builder: K3b's half built (rewrite/spec/skills/retro.md; s7; h1), the remainder owned by W7 (wf-release): workflows/release.md says the clerk assembles the facts inline in the researcher step's task, which methods/retrospective.md still expects. The active set of findings.py keeps the remainder.",
+    "where": "rewrite/findings/outcomes/widen-skills-tools.json (entry WB-agents-analysis-4)"
+  },
+  {
+    "id": "WR-skills-tools-4",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/skills/research.md's skeleton block, which still held the old body ('Method: `research`, or `market-intel`...', 'Return its path and a five-line summary.'), is replaced by the built frontmatter in F-a's key order and a sentence pointing at the built skills/research/SKILL.md's six-line task (method with its relative file, topic, factory-root guard, kind rule, five-line summary, M1). The frontmatter blocks of retro, observe and export-pdf now order argument-hint before disable-model-invocation, as F-a does. spec_lint runs clean.",
+    "where": "rewrite/spec/skills/research.md, rewrite/spec/skills/retro.md, rewrite/spec/skills/observe.md, rewrite/spec/skills/export-pdf.md; rewrite/tools/spec_lint.py"
+  },
+  {
+    "id": "WR-skills-tools-5",
+    "outcome": "fixed",
+    "what_was_done": "frame_problems counts len(text.splitlines()), not len(text.split('\\n')) which is one over for a newline-terminated file. s8 writes a file of exactly 150 lines and asserts no 'lines, over' problem, then 151 lines and asserts the problem -- under the old count the 150-line case fails.",
+    "where": "next/tests/lint/test_skills_tools_files.py::frame_problems, ::test_checks_are_loud"
+  },
+  {
+    "id": "WR-skills-tools-6",
+    "outcome": "fixed",
+    "what_was_done": "The five ties. (1) s4 now checks every vsdd-factory:<name> span, with or without the command's slash, against the roster's skills and agents, so /vsdd-factory:setpu and /vsdd-factory:authr fail test_commands_registered; an s8 case holds the break. (2) s5 derives the retire entry from the research file's own M1 line with <path> as {root}, and requires it to be the one retire entry: entry 16 changed to a prd.md path (or any other drift) fails. (3) c1 asserts 'vsdd obs up --adopt' stands in stack.foreign_message and stack.M1_FOREIGN, so a rewording that drops the adopt phrase fails. (4) c2 runs the --css line, with a css path holding a space and é (corpus entry 19's shape), and expects the render. (5) c3 runs M1's line as printed through sh -c with its single quotes (the plugin's bin on PATH) and no --json flag of its own; the argv form is gone.",
+    "where": "next/tests/lint/test_skills_tools_files.py::command_problems, ::corpus_tie_problems, ::test_checks_are_loud; next/tests/unit/test_skills_tools_commands.py::test_observe_lines, ::test_export_lines, ::test_retire_line"
+  },
+  {
+    "id": "WR-skills-tools-7",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/topics/artifact-rules.md line 90-91 now carries retire.md's sentence: 'The main session runs it in the `defer` skill, and for a research report when the person asks.' DECLARED HUNK: the file is outside this unit's lines of rewrite/plans/widen/wave-3/paths.txt (its package is close-out); the edit is the reviewer's prescribed one-line fix, the counterpart of the unit's own ST-2 correction, and is offered for the orchestrating session's blessing.",
+    "where": "rewrite/spec/topics/artifact-rules.md line 90"
+  },
+  {
+    "id": "WR-skills-tools-8",
+    "outcome": "fixed",
+    "what_was_done": "The unused pytest import is used (s8's new pytest.raises), the dead inside_text_fence assignment, the never-true 'name not in (\"setup\",)' guard and the garbled '('.join([]) message piece are gone, and the message typo 'non-vsds' with its check is replaced by an exact set-up entry check. F-g now refuses, outside a fenced text line, any ${CLAUDE_} variable, any Markdown link and any skills/ path, each with an s8 break case (previously a ${CLAUDE_PLUGIN_DATA} variable or a Markdown link passed s1). s8's frontmatter case crafts a block vsdd.frontmatter really refuses (a value starting with a backtick, an indicator character) and asserts the refusal with pytest.raises before asserting the check names it.",
+    "where": "next/tests/lint/test_skills_tools_files.py::frame_problems, ::_framing_line_problems, ::test_checks_are_loud"
+  },
+  {
+    "id": "WR-skills-tools-9",
+    "outcome": "fixed",
+    "what_was_done": "The second homes are gone. s6 matches block lines against gate_guard.HUMAN_ONLY alone (the one home of the person-only forms) and no longer copies _person_only_form without its import/--dry-run branch. s5 and c2 read the corpus through the corpus() loader of tests/hooks/test_ordinary_commands.py and parse no TOML themselves. s5 takes the set-up command from vsdd.export.engine.SETUP_COMMANDS['pdf'] instead of hard-coding playwright@1.65.1; the pin stays tied in c2 through the corpus entry.",
+    "where": "next/tests/lint/test_skills_tools_files.py::no_person_only_no_workflow_problems, ::_unit_entries, ::corpus_tie_problems; next/tests/unit/test_skills_tools_commands.py::_corpus_entry_17"
+  },
+  {
+    "id": "WR-skills-tools-10",
+    "outcome": "fixed",
+    "what_was_done": "The five cases of h1 now carry the plan's name: test_fork_calls_rule_rows, test_fork_calls_report_write, test_fork_calls_fact_places, test_fork_calls_glob, test_fork_calls_break (formerly test_missing_rule_rows_fail_loudly, test_report_write_passes_and_contract_write_is_blocked, test_reads_of_the_fact_places_pass_and_run_records_are_blocked, test_glob_from_a_fact_place_passes_and_from_the_root_is_blocked, test_break_research_dropped_from_the_row_write); the module docstring says so. No departure is recorded.",
+    "where": "next/tests/hooks/test_skills_tools_calls.py"
+  },
+  {
+    "id": "WR-skills-tools-11",
+    "outcome": "fixed",
+    "what_was_done": "The P3COV-09 outcome in rewrite/findings/outcomes/widen-skills-tools.json now says the fallback sentence is in rewrite/spec/skills/research.md only, its sentence naming this skill and retro; retro.md carries none.",
+    "where": "rewrite/findings/outcomes/widen-skills-tools.json (entry P3COV-09)"
+  },
+  {
+    "id": "WR-skills-tools-12",
+    "outcome": "fixed",
+    "what_was_done": "Line 5 of the research skill's body now reads 'You were given no result schema, no earlier report and no collected inputs: your method says what to do then.', so a typed research, which never has collected inputs, does not read W1 as blocked by the method's Result clause; s2 holds the new wording word for word. The alternative wording of A3's methods is recorded as a minor foreign defect (WR-skills-tools-F1-1) for agents-analysis, with the P10-2 escalation the reviewer names.",
+    "where": "next/plugins/vsdd-factory/skills/research/SKILL.md line 14; next/tests/lint/test_skills_tools_files.py SENTENCES['research']; rewrite/findings/sources/extra-widen-skills-tools-fix.json"
+  },
+  {
+    "id": "WR-skills-tools-13",
+    "outcome": "fixed",
+    "what_was_done": "Step 4 of the observe skill now relays `dashboard`: `url`. c1 reads the relay map from the file and asserts the dashboard answer carries url, so a renamed url (or a dropped dashboard segment) fails the test.",
+    "where": "next/plugins/vsdd-factory/skills/observe/SKILL.md step 4; next/tests/lint/test_skills_tools_files.py SENTENCES['observe']; next/tests/unit/test_skills_tools_commands.py::test_observe_lines"
+  }
+]

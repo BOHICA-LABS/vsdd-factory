@@ -1,0 +1,132 @@
+[
+  {
+    "id": "WR-skills-tools-1",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/export-pdf/SKILL.md (block lines 13-15, step 2 line 19)",
+    "problem": "Rule broken: the person's word for `--replace` (D7; rewrite/spec/skills/export-pdf.md: the skill adds `--replace` only on the person's word). The block's only line holding `--out` also holds `--replace`: `vsdd export pdf '<markdown file>' --out '<pdf file>' --replace --json`. The same file says to 'Run one line of this block' and that 'An `sh` line is run as one Bash call that holds that line, its placeholders filled, and nothing else' (line 10). Step 2 says `--css`, `--out` and `--replace` are passed only when typed, 'in any combination'. Parts: (1) a person who types `--out r.pdf` without `--replace` has no block line, and the one line that holds `--out` replaces an existing PDF; read literally, the file tells the session to overwrite without the person's yes. (2) `--css` with `--out`, and `--replace` without `--out`, are no block line either, so 'any combination' contradicts 'one line of this block ... nothing else'. Measured in a scratch clone of the mark: the composed forms run and pass the whole registry. Each was run by `sh -c` against the export doubles (exit 0, rendered true) and added to a scratch corpus, where test_ordinary_commands gave 4 passed: `vsdd export pdf 'docs/report.md' --out 'build/r.pdf' --json`; `vsdd export pdf 'docs/report.md' --css 'docs/house.css' --out 'build/r.pdf' --json`; `vsdd export pdf 'my docs/rapport é [v1]*.md' --css 'my docs/house é.css' --replace --json`. None is in the corpus. The file is built as plan 3.5 wrote it, so the defect is in the plan's text.",
+    "proposed_resolution": "In the export-pdf block, line 3 becomes `vsdd export pdf '<markdown file>' --out '<pdf file>' --json`. Step 2 says that each option the person typed (`--css`, `--out`, `--replace`) goes before `--json`, in that order, and that nothing else is added. `--replace` is added only when the person typed it or said yes at step 4. The orchestrating session amends plan 3.5 and the frame sentence's reading for this file, so that a block line with typed options added is still 'that line'. Corpus entry 15 follows. The three commands above join the corpus as skills-tools-18 to -20. s2 and s5 follow. c2 gains a case: the `--out` line on an existing target gives exit 2, `exists; nothing was written`, and leaves the bytes unchanged. Its break: put `--replace` back into the `--out` line, and c2 fails.",
+    "packages": ["K3b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-tools-2",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_skills_authoring__skills_tools.py (test_author_types)",
+    "problem": "Rule broken: the cross test must hold the promise of wave-3 ORDER.md 6.1 row 11 (the type table holds the rows `conventions` and `review-rules`, agent `architect`, method `conventions`). As written, it fails when the promise holds and passes when it does not. The test finds a row with the regex `^\\|\\s*`?<type>`?\\s*\\|`, which wants the type alone in the first cell. It then looks for the substrings 'architect' and '`conventions`' anywhere in the row. Parts: (1) The provider's plan (skills-authoring.md 3.4, line 191) puts both types in one row: '| `conventions`, `review-rules` | `architect` | `conventions` |', with the Method cell in F-h's form. Against a scratch skills/author/SKILL.md holding that row, the test fails with 'no type-table row for 'conventions'' although the promise is kept, so the stack would go red on a kept promise. (2) For the `conventions` row the method check cannot fail, because the Type cell itself holds '`conventions`'. A scratch table with '| `conventions` | `architect` | `decision-record` (`methods/decision-record.md`) |' passes. (3) 'architect' is checked as a substring, so it would also match `architecture`.",
+    "proposed_resolution": "Read the table by its header cells Type, Agent and Method. Split each Type cell into its backticked spans, at ', ' and '; '. Take the row whose Type spans include the type. Assert that the Agent cell's spans are exactly ['architect'] and that the Method cell's first span is 'conventions'. Breaks, each of which fails: a type renamed; the method cell `decision-record`; the agent `product-owner`. The test is checked against skills-authoring's file as built when the two meet.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-3",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-skills-tools.json (WB-agents-analysis-4)",
+    "problem": "Rule broken: nothing is dropped. An outcome of `fixed` must be true in every part. WB-agents-analysis-4 belongs to the packages K3b and W7. Its standing outcome (orchestrator-widen-agents-analysis.json) gives wf-release (W7, wave 5) the release page's half: 'the release workflow's page says that its clerk assembles them before the researcher step starts'. The unit records the outcome `fixed` and says in the same entry 'The workflow half stays wf-release's (wave 5)'. rewrite/tools/findings.py counts only open, not-fixed and left-for-builder as active (ACTIVE, line 30). Applying `fixed` therefore takes the entry off W7's list (rewrite/findings/by-package/W7.md lists it now), and that half is left with no owner. The half is still needed: methods/retrospective.md still says that 'The facts of the run, inline in the task' arrive (Inputs) and that 'the facts arrive in the task' (Do not). That is what the release workflow's clerk must supply, while the typed retro task now says 'No facts were collected for this task'. The K3b half as built (retro.md: the researcher gathers the facts from the four places; s7, h1) is right: it is plan D3, and the fork gives no main-session turn.",
+    "proposed_resolution": "Record the outcome as `left-for-builder`, with this text: 'Built here: K3b's half (rewrite/spec/skills/retro.md: the researcher gathers the facts itself from the four places the task names, never above them; held by s7 and h1). Remainder for W7 (wf-release): rewrite/spec/workflows/release.md says the clerk assembles the facts (pass counts, findings by perimeter, spikes, failures) inline in the researcher step's task.'",
+    "packages": ["K3b", "W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-4",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "rewrite/spec/skills/research.md (lines 14-29)",
+    "problem": "Rule broken: the unit's spec files say what the code does. Plan section 2 says: 'SP/skills/research.md. The body block becomes 3.2's.' The page's block, introduced as 'the whole file, from the skeleton in the design', still holds the old body: 'Method: `research`, or `market-intel` when the first word is `market`.' and 'Write the report to the research directory. Return its path and a five-line summary.' That body names no method file, no M1, M2 or M3, and no kind rule, which is exactly what WB-agents-analysis-2 said of the skill ('gives the forked researcher no report path and no method file'). The outcome records WB-agents-analysis-2 as `fixed` and says the page is rewritten, but the page's body block is not. Under the checklist, a stale spec sentence about a finding marked fixed is a major. Part 2 (a nit): the frontmatter blocks of retro.md, observe.md and export-pdf.md put `argument-hint` after `disable-model-invocation` (and, in retro.md, after `agent`). That is not F-a's order, which the shipped files follow.",
+    "proposed_resolution": "Replace the block of research.md with the built file: its frontmatter and the six body lines of 3.2. Alternatively, keep only the frontmatter there and say that the body is the skill file's, so the body has one home. Order the frontmatter blocks of the three other pages as F-a orders them. Run spec_lint afterwards.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-5",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_tools_files.py (frame_problems line 363, _split_frontmatter line 175, test_checks_are_loud lines 835-842)",
+    "problem": "Computed rule: F-a and the roster's skill_file_lines = 150 say 'at most 150 lines'. frame_problems counts `len(text.split('\\n'))`, which for a file ending in a newline is its line count plus one. L-SKILL (tests/lint/shipped_lint.py skill_problems, line 202) counts `len(text.splitlines())`. Measured in a scratch clone of the mark, with observe padded to exactly 150 lines (wc -l: 150): s1 says 'skills/observe/SKILL.md: 151 lines, over the roster's 150', while L-SKILL reports nothing. s8's '150 pass' case pads to 150 split elements, which is a 149-line file by wc -l, so the test agrees with the defect. Worked examples: wc -l 149 passes both checks; 150 fails s1 and passes L-SKILL (the spec says pass); 151 fails both.",
+    "proposed_resolution": "frame_problems counts `len(text.splitlines())`, L-SKILL's measure. s8 builds a file of exactly 150 newline-terminated lines, which passes, and one of 151, which fails. Break: restore the old count, and s8's 150 case fails.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-6",
+    "origin": "widening skills-tools, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_tools_files.py (command_problems, corpus_tie_problems); next/tests/unit/test_skills_tools_commands.py (test_observe_lines, test_export_lines, test_retire_line)",
+    "problem": "Rule broken: every guard the plan's section 7 and 3.6 name has a test that fails on its break. Five ties are not measured. (1) s4 'each `vsdd-factory:<name>` is a roster name', and 3.6 'M2 ... s4 holds `setup` to the roster'. command_problems checks only backticked spans that begin with `vsdd-factory:`, and only against roster agents (lines 556-561). The bodies hold no such span, so that branch never runs. `/vsdd-factory:setup` (M2), `/vsdd-factory:research` (M3), `/vsdd-factory:export-pdf` (M4) and `/vsdd-factory:author` (retro) are held only by s2's literals, never to the roster. Measured: `/vsdd-factory:setpu` in research and `/vsdd-factory:authr` in retro each pass test_commands_registered. (2) s5 '... and M1's command are the command of a skills-tools-* entry'. corpus_tie_problems takes the corpus's one `vsdd retire '` entry as expected and never reads M1 (lines 619-623). Measured: with entry 16 changed to `vsdd retire '.factory/specs/product/prd.md' --json`, the lint file and the c tests pass (12 passed). (3) c1 ''OB's M1 holds `vsdd obs up --adopt`'', which observe step 7 relays. No test reads M1_FOREIGN in observe/stack.py. Measured: with the message changed to 'vsdd obs takeover', the unit's 17 tests pass. (4) W5 names `[--css path]`, but c2 never runs the export block's second line. Run by hand with a css path holding a space and é, it works: exit 0, rendered true. (5) W2 says 'M1, run as printed', but c3 runs `bin/vsdd retire <path> --json` by argv, so it never runs M1's line by sh with its single quotes and without `--json`. Run by hand, `vsdd retire '.factory/research/2026-11-01-old report é.md'`, its absolute form and a `[v1]*` name each exit 0 and the file is gone. In every part the shipped behaviour holds today; what is missing is the test.",
+    "proposed_resolution": "(1) s4 collects every `/vsdd-factory:<name>` of a body, in the prose and in spans, and requires it to be a roster skill. Break: `setpu`. (2) s5 reads M1's command from the research file (as c3's _m1_command does) and requires an entry equal to it with `<path>` replaced by `.factory/research/2026-11-01-old-report.md`. Break: entry 16 with `--json`. (3) c1 asserts that `vsdd obs up --adopt` is in `stack.foreign_message({})`, or brings about the foreign state with the docker double and reads `error`. Break: the message reworded. (4) c2 runs block line 2 with `my docs/house é.css`, expecting 0 and rendered true. Break: `--style` in line 2. (5) c3 runs M1's command by `sh -c` with `bin` first on PATH and the report's path in its single quotes. Break: the quotes dropped from M1.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-7",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/artifact-rules.md (line 90)",
+    "problem": "A stale spec sentence, and a fact now stated two ways. The topic still says 'The main session runs it in the `defer` and `research` skills.' D1 and research.md now say that the person asks for the deletion or runs the command. commands/retire.md, which quotes this topic, carries the corrected sentence (ST-2), so the quote and its source now differ. The builder's spec_readback says 'A search of rewrite/spec/ for sources_count, tools_used, background and 'main session runs' returns nothing'. That search (`grep -rn 'main session runs' rewrite/spec`) returns four lines, this one among them. The topic has no package (registry.toml [topic.artifact-rules]).",
+    "proposed_resolution": "Line 90 of topics/artifact-rules.md takes retire.md's sentence: 'The main session runs it in the `defer` skill, and for a research report when the person asks.' Run spec_lint afterwards.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-8",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_tools_files.py (frame_problems, corpus_tie_problems, test_checks_are_loud)",
+    "problem": "s1's hygiene and reach. (1) Default ruff on the new file finds two problems: F401, `pytest` imported but unused (line 29); and F841, `inside_text_fence` assigned and never used (line 385). (2) Dead or garbled code: `name not in (\"setup\",)` (line 382) is always true; `\"(\".join([])` (line 361) leaves an unmatched ')' in the message; the message says 'non-vsds' (line 632). (3) The docstring and plan row s1 claim F-g, but only `${CLAUDE_PLUGIN_ROOT}` is held. Measured in a scratch clone: a Markdown link `[the guide](../preview/guide.md)` and `${CLAUDE_PLUGIN_DATA}/notes.md` added to observe pass test_frame, and test_lint_skill passes too. (4) s8's 'unparsable frontmatter' case inserts a valid second block, and the reader `_split_frontmatter` never parses YAML. An unquoted ': ' in a main-session description passes s1; only L-SKILL and test_frontmatter catch it.",
+    "proposed_resolution": "Remove the unused import, the unused variable and the always-true test, and fix the two messages. s1 refuses three things: any `${CLAUDE_` variable outside a text line, a Markdown link (`](`), and a path under `skills/`. Each gets a break in s8. s8's unparsable case parses the file with vsdd.frontmatter.parse and names the FrontmatterError, or the claim is dropped from the plan's row.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-9",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_tools_files.py (no_person_only_no_workflow_problems lines 666-675, _corpus_entries, corpus_tie_problems line 629); next/tests/unit/test_skills_tools_commands.py (_corpus_entry_17)",
+    "problem": "One home. (1) s6 copies tests/hooks/test_ordinary_commands._person_only_form without its `import`/`--dry-run` branch, so the two predicates already differ on `vsdd import --dry-run`. (2) s5 (_corpus_entries) and c2 (_corpus_entry_17) each parse ordinary-commands.toml with tomllib, instead of going through `corpus()`, the corpus's one loader, which plan section 4 names. (3) s5 hard-codes 'npx -y playwright@1.65.1 install --no-remove --only-shell chromium', a second home of vsdd.export.engine.PLAYWRIGHT_PIN. c2 already ties entry 17 to the real message.",
+    "proposed_resolution": "s6 drops its copy and holds B2 with gate_guard.HUMAN_ONLY, which is public and holds `obs up --adopt`. s5 and c2 read the entries through test_ordinary_commands.corpus(). s5 requires entry 17 to begin with 'npx -y ' + PLAYWRIGHT_PIN, or leaves the pin to c2.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-10",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_skills_tools_calls.py",
+    "problem": "Checklist step 4: every test name of section 7 exists. The plan names h1 `fork_calls`, so the test is test_fork_calls. The file holds test_missing_rule_rows_fail_loudly, test_report_write_passes_and_contract_write_is_blocked, test_reads_of_the_fact_places_pass_and_run_records_are_blocked, test_glob_from_a_fact_place_passes_and_from_the_root_is_blocked and test_break_research_dropped_from_the_row_write. The split is not reported as a departure. Each case of h1 is there and passes, and the whole-registry run agrees: the report Write, the reads of the four places and the Globs inside them pass; the run record is class_denied; the Glob from the root is ancestor_search.",
+    "proposed_resolution": "Name the pass and block cases test_fork_calls, as one test or as a parametrised one, or record the five names as a departure in the outcome so that a reader of section 7 finds them.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-11",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-skills-tools.json (P3COV-09)",
+    "problem": "A claim the tree does not support. The outcome says: 'Part 4's fallback sentence for items 11 and 32 is written into rewrite/spec/skills/research.md and retro.md', and its `where` names retro.md. retro.md holds no fallback sentence: it holds none of 'fallback', 'items 11' or 'dispatches the researcher'. research.md's sentence names both skills ('this skill and `retro` take the fallback'). The outcome `left-for-builder`, with its remainder for B8 (probe P10-2), is otherwise right: part 2's rejection is accepted in wave-3 ORDER.md 9, and part 3 is moot by item 89.",
+    "proposed_resolution": "The outcome text and its `where` say research.md only, or retro.md gains the same sentence.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-12",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/research/SKILL.md (line 14); next/plugins/vsdd-factory/methods/research.md and market-intel.md (Result)",
+    "problem": "W1 relies on a reading this unit does not control. The research and market-intel methods list as inputs 'paths of earlier research and of collected inputs' and say 'A required input that is missing means `blocked`'. Their Result reads: '`blocked`, `environment`: no topic or no input path.' The research skill's task (line 14) tells the researcher 'You were given no result schema and no earlier report: your method says what to do then', but says nothing of collected inputs, and a typed `/vsdd-factory:research general <topic>` gives none. Read literally, the method makes a typed research stop `blocked` with 'no input path'. This cannot be measured without a session. Probe P10-2, the orchestrating session's, shows it.",
+    "proposed_resolution": "Line 5 of 3.2 reads: 'You were given no result schema, no earlier report and no collected inputs: your method says what to do then.' s2 follows. Alternatively, A3's methods word the clause as 'no topic, or an input named without its path' (close-out). If P10-2's researcher stops on it, this becomes a blocker of W1.",
+    "packages": ["K3b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-tools-13",
+    "origin": "widening skills-tools, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/observe/SKILL.md (step 4, line 30)",
+    "problem": "W4: each line answers the keys the body relays. Step 4 names a relay for every word but `dashboard`; `up` is covered by step 3. When a person types `/vsdd-factory:observe dashboard`, the line runs and the body names no key to give, because `url` is named only after `up` (step 3). c1 asserts `url` on the dashboard answer, so the key is there; the body just never tells the session to give it.",
+    "proposed_resolution": "Step 4 adds '`dashboard`: `url`'; the orchestrating session amends plan 3.4. c1 reads its relay map from the file, so it checks the new segment with `assert_relay('dashboard', ...)`. Break: `url` renamed in step 4, and c1 fails.",
+    "packages": ["K3b"],
+    "on_slice_path": true
+  }
+]

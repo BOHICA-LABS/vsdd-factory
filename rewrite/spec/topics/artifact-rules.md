@@ -87,8 +87,8 @@ Identified specification artifacts, stories and scenarios are never deleted; the
 items and research may be deleted when they are resolved or superseded, because their names are slugs and
 git keeps the history. The hook runner blocks every shell deletion inside the state directory, so deletion
 goes through one command, `vsdd retire <path>` ([[command:retire]]), which deletes only in the classes
-`deferred` and `research` and refuses anywhere else. The main session runs it in the `defer` and `research`
-skills. Inside a workflow nobody has to: a research step returns the paths it superseded in
+`deferred` and `research` and refuses anywhere else. The main session runs it in the `defer` skill, and for a
+research report when the person asks. Inside a workflow nobody has to: a research step returns the paths it superseded in
 `data.superseded`, and the checkpoint retires them. Evaluations and demo files are write-once and are
 removed only when the cycle closes ([[topic:cycles]]).
 

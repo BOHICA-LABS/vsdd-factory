@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-skills-tools-C1-1",
+    "origin": "widening skills-tools, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (entry skills-tools-16); next/tests/lint/test_skills_tools_files.py::_m1_command, ::corpus_tie_problems",
+    "problem": "Caused by the fix of WR-skills-tools-6 part 2. Entry 16 is now `vsdd retire '{root}'`, and _m1_command derives M1 with `<path>` read as `{root}`. The corpus runner fills that with the project root, so the corpus runs `vsdd retire '<absolute project root>'`. Nobody runs that command. M1 leads a session or a person to `vsdd retire '<research report path>'`. Plan section 2 fixes entry 16 as `vsdd retire '.factory/research/2026-11-01-old-report.md'`, and 1.4 W2 names s5 for it. The fix departs from that without saying so in the account. The path matters to the registry: read-walls judges state paths in a Bash call. Measured in a clone of the mark: `vsdd retire '.factory/research/2026-11-01-old report é.md'` run from the worktree blocks with read-walls/stray_state_path. The same command run from the root passes. So the corpus no longer measures the command W2 is about, and s5 now refuses the realistic form: entry 16 put back to the plan's command fails test_corpus_tie with \"M1's command \\\"vsdd retire '{root}'\\\" is not the one retire entry\". W2 still holds when run by hand: real launcher, M1 as printed, the report deleted, exit 0, class research; a story file exits 1 with not_deletable and is untouched.",
+    "proposed_resolution": "Entry skills-tools-16 goes back to `vsdd retire '.factory/research/2026-11-01-old-report.md'` (plan section 2). _m1_command replaces `<path>` with that report path, named once as a module constant of the research class, not with `{root}`. corpus_tie_problems keeps requiring it to be the one retire entry. Test test_corpus_tie, with these breaks: entry 16 as `vsdd retire '{root}'` fails; entry 16 as `vsdd retire '.factory/specs/product/prd.md' --json` fails; M1 as `vsdd remove '<path>'` fails.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-tools-C1-2",
+    "origin": "widening skills-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_skills_tools_commands.py::test_export_lines",
+    "problem": "The c2 rewrite (fixes of WR-skills-tools-1 and -6 part 4) dropped the rerun of the refused command. Before, c2 ran the plain line under not_setup (exit 2), ran the set-up, then ran the same plain line again and expected 0. That is the 'then the first command again' of step 4 and the 'then the same command works' of 1.4 W6. Now, after the set-up, it runs the css line, a different command. The plain line comes back only later, on an existing target, with exit 2. W6's 'same command' is no longer measured as written. The plan row of c2 ('run against the double, then the first command: 0') was dropped and the account does not report it.",
+    "proposed_resolution": "In test_export_lines, make the refused command the css line (`second`) under DOUBLE_MODE=not_setup. Run the set-up (entry 17), run `second` again and expect 0 and `rendered`, then run the plain line on the existing default target and expect 2 with the bytes unchanged, as now. Break: skip the set-up line, and the rerun of `second` exits 2 and fails the test.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  }
+]

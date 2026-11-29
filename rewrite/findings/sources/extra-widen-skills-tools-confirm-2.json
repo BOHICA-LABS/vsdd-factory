@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-skills-tools-C2-1",
+    "origin": "widening skills-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_tools_files.py::_framing_line_problems",
+    "problem": "This round's fix did not cause this. The fix of WR-skills-tools-8 part 3 now judges every line, but its variable pattern is narrower than the proposed fix ('refuse `${CLAUDE_`') and F-g ('No other plugin variable'). The pattern `\\$\\{CLAUDE_[A-Z0-9_]+\\}` refuses only a braced expansion closed straight after the name. The built check matched only the literal `${CLAUDE_PLUGIN_ROOT}`, so this is not a regression. Measured in a clone of refs/widen/skills-tools/last: a new prose line in research, `The plugin's files are under ${CLAUDE_PLUGIN_ROOT:-.} and $CLAUDE_PLUGIN_ROOT.`, passes all 8 tests of test_skills_tools_files.py. It also passes test_lint_skill.py, test_lint_xref.py, test_lint_tree.py and test_lint_homes.py (84 passed, 1 xfailed). On a block line the same spellings are still caught by s4 (not a bare vsdd call). In prose nothing catches them.",
+    "proposed_resolution": "In _framing_line_problems, refuse any expansion of a CLAUDE_ variable on every line: the pattern `\\$\\{?CLAUDE_[A-Z0-9_]` (braced, defaulted or bare). s8 adds a case to test_checks_are_loud: a new prose line in research holding `${CLAUDE_PLUGIN_ROOT:-.}`, expected named by frame_problems. Break: with the current pattern, the case passes.",
+    "packages": ["K3b"],
+    "on_slice_path": false
+  }
+]

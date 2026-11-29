@@ -14,13 +14,15 @@ Invoked by: person.
 Frontmatter beyond `name` and `description`:
 
 ```
-disable-model-invocation: true
 argument-hint: "<file.md> [--css path]"
+disable-model-invocation: true
 ```
 
 ## What it does
 
 Instructs the main session to run `vsdd export pdf` ([[command:export-pdf]]), which the packaging design
-provides: Markdown to HTML, then headless Chromium through the pinned Playwright package. It needs Node;
+provides: Markdown to HTML, then headless Chromium through the pinned Playwright package. `--out` and
+`--replace` are passed on when typed. The skill runs the set-up command a first use names, and adds
+`--replace` after a refusal, only on the person's word. It needs Node;
 `vsdd doctor` reports whether it is available. It was one of the two tools missing from the old plugin (with
 the diagram renderer), and this skill is its face.

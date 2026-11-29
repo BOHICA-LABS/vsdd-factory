@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WB-skills-tools-1",
+    "origin": "widening skills-tools, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-7.md (item 89, agents/P9-6, state Seen)",
+    "problem": "The table's one line for item 89 carries only that ${CLAUDE_PLUGIN_ROOT} is substituted in a forked skill's agent body. The check's reading of the round-9 logs (~/.vsdd-probes/round-9-check.2umfm8/logs/k6-fsk{,-stream}.jsonl, plan section 4, Facts about tools) shows the rest of what a typed fork does, which the spec nowhere records: the fork's SubagentStart, tool calls and SubagentStop carry agent_type <plugin>:<agent> and an agent_id, with the agent file's effort, and the main session takes no turn after it. The plan's finding ST-1 asked for the sentence; the file is outside this unit's lines of rewrite/plans/widen/wave-3/paths.txt, so the hunk is not applied here.",
+    "proposed_resolution": "Add to item 89 of platform-proven-7.md: 'The fork's SubagentStart, tool calls and SubagentStop carry agent_type <plugin>:<agent> and an agent_id, with the agent file's effort; the main session takes no turn after it.' Package B8 holds it with the P10-2 result (the ledger's P3COV-09 remainder).",
+    "packages": ["B8"],
+    "on_slice_path": false
+  }
+]

@@ -15,14 +15,16 @@ Invoked by: person.
 Frontmatter beyond `name` and `description`:
 
 ```
-disable-model-invocation: true
 argument-hint: "<up or down or status or register or telemetry>"
+disable-model-invocation: true
 ```
 
 ## What it does
 
 Instructs the main session to run the packaging design's observability command (`vsdd obs`,
-[[command:obs]]). The stack is ported whole to `<plugin>/observability/` and stays opt-in: the compose file
+[[command:obs]]). The first word is one of the ten of [[command:obs]]; none means `status`. `reset`,
+`telemetry --off` and `telemetry --replace` run only on the person's word; `vsdd obs up --adopt` is the
+person's alone. The stack is ported whole to `<plugin>/observability/` and stays opt-in: the compose file
 (Loki, the readiness helper, the OpenTelemetry collector, Prometheus, Grafana and its image renderer), the
 collector configuration pointed at the 1.0 event log, the Grafana provisioning files and dashboards, and the
 registry at `~/.config/vsdd-factory/watched-factories`, which `vsdd obs up` inside an initialised project

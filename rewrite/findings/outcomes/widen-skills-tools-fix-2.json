@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-skills-tools-6",
+  "outcome": "fixed",
+  "what_was_done": "command_problems (s4) no longer reads the typed names out of backticked spans only: it collects every `vsdd-factory:<name>` of the prose with a findall over prose_of(body) -- M2's `/vsdd-factory:setup` in research and retro and M4's `/vsdd-factory:export-pdf` stand bare, so they now meet the roster's skills and agents exactly as plan 3.6 says (`s4 holds setup to the roster`). s8 gained the setpu case: `/vsdd-factory:setup` reworded to `/vsdd-factory:setpu` in research's M2, expected named -- the case passes under the old spans-only reader, so it is the break. test_commands_registered still passes on the shipped tree (the four names are roster rows).",
+  "where": "next/tests/lint/test_skills_tools_files.py::command_problems, ::test_commands_registered; the break at ::test_checks_are_loud (scratch tree 'setpu')"
+ },
+ {
+  "id": "WR-skills-tools-8",
+  "outcome": "fixed",
+  "what_was_done": "(3) _framing_line_problems now judges every line of the four files, a fenced block's lines included -- the frame's F-g allows a ${CLAUDE_} variable only in a text line and these files hold no text block, so no line is excused; the check names the variable, a Markdown link and a skills/ path wherever they stand. s8 gained the in-fence case (`sh ${CLAUDE_PLUGIN_ROOT}/bin/vsdd obs status --json` on a line of observe's sh block), which the old fence exemption let pass. (4) _front_rows now also parses with the plugin's own reader: vsdd.frontmatter.split is called and a FrontmatterError is named as 'the frontmatter block does not parse: ...'. s8 asserts that message in the shape case (dropping the old 'keys' alternative, which passed on the extra key alone) and gained the reviewer's measured case, research's argument-hint with an unterminated quote, which this file's own splitter accepts and vsdd.frontmatter refuses -- undetected here before the fix.",
+  "where": "next/tests/lint/test_skills_tools_files.py::_framing_line_problems, ::_front_rows, ::test_frame; the breaks at ::test_checks_are_loud (scratch trees 'f-g-fence', 'frontmatter', 'frontmatter-quote')"
+ },
+ {
+  "id": "WR-skills-tools-9",
+  "outcome": "fixed",
+  "what_was_done": "no_person_only_no_workflow_problems (s6) has no matcher of its own any more: each block line is parsed with vsdd.hooks.shell.parse and judged with the gate's public reader -- gate_guard.tool_call on the segment, then gate_guard.longest_entry over gate_guard.HUMAN_ONLY -- so an entry's flag anywhere in the call matches exactly as the gate matches it. s8 gained the case `vsdd obs up --json --adopt` in observe's block, which the old equal-or-prefix matcher let pass and the built s6 failed on. Plan 7's s6 row still names the PERSON_ONLY_FORMS half the c2 rewrite removed; rewrite/plans/ is outside this unit's writable paths, so the orchestrating session amends that row to the HUMAN_ONLY-through-the-gate-reader form.",
+  "where": "next/tests/lint/test_skills_tools_files.py::no_person_only_no_workflow_problems, ::test_no_person_only_no_workflow; the break at ::test_checks_are_loud (scratch tree 'person-flag')"
+ },
+ {
+  "id": "WR-skills-tools-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Corpus entry skills-tools-16 is back to the plan's `vsdd retire '.factory/research/2026-11-01-old-report.md'` -- the report path M1 leads to, a state path read-walls judges as such, not `vsdd retire '{root}'`, which retires the project root itself. The lint's _m1_command fills M1's `<path>` with the report path, held once as the module constant M1_REPORT, and corpus_tie_problems keeps it as the one retire entry, so the derivation cannot drift from the corpus again. test_hooks/test_ordinary_commands.py runs the entry through the whole registry unblocked, and the hand-run of W2 (c3) is untouched. s8 gained the retire case: M1 reworded to `vsdd remove '<path>'` in a scratch tree is named by corpus_tie_problems. The stated breaks hold: the {root} form, a wrong-path form and `vsdd remove` in M1 each fail test_corpus_tie.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml entry skills-tools-16; next/tests/lint/test_skills_tools_files.py::M1_REPORT, ::_m1_command, ::corpus_tie_problems, ::test_corpus_tie; the break at ::test_checks_are_loud (scratch tree 'retire'); the registry run at next/tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked"
+ },
+ {
+  "id": "WR-skills-tools-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "test_export_lines (c2) measures W6 and step 4's 'then the first command again' again: the not-set-up refusal is provoked on the --css line, the set-up command (corpus entry 17) runs, and then the same refused command runs again, expected exit 0 with rendered true and the default target on disk -- not, as after the c2 rewrite, a different command (the css line after a refusal on the plain line). The plain line keeps its role against the existing target, exit 2 with the bytes unchanged. The break holds: with the rerun of the refused command dropped or pointed at another command, the 0-and-rendered assertion on the same line fails.",
+  "where": "next/tests/unit/test_skills_tools_commands.py::test_export_lines"
+ }
+]
