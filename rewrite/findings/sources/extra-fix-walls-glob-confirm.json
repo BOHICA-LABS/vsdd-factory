@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-walls-glob-C1-1",
+    "origin": "fix-walls-glob, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_grep_glob_form, _state_relative)",
+    "problem": "Regression caused by the fix. _grep_glob_form returns None whenever _state_relative is None, that is whenever the state directory is not at or below the payload cwd, so no glob of the call is judged; but a glob without '/' matches the name .factory at any depth whatever the anchor (ripgrep reads it as **/<glob>), and '**/*' reaches an absolute candidate the cwd prefix does not strip. Measured with rg 15.2.0 and .factory/ in .git/info/exclude, main and implementer alike: cwd <root>/src with {path: '..', glob: '*'}, {path: '..', glob: '*.*'}, {path: <root>, glob: '*'}, {path: <root>, glob: '*.*'}, {path: <root>, glob: '**/*'}; cwd <root>/.worktrees/S-1.01 (a story worktree, the implementer's ordinary cwd) with {path: <root>, glob: '*.*'} and {path: '../..', glob: '*'}. Every call exits 0 at the mark 7f291f10 and rg prints .factory/holdout/HS-001.md:1; the base e4cd8d6b refuses each one ancestor_search. The spec's sentence 'a glob without / matches its name at any depth' no longer holds of the code. No row of 1.4 names a Grep from below the project root up to it, so it is off the path of ordinary use by the checklist's terms; it is major as a regression of the refusal of the plain globs that the last round's confirmation measured.",
+    "proposed_resolution": "In read_walls._grep_glob_form, judge the glob whatever the anchor: a glob without '/' against the state directory's name; a glob holding '/' against every spelling ripgrep can match - the parts relative to the cwd when the state directory is at or below it, else its absolute parts (an unstripped candidate, which '**/...' reaches) and the typed path's spelling joined with the parts below E (such as ('..', '.factory')) - any match refusing; with no cwd, refuse when the glob matches the name. T12 rows: main's and the implementer's Grep from <root>/src with {path: '..', glob: '*'} and {path: <root>, glob: '*.*'}, and the implementer's from its story worktree with {path: <root>, glob: '*.*'}, refused with 'a Grep glob overrides the exclusion'; '*.rs' from the same placements passes. Break: the 'relative is None: return None' exit as at the mark. The same placements join test_grep_glob_differential_against_rg. rules/read-walls.md says what a glob holding '/' is matched against when the state directory is not below the working directory.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-glob-C1-2",
+    "origin": "fix-walls-glob, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root, glob_stem_path)",
+    "problem": "Caused by the fix. search_root no longer joins a Grep glob's literal prefix into E, and glob_stem_path's stem is judged only by the class loop, so the product-ancestry branch of D5 runs at E = path or cwd even when an anchored glob confines what ripgrep reads to the stem. The holdout-evaluator's Grep from the project root (cwd the root, no path) with glob 'docs/**/*.md' or '.factory/holdout/*.md', and the scenario-reviewer's with '.factory/holdout/**' or '.factory/holdout/*.md', exit 0 at the base e4cd8d6b and 10 at the mark 7f291f10 ('<root> is above a denied class: the search reaches a product class the row denies'); rg -g 'docs/**/*.md' from the root reads only docs/, a class the evaluator may read. The remedy works (path 'docs' or '.factory/holdout' passes), and no row of 1.4 or shipped agent file leads to the call (neither agent's file is built yet), so minor.",
+    "proposed_resolution": "In read_walls._search_judged, for a Grep whose glob is one string that holds '/' and does not begin with '!', whose E is the cwd or below it, and whose stem (reads.glob_stem_path) is at or below E, run the product-ancestry branch and the measure of E above a denied class at the stem, since every file ripgrep reads lies under it; otherwise keep E (fail closed). T12 rows: the holdout-evaluator's Grep {glob: 'docs/**/*.md'} from the root passes; {glob: '*.md'} and {glob: '!docs/**'} from the root are refused. Break: the stem not used for the product branch.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

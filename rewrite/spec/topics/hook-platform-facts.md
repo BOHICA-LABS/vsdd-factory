@@ -37,5 +37,25 @@ instruction is a bonus.
 | Tool calls inside a workflow step carry the main session's `session_id` | Proven ([[topic:platform-proven]], item 28) | n/a. If a later release changes it: the lock is kept alive by calls that name the run or touch its worktrees ([[topic:run-lock]]). |
 | The permit is honoured for the `Workflow` tool | Proven in the default mode ([[topic:platform-proven]], item 30) | n/a. If a later release changes it: one static allow rule for this plugin's workflows. |
 | The payload `cwd` of a worktree-isolated agent is its worktree | Proven by the spike | n/a |
-| `Grep` skips a directory listed in `.git/info/exclude` | Probe of 2026-11-23; measured again with ripgrep 15.2.0: no `glob` skips the directory, a `glob` matching its name (`*.*`, `**/*`) overrides the skip, one that cannot (`*.md`, `**/*.md`) does not | n/a. If a later release changes it, ancestor searches are blocked for walled callers ([[rule:read-walls]]). |
+| `Grep` skips a directory in `.git/info/exclude` | Probed 2026-11-23: a call without a `glob` skips it. Remeasured 2026-11-29: a `glob` reaching the directory's name overrides the skip, one holding `/` anchors where rg runs or at the path given, one reading only deeper files leaves it closed | n/a. If a release changes it, ancestor searches are blocked for walled callers ([[rule:read-walls]]). |
 | `isolation: worktree` in an agent file | Probed 2026-11-23: honoured for a dispatch with the Agent tool, ignored for a workflow step | Every workflow step that needs isolation passes it itself, which the spike wrapper does. |
+
+The 2026-11-29 remeasurement ran on the command line, to which the `Grep` tool's `glob` field maps,
+in a project whose `.git/info/exclude` holds `.factory/`: a `glob` reaching the directory's name
+(`*.*`, `*[a-z]`, `*[!A-Z]`) overrides the skip; a `glob` holding `/` anchors where rg is run or at
+the path it is given (`<name>/**` beside a `path` naming the project reads in; the same
+glob beside an absolute `path` typed from below the project reads nothing, and so does `*/*` there,
+while a bare `*` reads in); a `glob` reading only deeper files (`**/*.md`, `docs/**/*.md`) leaves
+the excluded directory closed at every placement. Beside it stands a code reading of the installed
+`Grep` tool, Claude Code 2.1.332 — a reading of its code and not a run of it — which settles what
+the command line cannot: the tool splits the `glob` field at runs of its ECMAScript `/\s+/` (a
+piece holding both `{` and `}` kept whole, every other piece at `,`) and passes each piece as its
+own `--glob`;
+it adds `--hidden`; it starts rg inside the canonical search directory with target `.`, and only
+when rg is found by name on PATH does it run rg from the session's directory with the absolute path,
+spelled as the payload computes it, the lexical form — a target through a symlink is walked as it
+is spelled (measured: `rg -g '**/link/**' <link>` prints the holdout line). The rule reads the
+field with the same split and judges every piece and every brace expansion of it, reading an
+absolute spelling only where that spawn can show rg an unstripped absolute path — the search root
+climbed out of the working directory, or a lexical form different from the physical one
+([[rule:read-walls]]); the differential of [[rule:read-walls]] runs rg both ways this reading gives.

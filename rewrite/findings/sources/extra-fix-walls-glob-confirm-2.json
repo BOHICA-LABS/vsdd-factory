@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-walls-glob-C2-1",
+    "origin": "fix-walls-glob, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem, _search_judged); rewrite/spec/rules/read-walls.md (the sentence on a Grep whose glob holds '/')",
+    "problem": "Caused by the fix of fix-walls-glob-C1-2. _confined_to_stem allows any E at or below the working directory, but the stem it judges is the glob's prefix joined to path (reads.glob_stem_path). Under the rule's own model, ripgrep anchors a glob that holds '/' at the working directory; that is also how the Grep tool spawns rg when rg is found only by name on PATH. When E is strictly below the cwd, the files rg reads therefore lie under cwd/<prefix>, not under the doubled spelling E/<prefix>, and the product-ancestry branch is judged at a path rg never reads. Measured: the holdout-evaluator and the scenario-reviewer, cwd the project's parent, with {path: 'factory-project', glob: 'factory-project/src/**'} and {glob: 'factory-project/src/*.rs'}, exit 0 at the mark 3515de87 and exit 10 ancestor_search at mark-1 7f291f10. 'rg -g factory-project/src/** factory-project' from the parent prints factory-project/src/lib.rs:1. Under the tool's ordinary spawn (rg inside E) the same call reads nothing. The guards of the confinement also reach no test; each break was run in a clone of the mark. With the '/' test dropped, T12 still passes, and the evaluator's {glob: 'lib.rs'} from the root then exits 0 while rg prints src/lib.rs:1; at the mark it exits 10. Dropping the E-below-cwd test, the stem-below-E test or the no-cwd test also leaves T12 passing.",
+    "proposed_resolution": "In _confined_to_stem, confine only when realpath(E) equals realpath(cwd). There the working-directory anchor and the search-root anchor coincide, so the stem joined to E is the stem at every anchor. The field must also be one piece after the tool's split (fix-walls-read-r2-C1-2), hold '/', not be negated, and have its stem at or below E. Otherwise keep E. T12 rows: the evaluator and the scenario-reviewer from the parent with {path: 'factory-project', glob: 'factory-project/src/**'} are refused with 'the search reaches a product class the row denies'; the evaluator's {glob: 'lib.rs'} from the root is refused; its {glob: 'docs/**/*.md'} and {path: 'docs', glob: 'docs/**/*.md'} from the root pass. Breaks: E strictly below the cwd admitted, as at the mark; the '/' test dropped; the stem-below-E test dropped. Each must fail T12. Restate the rules/read-walls.md sentence 'whose E is the working directory or below it' to match.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-glob-C2-2",
+    "origin": "fix-walls-glob, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-platform-facts.md (the facts table, lines 40 to 52)",
+    "problem": "Caused by the fix. The new paragraph 'The 2026-11-29 remeasurement ran on the command line...' was inserted between two rows of the facts table. The row '| `isolation: worktree` in an agent file | ...' (line 52) now follows a paragraph, so it is cut off from the table and no longer renders as one of its rows. The Grep row's status 'Probed 2026-11-23: no `glob` skips it' also reads as 'no glob skips the directory', the opposite of what was probed (a call without a glob skips it). spec_lint reports neither.",
+    "proposed_resolution": "Move the paragraph below the table, so that the `isolation: worktree` row rejoins it. Word the Grep row's status 'Probed 2026-11-23: a call without a `glob` skips it'. When fix-walls-read-r2-C1-2 part 4 is settled, the paragraph is rewritten anyway, with the reading of the tool's code beside the command-line measurement.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

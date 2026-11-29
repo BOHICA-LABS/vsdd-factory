@@ -39,6 +39,8 @@ __all__ = [
     "read_targets",
     "recursive_roots",
     "file_address",
+    "glob_stem_path",
+    "split_glob_field",
     "search_root",
     "denied",
     "contains",
@@ -321,22 +323,107 @@ def file_address(text: str) -> str | None:
 # --- the search root of Grep and Glob (D5) ----------------------------------------
 
 
+def _search_base(tool_input: dict, cwd: str) -> str:
+    """The base of a search: ``path`` as typed when given, else ``cwd`` —
+    a relative ``path`` joined to ``cwd`` (the one reading for
+    :func:`search_root` and :func:`glob_stem_path`)."""
+    base = tool_input.get("path") if isinstance(tool_input, dict) else None
+    base = base if isinstance(base, str) and base else (cwd or "")
+    if base and not os.path.isabs(base):
+        base = os.path.join(cwd or "", base)
+    return base
+
+
+#: The split of a ``Grep`` ``glob`` field the way the Grep tool itself splits
+#: it (a code reading of the installed tool, recorded in
+#: [[topic:hook-platform-facts]]): at runs of whitespace, then — a piece
+#: holding both ``{`` and ``}`` kept whole — every other piece at ``,`,
+#: empty pieces dropped, each piece its own ``--glob``. One reader for every
+#: user of the field (finding fix-walls-read-r2-C1-2). The whitespace is
+#: the ECMAScript WhiteSpace and LineTerminator set of the tool's
+#: ``/\s+/``, written out: Python's ``\s`` is another set — U+FEFF is
+#: ECMAScript whitespace and no Python one, and Python adds U+001C to
+#: U+001F and U+0085, which ECMAScript's does not hold (finding
+#: fix-walls-glob-r2-C1-2).
+_WHITESPACE_RUN = re.compile(
+    "[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a"
+    "\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+"
+)
+
+
+def split_glob_field(field: str) -> list[str]:
+    """The ``--glob`` patterns one ``Grep`` ``glob`` field becomes: split at
+    runs of whitespace; a piece holding both ``{`` and ``}`` kept whole;
+    every other piece split at ``,``; empty pieces dropped (finding
+    fix-walls-read-r2-C1-2)."""
+    pieces: list[str] = []
+    for chunk in _WHITESPACE_RUN.split(field):
+        if not chunk:
+            continue
+        alternatives = [chunk] if ("{" in chunk and "}" in chunk) else chunk.split(",")
+        pieces.extend(piece for piece in alternatives if piece)
+    return pieces
+
+
+def glob_stem_path(tool: str, tool_input: dict, cwd: str) -> tuple[str, str]:
+    """The literal stem of a ``Grep`` ``glob`` — its components before the
+    first wildcard, brace or backslash component — joined to ``path`` or
+    ``cwd`` as typed, its lexical and physical form. The path the glob's
+    prefix spells, which the rule judges beside the search root, one
+    reading among the anchors ripgrep may be started in or given (finding
+    fix-walls-read-r2-C1-2). ``("", "")`` for a ``Glob`` (the
+    pattern's prefix is the search root's own) and when the glob has no
+    literal components. A field the tool splits into more than one piece has
+    no one stem: each piece is its own ``--glob``, judged by the rule's Grep
+    branch, and no piece confines the search (finding
+    fix-walls-read-r2-C1-2), so the stem is read from a one-piece field
+    alone."""
+    if tool != "Grep":
+        return "", ""
+    pattern = tool_input.get("glob") if isinstance(tool_input, dict) else None
+    if isinstance(pattern, str):
+        pieces = split_glob_field(pattern)
+        pattern = pieces[0] if len(pieces) == 1 else ""
+    else:
+        pattern = ""
+    base = _search_base(tool_input, cwd)
+    components = [part for part in pattern.split("/") if part]
+    split = len(components)
+    for index, part in enumerate(components):
+        if any(mark in part for mark in _SEARCH_SPLIT_MARKS):
+            split = index
+            break
+    prefix = components[:split]
+    if not prefix:
+        return "", ""
+    typed = os.path.join(base, *prefix)
+    return os.path.abspath(typed), os.path.realpath(typed)
+
+
 def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     """The two forms of the search root E and the unjoined rest of the
     pattern (D5). The pattern is split at its first component that holds a
     wildcard character (``*``, ``?``, ``[`` or ``{``) or a backslash escape
-    (finding WR-walls-read-C1-3); the literal prefix is joined to the
-    ``path`` (or ``cwd``) as typed — its ``.`` and ``..`` components kept,
-    nothing normalised — and an absolute ``Glob`` pattern is judged at
-    itself, its prefix joined under the root it starts with, since a join
-    that keeps the text as typed names the same absolute path whichever
-    base it starts from (finding fix-walls-read-C2-2; a leading ``~`` is no
-    mark: it joins as the literal name it spells, for only the shell reader
-    expands a home). A ``Grep`` ``glob`` is no search root but the
-    gitignore-style filter of the files below ``path`` or ``cwd`` —
+    (finding WR-walls-read-C1-3); for a ``Glob`` the literal prefix is
+    joined to the ``path`` (or ``cwd``) as typed — its ``.`` and ``..``
+    components kept, nothing normalised — and an absolute ``Glob`` pattern
+    is judged at itself, its prefix joined under the root it starts with,
+    since a join that keeps the text as typed names the same absolute path
+    whichever base it starts from (finding fix-walls-read-C2-2; a leading
+    ``~`` is no mark: it joins as the literal name it spells, for only the
+    shell reader expands a home). A ``Grep`` ``glob`` is no search root but
+    the gitignore-style filter of the files below ``path`` or ``cwd`` —
     ripgrep's ``--glob`` — so an absolute glob keeps ``path`` or ``cwd``
-    for its base and its leading ``/`` is dropped (finding
-    fix-walls-read-r2-C1-1) — and the joined text is resolved whole by the
+    for its base, its leading ``/`` is dropped (finding
+    fix-walls-read-r2-C1-1), and its literal prefix joins nothing: the
+    anchor of a glob that holds ``/`` is every directory ripgrep may be
+    started in or given — the working directory and the search root, each
+    lexical and physical, and the rule reads a spelling at each
+    (finding fix-walls-glob-r2-C1-1) — so E for a ``Grep`` stays ``path``
+    or ``cwd`` and the
+    glob field is judged, split the way the tool splits it, by the rule's
+    Grep branch (finding
+    fix-walls-read-r2-C1-2) — and the joined text is resolved whole by the
     operating system (finding WR-walls-read-C1-3): the first form is
     ``os.path.abspath`` of that text, the lexical one, the second is
     ``os.path.realpath`` of it, the physical one, where a ``..`` after a
@@ -356,10 +443,7 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     field = "pattern" if tool == "Glob" else "glob"
     pattern = tool_input.get(field) if isinstance(tool_input, dict) else None
     pattern = pattern if isinstance(pattern, str) else ""
-    base = tool_input.get("path") if isinstance(tool_input, dict) else None
-    base = base if isinstance(base, str) and base else (cwd or "")
-    if base and not os.path.isabs(base):
-        base = os.path.join(cwd or "", base)
+    base = _search_base(tool_input, cwd)
     if tool == "Glob" and os.path.isabs(pattern):
         # an absolute Glob pattern's literal prefix replaces path or cwd:
         # joined as typed, an absolute prefix names itself whichever base
@@ -390,7 +474,18 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     else:
         prefix = components[:split]
         rest = "/".join(components[split:])
-    typed = os.path.join(base, *prefix) if prefix else base
+    if tool == "Grep":
+        # a Grep glob's literal prefix joins no search root (finding
+        # fix-walls-read-r2-C1-2): the root ripgrep searches is path or
+        # cwd, and its anchor is every directory it may be started in or
+        # given — working directory and search root alike — so joining the
+        # prefix would move the judged root
+        # below a directory the glob's own text names — the glob field is
+        # judged, split the way the tool splits it, by the rule's Grep
+        # branch instead
+        typed = base
+    else:
+        typed = os.path.join(base, *prefix) if prefix else base
     lexical = os.path.abspath(typed) if typed else ""
     physical = os.path.realpath(typed) if typed else ""
     return lexical, physical, rest

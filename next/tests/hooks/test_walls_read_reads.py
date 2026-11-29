@@ -2,11 +2,118 @@
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
+
+import pytest
+
 from vsdd.hooks import reads
 from vsdd.hooks.policy import tables
 from vsdd.hooks.shell import parse
 
 _CLASSES = tables().classes
+
+
+def _ecmascript_whitespace(cp: int) -> bool:
+    r"""The ECMAScript WhiteSpace and LineTerminator set (ECMA-262), the
+    ``\s`` of the Grep tool's split expression."""
+    return cp in (
+        0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x0020, 0x00A0, 0x1680,
+        0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF,
+    ) or 0x2000 <= cp <= 0x200A
+
+
+#: The node program of the tool's split (a code reading of the installed
+#: Grep tool, [[topic:hook-platform-facts]]): runs of ``/\s+/``, a piece
+#: holding both ``{`` and ``}`` kept whole, every other piece at ``,`,
+#: empty pieces dropped. It reads a JSON array of fields and answers a JSON
+#: array of splits.
+_NODE_TOOL_SPLIT = """
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const split = (field) => {
+  const pieces = [];
+  for (const chunk of field.split(/\\s+/)) {
+    if (!chunk) continue;
+    const alts = (chunk.includes('{') && chunk.includes('}'))
+      ? [chunk]
+      : chunk.split(',');
+    for (const piece of alts) if (piece) pieces.push(piece);
+  }
+  return pieces;
+};
+process.stdout.write(JSON.stringify(input.map(split)));
+"""
+
+
+def node_glob_field_splits(fields):
+    """The splits of ``fields`` by the tool's own expression, run by node
+    in one call (finding fix-walls-glob-r2-C1-2): the independent reading
+    the differential of the split is measured against, so a defect of the
+    production :func:`reads.split_glob_field` cannot hide from it. Callers
+    skip loudly where node is not on PATH."""
+    out = subprocess.run(
+        ["node", "-e", _NODE_TOOL_SPLIT],
+        input=json.dumps(fields),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=True,
+    )
+    return json.loads(out.stdout)
+
+
+def node_glob_field_split(field: str) -> list[str]:
+    """The split of one field by the tool's own expression."""
+    return node_glob_field_splits([field])[0]
+
+
+def test_split_glob_field_matches_the_tools_expression():
+    """The split is the tool's own, a differential against the tool's
+    expression run by node (finding fix-walls-glob-r2-C1-2): every code
+    point of Python's and of ECMAScript's whitespace sets, placed between
+    '*.rs' and '*', and comma and brace combinations, split the same way on
+    both sides. Skips loudly where node is not on PATH."""
+    if shutil.which("node") is None:
+        pytest.skip(
+            "node is not on PATH: the differential against the tool's "
+            "/\\s+/ expression cannot run, and the rule's hand-held rows "
+            "in test_walls_read_rule.py hold the split without it"
+        )
+    code_points = sorted(
+        {
+            chr(cp)
+            for cp in range(0x11000)
+            if chr(cp).isspace() or _ecmascript_whitespace(cp)
+        }
+    )
+    assert "﻿" == chr(0xFEFF) and chr(0xFEFF) in "".join(code_points)
+    fields = ["*.rs" + space + "*" for space in code_points]
+    fields += [
+        "",
+        " ",
+        "*.rs",
+        "*.rs,*.md *",
+        "*,*",
+        "{*.rs,*}",
+        "{*.rs,*},*",
+        "*.rs{,}*",
+        "{,},x",
+        "{a,b",
+        "{a,b {c,d}",
+        " a ,  b ",
+        "*,",
+        "*.rs\t,* *.md",
+        "﻿*.rs",
+        "*.rs﻿",
+        "*﻿,﻿*",
+        "x﻿*",
+        "{*.rs﻿,*.md}",
+    ]
+    theirs = node_glob_field_splits(fields)
+    assert len(theirs) == len(fields)
+    for field, pieces in zip(fields, theirs):
+        assert reads.split_glob_field(field) == pieces, (field, pieces)
 
 
 # --- T4: the nesting ---------------------------------------------------------------
@@ -386,11 +493,14 @@ def test_search_root():
     )
     # a Grep glob is a gitignore-style filter over the files below path or
     # cwd, not a search root: an absolute glob keeps path or cwd for its
-    # base and its leading '/' is dropped (finding fix-walls-read-r2-C1-1;
-    # break: the absolute branch taken for Grep)
+    # base, its leading '/' is dropped (finding fix-walls-read-r2-C1-1), and
+    # its literal prefix joins nothing — where ripgrep anchors a glob that
+    # holds '/' is its working directory, so the judged root stays path or
+    # cwd and the prefix stays out of E (finding fix-walls-read-r2-C1-2;
+    # break: the absolute branch taken for Grep, the prefix joined)
     assert reads.search_root("Grep", {"glob": "/proj/src/**/*.rs"}, "/elsewhere") == (
-        "/elsewhere/proj/src",
-        "/elsewhere/proj/src",
+        "/elsewhere",
+        "/elsewhere",
         "**/*.rs",
     )
     assert reads.search_root(
@@ -414,3 +524,22 @@ def test_search_root():
         "/proj/~/x",
         "*.md",
     )
+
+
+def test_split_glob_field():
+    """The stem of a ``Grep`` ``glob`` field comes from a one-piece field
+    alone; a multi-piece field has no one stem and is never confined. The
+    split itself is held by the differential against the tool's expression,
+    ``test_split_glob_field_matches_the_tools_expression`` (finding
+    fix-walls-glob-r2-C1-2)."""
+    # the stem comes from a one-piece field alone; a multi-piece field has
+    # no one stem and is never confined
+    assert reads.glob_stem_path("Grep", {"glob": "docs/**/*.md"}, "/proj") == (
+        "/proj/docs",
+        "/proj/docs",
+    )
+    assert reads.glob_stem_path("Grep", {"glob": "*.rs,docs/**/*.md"}, "/proj") == (
+        "",
+        "",
+    )
+    assert reads.glob_stem_path("Grep", {"glob": "src , docs"}, "/proj") == ("", "")

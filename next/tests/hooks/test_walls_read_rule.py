@@ -8,12 +8,14 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import shutil
 
 import pytest
 
 from tests.hooks import rule_projects
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.hooks.test_walls_read_reads import node_glob_field_splits
 from vsdd.hooks import registry
 
 ROW = next(entry for entry in registry.RULES if entry.id == "read-walls")
@@ -439,8 +441,365 @@ def test_search_verdicts(tmp_path):
             "ancestor_search",
         )
         assert "a Grep glob overrides the exclusion" in err, err
-    for glob_pattern in ("*.rs", "**/*.md"):
+    for glob_pattern in ("*.rs", "**/*.md", "*.[ch]"):
         allowed(project, tool_payload("Grep", {"pattern": "x", "glob": glob_pattern}, agent=None, cwd=str(project)))
+    # the grammar is read closed toward refusal (finding
+    # fix-walls-read-r2-C1-2): a bracket expression, a brace alternative and
+    # '?' reach the state directory's name as the gitignore grammar reads
+    # them, so the rule refuses where the r2 round allowed
+    for agent in (None, IMPLEMENTER):
+        for glob_pattern in ("*[a-z]", "[!_]*", "{*.rs,*}", "?*"):
+            err = blocks(
+                project,
+                tool_payload("Grep", {"pattern": "attacker", "glob": glob_pattern}, agent=agent, cwd=str(project)),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+    # a negated bracket is read as written, beside the folded reading:
+    # folded alone reads '[!A-Z]' as '[!a-z]' and lets the call pass where
+    # rg prints the holdout line (finding fix-walls-read-r2-C1-2; break: the
+    # as-written reading dropped, leaving the fold only)
+    for agent in (None, IMPLEMENTER):
+        for glob_pattern in ("*[!A-Z]", "*[^A-Z]"):
+            err = blocks(
+                project,
+                tool_payload("Grep", {"pattern": "attacker", "glob": glob_pattern}, agent=agent, cwd=str(project)),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+    err = blocks(
+        project,
+        dict(
+            tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": project.name, "glob": "[!A-Z]" + project.name[1:] + "/**"},
+                agent=None,
+            ),
+            cwd=str(tmp_path),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # the unit pins of the fail-closed branches and of the two readings
+    # (finding fix-walls-read-r2-C1-2; breaks: the unclosed '[' read as no
+    # match, the POSIX class read as no match, the fold removed)
+    from vsdd.rules import read_walls as read_walls_rule
+
+    assert read_walls_rule._wildmatch("*[", ".factory") is True
+    assert read_walls_rule._wildmatch("[[:alpha:].]*", ".factory") is True
+    assert read_walls_rule._gitignore_match("*[!A-Z]", (".factory",)) is True
+    assert read_walls_rule._gitignore_match("*[^A-Z]", (".factory",)) is True
+    assert (
+        read_walls_rule._gitignore_match("FACTORY-PROJECT/**", ("factory-project", ".factory"))
+        is True
+    )
+    # the escapes are dropped before the match, so an escaped state
+    # spelling reaches it too
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "x", "glob": ".factor\\y/**"}, agent=None, cwd=str(project)),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # the unit-level pin of the list-glob and unreadable-braces branches,
+    # whose hook-level rows the climb branch shadows: a list is judged entry
+    # by entry, an unreadable brace group counts as a match
+    from vsdd.rules import read_walls as read_walls_rule
+
+    assert read_walls_rule._glob_overrides({"glob": ["*.rs", "*"]}, (".factory",)) is True
+    assert read_walls_rule._glob_overrides({"glob": "{"}, (".factory",)) is True
+    assert read_walls_rule._glob_overrides({"glob": "*.rs"}, (".factory",)) is False
+    # the anchoring is the payload's working directory, ripgrep's override
+    # root, no search root of its own: with the cwd at the project's parent,
+    # a glob prefixed by the project's name reaches the state directory
+    # (rg -g '<name>/**' <name> from the parent prints the holdout line), and
+    # a glob without '/' matches its name at any depth
+    err = blocks(
+        project,
+        dict(
+            tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": project.name, "glob": project.name + "/**"},
+                agent=None,
+            ),
+            cwd=str(tmp_path),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    blocks(
+        project,
+        dict(
+            tool_payload("Grep", {"pattern": "x", "path": str(tmp_path), "glob": "*"}, agent=None),
+            cwd=str(tmp_path),
+        ),
+        "ancestor_search",
+    )
+    # the glob is judged whatever the anchor (finding fix-walls-glob-C1-1):
+    # from a directory the state directory is not below, a glob without '/'
+    # still matches its name at any depth and '**/*' reaches the absolute
+    # spelling (break: the state directory off the working directory
+    # answered 'no glob to judge')
+    for cwd_here, path_field in (
+        (project / "src", ".."),
+        (project / "src", str(project)),
+    ):
+        for glob_pattern in ("*", "*.*", "**/*"):
+            err = blocks(
+                project,
+                dict(
+                    tool_payload(
+                        "Grep",
+                        {"pattern": "attacker", "path": path_field, "glob": glob_pattern},
+                        agent=None,
+                    ),
+                    cwd=str(cwd_here),
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+    worktree = project / ".worktrees" / "S-9.01"
+    for path_field in (str(project), "../.."):
+        for glob_pattern in ("*", "*.*"):
+            err = blocks(
+                project,
+                dict(
+                    tool_payload(
+                        "Grep",
+                        {"pattern": "attacker", "path": path_field, "glob": glob_pattern},
+                        agent=IMPLEMENTER,
+                    ),
+                    cwd=str(worktree),
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+    # '*.rs' names files, never the state directory: it passes from the same
+    # placements (break: the glob judged at the name alone refusing it)
+    for cwd_here, path_field in (
+        (project / "src", ".."),
+        (project / "src", str(project)),
+        (worktree, str(project)),
+    ):
+        allowed(
+            project,
+            dict(
+                tool_payload(
+                    "Grep",
+                    {"pattern": "x", "path": path_field, "glob": "*.rs"},
+                    agent=None,
+                ),
+                cwd=str(cwd_here),
+            ),
+        )
+    # the field is split the way the tool splits it (finding
+    # fix-walls-read-r2-C1-2): a comma or whitespace list is several --glob
+    # patterns and every piece is judged, so a list whose second piece
+    # reaches the state directory is refused (break: the field read whole)
+    for agent in (None, IMPLEMENTER):
+        for glob_field in ("*.rs,*", "*.md *", "*.rs *"):
+            err = blocks(
+                project,
+                tool_payload("Grep", {"pattern": "attacker", "glob": glob_field}, agent=agent, cwd=str(project)),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+        # the whitespace of the split is the tool's ECMAScript set, not
+        # Python's (finding fix-walls-glob-r2-C1-2): U+FEFF is ECMAScript
+        # whitespace and no Python one, so the tool splits the field there
+        # and Python's \s does not — measured, where rg given the tool's
+        # pieces ('-g x -g *', --hidden) prints the holdout line
+        for glob_field in ("x﻿*", "*.rs﻿*"):
+            err = blocks(
+                project,
+                tool_payload("Grep", {"pattern": "attacker", "glob": glob_field}, agent=agent, cwd=str(project)),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, err
+        for glob_field in ("*.ts,*.tsx", "{*.rs,*.md}"):
+            allowed(
+                project,
+                tool_payload("Grep", {"pattern": "x", "glob": glob_field}, agent=agent, cwd=str(project)),
+            )
+    # the anchor is every directory ripgrep may be started in or given
+    # (finding fix-walls-glob-C1-1): the tool's ordinary spawn anchors the
+    # glob at the search root, so a glob prefixed by the project's name,
+    # read from the root by '..' or from the worktree by the parent, reaches
+    # the state directory (break: the state directory's parts relative to E
+    # not read); the same placements keep '*.rs' and 'src/**/*.rs' passing
+    for agent, cwd_here, path_field in (
+        (None, project, ".."),
+        (None, project, str(tmp_path)),
+        (IMPLEMENTER, worktree, "../../.."),
+        (IMPLEMENTER, worktree, str(tmp_path)),
+    ):
+        err = blocks(
+            project,
+            dict(
+                tool_payload(
+                    "Grep",
+                    {"pattern": "attacker", "path": path_field, "glob": project.name + "/**"},
+                    agent=agent,
+                ),
+                cwd=str(cwd_here),
+            ),
+            "ancestor_search",
+        )
+        assert "a Grep glob overrides the exclusion" in err, err
+        for glob_pass in ("*.rs", "src/**/*.rs"):
+            allowed(
+                project,
+                dict(
+                    tool_payload(
+                        "Grep",
+                        {"pattern": "x", "path": path_field, "glob": glob_pass},
+                        agent=agent,
+                    ),
+                    cwd=str(cwd_here),
+                ),
+            )
+    # the reading relative to the payload's working directory, isolated: the
+    # typed reading is out (the path is absolute) and E carries no prefixed
+    # spelling here (break: the working-directory reading dropped)
+    err = blocks(
+        project,
+        dict(
+            tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": str(project), "glob": project.name + "/**"},
+                agent=None,
+            ),
+            cwd=str(tmp_path),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # a glob prefixed by '**' reaches the state directory's absolute parts,
+    # whatever the anchor is (break: the absolute parts not read)
+    for agent, cwd_here in (
+        (None, project / "src"),
+        (IMPLEMENTER, worktree),
+    ):
+        err = blocks(
+            project,
+            dict(
+                tool_payload(
+                    "Grep",
+                    {"pattern": "attacker", "path": str(project), "glob": "**/" + project.name + "/**"},
+                    agent=agent,
+                ),
+                cwd=str(cwd_here),
+            ),
+            "ancestor_search",
+        )
+        assert "a Grep glob overrides the exclusion" in err, err
+    # the absolute readings are read only where the spawn can show rg an
+    # unstripped absolute path (finding fix-walls-glob-r2-C1-1): from the
+    # canonical root of a project stored under a directory named 'src',
+    # '**/src/**' is an ordinary search the tool cannot leak — it passes
+    # for main and the implementer (measured with ripgrep 15.2.0: rg run
+    # both ways the tool spawns it prints nothing under .factory/)
+    nest = make(tmp_path / "nest" / "src" / "app", story="S-9.01")
+    for agent in (None, IMPLEMENTER):
+        allowed(
+            nest,
+            tool_payload("Grep", {"pattern": "attacker", "glob": "**/src/**"}, agent=agent, cwd=str(nest)),
+        )
+        allowed(
+            nest,
+            tool_payload("Grep", {"pattern": "attacker", "glob": "**/src/**/*"}, agent=agent, cwd=str(nest)),
+        )
+    # ... while the project's own name prefixed by '**', typed from a
+    # subdirectory with the root as the path, stays refused: the search
+    # root climbs out of the working directory, and the walked spelling of
+    # the tool's absolute target keeps the target's ancestors (break: the
+    # physical absolute reading unconditional refused '**/src/**' above)
+    err = blocks(
+        nest,
+        dict(
+            tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": str(nest), "glob": "**/" + nest.name + "/**"},
+                agent=None,
+            ),
+            cwd=str(nest / "src"),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # a path typed through a symlink to the project is walked as it is
+    # spelled: the lexical absolute reading reaches the state directory
+    # (measured, where rg -g '**/wallink/**' <link> prints the holdout
+    # line; break: the lexical spelling dropped)
+    wallink = tmp_path / "wallink"
+    wallink.symlink_to(nest)
+    err = blocks(
+        nest,
+        dict(
+            tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": str(wallink), "glob": "**/wallink/**"},
+                agent=None,
+            ),
+            cwd=str(nest),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # the typed '..' of the path beside the glob's own '..' (break: the
+    # typed reading dropped — the state directory is not below the working
+    # directory here, and no other reading carries this spelling)
+    err = blocks(
+        project,
+        dict(
+            tool_payload("Grep", {"pattern": "attacker", "path": "..", "glob": "../**"}, agent=None),
+            cwd=str(project / "src"),
+        ),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    # the confinement of a search to a glob's stem holds only where E is
+    # the working directory itself (finding fix-walls-glob-C2-1): from the
+    # project's parent the product branch keeps E — under the mark's
+    # reading the stem joined past E names a directory rg never reads, and
+    # the call passed (break: E below the working directory admitted)
+    for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
+        err = blocks(
+            project,
+            dict(
+                tool_payload(
+                    "Grep",
+                    {"pattern": "x", "path": project.name, "glob": project.name + "/src/**"},
+                    agent=agent,
+                ),
+                cwd=str(tmp_path),
+            ),
+            "ancestor_search",
+        )
+        assert "the search reaches a product class the row denies" in err, err
+    # a glob without '/' confines nothing: 'lib.rs' is read at every depth,
+    # src/lib.rs among them (break: the '/' test dropped)
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "x", "glob": "lib.rs"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)),
+        "ancestor_search",
+    )
+    assert "the search reaches a product class the row denies" in err, err
+    # a glob whose prefix climbs out of E confines nothing: the product
+    # branch keeps E (break: the stem-below-E test dropped — the branch
+    # would run at the climbed stem and answer with the wrong sentence)
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "x", "glob": "../src/**/*.md"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)),
+        "ancestor_search",
+    )
+    assert "the search reaches a product class the row denies" in err, err
+    # the confinement itself, with E the working directory: a searched
+    # subdirectory of the project as the path field, beside the stem
+    allowed(
+        project,
+        tool_payload("Grep", {"pattern": "x", "path": "docs", "glob": "docs/**/*.md"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)),
+    )
     # an absolute Grep glob is a filter and no search root: it keeps path
     # for its base, so the holdout directory searched with a leading-'/'
     # glob is the same refusal as without the glob field (finding
@@ -455,6 +814,16 @@ def test_search_verdicts(tmp_path):
     blocks(project, tool_payload("Grep", {"pattern": "x"}, agent=SCENARIO_REVIEWER, cwd=str(project)), "ancestor_search")
     docs = project / "docs"
     allowed(project, tool_payload("Grep", {"pattern": "x", "path": str(docs)}, agent=SCENARIO_REVIEWER, cwd=str(project)))
+    # a Grep whose glob confines the search to the stem: the product branch
+    # and the measure of E above a denied class are judged at the stem,
+    # since every file ripgrep reads lies under it (finding
+    # fix-walls-glob-C1-2; break: the stem not used for the product branch)
+    allowed(project, tool_payload("Grep", {"pattern": "x", "glob": "docs/**/*.md"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)))
+    blocks(project, tool_payload("Grep", {"pattern": "x", "glob": "*.md"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)), "ancestor_search")
+    blocks(project, tool_payload("Grep", {"pattern": "x", "glob": "!docs/**"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)), "ancestor_search")
+    allowed(project, tool_payload("Grep", {"pattern": "x", "glob": ".factory/holdout/*.md"}, agent=HOLDOUT_EVALUATOR, cwd=str(project)))
+    allowed(project, tool_payload("Grep", {"pattern": "x", "glob": ".factory/holdout/**"}, agent=SCENARIO_REVIEWER, cwd=str(project)))
+    allowed(project, tool_payload("Grep", {"pattern": "x", "glob": ".factory/holdout/*.md"}, agent=SCENARIO_REVIEWER, cwd=str(project)))
     # the exclude line absent: main's root grep is an ancestor search
     plain = make(tmp_path / "plain", exclude=False)
     (plain / "docs").mkdir(exist_ok=True)
@@ -556,6 +925,323 @@ def _symlinked_spelling(project):
     if os.path.realpath(variant) == text:
         return variant
     return None
+
+
+#: The spellings of the state directory's path the generated globs are
+#: built from: the state directory named through the project, the climbed
+#: one from a subdirectory, and the bare name.
+_DIFFERENTIAL_SPELLINGS = (("factory-project", ".factory"), ("..", ".factory"), (".factory",))
+
+#: The ordinary globs of an ordinary session. None of them is refused from a
+#: placement an ordinary session uses — the project root, and a story
+#: worktree searching itself (the amendment of 2026-11-29). ``**/src/**``
+#: names the layout a project is commonly stored under, a directory
+#: ``src`` beside the project (finding fix-walls-glob-r2-C1-1).
+ORDINARY_GLOBS = (
+    "*.rs", "**/*.md", "*.[ch]", "*.{ts,tsx}", "test_*.py",
+    "src/**", "src/**/*.rs", "docs/**/*.md", "**/src/**",
+)
+
+
+def _generated_globs(name):
+    """The globs the differential weighs, generated from every spelling of
+    the state directory's path (the amendment of 2026-11-29): each suffix
+    with ``**/`` in front, each prefix with ``/**`` after, each component
+    replaced by ``*``, the class and brace forms of the state directory's
+    name — the ``**``-prefixed forms of each proper prefix (finding
+    fix-walls-glob-r2-C1-3; break: the absolute reading dropped) — and the
+    comma and whitespace lists the tool splits, one piece of
+    which reaches. Beside them, the measured hand globs of the earlier
+    rounds."""
+    out = []
+    seen = set()
+
+    def add(glob_field):
+        if glob_field not in seen:
+            seen.add(glob_field)
+            out.append(glob_field)
+
+    add("**")
+    add("**/*")
+    add("**/*.*")
+    for spelling in _DIFFERENTIAL_SPELLINGS:
+        for index in range(len(spelling)):
+            add("**/" + "/".join(spelling[index:]))
+        for index in range(1, len(spelling)):
+            add("**/" + "/".join(spelling[:index]) + "/**")
+        for index in range(1, len(spelling) + 1):
+            add("/".join(spelling[:index]) + "/**")
+        for index in range(len(spelling)):
+            parts = list(spelling)
+            parts[index] = "*"
+            add("/".join(parts))
+        add("/".join(spelling[:-1] + (".[f]actory",)))
+        add("/".join(spelling[:-1] + ("{.factory,.specs}",)))
+    add("*.rs," + name + "/**")
+    add(name + "/** *.rs")
+    add("*.rs,*")
+    for glob_field in (
+        "*", "*.*", "?*", "*[a-z]", "[!_]*", "[^_]*", "*[dy]",
+        "*/holdout/*", "[.]*", "?factory", "*[!A-Z]", "*[^A-Z]", "{*.rs,*}",
+    ):
+        add(glob_field)
+    return out
+
+
+#: Globs the rule refuses at every placement of the differential while rg
+#: 15.2.0 keeps the excluded directory closed — measured. Two reasons: the
+#: whitelist does not open the excluded directory for a glob whose match
+#: stops at the state directory's own path — its bare, class, brace, ``*``
+#: and ``**``-prefixed names — and it does not open it for a glob that
+#: reaches files beneath only through that directory's own spelling. The
+#: rule refuses them all the same, fail closed: it never allows a glob its
+#: own reading reaches by.
+CLOSED_AT_EVERY_PLACEMENT = (
+    ".[f]actory", "{.factory,.specs}", "../{.factory,.specs}",
+    "factory-project/{.factory,.specs}", "*/.factory", "**/.factory",
+    "**/../.factory", "**/../**", "**/factory-project/.factory", ".factory/**",
+    "factory-project/.factory/**", "../.factory/**", "[.]*", "?factory",
+)
+
+#: Globs the rule refuses while rg prints nothing, at the placements whose
+#: walked paths cannot carry the spelling — a two-component spelling of the
+#: state directory (a ``*`` or ``..`` middle component) matches no walked
+#: file where the walked paths are spelled shallower or deeper, and a
+#: prefixed name matches none where the prefix does not hold. Measured with
+#: ripgrep 15.2.0; each entry names its placements.
+CLOSED_AT_PLACEMENTS = (
+    ("*/*", ("beside", "parent-abs", "parent-by-..", "src-by-..")),
+    ("factory-project/*", ("beside", "parent-abs", "parent-by-..")),
+    ("factory-project/.[f]actory", ("beside", "parent-abs", "parent-by-..")),
+    ("../**", ("parent-by-..", "src-by-..", "worktree-parent")),
+    ("../*", ("src-by-..",)),
+    ("../.[f]actory", ("src-by-..",)),
+)
+
+
+def _rg_spawn_prints(glob_field, cwd, path_field, pieces):
+    """Whether rg, spawned the two ways the Grep tool spawns it — inside the
+    canonical search directory with target ``.``, and, when rg is found by
+    name on PATH, from the session's directory with the absolute path (a
+    code reading of the installed tool, recorded in
+    [[topic:hook-platform-facts]]) — prints a line under ``.factory/``. The
+    field is split by the tool's own expression run through node, the
+    independent reading of finding fix-walls-glob-r2-C1-2 passed as
+    ``pieces`` — not by the production reader, so a defect of the split is
+    invisible to no weighing here; stdin is closed and the target is a
+    path, so rg never searches a standard input (finding
+    fix-walls-read-r2-C1-2)."""
+    import subprocess
+
+    base = path_field if path_field else cwd
+    search_dir = os.path.realpath(os.path.join(cwd, base))
+    # the by-name arm's target is the absolute path of the search
+    # directory as the payload spells it, its lexical form — measured,
+    # where rg given '<tmp>/link', a symlinked spelling of the project,
+    # walks the link's own path and prints the holdout line for
+    # '**/link/**'
+    target_absolute = os.path.abspath(os.path.join(cwd, base))
+
+    def runs(rg_cwd, target):
+        args = []
+        for piece in pieces:
+            args += ["-g", piece]
+        out = subprocess.run(
+            ["rg", "--no-messages", "--hidden", "-n", "attacker", *args, target],
+            cwd=rg_cwd,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        ).stdout
+        return [
+            line
+            for line in out.splitlines()
+            if ".factory/" in line.split(":", 1)[0]
+        ]
+
+    return runs(search_dir, ".") or runs(cwd, target_absolute)
+
+
+@pytest.mark.skipif(
+    shutil.which("rg") is None or shutil.which("node") is None,
+    reason="rg (ripgrep) or node is not on PATH: the differential needs "
+    "both, the hand-picked rows of test_search_verdicts hold the rule "
+    "without them",
+)
+def test_grep_glob_differential_against_rg(tmp_path):
+    """T12's differential, generated (the amendment of 2026-11-29; findings
+    fix-walls-read-r2-C1-2, fix-walls-glob-C1-1 and fix-walls-glob-r2-C1-3):
+    at every placement, the rule refuses exactly the Grep calls for which
+    rg — run both ways the tool spawns it — prints a line under
+    ``.factory/``. The first assertion is soundness, without exception: a
+    generated glob for which rg prints and the rule allows is the failure
+    of this round, never a listed exception. Every over-refusal is listed
+    by name, in CLOSED_AT_EVERY_PLACEMENT and CLOSED_AT_PLACEMENTS, with
+    its reason. A placement measures nothing unless rg prints the holdout
+    line for ``*`` there, so each is asserted before the globs are weighed
+    against it. The field is split for rg by the tool's own expression run
+    through node, not by the production reader, so a defect of the split is
+    invisible to no weighing here."""
+    project = make(tmp_path, story="S-9.01")
+    name = project.name
+    worktree = project / ".worktrees" / "S-9.01"
+    wallink = tmp_path / "diff-link"
+    wallink.symlink_to(project)
+    placements = (
+        ("root", str(project), None),
+        ("src-by-..", str(project / "src"), ".."),
+        ("src-abs", str(project / "src"), str(project)),
+        ("parent-by-..", str(project), ".."),
+        ("parent-abs", str(project), str(tmp_path)),
+        ("worktree-root", str(worktree), str(project)),
+        ("worktree-parent", str(worktree), "../.."),
+        ("beside", str(tmp_path), name),
+        ("link-abs", str(project), str(wallink)),
+    )
+    # the closed lists spell the placeholder 'factory-project' where the
+    # project's own name goes
+    closed_every = {
+        glob_field.replace("factory-project", name)
+        for glob_field in CLOSED_AT_EVERY_PLACEMENT
+    }
+    closed_somewhere = {
+        (label, glob_field.replace("factory-project", name))
+        for glob_field, labels in CLOSED_AT_PLACEMENTS
+        for label in labels
+    }
+    globs = _generated_globs(name) + list(ORDINARY_GLOBS)
+    unique_fields = list(dict.fromkeys(globs + ["*"]))
+    splits = dict(
+        zip(unique_fields, node_glob_field_splits(unique_fields))
+    )
+    # the five readings, each measurable: the exact reading lists of five
+    # canary calls, where every reading is the sole producer of some tuple
+    # (finding fix-walls-glob-r2-C1-3; break: any reading dropped in
+    # _state_readings changes one of the five lists)
+    from pathlib import Path
+
+    from vsdd.rules import read_walls as read_walls_rule
+
+    root_str = str(project)
+    src_str = str(project / "src")
+    tmp_str = str(tmp_path)
+    kin_str = str(tmp_path / "kin")
+    name_pair = (name, ".factory")
+    state = (".factory",)
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), root_str, {}, root_str, root_str
+    ) == [state]
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), tmp_str, {"path": tmp_str}, tmp_str, tmp_str
+    ) == [state, name_pair]
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), src_str, {"path": tmp_str}, tmp_str, tmp_str
+    ) == [
+        state,
+        name_pair,
+        (Path(os.path.realpath(tmp_str)) / name / ".factory").parts,
+    ]
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), src_str, {"path": kin_str}, kin_str, kin_str
+    ) == [state]
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), src_str, {"path": ".."}, root_str, root_str
+    ) == [
+        state,
+        ("..", ".factory"),
+        (Path(os.path.realpath(root_str)) / ".factory").parts,
+    ]
+    assert read_walls_rule._state_readings(
+        Path(os.path.realpath(root_str)), tmp_str, {"path": root_str}, root_str, root_str
+    ) == [state, name_pair]
+    for label, cwd, path_field in placements:
+        assert _rg_spawn_prints("*", cwd, path_field, splits["*"]), (
+            label, cwd, path_field
+        )
+        for glob_field in globs:
+            printed = _rg_spawn_prints(
+                glob_field, cwd, path_field, splits[glob_field]
+            )
+            payload = {"pattern": "attacker", "glob": glob_field}
+            if path_field is not None:
+                payload["path"] = path_field
+            code_, _out, err = fire(
+                project,
+                {**tool_payload("Grep", payload, agent=None), "cwd": cwd},
+            )
+            refused = code_ == 10
+            if refused and not printed:
+                # an over-refusal, listed by name with its reason
+                assert glob_field in closed_every or (
+                    label, glob_field
+                ) in closed_somewhere, (label, glob_field, err)
+            else:
+                assert refused == bool(printed), (label, glob_field, printed, err)
+    # the ordinary globs pass from a placement an ordinary session uses: the
+    # project root, and a story worktree searching itself
+    for cwd_here in (str(project), str(worktree)):
+        for glob_field in ORDINARY_GLOBS:
+            allowed(
+                project,
+                dict(
+                    tool_payload("Grep", {"pattern": "attacker", "glob": glob_field}, agent=None),
+                    cwd=cwd_here,
+                ),
+            )
+    # a project made under a directory named 'src' (finding
+    # fix-walls-glob-r2-C1-1): '**/src/**' is in ORDINARY_GLOBS — the rule
+    # allows it at the nest project's canonical root, where rg, both ways
+    # the tool spawns it, prints nothing under .factory/ — and the project's
+    # own name typed from the subdirectory beside the root as the path
+    # stays refused, rg silent there: a listed over-refusal
+    nest = make(tmp_path / "nest" / "src" / "app", story="S-9.01")
+    assert _rg_spawn_prints("*", str(nest), None, splits["*"])
+    allowed(
+        nest,
+        dict(tool_payload("Grep", {"pattern": "attacker", "glob": "**/src/**"}, agent=None), cwd=str(nest)),
+    )
+    climb = "**/" + nest.name + "/**"
+    printed = _rg_spawn_prints(climb, str(nest / "src"), str(nest), splits.get(climb, ["**/" + nest.name + "/**"]))
+    code_, _out, err = fire(
+        nest,
+        {
+            **tool_payload(
+                "Grep",
+                {"pattern": "attacker", "path": str(nest), "glob": climb},
+                agent=None,
+            ),
+            "cwd": str(nest / "src"),
+        },
+    )
+    # the refusal is a true positive: rg, spawned by name from the
+    # subdirectory with the absolute target, walks the target's own name
+    # and prints the holdout line
+    assert code_ == 10, err
+    assert printed, (climb, err)
+
+
+def test_confinement_multi_piece_guard(tmp_path):
+    """The one-piece guard of the confinement (finding
+    fix-walls-glob-r2-C1-4): a field of several pieces confines nothing.
+    Through ``_search_tool`` the guard is unreachable —
+    :func:`reads.glob_stem_path` gives a multi-piece field no stem, and the
+    confinement is tried only when a stem was read — so the direct call
+    pins it (break: the guard dropped answers ``True`` for a first piece
+    that holds ``/``, the field ``docs/**/*.md,*.rs``)."""
+    from types import SimpleNamespace
+
+    from vsdd.rules.read_walls import _confined_to_stem
+
+    cwd = str(tmp_path)
+    stem = str(tmp_path / "docs")
+    # the field the finding names: '*.rs,docs/**/*.md', a non-empty stem
+    first = SimpleNamespace(tool_input={"glob": "*.rs,docs/**/*.md"}, cwd=cwd)
+    assert _confined_to_stem(first, cwd, cwd, stem, stem) is False
+    # the same field with the '/'-holding piece first: without the guard
+    # the call falls through the piece checks and answers True
+    second = SimpleNamespace(tool_input={"glob": "docs/**/*.md,*.rs"}, cwd=cwd)
+    assert _confined_to_stem(second, cwd, cwd, stem, stem) is False
 
 
 def test_main_wall_switch(tmp_path):

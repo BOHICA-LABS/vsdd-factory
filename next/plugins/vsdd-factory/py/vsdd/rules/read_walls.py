@@ -17,6 +17,7 @@ the order of the codes below.
 
 from __future__ import annotations
 
+import fnmatch
 import os
 from pathlib import Path
 
@@ -237,6 +238,20 @@ def _read_tool(ctx, row) -> Block | None:
 def _search_tool(ctx, row, tool) -> Block | None:
     lexical, physical, rest = reads.search_root(tool, ctx.tool_input, ctx.cwd)
     forms = _search_forms(lexical, physical)
+    stems = ()
+    confined = False
+    if tool == "Grep":
+        # the glob's literal stem judged as the path it spells, beside the
+        # search root: where ripgrep anchors the glob is its working
+        # directory, not the search root, but a glob whose literal prefix
+        # names a denied class is refused the same as a search root there
+        # (finding fix-walls-read-r2-C1-2)
+        stem_lexical, stem_physical = reads.glob_stem_path(tool, ctx.tool_input, ctx.cwd)
+        if stem_lexical:
+            stems = _search_forms(stem_lexical, stem_physical)
+            confined = _confined_to_stem(
+                ctx, lexical, physical, stem_lexical, stem_physical
+            )
     if row.spike:
         # the braces refusal is judged before the climb's, whose sentence
         # would speak of a '..' the pattern does not hold (finding
@@ -261,7 +276,56 @@ def _search_tool(ctx, row, tool) -> Block | None:
         # every form of the search root is given to the spike judgment
         # (finding WR-walls-read-C1-3)
         return _spike_block(ctx, row, [str(form) for form in forms])
-    return _search_judged(ctx, row, forms, rest, tool)
+    return _search_judged(ctx, row, forms, rest, tool, stems, confined)
+
+
+def _confined_to_stem(
+    ctx, lexical: str, physical: str, stem_lexical: str, stem_physical: str
+) -> bool:
+    """Whether a Grep's glob confines the files ripgrep reads to the glob's
+    literal stem (finding fix-walls-glob-C1-2, narrowed by finding
+    fix-walls-glob-C2-1): the ``glob`` field one piece after the tool's own
+    split (:func:`reads.split_glob_field`) that holds ``/`` and is not
+    negated, the search root E the working directory itself —
+    ``realpath(E)`` is ``realpath(cwd)`` — where the anchor ripgrep reads
+    the glob at and the search root coincide, and the stem at or below E.
+    When E is strictly below the working directory, ripgrep anchors a
+    ``/``-holding glob at the working directory, so the files it reads lie
+    under ``<cwd>/<prefix>`` and not under the joined ``E/<prefix>`` the
+    stem spells, and the confinement would judge a path ripgrep never reads
+    (finding fix-walls-glob-C2-1). Then every file the search can print lies
+    under the stem. Any other reading keeps E, fail closed. The one-piece
+    guard is kept and pinned by a unit test: through ``_search_tool`` it is
+    unreachable, because :func:`reads.glob_stem_path` gives a field of
+    several pieces no stem and the confinement is tried only when a stem
+    was read (finding fix-walls-glob-r2-C1-4)."""
+    tool_input = ctx.tool_input
+    glob_field = tool_input.get("glob") if isinstance(tool_input, dict) else None
+    if not isinstance(glob_field, str) or not glob_field:
+        return False
+    pieces = reads.split_glob_field(glob_field)
+    if len(pieces) != 1:
+        return False
+    if pieces[0].startswith("!") or "/" not in pieces[0]:
+        return False
+    cwd = ctx.cwd
+    if not cwd:
+        return False
+    real_cwd = os.path.realpath(cwd)
+    for text in (lexical, physical):
+        # only the working directory itself: the stem's anchor is the
+        # working directory, so a search root below it reads files the stem
+        # does not name (finding fix-walls-glob-C2-1)
+        if os.path.realpath(text) != real_cwd:
+            return False
+    for text, anchor in ((stem_lexical, lexical), (stem_physical, physical)):
+        try:
+            Path(os.path.realpath(text)).relative_to(
+                Path(os.path.realpath(anchor))
+            )
+        except ValueError:
+            return False
+    return True
 
 
 def _search_forms(lexical: str, physical: str) -> tuple[Path, ...]:
@@ -283,23 +347,30 @@ def _denies_shipped_globs(row) -> bool:
     return any(reads.has_globs(name, classes) for name in _deny_list(row))
 
 
-def _search_judged(ctx, row, forms, rest: str, tool: str) -> Block | None:
+def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=False) -> Block | None:
     evaluate = forms[0]
     classes = tables().classes
     # every form of E is judged — the lexical spelling and the physical form
-    # of the text as typed (finding WR-walls-read-C1-3); any block wins
-    for form in forms:
+    # of the text as typed (finding WR-walls-read-C1-3); any block wins. A
+    # Grep glob's literal stem is judged beside them, as the path it spells
+    # (finding fix-walls-read-r2-C1-2)
+    for form in forms + tuple(stems):
         block = _path_block(ctx, row, form)
         if block is not None:
             return block
     root = _project_root(ctx)
     if root is None:
         return None
+    # a confined Grep reads only under its glob's literal stem, so the
+    # product-ancestry branch runs at the stem (finding fix-walls-glob-C1-2);
+    # the state-side measure below keeps E, since the glob can still
+    # whitelist the exclusion past for the paths it does read
+    judged_forms = tuple(stems) if confined and stems else forms
     if reads.denies_product(row, classes):
         # D5's first branch: a row that denies a product class is blocked
         # from a search above the project, or on one line of ancestry with a
         # configured glob of such a class.
-        for form in forms:
+        for form in judged_forms:
             if not _same_or_below(form, root):
                 return _ancestor_block(form, "the search starts above the project")
             if _product_ancestry(ctx, row, form, root):
@@ -325,7 +396,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str) -> Block | None:
             )
         return _climb_block(evaluate)
     above = None
-    for form in forms:
+    for form in forms + tuple(stems):
         if _above_any(form, root, denied_globs, classes):
             above = form
             break
@@ -356,7 +427,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str) -> Block | None:
         # directory's name brings the search into it whatever the exclude
         # file holds, so the glob is judged before the D6 allowance
         # (finding fix-walls-read-r2-C1-2; break: the Grep glob not judged).
-        firing = _grep_glob_form(forms, root, ctx.tool_input)
+        firing = _grep_glob_form(forms, root, ctx.tool_input, ctx.cwd)
         if firing is not None:
             return _block(
                 "ancestor_search",
@@ -399,29 +470,154 @@ def _braces_unreadable(code: str, fix: str) -> Block:
     )
 
 
-def _grep_glob_form(forms, root: Path, tool_input) -> Path | None:
-    """The first form of E whose state directory a Grep glob whitelists, or
-    ``None`` (finding fix-walls-read-r2-C1-2): the glob field becomes
-    ripgrep's ``--glob``, a whitelist applied before the ignore files and
-    the hidden filter, so a glob that matches the state directory's path
-    relative to E makes the search read it whatever the exclude file holds.
+def _grep_glob_form(forms, root: Path, tool_input, cwd) -> Path | None:
+    """The form of E named in the refusal when a Grep glob whitelists the
+    state directory, or ``None`` (finding fix-walls-read-r2-C1-2): the glob
+    field becomes ripgrep's ``--glob``, a whitelist applied before the
+    ignore files and the hidden filter, so a glob that matches the state
+    directory's path makes the search read it whatever the exclude file
+    holds. The glob is judged whatever the anchor (finding
+    fix-walls-glob-C1-1), at every spelling ripgrep can match the walked
+    directories at — the anchor being every directory ripgrep may be started
+    in or given, the payload's working directory and E, each lexical and
+    physical, no single reading chosen, because the Grep tool spawns rg
+    inside the search directory with target ``.`` and, when rg is found by
+    name on PATH, from the session's directory with the absolute path (a
+    code reading of the installed tool, [[topic:hook-platform-facts]]);
+    measured with ripgrep 15.2.0, where ``rg -n attacker -g
+    'factory-project/**' factory-project`` run from the project's parent
+    prints the holdout line. The candidate spellings are the state
+    directory's bare name, which a glob without ``/`` matches at any depth
+    whatever the anchor is; its path relative to the payload's working
+    directory, when the state directory lies below it; the typed ``path``
+    joined with the state directory's parts below E; its path relative to E
+    itself, the anchor of the tool's ordinary spawn (finding
+    fix-walls-glob-C1-1); and, where the spawn can show rg an unstripped
+    absolute path (finding fix-walls-glob-r2-C1-1), the state directory's
+    parts below E joined to E's absolute parts — physical when
+    ``realpath(E)`` climbs out of the working directory, whose walked
+    spellings keep the target's ancestors — measured, where ``rg -n
+    attacker -g '**/factory-project/**'`` run from a subdirectory with the
+    absolute search root prints the holdout line — and lexical beside the
+    physical when E's lexical form differs from its physical form, a path
+    typed through a symlink. At a canonical E at or below the working
+    directory no absolute spelling is read: rg there matches a
+    ``/``-holding glob relative to the search root, so ``**/src/**`` from
+    the canonical root of a project under a directory ``src`` is an
+    ordinary search the tool cannot leak. A
+    glob that can match the state directory at any one spelling refuses.
     Every brace expansion of the glob, escapes removed and read as a
-    gitignore glob — a glob without ``/`` matches its name at any depth,
-    ``**`` matches any number of components, and ``*`` and ``?`` match a
-    leading ``.`` too — is judged; unreadable braces refuse, fail closed."""
-    for form in forms:
-        relative = _resolved_parts(root / ".factory", form)
-        if relative is None:
-            continue
+    gitignore glob — ``**`` matches any number of components, and ``*`` and
+    ``?`` match a leading ``.`` too — is judged at each spelling; unreadable
+    braces refuse, fail closed."""
+    lexical, physical = str(forms[0]), str(forms[-1])
+    for relative in _state_readings(root, cwd, tool_input, lexical, physical):
         if _glob_overrides(tool_input, relative):
-            return form
+            return forms[0]
     return None
+
+
+def _state_readings(
+    root: Path, cwd, tool_input, lexical: str = "", physical: str = ""
+) -> list[tuple[str, ...]]:
+    """The component tuples a ``--glob`` of the call can match the state
+    directory at (finding fix-walls-glob-C1-1): the bare name, judged
+    whatever the anchor; the path relative to the working directory when the
+    state directory lies below it; the typed ``path`` joined with the state
+    directory's parts below E when E is typed and the state directory lies
+    below it; the path relative to E, the anchor of the tool's ordinary
+    spawn, when the state directory lies below E; and — read only where the
+    spawn can show rg an unstripped absolute path (finding
+    fix-walls-glob-r2-C1-1) — the state directory's parts below E joined to
+    E's absolute parts, physical when ``realpath(E)`` is not at or below
+    ``realpath(cwd)`` (the tool's absolute target keeps its walked spelling
+    only where E climbs out of the working directory), lexical beside the
+    physical when E's lexical form differs from its physical form (a path
+    typed through a symlink is walked as it is spelled). At a canonical E at
+    or below the working directory the tool starts rg inside the canonical
+    search directory, or with the canonical absolute path whose walked
+    spellings rg matches relative to the search root, so no absolute
+    reading is added — a ``**``-glob naming an ancestor of the project
+    there, ``**/src/**`` for a project under a directory ``src``, is an
+    ordinary search the tool cannot leak. Each reading only adds refusals.
+    Duplicates dropped, order stable."""
+    readings: list[tuple[str, ...]] = [(".factory",)]
+    relative = _state_relative(root, cwd)
+    if relative is not None:
+        readings.append(relative)
+    typed = (
+        tool_input.get("path") if isinstance(tool_input, dict) else None
+    )
+    if isinstance(typed, str) and typed and not os.path.isabs(typed) and cwd:
+        base = os.path.realpath(os.path.join(cwd, typed))
+        below = _resolved_parts(root / ".factory", Path(base))
+        if below:
+            readings.append(
+                tuple(part for part in typed.split("/") if part and part != ".")
+                + below
+            )
+    # the tool's ordinary spawn anchors the glob at the search directory:
+    # the state directory's parts relative to E (finding
+    # fix-walls-glob-C1-1); E's lexical and physical forms resolve to the
+    # same parts, one reading
+    for form in (lexical, physical):
+        if not form:
+            continue
+        below = _resolved_parts(root / ".factory", Path(form))
+        if below:
+            readings.append(below)
+    # the absolute spellings, read only where the spawn can show rg an
+    # unstripped absolute path (finding fix-walls-glob-r2-C1-1): E's
+    # physical absolute parts when realpath(E) climbs out of the working
+    # directory, E's lexical parts beside them when the spelling differs —
+    # a path typed through a symlink (measured: '**/link/**' beside a path
+    # typed through a link to the project reads in, while '**/src/**' from
+    # the canonical root of a project under a directory 'src' prints
+    # nothing)
+    if lexical and physical and cwd:
+        real_cwd = os.path.realpath(cwd)
+        real_physical = os.path.realpath(physical)
+        below = _resolved_parts(root / ".factory", Path(real_physical))
+        if below is not None:
+            if _resolved_parts(Path(real_physical), Path(real_cwd)) is None:
+                readings.append(Path(physical).parts + below)
+            if Path(lexical).parts != Path(physical).parts:
+                readings.append(Path(lexical).parts + below)
+    unique: list[tuple[str, ...]] = []
+    for reading in readings:
+        if reading not in unique:
+            unique.append(reading)
+    return unique
+
+
+def _state_relative(root: Path, cwd: str) -> tuple[str, ...] | None:
+    """The state directory's path relative to the working directory the
+    Grep tool runs in — one of the anchors, the working directory beside E,
+    each lexical and physical, that ripgrep may be started in or given
+    (finding fix-walls-read-r2-C1-2). ``None`` when no working directory is
+    given or the state directory is not below it; the other readings then
+    carry the spellings the walked paths can hold (finding
+    fix-walls-glob-C1-1, and fix-walls-glob-r2-C1-1 for where the absolute
+    spellings are read)."""
+    if not cwd:
+        return None
+    try:
+        return Path(os.path.realpath(str(root / ".factory"))).relative_to(
+            os.path.realpath(cwd)
+        ).parts
+    except ValueError:
+        return None
 
 
 def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
     """Whether the call's ``glob`` field — one string or a list of them,
     what the one reader of :func:`search_root` reads — whitelists the path
-    ``relative`` names (finding fix-walls-read-r2-C1-2)."""
+    ``relative`` names (finding fix-walls-read-r2-C1-2). The field is split
+    the way the Grep tool splits it (:func:`reads.split_glob_field`:
+    whitespace, then commas, a ``{...}`` piece kept whole), and every piece
+    is judged, each being its own ``--glob`` (finding
+    fix-walls-read-r2-C1-2). An unreadable brace group counts as a match,
+    fail closed."""
     glob_field = tool_input.get("glob") if isinstance(tool_input, dict) else None
     globs = (
         [glob_field]
@@ -430,27 +626,42 @@ def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
         if isinstance(glob_field, list)
         else []
     )
-    for glob in globs:
-        expansions = _expand_braces(glob, _BRACE_CAP)
-        if expansions is None:
-            return True
-        for expansion in expansions:
-            if _gitignore_match(expansion.replace("\\", ""), relative):
+    for field in globs:
+        for piece in reads.split_glob_field(field):
+            expansions = _expand_braces(piece, _BRACE_CAP)
+            if expansions is None:
                 return True
+            for expansion in expansions:
+                if _gitignore_match(expansion.replace("\\", ""), relative):
+                    return True
     return False
 
 
 def _gitignore_match(pattern: str, parts: tuple[str, ...]) -> bool:
     """Whether one gitignore glob matches the components of the path
-    relative to the search root: a pattern holding ``/`` is matched whole,
-    one without matches the last component at any depth."""
+    relative to the anchor: a pattern holding ``/`` is matched whole, one
+    without matches the last component at any depth. Read once as written —
+    the case-sensitive reading of the globset grammar, where ``[!A-Z]``
+    keeps its capital letters — and once without case, as the rest's
+    ``.factory`` test is, a state spelling in a variant case judged by the
+    on-disk name (finding WR-walls-read-12); either match refusing, so the
+    folded reading only adds refusals (finding fix-walls-read-r2-C1-2:
+    folded alone read ``[!A-Z]`` as ``[!a-z]`` and allowed what ripgrep
+    prints)."""
     if "/" in pattern:
-        return _parts_match(
-            [part for part in pattern.split("/") if part], list(parts)
+        typed = [part for part in pattern.split("/") if part]
+        return (
+            _parts_match(typed, [str(part) for part in parts])
+            or _parts_match(
+                [part.lower() for part in typed],
+                [part.lower() for part in parts],
+            )
         )
     if not parts:
         return False
-    return _wildmatch(pattern, parts[-1])
+    return _wildmatch(pattern, parts[-1]) or _wildmatch(
+        pattern.lower(), parts[-1].lower()
+    )
 
 
 def _parts_match(pattern_parts: list[str], parts: list[str]) -> bool:
@@ -472,31 +683,34 @@ def _parts_match(pattern_parts: list[str], parts: list[str]) -> bool:
 
 
 def _wildmatch(pattern: str, text: str) -> bool:
-    """Whether one component matches: ``*`` any run of characters, ``?`` one
-    character, a leading ``.`` included — the ignore files hold the
-    dotfile rule, the glob does not."""
-    pattern_index = text_index = 0
-    star = -1
-    mark = 0
-    while text_index < len(text):
-        if pattern_index < len(pattern) and (
-            pattern[pattern_index] == "?" or pattern[pattern_index] == text[text_index]
-        ):
-            pattern_index += 1
-            text_index += 1
-        elif pattern_index < len(pattern) and pattern[pattern_index] == "*":
-            star = pattern_index
-            pattern_index += 1
-            mark = text_index
-        elif star >= 0:
-            pattern_index = star + 1
-            mark += 1
-            text_index = mark
-        else:
-            return False
-    while pattern_index < len(pattern) and pattern[pattern_index] == "*":
-        pattern_index += 1
-    return pattern_index == len(pattern)
+    """Whether one component matches, by the grammar of a globset component
+    (finding fix-walls-read-r2-C1-2): ``*`` any run of characters, ``?`` one
+    character, a leading ``.`` included — the ignore files hold the dotfile
+    rule, the glob does not — and bracket expressions, their sets, ranges
+    and negation read by :func:`fnmatch.fnmatchcase`, the standard library's
+    matcher, which gives the same answers on the grammar it models. A
+    construct the reader does not model — an unclosed ``[``, a POSIX class
+    — counts as a match, so the rule never allows a glob it cannot read."""
+    index = pattern.find("[")
+    if index >= 0:
+        while index < len(pattern):
+            if pattern[index] == "[":
+                end = index + 1
+                if end < len(pattern) and pattern[end] in "!^":
+                    end += 1
+                if end < len(pattern) and pattern[end] == "]":
+                    # a leading ']' is a literal of the set
+                    end += 1
+                while end < len(pattern) and pattern[end] != "]":
+                    end += 1
+                if end >= len(pattern):
+                    return True
+                if pattern.find("[:", index, end) >= 0:
+                    return True
+                index = end + 1
+            else:
+                index += 1
+    return fnmatch.fnmatchcase(text, pattern.replace("[^", "[!"))
 
 
 def _expand_braces(text: str, cap: int = _BRACE_CAP) -> list[str] | None:
