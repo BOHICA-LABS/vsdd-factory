@@ -54,6 +54,10 @@ __all__ = [
     "stray_state_path",
     "write_grants",
     "tmp_root",
+    "slash_tmp",
+    "physical_form",
+    "own_roots",
+    "linked_worktree_of",
     "Form",
     "Grant",
     "REGIONS",
@@ -267,8 +271,8 @@ def _forms(literal: Path, project, where=None, raw: str | None = None) -> list[P
     else:
         forms = [anchored, resolved]
     if raw is not None and ".." in PurePath(raw).parts:
-        physical = Path(os.path.realpath(raw if os.path.isabs(raw) else os.path.join(where or os.getcwd(), raw)))
-        if physical not in forms:
+        physical = physical_form(raw, where)
+        if physical is not None and physical not in forms:
             forms.append(physical)
     if project is not None:
         root = Path(os.path.realpath(project.root))
@@ -281,6 +285,22 @@ def _forms(literal: Path, project, where=None, raw: str | None = None) -> list[P
                     respelled.append(spelled)
             forms = respelled
     return forms
+
+
+def physical_form(raw, where) -> Path | None:
+    """The physical form of the text as typed (finding fix-walls-read-C1-3,
+    one home of the third derivation): ``realpath`` of ``raw`` joined to
+    ``where``, whose ``..`` binds to a symlinked component's target. ``None``
+    without a ``..`` component — there is nothing the lexical form does not
+    already name. The one caller of the three readers (``_forms`` here,
+    read-walls' ``Read`` branch and the search-root reader), so the three
+    agree by construction."""
+    if raw is None:
+        return None
+    if ".." not in PurePath(str(raw)).parts:
+        return None
+    base = "" if os.path.isabs(str(raw)) else (where or os.getcwd())
+    return Path(os.path.realpath(os.path.join(base, str(raw))))
 
 
 def _disk_spelling(path: Path, root: Path, listing: dict) -> Path:
@@ -356,7 +376,7 @@ def _classify(abs_path: Path, project, where, plugin_root: str) -> list[str]:
                 names.extend(_product_classes(abs_path, project, root))
             if in_project:
                 names.append("project")
-        if _in_own_worktree(abs_path, root, where):
+        if _in_own_worktree(abs_path, root, where) or _under_roots(abs_path, where, root, project):
             names.append("own-worktree")
         if in_project:
             return names
@@ -413,10 +433,90 @@ def _tmp_root() -> Path:
     return tmp_root()
 
 
-def _slash_tmp() -> Path:
+def slash_tmp() -> Path:
     """The resolved ``/tmp``, the other spelling of the temporary directory
-    (D6, finding F1): a path under ``/tmp`` is ``tmp``, not ``outside``."""
+    (D6, finding F1): a path under ``/tmp`` is ``tmp``, not ``outside``. On
+    macOS ``/tmp`` is a link to ``/private/tmp``, so a test against the
+    unresolved spelling refuses what it should pass (finding
+    fix-walls-read-r2-C2-1)."""
     return Path(os.path.realpath("/tmp"))
+
+
+def _slash_tmp() -> Path:
+    """The module's own callers, kept: the public name is
+    :func:`slash_tmp`."""
+    return slash_tmp()
+
+
+def linked_worktree_of(path, root) -> Path | None:
+    """The linked worktree that holds ``path``, by git's two pointer files
+    (plan 3.4; S4) — the one reader of them. ``d`` is the nearest ancestor of
+    the resolved ``path`` with a ``.git`` entry. It answers ``d`` when ``d``
+    is below the resolved ``root`` and not under ``root/.factory``, ``d/.git``
+    is a file ``gitdir: G``, ``G`` (resolved against ``d``) is a directory in
+    ``<root>/.git/worktrees``, and the text of ``G/gitdir`` (stripped,
+    resolved against ``G``) is ``d/.git``; else ``None``. Never raises: a
+    pointer that cannot be read, or reads as anything else, is not a linked
+    worktree."""
+    try:
+        resolved = Path(os.path.realpath(str(path)))
+        base = Path(os.path.realpath(str(root)))
+        walked = resolved
+        while True:
+            if (walked / ".git").exists():
+                break
+            parent = walked.parent
+            if parent == walked:
+                return None
+            walked = parent
+        d = walked
+        if not _under(d, base) or _under(d, base / ".factory"):
+            return None
+        git_entry = d / ".git"
+        if not git_entry.is_file():
+            return None
+        text = git_entry.read_text(encoding="utf-8", errors="replace").strip()
+        if not text.startswith("gitdir:"):
+            return None
+        pointed = Path(text[len("gitdir:"):].strip())
+        if not pointed.is_absolute():
+            pointed = d / pointed
+        g = Path(os.path.realpath(pointed))
+        worktrees = base / ".git" / "worktrees"
+        if g.parent != worktrees or not g.is_dir():
+            return None
+        try:
+            back = (g / "gitdir").read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            return None
+        back_resolved = Path(back)
+        if not back_resolved.is_absolute():
+            back_resolved = g / back_resolved
+        return d if Path(os.path.realpath(back_resolved)) == d / ".git" else None
+    except (OSError, ValueError):
+        # ValueError: a forged pointer's text with a NUL byte names no path
+        # (finding WR-spike-bounds-4); the reader never raises
+        return None
+
+
+def own_roots(where, root, project=None) -> tuple[Path, ...]:
+    """The worktrees the caller may work in, for the ``own-worktree`` class
+    (3.4): the carrier's roots — ``()`` or the ledger entry's worktree, the
+    promise P15 of hook-core — and, when ``where`` itself sits in a linked
+    worktree, that worktree. ``()`` for every caller whose carrier is no
+    tuple: no other row's answer changes."""
+    carrier = getattr(project, "own_worktrees", None) if project is not None else None
+    if not isinstance(carrier, tuple):
+        return ()
+    roots: list[Path] = []
+    if where:
+        linked = linked_worktree_of(where, root)
+        if linked is not None:
+            roots.append(linked)
+    for item in carrier:
+        if isinstance(item, Path) and item not in roots:
+            roots.append(item)
+    return tuple(roots)
 
 
 def _glob_classes(resolved: Path, root: Path) -> list[str]:
@@ -566,6 +666,14 @@ def _specificity(glob: str) -> int:
         for part in glob.split("/")
         if part and not (set(part) & set("*?"))
     )
+
+
+def _under_roots(path: Path, where, root: Path, project) -> bool:
+    """``own-worktree`` by the carrier (3.4): inside a root of
+    :func:`own_roots` — for the spike row, the worktree its ledger entry
+    records and the linked worktree that holds ``where``. Every other row's
+    carrier is no tuple, so this answers nothing for them (``wt::others``)."""
+    return any(_under(path, item) for item in own_roots(where, root, project))
 
 
 def _in_own_worktree(resolved: Path, root: Path, where) -> bool:

@@ -81,8 +81,11 @@ def _payload(root, tool, tool_input):
 
 
 def _ask(root, tool, tool_input):
+    # the runner is inert without a root in the environment (main.py's
+    # _root_usable): point it at the project the payload's cwd names
+    env = {"VSDD_FACTORY_ROOT": str(root), "VSDD_EVENTS_DIR": str(root / "events")}
     code, _out, err = runner_helpers.run_hook(
-        _payload(root, tool, tool_input), "gate", entries=(_spike_bounds_row,)
+        _payload(root, tool, tool_input), "gate", entries=(_spike_bounds_row,), env=env
     )
     return code, err
 
@@ -141,13 +144,15 @@ def test_x1_opening_calls_in_order_end_recorded(tmp_path):
     root = make_project(tmp_path)
 
     # The dispatch the asker made; spike-bounds records the admission the
-    # question-file entrance reads the asker from.
+    # question-file entrance reads the asker from. The asker is an
+    # implementer: a product-owner may read holdout, and `spike open`
+    # refuses such an asker walled_not_built until the walled spike is built.
     dispatch_payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "Agent",
         "session_id": SESSION,
         "agent_id": "asker-x1",
-        "agent_type": "vsdd-factory:product-owner",
+        "agent_type": "vsdd-factory:implementer",
         "cwd": str(root),
         "permission_mode": "default",
         "tool_input": {
@@ -156,7 +161,8 @@ def test_x1_opening_calls_in_order_end_recorded(tmp_path):
         },
     }
     code, _out, err = runner_helpers.run_hook(
-        dispatch_payload, "gate", entries=(_spike_bounds_row,)
+        dispatch_payload, "gate", entries=(_spike_bounds_row,),
+        env={"VSDD_FACTORY_ROOT": str(root), "VSDD_EVENTS_DIR": str(root / "events")},
     )
     assert code == 0, err
 

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-spike-bounds-r5-C1-1",
+    "origin": "widen-spike-bounds-r5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_bounds_walls.py (no row for the joined deny list at a worktree base under .worktrees; the loop it guards is next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py _product_ancestry, line 1211)",
+    "problem": "The round's fix did not cause this. The fix did not add the test row that STACK-spike-bounds-3's proposed fix asked for. That row is a spike runner whose ledger entry's asker denies a product class, searching from above a configured glob of that class in a worktree under .worktrees, and refused. The fixer cited the existing test_join_blocks_recursive_search. That test searches only at the project root (Bash 'grep -r fn <root>' and a Grep at root.parent), so it reaches only the root base of _product_ancestry, never a base taken from the listing of .worktrees that fix-walls-identity-C1-3 added. The behaviour holds today. I measured it with a stub entry with read_deny ['source'] and .worktrees/S-9.01/src/lib.rs. Through py/hook.py gate with the full registry, a Grep at <root>/.worktrees exits 10 read-walls/ancestor_search. Through run_hook with the read-walls and spike-bounds rows, the same Grep, 'grep -r fn <root>/.worktrees' and a Grep at the worktree root spelled in another case each exit 10 with 'the search reaches a product class the row denies'. With the break '_row_deny_list(row)' in that loop, each of those run_hook calls exits 0. The break also fails test_join_blocks_recursive_search (assert 0 == 10), so the loop itself is guarded. What is missing is a measurement of the join on the .worktrees bases. A later change that joins the entry's walls for the root base alone would pass every test.",
+    "proposed_resolution": "In tests/hooks/test_spike_bounds_walls.py, add test_join_search_above_worktree. Use sup.make_project, rs_sup.write_entry(root, _stub_entry()) (read_deny ['source']), and .worktrees/S-9.01/src/lib.rs. Check with blocked(..., 'read-walls/ancestor_search') that the err holds 'the search reaches a product class the row denies' for each of these calls: Grep {'pattern': 'fn', 'path': str(root / '.worktrees')}; Bash 'grep -r fn <quoted root/.worktrees>'; and, where hook_paths._folds(root) and the spelling names the same directory, a Grep at the worktree root spelled in another case (skipped otherwise, as test_product_ancestry_reads_spelled_worktrees does). Break: in read_walls.py _product_ancestry, change 'for name in _deny_list(ctx, row)' to 'for name in _row_deny_list(row)'. Each row then exits 0 (measured in a clone of the mark widen-spike-bounds-r5-1).",
+    "packages": [
+      "H8"
+    ],
+    "on_slice_path": false
+  }
+]

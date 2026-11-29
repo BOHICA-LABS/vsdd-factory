@@ -31,7 +31,6 @@ __all__ = ["check", "SELFTEST_CASES"]
 
 #: The block codes, in the order blocks are returned (3.1).
 CODES: tuple[str, ...] = (
-    "spike_walls_unbuilt",
     "config_invalid",
     "stray_state_path",
     "class_denied",
@@ -130,7 +129,50 @@ def _validated_row(ctx):
     return row
 
 
-def _deny_list(row):
+def _deny_list(ctx, row):
+    """The classes the caller may not read: the row's list and, for the spike
+    row alone, the ``read_deny`` of the ledger entry its admission store
+    records (plan spike-bounds 2; the asker's walls, never the runner's
+    word). Every other row's answer is as built."""
+    names = list(row.get("read_deny", []) or [])
+    if row.spike:
+        from ..hooks import admissions
+
+        names.extend(admissions.read_deny(ctx))
+    return names
+
+
+class _JoinedDeny:
+    """The row as :func:`reads.denies_product` and :func:`reads.denies_state`
+    read it, the joined list of :func:`_deny_list` in place of the row's own
+    (finding WR-spike-bounds-10): the entry's walls of a spike row carry
+    product and state classes too, and the branches keyed on a denied class
+    — the invalid configuration, the ancestor search, the state ``Glob``, the
+    recursive shell search — must see them. Every other key and attribute
+    reads through, and a row with no entry is the row itself."""
+
+    def __init__(self, row, names):
+        self._row = row
+        self._names = names
+
+    def get(self, key, default=None):
+        if key == "read_deny":
+            return self._names
+        return self._row.get(key, default)
+
+    def __getattr__(self, name):
+        return getattr(self._row, name)
+
+
+def _joined_row(ctx, row):
+    if not row.spike:
+        return row
+    return _JoinedDeny(row, _deny_list(ctx, row))
+
+
+def _row_deny_list(row):
+    """The row's own list, the stop check's reading: the relief of a row that
+    denies ``holdout`` is the row's, never the entry's."""
     return row.get("read_deny", []) or []
 
 def _allow_list(row):
@@ -144,7 +186,7 @@ def _path_block(ctx, row, path):
     root = Path(os.path.realpath(project.root)) if project is not None else None
     if project is not None:
         error = getattr(project, "config_error", None)
-        if error is not None and reads.denies_product(row, tables().classes):
+        if error is not None and reads.denies_product(_joined_row(ctx, row), tables().classes):
             if not _under_state(path, root):
                 return _block(
                     "config_invalid",
@@ -162,9 +204,9 @@ def _path_block(ctx, row, path):
             f"Read {stray}.",
         )
     names = ctx.classes_of(_judged(path))
-    hits = reads.denied(names, _deny_list(row), _allow_list(row), tables().classes)
+    hits = reads.denied(names, _deny_list(ctx, row), _allow_list(row), tables().classes)
     if hits:
-        return _class_block(row, hits[0], path)
+        return _class_block(ctx, row, hits[0], path)
     return None
 
 
@@ -179,9 +221,9 @@ def _judged(path):
     return path
 
 
-def _class_block(row, cls: str, shown) -> Block:
+def _class_block(ctx, row, cls: str, shown) -> Block:
     fix = _F_LOCKED
-    deny = _deny_list(row)
+    deny = _deny_list(ctx, row)
     if cls == "runs" and "reviews" not in deny:
         fix = _F_RUNS
     return _block(
@@ -207,19 +249,10 @@ def _read_tool(ctx, row) -> Block | None:
     # the physical form of the text as typed: a '..' after a symlinked
     # component leads where the lexical form does not, so the typed text is
     # resolved once and classified at that form too (finding
-    # widen-walls-read-r3-C2-4); the spike branch is given it beside the
-    # target, whose lexical spelling has popped the '..' before the link
-    # could bind (finding fix-walls-read-C1-4)
+    # widen-walls-read-r3-C2-4); the one derivation is paths.physical_form
+    # (finding fix-walls-read-C1-3)
     typed = ctx.tool_input.get("file_path") if isinstance(ctx.tool_input, dict) else None
-    physical = None
-    if isinstance(typed, str) and ".." in typed.split("/"):
-        base = ctx.cwd or os.getcwd()
-        physical = Path(os.path.realpath(os.path.join(base, typed)))
-    if row.spike:
-        candidates = [str(target)]
-        if physical is not None:
-            candidates.append(str(physical))
-        return _spike_block(ctx, row, candidates)
+    physical = paths.physical_form(typed, ctx.cwd) if isinstance(typed, str) else None
     block = _path_block(ctx, row, target)
     if block is not None:
         return block
@@ -248,30 +281,6 @@ def _search_tool(ctx, row, tool) -> Block | None:
             confined = _confined_to_stem(
                 ctx, lexical, physical, stem_lexical, stem_physical
             )
-    if row.spike:
-        # the braces refusal is judged before the climb's, whose sentence
-        # would speak of a '..' the pattern does not hold (finding
-        # fix-walls-read-C2-1; break: the climb sentence kept on the spike
-        # branch), and the spike remedy is kept
-        if _expand_braces(rest or "", _BRACE_CAP) is None:
-            return _braces_unreadable(
-                "spike_walls_unbuilt",
-                "Return blocked: spike containment is not built yet.",
-            )
-        # the climb is judged before the spike branch, whose refusal would
-        # otherwise hide it (finding widen-walls-read-r3-C2-1); the reason
-        # is the climb sentence the rule gives every row (finding
-        # fix-walls-read-C1-6)
-        if _denies_shipped_globs(row) and _climbs_out_of_wildcard(rest):
-            return _block(
-                "spike_walls_unbuilt",
-                f"the pattern climbs with .. out of a wildcard component "
-                f"below {lexical}, so where it leads cannot be read.",
-                "Return blocked: spike containment is not built yet.",
-            )
-        # every form of the search root is given to the spike judgment
-        # (finding WR-walls-read-C1-3)
-        return _spike_block(ctx, row, [str(form) for form in forms])
     return _search_judged(ctx, row, forms, rest, tool, stems, confined)
 
 
@@ -336,13 +345,6 @@ def _search_forms(lexical: str, physical: str) -> tuple[Path, ...]:
     return tuple(forms)
 
 
-def _denies_shipped_globs(row) -> bool:
-    """Whether the row denies a class with shipped globs — the climb
-    refusal's denominator (finding WR-walls-read-C1-3)."""
-    classes = tables().classes
-    return any(reads.has_globs(name, classes) for name in _deny_list(row))
-
-
 def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=False) -> Block | None:
     evaluate = forms[0]
     classes = tables().classes
@@ -362,7 +364,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
     # the state-side measure below keeps E, since the glob can still
     # whitelist the exclusion past for the paths it does read
     judged_forms = tuple(stems) if confined and stems else forms
-    if reads.denies_product(row, classes):
+    if reads.denies_product(_joined_row(ctx, row), classes):
         # D5's first branch: a row that denies a product class is blocked
         # from a search above the project, or on one line of ancestry with a
         # configured glob of such a class.
@@ -374,7 +376,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
                     form, "the search reaches a product class the row denies"
                 )
     denied_globs = [
-        name for name in _deny_list(row) if reads.has_globs(name, classes)
+        name for name in _deny_list(ctx, row) if reads.has_globs(name, classes)
     ]
     if denied_globs and _climbs_out_of_wildcard(rest):
         # The rest carries the one climb the split cannot resolve — a `..`
@@ -404,7 +406,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
             return _ancestor_block(form, "the search root is the state directory")
     if ".factory" in (rest or "").lower():
         return _ancestor_block(evaluate, "the pattern names the state directory")
-    if tool == "Glob" and reads.denies_state(row, classes):
+    if tool == "Glob" and reads.denies_state(_joined_row(ctx, row), classes):
         # Item 75: a Glob from above the state folder lists its files even
         # where the exclusion hides them from Grep — judged only when the
         # unjoined rest of the pattern can reach a denied class below E
@@ -412,7 +414,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
         # fired, not forms[0] (finding fix-walls-read-C1-1).
         reaching = None
         for form in forms:
-            if _pattern_reaches(rest, form, root, row, classes):
+            if _pattern_reaches(ctx, rest, form, root, row, classes):
                 reaching = form
                 break
         if reaching is not None:
@@ -944,7 +946,7 @@ def _climbs_out_of_wildcard(rest: str) -> bool:
     )
 
 
-def _pattern_reaches(rest: str, evaluate: Path, root: Path, row, classes) -> bool:
+def _pattern_reaches(ctx, rest: str, evaluate: Path, root: Path, row, classes) -> bool:
     """Whether the unjoined rest of the pattern can descend into a denied
     class below the search root E (finding WR-walls-read-1): each brace
     expansion of the rest — escapes dropped — is judged by the same rule,
@@ -961,7 +963,7 @@ def _pattern_reaches(rest: str, evaluate: Path, root: Path, row, classes) -> boo
         if "**" in expansion:
             return True
         depths.append(len([part for part in expansion.split("/") if part]))
-    for name in _deny_list(row):
+    for name in _deny_list(ctx, row):
         for prefix in reads.prefixes(name, classes):
             candidate = root.joinpath(*prefix.split("/"))
             # the depth is measured on the resolved paths: a search root
@@ -1056,23 +1058,21 @@ def _bash(ctx, row) -> Block | None:
     if command is None:
         return None
     classes = tables().classes
-    mentions = _mention_pairings(row, classes)
+    mentions = _mention_pairings(ctx, row, classes)
     # widen-agents-reviewers-r5-C1-1, the ruling of the sixth round: when any
     # segment of the command spells a stream name, every path any redirect of
     # the command opens is a read target, judged once for the whole command,
     # before the segments — a stream name reads the redirects of every
     # segment, and the reader answers paths and never a verdict
     for target in reads.stream_redirect_targets(command.segments, _home(ctx)):
-        if row.spike:
-            block = _spike_block(ctx, row, [target])
-        else:
-            block = _path_block(ctx, row, target)
+        block = _path_block(ctx, row, target)
         if block is not None:
             return block
     for segment in command.segments:
-        if not row.spike and reads.denies_product(row, tables().classes):
+        if reads.denies_product(_joined_row(ctx, row), classes):
             # D13: a recursive search is judged only for a row that denies a
-            # product class; every other row's recursive search passes (the
+            # product class — the row's own list, joined with the entry's for
+            # the spike row; every other row's recursive search passes (the
             # spec's limit, the shell's own).
             for root_text in reads.recursive_roots(segment, _home(ctx)):
                 verdict = _recursive_root(ctx, row, root_text)
@@ -1085,10 +1085,7 @@ def _bash(ctx, row) -> Block | None:
         if block is not None:
             return block
         for target in reads.read_targets(segment, _home(ctx)):
-            if row.spike:
-                block = _spike_block(ctx, row, [target])
-            else:
-                block = _path_block(ctx, row, target)
+            block = _path_block(ctx, row, target)
             if block is not None:
                 return block
         block = _vsdd(ctx, row, segment)
@@ -1160,7 +1157,7 @@ def _product_ancestry(ctx, row, evaluate: Path, root: Path) -> bool:
                 return True
     config = getattr(project, "config", None)
     for base in bases:
-        for name in _deny_list(row):
+        for name in _deny_list(ctx, row):
             if not reads.is_product(name, classes):
                 continue
             spec = classes.get(name) or {}
@@ -1189,11 +1186,11 @@ def _product_ancestry(ctx, row, evaluate: Path, root: Path) -> bool:
     return False
 
 
-def _mention_pairings(row, classes) -> list[tuple[str, str, tuple[str, ...]]]:
+def _mention_pairings(ctx, row, classes) -> list[tuple[str, str, tuple[str, ...]]]:
     """The (class, prefix, allowed-nested-prefixes) triplets of B2."""
     pairings = []
     allow = _allow_list(row)
-    for name in _deny_list(row):
+    for name in _deny_list(ctx, row):
         class_prefixes = reads.prefixes(name, classes)
         if not class_prefixes:
             continue
@@ -1219,13 +1216,13 @@ def _mentions(ctx, row, segment, pairings) -> Block | None:
     raw = segment.text or ""
     hit = _mention_hit(raw, pairings)
     if hit is not None:
-        return _class_block(row, hit, raw.strip())
+        return _class_block(ctx, row, hit, raw.strip())
     for redirect in segment.redirects:
         if "<" not in redirect.op:
             continue
         hit = _mention_hit(redirect.target or "", pairings)
         if hit is not None:
-            return _class_block(row, hit, redirect.target)
+            return _class_block(ctx, row, hit, redirect.target)
     return None
 
 
@@ -1290,12 +1287,12 @@ def _vsdd(ctx, row, segment) -> Block | None:
         cut_names: list[str] = []
         if len(call.words) > 1:
             named = reveals.get(f"list {call.words[1]}")
-            names = _revealed(named) if named is not None else list(_deny_list(row))
+            names = _revealed(named) if named is not None else list(_deny_list(ctx, row))
         else:
             # the kind was not read: the words spoken alone name nothing, and
             # every class the row denies is judged fail closed (finding
             # WR-walls-read-C1-2)
-            cut_names = list(_deny_list(row))
+            cut_names = list(_deny_list(ctx, row))
     else:
         key = gate_guard.longest_entry(call, list(reveals.keys()))
         names = _revealed(reveals[key]) if key else []
@@ -1306,7 +1303,7 @@ def _vsdd(ctx, row, segment) -> Block | None:
     # the words that were read alone are judged first: when they already
     # deny, the written-out call would be refused too, and the answer is the
     # lock (finding WR-walls-read-C1-2)
-    hits = reads.denied(names, _deny_list(row), _allow_list(row), tables().classes)
+    hits = reads.denied(names, _deny_list(ctx, row), _allow_list(row), tables().classes)
     if hits:
         named = " ".join(call.words)
         return _block(
@@ -1316,7 +1313,7 @@ def _vsdd(ctx, row, segment) -> Block | None:
             _F_LOCKED,
         )
     cut_hits = reads.denied(
-        names + cut_names, _deny_list(row), _allow_list(row), tables().classes
+        names + cut_names, _deny_list(ctx, row), _allow_list(row), tables().classes
     )
     if cut_hits:
         # only the fail-closed addition denies: the way out is to spell the
@@ -1423,8 +1420,6 @@ def _browser(ctx, row) -> Block | None:
             # a relative one answers for the file it names (finding
             # WR-walls-read-11)
             candidates.append(os.path.join(ctx.cwd or "", text))
-    if row.spike:
-        return _spike_block(ctx, row, candidates)
     for path in candidates:
         block = _path_block(ctx, row, path)
         if block is not None:
@@ -1449,47 +1444,12 @@ def _strings_of(value) -> list[str]:
 # --- the spike row (D11) ------------------------------------------------------------
 
 
-def _spike_block(ctx, row, candidates) -> Block | None:
-    """Until spike-bounds builds (1.3): a spike row reads only ``tmp`` and
-    the plugin."""
-    from .gate_guard import PLUGIN_ROOT
-
-    plugin_root = os.path.realpath(
-        str(ctx.env.get("CLAUDE_PLUGIN_ROOT") or PLUGIN_ROOT)
-    )
-    for path in candidates:
-        if not path:
-            continue
-        absolute = os.path.realpath(os.path.abspath(str(path)))
-        if _under_region(absolute, paths.tmp_root()):
-            continue
-        if _under_region(absolute, Path("/tmp")):
-            continue
-        if _under_region(absolute, Path(plugin_root)):
-            continue
-        return _block(
-            "spike_walls_unbuilt",
-            f"{path} is outside the temporary directory and the plugin; the "
-            "spike runner's walls are not built yet.",
-            "Return blocked: spike containment is not built yet.",
-        )
-    return None
-
-
-def _under_region(path: str, base: Path) -> bool:
-    try:
-        Path(path).relative_to(base)
-    except ValueError:
-        return False
-    return True
-
-
 # --- the stop check (D10) ------------------------------------------------------------
 
 
 def _stop(ctx) -> Block | None:
     row = ctx.row
-    if "holdout" in _deny_list(row):
+    if "holdout" in _row_deny_list(row):
         return None
     if not ctx.main_session_wall:
         return None

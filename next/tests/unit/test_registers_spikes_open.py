@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.machinery
 import json
-import sys
 import types
 
 import pytest
@@ -324,28 +325,31 @@ def test_no_caller(tmp_path):
 
 
 def test_question_file_no_admissions(tmp_path):
-    """1.3: a dispatch with the question file, with no admissions module to
-    pair it, is ``no_asker`` until spike-bounds builds."""
+    """1.3: a dispatch with the question file, with no admission recorded to
+    pair it, is ``no_asker`` (spike-bounds builds the store; the store of
+    this fresh project holds none)."""
     root = _repo.make_project(tmp_path)
     request = tmp_path / "request.json"
     request.write_text(json.dumps(sup.spike_request("Dispatched question")))
     env = sup.marker_for(root, cwd=root)
-    assert "vsdd.hooks.admissions" not in sys.modules
     code, reply = sup.spike(root, "spike", "open", "--question-file", str(request),
                             "--json", environ=env)
     assert code == 1 and reply["reason"] == "no_asker", reply
 
 
 @pytest.fixture
-def admissions_module():
-    """A stand-in ``vsdd.hooks.admissions``: one type, two joined, ``None``."""
-    module = types.ModuleType("vsdd.hooks.admissions")
-    module.answer = None
+def admissions_module(monkeypatch):
+    """A stand-in pairing on the real ``vsdd.hooks.admissions`` (the module
+    is shipped since spike-bounds, so a whole-module stand-in under
+    ``sys.modules`` would not be read): one type, two joined, ``None``."""
+    from vsdd.hooks import admissions as admissions_lib
+
+    module = types.SimpleNamespace(answer=None)
 
     def asker_types(project, *, session_id, agent_id):
         return module.answer
 
-    module.asker_types = asker_types
+    monkeypatch.setattr(admissions_lib, "asker_types", asker_types)
     yield module
 
 
@@ -355,7 +359,6 @@ def test_question_file_stand_in(tmp_path, admissions_module, monkeypatch):
     root = _repo.make_project(tmp_path)
     request = tmp_path / "request.json"
     request.write_text(json.dumps(sup.spike_request("Dispatched question")))
-    monkeypatch.setitem(sys.modules, "vsdd.hooks.admissions", admissions_module)
     admissions_module.answer = ["vsdd-factory:implementer"]
     code, reply = sup.spike(root, "spike", "open", "--question-file", str(request),
                             "--json", environ=sup.marker_for(root, agent_id="a-one"))
@@ -734,44 +737,62 @@ def test_no_agent_type(tmp_path, monkeypatch):
     assert "agent type" in str(raised.value)
 
 
+class _BrokenAdmissionsFinder:
+    """A meta-path finder whose import of the admissions module fails one
+    dependency short: the message names a sibling, not the module. The import
+    itself is the failing step, as the guard of finding
+    WR-registers-spikes-11 holds (finding WR-spike-bounds-5: a patch of the
+    module's attribute sat outside the guard and guarded nothing)."""
+
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "vsdd.hooks.admissions":
+            return importlib.machinery.ModuleSpec(fullname, self)
+        return None
+
+    def create_module(self, spec):
+        return None  # default module creation
+
+    def exec_module(self, module):
+        raise ModuleNotFoundError("No module named 'vsdd.hooks.admissions_pairing'")
+
+
 def test_admissions_broken(tmp_path, monkeypatch):
-    """A stand-in admissions whose import fails for another reason is not
-    ``no_asker``: only the module's ABSENCE maps, and a broken import
-    propagates (finding WR-registers-spikes-11; break: map every
-    ImportError whose name or message mentions the module)."""
-    import importlib.abc
-    import importlib.util
+    """A pairing whose import fails for another reason is not ``no_asker``:
+    only the module's ABSENCE maps, and a broken import propagates (finding
+    WR-registers-spikes-11; break: map every ImportError whose name or
+    message mentions the module)."""
+    import sys
 
     from vsdd.config import load
     from vsdd.state import spikes as spikes_lib
 
     root = _repo.make_project(tmp_path)
+    saved = sys.modules.get("vsdd.hooks.admissions")
+    finder = _BrokenAdmissionsFinder()
+    monkeypatch.setattr(sys, "meta_path", [finder, *sys.meta_path])
+    # the import must fail in the import system, so the parent package's
+    # attribute goes too: `from ..hooks import admissions` prefers the
+    # attribute of a module another test already imported
+    import vsdd.hooks
 
-    class _BrokenLoader(importlib.abc.Loader):
-        def create_module(self, spec):
-            return None
-
-        def exec_module(self, module):
-            # The future module's own import breaks one dependency short of
-            # admissions: the message names a sibling, not the module.
-            raise ModuleNotFoundError("No module named 'vsdd.hooks.admissions_pairing'")
-
-    class _PresentButBroken(importlib.abc.MetaPathFinder):
-        def find_spec(self, fullname, path=None, target=None):
-            if fullname == "vsdd.hooks.admissions":
-                return importlib.util.spec_from_loader(fullname, _BrokenLoader())
-            return None
-
-    monkeypatch.setattr(sys, "meta_path", [_PresentButBroken(), *sys.meta_path])
+    monkeypatch.delitem(sys.modules, "vsdd.hooks.admissions", raising=False)
+    monkeypatch.delattr(vsdd.hooks, "admissions", raising=False)
     request = tmp_path / "request.json"
     request.write_text(json.dumps(sup.spike_request("Broken admissions question")))
-    with pytest.raises(ImportError):
-        spikes_lib.spike_open(
-            root, run_id="", step="", question_file={"question": "Broken admissions"},
-            name="", ref="", asker_type="",
-            config=load(root / ".factory" / "factory.toml"),
-            marker={"agent_id": "a-one", "session_id": "sess-broken", "cwd": str(root)},
-        )
+    try:
+        with pytest.raises(ImportError):
+            spikes_lib.spike_open(
+                root, run_id="", step="", question_file={"question": "Broken admissions"},
+                name="", ref="", asker_type="",
+                config=load(root / ".factory" / "factory.toml"),
+                marker={"agent_id": "a-one", "session_id": "sess-broken", "cwd": str(root)},
+            )
+    finally:
+        # restore the real module for the readers of the same process (the
+        # finder stands only while this test runs)
+        if saved is not None:
+            sys.modules["vsdd.hooks.admissions"] = saved
+        importlib.invalidate_caches()
 
 
 def test_git_outside_lock(tmp_path, monkeypatch):

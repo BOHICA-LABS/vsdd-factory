@@ -1,9 +1,102 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spike-admission.schema.json",
+  "description": "Fields of a spike admission file ([[record:spike-admission]], package H8): one session's admissions and runners, written whole under the session lock through write_record under a write cap sized to the schema's bounds.",
   "type": "object",
-  "description": "Fields of a spike admission (hooks.md#2.11.6, BLUEPRINT.md#6): the hook records the session and the dispatching caller's agent type (empty for the main session) when it sees the dispatch of a spike runner, and spike_attach pairs the runner with the oldest unclaimed admission",
-  "x-note": [
-    "of that session when the runner starts."
-  ]
+  "properties": {
+    "v": {
+      "type": "integer",
+      "enum": [
+        1
+      ],
+      "description": "The record version."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The dispatching session's id, which a dispatched runner shares. Also the file's name, unless the id has a character outside [A-Za-z0-9][A-Za-z0-9_-] or is longer than 64 characters: it is then h- and 40 hex digits of its SHA-256."
+    },
+    "admissions": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "In file order. The 200th is taken, the 201st refused admissions_full. Every field of an admission is required but a step admission's step, which the step journal names only when it was read; no other key is written.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "The stamp of the dispatch, or of the step journal reading."
+          },
+          "dispatcher_type": {
+            "type": "string",
+            "description": "The dispatching caller's agent type; empty for the main session and for a step journal admission."
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "The runner's own agent id on a step journal admission; on a claimed admission the claiming runner's id; empty on an unclaimed dispatch admission."
+          },
+          "claimed": {
+            "type": "string",
+            "description": "The claim's stamp, set when the pairing runner claims the admission; empty while unclaimed. Decision D5's comparisons read it as a time."
+          },
+          "step": {
+            "type": "string",
+            "description": "The asking step key the platform step journal's label named (^spike \\d+: (.+)$, the prelude holds the label to spike <n>: <stepKey>). Optional: only a journal the hook could read sets it (plan spike-bounds 3.3; finding WR-registers-spikes-14). No run beside it: the journal's run directory names the platform's run id, never vsdd's (finding WR-spike-bounds-2)."
+          }
+        },
+        "required": [
+          "at",
+          "dispatcher_type",
+          "agent_id",
+          "claimed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "runners": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "first_seen": {
+            "type": "string",
+            "description": "The runner's first guarded call, where the time-box clock starts (decision D3)."
+          },
+          "asker_types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The paired dispatcher types, stored at the pairing (decision D5); null until then."
+          },
+          "finish_refused": {
+            "type": "boolean",
+            "description": "A finish was refused once; the next is let through and logged (decision D4)."
+          },
+          "timed_out": {
+            "type": "boolean",
+            "description": "The time box's first block happened; spike.timeout is emitted once."
+          }
+        },
+        "required": [
+          "first_seen",
+          "asker_types",
+          "finish_refused",
+          "timed_out"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Keyed by the runner's agent id; at most 64 records — the writers refuse runners_full past it (finding WR-spike-bounds-C1-4), the schema language having no maxProperties keyword to state it."
+    }
+  },
+  "required": [
+    "v",
+    "session_id",
+    "admissions",
+    "runners"
+  ],
+  "additionalProperties": false
 }

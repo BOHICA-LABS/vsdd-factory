@@ -1,0 +1,32 @@
+[
+  {
+    "id": "P3COV-08",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, part 1: spike open claims the admission itself - vsdd.hooks.admissions.asker_types pairs the runner at the --question-file entrance (the session's oldest unclaimed admission claimed, D5's union of dispatcher types stored on the runner's record), so no asynchronous SubagentStart is needed (plan 3.2, D2; tests: tests/hooks/test_spike_bounds_store.py::test_pairing, tests/hooks/test_spike_bounds_seam.py::test_dispatch). Rejected here, part 2: the pairing in the PreToolUse rule was rejected for D2 (a gate cannot order itself before the runner's first command). Remainder for E1 (the probes): part 3, probe 35's ordering case, is recorded in the plan's open questions and belongs to the probe round (e2e-smoke), not to a code change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (asker_types); next/tests/hooks/test_spike_bounds_store.py::test_pairing; next/tests/hooks/test_spike_bounds_seam.py::test_dispatch"
+  },
+  {
+    "id": "P3REQ-09",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, part 1: the runner under its asker's walls (the ledger entry's read_deny joined to the spike row's in rules/read_walls.py::_deny_list, judged at every form; tests/hooks/test_spike_bounds_walls.py::test_inherits) and in its own worktree (paths.own_roots plus hook-core's own_worktrees carrier; tests/hooks/test_spike_bounds_worktree.py). Part 6, the spec text, is written in rewrite/spec/rules/spike-bounds.md (Containment). Remainder for S6 (the walled spike, parts 2 to 4, one piece with the obstacle of the plan's 1.3: a second place for the kind fails S/artifacts.py::_check_identity), and for B5 (universal test 10's marker, with prelude).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_deny_list); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (own_roots, linked_worktree_of); next/tests/hooks/test_spike_bounds_walls.py::test_inherits; next/tests/hooks/test_spike_bounds_worktree.py"
+  },
+  {
+    "id": "P3REQ-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, part 3, the spec text: the third source of who asked (the run record of a spike run, whose asker is the main session) is written in rewrite/spec/rules/spike-bounds.md (Who asked). Remainder for B4a (part 1, runSpike() without --step) and W1 (part 2, spike.js) of wave 3.",
+    "where": "rewrite/spec/rules/spike-bounds.md (Who asked)"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here, the H8 part: the spike-bounds rule itself - the ledger-entry bound, the time box, the finish on the result call and the stop, no nesting, and the opening commands passed before an entry (tests/hooks/test_spike_bounds_rule.py, test_spike_bounds_finish.py, test_spike_bounds_seam.py, and the corpus entries spike-bounds-1 to -3). Remainder for story-rest (W2, the story-tier spike scenario) and E2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py; next/tests/hooks/test_spike_bounds_rule.py; next/tests/hooks/test_spike_bounds_seam.py; next/tests/hooks/cases/ordinary-commands.toml (spike-bounds-1 to -3)"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "fixed",
+    "what_was_done": "The step-key admission, as the launch note's line 3 corrected it (probe P10-13, platform item 108): the shipped schema spike-admission gains the optional string property step; at a workflow step's first guarded PreToolUse the rule reads the step journal (journal.jsonl beside agent-<agent id>.jsonl, the started line of the payload's agentId), a label matching ^spike \\d+: (.+)$ records the admission with step set to the step key, and a later spike open --run <id> --step <key> naming another step is refused asker_mismatch by the rule. The agent-<agent id>.meta.json is not read; a missing or unreadable journal is no error and no block (the runner keeps today's reading), said in the Limit of rewrite/spec/rules/spike-bounds.md. No run-record reader is built. Acceptance: the three F1-1 cases reduce to the recorded step key versus the --step argument (tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch); the recording is idempotent and the journal's absence keeps today's reading (::test_step_journal_limit).",
+    "where": "next/plugins/vsdd-factory/schemas/spike-admission.schema.json (step); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_note_step, _step_mismatch); next/tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch, ::test_step_journal_limit"
+  }
+]

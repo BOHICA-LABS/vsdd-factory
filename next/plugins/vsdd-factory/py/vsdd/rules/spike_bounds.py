@@ -1,0 +1,616 @@
+"""The spike-bounds rule ([[rule:spike-bounds]]; plan
+``rewrite/plans/widen/wave-2/spike-bounds.md``).
+
+A spike runner works only with an open ledger entry, inside its time box,
+starts no agent and does not finish unrecorded. The store of who dispatched it
+is :mod:`vsdd.hooks.admissions`; containment is `own-worktree`
+(:mod:`vsdd.hooks.paths`) and read-walls under the asker's walls.
+
+Fail closed, locked. One lookup per call in ``_TABLE`` ``(state, kind)``;
+events are constants of this module and are written through ``ctx.log``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+__all__ = [
+    "EVENT_SPIKE_START",
+    "EVENT_SPIKE_STOP_UNRECORDED",
+    "EVENT_SPIKE_TIMEOUT",
+    "SELFTEST_CASES",
+    "check",
+]
+
+#: A spike runner was first seen (the time box starts; tables/event-types.toml).
+EVENT_SPIKE_START = "spike.start"
+#: A spike runner's time box ended — emitted once, at the first over-block.
+EVENT_SPIKE_TIMEOUT = "spike.timeout"
+#: A spike runner finished without a finding — the let-through second finish,
+#: or the stop the rule could not measure.
+EVENT_SPIKE_STOP_UNRECORDED = "spike.stop_unrecorded"
+
+_STEP_LABEL = re.compile(r"^spike \d+: (.+)$")
+
+_METHOD_DIRS = ("methods", "templates")
+
+#: The selftest case (3.6): a spike runner's first ``ls`` with no open entry.
+#: It holds only with this unit's read-walls change: the spike row is judged
+#: by its row alone, so nothing blocks the ``ls`` before this rule does.
+SELFTEST_CASES: tuple[dict, ...] = (
+    {
+        "code": "no_open_entry",
+        "payload": {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": "ls"},
+            "session_id": "selftest",
+            "cwd": "{root}",
+            "agent_type": "vsdd-factory:spike-runner",
+            "agent_id": "a-selftest",
+        },
+        "files": {".factory/factory.toml": "schema = 1\n"},
+    },
+)
+
+
+def _block(code: str, **facts: str) -> "Block":  # noqa: F821 - Block is a dataclass
+    """The one builder (3.1): the code and its facts, ``reason`` and ``fix``."""
+    from ..hooks.model import Block
+
+    return Block(code, facts["reason"], facts["fix"])
+
+
+def check(ctx, cfg):
+    """The rule's one entry point: the first block of the call, or ``None``."""
+    if ctx.event == "SubagentStop":
+        return _stop(ctx)
+    if ctx.event != "PreToolUse":
+        return None
+    if ctx.row.spike:
+        # a row fault here is the rule's crash: the core's mapping
+        return _runner(ctx)  # a dispatch by the runner itself is nesting (D6)
+    if ctx.tool in ("Agent", "Task"):
+        return _dispatch(ctx)
+    return None
+
+
+# --- the dispatch (D7; S2) ------------------------------------------------------
+
+
+def _dispatch(ctx):
+    """A dispatch of the spike row's agent records an admission; any other
+    dispatch records nothing. A dispatch another rule already blocked records
+    nothing — that only spares a write, whatever the row order."""
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    if ctx.project is None or not ctx.session_id:
+        return None
+    wanted = ctx.tool_input.get("subagent_type")
+    if not isinstance(wanted, str) or not wanted:
+        return None  # ru::dispatch_inputs: nothing recorded, kind other
+    from ..hooks import policy
+
+    row = policy.tables().row(wanted)
+    if not row.spike:
+        return None
+    if ctx.blocked:
+        return None
+    try:
+        from ..hooks import admissions
+
+        # a dispatcher that is itself an agent carries its type; the main
+        # session is empty (the store's main-session sentinel)
+        admissions.spike_admit(ctx.project, ctx.session_id, ctx.agent_type)
+    except (StoreBusy, StoreCorrupt, StoreRefused, OSError) as exc:
+        return _store_block(ctx, exc)
+    return None
+
+
+# --- the runner's call -----------------------------------------------------------
+
+
+def _runner(ctx):
+    from ..state.store import StoreCorrupt, StoreRefused, StoreBusy, now as store_now
+
+    if not ctx.agent_id or not ctx.session_id:
+        return _block(
+            "runner_unidentified",
+            reason="this call carries no agent id or no session id.",
+            fix="Return blocked and report the fault.",
+        )
+    if ctx.tool in ("Agent", "Task"):
+        return _block(
+            "no_nesting",
+            reason="a spike cannot start a spike.",
+            fix="Do the work yourself, or record what you have.",
+        )
+    try:
+        entry = _entry(ctx)
+    except StoreCorrupt as exc:
+        return _block(
+            "ledger_unreadable",
+            reason=f"the spike ledger cannot be read: {exc}.",
+            fix="Return blocked and report the fault.",
+        )
+    from ..hooks import admissions
+
+    try:
+        record, first = admissions.note_runner(
+            ctx.project, session_id=ctx.session_id, agent_id=ctx.agent_id
+        )
+    except (StoreBusy, StoreCorrupt, StoreRefused, OSError) as exc:
+        return _store_block(ctx, exc)
+    if first:
+        ctx.log(EVENT_SPIKE_START, "info", agent_id=ctx.agent_id, worktree=ctx.cwd)
+        _note_step(ctx)  # the platform's step journal: no error, no block, ever
+    over = False
+    if entry is not None:
+        minutes = entry.get("minutes")
+        if not isinstance(minutes, int) or isinstance(minutes, bool) or minutes < 1:
+            # 5.1: minutes that cannot be measured is the ledger's reading
+            # failing (WR-spike-bounds-4)
+            return _block(
+                "ledger_unreadable",
+                reason=f"the spike ledger cannot be read: the entry's time "
+                f"box is {minutes!r} minutes; it cannot be measured.",
+                fix="Return blocked and report the fault.",
+            )
+        over = admissions.time_over(record["first_seen"], minutes, store_now())
+    state = "no_entry" if entry is None else ("over" if over else "open_entry")
+    verdict = _TABLE.get((state, _call_kind(ctx)), "E" if entry is None else "T")
+    if verdict == "E":
+        return _no_open_entry()
+    if verdict == "T":
+        return _time_block(ctx, record, entry)
+    if verdict == "F":
+        return _finish(ctx, record, entry)
+    if kind_of(ctx) == "open":
+        return _step_mismatch(ctx, entry)
+    return None
+
+
+def _no_open_entry() -> "Block":  # noqa: F821
+    return _block(
+        "no_open_entry",
+        reason="the spike ledger holds no open entry for this runner.",
+        fix="Run your opening command, vsdd spike open as your prompt gives "
+        "it, as one plain command; if it refused or returned an earlier "
+        "finding, return that as your result.",
+    )
+
+
+def _time_block(ctx, record, entry) -> "Block":  # noqa: F821
+    from ..hooks import admissions
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused, parse_time
+
+    minutes = entry.get("minutes")
+    ended = datetime.fromtimestamp(
+        parse_time(record["first_seen"]) + int(minutes) * 60, tz=timezone.utc
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if not record.get("timed_out"):
+        try:
+            record = admissions.mark_runner(
+                ctx.project, session_id=ctx.session_id, agent_id=ctx.agent_id, timed_out=True
+            )
+        except (StoreBusy, StoreCorrupt, StoreRefused, OSError):
+            record = dict(record, timed_out=True)  # the block stands without the note
+        ctx.log(EVENT_SPIKE_TIMEOUT, "warn", agent_id=ctx.agent_id, worktree=ctx.cwd)
+    named = bool(entry.get("name"))
+    increment = " --increment" if named else ""
+    return _block(
+        "time_box_over",
+        reason=f"time box over: record what you have ({minutes} minutes, "
+        f"ended {ended}).",
+        fix="Write the finding file in the temporary directory with the "
+        "Write tool, then run vsdd spike record --id "
+        f"{entry.get('id', '')} --json-file <that file>{increment}.",
+    )
+
+
+# --- the finish (D4) --------------------------------------------------------------
+
+
+def _recorded(entry, agent_id: str) -> bool:
+    """Whether the entry is recorded: a verdict, or a named entry with a
+    ``sessions`` line of this agent."""
+    if entry.get("verdict"):
+        return True
+    if not entry.get("name"):
+        return False
+    sessions = entry.get("sessions")
+    if not isinstance(sessions, list):
+        return False
+    return any(
+        isinstance(line, dict) and line.get("agent") == agent_id for line in sessions
+    )
+
+
+def _finish(ctx, record, entry):
+    """The result call's finish: the one finish of D4, shared with the
+    stop."""
+    return _finish_verdict(ctx, record, entry)
+
+
+def _finish_verdict(ctx, record, entry):
+    """The one finish of the result call and the stop (D4): refused once,
+    then let through and logged. The note is written before the block, so a
+    kill between them leaves the next finish passing (5.2)."""
+    from ..hooks import admissions
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    if _recorded(entry, ctx.agent_id):
+        return None
+    stop_hook_active = bool(ctx.raw.get("stop_hook_active")) if isinstance(ctx.raw, dict) else False
+    if record.get("finish_refused") or stop_hook_active:
+        ctx.log(
+            EVENT_SPIKE_STOP_UNRECORDED,
+            "warn",
+            agent_id=ctx.agent_id,
+            worktree=ctx.cwd,
+            ledger_id=entry.get("id", ""),
+        )
+        return None
+    try:
+        admissions.mark_runner(
+            ctx.project, session_id=ctx.session_id, agent_id=ctx.agent_id, finish_refused=True
+        )
+    except (StoreBusy, StoreCorrupt, StoreRefused, OSError):
+        pass  # the refusal stands without the note; the next finish is measured again
+    return _block(
+        "finish_unrecorded",
+        reason=f"ledger entry {entry.get('id', '')} has no recorded finding.",
+        fix="Run vsdd spike record --id {id} --json-file <file> first; a "
+        "second finish without it is let through and logged.".replace(
+            "{id}", entry.get("id", "")
+        ),
+    )
+
+
+# --- the stop ---------------------------------------------------------------------
+
+
+def _stop(ctx):
+    """At a stop any fault is the one broad ``except``: the stop passes and
+    ``spike.stop_unrecorded`` names the error (5.1)."""
+    try:
+        return _stop_measured(ctx)
+    except Exception as exc:  # the one broad except of the plan's 5.1
+        try:
+            ctx.log(
+                EVENT_SPIKE_STOP_UNRECORDED,
+                "warn",
+                agent_id=ctx.agent_id,
+                worktree=ctx.cwd,
+                error=str(exc) or type(exc).__name__,
+            )
+        except Exception:
+            pass  # the event log cannot take a stop down with it
+        return None
+
+
+def _stop_measured(ctx):
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    if ctx.project is None:
+        return None
+    if not ctx.row.spike:
+        return None
+    entry = _entry(ctx)
+    if entry is None:
+        return None
+    if entry.get("asker") != "dispatch":
+        return None  # a step's runner is held by its result call, not its stop
+    from ..hooks import admissions
+
+    try:
+        record, _first = admissions.note_runner(
+            ctx.project, session_id=ctx.session_id, agent_id=ctx.agent_id
+        )
+    except (StoreBusy, StoreCorrupt, StoreRefused, OSError):
+        raise  # the broad except turns it into the pass and the event
+    return _finish_verdict(ctx, record, entry)
+
+
+# --- the table and the kinds (5.2, 5.4) --------------------------------------------
+
+#: ``(state, kind)`` -> "" passes, "E" no_open_entry, "T" time_box_over, "F"
+#: the finish check. Defaults: a state or kind the table misses is the strict
+#: neighbour (an unmeasured call with no entry is E, with an entry T).
+_TABLE: dict[tuple[str, str], str] = {
+    ("no_entry", "open"): "",
+    ("no_entry", "close"): "",
+    ("no_entry", "record"): "E",
+    ("no_entry", "tmp_write"): "",
+    ("no_entry", "method_read"): "",
+    ("no_entry", "result"): "",
+    ("no_entry", "other"): "E",
+    ("open_entry", "open"): "",
+    ("open_entry", "close"): "",
+    ("open_entry", "record"): "",
+    ("open_entry", "tmp_write"): "",
+    ("open_entry", "method_read"): "",
+    ("open_entry", "result"): "F",
+    ("open_entry", "other"): "",
+    ("over", "open"): "T",
+    ("over", "close"): "",
+    ("over", "record"): "",
+    ("over", "tmp_write"): "",
+    ("over", "method_read"): "T",
+    ("over", "result"): "F",
+    ("over", "other"): "T",
+}
+
+
+def kind_of(ctx) -> str:
+    """The call's kind by 5.4: S1's ``vsdd spike open|close|record``, S3's
+    ``tmp_write`` and ``method_read``, the result call, else ``other``."""
+    if ctx.tool == "StructuredOutput":
+        return "result"
+    if ctx.tool == "Bash":
+        return _bash_kind(ctx)
+    if ctx.tool == "Write":
+        return "tmp_write" if _write_in_tmp(ctx) else "other"
+    if ctx.tool == "Read":
+        return "method_read" if _read_of_method(ctx) else "other"
+    return "other"
+
+
+def _call_kind(ctx) -> str:
+    try:
+        return kind_of(ctx)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError):
+        # an unreadable call is other: the table decides. A PolicyInvalid of
+        # the class table is not swallowed — the core maps it (5.1).
+        return "other"
+
+
+def _bash_kind(ctx) -> str:
+    from ..hooks.caller import is_vsdd_call
+    from ..rules.gate_guard import tool_call
+
+    command = ctx.command
+    if command is None or not is_vsdd_call(command):
+        return "other"
+    segments = command.segments
+    if len(segments) != 1:
+        return "other"
+    if segments[0].program != "vsdd":
+        # S1's own grammar, narrower than the caller's allow-list: the plain
+        # name only, so the grant runs no /tmp/vsdd or ./vsdd (finding
+        # WR-spike-bounds-7)
+        return "other"
+    call = tool_call(segments[0])
+    if call is None or call.cut:
+        return "other"
+    head = tuple(call.words[:2])
+    for kind in (("spike", "open"), ("spike", "close"), ("spike", "record")):
+        if head == kind:
+            return kind[1]
+    return "other"
+
+
+def _write_in_tmp(ctx) -> bool:
+    """S3's ``tmp_write``: the Write tool, every form of the path in the
+    temporary directory."""
+    if ctx.project is None:
+        return False
+    path = ctx.target_literal
+    if path is None:
+        return False  # a Write with no path: kind other (5.1)
+    from ..hooks import paths
+
+    typed = ctx.tool_input.get("file_path")
+    raw = typed if isinstance(typed, str) else None
+    forms = paths.forms_of(path, ctx.project, where=ctx.cwd, plugin_root="", raw=raw)
+    return bool(forms) and all(form.region == "tmp" for form in forms)
+
+
+def _read_of_method(ctx) -> bool:
+    """S3's ``method_read``: the resolved target under the plugin's
+    ``methods/`` or ``templates/``."""
+    target = ctx.target
+    if target is None:
+        return False
+    from ..hooks.caller import PLUGIN_ROOT
+
+    root = Path(os.path.realpath(str(PLUGIN_ROOT)))
+    resolved = Path(os.path.realpath(str(target)))
+    for leaf in _METHOD_DIRS:
+        if resolved.is_relative_to(root / leaf):
+            return True
+    return False
+
+
+# --- the step journal (the fix of WR-registers-spikes-14) ----------------------------
+
+#: A step key, the grammar ``spike open --step`` documents
+#: (`<workflow>/<subject>/<name>.<attempt>`). The shipped label of a spike
+#: step names the question (`spike N: <question[:48]>`, ``story.js``), not
+#: the key — until the prelude labels its steps with the key, a question
+#: label records no admission, and the opening passes.
+_STEP_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9_./-]+")
+
+
+def _note_step(ctx) -> None:
+    """Record the asking step the platform's step journal names, once, at the
+    runner's first guarded call. The journal is an undocumented platform
+    file: a missing or unreadable file, a missing line or another shape is no
+    error and no block — the runner then keeps today's reading, an admission
+    with no step."""
+    try:
+        transcript = ctx.raw.get("transcript_path") if isinstance(ctx.raw, dict) else None
+        if not isinstance(transcript, str) or not transcript:
+            return
+        if not ctx.session_id or not ctx.agent_id:
+            return
+        if not transcript.endswith(".jsonl"):
+            return  # item 56: the payload carries the main session's transcript
+        journal = _step_journal(Path(transcript), ctx.agent_id)
+        if journal is None:
+            return
+        label = _journal_label(journal, ctx.agent_id)
+        if label is None:
+            return
+        match = _STEP_LABEL.fullmatch(label)
+        if match is None:
+            return
+        step = match.group(1)
+        if not _STEP_KEY.fullmatch(step):
+            return  # a question label names no step key
+        from ..hooks import admissions
+
+        admissions.step_admit(ctx.project, ctx.session_id, ctx.agent_id, step)
+    except Exception:
+        pass  # the journal is a courtesy: a fault of it decides nothing
+
+
+def _step_journal(transcript: Path, agent_id: str) -> Path | None:
+    """The journal of the runner's step, the way item 56 lays the session
+    folder out: the main session's transcript is ``<session folder>.jsonl``
+    — the folder is the path without the suffix — and the step's transcript
+    ``agent-<agent_id>.jsonl`` sits in exactly one
+    ``subagents/workflows/<run id>/`` below it (a plain Agent dispatch's sits
+    directly in ``subagents/``, which this search does not enter). Exactly one
+    directory matched for every workflow step, item 56; zero or several — a
+    `/clear` cut, say — name no run directory, and nothing is read. The
+    directory's id is the platform's, never vsdd's run id, so no run is read
+    from it (finding WR-spike-bounds-2: the two ids never agree, and the
+    opening's ``--run`` is not compared yet)."""
+    session_folder = Path(transcript.as_posix()[: -len(".jsonl")])
+    runs = session_folder / "subagents" / "workflows"
+    try:
+        run_dirs = sorted(entry for entry in runs.iterdir() if entry.is_dir())
+    except OSError:
+        return None
+    matches = [d / f"agent-{agent_id}.jsonl" for d in run_dirs]
+    matches = [match for match in matches if match.is_file()]
+    if len(matches) != 1:
+        return None
+    return matches[0].parent / "journal.jsonl"
+
+
+def _journal_label(journal: Path, agent_id: str) -> str | None:
+    try:
+        with open(journal, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                if event.get("type") == "started" and event.get("agentId") == agent_id:
+                    label = event.get("label")
+                    return label if isinstance(label, str) else None
+    except OSError:
+        return None
+    return None
+
+
+def _entry(ctx) -> dict | None:
+    from ..hooks import admissions
+
+    return admissions.runner_entry(ctx)
+
+
+def _step_mismatch(ctx, entry) -> "Block | None":  # noqa: F821
+    """The step-key admission (note [3]): ``spike open --step <key>`` is
+    refused when an admission of the calling agent names another step. The
+    opening's ``--run`` is not compared: the journal's run directory names
+    the platform's run id, never vsdd's ``r-`` id the opening types, and no
+    comparison can hold until the prelude's label carries vsdd's run id
+    (finding WR-spike-bounds-2: the two ids never agreed). A fault of the
+    store here keeps today's reading — the ledger, not the journal, decides
+    whose walls the runner inherits."""
+    key = _step_argument(ctx)
+    if not key:
+        return None
+    from ..hooks import admissions
+    from ..state.store import StoreCorrupt
+
+    try:
+        steps = admissions.steps_of(ctx.project, ctx.session_id, ctx.agent_id)
+    except (StoreCorrupt, OSError):
+        return None
+    for admission in steps:
+        step = admission.get("step")
+        if key and isinstance(step, str) and step and step != key:
+            return _block(
+                "asker_mismatch",
+                reason=f"the step journal says this runner was sent for "
+                f"{step}, not {key}.",
+                fix="Run vsdd spike open with the asking step your prompt "
+                "gives, or return blocked and report the fault.",
+            )
+    return None
+
+
+def _step_argument(ctx) -> str:
+    """The value of ``--step`` in the call's one segment, as typed: the word
+    after ``--step``, or the part after ``=``. Unreadable values name no key."""
+    return _flag_value(ctx, "--step")
+
+
+def _flag_value(ctx, flag: str) -> str:
+    """The value of one ``--flag`` in the call's one segment, as typed: the
+    word after it, or the part after ``=``. Unreadable values name nothing."""
+    command = ctx.command
+    if command is None:
+        return ""
+    from ..rules.gate_guard import tool_call
+
+    call = tool_call(command.segments[0]) if len(command.segments) == 1 else None
+    if call is None:
+        return ""
+    assign = flag + "="
+    args = command.segments[0].args
+    for index, arg in enumerate(args):
+        if arg == flag:
+            if index + 1 < len(args):
+                value = args[index + 1]
+                return value if _plain(value) else ""
+            return ""
+        if arg.startswith(assign):
+            value = arg[len(assign) :]
+            return value if _plain(value) else ""
+    return ""
+
+
+def _plain(value: str) -> bool:
+    return bool(value) and " " not in value and "$" not in value and '"' not in value
+
+
+# --- the store's refusal ------------------------------------------------------------
+
+
+def _store_block(ctx, exc: Exception) -> "Block":  # noqa: F821
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    code = getattr(exc, "code", "")
+    if isinstance(exc, StoreBusy) or code == "busy":
+        fix = "Make the same call again."
+    elif isinstance(exc, StoreCorrupt):
+        # the remedy names the file to delete, not the whole fault
+        path = getattr(exc, "path", None)
+        fix = f"A person deletes {path or exc}; then dispatch the runner again."
+    elif isinstance(exc, StoreRefused) and code in ("admissions_full", "over_cap", "runners_full"):
+        # a store past its bounds, by the count or by the cap, has the one
+        # remedy (findings WR-spike-bounds-6 and WR-spike-bounds-C1-4)
+        fix = "Start a new session."
+    elif isinstance(exc, StoreRefused) and code == "no_session":
+        fix = "Return blocked and report the fault."
+    else:
+        fix = "Return blocked and report the fault."
+    return _block(
+        "store_unavailable",
+        reason=f"the spike admission store cannot be used: {exc}.",
+        fix=fix,
+    )

@@ -442,7 +442,11 @@ def test_project_file_symlinked_to_a_device_passes(story):
 def test_unclassified_passes_every_row(story, row_name, monkeypatch):
     """A Bash target in no class passes for every row of the wall table, at
     the worktree and in the main checkout, straight after config_invalid and
-    before story_only (plan 3.2, D4; finding WR-walls-write-1)."""
+    before story_only (plan 3.2, D4; finding WR-walls-write-1) — save the
+    spike row's narrowing (finding WR-spike-bounds-8): the row whose write
+    list grants own-worktree is refused the unclassified target it writes
+    in the main checkout, outside own_roots, and passes inside its
+    worktree."""
     p = story
     for cwd in (p.worktree, p.root):
         payload = helpers.payload("PreToolUse/bash-main.json")
@@ -457,4 +461,8 @@ def test_unclassified_passes_every_row(story, row_name, monkeypatch):
         code, _out, err = helpers.run_hook(
             payload, "gate", entries=(ROW,), env=base_env(p.root)
         )
-        assert code == 0, (row_name, cwd, err)
+        if row_name == "vsdd-factory:spike-runner" and cwd == p.root:
+            assert code == 10, (row_name, cwd, err)
+            assert "class_not_granted" in err, (row_name, cwd, err)
+        else:
+            assert code == 0, (row_name, cwd, err)

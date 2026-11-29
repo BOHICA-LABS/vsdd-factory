@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-spike-bounds-r6-C1-1",
+    "origin": "widen-spike-bounds-r6, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_bounds_walls.py (test_device_stdin_read_passes_outside_still_denied, its docstring, line 300)",
+    "problem": "The docstring says the read of /dev/null passes because it is 'a device the Bash word lookup exempts (agents-reviewers' ``_device_target``)'. That function no longer exists: the fifth round of agents-reviewers moved the exemption into the reader (hooks/reads.py: the tuple _DEVICES, dropped in _collect_text at the exact spelling), and this round's resolution of rules/read_walls.py::_bash took that side and removed the device skip and the two device functions from read_walls.py, as ruled. The docstring was accurate on the unit's side before the replay and went stale with the resolution. The test itself is right and passes: only its text points a reader at a function that is gone (grep: the docstring is the one reference to _device_target left in next/). It is not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_spike_bounds_walls.py::test_device_stdin_read_passes_outside_still_denied, change the parenthesis '(agents-reviewers' ``_device_target``)' to '(the reader's ``reads._DEVICES``, dropped in ``reads._collect_text``)'. This changes text only, no code: there is no test to add and no break to run. After it, a grep of next/ for _device_target and _device_word_carried finds nothing.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

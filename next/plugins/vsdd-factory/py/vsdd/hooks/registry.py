@@ -481,6 +481,18 @@ RULES: tuple[RuleEntry, ...] = (
             "secret value in a web call or an upload of an agent row."
         ),
     ),
+    RuleEntry(
+        id="spike-bounds",
+        on=(("PreToolUse", ()), ("SubagentStop", ())),
+        kind="gate",
+        fail="closed",
+        tunable=False,
+        summary=(
+            "A spike runner works only with an open ledger entry, only inside its "
+            "time box, under the walls of whoever asked, and may not finish without "
+            "a recorded finding"
+        ),
+    ),
     # <<< rules
 )
 

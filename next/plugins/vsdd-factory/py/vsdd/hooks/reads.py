@@ -667,7 +667,16 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     else:
         typed = os.path.join(base, *prefix) if prefix else base
     lexical = os.path.abspath(typed) if typed else ""
-    physical = os.path.realpath(typed) if typed else ""
+    # the physical form through the one derivation (finding
+    # fix-walls-read-C1-3): the joined text as typed, its '..' binding to a
+    # symlinked component's target
+    from . import paths as _paths
+
+    physical = _paths.physical_form(typed, cwd) if typed else None
+    if physical is not None:
+        physical = str(physical)
+    else:
+        physical = os.path.realpath(typed) if typed else ""
     return lexical, physical, rest
 
 

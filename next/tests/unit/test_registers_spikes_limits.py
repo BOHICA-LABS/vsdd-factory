@@ -105,13 +105,13 @@ def test_per_run_ancestry(tmp_path):
     _ = spikes_lib
 
 
-def test_per_run_zero_cli(tmp_path):
+def test_per_run_zero_cli(tmp_path, monkeypatch):
     """Limit 0 (decision D34) through ``dispatch.main``: the step and the
     question file refuse, the run entrance passes. Skipped, with the reason,
     on a base whose configuration refuses 0 — the first-run unit's promise:
     ``spikes.per_run`` takes 0."""
-    import sys
-    import types
+
+    from vsdd.hooks import admissions as admissions_lib
 
     from vsdd.config import ConfigError, loads
 
@@ -130,19 +130,14 @@ def test_per_run_zero_cli(tmp_path):
     assert code == 1 and reply["reason"] == "spike_limit", reply
     request = tmp_path / "request.json"
     request.write_text(json.dumps(sup.spike_request("Dispatched at zero")))
-    module = types.ModuleType("vsdd.hooks.admissions")
-    module.asker_types = lambda project, *, session_id, agent_id: ["vsdd-factory:implementer"]
-    monkey_old = sys.modules.get("vsdd.hooks.admissions")
-    sys.modules["vsdd.hooks.admissions"] = module
-    try:
-        coded, replyd = sup.spike(root, "spike", "open", "--question-file", str(request),
-                                  "--json", environ=env)
-        assert coded == 1 and replyd["reason"] == "spike_limit", replyd
-    finally:
-        if monkey_old is None:
-            sys.modules.pop("vsdd.hooks.admissions", None)
-        else:
-            sys.modules["vsdd.hooks.admissions"] = monkey_old
+
+    def paired(project, *, session_id, agent_id):
+        return ["vsdd-factory:implementer"]
+
+    monkeypatch.setattr(admissions_lib, "asker_types", paired)
+    coded, replyd = sup.spike(root, "spike", "open", "--question-file", str(request),
+                              "--json", environ=env)
+    assert coded == 1 and replyd["reason"] == "spike_limit", replyd
     runr = sup.open_run(root, request="A person's spike at zero")
     coder, replyr = sup.spike(root, "spike", "open", "--run", runr["id"], "--json", environ=env)
     assert coder == 0 and replyr["state"] == "opened", replyr
@@ -172,13 +167,11 @@ class _StubConfig:
         raise AssertionError((key, sub))
 
 
-def test_per_run_zero(tmp_path):
+def test_per_run_zero(tmp_path, monkeypatch):
     """D34 by hand, in process: at ``per_run`` 0 the step entrance and the
     question file refuse, the run entrance passes (break: pass the default
     instead of the configured limit)."""
-    import sys
-    import types
-
+    from vsdd.hooks import admissions as admissions_lib
     from vsdd.state import spikes as spikes_lib
 
     root = _repo.make_project(tmp_path)
@@ -191,24 +184,20 @@ def test_per_run_zero(tmp_path):
             asker_type="", config=config, marker=marker, now="2026-11-26T00:00:00Z",
         )
     assert raised.value.code == "spike_limit", raised.value
-    # The question file at 0 refuses too, with a stand-in admissions module:
-    module = types.ModuleType("vsdd.hooks.admissions")
-    module.asker_types = lambda project, *, session_id, agent_id: ["vsdd-factory:implementer"]
-    saved = sys.modules.get("vsdd.hooks.admissions")
-    sys.modules["vsdd.hooks.admissions"] = module
-    try:
-        with pytest.raises(Exception) as raised_dispatch:
-            spikes_lib.spike_open(
-                root, run_id="", step="", question_file={"question": "Dispatched at zero"},
-                name="", ref="", asker_type="", config=config, marker=marker,
-                now="2026-11-26T00:00:00Z",
-            )
-        assert raised_dispatch.value.code == "spike_limit"
-    finally:
-        if saved is None:
-            sys.modules.pop("vsdd.hooks.admissions", None)
-        else:
-            sys.modules["vsdd.hooks.admissions"] = saved
+    # The question file at 0 refuses too, with the pairing stood in on the
+    # real admissions module (a whole-module stand-in under sys.modules is
+    # not read where the package already holds the shipped one):
+    def paired(project, *, session_id, agent_id):
+        return ["vsdd-factory:implementer"]
+
+    monkeypatch.setattr(admissions_lib, "asker_types", paired)
+    with pytest.raises(Exception) as raised_dispatch:
+        spikes_lib.spike_open(
+            root, run_id="", step="", question_file={"question": "Dispatched at zero"},
+            name="", ref="", asker_type="", config=config, marker=marker,
+            now="2026-11-26T00:00:00Z",
+        )
+    assert raised_dispatch.value.code == "spike_limit"
     # The run entrance is never counted: it passes at 0.
     person = sup.open_run(root, request="A person's spike at zero")
     opened = spikes_lib.spike_open(

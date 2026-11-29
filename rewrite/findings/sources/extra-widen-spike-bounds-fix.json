@@ -1,0 +1,63 @@
+[
+  {
+    "id": "WR-spike-bounds-F1-1",
+    "origin": "widening spike-bounds, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "B3 holds only for the Write tool and classified paths. Measured (fixer round 1, an open entry through run_hook with the write-scopes and spike-bounds rows): `echo x > <root>/notes.txt`, `echo x > <story worktree>/notes.txt`, `tee <story worktree>/notes.txt </dev/null` and `cd <story wt> && echo x > notes.txt` all exit 0. The cause is write-scopes' D4: _check_bash_unclassified passes a Bash target in no class outright, so a spike runner's redirect or tee into the main checkout or a story worktree is never measured against own-worktree. The remedy is the spike row's: for a row that grants own-worktree (spike = true), an unclassified Bash target outside own_roots and tmp is class_not_granted. Found by review finding WR-spike-bounds-8; verified with the expected-failure test test_shell_write_into_story_worktree_blocks, which xfails until the fix lands.",
+    "proposed_resolution": "In _check_bash_unclassified (or beside it), narrow the D4 pass for the spike row: when the row's write list grants own-worktree, an unclassified Bash target whose forms are all outside own_roots(where, root, project) and the tmp region is class_not_granted, with the Write tool's remedy text. Keep D4 for every other row. The acceptance tests are the four shell forms of test_shell_write_into_story_worktree_blocks in next/tests/hooks/test_spike_bounds_worktree.py (drop the xfail mark when the fix lands).",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-spike-bounds-F1-2",
+    "origin": "widening spike-bounds, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py",
+    "problem": "The cross test X1 cannot pass as written, found at its first real run on this tree (launch note 6): (a) its hook calls go through run_hook with no environment, and the hook runner is inert without VSDD_FACTORY_ROOT in the environment (hooks/main.py _root_usable) — every _refused assertion fails with exit 0; (b) the dispatching asker it names is the product-owner, whose row may read holdout, so the designed walled_not_built refusal of spike open blocks the opening at any behaviour this rule can have. Fixed under the note's sanction (make it pass, or say why a line is wrong): _ask and the dispatch call now pass the root and events directory the way base_env does, and the asker is an implementer.",
+    "proposed_resolution": "Keep the two helper fixes (env for the two run_hook calls; the implementer asker). The assertions are untouched.",
+    "packages": [
+      "A3"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "SB-2",
+    "origin": "widening spike-bounds, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml ([rules.spike-bounds])",
+    "problem": "The builder's SB-2 change (the spike-bounds row of the rules table: no SubagentStart, Task beside Agent) was made in rules.toml during the unit's build, outside this unit's lines of paths.txt (the file's hunks are artifacts-rule's and rules-secrets'), and no ledger entry recorded it. The edit is needed and stays: ru::table_ties ties the registry row's summary to this cell. Found by the confirm round as WR-spike-bounds-C1-3.",
+    "proposed_resolution": "The orchestrating session decides: a hunk line for the spike-bounds row of rewrite/spec/tables/rules.toml in this unit's paths.txt entry, or the edit moved to H1's spec pass as SB-2. The row as it stands, and is to stay: tools = [\"Any guarded tool called by a spike runner, including its StructuredOutput call\", \"Agent and Task (to record who dispatched a spike runner)\", \"SubagentStop\"]; checks = \"A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding ([[topic:spikes]])\"; result = \"Block\"; relax = \"No\"; fail = \"closed, except at stop\".",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "SB-4",
+    "origin": "widening spike-bounds, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/spike-bounds.md (the first bound, the closing sentence)",
+    "problem": "SB-4's replacement text (5.4's open list: the forms outside S1's grammar, judged against one ledger entry) went into the rule spec directly at the build, and no ledger entry recorded it. Round 2 amends the sentence once more: the opening command is typed with the plain program name vsdd (finding WR-spike-bounds-7), so an executable named vsdd at a path is other.",
+    "proposed_resolution": "Correction (round 3, WR-spike-bounds-12): the quote below is the first bound's closing sentence exactly as the spec holds it, without the plain-program clause, which stands apart at lines 38-39 of rewrite/spec/rules/spike-bounds.md (\"The command is typed with the plain program name vsdd — an executable named vsdd at a path (/tmp/vsdd, ./vsdd) is other, since the grant would run whatever stands at that path.\"); the clause is not to be written into the closing sentence a second time. Replacement text, the first bound's closing sentence, as it now stands in the spec: \"The grammar's known forms outside are closed, for one ledger entry: the opening command spelled with a double quote, $, a joiner or sh -c is other; a step's runner that types --question-file takes a dispatch's admission.\" Owner of the record: H8 built it; S6 holds the survey side of 5.4's list.",
+    "packages": [
+      "H8",
+      "S6"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "SB-5",
+    "origin": "widening spike-bounds, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/records/spike-admission.md (the writes paragraph)",
+    "problem": "SB-5's replacement text (old session files stay; the store deletes nothing) went into the record spec directly at the build, and no ledger entry recorded the remainder: removing the files of sessions that are over still has no owner until survey-build lands. Round 2 records the remainder, with the sentence widened once by WR-spike-bounds-C1-4 (the runners' bound): the store deletes nothing, so the bound at 64 runner records is a refusal, not a prune.",
+    "proposed_resolution": "Replacement text, the record spec's writes paragraph, as it now stands: \"Old session files stay: the store deletes nothing, and removing the files of sessions that are over is a survey's work ([[topic:spikes]]).\" Remainder for H9 (survey-build): the survey removes the session files of sessions that are over; until it lands nothing is deleted. The runners' bound is a refusal (runners_full, remedy Start a new session.), never a deletion.",
+    "packages": [
+      "H9"
+    ],
+    "on_slice_path": true
+  }
+]

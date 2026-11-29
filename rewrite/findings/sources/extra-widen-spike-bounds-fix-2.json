@@ -1,0 +1,22 @@
+[
+    {
+        "id": "WR-spike-bounds-F2-1",
+        "origin": "widening spike-bounds, fixer round 2",
+        "severity": "major",
+        "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_bash_unclassified, D4)",
+        "problem": "Still open from fixer round 1 (filed there as WR-spike-bounds-F1-1; this unit's paths.txt holds no hunk on write_scopes.py, and rules-order holds one, so the edit is not this unit's). write-scopes' D4 passes a Bash target in no class outright, so a spike runner with an open entry writes the main checkout or a story worktree through a redirect or tee, which plan 1.4 B3 refuses: `echo x > <root>/notes.txt`, a redirect or tee into a story worktree, and `cd <story wt> && echo x > notes.txt` all exit 0. Measured again this round; the acceptance test test_shell_write_into_story_worktree_blocks (this unit's file) is now xfail(strict=True) and quotes every path, so the fix's landing XPASSES visibly.",
+        "proposed_resolution": "In _check_bash_unclassified, narrow the D4 pass for the spike row: when the row's write list grants own-worktree (spike = true), an unclassified Bash target whose forms are all outside own_roots(where, root, project) and the tmp region is class_not_granted, with the Write tool's remedy text; D4 stays for every other row. The fixer of the unit that holds write_scopes.py (rules-order's H3) takes it, or the orchestrating session grants this unit a hunk. The acceptance test then loses its xfail mark.",
+        "packages": ["H3"],
+        "on_slice_path": true
+    },
+    {
+        "id": "WR-spike-bounds-F2-2",
+        "origin": "widening spike-bounds, fixer round 2",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (the recursive branch, line 991)",
+        "problem": "The auto-allow judgment of a recursive command reads the wall row's own read_deny (`denied = row.get(\"read_deny\") or ()`, line 991), not the joined list read_walls judges by — for the spike row, the runner's ledger entry's classes joined to the row's. So a recursive command under an entry whose entry denies a class the row does not name is auto-allowed while read-walls blocks the same reach: the allow says one wall, the block another. Neither fixed nor filed before this round (found by the first review, WR-spike-bounds-10).",
+        "proposed_resolution": "The recursive branch judges the joined list the way read_walls._deny_list does — for the spike row, the row's own list plus admissions.read_deny(ctx). Owned by H6 (auto-allow), which holds auto_allow.py; read_walls' joiner and this unit's test_join_blocks_recursive_search show the join read_walls already makes.",
+        "packages": ["H6"],
+        "on_slice_path": false
+    }
+]

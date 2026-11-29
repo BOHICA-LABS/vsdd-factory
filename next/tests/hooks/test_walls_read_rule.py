@@ -2815,84 +2815,31 @@ def test_remedies_work(tmp_path):
     assert "This wall is locked." in err
 
 
-def test_spike_row_refused(tmp_path, monkeypatch):
-    """T21: a spike row's project path is blocked; `tmp` and the plugin
-    pass (break: `_spike_block` removed). The fake temp root keeps the
-    project, which pytest parks under the system temporary directory, out of
-    `tmp`."""
-    import tempfile as tempfile_
-
-    fake_tmp = tmp_path / "temproot"
-    fake_tmp.mkdir()
-    monkeypatch.setattr(tempfile_, "tempdir", str(fake_tmp))
+def test_spike_row_by_its_row(tmp_path):
+    """T21: the spike row is judged by its row alone — a project path passes
+    this rule, `.factory/holdout/x` blocks `class_denied`, and the code
+    `spike_walls_unbuilt` is gone: the runner's bounds are spike-bounds' own
+    (wave 2, spike-bounds 2). The runner's `Read` of `/tmp/...` passes: the
+    temporary region is judged at the resolved `/tmp` (finding
+    fix-walls-read-r2-C2-1; break: `Path('/tmp')` left unresolved)."""
     project = make(tmp_path)
-    blocks(project, tool_payload("Read", {"file_path": str(project / "src" / "lib.rs")}, agent=SPIKE_RUNNER), "spike_walls_unbuilt")
-    allowed(project, tool_payload("Read", {"file_path": str(fake_tmp / "walls-read-spike" / "x")}, agent=SPIKE_RUNNER))
-    allowed(project, tool_payload("Read", {"file_path": str(helpers.PLUGIN / "py" / "cli.py")}, agent=SPIKE_RUNNER))
-    # a spike Glob that climbs out of a wildcard component is refused with
-    # the climb reason before the spike branch judges where it starts
-    # (finding widen-walls-read-r3-C2-1; break: the climb check placed after
-    # the spike branch)
-    for pattern in (
-        "*/../../../proj/factory-project/.factory/holdout/*.md",
-        "**/../../../proj/factory-project/.factory/holdout/*.md",
-    ):
-        err = blocks(
-            project,
-            tool_payload("Glob", {"path": str(fake_tmp / "a"), "pattern": pattern}, agent=SPIKE_RUNNER),
-            "spike_walls_unbuilt",
-        )
-        assert "climbs with .." in err, err
-    # the climb built by a brace standing beside a literal '.': the
-    # expansion climbs where the text holds no '..' (finding
-    # WR-walls-read-C1-3; break: the expansion skipped)
+    allowed(project, tool_payload("Read", {"file_path": str(project / "src" / "lib.rs")}, agent=SPIKE_RUNNER))
     err = blocks(
         project,
-        tool_payload(
-            "Glob",
-            {"path": str(fake_tmp / "a"), "pattern": "*/{.,x}./{.,x}./" + project.name + "/.factory/holdout/*.md"},
-            agent=SPIKE_RUNNER,
-        ),
-        "spike_walls_unbuilt",
+        tool_payload("Read", {"file_path": str(project / ".factory" / "holdout" / "HS-001.md")}, agent=SPIKE_RUNNER),
+        "class_denied",
     )
-    assert "climbs with .." in err, err
-    # an unbalanced brace, or a rest past the expansion cap, is refused in
-    # the braces sentence, not the climb's — the pattern holds no '..' the
-    # spike branch could name (finding fix-walls-read-C2-1; break: the
-    # climb sentence kept on the spike branch)
-    nine_groups = "/".join(["{a,b}"] * 9) + "/*.md"
-    for pattern in ("/tmp/*.{rs,toml", nine_groups):
-        err = blocks(
-            project,
-            tool_payload("Glob", {"path": str(fake_tmp / "a"), "pattern": pattern}, agent=SPIKE_RUNNER),
-            "spike_walls_unbuilt",
-        )
-        assert "braces cannot be read" in err, err
-        assert "climbs with .." not in err, err
-    # a search root spelled through a linked component is judged at its
-    # physical form, where the '..' binds to the link's target: the lexical
-    # spelling stays inside tmp and the physical form is in the state
-    # directory (finding fix-walls-read-C1-1; break: the spike branch given
-    # forms[0] alone)
-    (fake_tmp / "a").mkdir()
-    (fake_tmp / "a" / "l").symlink_to(project / ".factory" / "stories")
-    for path_field, pattern in (
-        (str(fake_tmp / "a" / "l" / ".." / "holdout"), "*.md"),
-        (str(fake_tmp / "a"), "l/../holdout/*.md"),
-    ):
-        blocks(
-            project,
-            tool_payload("Glob", {"path": path_field, "pattern": pattern}, agent=SPIKE_RUNNER),
-            "spike_walls_unbuilt",
-        )
-    # the row's Read through the same link: the typed physical form is given
-    # beside the lexical target, whose spelling has popped the '..' before
-    # the link could bind (finding fix-walls-read-C1-4; break: the lexical
-    # target alone)
+    assert "spike_walls_unbuilt" not in err, err
+    allowed(project, tool_payload("Read", {"file_path": "/tmp/walls-read-spike/x"}, agent=SPIKE_RUNNER))
+    # the typed physical form of a '..' after a link is judged beside the
+    # lexical target: the link lands in the holdout wall (finding
+    # fix-walls-read-C1-4, one derivation in paths.physical_form)
+    link = project / "src" / "into-holdout"
+    link.symlink_to(project / ".factory" / "holdout")
     blocks(
         project,
-        tool_payload("Read", {"file_path": str(fake_tmp / "a" / "l" / ".." / "holdout" / "HS-001.md")}, agent=SPIKE_RUNNER),
-        "spike_walls_unbuilt",
+        tool_payload("Read", {"file_path": str(project / "src" / "into-holdout" / "HS-001.md")}, agent=SPIKE_RUNNER),
+        "class_denied",
     )
 
 

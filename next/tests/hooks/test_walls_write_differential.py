@@ -177,6 +177,20 @@ def _one_form(row_name, row_data, form, project, env, bash=False, target=None):
     if env["config_error"] is not None:
         return "config_invalid"
     if bash and "unclassified" in form.classes:
+        # WR-spike-bounds-8: the spike row's narrowing of D4 — a row whose
+        # write list grants own-worktree is refused an unclassified target
+        # outside own_roots(where, root, project) and the tmp region
+        if any(cls == "own-worktree" for cls, _create, _method in _grants(row_data)):
+            under = False
+            for root in paths.own_roots(env["cwd"], project.root, project):
+                try:
+                    p.relative_to(Path(os.path.realpath(str(root))))
+                except ValueError:
+                    continue
+                under = True
+                break
+            if form.region != "tmp" and not under:
+                return "class_not_granted"
         return None  # D4: a Bash target in no class is not measured
     if row_data.get("story_only") is True and not env["story_of"](p):
         return "story_only"

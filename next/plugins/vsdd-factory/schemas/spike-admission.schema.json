@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spike-admission.schema.json",
+  "title": "Factory spike admission store",
+  "description": "One session's spike admission file, .factory/local/hooks/spikes/<name>.json, written by the spike-bounds rule ([[record:spike-admission]]). <name> is the session id when it matches [A-Za-z0-9][A-Za-z0-9_-]{0,63}, else h- and 40 hex digits of its SHA-256. Every write passes through this schema under a cap sized to the schema's bounds (the admissions' maxItems and the runners' bound, 139,264 bytes); a corrupt file stays until a person deletes it.",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "integer",
+      "enum": [
+        1
+      ],
+      "description": "The record version."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The session the file records: the hook payload's session_id of the dispatching session, which a dispatched runner shares."
+    },
+    "admissions": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "The admissions in file order: one dispatch of the spike row's agent, and one step journal reading that named a spike step. 200 is the most one file holds; the next spike_admit is refused admissions_full.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "ISO 8601 UTC with millisecond precision: when the hook saw the dispatch, or read the step journal."
+          },
+          "dispatcher_type": {
+            "type": "string",
+            "description": "The dispatching caller's agent type; empty for the main session. A step journal admission names no dispatcher and is empty too."
+          },
+          "agent_id": {
+            "type": "string",
+            "description": "The runner's own agent id on a step journal admission; on a claimed admission the claiming runner's id; empty on an unclaimed dispatch admission."
+          },
+          "claimed": {
+            "type": "string",
+            "description": "The claim's stamp, set when the pairing runner claims the admission (spike open --question-file); empty while unclaimed."
+          },
+          "step": {
+            "type": "string",
+            "description": "The asking step key, from the platform step journal's label (^spike \\d+: (.+)$); present only when the journal was read. Undocumented platform file, so an unreadable journal records no step and no admission. No run is recorded beside it: the journal's run directory names the platform's run id, which never equals the r- id of vsdd that --run types (finding WR-spike-bounds-2)."
+          }
+        },
+        "required": [
+          "at",
+          "dispatcher_type",
+          "agent_id",
+          "claimed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "runners": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "first_seen": {
+            "type": "string",
+            "description": "ISO 8601 UTC with millisecond precision: the runner's first guarded call, where the time-box clock starts."
+          },
+          "asker_types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The dispatcher types the runner's spike open paired with, stored at the pairing so a second spike open reads the same answer; null while the runner has not paired."
+          },
+          "finish_refused": {
+            "type": "boolean",
+            "description": "A finish was refused once (no recorded finding); the next finish is let through and logged."
+          },
+          "timed_out": {
+            "type": "boolean",
+            "description": "The time box's first block happened; spike.timeout is emitted once."
+          }
+        },
+        "required": [
+          "first_seen",
+          "asker_types",
+          "finish_refused",
+          "timed_out"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The runners of this session, keyed by agent id — at most 64: the writers refuse runners_full past it (finding WR-spike-bounds-C1-4: the store deletes nothing, a person starts a new session), and the cap is sized to the bound. The schema language of vsdd/schema.py has no maxProperties keyword; the bound is enforced by the writers and named here."
+    }
+  },
+  "required": [
+    "v",
+    "session_id",
+    "admissions",
+    "runners"
+  ],
+  "additionalProperties": false
+}

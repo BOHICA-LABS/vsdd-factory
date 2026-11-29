@@ -28,6 +28,7 @@ import pytest
 from tests.hooks import rule_projects
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.unit import test_registers_spikes_support as rs_sup
 
 CORPUS = Path(__file__).resolve().parent / "cases" / "ordinary-commands.toml"
 CASES = CORPUS.parent
@@ -170,9 +171,18 @@ def test_loader_returns_fresh_dicts():
 @pytest.fixture(scope="module")
 def surveyed(tmp_path_factory):
     """The one test project: a surveyed story with red evidence, built with
-    ``rule_projects`` and read by every entry."""
+    ``rule_projects`` and read by every entry, and one open spike entry bound
+    to the corpus runner's agent id, so the spike-runner entries that are no
+    opening command run as the runner with an open entry runs (finding
+    widen-spike-bounds-r3-C2-1)."""
     p = rule_projects.story_project(tmp_path_factory.mktemp("corpus-project"))
     rule_projects.red(p)
+    run_id, key = rs_sup.prepare(p.root, "Corpus spike", agent_type="vsdd-factory:implementer")
+    env = rs_sup.marker_for(p.root, agent_id="corpus", cwd=p.root)
+    code, reply = rs_sup.spike(
+        p.root, "spike", "open", "--run", run_id, "--step", key, "--json", environ=env
+    )
+    assert code == 0, reply
     return p
 
 
@@ -182,7 +192,13 @@ def _payload(p, entry):
     payload["tool_input"] = {"command": entry["command"]}
     if entry["caller"]:
         payload["agent_type"] = entry["caller"]
-        payload["agent_id"] = "corpus"
+        # the openings run as the runner with no entry: no ledger entry is
+        # bound to their agent id, so the no-entry branch of the rule's table
+        # is measured here (finding widen-spike-bounds-r4-C1-1); every other
+        # caller fires as the agent the fixture opened an entry for
+        from tests.hooks.test_spike_bounds_corpus import OPENINGS
+
+        payload["agent_id"] = "corpus-unopened" if entry["name"] in OPENINGS else "corpus"
     else:
         payload.pop("agent_id", None)
         payload.pop("agent_type", None)

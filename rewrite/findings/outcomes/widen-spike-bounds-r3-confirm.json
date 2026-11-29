@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-spike-bounds-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 2 holds, as before. Part 9 is half fixed. The test now reads the Instead: line alone, and it fails on the break the entry names (a remedy with no path: 'A person deletes the session file; then dispatch the runner again.' fails at assert str(path) in instead[0]). It still passes with the remedy back to '{exc}', the defect part 9 is about ('the corrupt remedy prints {exc}, the path with its message, where 3.1 says {path}'): in a clone of refs/widen/spike-bounds/last, with spike_bounds._store_block's fix set to f\"A person deletes {exc}; then dispatch the runner again.\", tests/hooks/test_spike_bounds_rule.py::test_corrupt_remedy_names_path gives 1 passed. The reason is that the exception message holds the path. So the problem statement's first observation ('The test passes with the remedy back to {exc}') is still true. To do, left-for-builder (H8): assert the Instead: line exactly, equal to f'Instead: A person deletes {path}; then dispatch the runner again.' (plan 3.1's text), or assert that the fault's message ('fails spike-admission') is not in it. Break: the remedy back to '{exc}', after which the test fails.",
+    "where": "next/tests/hooks/test_spike_bounds_rule.py::test_corrupt_remedy_names_path"
+  }
+]

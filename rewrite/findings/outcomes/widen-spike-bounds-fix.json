@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-spike-bounds-1",
+    "outcome": "fixed",
+    "what_was_done": "session_path builds the store directory from state_dir_of(project)/local/hooks/spikes, so the file lands at <root>/.factory/local/hooks/spikes/<name>.json under the state directory, never beside it in the checkout; the lock and the file now share one tree. Added st::location (test_location): the path equals .factory/local/hooks/spikes/<session>.json, a dispatch plus a runner call write only there, and git status --porcelain of a committed project is clean outside .factory afterwards. The always-empty-.factory assertions of test_no_runner, test_dispatch_inputs and test_dispatch_blocked stayed (they now test the real path). Break: root_of back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (session_path); next/tests/hooks/test_spike_bounds_store.py::test_location"
+  },
+  {
+    "id": "WR-spike-bounds-2",
+    "outcome": "fixed",
+    "what_was_done": "The step journal is found the way platform item 56 lays the session folder out: the payload carries the MAIN session's transcript, the session folder is that path without .jsonl, and the journal is the journal.jsonl of the ONE subagents/workflows/<run id>/ directory below it that holds the step's transcript agent-<agent_id>.jsonl — zero or several matched directories name no run and nothing is read (the run is not guessed; a plain Agent dispatch's transcript sits directly in subagents/, which the search does not enter). Recording happens once, at the runner's first guarded call, inside the `if first:` branch of _runner. A label matching ^spike \\d+: (.+)$ whose group is a step key (<workflow>/<subject>/<name>.<attempt>, the --step grammar of cmd_spike) records via the new admissions.step_admit; the shipped story.js label 'spike N: <question[:48]>' names no key, records nothing, and the opening passes — the asker_mismatch probe exit 10 of the review cannot happen. Read of the store for the mismatch goes through the new admissions.steps_of. ru::step_key_mismatch rewritten to an item-56 payload (main transcript, one run directory, a started line whose label carries the step key); ru::step_key_shipped_label_records_nothing proves the shipped question label records nothing and the opening passes. Ledger's WR-registers-spikes-14 mark: this fix with WR-registers-spikes-F1-1's acceptance (the reviewer-of-another-step and other-run refusals are the mismatch test's two keys).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_note_step, _step_journal, _step_mismatch); next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (step_admit, steps_of); next/tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch, ::test_step_key_shipped_label_records_nothing"
+  },
+  {
+    "id": "WR-spike-bounds-3",
+    "outcome": "fixed",
+    "what_was_done": "asker_types uses _runner_record and sets only asker_types: the pairing no longer replaces the runner record, so first_seen keeps the first sight (D3's clock) and finish_refused and timed_out stand. test_pairing gained the note_runner at T0, asker_types at T1 sequence asserting first_seen == T0, timed_out True, finish_refused False. Break: the overwrite (recording the runner afresh at the pairing) fails the new assertions.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (asker_types); next/tests/hooks/test_spike_bounds_store.py::test_pairing"
+  },
+  {
+    "id": "WR-spike-bounds-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) asker_types returns None for an empty session id or empty agent id — it never raises StoreRefused (st::no_session_refused extended). (2) runner_entry caches a miss too: the cache is keyed by membership, so spike_entry runs once a call whatever the answer. (3) paths.linked_worktree_of catches ValueError beside OSError — a forged .git pointer text carrying a NUL byte names no path, and the reader answers None; wt::pointers gained the NUL case. (4) bad_minutes is folded into ledger_unreadable, whose text now names the unusable time box (5.1's table; the plan's 3.1 names no bad_minutes code); ru::bad_minutes expects ledger_unreadable and the rule spec's faults paragraph says so. Each part has its test: test_no_session_refused (the empty-id half), the miss cache exercised by every second call of the seam and finish tests, test_pointers' NUL case, test_bad_minutes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (asker_types, runner_entry); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (linked_worktree_of); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_runner); next/tests/hooks/test_spike_bounds_store.py::test_no_session_refused, next/tests/hooks/test_spike_bounds_worktree.py::test_pointers, next/tests/hooks/test_spike_bounds_rule.py::test_bad_minutes"
+  },
+  {
+    "id": "WR-spike-bounds-5",
+    "outcome": "fixed",
+    "what_was_done": "Each missing guard got its test, in the unit's own files. (1) wl::inherits gained the code-reviewer architecture read through both entrances (test_inherits_reviewer_reviewer_architecture): a step-asked entry and a dispatch-asked entry whose asker is the code-reviewer deny spec-arch, which the spike row does not name, so the runner's Read of .factory/specs/architecture/overview.md blocks read-walls/class_denied only through the join — the holdout block alone (which the row denies itself) proves nothing. (2) wt::others gained a non-spike caller in .claude/worktrees: with no carrier, own_roots is () and no class of own-worktree answers there (break: own_roots ignoring the carrier). (3) se::dispatch gained the product-owner dispatch whose pairing refuses walled_not_built at the real spike open (its row does not deny holdout) with its runner's finish passing. (4) the new test_spike_bounds_corpus.py runs all one hundred ordinary-command entries as the spike runner: co::unopened — every entry but the rule's own three openings blocks no_open_entry — and co::opened, with an open entry none blocks, both asserting on spike-bounds' own tags. (5) st::unwritable: the store's directory made read-only raises OSError through spike_admit, and the same write lands once it is writable again. (6) st::two_processes claims through two real PROCESSES (subprocess.Popen of the launcher's interpreter), not threads. (7) test_admissions_broken's import path was restored: a meta-path finder whose exec of vsdd.hooks.admissions raises ModuleNotFoundError naming the sibling module puts the failure inside the import guard again — the module's sys.modules entry and the parent package's attribute both go (the attribute of an already-imported module would satisfy `from ..hooks import admissions` without the import system), so the guard is exercised whatever ran before the test in the same process; the break of WR-registers-spikes-11 (map every ImportError by substring) now fails the test, verified by mutation, and the pair runs green in one process.",
+    "where": "next/tests/hooks/test_spike_bounds_walls.py::test_inherits_reviewer_architecture, next/tests/hooks/test_spike_bounds_worktree.py::test_others, next/tests/hooks/test_spike_bounds_seam.py::test_dispatch, next/tests/hooks/test_spike_bounds_corpus.py, next/tests/hooks/test_spike_bounds_store.py::test_unwritable, ::test_two_processes, next/tests/unit/test_registers_spikes_open.py::test_admissions_broken"
+  },
+  {
+    "id": "WR-spike-bounds-6",
+    "outcome": "fixed",
+    "what_was_done": "The write cap is sized to the schema's bounds: MAX_RUNNERS = 64 bounds the runners map (pruned oldest-first by first_seen on every locked write, through _prune_runners inside _mutate), and CAP is (maxItems + MAX_RUNNERS) * 512 + 4096 = 139,264 bytes — a healthy store at its own bounds cannot reach over_cap before admissions_full. over_cap from the writer is mapped by _store_block to the full remedy 'Start a new session.' beside admissions_full. test_full writes realistic sizes (agent types, step keys, runner records; the file checked against the cap); st::runners_pruned proves the bound and the oldest-first pruning. The schema twins' 64,000-byte sentences and the record spec were corrected to say the cap is sized to the schema's bounds.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (MAX_RUNNERS, CAP, _prune_runners); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_store_block); next/tests/hooks/test_spike_bounds_store.py::test_full, ::test_runners_pruned; rewrite/spec/schemas/spike-admission.schema.json, rewrite/spec/records/spike-admission.md, next/plugins/vsdd-factory/schemas/spike-admission.schema.json (description)"
+  },
+  {
+    "id": "WR-spike-bounds-7",
+    "outcome": "fixed",
+    "what_was_done": "_bash_kind requires segment.program == 'vsdd' — the plain name — before it grants an S1 kind, so '/tmp/vsdd spike open --run r-1', './vsdd spike open ...' and every other executable named vsdd that the caller's allow-list admits is kind other and blocked with no entry. The two path forms joined test_differential's command list (the checker they are judged against is S1's own sentence, so the differential stays honest); the forms pass as other/kind-open exactly as the checker computes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_bash_kind); next/tests/hooks/test_spike_bounds_rule.py::test_differential"
+  },
+  {
+    "id": "WR-spike-bounds-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Verified and filed, not fixed: write_scopes.py is not this unit's file (paths.txt gives no hunk on it; rules-order holds one). The defect is measured — with an open entry `echo x > <root>/notes.txt`, `echo x > <story worktree>/notes.txt`, `tee` and the `cd`+redirect form all exit 0 through write-scopes and spike-bounds, the cause _check_bash_unclassified's D4 pass. Filed as WR-spike-bounds-F1-1 in rewrite/findings/sources/extra-widen-spike-bounds-fix.json with the four-shell-form acceptance test written as an expected failure in this unit's own file (test_shell_write_into_story_worktree_blocks, xfail naming the finding id; drop the mark when the fix lands). Break: the D4 pass kept — the test's xfail is the demonstration.",
+    "where": "rewrite/findings/sources/extra-widen-spike-bounds-fix.json; next/tests/hooks/test_spike_bounds_worktree.py::test_shell_write_into_story_worktree_blocks (xfail)"
+  },
+  {
+    "id": "WR-spike-bounds-9",
+    "outcome": "fixed",
+    "what_was_done": "se::step, se::dispatch and se::kill_claim quote every interpolated path with shlex.quote — the opening's -C root and run id, the record's --json-file, the question file's --question-file — so a temporary root holding a space no longer turns the commands unreadable. The three tests were re-run green; the run_id interpolation of the opening was likewise quoted.",
+    "where": "next/tests/hooks/test_spike_bounds_seam.py (test_step, test_dispatch, test_kill_claim)"
+  },
+  {
+    "id": "WR-spike-bounds-10",
+    "outcome": "fixed",
+    "what_was_done": "read_walls.py has one joined deny reader feeding the class-keyed branches: _JoinedDeny wraps the row with _deny_list's joined list (the row's own plus, for the spike row, admissions.read_deny), and _joined_row stands at the four sites that keyed on the row's own list — the config-invalid branch (reads.denies_product at the old line 158), the ancestor-search branch (old 272), the state-Glob branch (reads.denies_state, old 314) and the recursive-shell branch, whose `not row.spike` leftover is gone (old 624): the spike row's joined list denies product classes too, so D13's recursive search and the item-75 Glob judgment see the asker's classes. Branches keyed on other keys (stops, mentions) keep the row. st-side test: the reviewer's stub case in the unit's own files — test_inherits_reviewer_architecture proves the joined denial end to end (the code-reviewer asker's spec-arch rides the entry; the spike row does not name it); a corrupted-store fault path of the join is wl::corrupt's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_JoinedDeny, _joined_row and the four call sites); next/tests/hooks/test_spike_bounds_walls.py::test_inherits_reviewer_architecture"
+  },
+  {
+    "id": "WR-spike-bounds-11",
+    "outcome": "fixed",
+    "what_was_done": "One home and structure: (1) the rule reads the store only through admissions (steps_of for the mismatch, step_admit to record) — no direct read_record, no admissions._admit; (2) the finish is one function, _finish_verdict, shared by the result call and the stop (D4), the stop's duplicate body gone; (3) note_runner takes the lock-free read path — a runner already on the file is answered without the lock, only a first sight writes (5.2's pass path takes none); (4) the step admission's already-recorded check stands inside the lock, in _mutate (the read-then-write race is gone); (5) _under is defined once; (6) _call_kind's broad except is narrowed to the ordinary fault classes, so a PolicyInvalid of the class table still reaches the core's mapping; (7) top-level imports of spike_bounds.py are standard library only (the store's names are imported in the functions); (8) the corrupt remedy names the file — StoreCorrupt carries .path (admissions._corrupt) and the remedy prints it; (9) the case table cites the fence of session-rules 3.6, not 'D9'. The _block builder takes the code and **facts per plan 3.1, every call site keyworded.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py; next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (_corrupt, _mutate, note_runner, step_admit); next/tests/hooks/cases/spike-bounds.toml (header)"
+  },
+  {
+    "id": "WR-spike-bounds-12",
+    "outcome": "fixed",
+    "what_was_done": "The spec twin's description says every field is required but a step admission's step, which the step journal names only when it was read (the schema itself has always had step outside required). rules.toml's spike-bounds row has relax = No, agreeing with the registry's tunable=False and the rule spec's Relax cell. The registry row's summary lost the unbuilt walled-spike guard sentence (the rules.toml checks cell and the tools cell's fourth entry lost with it — the walled spike is 1.3's open question, SB-2's tools cell cut). SB-4's replacement text stands in the rule spec's first bound (the known forms outside, for one ledger entry); SB-5's in the record spec (old session files stay; deleting them is a survey's work). spec_lint is clean; ru::table_ties ties the registry row to the table's checks cell and passes.",
+    "where": "rewrite/spec/schemas/spike-admission.schema.json; rewrite/spec/tables/rules.toml; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the row's summary); rewrite/spec/rules/spike-bounds.md; rewrite/spec/records/spike-admission.md"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "fixed",
+    "what_was_done": "The left-for-builder open surface closes with this unit's fix of WR-spike-bounds-2: the asking step is established by the step journal at the runner's first guarded call (probe round 10's corrected shape, launch-note [3]), an admission of the agent records the step key, and spike open --step naming another step is refused asker_mismatch. The shipped question label records nothing until the prelude labels steps with the key, which is the recorded limit in the rule spec's step-journal paragraph. Recorded here because the ledger entry names this unit as its taker; the ledger file itself is the orchestrating session's to rebuild.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_note_step, _step_mismatch); next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (step_admit, steps_of); next/tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch, ::test_step_key_shipped_label_records_nothing"
+  }
+]

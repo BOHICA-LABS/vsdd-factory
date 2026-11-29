@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-spike-bounds-1",
+    "origin": "widening spike-bounds, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/read-walls.md (the spike rows of D11 and the block-code list)",
+    "problem": "The unit's read-walls hunk removes the code spike_walls_unbuilt and the spike branch entirely: a spike row is now judged by its row and its ledger entry's read_deny like any other row (the three block texts of D11's unbuilt-wall refusal are gone from next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, and tests/hooks/test_walls_read_rule.py::test_spike_row_by_its_row asserts the code is gone). The spec file that owns read-walls still documents spike_walls_unbuilt for the spike row's paths, searches, shell reads and file: addresses, and still lists it first in the block codes. That file is the round fix-walls-glob's hunk, not this unit's.",
+    "proposed_resolution": "In the next round that owns rewrite/spec/rules/read-walls.md (the round fix-walls-glob, or walls-read if it is closed): drop the spike_walls_unbuilt rows for paths, searches, shell reads and addresses, and say instead that the spike row is judged by its read_deny joined with the read_deny of the runner's ledger entry ([[record:spike-admission]]), the bounds being spike-bounds'.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-spike-bounds-2",
+    "origin": "widening spike-bounds, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_bounds_finish.py::test_named_increment; rewrite/spec/rules/spike-bounds.md (No finish without a finding)",
+    "problem": "Measured on the built code: a named spike entry freshly opened by a runner already carries a sessions line of that agent (the open itself writes one), so the D4 record test - verdict set, or a named entry with a sessions line of this agent - makes a named runner's first finish pass without an increment. The refusal half of D4 can therefore only fire for a named entry opened by another session, which the ordinary use of O5 never makes.",
+    "proposed_resolution": "Settle with registers-spikes whether the open of a named entry should write no sessions line until the first --increment (the record command's own session line), or whether the rule's record test should demand a line written after the open; one sentence in [[rule:spike-bounds]] and one in [[command:spike-record]] whichever way.",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-spike-bounds-3",
+    "origin": "widening spike-bounds, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py (locked, re-entrant in one process)",
+    "problem": "The plan's 5.1 row 'the lock held past 1 s' reads as a store fault reachable from one call; measured, store.locked is re-entrant within one thread (keyed by path and thread id), so a StoreBusy from the admission store can only be produced by another process or thread holding spikes.lock. The documented fault stands, but any caller who expects the own thread's held lock to be refused would test the wrong thing (found while writing tests/hooks/test_spike_bounds_store.py::test_busy).",
+    "proposed_resolution": "One sentence in the state design's lock paragraph (rewrite/spec/topics/state-directory.md or the store's record page): the lock is re-entrant in one thread, so a wait bound bites only across processes or threads.",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-spike-bounds-4",
+    "origin": "widening spike-bounds, builder",
+    "severity": "major",
+    "where": "next/tests/cross/test_spike_bounds__agents_analysis.py (_ask and the dispatch run_hook call)",
+    "problem": "The cross test first ran on this unit's tree (its skip lifted) and fails, measured twice: whole line once, alone once, and traced in process. Two lines of it are wrong. (1) Its _ask and its dispatch call ask runner_helpers.run_hook without an environment, so VSDD_FACTORY_ROOT is absent and the runner is inert (hooks/main.py::_root_usable): every _allowed passes vacuously and every _refused gets code 0. (2) Its dispatching asker is the product-owner, whose row reads holdout; the built design refuses such a spike (walled_not_built, the limit of [[topic:spikes]] and [[rule:spike-bounds]]), so the question-file entrance answers refused and the test's own open assertion fails. Measured with a patched scratch copy: with base_env(root) injected and the asker the implementer, the whole test passes end to end (opening triple, the two refusals, the recorded entry) - the rule keeps the promise P27 exactly.",
+    "proposed_resolution": "In the test's two run_hook calls pass env=base_env(root) (tests.hooks.test_runner.base_env, as every other rule test does), and dispatch from an asker that does not read holdout (the implementer, or the clerk's row if the product-owner is kept once the walled spike of wave 3 is built).",
+    "packages": [
+      "A3"
+    ],
+    "on_slice_path": true
+  }
+]

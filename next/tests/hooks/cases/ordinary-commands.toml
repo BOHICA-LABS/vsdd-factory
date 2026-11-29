@@ -23,6 +23,13 @@
 # "", where "root"). The commands the agents of the first real run ran are
 # added when that run is closed.
 #
+# A spike runner's working directory is the platform's throwaway worktree
+# (<root>/.claude/worktrees/<name>), which is neither root nor worktree; the
+# spike-bounds entries stand at root as the nearest mount. That does not
+# understate the rule: the runner's bounds bind by its agent id and its open
+# ledger entry, never by the working directory, and the worktree it may write
+# is judged by write-scopes' own tests (finding WB-agents-analysis-3).
+#
 # The three built rules' [[corpus_block]] tables stand in this file, whose
 # case tables are fenced; a later rule unit's stand in its own
 # TH/cases/<rule>.toml, where the rule is the file's name.
@@ -1218,3 +1225,40 @@ name = "rules-secrets-env-version"
 command = "env --version"
 where = "root"
 caller = ""
+
+
+# --- the spike runner's openings (spike-bounds; the runner with no entry) ----
+
+[[entry]]
+name = "spike-bounds-1"
+command = "vsdd -C {root} spike open --run r-1 --step story/S-9.01/implement.1 --ref integration --json"
+where = "root"
+caller = "vsdd-factory:spike-runner"
+
+[[entry]]
+name = "spike-bounds-2"
+command = "vsdd -C {root} spike open --question-file {tmp}/vsdd-spike-question-ab12cd.json --json"
+where = "root"
+caller = "vsdd-factory:spike-runner"
+
+[[entry]]
+name = "spike-bounds-3"
+command = "vsdd -C {root} spike open --name bounds --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:spike-runner"
+
+# The runner with an open entry improvises a read-only command and a test run
+# with stdin closed (finding widen-spike-bounds-r3-C2-1): the read of /dev/null
+# is a device the lookup exempts, not the outside class the spike row denies,
+# and the command runs unblocked.
+[[entry]]
+name = "spike-bounds-4"
+command = "git status </dev/null"
+where = "root"
+caller = "vsdd-factory:spike-runner"
+
+[[entry]]
+name = "spike-bounds-5"
+command = "python3 -m pytest -q </dev/null"
+where = "root"
+caller = "vsdd-factory:spike-runner"

@@ -76,10 +76,10 @@ relax = "Yes"
 fail = "closed"
 
 [rules.spike-bounds]
-tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent and Task (to record who dispatched a spike runner)", "SubagentStop", "Any guarded tool called by a caller whose row denies holdout (the worktree of a walled spike)"]
-checks = "A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding. A caller denied holdout may not open a path in the worktree a walled spike's entry records ([[topic:spikes]])"
+tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent and Task (to record who dispatched a spike runner)", "SubagentStop"]
+checks = "A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding ([[topic:spikes]])"
 result = "Block"
-relax = "Time box tunable"
+relax = "No"
 fail = "closed, except at stop"
 
 [rules.decisions]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "STACK-spike-bounds-1",
+    "outcome": "fixed",
+    "what_was_done": "The stopped replay's join of next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py is resolved. HEAD's side stands: the whole search branch of fix-walls-glob, its signatures, its stems and its confinement. The unit's join is applied over it, exactly as the finding's fix orders it: every call of _deny_list in the file takes (ctx, row); every reads.denies_product and reads.denies_state of the search branch and of the shell branch reads _joined_row(ctx, row) — _JoinedDeny carrying the joined list in place of the row's own, the invalid-configuration branch, the product-ancestry branch, the state Glob's _pattern_reaches and the recursive shell search among them; _class_block keeps its ctx; the stop check reads _row_deny_list(row), the row's own relief; the provisional spike branch is gone — _spike_block, _under_region and the spike_walls_unbuilt code with it. The one remnant the join left, the dead _denies_shipped_globs, is removed as the unit's own commit removed it (recorded under widen-spike-bounds-r3-C1-3). No marker is left; the module imports; the file's difference from 9bb9a5d8 is the join and nothing else. The row that none held before: a spike runner whose ledger entry carries the asker's wall is refused the Grep whose glob reaches the state directory exactly as the asker is, through the full registry, and passes the same search without the entry's wall.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; next/tests/hooks/test_spike_bounds_walls.py::test_join_search_glob_state (with test_walls_read_rule.py's differential against rg in the round's line)"
+  },
+  {
+    "id": "WR-spike-bounds-2",
+    "outcome": "fixed",
+    "what_was_done": "Verified in the tree, each part: _step_mismatch no longer compares --run with the id of the platform's run directory — it compares the step key alone (spike_bounds.py, _step_journal's and _step_mismatch's docstrings say the run is not compared until the prelude's label carries vsdd's run id, that unit's WR-registers-spikes-14); rewrite/spec/rules/spike-bounds.md says the journal's run directory names the platform's run id, which never equals the r- id --run types, and that the opening's --run is not compared yet; the fixture's run directory is named as the platform names it, wf_00fc7324-aa3; no run is recorded beside the step in the admission (assertion in test_step_key_mismatch).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py; next/tests/hooks/test_spike_bounds_rule.py::test_run_not_compared and ::test_step_key_mismatch"
+  },
+  {
+    "id": "WR-spike-bounds-8",
+    "outcome": "fixed",
+    "what_was_done": "The granted hunk stands in write_scopes.py's _check_bash_unclassified and nowhere else in that file: for a row whose write list grants own-worktree — the spike row's — an unclassified Bash target is decided once per target and refused class_not_granted unless a form of the target lies in own_roots(where, root, project) or is of the tmp region, with the Write tool's remedy text; the D4 pass stands for every other row. The acceptance test holds its four shell forms — the redirect into the main checkout, the redirect and tee into the story worktree and the cd into it — without the strict xfail mark; the corpus and write-scopes' own rows are unchanged: tests/hooks/test_walls_write_*.py give 176 passed, and the hook lines of the round's pytest line hold the rest.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_spike_bounds_worktree.py::test_shell_write_into_story_worktree_blocks"
+  },
+  {
+    "id": "WR-spike-bounds-11",
+    "outcome": "fixed",
+    "what_was_done": "Part 9 finished. test_corrupt_remedy_names_path now asserts the block's Instead: line whole, equal to plan 3.1's text: 'Instead: A person deletes {path}; then dispatch the runner again.' with the session file's path substituted — no longer the mere presence of str(path) in the whole stderr or in the line, which the exception message carried anyway. Break verified in a scratch copy: the fix of _store_block set back to f\"A person deletes {exc}; then dispatch the runner again.\" fails the test; a remedy without the path fails it too.",
+    "where": "next/tests/hooks/test_spike_bounds_rule.py::test_corrupt_remedy_names_path"
+  },
+  {
+    "id": "WR-spike-bounds-12",
+    "outcome": "fixed",
+    "what_was_done": "Record correction only, no spec text changed: SB-4's replacement text is to be read as quoting the closing sentence of the first bound exactly as rewrite/spec/rules/spike-bounds.md holds it — lines 44-47, ending 'a step's runner that types --question-file takes a dispatch's admission.' — without the plain-program clause; that clause is its own sentence and stands at lines 38-39 ('The command is typed with the plain program name vsdd ...'). The clause is not to be put into the spec a second time. Verified against the spec file as it stands.",
+    "where": "rewrite/spec/rules/spike-bounds.md lines 44-47 and 38-39 (read, not changed); correction recorded here per the round's notes"
+  },
+  {
+    "id": "WR-spike-bounds-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Each part, verified in the tree: (1) the MAX_RUNNERS comment says the schema language has no maxProperties to state the bound, that the writers enforce it — _runner_record refuses a record past it runners_full — and that the runners' description of [[schema:spike-admission]] names it; the schema carries no such keyword. (2) The record spec records the departure: rewrite/spec/records/spike-admission.md says asker_types raises StoreRefused runners_full where the pairing must create the runner's record and the file holds 64 already, unreachable in ordinary use because note_runner makes the record first. The plan 3.2 error row is not a file of this round; the orchestrating session should make plan wave-2 spike-bounds 3.2's asker_types error row read: 'asker_types the same, but StoreRefused runners_full where the pairing must create the runner's record and the file holds 64 already'. Reported to registers-spikes, whose callers own the pairing's errors. (3) runs_of is gone; grep over next/ finds none. (4) test_full's docstring claims only what it measures: the filled store holds one runner record, not the schema's 64, and the size under CAP is asserted for the store the test fills. (5) Both chmod tests carry @pytest.mark.skipif(os.geteuid() == 0, ...): the round's test_unwritable_leaves_the_file_through_rule and round 1's test_unwritable.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py; next/tests/hooks/test_spike_bounds_store.py::test_full, ::test_unwritable, ::test_unwritable_leaves_the_file_through_rule; rewrite/spec/records/spike-admission.md"
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The once-per-target decision chosen, the rule built for own_roots and for tmp alike. _check_bash_unclassified decides each unclassified Bash target of the spike row once, in _own_reach over every form of the target: a form inside own_roots(where, root, project) — its resolved path measured — or a form whose region is tmp relieves; the target is refused class_not_granted only when every form lies outside both. A link is judged where it lands, the same verdict the Write tool gives. The dead clause is gone; the tmp relief is reachable through the destination form of a link into a temporary directory. rewrite/spec/rules/write-scopes.md now names the spike row's exception in its three sentences (the unclassified pass of the checks' list, the D4 sentence of 'What the rule reads in a Bash call', the case-table bullet), each citing finding WR-spike-bounds-8; spec_lint reports 0 problems. Breaks verified in a scratch copy: the own_roots relief judged lexically fails the wtlink row; the tmp relief dropped fails the tlink row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_spike_bounds_worktree.py::test_symlink_probes; rewrite/spec/rules/write-scopes.md"
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "'import pytest' removed from tests/hooks/test_spike_bounds_worktree.py — the strict xfail mark it served came off with WR-spike-bounds-8's fix. uv run --no-sync ruff check --no-cache on the file prints All checks passed!, and the file's ten tests pass.",
+    "where": "next/tests/hooks/test_spike_bounds_worktree.py"
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_denies_shipped_globs removed from rules/read_walls.py, as the unit's own commit did: the resolution took the provisional spike branch away, its only caller at 9bb9a5d8, and the function with it. grep over next/ finds no _denies_shipped_globs; the module imports; tests/hooks/test_walls_read_*.py and test_spike_bounds_walls.py run in the round's line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+  }
+]

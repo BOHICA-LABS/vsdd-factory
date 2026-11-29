@@ -225,10 +225,52 @@ def _check_config_invalid(ctx, form, grants, bash, target):
 
 def _check_bash_unclassified(ctx, form, grants, bash, target):
     # A Bash target in no class is not measured (D4): it passes directly
-    # after config_invalid, before story_only.
+    # after config_invalid, before story_only. Narrowed for the spike row
+    # (finding WR-spike-bounds-8, the hunk the round grants): a row whose
+    # write list grants own-worktree — the spike row's — is refused an
+    # unclassified Bash target whose every form lies outside
+    # own_roots(where, root, project) and outside the tmp region, decided
+    # once per target (finding widen-spike-bounds-r3-C1-1), with the Write
+    # tool's remedy text; the pass stands for every other row, and no
+    # ordinary command of any other caller changes its verdict.
     if bash and "unclassified" in form.classes:
+        if any(grant.cls == "own-worktree" for grant in grants) and not _own_reach(
+            ctx, target
+        ):
+            return _block(
+                "class_not_granted",
+                p=str(form.path),
+                cls=form.classes[0],
+                row=ctx.row.name,
+                fix=_route(form),
+            )
         return PASS
     return None
+
+
+def _own_reach(ctx, target) -> bool:
+    """The one decision of the spike row's unclassified target: relief when
+    any form of the target lies inside own_roots(where, root, project) or is
+    of the tmp region — the first match of the regions, so a form of the
+    project never relieves as tmp; a link is judged by its destination form,
+    the resolved path where it lands (finding widen-spike-bounds-r3-C1-1).
+    No project, or a target whose reading left no path, names nothing."""
+    if ctx.project is None or not target:
+        return False
+    forms = paths.forms_of(
+        target, ctx.project, where=ctx.cwd, plugin_root=_plugin_root(ctx)
+    )
+    for form in forms:
+        real = Path(os.path.realpath(str(form.path)))
+        for root in paths.own_roots(ctx.cwd, ctx.project.root, ctx.project):
+            try:
+                real.relative_to(Path(os.path.realpath(str(root))))
+            except ValueError:
+                continue
+            return True
+        if form.region == "tmp":
+            return True
+    return False
 
 
 def _check_story_only(ctx, form, grants, bash, target):

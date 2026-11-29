@@ -7,109 +7,141 @@ sources: [hooks.md#2.10, hooks.md#2.11.6, hooks.md#2.3, BLUEPRINT.md#6, BLUEPRIN
 
 # spike-bounds
 
-Enforces what only a hook can about the spike protocol ([[topic:spikes]]; the spike agent is
-[[agent:spike-runner]]). The runner's first command is the tool's `spike open`, which checks the ledger
-and the count limits and writes a ledger entry; its last is `spike record`. Counts per step, per run and
-per day are enforced by the workflow wrapper and by `spike open`, in code.
+Bounds a spike runner ([[topic:spikes]]; the spike agent is [[agent:spike-runner]]): a spike runner
+works only with an open ledger entry, inside its time box, starts no agent and does not finish
+unrecorded. The admission store is [[record:spike-admission]]; containment is [[rule:write-scopes]]'
+`own-worktree` (the [[table:path-classes]] computed class) and [[rule:read-walls]] under the asker's
+walls. The ledger, the counts and the cached finding are the tool's ([[command:spike-open]],
+[[command:spike-record]]).
 
 | Registration | |
 |---|---|
 | Kind | gate |
-| Runs on | any guarded tool called by a spike runner, including its `StructuredOutput` call; `Agent` (to record who dispatched a spike runner); `SubagentStart`; `SubagentStop` |
+| Runs on | any tool the hook matcher names called by a spike runner, its result call included; `Agent` and `Task` by any caller, to record who dispatched a spike runner; `SubagentStop`. A tool the matcher does not name is not seen |
 | Result | `Block` |
 | Fails | closed, except at stop — "a spike with no ledger entry or past its time box must not continue. A finish without a record is refused once; the second attempt is allowed and logged, so an agent is never trapped." |
-| Relax | time box tunable (project configuration) |
+| Relax | no — the rule does not tune; the time box's `minutes` is read from the ledger entry and defaults to the project configuration's `[spikes]` |
 
-`SubagentStart` cannot block, which is why the first two bounds act on the runner's tool calls and not
-on its start. Every check matches the runner by `agent_id`; the worktree is recorded in the entry and
-is used for containment, not for identity.
+"The rule does not run on `SubagentStart`: a gate cannot be wired on an asynchronous hook, and
+nothing orders it before the runner's first command." Pairing is made at `spike open`: a step's
+runner carries a dispatched one's session id. Every check matches the runner by `agent_id`, never
+by worktree; the worktree is recorded in the entry and is used for containment, not for identity.
 
 ## The bounds
 
 ### No work without an open ledger entry
 
-Acts on every guarded tool call by a spike runner. Until the ledger holds an open entry for the
-runner, every call is blocked except `spike open`, a `Write` of the question or finding file in the
-temporary directory, and a `Read` of a file under the plugin's `methods/` or `templates/` (the agent
-file tells it to read its method first). A runner that was refused by `spike open` can therefore do
-nothing but return its refusal. The entry is matched by the runner's `agent_id`. The tool learns that
-id from the caller marker the hook writes for the runner's `spike open` call, so two runners that open
-at the same moment cannot be swapped, and `spike open` writes the id into the entry. For a named
-spike, whose entry already exists, the runner's first `spike open --name` attaches its id to that
-entry. Every spike is isolated, research spikes included, so no two runners share a working directory
-either.
+Acts on every guarded tool call by a spike runner. The call's kind is read once: a `Bash` command
+that is a `vsdd` call of one readable segment naming `spike open`, `spike close` or `spike record`;
+a `Write` whose every form lies in the temporary region; a `Read` of the resolved target under the
+plugin's `methods/` or `templates/`; the `StructuredOutput` result call; anything else is `other`.
+The command is typed with the plain program name `vsdd` — an executable named `vsdd` at a path
+(`/tmp/vsdd`, `./vsdd`) is `other`, since the grant would run whatever stands at that path.
+Until the ledger holds an open entry for the runner, the passing calls are the opening command, a
+`spike close`, the `Write` of the question or finding file — by the Write tool, every form of the
+path in the temporary directory — the `Read` of its method file, and the result call, which a
+runner whose `spike open` refused must be able to make. Everything else, `spike record` included,
+is blocked `no_open_entry`: "the spike ledger holds no open entry for this runner." The grammar's
+known forms outside are closed, for one ledger entry: the opening command spelled with a double
+quote, `$`, a joiner or `sh -c` is `other`; a step's runner that types `--question-file` takes a
+dispatch's admission.
 
 ### Time box (default 20 minutes, from project configuration)
 
-Acts on every guarded tool call by a spike runner. The rule notes when it first saw each spike
-runner's `agent_id`. After the time box, every call is blocked except `spike record`, with the message
-"time box over: record what you have".
+"The clock starts at the runner's first guarded call and runs for the `minutes` of its ledger
+entry." The comparison is strict: more than `minutes` past the first sight is over. Past the box,
+the opening command, the method read and every other call are blocked `time_box_over` — "time box
+over: record what you have", with the minutes and the hour the box ended; `spike record`, the
+`Write` of the finding file and a `spike close` still pass, so the runner can comply, and the
+result call is held by the finish bound below. `spike.timeout` is logged once, at the first
+over-block.
 
 ### No nesting
 
-Acts on `PreToolUse` for `Agent`. The spike runner's `dispatch` list is empty.
+"The rule blocks `Agent` and `Task` for the spike row", without reading the ledger: "a spike cannot
+start a spike."
 
 ### Who asked
 
-Acts on `PreToolUse` for `Agent` when the target is the spike runner, and on `SubagentStart` for a
-spike runner. The rule records an admission through the state design's `spike_admit`: the session and
-the dispatching caller's agent type (empty for the main session). When a spike runner starts,
-`spike_attach` pairs it with the oldest unclaimed admission of that session. If more than one
-admission is pending and the platform does not say which dispatch started which runner
-([[doc:platform]], item 35), the runner is given the union of their walls, which is the stricter
-result.
-Inside a workflow there is no dispatch: `spike open` reads the asker from the stored `needs_spike`
-step record instead. Either way the asker's type is a fact the hook wrote, and `spike open` refuses
-when it finds none.
+Acts on `PreToolUse` for `Agent` and `Task` by any caller whose row is not the spike row: a dispatch
+of the spike row's agent records an admission — the session and the dispatching caller's agent type,
+empty for the main session. A dispatch that starts no runner leaves its admission pending, and the
+session's next spike runner is given that dispatcher's walls too. A dispatch another rule blocked
+records nothing; that only spares a write, whatever the row order — by the pairing below a
+dispatch recorded though another row blocks it only adds walls.
+
+`vsdd spike open --question-file` pairs the runner: it takes the session's oldest unclaimed
+admission and is given the dispatcher type of every admission that was unclaimed while that one
+was, in file order, each once. A stale admission only adds walls. A third source is the run record
+of a `spike` run, whose asker is the main session.
+
+The asking step of a workflow step's runner is the hook's, never the runner's word (finding
+`WR-registers-spikes-14`): once, at the runner's first guarded call, the rule reads the platform's
+step journal. The payload carries the main session's transcript, and the session folder is that
+path without `.jsonl`; the journal is the `journal.jsonl` of the one `subagents/workflows/<run
+id>/` directory below it that holds the step's transcript `agent-<agent id>.jsonl` — none or
+several name no run directory, and nothing is read. The line of type `started` whose `agentId` is the
+payload's carries the label; a label matching `^spike \d+: (.+)$` whose group is a step key
+(`<workflow>/<subject>/<name>.<attempt>`) records an admission of that agent with `step` set to
+the group. No run is recorded beside it: the journal's run directory names the platform's run
+id, which never equals the `r-` id of vsdd that `--run` types
+(finding `WR-spike-bounds-2`). The shipped label of a spike step names the question,
+not the key, so until the prelude
+labels its steps with the key the journal records nothing and the opening passes.
+`spike open --step <key>` naming another step than a recorded admission is refused
+`asker_mismatch`; the opening's `--run` is not compared yet — the comparison returns when the
+prelude's label carries vsdd's run id. The journal is an undocumented platform file: a missing or unreadable file, a
+missing line or another shape is no error and no block; the runner then keeps today's reading, an
+admission with no step.
 
 ### No finish without a finding
 
-Acts on the spike runner's `StructuredOutput` call when it is a workflow step, and on `SubagentStop`
-when it was dispatched with the Agent tool. If the ledger entry for the runner's `agent_id` has no
-verdict (or, for a named spike, no increment recorded in this run), the finish is refused once with
-"run `spike record` first". The platform probe showed why there are two places: a refused stop holds
-an agent that returns text, and does not hold a workflow step that has already returned its schema
-result, so for a step the rule acts on the result call, which the probe showed can be blocked and
-retried. If a finish was already refused once (`stop_hook_active`, or a second result call), it is
-allowed and `spike.stop_unrecorded` is logged, so a runner is never trapped.
+The finish is one function for the runner's result call and for its `SubagentStop`; the stop acts
+only when the entry's asker is `dispatch` — a step's runner is held by its result call, which the
+platform retries after a refusal, while a refused stop holds an agent that returns text. The entry
+is recorded when its verdict is set, or when a named entry carries a `sessions` line of this agent.
+An unrecorded finish is refused once — `finish_unrecorded`, "run `spike record` first" — and the
+note is written before the block, so a kill between the two leaves the next finish passing. "Refused
+once" is the record's own note or `stop_hook_active`; the second finish is let through and
+`spike.stop_unrecorded` is logged with the ledger id, so a runner is never trapped. A fault of the
+measurement at a stop is the same pass and the same event, with the error.
+
+## Faults
+
+The codes, and what each says: `no_open_entry` and the opening command as the remedy;
+`time_box_over` and the record command, `--increment` for a named entry; `finish_unrecorded`;
+`no_nesting`; `runner_unidentified` ("this call carries no agent id or no session id.");
+`ledger_unreadable` ("the spike ledger cannot be read."; the entry's time box no integer of one
+or more is unreadable too); `store_unavailable` ("the spike admission store cannot be used.";
+busy: make the same call again; corrupt: a person deletes the file; full: start a new session.);
+`asker_mismatch` (the step journal names another step). A policy table that does not load raises
+`policy_invalid` for this rule like for every rule.
 
 ## Exemption
 
-`ctx.in_spike` is defined in [[topic:rule-model]]. Rules declared `spike_exempt` are skipped when it is
-true: [[rule:tests-first]], [[rule:artifacts]] and [[rule:purity-advice]]. The safety rules, the walls
-and [[rule:gate-guard]] still apply inside a spike.
+`ctx.in_spike` is defined in [[topic:rule-model]]. Rules declared `spike_exempt` are skipped when it
+is true: [[rule:tests-first]], [[rule:artifacts]] and [[rule:purity-advice]]. The safety rules, the
+walls and [[rule:gate-guard]] still apply inside a spike.
 
 ## Containment
 
 So that nothing leaves a spike except through the pipeline:
 
-- **[[rule:write-scopes]]**: the spike runner may write only its own worktree and `tmp`. The ledger is
-  written by the tool, not by a tool call. Which worktrees those are is the definition of the computed
-  `own-worktree` class in [[table:path-classes]] — the worktree that holds the caller's working
-  directory and, for the runner, also the worktree its open ledger entry records, never the main
-  checkout — so a spike runner writing into a story worktree or the integration worktree is blocked,
-  however it spells the path. This is how need N-HOOK-3 of `agents-skills.md` is met. The hook cannot
-  see at dispatch time whether isolation will apply, so it enforces the effect instead. The agent
-  file's `isolation: worktree` makes the normal case work.
-  Of that definition, the hook runner built in step 3 answers only the worktree that holds the
-  caller's working directory (`containing_worktree` recognises worktrees under `.worktrees/`
-  alone, so the platform's throwaway worktree is not yet `own-worktree`); the union with the
-  ledger-recorded worktree, and the platform worktree, are built and tested here, with
-  spike-bounds (S3R-hook-runner-b-11).
-- **[[rule:bash-git]]**: the spike runner's row grants no push, no merge and no pull request. Nobody
-  may merge, cherry-pick or rebase a `spike/*` ref onto another branch, or open a pull request whose
-  head is one.
-- **[[rule:read-walls]]**: the spike runner is denied `holdout`, `reviews`, `runs` and `outside`, and
-  also every class denied to the agent type that asked. The ledger entry records that type
-  (`asker_type`) and the resulting deny set (`read_deny`), and both come from hook-written records,
-  never from an argument the runner types. Before the entry exists the runner can read only its method
-  file, so there is no window in which it is unwalled. A spike therefore cannot be used to read around
-  a wall, whoever asks, and the `code-reviewer`, the `holdout-evaluator` and the `scenario-reviewer`
-  can ask safely. The cached-finding rule completes it: `spike open` returns an earlier finding only to
-  an asker whose deny set the earlier entry's `read_deny` covers, so a finding produced for the
-  adversary is never handed to the holdout evaluator.
-- **No relay.** Every agent except the spike runner and the clerk has the Agent tool, limited to the
-  spike runner, and asks for itself; nobody runs a spike "on behalf of" a walled reviewer, which
-  would apply the asker's walls wrongly.
+- **[[rule:write-scopes]]**: the spike runner may write only its own worktrees and `tmp`. Which
+  worktrees those are is the computed `own-worktree` class of [[table:path-classes]] — the worktree
+  that holds the caller's working directory and, for the spike row alone, the worktree its open
+  ledger entry records and the linked worktree git's two pointer files name around the working
+  directory — never the main checkout. A linked worktree is known by git's two pointer files,
+  anywhere inside the project but the state directory. The agent file's `isolation: worktree` makes
+  the normal case work.
+- **[[rule:bash-git]]**: the spike runner's row grants no push, no merge and no pull request.
+- **[[rule:read-walls]]**: the spike row's `read_deny` and the `read_deny` of the runner's ledger
+  entry are one judgment. The entry's classes come from the hook-written record, never from an
+  argument the runner types, so a spike cannot be used to read around a wall; an asker that may
+  read `holdout` is refused by `spike open` until the walled spike is built (a limit of
+  [[topic:spikes]]). The cached-finding rule completes it: `spike open` returns an earlier finding
+  only to an asker whose deny set the earlier entry's `read_deny` covers.
+- **No relay.** Every agent except the spike runner and the clerk has the Agent tool, limited to
+  the spike runner, and asks for itself; nobody runs a spike "on behalf of" a walled reviewer.
 
 The spike protocol and its limits are [[topic:spikes]].

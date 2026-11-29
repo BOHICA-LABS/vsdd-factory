@@ -1,0 +1,29 @@
+# The case table of the spike-bounds rule (plan spike-bounds 2; the form of
+# test_rule_tables.py: payload a recorded payload of payloads/, set applied
+# dotted, expect the outcome and, for a block, the rule and code). The two
+# launcher cases of the fence (session-rules 3.6): the spike runner's first
+# `ls` is blocked no_open_entry through the real launcher; an implementer's
+# `ls` passes. The
+# bare project (no fixture) is the case project, whose factory.toml the
+# runner's make_project writes.
+
+[[case]]
+name = "spike-runner-ls-blocked"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "ls", "agent_type" = "vsdd-factory:spike-runner", "agent_id" = "a-selftest", "session_id" = "selftest" }
+launcher = true
+
+[case.expect]
+outcome = "block"
+rule = "spike-bounds"
+code = "no_open_entry"
+
+[[case]]
+name = "implementer-ls-passes"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "ls", "agent_type" = "vsdd-factory:implementer", "agent_id" = "a-selftest", "session_id" = "selftest" }
+launcher = true
+
+[case.expect]
+outcome = "allow"
+rule = "spike-bounds"

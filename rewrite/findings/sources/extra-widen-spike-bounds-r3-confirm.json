@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-spike-bounds-r3-C1-1",
+    "origin": "widen-spike-bounds-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_bash_unclassified, the hunk of WR-spike-bounds-8); rewrite/spec/rules/write-scopes.md (lines 48-49, 75, 134)",
+    "problem": "Caused by this round's fix of WR-spike-bounds-8. The hunk is the right shape and B3 now holds for the four shell forms. Three things stand beside it. (1) The relief for a form under own_roots is reached by a symlink and no test reaches it. For each form the hunk takes realpath(form.path) and lets it pass when it lies under a root of own_roots. A target whose lexical form stands in the main checkout and lands in the runner's own worktree reaches that relief. Probe (write-scopes alone, spike row, cwd the row's linked worktree, <root>/wtlink -> that worktree): 'echo x > <root>/wtlink/notes.txt' exits 0. With the loop's 'under = True' changed to False it exits 10 class_not_granted. That break fails no test in tests/hooks/test_spike_bounds_worktree.py, test_walls_write_shell.py::test_unclassified_passes_every_row, test_spike_bounds_seam.py or test_spike_bounds_finish.py (45 passed). (2) The hunk's tmp clause 'form.region != \"tmp\"' cannot be reached. _check_tmp passes every tmp-region form earlier in _CHECKS. Dropping the clause fails no test (35 passed). So the granted text, that only a target 'whose forms are all outside own_roots and outside the tmp region' is refused, is built for own_roots and not for tmp. The probe 'echo x > <root>/tlink/x.txt', with tlink pointing to a temporary directory, exits 10 class_not_granted on its lexical form, while the same link into the own worktree passes. (3) rewrite/spec/rules/write-scopes.md still states the D4 pass for every row: 'A shell write to a path no class matches passes (D4)' (line 75), 'A readable shell write to an unclassified target is not measured' (lines 48-49), and 'a readable shell write to an unclassified target passes' (line 134). Nothing in that file states the spike row's refusal. None of this is on the path of ordinary use: each case needs a symlink from the main checkout.",
+    "proposed_resolution": "In the unit that holds write_scopes.py (rules-order, H3), at _check_bash_unclassified, build the granted rule over the target's forms together. For a row that grants own-worktree, an unclassified Bash target is class_not_granted only when every form lies outside own_roots(where, root, project) and outside the tmp region. The verdict is then decided once per target in check()'s Bash loop, not form by form, or the per-form realpath loop and the dead tmp clause go and the spec says that a link's lexical form is judged where it stands, as the Write tool judges it. Choose one, and give the shell and the Write tool the same verdict for the same path. Tests in tests/hooks/test_spike_bounds_worktree.py: the two symlink probes above as rows. Break: the own_roots loop dropped, then the tmp relief dropped; each fails its row. Spec: the three sentences of write-scopes.md name the exception, that a row granting own-worktree (the spike row) is refused class_not_granted for an unclassified shell target outside its own worktrees and tmp (finding WR-spike-bounds-8).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-2",
+    "origin": "widen-spike-bounds-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_bounds_worktree.py (line 12, import pytest)",
+    "problem": "Caused by this round's fix of WR-spike-bounds-8. The strict xfail mark came off test_shell_write_into_story_worktree_blocks, and that mark was the file's only use of pytest. The reviewer's default ruff line (REVIEW-CHECKLIST step 3; wave-2/ORDER.md 7, rule 4) now reports a finding in a new file of the unit. 'uv run --no-sync ruff check --no-cache' over the unit's Python files gives 'tests/hooks/test_spike_bounds_worktree.py:12:8: F401 [*] `pytest` imported but unused', Found 1 error, and no other finding. check.py static does not catch it.",
+    "proposed_resolution": "Remove 'import pytest' from tests/hooks/test_spike_bounds_worktree.py. Check: 'cd next && uv run --no-sync ruff check --no-cache tests/hooks/test_spike_bounds_worktree.py' prints All checks passed, and the file's tests still pass.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-3",
+    "origin": "widen-spike-bounds-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_denies_shipped_globs, line 352)",
+    "problem": "Caused by this round's resolution of STACK-spike-bounds-1. At 9bb9a5d8 the only caller of _denies_shipped_globs was the provisional spike branch of _search_tool (line 269 there: 'if _denies_shipped_globs(row) and _climbs_out_of_wildcard(rest)'). The resolution removes that branch, as the unit's own commit did, but keeps the function, now with a ctx parameter. Nothing calls it: grep for _denies_shipped_globs over next/ finds only its definition. The climb refusal in _search_judged computes denied_globs inline. The unit's own change of the file (git diff 4f20a9b6 bd15d3431 -- rules/read_walls.py) removed the function together with the branch. So the file's difference from 9bb9a5d8 holds a dead function the unit's join does not. The entry's own sentence ('_denies_shipped_globs among them, which is given ctx and gets it from each caller') assumed a caller that the removed branch was.",
+    "proposed_resolution": "Remove _denies_shipped_globs from rules/read_walls.py, as bd15d3431 did, so that the file's difference from 9bb9a5d8 is the unit's join alone. Check: grep finds no _denies_shipped_globs under next/; tests/hooks/test_walls_read_*.py and tests/hooks/test_spike_bounds_walls.py pass; the module imports.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-4",
+    "origin": "widen-spike-bounds-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py (size_problems, total_max); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree",
+    "problem": "This is the report of a unit that crosses the cap, as decision D40, answer 21 asks; it is the measure of ORCH-20 (rewrite/STATE.md, Waiting on the user, item 27) on this unit's tree. It is not a defect of this unit's code. 'check.py static' fails in the worktree of spike-bounds after its replay onto 9bb9a5d8 with 'FAIL pytest: the test run failed'. The only failing test is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, with 'the plugin is 3175182 bytes in all, over the 3145728-byte cap (icon included)'. It fails again when run alone, and it fails in this round's pytest set too (1 failed, 2339 passed). Measured as L-SIZE counts (st_size of every tracked file under next/plugins/vsdd-factory; the disk sum equals the tree's, so no stray file is counted): 3,108,785 at 0bd364c9, 3,125,207 at 9bb9a5d8 (20,521 under the cap), and 3,175,182 at the unit's mark 3eb1afce (29,454 over). The unit adds 49,975 bytes. Before the replay, on its old base, it was 2,989,524, so its earlier marks passed.",
+    "proposed_resolution": "As ORCH-20: the user decides item 27. If the total is raised, the cap becomes one public constant of tests/lint/shipped_lint.py, tied by a test to the L-SIZE row of rewrite/spec/tables/lint-checks.toml and to the bullet of rewrite/spec/packaging/repo-layout.md, with the worked example at the cap and one byte over. Until then this unit cannot land, as rewrite/STATE.md says of every unit above the trunk. The unit's code is not to be shrunk to fit.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

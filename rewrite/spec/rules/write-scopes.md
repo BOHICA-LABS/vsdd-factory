@@ -46,7 +46,9 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    implementer, whose row grants `source` and `manifests`, may not. A product path in no class is
    blocked, with the `[paths]` line to add, for a row that grants a product class; a row that grants
    neither a product class nor a region is refused the class. A readable shell write to an
-   unclassified target is not measured (see "What the rule reads in a Bash call"). A grant with
+   unclassified target is not measured — the spike row's alone is, refused unless a form of the
+   target lies in the row's own worktrees or the tmp region (finding WR-spike-bounds-8) (see "What
+   the rule reads in a Bash call"). A grant with
    `@<method>` counts only in a
    story whose resolved method for the caller's own stage (its `impl_method` for the implement
    agent, `tests_method` for the tests agent) is that one.
@@ -74,7 +76,9 @@ A shell write is blocked only when its target is read (the forms of
 the parser reads it, and a check reaches it: the state directory, a stray
 state path (check 5), a class no tool may write, or a product class the caller's row does not
 grant. A shell write to a path no class matches passes (D4), and so does every target outside the
-project of a caller other than the main session. The main session's shell write outside the project
+project of a caller other than the main session. The spike row's unclassified shell target is instead
+refused unless a form of it lies in the row's own worktrees or the tmp region (finding
+WR-spike-bounds-8). The main session's shell write outside the project
 is measured as check 2 measures a file tool's, with the platform's own allowance widened by probe
 round 8 (platform item 77; D39 answer 6). A `/dev` device is judged form by form: the
 process-relative names — `/dev/stdin`, `/dev/stdout`, `/dev/stderr`, `/dev/fd/<n>` — pass on
@@ -130,7 +134,9 @@ depends on them. Every case's expected block carries the code of the rule's bloc
 - the implementer edits `src/parser/tests.rs` (blocked).
 - a row that grants a product class writes `scripts/build.sh` when no class matches it (blocked,
   with the `[paths]` line to add); a row that grants neither a product class nor a region is
-  refused the class; a readable shell write to an unclassified target passes.
+  refused the class; a readable shell write to an unclassified target passes — the spike row's
+  refused, unless a form of the target lies in the row's own worktrees or the tmp region (finding
+  WR-spike-bounds-8).
 
 Limits of the walls are stated plainly in [[topic:information-walls]] and [[topic:risks-hooks]]: the
 shell is not sandboxed, so the `Bash` checks are heuristics, and tools the runner cannot inspect are
