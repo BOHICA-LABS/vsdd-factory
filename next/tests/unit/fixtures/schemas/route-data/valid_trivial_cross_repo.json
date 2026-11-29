@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "gate": "route",
+  "subject": "c-feat-2",
+  "passed": true,
+  "sha": "2a2b3c4d5e6f7a8b",
+  "evidence": "/proj/.factory/local/evidence/c-feat-2/route.2a2b3c4d5e6f7a8b.json",
+  "failures": [],
+  "route": "trivial",
+  "amendment": false,
+  "stories": [
+    {"repo": "one", "depends_on": []},
+    {"repo": "two", "depends_on": ["one"]}
+  ],
+  "readiness": [
+    {"need": "scaffold", "kind": "chore", "method": "repo-setup", "repo": "", "depends_on": []},
+    {"need": "story", "kind": "feature", "method": "", "repo": "", "depends_on": []}
+  ],
+  "reasons": []
+}

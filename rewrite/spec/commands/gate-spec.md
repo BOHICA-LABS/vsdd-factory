@@ -11,7 +11,13 @@ Checks the specification set, or one part of it with `--only`.
 
 ## Syntax
 
-`vsdd gate spec [--full]` and `vsdd gate spec --only <part>`
+`vsdd gate spec [--full] [--only <part>] [--cycle <id>]`. Without `--full` the scope is the delta
+where `surveys.plan.plan_scope` answers `delta` (D3): the files changed since the cycle opened —
+the state commit that added the cycle's `cycle.json`, else the state `HEAD` — plus the untracked;
+a part is one class's files, and its findings' owner is the planner row whose `write` holds it.
+A finding under `.factory/holdout/` is printed only to a caller rule R1 admits (D4); the others
+are counted in `metrics.walled`, one failure line names who sees them, and the gate fails.
+Several open cycles need `--cycle`; an unknown part or cycle is a usage error (exit 2).
 
 ## What it does
 
@@ -22,6 +28,12 @@ artifacts are checked for existence by `vsdd gate spec` and at approval, not whe
 contracts may name subsystems that the architecture stage has yet to write."
 
 The same cross-set check reappears as the `spec coherence` check inside [[command:gate-sweep]].
+
+The checks are S-VALID (the artifacts library's file checks over the scope, references included)
+and S-ITEMS (the tree problems: an item defined twice, a register over its limit); they return
+every problem, of every severity. A problem whose severity is not `error` is a warning: it counts
+in `metrics.warnings` and does not fail the gate. With no file in scope the gate answers
+"nothing to check" and writes no record.
 
 ## Who may call it
 

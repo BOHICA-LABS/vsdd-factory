@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-gate-plan-1",
+    "origin": "widening gate-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/feature-route.md",
+    "problem": "The spec's route-data description typed `stories` and `readiness` as arrays of story units (references to story-unit.schema.json), but the route is derived before any story exists: the shipped schema and the built command answer readiness items of {need, kind, method, repo, depends_on} and cross-repo story descriptors of {repo, depends_on}.",
+    "proposed_resolution": "Keep the built shape (the shipped route-data.schema.json now types the two arrays); a pointer spec file already hides the detail. The pipeline section that fed the field list (2.10.8) needs one sentence when the spec pass next touches it.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-plan-2",
+    "origin": "widening gate-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/plan-schedule.md",
+    "problem": "D5's estimate as worded ('a story counts 4, 1 for a tests stage, convergence.passes, 1 if demo; plus 3 a wave') pins the convergence weight to the configured `convergence.passes` (default 3), which reads as '1' in the sentence; the built estimate uses the configured value and T24's example (three feature stories in two waves are 30) holds only with it.",
+    "proposed_resolution": "Reword D5 to '... 1 for a tests stage, one per configured `convergence.passes`, ...' in the spec pass, so the configured default (3) is not mistaken for a literal 1.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-plan-3",
+    "origin": "widening gate-plan, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "problem": "The wave ids the layering produces are compared to the stored map with emptied waves dropped (a move leaves an empty wave behind, and the plan's P-WAVES staleness check normalises it). The comparison rule is stated here and in no spec file.",
+    "proposed_resolution": "One sentence in topics/stored-and-derived.md or records/closure.md when the spec pass next touches the plan closure: 'an emptied wave is the footprint of a move, not staleness'.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

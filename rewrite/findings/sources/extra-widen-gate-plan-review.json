@@ -1,0 +1,262 @@
+[
+  {
+    "id": "WR-gate-plan-1",
+    "origin": "widening gate-plan, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Rule broken: D9, 'a draft or done chore of E-0 meets a lack when its resolved method is PL.READINESS[lack]'. E-0 is the standing epic (state.md 2.1 line 425: stories S-0.NN under .factory/stories/E-0/, each carrying its own cycle), but _met_chore (line 385) reads PL.stories_of(root, 'E-0'), i.e. stories whose frontmatter cycle is the string 'E-0'. A chore written exactly as the remedy message says never meets the lack. Parts: (1) the whole-plan gate fails on every project with a lack, which is every first release (scaffold and harness) and every project with a remote and delivery.ci = none, so 1.4 rows 3 and 4 fail there; (2) through WR-gate-plan-2 the same check runs on --story, so on a fast route with any lack neither the readiness chore nor the change story is ever admitted (row 7); (3) T12 is built to the defect: it writes chores with id S-E0.01 (outside the registry id pattern ^S-(\\d+)\\.(\\d{2})$) and cycle E-0, and T26 never runs this remedy. Smallest reproduction (gp.project, commands.test = '' so the harness lack stands, then gp.write_story(root, 'S-0.01', story_md(kind='chore', cycle='c-1') + impl_method: toolchain)): gate_plan.evaluate -> passed=False, failures ['the project lacks harness: add a chore story in E-0 with impl_method: toolchain'] although stories_of(c-1) = ['S-0.01', 'S-1.01']. On a bugfix feature run with that chore in c-feat-1: measure_story('S-0.01') -> passed False with the same failure; measure_story('S-1.02') -> passed False.",
+    "proposed_resolution": "In gate_plan._met_chore, select among the cycle's stories (PL.stories_of(root, ctx['cycle'])) those whose id is in epic E-0 (the id's group is 0, or the file sits under .factory/stories/E-0/, read from the artifacts registry, not retyped), kind chore, and PL.impl_method(meta) == PL.READINESS[lack]; done chores of earlier cycles count through decisions.story_done. Rewrite T12 with S-0.01 in cycle c-1 (a valid id), one row per lack (scaffold, harness, ci), each met by its chore alone; extend T26 to run this remedy and see the gate pass. Break: look the chores up by cycle 'E-0' again -> T12 and T26 fail.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-2",
+    "origin": "widening gate-plan, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Rule broken: plan 3.3's scope column. --story should run the rows whose scope is 'both' over the one story, plus P-ROUTE and P-ORDER on a fast route only. _evaluate_story calls evaluate(root, cycle), which runs every whole-plan row (P-COVER, P-GRAPH, P-READY, P-WAVES, P-SCEN) over the whole cycle, and _story_checks adds P-ORDER on every route (line 812, outside the 'route in _FAST_ROUTES' test). Parts: (1) row 5, the plan's fix round: the readiness chores written by decompose are undelivered for the whole plan workflow, so once a repo-setup chore is planned every vsdd gate plan --story fails. Reproduction: plan run in c-1; measure_story('S-1.01') -> passed True; after writing S-0.01 (chore, impl_method repo-setup, cycle c-1) -> passed False, failures ['readiness chore S-0.01 is not delivered; deliver it and run this again']; every greenfield plan's fix rounds are blocked; (2) row 7: P-COVER over the cycle refuses a fix story on any project with two contracts (with WR-gate-plan-3): bugfix run, fix story S-1.02 citing BC-1.01.001, a second contract BC-1.01.002 present -> passed False, failures ['the contract BC-1.01.002 of the delta has no covering criterion']; (3) P-READY on the story path, with WR-gate-plan-1, refuses every story while a lack stands; (4) one broken story anywhere in the cycle fails every other story's --story (T15's own comment records it as intended).",
+    "proposed_resolution": "measure_story evaluates only the rows of PL.PLAN_CHECKS whose scopes contain 'both', over a context whose stories are the one chosen story, and P-ROUTE and P-ORDER only when the run is a feature run and the stored route is fast (one loop over the table, by its scopes column). The metrics may still come from the whole-plan measure. Tests: row 5 with a planned, undelivered scaffold chore passes; row 7 with two contracts, the fix story citing one, admits; a broken unrelated story does not fail the chosen one. Break: run evaluate's rows on the story path -> those tests fail.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-3",
+    "origin": "widening gate-plan, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Computed rule that answers otherwise than D6 ('Scope full: every contract; else those that differ from the base or are untracked. A done story covers a contract only if its closure's closed is later than the contract's last change'). Parts: (1) _delta_files reuses gate_spec._changed_since, whose last line falls back to every file when none changed (D3's rule for the spec gate). In delta scope with no contract changed (every bugfix and hotfix, a standard enhancement that changes no contract) P-COVER demands that this cycle's stories cover every contract of the project; (2) _delta_files ignores surveys.plan.plan_scope (P5), so in full scope the code takes only the changed contracts when any changed; (3) a criterion that cites an existing contract outside the delta is flagged P-COVER:unknown_contract; 'every criterion traces to a clause' means a contract that exists. Reproduction (cycle.json committed in the state repository as a flush leaves it, BC-1.01.002 changed afterwards, story S-1.05 citing BC-1.01.002 and BC-1.01.001): _delta_files = ['.factory/specs/product/contracts/1.01/BC-1.01.002.md']; evaluate -> passed False, failures ['a criterion cites BC-1.01.001, and no contract of the delta defines it']; (4) a done story whose closure has no closed stamp (story_done turns true at the merge, and closed is written only by the checkpoint at the unit's close, checkpoint.py 220), or an unparseable stamp (_closure_closed returns 0.0 in its except Exception), covers every contract it cites regardless of when that contract changed: 'if closed and closed < changed' passes when it cannot measure. gate-plan.md now states part 3 as the rule ('no criterion cites a contract the delta does not define').",
+    "proposed_resolution": "One function in gate_plan, cover_contracts(project, cycle) -> dict[id, rel]: plan_scope full -> every contract artifact; delta -> the contracts that differ from the D6 base or are untracked, and none when none differ (no fallback). P-COVER:unknown_contract only for an id that no contract artifact defines (catalogue entries). A done story whose closure has no readable closed stamp does not cover. Reword gate-plan.md's P-COVER sentence. Tests in T8: D6 by hand with the cycle record committed (none changed -> no contract to cover; one changed -> that one; full scope -> all); T9: an existing, unchanged contract cited passes, a nonexistent one fails; a done story without closed does not cover. Break: restore the fallback to every file -> T8 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-4",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "problem": "D11: 'a wave takes the stories whose dependencies are done or placed earlier'. layer seeds placed with done, and layer_now and gate_plan._count_waves both pass done=set(); rows hold only this cycle's stories. A story that depends on a story delivered in an earlier cycle (or admitted by another run, which D11 puts in no wave) is never ready, and the loop breaks ('a ring among the unplaced: the graph check names it'). P-GRAPH accepts the done dependency, P-WAVES compares two layouts with the same omission, so plan schedule passes and the story is silently in no wave. Reproduction: S-1.09 delivered in cycle c-0 (story_done True); S-1.02 of c-1 depends_on [S-1.09]; the schedule job's work -> passed True, waves {'W-01': ['S-1.01']}, S-1.02 nowhere. Every brownfield cycle whose stories build on delivered ones loses them from the schedule.",
+    "proposed_resolution": "layer_now (and _count_waves) pass done = the ids of every dependency named in the rows for which decisions.story_done holds; and layer returns or raises with the stories it could not place, so the gate names them (never a silent drop: a ring is already P-GRAPH's, anything else unplaced is a finding). T23 adds 'a dependency delivered in an earlier cycle' and 'a dependency admitted by another run'. Break: done=set() again -> T23 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-5",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "Plan 5.2: feature route writes (1) delta, (2) cycle.json, (3) the run, (4) the record, so a kill in a gap is finished by the next call. _measure calls run_set(amendment=True) first on standard, then _store_delta, then _write_route, then the stamp. A kill after run_set makes the next call take the amendment branch ('the run holds the amendment: the route is standard'), which writes nothing: cycle.json keeps its old route and the analysis is never stored. Reproduction: feature_run(root, 'trivial'), the stored delta removed, a delta file deriving standard, closure_update raising once -> the run's amendment is True; the next call -> ok True, passed True, route 'standard', reasons ['the run holds the amendment: the route is standard']; cycle.json route still 'trivial'; the stored delta None. T21 kills only at the closure, cycle.json and the record, on trivial and bugfix routes, where run_set never runs.",
+    "proposed_resolution": "In _measure, write in 5.2's order: _store_delta, _write_route, then run_set(amendment=True) on standard, then the stamp. T21 adds a fourth killer at run_set on a standard route and asserts that the next call stores the delta and writes the route. Break: run_set first -> T21 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-6",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_plan_route.py",
+    "problem": "Two of the unit's own tests fail at the mark. With no module-map reader on the stack, _critical_modules answers 'the module map is not built yet: no trivial route' and _measure downgrades trivial to standard (the builder's reported departure), but T18 and T21 assert trivial without installing a map stand-in. In the worktree: python -B -m pytest -q -p no:cacheprovider tests/unit/test_gate_plan_route.py -> '2 failed, 5 passed' (test_t18_the_four_writes: assert 'standard' == 'trivial' at line 110; test_t21_kill_points: assert 'bugfix' == 'trivial' at line 294). The same two fail in a clone of the mark, under step 12's environment ('2 failed, 40 passed'), and in the whole suite run at the mark ('2 failed, 2404 passed, 2 skipped, 1 deselected, 1 xfailed in 6685.02s', the two being test_t18_the_four_writes and test_t21_kill_points). The builder's account (T18, T21 passed; no unit failure) is not what the mark does. While they fail, the breaks of P3SEAM-01 part 2 (delta never stored), T18's (skip run_set) and T21's (record first) fail no test that passes otherwise; wrapped in gp.modules_installed([]) in a scratch copy, T18 catches the first two and T21's kill loop the third.",
+    "proposed_resolution": "Install gp.modules_installed([]) in T18 and T21 (the map stand-in the other route tests use), and add the 5.1 row 'no reader on the stack: standard, with the reason in reasons' as its own assertion. Re-run the three breaks above against them.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-7",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+    "problem": "Promise 3.1: ok, gate, subject, ... on every path. PL.guarded names the gate with getattr(fn, 'gate', '') of the wrapped _measure, but the modules set .gate on the wrapper (measure.gate = _GATE in gate_spec, gate_plan; _gated_measure.gate in feature_route), and it echoes the caller's subject, which every command passes as ''. So every ok:false answer of the four commands has gate '' and subject ''. Reproduction (evidence_write raising StoreBusy): gate_spec.measure -> gate '' subject '' ok False; gate_plan.measure -> gate '' subject ''; through dispatch: vsdd gate spec -> exit 1, gate ''; vsdd feature route --run r-nope -> exit 1, gate '', subject ''. Parts: spec (should be spec/spec), plan (plan/plan), --story (plan/the story id), route (route/the cycle when known). The step-results rule and the survey read gate; a relayed refusal cannot be matched to its gate.",
+    "proposed_resolution": "guarded takes the gate and a subject function (guarded(_measure, gate='spec', subject=lambda subject, run, kw: 'spec')), or set _measure.gate before wrapping and pass the measured subject into the refusal; feature_route fills subject from the run's cycle when the run was read. T1 asserts gate and subject on every refused path of the four commands. Break: getattr on the wrapped function again -> T1 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-8",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+    "problem": "Refusal rows of 5.1 and 3.4 that answer otherwise. Parts: (1) planlib defines its own RegistryError(Exception), which nothing raises; the real class is vsdd.state.artifacts.RegistryError (a plain Exception, not an ArtifactError), so a registry that does not load escapes guarded. Reproduction: artifacts.check_paths raising artifacts.RegistryError -> vsdd gate spec exit 2, 'internal error: RegistryError: artifacts.toml does not load' (5.1 row 2: ok false, exit 1, class and message). It is also a second definition of a name; (2) cmd_plan_schedule._run calls run_require, stories_of and digest outside any guard: vsdd plan schedule --run r-nope -> exit 2, 'internal error: StoreRefused: no run r-nope' (3.4: no live run -> ok false, exit 1); (3) 3.4's 'the route is not standard -> ok: false' is not built: neither cmd_plan_schedule nor schedule.work reads the cycle's route.",
+    "proposed_resolution": "Import RegistryError from ..state.artifacts in planlib and delete the local class; move the command's reads (run_require, stories_of, the digest) into a guarded function so refusals answer ok false, exit 1, with the class; refuse a cycle whose stored route is trivial, bugfix or hotfix with 'plan schedule runs on the standard route; the route is <r>'. T1 rows through dispatch.main for each, each with its break (drop the import, unguard, drop the route check).",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-9",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "problem": "D9: the harness lack stands when 'a measured suite none or no_report'. Parts: (1) PL.lacks takes measured_suite, but no caller passes it (no 'measured_suite=' anywhere in the unit); schedule.work evaluates the gate first and measures the baseline afterwards, inside _store_waves, so the measured suite never reaches P-READY and a suite that writes no report never raises the harness lack; (2) because the baseline runs after the waves are written, a baseline that fails leaves waves stored under an ok:false job with no record. Reproduction, 1.4 row 3 through the real job at this base (dispatch.main plan schedule --run <id> --wait, no stand-in): 'the job crashed: PlanRefused: gatelib.base_cases is not built yet ...', ok False, while closure plan.waves = {'W-01': ['S-1.01']}; (3) at replay, with the real _base_cases as P24 and a test command with no junit: report path, _baseline raises 'the baseline suite could not be measured: [Errno 1] Operation not permitted: .../.worktrees/_tmp-base-b' (Path(tmp) / '' is the worktree itself), so the whole schedule fails instead of naming the harness lack.",
+    "proposed_resolution": "In schedule.work: measure the baseline first; with no report path answer suite no_report without calling base_cases; pass the measured suite to gate_plan.evaluate and on to PL.lacks for P-READY; then store the waves; then the record. T24 adds: no_report -> P-READY names harness; no report path -> no_report and base_cases not called; T22: a failing baseline stores no waves. Break: drop measured_suite -> T24 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-10",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "_readiness gives the fast route's own story need the kind 'chore' on trivial and 'feature' on bugfix and hotfix. P-ROUTE (3.3) refuses a story that is no fix or chore on bugfix and hotfix, so the kind the route tells the story-writer to write is refused by the plan gate; and a trivial feature or enhancement is no chore (the chore kind's implement stage is devops' repo-setup). Reproduction: bugfix delta -> readiness [{'need': 'story', 'kind': 'feature', 'method': '', 'repo': '', 'depends_on': []}]; trivial -> kind 'chore'. The story-writer writes 'the readiness chore stories the route lists' (agents-skills.md 2.6), so row 7 is blocked when it follows the route.",
+    "proposed_resolution": "One table in feature_route for the story need's kind by route: bugfix and hotfix -> fix; trivial -> feature (or the kind the intent names, port -> port, read from artifacts.toml's kinds). T18 asserts the kind per route and that P-ROUTE accepts a story of that kind. Break: swap the two kinds -> T18 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-11",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "D12's second sentence, 'A module with no row: never trivial', is not built. _critical_modules adds the map's critical names to the agent's list and nothing else, so a delta module the map does not list (a new module, a typo, 'App' or 'app ' for 'app') leaves the route trivial, and the green gate's critical check (GP-1) is never armed for it. This is also a gap of 5.4's closed grammar: module names that name no module are accepted. Reproduction: map stand-in [('app', ['app/**'], 'low')], delta modules ['unmapped'], intent enhancement, files 2 -> route 'trivial'. The cross test's docstring states the opposite rule ('a module with no row is never critical by silence').",
+    "proposed_resolution": "In _measure (where the map is read), when a reader is on the stack, every delta module with no row adds the reason 'module <m> has no row in the module map: not trivial' and the route is not trivial (as the unreadable-map downgrade already does). T17 adds the row; fix the cross test's docstring. Break: ignore modules with no row -> T17 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-12",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "Plan 1.3: 'A hub | hub-state (4) | cross_repo given: hub layout is not built yet (T20)'. The code refuses only when factory.toml has [[repo]] rows, and otherwise accepts cross_repo and yields one route descriptor per repository (_stories_for). Reproduction, a project that is no hub: bugfix delta with cross_repo ['twin', 'other'] -> ok True, route 'bugfix', stories [{'repo': 'twin', 'depends_on': []}, {'repo': 'other', 'depends_on': ['twin']}]. The builder reported the descriptors' typing (WB-gate-plan-1), not that cross_repo is now accepted: a departure from 1.3 that hub-state would inherit, built beyond the plan's depth.",
+    "proposed_resolution": "Until hub-state: a non-empty cross_repo answers ok false, 'hub layout is not built yet', nothing written (T20 asserts it, break: accept -> T20 fails); keep or drop _stories_for behind that refusal, and leave the per-repository rule to hub-state's plan.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-13",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "D7: 'an ### AC-N with no text under it'. _p_text reads only the next line after the heading, so ordinary Markdown with a blank line after the heading is a placeholder. Reproduction: S-1.02 whose body is '### AC-1 (BC-1.01.001)', a blank line, 'The contract is implemented.' -> P-TEXT:empty_criterion. A plan written that way fails rows 3 and 4. A.criteria reads headings only and accepts it.",
+    "proposed_resolution": "'Under it' is the lines up to the next heading; the criterion is empty only when none of them is non-blank. T11 adds the blank-line case passing and a heading followed by blanks and the next heading failing. Break: next line only -> T11 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-14",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "3.3 P-ORDER: 'a repo-setup or toolchain chore of the cycle is undelivered, and this is not one'. _p_order returns [] for every story of kind chore (and every story with no implement method): it tests the kind, not the method, which is the error T16's own break names. A ci chore, or any other chore, is admitted on a fast route while the repo-setup chore is undelivered, and its branch is cut before the scaffold (the P3REQ-02 failure). Reproduction: trivial feature run; S-0.01 (repo-setup) undelivered; measure_story('S-0.02', impl_method ci) -> passed True, unit admitted.",
+    "proposed_resolution": "Exempt only a story whose resolved method is repo-setup or toolchain (PL.impl_method against PL.READINESS). T16 adds the ci chore refused while the repo-setup chore is undelivered. Break: exempt by kind -> T16 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-15",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "Promise 3.1 and P2: PL.cycle_of resolves 'the run's cycle, else --cycle, else the one open cycle', and the survey calls registered_gate('spec')(root, 'spec', run, wait=, retry=). gate_spec._measure calls PL.cycle_of(root, cycle=cycle) without the run, so the registered spec gate measures the one open cycle instead of the run's, and with two cycles open it raises. Reproduction: plan run of c-1, a second open cycle c-2; registered_gate('spec')(root, 'spec', run, wait=None, retry='') -> raises Refuse 'several cycles are open (c-1, c-2); add --cycle <id>'; registered_gate('plan') with the same call -> ok True.",
+    "proposed_resolution": "gate_spec._measure calls PL.cycle_of(root, run=run, cycle=cycle). A T1 row calls the registered spec function with a run while two cycles are open and gets the run's cycle measured. Break: drop run -> the row fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-16",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "Promise 3.1: 'sha is digests.digest of the files read' and every call writes one record last. Without --delta-file, _delta_of returns sha '' for the stored analysis, so no record is written and the answer passes with sha ''. The step-results rule blocks a passed gate entry whose sha is empty (rules/step_results.py 168, _mismatch), so the relayed result of a re-derivation is blocked. Reproduction: feature_run(root, 'trivial'); FR.measure(root, '', run) -> passed True, sha '', evidence '', route 'standard'.",
+    "proposed_resolution": "With the stored analysis, sha is the digest of cycles/<cycle>/units/feature.json (the file read), and the stamp is written as on the file path. T18's no-file row asserts a record whose sha the evidence store reads back. Break: sha '' again -> T18 fails.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-17",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_plan_cli.py",
+    "problem": "Tests that do not fail for what they guard (checklist step 7, plan section 7's breaks applied in clones of the mark; counts subtract T18 and T21, which fail at the mark). Parts: (1) T1's break, drop findings on a refused path: no test fails. The builder's account names a function _refusal that planlib does not have and says test_t1_could_not_measure fails; (2) T5's break, take HEAD as the base: no test fails. The fixture never commits the cycle's cycle.json, so D6's base (the commit that added it) is never measured (T5's own closing comment says so); (3) T6's break, decide by the agent's name (product-owner by name): no test fails, though R1 also admits holdout-evaluator and scenario-reviewer; (4) T20's break, the not-JSON refusal excerpting the file's text: no test fails. The grammar-path assertion looks for the phrase 'the file says', which the code never writes, and 'a holdout file as the path leaks nothing' is not tested; (5) T25's break, the digest checked outside the lock: no test fails, because T25 changes the plan before the job, never between the check and the write; (6) 5.3's guard, every fixed wave copied as stored: making no wave fixed fails no test (T23's 'a fixed wave' row is missing); (7) 5.1 and D9 rows with no test: the ci lack (an always-false remote test fails nothing; T12's docstring claims 'ci none, with and without a remote' and sets neither), the scaffold lack, [paths].source empty, 'nothing to check' answering passed, and the ModuleMapError reason; and four plan rows switched off whole fail nothing: P-ROUTE's kind test (a feature story on a bugfix route), P-SCEN's failing case (T14 asserts only its silence), P-APPROVED and P-VALID (T9's docstring names both, its body tests neither); (8) test_t1_finding_cap asserts findings_total == metrics.get('findings_total', ...), a tautology, and len <= 40 holds for none; (9) T4 never goes through the step-results rule (plan: 'through the real thing'), and T22 runs the work in-process with a stand-in base_cases after a pending answer, so it hides that row 3 through the real job at this base answers 'gatelib.base_cases is not built yet'. The remaining rows of section 7 fail on their break.",
+    "proposed_resolution": "For each part, a test that fails on the named break: (1) T1 validates every refused path against gate-result and route-data with findings required; (2) T5 commits cycle.json in the state repository, then commits a spec change, and asserts it in the delta; (3) T6 asserts holdout-evaluator and scenario-reviewer admitted; (4) T20 asserts the refusal of 'not json' does not contain the text, and runs a holdout file as the path; (5) T25 edits a story file from inside the closure_update callback path (a patched digests.digest or a hook before the write) so only the inside check catches it; (6) T23 with a wave that has a closure record; (7) T12 rows for ci (remote and delivery.ci none, with and without P11), scaffold (no source file at the head), [paths].source empty; a T4 row for an empty part; a T17 row for an unreadable map; T15 a feature story refused on bugfix (P-ROUTE); T14 a wave whose contracts no scenario cites (P-SCEN fails); T9 an unapproved set and an invalid story file; (8) assert findings_total == 44 and len == 40; (9) T4 calls the step-results rule; T22 waits for the real job and asserts the base_cases refusal until baseline is stacked.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-18",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-gate-plan.json",
+    "problem": "All four entries are marked fixed. Plan section 6: 'All four end left-for-builder; Built here is each part marked built', and each entry's own text names parts left elsewhere (P3SEAM-01 3-4: W6, A2b; P3REQ-02 4: proof-drivers; CL-R1 3: S2a, W6; CL-R3 1-2: B4a). Of the built parts: CL-R3 part 3 and P3REQ-02 part 3 hold and fail on their breaks; CL-R1 parts 1-2 fail on their break (T19), but WR-gate-plan-5 leaves the opener's run looking like the amendment holder after a kill, and feature-route.md does not carry the rule (WR-gate-plan-20); P3REQ-02 part 2 (P-ORDER) holds on its break but exempts every chore and runs on the standard route (WR-gate-plan-14, WR-gate-plan-2); P3SEAM-01 parts 1-2 are built, but the test that guards them, T18, fails at the mark (WR-gate-plan-6), and a kill after run_set leaves the analysis unstored (WR-gate-plan-5).",
+    "proposed_resolution": "Record the four as left-for-builder: what_was_done lists the built parts with their tests and breaks, and each remainder names its package and resolution as section 6 gives it (P3SEAM-01 3 survey-plan's packet, 4 W6 and A2b; P3REQ-02 2 W6, 4 proof-drivers; CL-R1 3 S2a and W6; CL-R3 1-2 B4a), after WR-gate-plan-2, -5, -6, -14 and -20 are fixed.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-19",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py",
+    "problem": "The six cross tests, read against the promises as wave-2 ORDER section 2 states them (checklist step 4). Parts: (1) test_wave_checks__gate_plan.py::test_no_map_on_the_stack_is_a_reason asserts 'not built yet' in the note with no skip guard, so it fails as soon as wave-checks (P25) is stacked; both of its tests install gp.modules_installed, which replaces sys.modules['vsdd.gates.checks.modules'], so the real reader and its grammar G-M/G-F are never called; (2) test_delivery_pr__gate_plan.py::test_ci_lack_follows_the_promise uses gp.ci_required, which replaces the whole vsdd.delivery.checks module (a module that exists at this base), so P23's own rule (a delivered chore with impl_method ci) is never exercised; (3) test_baseline__gate_plan.py's first test asserts only that gatelib.base_cases is callable; P24's 'keeps the report only when the command wrote one' is never exercised; (4) test_verdicts_rest__gate_plan.py never reaches review show --include-walled, so R1's tie (RESOLUTIONS-gates WG2-gates-19) is held from one side only; (5) test_schemas__gate_plan.py reads the valid delta-data fixtures only, though its docstring says every invalid one must fail; (6) test_gate_guard__gate_plan.py::test_corpus_entries_resolve ends 'assert True' and checks no grant of 1.4 rows 2, 3, 5, 6.",
+    "proposed_resolution": "Each cross test imports the provider when present and calls it: (1) skip the no-reader test when vsdd.gates.checks.modules imports, and write a modules.toml for the real read; (2) with delivery-pr stacked, deliver a ci chore and call the real ci_required; (3) call base_cases with a command that writes a report and one that does not and look at the kept file; (4) run review show --include-walled for the same markers; (5) run the invalid fixtures; (6) run the four commands of 1.4 rows 2, 3, 5, 6 through the hook runner with seam 2's corpus rows.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-20",
+    "origin": "widening gate-plan, review",
+    "severity": "major",
+    "where": "rewrite/spec/commands/feature-route.md",
+    "problem": "Spec files that say what the code does not. Plan 2: 'feature-route.md: --delta-file; 3.5's grammar, rule and tables; D2, D12; CL-R1'. The diff changes its Syntax paragraph only; the builder's read-back says it carries the derive rule with the 10-file limit and the map join, the reasons list and CL-R1's rule. Parts: (1) 'What it does' still says 'trivial when the intent is not a bug fix' (the code: feature or enhancement only; port and deprecation are standard), with no 10-file limit, no map join or no-row rule (D12), no reasons; (2) no amendment table: CL-R1, marked fixed, lists commands/feature-route.md among its spec files ('writes route only in the run that opened the cycle; a run holding the amendment answers standard'); (3) readiness 'CI when delivery.ci = none' (code: ci_required, P23), and 'Output {ok, route, amendment, stories, readiness}' without the gate keys or reasons; (4) gate-spec.md: 'A warning counts in metrics.warnings' (always 0, WR-gate-plan-21); (5) gate-plan.md's P-COVER sentence states WR-gate-plan-3 part 3 as the rule.",
+    "proposed_resolution": "Write feature-route.md's What it does from 3.5 and the code: the rule as ROUTE_ROWS has it with STORY_FILES_MAX and D12 (both sentences), the reasons, the amendment table and CL-R1's sentence, the readiness rule by P23, and the output as route-data's keys; correct gate-spec.md's warnings sentence with WR-gate-plan-21 and gate-plan.md's P-COVER sentence with WR-gate-plan-3; run spec_lint.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-21",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "metrics.warnings (3.2) is always 0: _s_valid and _s_items keep only problems of severity error, and _measure counts a warning only for a problem whose severity is not error, which never arrives. gate-spec.md says a warning is counted.",
+    "proposed_resolution": "The CHECKS functions return every problem; _measure counts the warnings and turns the errors into findings. A T4 row with a warning-level problem asserts warnings == 1 and passed. Break: filter again -> the row fails.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-22",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "Handlers that return a default where 5.1 row 2 says 'git fails: ok false, class and message' (checklist step 9). Parts: (1) gate_spec._changed_since, three except Exception: a git failure becomes the full scope; (2) gate_plan._contract_changed_after: a git failure becomes 'changed now'; (3) gate_plan._closure_closed: an unparseable closed stamp becomes 0.0, which covers (counted in WR-gate-plan-3 part 4); (4) gate_plan._digest_of: a digest failure becomes sha '', so no record is written and the step-results rule blocks a passing answer; (5) planlib._ci_required: a ci_required that raises becomes the ci lack; (6) schedule.scenario_contracts_by_id: any error becomes no scenarios. Smallest case: a state repository git cannot read gives a measured answer instead of ok false.",
+    "proposed_resolution": "Let StoreError, OSError and subprocess errors reach guarded (they are its families) and keep only the handlers 5.1 lists; T1 adds a git that fails (PATH without git, or a broken .factory/.git) answering ok false.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-23",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "Wave-2 ORDER 7 rule 4 and one home. Parts: (1) ruff check --no-cache (default rules) over the unit's files: 46 findings in 18 new files, 7 in product code: feature_route.py 271 F841 (_delta_of is called twice, the first call's GrammarProblems discarded by 'pass', then 'if True: pass'), 353 F541; gate_plan.py 528 F401, 858 F811 (the def measure_story shadowed by the wrapper); gate_spec.py 282 F811 (the def measure shadowed); schedule.py 30 F401, 350 F841; (2) dead code: P-ROUTE's cycle test cannot fire (stories_of already selects the cycle), _story_error runs after the story was found, metrics['waves'] = metrics.get('waves', 0); (3) imports of other modules' underscore names: story_unit._kind_row (planlib, gate_plan), catalogue._natural (schedule), gate_spec._changed_since (gate_plan); (4) second definitions: _depend_ids, _priority and _admitted_by in both gate_plan and schedule, _stored_delta in gate_plan and feature_route, the defaults 24 (limits.stories_per_wave_run) and 3 (convergence.passes) retyped as fallbacks, and the skeleton line retyped in _skeleton_lines' OSError branch; (5) PL.PLAN_CHECKS exists only after gate_plan is imported.",
+    "proposed_resolution": "Remove the dead code and the first _delta_of call; fix the ruff findings; give each helper one home (planlib) and read the defaults from config; promote the needed underscore names in their own modules or keep the call there; define PLAN_CHECKS where it is read.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-24",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "3.5's message 'no stored change analysis for run <id>; give --delta-file <path>' is written 'no stored change analysis for the cycle; give --delta-file <path>' (_stored_delta, an f-string without a placeholder); the remedy works.",
+    "proposed_resolution": "Name the run as the promise does; T26 asserts the text.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-plan-25",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "problem": "The closed surface of 5.4 item 1, beyond WR-gate-plan-11 (checklist step 13). Parts: (1) contracts_changed must be 'ids of contracts that exist'; any string of 1 to 120 characters is accepted ({'contracts_changed': ['BC-9.99.999'], ...} passes the grammar); (2) json.loads keeps the last of two equal keys, so a file with two intent keys passes and the first is ignored; (3) cross_repo accepts empty strings. Also (4) _store_delta compares only the nine keys and the route with the stored record, so a later call with changed readiness, stories or run keeps the first call's values (the stored readiness that gate plan's metrics.missing reads goes stale once a lack is delivered).",
+    "proposed_resolution": "read_delta checks contracts_changed against the contract artifacts (catalogue entries), refuses duplicate keys (object_pairs_hook), requires non-empty repository names; _store_delta compares the whole payload except at. T20 rows for each, each failing on its break.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-plan-26",
+    "origin": "widening gate-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Computed rules that report less than their sentence (checklist step 10). Parts: (1) D13: 'a wave with none has a reason when its stories cite no contract or a later wave's scenario cites one'; _wave_self_sufficient accepts any active scenario that cites one of the wave's contracts, an unassigned one included (a scenario citing a contract no story builds is assigned to no wave, yet excuses the wave); (2) P-GRAPH: every ring gets the key 'P-GRAPH:ring:.factory/stories' and _unique_findings keeps the first finding of a key, so a plan with two separate rings names one; P-READY's findings for two lacks are both kept but share one key ('P-READY:no_chore:.factory/stories'), so a reader keyed by finding key sees one.",
+    "proposed_resolution": "(1) Take the reason only from a scenario assigned to a later wave (scenario_assignment's result); (2) key a ring finding by its members and a P-READY finding by its lack. T14 adds an unassigned scenario that does not excuse a wave; T9 two rings, both named; T12 two lacks with two distinct keys. Breaks: any scenario; one key -> the rows fail.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

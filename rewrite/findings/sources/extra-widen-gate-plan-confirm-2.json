@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-gate-plan-C2-1",
+    "origin": "widening gate-plan, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-gate-plan.json (entry P3REQ-02)",
+    "problem": "Caused by the fix of WR-gate-plan-18. The P3REQ-02 entry's what_was_done now names test_t23_delivered_dependency_layers, which exists and fails under break U5 (done=set() in layer_now and _count_waves) and break U6 (break in place of the ValueError). But the text opens a parenthesis at '(test_t23_delivered_dependency_layers in test_gate_plan_schedule.py: ...' and never closes it. The entry's where field still names only test_t23_fixed_wave_is_copied_as_stored for test_gate_plan_schedule.py, so it does not point to the test the text cites.",
+    "proposed_resolution": "In rewrite/findings/outcomes/widen-gate-plan.json, entry P3REQ-02: close the parenthesis after 'by the failing gate', and in where name test_gate_plan_schedule.py (test_t23_delivered_dependency_layers, test_t23_fixed_wave_is_copied_as_stored). This is a record-only change and needs no test. Check: the file parses, and grep finds test_t23_delivered_dependency_layers in both the what_was_done and the where of the entry.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

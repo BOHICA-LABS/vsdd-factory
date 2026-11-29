@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-gate-plan-r4-C1-1",
+    "origin": "widen-gate-plan-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_plan_route.py (test_t21_no_surveys_in_process, the two assertions under the comment 'the refusal comes before any write', lines 560-563)",
+    "problem": "The fix caused it: the new in-process twin of STACK-gate-plan-2. The test's docstring and comment say the refusal for an absent P5 comes before any write, but its two assertions cannot see a write. They are cycle_read(root, 'c-feat-1')['route'] == 'standard' and the stored delta's route == 'standard'. gp.feature_run(root, 'standard') seeds both values as 'standard', and the analysis the test passes derives 'standard' (intent enhancement, no contract, 3 files, no module map). Measured in a clone of refs/widen/gate-plan/last: the twin's steps were run without make_absent. P5 is real on that tree, so FR.measure wrote: ok and passed were true, and the stored delta's digest was no longer the seed's '0123456789abcdef'. The twin's two lines still passed (1 passed). So the twin does not measure the 5.2 claim that this refusal writes nothing. The refusal itself (ok false, 'intent list') is measured, and it breaks as it should: with make_absent taken out, the test fails (measured). Not on the path of ordinary use: this is a test only.",
+    "proposed_resolution": "In test_t21_no_surveys_in_process, assert values that a write would change. The stored delta must still be gp.feature_run's seed: stored['digest'] == '0123456789abcdef' (as test_t20_cross_repo_refused_on_the_amendment_path checks) and stored['intent'] == 'feature' (the file's intent is 'enhancement'). Keep the route lines or drop them. The break, in a clone: let the measure write by taking make_absent out and the refusal assertions with it, as was measured here. The digest line then fails, where today's two lines pass. Package G5.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

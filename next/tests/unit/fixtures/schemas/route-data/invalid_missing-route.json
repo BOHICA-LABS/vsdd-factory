@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "gate": "route",
+  "subject": "c-feat-4",
+  "passed": true,
+  "sha": "4a2b3c4d5e6f7a8b",
+  "evidence": "/proj/.factory/local/evidence/c-feat-4/route.4a2b3c4d5e6f7a8b.json",
+  "failures": [],
+  "amendment": false,
+  "stories": [],
+  "readiness": []
+}

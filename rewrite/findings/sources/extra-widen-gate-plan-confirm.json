@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-gate-plan-C1-1",
+    "origin": "widening gate-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_evaluate_story, PLAN_CHECKS)",
+    "problem": "Caused by the fix of WR-gate-plan-2. gate-plan.md: 'On a fast route it refuses a story whose criteria cite a contract outside the approved set.' Before the fix round the --story path ran the whole-plan evaluate, whose P-COVER:unknown_contract refused such a story; now it runs only the rows of scope both (P-VALID with references=False, P-APPROVED, P-SIZE, P-TEXT) plus P-ROUTE and P-ORDER, and none of them reads the story's citations. Reproduction (gp.project; S-1.02 kind fix, cycle c-feat-1, contracts and criterion citing BC-9.99.999; gp.feature_run(root, 'bugfix')): gate_plan.measure_story(root, 'S-1.02', run) -> ok true, passed true, failures [], a unit admitted; gate_plan.evaluate(root, 'c-feat-1') names 'a criterion cites BC-9.99.999, and no contract of the project defines it'. 1.4 row 7: the story-writer's fast-route story with a mistyped contract id is admitted and its branch cut.",
+    "proposed_resolution": "Give the unknown-contract half of P-COVER its own row of scope both in gate_plan.PLAN_CHECKS (for example P-CITE: a criterion of a story in ctx['stories'] cites an id that no contract artifact defines, owner PL.owner_of('stories')), computed from ctx['citations'] against _all_contracts(root); on the story path set ctx['defined_contracts'] = _all_contracts(root). P-COVER keeps the coverage half (scope plan). Test in T15: on a bugfix route a fix story citing BC-9.99.999 is refused and nothing is admitted; break: drop the row -> T15 fails. Then gate-plan.md's sentence holds again.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  }
+]

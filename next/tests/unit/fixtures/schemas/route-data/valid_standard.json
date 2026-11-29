@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "gate": "route",
+  "subject": "c-feat-1",
+  "passed": true,
+  "sha": "1a2b3c4d5e6f7a8b",
+  "evidence": "/proj/.factory/local/evidence/c-feat-1/route.1a2b3c4d5e6f7a8b.json",
+  "failures": [],
+  "route": "standard",
+  "amendment": true,
+  "stories": [],
+  "readiness": [],
+  "reasons": ["the run holds the amendment: the route is standard"]
+}

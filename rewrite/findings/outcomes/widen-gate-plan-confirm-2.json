@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-gate-plan-26",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The two named parts are fixed and guarded: break U22 (any scenario excuses a wave) fails test_t14_scenarios at line 483; break U23 (one key for every ring) fails test_t9_graph_and_approval at line 184; one key for every lack fails test_t12_two_lacks_two_keys at line 358. The rule of part 2 (a row that finds two distinct subjects gives two distinct findings with two distinct keys) is broken by three other rows, found by a probe (gp.project, gate_plan.evaluate(root, 'c-1')): (a) P-CITE, the row added in this round for WR-gate-plan-C1-1: S-1.02 citing BC-9.99.001 and BC-9.99.002 gives two findings with one key, 'P-CITE:unknown_contract:.factory/stories', located at no story; (b) P-GRAPH:dangling: S-1.02 with depends_on [S-9.98, S-9.99] gives one finding, 'S-1.02 depends on S-9.98, which is neither in the cycle nor done'; _unique_findings drops the second, and no failure line names S-9.99; (c) P-SCEN: stored waves W-01 and W-02 with no scenario give two findings with one key, 'P-SCEN:uncovered:.factory/holdout'. The gate still fails in each case; what is lost is the report of the second subject.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_cite, _p_graph, _p_scen, _unique_findings), next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (finding)"
+  }
+]

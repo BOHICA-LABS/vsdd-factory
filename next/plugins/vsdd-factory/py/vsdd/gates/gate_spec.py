@@ -1,0 +1,283 @@
+"""The ``spec`` gate (commands/gate-spec.md): the cross-set check of the
+specification, whole with ``--full`` or one part with ``--only`` (plan
+widen/wave-2/gate-plan.md 3.2, D3, D4).
+
+One module, one gate: the records' registry imports ``gate_<name>.py`` by
+file name and calls what it registers here. The checks are the two rows of
+:data:`CHECKS` — the files' own validity and the tree problems — over a
+scope that is the specification file set and the scenario files, whole or
+delta since the cycle opened. A finding under ``.factory/holdout/`` is
+printed only to a caller the wall rule admits; the gate still fails, and
+says who may see the findings.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import planlib as PL
+
+_GATE = "spec"
+
+#: The parts (plan gate-plan.md 3.2): the part name a planner passes to
+#: ``--only``, and the class of the files it covers. One home.
+PARTS = {"product": "spec-product", "architecture": "spec-arch", "ux": "spec-ux",
+         "scenarios": "holdout"}
+
+_HOLDOUT_REL = ".factory/holdout/"
+
+
+# --------------------------------------------------------------------------
+# The scope (D3)
+
+
+def _class_globs(config) -> dict[str, list]:
+    from ..policy import load as load_policy
+
+    classes = load_policy("classes")
+    out: dict[str, list] = {}
+    for part, klass in PARTS.items():
+        row = classes.get(klass, {})
+        out[part] = [str(one) for one in (row.get("globs", []) or [])]
+    return out
+
+
+def _matches(rel: str, globs: list) -> bool:
+    from ..globs import glob_regex
+
+    return any(glob_regex(glob).fullmatch(rel) for glob in globs)
+
+
+def _scenario_files(root: Path, config) -> list[str]:
+    from ..state.artifacts import tree_rels
+
+    globs = _class_globs(config)
+    return [rel for rel in tree_rels(root) if _matches(rel, globs["scenarios"])]
+
+
+def scope_of(project, config) -> list[str]:
+    """The whole set (D3): ``digests.spec_file_set`` — the three
+    specification classes without ``brief`` and ``guidance`` — plus the
+    scenario files."""
+    from ..state import digests
+
+    files = set(digests.spec_file_set(project))
+    files |= set(_scenario_files(Path(project), config))
+    return sorted(files)
+
+
+def changed_files(root: Path, cycle: str) -> set[str]:
+    """The specification files changed since the cycle opened (D6): the diff
+    against the state commit that added the cycle's ``cycle.json``, else
+    against the state ``HEAD``, plus the untracked. No fallback: when
+    nothing differs the set is empty (facts 1 and 2 of the plan's
+    section 4). A git that fails is 5.1's row 2 — the error rises."""
+    from ..state.store import git
+
+    state = root / ".factory"
+    base = git(state, "log", "--diff-filter=A", "--format=%H", "-1", "--",
+               f"cycles/{cycle}/cycle.json").strip()
+    if not base:
+        base = git(state, "rev-parse", "HEAD").strip()
+    changed: set[str] = set()
+    raw = git(state, "diff", "--name-only", "-z", base, "--", ".") if base else ""
+    for one in raw.split("\0"):
+        if one:
+            changed.add(f".factory/{one.lstrip('./')}")
+    raw = git(state, "ls-files", "--others", "--exclude-standard", "-z")
+    for one in raw.split("\0"):
+        if one:
+            changed.add(f".factory/{one.lstrip('./')}")
+    return changed
+
+
+def _changed_since(root: Path, cycle: str, candidates: list[str]) -> list[str]:
+    """The spec gate's delta scope (D3): the files of ``candidates`` changed
+    since the cycle opened — or the whole set when nothing changed, which is
+    D3's rule for the ``spec`` gate, not D6's for the plan's delta."""
+    changed = changed_files(root, cycle)
+    return [rel for rel in candidates if rel in changed] or list(candidates)
+
+
+def files_of(project, config, *, full: bool, cycle: str) -> tuple[list[str], str]:
+    """The measured scope: the whole set, or the delta when ``plan_scope``
+    (P5) answers ``delta`` and the delta is not empty. Returns the files and
+    the scope's name."""
+    every = scope_of(project, config)
+    if full:
+        return every, "full"
+    if PL._plan_scope(project, cycle) != "delta":
+        return every, "full"
+    changed = _changed_since(Path(project), cycle, every)
+    return changed, ("delta" if changed != every else "full")
+
+
+def part_of(files: list[str], config) -> dict[str, list[str]]:
+    """The scope's files by part; a file of no part's class is in no part."""
+    globs = _class_globs(config)
+    parts: dict[str, list[str]] = {part: [] for part in PARTS}
+    for rel in files:
+        for part, part_globs in globs.items():
+            if _matches(rel, part_globs):
+                parts[part].append(rel)
+                break
+    return parts
+
+
+# --------------------------------------------------------------------------
+# The checks (S-VALID, S-ITEMS)
+
+
+def _s_valid(scope: dict) -> list:
+    from ..state.artifacts import check_paths
+
+    # every problem, warnings included: the measure counts the warnings and
+    # turns the errors into findings (3.2's ``metrics.warnings``)
+    return list(check_paths(scope["root"], scope["files"], config=scope["config"],
+                            references=True))
+
+
+def _s_items(scope: dict) -> list:
+    from ..state.artifacts import tree_problems
+
+    return list(tree_problems(scope["root"], scope["files"], config=scope["config"]))
+
+
+#: Ordered ``(id, fn(scope) -> problems)`` (plan gate-plan.md 3.2): every
+#: problem, of every severity; the measure sorts errors from warnings.
+CHECKS = (("S-VALID", _s_valid), ("S-ITEMS", _s_items))
+
+
+# --------------------------------------------------------------------------
+# The measurement
+
+
+def _owner_of_rel(rel: str, config) -> str:
+    for part, part_globs in _class_globs(config).items():
+        if _matches(rel, part_globs):
+            return PL.owner_of(PARTS[part])
+    return PL.owner_of("stories")
+
+
+def _walled(rel: str) -> bool:
+    return rel.startswith(_HOLDOUT_REL)
+
+
+def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False,
+             only="", cycle="", holdout=False) -> dict:
+    """The registered ``spec`` measurement (P5): the subject is ignored.
+    Measures in the caller's process — the scope is read, never executed —
+    and never raises for anything a caller causes."""
+    from ..cli.dispatch import Refuse
+    from ..config import load
+    from ..state import digests
+    from ..state.store import root_of
+
+    del wait, retry  # the gate measures in the caller's process
+    del subject  # P5: the registered gate answers as ``spec`` whatever it is given
+    root = Path(root_of(project))
+    config = load(root / ".factory" / "factory.toml")
+    cycle_id = PL.cycle_of(root, run=run, cycle=cycle)
+    if only and only not in PARTS:
+        raise Refuse(f"unknown part {only!r}; the parts are: {', '.join(sorted(PARTS))}")
+    files, scope = files_of(root, config, full=bool(full), cycle=cycle_id)
+    if only:
+        wanted = part_of(files, config)
+        files = wanted[only]
+    sha = ""
+    existing = [rel for rel in files if (root / rel).is_file()]
+    if existing:
+        sha = digests.digest(existing, root=root)
+    if not files:
+        return PL.gate_result(
+            _GATE, _GATE, sha,
+            passed=False,
+            failures=[f"nothing to check: no file in the {scope} scope"
+                      + (f" of {only}" if only else "")],
+            metrics=_metrics(scope, only, 0, 0, 0),
+        )
+    check_scope = {"root": root, "files": files, "config": config, "cycle": cycle_id}
+    findings: list[dict] = []
+    warnings = 0
+    for check_id, check in CHECKS:
+        for problem in check(check_scope):
+            owner = _owner_of_rel(str(problem.rel), config)
+            if problem.severity != "error":
+                warnings += 1
+                continue
+            findings.append(PL.finding(str(problem.rel), f"{check_id}:{problem.code}",
+                                       str(problem.message), owner))
+    shown, walled, failures = _split_walled(findings, holdout)
+    passed = not (shown or walled)  # the gate fails while a finding is unseen (D4)
+    evidence_path = ""
+    if sha:
+        evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=sha, passed=passed)
+    return PL.gate_result(
+        _GATE, _GATE, sha,
+        passed=passed,
+        failures=failures,
+        findings=shown,
+        metrics=_metrics(scope, only, len(files), warnings, walled),
+        evidence=evidence_path,
+    )
+
+
+def _split_walled(findings: list[dict], holdout: bool) -> tuple[list[dict], int, list[str]]:
+    """D4: a finding under ``.factory/holdout/`` is printed only to a caller
+    the wall rule admits; the others are counted, one failure line says who
+    sees them, and the gate fails. The findings the caller may see are the
+    failure lines either way."""
+    shown = [one for one in findings if holdout or not _walled(one["location"]["path"])]
+    walled = len(findings) - len(shown)
+    failures: list[str] = []
+    if walled:
+        failures.append(
+            f"{walled} findings are inside the holdout wall; the product-owner runs: "
+            "vsdd gate spec --only scenarios"
+        )
+    failures.extend(one["title"] for one in shown)
+    return shown, walled, failures
+
+
+def _metrics(scope: str, only: str, files: int, warnings: int, walled: int) -> dict:
+    return {"scope": scope, "part": only, "files": files, "warnings": warnings,
+            "walled": walled}
+
+
+def items(project, workflow, subject) -> list[str] | None:
+    """P8: the sorted paths of the files in the ``spec`` gate's scope now; a
+    ``subject`` that is a part name gives that part, any other every part
+    but ``scenarios``. ``None`` when the list cannot be read."""
+    from ..config import load
+    from ..state.store import root_of
+
+    try:
+        root = Path(root_of(project))
+        config = load(root / ".factory" / "factory.toml")
+        cycle_id = PL.cycle_of(root)
+        files, _scope = files_of(root, config, full=True, cycle=cycle_id)
+        parts = part_of(files, config)
+        if subject in PARTS:
+            return sorted(parts[subject])
+        out: list[str] = []
+        for name, part_files in parts.items():
+            if name != "scenarios":
+                out.extend(part_files)
+        return sorted(set(out))
+    except Exception:  # noqa: BLE001 - P8 answers None, it never raises
+        return None
+
+
+def _refusal_subject(_project, _subject, _run, _keywords) -> str:
+    """Every refused path answers gate and subject ``spec`` (3.1)."""
+    return _GATE
+
+
+# The gate name sits on the bare function before wrapping: ``guarded`` reads
+# ``fn.gate``, never the wrapper's attribute.
+_measure.gate = _GATE
+measure = PL.guarded(_measure, gate=_GATE, subject=_refusal_subject)
+
+from ..state.gate_evidence import register_gate  # noqa: E402
+
+register_gate("spec", measure)

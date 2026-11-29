@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-gate-plan-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two assertions of test_t21_no_surveys_in_process that could not see a write were replaced by ones a write changes, per the proposed resolution. Kept: the cycle's route line. Changed: the stored delta is asserted on its digest and intent — stored['digest'] == '0123456789abcdef' (gp.feature_run's seed, as test_t20_cross_repo_refused_on_the_amendment_path checks) and stored['intent'] == 'feature' (the delta file's intent is 'enhancement'); the old 'stored[\"route\"] == standard' line is gone because the seed's route and the analysis's are both standard. Both values hold under the refusal (it rises from read_delta_file's intents() before _store_delta and _write_route touch anything) and both break if the refused measure writes, because run2's gp.feature_run re-seeds the closure before the refused call. Break measured with the test's exact steps in process on the trunk, make_absent and the refusal assertions out so P5 is real and FR.measure writes: ok and passed true, the stored delta intent 'enhancement', digest 'e4999daa85ca8ca2' (not the seed's) — the old two lines pass there, the new digest and intent lines fail. The fixed test passes alone (1 passed in 2.86s) and in the round's pytest line.",
+  "where": "next/tests/unit/test_gate_plan_route.py, test_t21_no_surveys_in_process (the comment and the three assertions under 'the refusal comes before any write')"
+ }
+]

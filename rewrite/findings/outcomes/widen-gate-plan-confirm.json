@@ -1,0 +1,110 @@
+[
+  {
+    "id": "WR-gate-plan-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: _evaluate_story runs the rows of scope both over the chosen story and P-ROUTE/P-ORDER only on a fast route of a feature run (probe: plan run, S-0.01 repo-setup chore planned and undelivered, --story S-1.01 -> ok true, passed true). No test fails on the break: joining evaluate's whole-plan findings and failures onto the story path (break U1 in a clone of the mark) fails nothing in test_gate_plan_admit.py or test_gate_plan_route.py beyond the clone-only launcher row of T21 that the unbroken clone fails too. The three rows the finding asked for are absent (row 5 with a planned, undelivered scaffold chore; row 7 with a second contract, the fix story citing one; an unrelated broken story not failing the chosen one), and test_gate_plan_admit.py lines 83-85 still say an unrelated broken story fails every later story measure. The fix also removed the only refusal of an unknown contract on the story path (WR-gate-plan-C1-1).",
+    "where": "next/tests/unit/test_gate_plan_admit.py (test_t15_*)"
+  },
+  {
+    "id": "WR-gate-plan-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (probe, cycle record committed, BC-1.01.002 uncovered: delta scope with nothing changed -> cover_contracts {} and evaluate passes; full scope -> 'the contract BC-1.01.002 of the delta has no covering criterion'). Part 3 is guarded (break U3, unknown_contract against the delta, fails 10 tests). Parts 1 and 4 are not: restoring the fallback ('... if rel in changed} or every', break U2) fails no test of the seven files, and the old condition 'if closed and closed < changed' (break U4, a done story without closed covers) fails no test of test_gate_plan_checks.py. T8 runs in full scope only and never measures a done story without a closed stamp; the claimed 'T8 extended with committed cycle.json base' is not in T8.",
+    "where": "next/tests/unit/test_gate_plan_checks.py (test_t8_coverage)"
+  },
+  {
+    "id": "WR-gate-plan-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (probe: S-1.09 delivered in c-0, S-1.02 of c-1 depends on it -> layer_now {'W-01': ['S-1.01', 'S-1.02']}). No test fails on either break: done=set() in layer_now and _count_waves (break U5) and 'break' in place of the ValueError for unplaced stories (break U6) each pass test_gate_plan_schedule.py and test_gate_plan_checks.py (20 passed). T23 has no row for a dependency delivered in an earlier cycle or one admitted by another run, though the fixer's account and the P3REQ-02 outcome cite 'T23's rows'.",
+    "where": "next/tests/unit/test_gate_plan_schedule.py"
+  },
+  {
+    "id": "WR-gate-plan-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The write order is fixed (_store_delta, _write_route, run_set, stamp). T21's run_set killer raises before run_set writes ('killed before the write'), so the gap 5.2 names (the run marked, the delta and route not stored) is never produced: with run_set moved first again (break U7) the kill loop passes; the only failure in the clone is the launcher row at line 502, which the unbroken clone fails too.",
+    "where": "next/tests/unit/test_gate_plan_route.py (test_t21_kill_points)"
+  },
+  {
+    "id": "WR-gate-plan-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 are fixed and guarded (breaks U35 unguard and U34 drop the route check each fail test_t1_refusals_name_their_gate_and_subject). Part 1: the real vsdd.state.artifacts.RegistryError is imported and in PL.REFUSALS, but no test raises it: removing it from REFUSALS (break U9) passes test_gate_plan_cli.py (8 passed).",
+    "where": "next/tests/unit/test_gate_plan_cli.py"
+  },
+  {
+    "id": "WR-gate-plan-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (probe: schedule.work with a base_cases that writes no report -> passed false, 'the project lacks harness ...', lacks ['harness']; T22's failing baseline stores no waves). The measured suite is not guarded: P-READY passing measured_suite='' (break U11) passes test_gate_plan_schedule.py (11 passed), because T24's job row sets test_report='' and the missing report path raises the harness lack by itself.",
+    "where": "next/tests/unit/test_gate_plan_schedule.py (test_t24_*)"
+  },
+  {
+    "id": "WR-gate-plan-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The opener's path refuses a cross_repo change before any write and is guarded (break U29 fails test_t20_cross_repo_refused_before_anything_is_written). The amendment branch still accepts one: an amendment run with cross_repo ['twin'] -> ok true, passed true, route standard (probe). Plan 1.3 refuses cross_repo on every path until hub-state.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (_measure)"
+  },
+  {
+    "id": "WR-gate-plan-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed ('under it' runs to the next heading). No test fails on the break: reading the next line only (break U14) passes all seven files. T11's S-1.06 has only blanks under the heading and S-1.07 has text on the very next line; the blank-line case of the finding ('### AC-1 (...)', a blank line, then text) is not a row.",
+    "where": "next/tests/unit/test_gate_plan_checks.py (test_t11_placeholder_text)"
+  },
+  {
+    "id": "WR-gate-plan-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (probe: plan run of c-1, c-2 also open, registered_gate('spec')(root, 'spec', run, wait=None, retry='') -> ok true, passed true). No test fails on the break: dropping run= from gate_spec's cycle_of call (break U16) passes test_gate_plan_cli.py and test_gate_plan_spec.py (14 passed); the cited test calls the registered spec function with run '' while one cycle is open.",
+    "where": "next/tests/unit/test_gate_plan_cli.py (test_t1_registered_functions_ignore_the_subject)"
+  },
+  {
+    "id": "WR-gate-plan-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 9 hold (T5 commits the cycle record and a later spec change; breaks U37 by name, U38 digest outside the lock and U39 no fixed wave each fail their test; the rows of part 7, the cap of part 8 and T4's step-results rule are present). Part 1 does not: dropping findings from guarded's refusal (break U18) passes all seven files, because gate-result and route-data do not require findings and T1 asserts ok, failures and route only.",
+    "where": "next/tests/unit/test_gate_plan_cli.py (test_t1_shapes_against_the_schemas, test_t1_refusals_name_their_gate_and_subject)"
+  },
+  {
+    "id": "WR-gate-plan-18",
+    "outcome": "not-fixed",
+    "what_was_done": "The four entries are left-for-builder and their remainders name packages. Three claims are not true of the tree: CL-R3 says an unrelated broken story fails no other's measure, guarded by 'the story-path rows of T15 and T16' (no such row; break U1 fails nothing); CL-R1 cites 'T21's kill loop including the run_set killer' for the write order (break U7 passes it); P3REQ-02 cites 'T23's rows in test_gate_plan_schedule.py' for a done dependency (no such row; break U5 fails nothing).",
+    "where": "rewrite/findings/outcomes/widen-gate-plan.json"
+  },
+  {
+    "id": "WR-gate-plan-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 5 and 6 are written as proposed. Part 2: with delivery-pr stacked, test_ci_lack_follows_the_promise admits S-0.01 through the run 'r-fixture', which does not exist (admit raises AdmissionError 'no run ...', as a probe with the same call did), and then asserts only that a bool 'is not None', so P23's rule is never checked. Part 4: _review_show_answers imports vsdd.verdicts.review.include_walled, a name no promise gives (P22 is the command 'review show <unit> --include-walled' and its walled_shown), and answers None on ImportError, so with verdicts-rest stacked the review side is silently skipped.",
+    "where": "next/tests/cross/test_delivery_pr__gate_plan.py; next/tests/cross/test_verdicts_rest__gate_plan.py"
+  },
+  {
+    "id": "WR-gate-plan-20",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 4 and 5 are rewritten. feature-route.md still says 'A run that holds the amendment, or a resumed standard run of the request that opened the cycle, answers standard and touches nothing (CL-R1)', which contradicts its own table and T19 (a later run of the opener's request that holds no amendment derives and writes the route); its Syntax names [[table:routes]]' list for intent (the code reads surveys.feature.INTENTS, P5) and omits the grammar's closings (contracts_changed naming existing contracts, a key twice, non-empty cross_repo names); its refusals omit not JSON and not an object. gate-plan.md's 'On a fast route it refuses a story whose criteria cite a contract outside the approved set' is no longer built (WR-gate-plan-C1-1).",
+    "where": "rewrite/spec/commands/feature-route.md; rewrite/spec/commands/gate-plan.md"
+  },
+  {
+    "id": "WR-gate-plan-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (the CHECKS functions return every problem; the measure counts warnings). No test fails on the break: filtering to errors again in _s_valid and _s_items (break U19) passes test_gate_plan_spec.py and test_gate_plan_cli.py (14 passed); no row has a warning-level problem.",
+    "where": "next/tests/unit/test_gate_plan_spec.py"
+  },
+  {
+    "id": "WR-gate-plan-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 6 are removed and a failing git is tested (break U40, a handler back in changed_files, fails test_t1_git_that_fails_is_ok_false). The class is not closed: WR-gate-plan-16's fix added feature_route._delta_of 'except (OSError, PL.StoreError): sha = \"\"', so a digest of the stored analysis that fails becomes sha '', no record and a passing answer, the defect WR-gate-plan-16 and part 4 name.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (_delta_of)"
+  },
+  {
+    "id": "WR-gate-plan-23",
+    "outcome": "not-fixed",
+    "what_was_done": "ruff is clean and the shared helpers live in planlib, but: gate_plan._cycle_contracts has no caller; gate_plan._delta_files is computed into ctx['delta_files'], which nothing reads, and imports gate_spec's underscore name _changed_since (part 3's example); schedule.py still imports catalogue._natural at lines 30 and 103 (part 3's example), and in layer the import sits above the docstring, which is therefore a bare string; planlib.DEFAULT_CONVERGENCE_PASSES has no reader while schedule.estimate keeps the literal 'passes = 3' (part 4); _skeleton_lines' OSError branch still retypes the skeleton line (part 4).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py; next/plugins/vsdd-factory/py/vsdd/gates/schedule.py"
+  },
+  {
+    "id": "WR-gate-plan-25",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 are built and tested (a ghost contract, a key twice, an empty repository name). Part 4's whole-payload compare is not guarded: comparing only the nine keys and the route again (break U21) passes test_gate_plan_route.py's own rows; test_t20_grammar_closings changes the intent and so the route, which the narrow compare already catches.",
+    "where": "next/tests/unit/test_gate_plan_route.py (test_t20_grammar_closings)"
+  },
+  {
+    "id": "WR-gate-plan-26",
+    "outcome": "not-fixed",
+    "what_was_done": "Both parts are fixed in the code. Neither is guarded: any active scenario excusing a wave again (break U22) passes checks, schedule and cli (28 passed), because T14's failing wave cites a contract no scenario cites at all; one key for every ring and every lack again (break U23) passes test_gate_plan_checks.py (9 passed), because T9 has one ring and T12 one lack at a time.",
+    "where": "next/tests/unit/test_gate_plan_checks.py (test_t14_scenarios, test_t9_graph_and_approval, test_t12_lacks)"
+  }
+]

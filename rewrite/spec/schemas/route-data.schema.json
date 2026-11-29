@@ -1,21 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "route-data.schema.json",
-  "type": "object",
-  "description": "Output of vsdd feature route. Field list from pipeline.md#2.10.8 and state.md#2.16. The design gives this field list but no JSON types and no required list; types are stated only where the design states them.",
-  "properties": {
-    "ok": {},
-    "route": {},
-    "amendment": {},
-    "stories": {
-      "type": "array",
-      "description": "One per repository touched.",
-      "items": { "$ref": "story-unit.schema.json" }
-    },
-    "readiness": {
-      "type": "array",
-      "description": "Chore stories the project still needs, as story units.",
-      "items": { "$ref": "story-unit.schema.json" }
-    }
-  }
+  "description": "Pointer. The schema is delivered built by G5: its single source is next/plugins/vsdd-factory/schemas/route-data.schema.json in the repository, enforced by the shipped checker (py/vsdd/schema.py) and the fixtures under next/tests/unit/fixtures/schemas/route-data/. It carries the gate keys every gate result carries plus route, amendment, stories, readiness and reasons."
 }

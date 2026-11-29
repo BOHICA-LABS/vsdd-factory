@@ -11,7 +11,8 @@ Checks the plan; with `--story` checks one story and, when it passes, admits it 
 
 ## Syntax
 
-`vsdd gate plan [--story <id> --run <id>]`
+`vsdd gate plan [--cycle <id>]` measures the whole plan; `vsdd gate plan --story <id> --run <id>`
+measures one story of the cycle and, when it passes on a fast route of a `feature` run, admits it.
 
 ## What it does
 
@@ -19,13 +20,30 @@ The plan gate, "checked in code": "every contract the cycle added or changed is 
 criterion (on a first release that is every contract; on a project with a baseline it is the cycle's delta,
 so recovered or already-built contracts need no new story), every criterion traces to a clause, the graph
 has no cycle, no story is over the size limit, no placeholder text, every wave has scenarios or a recorded
-reason." On a fast route it refuses "a story whose criteria cite a contract outside the approved set", and
-the green gate fails a `trivial`-route story whose diff touches a critical module.
+reason." The checks, in `vsdd.gates.gate_plan.PLAN_CHECKS`: P-VALID (a story file's own validity),
+P-APPROVED (the specification set's approval), P-COVER (every contract of the delta — in full scope
+every contract of the project, in delta scope exactly those that differ from the base or are
+untracked, D6, with no fallback to the whole set when none differ — is covered by a story criterion;
+a done story covers only what
+it closed after, and a done story whose closure carries no readable `closed` stamp covers nothing),
+P-CITE (a criterion cites a contract no contract of the project defines; both scopes, so the
+fast-route `--story` measure refuses it too), P-GRAPH (no ring in `depends_on`, no dependency
+neither in the cycle nor done), P-SIZE
+(`points` present and at most 13, D8), P-TEXT (no placeholder text: a body line equal to a
+non-heading line of the story skeleton, an `### AC-N` with nothing under it, an empty title, D7),
+P-READY (a readiness lack with no chore story in E-0 meeting it, D9), P-ROUTE and P-ORDER (one
+story on a fast route: a `fix` or `chore` kind on `bugfix` and `hotfix`, the story's cycle the
+run's, the cycle's `repo-setup` and `toolchain` chores delivered first), P-WAVES and P-SCEN (the
+stored waves are current, D11, and every wave has scenarios or a reason, D13). On a fast route it
+refuses "a story whose criteria cite a contract outside the approved set", and the green gate fails
+a `trivial`-route story whose diff touches a critical module.
 
 Admission ([[topic:story-admission]]). "With `--story` and a pass it admits the story: records it in the
 run record and in a closure (`admitted_by` this run), creates `story/<id>` [...] and the
-worktree with the worktree library, under the run's lock. Run again for a story it has admitted, it changes
-nothing and returns the same unit" ([[record:run]], [[record:closure]]). The commit the branch is cut from,
+worktree with the worktree library, under the run's lock. Run again for a story it has admitted, it measures
+the gate again, admits nothing new, and returns the same unit when the story still passes" ([[record:run]],
+[[record:closure]]; CL-R3 part 3). The result's `metrics.missing` lists the needs of the stored route that
+no admitted story answers. The commit the branch is cut from,
 and where it is recorded, is the base of [[topic:worktrees]]. A parent may
 pass only a unit the tool returned to this run: "every gate and `vsdd story deliver` check that the story is
 recorded in the run they are given, that its worktree exists at the recorded path and that its branch

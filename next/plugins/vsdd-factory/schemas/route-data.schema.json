@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "route-data.schema.json",
+  "type": "object",
+  "description": "Output of vsdd feature route (commands/feature-route.md): the gate keys every gate result carries, plus the route's own. The route is relayed in step-result.gates, so it keeps the gate shape (plan widen/wave-2/gate-plan.md D1).",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False when the command itself could not run."
+    },
+    "gate": {
+      "type": "string",
+      "description": "Always route."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The cycle the route was derived for."
+    },
+    "passed": {
+      "type": "boolean",
+      "description": "False when the analysis failed its grammar; then nothing was written."
+    },
+    "sha": {
+      "type": "string",
+      "description": "Digest of the change analysis file read; empty when none was."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Path of the evidence record."
+    },
+    "failures": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 400 },
+      "maxItems": 20
+    },
+    "error": {
+      "type": "string"
+    },
+    "metrics": { "type": "object" },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "finding.schema.json" }
+    },
+    "route": {
+      "type": "string",
+      "enum": ["", "standard", "trivial", "bugfix", "hotfix"],
+      "description": "The derived route; empty when the analysis failed its grammar."
+    },
+    "amendment": {
+      "type": "boolean",
+      "description": "True when the run holds the amendment (standard route marks it, and an amendment run answers it)."
+    },
+    "stories": {
+      "type": "array",
+      "description": "A fast route with cross_repo: one per repository, joined by depends_on. Empty otherwise.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repo": { "type": "string" },
+          "depends_on": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["repo", "depends_on"]
+      }
+    },
+    "readiness": {
+      "type": "array",
+      "description": "What the project still needs: a readiness need per lack and, on a fast route, the change's own story need. standard lists none.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "need": { "type": "string", "enum": ["story", "scaffold", "harness", "ci"] },
+          "kind": { "type": "string" },
+          "method": { "type": "string" },
+          "repo": { "type": "string" },
+          "depends_on": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["need", "kind", "method", "repo", "depends_on"]
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "description": "Why each faster route was refused, in ROUTE_ROWS' order.",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "ok",
+    "gate",
+    "subject",
+    "passed",
+    "sha",
+    "evidence",
+    "failures",
+    "route",
+    "amendment",
+    "stories",
+    "readiness"
+  ]
+}

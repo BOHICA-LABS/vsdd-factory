@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "gate": "route",
+  "subject": "c-feat-3",
+  "passed": false,
+  "sha": "3a2b3c4d5e6f7a8b",
+  "evidence": "",
+  "failures": [
+    "intent 'ship' is not one of feature, enhancement, bug-fix, deprecation, port"
+  ],
+  "route": "ships",
+  "amendment": false,
+  "stories": [],
+  "readiness": []
+}

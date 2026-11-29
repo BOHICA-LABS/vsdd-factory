@@ -11,24 +11,60 @@ Derives a change request's route from the stored change analysis and writes it i
 
 ## Syntax
 
-`vsdd feature route --run <id>`
+`vsdd feature route --run <id> [--delta-file <path>]` (finding P3SEAM-01). The change analysis is
+the file the delta step wrote; the tool validates it — an object of exactly nine keys: `intent`
+in the intent list the survey reads (`surveys.feature.INTENTS`, P5), `severity` in the survey's
+severity list or `""`, `contracts_changed` (ids of contracts that exist — a contract artifact of
+the project defines each), `contracts_added`, `modules`,
+`critical_modules` (at most 200 strings of 1 to 120 characters each, the critical ones within
+`modules`), `ui` a boolean, `cross_repo` a list of non-empty repository names, `files_estimate` an
+integer from 0 — no key may appear twice — and stores it as the `delta` key of the cycle's
+`feature` closure (D2). Without `--delta-file` the stored analysis is derived again, to the same
+bytes.
 
 ## What it does
 
 The delta-and-route stage's closing command: "the tool derives the route from the delta record the step just
 wrote, writes it into `cycle.json`, and for the standard route marks the run as an amendment. No clerk
-step." The route: "`trivial` when the intent is not a bug fix, no contract changes or additions, the
-estimate is within the story size limit and no critical module is touched. `bugfix` when the intent is a
-bug fix and no contract changes; `hotfix` when its severity is critical. Otherwise `standard`. With
-`cross_repo` a fast route keeps its name and yields one story per repository, joined by `depends_on`"
-([[table:routes]]).
+step." The rule, one row per fast route in the order they are tried, the first whose conditions hold
+naming the route and the fall-through `standard` ([[table:routes]]):
 
-"The route result also lists `readiness`: the chore stories the project still needs (a test harness and
-JUnit report when the baseline has no suite; CI when `delivery.ci = "none"` and there is a remote)."
+- `hotfix`: the intent is `bug-fix`, the severity `critical`, and no contract changed or was added.
+- `bugfix`: the intent is `bug-fix` and no contract changed or was added.
+- `trivial`: the intent is `feature` or `enhancement`, no contract changed or was added,
+  `files_estimate` is at most 10 (`STORY_FILES_MAX`), and no critical module is touched (D12).
+  Critical modules are the map's — a module `checks.modules.read` gives as `critical`, joined with
+  the analysis' `critical_modules` — and every delta module the map gives no row for is a reason
+  too: a module with no row is never `trivial` (D12). A module map that cannot be read, or a
+  reader that is not on the stack, is a reason in `reasons` and never a trivial route.
+
+Every refused fast route leaves its reason in `reasons` ("not a hotfix: the intent is …", "not
+trivial: 11 files, over the 10 a trivial change touches", …). Until hub-state, a non-empty
+`cross_repo` answers `ok: false` with "hub layout is not built yet" and writes nothing.
+
+The writes, in 5.2's order (a kill in a gap is finished by the next call): the analysis as the
+`delta` key of the cycle's `feature` closure, the route into `cycle.json`, the run's amendment
+flag, the record. Each write repeats to the same bytes. A run that holds the amendment answers
+`standard` and touches nothing; the run whose request opened the cycle derives the route and
+writes it, and on `standard` marks the run as holding the amendment (CL-R1):
+
+| At the call | Result |
+|---|---|
+| The run holds the amendment | `standard`, `amendment: true`; `cycle.json` untouched |
+| It does not; the cycle's `request` is the run's and its kind `feature` or `hotfix` | derived; `route` written; on `standard`, the run marked as holding the amendment |
+| Neither | `ok: false`, "run \<id\> did not open cycle \<c\> and holds no amendment" |
 
 Writing the route into `cycle.json` is what makes it readable anywhere: "The `route` field of the cycle's
 `cycle.json`, which is tracked, so the route table and the `verify` survey can read it in any clone; the
-amendment flag in the run record" ([[record:cycle]]).
+amendment flag in the run record. `vsdd feature route` writes `route` only in the run that opened the
+cycle" ([[record:cycle]]).
+
+"The route result also lists `readiness`: the chore stories the project still needs — a `scaffold`,
+`harness` and `ci` need per readiness lack (a source file at the integration head; a test command, a
+JUnit report path, a `tests` file and a measured suite; CI when a remote exists and CI is not
+arranged, `delivery.ci = "none"` alone while delivery-pr is not on the stack), each met by a chore
+whose resolved method the lack's; and one `story` need of the kind the route tells the story-writer
+to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness."
 
 ## Who may call it
 
@@ -36,8 +72,15 @@ amendment flag in the run record" ([[record:cycle]]).
 
 ## Output and failure cases
 
-`{ok, route, amendment, stories, readiness}` ([[schema:route-data]]). Refuses when the run has no stored
-delta record to derive from.
+The `route-data` shape: the `gate-result` keys (`ok`, `gate` `route`, `subject` the cycle, `passed`,
+`sha`, `evidence`, `failures`, `findings`, `metrics`, `error`) plus `route`, `amendment`, `stories`,
+`readiness` and `reasons`, with a record written last. Refusals (`ok: false`, exit 1): a run that is
+no feature run or that neither opened the cycle nor holds the amendment; a change analysis that is
+absent, not a file, over 16,000 bytes, not UTF-8, not JSON, or no JSON object; no stored analysis
+and no `--delta-file`
+("no stored change analysis for run \<id\>; give --delta-file \<path\>"); a hub, or a `cross_repo`
+change before hub-state. The file failing its grammar is `passed: false` with each problem a failure
+line, nothing written.
 
 ## Team use (decision D33; built when the build widens)
 

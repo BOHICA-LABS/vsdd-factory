@@ -1,0 +1,917 @@
+"""The ``plan`` gate (commands/gate-plan.md): the checks of the cycle's
+plan, whole with the admission of one story on a fast route with ``--story``
+(plan widen/wave-2/gate-plan.md 3.3, D6 to D13).
+
+One module, one gate: the records' registry imports ``gate_<name>.py`` by
+file name and calls what it registers here. The checks are the rows of
+:data:`PLAN_CHECKS` (also exposed as ``planlib.PLAN_CHECKS``); the whole-plan
+half runs over the cycle's stories, the ``--story`` half over one of them
+plus the route's rules, and the admission is
+``vsdd.state.admission.admit`` — called, never re-implemented (plan
+gate-plan.md 1.2).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import planlib as PL
+
+_GATE = "plan"
+
+_FAST_ROUTES = ("trivial", "bugfix", "hotfix")
+
+_SKELETON_LINES: tuple[str, ...] = ()
+
+_AC_HEADINGS = "### AC-"
+
+
+# --------------------------------------------------------------------------
+# Helpers over the cycle
+
+
+def _config(root: Path):
+    from ..config import load
+
+    return load(root / ".factory" / "factory.toml")
+
+
+def _contract_changed_after(project, root: Path, rel: str) -> float:
+    """The contract file's last change as an epoch (fact 1): the commit time
+    of the newest commit that touched it in the state repository; ``now``
+    when it is uncommitted (D6). A git that fails is 5.1's row 2 — the
+    error rises to ``guarded``, it is not a measurement."""
+    import time
+
+    from ..state.store import git, now, parse_time
+
+    state = root / ".factory"
+    inner = rel[len(".factory/"):] if rel.startswith(".factory/") else rel
+    raw = git(state, "log", "-1", "--format=%ct", "--", inner).strip()
+    if not raw:
+        return time.time()
+    try:
+        return float(raw)
+    except ValueError:
+        return parse_time(now())
+
+
+def _closure_closed(project, cycle: str, story: str) -> float:
+    """The story closure's ``closed`` stamp as an epoch; ``0.0`` when never
+    closed (a draft covers regardless)."""
+    from ..state.cycles import closure_read
+    from ..state.store import parse_time
+
+    closure = closure_read(project, cycle, "story", story) or {}
+    stamped = str(closure.get("closed", "") or "")
+    if not stamped:
+        return 0.0
+    try:
+        return parse_time(stamped)
+    except Exception:  # noqa: BLE001 - an unreadable stamp is no stamp
+        return 0.0
+
+
+def _citations(project, stories: list[dict]) -> dict[str, list[str]]:
+    """``(AC identifier -> story ids)``: the acceptance criteria the cycle's
+    stories cite, by the artifacts library's own reader."""
+    from ..state.artifacts import ArtifactError, criteria, load_artifact
+
+    cited: dict[str, list[str]] = {}
+    for story in stories:
+        try:
+            artifact = load_artifact(project, story["id"])
+        except ArtifactError:
+            continue
+        for _ac, identifiers in criteria(artifact.body):
+            for ident in identifiers:
+                cited.setdefault(ident, []).append(story["id"])
+    return cited
+
+
+def _p_route(ctx) -> list[dict]:
+    story = ctx["story"]
+    meta = story["meta"]
+    kind = str(meta.get("kind", ""))
+    route = ctx["route"]
+    owner = PL.owner_of("stories")
+    findings: list[dict] = []
+    if route in ("bugfix", "hotfix") and kind not in ("fix", "chore"):
+        findings.append(PL.finding(
+            story["rel"], "P-ROUTE:kind",
+            f"a {route} route carries fix and chore stories, and {story['id']} "
+            f"is a {kind or 'story of no kind'}", owner, category="traceability"))
+    return findings
+
+
+def _p_order(ctx) -> list[dict]:
+    from ..state.decisions import story_done
+
+    story = ctx["story"]
+    # exempted is the readiness chore itself: a story whose resolved method
+    # is a readiness method (the kind alone is not the test — T16's break)
+    if PL.impl_method(story["meta"]) in (PL.READINESS["scaffold"],
+                                         PL.READINESS["harness"]):
+        return []
+    findings: list[dict] = []
+    for other in ctx.get("cycle_stories") or ctx["stories"]:
+        if other["id"] == story["id"]:
+            continue
+        if str(other["meta"].get("kind", "")) != "chore":
+            continue
+        if PL.impl_method(other["meta"]) not in (PL.READINESS["scaffold"],
+                                                 PL.READINESS["harness"]):
+            continue
+        if not story_done(ctx["root"], other["id"]):
+            findings.append(PL.finding(
+                other["rel"], "P-ORDER:undelivered",
+                f"readiness chore {other['id']} is not delivered; deliver it and run "
+                "this again", PL.owner_of("stories"), category="traceability"))
+    return _unique_findings(findings)
+
+
+# --------------------------------------------------------------------------
+# The whole-plan checks (plan gate-plan.md 3.3)
+
+
+def _p_valid(ctx) -> list[dict]:
+    from ..state.artifacts import check_paths
+
+    findings: list[dict] = []
+    by_rel = {story["rel"]: story for story in ctx["stories"]}
+    if not by_rel:
+        return findings
+    owner = PL.owner_of("stories")
+    for problem in check_paths(ctx["root"], sorted(by_rel), config=ctx["config"],
+                               references=False):
+        if problem.severity != "error":
+            continue
+        findings.append(
+            PL.finding(str(problem.rel), f"P-VALID:{problem.code}", str(problem.message), owner,
+                       category="traceability")
+        )
+    return findings
+
+
+def _p_approved(ctx) -> list[dict]:
+    from ..state.decisions import spec_approved
+
+    approved, why = spec_approved(ctx["root"])
+    if approved:
+        return []
+    return [PL.finding(
+        ".factory/specs", "P-APPROVED:not_approved",
+        f"the specification set is not approved: {why}", PL.owner_of("stories"),
+        category="traceability",
+    )]
+
+
+def cover_contracts(project, cycle: str) -> dict[str, str]:
+    """The contracts of the cycle's delta (D6), ``(id, rel)``: the whole set
+    when the plan scope is ``full``; in delta scope those that differ from
+    the base or are untracked — and none when none differ (no fallback:
+    D6's rule for the plan, where D3's whole-set fallback of the ``spec``
+    gate does not reach)."""
+    from ..state.store import root_of
+
+    root = Path(root_of(project))
+    every = _all_contracts(project)
+    if PL._plan_scope(project, cycle) != "delta":
+        return every
+    changed = gate_spec_changed_files(root, cycle)
+    return {ident: rel for ident, rel in every.items() if rel in changed}
+
+
+def _all_contracts(project) -> dict[str, str]:
+    """Every contract artifact, ``(id, rel)``; the id is its own ``id`` cell
+    (the shipped registry's)."""
+    from ..state.catalogue import entries
+
+    contracts: dict[str, str] = {}
+    for entry in entries(project, "contract"):
+        if entry.id:
+            contracts.setdefault(str(entry.id), entry.rel)
+    return contracts
+
+
+def gate_spec_changed_files(root: Path, cycle: str) -> set[str]:
+    """One home of the changed-files read (D6, fact 1 and 2): the
+    specification files changed since the cycle opened, untracked included.
+    Lives in :mod:`gate_spec` beside the scope it shares; called here
+    through the module, never copied."""
+    from . import gate_spec
+
+    return gate_spec.changed_files(root, cycle)
+
+
+def _p_cover(ctx) -> list[dict]:
+    from ..state.decisions import story_done
+
+    findings: list[dict] = []
+    owner = PL.owner_of("stories")
+    contracts = ctx["cover_contracts"]
+    cited = ctx["citations"]
+    covered: set[str] = set()
+    for ident in contracts:
+        for story_id in cited.get(ident, ()):  # drafts cover; done only when later
+            if story_done(ctx["root"], story_id):
+                rel = contracts[ident]
+                changed = _contract_changed_after(ctx["root"], Path(str(ctx["root"])), rel)
+                closed = _closure_closed(ctx["root"], ctx["cycle"], story_id)
+                if not closed or closed <= changed:
+                    continue  # a done story covers only what it closed after (D6)
+            covered.add(ident)
+            break
+    for ident in sorted(set(contracts) - covered):
+        findings.append(PL.finding(
+            contracts[ident], "P-COVER:uncovered",
+            f"the contract {ident} of the delta has no covering criterion",
+            owner, category="coverage",
+        ))
+    return findings
+
+
+def _p_cite(ctx) -> list[dict]:
+    """A criterion cites an id no contract artifact defines, in both scopes
+    (WR-gate-plan-C1-1): the fast-route ``--story`` measure refuses such a
+    story, as gate-plan.md's sentence says."""
+    defined = ctx["defined_contracts"]
+    owner = PL.owner_of("stories")
+    return [
+        PL.finding(
+            ".factory/stories", "P-CITE:unknown_contract",
+            f"a criterion cites {ident}, and no contract of the project defines it",
+            owner, category="coverage",
+        )
+        for ident in sorted(ctx["citations"])
+        if ident not in defined
+    ]
+
+
+def _p_graph(ctx) -> list[dict]:
+    owner = PL.owner_of("stories")
+    ids = {story["id"] for story in ctx["stories"]}
+    edges: dict[str, list[str]] = {}
+    for story in ctx["stories"]:
+        edges[story["id"]] = PL.depend_ids(story["meta"])
+    findings: list[dict] = []
+    for story in ctx["stories"]:
+        for dep in edges[story["id"]]:
+            if dep not in ids and not ctx["done"](dep):
+                findings.append(PL.finding(
+                    story["rel"], "P-GRAPH:dangling",
+                    f"{story['id']} depends on {dep}, which is neither in the cycle "
+                    "nor done", owner, category="traceability"))
+    state: dict[str, int] = {}
+
+    def visit(node: str, stack: list[str]) -> None:
+        if state.get(node) == 1:
+            if node in stack:
+                ring = " -> ".join([*stack[stack.index(node):], node])
+                findings.append(PL.finding(
+                    # the key carries the ring's members, so two separate
+                    # rings are two findings (not one deduplicated away)
+                    f"ring: {ring}", "P-GRAPH:ring",
+                    f"the dependency graph has a ring: {ring}", owner,
+                    category="traceability"))
+            return
+        if state.get(node) == 2:
+            return
+        state[node] = 1
+        for dep in edges.get(node, ()):
+            visit(dep, [*stack, node])
+        state[node] = 2
+
+    for story_id in sorted(edges):
+        visit(story_id, [])
+    return _unique_findings(findings)
+
+
+def _p_size(ctx) -> list[dict]:
+    findings: list[dict] = []
+    for story in ctx["stories"]:
+        points = story["meta"].get("points")
+        if points in (None, ""):
+            findings.append(PL.finding(
+                story["rel"], "P-SIZE:absent",
+                f"{story['id']} has no points; split it until a story counts at most "
+                f"{PL.STORY_POINTS_MAX}", PL.owner_of("stories"), category="traceability"))
+            continue
+        try:
+            value = int(points)
+        except (TypeError, ValueError):
+            findings.append(PL.finding(
+                story["rel"], "P-SIZE:unreadable", f"{story['id']} has points "
+                f"{points!r}, not a number", PL.owner_of("stories"), category="traceability"))
+            continue
+        if value > PL.STORY_POINTS_MAX:
+            findings.append(PL.finding(
+                story["rel"], "P-SIZE:too_big",
+                f"{story['id']} is worth {value} points, over the {PL.STORY_POINTS_MAX} "
+                "a story may carry; split it", PL.owner_of("stories"),
+                category="traceability"))
+    return findings
+
+
+def _p_text(ctx) -> list[dict]:
+    from ..state.artifacts import ArtifactError, load_artifact
+
+    findings: list[dict] = []
+    skeleton = _skeleton_lines()
+    for story in ctx["stories"]:
+        title = str(story["meta"].get("title", "") or "")
+        if not title.strip():
+            findings.append(PL.finding(
+                story["rel"], "P-TEXT:title", f"{story['id']} has an empty title",
+                PL.owner_of("stories"), category="traceability"))
+        try:
+            artifact = load_artifact(ctx["root"], story["id"])
+        except ArtifactError:
+            continue
+        lines = artifact.body.splitlines()
+        for index, line in enumerate(lines):
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if stripped.startswith("#"):
+                if stripped.startswith(_AC_HEADINGS):
+                    # "under it" is everything up to the next heading: a
+                    # blank line right after the heading is ordinary
+                    # Markdown, not an empty criterion (D7)
+                    under = ""
+                    for follower in lines[index + 1:]:
+                        follower_stripped = follower.strip()
+                        if follower_stripped.startswith("#"):
+                            break  # the next heading arrived: nothing under
+                        if follower_stripped:
+                            under = follower_stripped
+                            break
+                    if not under:
+                        findings.append(PL.finding(
+                            story["rel"], "P-TEXT:empty_criterion",
+                            f"{story['id']} has an {stripped.rstrip(':').capitalize()} "
+                            "with no text under it", PL.owner_of("stories"),
+                            category="traceability"))
+                continue
+            if stripped in skeleton:
+                findings.append(PL.finding(
+                    story["rel"], "P-TEXT:placeholder",
+                    f"{story['id']} carries the skeleton line {stripped!r}; write it",
+                    PL.owner_of("stories"), category="traceability"))
+    return _unique_findings(findings)
+
+
+def _skeleton_lines() -> tuple[str, ...]:
+    """The non-heading body lines of the shipped story skeleton (D7); read
+    once, out of the shipped template — never retyped here."""
+    global _SKELETON_LINES
+    if _SKELETON_LINES:
+        return _SKELETON_LINES
+    path = Path(__file__).resolve().parents[3] / "templates" / "story.md"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        # the skeleton is a shipped file: unreadable, the gate cannot
+        # measure — it never retypes the template's lines (5.1, WR-gate-plan-23)
+        raise PL.PlanRefused("no_skeleton",
+                             f"the story template {path} cannot be read: {exc}") from exc
+    # The body is everything after the second ``---`` of the frontmatter.
+    body = text.split("---", 2)[-1] if text.count("---") >= 2 else text
+    lines = [
+        stripped
+        for line in body.splitlines()
+        for stripped in (line.strip(),)
+        if stripped and not stripped.startswith("#")
+    ]
+    _SKELETON_LINES = tuple(lines)
+    return _SKELETON_LINES
+
+
+def _p_ready(ctx) -> list[dict]:
+    findings: list[dict] = []
+    try:
+        wanted = PL.lacks(ctx["root"], ctx["config"],
+                          measured_suite=ctx.get("measured_suite", ""))
+    except PL.PlanRefused as exc:
+        return [PL.finding(".factory/stories", "P-READY:unmeasurable", str(exc),
+                           PL.owner_of("stories"), category="traceability")]
+    for lack in wanted:
+        if not _met_chore(ctx, lack):
+            # the finding's key carries the lack, so two lacks read as two
+            # findings by whoever keys on the key (WR-gate-plan-26)
+            findings.append(PL.finding(
+                f"lack: {lack}", "P-READY:no_chore",
+                f"the project lacks {lack}: add a chore story in E-0 with "
+                f"impl_method: {PL.READINESS[lack]}", PL.owner_of("stories"),
+                category="traceability"))
+    return findings
+
+
+def _met_chore(ctx, lack: str) -> bool:
+    """A draft or done ``chore`` of epic ``E-0`` whose resolved method is
+    the lack's (D9); any other story does not meet it (T12's break). E-0 is
+    the standing epic (state.md 2.1): its stories carry ids of group ``0``
+    (``S-0.NN`` — the pattern is the shipped registry's) or sit under
+    ``.factory/stories/E-0/``. A chore of this cycle counts draft or done;
+    a chore of an earlier cycle counts when it is done
+    (``decisions.story_done``)."""
+    import re
+
+    from ..state.catalogue import entries
+    from ..state.decisions import story_done
+
+    pattern = None
+    row = _registry_story_row()
+    raw = row.get("id", "") if isinstance(row, dict) else ""
+    if raw:
+        pattern = re.compile(str(raw))
+
+    def in_epic(story_id: str, rel: str) -> bool:
+        matched = pattern.match(story_id) if pattern else None
+        return (bool(matched) and matched.group(1) == "0") \
+            or rel.startswith(".factory/stories/E-0/")
+
+    for entry in entries(ctx["root"], "story"):
+        meta = entry.frontmatter if isinstance(entry.frontmatter, dict) else {}
+        if str(meta.get("status", "")) == "dropped":
+            continue
+        story_id = str(entry.id or meta.get("id", ""))
+        if not in_epic(story_id, entry.rel):
+            continue
+        if str(meta.get("kind", "")) != "chore":
+            continue
+        if PL.impl_method(meta) != PL.READINESS[lack]:
+            continue
+        if str(meta.get("cycle", "")) == ctx["cycle"] or story_done(ctx["root"], story_id):
+            return True
+    return False
+
+
+def _registry_story_row() -> dict:
+    """The ``[story]`` row of the shipped artifacts registry."""
+    from ..policy import load as load_policy
+
+    row = load_policy("artifacts").get("story", {})
+    return row if isinstance(row, dict) else {}
+
+
+def _p_waves(ctx) -> list[dict]:
+    if ctx.get("for_schedule"):
+        # the schedule job is about to store the fresh layout: its own
+        # staleness is not a finding there (the remedy cannot demand itself)
+        return []
+    stored = ctx["waves"]
+    if not stored:
+        return []
+    from .schedule import layer_now
+
+    try:
+        computed = layer_now(ctx["root"], ctx["cycle"])
+    except ValueError as exc:
+        return [PL.finding(".factory/stories", "P-WAVES:layers", str(exc),
+                           PL.owner_of("stories"), category="traceability")]
+    # an emptied wave is a move's footprint, not staleness (P4's ``moved``)
+    stored_kept = {wave: ids for wave, ids in stored.items() if ids}
+    computed_kept = {wave: ids for wave, ids in computed.items() if ids}
+    if computed_kept == stored_kept:
+        return []
+    return [PL.finding(
+        ".factory/cycles", "P-WAVES:stale",
+        "the stored schedule is stale; run vsdd plan schedule again",
+        PL.owner_of("stories"), category="traceability",
+    )]
+
+
+def _p_scen(ctx) -> list[dict]:
+    waves = ctx["waves"]
+    if not waves:
+        return []
+    assigned = ctx["scenario_assigned"]
+    findings: list[dict] = []
+    for wave in sorted(waves):
+        if assigned.get(wave):
+            continue
+        if _wave_self_sufficient(ctx, wave):
+            continue
+        findings.append(PL.finding(
+            ".factory/holdout", "P-SCEN:uncovered",
+            f"the wave {wave} cites a contract that no scenario covers; "
+            "the product-owner writes one", "product-owner", category="coverage"))
+    return findings
+
+
+def _wave_self_sufficient(ctx, wave: str) -> bool:
+    """D13: a wave with no scenario is explained when its stories cite no
+    contract at all, or when a scenario **assigned to a later wave** cites
+    one of its contracts. A scenario assigned to no wave — one whose
+    contracts no wave builds — excuses nothing (WR-gate-plan-26)."""
+    stories = {story["id"] for story in ctx["stories_by_wave"].get(wave, [])}
+    cited: set[str] = set()
+    for story in ctx["stories"]:
+        if story["id"] in stories:
+            cited |= {str(one) for one in (story["meta"].get("contracts") or ())}
+    if not cited:
+        return True
+    order = sorted(ctx["waves"])
+    mine = order.index(wave) if wave in order else -1
+    for later in order[mine + 1:]:
+        for ident in ctx["scenario_assigned"].get(later, []):
+            if ctx["scenario_contracts"].get(ident, set()) & cited:
+                return True
+    return False
+
+
+def _unique_findings(findings: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    out: list[dict] = []
+    for one in findings:
+        if one["key"] in seen:
+            continue
+        seen.add(one["key"])
+        out.append(one)
+    return out
+
+
+#: The plan checks, ordered ``(id, scopes, fn)`` (plan gate-plan.md 3.3):
+#: ``scopes`` says the measurements that run it — the whole plan, one story,
+#: or a story on a fast route only. Assembled once ``gate_plan`` is imported;
+#: the one home of the rows.
+PLAN_CHECKS: tuple = (
+    ("P-VALID", ("both",), _p_valid),
+    ("P-APPROVED", ("both",), _p_approved),
+    ("P-COVER", ("plan",), _p_cover),
+    ("P-CITE", ("both",), _p_cite),
+    ("P-GRAPH", ("plan",), _p_graph),
+    ("P-SIZE", ("both",), _p_size),
+    ("P-TEXT", ("both",), _p_text),
+    ("P-READY", ("plan",), _p_ready),
+    ("P-ROUTE", ("story", "fast"), _p_route),
+    ("P-ORDER", ("story", "fast"), _p_order),
+    ("P-WAVES", ("plan", "waves"), _p_waves),
+    ("P-SCEN", ("plan", "waves"), _p_scen),
+)
+
+
+# --------------------------------------------------------------------------
+# Evaluation
+
+
+def _run_checks(ctx, scopes: tuple[str, ...]) -> tuple[list[dict], list[str]]:
+    findings: list[dict] = []
+    failures: list[str] = []
+    for check_id, check_scopes, fn in PLAN_CHECKS:
+        if not any(scope in check_scopes for scope in scopes):
+            continue
+        if "waves" in check_scopes and not ctx["waves"]:
+            continue
+        rows = fn(ctx)
+        findings.extend(rows)
+        failures.extend(one["title"] for one in rows)
+    return findings, failures
+
+
+def evaluate(project, cycle: str, *, for_schedule: bool = False,
+             measured_suite: str = "") -> tuple[bool, list[dict], list[str], dict]:
+    """The plan checks over the whole cycle (plan gate-plan.md 3.3): passed,
+    the findings, the failure lines, and the metrics but for
+    ``findings_total``. Shared by the command and the schedule job; the job
+    evaluates ``for_schedule``, which silences the staleness finding its own
+    run is about to cure, and passes the baseline suite it measured, which
+    the readiness lacks read (D9: a measured suite ``none`` or
+    ``no_report`` is the harness lack)."""
+    from ..state.decisions import story_done
+    from ..state.store import root_of
+
+    root = Path(root_of(project))
+    config = _config(root)
+    stories = PL.stories_of(root, cycle)
+    closure = _plan_closure(root, cycle)
+    waves = (closure.get("waves") or {}) if closure else {}
+    from .schedule import scenario_assignment, scenario_contracts_by_id
+    from .schedule import stories_by_wave
+
+    layer_rows = _layer_rows(root, cycle, stories)
+    done = lambda story_id: story_done(root, story_id)  # noqa: E731
+    assigned, _unassigned = scenario_assignment(root, waves, stories)
+    ctx = {
+        "root": root,
+        "config": config,
+        "cycle": cycle,
+        "stories": stories,
+        "cycle_stories": stories,
+        "waves": waves,
+        "done": done,
+        "cover_contracts": cover_contracts(root, cycle),
+        "defined_contracts": _all_contracts(root),
+        "citations": _citations(root, stories),
+        "stories_by_wave": stories_by_wave(waves, stories),
+        "scenario_contracts": scenario_contracts_by_id(root),
+        "scenario_assigned": assigned,
+        "layer_rows": layer_rows,
+        "route": "",
+        "story": None,
+        "for_schedule": for_schedule,
+        "measured_suite": measured_suite,
+    }
+    findings, failures = _run_checks(ctx, ("both", "plan", "waves"))
+    admitted = sum(1 for one in stories if PL.admitted_by(root, cycle, one["id"]))
+    estimate = estimate_of(layer_rows, root, config, stories)
+    scheduled = bool(waves) and not any(
+        one["key"].startswith("P-WAVES") for one in findings
+    )
+    metrics = {
+        "scheduled": bool(scheduled),
+        "stories": len(stories),
+        "waves": len(waves),
+        "estimate": estimate,
+        "lacks": _lacks_safe(root, config, measured_suite=measured_suite),
+        "admitted": admitted,
+        "missing": _missing(root, cycle),
+    }
+    return not findings, findings, failures, metrics
+
+
+def _lacks_safe(root, config, *, measured_suite: str = "") -> list[str]:
+    try:
+        return PL.lacks(root, config, measured_suite=measured_suite)
+    except PL.PlanRefused:
+        return []
+
+
+def _plan_closure(root, cycle: str) -> dict:
+    from ..state.cycles import closure_read
+
+    return closure_read(root, cycle, "plan", "") or {}
+
+
+def _layer_rows(root, cycle, stories) -> dict[str, dict]:
+    from ..state.decisions import story_done
+
+    rows: dict[str, dict] = {}
+    for story in stories:
+        meta = story["meta"]
+        admitted = PL.admitted_by(root, cycle, story["id"])
+        if admitted and admitted != "plan":
+            continue  # a story admitted by another run is in no wave (D11)
+        rows[story["id"]] = {
+            "priority": PL.priority(meta),
+            "depends_on": PL.depend_ids(meta),
+            "kind": str(meta.get("kind", "")),
+            "method": PL.impl_method(meta),
+            "done": story_done(root, story["id"]),
+        }
+    return rows
+
+
+def estimate_of(layer_rows: dict, root, config, stories) -> dict:
+    """D5: a story counts 4, 1 for a tests stage, ``convergence.passes`` for
+    its passes, 1 if ``demo``; plus 3 a wave."""
+    from .schedule import estimate
+
+    rows = {}
+    for story in stories:
+        kind = PL.kind_row(str(story["meta"].get("kind", "")))
+        rows[story["id"]] = {
+            "tests_stage": bool(str(kind.get("tests_agent", "") or "")),
+            "demo": bool(story["meta"].get("demo")),
+        }
+    from ..config import ConfigError
+
+    try:
+        limit = int(config.get("limits", "stories_per_wave_run"))
+    except (ConfigError, TypeError, ValueError):
+        limit = PL.DEFAULT_STORIES_PER_WAVE
+    waves = _count_waves(layer_rows, root, limit)
+    waves_map = {f"W-{n:02d}": [] for n in range(1, waves + 1)}
+    return estimate(rows, waves_map, config)
+
+
+def _count_waves(layer_rows: dict, root, limit: int) -> int:
+    """How many waves the plan needs (D11): a dependency ``story_done``
+    holds — delivered in an earlier cycle, or admitted elsewhere and
+    delivered — and meets the stories that name it (WR-gate-plan-4)."""
+    from .schedule import done_ids, layer
+
+    done = done_ids(root, layer_rows)
+    try:
+        computed = layer(layer_rows, fixed={}, done=done, limit=limit)
+    except ValueError:
+        return 0
+    return len(computed)
+
+
+def _missing(root, cycle: str) -> list[str]:
+    """P-CL-R3: the needs of the stored route that no admitted story answers."""
+    delta = PL.stored_delta(root, cycle)
+    readiness = delta.get("readiness")
+    if not isinstance(readiness, list):
+        return []
+    missing: list[str] = []
+    for item in readiness:
+        if not isinstance(item, dict):
+            continue
+        need = str(item.get("need", ""))
+        if need not in PL.READINESS:
+            continue
+        if not _admitted_chore(root, cycle, need):
+            missing.append(need)
+    return missing
+
+
+def _admitted_chore(root, cycle: str, lack: str) -> bool:
+    for story in PL.stories_of(root, cycle):
+        if str(story["meta"].get("kind", "")) != "chore":
+            continue
+        if PL.impl_method(story["meta"]) != PL.READINESS[lack]:
+            continue
+        if PL.admitted_by(root, cycle, story["id"]):
+            return True
+    return False
+
+
+# --------------------------------------------------------------------------
+# The measurements
+
+
+def _measure(project, subject: str, run: str, *, wait=None, retry="", cycle="") -> dict:
+    del wait, retry
+    from ..state.store import root_of
+
+    root = Path(root_of(project))
+    cycle_id = PL.cycle_of(root, run=run, cycle=cycle)
+    passed, findings, failures, metrics = evaluate(root, cycle_id)
+    sha = _digest_of(root, cycle_id)
+    evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=sha, passed=passed) if sha else ""
+    return PL.gate_result(
+        _GATE, _GATE, sha,
+        passed=passed,
+        failures=failures,
+        findings=findings,
+        metrics=metrics,
+        evidence=evidence_path,
+    )
+
+
+def _digest_of(root: Path, cycle: str) -> str:
+    from ..state import digests
+
+    rels = [story["rel"] for story in PL.stories_of(root, cycle)]
+    rels = [rel for rel in rels if (root / rel).is_file()]
+    if not rels:
+        return ""
+    # no handler here: a digest that fails is 5.1's row 2, ``ok: false``
+    # with the class — never a passing answer whose record cannot be written
+    return digests.digest(rels, root=root)
+
+
+def _measure_story(project, story: str, run: str, *, wait=None, retry="",
+                   cycle="") -> dict:
+    """The ``--story`` measurement (plan gate-plan.md 3.3): one story judged
+    with the plan's ``both`` checks and — on a fast route of a ``feature``
+    run — the route's two, admitted when it passes (D10)."""
+    from ..cli.dispatch import Refuse
+    from ..state.runs import run_require
+    from ..state.store import root_of
+
+    del wait, retry
+    if not story:
+        raise Refuse("--story needs a story id")
+    story_error = _story_error(story)
+    if story_error:
+        raise Refuse(story_error)
+    if not run:
+        raise Refuse("--story needs --run <id>")
+    root = Path(root_of(project))
+    run_record = run_require(root, run)
+    cycle_id = str(run_record.get("cycle", ""))
+    if cycle and cycle != cycle_id:
+        raise Refuse(f"run {run} opened cycle {cycle_id!r}, not {cycle!r}")
+    stories = PL.stories_of(root, cycle_id)
+    chosen = next((one for one in stories if one["id"] == story), None)
+    if chosen is None:
+        from ..state.store import StoreRefused
+
+        raise StoreRefused("story_not_in_cycle", f"no story {story!r} in cycle {cycle_id!r}")
+    passed, findings, failures, metrics = _evaluate_story(root, cycle_id, chosen, run_record)
+    unit = None
+    if passed:
+        unit, _admitted = _admit(root, cycle_id, story, run, run_record)
+        if unit is not None:
+            metrics["missing"] = _missing(root, cycle_id)
+    sha = _digest_of(root, cycle_id)
+    evidence_path = ""
+    if sha:
+        evidence_path = PL.stamp(root, gate=_GATE, subject=story, sha=sha, passed=passed)
+    return PL.gate_result(
+        _GATE, story, sha,
+        passed=passed,
+        failures=failures,
+        findings=findings,
+        metrics=metrics,
+        evidence=evidence_path,
+        unit=unit,
+    )
+
+
+def _story_error(story: str) -> str:
+    from ..state.store import safe_segment
+
+    if not safe_segment(story) or safe_segment(story) != story:
+        return f"{story!r} is not a story id"
+    return ""
+
+
+def _evaluate_story(root, cycle: str, chosen: dict, run_record: dict) -> tuple:
+    """3.3's scope column, kept: the rows whose scope holds ``both`` run over
+    a context whose stories are the one chosen story — an unrelated broken
+    story fails no other's ``--story`` — and P-ROUTE with P-ORDER run only
+    on a fast route of a ``feature`` run (WR-gate-plan-2). The metrics may
+    still come from the whole-plan measure."""
+    _passed, _whole_findings, _whole_failures, metrics = evaluate(root, cycle)
+    config = _config(root)
+    route = PL.stored_route(root, cycle)
+    ctx = {
+        "root": root,
+        "config": config,
+        "cycle": cycle,
+        "stories": [chosen],
+        "cycle_stories": PL.stories_of(root, cycle),
+        "waves": {},
+        "done": lambda story_id: False,
+        "cover_contracts": {},
+        "defined_contracts": _all_contracts(root),
+        "citations": _citations(root, [chosen]),
+        "stories_by_wave": {},
+        "scenario_contracts": {},
+        "scenario_assigned": {},
+        "layer_rows": {},
+        "route": route,
+        "story": chosen,
+        "for_schedule": False,
+        "measured_suite": "",
+    }
+    findings, failures = _run_checks(ctx, ("both",))
+    if str(run_record.get("workflow", "")) == "feature" and route in _FAST_ROUTES:
+        story_findings, story_failures = _run_checks(ctx, ("story",))
+        findings = [*findings, *story_findings]
+        failures = [*failures, *story_failures]
+    return not failures, findings, failures, metrics
+
+
+def _admit(root, cycle: str, story: str, run: str, run_record: dict):
+    """D10: admission on a fast route of a ``feature`` run only. Run again,
+    ``admit`` changes nothing and the same unit comes back (CL-R3 part 3);
+    the second member says whether the admission ran."""
+    if str(run_record.get("workflow", "")) != "feature":
+        return None, False
+    route = PL.stored_route(root, cycle)
+    if route not in _FAST_ROUTES:
+        return None, False
+    from ..state.admission import admit
+
+    unit = admit(root, cycle=cycle, story=story, run=run, admitted_by=run)
+    return unit, True
+
+
+def items(project, workflow, subject) -> list[str] | None:
+    """P8: the sorted ids of one open cycle's stories; ``None`` when no one
+    cycle is open."""
+    from ..state.cycles import cycles_open
+    from ..state.store import root_of
+
+    try:
+        root = Path(root_of(project))
+        open_cycles = cycles_open(root)
+        if len(open_cycles) != 1:
+            return None
+        cycle_id = str(open_cycles[0].get("id", ""))
+        return sorted(one["id"] for one in PL.stories_of(root, cycle_id))
+    except Exception:  # noqa: BLE001 - P8 answers None, it never raises
+        return None
+
+
+def plan_sha(project, cycle: str) -> str:
+    """The plan's digest: the one the schedule job is keyed by and the one
+    the worker recomputes under the closure's write."""
+    return _digest_of(Path(project), cycle)
+
+
+def _refusal_subject(_project, _subject, _run, _keywords) -> str:
+    """The whole-plan refusal's subject is ``plan`` (3.1); the ``--story``
+    refusal echoes the story id, which is the caller's subject argument."""
+    return _GATE
+
+
+# The gate name sits on the bare function before wrapping: ``guarded`` reads
+# ``fn.gate``, never the wrapper's attribute (3.1's gate and subject on
+# every path).
+_measure.gate = _GATE
+_measure_story.gate = _GATE
+measure = PL.guarded(_measure, gate=_GATE, subject=_refusal_subject)
+measure_story = PL.guarded(_measure_story, gate=_GATE)
+
+PL.PLAN_CHECKS = PLAN_CHECKS
+
+from ..state.gate_evidence import register_gate  # noqa: E402
+
+register_gate("plan", measure)

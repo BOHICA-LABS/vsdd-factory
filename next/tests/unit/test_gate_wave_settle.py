@@ -163,8 +163,11 @@ def test_settle_emptied_wave(tmp_path, monkeypatch):
     assert gate_wave._pending(ns.root, ns.cycle, ns.wave) == []
 
 
-def test_schedule_missing(tmp_path):
+def test_schedule_missing(tmp_path, monkeypatch):
+    """5.1 b: without the schedule a settle needs, the measure refuses loud —
+    proved with the module made absent, on a tree that ships it too."""
     ns = _case(tmp_path, ["A", "B"], {}, {"A": "d", "B": "w"}, "missing")[0]
+    monkeypatch.setitem(sys.modules, "vsdd.gates.schedule", None)  # the import halts
     result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=True)
     assert result["ok"] is False
     assert result["error"].startswith("the schedule is not built:")
