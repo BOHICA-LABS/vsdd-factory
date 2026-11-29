@@ -81,6 +81,10 @@ prelude  hunk next/tests/conformance/cases/*.json
 prelude  hunk next/tests/lint/test_agents_analysis_files.py
 prelude  hunk rewrite/spec/agents/clerk.md
 prelude  hunk rewrite/spec/topics/result-schemas.md
+# For STACK-prelude-1 (the third round): the tool's holdout judgment takes the prelude's refusal of an absent
+# threshold, three cases of verdicts-rest gain the thresholds they leaned on, and the two runners that compare the copies.
+prelude  hunk next/tests/conformance/test_conformance.py
+prelude  hunk next/tests/conformance/conformance.test.mjs
 
 # After delivery-pr, spike-bounds, agents-analysis; After prelude.
 story-rest  own  next/plugins/vsdd-factory/workflows/story.js

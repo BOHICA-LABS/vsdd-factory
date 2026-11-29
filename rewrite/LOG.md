@@ -3818,3 +3818,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **Found while writing their notes: the script's side of `ORCH-31` is the prelude's `step()`, not `story.js`.** The
   test of a usable result (name, subject, method) is in `workflow-lib/prelude.js` and is stamped into every script.
   The launch note of `story-rest` is corrected; the repair goes into `prelude`'s third round as `ORCH-33`.
+- **`STACK-prelude-1` (major), found at 17:25**: on the stack the whole conformance suite fails at `prelude`
+  (`9c35d0a4`: 39 node cases, `test_node_agrees`, `test_holdout_differential`; `e810dabd` below passes 38 of 38).
+  `prelude` made `holdoutFindings` refuse a call without one of its three thresholds; the tool's copy and three cases
+  of `verdicts-rest` (h02, h03, h05) lean on the old defaults. Each was green on its own base.
+- **`widen-prelude-r3` launched at 17:29** (`wjca69etq`): `STACK-prelude-1`, `ORCH-33` (the prelude's `step()` holds a
+  returned identity to its loop and pass), `WR-prelude-C2-1` to `-C2-3`, two spec sentences. Its set on the stack
+  was stopped at 34 percent to free the worktree (nothing else red until then).
