@@ -206,7 +206,11 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
                 warnings += 1
                 continue
             findings.append(PL.finding(str(problem.rel), f"{check_id}:{problem.code}",
-                                       str(problem.message), owner))
+                                       str(problem.message), owner,
+                                       # the message is the subject: two problems
+                                       # of one file and check are two keys
+                                       # (WR-gate-plan-26)
+                                       subject=str(problem.message)))
     shown, walled, failures = _split_walled(findings, holdout)
     passed = not (shown or walled)  # the gate fails while a finding is unseen (D4)
     evidence_path = ""

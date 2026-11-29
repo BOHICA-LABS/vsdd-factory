@@ -153,3 +153,34 @@ def _config(root):
     from vsdd.config import load
 
     return load(Path(root) / ".factory" / "factory.toml")
+
+
+def test_make_absent_blocks_both_import_forms(monkeypatch):
+    """STACK-gate-plan-3: masking a real module hides it from every import
+    form — ``importlib.import_module`` through ``sys.modules``, the
+    from-import through the parent package's attribute — and both give the
+    module back after ``undo``. The break drops the parent's ``delattr`` and
+    the from-import stops raising."""
+    import importlib
+    import sys
+
+    name = "vsdd.state.surveys.feature"
+    parent_name, _, leaf = name.rpartition(".")
+    module = importlib.import_module(name)
+    parent = importlib.import_module(parent_name)
+    assert getattr(parent, leaf) is module
+
+    gp.make_absent(monkeypatch, name)
+    with pytest.raises(ImportError):
+        importlib.import_module(name)
+    namespace: dict = {}
+    with pytest.raises(ImportError):
+        exec(f"from {parent_name} import {leaf}", namespace)  # noqa: S102
+    assert leaf not in namespace
+
+    monkeypatch.undo()
+    assert importlib.import_module(name) is module
+    assert sys.modules[name] is module
+    namespace = {}
+    exec(f"from {parent_name} import {leaf}", namespace)  # noqa: S102
+    assert namespace[leaf] is module

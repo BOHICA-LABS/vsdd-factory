@@ -121,11 +121,19 @@ def _message_of(exc: Exception) -> str:
 
 
 def finding(rel: str, code: str, message: str, owner: str, *,
-            category: str = "spec", severity: str = "error") -> dict:
+            category: str = "spec", severity: str = "error",
+            subject: str = "") -> dict:
     """One valid finding for the result (schema ``finding``): the gate routes
-    the fix by ``owner``, the roster agent that owns the file or the check."""
+    the fix by ``owner``, the roster agent that owns the file or the check.
+    ``subject`` — the one thing the finding is about when its check can find
+    several of one kind (a cited contract id, a missing dependency, a wave) —
+    is carried by the key, ``code:rel:subject``, so two subjects of one check
+    are two findings with two keys (WR-gate-plan-26). Without it the key
+    keeps today's text, ``code:rel``: no stored key of a check with one
+    subject changes. Either way the key is at most the 200 characters the
+    schema ``finding`` allows."""
     return {
-        "key": f"{code}:{rel}"[:200],
+        "key": (f"{code}:{rel}:{subject}" if subject else f"{code}:{rel}")[:200],
         "title": message[:160],
         "severity": "high" if severity == "error" else "low",
         "category": category,

@@ -263,7 +263,11 @@ def make_absent(monkeypatch, name: str) -> None:
     tree (widen-gate-plan-r3-C2-1): a real module name is hidden behind a
     ``None`` sentinel in ``sys.modules`` — every import of it raises
     ``ImportError``, the absent path — and a real attribute is dropped from
-    its module. The name is the full dotted path, module or attribute
+    its module. The module branch also drops the parent package's attribute
+    (STACK-gate-plan-3): an earlier import left the module on its parent, and
+    ``from <parent> import <leaf>`` reads that attribute before
+    ``sys.modules`` — with it dropped, every import form takes the absent
+    path. The name is the full dotted path, module or attribute
     (``vsdd.state.surveys.feature``, ``vsdd.gates.gatelib.base_cases``).
     Only that one name is patched, and ``monkeypatch`` puts back exactly
     what was there. A provider that is already absent patches nothing, so
@@ -284,6 +288,12 @@ def make_absent(monkeypatch, name: str) -> None:
                          if key.startswith(name + ".")}
         for key in keys:
             monkeypatch.setitem(sys.modules, key, None)
+        # the parent keeps no attribute the from-import form would read: a
+        # parent not imported (or itself masked) makes that form fail on its
+        # own, an imported one hands the module out by attribute (STACK-3)
+        holder = sys.modules.get(parent) if parent else None
+        if holder is not None:
+            monkeypatch.delattr(holder, leaf, raising=False)
         return
     if not parent:
         return

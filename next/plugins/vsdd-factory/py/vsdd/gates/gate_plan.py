@@ -148,7 +148,7 @@ def _p_valid(ctx) -> list[dict]:
             continue
         findings.append(
             PL.finding(str(problem.rel), f"P-VALID:{problem.code}", str(problem.message), owner,
-                       category="traceability")
+                       category="traceability", subject=str(problem.message))
         )
     return findings
 
@@ -234,18 +234,26 @@ def _p_cover(ctx) -> list[dict]:
 def _p_cite(ctx) -> list[dict]:
     """A criterion cites an id no contract artifact defines, in both scopes
     (WR-gate-plan-C1-1): the fast-route ``--story`` measure refuses such a
-    story, as gate-plan.md's sentence says."""
+    story, as gate-plan.md's sentence says. The citations are those of
+    ``ctx['stories']``, so every citing story's rel is at hand: one finding
+    per citing story and unknown id, titled with the story
+    (fix-gate-plan-C1-1), located at it and carrying the id as its subject —
+    two cited ids are two findings with two keys (WR-gate-plan-26)."""
     defined = ctx["defined_contracts"]
     owner = PL.owner_of("stories")
-    return [
-        PL.finding(
-            ".factory/stories", "P-CITE:unknown_contract",
-            f"a criterion cites {ident}, and no contract of the project defines it",
-            owner, category="coverage",
-        )
-        for ident in sorted(ctx["citations"])
-        if ident not in defined
-    ]
+    rel_of = {story["id"]: story["rel"] for story in ctx["stories"]}
+    findings: list[dict] = []
+    for ident in sorted(ctx["citations"]):
+        if ident in defined:
+            continue
+        for story_id in sorted(set(ctx["citations"][ident])):
+            findings.append(PL.finding(
+                rel_of[story_id],
+                "P-CITE:unknown_contract",
+                f"{story_id} cites {ident} in a criterion, and no contract of the "
+                "project defines it",
+                owner, category="coverage", subject=ident))
+    return findings
 
 
 def _p_graph(ctx) -> list[dict]:
@@ -261,7 +269,7 @@ def _p_graph(ctx) -> list[dict]:
                 findings.append(PL.finding(
                     story["rel"], "P-GRAPH:dangling",
                     f"{story['id']} depends on {dep}, which is neither in the cycle "
-                    "nor done", owner, category="traceability"))
+                    "nor done", owner, category="traceability", subject=dep))
     state: dict[str, int] = {}
 
     def visit(node: str, stack: list[str]) -> None:
@@ -347,17 +355,21 @@ def _p_text(ctx) -> list[dict]:
                             under = follower_stripped
                             break
                     if not under:
+                        # the criterion's id is the subject: two empty
+                        # criteria are two findings with two keys, and the
+                        # failure lines name which one to write
+                        criterion = stripped.rstrip(":")
                         findings.append(PL.finding(
                             story["rel"], "P-TEXT:empty_criterion",
-                            f"{story['id']} has an {stripped.rstrip(':').capitalize()} "
+                            f"{story['id']} has an {criterion.capitalize()} "
                             "with no text under it", PL.owner_of("stories"),
-                            category="traceability"))
+                            category="traceability", subject=criterion))
                 continue
             if stripped in skeleton:
                 findings.append(PL.finding(
                     story["rel"], "P-TEXT:placeholder",
                     f"{story['id']} carries the skeleton line {stripped!r}; write it",
-                    PL.owner_of("stories"), category="traceability"))
+                    PL.owner_of("stories"), category="traceability", subject=stripped))
     return _unique_findings(findings)
 
 
@@ -496,7 +508,8 @@ def _p_scen(ctx) -> list[dict]:
         findings.append(PL.finding(
             ".factory/holdout", "P-SCEN:uncovered",
             f"the wave {wave} cites a contract that no scenario covers; "
-            "the product-owner writes one", "product-owner", category="coverage"))
+            "the product-owner writes one", "product-owner", category="coverage",
+            subject=wave))
     return findings
 
 

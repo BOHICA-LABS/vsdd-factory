@@ -366,6 +366,90 @@ def test_t12_two_lacks_two_keys(tmp_path):
     assert any("harness" in one for one in keys), keys
 
 
+def test_two_subjects_two_findings_two_keys(tmp_path):
+    """The rule of WR-gate-plan-26, differential over the rows that can find
+    two subjects: one cycle where every such row has two — two cited unknown
+    ids from two citing stories, two dangling dependencies of one story, two
+    uncovered waves, two rings, two lacks, two unknown frontmatter keys of
+    one story and two empty criteria of it — and every row answers two
+    findings with two distinct keys. The break drops the subject from
+    ``PL.finding``'s key — in ``_p_cite``, ``_p_graph``, ``_p_scen``,
+    ``_p_valid`` or ``_p_text`` — or the story from P-CITE's title, and its
+    row's assertion fails."""
+    import subprocess
+
+    from tests.unit._repo import set_keys
+    from vsdd.state.cycles import closure_update
+
+    root = gp.project(tmp_path)
+    # two lacks: no source at the head (scaffold) and no CI arranged (ci)
+    set_keys(root, "paths", source=["gone/**"])
+    subprocess.run(["git", "remote", "add", "origin", "https://x.test/r.git"],
+                   cwd=str(root), check=True, capture_output=True)
+    set_keys(root, "delivery", ci="none")
+    # two unknown ids cited by S-1.01 (P-CITE) — and a second story citing
+    # one of them, so one id has two citing stories and the P-CITE titles
+    # must tell the stories apart (fix-gate-plan-C1-1)
+    gp.write_story(root, "S-1.01", gp.story_md(
+        "S-1.01", contracts=["BC-9.99.001", "BC-9.99.002"]))
+    gp.write_story(root, "S-1.07", gp.story_md(
+        "S-1.07", contracts=["BC-9.99.001"]))
+    # ... two dangling dependencies of one story (P-GRAPH:dangling) ...
+    gp.write_story(root, "S-1.02", gp.story_md(
+        "S-1.02", contracts=[gp.CONTRACT], depends_on=["S-9.98", "S-9.99"]))
+    # ... and two disjoint rings (P-GRAPH:ring)
+    gp.write_story(root, "S-1.03", gp.story_md(
+        "S-1.03", contracts=[gp.CONTRACT], depends_on=["S-1.04"]))
+    gp.write_story(root, "S-1.04", gp.story_md(
+        "S-1.04", contracts=[gp.CONTRACT], depends_on=["S-1.03"]))
+    gp.write_story(root, "S-1.05", gp.story_md(
+        "S-1.05", contracts=[gp.CONTRACT], depends_on=["S-1.06"]))
+    gp.write_story(root, "S-1.06", gp.story_md(
+        "S-1.06", contracts=[gp.CONTRACT], depends_on=["S-1.05"]))
+    # two unknown frontmatter keys and two empty criteria of one story
+    # (P-VALID, P-TEXT:empty_criterion); the empty criteria cite the defined
+    # contract in their headings, as a valid criterion must
+    gp.write_story(root, "S-1.08", gp.story_md(
+        "S-1.08", extra="### AC-2 (BC-1.01.001)\n\n### AC-3 (BC-1.01.001)\n").replace(
+        "status: draft", "status: draft\nfoo: 1\nbar: 2"))
+    # two stored waves, neither covered by a scenario (no scenario file sits
+    # in the holdout): the schedule job stores only a passing plan and the
+    # two lacks stand, so the closure takes the layout as the job would
+    closure_update(root, "c-1", "plan", "",
+                   lambda record: record.update(
+                       waves={"W-01": ["S-1.01"], "W-02": ["S-1.02"]}))
+    _passed, findings, _failures, _metrics = _evaluated(root)
+    for check_id, subs in (("P-GRAPH:dangling", ("S-9.98", "S-9.99")),
+                           ("P-GRAPH:ring", ("S-1.03", "S-1.05")),
+                           ("P-SCEN", ("W-01", "W-02")),
+                           ("P-READY", ("scaffold", "ci")),
+                           ("P-VALID", ("foo", "bar")),
+                           ("P-TEXT:empty_criterion", ("AC-2", "AC-3"))):
+        rows = [one for one in findings
+                if one["key"].startswith(f"{check_id}:")]
+        assert len(rows) == 2, (check_id, rows)
+        keys = {one["key"] for one in rows}
+        assert len(keys) == 2, (check_id, rows)
+        for subject in subs:
+            assert any(subject in one["key"] for one in rows), (check_id, rows)
+        assert all(one["location"]["path"] for one in rows), (check_id, rows)
+    # P-CITE: one finding per citing story and unknown id — three here; the
+    # one id cited by both stories carries two keys, and the failure lines
+    # are pairwise distinct, each naming the story to fix
+    # (fix-gate-plan-C1-1); each sits at its citing story
+    cite = [one for one in findings if one["key"].startswith("P-CITE")]
+    assert len(cite) == 3, cite
+    assert len({one["key"] for one in cite}) == 3, cite
+    assert len({one["key"] for one in cite if "BC-9.99.001" in one["key"]}) == 2, cite
+    titles = [one["title"] for one in cite]
+    assert len(set(titles)) == 3, titles
+    for row in cite:
+        story_id = row["location"]["path"].rsplit("/", 1)[-1].removesuffix(".md")
+        assert story_id in row["title"], (story_id, row)
+        assert row["location"]["path"].startswith(".factory/stories/E-1/"), row
+    assert len({one["location"]["path"] for one in cite}) == 2, cite
+
+
 def _run_schedule(root, run: str = "r-1"):
     """The schedule job's work, in process, with P24's ``base_cases`` stood
     in: it keeps a passing two-case report at the head."""

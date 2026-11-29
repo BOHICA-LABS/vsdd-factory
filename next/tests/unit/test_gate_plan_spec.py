@@ -77,6 +77,27 @@ def test_t4_dangling_reference_and_double_item(tmp_path):
     assert record["sha"] == result["sha"]
 
 
+def test_s_valid_two_unknown_keys_two_keys(tmp_path):
+    """The ``spec`` gate holds to the plan gate's rule (WR-gate-plan-26):
+    two unknown frontmatter keys of one file are two S-VALID findings with
+    two distinct keys, each naming its key. The break drops the subject in
+    ``gate_spec.measure`` and fails the distinct-keys assertion."""
+    from tests.unit.state_fixtures import spec_file
+
+    root = gp.project(tmp_path)
+    spec_file(root, ".factory/specs/architecture/SS-02.md",
+              "---\nid: SS-02\nstatus: active\nfoo: 1\nbar: 2\n---\n\n## X\n")
+    code, result, err = _run(root, "gate", "spec", env=_home(root))
+    assert code == 1, err
+    assert_shape(result)
+    rows = [one for one in result["findings"] if one["key"].startswith("S-VALID")]
+    assert len(rows) == 2, rows
+    keys = {one["key"] for one in rows}
+    assert len(keys) == 2, rows
+    assert any("foo" in one for one in keys), keys
+    assert any("bar" in one for one in keys), keys
+
+
 def test_t4_nothing_to_check(tmp_path):
     """3.2: no file in scope answers 'nothing to check' — ``ok: true``,
     ``passed: false``, exit 1, and no record (the break answers

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-gate-plan-C1-1",
+    "origin": "fix-gate-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_cite)",
+    "problem": "Caused by the fix for WR-gate-plan-26. _p_cite now gives one finding for each citing story and unknown id, but its title does not name the story. Two stories citing one unknown id give two identical failure lines. Measured through gate_plan.evaluate in a clone of the mark: S-1.02 and S-1.03 both cite BC-9.99.001, and the result has two findings with two keys ('P-CITE:unknown_contract:.factory/stories/E-1/S-1.02.md:BC-9.99.001' and '...S-1.03.md:BC-9.99.001') but the failures are ['a criterion cites BC-9.99.001, and no contract of the project defines it', 'a criterion cites BC-9.99.001, and no contract of the project defines it']. gate_result's capped_failures does not deduplicate, so the relayed result carries both. A reader of the failure lines, the error included, cannot tell which story to fix; only location.path can. Every other row of the table names its story in the title (P-SIZE, P-TEXT, P-GRAPH:dangling, P-ROUTE).",
+    "proposed_resolution": "In gate_plan._p_cite, have the title name the citing story, for example f\"{story_id} cites {ident} in a criterion, and no contract of the project defines it\". Keep the key and the location as they are. In test_gate_plan_checks.py::test_two_subjects_two_findings_two_keys, have a second story (S-1.07) cite BC-9.99.001 too. Assert that the P-CITE failure lines are pairwise distinct, that each one names its story, and that the citing stories' two findings for the one id carry two keys. Break: drop the story from the title, and the distinct-lines assertion fails.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-plan-C1-2",
+    "origin": "fix-gate-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_cite)",
+    "problem": "Two branches added by the fix for WR-gate-plan-26 can never run. One is the loop 'for story in ctx.get(\"cycle_stories\") or (): rel_of.setdefault(...)'. The other is the default '.factory/stories' of rel_of.get(story_id, ...). Both callers build ctx['citations'] from exactly ctx['stories']: evaluate passes _citations(root, stories) with ctx['stories'] = stories, and _evaluate_story passes _citations(root, [chosen]) with ctx['stories'] = [chosen]. So every citing id already has its rel from the first comprehension. Measured in a clone of the mark: with the loop removed and rel_of.get(...) replaced by rel_of[story_id], all seven test_gate_plan_*.py files give 70 passed and 1 failed. The one failure, test_t21_kill_points, also fails in the unbroken clone and passes in the worktree: its bin/vsdd subprocess finds no Python, because the clone has no next/.venv.",
+    "proposed_resolution": "In gate_plan._p_cite, drop the cycle_stories loop and index rel_of[story_id]. The docstring then says that the citations are those of ctx['stories'], so each one has a rel. No new test is needed: test_two_subjects_two_findings_two_keys and test_t15_story_citing_an_unknown_contract_is_refused reach the remaining path. Break: rel_of filled from an empty list, and both tests fail with KeyError.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]
