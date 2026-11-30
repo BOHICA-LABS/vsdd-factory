@@ -4306,3 +4306,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from `fix-measured-verdicts`' worktree passed** (09:21 to 09:26, 13 of 13 checks, one attempt, $0.57;
   `results/fix-measured-verdicts-story.json`): the top of the stack, nineteen levels.
+
+- **The seventh round of `rules-order` reported at 09:42 and the unit is closed** (two passes): the name of HEAD is
+  answered only for the forms git writes, everything else unreadable and judged guarded, held by three
+  properties. Left, off the path (each needs a file written by hand inside a git directory): three parts of
+  `-r5-C1-1`, the reading of `commondir` (`-r7-C1-2`, major), a minor of `state/worktrees.py` (to `survey-build`).
+  Ruled at 09:50: no eighth round and no further port of git's reader; the same rule is carried to `commondir`
+  and packed-refs by a round on the top of the stack, `fix-git-forms`. The reftable format is a limit of 1.0
+  (close-out list). Sealed and folded; the owner record is extended (12 outcomes, 10 triage).
+
+- **The chain replayed at 09:45** onto `agents-reviewers`' sixth and `rules-order`'s seventh round: clean through
+  `prelude` (`4fb3a325`), then `spike-bounds` stopped on two regions of `rules/read_walls.py::_bash`
+  (`STACK-spike-bounds-4`: the stream rule and the unit's joined row). The two sets started at 08:57 and 09:21
+  were stopped at 09:44, unfinished, since their trees were about to change. Ruled at 09:47 (both hold);
+  **`widen-spike-bounds-r6` launched at 09:48** (`wfkft9su4`) with a narrow pytest line. A real story run and
+  the wide set (the whole hooks suite) started from the replayed `prelude` at 09:48.

@@ -40,5 +40,35 @@
   "outcome": "left-for-builder",
   "what_was_done": "Not caused by the unit and not in its files: the plugin's total size is over the cap of the lint check L-SIZE on the stack the unit was built on (3,380,781 bytes against 3,145,728 at its last mark), which fails one test of the static check and of the unit's set and nothing else. The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The round fix-size-cap is built for one of the three ways and lands only on the user's word; this unit lands after it.",
   "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-rules-order-r7-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED BY THE ORCHESTRATING SESSION AT 09:50 on 2026-11-30, the second way of the entry, which is the ruling of 03:05 carried to the next file: the hook does not port more of git's reader. A git directory whose `commondir` is not in the form git writes ('../..' and one newline, or an absolute path and one newline) is unreadable: head_name answers None, which merge-guard judges as a guarded branch; a commondir that exists and cannot be read is unreadable too. Acceptance: the four nested rows of the entry (the hook answers 10 or git's real commit moves no guarded branch), a linked worktree made by git is always read, a commondir at mode 000 gives None; breaks: str.strip() restored, the OSError read as absence. For the round fix-git-forms. Not on the path of ordinary use: the file is written by hand inside a git directory.",
+  "where": "rewrite/STATE.md (the round fix-git-forms, cut on the top of the stack once the chain is whole again)"
+ },
+ {
+  "id": "widen-rules-order-r5-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The ruled shape is built and holds for HEAD and the loose ref. Three parts are left, off the path: (1') the test of a linked worktree's private refs plants the same id in both stores, so head_sha's choice of store has no test that fails; (3') _packed_id splits packed-refs with bytes.splitlines, so a line git ignores as broken (a lone carriage return, an unterminated last line) still answers an id, which step-results stores as a step's head; (4') the drawn rows of property (C) name no object, so git's commit fails on all and the guard's break cannot fail them. For the round fix-git-forms, as the entry gives each, under the same rule: a line of packed-refs is read only in the form git writes (40 or 64 lower-case hex digits, one space, the full ref name, split on a newline only, the file ending with one), else no id.",
+  "where": "rewrite/STATE.md (the round fix-git-forms, cut on the top of the stack once the chain is whole again)"
+ },
+ {
+  "id": "widen-rules-order-r7-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in survey-build's next round (the file is state/worktrees.py, on no line of this unit): _checked_branch keeps detached and unreadable apart through gitfs.head_name, and for an unreadable HEAD the branch_mismatch refusal says 'is on a HEAD that is not in a form git writes; set it again with git switch <branch>'; test in tests/unit/test_worktrees.py with a story worktree whose HEAD is a link. The refusal itself holds today and nothing acts on a wrong branch.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "widen-rules-order-r7-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The size cap again (ORCH-20, item 27 of 'Waiting on the user'), measured on this tree; settled with widen-rules-order-r3-C1-4 by the user's answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27; the round fix-size-cap)"
+ },
+ {
+  "id": "widen-rules-order-r5-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "A LIMIT OF 1.0, TO BE NAMED BEFORE CUTOVER: a repository whose refs are in the reftable format (git init --ref-format=reftable, or git refs migrate) holds the placeholder `ref: refs/heads/.invalid` in HEAD; since the seventh round the hook reads that as unreadable, and merge-guard refuses every commit there as on a guarded branch: the factory fails closed and cannot work in such a repository. For the close-out (T1's and S1's units are built): `vsdd init` refuses a repository in the reftable format with one sentence and the way back (git refs migrate --ref-format=files), `vsdd doctor` names it as a failing row, merge-guard's remedy for that HEAD says the same in place of `git switch`, and the spec's page of limits holds the sentence. Not caused by this unit.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out); rewrite/STATE.md (the limits 1.0 ships with)"
  }
 ]
