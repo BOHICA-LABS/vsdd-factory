@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-story-rest-1",
+    "outcome": "fixed",
+    "what_was_done": "The script's own command is fixed: story.js's review fixer quotes the run directory into the test-writer's commanded green run as one POSIX shell word (the shellWord helper, the single-quote form, ' as '\\''; greenCmd was the one RUN.dir interpolation outside the stamped region). The closing-line readers of the scenario module take a quoted or a bare directory now. The prelude half (brief, relay, runSpike in the stamped region) is this unit's by no line of paths.txt; it is filed as WR-story-rest-F1-1 for B4a in rewrite/findings/sources/extra-widen-story-rest-fix.json. The refusal alternative was not taken: the unit's seam tests run real projects whose path holds a space and é, which a refusal would refuse.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (shellWord, greenCmd); next/tests/workflows/story_scenario.mjs (the three closing-line readers); next/tests/workflows/story_rest.test.mjs (sr: the test-writer's commanded green run quotes a project path that is not one word, run with project_dir '/tmp/p q é')"
+  },
+  {
+    "id": "WR-story-rest-2",
+    "outcome": "fixed",
+    "what_was_done": "Added closeWord(run): 'failed' when a close prompt carries --outcome failed, 'plain' for a close without it, null when no close ran. Asserted on every standalone end: the four rows of sr::every end carries the result keys (clean, awaitingMerge and deliveryRoundsBound plain; foreignSha failed; badId and surveyRefused null), sr::odd state, sr::refreeze twice, the bare no-red-gate report, sr::writer stops in both halves (blocked plain, failed failed), all five runs of sr::spike limits, sr::direct and both sr::walled runs.",
+    "where": "next/tests/workflows/story_rest.test.mjs (closeWord and its assertions)"
+  },
+  {
+    "id": "WR-story-rest-3",
+    "outcome": "fixed",
+    "what_was_done": "Three tests, each break-proven. (1) The flagCheckedBySecurity scenario (criticality high, two lenses) where only the security reviewer marks the flag item checked: the pass ends clean on pass 1; breaking the script to read the adversary's record alone for the flag coverage makes it fail. (2) sr::refreeze asserts that the schema of repair-1 and repair-1-again requires data.test_defects; dropping data: S_IMPLEMENT_DATA from the repair fails it. (3) The spikeThenRedRetry scenario: a served spike, then the step's own second attempt failing its red gate once, and tests-retry1's brief still carrying the finding; breaking gated()'s carry into the retry fails it.",
+    "where": "next/tests/workflows/story_scenario.mjs (flagCheckedBySecurity, spikeThenRedRetry); next/tests/workflows/story_rest.test.mjs (a flag item the security reviewer alone marks checked covers one; the schema assertions in sr::refreeze; the served finding rides into the retry after a gate retry too)"
+  },
+  {
+    "id": "WR-story-rest-4",
+    "outcome": "fixed",
+    "what_was_done": "contract() now walks the calls in order, keeps the last step result that returned needs_spike, and holds a spike runner's opening line to that ask: --run must equal the ask's step.run and the key must equal story/<id>/<name>.<attempt> exactly; a runner no step result asked for is a problem. sr::spike contract gained the cases (a run the ask does not name, a key at another attempt than the ask, a lone runner) beside the tier, isolation and step cases. The old parts[0]/unit-id/name-row check is subsumed by the exact key. Interface note for other units: contract() reads call.result.step of needs_spike calls, which the shipped harness's records already carry.",
+    "where": "next/tests/workflows/story_scenario.mjs (contract's spike branch); next/tests/workflows/story_rest.test.mjs (sr::spike contract rewritten around an ask pair). Break-proven: forcing attempt .1 in the stamped step() fails sr::spike limits (spikeThreeAsks's second opening is .1), a wrong --run or a lone runner draws the named problems"
+  },
+  {
+    "id": "WR-story-rest-5",
+    "outcome": "fixed",
+    "what_was_done": "test_se_spike_open reads the opening line as _closing does: the match 'First run: vsdd -C (.*?) (spike open .*)$' asserts the directory whole and shlex-splits only the spike words, so a temporary root whose path holds a space reads the same. The module docstring's 'every quoted command survives a path that is not one word' is corrected: no command is quoted; each is read by a match that takes the directory whole. Demonstrated on a spaced line: the old whole-line shlex gives argv[2] '/tmp/p', the new reading gives the directory.",
+    "where": "next/tests/unit/test_story_rest_seams.py (test_se_spike_open, module docstring)"
+  },
+  {
+    "id": "WR-story-rest-6",
+    "outcome": "fixed",
+    "what_was_done": "keyOf in st::every method is dispatched by some scenario matches a bare, a double-quoted and a single-quoted key (backreferenced quote); quotedCell reads only the bare and double-quoted spellings, so a single-quoted key fails the test naming the row instead of being skipped in silence. The comment above the reader states what is true now (WR-story-rest-6). Break-proven: with the port row's cell written as 'tests_method' = \"equivalence-tests\" the test fails; the double-quoted key and the spaced-header breaks still fail it.",
+    "where": "next/tests/workflows/story.test.mjs (every method is dispatched by some scenario)"
+  },
+  {
+    "id": "WR-story-rest-7",
+    "outcome": "fixed",
+    "what_was_done": "The three outcomes the notes handed this unit are recorded in this file, below (fix-story-methods-C1-1, WB-agents-builders-3, WB-prelude-5). WB-story-rest-1's package was 'agents-builders', a landed wave-2 unit, where the ledger knows the package A4; no A4 unit is still to be built, so its packages row is set to ['close-out'] in rewrite/findings/sources/extra-widen-story-rest.json. The STORY PATH list of the changed statements of story.js with their lines as built is in the fixer's return.",
+    "where": "rewrite/findings/outcomes/widen-story-rest-fix.json; rewrite/findings/sources/extra-widen-story-rest.json (WB-story-rest-1's packages)"
+  },
+  {
+    "id": "WR-story-rest-8",
+    "outcome": "fixed",
+    "what_was_done": "Both sentences reworded to what the code does. story-script.md: 'The where text names no screen or property path (WB-agents-builders-3): the methods resolve an id with `vsdd path`; a contract carries its path when resolved.' story.md, Feature flags: 'no stage or step of this workflow changes', with the review's account sentence named as the one prompt that changes, pointing at the Review stage.",
+    "where": "rewrite/spec/topics/story-script.md (the where comment); rewrite/spec/workflows/story.md (Feature flags)"
+  },
+  {
+    "id": "WR-story-rest-9",
+    "outcome": "fixed",
+    "what_was_done": "askOnce is pure: it asks when the result's own step.attempt is within its times, no closure counter, so a scenario is never consumed by its first run. The new test 'a spike scenario backs two runs in one process' runs spikeServed twice and gets one runner each. Break-proven: the old counter form fails that test (1 runner, then 0). All five spike-limit scenarios and the child's ask count unchanged.",
+    "where": "next/tests/workflows/story_scenario.mjs (askOnce); next/tests/workflows/story_rest.test.mjs (a spike scenario backs two runs in one process)"
+  },
+  {
+    "id": "WR-story-rest-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) The unused pytest import is gone from the seam file. (2) The seam file no longer imports the underscore helpers of delivery-pr's test module: it carries its own _gh, _push_story and _open_pull over the public delivery_pr_fixtures members (fp.work for _work). (3) All three node starts of tests/lint/test_story_workflow.py run with stdin=DEVNULL (the two node --test suites and the dump), not only the one the finding named. (4) _records skips a call whose result is not a dict, so a dead call's null result cannot crash it. (5) sr::own method reads the builders' files on disk as plan 7 row 6 says: the builder-tier agents of the roster, every method whose file ships and whose Finish names a stage gate, with the ten of the base pinned among them and no count pinned. The vacuous line-151 sanity assertion of sr::refreeze is dropped.",
+    "where": "next/tests/unit/test_story_rest_seams.py; next/tests/lint/test_story_workflow.py; next/tests/workflows/story_rest.test.mjs (each kind method is one its agent file lists, whose Finish names the stage gate)"
+  },
+  {
+    "id": "fix-story-methods-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The ledger's left-for-builder parts are done in st::every method is dispatched by some scenario. Ledger part (1): remedy (a) stood already (the read ids are asserted equal to the schema's kind enum, with the tomllib check in tests/lint/test_story_workflow.py); remedy (b) is closed for every spelling a tomllib cell can take - the keyOf reader matches a bare, a double-quoted and a single-quoted key, and the unreadable-cell assert fires naming the row for a spelling the cell pattern does not read; remedy (c), the comment says what is true. Ledger part (2)'s unconditional expected.add('spike') stood with the spike scenarios of this unit, and the excuse '|| method === \"spike\"' that part asked to drop is gone from the reader. Break: a literal 'tests_method' key fails the test naming the port row.",
+    "where": "next/tests/workflows/story.test.mjs (every method is dispatched by some scenario); next/tests/lint/test_story_workflow.py (test_story_kind_rows_match_the_schema_enum)"
+  },
+  {
+    "id": "WB-agents-builders-3",
+    "outcome": "fixed",
+    "what_was_done": "Decided as ids only: the story unit's record gains no screen and no property paths, the methods keep resolving an id with `vsdd path`, and the where text names no screen or property path while a contract carries its path when resolved. The sentence is in rewrite/spec/topics/story-script.md (reworded to the true form under WR-story-rest-8); formal's harness discovery is stated in gate-release's file. The S3 half (the survey's carries) is nothing to build here.",
+    "where": "rewrite/spec/topics/story-script.md (the where comment)"
+  },
+  {
+    "id": "WB-prelude-5",
+    "outcome": "fixed",
+    "what_was_done": "The dead shape test of story.js's tier_override block is removed; the script reads the survey's typed config members directly (s.config.tier_override || null) and the typed survey.config refuses another shape in the harness before the script reads it. Held by st::a tier override reaches every step after the survey and the scenario tierOverride.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (the survey block); next/tests/workflows/story.test.mjs (a tier override reaches every step after the survey)"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-story-rest-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The module docstring of the seam tests says what the file does again. (1) The stale sentence of the former lines 7-9 ('the scripted commands interpolate the directory unquoted, so each is read by a match that takes the directory whole'), which contradicted _closing's docstring, the comment in test_se_spike_open and the _dir_word helper after the replay onto the prelude's fifth round, is replaced by the prescribed one: 'One project path holds a space and e: the directory enters each dictated command through the prelude's shellWord (bare when it is a word of the safe set, single-quoted otherwise), is read back whole by _dir_word, and only what follows it is split (WR-story-rest-5).' (2) The mojibake - an em dash encoded twice, bytes c3 a2 c2 80 c2 94 ('a'+U+0080+U+0094) - is replaced by a real em dash. The same defective sequence sat on line 4 ('overlay file - and driven') besides the named line 3, and the finding's check is file-wide, so both occurrences went. Verified on the finished tree: grep -n 'unquoted' on the file prints nothing, a python3 -B read finds no U+0080 or U+0094, the file compiles under python -B, and the seam file passes in the round's pytest line (1024 passed, 16 skipped, 1 xfailed, the one failure being the L-SIZE check the round notes declare not story-rest's). Docstring only; no code changed, so no test was added, as the finding orders.",
+    "where": "next/tests/unit/test_story_rest_seams.py (module docstring, lines 3-4 and 7-9; no test)"
+  },
+  {
+    "id": "STACK-story-rest-1",
+    "outcome": "fixed",
+    "what_was_done": "Carried from the round's first pass (recorded in widen-story-rest-r2.json) and re-verified on the finished tree: the unit's own shellWord helper is gone from the fix closure of next/plugins/vsdd-factory/workflows/story.js; the green command greenCmd reads 'vsdd -C ${shellWord(RUN.dir)} ...' and reaches the prelude's stamped helper, a word of the safe set as it is, any other single-quoted; the spec sketch in rewrite/spec/topics/story-script.md carries the same line and dropped its local const. The redeclaration is gone: universal test 1 ('every workflow loads in the harness ... no clash with a prelude name') passes, and node --test over tests/workflows and tests/conformance is 241/241 with the widened dictated-lines test among them.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js; rewrite/spec/topics/story-script.md; tests next/tests/workflows/universal.test.mjs and next/tests/workflows/story*.test.mjs (run: node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs)"
+  },
+  {
+    "id": "widen-prelude-r5-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Carried from the round's first pass (recorded in widen-story-rest-r2.json) and re-verified on the finished tree: the 'prose' exemption of the dictated-vsdd-lines universal test is gone; every line of every recorded prompt that holds 'vsdd -C ' is held to the same assertion (the second word is -C, the third is the run's own directory, whole), whatever its kind, the kind staying only as the counter's key with the fourth counter 'task' for a script's own task text, and the test asserts the story script's runs gave at least one such line (the fix task's green run), so the form cannot fall silent. plan.js and ingest.js failed nothing under the widened assertion, so no per-script exemption was kept. Both breaks of the first pass hold and are recorded in widen-story-rest-r2.json: with the helper call dropped from the green command the test names that line, and the same break with the old exemption put back passes.",
+    "where": "next/tests/workflows/universal.test.mjs (the one hunk: classing, skip, counters and their comment), exercised by node --test tests/workflows/universal.test.mjs"
+  }
+]

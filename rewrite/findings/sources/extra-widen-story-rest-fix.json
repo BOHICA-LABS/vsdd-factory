@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-story-rest-F1-1",
+    "origin": "widening story-rest, fixer round 1",
+    "severity": "major",
+    "where": "next/workflow-lib/prelude.js (brief()'s closing line, relay()'s -C prefix, runSpike()'s cmd; stamped into every workflow script)",
+    "problem": "WR-story-rest-1's prelude half. RUN.dir goes into a dictated command unquoted in three places of the stamped prelude: brief()'s closing line `vsdd -C ${RUN.dir} ${o.closing} ...` (prelude.js 3954), relay()'s `command.replace(/^vsdd /, `vsdd -C ${RUN.dir} ``) (4083), and runSpike()'s `const cmd = `vsdd -C ${RUN.dir} spike`` (3968). With a project directory holding a space, the clerk's shell splits the directory: shlex of `vsdd -C /Users/a/My Project story deliver ...` gives [vsdd, -C, /Users/a/My, Project, ...], and every relay after the survey is split, the close included. The story-rest unit may not edit prelude.js (paths.txt: prelude owns it) and fixed only the script's own command (story.js's greenCmd) and the scenario readers; the prelude half stays open for B4a. RunSpike's opening line is exercised by this unit's se::spike_open, which reads the directory by a regex that takes it whole, so the seam test hides the split today.",
+    "proposed_resolution": "B4a: one helper, dirWord(), that makes RUN.dir one POSIX shell word (the single-quote form, ' as '\\'' covering it), used in brief(), relay() and runSpike(); tools/build.py re-stamps the scripts. The universal test then runs every shipped script with project_dir '/tmp/p q é' and checks that each dictated vsdd line splits with argv[2] equal to the directory. Break: drop the quoting.",
+    "packages": ["B4a"],
+    "on_slice_path": true
+  }
+]

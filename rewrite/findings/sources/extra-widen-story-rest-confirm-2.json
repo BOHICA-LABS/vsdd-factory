@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-story-rest-C2-1",
+    "origin": "widening story-rest, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/test-fixes.md (Steps, item 4)",
+    "problem": "Made visible by the fix of WR-story-rest-C1-1, in a file this unit does not own. The review fixer's task to the test-writer now reads (story.js line 4537): 'After the re-freeze below, also run: vsdd -C <dir> gate green --story S --run R --wait 540 --json  with a Bash timeout of 600000. If it prints state \"pending\", run the same command again. And add its output to gates.' The method the step runs still says, at test-fixes.md step 4: 'A green gate command in the task: run it once and return its output as it is'. The task and the method now give two rules for a pending answer. A test-writer that follows the method returns the pending answer; takeGreen then finds no passing green, and the implementer is dispatched told 'Tests the test-writer strengthened and re-froze now fail on this code' when none failed: the effect C1-1 part (1) named, now only for a green that takes longer than 540 s. The run still converges. The method's Finish already says 'again while it prints state pending' of the closing command, so only step 4 disagrees.",
+    "proposed_resolution": "In methods/test-fixes.md, step 4 reads: 'A green gate command in the task: run it as given, again while it prints state `pending` (it re-attaches to the same job), and return its final output as it is; a failing green sends the implementer next, so never act on it.' Do it with WB-story-rest-1's edit of the same file. Test: a check that reads step 4 of test-fixes.md and asserts it names `pending`, beside a check that story.js's also-run sentence names it too (tests/lint/test_story_workflow.py, or the method lint close-out keeps). Break: take the word `pending` out of step 4 and the check fails.",
+    "packages": ["close-out"],
+    "on_slice_path": true
+  }
+]

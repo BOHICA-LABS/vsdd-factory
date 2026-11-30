@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-story-rest-1",
+    "origin": "widening story-rest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/fix-findings.md, next/plugins/vsdd-factory/methods/test-fixes.md",
+    "problem": "SR-1 (package A4, agents-builders). The widened repair reports frozen tests through test_defects, and the delivery round's test-defects-r<n> step is the test-writer's, but the two method files pre-date that. In P/methods/fix-findings.md the Do-not bullet reads 'Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage.' and its step 5 has no word for a frozen test the repair itself must see changed. In P/methods/test-fixes.md the When names the fix step and the implement stage's test-defects step only.",
+    "proposed_resolution": "In fix-findings.md, Do not: 'Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage and in a repair'; and step 5 gains 'A frozen test that must change: resolve and stage what is yours, then `blocked`, listing it in `test_defects`'. In test-fixes.md, When: the second sentence becomes 'The `fix-test-writer-l<n>-p<k>` step (findings about tests), the `test-defects` step (an implementer's report of a wrong frozen test) or, in a delivery round, `test-defects-r<n>` (a repairing builder's report of a frozen test a merge changed). All are the test-writer's; all end at the red gate with a re-freeze.'",
+    "packages": ["close-out"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-story-rest-2",
+    "origin": "widening story-rest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js, next/tests/workflows/story_scenario.mjs",
+    "problem": "SR-3 (close-out, package 6): the story unit's spike_findings and the script's reading of it. Struck at the wave's close (ORDER.md 9.5): no table says which agent rows a story dispatches, so the survey cannot prove with spikes.covers that a finding may reach every step. The finding of a named spike a person ran for the story's blocked decision is therefore not carried into the next run; the asking step asks again and the ledger's cache answers under covers.",
+    "proposed_resolution": "close-out carries the story unit's spike_findings (RW S2) and the script's reading of it, with a table of the agent rows a story dispatches; until then the limit sentence stands in rewrite/spec/workflows/story.md, section Spikes.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-story-rest-3",
+    "origin": "widening story-rest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js, next/tests/workflows/story.test.mjs",
+    "problem": "SR-4 (close-out, package 6): the !d.ok branch of the delivery loop still carries the needs_person wording and its scenario deliveryNeedsPerson and test 'delivery refused for a person names the kind' (D10). After delivery-governed no answer is refused with needs_person (its 3.7), so the branch's needs_person side and its scenario and test are dead weight the moment the delivery schema's enum is narrowed.",
+    "proposed_resolution": "close-out removes the needs_person side of the !d.ok branch with its scenario and test once the delivery-data schema's enum refuses it; until then the wording stays under the comment at the branch, so an answer that still carries the key is named to the person.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

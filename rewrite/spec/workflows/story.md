@@ -63,10 +63,7 @@ script skeleton is [[topic:story-script]].
 - Checked again by hook: source files in the story worktree cannot be written until red evidence
   exists.
 
-The red gate passes when the stubs build, the new tests fail on assertions and not on build errors,
-and at least half of the non-exempt new tests are red. What counts as a new test, a red test and an
-exempt test, where the base commit's report comes from, and what the gate freezes are in
-[[command:gate-red]].
+What the red gate requires and freezes is [[command:gate-red]].
 
 ### implement (when the position is before `green`)
 
@@ -83,21 +80,16 @@ exempt test, where the base commit's report comes from, and what the gate freeze
   and the implement step once more with the test-writer's answer. A second `blocked` ends the run
   blocked. A harness scenario covers it.
 
-The green gate passes when the configured build, full suite, lint and format commands pass on the head
-commit, no stub marker remains, and the frozen tests are unchanged since the latest red or re-freeze
-record, which must exist; the full condition is in [[command:gate-green]]. Its result carries
-`diff_patch`, the path of the patch it wrote for the head.
+What the green gate requires is [[command:gate-green]]; the script reads `diff_patch`, `test_output`
+and, with `--since`, `changed_files` from its result.
 
 Fixing a frozen test. A review finding of category `test` (for example "this test cannot fail") is the
-test-writer's to fix, and the hook lets it change a frozen test. The green gate would then fail on
-"frozen tests unchanged". So the test-writer's fix step ends with `vsdd gate red --refreeze --story <id>`,
-which only the test-writer may run: it requires every changed frozen test to still exist and to either
-pass or fail on an assertion, as the red gate does, and records the new hashes as a re-freeze record on
-the head commit. A strengthened test that now fails has found the defect the weak one hid, so in the
-same fix pass the story kind's implement agent follows the test-writer and makes it pass, ending with the green gate.
-The green gate compares against the latest red or re-freeze record. A harness scenario covers a
-weak-test finding fixed this way, with a strengthened test that fails until the implementer changes
-the code.
+test-writer's to fix, and the hook lets it change a frozen test. Its fix step ends with the re-freeze
+([[command:gate-red]], Re-freezing). A strengthened test that now fails has found the defect the weak
+one hid, so in the same fix pass the story kind's implement agent follows the test-writer and makes it
+pass, ending with the green gate. The green gate compares against the latest red or re-freeze record.
+A harness scenario covers a weak-test finding fixed this way, with a strengthened test that fails
+until the implementer changes the code.
 
 ### review (when the position is before `reviewed`)
 
@@ -119,6 +111,16 @@ the code.
 - Gate: `converge()` returns `converged` ([[topic:convergence]]).
 - Checked again by tool: recomputes the verdict from the stored passes before it merges
   ([[topic:verdicts]]).
+
+A person's `direct` gives the first loop exactly one more round: the arbiter is not asked. While flags
+are on each pass also accounts for the flag items the unit and the green result name, and only
+`checked` covers one.
+
+### Spikes
+
+A step's spike is served inside the run, within the survey's two limits; the script sets none. The
+finding of a named spike a person ran for the story's `blocked` decision is not carried into the next
+run: a step that needs it asks again, and the ledger's cache answers.
 
 ### evidence (when the position is before `evidenced`, only when the story has user-visible acceptance criteria)
 
@@ -148,7 +150,10 @@ kept from the old head would pass the demo gate there.
 clerk waits on by running the same command again. What it checks before it merges, its states, and how
 it merges with no remote are in [[command:story-deliver]]. The script repairs and reviews again on
 `ci_failed`, `conflict` and `review_stale`, returns `needs_human` on `awaiting_merge`, and ends
-`blocked` on every other state that is not `merged`.
+`blocked` on every other state that is not `merged`. When the repair needs a frozen test changed the
+builder returns `blocked` with `test_defects`; the test-writer runs `test-defects-r<n>`
+(`test-fixes`, ending with the re-freeze) and the repair runs once more as `repair-<n>-again`. A
+second report ends the run blocked.
 
 ### close (standalone only)
 
@@ -158,23 +163,20 @@ it merges with no remote are in [[command:story-deliver]]. The script repairs an
 
 ## Details
 
-- The verdict and the green evidence are bound to the head commit and to the `git patch-id` of the
-  story's diff. After a clean rebase the patch id is unchanged, so both still hold and the tool runs
-  the build command only. After a repair, or when a rebase changed the patch, the review loop runs
-  once more with a cap of 2 over only the new commits.
+- The verdict's binding after a rebase or a repair, and what delivery never does, are
+  [[command:story-deliver]]; after a repair the review loop runs once more with a cap of 2 over the
+  new commits.
 - Story kinds change single stages, not the playbook ([[table:story-kinds]]). A story's optional
   `impl_method` key picks another method of the implement agent, for example `data-migration`, and its
   optional `tests_method` key another method of the test-writer for the tests stage.
 - Review findings beyond a story's reach are returned to the parent in `deferred`.
-- Delivery never force-pushes the integration or release branch. After a rebase it pushes the story's
-  own branch with `--force-with-lease`. It never skips git hooks, and its commits carry no AI
-  attribution.
 
 ## Where it stops for a person
 
 `awaiting_merge`: the delivery data carries the pull request link and the checkpoint opens a `merge`
-decision; once it is approved the next `vsdd story deliver` for the story merges. A blocked step
-becomes a decision at the checkpoint as [[topic:human-stops]] defines.
+decision; once it is approved the next `vsdd story deliver` for the story merges. In local mode there
+is no link; the summary names the kind. A blocked step becomes a decision at the checkpoint as
+[[topic:human-stops]] defines.
 
 ## Resumption and what it returns
 
@@ -187,9 +189,10 @@ step is a clerk running `vsdd checkpoint story --run <id>`
 
 ## Feature flags (decision D31; built when the build widens)
 
-Not on the thin slice path: no stage, step or prompt of this workflow changes. For a story that names a
+Not on the thin slice path: no stage or step of this workflow changes. For a story that names a
 feature flag the red and green gates and the items the review accounts for follow the rows of
-[[table:flag-story-checks]]. An existing test that the green gate's run with the flag on names reaches the
+[[table:flag-story-checks]]; the review's account sentence is the one prompt that changes, naming
+the flag items (the Review stage, above). An existing test that the green gate's run with the flag on names reaches the
 test-writer through the `test-defects` step, as a wrong frozen test does ([[table:flag-duties]]). The
 capability is [[topic:feature-flags]].
 

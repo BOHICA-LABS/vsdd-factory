@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3OPS-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: nothing of part 5 (a person's named spike reaching the asking step of a later run). The step asks again and the ledger's cache answers under covers; the sentence is in rewrite/spec/workflows/story.md, section Spikes. Remainder for close-out (SR-3): the story unit carries spike_findings and the script reads it.",
+    "where": "rewrite/spec/workflows/story.md (Spikes); next/tests/workflows/story_rest.test.mjs (sr::spike each stage, for the asking again)"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 4's spike scenarios at the story tier - a step's needs_spike is served inside the run at every stage (tests, implement, a lens, both fixers, evidence, repair-1), within the survey's limits, opened with the step key; se::spike_open opens the real ledger entry. Remainder for E2 (e2e-story, wave 4): the story tier's spike probe, with limits above 0.",
+    "where": "next/tests/workflows/story_scenario.mjs, next/tests/workflows/story_rest.test.mjs, next/tests/unit/test_story_rest_seams.py::test_se_spike_open"
+  },
+  {
+    "id": "AU-S2-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 4, the four replacements in rewrite/spec/workflows/story.md (red gate, green gate, fixing a frozen test, Details 1 and 4), plus the deliver-stage re-freeze sentences, the person-stop sentence, the Spikes section and the two review sentences. Part 5 for spec.md and plan.md is wf-spec's and wf-plan's (their files, this wave); remainder for W3, W7, W6 (wave 4): part 5 in wave.md, verify.md and feature.md.",
+    "where": "rewrite/spec/workflows/story.md"
+  },
+  {
+    "id": "AU-P2-03",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 4 - part 1 is AU-S2-01's replacements 1 to 4, and part 4 (the spike limits) is confirmed: rewrite/spec/topics/spikes.md Limits links SP/tables/limits.toml and the script reads no limit of its own. Remainder, a link in place of each copy of the moved text: S4 (parts 2, 3), G3 (5), B4a (6), H9 (7).",
+    "where": "rewrite/spec/workflows/story.md"
+  }
+]

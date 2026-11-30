@@ -4383,13 +4383,9 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       // A refusal that still holds a run id is not expected (D4): close the run as failed.
       return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
     }
-    // The override is the survey's answer: an object with model and effort, or null. A survey
-    // result whose config lacks it or holds another shape is unusable, and the run ends blocked
-    // with that reason; the tier is never defaulted silently (L2-catchup-fix-1's promise).
-    const override = s.config.tier_override
-    if (override !== null && (typeof override !== 'object' || typeof override.model !== 'string' || typeof override.effort !== 'string')) {
-      return end('blocked', 'The survey answered no usable tier_override; config.tier_override is neither an object with model and effort nor null.')
-    }
+    // The override is the survey's typed answer: survey.config holds tier_override, an object
+    // with model and effort or null, and the harness refuses another shape before the script
+    // reads it (WB-prelude-5). The tier is never defaulted silently (L2-catchup-fix-1's promise).
     RUN.tier = s.config.tier_override || null
     applyLimits(s.limits) // an unknown key fails the run, loudly, through the close (D5)
     // A standalone story is one unit: the parent would have capped it at story_agents already (D13).
@@ -4405,6 +4401,8 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
 
   const before = (p) => ORDER.indexOf(u.position) < ORDER.indexOf(p)
   const gate = (x) => `gate ${x} --story ${sid} --run ${RUN.id}`
+  // The dictated commands below take the prelude's shellWord (WR-story-rest-1): a word of the safe
+  // set as it is, any other single-quoted, so the run directory survives the clerk's shell as one word.
   // Where every builder and reviewer works: the story, its worktree, file and contracts (an empty
   // bc_paths member derives to no project file and is skipped), the conventions, the person's word.
   const contracts = (u.bcs || []).map((bc, i) => ((u.bc_paths || [])[i] ? `${bc} at ${u.bc_paths[i]}` : '')).filter(Boolean)
@@ -4416,6 +4414,9 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     `Conventions: ${u.conventions || 'none'}.`,
     u.guidance ? `Direction from the person: ${u.guidance}.` : '',
   ].filter(Boolean).join(' ')
+  // F-ITEMS: the flag items the unit names, renewed by every passing green entry. A flag item is
+  // covered only when a review record of the pass marks it checked (RW S4); no item, no change.
+  let flagItems = Array.isArray(u.review_items) ? u.review_items.slice() : []
   // The passing green entry, and only one that passed at the step's own head, moves the patch and
   // the test output (D8); a --since result must also name the files its range changed.
   const takeGreen = (r, since) => {
@@ -4423,12 +4424,20 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     if (g) {
       patch = g.diff_patch || patch
       log = g.test_output || log
+      if (g.metrics && g.metrics.flags && Array.isArray(g.metrics.flags.review_items)) flagItems = g.metrics.flags.review_items
       if (since && !Array.isArray(g.changed_files)) {
         throw new Error(`The green gate result for ${r.step.name} carries no changed_files; a --since range needs the files it changed.`)
       }
     }
     return g
   }
+  // The waiting merge's summary (3.3): the kind in parentheses, then the link, when the answer
+  // carries them. In local mode the governed delivery names no link (D4).
+  const waits = (d) => `Story ${sid} passed every gate and waits for a person's merge decision` +
+    (d.needs_person ? ` (${d.needs_person})` : '') + (d.pr ? `: ${d.pr}` : '') + '.'
+  // The frozen-test word of a repair (3.2): the builder reports the frozen tests that must
+  // change, and the test-writer, the only agent that may, re-freezes.
+  const frozen = ' The tests frozen at the red gate are read-only for you. If one must change (a conflict marker inside it, or the green gate says "frozen test changed"), resolve and stage what is yours, then stop: return status "blocked" and list each such test in data.test_defects.'
 
   // The run's first builder step announces uncommitted work, whatever its stage (3.4): tests,
   // implement, the first fix of the review, evidence or the delivery repair. The step that runs
@@ -4483,10 +4492,12 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     let fixerStopped = null
     const v = await converge({
       perimeter: 'story', subject: sid, cap, used, waived: u.waived || [],
+      // A person's direct gives the first loop exactly one more round, the arbiter skipped (RW P4).
+      direct: loop === 1 && Boolean(u.guidance) && (u.blocked || {}).kind === 'finding',
       review: async (pass, claims, gaps) => {
         const rs = await parallel(lenses.map(([l, m]) => () => step(l, `review-${l}-l${loop}-p${pass}`, sid,
           `${where} Tree root: ${u.tree}. Review the diff patch ${patch} (range ${from}...${head}). Test output: ${log || u.test_output}. ` +
-            `Review rules: ${u.review_rules || 'none'}. Account for each of: ${items.join(', ') || 'nothing'}. ` +
+            `Review rules: ${u.review_rules || 'none'}. Account for each of: ${items.concat(flagItems).join(', ') || 'nothing'}. ` +
             `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}, whatever its category`}. ` +
             `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
           { phase: 'Review', method: m, data: S_REVIEW_DATA, loop, pass })))
@@ -4499,7 +4510,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
           ok: true, head,
           findings: rs.flatMap((r) => (r.data && r.data.findings) || []),
           claim_checks: rs.flatMap((r) => (r.data && r.data.claim_checks) || []),
-          coverage_missing: items.filter((item) => !covered(item)),
+          coverage_missing: items.filter((item) => !covered(item)).concat(flagItems.filter((item) => !rs.some((r) => ((r.data && r.data.coverage) || []).some((c) => c.item === item && c.state === 'checked')))),
         }
       },
       fix: async (open, advisory, pass) => {
@@ -4509,7 +4520,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
         // the code, so the builder follows even with no finding of its own. A later loop stays on
         // its range: every green here closes with --since, the test-writer's command too (D8).
         const sinceCmd = loop > 1 ? ` --since ${safe(from)}` : ''
-        const greenCmd = `vsdd -C ${RUN.dir} ${gate('green')}${sinceCmd}`
+        const greenCmd = `vsdd -C ${shellWord(RUN.dir)} ${gate('green')}${sinceCmd} --wait 540 --json`
         const mineOf = (tw) => (u.red_gate ? open.filter((f) => (f.owner === 'test-writer') === tw) : tw ? [] : open.slice())
         const adviceOf = (tw) => (u.red_gate ? advisory.filter((f) => (f.owner === 'test-writer') === tw) : tw ? [] : advisory.slice()).slice(0, 10)
         const resolutions = []
@@ -4522,7 +4533,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
             `${where} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
               (!tw && strengthenedFail ? 'Tests the test-writer strengthened and re-froze now fail on this code: make them pass. ' : '') +
               `Fix these too where it is cheap: ${JSON.stringify(adviceOf(tw))}.` +
-              (tw ? ` After the re-freeze below, also run: ${greenCmd}  and add its output to gates.` : ''),
+              (tw ? ` After the re-freeze below, also run: ${greenCmd}  with a Bash timeout of 600000. If it prints state "pending", run the same command again. And add its output to gates.` : ''),
             tw ? 'red' : 'green',
             {
               phase: 'Review', method: tw ? 'test-fixes' : 'fix-findings',
@@ -4588,10 +4599,13 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       // One clerk covers the whole delivery, the CI wait included: the command re-attaches to its
       // job while it is pending, and the next run re-attaches after a lost run (path 12).
       const d = await relay(`deliver-${round}`, sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')
+      if (d.pr) out.pr = d.pr // every answer that names a link hands it to the result (D5)
       if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha; break }
-      if (d.state === 'awaiting_merge') return end('needs_human', `PR ${d.pr} passed every gate and waits for a person's merge decision.`)
+      if (d.state === 'awaiting_merge') return end('needs_human', waits(d))
       if (!d.ok) {
         // Refused, checkout dirty, or no state at all: no repair. A person's word names the kind.
+        // After delivery-governed no answer is refused with needs_person (its 3.7); the wording
+        // stays for the answers that still carry the key, and SR-4 retires it with close-out.
         return end('blocked', d.needs_person ? `Delivery needs a person (${d.needs_person}): ${d.error}` : d.error)
       }
       if (!['ci_failed', 'conflict', 'review_stale'].includes(d.state)) {
@@ -4600,13 +4614,30 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       if (round >= RUN.limits.delivery_rounds) {
         return end('blocked', `Delivery did not merge within ${RUN.limits.delivery_rounds} rounds (state ${d.state}).`)
       }
+      // A repair and the scoped loop it feeds need the commit the verdict covered; the guard is
+      // loud, through the catch, where a safe() test would smuggle an option (5.1).
+      if (!safe(d.reviewed_sha)) throw new Error(`Delivery answered ${d.state} with no usable reviewed_sha.`)
       let must = []
       let repaired = false
       if (d.state !== 'review_stale') {
-        const r = await gated(u.impl_agent, `repair-${round}`, sid,
-          `${where} Delivery failed (${d.state}): ${d.detail} Repair it.`, 'green',
-          { phase: 'Deliver', method: 'fix-findings', closing: `${gate('green')} --since ${safe(d.reviewed_sha)}`, dirty: dirtyLeft })
+        // The repair, its frozen-test report and its second run (paths 4 and 8). The data is
+        // S_IMPLEMENT_DATA for every kind: each implement method's Result names test_defects (D3).
+        const repair = (name, more) => gated(u.impl_agent, name, sid,
+          `${where} Delivery failed (${d.state}): ${d.detail} Repair it.` + (u.red_gate ? frozen : '') + (more || ''), 'green',
+          { phase: 'Deliver', method: 'fix-findings', closing: `${gate('green')} --since ${safe(d.reviewed_sha)}`, dirty: dirtyLeft, data: S_IMPLEMENT_DATA })
+        let r = await repair(`repair-${round}`)
         dirtyLeft = false
+        const defects = (r.data && r.data.test_defects) || []
+        if (u.red_gate && r.status === 'blocked' && defects.length) {
+          // Only the test-writer may change a frozen test: it corrects and re-freezes, once a
+          // round (D2), and the repair runs again with the test-writer's word (path 4).
+          const t = await gated('test-writer', `test-defects-r${round}`, sid,
+            `${where} Delivery failed (${d.state}): ${d.detail} The repairing builder reports these frozen tests as needing a change: ${JSON.stringify(defects)}. ` +
+              'Correct each one that must change; if a merge is in progress, resolve its markers in these tests, stage them and commit. For each you leave unchanged, say why in your summary.',
+            'red', { phase: 'Deliver', method: 'test-fixes', closing: `${gate('red')} --refreeze` })
+          if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', t.summary)
+          r = await repair(`repair-${round}-again`, ` The test-writer answered your report of frozen tests: ${t.summary}`)
+        }
         if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
         head = r.head
         const g = takeGreen(r, true) // the repair's --since result names the files it changed (D8)

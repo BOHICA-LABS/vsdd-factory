@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-story-rest-r2-C1-1",
+    "origin": "widen-story-rest-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_story_rest_seams.py",
+    "problem": "The module docstring of the seam tests (lines 1 to 10) no longer says what the file does, in two parts. (1) Lines 7 to 9 say 'the scripted commands interpolate the directory unquoted, so each is read by a match that takes the directory whole and splits only what follows it'. Since the prelude's fifth round, which is below this unit after the replay, the closing line and the spike line pass the directory through the prelude's shellWord. So test_se_refreeze's project path ('.../proj vals é space/proj') reaches the closing line single-quoted: measured, the file as HEAD ea0e867b holds it fails test_se_refreeze with \"'<root>' is not the project <root>\". This round's fixer rewrote _closing's docstring and the comment in test_se_spike_open to the prelude's contract and added _dir_word, but left the module docstring, which now contradicts both. (2) Line 3 holds mojibake: the bytes c3 a2 c2 80 c2 94 ('â\u0080\u0094', an em dash decoded as Latin-1 and encoded again) between 'scenario module' and 'the real project'. Neither part was caused by this round's fix: part 1 was left stale by the replay onto prelude round 5, and part 2 dates from the unit's build. A docstring only; no behaviour is affected.",
+    "proposed_resolution": "In next/tests/unit/test_story_rest_seams.py, module docstring: (1) replace the sentence of lines 7 to 9 with 'One project path holds a space and é: the directory enters each dictated command through the prelude's shellWord (bare when it is a word of the safe set, single-quoted otherwise), is read back whole by _dir_word, and only what follows it is split (WR-story-rest-5).'; (2) replace the three mojibake characters on line 3 with an em dash or ' - '. Check: grep -n 'unquoted' next/tests/unit/test_story_rest_seams.py prints nothing, and python3 -B -c \"import sys; t=open(sys.argv[1],encoding='utf-8').read(); assert '\\u0080' not in t and '\\u0094' not in t\" next/tests/unit/test_story_rest_seams.py exits 0. No test is needed, since no code changes.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

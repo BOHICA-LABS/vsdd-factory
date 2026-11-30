@@ -1553,8 +1553,12 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
   )
   assert.deepEqual(tokenisePosixWords("vsdd -C '/it'\\''s here' x --json"), ['vsdd', '-C', "/it's here", 'x', '--json'])
 
-  // The three dictated forms: a brief's closing line, a relayed command, a spike line. A `vsdd -C `
-  // mention in a step's own task text is prose of that script, not one of the three forms.
+  // Every line of every recorded prompt that holds `vsdd -C ` is held to the same assertion,
+  // whatever its kind: the second word is -C and the third is the run's own directory, whole. The
+  // kind stays only as the counter's key: a clerk's relayed command (relay), the spike runner's
+  // line (spike), a brief's closing line (closing), or a script's own task text (task — story.js's
+  // fix task dictates the green run there). No script is exempt: a task-text line that cannot take
+  // the quoted form must not be dictated at all.
   const dictatedForms = (call) => {
     const out = []
     String(call.prompt).split('\n').forEach((line, i) => {
@@ -1564,12 +1568,13 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
         ? 'relay'
         : call.agentType === 'vsdd-factory:spike-runner'
           ? 'spike'
-          : line.includes('Finish by running') ? 'closing' : 'prose'
+          : line.includes('Finish by running') ? 'closing' : 'task'
       out.push({ line: line.slice(at), row: i + 1, kind })
     })
     return out
   }
-  const seen = { closing: 0, relay: 0, spike: 0 }
+  const seen = { closing: 0, relay: 0, spike: 0, task: 0 }
+  let storyTasks = 0
   let awkwardRuns = 0
   const check = (file, run) => {
     // The expectation is the run's own directory: the prelude announces it to every step
@@ -1582,7 +1587,6 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
     if (dir === '') return dir
     for (const call of run.calls) {
       for (const { line, row, kind } of dictatedForms(call)) {
-        if (kind === 'prose') continue
         const where = `${file} · ${call.label} · line ${row}`
         const words = tokenisePosixWords(line)
         assert.equal(words[1], '-C', `${where}: the second word is not -C`)
@@ -1592,6 +1596,7 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
           `${where}: the directory did not survive the shell as one word in ${JSON.stringify(line)}`,
         )
         seen[kind]++
+        if (kind === 'task' && path.basename(file) === 'story.js') storyTasks++
       }
     }
     return dir
@@ -1605,7 +1610,15 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
   }
   for (const file of workflowFiles()) {
     const profile = await profileOf(file)
-    surveyState = isShipped(file) ? seedFor(file, profile) : { units: [], config: surveyConfig(), limits: {} }
+    if (path.basename(file) === 'story.js') {
+      // The story run must reach its fix task: a script's own task text dictates a `vsdd -C ` line
+      // only there (the green run the fix task commands), and the storyTask assertion below holds
+      // it. One acceptance criterion and no tests step walk the identity stub's green answers down
+      // survey → implement → review → the uncovered criterion's finding (owner test-writer) → the
+      // test-writer's fix task; the stub's green gate answers every step but that fix's own red
+      // one, whose recorded line the assertions then hold whatever the step's outcome.
+      surveyState = { ...commonAnswer(), units: [storyUnit('S-1.01', { tests_agent: '', acs: ['AC-1'] })] }
+    } else surveyState = isShipped(file) ? seedFor(file, profile) : { units: [], config: surveyConfig(), limits: {} }
     const run = await runWorkflow(path.basename(file, '.js'), {
       directory: path.dirname(file),
       args: { ...profile.args, project_dir: AWKWARD_DIR },
@@ -1641,11 +1654,13 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
   })
   assert.equal(spiked.error, null, String(spiked.error))
   if (check('toy-build (spiked)', spiked) === AWKWARD_DIR) awkwardRuns++
-  // The awkward directory really reached at least one run, and all three dictated forms were
-  // exercised, so a dropped helper cannot pass unseen.
+  // The awkward directory really reached at least one run, and every dictated form was
+  // exercised, so a dropped helper cannot pass unseen. The story script's own task text must
+  // have dictated the fix task's green run: the form cannot fall silent again.
   assert.ok(awkwardRuns >= 1, `the awkward directory reached no run (saw ${JSON.stringify(seen)})`)
   assert.ok(seen.relay >= 1, `no relayed command was dictated (saw ${JSON.stringify(seen)})`)
   assert.ok(seen.closing >= 1, `no brief closing line was dictated (saw ${JSON.stringify(seen)})`)
   assert.ok(seen.spike >= 1, `no spike line was dictated (saw ${JSON.stringify(seen)})`)
+  assert.ok(storyTasks >= 1, `the story script's runs dictated no fix-task green run (saw ${JSON.stringify(seen)})`)
   surveyState = { units: [], config: surveyConfig() }
 })
