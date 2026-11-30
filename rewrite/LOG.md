@@ -4432,5 +4432,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   hook's question; the rule of git's own forms carried to `commondir` and packed-refs, breaks as data. Ten
   workflows are in flight.
 
-- **`skills-authoring` replayed onto the top at 12:01** (`429bc729`; one additive file resolved by the
+- **`skills-authoring` replayed onto the top at 12:00** (`429bc729`; one additive file resolved by the
   tool; scope and slip clean); its set on that tree is running. `rewrite/WARMUP.md` refreshed.
