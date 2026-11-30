@@ -78,12 +78,6 @@
   "where": "rewrite/STATE.md (the round fix-spike-walls, after the unit's landing)"
  },
  {
-  "id": "widen-spike-bounds-r3-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "For H3, in a short round on the trunk after this unit has landed (fix-spike-walls; rewrite/workflows/widen-fix-open.js). Not caused by this unit: on the trunk the spike row is refused before it gets this far. A spike runner with an open entry is refused read-walls/class_denied for a command whose standard input is /dev/null (ls </dev/null, git status </dev/null, python3 -m pytest -q </dev/null). The unit agents-reviewers, closed and not landed, exempts the devices in the Bash word lookup of read_walls.py for every row (WR-agents-reviewers-1: /dev/null, the standard streams, /dev/tty, /dev/fd/<n>). When both units stand on one stack the four commands are measured for the spike row: if the exemption reaches a '<' redirect they pass and the round adds only their corpus rows and corrects the comment of walls.toml and the sentence of information-walls.md; if not, the round extends the exemption to the redirect's target.",
-  "where": "rewrite/STATE.md (the round fix-spike-walls, after the unit's landing)"
- },
- {
   "id": "widen-spike-bounds-r3-C1-4",
   "outcome": "left-for-builder",
   "what_was_done": "The same matter as ORCH-20, measured on this unit's tree by its confirmer: with the unit's files the plugin is 3,175,571 bytes, 29,843 over the cap of the lint check L-SIZE. The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The unit lands after the answer.",
@@ -100,5 +94,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "Part 1 is built here (spike open claims the admission itself at the question-file entrance) and part 2 rejected for the plan's D2. Remainder, part 3: probe 35's ordering case, a platform probe of package B8, which is the orchestrating session's: it joins the next probe round.",
   "where": "rewrite/STATE.md (the next probe round)"
+ },
+ {
+  "id": "widen-spike-bounds-r4-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls, cut above this unit on the stack (rewrite/workflows/widen-fix-open.js). Two sentences that group the spike runner with the rows that have no shell or a vsdd-only shell, the header comment of policy/walls.toml (lines 27 and 28) and the bullet 'Outside.' of rewrite/spec/topics/information-walls.md (lines 41 and 42): on the merged tree the denial they state holds (the spike row denies outside, and a device carries no class) and the grouping does not (the spike runner's row has a shell that runs git and vsdd in its own worktree). Text only; no verdict changes. It is what was left of widen-spike-bounds-r3-C2-1, whose behaviour the unit's fourth round showed closed on the merged tree (corpus rows spike-bounds-4 and -5; fixed there).",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, above this unit on the stack)"
  }
 ]

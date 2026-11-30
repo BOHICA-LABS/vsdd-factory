@@ -28,10 +28,6 @@
   "unit": "fix-spike-walls"
  },
  {
-  "id": "widen-spike-bounds-r3-C2-1",
-  "unit": "fix-spike-walls"
- },
- {
   "id": "widen-spike-bounds-r3-C1-4",
   "unit": "fix-size-cap"
  },
@@ -54,5 +50,9 @@
  {
   "id": "S5P-N7",
   "unit": "story-rest"
+ },
+ {
+  "id": "widen-spike-bounds-r4-C1-2",
+  "unit": "fix-spike-walls"
  }
 ]
