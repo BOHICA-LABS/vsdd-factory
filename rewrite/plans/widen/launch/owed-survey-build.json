@@ -1,0 +1,62 @@
+{
+ "for": "widen-survey-build-r3",
+ "hunks_to_sanction": [
+  "survey-build  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py   (survey-plan's, landed: the stage-done rule of promise 7)",
+  "survey-build  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (survey-plan's, landed: close_rule and frame_config of the ingest frame)"
+ ],
+ "entries": [
+  {
+   "id": "WR-wf-ingest-C2-3",
+   "also": [
+    "WR-wf-ingest-C1-F1",
+    "WI-2"
+   ],
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+   "from": "wf-ingest (W9), reported 01:28 on 2026-11-30",
+   "problem": "Not caused by wf-ingest. Promise 7 of wave-3 ORDER.md 6.1 is not met at survey-build's mark. Measured by copying this unit's current tests/cross/test_survey_build__wf_ingest.py onto a clone of refs/widen/survey-build/last (baff2a06): N3 passes. The stage-done part now gets past the fresh survey and fails at `assert \"coverage\" in fresh[\"done\"]`, done = ['map', 'review-adversary-l1-p1', 'review-adversary-l1-p2', 'synthesis', 'synthesize'], though gate ingest was measured passing just before. There are two causes. (a) surveys/done.py stages() measures a gated stage only when a record already holds it (`if stage not in done: continue`), so 'coverage', which has no record, is never done. The promise says 'with or without a step record'. (b) surveys/row_stages.py _stages_row judges 'review' at unit = ctx.subject or ctx.frame.workflow, which is 'ingest', but a project ingest's step records carry subject ''. verdicts.verdict(root, 'ingest', workflow='ingest') counts 0 passes. At subject '' it counts 1 pass but still answers failed/no_result, with the problem 'no items for spec: vsdd.gates.gate_spec.items returned nothing'. That held both for the baseline fixture and for one with a BC-1.md committed in .factory's repository.",
+   "proposed_fix": "survey-build (S3): in surveys/done.py stages(), measure each gated stage of frame.gates whether or not a record holds it: add it when its gate measured now passes, discard it when it does not. In row_stages._stages_row and _review_verdict, read the ingest verdict at the subject the ingest's records carry ('' for a project run), or have the ingest's records carry the subject the tool reads, and say which in SP/topics/verdicts.md. Settle where an ingest's loop items come from when the project has no recovered specs (gate_spec.items gives none). Test: tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict passes stacked. Break: the `if stage not in done: continue` line kept. W9 adjusts that test's arrangement only if S3's answer changes the subject or the items it must arrange.",
+   "seen": "state/surveys/done.py lines 53 to 55 of the unit's worktree: `for stage, gate in frame.gates: if stage not in done: continue`, so a gated stage with no step record is never measured and never done"
+  },
+  {
+   "id": "WR-wf-ingest-C1-1",
+   "also": [
+    "WR-wf-ingest-F1-1",
+    "WR-wf-ingest-F2-1"
+   ],
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+   "from": "wf-ingest (W9), reported 01:28 on 2026-11-30",
+   "problem": "Not fixed; this is survey-plan's file, so this unit could not edit it. close_rule (lines 47-48) still returns 'port-analysis' in done for a reference ingest. Since the WR-5 reorder, a run whose disposition blocks or fails closes done without disposition.md and routes to spec. tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed shows it on the real tool and XFAILs. It is strict=False, so a regression after the fix would go silent again. The fixer forwarded it as WR-wf-ingest-F2-1.",
+   "proposed_fix": "S3: in close_rule, close a reference ingest only when done holds both 'port-analysis' and 'disposition'. Test: port-analysis alone answers partial; both answer done. Break: the rule on port-analysis alone. When it lands, W9 removes the xfail marker from test_reference_close_with_disposition_owed (or makes it strict=True until then), and adds the path::reference case with the disposition blocked.",
+   "seen": "state/surveys/ingest.py is survey-plan's landed file and is not in the unit's lines: a hunk is to sanction"
+  },
+  {
+   "id": "WB-wf-ingest-3",
+   "also": [],
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (frame_config); rewrite/plans/widen/wave-3/wf-ingest.md N1",
+   "from": "wf-ingest (W9), reported 01:28 on 2026-11-30",
+   "problem": "N1 of the plan promised config.frame = {mode, source: <codebase root, absolute>, inventory}; survey-plan's frame_config builds source as the reference's NAME for a reference run and '' for a project run, with no absolute codebase root. The script codes to D2 as built (frame.source when a non-empty string, else the project directory for a project run), so a reference run's tasks open with `Codebase root: <name>` and rely on the agent resolving the clone's name.",
+   "proposed_fix": "survey-plan's frame_config gives the reference's absolute root (`<root>/.reference/<subject>`) when the clone is there, or the script's fallback stands and the frame's `source` is documented as the reference's name.",
+   "seen": "the same file's frame_config; wf-ingest codes to the frame as built (its D2)"
+  },
+  {
+   "id": "ORCH-40",
+   "also": [
+    "WW-4 of the plans of wf-wave and wf-verify (wave 4)"
+   ],
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py and surveys/verify.py (the frames' config and rounds_used), with state/story_unit.py::build as the model of what a story's survey answers while a direct stands",
+   "from": "the planning of wave 4, group Workflows (RESOLUTIONS-workflows.md P6)",
+   "problem": "While a person's `direct` on the decision `finding.<W>` of a wave or `finding.verify` of a verify stands, the survey of that frame must answer `config.revise` as `{stage, note}` with the person's text and `rounds_used` at most the cap less one, as `story_unit.build` does for a story. The scripts of wave 4 pass `direct: <config.revise.note is a non-empty string>` to `converge` and put the note in each review prompt; at the cap the person's text stands for the arbiter and one more round runs (in verify a `hold` of `release` arrives the same way). Without it a run that starts with `rounds_used` at the cap makes no pass and ends `blocked`, `cap`, so a person's direction after a cap can never be carried out by the wave or the verify workflow.",
+   "proposed_fix": "In survey-build's correction (its next round): the wave and verify frames answer `config.revise = {stage, note}` from the standing `direct` (or `hold` of `release`) and `rounds_used <= cap - 1` while it stands, by the one function a story's survey uses, not a copy. Tests through the real command in a scratch project: with a direct settled on `finding.<W>` after the cap, `vsdd survey wave` answers the note and a `rounds_used` of the cap less one; the same for `finding.verify` and for a hold of `release`; without one, `rounds_used` is as counted. Break: drop the clamp; the wave's and verify's rows fail. The cross tests of wf-wave and wf-verify (wave 4) read the same answer.",
+   "seen": "state/surveys/__init__.py line 334 gives rounds_used 0 as a default; no revise text in surveys/wave.py or surveys/verify.py: read at the report where the wave and verify frames take rounds_used and config.revise from"
+  }
+ ],
+ "to_read_at_the_report": [
+  "config.frame.first_release for verify is a boolean as built (state/surveys/verify.py, frame_config: bool(...)): the ask of WG4-workflows-5 is met; nothing to build unless the review changed it.",
+  "The verify close asks the release gate's standing to be complete, as built (state/surveys/verify.py close_rule: with standing.ok it adds a line for every check that is not passed and for every one out of date, and holds), and the wave close asks that the last round passed at the integration head (state/surveys/wave.py close_rule): read at 01:36 on 2026-11-30. Nothing to build; the round's confirmer is asked for a test of each guard against a verdict that says converged (ORCH-38).",
+  "RESOLUTIONS-workflows.md P10, for wf-maintain: which step `child_stories` follows (after `run`, the unit's promise, or after `decide`) and whether `admit_units` runs in the frame's own `begin`: read state/surveys/maintain.py and row_units.py as built and write the answer into wave-4/wf-maintain.md's launch notes; a hunk of state/surveys/maintain.py for wf-maintain only if apply_batch cannot be a row."
+ ]
+}

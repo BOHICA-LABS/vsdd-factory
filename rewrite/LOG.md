@@ -4080,3 +4080,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`story-rest` cut from the top at 01:32 and launched at 01:33** (`w2wj835x1`; `launch/widen-story-rest.json`
   with six corrections by `U/.orch/cut_story_rest.py`). Cut ahead of the pace of one cut a closed build: the
   workflow and end-to-end units of wave 4 all come After it. Fourteen workflows are in flight.
+
+- **`ORCH-38` corrected at 01:36**, after reading `survey-build`'s tree: the wrong verdict closes no stage, since
+  the wave close also asks that the last round passed and the verify close that the release gate's standing is
+  complete; what it costs is a fix round that `story new-fix` cannot serve and a verdict shown as converged. The
+  entry, the close's note and the round's reason are corrected; the round stands. What other units ask of
+  `survey-build` is gathered for its next round (`launch/owed-survey-build.json`: four entries, one of them new,
+  `ORCH-40`; two of the asks are met as built).
