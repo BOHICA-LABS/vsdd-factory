@@ -153,14 +153,16 @@ def test_ensure_excludes_keeps_bytes_that_are_not_utf8(tmp_path):
 def test_ensure_excludes_starts_where_there_is_no_exclude(tmp_path):
     """m:ensure_excludes (finding widen-init-detect-r3-C1-2): a repository
     with no .git/info/exclude at all — `git init --template=`, or the file
-    deleted — still gets both lines, and nothing is left of the temporary."""
+    deleted — still gets the three lines, and nothing is left of the
+    temporary. The third line is the walled spike's (SW-6, finding
+    WR-spike-walled-3)."""
     root = tmp_path / "g"
     root.mkdir()
     git(root, "init", "-q", "--template=", "-b", "develop")
     exclude = root / ".git" / "info" / "exclude"
     assert not exclude.exists()  # the case: no exclude came from a template
     mount.ensure_excludes(root)
-    assert exclude.read_bytes() == b".factory/\n.worktrees/\n"
+    assert exclude.read_bytes() == b".factory/\n.worktrees/\n.claude/worktrees/\n"
     # The write went through a temporary file: no leftover sits beside it.
     assert sorted(p.name for p in exclude.parent.iterdir()) == ["exclude"]
 

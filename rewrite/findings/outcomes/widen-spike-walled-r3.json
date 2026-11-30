@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-spike-walled-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed under the amendment, which holds over the earlier proposal. (a) The word with '..' after a symbolic link is handed on by name to round fix-spike-walls as ORCH-34; both places pass it alike and d::places holds the places alike (the worktree's answer equals .factory/holdout's for the link and link-dotdot forms, the link judged at its physical form as today). (b) Moot: the reader _walled_unreadable is gone with the whole grammar; w::unmeasured holds the fail-closed reading with its breaks — while the walled place cannot be read, the implementer's reads in kept, sibling and named-spike worktrees are class_denied, its Edit is ledger_unreadable, and src, a story worktree and the worktree holding the caller's cwd pass. (c) The cd spelled with a tilde is handed on by name to round fix-spike-walls as ORCH-35 (fact 5: both forms exit 0 while sh prints). The earlier proposal's raw-word handing and its named breaks are superseded; the differential d::places and the removed-code greps hold what replaced them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (the reader gone, _walled_write in its place), rules/read_walls.py, hooks/paths.py, hooks/model.py; tests next/tests/hooks/test_spike_walled_differential.py::test_places, next/tests/hooks/test_spike_walled_worktree.py::test_unmeasured and ::test_search_through_symlink"
+ },
+ {
+  "id": "WR-spike-walled-5",
+  "outcome": "fixed",
+  "what_was_done": "The outcome text of P3REQ-09 part 3 in rewrite/findings/outcomes/widen-spike-walled.json is rewritten to the amendment's wording: part 3 is built as the class holdout (d::places), and the open part is named by id — ORCH-34, the word with '..' after a symlink, and the tilde cd (ORCH-35), both handed to round fix-spike-walls; a closing sentence records that this third round replaced the reader with the one class reading. The stale 'complete as of the second fixer round' claim is gone.",
+  "where": "rewrite/findings/outcomes/widen-spike-walled.json"
+ },
+ {
+  "id": "WR-spike-walled-9",
+  "outcome": "fixed",
+  "what_was_done": "The walled place is taken from the registry at both sites the finding names: tests/hooks/test_spike_walled_corpus.py line 40 builds its directory as root / WALLED_REL from tests/unit/test_spike_walled_support.py, and the rewritten w::cost (tests/hooks/test_spike_walled_worktree.py::test_cost) builds it as root / WALLED_REL. No test of the unit's own files types .factory/holdout/evaluations/_spikes any more; the imports sit in the import blocks (WR-spike-walled-C2-1).",
+  "where": "next/tests/hooks/test_spike_walled_corpus.py, next/tests/hooks/test_spike_walled_worktree.py::test_cost"
+ },
+ {
+  "id": "WR-spike-walled-12",
+  "outcome": "fixed",
+  "what_was_done": "Moot under the amendment, and closed as it directs: the bound has no open list of its own — the Containment bullet that carried the list is replaced by section 5's sentence, which hands the limit to read-walls ('What that page states as its limit for Bash holds here too'). A variable holding the worktree's own path and both Glob forms are refused (the differential holds it), a variable holding the home and the recursive shell readers pass inside read-walls' stated limit (w::above and the differential hold it), the tilde cd and the '..' word are handed on (ORCH-35, ORCH-34), and the over-refused brace glob stays refused, as the same glob is at the state directory. The spec's sentence on whitelist pieces went with the bullet; the shelf of the old list (the removed tests test_ancestor_passes and test_glob_differential_against_rg with its tables) is held by w::above and rg_sound.",
+  "where": "rewrite/spec/rules/spike-bounds.md (Containment), next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (the grammar gone); tests next/tests/hooks/test_spike_walled_differential.py::test_places, next/tests/hooks/test_spike_walled_worktree.py::test_above and ::test_rg_sound"
+ },
+ {
+  "id": "WR-spike-walled-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Closed by w::above, as the amendment directs: with the line missing, the refusal of a root Grep is read-walls/ancestor_search and its fix names the line ('Add the line .claude/worktrees/ to .git/info/exclude, or narrow the path.'); the test applies the fix and sees the call pass — implementer and main. The old spike-bounds reason that named only the search root is gone with _search_reaches; each home's fix spells its own relative line (.claude/worktrees/, .worktrees/), and a home outside the root gets the stock fix (no line can hide it). The Faults sentence of rewrite/spec/rules/spike-bounds.md that promised the old reason is removed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_from_above; test next/tests/hooks/test_spike_walled_worktree.py::test_above"
+ },
+ {
+  "id": "WR-spike-walled-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The three WALLED_REL imports moved into the import blocks of their files: tests/hooks/test_spike_walled_seam.py, tests/hooks/test_spike_walled_worktree.py and tests/unit/test_spike_walled_open.py. The default ruff set reports no E402 there (tools/check.py static passes, one unrelated failure named in the round's summary).",
+  "where": "next/tests/hooks/test_spike_walled_seam.py, next/tests/hooks/test_spike_walled_worktree.py, next/tests/unit/test_spike_walled_open.py"
+ },
+ {
+  "id": "WR-spike-walled-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Under the amendment. (1) Moot: both untested branches are gone with the reader they belonged to — the recursive_roots loop of _walled_named and the 'excluded == above' branch of _ignored_readings no longer exist (greps of rules/spike_bounds.py hold the removal), so nothing is judged without a test. (2) For main and the implementer no Bash verdict depends on the exclude line its reader never reads: read-walls judges a path by the one class reading, and w::above holds that grep -rn x . passes with the line missing and with it standing. For a spike runner whose entry denies a product class, row 3 judges grep -r x .claude by the joined row — D13's own reading, H3's, held by the differential's other-runner forms; the question of that verdict is entry ORCH-36, round fix-spike-walls, and no code of this round reads the line for Bash.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (the homes in _search_judged, the D13 selector unchanged); tests next/tests/hooks/test_spike_walled_worktree.py::test_above, next/tests/hooks/test_spike_walled_differential.py::test_places"
+ },
+ {
+  "id": "WR-spike-walled-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Moot under the amendment, and closed: spike_bounds._home goes with the grammar (the module holds no second definition of the home reading; read-walls' own _home stays), and read_walls.parts_match goes with the other four public names — the module tail is removed and __all__ is [\"check\", \"SELFTEST_CASES\"], so no unpublished second home and no unused public name remains. Greps of both modules hold it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (__all__, module tail)"
+ }
+]

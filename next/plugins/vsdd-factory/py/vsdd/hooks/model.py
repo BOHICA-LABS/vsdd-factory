@@ -495,22 +495,9 @@ class Ctx:
         return cached
 
     def _relaxed_main_wall(self, row):
-        """The wall-relaxed ``main`` row, when the wall is off (3.5). A row
-        with another name or another ``relaxed_by`` is never relaxed."""
-        if row.name != "main":
-            return row
-        if row.data.get("relaxed_by") != MAIN_WALL_KEY:
-            return row
-        if self.main_session_wall:
-            return row
-        data = dict(row.data)
-        data["read_deny"] = [
-            name for name in data.get("read_deny", ()) if name not in MAIN_WALL_RELAXED_READ
-        ]
-        data["write"] = list(data.get("write", ())) + list(MAIN_WALL_RELAXED_WRITE)
-        from .policy import PolicyRow
-
-        return PolicyRow(row.name, data, row.spike)
+        """The wall-relaxed ``main`` row, when the wall is off (3.5): the one
+        relaxation, :func:`_relaxed_row`."""
+        return _relaxed_row(row, lambda: self.main_session_wall)
 
     @property
     def main_session_wall(self) -> bool:
@@ -522,13 +509,9 @@ class Ctx:
         project configuration's own act."""
         try:
             project = self.project
-            if project is None:
-                return True
-            if project.config_error is not None:
-                return True
-            return bool(project.config.get(MAIN_WALL_SECTION, MAIN_WALL_FIELD))
         except (KeyError, TypeError, ValueError, OSError):
             return True
+        return _wall_stands(project)
 
     @property
     def blocked(self) -> bool:
@@ -706,6 +689,41 @@ def _home(env: Mapping[str, str]) -> str | None:
     return home or None
 
 
+def _wall_stands(project) -> bool:
+    """``[hooks] main_session_wall`` of one project: ``True`` with no project,
+    an invalid configuration or a fault of the read (3.5) — the one reading,
+    for :attr:`Ctx.main_session_wall` and the carrier of the walled
+    worktrees."""
+    try:
+        if project is None:
+            return True
+        if project.config_error is not None:
+            return True
+        return bool(project.config.get(MAIN_WALL_SECTION, MAIN_WALL_FIELD))
+    except (KeyError, TypeError, ValueError, OSError):
+        return True
+
+
+def _relaxed_row(row, wall):
+    """The wall-relaxed ``main`` row, when the wall is off (3.5). A row with
+    another name or another ``relaxed_by`` is never relaxed, and ``wall`` —
+    a function, called only for the main row — is not read for it."""
+    if row.name != "main":
+        return row
+    if row.data.get("relaxed_by") != MAIN_WALL_KEY:
+        return row
+    if wall():
+        return row
+    data = dict(row.data)
+    data["read_deny"] = [
+        name for name in data.get("read_deny", ()) if name not in MAIN_WALL_RELAXED_READ
+    ]
+    data["write"] = list(data.get("write", ())) + list(MAIN_WALL_RELAXED_WRITE)
+    from .policy import PolicyRow
+
+    return PolicyRow(row.name, data, row.spike)
+
+
 class _HookProject(_project.Project):
     """The governing project a rule sees: the state design's ``Project`` plus
     what rules read — the hooks directory, the project configuration with its
@@ -811,6 +829,45 @@ class _HookProject(_project.Project):
         ):
             return (Path(os.path.realpath(Path(self.root) / entry["worktree"])),)
         return ()
+
+    # -- the kept worktrees of walled spikes (amendment of spike-walled) ------
+
+    @property
+    def walled_worktrees(self):
+        """The kept worktrees of walled spikes this caller is walled out of,
+        as (resolved root, ledger id) pairs: ``()`` for a caller whose wall
+        row does not deny ``holdout``; the spike row's caller keeps the
+        worktree of an entry that names its agent id. ``None`` when the
+        walled place of the ledger cannot be read. Computed once a call for
+        each project."""
+        key = "walled_worktrees"
+        if key in self._cache:
+            return self._cache[key]
+        value = self._compute_walled_worktrees()
+        self._cache[key] = value
+        return value
+
+    def _compute_walled_worktrees(self):
+        from . import policy
+        from ..state import spikes
+        from ..state.store import StoreCorrupt
+
+        try:
+            # as own_worktrees reads it, and wall-relaxed as Ctx.row is
+            row = _relaxed_row(policy.tables().row(self._agent_type), lambda: _wall_stands(self))
+        except Exception:
+            return ()  # a fault of the row is the reading rule's crash
+        if "holdout" not in (row.get("read_deny") or ()):
+            return ()
+        runner = self._agent_id if row.spike else ""
+        try:
+            roots = spikes.walled_worktrees(self)
+        except StoreCorrupt:
+            return None
+        return tuple(
+            (path, ident) for path, ident, agents in roots
+            if not (runner and runner in agents)
+        )
 
     # -- cached extras -------------------------------------------------------
 

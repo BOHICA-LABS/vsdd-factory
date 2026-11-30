@@ -1,0 +1,63 @@
+[
+ {
+  "id": "WB-spike-walled-1",
+  "origin": "widening spike-walled, builder (corrected by the second fixer round)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (the index cache .factory/local/index.json, class local)",
+  "problem": "SW-2 (S1), RESOLUTIONS-rules.md’s text read as the plan’s section 6 reads it: \".factory/local/index.json, class local, caches every artifact’s frontmatter, a hidden scenario’s title too; it leaves out that of a file in holdout.\" — the cache HOLDS the frontmatter of files in the class holdout. Measured at the confirmation: after catalogue.index, .factory/local/index.json holds .factory/holdout/evaluations/_spikes/SP-001.md with its frontmatter (agent, asker, asker_type, id, minutes, opened, question_hash, read_deny, ref, run) — catalogue.index applies no class filter — and the unit’s test test_spike_walled_ledger.py::test_frontmatter asserts that the walled file is indexed (its frontmatter sealed, no question and no method line, D4). A walled entry’s sealed frontmatter and a hidden scenario’s title are therefore exposed through the class-local cache to every row that does not deny local.",
+  "proposed_resolution": "Open for S1: either leave a file in the class holdout out of the index cache (the walled entries and the holdout scenarios beside them), or record where the cache is specified why a holdout file’s frontmatter may stay there. Not this unit’s call and not on its lines; the test the record cites pins the built behaviour, not the fix.",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-spike-walled-2",
+  "origin": "widening spike-walled, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/spikes.md, rewrite/spec/topics/walled-findings.md, rewrite/spec/topics/information-walls.md, rewrite/spec/tables/rules.toml ([rules.spike-bounds])",
+  "problem": "SW-3 (no package): these three topic files and the rules table still describe the walled spike as unbuilt and the spike-bounds registration without the walled-worktree row; the unit does not own SP/topics/* or SP/tables/rules.toml.",
+  "proposed_resolution": "The owner of the topics and the table takes the sentences of widen/wave-3/spike-walled.md section 5 and the RESOLUTIONS-rules.md 'Spec text' (the walled-worktree limit and the entry's second place). The rule page the unit owns, rewrite/spec/rules/spike-bounds.md, already carries them, updated this round by the fixer (finding WR-spike-walled-2 and WR-spike-walled-12).",
+  "packages": [
+   "close-out"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-spike-walled-3",
+  "origin": "widening spike-walled, builder (list re-measured by the second fixer round)",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-3/spike-walled.md section 5.4; rewrite/spec/rules/spike-bounds.md, the walled-worktree limit",
+  "problem": "SW-5 (H8, S6), RESOLUTIONS-rules.md: \"The open list of the plan’s 5.4\" — the forms outside the walled-worktree grammars that pass with exit 0. As the second fixer round measured it (the exclude line present): a variable holding the root’s spelling (D=…; cat \"$D/…\"); a recursive shell search that reads no gitignore, typed from above the excluded directory (grep -r … .) — a recursive reader rooted at or below .claude/worktrees is blocked now (finding WR-spike-walled-12), and a search from above with the line missing is blocked too; a Glob from above ({pattern: \".claude/worktrees/**\"}) which honours no exclude; a cd whose own target is spelled with ~ (the next segment’s directory stays unresolved, test_spike_walled_worktree.py::test_tilde_cd_is_a_limit). The shell glob (cat .claude/worktrees/*/secret.md) and the Grep with path <root>/.claude/worktrees were closed by the second fixer round: the first is measured by G1’s glob expansion, the second by the explicit-root reading (finding WR-spike-walled-12), both held by test_ancestor_passes and the rg differential. Beside the list stand 5.4’s other open matters: through a symlink the shell and the Write tool give a spike runner different verdicts on two paths, and a walled finding is returned on a --step the runner types (S3) until the unit prelude of this wave labels the step with its key.",
+  "proposed_resolution": "Held open for H8 and S6; the limit sentence of rewrite/spec/rules/spike-bounds.md names these forms as the second fixer round measured them (finding WR-spike-walled-12). A later round may judge a shell glob or a Glob from above by what it can reach.",
+  "packages": [
+   "H8",
+   "S6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-spike-walled-4",
+  "origin": "widening spike-walled, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py::ensure_excludes",
+  "problem": "SW-6 (S1): probe P10-8 answered yes - a Grep from the project root prints lines of a file in a kept platform worktree under .claude/worktrees/ -, so a search from above a walled worktree could read it while the exclude line is missing. The file is outside the unit's lines of paths.txt.",
+  "proposed_resolution": "Built as a named hunk of this unit (the only product edit outside the unit's lines): mount.ensure_excludes writes .claude/worktrees/ beside .factory/ and .worktrees/. Held by next/tests/unit/test_mount.py::test_ensure_excludes_starts_where_there_is_no_exclude (the three lines, this round by the fixer, finding WR-spike-walled-3) and, on the bound's side, by next/tests/hooks/test_spike_walled_worktree.py::test_ancestor_passes, which now measures the block while the line is missing, the pass with it, and the Grep glob case (finding WR-spike-walled-2).",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-spike-walled-5",
+  "origin": "widening spike-walled, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/test_registers_spikes_support.py (the promised_registry stand-in) and its six importers under next/tests/unit and next/tests/hooks",
+  "problem": "The plan's section 2 asks for the support file without its promised_registry stand-in, the catalogue-era substitute for a row the shipped registry now carries (verdict includes the empty word; the real _check_identity derives both places). The stand-in remained in the six older test files, which therefore still mask the real identity check for spike-ledger-entry; the unit's own six files exercise the real one. Removing the stand-in touches six test files outside the unit's lines.",
+  "proposed_resolution": "Close-out removes promised_registry from test_registers_spikes_support.py and the usefixtures/import lines of the five registers-spikes files and the spike-bounds seam file, so every one of them tests the real _check_identity; no assertion changes.",
+  "packages": [
+   "close-out"
+  ],
+  "on_slice_path": false
+ }
+]

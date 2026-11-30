@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-spike-walled-r4-C1-1",
+    "origin": "widen-spike-walled-r4, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/rules/read-walls.md",
+    "problem": "The spec check fails in the unit's tree. `cd <worktree> && python3 -B rewrite/tools/spec_lint.py` exits 1 with `rules/read-walls.md: 16 KB is over the 16 KB limit; split it` (1 problem). The limit is MAX_BYTES = 16 * 1024 = 16384 (rewrite/tools/spec_lint.py line 24; spec README rule 4). The file is 16709 bytes. It was 16368 at the base cfc488da and 14999 in the unit before the replay (fd6c3a235). The replay merged the unit's five-line paragraph ('A path in the kept worktree of a walled spike is in `holdout` for a caller whose row denies it ...', 341 bytes) onto the base's longer file without a marker. This round's fix did not cause it: the file is byte-identical at refs/widen/spike-walled/conflict and at the fixer's mark 5424e61b, and the fixer did not touch it. spec_lint is one of the commands of ORCHESTRATION.md section 3, so the replayed commit cannot pass the landing check as it stands. It is not the L-SIZE failure the round's notes excuse.",
+    "proposed_resolution": "Split rewrite/spec/rules/read-walls.md to under 16384 bytes and keep every sentence (spec README rule 4, 'Files are small'). For example: move its section '## The main session's ancestor searches' (about 1.4 KB) into a new topic file such as rewrite/spec/topics/ancestor-searches.md, registered once in rewrite/spec/registry.toml under [topic.ancestor-searches] with package H3, and leave a one-line [[topic:ancestor-searches]] link in its place. The unit's paragraph on the kept worktree stays where it is. If the new file is outside spike-walled's lines in wave-3/paths.txt, the orchestrating session adds that line, or makes the split on the stack where H3's file stands. Check: spec_lint prints 0 problem(s). Break: put the section back and the lint names the file again.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spike-walled-r4-C1-2",
+    "origin": "widen-spike-walled-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_walled_worktree.py (test_relative_readings_by_identity)",
+    "problem": "Row (a)'s text claims something the break does not show. Its docstring says the search 'is refused, where the old body (realpath, then relative_to) let it pass', and its comment says the old body 'answered None and the search passed'. Measured in a clone of 5424e61b with break (a), the unit's old realpath/relative_to body put back in `_state_relative`: the row's Grep and Glob are still refused at every spelling with read-walls/ancestor_search. The Grep is caught by the reading below E (`_resolved_parts(state, Path(physical))`) and by the by-name readings; the Glob never reads `_state_relative`. The row fails only at its direct call `rw._state_relative(root, cwd_text, worktree)`, with `AssertionError: ('the symlinked spelling', None)`. Two further Grep shapes, fired through `sup.fire` with the rows of read-walls and spike-bounds, are also refused both with and without the break. The first has E as a case-variant spelling of the project's parent, cwd as the upper-case root or a link to it, and glob `.c*/**`. The second has E as the root, cwd as a link to the upper-case root, and glob `.claude/**`. So the ruling's premise for (a), a search the old body let pass, holds at the function and nowhere at the hook in any shape tried. The row does measure its break, through the direct pin. Only its text overstates what it measures.",
+    "proposed_resolution": "In next/tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity, rewrite the docstring and the comment to say what is measured. The Grep and the Glob are refused under both bodies: the Grep by the reading below the search root and the by-name readings, the Glob by its reach. Break (a) is measured by the direct call of `_state_relative` with the kept worktree. The case-different spelling is skipped by name where the file system does not fold case. No code change. The row's break stays (a), and the row fails on it as now.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

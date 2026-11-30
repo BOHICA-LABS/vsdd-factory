@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-spike-walled-1",
+  "outcome": "fixed",
+  "what_was_done": "Both call sites pass the call's HOME to read_targets: a private _home(ctx) with the one reading read-walls' own _home gives (ctx.env.get('HOME')), used by _walled_named and _walled_unreadable, so a ~ word is taken at the call's HOME and G1 judges it. Two ~ rows joined walled_calls (cat ~/…, direct and, in the pinned-limit test, the cd'd twin), and test_unmeasured gained the ledger_unreadable Bash row whose path reaches the worktree only at its resolved form, through the symlink. Breaks verified: with _home returning '' the blocked_tools tilde row fails; the Physical-form row's break named by the confirmation (Path(target) put back) is unobservable on this tree, because hooks/paths.py::linked_worktree_of realpaths its input before climbing — the raw typed word and the resolved form give the same linked worktree — probed and recorded here instead of forcing a false pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_home, _walled_named, _walled_unreadable); tests next/tests/hooks/test_spike_walled_worktree.py::test_blocked_tools, ::test_tilde_cd_is_a_limit, ::test_unmeasured"
+ },
+ {
+  "id": "WR-spike-walled-2",
+  "outcome": "fixed",
+  "what_was_done": "The glob reading was rebuilt the way ripgrep 15.2.0 measures it, calibrated on a scratch fixture and held by a generated differential: a whitelist piece is judged against every directory the walk passes — the excluded .claude/worktrees included, its bare name and its path relative to each anchor — and a piece OPENS a walked directory when it folds to its name or matches its whole path with a trailing /** spending one component (.claude/** opens, .claude/worktrees/** does not); a search root at or below the excluded directory is walked directly, the line not closing an explicit root again. The reach needs no separate file-level term: pieces present and the excluded directory opened is refused; pieces absent and the directory on the walk is spared. The two over-blocks .claude/worktrees/** and **/kept*/** now pass (test_ancestor_passes flipped, comment corrected), the four reaching forms and .claude/** and * block, and test_glob_differential_against_rg weighs seventeen generated fields against real rg runs both on the printed and the refused side, with the single-opener fields listed as the rule's over-refusals. The spec sentence 'a Grep whose glob reaches the worktree is blocked with the line too' is replaced by the measured reading. Break: with the pieces dropped from _search_reaches, test_ancestor_passes fails.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_search_reaches, _glob_pieces, _ignored_readings, _directory_opens, _open_parts_match); tests next/tests/hooks/test_spike_walled_worktree.py::test_ancestor_passes, ::test_glob_differential_against_rg; spec rewrite/spec/rules/spike-bounds.md"
+ },
+ {
+  "id": "WR-spike-walled-6",
+  "outcome": "fixed",
+  "what_was_done": "test_ids_two_processes starts both children (first = child(...); second = child(...)) and only then settles each, so two processes contend for the flush lock at once; the per-child and per-retry markers stand. Ten runs in a row pass (ten of ten, 2-3 s each). Break verified: with spike_open's identifier taken before the lock plus a 1 s pause, the test fails with two equal identifiers.",
+  "where": "next/tests/unit/test_spike_walled_ledger.py::test_ids_two_processes"
+ },
+ {
+  "id": "WR-spike-walled-7",
+  "outcome": "fixed",
+  "what_was_done": "test_cost gained the missing case: a git worktree registered and a walled entry SP-001 recording it, beside a corrupt public entry SP-009.md. The bound answers walled_worktree, not ledger_unreadable, and parse_entry is called only with walled paths (every parsed relation carries _spikes). Break verified by inspection of the recording: with _scan_place(ledger_dir(project), _LEDGER) added to walled_worktrees the corrupt public entry raises StoreCorrupt inside the store and the block degrades to ledger_unreadable, failing both assertions.",
+  "where": "next/tests/hooks/test_spike_walled_worktree.py::test_cost"
+ },
+ {
+  "id": "WR-spike-walled-4",
+  "outcome": "fixed",
+  "what_was_done": "test_corrupt now calls _next_id directly with the walled place at mode 000 and takes the StoreCorrupt, and — with the public place at mode 000 beside a walled place on disk — takes the StoreCorrupt of walled_worktrees naming .factory/spikes, the fault the bound maps to ledger_unreadable (the mapping itself is held at the rule by test_unmeasured's StoreCorrupt path). Break verified: with _next_id's listings reverted to directory.glob the new block fails.",
+  "where": "next/tests/unit/test_spike_walled_ledger.py::test_corrupt"
+ },
+ {
+  "id": "WR-spike-walled-5",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/findings/outcomes/widen-spike-walled.json's P3REQ-09 keeps its left-for-builder status with the plan's section 6 text, and its prose now dates part 3's completion correctly: built and complete as of this, the second fixer round, naming WR-spike-walled-1, WR-spike-walled-2 and WR-spike-walled-12 as the items that were open when the first fixer's text claimed it complete. Part 5 remains for B5 (prelude), with the step label.",
+  "where": "rewrite/findings/outcomes/widen-spike-walled.json (P3REQ-09)"
+ },
+ {
+  "id": "WR-spike-walled-9",
+  "outcome": "fixed",
+  "what_was_done": "test_readers_tie gained the second direction: every vsdd-factory row of CALLER_ROWS whose read_deny holds holdout is asserted (False, False), and joined with a reader it answers (True, False) — with holdout_readers returning (True, True) for every type the test now fails. The walled place is no longer typed: a new support module next/tests/unit/test_spike_walled_support.py reads the place from artifacts.registry().kinds['spike-ledger-entry'].alternate_rels through one helper, walled_rel(), and the six unit test files take WAL_REL, WALL_DIR and the corpus path from it; test_walled_dir_is_the_registry_cell ties spikes.WALLED_DIR to the helper's reading without the literal. (spikes.WALLED_DIR itself stays the product constant, tied, per the finding's second alternative.)",
+  "where": "next/tests/unit/test_spike_walled_support.py (new); next/tests/unit/test_spike_walled_open.py::test_readers_tie; next/tests/unit/test_spike_walled_policy.py::test_walled_dir_is_the_registry_cell; the WALLED_REL imports of test_spike_walled_{open,policy,ledger,corpus,seam,worktree}.py"
+ },
+ {
+  "id": "WR-spike-walled-11",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/findings/sources/extra-widen-spike-walled.json's WB-spike-walled-1 (SW-2) now carries RES's text read as the plan's section 6 reads it: the index cache HOLDS the frontmatter of files in the class holdout — measured, and the test the record cites (test_frontmatter) pins that built behaviour — marked open for S1, with the resolution: leave a file in the class holdout out of the index cache, or record where the cache is specified why a holdout file's frontmatter may stay there. The record no longer resolves the defect 'accepted as built'.",
+  "where": "rewrite/findings/sources/extra-widen-spike-walled.json (WB-spike-walled-1)"
+ },
+ {
+  "id": "WR-spike-walled-12",
+  "outcome": "fixed",
+  "what_was_done": "Two of the open forms are closed and the limit sentence is corrected to the measured list. Closed: a recursive Bash reader is judged by its root through reads.recursive_roots, the read-walls D13 selector — a reader rooted at or below .claude/worktrees and above a walled root (find .claude/worktrees -name secret.md) is blocked, and a search from above is blocked while the line is missing; a Grep root at or below .claude/worktrees and above a walled root is walked directly and blocked. The corrected open list in rewrite/spec/rules/spike-bounds.md names the passing forms as measured: the variable spelling, the recursive shell search that reads no gitignore from above while the line stands, the Glob from above, and the ~-spelled cd, with the shell glob and the Grep {path: <root>/.claude/worktrees} moved out of the list as closed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_walled_named's recursive-roots judgment, _search_reaches); spec rewrite/spec/rules/spike-bounds.md; test next/tests/hooks/test_spike_walled_worktree.py::test_tilde_cd_is_a_limit"
+ },
+ {
+  "id": "WR-spike-walled-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The CI row of rewrite/spec/topics/state-directory.md says 'adds two lines' again — the two lines of K-4's CI recipe that mounts the state branch and runs vsdd validate (history/design-v1/state.md) — while the exclude row keeps 'Three lines'. Named hunk: the file is outside this unit's lines of paths.txt; the regression was introduced by this unit's own fix-1 hunk there (finding WR-spike-walled-3).",
+  "where": "rewrite/spec/topics/state-directory.md (the CI row)"
+ },
+ {
+  "id": "WR-spike-walled-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A hit of the search-root reading carries its own reason and fix: _walled_named returns the cause with the path — 'from <root>' with the missing exclude line, 'from <root>, its glob <piece>' for an opening piece — and _walled_worktree composes 'the search <cause> reaches the worktree of walled spike <id>; <row> is denied holdout.' with the fix 'Search a narrower path, one that stops short of the worktree, or run vsdd init to write .claude/worktrees/ into .git/info/exclude; otherwise, work from the finding you were given, or return blocked and say what you need.' test_path_table asserts both shapes: the glob-piece hit names its piece, the missing-line hit its reach, and both fixes name the narrower path and vsdd init. The faults paragraph of rewrite/spec/rules/spike-bounds.md carries the wording.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_walled_named, _search_reason, _SEARCH_FIX, _walled_worktree); test next/tests/hooks/test_spike_walled_worktree.py::test_path_table; spec rewrite/spec/rules/spike-bounds.md (Faults)"
+ },
+ {
+  "id": "WR-spike-walled-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three read-walls names the glob reading shares are public: read_walls.py gained BRACE_CAP, expand_braces, gitignore_match, parts_match and wildmatch as public names beside its private ones (one home, the reading's own rule), a named hunk in the wave-1 file, and spike_bounds imports them — its _glob_reaches imports of _BRACE_CAP, _expand_braces and _gitignore_match are gone, and the directory-opening judgment is the walled bound's own reading, built on the public parts_match/wildmatch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (the public names, module tail); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_search_reaches, _directory_opens, _open_parts_match)"
+ }
+]

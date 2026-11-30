@@ -1,13 +1,16 @@
 """The spike ledger (commands/spike-{open,record,close}.md; artifact
-spike-ledger-entry.md; plan widen/wave-1/registers-spikes.md).
+spike-ledger-entry.md; plans widen/wave-1/registers-spikes.md and
+widen/wave-3/spike-walled.md).
 
-One ledger per project, ``.factory/spikes/SP-<NNN>.md``, outside every spike
-worktree: a ledger that lived in a throwaway worktree could not stop a
-question being asked twice. The three operations — :func:`spike_open`,
-:func:`spike_record`, :func:`spike_close` — read, decide and write inside one
-``flush.lock`` hold each (:sect:`5.2` of the plan); git and the two named-spike
-files run outside it. Each command makes one write, so a kill leaves the next
-call a state the transition table takes from the row above.
+One ledger per project in two places, ``.factory/spikes/SP-<NNN>.md`` and,
+for a walled spike, ``.factory/holdout/evaluations/_spikes/SP-<NNN>.md``,
+outside every spike worktree: a ledger that lived in a throwaway worktree
+could not stop a question being asked twice. The three operations —
+:func:`spike_open`, :func:`spike_record`, :func:`spike_close` — read, decide
+and write inside one ``flush.lock`` hold each (:sect:`5.2` of the plan); git
+and the two named-spike files run outside it. Each command makes one write,
+so a kill leaves the next call a state the transition table takes from the
+row above.
 
 On the hook path: the top-level imports are the standard library, ``.store``
 and ``..frontmatter`` only; configuration, policy, git and the schema registry
@@ -54,6 +57,12 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$")
 REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$")
 
 _LEDGER = ".factory/spikes"
+
+#: The second place of the ledger (decision D1 of widen/wave-3/spike-walled):
+#: a walled spike's entry, inside the holdout wall — a name no cycle can
+#: have, so no evaluation directory of ``holdout/evaluations`` collides with
+#: it. One identifier sequence spans both places.
+WALLED_DIR = ".factory/holdout/evaluations/_spikes"
 _KIND = "spike-ledger-entry"
 _MAX_FRONTMATTER_LINE = 200
 _QUESTION_CUT = 160
@@ -152,26 +161,38 @@ def ledger_dir(project) -> Path:
     return root_of(project) / _LEDGER
 
 
-def _entry_rel(ledger_id: str) -> str:
+def _walled_dir(project) -> Path:
+    return root_of(project) / WALLED_DIR
+
+
+def _entry_rel(ledger_id: str, walled: bool = False) -> str:
     """The project-relative path of one entry — what the reply carries and
-    what ``check_text`` judges (an absolute path matches no kind)."""
-    return f"{_LEDGER}/{ledger_id}.md"
+    what ``check_text`` judges (an absolute path matches no kind). The place
+    holding the entry decides: the ledger's own, or, for a walled entry, the
+    second place inside the holdout wall."""
+    return f"{WALLED_DIR if walled else _LEDGER}/{ledger_id}.md"
 
 
-def spikes_list(project, *, open_only: bool = False, named_only: bool = False) -> list[dict]:
-    """Every ledger entry by identifier; ``[]`` when there is no ledger yet.
-
-    A file that does not parse, or that carries no ``id``, raises
-    :class:`StoreCorrupt` naming the path — nothing is silently dropped. Files
-    whose stem is no ledger identifier are not ledger entries and are skipped.
-    """
-    directory = ledger_dir(project)
+def _scan_place(directory: Path, rel_dir: str) -> list[tuple[str, dict]]:
+    """Every ledger file of one place, unordered; a file that does not parse
+    or carries no ``id`` raises :class:`StoreCorrupt` naming the path. A place
+    that exists but is no directory is the ledger's reading failing, never an
+    empty ledger, and so is a listing that cannot be read — a place at mode
+    000, say, which ``glob`` would answer with nothing (finding
+    WR-spike-walled-4)."""
+    if directory.exists() and not directory.is_dir():
+        raise StoreCorrupt("corrupt", f"{directory}: is not a directory")
     if not directory.is_dir():
         return []
+    try:
+        names = sorted(entry.name for entry in os.scandir(directory))
+    except OSError as exc:
+        raise StoreCorrupt("corrupt", f"{directory}: cannot be listed: {exc}") from exc
     found: list[tuple[str, dict]] = []
-    for path in sorted(directory.glob("*.md")):
-        if not ID_RE.fullmatch(path.stem):
+    for name in names:
+        if not name.endswith(".md") or not ID_RE.fullmatch(name[:-3]):
             continue
+        path = directory / name
         try:
             # newline='' keeps the file's carriage returns exact, so a text
             # section's round trip is the file's, not read_text's translation
@@ -180,14 +201,147 @@ def spikes_list(project, *, open_only: bool = False, named_only: bool = False) -
                 text = handle.read()
         except OSError as exc:
             raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
-        entry = parse_entry(text, _entry_rel(path.stem))
-        if open_only and entry["verdict"]:
+        found.append((name[:-3], parse_entry(text, f"{rel_dir}/{name[:-3]}.md")))
+    return found
+
+
+def _entries(project) -> list[dict]:
+    """The full entries of both places by identifier — the one reader the
+    commands share; the public readers seal what it returns. One identifier
+    in both places is the ledger's reading failing."""
+    found = _scan_place(ledger_dir(project), _LEDGER)
+    found += _scan_place(_walled_dir(project), WALLED_DIR)
+    seen: dict[str, dict] = {}
+    for identifier, entry in found:
+        if identifier in seen:
+            raise StoreCorrupt(
+                "corrupt",
+                f"{seen[identifier]['path']}: the identifier is in the ledger "
+                f"twice, also at {entry['path']}",
+            )
+        seen[identifier] = entry
+    ordered = sorted(seen.items(), key=lambda pair: (_id_number(pair[0]), pair[0]))
+    return [entry for _, entry in ordered]
+
+
+def entry_walled(entry: dict) -> bool:
+    """Whether the entry sits at the walled place: its ``path`` lies directly
+    in :data:`WALLED_DIR` (decision D1)."""
+    path = str(entry.get("path", ""))
+    return Path(path).parent.as_posix() == WALLED_DIR
+
+
+def sealed(entry: dict) -> dict:
+    """The outside view of a walled entry (decision D3): a copy with the same
+    24 keys whose seven text fields are blanked — question, answer, method,
+    follow-up, evidence, artifacts, confidence. Everything else a reader
+    outside the spike commands may know: the id, the name, the worktree and
+    the fields of section 3's changed promises."""
+    copy = dict(entry)
+    for key in ("question", "answer", "method", "follow_up"):
+        copy[key] = ""
+    copy["evidence"] = []
+    copy["artifacts"] = []
+    copy["confidence"] = 0
+    return copy
+
+
+def holdout_readers(config, asker_type: str) -> tuple[bool, bool]:
+    """``(any, every)``: whether any, and whether every, type of the
+    ``+``-joined string may read ``holdout`` (decision D2 with D5's every). An
+    empty segment is ``main``; a type reads by :func:`_asker_deny` of its row;
+    a row with no ``read_deny`` list — a named table of ``walls.toml`` that is
+    no caller's row — reads nothing. ``PolicyInvalid`` of the tables passes."""
+    from ..hooks.policy import tables
+
+    reads: list[bool] = []
+    for segment in str(asker_type or "").split("+"):
+        one = segment or "main"
+        if tables().row(one).get("read_deny") is None:
+            reads.append(False)
             continue
-        if named_only and not entry["name"]:
+        reads.append("holdout" not in _asker_deny(config, one))
+    any_reads = any(reads)
+    return any_reads, (all(reads) if reads else False)
+
+
+def walled_worktrees(project) -> tuple[tuple[Path, str, frozenset[str]], ...]:
+    """The worktree roots the walled entries record (decision D7): for each
+    walled entry with a ``worktree``, by identifier, the resolved path, the
+    identifier and the entry's agent ids — its ``agent`` and every ``sessions``
+    agent. A story or integration worktree is never walled and is left out.
+
+    The cost of decision D9 keeps its order: with no walled place this reads
+    one directory listing and parses nothing — no public entry is read on the
+    bound's every call, and a corrupt public entry is no fault of the walled
+    ledger — and the public place lends its names to the duplicate-id check,
+    its entries' bodies unread."""
+    from ..project import containing_worktree
+
+    root = root_of(project)
+    walled_dir = _walled_dir(project)
+    if not walled_dir.is_dir():
+        if walled_dir.exists():
+            raise StoreCorrupt("corrupt", f"{walled_dir}: is not a directory")
+        return ()
+    found = _scan_place(walled_dir, WALLED_DIR)
+    public = _public_names(project)
+    roots: list[tuple[Path, str, frozenset[str]]] = []
+    for identifier, entry in found:
+        if identifier in public:
+            raise StoreCorrupt(
+                "corrupt",
+                f"{entry['path']}: the identifier is in the ledger twice, "
+                f"also at {_LEDGER}/{identifier}.md",
+            )
+        stored = entry["worktree"]
+        if not isinstance(stored, str) or not stored:
             continue
-        found.append((entry["id"], entry))
-    found.sort(key=lambda pair: (_id_number(pair[0]), pair[0]))
-    return [entry for _, entry in found]
+        resolved = Path(os.path.realpath(str(_absolute(project, stored))))
+        worktree = containing_worktree(resolved, root)
+        if worktree is not None and worktree.kind in ("story", "integration"):
+            continue
+        agents = {
+            line.get("agent", "")
+            for line in [entry, *entry["sessions"]]
+            if isinstance(line, dict) and line.get("agent", "")
+        }
+        roots.append((resolved, identifier, frozenset(agents)))
+    return tuple(roots)
+
+
+def _public_names(project) -> set[str]:
+    """The ledger identifiers of the public place, names only (decision D9's
+    cost): the duplicate-id check of :func:`walled_worktrees` reads no public
+    entry's body."""
+    directory = ledger_dir(project)
+    if not directory.is_dir():
+        return set()
+    try:
+        names = [entry.name for entry in os.scandir(directory)]
+    except OSError as exc:
+        raise StoreCorrupt("corrupt", f"{directory}: cannot be listed: {exc}") from exc
+    return {
+        name[:-3]
+        for name in names
+        if name.endswith(".md") and ID_RE.fullmatch(name[:-3])
+    }
+
+
+def spikes_list(project, *, open_only: bool = False, named_only: bool = False) -> list[dict]:
+    """Every ledger entry by identifier, both places (decision D1); a walled
+    entry sealed (decision D3). ``[]`` when there is no ledger yet.
+
+    A file that does not parse, or that carries no ``id``, raises
+    :class:`StoreCorrupt` naming the path — nothing is silently dropped. Files
+    whose stem is no ledger identifier are not ledger entries and are skipped.
+    """
+    entries = [sealed(entry) if entry_walled(entry) else entry for entry in _entries(project)]
+    if open_only:
+        entries = [entry for entry in entries if not entry["verdict"]]
+    if named_only:
+        entries = [entry for entry in entries if entry["name"]]
+    return entries
 
 
 def _id_number(identifier: str) -> int:
@@ -239,9 +393,17 @@ def _absolute(project, stored: str) -> Path:
 
 
 def finding_of(entry: dict) -> dict:
-    """The ``spike-finding`` of a recorded entry; else ``not_recorded``."""
+    """The ``spike-finding`` of a recorded entry; else ``not_recorded``. A
+    sealed walled entry carries no finding outside the spike commands:
+    ``walled``."""
     if not entry.get("verdict"):
         raise SpikeRefused("not_recorded", f"spike {entry.get('id', '')} has no finding yet")
+    if entry_walled(entry) and not entry.get("question"):
+        raise SpikeRefused(
+            "walled",
+            f"spike {entry.get('id', '')} is walled; its finding is returned "
+            "only through vsdd spike open",
+        )
     finding = {
         "ledger_id": entry["id"],
         "question": entry["question"],
@@ -394,11 +556,17 @@ def render_entry(entry: dict) -> str:
     """Decision D1: the frontmatter's sixteen keys — strings double-quoted,
     control characters as spaces, ``read_deny`` a flow list, ``question`` and
     ``method`` cut to one line, the whole text in the body — then the body's
-    sections, empty ones left out."""
+    sections, empty ones left out. A walled entry's frontmatter has no
+    ``question`` and no ``method`` line (decision D4): the body carries the
+    text, and the index cache copies the frontmatter where any caller may
+    read it."""
+    walled = entry_walled(entry)
     lines = ["---"]
     for key in _ORDER:
         value = entry.get(key, "")
         if key in ("question", "method"):
+            if walled:
+                continue
             value = _front_value(key, entry.get(key, ""))
             if value:
                 lines.append(f"{key}: {_quote(value)}")
@@ -554,6 +722,12 @@ def _parse_body(body: str, entry: dict, path) -> None:
 # -------------------------------------------------------------- openings ----
 
 def _success(state: str, entry: dict | None, ledger_id: str, finding: dict | None) -> dict:
+    if entry is not None and entry_walled(entry):
+        # A walled entry leaves as its sealed outside view, and no finding is
+        # carried in the reply (decision D3); the cached return, whose reply
+        # is built at its call site, is the one finding a walled answer gives.
+        entry = sealed(entry)
+        finding = None
     return {
         "state": state,
         "ledger_id": ledger_id,
@@ -779,20 +953,41 @@ def _check_text(entry: dict, config) -> None:
 
 
 def _write_entry(root: Path, entry: dict, config) -> dict:
+    if entry_walled(entry) and not entry.get("question"):
+        # A sealed entry written back would erase the question and the answer
+        # of a walled spike (decision D3): refused, the file's bytes unchanged.
+        raise StoreCorrupt(
+            "corrupt", f"{entry.get('path', '')}: a sealed walled entry is never written"
+        )
     _check_text(entry, config)
     path = root / entry["path"]
-    write_via_tmp(path, render_entry(entry).encode("utf-8"))
+    try:
+        write_via_tmp(path, render_entry(entry).encode("utf-8"))
+    except OSError as exc:
+        # a place that cannot be written — a directory at mode 555, say — is
+        # the ledger's reading failing, named, not an internal error
+        # (finding WR-spike-walled-4)
+        raise StoreCorrupt("corrupt", f"{path}: cannot be written: {exc}") from exc
     return entry
 
 
 def _next_id(project) -> str:
-    """Decision D3: the highest identifier on disk plus one, under the lock;
-    a gap is not filled."""
+    """Decision D3: the highest identifier in either place plus one, under
+    the lock; a gap is not filled. A place that cannot be listed is the
+    ledger's reading failing — the sequence cannot be known from it, and no
+    identifier is silently reused (finding WR-spike-walled-4)."""
     highest = 0
-    directory = ledger_dir(project)
-    if directory.is_dir():
-        for path in directory.glob("*.md"):
-            match = ID_RE.fullmatch(path.stem)
+    for directory in (ledger_dir(project), _walled_dir(project)):
+        if not directory.is_dir():
+            continue
+        try:
+            names = [entry.name for entry in os.scandir(directory)]
+        except OSError as exc:
+            raise StoreCorrupt("corrupt", f"{directory}: cannot be listed: {exc}") from exc
+        for name in names:
+            if not name.endswith(".md"):
+                continue
+            match = ID_RE.fullmatch(name[:-3])
             if match:
                 highest = max(highest, int(match.group(1)))
     return f"SP-{highest + 1:03d}"
@@ -820,15 +1015,21 @@ def _top_ancestor(project, run_id: str) -> str:
     return current
 
 
-def _cached_finding(project, question: str, asker: str, asker_deny: list[str]) -> dict | None:
+def _cached_finding(
+    project, question: str, asker: str, asker_deny: list[str], every_reads: bool = False
+) -> dict | None:
     """Decision D6: the newest entry of the same hash and unit whose verdict
-    is one worth returning and whose walls cover this asker's."""
+    is one worth returning and whose walls cover this asker's. A walled
+    entry's finding is returned only when every type of the asker may read
+    ``holdout`` (decision D5 of widen/wave-3/spike-walled)."""
     hash_of = question_hash(question)
     unit = unit_of(asker)
-    for entry in reversed(spikes_list(project)):
+    for entry in reversed(_entries(project)):
         if entry["verdict"] not in ANSWERED_VERDICTS:
             continue
         if entry["question_hash"] != hash_of or unit_of(entry["asker"]) != unit:
+            continue
+        if entry_walled(entry) and not every_reads:
             continue
         if covers(entry["read_deny"], asker_deny):
             finding = finding_of(entry)
@@ -1015,7 +1216,9 @@ def spike_open(
         if not question:
             raise SpikeRefused("no_asker", "the spike request carries no question")
         asker = "dispatch"
-        established = "+".join(_admission_types(project, marker))
+        # Decision D8: a dispatch by the main session has the asker type
+        # ``main``, the row's name — the store records it as the empty word.
+        established = "+".join(one or "main" for one in _admission_types(project, marker))
         entrance = "dispatch"
     elif step:
         question, asker, established = _step_asker(project, run_id, step)
@@ -1029,11 +1232,9 @@ def spike_open(
             f"the record says the asker is {established!r}, not {asker_type!r}",
         )
     asker_deny = _asker_deny(config, established)
-    if "holdout" not in asker_deny:
-        raise SpikeRefused(
-            "walled_not_built",
-            "the walled ledger for an asker that may read holdout is not built yet",
-        )
+    # Decision D2: a spike is walled when ANY type of its asker may read
+    # holdout — one reader's question may quote a scenario.
+    any_reads, every_reads = holdout_readers(config, established)
     commit = _resolve_ref(root, config, ref)
 
     # Every git-derived value is computed before the lock and passed in —
@@ -1050,7 +1251,7 @@ def spike_open(
             remedy = _worktree_remedy(root, branch, name, commit)
         # The attach's worktree and files are ensured before the lock, and a
         # refused ensure writes no session line.
-        preview = [e for e in spikes_list(project) if e["name"] == name]
+        preview = [e for e in _entries(project) if e["name"] == name]
         current = preview[-1] if preview else None
         if current is not None and not current["verdict"]:
             worktree_path = _named_worktree(
@@ -1061,7 +1262,7 @@ def spike_open(
         worktree_of_cwd = _worktree_of(root, marker.get("cwd", ""), root / ".factory")
 
     with locked(project, "flush.lock"):
-        entries = spikes_list(project)
+        entries = _entries(project)
         if name:
             existing = [e for e in entries if e["name"] == name]
             current = existing[-1] if existing else None
@@ -1082,7 +1283,9 @@ def spike_open(
             if outcome == "reopen":
                 return _success("opened", candidate, candidate["id"], None)
             if outcome == "cached_or_create":
-                cached = _cached_finding(project, question, asker, asker_deny)
+                cached = _cached_finding(
+                    project, question, asker, asker_deny, every_reads=every_reads
+                )
                 if cached is not None:
                     return {
                         "state": "cached",
@@ -1097,7 +1300,7 @@ def spike_open(
                       named_create=bool(name))
 
         identifier = _next_id(project)
-        entry = _blank_entry(f"{_LEDGER}/{identifier}.md")
+        entry = _blank_entry(_entry_rel(identifier, any_reads))
         entry["id"] = identifier
         entry.update(
             {
@@ -1122,7 +1325,7 @@ def spike_open(
                 ],
             }
         )
-        entry["path"] = f"{_LEDGER}/{entry['id']}.md"
+        entry["path"] = _entry_rel(entry["id"], any_reads)
         _write_entry(root, entry, config)
     if name:
         # The entry is on disk; now the branch's worktree and the two files.
@@ -1165,9 +1368,13 @@ def _attach(project, entry: dict, marker: dict, stamped: str, config) -> dict:
     never a search for an earlier finding and never a count against
     ``max_open`` (topics/named-spikes.md). The worktree and the two files were
     ensured before the lock; the same agent's line is replaced, so a retried
-    attach does not pile up lines, and the file keeps the last ten only."""
+    attach does not pile up lines, and the file keeps the last ten only.
+    Decision D10: ``agent`` is the runner that last opened the spike or
+    attached to it; an earlier one keeps its session line."""
     root = root_of(project)
     agent_id = marker.get("agent_id", "")
+    if agent_id:
+        entry["agent"] = agent_id
     entry["sessions"] = [
         *[s for s in entry["sessions"] if s.get("agent", "") != agent_id],
         {"at": stamped, "run": entry["run"], "agent": agent_id},
@@ -1206,16 +1413,26 @@ def _increment_schema() -> dict:
 def _read_entry(project, ledger_id: str) -> dict:
     if not ID_RE.fullmatch(ledger_id or ""):
         raise SpikeRefused("unknown_id", f"{ledger_id!r} is not a spike ledger id")
-    path = root_of(project) / _LEDGER / f"{ledger_id}.md"
-    try:
-        with open(path, encoding="utf-8", newline="") as handle:
-            text = handle.read()
-    except FileNotFoundError as exc:
-        raise SpikeRefused("unknown_id", f"no spike {ledger_id!r} in the ledger") from exc
-    except OSError as exc:
-        raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
-    parsed = parse_entry(text, _entry_rel(ledger_id))
-    return parsed
+    root = root_of(project)
+    found: list[tuple[str, str, Path]] = []
+    for directory, rel_dir in ((_LEDGER, _LEDGER), (WALLED_DIR, WALLED_DIR)):
+        path = root / directory / f"{ledger_id}.md"
+        try:
+            with open(path, encoding="utf-8", newline="") as handle:
+                found.append((handle.read(), rel_dir, path))
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
+    if not found:
+        raise SpikeRefused("unknown_id", f"no spike {ledger_id!r} in the ledger")
+    if len(found) > 1:
+        raise StoreCorrupt(
+            "corrupt",
+            f"{found[0][2]}: the identifier is in the ledger twice, also at {found[1][2]}",
+        )
+    text, rel_dir, _path = found[0]
+    return parse_entry(text, _entry_rel(ledger_id, rel_dir == WALLED_DIR))
 
 
 def _owns(entry: dict, marker: dict | None) -> bool:
@@ -1412,7 +1629,8 @@ def spike_close(
         raise SpikeRefused("no_caller", "no caller marker: the caller is not established")
     _validate_finding(finding or {}, increment=False)
     with locked(project, "flush.lock"):
-        entry = named_entry(project, name)
+        matches = [e for e in _entries(project) if e["name"] == name]
+        entry = matches[-1] if matches else None
         outcome = _TRANSITIONS[(_named_row(entry), "close")]
         if outcome == "no_open_named":
             raise SpikeRefused(

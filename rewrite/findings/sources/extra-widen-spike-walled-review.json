@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-spike-walled-1",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_walled_named (and ::_walled_unreadable)",
+    "problem": "Grammar G1 of the plan's 5.4 S1 (every form, by PA.forms_of at seg.where, of each path RD.read_targets gives for a segment) is computed but never consulted for Bash. _spellings always returns at least str(root), so the branch `if spellings:` returns from G2 alone (the raw-text search) before the loop over `under` is reached. Every G1 form that G2 does not spell passes the bound, so refusal row B1 of 1.4 fails for them, and rules/spike-bounds.md ('a path a Bash command names') says something the code does not do. Measured in a clone of the mark, an implementer, the walled worktree '.claude/worktrees/kept x é' recorded by a product-owner's walled entry, each exit 0 with no block: (1) cd .claude/worktrees && cat 'kept x é/secret.md'; (2) cat .claude/worktrees/kept\\ x\\ é/secret.md (spaces escaped with backslashes, the ordinary spelling of such a path); (3) cd .claude/worktrees/kept\\ x\\ é && cat secret.md; (4) cat ~/proj/.claude/worktrees/kept\\ x\\ é/secret.md; (5) cat '.claude//worktrees/kept x é/secret.md' and cat '.claude/worktrees/./kept x é/secret.md'; (6) cd .claude && cat 'worktrees/kept x é/secret.md'. The controls cat '<abs>/secret.md' and cat '.claude/worktrees/kept x é/secret.md' are blocked (G2). Break: replacing `under.extend(form.path for form in forms)` with `pass` fails no test of the six files (10 passed). (7) _walled_unreadable reads a Bash target as Path(target) with no forms_of and no segment.where, so a relative target after a cd is not judged on the ledger_unreadable path either.",
+    "proposed_resolution": "In _walled_named, for Bash, judge the `under` list first (every form of every read target at its segment's where, via _form_under) and then G2 on the raw text; return the first hit of either, so the two grammars are a union as 5.4 states. In _walled_unreadable take the same forms_of(target, ctx.project, where=segment.where). Add to w::blocked_tools, for an implementer and main: `cd .claude/worktrees && cat <name>/secret.md`, the backslash-escaped spelling, and `cat .claude//worktrees/<name>/secret.md`; break: drop G1 (the `under.extend` line) and see them pass.",
+    "packages": ["H8"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-spike-walled-2",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_walled_worktree; next/tests/hooks/test_spike_walled_worktree.py::test_ancestor_passes; rewrite/spec/rules/spike-bounds.md (Containment)",
+    "problem": "Launch note [1] (P10-8 answered yes) and the plan's open question 1 ask two things: SW-6 (built) and 'the bound blocks a search from above while the exclude line is missing'. The second is not built. (1) w::ancestor_passes asserts that an implementer's Grep {path: <root>} and a Grep with no path pass in a project whose .git/info/exclude holds no line at all (the test project's exclude is git's template comment only; measured), i.e. exactly the case the note says is blocked; it then calls ensure_excludes and asserts the line, which says nothing of the bound. mount.ensure_excludes runs only at vsdd init (cmd_init.py), so every project mounted before this release lacks the line and a Grep from its root prints lines of a walled worktree to an implementer or to main with the wall on. (2) Even with the line written, a Grep whose glob reaches the directory's name enters it (topics/hook-platform-facts.md, the row 'Grep skips a directory in .git/info/exclude', remeasured 2026-11-29): Grep {pattern: walled, glob: '.claude/worktrees/kept x é/*'} from the root passes the bound (measured). (3) The limit in spike-bounds.md tells a person to add .claude/worktrees/ to .git/info/exclude, which vsdd init now writes, and states neither the block while it is missing nor the glob case.",
+    "proposed_resolution": "In _walled_worktree, for Grep: when the lexical or physical search root is an ancestor of a walled root, block walled_worktree unless .git/info/exclude of the project root holds .claude/worktrees/ (read as bytes, one line, the way ensure_excludes writes it) for a root under .claude/worktrees/; and block a Grep whose glob can reach a walled root's name, reading the glob as read-walls already reads it for the state directory (the fix-walls-glob reading, RD). Rename w::ancestor_passes to two tests: blocked with the line missing, passing with it; one more for the glob. Correct the limit sentence of spike-bounds.md: vsdd init writes the line; while it is missing a search from above is blocked; a glob reaching the worktree's name is blocked. Break: drop the exclude check and see the missing-line case pass.",
+    "packages": ["H8"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-spike-walled-3",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py::ensure_excludes; next/tests/unit/test_mount.py; rewrite/spec/commands/init.md; rewrite/spec/topics/state-directory.md",
+    "problem": "The SW-6 hunk in mount.py (outside the unit's lines of paths.txt; reported as a named hunk mandated by launch note [1]) breaks a landed test the unit's pytest line does not hold: tests/unit/test_mount.py::test_ensure_excludes_starts_where_there_is_no_exclude pins `exclude.read_bytes() == b\".factory/\\n.worktrees/\\n\"` and fails ('assert b'.factory/\\n.../worktrees/\\n' == b'.factory/\\n.worktrees/\\n''; measured: `pytest tests/unit/test_mount.py tests/unit/test_init.py tests/unit/test_init_detect_checks.py` gives 1 failed, 66 passed). The full check of the commit that lands fails on it. Beside it, three statements of the exclude lines are now stale: the docstring of ensure_excludes ('Put .factory/ and .worktrees/'), commands/init.md ('It writes .factory/ and .worktrees/ into .git/info/exclude') and topics/state-directory.md ('Two lines in .git/info/exclude'; 'It writes .factory/ and .worktrees/ into .git/info/exclude'). No test of test_mount.py states the third line.",
+    "proposed_resolution": "A named hunk in tests/unit/test_mount.py: the start-from-nothing test expects b\".factory/\\n.worktrees/\\n.claude/worktrees/\\n\", the idempotent test asserts .claude/worktrees/ too; the docstring of ensure_excludes names the three lines; init.md and state-directory.md say three lines and name .claude/worktrees/ with its reason (a kept platform worktree, rule spike-bounds). The orchestrating session adds test_mount.py and the two spec files to the unit's lines or hands the hunks to S1. Break: drop b\".claude/worktrees\" from the tuple and see the test_mount test fail.",
+    "packages": ["S6", "S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-spike-walled-4",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_scan_place, ::_next_id, ::_write_entry; next/tests/unit/test_spike_walled_ledger.py::test_corrupt",
+    "problem": "Two rows of the plan's 5.1 are not built and not tested. (1) 'WAL unreadable -> readers raise StoreCorrupt naming the path; the bound: 3.2 row 3': _scan_place and _next_id list with Path.glob, which yields nothing for a directory without read permission (Python 3.14.7 of the venv, measured). With .factory/holdout/evaluations/_spikes at mode 000 and a walled entry SP-001 in it: walled_worktrees answers (), spikes_list answers [] (the walled entry vanishes silently), _next_id answers SP-001 although SP-001 exists, and an implementer's Read of the walled worktree's file passes the bound with exit 0. A check that passes when it cannot measure. (2) 'WAL cannot be written -> exit 2, named': plan section 2 says _write_entry turns a write's OSError into StoreCorrupt naming the path; it does not, and with the place at mode 555 a product-owner's step open exits 2 with 'internal error: PermissionError: [Errno 13] Permission denied: ...' (the dispatcher's crash mapping, not the command's named environment fault). l::corrupt covers a file that does not parse, one with no id, the place as a regular file and one id in both places, but neither of these rows.",
+    "proposed_resolution": "_scan_place and _next_id list each place with os.scandir (or os.listdir) and map its OSError to StoreCorrupt naming the directory; _write_entry wraps write_via_tmp's OSError in StoreCorrupt naming entry['path']. Extend l::corrupt with the place at mode 000 (each reader and spike open raise or exit 2 naming the directory; the bound answers ledger_unreadable for a path in the walled worktree) and at mode 555 (spike open exits 2 with the command's message, nothing written); skip both when the test runs as root. Break: put Path.glob back and see the 000 case pass silently.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-5",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-spike-walled.json (P3REQ-09)",
+    "problem": "P3REQ-09 is recorded `fixed`, though the plan's section 6 prescribes `left-for-builder` with the text 'Built here: 2, 3, 4 and the spec text of S6, H8 and C2; remainder for B5 (prelude): 5, with the step label', and ORDER.md section 5 says the finding is whole only when prelude has also landed. The ledger's resolution includes universal test 10's marker in a spike question (part 5), not built here; the entry's own text names that remainder. Part 3 (the kept worktree denied to callers denied holdout) is also incomplete in the tree: WR-spike-walled-1 and WR-spike-walled-2. An outcome `fixed` that is not, in a part.",
+    "proposed_resolution": "Record P3REQ-09 as left-for-builder with the plan's sentence, the remainder (part 5, universal test 10's marker with the step label) for B5 (prelude), and part 3's open items naming WR-spike-walled-1 and -2 until they are fixed. WSD-1 stays fixed (confirmed: its break fails w::attached).",
+    "packages": ["S6", "B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-6",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_spike_walled_ledger.py::test_ids_two_processes",
+    "problem": "The two-process test is a race by construction. Both children (and every busy retry) carry one VSDD_CALLER key from a single marker_for call, and state/callers.py::caller deletes a marker when it reads it ('The marker is deleted when it is read'). The second child, or any retry after a busy answer, therefore finds no marker and is refused no_caller ('the calling agent is not established; no caller marker with an agent id'), unless both children happen to read the file before the first unlinks it. Measured on the mark: 5 failures in 5 runs in one clone, 1 in 3 in another; it passed in the long pytest line by the race. A test that passes only on the builder's machine, and 5.2's claim (two processes, two ids) is not measured reliably.",
+    "proposed_resolution": "Give each child, and each retry, its own marker: call sup.marker_for(root, cwd=root, agent_id=...) inside child() and build the child's environment from it. Run the test ten times in a row to show it holds; break: take the id inside _next_id outside the lock (the plan's break) and see it fail.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-7",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::walled_worktrees; next/tests/hooks/test_spike_walled_worktree.py::test_cost",
+    "problem": "D9 of the plan orders the cost: the row, then walled_worktrees ('one failed listing when no spike is walled'), then the paths. walled_worktrees calls _entries, which opens and parses every public entry before it finds that the walled place does not exist; it runs on every PreToolUse of every caller whose row denies holdout (the implementer, main with the wall on, most rows). Measured on the mark with 200 public entries and no walled place: 129 ms per call (load average about 40). A corrupt public entry also makes the bound answer ledger_unreadable for paths in linked worktrees although no spike is walled. w::cost checks only that forms_of is not called, so it cannot fail on this.",
+    "proposed_resolution": "walled_worktrees returns () when the walled place is not a directory, before any read of the public place; it parses only the walled place's files, and keeps the one-id-in-both-places check by listing the public place's names (no parse). Extend w::cost: with 50 public entries and no walled place, parse_entry is never called (count it by monkeypatch); break: the current _entries call.",
+    "packages": ["S6", "H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-8",
+    "origin": "widening spike-walled, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_walled_named, ::_walled_worktree; next/tests/hooks/test_spike_walled_worktree.py",
+    "problem": "Two branches of the bound have no test that fails. (1) The physical search root of Grep and Glob (RD.search_root(...)[1], fix-walls-read-C1-5): replacing `for candidate in (lexical, physical)` by `(lexical,)` fails no test of the six files (9 passed in test_spike_walled_worktree.py). The plan's 5.4 S2 asks for exactly this test ('the spike runner's Glob {path: <tmp>/a/l/../holdout, pattern: *.md} with <tmp>/a/l -> <project>/.factory/stories, refused; break: [0] alone judged'); it is not written, here or elsewhere. (2) The own-roots exception of 3.2 (`if any(_form_under(named, one) for one in own): continue`): replacing it by `if False` fails no test (9 passed). A guard and an exception that no test reaches.",
+    "proposed_resolution": "Add to test_spike_walled_worktree.py: a Glob and a Grep whose path is '<tmp>/a/l/../<walled name>' with <tmp>/a/l a symlink to the walled root's parent, blocked walled_worktree (break: judge [0] alone); and a call by a caller whose carrier grants a root that holds the walled path (or remove the exception if no such caller can exist, and say so in 3.2).",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-9",
+    "origin": "widening spike-walled, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_spike_walled_open.py, next/tests/unit/test_spike_walled_policy.py, next/tests/hooks/test_spike_walled_worktree.py, next/tests/hooks/test_spike_walled_seam.py",
+    "problem": "Tests weaker than their rows of the plan's section 7. (1) o::reply_shape does not reach two paths of 3.1's reply table: 'the same agent's open entry again' (reopen) and 'the identical second record' (its 'identical second record' is a second close, which is refused 1). (2) w::path_table goes through run_hook only, not through the launcher, so exit 2 of 3.2 row 2 is not measured. (3) o::readers_tie compares two hard-coded sets (`pinned == roles`, `test_policy.CALLER_ROWS is not None`): it cannot fail when a fourth row reads holdout. (4) p::second_place does not tie spikes.WALLED_DIR to the cell's second alternative (plan 4, 'Ties'): every test types '.factory/holdout/evaluations/_spikes' instead of reading the registry (launch notes: a place is taken from policy/artifacts.toml, never typed). (5) w::blocked_tools' public twin shows only one Read passing, not each call. (6) s::dispatch_walled accepts validate exit 0 or 1 and checks the implementer's refs --include-walled block by exit code only, without naming read-walls.",
+    "proposed_resolution": "(1) Add the reopen and a repeated identical `spike record` of a recorded walled quick spike, each sealed with a null finding. (2) Run one row of w::path_table through the launcher and assert exit 2. (3) Compute readers over test_policy.CALLER_ROWS with holdout_readers and compare with the set test_holdout_is_readable_only_by_the_scenario_roles pins (import it, or read it from one shared constant). (4) Assert Path(spikes.WALLED_DIR) is the directory of the second alternative of artifacts.registry().kinds['spike-ledger-entry'], and derive the tests' constant from it. (5) Loop the same calls over the public twin. (6) Assert validate's code exactly and 'read-walls' in the second block's text.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-10",
+    "origin": "widening spike-walled, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_walled_corpus.py, next/tests/hooks/test_spike_walled_seam.py, next/tests/unit/test_spike_walled_open.py, next/tests/unit/test_spike_walled_policy.py; next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_read_entry; next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "problem": "Code hygiene. (1) The default ruff set (uv run --no-sync ruff check --no-cache) reports six findings in the unit's new files: F401 `json` and F401 `rs_sup` (corpus), F401 `subprocess` and E402 (seam), F401 `pytest` (open), F401 `re` (policy); none at the base for these new files. (2) _sample_id in test_spike_walled_policy.py ends in a dead line carried by `# noqa: F841`. (3) _read_entry annotates `found: list[tuple[str, str]]` and appends three-tuples. (4) spike_bounds.reads_search_root is a public helper whose docstring says it is shared by the two grammars, but _walled_named calls reads_mod.search_root directly: two spellings of one reading. (5) _walled_unreadable catches (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError) and passes the call: a programming error on the unreadable-ledger path becomes a silent pass, against 5.1's 'No broad except'.",
+    "proposed_resolution": "Remove the unused imports and move the seam's import to the top; drop _sample_id's dead tail; annotate list[tuple[str, str, Path]]; make _walled_named and _walled_unreadable both call one private _search_root(ctx) and drop the public name; narrow the except of _walled_unreadable to (OSError, ValueError), the errors forms_of and the path helpers document.",
+    "packages": ["S6", "H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-11",
+    "origin": "widening spike-walled, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-spike-walled.json (WB-spike-walled-1, -3, -4)",
+    "problem": "The builder's records do not carry RES's texts as the plan's section 6 asks ('Written by the builder, with the texts of RES'). (1) WB-spike-walled-1 (SW-2): RES says the index cache '.factory/local/index.json, class local, caches every artifact's frontmatter, a hidden scenario's title too; it leaves out that of a file in holdout'. The record drops the hidden scenario's title and resolves 'Accepted as built', which would close the S1 defect for holdout-scenario titles that class local exposes to every row that does not deny local. (2) WB-spike-walled-3 (SW-5) is meant to be 5.4's open list (forms outside the grammar); it holds the symlink matter and S3 instead. (3) WB-spike-walled-4 (SW-6) says it is held by w::ancestor_passes, a test that does not measure the block note [1] asks for (WR-spike-walled-2) and does not see the broken landed mount test (WR-spike-walled-3).",
+    "proposed_resolution": "Rewrite SW-2 with RES's text, for S1 (catalogue's index): catalogue.index leaves out the frontmatter of every file whose classes include holdout (scenarios and walled entries), test: an index built over a project with a hidden scenario and a walled entry holds neither path; mark it open, not accepted. Let SW-5 be the open list of WR-spike-walled-12. Correct SW-6's 'held by' after WR-spike-walled-2 and -3 are fixed.",
+    "packages": ["S6", "S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-12",
+    "origin": "widening spike-walled, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_walled_worktree (5.4 S1 and S2, forms outside the grammar)",
+    "problem": "Open list for H8: forms outside G1, G2 and S2 that reach a walled worktree, measured on the mark with an implementer and the walled worktree '.claude/worktrees/kept x é', each exit 0 with no block: (a) cat .claude/worktrees/*/secret.md (a shell glob); (b) D=.claude/worktrees; cat \"$D/kept x é/secret.md\" (a variable; stated in the limit); (c) Bash grep -r 'walled finding' . and grep -r 'walled finding' .claude from the root (a recursive search from above, which ignores .git/info/exclude); (d) Grep {path: <root>/.claude/worktrees} (a search root below the project root and above the worktree); (e) Glob {pattern: '.claude/worktrees/**/*.md', path: <root>} (lists the walled worktree's file names; Glob does not honour the exclude, platform-proven-6 item 75).",
+    "proposed_resolution": "The change of approach that would close the class: judge a search or a shell glob by what it can reach, not by its spelled root — a Grep, a Glob or a recursive Bash search (grep -r, rg, find) whose root is an ancestor of a walled root is blocked unless the walled root is excluded for that tool, and a shell glob in a segment is expanded at the segment's where before the forms are judged. Until then the limit sentence of rules/spike-bounds.md names (a) to (e).",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

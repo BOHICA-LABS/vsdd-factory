@@ -5,7 +5,9 @@ by ``Ctx.classes`` and ``Ctx.classes_of``; no second precedence list and no
 second glob matcher: the state-directory classes are matched with
 :func:`vsdd.globs.glob_regex` (S1's one translation), the product classes come
 from :func:`vsdd.project.path_class` (S1's one precedence resolver), and the
-computed classes are the four of ``classes.toml``'s closing comment.
+computed classes are the five of ``classes.toml``'s closing comment, the
+computed ``holdout`` of a walled spike's kept worktree read only for a caller
+whose row denies it ([[rule:spike-bounds]]).
 
 Class matching tests both forms of the path, as [[topic:rule-model]] 2.5
 says: the literal form, absolute and anchored under the project, and the
@@ -58,6 +60,8 @@ __all__ = [
     "physical_form",
     "own_roots",
     "linked_worktree_of",
+    "walled_at",
+    "walled_roots",
     "Form",
     "Grant",
     "REGIONS",
@@ -378,6 +382,8 @@ def _classify(abs_path: Path, project, where, plugin_root: str) -> list[str]:
                 names.append("project")
         if _in_own_worktree(abs_path, root, where) or _under_roots(abs_path, where, root, project):
             names.append("own-worktree")
+        if walled_at(abs_path, project, where) is not None:
+            names.append("holdout")
         if in_project:
             return names
     if plugin_root and _under(abs_path, Path(os.path.realpath(plugin_root))):
@@ -517,6 +523,59 @@ def own_roots(where, root, project=None) -> tuple[Path, ...]:
         if isinstance(item, Path) and item not in roots:
             roots.append(item)
     return tuple(roots)
+
+
+#: The homes a kept worktree stands in: the platform's and the named spikes'.
+_PLATFORM_HOME = (".claude", "worktrees")
+
+
+def walled_roots(project, where=None):
+    """The kept worktrees read as the class ``holdout`` for this caller:
+    (resolved root, ledger id) pairs of the project's carrier
+    ``walled_worktrees``; ``()`` for a project that carries none. When the
+    carrier is ``None`` — the walled place of the ledger cannot be read —
+    every directory of the platform's worktree home and every named spike's
+    worktree counts, with the id ``""``, but the caller's own roots."""
+    if project is None:
+        return ()
+    carried = getattr(project, "walled_worktrees", ())
+    if isinstance(carried, tuple):
+        return carried
+    if carried is not None:
+        return ()
+    from ..project import classify_worktree
+
+    root = Path(os.path.realpath(project.root))
+    own = list(own_roots(where, root, project))
+    seated = linked_worktree_of(where, root) if where else None
+    if seated is not None:
+        own.append(seated)  # the caller's own worktree, whatever its row
+    found = []
+    for home, wanted in ((root.joinpath(*_PLATFORM_HOME), None), (root / ".worktrees", "spike")):
+        try:
+            names = sorted(os.listdir(home))
+        except OSError:
+            continue
+        for name in names:
+            if wanted is not None:
+                kind = classify_worktree(name)
+                if kind is None or kind.kind != wanted:
+                    continue
+            path = Path(os.path.realpath(home / name))
+            if not path.is_dir() or any(_under(path, one) for one in own):
+                continue
+            found.append((path, ""))
+    return tuple(found)
+
+
+def walled_at(path, project, where=None):
+    """The ledger id of the walled spike whose kept worktree holds ``path``
+    (``""`` when the ledger cannot be read), or ``None``."""
+    path = Path(path)
+    for root, ident in walled_roots(project, where):
+        if _under(path, root):
+            return ident
+    return None
 
 
 def _glob_classes(resolved: Path, root: Path) -> list[str]:

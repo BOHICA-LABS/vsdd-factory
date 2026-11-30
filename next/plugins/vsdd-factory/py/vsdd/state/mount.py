@@ -125,7 +125,8 @@ def mounted(root) -> bool:
 
 
 def ensure_excludes(root) -> None:
-    """Put ``.factory/`` and ``.worktrees/`` into ``.git/info/exclude``.
+    """Put ``.factory/``, ``.worktrees/`` and ``.claude/worktrees/`` into
+    ``.git/info/exclude``.
 
     The file is read and written as bytes: an exclude file that is not UTF-8
     (a Latin-1 file name, say) keeps every byte the person wrote, and is
@@ -144,7 +145,7 @@ def ensure_excludes(root) -> None:
         current = b""  # no exclude file yet: start one
     lines = current.splitlines()
     wanted = []
-    for directory in (b".factory", b".worktrees"):
+    for directory in (b".factory", b".worktrees", b".claude/worktrees"):
         line = directory + b"/"
         if line not in lines:
             wanted.append(line)

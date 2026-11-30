@@ -36,7 +36,8 @@ The ledger entry: final finding recorded, entry closed ([[artifact:spike-ledger-
 
 ## Output and failure cases
 
-The closed entry in the reply shape of [[command:spike-open]], `state: closed`, the finding as stored.
+The closed entry in the reply shape of [[command:spike-open]], `state: closed`, the finding as stored. For a
+walled entry a command's reply carries the sealed entry and no finding, but on `cached`.
 Failure: no open named entry under that name (`no_open_named`; a recorded or closed one is the same
 refusal), a finding naming another entry (`id_mismatch`), or the finding file does not validate
 ([[schema:spike-finding]], `finding_invalid`).

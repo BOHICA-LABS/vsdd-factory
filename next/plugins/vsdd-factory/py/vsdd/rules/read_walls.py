@@ -226,11 +226,149 @@ def _class_block(ctx, row, cls: str, shown) -> Block:
     deny = _deny_list(ctx, row)
     if cls == "runs" and "reviews" not in deny:
         fix = _F_RUNS
+    spike = _walled_spike(ctx, row, shown) if cls == "holdout" else None
+    if spike is not None:
+        return _block(
+            "class_denied",
+            f"{shown} is in the kept worktree of {_walled_name(spike)}, read "
+            f"as the holdout class; the {row.name} caller may not read it.",
+            fix,
+        )
     return _block(
         "class_denied",
         f"{shown} is in the {cls} class, which the {row.name} caller may not read.",
         fix,
     )
+
+
+# --- the kept worktree of a walled spike, read as holdout ----------------------
+
+
+def _walled(ctx, row):
+    """The kept worktrees the one class reading gives ``holdout`` for this
+    call (:func:`paths.walled_roots`), when the joined row denies
+    ``holdout``; else ``()``."""
+    if ctx.project is None or "holdout" not in _deny_list(ctx, row):
+        return ()
+    return paths.walled_roots(ctx.project, ctx.cwd)
+
+
+def _walled_name(spike: str) -> str:
+    return f"walled spike {spike}" if spike else "a spike, while the spike ledger cannot be read"
+
+
+def _walled_prefix(walled_root: Path, root) -> str:
+    """The worktree's own path as a command writes it out: relative to the
+    project root, or absolute for a worktree outside it; lower case."""
+    if root is not None:
+        try:
+            return walled_root.relative_to(root).as_posix().lower()
+        except ValueError:
+            pass
+    return str(walled_root).lower()
+
+
+def _walled_spike(ctx, row, shown):
+    """The id of the walled spike a ``holdout`` refusal is about (``""``
+    while the ledger cannot be read), or ``None`` for the class's own files:
+    a judged path by its forms, a command's text by the worktree's own path
+    in it."""
+    walled = _walled(ctx, row)
+    if not walled:
+        return None
+    if os.path.isabs(str(shown)):
+        try:
+            forms = paths.forms_of(str(shown), ctx.project, where=ctx.cwd)
+        except (OSError, ValueError):
+            forms = ()
+        for form in forms:
+            ident = paths.walled_at(form.path, ctx.project, ctx.cwd)
+            if ident is not None:
+                return ident
+    text = str(shown).lower()
+    root = _project_root(ctx)
+    for walled_root, ident in walled:
+        if _walled_prefix(walled_root, root) in text:
+            return ident
+    return None
+
+
+def _walled_pairings(ctx, row):
+    """B2 for the kept worktrees: each one's own path, a mention of the
+    class ``holdout``."""
+    root = _project_root(ctx)
+    return [("holdout", _walled_prefix(walled_root, root), ()) for walled_root, _ident in _walled(ctx, row)]
+
+
+def _walled_homes(ctx, row, forms, stems, root: Path):
+    """The hidden directories a search from above must not open, beside the
+    state directory: each home — the parent directory of a kept worktree of
+    :func:`_walled` that lies below a form of E or a stem — once, with the
+    name a refusal gives it, the class table of its worktrees' own globs
+    (``None`` for a home outside the project root, which no line can hide)
+    and the form that is above it."""
+    homes: dict = {}
+    for walled_root, spike in _walled(ctx, row):
+        for form in forms + tuple(stems):
+            if _same_or_below(walled_root, form):
+                homes.setdefault(walled_root.parent, (form, spike, []))[2].append(walled_root)
+                break
+    found = []
+    for home, (shown, spike, kept) in homes.items():
+        try:
+            table = {"holdout": {"globs": [one.relative_to(root).as_posix() + "/**" for one in kept]}}
+        except ValueError:
+            table = None
+        found.append((home, f"the worktree home of {_walled_name(spike)}", table, shown))
+    return found
+
+
+def _from_above(ctx, row, forms, rest: str, tool: str, root: Path, hidden: Path, name: str, table, shown, spelled) -> Block | None:
+    """D5's allowances for a search from above one hidden directory — the
+    state directory, or the home of a walled spike's kept worktree: the one
+    sequence for both. ``table`` is the class table whose globs lie in the
+    hidden directory; ``None`` refuses every Glob, fail closed."""
+    for form in forms:
+        if _same_or_below(form, hidden):
+            return _ancestor_block(form, f"the search root is {name}")
+    relative = _hidden_rel(root, hidden)
+    if relative and relative.lower() in (rest or "").lower():
+        return _ancestor_block(forms[0], f"the pattern names {name}")
+    if tool == "Glob" and reads.denies_state(_joined_row(ctx, row), tables().classes):
+        # Item 75: a Glob from above the hidden directory lists its files even
+        # where the exclusion hides them from Grep — judged only when the
+        # unjoined rest of the pattern can reach a denied class below E
+        # (finding WR-walls-read-1). The verdict names the form whose reach
+        # fired, not forms[0] (finding fix-walls-read-C1-1).
+        reaching = None
+        for form in forms:
+            if table is None or _pattern_reaches(ctx, rest, form, root, row, table):
+                reaching = form
+                break
+        if reaching is not None:
+            return _ancestor_block(reaching, f"a glob from above {name} lists its files")
+    if tool == "Grep":
+        # A Grep glob is ripgrep's --glob, a whitelist applied before the
+        # ignore files and the hidden filter: a glob that matches the hidden
+        # directory's name brings the search into it whatever the exclude
+        # file holds, so the glob is judged before the D6 allowance
+        # (finding fix-walls-read-r2-C1-2; break: the Grep glob not judged).
+        firing = _grep_glob_form(forms, root, ctx.tool_input, ctx.cwd, hidden, spelled)
+        if firing is not None:
+            return _block(
+                "ancestor_search",
+                f"{firing} is above a denied class: a Grep glob overrides "
+                f"the exclusion that hides {name}.",
+                f"Narrow the path to a directory below {firing}, or name "
+                "the files, as in *.rs.",
+            )
+    if not _exclude_ok(root, hidden):
+        return _ancestor_block(
+            shown,
+            f"the project's .git/info/exclude does not hide {name}",
+            fix=f"Add the line {relative}/ to .git/info/exclude, or narrow the path." if relative else None,
+        )
+    return None
 
 
 def _under_state(path, root) -> bool:
@@ -399,47 +537,20 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
             above = form
             break
     if above is None:
-        return None
-    # E above a denied class with shipped globs: the four allowances (D5).
-    for form in forms:
-        if _under_state(form, root):
-            return _ancestor_block(form, "the search root is the state directory")
-    if ".factory" in (rest or "").lower():
-        return _ancestor_block(evaluate, "the pattern names the state directory")
-    if tool == "Glob" and reads.denies_state(_joined_row(ctx, row), classes):
-        # Item 75: a Glob from above the state folder lists its files even
-        # where the exclusion hides them from Grep — judged only when the
-        # unjoined rest of the pattern can reach a denied class below E
-        # (finding WR-walls-read-1). The verdict names the form whose reach
-        # fired, not forms[0] (finding fix-walls-read-C1-1).
-        reaching = None
-        for form in forms:
-            if _pattern_reaches(ctx, rest, form, root, row, classes):
-                reaching = form
-                break
-        if reaching is not None:
-            return _ancestor_block(reaching, "a glob from above the state directory lists its files")
-    if tool == "Grep":
-        # A Grep glob is ripgrep's --glob, a whitelist applied before the
-        # ignore files and the hidden filter: a glob that matches the state
-        # directory's name brings the search into it whatever the exclude
-        # file holds, so the glob is judged before the D6 allowance
-        # (finding fix-walls-read-r2-C1-2; break: the Grep glob not judged).
-        firing = _grep_glob_form(forms, root, ctx.tool_input, ctx.cwd)
-        if firing is not None:
-            return _block(
-                "ancestor_search",
-                f"{firing} is above a denied class: a Grep glob overrides "
-                "the exclusion that hides the state directory.",
-                f"Narrow the path to a directory below {firing}, or name "
-                "the files, as in *.rs.",
-            )
-    if not _exclude_ok(root):
-        return _ancestor_block(
-            above,
-            "the project's .git/info/exclude does not hide the state directory",
-            fix="Add the line .factory/ to .git/info/exclude, or narrow the path.",
-        )
+        # E above no denied state class: the homes of the walled worktrees
+        # are still judged, each one's own allowances beside the state's
+        hidden = []
+    else:
+        # E above a hidden directory — the state directory when a denied class
+        # with shipped globs lies below E, then each home of a walled spike's
+        # kept worktree: the four allowances (D5), one sequence for each.
+        hidden = [(root / ".factory", "the state directory", classes, above)]
+    hidden.extend(_walled_homes(ctx, row, forms, stems, root))
+    spelled: dict = {}
+    for directory, name, table, shown in hidden:
+        block = _from_above(ctx, row, forms, rest, tool, root, directory, name, table, shown, spelled)
+        if block is not None:
+            return block
     return None
 
 
@@ -468,7 +579,7 @@ def _braces_unreadable(code: str, fix: str) -> Block:
     )
 
 
-def _grep_glob_form(forms, root: Path, tool_input, cwd) -> Path | None:
+def _grep_glob_form(forms, root: Path, tool_input, cwd, hidden: Path | None = None, spelled: dict | None = None) -> Path | None:
     """The form of E named in the refusal when a Grep glob whitelists the
     state directory, or ``None`` (finding fix-walls-read-r2-C1-2): the glob
     field becomes ripgrep's ``--glob``, a whitelist applied before the
@@ -501,7 +612,7 @@ def _grep_glob_form(forms, root: Path, tool_input, cwd) -> Path | None:
     components, and ``*`` and ``?`` match a leading ``.`` too — is judged
     at each spelling; unreadable braces refuse, fail closed."""
     lexical, physical = str(forms[0]), str(forms[-1])
-    for relative in _state_readings(root, cwd, tool_input, lexical, physical):
+    for relative in _state_readings(root, cwd, tool_input, lexical, physical, hidden, spelled):
         if _glob_overrides(tool_input, relative):
             return forms[0]
     return None
@@ -606,6 +717,7 @@ def _on_disk_spelling(real: str) -> str | None:
 def _byname_readings(
     readings: list[tuple[str, ...]],
     typed, cwd: str, lexical: str, physical: str, below: tuple[str, ...],
+    spelled: dict | None = None,
 ) -> None:
     """The by-name spawn's readings, one rule over every spelling the tool
     may give rg for the search root (a code reading of the installed tool,
@@ -642,7 +754,13 @@ def _byname_readings(
             candidates.append(os.path.join(cwd, typed))
     candidates.extend([lexical, physical])
     real = os.path.realpath(cwd)
-    on_disk = _on_disk_spelling(real)
+    if spelled is None:
+        spelled = {}
+    if real not in spelled:
+        # read once a call: a search from above several hidden directories
+        # asks for the same spelling for each
+        spelled[real] = _on_disk_spelling(real)
+    on_disk = spelled[real]
     forced_whole = on_disk is None
     strips = [real, cwd]
     if on_disk is not None and on_disk != real:
@@ -664,7 +782,8 @@ def _byname_readings(
 
 
 def _state_readings(
-    root: Path, cwd, tool_input, lexical: str = "", physical: str = ""
+    root: Path, cwd, tool_input, lexical: str = "", physical: str = "",
+    hidden: Path | None = None, spelled: dict | None = None,
 ) -> list[tuple[str, ...]]:
     """The component tuples a ``--glob`` of the call can match the state
     directory at: one rule taken from ripgrep's own strip (finding
@@ -705,8 +824,9 @@ def _state_readings(
     ``/``, a ``.`` kept beside the drop (finding
     fix-walls-anchor-r2-C1-1). Each reading only
     adds refusals. Duplicates dropped, order stable."""
-    readings: list[tuple[str, ...]] = [(".factory",)]
-    relative = _state_relative(root, cwd)
+    state = hidden if hidden is not None else root / ".factory"
+    readings: list[tuple[str, ...]] = [(state.name,)]
+    relative = _state_relative(root, cwd, state)
     if relative is not None:
         readings.append(relative)
     typed = (
@@ -714,7 +834,7 @@ def _state_readings(
     )
     if isinstance(typed, str) and typed and not os.path.isabs(typed) and cwd:
         base = os.path.realpath(os.path.join(cwd, typed))
-        below_typed = _resolved_parts(root / ".factory", Path(base))
+        below_typed = _resolved_parts(state, Path(base))
         if below_typed:
             readings.append(
                 _components(typed)
@@ -725,7 +845,7 @@ def _state_readings(
     # fix-walls-glob-C1-1); E's lexical and physical forms resolve to the
     # same parts, one reading
     below = (
-        _resolved_parts(root / ".factory", Path(physical))
+        _resolved_parts(state, Path(physical))
         if physical
         else None
     )
@@ -759,7 +879,7 @@ def _state_readings(
                     readings.append(_components_kept(rest))
         else:
             _byname_readings(
-                readings, typed, cwd, lexical, physical, below
+                readings, typed, cwd, lexical, physical, below, spelled
             )
     unique: list[tuple[str, ...]] = []
     for reading in readings:
@@ -768,7 +888,7 @@ def _state_readings(
     return unique
 
 
-def _state_relative(root: Path, cwd: str) -> tuple[str, ...] | None:
+def _state_relative(root: Path, cwd: str, hidden: Path | None = None) -> tuple[str, ...] | None:
     """The state directory's path relative to the working directory the
     Grep tool runs in, kept as a stated over-approximation beside the
     strip rule of :func:`_state_readings` (finding fix-walls-read-r2-C1-2),
@@ -780,7 +900,7 @@ def _state_relative(root: Path, cwd: str) -> tuple[str, ...] | None:
     reads them)."""
     if not cwd:
         return None
-    return _resolved_parts(root / ".factory", Path(cwd))
+    return _resolved_parts(hidden if hidden is not None else root / ".factory", Path(cwd))
 
 
 def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
@@ -996,7 +1116,19 @@ def _ancestor_block(evaluate, why: str, fix: str | None = None) -> Block:
     )
 
 
-def _exclude_ok(root: Path) -> bool:
+def _hidden_rel(root: Path, hidden: Path | None) -> str:
+    """The hidden directory's path below the project root as an exclude line
+    spells it — ``.factory`` for the state directory — or ``""`` for one
+    outside the root, which no line of the project's exclude file hides."""
+    if hidden is None:
+        return ".factory"
+    try:
+        return hidden.relative_to(root).as_posix()
+    except ValueError:
+        return ""
+
+
+def _exclude_ok(root: Path, hidden: Path | None = None) -> bool:
     """D6: ``<project root>/.git/info/exclude`` hides ``.factory`` — one of
     the four lines. A file that cannot be read fails the measurement."""
     try:
@@ -1004,7 +1136,10 @@ def _exclude_ok(root: Path) -> bool:
     except OSError:
         return False
     lines = [line.strip() for line in text.splitlines()]
-    return any(line in (".factory/", ".factory", "/.factory/", "/.factory") for line in lines)
+    rel = _hidden_rel(root, hidden)
+    if not rel:
+        return False
+    return any(line in (rel + "/", rel, "/" + rel + "/", "/" + rel) for line in lines)
 
 
 def _above_any(evaluate: Path, root: Path, names, classes) -> bool:
@@ -1058,7 +1193,7 @@ def _bash(ctx, row) -> Block | None:
     if command is None:
         return None
     classes = tables().classes
-    mentions = _mention_pairings(ctx, row, classes)
+    mentions = _mention_pairings(ctx, row, classes) + _walled_pairings(ctx, row)
     # widen-agents-reviewers-r5-C1-1, the ruling of the sixth round: when any
     # segment of the command spells a stream name, every path any redirect of
     # the command opens is a read target, judged once for the whole command,

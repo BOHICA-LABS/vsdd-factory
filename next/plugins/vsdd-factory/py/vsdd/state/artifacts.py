@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import functools
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as _dc_replace
 from pathlib import Path
 
 from ..frontmatter import FrontmatterError, split as split_frontmatter
@@ -227,6 +227,26 @@ class Kind:
             else:
                 dirs.append(directory)
         return "/".join(dirs) + f"/{file_name}"
+
+    def alternate_rels(self, ident: str) -> tuple[str, ...]:
+        """The further paths the kind's glob cell derives for the same
+        identifier (plan widen/wave-3/spike-walled 3.3): for each alternative
+        after the first of a multi-alternative cell, ``expected_rel`` of the
+        row recompiled with that alternative alone, where it differs from the
+        first alternative's answer; ``()`` for a single-alternative cell and
+        when no alternative derives another path."""
+        expected = self.expected_rel(ident)
+        if expected is None:
+            return ()
+        found: list[str] = []
+        alternatives = _alternatives(self.raw_glob, self.name)
+        if len(alternatives) < 2:
+            return ()
+        for alternative in alternatives[1:]:
+            other = _dc_replace(self, raw_glob=alternative).expected_rel(ident)
+            if other is not None and other != expected and other not in found:
+                found.append(other)
+        return tuple(found)
 
     def id_of(self, rel: str) -> str | None:
         """The identifier of a path of this kind: the one reader of an id
@@ -850,6 +870,8 @@ def _check_identity(kind: Kind, rel: str, frontmatter: dict) -> list[Problem]:
                 f"{kind.id_re.pattern!r}"
             )
         problems.append(Problem(rel, "id_mismatch", detail, "error"))
+    elif Path(rel).as_posix() in kind.alternate_rels(ident):
+        pass  # a second place the kind's glob cell names for the same id
     elif expected != Path(rel).as_posix():
         problems.append(
             Problem(

@@ -74,7 +74,7 @@ route = "Holdout scenarios are written by the product owner: /vsdd-factory:autho
 [holdout-evaluations]
 globs = [".factory/holdout/evaluations/**"]
 write = "code"
-writer = "vsdd checkpoint, from the evaluator's step records; and the full form of walled findings (a finding from the scenario-reviewer, or one located under .factory/holdout/). No other tracked class, no decision packet and no closure record holds it; the only other copy is the step record in runs, which no caller can read"
+writer = "vsdd checkpoint, from the evaluator's step records; and the full form of walled findings (a finding from the scenario-reviewer, or one located under .factory/holdout/); vsdd spike open, record and close, for a walled spike. No other tracked class, no decision packet and no closure record holds it; the only other copy is the step record in runs, which no caller can read"
 
 [reviews]
 globs = [".factory/reviews/**"]
@@ -173,7 +173,8 @@ route = "Product source is written by the implementer."
 [_product]
 precedence = ["tests", "harness", "ci", "repo-config", "manifests", "docs", "source"]
 
-# Computed classes, not listed: own-worktree, project, tmp and outside.
+# Computed classes, not listed: own-worktree, project, tmp, outside and, for a caller denied it,
+# holdout - a path in the kept worktree of a walled spike read as the holdout class (spike-bounds).
 #
 # own-worktree is the git worktree that holds the caller's working directory and, for a spike
 # runner, also the worktree its open ledger entry records - the union of the two, not either-or

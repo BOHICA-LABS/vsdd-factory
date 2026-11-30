@@ -359,12 +359,12 @@ template = "research-report.md"
 lifecycle = "Living. A superseded report is deleted with vsdd retire, by the checkpoint when a step names it. A report of kind retrospective carries the cycle's proposals, each naming the line it would add to conventions.md or review-rules.md; this replaces the lessons register."
 
 [spike-ledger-entry]
-glob = ".factory/spikes/SP-<NNN>.md"
+glob = ".factory/spikes/SP-<NNN>.md, .factory/holdout/evaluations/_spikes/SP-<NNN>.md"
 id = '^SP-(\d{3,})$'
 mint = "SP-{n:03d}"
 writer = "vsdd spike open creates it; vsdd spike record completes it"
 max_bytes = 4000
-lifecycle = "Permanent. vsdd spike open searches it first, so a question already answered is not run again; an earlier finding is returned only to an asker whose own deny set is covered by the entry's read_deny, so a finding produced under looser walls never reaches a stricter asker. The body holds the answer and up to ten evidence lines."
+lifecycle = "Permanent. vsdd spike open searches it first, so a question already answered is not run again; an earlier finding is returned only to an asker whose own deny set is covered by the entry's read_deny, so a finding produced under looser walls never reaches a stricter asker. The body holds the answer and up to ten evidence lines. A walled spike's entry is kept at the second place, inside the holdout wall."
 
 [spike-ledger-entry.frontmatter]
 id = "str"

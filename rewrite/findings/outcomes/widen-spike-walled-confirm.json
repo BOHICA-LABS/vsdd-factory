@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-spike-walled-1",
+    "outcome": "not-fixed",
+    "what_was_done": "G1 now runs before G2, and five of the seven spellings the finding names are blocked (measured exit 10 at mark 735d6494). Two parts are still open. (1) A word starting with ~/ is never judged: _walled_named and _walled_unreadable both call reads_mod.read_targets(segment, \"\"), and reads._collect_text drops a ~ word when home is empty, so G1 never sees it. Measured exit 0 for an implementer (HOME is the project's parent): `cat ~/proj/.claude/worktrees/kept\\ x\\ é/secret.md`, which the finding names, and `cd ~/proj/.claude/worktrees && cat 'kept x é/secret.md'`. read_walls passes ctx.env.get('HOME') through _home(ctx). (2) No test holds the new forms_of reading in _walled_unreadable: with named.append(Path(target)) put back, the six test_spike_walled_* files still pass (35 passed). To do: pass the call's HOME to read_targets at both calls, taking read-walls' _home as the one home; add the two ~ rows to walled_calls; add a ledger_unreadable Bash row whose path reaches the walled worktree only at its physical form (<tmp>/outside/l/../worktrees/<name>/secret.md); break: Path(target).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py"
+  },
+  {
+    "id": "WR-spike-walled-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed for the glob case; the block while the exclude line is missing works (exit 10 with the line missing, 0 with it; both breaks fail test_ancestor_passes). Measured with ripgrep 15.2.0, with .claude/worktrees/ in .git/info/exclude: a whitelist glob that matches the excluded directory itself lets rg in. --glob worktrees --glob '*.md', --glob .claude/worktrees --glob '**/*.md', --glob '{worktrees,*.md}' and --glob worktrees --glob secret.md each print .claude/worktrees/kept/secret.md. The rule passes the matching calls with exit 0: Grep {glob: 'worktrees *.md'}, {glob: '.claude/worktrees **/*.md'}, {glob: ['worktrees','*.md']} and {glob: '{worktrees,*.md}'}. The cause: _glob_readings holds only the walled root's own spellings, never the excluded directory between the search root and the walled root. The reverse also holds: .claude/worktrees/** and **/kept*/**, which test_ancestor_passes pins as 'reachable', do not reach with the line (rg prints only src/a.md); they are blocked, an over-block. The spec sentence 'a Grep whose glob reaches the worktree is blocked with the line too' is false for the four forms. To do: judge each piece against every directory the walk passes from the search root down to the walled root, the excluded .claude/worktrees included (its bare name and its path relative to each anchor). Hold this with a generated differential against rg, as tests/hooks/test_walls_read_rule.py holds read-walls' glob reading, and correct the test's comment.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py"
+  },
+  {
+    "id": "WR-spike-walled-4",
+    "outcome": "not-fixed",
+    "what_was_done": "_scan_place and _write_entry are fixed, and each fails test_corrupt on its break. One part remains. The new branch in _next_id for a place that cannot be listed is reached by no test: with the glob listing put back in _next_id, test_corrupt passes, because spike_open reads _entries under the lock first, so _scan_place raises before _next_id runs. The new error branch in _public_names is also untested. To do: test _next_id directly with a place at mode 000, or remove the branch, which spike_open never reaches; test a public place at mode 000 beside a walled place (ledger_unreadable).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+  },
+  {
+    "id": "WR-spike-walled-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The status of P3REQ-09 is now left-for-builder, with the text of the plan's section 6, and WSD-1 stays fixed. The text, however, says part 3 was 'completed this round by the fixer', which is not true of the tree: WR-spike-walled-1 (the ~ spellings) and WR-spike-walled-2 (the glob through the excluded directory) are still open on part 3. To do: say that part 3 is built except for what WR-spike-walled-1 and -2 carry.",
+    "where": "rewrite/findings/outcomes/widen-spike-walled.json"
+  },
+  {
+    "id": "WR-spike-walled-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The fix runs the two children one after the other. In settle(run_impl, key_impl, child(run_impl, key_impl)), the first child runs to its end before the next line starts the second, so the test no longer runs two processes at once. Break measured: the flush.lock of spike_open replaced by a null context, plus a 1 s pause between _next_id and the write. test_ids_two_processes still passes. A variant that starts both children before settling either, each with its own marker as the fix writes them, passed 3 of 3 runs and failed on that break. To do: start both children, then settle each; keep the per-child and per-retry markers; show ten runs in a row pass.",
+    "where": "next/tests/unit/test_spike_walled_ledger.py"
+  },
+  {
+    "id": "WR-spike-walled-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is as prescribed, and w::cost fails when every entry is parsed before the walled place is looked at. Only that half has a test, though. If walled_worktrees parses the public place in full when a walled place exists (_scan_place(ledger_dir(project), _LEDGER) added after the walled scan), no test of the unit fails: test_spike_walled_worktree.py and test_spike_walled_ledger.py give 18 passed. So the part 'parse only the walled files' is held by no test. To do: add a case to w::cost with one walled entry and one corrupt public entry. Assert that the walled block still decides (walled_worktree, not ledger_unreadable) and that parse_entry is called only for the walled file.",
+    "where": "next/tests/hooks/test_spike_walled_worktree.py"
+  },
+  {
+    "id": "WR-spike-walled-9",
+    "outcome": "not-fixed",
+    "what_was_done": "reply_shape, path_table through the launcher, the public twin loop and the exact assertions of dispatch_walled are done. Two parts remain. (a) readers_tie checks one direction only: with holdout_readers returning (True, True) for every type, test_readers_tie passes (only test_readers_differential fails). No row of CALLER_ROWS that denies holdout is ever asked, and the comment's '(yes, no)' pair is not tested. (b) The tests still type the walled place: WAL_REL, WALL_DIR or waldir in test_spike_walled_{open,seam,worktree,policy,ledger,corpus}.py. test_walled_dir_is_the_registry_cell compares against that typed literal, and spikes.WALLED_DIR is still a typed literal, not derived from the registry cell (launch note 5: a place is taken from the registry). To do: assert holdout_readers(config, name) == (False, False) for each vsdd-factory row of CALLER_ROWS that denies holdout; take the place in the tests from artifacts.registry().kinds['spike-ledger-entry'].alternate_rels through one support helper; derive WALLED_DIR from the cell, or keep the tie without the literal.",
+    "where": "next/tests/unit/test_spike_walled_open.py"
+  },
+  {
+    "id": "WR-spike-walled-11",
+    "outcome": "not-fixed",
+    "what_was_done": "SW-5 and SW-6 now carry RES's texts. The rewritten SW-2, however, states the opposite of the tree: 'The index cache leaves out every file in the class holdout, the walled ledger entries among them.' Measured at mark 735d6494, one catalogue.index later: .factory/local/index.json holds .factory/holdout/evaluations/_spikes/SP-001.md with its frontmatter (agent, asker, asker_type, id, minutes, opened, question_hash, read_deny, ref, run). catalogue.index writes every file whose kind is a kind, with no class filter. The plan's section 6 reads RES the same way ('SW-2 (S1): the index cache holds the frontmatter of files in holdout'), and the test the record cites (test_frontmatter) asserts that the walled file is in the index. The review's premise was inverted: the builder had the fact right, and only its resolution 'accepted as built' was wrong. To do: record SW-2 as open for S1 with RES's text read as the plan reads it (the cache holds the frontmatter of holdout files: a hidden scenario's title, the sealed frontmatter of a walled entry), with the resolution for S1: leave a file in class holdout out of the cache, or record why its frontmatter may stay there.",
+    "where": "rewrite/findings/sources/extra-widen-spike-walled.json"
+  },
+  {
+    "id": "WR-spike-walled-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for H8, measured again at mark 735d6494 and replacing the earlier list (implementer, exclude line present). The spec limit names the shell glob as passing, but it is blocked: `cat .claude/worktrees/*/secret.md` and `ls .claude/worktrees/*` both exit 10, because read_targets expands a glob word for G1. These pass with exit 0: `D=.claude/worktrees; cat \"$D/kept x é/secret.md\"` (a variable that holds the whole root spelling is blocked by G2); `grep -r walled .`; `find .claude/worktrees -name secret.md` (file names); Grep {path: <root>/.claude/worktrees}, where rg, given that root, prints the walled file (measured: the exclude line does not apply to a root given explicitly); Glob {pattern: '.claude/worktrees/**/*.md'} (file names). The ~ spellings and the Grep glob through the excluded directory are carried by WR-spike-walled-1 and -2. Change of approach: judge a recursive Bash search through reads.recursive_roots, as read-walls' D13 does; treat a Grep root at or below .claude/worktrees and above a walled root as reaching it; correct the limit sentence in rewrite/spec/rules/spike-bounds.md to this list.",
+    "where": "rewrite/spec/rules/spike-bounds.md"
+  }
+]

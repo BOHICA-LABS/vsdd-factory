@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-spike-walled-C2-1",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_walled_seam.py:23; next/tests/hooks/test_spike_walled_worktree.py:22; next/tests/unit/test_spike_walled_open.py:18",
+    "problem": "Caused by the fix of WR-spike-walled-9. The default ruff rule set (`uv run --no-sync ruff check --no-cache`, checklist step 3 for a unit of wave 2 or later) reports E402 'Module level import not at top of file' at three places: the new `from tests.unit.test_spike_walled_support import WALLED_REL` sits after module-level statements in each of the three files. At 735d6494, test_spike_walled_open.py had no ruff finding.",
+    "proposed_resolution": "Move each import into the file's import block at the top. ruff check --no-cache over the unit's test files then reports nothing in them.",
+    "packages": ["S6", "H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-C2-2",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_walled_named: the reads.recursive_roots loop; _ignored_readings: the `excluded == above` branch; _SEARCH_FIX)",
+    "problem": "Caused by the fix of WR-spike-walled-12. (1) Two branches built for the fix are held by no test that fails on their break. Measured on a clone of the mark: with the recursive_roots loop in _walled_named removed and the `excluded == above` return in _ignored_readings removed, tests/hooks/test_spike_*.py, tests/unit/test_spike_walled_*.py and tests/unit/test_registers_spikes_*.py give 460 passed. Without them, `find .claude/worktrees -name secret.md`, `grep -rn foo .` from the root while the exclude line is missing, and Grep {path: <root>/.claude/worktrees} would pass again with nothing red. The fixer's outcome cites test_ancestor_passes and test_tilde_cd_is_a_limit, and neither holds either branch. (2) For a recursive Bash reader that reads no ignore file (grep -r, find, du, tree, ls -R), the verdict depends on the exclude line, which the reader never reads. `grep -rn foo .` from the root is blocked while the line is missing and passes once it is written, and it reads the walled worktree both times. The fix of the block tells the caller to 'run vsdd init to write .claude/worktrees/ into .git/info/exclude', which makes the bound pass the same command while it still reads the walled worktree.",
+    "proposed_resolution": "In test_spike_walled_worktree.py, add to test_ancestor_passes: a Bash row per recursive reader (`find .claude/worktrees -name secret.md` and `grep -r walled .claude/worktrees` blocked with the line; `grep -rn walled .` blocked without it), and a Grep {path: <root>/.claude/worktrees} row blocked with the line. Breaks: the recursive_roots loop removed; the `excluded == above` branch removed. Give a hit of a Bash reader that reads no ignore file a fix that names only a narrower path, never vsdd init, and assert it in test_path_table. Whether such a reader from above is blocked whatever the line says is the question of the open list (WR-spike-walled-12).",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-C2-3",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_home); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (module tail, __all__)",
+    "problem": "One home (K8), caused by the fixes of WR-spike-walled-1 and WR-spike-walled-C1-3. spike_bounds._home is a second definition of read_walls._home (`ctx.env.get('HOME', '') or ''`). It agrees today, but WR-spike-walled-1 asked that read-walls' _home be taken as the one home. The C1-3 hunk publishes read_walls.parts_match, and no module uses it. spike_bounds._open_parts_match is a reader of its own beside it; it differs only in a trailing `**`.",
+    "proposed_resolution": "Publish the home reading once, either as a public name in read_walls.py beside the C1-3 names or in hooks/reads.py beside read_targets, and call it from both rules. Drop parts_match from __all__ and from the module tail, or use it.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-C2-4",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py:31 and :1445",
+    "problem": "Not caused by this unit; already on the trunk (ce6c858e) and at the base fe325e37. The default ruff rule set reports F401 (`dataclasses.field` imported but unused, line 31) and F841 (local `registry_` assigned but never used, line 1445; it came in with the catalogue build 0bc8fa909). check.py static does not run that rule set, so nothing is red.",
+    "proposed_resolution": "Drop `field` from the dataclasses import and the unused `registry_ = registry()` statement, in the lint package's sweep of the default rule set over next/plugins. Test: ruff check --no-cache over the file reports nothing.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

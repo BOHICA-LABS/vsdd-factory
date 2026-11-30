@@ -71,7 +71,9 @@ Path classes. `classes` and `classes_of(path)` come from the hook runner's `path
 contained class before its container, so `brief` before `spec-product`); elsewhere the product class
 by S1's `path_class`, `unclassified` when no glob matches; plus the computed classes `project`,
 `own-worktree` (by the caller's working directory — the payload `cwd` — or the directory passed to
-`classes_of`), `tmp` and `outside`. A path under `.reference/` is in the `reference` class and no
+`classes_of`), `tmp` and `outside`. A path in the kept worktree of a walled spike is also in
+`holdout` when the call's caller is denied it ([[rule:spike-bounds]]). A path under `.reference/`
+is in the `reference` class and no
 product class; `tmp` is the system temporary directory and `/tmp`; where the filesystem folds case
 a path is classed by its spelling on disk; `paths.forms_of` gives the classes of each form apart.
 A policy table that does not load raises `PolicyInvalid`, which is the reading rule's crash.

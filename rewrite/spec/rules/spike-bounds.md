@@ -17,7 +17,7 @@ walls. The ledger, the counts and the cached finding are the tool's ([[command:s
 | Registration | |
 |---|---|
 | Kind | gate |
-| Runs on | any tool the hook matcher names called by a spike runner, its result call included; `Agent` and `Task` by any caller, to record who dispatched a spike runner; `SubagentStop`. A tool the matcher does not name is not seen |
+| Runs on | any tool the hook matcher names called by a spike runner, its result call included; a file-writing tool or `Bash` by a caller whose row denies `holdout`; `Agent` and `Task` by any caller, to record who dispatched a spike runner; `SubagentStop`. A tool the matcher does not name is not seen |
 | Result | `Block` |
 | Fails | closed, except at stop — "a spike with no ledger entry or past its time box must not continue. A finish without a record is refused once; the second attempt is allowed and logged, so an agent is never trapped." |
 | Relax | no — the rule does not tune; the time box's `minutes` is read from the ledger entry and defaults to the project configuration's `[spikes]` |
@@ -112,10 +112,15 @@ The codes, and what each says: `no_open_entry` and the opening command as the re
 `time_box_over` and the record command, `--increment` for a named entry; `finish_unrecorded`;
 `no_nesting`; `runner_unidentified` ("this call carries no agent id or no session id.");
 `ledger_unreadable` ("the spike ledger cannot be read."; the entry's time box no integer of one
-or more is unreadable too); `store_unavailable` ("the spike admission store cannot be used.";
+or more is unreadable too; for a write into a kept worktree while the walled place cannot be read,
+"the spike ledger cannot be read, so every kept worktree is walled; <path> is in one.");
+`store_unavailable` ("the spike admission store cannot be used.";
 busy: make the same call again; corrupt: a person deletes the file; full: start a new session.);
-`asker_mismatch` (the step journal names another step). A policy table that does not load raises
-`policy_invalid` for this rule like for every rule.
+`asker_mismatch` (the step journal names another step); `walled_worktree` ("<path> is in the kept
+worktree of walled spike <id>; <row> is denied holdout.", "This wall is locked. Work from the
+finding you were given, or return blocked and say what you need.").
+A policy table that does not
+load raises `policy_invalid` for this rule like for every rule.
 
 ## Exemption
 
@@ -137,10 +142,17 @@ So that nothing leaves a spike except through the pipeline:
 - **[[rule:bash-git]]**: the spike runner's row grants no push, no merge and no pull request.
 - **[[rule:read-walls]]**: the spike row's `read_deny` and the `read_deny` of the runner's ledger
   entry are one judgment. The entry's classes come from the hook-written record, never from an
-  argument the runner types, so a spike cannot be used to read around a wall; an asker that may
-  read `holdout` is refused by `spike open` until the walled spike is built (a limit of
-  [[topic:spikes]]). The cached-finding rule completes it: `spike open` returns an earlier finding
-  only to an asker whose deny set the earlier entry's `read_deny` covers.
+  argument the runner types, so a spike cannot be used to read around a wall. The cached-finding
+  rule completes it: `spike open` returns an earlier finding only to an asker whose deny set the
+  earlier entry's `read_deny` covers.
+- **The walled worktree.** For a caller whose row denies
+  `holdout`, the worktree a walled spike's entry records is in the class `holdout`:
+  [[rule:read-walls]] answers a path at, below or above it as it answers `.factory/holdout`, and
+  names the spike by its id. What that page states as its limit for `Bash` holds here too. The
+  spike's own runner keeps the worktree. A write there by such a caller is `walled_worktree`. While
+  the ledger's walled place cannot be read, every directory of `.claude/worktrees/` and every spike
+  worktree of `.worktrees/` is read so, but the caller's own. A story or integration worktree is
+  never walled.
 - **No relay.** Every agent except the spike runner and the clerk has the Agent tool, limited to
   the spike runner, and asks for itself; nobody runs a spike "on behalf of" a walled reviewer.
 

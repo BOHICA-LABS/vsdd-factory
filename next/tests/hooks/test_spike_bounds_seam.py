@@ -64,8 +64,8 @@ def test_dispatch(tmp_path):
     """O4: main's dispatch of the runner records the admission; the runner's
     ``spike open --question-file`` pairs it through the real store. The
     product-owner's dispatch is the walled case: its row may read holdout, so
-    the open refuses ``walled_not_built`` and the runner's finish passes
-    (finding WR-spike-bounds-5)."""
+    the open writes the walled entry at the second place and its runner's
+    finish passes (finding WR-spike-bounds-5; widen/wave-3/spike-walled)."""
     root = sup.make_project(tmp_path)
     code, _out, err = sup.fire(
         root,
@@ -82,9 +82,9 @@ def test_dispatch(tmp_path):
     )
     assert code == 0 and reply["state"] == "opened", reply
     assert reply["entry"]["asker"] == "dispatch"
-    assert reply["entry"]["asker_type"] == ""  # the main session dispatched
+    assert reply["entry"]["asker_type"] == "main"  # D8: the row's name
     # the product-owner dispatches: the pairing stores its row, whose read
-    # wall does not deny holdout, and the open refuses walled_not_built
+    # wall does not deny holdout, so the walled entry is at the second place
     code, _out, err = sup.fire(
         root,
         sup.payload(
@@ -101,9 +101,22 @@ def test_dispatch(tmp_path):
         f"vsdd spike open --question-file {shlex.quote(str(request2))} --json",
         agent_id="a-runner-2",
     )
-    assert code == 1 and reply["state"] == "refused", reply
-    assert reply["reason"] == "walled_not_built", reply
-    # its runner's finish passes: the result call with no entry is no block
+    assert code == 0 and reply["state"] == "opened", reply
+    assert reply["entry"]["path"].startswith(".factory/holdout/evaluations/_spikes/"), reply
+    # the walled runner is held to its record like any runner: the finish is
+    # refused once, and passes after the record
+    code, _out, err = sup.fire(root, sup.payload(root, "StructuredOutput", {"summary": "x"}, agent_id="a-runner-2"))
+    assert code == 10, err
+    finding = rs_sup.finding("Product owner walls", ledger_id=reply["entry"]["id"])
+    finding_path = root / "finding-po.json"
+    finding_path.write_text(json.dumps(finding), encoding="utf-8")
+    code, recorded = sup.open_as(
+        root,
+        f"vsdd spike record --id {shlex.quote(reply['entry']['id'])} "
+        f"--json-file {shlex.quote(str(finding_path))} --json",
+        agent_id="a-runner-2",
+    )
+    assert code == 0 and recorded["state"] == "recorded", recorded
     code, _out, err = sup.fire(root, sup.payload(root, "StructuredOutput", {"summary": "x"}, agent_id="a-runner-2"))
     assert code == 0, err
 
@@ -128,7 +141,7 @@ def test_kill_claim(tmp_path):
         agent_id="a-runner",
     )
     assert code == 0 and reply["state"] == "opened", reply
-    assert reply["entry"]["asker_type"] == ""
+    assert reply["entry"]["asker_type"] == "main"  # D8: the row's name, not ""
 
 
 def test_selftest(tmp_path):

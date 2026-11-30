@@ -23,8 +23,9 @@ command. `--fresh` needs the person."
 
 Mounting, one of three things: "With no state branch anywhere it creates the orphan branch with a first
 commit holding `factory.toml`, `notes.json` and `.gitignore`, and mounts it. With a state branch on the
-remote or locally it mounts that. With pre-1.0 state it converts nothing." It writes `.factory/` and
-`.worktrees/` into `.git/info/exclude`, and the state branch's own `.gitignore` contains `local/`.
+remote or locally it mounts that. With pre-1.0 state it converts nothing." It writes `.factory/`,
+`.worktrees/` and `.claude/worktrees/` into `.git/info/exclude`, and the state branch's own
+`.gitignore` contains `local/`.
 
 Detection. "Init writes the first version by detection (`Cargo.toml`, `package.json` scripts,
 `pyproject.toml`, `go.mod`, a `Makefile` or `justfile`, the current branch names, the release configuration,

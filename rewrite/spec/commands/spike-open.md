@@ -25,12 +25,12 @@ dispatch. `--asker-type` is a cross-check only, and a mismatch is refused. Refus
 established" ([[topic:caller-identity]], [[record:spike-admission]]).
 
 The asker is the step key, `spike` (the run entrance) or `dispatch`; a step key's unit is its first two
-segments. The asker's type is the name of its wall table row, several admissions joined by `+`. `open` and
+segments. The asker's type is the name of its wall table row, several admissions joined by `+`; a dispatch
+by the main session has the asker type `main`, the row's name. `open` and
 `record` take the runner's agent id from a caller marker carrying one; the main session's marker is refused.
-`close` needs a marker only. An asker
-whose row does not deny `holdout` — the main session too, when `[hooks] main_session_wall` is false — is
-refused `walled_not_built` until the walled ledger exists, because the finding it could read is not written
-yet. A spike in a hub is refused until the hub exists.
+`close` needs a marker only. A spike is walled when any type of its asker may read `holdout`; it is walled
+from its opening and never moved, and its entry is written at the second place of
+[[artifact:spike-ledger-entry]]. A spike in a hub is refused until the hub exists.
 
 Earlier findings. "It returns an earlier finding for the same question in the same unit (matched by a hash
 of the normalised question) only when the earlier runner worked under walls at least as strict as this
@@ -49,7 +49,8 @@ resolved to a commit, which is what the entry stores.
 Named spike. "With `--name`: creates the branch, the worktree and the two ledger files; or, if the named
 entry is already open, attaches this runner's agent id to it, with no search for an earlier finding and no
 count against `max_open`." Attaching "is never answered from an earlier finding" ([[topic:named-spikes]]).
-The name matches `^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$`. The entry is written first, then the branch's worktree:
+The name matches `^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$`. `agent` is the runner that last opened the spike or
+attached to it; an earlier one keeps its session line. The entry is written first, then the branch's worktree:
 present, it is adopted only when its branch is the spike's (else `branch_mismatch`, or `occupied` for a
 plain directory); absent, it is made at the stored ref, or refused `worktree_not_built` before the entry
 when no maker exists — a maker's failure of one of the closed-list codes (`not_permitted`, `occupied`,
@@ -72,10 +73,11 @@ two ledger files ([[topic:worktrees]]).
 
 One reply shape serves the three spike commands: `state`, `ledger_id`, `entry` (the ledger entry, or null),
 `finding` (a [[schema:spike-finding]], or null), `reason` and `error`; the refusal of `open` carries a
-finding with `verdict: refused` whose answer is the reason and message, for the runner to return. Success
+finding with `verdict: refused` whose answer is the reason and message, for the runner to return. For a
+walled entry the reply carries the sealed entry and no finding, but on `cached`. Success
 states: `opened`, `attached`, `incremented` ([[command:spike-record]]), `cached`, `recorded`,
 `closed`. Refusals exit 1 with `state: refused` and one reason of the closed list: `no_caller run_unknown
-run_ended no_asker asker_mismatch walled_not_built hub_not_built spike_limit bad_ref bad_name
+run_ended no_asker asker_mismatch hub_not_built spike_limit bad_ref bad_name
 worktree_not_built occupied branch_mismatch not_permitted git unknown_id not_your_entry finding_invalid
 id_mismatch already_recorded not_named named_needs_close no_open_named entry_invalid busy`. A usage or
 environment fault — a bad option set, an input file that is absent, over 64,000 bytes or no JSON object, a
@@ -85,7 +87,7 @@ Opened: the entry, `state: opened`. Answered from the ledger: the earlier id and
 `cached: true`, `state: cached`, no entry. Failure: no asker establishable, a `--asker-type` mismatch, a
 limit reached ("a step that still needs an experiment at the limit becomes a `blocked` decision with the
 reason `spike_limit`"), a held `flush.lock` (`busy`: run the same command again), a bad `--ref` or `--name`,
-`walled_not_built`, a hub. Needs an initialised project: "nothing could bound a spike" outside one, so
+a hub. Needs an initialised project: "nothing could bound a spike" outside one, so
 hooks are silent there.
 
 ## Team use (decision D33; built when the build widens)

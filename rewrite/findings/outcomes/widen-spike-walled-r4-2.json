@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-spike-walled-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Moved the section 'The main session's ancestor searches' (about 1.0 KB, every sentence kept) out of rewrite/spec/rules/read-walls.md into the new topic file rewrite/spec/topics/ancestor-searches.md (kind topic, id ancestor-searches, package H3, sources hooks.md#2.11.2 and hooks.md#2.10), registered once in rewrite/spec/registry.toml as [topic.ancestor-searches] with package H3, group rules. The heading stays in read-walls.md with a one-line [[topic:ancestor-searches]] link in the section's place, and the unit's paragraph on the kept worktree of a walled spike stays whole. rewrite/spec/rules/read-walls.md is now 15679 bytes, under the 16384 limit.",
+    "where": "rewrite/spec/rules/read-walls.md, rewrite/spec/topics/ancestor-searches.md, rewrite/spec/registry.toml; check: python3 -B rewrite/tools/spec_lint.py prints 0 problem(s)"
+  },
+  {
+    "id": "widen-spike-walled-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the docstring and the closing comment of test_relative_readings_by_identity to say what is measured: the hook-level Grep and Glob are refused with read-walls/ancestor_search under both bodies of _state_relative (the Grep by the reading below the search root and the by-name readings, the Glob by its reach), and break (a) is carried by the direct call of _state_relative with the kept worktree at the symlinked spelling; the case-different spelling of the project root is skipped by name where the file system does not fold case. No code change and no assertion changed. Verified: with break (a) (the unit's old realpath/relative_to body put back into _state_relative) the row fails at the direct call with AssertionError ('the symlinked spelling', None); with the resolved body restored the row passes.",
+    "where": "next/tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity; break check: pytest tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity fails under the break and passes without it"
+  }
+]

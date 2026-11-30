@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-spike-walled-C1-1",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-directory.md (the row 'CI mounting the branch for validators')",
+    "problem": "Caused by the fix of WR-spike-walled-3. The CI row changed from 'A project that wants `vsdd validate` in CI adds two lines.' to '... adds the same lines.' The two lines are the two-line CI recipe that mounts the state branch and runs vsdd validate (rewrite/history/design-v1/state.md line 247, and K-4 at line 1674: 'A documented two-line recipe for a project's own CI to mount the state branch and run `vsdd validate`'). They are not the exclude lines. The row now says that CI adds the three exclude lines.",
+    "proposed_resolution": "Put 'adds two lines' back in the CI row and keep 'Three lines in `.git/info/exclude`' in the row above it. The cell is in this unit's named hunk.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-C1-2",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_walled_worktree (the block a _grep_reaches hit gives)",
+    "problem": "Caused by the fix of WR-spike-walled-2. A Grep from above a walled worktree, made while the exclude line is missing or with a reaching glob, is blocked with the reason '<walled root> is in the worktree of walled spike SP-001; <row> is denied holdout.' and the fix 'Work from the finding you were given, or return blocked and say what you need.' The message does not say that the search root above the worktree is what is blocked. It names neither the remedy that works (a search root that does not contain .claude/worktrees; vsdd init writes the missing line) nor the cause. A main session's Grep from the root gets a remedy that does not apply to it. Measured: Grep {pattern: 'walled'} from the root, line missing, main and implementer, exit 10 with that text.",
+    "proposed_resolution": "Give a hit of _grep_reaches a reason of its own: the search root, and the missing exclude line or the glob piece. Give it a fix that names a narrower path, and vsdd init when the line is missing. Assert both in w::path_table.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-spike-walled-C1-3",
+    "origin": "widening spike-walled, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py::_glob_reaches",
+    "problem": "Caused by the fix of WR-spike-walled-2. _glob_reaches imports private names of another module, `from .read_walls import _BRACE_CAP, _expand_braces, _gitignore_match` (checklist K8: imports of another module's underscore names). The glob reader of read-walls is now shared by two rules through private names, so a change in read_walls.py can break spike-bounds without notice.",
+    "proposed_resolution": "Give the reader of a Grep glob piece one public home, either beside split_glob_field in hooks/reads.py or as public names in read_walls.py (a named hunk), and call it from both rules.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

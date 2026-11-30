@@ -377,20 +377,24 @@ def test_question_file_stand_in(tmp_path, admissions_module, monkeypatch):
     assert code3 == 1 and reply3["reason"] == "no_asker"
 
 
-def test_holdout_reader_refused(tmp_path):
-    """D11: an asker whose row does not deny holdout — the main session with
-    the wall off — is refused until the walled ledger exists; an implementer
-    is accepted first."""
+def test_holdout_reader_walled(tmp_path):
+    """D2 of widen/wave-3/spike-walled: an asker whose row does not deny
+    holdout — the main session with the wall off — opens a walled entry at
+    the second place; an implementer's earlier entry stayed at the first."""
     root = _repo.make_project(tmp_path)
     code, reply, _ = sup.open_step(root)  # the implementer denies holdout
     assert code == 0
+    assert reply["entry"]["path"] == ".factory/spikes/SP-001.md"
     from tests.unit._repo import set_keys
 
     set_keys(root, "hooks", main_session_wall=False)
     run = sup.open_run(root, request="A person's question")
     env = sup.marker_for(root, cwd=root)
     code2, reply2 = sup.spike(root, "spike", "open", "--run", run["id"], "--json", environ=env)
-    assert code2 == 1 and reply2["reason"] == "walled_not_built", reply2
+    assert code2 == 0 and reply2["state"] == "opened", reply2
+    assert reply2["entry"]["path"] == (
+        ".factory/holdout/evaluations/_spikes/SP-002.md"
+    ), reply2["entry"]["path"]
 
 
 def test_hub_refused(tmp_path):

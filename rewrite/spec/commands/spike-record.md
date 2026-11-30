@@ -24,7 +24,8 @@ with the agent id, and the record is the entry's own agent's or one of its named
 sessions'. The id matches `^SP-(\d{3,})$` and an entry is rewritten only at the path of an id that matched
 and exists. On a quick spike a second record repeats the same answer; a different one is refused
 `already_recorded`. The reply's shape is [[command:spike-open]]'s; the state is `recorded`, the entry as
-stored, the finding as stored.
+stored, the finding as stored. For a walled entry a command's reply carries the sealed entry and no
+finding, but on `cached`.
 
 Increment. "`--increment`, for a named spike, records one session's progress without a verdict; the stop
 check accepts it." A named spike "spans many sessions, so each session's work ends with

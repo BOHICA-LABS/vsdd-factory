@@ -334,6 +334,12 @@ summary = "The platform facts the hook design relies on beyond those in the plat
 group = "rules"
 sources = ["hooks.md#2.16"]
 
+[topic.ancestor-searches]
+summary = "How the main session's project-wide searches pass while holdout stays hidden: the measured allowance, the Glob from above, and the differential that proves the glob reading."
+package = "H3"
+group = "rules"
+sources = ["hooks.md#2.11.2", "hooks.md#2.10"]
+
 [topic.seams-hooks]
 summary = "The interfaces the hook design provides to and needs from the other designs, each linked to the thing that now defines it."
 group = "rules"

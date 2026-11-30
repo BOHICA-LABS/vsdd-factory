@@ -64,7 +64,7 @@ were, and each one moves into code.
 | A compare-and-swap push script | `vsdd checkpoint` pushes ([[topic:state-commits]], [[command:checkpoint]]). |
 | Hooks guarding the branch, the path root and staging (old registry entries 39, 49, 70) | One precondition checked by file reads: `.factory/` is a worktree whose branch is the state branch. ([[topic:hooks-inert]]) |
 | `STATE.md` citing product commit ids, kept current by hand | No stored commit id is ever updated. Each state commit carries the integration head as a trailer. |
-| A `.gitignore` edit in the product | Two lines in `.git/info/exclude`, written at mount. No product file changes. |
+| A `.gitignore` edit in the product | Three lines in `.git/info/exclude`, written at mount. No product file changes. |
 | CI mounting the branch for validators | Optional. A project that wants `vsdd validate` in CI adds two lines. |
 
 What is left for a person: run `/vsdd-factory:setup` once per clone.
@@ -79,7 +79,7 @@ What is left for a person: run `/vsdd-factory:setup` once per clone.
   it reports `legacy` and prints the dry-run command and then the `vsdd import` command, which only a person
   may run ([[topic:importer]]). There is no status record to build: the briefing is computed
   ([[topic:status-report]]).
-- It writes `.factory/` and `.worktrees/` into `.git/info/exclude`. Search tools that honour git exclusions
+- It writes `.factory/`, `.worktrees/` and `.claude/worktrees/` into `.git/info/exclude`. Search tools that honour git exclusions
   then skip the state directory in a search from the project root, which answers `agents-skills.md`
   N-STATE-8 for every search tool that honours them. The hook design's read walls still cover the rest.
 - The state branch's own `.gitignore` contains `local/`.

@@ -71,11 +71,68 @@ def check(ctx, cfg):
         return _stop(ctx)
     if ctx.event != "PreToolUse":
         return None
+    walled = _walled_write(ctx)
+    if walled is not None:
+        return walled
     if ctx.row.spike:
         # a row fault here is the rule's crash: the core's mapping
         return _runner(ctx)  # a dispatch by the runner itself is nesting (D6)
     if ctx.tool in ("Agent", "Task"):
         return _dispatch(ctx)
+    return None
+
+
+# --- the walled worktree: the one call the read walls do not judge --------------
+
+
+def _walled_write(ctx):
+    """A write aimed at the kept worktree of a walled spike by a caller whose
+    row denies ``holdout``: a file-writing tool's target or a ``Bash`` write
+    target with a form the one class reading gives ``holdout`` outside the
+    state directory. Reads are read-walls' (the class is the wall's own)."""
+    from ..hooks import paths
+
+    if ctx.project is None:
+        return None
+    if ctx.tool not in paths.FILE_TOOLS and ctx.tool != "Bash":
+        return None
+    if "holdout" not in (ctx.row.get("read_deny") or ()):
+        return None
+    targets = []
+    if ctx.tool == "Bash":
+        command = ctx.command
+        if command is None:
+            return None
+        from ..hooks.writes import shell_command_targets, write_targets
+
+        for segment in command.segments:
+            targets.extend((path, None) for path in write_targets(segment) + shell_command_targets(segment))
+    else:
+        literal = ctx.target_literal
+        if literal is None:
+            return None
+        field = {"NotebookEdit": "notebook_path"}.get(ctx.tool, "file_path")
+        typed = ctx.tool_input.get(field)
+        targets.append((literal, typed if isinstance(typed, str) and typed else None))
+    for path, raw in targets:
+        for form in paths.forms_of(path, ctx.project, where=ctx.cwd, raw=raw):
+            if "holdout" not in form.classes or form.region == "state":
+                continue
+            spike = paths.walled_at(form.path, ctx.project, ctx.cwd)
+            if not spike:
+                return _block(
+                    "ledger_unreadable",
+                    reason="the spike ledger cannot be read, so every kept "
+                    f"worktree is walled; {form.path} is in one.",
+                    fix="Return blocked and report the fault.",
+                )
+            return _block(
+                "walled_worktree",
+                reason=f"{form.path} is in the kept worktree of walled spike "
+                f"{spike}; {ctx.row.name} is denied holdout.",
+                fix="This wall is locked. Work from the finding you were given, "
+                "or return blocked and say what you need.",
+            )
     return None
 
 

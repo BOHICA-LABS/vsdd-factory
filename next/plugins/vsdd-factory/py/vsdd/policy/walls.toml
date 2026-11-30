@@ -35,7 +35,8 @@
 # local; the nesting is classes.toml's), except a nested class the row's read_allow names: the
 # code-reviewer denies spec-arch yet reads guidance, and the holdout-evaluator denies spec-product
 # yet reads brief. A grant covers its nested classes the same way, so the product-owner's
-# spec-product grant covers brief.
+# spec-product grant covers brief. For a row that denies holdout, the worktree a walled spike's
+# ledger entry records is in holdout too (paths.py computes it, read-walls judges it).
 #
 # The vsdd group names are defined in [callers]. Command family names are defined by the
 # command-families table of the design. Path class names are defined in classes.toml.
@@ -245,6 +246,7 @@ operator = ["doctor", "events", "obs", "export", "render", "hooks", "repos scan"
 # flag; with --include-walled they reveal the classes listed, and the rule blocks the flag for a
 # caller that is denied any of them.
 [reveals]
+# A walled spike's entry is listed by its id and path: the entry stays spikes.
 "list brief" = ["brief"]
 "list contract" = ["spec-product"]
 "list prd" = ["spec-product"]

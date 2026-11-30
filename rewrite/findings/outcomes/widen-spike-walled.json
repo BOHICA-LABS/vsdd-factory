@@ -1,0 +1,14 @@
+[
+ {
+  "id": "P3REQ-09",
+  "outcome": "left-for-builder",
+  "what_was_done": "left-for-builder, as the plan’s section 6 prescribes: \"Built here: 2, 3, 4 and the spec text of S6, H8 and C2; remainder for B5 (prelude): 5, with the step label.\" Part 2, the walled entry at the second place .factory/holdout/evaluations/_spikes/, sealed outside the spike commands, one id sequence with .factory/spikes/ (WALLED_DIR, entry_walled, sealed, _entries, _next_id over both places, Kind.alternate_rels plus the _check_identity branch); part 3, the kept worktree denied to callers denied holdout, built as the class holdout (d::places) — the hook carrier and paths.py compute it, read-walls judges it, and the spike-bounds bound keeps one check, a write (_walled_write, the codes walled_worktree and ledger_unreadable); open: ORCH-34, the word with '..' after a symlink, and the tilde cd (ORCH-35), both handed to round fix-spike-walls. Part 4, the cached finding returned only when every type of the asker reads holdout (holdout_readers, _cached_finding every_reads). The spec text of S6, H8 and C2 is in rewrite/spec/artifacts/spike-ledger-entry.md, commands/spike-{open,record,close}.md and rules/spike-bounds.md. Remainder for B5 (prelude): part 5, universal test 10’s marker with the step label. Corrected by the second fixer round: the first fixer’s text claimed part 3 complete while WR-spike-walled-1 and WR-spike-walled-2 were open (finding WR-spike-walled-5). Rewritten by the third fixer round under the amendment (finding WR-spike-walled-5): the older text claimed part 3 complete with its reader built; the round replaced the reader with the one class reading and the differential d::places.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py, state/artifacts.py, rules/spike_bounds.py; tests next/tests/unit/test_spike_walled_{ledger,open,policy}.py, next/tests/hooks/test_spike_walled_{worktree,corpus,seam}.py"
+ },
+ {
+  "id": "WSD-1",
+  "outcome": "fixed",
+  "what_was_done": "D10 built: _attach sets entry[\"agent\"] to the attaching agent when it carries one, so the runner that last opened or attached is the entry's agent, an earlier one keeping its session line; spike_entry, the hook carrier (P15) and _owns find the attached runner with no hunk in the hook core. SW-4 is withdrawn as the same defect. The review confirmed the break and the outcome stands (finding WR-spike-walled-5).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_attach; test next/tests/hooks/test_spike_walled_worktree.py::test_attached"
+ }
+]
