@@ -4055,3 +4055,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The set of `prelude`'s fourth round on the top of the stack ended at 01:12** (00:47 to 01:12; build check
   clean; node 168 of 168; 1,046 passed, 10 skipped, 1 expected failure, 1 failed, the size cap: the plugin there is
   4,073,924 bytes). `prelude` is closed on the stack with its fourth round.
+
+- **The planning group Workflows of wave 4 reported at 01:13** (`wf-wave`, `wf-verify`, `wf-maintain`,
+  `wf-feature`): one blocker, eleven majors, 22 findings, 20 fixed in the plans; no After edge inside the group. Its
+  plans are committed.
+
+- **A finding of that group was measured on the stack and written as `ORCH-38`** (01:16): both gates store a failed
+  round's findings with an empty `repro`, the verdict tool rebuilds the round from that entry and the judge rates
+  each finding advisory, so a run whose last gate round failed is rebuilt as converged and clean. With it
+  `ORCH-39`: no record resolves a claim on a measured finding. **Ruled at 01:17: one round on the stack,
+  `fix-measured-verdicts`, before `wf-wave` and `wf-verify` are cut**; not a declared limit.
+
+- **The close of wave 4's planning launched at 01:18** (`wlk0o5xy2`; `widen-plan-close.js`; the four groups' saved
+  results and 23 notes of rulings, questions for the user and probes). The planners' two helper worktrees are
+  discarded.

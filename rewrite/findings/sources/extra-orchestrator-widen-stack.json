@@ -528,7 +528,7 @@
  },
  {
   "id": "ORCH-38",
-  "origin": "the orchestrating session, from finding WV-1 of the plan of wf-verify (wave 4, the planning group Workflows, reported at 01:14 on 2026-11-30), read in the code and measured at 01:16 on the top of the stack (gate-release at 1cd90256): convergence.judge over one finding of a failing check, as the gate raises it and as gate_wave._cut_findings and gate_release._cut_findings store it, at each of the five perimeters",
+  "origin": "the orchestrating session, from finding WV-1 of the plan of wf-verify (wave 4, the planning group Workflows, reported at 01:13 on 2026-11-30), read in the code and measured at 01:16 on the top of the stack (gate-release at 1cd90256): convergence.judge over one finding of a failing check, as the gate raises it and as gate_wave._cut_findings and gate_release._cut_findings store it, at each of the five perimeters",
   "severity": "major",
   "on_slice_path": "False",
   "packages": "['G6a', 'G6b', 'G3']",
@@ -538,7 +538,7 @@
  },
  {
   "id": "ORCH-39",
-  "origin": "the orchestrating session, from finding WW-1 of the plans of wf-wave and wf-verify (wave 4, the planning group Workflows, reported at 01:14 on 2026-11-30; RESOLUTIONS-workflows.md P5 and section 4 item 6), read in state/verdicts.py::_measured_review on the top of the stack; ruled at 01:17: built before the two units are cut, not declared as a limit",
+  "origin": "the orchestrating session, from finding WW-1 of the plans of wf-wave and wf-verify (wave 4, the planning group Workflows, reported at 01:13 on 2026-11-30; RESOLUTIONS-workflows.md P5 and section 4 item 6), read in state/verdicts.py::_measured_review on the top of the stack; ruled at 01:17: built before the two units are cut, not declared as a limit",
   "severity": "major",
   "on_slice_path": "False",
   "packages": "['G3']",
