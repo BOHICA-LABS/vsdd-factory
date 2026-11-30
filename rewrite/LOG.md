@@ -4399,3 +4399,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The launch scripts of the rounds `fix-hook-caller` and `fix-git-forms` are written** (`U/.orch/fhc.py`, `fgf.py`) and
   their lines stand in `wave-3/paths.txt`; both are cut from the top when the chain is whole.
+
+- **A real story run in a project whose path holds a space and an accented letter passed** (11:28 to 11:32, 13 of 13
+  checks, one attempt, $0.47; `results/widen-prelude-r5-story-spaced.json`), from the prelude after its fifth round:
+  the dictated commands carried the quoted directory, and no result of a step was refused.
