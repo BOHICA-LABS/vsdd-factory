@@ -120,6 +120,15 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   in a scratch directory and asserts that nothing outside it was written, or it does not type it. `status` and
   `decide` were typed (10:10): `status` ran its one line and named the next command without starting it; a
   typed `decide` on a settled decision was refused by the rule before the model's first turn.
+- `team-claims` (M2): N1 and N2 of your plan were read in the tree of team-sync at its report (2026-11-30) and
+  are NOT built: `sync.ROWS` and its `local` rows stand; `sync_combine.Plan` is a dataclass of `take`, `stage`,
+  `remove` (a list of paths), `aside` and `conflicts`, with none of `full`, `base`, `ours`, `theirs`,
+  `set_aside()`, `remove()`, `add()` or `lost`; `state/commits.py` builds a flush's message in a private
+  `_message(reason, trailer_run, integration_head, *, clone_id=...)` and has no `state_message`. Both are hunks
+  you make in team-sync's files, as `ORDER.md` 6.4 provides, named in your return; read team-sync as it stands
+  after its third round before you write either, and run its table of breaks after your hunks
+  (`python3 -B rewrite/tools/run_breaks.py team-sync next/tests/unit/team_sync_breaks.json`, from your tree's
+  copy of the table): every break still held.
 - `e2e-story` (E2): `tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues` failed once under a
   load average of 160 to 250 and passed alone (`WR-skills-control-C2-2`): the resumed attempt was itself killed
   by the driver's limit. Give the resume leg a limit well above the stand-in's run time, or let the stand-in

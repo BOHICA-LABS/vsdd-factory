@@ -4376,3 +4376,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   $2.53; `results/widen-skills-authoring-r5-typed-architecture.json`): the architect read the rendered sentence,
   wrote and validated seven artifacts, and the session ended with what the skill relays. `skills-authoring` is
   closed in its worktree.
+
+- **`team-sync` reported at 10:31** (built, reviewed with one blocker and fifteen majors, two fix passes): the
+  blocker and the product defects on the path are fixed and held; fourteen entries left, seven of them tests
+  that pass on the break they were written for (the third time in that class). One hunk sanctioned. Sealed and
+  replayed onto the chain's `delivery-governed` with no conflict (`745c2ca6`); its whole set runs on that commit
+  in a throwaway worktree since 10:36.
+
+- **Ruled, a change of approach: the breaks are data.** `rewrite/tools/run_breaks.py` written and tried (10:34):
+  it applies each break of a table to a copy of a unit's tree and runs the tests the break names; on `team-sync`
+  it reproduced a confirmer's finding and held a control. **`widen-team-sync-r3` launched at 10:38**
+  (`wmq48zhp7`): fourteen entries; done when the tool exits 0 over the unit's table. N1 and N2 of `team-claims`
+  are not built in team-sync: a note for `team-claims` is in `wave-4/LAUNCH-NOTES.md`.

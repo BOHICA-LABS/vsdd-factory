@@ -1,0 +1,153 @@
+{
+ "name": "widen-team-sync-r3",
+ "key": "team-sync",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-sync",
+ "base": "d961fff4c859e37171920322f5cf450da3a586be",
+ "plan": "rewrite/plans/widen/wave-3/team-sync.md",
+ "about": "A third round on the unit team-sync of wave 3 (packages M1 and M6: vsdd sync and the six-step sync, the flush's path filter and team part, the git helper's network form, clone records, the sync in every survey and checkpoint, the team lines of status and doctor, the git facts as tests). The unit is built, reviewed and fixed in two passes; its HEAD 745c2ca6 holds it as one commit on the commit d961fff4 of delivery-governed, the thirteenth level of a stack of closed units that wait to land, onto which it was replayed without a conflict before this round (the units below it moved on while it was built). The blocker of its review, the combine, and the defects on the path of ordinary use are fixed and held. Fourteen entries are left: five small things of the product and its spec, one of the CI leg, one of the record, and seven that say the same thing of different tests: a test written for a fix passes when the fix is taken out. That class has now been found three times in this unit, and the orchestrating session has ruled a change of approach for it, given in the notes: the breaks become data, and a tool measures them.",
+ "findings": [
+  {
+   "id": "WR-team-sync-17",
+   "severity": "major",
+   "file": "rewrite/spec/tables/sync-checks.toml",
+   "packages": [
+    "M1"
+   ],
+   "problem": "Part is a regression of this round. T-PUSH is back to the base's 'That fetch changes nothing in the mount or the clone record, and', which wave-3/ORDER.md 9 replaces word for word with \"What that fetch may write is T-HISTORY's to say;\". The build and fix-1 marks held the decided sentence, and plan section 2 asks for it. The header comment says 'rewired or deleted' where the base says 'rewound', and it drops the [[topic:team-use]] and [[topic:team-git-facts]] links. The clone.md sentence and the state-api.md hunk naming are done.",
+   "proposed_fix": "Put ORDER.md 9's T-PUSH sentence back word for word and write 'rewound' again. If the 16 KB cap needs room, shorten the header but keep both links."
+  },
+  {
+   "id": "WR-team-sync-18",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/{sync,sync_combine,status_team,cmd_sync}.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py; next/tests/gitfloor/test_floor_conftest.py; next/tests/hooks/test_team_sync_callers.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "Ruff's default set finds 2 F401 (test_floor_conftest.py:9, a file new this round; test_team_sync_callers.py:11). 13 broad excepts remain. Among them, sync_combine._classifier turns an unreadable class table into 'no class, merged as text', where 5.1 says failed with nothing moved. Underscore imports remain: preflight._identity in stamp and sync._result in cmd_sync. Team-use predicates remain in checks_team._team_on, in stamp's inline check, and in the commits and cmd_sync wrappers.",
+   "proposed_fix": "Run ruff --fix. Let _classifier's table error reach the local step as failed. Give preflight a public identity reader and cmd_sync a public result builder. Route checks_team and stamp through sync.team_on."
+  },
+  {
+   "id": "WR-team-sync-5",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (_repair_team_aside)",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The containment is a path relation now; that is held (break: the prefix check deletes the local/aside2/ sibling). A ghost entry is dropped only when another file is removed in the same run. Measured: a record whose only expired entry names a file that is gone gets the repair answer 'nothing', removed 0, and the entry stays, because `if not removed: return` runs before the prune.",
+   "proposed_fix": "Return early only when nothing was removed and nothing dropped, and prune the dropped entries in both cases. Test: a lone expired ghost entry is gone after the repair. Break: the early return on removed alone."
+  },
+  {
+   "id": "WR-team-sync-C2-1",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, _record_entries)",
+   "packages": [
+    "M1"
+   ],
+   "problem": "New, caused by WR-3's fix. The aside entries are written before the fast-forward and de-duplicated by the whole entry, whose 'at' is new each run; 5.2 says entries are found by kept and never doubled. Measured: a combine that sets cycles/c1/cycle.json aside answers blocked (mount and remote unmoved) with the entry already recorded. After the person moves the file as the remedy says, the next sync answers synced and the same kept file is listed twice.",
+   "proposed_fix": "Skip an aside entry whose kept the record already lists, and a settled entry whose commit it lists. Test: blocked, then moved, leaves one entry. Break: de-duplicate by the whole entry."
+  },
+  {
+   "id": "WR-team-sync-C2-2",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_record_entries)",
+   "packages": [
+    "M1"
+   ],
+   "problem": "New, caused by WR-3's fix. Every StoreRefused from clone_update, schema_invalid and no_record included, is answered as 'the clone record is over its cap: delete what you have dealt with under .factory/local/aside/...', a remedy that cannot help those cases.",
+   "proposed_fix": "Give the over-cap text only for exc.code == 'over_cap'. Answer schema_invalid as failed with the schema's detail, and no_record with M-NOREC. Test: clone_update patched to raise schema_invalid gives failed without the aside remedy. Break: one message for every code."
+  },
+  {
+   "id": "WR-team-sync-12",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_*.py; next/tests/unit/test_team_core_config.py; next/tests/gitfloor/test_git_facts.py; next/tests/cross/test_survey_build__team_sync.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "Of the 12 weak assertions only test_row_can_fail_loud changed. The other 11 are as before: checkpoint (synced/partial/failed), over_cap (if refused is not None), opening (either branch), problems_and_brief, checks_preflight (all over a possibly empty list), keys_on_every_row (no sync call), remedies (runs no remedy), job_later_call (if done), network_form_settings, fact_10_prompts, flush trailers. The two team-core config tests still accept any state. Measured breaks that fail no test: B2b, B8, B14, B18 (B17 and B20 now hold). r:solo_join has no real test (the budget test stubs the join); by hand the row works. The cross test discards the exit code. Class not closed, a third time: this round's new tests that pass on their breaks are c:odd_names, c:uncommitted and c:incoming_tie, WR-6, WR-8's spaced path, WR-10's step-6 and join budget, and WR-15's stamp.",
+   "proposed_fix": "Change of approach, a guarantee measured elsewhere. Each test a finding names ships with its break as data (file, exact old text, new text, test id) in a table beside the tests. A tool run by the orchestrating session applies each break in a clone of the mark and fails when the named test passes. The fixer's return carries that tool's output. Then tighten the 11 assertions and the two team-core tests to exact states, and add tests that fail on B2b, B8, B14, B18 and r:solo_join (the real T-SOLO join)."
+  },
+  {
+   "id": "WR-team-sync-1",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_combine.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "Part 5 (the one classifier), c:blocked and c:blind's binary now hold: each break fails its test. Three of the new tests pass on their breaks (measured in a clone of the mark). (1) c:odd_names (test_paths_with_space_and_accent_arrive_whole) passes with changed_between reading diff-tree without -z, because B only fast-forwards and no path name is read. (2) c:uncommitted (test_uncommitted_work_beside_the_sync_is_kept) passes with _blocked_file blocking on any uncommitted path, because the sync's own full flush commits the stray file first. (3) c:incoming_tie (test_incoming_and_the_flush_agree_on_the_records) passes with incoming's classifier replaced by a 'cycles/' prefix, because it never calls incoming or the flush and its second assertion repeats the first.",
+   "proposed_fix": "c:odd_names: run it through a combine (both clones change different lines of 'ré ports.md') and read the merged blob at that exact path; break: no -z. c:uncommitted: put another session's live run in the lock list, so the flush is partial and the file stays untracked; assert synced and the file kept; break: block on any uncommitted path. c:incoming_tie: run incoming over a trailer-less hand commit for each of the twelve fixtures and assert outside_factory exactly where record_kinds claims a code path; break: incoming's own classifier."
+  },
+  {
+   "id": "WR-team-sync-3",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_report.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The entries are now written, and the cap judged, before the fast-forward; that is held by the cap test (breaks: entries after the fast-forward; B17). Measured: with ahead forced to 0, the local step's newer_plugin write off, its aside write off and status_team.problems passing remote '' all at once, 91 of the 92 tests of test_team_sync_{outcomes,report,record,combine,survey,cmd,job} pass. The only failure is the cap test, which rests on the aside entries. ahead is right by hand (1 after unpushed) but untested. Only rewritten, unpushed and synced are read back from the record; unreachable, missing, diverged, blocked, refused and busy are not.",
+   "proposed_fix": "o:paths through sync.sync for each written state, reading state, at, error, remote and ahead back from the record. An arriving 'Plugin: 9.9.9' commit leaves newer_plugin '9.9.9' in the record. Status's problems for missing name 'push shared'. Each with its break."
+  },
+  {
+   "id": "WR-team-sync-6",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_outcomes.py (test_preflight_graded_non_remote_first)",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The test was not changed as the account says. unmeasured_floor builds on refused_upstream, so its upstream-state line stays refused, and the message is not asserted. Measured: with the blocker reduced to status == 'refused' (only refused stops), the test passes.",
+   "proposed_fix": "In the unmeasured case set every non-remote line ok and leave plugin-floor unmeasured. Assert refused, with \"the plugin's version is unread\" in the error. Break: only refused stops."
+  },
+  {
+   "id": "WR-team-sync-8",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_combine.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The newer_plugin and local_path reports are held (each report off fails a test). The leading-space path is not. Measured: with _log_records back to segment.strip(), both new tests pass. The new test's path 'cycles/ lead.json' has its space inside, and ' lead.txt' is asserted nowhere.",
+   "proposed_fix": "Assert that _log_records names ' lead.txt' with its leading space when it is a commit's first path. Break: strip()."
+  },
+  {
+   "id": "WR-team-sync-10",
+   "severity": "major",
+   "file": "next/tests/unit/test_team_sync_outcomes.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "Held now (each break fails its test): the remedy from built_on, the count over listed..R0, contains before the push, no merge base, call_seconds, budget=None. Measured, still open: (4) the step-6 repeat. With `continue` made `pass`, test_the_mount_check_costs_a_second_round passes, because it only checks that _mount_head was read and the answer is synced. (7) The join's budget. With commits.push passing budget=PUSH_BUDGET in place of the caller's, test_the_checkpoint_push_hands_its_budget_to_the_join passes, because it calls push with the default, which is PUSH_BUDGET.",
+   "proposed_fix": "Count the rounds (a second listing, or two push calls) when the mount lags the pushed commit; break: no continue. Call commits.push(root, budget=7.5) and assert the join sync received 7.5; break: PUSH_BUDGET."
+  },
+  {
+   "id": "WR-team-sync-15",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (stamp); next/tests/unit/test_team_sync_flush.py",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The sync's refusal with the quoted removal and the remade record are held (breaks: M-NOREC, unquoted). The flush's stamp is not reached by any test, because the sync refuses before its flush. Measured: with stamp's 'return corrupt or M_NOREC' changed to 'return M_NOREC', test_team_sync_flush.py and the corrupt test pass.",
+   "proposed_fix": "A flush with team use on and a '{not json' record answers failed with \"remove '<path>/clone.json'\". Break: M-NOREC in stamp."
+  },
+  {
+   "id": "WR-team-sync-14",
+   "severity": "major",
+   "file": "next/tests/gitfloor/test_git_facts.py (test_fact_10_against_sshd)",
+   "packages": [
+    "M1"
+   ],
+   "problem": "The conftest's hookwrapper holds (the old rule fails the pytester test). The CI job's mkdir and /root/.ssh keys are right by reading. The sshd leg dropped the pty and accepts a hang: gitrun.git(..., timeout=20) with an assertion of elapsed < 25 s and non-zero exit, so a call killed at the 20 s limit (exit 124) passes. Without a pty, ssh in the container cannot ask, so dropping the network form's session or /dev/null stdin cannot fail the leg either.",
+   "proposed_fix": "Make the network-form call from a child whose controlling terminal is a pty (pty.fork, with the child calling gitrun.git), and assert an exit other than 124 within 5 s. Break: no start_new_session and no /dev/null stdin, under which ssh asks on the pty and the call runs to its limit."
+  },
+  {
+   "id": "WR-team-sync-21",
+   "severity": "major",
+   "file": "rewrite/findings/outcomes/widen-team-sync.json",
+   "packages": [
+    "M1",
+    "M6"
+   ],
+   "problem": "D33-3, D33-29 and D33-22 are now not-fixed, but their texts name what was rebuilt, not what stays open: the step-6 repeat for D33-3; B2b and the sshd leg's hang for D33-29; B8 for D33-22. d33-fix-2-C2-3 says the starting value is 'tested by the start-head test', which passes on B18. D33-6 part 1, the survey row, fails no test on B14.",
+   "proposed_fix": "Name the open parts in the three not-fixed entries. Correct the d33-fix-2-C2-3 and D33-6 texts once B18 and B14 have tests that fail on their breaks."
+  }
+ ],
+ "notes": "This round is held to its fourteen entries and the ruling below: make what each gives, measured, and nothing beyond; if you see another problem, write it as a finding and leave the code. NO COMMAND OF YOURS REACHES A NETWORK HOST, and vsdd sync never runs on this repository: only in scratch projects whose remotes are bare repositories under a directory your own mktemp -d call printed. IN THIS ORDER. FIRST, THE PRODUCT AND ITS SPEC (five entries; each small, each with its test and its break in the table of the ruling): WR-team-sync-17 (the sentence of T-PUSH back word for word as rewrite/plans/widen/wave-3/ORDER.md section 9 gives it, 'rewound' again, both links kept; python3 -B rewrite/tools/spec_lint.py after); WR-team-sync-18, of which ONE PART IS RULED BY THE ORCHESTRATING SESSION: sync_combine._classifier does not turn a class table it cannot read into 'no class, merged as text': the plan's 5.1 holds, the local step answers failed and nothing moves, with a test that makes the table unreadable and sees the mount, the remote and the clone record unchanged; the rest of the entry as it gives it (ruff, the two public names, one home of the team-use predicate); WR-team-sync-5; WR-team-sync-C2-1; WR-team-sync-C2-2. THEN THE RULING ON WR-team-sync-12, WHICH HOLDS FOR WR-team-sync-1, -3, -6, -8, -10 AND -15 TOO, AND OVER THEIR PROPOSALS WHERE THE TWO DIFFER IN FORM. The class 'a test passes on the break it was written for' is closed by a measurement, not by another reading. (a) THE BREAKS ARE DATA: one table, next/tests/unit/team_sync_breaks.json (yours: its line stands in wave-3/paths.txt), a JSON array whose every entry is {id, file, old, new, tests, why}: `file` a path from the repository's root, `old` a text that stands in that file exactly once, `new` the text that replaces it (the break), `tests` the pytest ids (from next/) that must then fail, `why` one sentence. (b) THE TABLE HOLDS, AT THE LEAST: every break each of the seven entries names (c:odd_names, c:uncommitted, c:incoming_tie; the written states of WR-3, each read back from the record, with newer_plugin and the status problem of `missing`; WR-6's 'only refused stops'; WR-8's strip(); WR-10's step-6 `continue` and the join's budget; WR-15's stamp; the eleven weak assertions of WR-12 each with the break that its exact assertion must catch; B2b, B8, B14 and B18 as the review numbered them; the real T-SOLO join), every break this unit's earlier returns claimed (read your own outcome files: a claimed break that is not in the table is added), and the five of the product entries above. (c) THE MEASURE: python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py team-sync <the table's path in your worktree> applies each break to a scratch copy of your worktree as it stands, runs the tests the break names with your interpreter, and prints one line a break: held, NOT HELD (every named test passes on the break), CANNOT APPLY (the old text does not stand once), CONTROL FAILED (the test fails unbroken) or NOT RUN (the break made the tests uncollectable: such a break measures nothing and is rewritten). You may run it, and only it, from the main checkout; it writes nothing in your worktree. `--only <id> ...` runs some. (d) THE ROUND IS DONE WHEN THE TOOL EXITS 0 OVER THE WHOLE TABLE: your return carries its whole output, word for word. A break that is not held means the TEST is rewritten until it is (tighten the assertion to the exact state, run the path through the real sync, read the record back), never that the break is dropped or softened; a break you cannot make held is listed in your return with what you tried. (e) ONE TEST KEEPS THE TABLE HONEST, tests/unit/test_team_sync_breaks.py: for every entry the file exists, the old text stands in it exactly once, old and new differ and every named test id names a test that exists (collected, not run); so a later change of the code that moves a guarded line fails this test until the break is written again. THEN WR-team-sync-14 (the sshd leg from a child whose controlling terminal is a pty, as its entry gives it; it runs in the CI job only: say what you could measure here) AND WR-team-sync-21 (the three record texts name what stays open, corrected last, from the tool's output). YOUR TREE WAS REPLAYED onto the chain's delivery-governed since your last pass (the units below you have had rounds: rules-order's seventh changed how a HEAD is read, hooks/gitfs.py and project.read_branch; agents-reviewers' sixth the read walls' Bash reading; origin-manifest, doctor and status theirs). The orchestrating session runs your WHOLE measured set on that replayed commit in a worktree of its own while you work; if a test that is not yours fails in your line and your change cannot have caused it, run it once by itself; if it fails alone too, name it in your return with what it printed and go on; do not edit it. YOUR PYTEST LINE IN THIS ROUND IS NARROWER THAN YOUR UNIT'S: your own tests, the git-floor facts, the tests of the state store, the locks, team-core, status, doctor and the worktrees, the corpus of ordinary commands, the step-results tests, the cross tests and the lint suite. Run your own files while you work and the line once, after your changes, in the background, and wait for it inside your turn. ONE CHECK FAILS ON THIS STACK AND IT IS NOT YOURS: the lint check L-SIZE holds the shipped plugin under 3,145,728 bytes, and with the closed units below you the plugin is over it, so tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree fails and tools/check.py static exits non-zero for that one reason. The cap is the user's decision and the question is with them. Report that one failure by name with the plugin's size, and go on: every other check and test of your line must pass; never shorten or leave out a file to fit, never change the cap or the test, and write no finding for it. YOUR FILES are the lines of team-sync in rewrite/plans/widen/wave-3/paths.txt of the main checkout (read it there; never edit that file); a file you must change beyond them is named in your return as a hunk with its reason, and left alone. Leave no __pycache__ under next/plugins (python -B; PYTHONDONTWRITEBYTECODE=1 for a shell probe). Nobody starts a real claude session. TO THE CONFIRMER: (i) run the tool over the whole table yourself and give its output; a break that is not held is a finding. (ii) Then add TEN breaks of your own to a copy of the table under your own mktemp directory, each in a line of sync.py, sync_combine.py, status_team.py, cmd_sync.py or the flush's team part that a person's data rests on (what is merged, what is set aside, what is pushed, what the record says) and that no entry of the table names, and run the tool on the copy: each of yours that is NOT HELD is a finding with the break; say how you chose them. (iii) Read the five product fixes against their entries and run each through a scratch pair of clones by hand. (iv) Run the unit's test of the table and break it (an old text that stands twice). (v) Say whether any test was weakened, skipped or deleted in this round, by name. Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Five tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail; tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded, by its window of 30 s to see both lanes): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. The scratchpad directory your session names is ONE directory shared by every agent of every workflow running now (on 2026-11-30 two confirmers wrote a file named pytest.out straight into it, and each got the other's output): never put a file directly in it; every log, clone, copy and output of yours is inside a directory your own mktemp -d call made. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_team_sync_*.py tests/hooks/test_team_sync_*.py tests/gitfloor tests/unit/test_records_locks_*.py tests/unit/test_state_*.py tests/unit/test_team_core_*.py tests/unit/test_status*.py tests/unit/test_doctor_*.py tests/unit/test_worktrees.py tests/hooks/test_ordinary_commands.py tests/hooks/test_step_results.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/cross tests/lint"
+}

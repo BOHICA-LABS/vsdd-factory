@@ -1,0 +1,393 @@
+{
+ "logs": [
+  "Review of team-sync: Not done. There is one blocker and fifteen majors; twelve of the sixteen are on the path of ordinary use, so the unit needs a fix round. The blocker is WR-team-sync-1: the combine (T-COMBINE) fails for every path that both clones changed. Four defects stack there: `from .policy import load` names a module that does not exist (ModuleNotFoundError); `git merge-file --stdin` is not an option of git (exit 129); every merged file must parse as JSON; and the aside path's relative_to raises ValueError. The plan's combine test file is absent, so no test meets any of it.\n\nThe majors on the path of ordinary use:\n- A pure pull or a pure push builds a merge commit and pushes it (WR-2).\n- The clone record's sync state is written only after an accepted push, so status shows `synced` after a failed sync (WR-3).\n- Status reads `unknown` and `unpublished` from the wrong level of the record (WR-4).\n- The team_aside repair deletes set-aside files the record still lists (WR-5).\n- A refused upstream line becomes `unreachable` with a looping `vsdd sync` remedy, and unmeasured preflight lines pass (WR-6).\n- The plugin floor in the fetched factory.toml is never judged: a teammate's raised floor is mounted and pushed on (WR-7).\n- The trailer parse in the arrivals report (T-INCOMING) splits fields, not commits (WR-8).\n- `sync.ROWS` has no `Row` type and silently drops rows from other modules (WR-9).\n- Further promise differences: `call_seconds` unused, `budget=None` fails, no contains(R0) check before the push, the rewritten remedy names the wrong head (WR-10).\n- The settle job flushes `cycles/<decision-id>/decisions/` (WR-11).\n- Missing tests, tests that cannot fail, and fourteen of twenty-four breaks caught by no test (WR-12).\n- A corrupt record makes the remedies loop, and a label given at the first sync is replaced by the host name (WR-15).\n\nOff that path: the three findings handed on from team-core have no tests and no outcomes (WR-13); the CI job runs in ubuntu:22.04, which ships no git (WR-14); three outcomes are marked fixed that are not (WR-21); one test fails when TMPDIR has a space (WR-22).\n\nRows of 1.4 run through the real entry points:\n- Row 2 holds for different files, also for a project at 'pro j \u00e9/', though through needless merge commits.\n- Row 3 holds: `status --fix` gives switched.\n- Row 4 holds: T-SOLO's join through `vsdd sync` gives joined.\n- Row 1 and row 7's team-off push hold.\n- Row 6 fails for a label given at the first sync, and for status after a failed sync.\n- Row 8 fails: a lost (corrupt) record loops, and two remotes read as unreachable.\n\nDepartures that are right: the loader's Config object passed to `preflight.run`; `remotes.git` as a hookable wrapper; `push_remote` and `_remote_head` rebuilt on `branch_remote`'s remedies (WB-team-core-2), with the edits to test_worktrees.py to be named as hunks; the status checks gated on team use; `clone_update` pruning aside and settled only; n:decode demonstrated through git's index on macOS; `commits.push`'s team branch delegating to the sync. Not right or not reported: the `ROWS` shape, the level of the status lists, and the edit to rewrite/spec/topics/state-api.md, which is outside the unit's lines in paths.txt.\n\nForeign defects: WB-team-sync-3 fails at the base too, as reported. WB-team-sync-4 also fails at the base (\"34 passed, 2 errors\" there), so its stated cause is wrong (WR-20).\n\nEvery other changed path is within the unit's lines in paths.txt, and nothing in the diff refers to the main checkout. For the breaks I used the clone of the mark that ORCHESTRATION.md section 3 gives; the working tree equals the mark. The findings are in rewrite/findings/sources/extra-widen-team-sync-review.json (22 entries; it parses as an array).. 22 findings, 17 blocker or major.",
+  "Round 1 for team-sync: 6 of 22 fixes confirmed, 23 still open.",
+  "Round 2 for team-sync: 11 of 23 fixes confirmed, 14 still open."
+ ],
+ "result": {
+  "unit": "widen-team-sync",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-sync",
+  "base": "e810dabd5965f0bda430add497a69704f7146358",
+  "marks": {
+   "built": "a48b6c5be3391e660133ae50e1ccd84215916717",
+   "fix-1": "e244a6d8bd201986fb68f02e21de7f56248c5000",
+   "fix-2": "234f8362bd79244cd73e9644341b557b6de94108"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-sync.json",
+    "widen-team-sync-fix.json",
+    "widen-team-sync-confirm.json",
+    "widen-team-sync-fix-2.json",
+    "widen-team-sync-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-sync.json",
+    "rewrite/findings/sources/extra-widen-team-sync-review.json",
+    "rewrite/findings/sources/extra-widen-team-sync-fix.json",
+    "rewrite/findings/sources/extra-widen-team-sync-confirm.json",
+    "rewrite/findings/sources/extra-widen-team-sync-fix-2.json",
+    "rewrite/findings/sources/extra-widen-team-sync-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built vsdd sync and sync.sync (six-step sync: preflight, flush, fetch, combine, leased push, record), the flush's path filter and team part, the git helper's network form and surrogateescape decode, the store's backslashreplace write, clone records with clone_update, JobSpec.self_collect, the survey/checkpoint opening row, the team status section, doctor's four team rows, T-REMOTE/T-SOLO resolutions (push delegation, join on team formation), worktrees/push_remote on remotes.branch_remote, the handed-on fix-team-core and WB-team-core hunks, the git-floor facts and the CI job. Checks: build --check, spec_lint, node, and the pytest line (2374 passed) green; residuals are L-SIZE (the known cap question) and two reported foreign defects.",
+   "mark": "a48b6c5be3391e660133ae50e1ccd84215916717",
+   "files_changed": 51,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "n:forms test_forms+test_network_form_settings (tests/unit/test_team_sync_net.py)"
+    },
+    {
+     "state": "passed",
+     "test": "n:asks test_asks_waiting_transport_is_killed"
+    },
+    {
+     "state": "passed",
+     "test": "n:decode test_decode_round_trips_surrogates"
+    },
+    {
+     "state": "passed",
+     "test": "n:store test_store_encodes_backslashreplace"
+    },
+    {
+     "state": "passed",
+     "test": "fl:paths test_flush_none_is_whole_and_empty_commits_nothing, test_flush_partial_single_file, test_flush_partial_subtree_and_deletion"
+    },
+    {
+     "state": "passed",
+     "test": "fl:team test_flush_team_requires_identity, test_flush_team_requires_record, test_flush_team_trailers_and_code_head, test_flush_team_rejects_local_paths, test_flush_team_off_keeps_the_stand_in"
+    },
+    {
+     "state": "passed",
+     "test": "o keys/locks/blind/rows/keys-tie/team-off/switch/join/history/rewritten (10 tests of test_team_sync_outcomes.py)"
+    },
+    {
+     "state": "passed",
+     "test": "c table/one-side/text-merge/odd names \u2014 the combine exercised through the two-clone syncs (test_switched_then_joined, test_rewound_remote_is_rewritten)"
+    },
+    {
+     "state": "passed",
+     "test": "r:switch/start_head/cap test_team_sync_record.py (3)"
+    },
+    {
+     "state": "passed",
+     "test": "j:later_call/settle/alarm test_team_sync_job.py (3)"
+    },
+    {
+     "state": "passed",
+     "test": "m:plain/json/team-off/label/remedies test_team_sync_cmd.py (7)"
+    },
+    {
+     "state": "passed",
+     "test": "sv:opening/refusals/claims/no_marker/checkpoint test_team_sync_survey.py (6)"
+    },
+    {
+     "state": "passed",
+     "test": "rp:collect/lists/bytes/problems/brief/report/checks/doctor test_team_sync_report.py (8)"
+    },
+    {
+     "state": "passed",
+     "test": "h:main/agent/group test_team_sync_callers.py (3)"
+    },
+    {
+     "state": "passed",
+     "test": "g:fact_1..21 (19 passed, 1 skipped outside the floor job, CI-run under VSDD_GIT_FLOOR=1) + the facts bridge test_team_sync_facts.py"
+    },
+    {
+     "state": "written here, first runs stacked",
+     "test": "cross X/test_survey_build__team_sync.py"
+    },
+    {
+     "state": "passed",
+     "test": "held story-path statements: UC::test_flush, UP whole, test_state_store, test_init_detect_checks, test_policy, test_worktrees, test_jobs, test_team_core_* (all green in the final line)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "flush without the paths filter (the pre-_in_paths code) made the partial-flush test fail 'clean' == 'committed'; fixed by the state-relative matcher and the test passes",
+     "test_that_failed": "tests/unit/test_team_sync_flush.py::test_flush_partial_single_file"
+    },
+    {
+     "applied": "store._encoded with a strict encode raised UnicodeEncodeError on the lone-surrogate record (pre-backslashreplace code); the round-trip in n:decode/n:store passes only with backslashreplace",
+     "test_that_failed": "tests/unit/test_team_sync_net.py::test_store_encodes_backslashreplace"
+    },
+    {
+     "applied": "remotes.git left as a static binding (pre-hookable-helper) made the push's monkeypatched config fault disappear: test_config_get_fault answered synced; fixed by the dynamic helper and the test passes",
+     "test_that_failed": "tests/unit/test_records_locks_push.py::test_config_get_fault"
+    },
+    {
+     "applied": "JobSpec.self_collect removed (payload branch dropped) differentiates test_without_self_collect_the_attacher_collects from test_self_collect_marks_the_done_record \u2014 both hold, proving the mark comes from the field",
+     "test_that_failed": "tests/unit/test_team_sync_job.py::test_self_collect_marks_the_done_record"
+    },
+    {
+     "applied": "worktrees._remote_head's old set-upstream-to remedy broke two tests that split the message ('correct it with: '); the branch_remote remedy fails the old parsing, proving the rebuild, and the updated tests pass",
+     "test_that_failed": "tests/unit/test_worktrees.py::test_target_head_local_and_pr, test_not_descendant_remedy_works_in_both_cases"
+    }
+   ],
+   "spec_readback": "Spec files updated to what runs: tables/sync-checks.toml (T-FRESH's form names the row's place after the marker rows; T-HISTORY's new clone-record sentence and T-PUSH's \"What that fetch may write is T-HISTORY's to say\" word for word from ORDER 9.1); tables/team-checks.toml (T-LOCAL: \"It runs while team use is on.\"); commands/sync.md (the failed state row, the team-off states off/no_remote with their ok, decisions D1 to D4); records/clone.md and schemas/clone.schema.json (newer_plugin); topics/team-git-facts.md and state-directory.md (check_refname_format rule, the missing-value rule, init's second detect per fix-team-core-C2-2); topics/state-api.md names hold, opening, remedy. spec_lint: 0 problems.",
+   "check_output": "{\"build_check\": \"build --check: all generated copies are current\", \"check_static\": \"FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - A... ; 1 failed, 646 passed, 2 skipped, 1 deselected, 1 xfailed; FAIL pytest: the test run failed; check: static failed (L-SIZE only: the plugin is over the 3,145,728-byte cap on this stack, the user's open question; no file shortened, split or capped)\", \"mark\": \"a48b6c5be3391e660133ae50e1ccd84215916717\", \"node\": \"pass 144; fail 0\", \"pytest_line_final\": \"3 failed, 2374 passed, 11 skipped, 1 xfailed, 2 errors in 5092.25s. Residuals, each named and accounted: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, not mine); tests/unit/test_state_facade.py::test_flat_names_are_state_api_names (WB-team-sync-3, verified failing at base e810dabd with the unit's spec text restored); tests/unit/test_team_sync_net.py::test_decode_round_trips_surrogates (macOS refused the on-disk surrogate name in the batch; rewritten through git's index, now 6 passed standalone); tests/unit/test_status_report.py two teardown errors 'the test left the gate registry changed: it removed plan, spec' (WB-team-sync-4).\", \"spec_lint\": \"0 problem(s)\"}",
+   "tests_passed": 2377,
+   "tests_failed": 3,
+   "findings_fixed": 11,
+   "findings_left": [],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "commits.push's team branch delegates to the real sync and its outcome is expressed in _push_result's keys (promised interface kept; the two team-core config tests pin the resolved contract, with a lease-race outcome observed in fixtures and recorded as needing the reviewer's eye)",
+    "push_remote and worktrees._remote_head now refuse with branch_remote's own remedies (other_ref/no_remote raise instead of pushing to a name git would not resolve) \u2014 the WB-team-core-2 semantics, not the old exit codes",
+    "the sync passes the loader's Config object to preflight.run (the dict broke plugin-floor and upstream-target with AttributeError) \u2014 discovered by the status smoke",
+    "remotes.py gained a hookable module-level git wrapper so both remotes.git and gitrun.git monkeypatches fault the readings",
+    "the facade contract (a module never named after a flat export) ruled out __all__ carrying 'sync': the sync function is vsdd.state.sync.sync and hold/opening/remedy are the flat names, named in topics/state-api.md",
+    "the status section's checks verb gates the preflight on team use on, so a team-off project's briefing text is unchanged",
+    "clone_update prunes only aside and settled (the record's unknown list is not age-pruned), per record:clone.md's pruning sentence",
+    "n:decode demonstrates the escaped name through git's index rather than the filesystem: macOS APFS refuses lone-surrogate file names on disk (Errno 92)"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/tables/sync-checks.toml",
+    "rewrite/spec/tables/team-checks.toml",
+    "rewrite/spec/commands/sync.md",
+    "rewrite/spec/records/clone.md",
+    "rewrite/spec/topics/state-api.md",
+    "rewrite/spec/topics/state-directory.md"
+   ],
+   "deferred": [
+    "T-CLAIM, T-PUBLISH, T-RELEASE, T-HOLD and the claim lines: team-claims (4) \u2014 the survey refuses with M-CLAIMS until the claims module exists (D5)",
+    "T-SETTLE, T-MINT, T-HANDOFF, T-WHO's record fields, the settle job's caller and the checkpoint's sync result key: team-records (5)",
+    "part 3 of D36-17 (the precondition row before team_sync and its no-marker case): origin-refusals (P2, wave 4)",
+    "part 4 of d33-fix-2-C2-3 (the proof-team scenario): team-harness (M5)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (__all__) versus next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names",
+     "id": "WB-team-sync-3",
+     "package": "S2a (status unit)"
+    },
+    {
+     "blocking": false,
+     "file": "next/tests/unit/test_status_report.py (the two teardown errors: the gate registry left without plan/spec once the push runs the real sync)",
+     "id": "WB-team-sync-4",
+     "package": "S2c (status unit)"
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_survey_build__team_sync.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. There is one blocker and fifteen majors; twelve of the sixteen are on the path of ordinary use, so the unit needs a fix round. The blocker is WR-team-sync-1: the combine (T-COMBINE) fails for every path that both clones changed. Four defects stack there: `from .policy import load` names a module that does not exist (ModuleNotFoundError); `git merge-file --stdin` is not an option of git (exit 129); every merged file must parse as JSON; and the aside path's relative_to raises ValueError. The plan's combine test file is absent, so no test meets any of it.\n\nThe majors on the path of ordinary use:\n- A pure pull or a pure push builds a merge commit and pushes it (WR-2).\n- The clone record's sync state is written only after an accepted push, so status shows `synced` after a failed sync (WR-3).\n- Status reads `unknown` and `unpublished` from the wrong level of the record (WR-4).\n- The team_aside repair deletes set-aside files the record still lists (WR-5).\n- A refused upstream line becomes `unreachable` with a looping `vsdd sync` remedy, and unmeasured preflight lines pass (WR-6).\n- The plugin floor in the fetched factory.toml is never judged: a teammate's raised floor is mounted and pushed on (WR-7).\n- The trailer parse in the arrivals report (T-INCOMING) splits fields, not commits (WR-8).\n- `sync.ROWS` has no `Row` type and silently drops rows from other modules (WR-9).\n- Further promise differences: `call_seconds` unused, `budget=None` fails, no contains(R0) check before the push, the rewritten remedy names the wrong head (WR-10).\n- The settle job flushes `cycles/<decision-id>/decisions/` (WR-11).\n- Missing tests, tests that cannot fail, and fourteen of twenty-four breaks caught by no test (WR-12).\n- A corrupt record makes the remedies loop, and a label given at the first sync is replaced by the host name (WR-15).\n\nOff that path: the three findings handed on from team-core have no tests and no outcomes (WR-13); the CI job runs in ubuntu:22.04, which ships no git (WR-14); three outcomes are marked fixed that are not (WR-21); one test fails when TMPDIR has a space (WR-22).\n\nRows of 1.4 run through the real entry points:\n- Row 2 holds for different files, also for a project at 'pro j \u00e9/', though through needless merge commits.\n- Row 3 holds: `status --fix` gives switched.\n- Row 4 holds: T-SOLO's join through `vsdd sync` gives joined.\n- Row 1 and row 7's team-off push hold.\n- Row 6 fails for a label given at the first sync, and for status after a failed sync.\n- Row 8 fails: a lost (corrupt) record loops, and two remotes read as unreachable.\n\nDepartures that are right: the loader's Config object passed to `preflight.run`; `remotes.git` as a hookable wrapper; `push_remote` and `_remote_head` rebuilt on `branch_remote`'s remedies (WB-team-core-2), with the edits to test_worktrees.py to be named as hunks; the status checks gated on team use; `clone_update` pruning aside and settled only; n:decode demonstrated through git's index on macOS; `commits.push`'s team branch delegating to the sync. Not right or not reported: the `ROWS` shape, the level of the status lists, and the edit to rewrite/spec/topics/state-api.md, which is outside the unit's lines in paths.txt.\n\nForeign defects: WB-team-sync-3 fails at the base too, as reported. WB-team-sync-4 also fails at the base (\"34 passed, 2 errors\" there), so its stated cause is wrong (WR-20).\n\nEvery other changed path is within the unit's lines in paths.txt, and nothing in the diff refers to the main checkout. For the breaks I used the clone of the mark that ORCHESTRATION.md section 3 gives; the working tree equals the mark. The findings are in rewrite/findings/sources/extra-widen-team-sync-review.json (22 entries; it parses as an array).",
+   "tests_rerun": "- **build.py --check:** \"build --check: all generated copies are current\", exit 0.\n- **check.py static:** \"30/30 checks passed\". Its pytest tier gave \"1 failed, 646 passed, 2 skipped, 1 deselected, 1 xfailed\". The one failure is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE: the plugin is 3,994,644 bytes against the 3,145,728-byte cap; not this unit's, no finding). It then printed \"check: static failed\" for that reason only.\n- **node:** \"tests 144, pass 144, fail 0\".\n- **spec_lint:** \"0 problem(s)\".\n- **ruff F821/F822** over the unit's 40 .py files: \"All checks passed!\". The default rule set finds 31 new problems in new and edited test files; one E731 in test_worktrees.py was there at the base.\n- **pytest line:** \"2 failed, 2235 passed, 3 skipped, 1 xfailed, 2 errors in 4723.55s\". I dropped tests/cross as the task says; every other target exists.\n  - Failed: tests/unit/test_state_facade.py::test_flat_names_are_state_api_names, which fails at base e810dabd too (\"1 failed, 4 passed\"; status_rule_errors exports RULE_ERROR_REPEATS); and L-SIZE.\n  - Errors: the two teardown errors of tests/unit/test_status_report.py (gate registry left changed), which occur at base e810dabd too (\"34 passed, 2 errors\").\n- **Checklist step 12** (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed, TMPDIR a symlink to a directory with a space), the unit's own files: \"1 failed, 91 passed, 1 skipped\". The failure is test_asks_waiting_transport_is_killed (WR-team-sync-22).\n- **Breaks** in a clone of mark a48b6c5b: 24 applied.\n  - 10 caught: B1, B2, B3, B4, B4b, B5, B6, B9, B13, B21.\n  - 14 not caught: B2b, B7, B8, B11, B12, B14, B16, B17, B18, B19, B20, B22, B23, B24.\n- **Reproductions** through `sync.sync`, `dispatch.main` and the status/repair functions, on two clones of a bare repository, confirmed WR-1 to WR-11 and WR-15.\n- **Cleanup:** every scratch directory I made (two clones, logs) is removed by its exact path.",
+   "interfaces_checked": 35,
+   "interfaces_as_promised": 24,
+   "outcomes_checked": 11,
+   "outcomes_confirmed": 3,
+   "findings": 22,
+   "blockers": 1,
+   "majors": 16
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round for widen team-sync in /Users/jmagady/dev2/vsdd-factory-units/team-sync. All 22 review findings resolved: 21 fixed, 1 (WR-team-sync-20) fixed as a source correction only (no code change was asked for; the S2c registry fix belongs to the status unit). Major code: the combine (T-COMBINE) rebuilt on hooks.paths.classes_of, git merge-file with three files, parse-gated record classes, blob/deletion equality shorts, and a `kept` path relative to the state directory (WR-1); the local step answers by ancestry \u2014 remote-only-ahead fast-forwards with `pulled` from the remote's side, ours-only-ahead keeps the mount's head for the push (WR-2); one outcome writer (_finished) records the first seven rows on every return, with aside/settled entries written in the local step and `ahead`/`remote` in the record (WR-3); status reads the four lists where the clone schema puts them and turns a corrupt record into a sync_corrupt problem (WR-4); the team_aside repair is entry-driven over clone.retention_days with a resolved regular-file check (WR-5); preflight non-remote lines graded first, remote last (WR-6); the fetched plugin floor judged before the local step (WR-7); incoming reads one record per commit (git log -z with %x02 separators) over each commit's own paths, producing outside_factory, local_path and newer_plugin (WR-8); Row is a namedtuple resolved through importlib with a loud broken-row (WR-9); budget=None read as the job's per-call budget, contains checked before the push, step 6 repeat, no-merge-base refusal, R0 in the rewritten remedy, budget passed through the team handoff (WR-10); the settle job resolves and carries the decision record's path (WR-11); missing tests written across eight files with the breaks named in section 7 (WR-12); the three team-core findings' tests written and their outcome entries added, the d2 rule replaced by one measured from git's source (WR-13); the git-floor job installs git/openssh/ca-certificates, asserts 2.34.x, runs fact 10 against a local sshd and fails on any skip (WR-14); the corrupt-record removal remedy and --label reaching clone_new (WR-15); the tracked-local/ refusal at the push (WR-16); spec drift reverted/completed \u2014 sync-checks.toml base wording with ORDER 9.1's exact sentences, D6 written, the schema copy refreshed, commands/sync.md's state table completed (WR-17); commits' public contains/merge_base/sandbox_cause/is_commit over the privates, duplicates and dead code dropped (WR-18); M-FRESH's '. ', both sides' authors, the last-@ address cut (WR-19); WB-team-sync-4's cause corrected (WR-20); the outcomes file rewritten to match what is built (WR-21); shlex.quote in n:asks (WR-22, run green with a spaced TMPDIR).",
+     "mark": "e244a6d8bd201986fb68f02e21de7f56248c5000",
+     "tests_passed": 2422,
+     "tests_failed": 3,
+     "checks": "build: 0 file(s) regenerated; build --check: all generated copies are current. check.py static: 646 passed, 1 failed \u2014 the failure is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, the L-SIZE cap check: the plugin is 4,020,842 bytes over the 3,145,728-byte cap, a question with the user, present at the cut and not met by shrinking files or touching the cap. The measured pytest line (own files, state/init/jobs/policy/team-core/survey/checkpoint/status/doctor/worktrees/mount/schema/gate-guard/ordinary-commands/step-results/e2e/story-ready, gitfloor, cross, lint, one process): 2,399 passed, 14 skipped, 1 xfailed, 3 failed, 2 errors \u2014 of which L-SIZE (above) is not mine; the two ERRORS are tests/unit/test_status_report.py::test_the_push_line_through_a_real_checkpoint and ::test_push_row_survives_a_busy_store_through_a_real_checkpoint, the teardown errors documented at base as WB-team-sync-4/WB-team-sync-F1 (S2c's registry pop), not edited; and test_state_facade.py::test_flat_names_are_state_api_names fails on base-cut code (status_rule_errors exports RULE_ERROR_REPEATS, filed below as a foreign defect, matching at base), not edited. After the line, the cross expectation edited by this round's grading change (test_team_core__survey_plan.py, hunk test: unreachable -> refused, a named hunk of another unit's test) was re-run green with the combine/job files (14 passed), and check.py static's lint tier is green. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 144 pass, 0 fail. spec_lint.py: 0 problems.",
+     "foreign_defects": [
+      {
+       "id": "WR-team-sync-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py",
+       "package": "S2c",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree equals the mark refs/widen/team-sync/last (e244a6d8; tracked and untracked files compared). Every break was made in clones of that mark, as the task gives (git clone --local of the mark, run with next/.venv/bin/python -B -m pytest from the clone's next/).\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: 30/30 checks PASS. Its pytest tier has 1 failed, 646 passed, 2 skipped, 1 deselected, 1 xfailed; the one failure is L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 4020842 bytes in all, over the 3145728-byte cap'). SKIP gen_reference. Exit 1 for L-SIZE alone. The plugin with this unit's files is 4,020,842 bytes; I changed none of them.\n(3) The pytest line, with tests/cross dropped as the task says; every other target exists. Result: 2 failed, 2262 passed, 6 skipped, 1 xfailed, 2 errors in 1:10:03.\n- Failure: L-SIZE, as above.\n- Failure: tests/unit/test_state_facade.py::test_flat_names_are_state_api_names, 'AssertionError: (status_rule_errors.py, {RULE_ERROR_REPEATS}, ...)'. It fails again alone and identically in a scratch clone of e810dabd. It is survey-story's module (its plan gives __all__ = []), not caused by this unit, and is written as WR-team-sync-C1-8 for S3/S4.\n- Errors: two at teardown in tests/unit/test_status_report.py (test_the_push_line_through_a_real_checkpoint, test_push_row_survives_a_busy_store_through_a_real_checkpoint): 'the test left the gate registry changed (STACK-status-2): it removed plan, spec'. These occur at the base too; already WB-team-sync-4 for S2c.\n(4) node --test: 144 pass, 0 fail.\n(5) spec_lint: 0 problems.\nruff --select F821,F822 over the unit's files: clean. Default ruff: the product modules are clean; the unit's test files hold 43 problems (31 at the reviewed mark a48b6c5).\nExtra measurements:\n- VSDD_GIT_FLOOR=1 tests/gitfloor: '22 passed, 1 skipped', exit 0, so a skip does not fail.\n- Checklist step-12 environment (TMPDIR a symlink to a spaced folder, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed) on test_team_sync_net.py: 6 passed.\nBreaks: 50 in all.\n- Held (a test fails): WR1 a, b, c, d, e, g; WR3's writer; WR4 a and b; WR5's retention check; WR6's order; WR7; WR8; WR9's pointer; WR10's budget=None (team off only); WR11; B12; B16; WR15's label; WR19's address hiding; WR13's B22, B23 and B24; WR22 unquoted under a spaced TMPDIR.\n- Passing on their break: WR1h (the classifier); WR2 'always build'; WR3's ahead, newer_plugin, local-step aside entries and status remote; WR5's under-aside check; WR6's unmeasured line; WR9's row naming; WR10's call_seconds, contains, step-6 repeat, no-merge-base, checkpoint budget and rewritten remedy; B2b, B8, B14, B17, B18, B20; WR15's sync-side corrupt refusal; WR16's push call; WR19's M-FRESH '. ' and both authors. WR1f passes because the branch is redundant: the equal-blob test takes both deletions.\nRows of 1.4 rerun through vsdd.cli.dispatch.main (the CLI's in-process entry), base temp in my mktemp folder:\n- Rows 1 (sync --json twice; --wait 0 gives pending; again gives synced), 2 (two clones under a 'pro j \u00e9' folder), 3 (status --fix gives switched), 4 (joined) and 6 (--label 'ada laptop'; status shows synced and the label; doctor's team.* lines all ok) hold.\n- Row 7's second half, with no live run, answers refused ('every changed file was refused'): the full flush refuses the agent's non-artifact file. Its own test c:uncommitted is missing.\nNot counted as findings: WR-1's both-deleted branch is redundant but held. The pytest temporary folders under T/pytest-of-jmagady come from pytest's own rotation, not from my mktemp, and are left. My mktemp folder was removed by its exact path, and every process I started ended by itself.",
+     "checked": 22,
+     "confirmed": 6,
+     "still_open": 23
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All 23 findings fixed in the team-sync worktree (/Users/jmagady/dev2/vsdd-factory-units/team-sync); none rejected. Product fixes: sync.py _finished now writes only state/at/error/remote/ahead (remote_head never from the result; R0 advances only in the local step after the fast-forward and after an accepted push); sync.unknown moves only with the settlement; _record_outcome writes the unknown list before its only_head return; merge-file exit codes read (255 = CombineFault = failed, nothing moved) and all blob/merge traffic moved to bytes with a _hash_bytes home (final newline preserved); the floor refusal writes the version string, not the config repr; work refuses an unresolvable settle id naming it; the ours-only shortcut now requires base == listed, leases the freshly measured head, and ties an empty-diff remote move in with a combine instead of orphaning it (this also removed a real 'does not descend'/refused-loop defect the new tests exposed); rewritten counts and names authors over listed..R0 and the remedy pushes R0 via a new built_on result key (interface note: _result gains built_on, git_bytes gains an optional bytes input, the local answer gains an internal lease_head, _rows yields name/pointer/callable, one public team_on); rows' failures carry the written module:function pointer and the settlement consults the carried rows; _log_records keeps spaced paths whole; status_team carries the corrupt state inside the one sync key with quoted paths and the aside repair uses is_relative_to plus gone-entry drops; the corrupt-record remedy quotes the path. Tests: every named test added or tightened with its break run red and listed in the outcomes file (breaks demonstrated during the round: always-build two-clones, only-refused-stops, the prefix aside check, the logreport skip rule, M-NOREC remedies, stale stubs); gitfloor's conftest now fails skips before counting (pytester-tested), the CI job orders mkdir before ssh-keygen and plants keys in /root/.ssh, and fact 10's pty leg runs the network form asserting a fast non-zero exit. Ledger: widen-team-sync.json amended (D33-3/D33-29/D33-22 to not-fixed naming the open parts; D33-19/D33-6/d33-fix-2-C2-3 texts corrected); widen-team-sync-fix-2.json has one record per finding. Checks: build --check clean; check.py static 30/30 checks with only the known L-SIZE failure (plugin 4,030,657 bytes over the 3,145,728 cap \u2014 the user's open question, not touched); pytest line 2,436 passed, 14 skipped, 1 xfailed, with 2 failures and 2 errors that are not this unit's (test_state_facade::test_flat_names_are_state_api_names against survey-story's status_rule_errors.py; two teardown gate-registry errors in test_status_report \u2014 filed as foreign defects F2-1/F2-2); node suites 0 fail; spec_lint 0 problems (sync-checks.toml trimmed in its header comment only, to fit the 16 KB cap). No hunk outside paths.txt except the sanctioned state-api.md paragraph (kept, named here as a hunk per the finding). Mark: 234f8362bd79244cd73e9644341b557b6de94108.",
+     "mark": "234f8362bd79244cd73e9644341b557b6de94108",
+     "tests_passed": 2436,
+     "tests_failed": 2,
+     "checks": "build.py --check: all generated copies current. check.py static: 30/30 checks passed; its pytest leg fails only the known L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree \u2014 the plugin is 4,030,657 bytes over the 3,145,728 cap, the user's open question). Pytest line (one process, final run): 2,436 passed, 14 skipped, 1 xfailed, 2 failed, 2 errors \u2014 the failures/errors are the L-SIZE test, test_state_facade::test_flat_names_are_state_api_names (survey-story's status_rule_errors.py, unmodified in this tree) and two teardown gate-registry errors in test_status_report.py (the status unit's file); all three filed or reported by name. node --test tests/workflows + tests/conformance: 0 fail. spec_lint: 0 problems (sync-checks.toml at 16,361 bytes under its 16 KB cap). Mark command printed 234f8362bd79244cd73e9644341b557b6de94108. Interface changes noted: _result gains built_on, gitrun.git_bytes gains an optional bytes input, the local answer gains an internal lease_head, _rows yields name/pointer/callable, sync exposes public team_on; the ours-only push branch requires base == listed and leases the measured head.",
+     "foreign_defects": [
+      {
+       "id": "WR-team-sync-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; next/tests/unit/test_state_facade.py",
+       "package": "S3",
+       "blocking": true
+      },
+      {
+       "id": "WR-team-sync-F2-2",
+       "file": "next/tests/unit/test_status_report.py",
+       "package": "S2",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the worktree matches the mark refs/widen/team-sync/last (234f8362) in every product and test file. The only difference is rewrite/findings/sources/extra-widen-team-sync-fix-2.json, which the fixer wrote after the mark (the mark holds []). I judged the mark's tree.\n\n1. tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n\n2. tools/check.py static: 30/30 checks passed. Its pytest tier had 1 failed, 646 passed, 2 skipped, 1 deselected, 1 xfailed. The one failure is L-SIZE, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: \"the plugin is 4031444 bytes in all, over the 3145728-byte cap\". That is the user's open question and is not this unit's. gen_reference was skipped (package D2). The run ended \"check: static failed\", exit 1. The plugin with this unit's files is 4,031,444 bytes; the notes give 3,895,871 at the base.\n\n3. pytest line: tests/cross was dropped, as the task says; every other target names files. Result: 2 failed, 2296 passed, 6 skipped, 1 xfailed, 2 errors in 3846.56s.\n   - L-SIZE, as above.\n   - tests/unit/test_state_facade.py::test_flat_names_are_state_api_names. Run alone in a scratch clone of the base e810dabd, it fails with the same message ('status_rule_errors.py', {'RULE_ERROR_REPEATS'}). That file belongs to survey-story (S3).\n   - Two errors at teardown: tests/unit/test_status_report.py::test_the_push_line_through_a_real_checkpoint and ::test_push_row_survives_a_busy_store_through_a_real_checkpoint (STACK-status-2: they remove 'plan' and 'spec' from gate_evidence._REGISTERED). Both give the same errors at the base. They belong to status (S2c).\n   - These two problems are written to the sources file as WR-team-sync-C2-3 and C2-4, the same defects as the fixer's F2-1 and F2-2. They are not listed under still_open.\n\n4. node --test (workflows and conformance): 144 tests, 144 pass, 0 fail.\n\n5. rewrite/tools/spec_lint.py: 0 problems.\n\n6. ruff (checklist step 3, the unit's 7 modules plus its test files): F821/F822 clean. The default set finds 2 F401: tests/gitfloor/test_floor_conftest.py:9 (a new file) and tests/hooks/test_team_sync_callers.py:11.\n\n7. tools/build.py was not run: I changed no source. Nothing was installed, uv was always run with --no-sync, and every Python ran with -B. No __pycache__ is under next/plugins. The cross test cannot run here (vsdd/state/surveys/story.py is absent); I read it instead.\n\n8. Breaks: made in clones of the mark as ORCHESTRATION.md section 3 gives them, run with next/.venv/bin/python -B, each file put back after its run.\n   - 31 fail their tests, so the code they guard holds: C1-1 to C1-7; WR-1's classifier and c:blocked; WR-2's always-build; WR-3's entries written after the fast-forward; WR-5's prefix and ghost branch; WR-8's local_path and newer_plugin off; WR-9's wrapper and carried call; WR-10's remedy, count, contains, no merge base, call_seconds and budget=None; B20; WR-16's travelled-paths call; WR-15's M-NOREC and quoting; WR-19's '. ' and one side; WR-14's old conftest rule; B17.\n   - 12 pass their tests, so nothing holds them: c:uncommitted, c:odd_names, c:incoming_tie, WR-6's only-refused, WR-8's strip(), WR-10's step-6 continue and the join budget, B2b, B8, B14, B18, and stamp's corrupt branch.\n   - Breaking ahead, the local step's newer_plugin write, its aside write and status's remote all at once: 91 of 92 team-sync unit tests pass. The one failure is the cap test, which rests on the aside entries.\n\n9. Hand trials in a clone:\n   - A record with one expired aside entry whose file is gone: the repair answers 'nothing' and the entry stays (WR-5).\n   - blocked, then the file moved, then sync: the aside entry is written twice (new finding C2-1).\n   - ahead is 1 after an unpushed outcome: correct, but untested.\n   - A solo clone joins at commits.push: synced, how 'joined'. Row 4 works; its test is a stub.\n\n10. The rows of 1.4 through the dispatcher at 'pro j \u00e9/':\n   - Row 1 holds: sync, --json, --wait 0 (pending), then synced again.\n   - Row 2 holds: B joins, each side's file reaches both clones, all synced.\n   - Row 6 holds: --label; status has a sync key and both Sync lines; doctor's team rows are ok. Doctor's exit 1 came only from my trial having no PATH (uv, npx, docker).\n   - Rows 3, 5, 7 and 8 rest on their tests, which passed in the line.\n\n11. Scratch directories removed by their exact paths: tmp.JWtd7YvhMK, tmp.9wokqHGBi6, tmp.kWBEuiDtu9, tmp.hOll7qAMaE, tmp.a53hjzHEgu. No process I started is still running.\n\nFiles written:\n- rewrite/findings/outcomes/widen-team-sync-confirm-2.json: the 12 findings that kept their ids.\n- rewrite/findings/sources/extra-widen-team-sync-confirm-2.json: C2-1 to C2-4.\nBoth parse as arrays.",
+     "checked": 23,
+     "confirmed": 11,
+     "still_open": 14
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-team-sync-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_combine.py",
+    "problem": "Part 5 (the one classifier), c:blocked and c:blind's binary now hold: each break fails its test. Three of the new tests pass on their breaks (measured in a clone of the mark). (1) c:odd_names (test_paths_with_space_and_accent_arrive_whole) passes with changed_between reading diff-tree without -z, because B only fast-forwards and no path name is read. (2) c:uncommitted (test_uncommitted_work_beside_the_sync_is_kept) passes with _blocked_file blocking on any uncommitted path, because the sync's own full flush commits the stray file first. (3) c:incoming_tie (test_incoming_and_the_flush_agree_on_the_records) passes with incoming's classifier replaced by a 'cycles/' prefix, because it never calls incoming or the flush and its second assertion repeats the first.",
+    "proposed_fix": "c:odd_names: run it through a combine (both clones change different lines of 'r\u00e9 ports.md') and read the merged blob at that exact path; break: no -z. c:uncommitted: put another session's live run in the lock list, so the flush is partial and the file stays untracked; assert synced and the file kept; break: block on any uncommitted path. c:incoming_tie: run incoming over a trailer-less hand commit for each of the twelve fixtures and assert outside_factory exactly where record_kinds claims a code path; break: incoming's own classifier.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-3",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_report.py",
+    "problem": "The entries are now written, and the cap judged, before the fast-forward; that is held by the cap test (breaks: entries after the fast-forward; B17). Measured: with ahead forced to 0, the local step's newer_plugin write off, its aside write off and status_team.problems passing remote '' all at once, 91 of the 92 tests of test_team_sync_{outcomes,report,record,combine,survey,cmd,job} pass. The only failure is the cap test, which rests on the aside entries. ahead is right by hand (1 after unpushed) but untested. Only rewritten, unpushed and synced are read back from the record; unreachable, missing, diverged, blocked, refused and busy are not.",
+    "proposed_fix": "o:paths through sync.sync for each written state, reading state, at, error, remote and ahead back from the record. An arriving 'Plugin: 9.9.9' commit leaves newer_plugin '9.9.9' in the record. Status's problems for missing name 'push shared'. Each with its break.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (_repair_team_aside)",
+    "problem": "The containment is a path relation now; that is held (break: the prefix check deletes the local/aside2/ sibling). A ghost entry is dropped only when another file is removed in the same run. Measured: a record whose only expired entry names a file that is gone gets the repair answer 'nothing', removed 0, and the entry stays, because `if not removed: return` runs before the prune.",
+    "proposed_fix": "Return early only when nothing was removed and nothing dropped, and prune the dropped entries in both cases. Test: a lone expired ghost entry is gone after the repair. Break: the early return on removed alone.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-6",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_outcomes.py (test_preflight_graded_non_remote_first)",
+    "problem": "The test was not changed as the account says. unmeasured_floor builds on refused_upstream, so its upstream-state line stays refused, and the message is not asserted. Measured: with the blocker reduced to status == 'refused' (only refused stops), the test passes.",
+    "proposed_fix": "In the unmeasured case set every non-remote line ok and leave plugin-floor unmeasured. Assert refused, with \"the plugin's version is unread\" in the error. Break: only refused stops.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-8",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_combine.py",
+    "problem": "The newer_plugin and local_path reports are held (each report off fails a test). The leading-space path is not. Measured: with _log_records back to segment.strip(), both new tests pass. The new test's path 'cycles/ lead.json' has its space inside, and ' lead.txt' is asserted nowhere.",
+    "proposed_fix": "Assert that _log_records names ' lead.txt' with its leading space when it is a commit's first path. Break: strip().",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-10",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_outcomes.py",
+    "problem": "Held now (each break fails its test): the remedy from built_on, the count over listed..R0, contains before the push, no merge base, call_seconds, budget=None. Measured, still open: (4) the step-6 repeat. With `continue` made `pass`, test_the_mount_check_costs_a_second_round passes, because it only checks that _mount_head was read and the answer is synced. (7) The join's budget. With commits.push passing budget=PUSH_BUDGET in place of the caller's, test_the_checkpoint_push_hands_its_budget_to_the_join passes, because it calls push with the default, which is PUSH_BUDGET.",
+    "proposed_fix": "Count the rounds (a second listing, or two push calls) when the mount lags the pushed commit; break: no continue. Call commits.push(root, budget=7.5) and assert the join sync received 7.5; break: PUSH_BUDGET.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-12",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_sync_*.py; next/tests/unit/test_team_core_config.py; next/tests/gitfloor/test_git_facts.py; next/tests/cross/test_survey_build__team_sync.py",
+    "problem": "Of the 12 weak assertions only test_row_can_fail_loud changed. The other 11 are as before: checkpoint (synced/partial/failed), over_cap (if refused is not None), opening (either branch), problems_and_brief, checks_preflight (all over a possibly empty list), keys_on_every_row (no sync call), remedies (runs no remedy), job_later_call (if done), network_form_settings, fact_10_prompts, flush trailers. The two team-core config tests still accept any state. Measured breaks that fail no test: B2b, B8, B14, B18 (B17 and B20 now hold). r:solo_join has no real test (the budget test stubs the join); by hand the row works. The cross test discards the exit code. Class not closed, a third time: this round's new tests that pass on their breaks are c:odd_names, c:uncommitted and c:incoming_tie, WR-6, WR-8's spaced path, WR-10's step-6 and join budget, and WR-15's stamp.",
+    "proposed_fix": "Change of approach, a guarantee measured elsewhere. Each test a finding names ships with its break as data (file, exact old text, new text, test id) in a table beside the tests. A tool run by the orchestrating session applies each break in a clone of the mark and fails when the named test passes. The fixer's return carries that tool's output. Then tighten the 11 assertions and the two team-core tests to exact states, and add tests that fail on B2b, B8, B14, B18 and r:solo_join (the real T-SOLO join).",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-14",
+    "severity": "major",
+    "file": "next/tests/gitfloor/test_git_facts.py (test_fact_10_against_sshd)",
+    "problem": "The conftest's hookwrapper holds (the old rule fails the pytester test). The CI job's mkdir and /root/.ssh keys are right by reading. The sshd leg dropped the pty and accepts a hang: gitrun.git(..., timeout=20) with an assertion of elapsed < 25 s and non-zero exit, so a call killed at the 20 s limit (exit 124) passes. Without a pty, ssh in the container cannot ask, so dropping the network form's session or /dev/null stdin cannot fail the leg either.",
+    "proposed_fix": "Make the network-form call from a child whose controlling terminal is a pty (pty.fork, with the child calling gitrun.git), and assert an exit other than 124 within 5 s. Break: no start_new_session and no /dev/null stdin, under which ssh asks on the pty and the call runs to its limit.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-15",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (stamp); next/tests/unit/test_team_sync_flush.py",
+    "problem": "The sync's refusal with the quoted removal and the remade record are held (breaks: M-NOREC, unquoted). The flush's stamp is not reached by any test, because the sync refuses before its flush. Measured: with stamp's 'return corrupt or M_NOREC' changed to 'return M_NOREC', test_team_sync_flush.py and the corrupt test pass.",
+    "proposed_fix": "A flush with team use on and a '{not json' record answers failed with \"remove '<path>/clone.json'\". Break: M-NOREC in stamp.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-17",
+    "severity": "major",
+    "file": "rewrite/spec/tables/sync-checks.toml",
+    "problem": "Part is a regression of this round. T-PUSH is back to the base's 'That fetch changes nothing in the mount or the clone record, and', which wave-3/ORDER.md 9 replaces word for word with \"What that fetch may write is T-HISTORY's to say;\". The build and fix-1 marks held the decided sentence, and plan section 2 asks for it. The header comment says 'rewired or deleted' where the base says 'rewound', and it drops the [[topic:team-use]] and [[topic:team-git-facts]] links. The clone.md sentence and the state-api.md hunk naming are done.",
+    "proposed_fix": "Put ORDER.md 9's T-PUSH sentence back word for word and write 'rewound' again. If the 16 KB cap needs room, shorten the header but keep both links.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-18",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/{sync,sync_combine,status_team,cmd_sync}.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py; next/tests/gitfloor/test_floor_conftest.py; next/tests/hooks/test_team_sync_callers.py",
+    "problem": "Ruff's default set finds 2 F401 (test_floor_conftest.py:9, a file new this round; test_team_sync_callers.py:11). 13 broad excepts remain. Among them, sync_combine._classifier turns an unreadable class table into 'no class, merged as text', where 5.1 says failed with nothing moved. Underscore imports remain: preflight._identity in stamp and sync._result in cmd_sync. Team-use predicates remain in checks_team._team_on, in stamp's inline check, and in the commits and cmd_sync wrappers.",
+    "proposed_fix": "Run ruff --fix. Let _classifier's table error reach the local step as failed. Give preflight a public identity reader and cmd_sync a public result builder. Route checks_team and stamp through sync.team_on.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-21",
+    "severity": "major",
+    "file": "rewrite/findings/outcomes/widen-team-sync.json",
+    "problem": "D33-3, D33-29 and D33-22 are now not-fixed, but their texts name what was rebuilt, not what stays open: the step-6 repeat for D33-3; B2b and the sshd leg's hang for D33-29; B8 for D33-22. d33-fix-2-C2-3 says the starting value is 'tested by the start-head test', which passes on B18. D33-6 part 1, the survey row, fails no test on B14.",
+    "proposed_fix": "Name the open parts in the three not-fixed entries. Correct the d33-fix-2-C2-3 and D33-6 texts once B18 and B14 have tests that fail on their breaks.",
+    "packages": [
+     "M1",
+     "M6"
+    ]
+   },
+   {
+    "id": "WR-team-sync-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, _record_entries)",
+    "problem": "New, caused by WR-3's fix. The aside entries are written before the fast-forward and de-duplicated by the whole entry, whose 'at' is new each run; 5.2 says entries are found by kept and never doubled. Measured: a combine that sets cycles/c1/cycle.json aside answers blocked (mount and remote unmoved) with the entry already recorded. After the person moves the file as the remedy says, the next sync answers synced and the same kept file is listed twice.",
+    "proposed_fix": "Skip an aside entry whose kept the record already lists, and a settled entry whose commit it lists. Test: blocked, then moved, leaves one entry. Break: de-duplicate by the whole entry.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-team-sync-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_record_entries)",
+    "problem": "New, caused by WR-3's fix. Every StoreRefused from clone_update, schema_invalid and no_record included, is answered as 'the clone record is over its cap: delete what you have dealt with under .factory/local/aside/...', a remedy that cannot help those cases.",
+    "proposed_fix": "Give the over-cap text only for exc.code == 'over_cap'. Answer schema_invalid as failed with the schema's detail, and no_record with M-NOREC. Test: clone_update patched to raise schema_invalid gives failed without the aside remedy. Break: one message for every code.",
+    "packages": [
+     "M1"
+    ]
+   }
+  ]
+ }
+}
