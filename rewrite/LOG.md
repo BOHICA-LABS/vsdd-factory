@@ -3995,3 +3995,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The planning group Gates of wave 4 reported at 23:23** (`release`, `flags-jobs`): no blocker; 19 review findings,
   18 fixed in the plans; what no longer fit moved into `wave-4/RESOLUTIONS-gates.md`. Five questions for the user and
   one probe are held for the wave's close, each planned at a default. Its plans are committed.
+- **The planning group End to end of wave 4 reported at 23:42** (`e2e-story`, `e2e-smoke`): one blocker (both plans
+  wanted the driver's two files), four majors, eight minors; ten fixed in the plans: `e2e-story` owns the driver and
+  `e2e-smoke` is cut after it. Three questions for the user are held for the close, one of them a repository secret
+  for the real-session jobs of CI. Its plans are committed.
