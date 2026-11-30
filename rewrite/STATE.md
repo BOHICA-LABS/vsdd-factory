@@ -874,7 +874,10 @@ Decisions the assistant made and told the user, recorded in the ledger:
 
 33. **A recursive shell search from the project root shows an implementer the matching lines of a hidden
     scenario.** (14:44 on 2026-11-30; `ORCH-52`, from the confirmer of the round `fix-index-wall`, who measured
-    it through the real hook; not blocking.) `grep -rn <a name> .`, run by the main session or an implementer in
+    it through the real hook; MEASURED AGAIN BY THE ORCHESTRATING SESSION at 14:45 on the chain's top: with a source
+    file and a hidden scenario that both hold the name `refresh_session`, the implementer's `grep -rn
+    refresh_session .` exits 0 through the hook and prints the scenario's line, while its `cat` of the scenario
+    is refused; not blocking.) `grep -rn <a name> .`, run by the main session or an implementer in
     the project's root, passes the hook, and grep walks into `.factory/holdout/`: if a hidden scenario holds the
     word, its line is printed. The design states this as a limit of the read walls for Bash (a recursive search
     from above the state directory passes for a row that denies no product code; the Grep tool is safe, because

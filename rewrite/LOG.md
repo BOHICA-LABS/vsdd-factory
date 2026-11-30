@@ -4489,3 +4489,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   hidden scenario to an implementer (the design's stated limit for Bash). A search rooted in the state directory
   goes to `fix-spike-walls`; the root-level case is **item 33 for the user**, not blocking, default: the limit
   stands.
+
+- **`ORCH-52` measured by the orchestrating session (14:45, on the chain's top)**: the implementer's `grep -rn
+  refresh_session .` passes the hook and prints the line of a hidden scenario that holds the name; its `cat` of the
+  scenario is refused. The probe is `U/.orch/probe_recursive.py`.

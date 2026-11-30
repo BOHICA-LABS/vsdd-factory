@@ -738,7 +738,7 @@
  },
  {
   "id": "ORCH-52",
-  "origin": "the orchestrating session, from the first confirmation of the round fix-index-wall (its fix-index-wall-C1-5, measured by the confirmer through the real hook entry in a scratch project and then run; reported at 14:39 on 2026-11-30), not measured again by the orchestrating session",
+  "origin": "the orchestrating session, from the first confirmation of the round fix-index-wall (its fix-index-wall-C1-5, measured by the confirmer through the real hook entry in a scratch project and then run; reported at 14:39 on 2026-11-30); MEASURED AGAIN BY THE ORCHESTRATING SESSION at 14:45 on the chain's top (wf-spec 8c3cb0c0, U/.orch/probe_recursive.py): a scratch project with src/auth.py and a hidden scenario that both hold the name refresh_session; `grep -rn refresh_session .` as the implementer, as the main session and under the code-reviewer's row exits 0 through the real hook entry, and the command then prints './.factory/holdout/HS-001.md:10:When refresh_session is called twice with one token, the second call is refused.'; `grep -rn refresh_session .factory` the same; `cat .factory/holdout/HS-001.md` is refused (read-walls/class_denied) for all three",
   "severity": "major",
   "on_slice_path": "True",
   "packages": "['H3']",
