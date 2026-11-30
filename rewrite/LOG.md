@@ -4439,3 +4439,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`web6i9peg`): what its row needs is closed below it; the two conditions of its cut were checked on the top;
   its notes name the four pieces of work that run beside it on files it reads or changes. Eleven workflows are
   in flight.
+
+- **`skills-authoring`'s set on its replayed tree ended at 12:27** (1,134 passed and the size cap failed, nothing of
+  the unit's), and **a typed run of `author decision` in a fresh project from that tree holds** (12:28 to 12:31,
+  $0.98): the architect was dispatched with the method and the task word for word and wrote ADR-001 as
+  `proposed`; one denial, the read walls refusing a Glob of the whole project, as before the replay. The unit is
+  closed on the top (`429bc729`).
