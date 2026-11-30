@@ -69,6 +69,9 @@ prelude  hunk rewrite/spec/topics/prelude-run-spike.md
 prelude  hunk rewrite/spec/topics/prelude-run-stories.md
 # RW P8: the rows asked by wf-plan, wf-ingest and story-rest.
 prelude  hunk rewrite/spec/tables/step-methods.toml
+# Round three (widen-prelude-r3-C1-4; added by the orchestrating session, 2026-11-29): the generated differential of
+# the tool's replay against the prelude's converge, named by the wave's rule for new test files (test_<key>_*.py).
+prelude  own  next/tests/conformance/test_prelude_*.py
 # Sanctioned by the orchestrating session before the seal (2026-11-29), each named in the unit's returns: the
 # survey's empty builder as survey-plan moved it (the plan's H6 names S/survey.py: WR-prelude-14); the tool's replay
 # of converge(), which must hold walled findings as the prelude's new holder rule does (WR-prelude-F1-1, -C1-1,

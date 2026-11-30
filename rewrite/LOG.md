@@ -3976,3 +3976,16 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   expectations come from the tree's own shipped scripts; a test adds a second script to a copy and runs the real
   build; a case that used the name of a script wave 4 ships is renamed. Sealed (`22681788`); it waits for the
   stack's replay. The first plans of wave 4 are on disk, uncommitted, in review.
+- **The set of `gate-release` on the stack ended at 23:06** (1,379 passed, 2 failed): L-SIZE, and a fifth load-only
+  test of the trunk, `test_gate_wave_job.py::test_kill_mid_measure_is_bounded` (alone: failed once, passed twice):
+  `ORCH-37`, and named in the standing notes of every round and unit. `gate-release` is closed on the stack.
+- **The third round of `prelude` reported at 23:13** (two passes): `STACK-prelude-1` and `ORCH-33` closed, with five
+  others; two minors left. One was the fixer's edit of the worktree's `paths.txt`: the orchestrating session took the
+  line into the main checkout and put the worktree's copy back. Slip and scope clean; sealed; **replayed at 23:15:
+  `prelude` `1f0423ad` on `delivery-governed` `19d83865`, `spike-bounds` `744185c6`, `gate-release` `bed6f074`**, no
+  conflict. Its set runs from a throwaway worktree and a real story run from the top (both sides of `ORCH-31` are on
+  that tree for the first time). **`widen-prelude-r4` launched at 23:17** (`wnj4jzaro`): the rule of universal test
+  10 for a script that reaches no review, and one spec listing; tests and text only.
+- **The fourth planning group of wave 4, Workflows, launched at 23:17** (`w985ijmci`), reading `U/plan-base-2` at
+  `bed6f074`. A first launch twenty seconds earlier was stopped: the orchestrating session had typed the trunk's
+  full commit id and it was not a commit. Nothing was written by it.
