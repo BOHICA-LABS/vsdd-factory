@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-gate-sweep-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the round fix-gate-sweep, cut on the unit's replayed commit: the oracle of test_differential asserts that under --only the checks measured and skipped are exactly the one named; break: the table keeping every row for --only bench. Off the path of ordinary use (a test's oracle).",
+  "where": "rewrite/plans/widen/launch/fix-gate-sweep.json"
+ },
+ {
+  "id": "WR-gate-sweep-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the round fix-gate-sweep. The class 'the count line of a cut list is wrong' was found twice in _fit_failed, so its shape changes: one rule in place of the branches (the largest k such that the first k lines, the k-th possibly shortened and never empty, with 'and <total - k> more', fit the limit), held by a generated set over ASCII, non-ASCII and mixed lines: the lines shown plus n equal the uncapped total, and the record weighs at most its limit. Reached only by a record whose failure lines pass the evidence cap.",
+  "where": "rewrite/plans/widen/launch/fix-gate-sweep.json"
+ },
+ {
+  "id": "WR-gate-sweep-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the round fix-gate-sweep, with WR-gate-sweep-C1-2 (the same rule for the reply): _cut_reply pops failure lines in one loop under one rule and appends the count line once, weighed; the generated set holds each reply within RESULT_MAX with its real lines plus n equal to the uncapped count. Reached only by a reply whose one finding passes 48,000 bytes.",
+  "where": "rewrite/plans/widen/launch/fix-gate-sweep.json"
+ },
+ {
+  "id": "WR-gate-sweep-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the round fix-gate-sweep: the page rewrite/spec/commands/gate-sweep.md gains the sentence on the failure lines cut from the end when the first finding alone leaves the result over 48,000 bytes. The plan's row (wave-3/gate-sweep.md, 1.4 row 6) is amended by the orchestrating session to the same words.",
+  "where": "rewrite/plans/widen/launch/fix-gate-sweep.json"
+ },
+ {
+  "id": "WR-gate-sweep-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6b, in the round fix-gate-release (the file is the release gate's, the sweep's bench row is its second user): command_row's judge takes the command text derived once, when the lanes are planned, and does not place the report again, so the report a row's own command wrote survives its judge and the evidence copy; a test runs a row built with shell=reports.shell through the judge and reads the report afterwards; break: the second placing put back.",
+  "where": "rewrite/plans/widen/launch/fix-gate-release.json"
+ },
+ {
+  "id": "WB-gate-sweep-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1, in the round fix-gate-sweep, as one sanctioned hunk of rewrite/spec/tables/config-keys.toml: the meaning of the row commands.fidelity names the wave gate's fidelity check and the maintain sweep.",
+  "where": "rewrite/plans/widen/launch/fix-gate-sweep.json"
+ },
+ {
+  "id": "WB-gate-sweep-2",
+  "outcome": "rejected",
+  "what_was_done": "Withdrawn by the unit's first fix pass and confirmed (WR-gate-sweep-12): the base already holds the text, rewrite/spec/workflows/maintain.md reads 'clone fidelity (when `commands.fidelity` is set)'. Nothing to change.",
+  "where": "rewrite/spec/workflows/maintain.md"
+ },
+ {
+  "id": "WB-gate-sweep-5",
+  "outcome": "rejected",
+  "what_was_done": "Withdrawn by the unit's first fix pass and confirmed (WR-gate-sweep-12): the base already holds the text, rewrite/spec/records/evidence.md says the sweep keeps each command check's output beside its record and each check's sweep data under data/<run>/. Nothing to change.",
+  "where": "rewrite/spec/records/evidence.md"
+ },
+ {
+  "id": "WB-gate-sweep-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the page is G4b's, whose unit delivery-governed is closed and reads sweep_data as built: its cross test runs unmodified): rewrite/spec/commands/story-new-fix.md says where the sweep data lies and what one entry holds (local/evidence/sweep/data/<run>/<check>.json, [[schema:sweep-data]] with run, sha, truncated; a skipped or crashed check has no file).",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WB-gate-sweep-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W11, in the unit wf-maintain of wave 4 (a launch note is written): maintain.js reads the sweep's result with defaults: metrics.checks.audit present with passed false is 'the audit reported something', an absent key is no audit measured, findings and metrics.fixable default to empty.",
+  "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (wf-maintain)"
+ },
+ {
+  "id": "WB-gate-sweep-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Two standings, each with its owner. An audit tool that exits 0 while it reports defeats the sweep's exit-status grammar: D4 of the unit's plan stands, and the triage step and the checkpoint catch it; one entry in the list of what 1.0 does not do, through the close-out. Nothing removes a dead run's data files: drop_run is built here and is called by the maintain checkpoint, which is survey-build's (a reading for its next round is written).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out); rewrite/plans/widen/launch/owed-survey-build.json"
+ }
+]

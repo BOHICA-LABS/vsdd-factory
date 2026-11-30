@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-gate-sweep-14",
+  "unit": "fix-gate-sweep"
+ },
+ {
+  "id": "WR-gate-sweep-C1-2",
+  "unit": "fix-gate-sweep"
+ },
+ {
+  "id": "WR-gate-sweep-C2-1",
+  "unit": "fix-gate-sweep"
+ },
+ {
+  "id": "WR-gate-sweep-C2-2",
+  "unit": "fix-gate-sweep"
+ },
+ {
+  "id": "WR-gate-sweep-F1-1",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "WB-gate-sweep-1",
+  "unit": "fix-gate-sweep"
+ },
+ {
+  "id": "WB-gate-sweep-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-gate-sweep-4",
+  "unit": "wf-maintain"
+ },
+ {
+  "id": "WB-gate-sweep-6",
+  "unit": "close-out"
+ }
+]

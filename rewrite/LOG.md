@@ -4445,3 +4445,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   $0.98): the architect was dispatched with the method and the task word for word and wrote ADR-001 as
   `proposed`; one denial, the read walls refusing a Glob of the whole project, as before the replay. The unit is
   closed on the top (`429bc729`).
+
+- **`gate-sweep` reported at 12:51 and is closed** (two fix passes; the blocker fixed; four minors left in its own
+  files, none on the path of ordinary use). Sealed and replayed onto the top at 12:53 (`f51e27f1`); **a real
+  story run from its tree passed** (12:54 to 12:58, 13 of 13, $0.52). Owner record written (11 outcomes).
+- **Ruled on WM-4** (a stale integration tree read as current): the reader holds the head and one home sets the
+  tree. `vsdd env start` takes the commit the round's gate measured and sets the tree through the shared home
+  `gate-sweep` built; the sweep is not changed (candidate (a) is not built, which departs from the direction
+  written earlier). A planner writes the round `fix-env-head` (`w6dy6jvpe`, launched at 12:56). Wave 4's notes
+  for `wf-wave`, `wf-verify` and `wf-maintain` carry the ruling.
+- **The rounds `fix-gate-sweep` and `fix-gate-release` were cut on `gate-sweep` and launched at 13:02 and 13:03**
+  (`wphorpqcx`, `wd19zufn7`): five and seven small entries, files that do not meet, breaks as data. Thirteen
+  workflows are in flight.

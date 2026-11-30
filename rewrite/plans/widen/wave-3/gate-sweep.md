@@ -92,7 +92,8 @@ quoted design text and the flags section stay (D33 and D36 give the command none
    (`local/evidence/sweep/sweep.<sha12>.json`), an `--only` call under `sweep.<check>`: one
    check's pass never stands for the sweep.
 6. The result holds the checks' findings in table order, cut from the end to stay within 48,000
-   bytes (`metrics.findings_total` counts all), and `metrics.fixable`, the keys a check called
+   bytes (`metrics.findings_total` counts all; then the last one's failure lines:
+   `WR-gate-sweep-C2-2`), and `metrics.fixable`, the keys a check called
    mechanically fixable; a finding with no failure line fails nothing. Each measured check's sweep
    data ([[schema:sweep-data]], with `run`, `sha`, `truncated`) is kept as
    `local/evidence/sweep/data/<run>/<check>.json`, for `vsdd story new-fix --maintain` and the

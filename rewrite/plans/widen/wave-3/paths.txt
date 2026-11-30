@@ -754,3 +754,44 @@ fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
 fix-git-forms  hunk next/tests/hooks/test_gitfs.py
 fix-git-forms  hunk next/tests/hooks/test_merge_guard.py
 fix-git-forms  hunk rewrite/spec/rules/merge-guard.md
+
+# The round fix-gate-sweep (2026-11-30, on the stack, cut from gate-sweep's replayed commit): the four minors the
+# unit's second confirmation left in its own files (the oracle of one test under --only; the count line of a cut
+# list in the record and in the reply, one rule and a generated set for both; one sentence of the command's page)
+# and one row of the configuration keys table (WB-gate-sweep-1). Its breaks are data, measured by run_breaks.py.
+fix-gate-sweep  own  rewrite/findings/outcomes/fix-gate-sweep*.json
+fix-gate-sweep  own  next/tests/unit/gate_sweep_breaks.json
+fix-gate-sweep  own  next/tests/unit/test_gate_sweep_breaks.py
+fix-gate-sweep  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py
+fix-gate-sweep  hunk next/tests/unit/test_gate_sweep_job.py
+fix-gate-sweep  hunk next/tests/unit/test_gate_sweep_cli.py
+fix-gate-sweep  hunk next/tests/unit/test_gate_sweep_rows.py
+fix-gate-sweep  hunk next/tests/unit/test_gate_sweep_data.py
+fix-gate-sweep  hunk rewrite/spec/commands/gate-sweep.md
+fix-gate-sweep  hunk rewrite/spec/tables/config-keys.toml
+
+# The round fix-gate-release (2026-11-30, on the stack, cut from gate-sweep's replayed commit, beside fix-gate-sweep;
+# no file of the two meets): what gate-release, fix-measured-verdicts and gate-sweep left for the wave gate's and
+# the release gate's files: the two gates move onto the shared homes of gatelib.py (GR-5, the rest of
+# WR-gate-sweep-8), public names for what the release reads of the wave gate and of the mutation check
+# (WR-gate-release-F1-1, -F1-2), one home of the default finding (fix-measured-verdicts-C2-2), a holdout key
+# resolved only by a round that scored it (ORCH-48), the judge of a command row that deleted its own report
+# (WR-gate-sweep-F1-1), and two sentences of two shipped methods (GR-2). Its breaks are data too.
+fix-gate-release  own  rewrite/findings/outcomes/fix-gate-release*.json
+fix-gate-release  own  next/tests/unit/gate_release_breaks.json
+fix-gate-release  own  next/tests/unit/test_fix_gate_release_*.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/reports.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py
+fix-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+fix-gate-release  hunk next/plugins/vsdd-factory/methods/fuzzing.md
+fix-gate-release  hunk next/plugins/vsdd-factory/methods/proofs.md
+fix-gate-release  hunk next/tests/unit/test_gate_wave_*.py
+fix-gate-release  hunk next/tests/unit/test_gate_release_*.py
+fix-gate-release  hunk next/tests/unit/test_wave_checks_*.py
+fix-gate-release  hunk next/tests/unit/test_baseline_*.py
+fix-gate-release  hunk next/tests/unit/test_measured_verdicts_*.py

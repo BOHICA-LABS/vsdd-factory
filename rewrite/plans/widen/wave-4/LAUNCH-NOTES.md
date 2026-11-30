@@ -97,9 +97,29 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   builds `claim_checks` from reviewers alone: your plan's WW-1 adds the lines, and your rebuild test holds them
   to the tool's. One limit stands for `fix-gate-release` (`ORCH-48`): a passed round that scored no holdout
   still resolves a holdout key; do not build on it.
-- `wf-verify` (W7), `wf-maintain` (W11): the limit of `rewrite/plans/widen/wave-4/ORDER.md` 9.5 (a stale
-  integration worktree is read as current, WM-4) has no owner yet: build what your plan states of it and write
-  the limit into your spec page as planned; the orchestrating session rules on it and writes the ruling here.
+- `wf-maintain` (W11), `flags-jobs` (F6), `hub-state` (S1, S2a, S3): `gate-sweep` is closed (2026-11-30; on the
+  stack). As built: `vsdd gate sweep` is one job keyed by command, run and integration head; no stored record is
+  served (the run that asked gets its result, any other call measures again); six checks (`audit`, `bench`,
+  `fidelity`, `spec`, `debt`, `collect`), `--only <check>` one; a check not due is named with its reason in
+  `metrics.skipped`; a full sweep records under the subject `sweep`, an `--only` call under `sweep.<check>`;
+  the result's findings are cut from the end within 48,000 bytes (`metrics.findings_total`, `metrics.fixable`);
+  sweep data lies at `local/evidence/sweep/data/<run>/<check>.json` and `gate_sweep.sweep_data(root, run)` reads
+  it; `gate_sweep.drop_run(root, run)` removes a run's files and is the maintain checkpoint's to call. The lock
+  and the integration tree are taken only when a row outside `NO_TREE` (`spec`, `debt`, `collect`) is due.
+  `wf-maintain` (`WB-gate-sweep-4`): `maintain.js` reads the result with defaults: `metrics.checks.audit`
+  present with `passed` false is 'the audit reported something', an absent key is no audit measured, `findings`
+  and `metrics.fixable` default to empty. `flags-jobs`: `--only flags` is exit 1 today ('check flags is not
+  built yet') and a full sweep names `flags` in `metrics.skipped`: your GS-4 row goes into the sweep's table
+  (`gate_sweep.CHECKS`) and takes both sentences out. `hub-state` and `hub-run`: a hub is refused with exit 2,
+  'gate sweep is not built for a hub'. The round `fix-gate-sweep` (six small entries in the sweep's files) runs
+  beside wave 4's first cuts and changes none of these names.
+- `wf-wave` (W3), `wf-verify` (W7), `wf-maintain` (W11): WM-4 IS RULED (2026-11-30; the limit of
+  `rewrite/plans/widen/wave-4/ORDER.md` 9.5, a stale integration worktree read as current). The reader holds the
+  head and one home sets the tree: `vsdd env start` for your run's subject takes `--head <commit>`, the `sha` of
+  the gate result your round holds, and makes the integration worktree stand at it before anything is launched
+  (the round `fix-env-head`, below you on the stack; its plan is `wave-4/env-head-amendment.md`). You do NOT
+  write the limit sentence into your spec page: the limit is closed. THE EXACT LINE EACH SCRIPT DICTATES is
+  written here by the orchestrating session when that amendment is reviewed; you are not cut before it.
 - `e2e-smoke` (E1): from three real typed runs of the authoring skills on 2026-11-30 (`ORCH-42`): for the main
   session in a mode that prompts, a skill line that writes (`vsdd review prepare`, `vsdd new brief`, `vsdd defer
   add`, `vsdd retire`) is answered `ask` by the hook; a headless session at the default permission mode is
@@ -155,7 +175,8 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
 3. `flags-jobs`: read `flags-story` and `flags-plan` for the five names, and write what was built as a line above.
 4. `wf-wave`, `wf-verify`: cut only when `fix-measured-verdicts` is closed on the stack below them; write what it
    built as a line above.
-5. `wf-maintain`, `wf-verify`: rule on WM-4 first (`wave-4/RESOLUTIONS.md` 7).
+5. `wf-maintain`, `wf-verify`, `wf-wave`: WM-4 is ruled (see the line above); cut only when the round
+   `fix-env-head` is closed on the stack below them and its three dictated lines are written above.
 6. `e2e-smoke`: After `e2e-story`; `rules-bash` and `wf-spike-discover` of wave 3 below it.
 7. Every unit: `survey-build`'s correction (`launch/owed-survey-build.json`) is in before a unit that reads a
    frame is cut, and the plan is read against what that unit built.
