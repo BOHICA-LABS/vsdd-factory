@@ -4044,3 +4044,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The real story run from the new top passed** (00:47 to 00:51, 13 of 13 checks, one attempt, $0.41; `gate-release`
   at `1cd90256`, with `prelude`'s fourth round and its one changed prompt line stamped into `story.js`;
   `results/widen-prelude-r4-story.json`). The node suites pass there, 168 of 168.
+
+- **The third round of `importer` reported at 01:04** (two passes): nine of its eleven entries are closed and the
+  refusal table stands; two majors and a minor are left, none on the path of ordinary use. Slip and scope clean;
+  sealed and **replayed onto the top at 01:05** (`8ff48171` on `1cd90256`). **`widen-importer-r4` launched at 01:07**
+  (`w2vku9cxw`; three entries). Ruled for the class of the mount refusal, open a second time: the refusal is chosen
+  by whether anything stands at the mount, and the remedy names a move-aside target the command saw free (measured:
+  `mv` onto an existing file overwrites it silently).
