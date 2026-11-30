@@ -4177,6 +4177,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   workflow on the real platform, and the run was delivered with the rule on the tree. The throwaway worktree is
   discarded.
 
-- **`ORCH-44` written** (03:22): in eight of the last twelve real story runs a step's first result was refused
+- **`ORCH-44` written** (03:22): in nine of the last twelve real story runs a step's first result was refused
   for a limit its own schema states (the summary's cap, `data` absent) and given again; the brief names neither.
   For a short round on the prelude, measured over runs before and after.
