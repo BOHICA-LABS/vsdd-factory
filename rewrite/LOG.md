@@ -3840,6 +3840,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   ruled, `widen-spike-bounds-r3-C2-1` shown closed on the merged tree with two corpus rows; the first confirmation's
   `-r4-C1-1` fixed in the second pass; `-r4-C1-2`, two sentences, to `fix-spike-walls`). `unit.sh continue` finished
   the replay onto `flags-core` at 17:59, and the unit was moved to the top of the stack above `prelude`
-  (`5e0cf9a3`); its set and a real story run from it started at 18:00. The pending owner record is amended.
+  (`5e0cf9a3`); its set and a real story run from it started at 17:59. The pending owner record is amended.
 - `fix-spike-walls` is cut only after `fix-walls-identity` has landed: both would build the on-disk path by
   `F_GETPATH`, and the round gives it one home.
