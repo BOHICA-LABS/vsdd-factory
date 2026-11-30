@@ -4478,3 +4478,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - `gate-sweep`'s set on its replayed tree ended at 14:35: 2,112 passed and the size cap failed. One slip of the
   orchestrating session: a slicing edit cut `wave-4/ORDER.md` short in the working tree; it was restored from
   the last commit at once and the one row added again (the diff is that one line).
+
+- **The round `fix-index-wall` reported at 14:39; `ORCH-47` is fixed and confirmed**: the index cache is a
+  class every caller row denies, held by a generated test and a marker differential. Its first confirmation found
+  a second file of the kind (the review patch in `evidence`, readable by the scenario-reviewer); the second pass
+  closed it by that row's `evidence`, accepted as built. Four hunks sanctioned; sealed. **Its replay onto the top
+  stopped on one region of `_class_block`** (`STACK-fix-index-wall-1`); ruled; **`fix-index-wall-r2` launched at
+  14:42** (`wfelnwy0r`), which also measures the round's property again on the grown table.
+- **`ORCH-52` entered, major**: a recursive shell search from the project root prints the matching lines of a
+  hidden scenario to an implementer (the design's stated limit for Bash). A search rooted in the state directory
+  goes to `fix-spike-walls`; the root-level case is **item 33 for the user**, not blocking, default: the limit
+  stands.

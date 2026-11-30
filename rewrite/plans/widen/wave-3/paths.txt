@@ -720,6 +720,15 @@ fix-index-wall  hunk next/tests/hooks/test_walls_read_*.py
 fix-index-wall  hunk rewrite/spec/topics/information-walls.md
 fix-index-wall  hunk rewrite/spec/topics/state-directory.md
 fix-index-wall  hunk rewrite/spec/rules/read-walls.md
+# Sanctioned at its report (2026-11-30), each diff read: the remedy sentence of a refused read of the cache and its
+# branch in _class_block (the ruling's sentence); the row-list pins of two landed tests of registers-spikes, which
+# gain "cache" with every row; one sentence of the walled findings' page that named the cache's class.
+fix-index-wall  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-index-wall  hunk next/tests/unit/test_registers_spikes_ledger.py
+fix-index-wall  hunk next/tests/unit/test_registers_spikes_open.py
+fix-index-wall  hunk rewrite/spec/topics/walled-findings.md
+# Its second round (2026-11-30, the stopped replay): one sentence of the scenario reviewer's page (fix-index-wall-C2-3).
+fix-index-wall  hunk rewrite/spec/agents/scenario-reviewer.md
 
 # The round fix-hook-caller (2026-11-30, on the stack, cut from the top when the chain is whole): widen-prelude-r5-C1-1
 # (the hook's caller grammar admits no form of a word that holds an apostrophe, so a project at such a path is

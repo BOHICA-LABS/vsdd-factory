@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-index-wall-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round's second pass and ACCEPTED AS BUILT by the orchestrating session (a change of a wall row that the round's ruling did not name): the scenario-reviewer's row denies `evidence`, as the holdout-evaluator's does, because the review patch of `vsdd review prepare diff` and the gate outputs kept there carry the product text the row denies, and the agent reviews scenarios against the product spec and needs neither. Held by a hook test (its Read of .factory/local/evidence/on-demand/diff.x.patch is refused class_denied) and by the marker differential with committed product files and the diff lens in its battery; the agent's own spec page follows in the round's second round (fix-index-wall-C2-3).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml"
+ },
+ {
+  "id": "fix-index-wall-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered as ORCH-52, with its severity raised to major by the orchestrating session (a recursive shell search from the project root prints a hidden scenario to the implementer by accident). For H3, in the round fix-spike-walls: a recursive search rooted at or below the state directory is judged for every row. The root at or above the project root is a question for the user (item 33), whose default is the limit as the design states it.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-52); rewrite/STATE.md (item 33)"
+ }
+]
