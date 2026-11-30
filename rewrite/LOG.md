@@ -4321,3 +4321,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   were stopped at 09:44, unfinished, since their trees were about to change. Ruled at 09:47 (both hold);
   **`widen-spike-bounds-r6` launched at 09:48** (`wfkft9su4`) with a narrow pytest line. A real story run and
   the wide set (the whole hooks suite) started from the replayed `prelude` at 09:48.
+
+- **The real story run from the replayed `prelude` passed** (09:48 to 09:53, 13 of 13 checks, one attempt, $0.44;
+  `results/widen-chain-0948-story.json`): `rules-order`'s seventh and `agents-reviewers`' sixth round hold on the
+  story path.
