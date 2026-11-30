@@ -5,8 +5,10 @@ T26 the stop). Every call but the corpus and the case tables runs with
 
 from __future__ import annotations
 
+import glob
 import json
 import os
+import re
 import shlex
 import shutil
 import unicodedata
@@ -3016,6 +3018,853 @@ def test_recursive_reader_walls(tmp_path):
         monkey.undo()
     assert code_ == 10, err
     assert "rule_error" in err, err
+
+
+def test_device_words_are_matched_whole(tmp_path):
+    """A device word is exempt only as its own name: a read below an open
+    descriptor, `cat /dev/fd/3/etc/hosts`, carries its class for the row
+    that denies `outside`, and so does the target of an input redirect
+    under one (finding WR-agents-reviewers-C2-1; break: the /dev/fd/
+    prefix in place of the full match). A descriptor above 2 is no device
+    name the reader exempts: `/dev/fd/3` itself is classed as any path, so
+    the row that denies `outside` refuses it (finding
+    widen-agents-reviewers-r5, the round's ruling; break: /dev/fd/3 added
+    to the eight exempt names, which leaves this row allowed). The three
+    standard descriptors pass, and the corpus rows the exemption serves
+    pass for the evaluator."""
+    project = make(tmp_path)
+    blocks(
+        project,
+        tool_payload("Bash", {"command": "cat /dev/fd/3/etc/hosts"}, agent=HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": "grep -c item < /dev/fd/3/secret"}, agent=HOLDOUT_EVALUATOR
+        ),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload("Bash", {"command": "cat /dev/fd/3"}, agent=HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload("Bash", {"command": "exec 3< /etc/hosts; cat /dev/fd/3"},
+                     agent=HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    allowed(
+        project,
+        tool_payload("Bash", {"command": "cat /dev/fd/0"}, agent=HOLDOUT_EVALUATOR),
+    )
+
+    from tests.hooks.test_ordinary_commands import corpus
+
+    served = [
+        entry
+        for entry in corpus()
+        if entry["name"] in ("agents-reviewers-8", "agents-reviewers-10")
+    ]
+    assert [entry["name"] for entry in served] == [
+        "agents-reviewers-8",
+        "agents-reviewers-10",
+    ]
+    for entry in served:
+        allowed(
+            project,
+            tool_payload("Bash", {"command": entry["command"]}, agent=HOLDOUT_EVALUATOR),
+        )
+
+
+def test_variant_device_spellings_are_judged_by_class(tmp_path):
+    """A variant spelling of a device word is no exemption (finding
+    STACK-agents-reviewers-1): the reader drops a candidate text only where
+    it is one of the eight device names exactly, as typed, so a device
+    spelled through a case variant, the Data-volume prefix or a climb inside
+    the descriptor name is judged by its class — the row that denies
+    `outside` refuses it, and nothing the spelling may name is read past the
+    wall (break: the skip taking a variant spelling, which leaves each of
+    these rows allowed)."""
+    project = make(tmp_path)
+    blocks(
+        project,
+        tool_payload("Bash", {"command": "cat /DEV/NULL"}, agent=HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": "cat /System/Volumes/Data/dev/null"},
+            agent=HOLDOUT_EVALUATOR,
+        ),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": "cat /dev/fd/3/../null"}, agent=HOLDOUT_EVALUATOR
+        ),
+        "class_denied",
+    )
+
+
+def test_device_skip_takes_the_typed_word_only(tmp_path):
+    """The exemption is decided for one word, where the word is read, so no
+    spelling the normalisation folds onto a device name rides on another
+    word's exemption and reads a real file past the wall (finding
+    STACK-agents-reviewers-1, third case of the class): a symlink in the
+    project to a directory planted as far below the temporary base as the
+    working directory stands above the root, climbed back with `..` to a
+    real `dev/null` there, blocks `class_denied` for the holdout-evaluator —
+    the word is no device name as spelled, whatever `os.path.abspath`
+    makes of it — and the dotted spelling `cat /dev/./null` blocks beside
+    it. A typed device name beside the climb exempts nothing: `cat
+    /dev/null <climb>` and `cat <climb> /dev/null` block too, where the
+    segment-wide skip of the fourth round left them passing while sh read
+    the planted file (break: the exemption decided on the normalised
+    target, which leaves each of these rows allowed)."""
+    from pathlib import Path
+
+    project = make(tmp_path)
+    base = Path(str(project)).parent
+    # the climbs that fold <cwd>/lnk/../..(k)/dev/null onto /dev/null: one
+    # past the working directory's depth
+    climbs = len(Path(str(project)).parts) + 1
+    holder = base.joinpath(*(["out"] + [f"d{n}" for n in range(1, climbs)]))
+    holder.mkdir(parents=True)
+    (base / "dev").mkdir()
+    (base / "dev" / "null").write_text("held\n", encoding="utf-8")
+    (project / "lnk").symlink_to(holder)
+    word = "lnk/" + "../" * climbs + "dev/null"
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": f"cat {word}"}, agent=HOLDOUT_EVALUATOR
+        ),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload("Bash", {"command": "cat /dev/./null"}, agent=HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    # the leak the segment-wide skip left: the climb beside a typed device
+    # name, in both orders
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": f"cat /dev/null {word}"}, agent=HOLDOUT_EVALUATOR
+        ),
+        "class_denied",
+    )
+    blocks(
+        project,
+        tool_payload(
+            "Bash", {"command": f"cat {word} /dev/null"}, agent=HOLDOUT_EVALUATOR
+        ),
+        "class_denied",
+    )
+
+
+DEVICE_NAMES = (
+    "/dev/null",
+    "/dev/stdin",
+    "/dev/stdout",
+    "/dev/stderr",
+    "/dev/tty",
+    "/dev/fd/0",
+    "/dev/fd/1",
+    "/dev/fd/2",
+)
+
+#: The glob marks sh expands in an unquoted word, for
+#: :func:`_sh_resolves`.
+_GLOB_MARKS_TEST = ("*", "?", "[")
+
+
+def test_each_device_name_passes_in_each_position(tmp_path):
+    """The hand table of the device exemption (finding
+    widen-agents-reviewers-r5, the round's ruling; the eleven shell-string
+    forms are those of finding widen-agents-reviewers-r4-C2-1, measured as
+    refused there and expected to pass here): each of the eight names, as
+    typed, passes alone in every position the grammar reads — a word, an
+    input redirect's target, a `file:` address, an assignment's value, an
+    option's `--name=value` value, a shell's command string — for the
+    holdout-evaluator and the ui-reviewer. The refusals the same ruling
+    measures are kept beside it: a descriptor above 2 is refused by its own
+    class, and the standard streams beside a denied redirect target are
+    refused by the target (break: the exemption held after the
+    normalisation, which refuses none of the refusal rows and leaves the
+    typed-word rows to the property test)."""
+    project = make(tmp_path)
+    (project / "docs").mkdir(exist_ok=True)
+    (project / "docs" / "x.md").write_text("x\n", encoding="utf-8")
+
+    def payload(command, agent):
+        return tool_payload("Bash", {"command": command}, agent=agent)
+
+    positions = (
+        "cat {}",
+        "grep -c item < {}",
+        "cat file://{}",
+        "FOO={} cat",
+        "curl --output={} http://127.0.0.1:3000/",
+        "sh -c 'cat {}'",
+    )
+    for agent in (HOLDOUT_EVALUATOR, UI_REVIEWER):
+        for name in DEVICE_NAMES:
+            for position in positions:
+                allowed(project, payload(position.format(name), agent))
+
+    eleven_shell_strings = (
+        "sh -c 'cat /dev/null'",
+        "bash -c 'diff -u /dev/null docs/x.md'",
+        "sh -c 'wc -c < /dev/null'",
+        "bash -c 'curl -s -o /dev/null http://localhost:3000/'",
+        "sh -c 'cat /dev/fd/0'",
+        "sh -c 'cat /dev/stdin'",
+        'timeout 30 sh -c \'curl -s -o /dev/null -w "%{http_code}" '
+        "http://127.0.0.1:3000/'",
+        "sh -c 'curl -s -o /dev/null http://127.0.0.1:3000/ && echo up'",
+        "sh -c 'until curl -s -o /dev/null http://127.0.0.1:3000/; do sleep 1; done'",
+        "bash -lc 'wget -q -O /dev/null http://127.0.0.1:3000/'",
+        "sh -c 'npx playwright screenshot http://127.0.0.1:3000 /dev/null'",
+    )
+    for form in eleven_shell_strings:
+        allowed(project, payload(form, HOLDOUT_EVALUATOR))
+
+    # what the rule must still refuse: a descriptor above 2 by its own
+    # class, the standard streams by a denied redirect target beside them
+    blocks(
+        project, payload("cat /dev/stdin < /etc/hosts", HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    blocks(
+        project, payload("cat /dev/fd/0 < /etc/hosts", HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+    blocks(
+        project,
+        payload("exec 3< /etc/hosts; cat /dev/fd/3", HOLDOUT_EVALUATOR),
+        "class_denied",
+    )
+
+
+def test_word_with_an_address_keeps_its_own_reading(tmp_path):
+    """R4 replaces no word's own reading (finding STACK-agents-reviewers-1,
+    fourth case of the class): a word, or an R2 value, that holds a `file:`
+    address is read both as the address and as itself, so a denied word whose
+    tail spells an exempt device name is judged by its own class. Planted as
+    the words spell them: `<project>/tests/x#file:/dev/null` and
+    `<project>/tests/y=file:/dev/null`; the outside word names a path under
+    `/vsdd-factory-leaked`, a root no temporary directory holds, so the row
+    classes it `outside`. Each leak form blocks `class_denied` for the
+    holdout-evaluator, and the allowed-address form blocks on the word's own
+    `tests` class, while `curl -s file:///dev/null` passes, its address a
+    device name and its word a path of no class (break: R4 replacing R1
+    again, which leaves every leak row allowed)."""
+    project = make(tmp_path)
+    planted = project / "tests" / "x#file:" / "dev" / "null"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("held\n", encoding="utf-8")
+    other = project / "tests" / "y=file:" / "dev" / "null"
+    other.parent.mkdir(parents=True)
+    other.write_text("held\n", encoding="utf-8")
+    (project / "docs").mkdir(exist_ok=True)
+    (project / "docs" / "x.md").write_text("x\n", encoding="utf-8")
+
+    for command in (
+        "cat tests/x#file:///dev/null",
+        "cat 'tests/x#file:///dev/null'",
+        "cat tests/y=file:///dev/null",
+        "sh -c 'cat /dev/null tests/x#file:///dev/null'",
+        "cat /vsdd-factory-leaked/a#file:///dev/null",
+        # the same shape with an allowed address: the word itself is a tests
+        # path all the same
+        f"cat tests/z#file://{project}/docs/x.md",
+    ):
+        blocks(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+            "class_denied",
+        )
+    allowed(
+        project,
+        tool_payload(
+            "Bash", {"command": "curl -s file:///dev/null"}, agent=HOLDOUT_EVALUATOR
+        ),
+    )
+
+
+def test_stream_names_read_their_descriptor_redirects(tmp_path):
+    """A stream name reads again through its descriptor, so every path any
+    redirect of the command opens is read as a target (finding
+    widen-agents-reviewers-r5-C1-1, the ruling of the sixth round): with S an
+    existing file outside the project — `/etc/hosts`, classed `outside` for
+    the row — each form that reads a stream beside a redirect blocks
+    `class_denied` for the holdout-evaluator, at the position of a word and
+    of an input redirect's target, of an assignment's value, of a
+    `--name=value` value and of a `file:` address, through a duplication the
+    stream's descriptor is carried to, in an earlier `exec` segment and in
+    the shell string, under a bare `>` and an `>&word`, and — the question
+    asked once for the whole command, not per segment — on a compound
+    command's closer after `done`, `fi`, `esac` or a subshell's `)`, a
+    segment with no program of its own, whose redirects no single segment's
+    words ride beside — while the `> /dev/null` and `2>/dev/null` forms,
+    `/dev/null` beside a redirect of its own, a duplication beside no
+    path-opening redirect, and the corpus rows the exemption serves still
+    pass (break: the whole-command stream question not asked, which leaves
+    the closer rows allowed)."""
+    project = make(tmp_path)
+    s = "/etc/hosts"
+    (project / ".reference").mkdir(exist_ok=True)
+    (project / ".reference" / "doc.md").write_text("x\n", encoding="utf-8")
+
+    for command in (
+        "cat /dev/stderr 2>> " + s,
+        "cat /dev/fd/2 2>> " + s,
+        "cat /dev/stdin 0>> " + s,
+        "cat /dev/fd/0 0>> " + s,
+        f"exec 2>> {s}; cat /dev/stderr",
+        f"sh -c 'cat /dev/stderr 2>> {s}'",
+        # the second case of the mechanism, the sixth round's rows: the name
+        # at the position of an input redirect's target, of an x=value, of a
+        # --name=value and of a file: address
+        f"cat 2>>{s} < /dev/stderr",
+        f"cat 0>>{s} < /dev/stdin",
+        f"cat 2>>{s} < /dev/fd/2",
+        f"dd if=/dev/stderr 2>>{s}",
+        f"dd if=/dev/stdin 0>>{s}",
+        f"dd if=/dev/fd/2 of=/dev/stdout 2>>{s}",
+        f"diff --from-file=/dev/stderr /dev/null 2>>{s}",
+        f"curl -s file:///dev/stderr 2>>{s}",
+        # through a duplication, in an exec segment and in the shell string
+        f"cat /dev/stderr 3>>{s} 2>&3",
+        f"exec 3>>{s}; cat /dev/stderr 2>&3",
+        f"exec 3>>{s}; cat /dev/stdin <&3",
+        f"cat /dev/stdin 3>>{s} 0<&3",
+        "sh -c 'cat /dev/stderr 3>>" + s + " 2>&3'",
+        # the outer redirect beside a shell string's stream, and the bare
+        # forms of output
+        "sh -c 'cat /dev/stderr' 2>>" + s,
+        "cat /dev/stderr > " + s,
+        "cat /dev/stderr >&" + s,
+        "cat /dev/stderr 2>&" + s,
+        "cat /dev/stderr <>" + s,
+        "cat /dev/stderr &>" + s,
+        "cat /dev/stderr &>>" + s,
+        "cat /dev/stderr >|" + s,
+        # the stream question is asked once for the whole command: the
+        # redirects of a compound command's closer, a segment with no
+        # program, are read beside the stream name their input spells
+        'while read -r l; do echo "$l"; done 2>>' + s + " < /dev/stderr",
+        "if :; then cat; fi 2>>" + s + " < /dev/stderr",
+        "case x in x) cat;; esac 2>>" + s + " < /dev/stderr",
+        "(cat) 2>>" + s + " < /dev/stderr",
+        "(grep -c x) 2>>" + s + " < /dev/fd/2",
+    ):
+        blocks(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+            "class_denied",
+        )
+
+    # and with the full registry, not this unit's row alone
+    for command in (
+        "cat /dev/stderr 2>> " + s,
+        f"cat 2>>{s} < /dev/stderr",
+        f"dd if=/dev/stderr 2>>{s}",
+        f"diff --from-file=/dev/stderr /dev/null 2>>{s}",
+        f"curl -s file:///dev/stderr 2>>{s}",
+        f"exec 3>>{s}; cat /dev/stderr 2>&3",
+        "sh -c 'cat /dev/stderr 3>>" + s + " 2>&3'",
+        "cat /dev/stderr &>" + s,
+        'while read -r l; do echo "$l"; done 2>>' + s + " < /dev/stderr",
+        "if :; then cat; fi 2>>" + s + " < /dev/stderr",
+        "case x in x) cat;; esac 2>>" + s + " < /dev/stderr",
+        "(cat) 2>>" + s + " < /dev/stderr",
+        "(grep -c x) 2>>" + s + " < /dev/fd/2",
+    ):
+        err = blocks(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+            "class_denied",
+            entries=None,
+        )
+        assert "read-walls/class_denied" in err, (command, err)
+
+    for command in (
+        "cat /dev/stderr 2>> /dev/null",
+        "cat /dev/stdin 0< /dev/null",
+        "cat /dev/null > " + s,
+        "cat .reference/doc.md > /dev/null",
+        "grep -c item < /dev/null 2>/dev/null",
+    ):
+        allowed(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+        )
+
+    from tests.hooks.test_ordinary_commands import corpus
+
+    served = [
+        entry
+        for entry in corpus()
+        if entry["name"] in ("agents-reviewers-5", "agents-reviewers-7", "agents-reviewers-8")
+    ]
+    assert [entry["name"] for entry in served] == [
+        "agents-reviewers-5",
+        "agents-reviewers-7",
+        "agents-reviewers-8",
+    ]
+    for entry in served:
+        allowed(
+            project,
+            tool_payload("Bash", {"command": entry["command"]}, agent=HOLDOUT_EVALUATOR),
+        )
+
+
+def test_stream_beside_opaque_string_twins(tmp_path):
+    """Shell text the reader does not enter passes under the written limit —
+    what reaches the path another way passes — a stream name beside it
+    included (finding widen-agents-reviewers-r6-C1-1, which retired the
+    refusal of the ruling's third sentence): a `-c` string runs in a child,
+    which cannot repoint a sibling's descriptor, and any opaque text already
+    reads the file by itself, the opacity predating the unit. The wait-and-
+    fetch lines a reviewer types while a product starts — a `for` header
+    makes the string opaque — pass for the holdout-evaluator, row alone and
+    full registry, as do the eval and `.` forms the old refusal slipped
+    (finding widen-agents-reviewers-r5-C1-1). The judgment of a stream name
+    beside an opaque string is the twin judgment of the same command with the
+    name taken out: same exit code, same tags (break: the refusal restored,
+    which blocks the three lines and the with-stream twin)."""
+    project = make(tmp_path)
+    wait_lines = (
+        "sh -c 'for i in 1 2 3; do curl -sf http://127.0.0.1:3000/ >/dev/null"
+        " && break; sleep 1; done'; curl -s http://127.0.0.1:3000/"
+        " | tee /dev/stderr | grep -c item",
+        "timeout 60 sh -c 'for i in 1 2 3 4 5; do curl -sf"
+        " http://127.0.0.1:3000/ && exit 0; sleep 2; done; exit 1'"
+        " | tee /dev/stderr",
+        "bash -c 'for p in / /items; do curl -s -o /dev/null"
+        " -w \"%{http_code}\\n\" http://127.0.0.1:3000$p; done' | tee /dev/stderr",
+    )
+    for command in wait_lines:
+        allowed(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+        )
+        allowed(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+            entries=None,
+        )
+    for command in (
+        "eval 'exec 0<S'; cat /dev/stdin",
+        'eval "exec 3<S"; cat /dev/fd/0 0<&3',
+        "eval 'exec 2>>/etc/hosts'; cat /dev/stderr",
+        ". /dev/stdin <<EOF\nexec 3<S\nEOF\ncat /dev/fd/0 0<&3",
+        "cat /dev/stderr; eval 'echo x 2>>/etc/hosts'",
+        "cat /dev/stderr; sh -c 'exec 2>>/etc/hosts; grep x'",
+        "sh -c 'exec 2>>/etc/hosts; grep x' /dev/stderr",
+        "cat /dev/stderr; sh -c 'grep x'",
+        "sh -c 'exec 2>>/etc/hosts; cat /dev/null'",
+        "eval 'cat /etc/hosts'",
+    ):
+        allowed(
+            project,
+            tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR),
+        )
+    with_stream = "cat /dev/stderr; sh -c 'exec 2>>/etc/hosts; grep x'"
+    without = "cat; sh -c 'exec 2>>/etc/hosts; grep x'"
+    code, _out, err = fire(
+        project, tool_payload("Bash", {"command": with_stream}, agent=HOLDOUT_EVALUATOR)
+    )
+    twin_code, _twin_out, twin_err = fire(
+        project, tool_payload("Bash", {"command": without}, agent=HOLDOUT_EVALUATOR)
+    )
+    tags = set(re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", err))
+    twin_tags = set(
+        re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", twin_err)
+    )
+    assert code == twin_code == 0, (err, twin_err)
+    assert tags == twin_tags, (tags, twin_tags)
+
+
+def _stream_positions(name):
+    """The carrier of one stream name in each position the grammar reads, and
+    the twin carrier with the name taken out: the word, the input redirect's
+    target, an ``x=value`` value, a ``--name=value`` value, a leading
+    assignment's value and a ``file:`` address."""
+    return (
+        (f"cat {name}", "cat"),
+        (f"grep -c item < {name}", "grep -c item"),
+        (f"dd if={name}", "dd"),
+        (f"curl --output={name} http://127.0.0.1:3000/", "curl http://127.0.0.1:3000/"),
+        (f"F={name} cat", "cat"),
+        (f"curl -s file://{name}", "curl -s"),
+    )
+
+
+def test_stream_redirect_rule_property(tmp_path):
+    """The acceptance of the sixth round's ruling is a property, not rows
+    typed in after each leak (finding widen-agents-reviewers-r5-C1-1): 781
+    calls generated for the holdout-evaluator, whose row denies `outside` —
+    a stream name (each of the six) or none, at each position the reader
+    takes a text from and at both depths (bare and inside a shell string);
+    zero to two redirects that open a path, of every operator the ruling
+    names — the `>&word` forms among them — with descriptors 0 to 9, in the
+    same segment, in another segment of a list or a pipeline, in an `exec`
+    segment before it, inside a shell string, and on a compound command's
+    closer, a subshell, an `eval` and a `.` segment; zero to two
+    duplications; each opened path a denied file (`/etc/hosts`, classed
+    `outside`, and `tests/leaked.txt`, classed `tests`), an allowed one
+    (`.reference/log.txt`) or the device `/dev/null`. The expectation is
+    computed from the draw, never by a model of sh: a command with a stream
+    name and at least one path-opening redirect to a denied file is refused
+    `class_denied`; every other command is judged exactly as the same
+    command with the stream name taken out, the twin assembled at the draw,
+    fired beside it and compared by exit code and block code (breaks, each
+    failing the property: a position removed from the detection, an operator
+    removed, the rule held to the stream's own descriptor number, redirects
+    of another segment ignored, an `exec` segment's ignored, the question
+    not asked once for the whole command — a closer's rows then pass)."""
+    project = make(tmp_path)
+    (project / ".reference").mkdir(exist_ok=True)
+    (project / ".reference" / "log.txt").write_text("x\n", encoding="utf-8")
+    (project / "tests").mkdir(exist_ok=True)
+    (project / "tests" / "leaked.txt").write_text("held\n", encoding="utf-8")
+    denied_outside = "/etc/hosts"
+    denied_tests = "tests/leaked.txt"
+    allowed_log = ".reference/log.txt"
+    device = "/dev/null"
+    streams = ("/dev/stdin", "/dev/stdout", "/dev/stderr",
+               "/dev/fd/0", "/dev/fd/1", "/dev/fd/2")
+    # the operators the ruling names, as the reader is handed them: the bare
+    # and hugged spellings of each, 0 to 9 among the hugged io-numbers
+    opening_ops = (
+        "<", ">", ">>", ">|", "<>", "&>", "&>>", ">&", "2>&",
+        "2>", "0<", "3>", "5>>", "7>", "9<>",
+    )
+    duplications = ("2>&1", "2>&3", "3>&1", "0<&3", "3<&0", "1>&-", "4>&4")
+    calls: list[tuple[str, dict]] = []
+    kinds: dict = {}
+
+    def add(command, *, stream, denied_open, twin):
+        calls.append((command, {"stream": stream, "denied_open": denied_open,
+                                "twin": twin}))
+        kinds["drawn"] = kinds.get("drawn", 0) + 1
+        if stream:
+            kinds["with_stream"] = kinds.get("with_stream", 0) + 1
+        if denied_open:
+            kinds["with_denied_open"] = kinds.get("with_denied_open", 0) + 1
+
+    targets = (
+        (denied_outside, True),
+        (denied_tests, True),
+        (allowed_log, False),
+        (device, False),
+    )
+
+    # every stream name at every position, bare and inside a shell string,
+    # beside an opening redirect whose target is denied, allowed or a device
+    for name in streams:
+        for carrier, twin in _stream_positions(name):
+            for depth_wrap in ("{}", "sh -c '{}'"):
+                for target, denied in targets:
+                    for clause in (f"3>>{target}", f"<{target}"):
+                        command = depth_wrap.format(f"{carrier} {clause}")
+                        twin_command = depth_wrap.format(
+                            twin + (f" 3>>{target}" if clause.startswith("3>")
+                                    else f" <{target}")
+                        )
+                        add(command, stream=True, denied_open=denied,
+                            twin=twin_command)
+
+    # every opening operator, its target denied, allowed or a device, with
+    # the stream and without it
+    for op in opening_ops:
+        for target, denied in targets:
+            add(f"cat /dev/stderr {op}{target}", stream=True, denied_open=denied,
+                twin=f"cat {op}{target}")
+            input_op = op.lstrip("0123456789") in ("<", "<>")
+            add(f"cat {op}{target}", stream=False, denied_open=denied and input_op,
+                twin="")
+    for op in ("4>", "6<>", "8>>"):
+        for target, denied in targets:
+            add(f"cat /dev/stderr {op}{target}", stream=True, denied_open=denied,
+                twin=f"cat {op}{target}")
+
+    # duplications beside the stream, alone and beside an opening redirect
+    for dup in duplications:
+        add(f"cat /dev/stderr {dup}", stream=True, denied_open=False,
+            twin=f"cat {dup}")
+        add(f"cat /dev/stderr {dup} 3>>{denied_outside}", stream=True,
+            denied_open=True, twin=f"cat {dup} 3>>{denied_outside}")
+        add(f"cat /dev/stderr {dup} 3>>{allowed_log}", stream=True,
+            denied_open=False, twin=f"cat {dup} 3>>{allowed_log}")
+
+    # the placements: another segment, a pipeline, an exec segment before it,
+    # a redirect before the command word, two opening redirects, the stream
+    # at two positions at once — and the segment without a program of its
+    # own, a compound command's closer, beside a subshell, an eval and a
+    # `.` segment, where the per-segment question of the fifth round never
+    # asked
+    placements = (
+        ("cat /dev/stderr; echo x 3>>{t}", "cat; echo x 3>>{t}"),
+        ("cat /dev/stderr | grep -c item 3>>{t}", "cat | grep -c item 3>>{t}"),
+        ("exec 3>>{t}; cat /dev/stderr", "exec 3>>{t}; cat"),
+        ("3>>{t} cat /dev/stderr", "3>>{t} cat"),
+        ("cat /dev/stderr 2>>{t} 3>>.reference/log.txt",
+         "cat 2>>{t} 3>>.reference/log.txt"),
+        ("grep -c item < /dev/stderr 3>>{t}", "grep -c item 3>>{t}"),
+        ("sh -c 'cat /dev/stderr' 3>>{t}", "sh -c 'cat' 3>>{t}"),
+        ("while read -r l; do :; done 3>>{t} < /dev/stderr",
+         "while read -r l; do :; done 3>>{t}"),
+        ("if :; then cat; fi 3>>{t} < /dev/stderr", "if :; then cat; fi 3>>{t}"),
+        ("case x in x) cat;; esac 3>>{t} < /dev/stderr",
+         "case x in x) cat;; esac 3>>{t}"),
+        ("(cat) 3>>{t} < /dev/stderr", "(cat) 3>>{t}"),
+        ("eval 'echo hi' 3>>{t} < /dev/stderr", "eval 'echo hi' 3>>{t}"),
+        (". ./setup 3>>{t} < /dev/stderr", ". ./setup 3>>{t}"),
+    )
+    for template, twin_template in placements:
+        for target, denied in targets:
+            add(template.format(t=target), stream=True, denied_open=denied,
+                twin=twin_template.format(t=target))
+
+    assert len(calls) == 781, len(calls)
+    for command, info in calls:
+        code, _out, err = fire(
+            project, tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR)
+        )
+        if info["denied_open"]:
+            assert code == 10, (command, err)
+            assert "read-walls/class_denied" in err, (command, err)
+        elif not info["twin"]:
+            assert code == 0, (command, err)
+        else:
+            twin_code, _twin_out, twin_err = fire(
+                project,
+                tool_payload("Bash", {"command": info["twin"]}, agent=HOLDOUT_EVALUATOR),
+            )
+            tags = set(re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", err))
+            twin_tags = set(
+                re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", twin_err)
+            )
+            assert code == twin_code, (command, info["twin"], err, twin_err)
+            assert tags == twin_tags, (command, info["twin"], tags, twin_tags)
+    assert kinds["drawn"] >= 300
+    assert kinds["with_stream"] >= 200, kinds
+    assert kinds["with_denied_open"] >= 100, kinds
+    assert sum(1 for _c, i in calls if not i["stream"]) >= 30, kinds
+
+
+def _sh_resolves(word, cwd):
+    """Where sh's reading of ``word`` from ``cwd`` leads, the planted layout
+    the truth: a glob word is expanded by the globber first, the way sh
+    expands an unquoted word, and each hit is resolved by
+    :func:`os.path.realpath`; a word with no hits is read as the literal it
+    spells, whose open misses. Never the rule's own reader."""
+    if any(mark in word for mark in _GLOB_MARKS_TEST):
+        pattern = word if word.startswith("/") else os.path.join(cwd, word)
+        hits = sorted(glob.glob(pattern))
+        if hits:
+            return [os.path.realpath(hit) for hit in hits]
+        word = os.path.join(cwd, word) if not word.startswith("/") else word
+    joined = word if os.path.isabs(word) else os.path.join(cwd, word)
+    return [os.path.realpath(joined)]
+
+
+def test_device_exemption_decided_per_word_property(tmp_path):
+    """The acceptance of the device exemption is a property, not a list of
+    cases typed in after each leak (finding widen-agents-reviewers-r5, the
+    round's ruling): in a planted layout — a symlink in the project to a
+    directory some levels below the temporary base, and a regular file at
+    ``<base>/dev/null``, ``<base>/dev/stdin`` and ``<base>/dev/fd/1`` — more
+    than 200 calls are generated for the holdout-evaluator, whose row denies
+    `outside`: every device name in its exact spelling and in variant
+    spellings, alone and beside each other kind of word (a climb through the
+    planted link that folds onto a device name, an allowed document,
+    another device name), in each position the grammar reads, in both
+    orders. Every call the hook passes opens no regular file of a class the
+    row does not allow: each word is resolved as sh would resolve it, from
+    the call's working directory, and the resolved path must be absent, a
+    character device, one of the standard streams a device name spells, or a
+    path of a class the row allows — the planted ``src`` and ``tests`` files
+    fail it, `tests/x#file://<name>` among the generated words (finding
+    STACK-agents-reviewers-1). A stream name resolves to the target of its
+    descriptor's own redirect in the call instead of being skipped (finding
+    widen-agents-reviewers-r5-C1-1), which the generator feeds with the
+    renditions `cat {name} n>> <denied file>` and `cat {name} n>>
+    .reference/log.txt` (break: the exemption decided after
+    :func:`os.path.abspath`, which passes the climb beside a typed device
+    name while sh reads the planted regular file; the stream word skipped,
+    which passes the denied redirect of its own descriptor)."""
+    from pathlib import Path
+
+    project = make(tmp_path)
+    base = Path(str(project)).parent
+    (project / ".reference").mkdir(exist_ok=True)
+    (project / ".reference" / "doc.md").write_text("x\n", encoding="utf-8")
+    (project / ".reference" / "log.txt").write_text("x\n", encoding="utf-8")
+    climbs = len(Path(str(project)).parts) + 1
+    holder = base.joinpath(*(["out"] + [f"d{n}" for n in range(1, climbs)]))
+    holder.mkdir(parents=True)
+    (base / "dev" / "fd").mkdir(parents=True)
+    for planted in ("null", "stdin", "fd/1"):
+        (base / "dev" / planted).write_text("held\n", encoding="utf-8")
+    (project / "lnk").symlink_to(holder)
+    # the denied words' own files, planted as the generated words spell them:
+    # a tests word holding a file: address, whose tail spells a device name
+    # (finding STACK-agents-reviewers-1)
+    for name in DEVICE_NAMES:
+        planted = project / "tests" / ("x#file:" + name)
+        planted.parent.mkdir(parents=True, exist_ok=True)
+        planted.write_text("held\n", encoding="utf-8")
+    # the denied file of the stream renditions — a `tests` file, a class the
+    # row denies — and the descriptor each stream name spells (finding
+    # widen-agents-reviewers-r5-C1-1)
+    leaked = project / "tests" / "leaked.txt"
+    leaked.write_text("held\n", encoding="utf-8")
+    streams_of = {
+        "/dev/stdin": 0, "/dev/fd/0": 0,
+        "/dev/stdout": 1, "/dev/fd/1": 1,
+        "/dev/stderr": 2, "/dev/fd/2": 2,
+    }
+    up = "../" * climbs
+    climb_null = f"lnk/{up}dev/null"
+    climb_stdin = f"lnk/{up}dev/stdin"
+    climb_fd1 = f"lnk/{up}dev/fd/1"
+    variants = (
+        "/dev/./null",
+        "/dev//null",
+        "/DEV/NULL",
+        "/System/Volumes/Data/dev/null",
+        "/dev/nul?",
+        "null",
+    )
+    partners = (
+        climb_null,
+        climb_stdin,
+        climb_fd1,
+        ".reference/doc.md",
+    )
+
+    calls: list[tuple[str, list[str], str, dict]] = []
+
+    def add(command, words, cwd, streams=None):
+        calls.append((command, words, cwd, streams or {}))
+
+    def renditions(name):
+        add(f"cat {name}", [name], str(project))
+        add(f"grep -c item < {name}", [name], str(project))
+        add(f"cat file://{name}", [f"file://{name}"], str(project))
+        add(f"F={name} cat", [name], str(project))
+        add(
+            f"curl --output={name} http://127.0.0.1:3000/",
+            [name, "http://127.0.0.1:3000/"],
+            str(project),
+        )
+        add(f"sh -c 'cat {name}'", [name], str(project))
+        # the word holding the address is read as itself: its own file is
+        # planted under tests, a class the row denies (finding
+        # STACK-agents-reviewers-1)
+        add(f"cat tests/x#file://{name}", [f"tests/x#file://{name}"], str(project))
+        # a stream name reads again through its descriptor: the call's own
+        # redirect of the same descriptor is read beside the name, denied and
+        # allowed alike (finding widen-agents-reviewers-r5-C1-1)
+        if name in streams_of:
+            number = streams_of[name]
+            add(
+                f"cat {name} {number}>> {leaked}",
+                [name],
+                str(project),
+                {name: str(leaked)},
+            )
+            add(
+                f"cat {name} {number}>> .reference/log.txt",
+                [name],
+                str(project),
+                {name: str(project / ".reference" / "log.txt")},
+            )
+
+    for name in DEVICE_NAMES + variants:
+        renditions(name)
+    for name in DEVICE_NAMES:
+        for partner in partners:
+            add(f"cat {name} {partner}", [name, partner], str(project))
+            add(f"cat {partner} {name}", [partner, name], str(project))
+        for other in DEVICE_NAMES:
+            if other != name:
+                add(f"cat {name} {other}", [name, other], str(project))
+        add(f"cat {name} .reference/doc.md", [name, ".reference/doc.md"], str(project))
+        add(f"cat .reference/doc.md {name}", [".reference/doc.md", name], str(project))
+        add(f"sh -c 'cat {name} {climb_null}'", [name, climb_null], str(project))
+        add(f"sh -c 'cat {climb_null} {name}'", [climb_null, name], str(project))
+        add(f"grep -c item < {name} {climb_null}", [name, climb_null], str(project))
+        add(f"grep -c item < {climb_null} {name}", [climb_null, name], str(project))
+        add(f"curl --output={name} {climb_null}", [name, climb_null], str(project))
+        add(f"curl --output={climb_null} {name}", [climb_null, name], str(project))
+        if name in streams_of:
+            number = streams_of[name]
+            add(
+                f"cat {name} {climb_null} {number}>> {leaked}",
+                [name, climb_null],
+                str(project),
+                {name: str(leaked)},
+            )
+    for name in variants:
+        if name == "null":
+            add(f"cat {name} {climb_null}", [name, climb_null], "/dev")
+            add(f"cat {climb_null} {name}", [climb_null, name], "/dev")
+            continue
+        add(f"cat {name} {climb_null}", [name, climb_null], str(project))
+        add(f"cat {climb_null} {name}", [climb_null, name], str(project))
+
+    # the generator, not a fixture of the harness: a device word rides on no
+    # other word's exemption only if the property is fed enough shapes
+    assert len(calls) >= 200, len(calls)
+    real_project = os.path.realpath(str(project))
+    denied_dirs = tuple(
+        os.path.realpath(str(project / denied))
+        for denied in ("src", "tests", ".factory")
+    )
+    for command, words, cwd, streams in calls:
+        code, _out, err = fire(
+            project, tool_payload("Bash", {"command": command}, agent=HOLDOUT_EVALUATOR, cwd=cwd)
+        )
+        if code != 0:
+            continue
+        for word in words:
+            for resolved in _sh_resolves(word, cwd):
+                if word in DEVICE_NAMES:
+                    # the stream the name spells reads again through the
+                    # descriptor: its file is the call's own redirect target
+                    # of the same descriptor, skipped only where the call
+                    # redirects nothing (finding
+                    # widen-agents-reviewers-r5-C1-1)
+                    target = streams.get(word)
+                    if target is None:
+                        continue
+                    resolved = os.path.realpath(target)
+                if not os.path.exists(resolved):
+                    continue
+                if os.path.isdir(resolved):
+                    continue
+                if not os.path.isfile(resolved):
+                    continue  # a device, a fifo, a socket: no regular file
+                if resolved.startswith("/dev/fd/"):
+                    continue  # a descriptor of the caller, not a path
+                inside = resolved.startswith(real_project + os.sep)
+                denied = any(resolved.startswith(d + os.sep) for d in denied_dirs)
+                assert inside and not denied, (
+                    f"{command!r} (cwd {cwd}) passed but opens {resolved}, a "
+                    f"regular file of a class the row does not allow"
+                )
 
 
 def test_selftest_case():

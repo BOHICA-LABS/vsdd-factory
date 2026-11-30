@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-agents-reviewers-F2-1",
+    "origin": "widening agents-reviewers, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "Fails on this tree, in the unit's pytest line and alone: the product-owner's Write of a contract artifact (.factory/specs/product/contracts/1.01/BC-1.01.001.md) in the story-ready project is blocked by artifacts/artifact_frozen (b-12388e, 'it changes in an amendment run'), where the cross promise P12/W5 expects the pass. Neither the test file nor any product file of it is this unit's; agents-product is mid third round on the fixed-name file's place, which is this behaviour's neighbourhood, so the round should judge whether the fixture's contract is already locked or the freeze must spare a first creation.",
+    "proposed_resolution": "In agents-product's third round: either the story-ready project of the test must not carry BC-1.01.001.md already (the write is a first creation and passes), or the test's W5 call becomes an amendment-safe path; the freeze judgment itself (H4's artifact_lock) is unchanged.",
+    "packages": ["A2a", "H4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-reviewers-F2-2",
+    "origin": "widening agents-reviewers, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "Fails on this tree, in the unit's pytest line and alone: the test writes the module map at tmp_path/.factory/modules.toml, while the reader it exercises honours the registry's one home, [module-map].glob = '.factory/specs/architecture/modules.toml' (policy/artifacts.toml row 168, read by vsdd.gates.checks.modules.map_path), so the real reader answers 'the module map cannot be read (No such file or directory): no trivial route' and the criticality join never sees the map. The test's hardcoded path disagrees with the registry cell the reader is held to; the test file is gate-plan's, the reader wave-checks' — neither is this unit's.",
+    "proposed_resolution": "In the cross test, write the map at the registry's place (<root>/.factory/specs/architecture/modules.toml) or read the cell from load_policy('artifacts')['module-map']['glob']; the reader's behaviour is the correct one to keep.",
+    "packages": ["G5", "G6a"],
+    "on_slice_path": true
+  }
+]

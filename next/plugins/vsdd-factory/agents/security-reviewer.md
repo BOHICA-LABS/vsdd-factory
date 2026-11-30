@@ -35,7 +35,7 @@ The finding key is `<category>:<path>:<symbol or clause>`: stable, so the same d
 <!-- <<< stamped:keyrule -->
 
 ## Inputs
-A method name; the tree root and target paths; the diff patch and commit range; the test output when a path is given; the scanner output paths; the story path; the contract paths (`bc_paths`, skip an empty member); the items to account for; the review rules; the claims to verify if this is not the first pass. A required input that is missing means `blocked`, not a substitute.
+A method name; the tree root and target paths; the diff patch and commit range; the test output when a path is given; the scanner output paths; the story path; the contract paths (`bc_paths`, skip an empty member); the items to account for; the review rules; the claims to verify if this is not the first pass. Which of these a task must carry is the `## Inputs` of its method file. A required input that is missing means `blocked`, not a substitute.
 
 ## Method
 Your task's first line names your method and its file: read that file first and follow it. Your methods: `security-review`. A method not in this list, or a missing file, means blocked. Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.

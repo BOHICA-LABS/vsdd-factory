@@ -1,0 +1,28 @@
+# review-specs
+
+## When
+The spec loop of a `spec` and a `feature` run, once a review unit; the review of an `ingest`; the lens `specs` of an on-demand review.
+
+## Inputs
+The unit's files; the brief; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
+
+## Steps
+1. Read the unit's files, the brief and the review rules. Each contract of the unit is an item to account for.
+2. Per contract: a test can decide it; one reading; no conflict with the other files of the unit.
+3. Across the unit: behaviour the brief asks for that no contract states; a contract nothing asks for; an id resolving to no file; a recovered contract against its analysis.
+4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
+5. Shape each finding: `scope` `spec`; `owner` the file's planner (`product-owner`, `architect`, `ux-designer`; `codebase-analyzer` for an analysis file); category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
+6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
+7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
+
+## Do not
+- Decide pass or fail: that is the workflow's arithmetic.
+- Design the fix.
+- Fix anything.
+- Report what you did not read.
+
+## Finish
+Before returning: every finding carries its key, its `owner`, a location with lines and a quote copied from the file, its severity and its category, and every item to account for has its `coverage` entry. `reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit. No closing command: a reviewer runs no gate.
+
+## Result
+`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason.

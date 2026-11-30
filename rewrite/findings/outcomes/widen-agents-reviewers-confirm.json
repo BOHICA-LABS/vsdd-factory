@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-agents-reviewers-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The text of all three parts is fixed, but two parts have no test that fails without them, although the fixer's outcome says the ui-review rooting is pinned. PINNED holds the review-diff When and nothing for ui-review step 4, and AGENT_PINNED has no code-reviewer row. In a clone of the mark (5b3b9915) I reverted both at once: methods/ui-review.md step 4 back to 'relative to the tree root, a file you read', and the code-reviewer description back to 'Use for the story loop's `diff` lens and the pattern sweep of a maintenance run.' The run of tests/lint, the unit's two cross tests, test_story_ready, test_e2e_fixture and test_step_results then gave '595 passed, 2 skipped, 1 xfailed'. Each revert alone gave '166 passed, 1 skipped' over test_agents_reviewers_files, test_agent_files and test_roster_lint. Part (1)'s When revert and part (3)'s cut bullets do fail t4. To do: add 'relative to the tree root, under `.factory/` relative to the project root' to PINNED['ui-review'], and add 'Use for the lens `diff [base]` of an on-demand review' as an AGENT_PINNED['code-reviewer'] row. Break: each revert above then fails t4 or t1 by name.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (PINNED, AGENT_PINNED); next/plugins/vsdd-factory/methods/ui-review.md step 4; next/plugins/vsdd-factory/agents/code-reviewer.md description"
+  }
+]

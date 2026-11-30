@@ -29,7 +29,8 @@ path.
 Writes: nothing in the pipeline. On demand only: one review report.
 
 Returns in `data`: review data, as `adversary` ([[schema:review-data]]). Sweep data for `pattern-sweep`
-(`findings`, `fixable`) ([[schema:sweep-data]]).
+(`sweep`, `findings`, `fixable`) ([[schema:sweep-data]]). With no specification to cite, a critical or high finding of
+`review-diff` is anchored by `repro`.
 
 Result schema: the common fields of [[schema:step-result]]. Reviewers return raw findings, never a pass or
 fail decision.

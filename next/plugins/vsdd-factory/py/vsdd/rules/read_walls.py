@@ -1057,6 +1057,18 @@ def _bash(ctx, row) -> Block | None:
         return None
     classes = tables().classes
     mentions = _mention_pairings(row, classes)
+    # widen-agents-reviewers-r5-C1-1, the ruling of the sixth round: when any
+    # segment of the command spells a stream name, every path any redirect of
+    # the command opens is a read target, judged once for the whole command,
+    # before the segments — a stream name reads the redirects of every
+    # segment, and the reader answers paths and never a verdict
+    for target in reads.stream_redirect_targets(command.segments, _home(ctx)):
+        if row.spike:
+            block = _spike_block(ctx, row, [target])
+        else:
+            block = _path_block(ctx, row, target)
+        if block is not None:
+            return block
     for segment in command.segments:
         if not row.spike and reads.denies_product(row, tables().classes):
             # D13: a recursive search is judged only for a row that denies a

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-agents-reviewers-C2-1",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Caused by the fix of WR-agents-reviewers-1 (the code) and shown up by the fix of WR-agents-reviewers-C1-2 (the spec sentence). The device exemption is wider than the sentence that now states it, in two parts. (1) rewrite/spec/rules/read-walls.md says '/dev/fd/<n>', but _DEVICE_PREFIXES = ('/dev/fd/',) exempts any path below /dev/fd/, a descriptor followed by more path included. (2) The sentence says 'a word naming', but _device_target is applied to every read target. That includes the target of an input redirect, which the grammar lists apart from words, and corpus entry agents-reviewers-10 relies on it. Measured through the real hook (helpers.run_hook 'gate', rule_projects.story_project with red evidence, caller vsdd-factory:holdout-evaluator, a clone of the mark e6aaf8e8): 'cat /etc/hosts' exits 10 [read-walls/class_denied]; 'cat /dev/fd/2' exits 0; 'cat /dev/fd/3/etc/hosts' exits 0; 'cat /dev/fd/x/secret' exits 0; 'grep -c item < /dev/stdin' exits 0; 'grep -c item < /dev/fd/3/secret' exits 0. On Linux /dev/fd is /proc/self/fd, so /dev/fd/<n>/<path> reads <path> below whatever directory descriptor n is open on. On macOS the same call fails with ENOTDIR. This is off the path of ordinary use: it needs a directory descriptor opened first, which is input written to get round the rule. No corpus command uses a path below a descriptor.",
+    "proposed_resolution": "In read_walls.py::_device_target, replace the prefix test with re.fullmatch(r'/dev/fd/[0-9]+', target) and drop _DEVICE_PREFIXES. In the Bash bullet of rewrite/spec/rules/read-walls.md, write 'a word, or the target of an input redirect, naming /dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty or /dev/fd/<n> (n a descriptor number) carries no class'. Test: a case in tests/hooks/test_walls_read_rule.py (or cases/read-walls.toml) where 'cat /dev/fd/3/etc/hosts', run as vsdd-factory:holdout-evaluator, exits 10 with read-walls/class_denied, while corpus entries agents-reviewers-8 and -10 still pass. Break: put the prefix test back and the case fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

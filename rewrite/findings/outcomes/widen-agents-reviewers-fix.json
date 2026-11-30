@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-agents-reviewers-1",
+    "outcome": "fixed",
+    "what_was_done": "read_walls.py's Bash word lookup now exempts the /dev devices the way it exempts the temporary directory: _DEVICES (/dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty) and the /dev/fd/<n> prefix carry no class, so a device named as an argument word (-o /dev/null, tee /dev/stderr, npx playwright screenshot ... /dev/null) is no longer judged a read of the class outside. All six commands of the finding are corpus entries agents-reviewers-1 to agents-reviewers-6 (caller vsdd-factory:holdout-evaluator, expected to pass). Break proven: with the exemption disabled, tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked fails on the six; with it, the file passes. NOTE (A6b part, named hunk): the 1.4 row for the evaluator's product commands could not be written - rewrite/plans/ is closed to this unit. The row for rewrite/plans/widen/wave-2/agents-reviewers.md 1.4 would read: '| W6 | holdout-evaluator: the product commands of holdout-eval - curl and wget of the url at its host and port, the browser command line, the Playwright screenshot to /dev/null, tee of a stream; a /dev device named as a word is no read | t-corpus (agents-reviewers-1 to -6), t6 |'. Both edited files are hunks: read_walls.py (the read-walls rounds' file) and tests/hooks/cases/ordinary-commands.toml (the corpus), each beyond the unit's lines of paths.txt, at the finding's direction.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_DEVICES, _device_target, _bash); next/tests/hooks/cases/ordinary-commands.toml (six entries); proof tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked"
+  },
+  {
+    "id": "WR-agents-reviewers-2",
+    "outcome": "fixed",
+    "what_was_done": "Step 7 (R5) deleted from methods/review-wave.md and methods/review-scenarios.md: R5 is in the eight lens methods (review-specs, review-stories, review-story-diff, review-system, review-extraction, review-diff, security-review, ui-review) and no other. In the lint, WITH_LENS is those eight, NO_REPORT is dropped, and t7 asserts R5 in exactly WITH_LENS; _method_problems holds the same predicate. Break: t9's test_a_report_sentence_on_a_lensless_method_is_named adds R5 back to review-scenarios and is named.",
+    "where": "next/plugins/vsdd-factory/methods/review-wave.md, review-scenarios.md; next/tests/lint/test_agents_reviewers_files.py (WITH_LENS, _method_problems, test_report_sentence, test_a_report_sentence_on_a_lensless_method_is_named)"
+  },
+  {
+    "id": "WR-agents-reviewers-3",
+    "outcome": "fixed",
+    "what_was_done": "A PINNED table (methods) and an AGENT_PINNED table (agents) of the eight sentences: holdout-eval's 'ran is false...' and 'no scenario text, no path, no contract id'; ui-review's 'not_checkable, with that reason' and 'Open `http` addresses only.'; review-scenarios' 'counts only'; holdout-evaluator's 'You assign no severity...'; scenario-reviewer's '(enforced)' wall bullet; and the new pins of findings 6 and 7 (review-diff's When, ui-review's rooting, the (enforced) placements). Checked in _method_problems and _agent_problems, each problem naming the file and the sentence. The tools line is now compared as a list against _tools_in_order(af.AGENT_TOOL_SETS[name]), so 3.1's 'written out, in order' holds. Breaks: test_a_cut_pinned_sentence_is_named (each of the five method rows), test_a_cut_pinned_agent_sentence_is_named, test_a_reversed_tools_line_is_named.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (PINNED, AGENT_PINNED, _tools_in_order, _tools_order_problems, _method_problems, _agent_problems, three t9 cases)"
+  },
+  {
+    "id": "WR-agents-reviewers-4",
+    "outcome": "fixed",
+    "what_was_done": "t6 now judges every (file, agent) pair, built by _command_pairs from LISTERS (SET read back): each agent file with its own agent, each method with every agent that lists it. A pair whose agent's row has no vsdd key (no Bash, by t3's tie) makes any vsdd command in the file a problem by name; a Bash agent's command must be registered and in a [callers] group its row holds. x1 is rebuilt on the same pairs: test_commands_pass_as_their_agents runs every command the pairs name, placeholders filled, through run_hook with entries=None, and test_the_pairs_cover_the_six_agents_and_the_twelve_methods holds the pair list whole. Breaks: test_a_command_in_a_bashless_agents_method_is_named (review-specs naming env start) and test_a_command_outside_the_agents_row_is_named (gate wave in ui-reviewer.md) each fail t6.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (LISTERS, _command_pairs, _command_problems, two t6 cases); next/tests/cross/test_gate_guard__agents_reviewers.py (rebuilt x1)"
+  },
+  {
+    "id": "WR-agents-reviewers-5",
+    "outcome": "fixed",
+    "what_was_done": "_data_problems reports 'schemas/<name>.schema.json: names no required list, so no field of it is checked' when a schema's required key is absent or empty (the parsed schemas can be stood in by an argument); _report_problems reports '[review-report]: the row names no frontmatter keys...' when the key is absent or empty (the row can be stood in by an argument); _method_problems reports a method with no owner row in METHOD_OWNERS, so its id and blocked sentences can no longer pass unchecked. Breaks: test_a_schema_without_required_is_named, test_a_report_row_without_frontmatter_is_named, test_a_method_without_an_owner_row_is_named.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (_data_problems, _report_problems, _method_problems, three t9 cases)"
+  },
+  {
+    "id": "WR-agents-reviewers-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) review-diff.md's When is 'The lens `diff [base]` of an on-demand review.' and the code-reviewer's description now says 'Use for the lens `diff [base]` of an on-demand review and the pattern sweep of a maintenance run.' (still under 200 characters). (2) ui-review step 4 roots location.path 'relative to the tree root, under `.factory/` relative to the project root'. (3) The ## Do not of the eight new review methods (REVIEW_EIGHT) ends with '- Fix anything.' and '- Report what you did not read.': added to review-wave, review-system, review-extraction, review-diff, review-scenarios (which also gains 'Report what you did not read.') and ui-review, and 'Design the fix.' becomes 'Fix anything.' in review-specs and review-stories, whose meaning it carried. Pinned in t4: the review-diff When and ui-review rooting as PINNED rows, the endings by REVIEW_EIGHT/DO_NOT_ENDING; breaks test_a_cut_pinned_sentence_is_named and test_a_cut_do_not_ending_bullet_is_named.",
+    "where": "next/plugins/vsdd-factory/methods/review-diff.md, ui-review.md, review-wave.md, review-scenarios.md, review-specs.md, review-stories.md, review-system.md, review-extraction.md; next/plugins/vsdd-factory/agents/code-reviewer.md; next/tests/lint/test_agents_reviewers_files.py (REVIEW_EIGHT, DO_NOT_ENDING, two t9 cases)"
+  },
+  {
+    "id": "WR-agents-reviewers-7",
+    "outcome": "fixed",
+    "what_was_done": "A6a: the adversary's spec Returns paragraph adds 'Score data for `score-ideas`: `scores` (`idea`, `dimension`, `value`, `evidence`).', and the code-reviewer's spec reads sweep data as (`sweep`, `findings`, `fixable`). A6b: '(enforced)' now stands only on what the rules enforce - in ui-reviewer.md on the file: address ('The browser opens `http` addresses only; a `file:` address is judged as a read (enforced)'), in holdout-evaluator.md on the file reads and searches ('(enforced on your file reads and searches)'), and the git sentence states that 'git is refused only by the row's commands, the rest is your discipline.' All three new wordings are pinned in AGENT_PINNED, so the lint holds them.",
+    "where": "rewrite/spec/agents/adversary.md, rewrite/spec/agents/code-reviewer.md; next/plugins/vsdd-factory/agents/ui-reviewer.md, holdout-evaluator.md; next/tests/lint/test_agents_reviewers_files.py (AGENT_PINNED)"
+  },
+  {
+    "id": "WR-agents-reviewers-8",
+    "outcome": "fixed",
+    "what_was_done": "The unused pathlib.Path import is dropped from the x3 file. The t7 predicate is written in positive form ('R5 in text', 'name in WITH_LENS'), so no E713 remains. The sweep-field check of x3 is one function, _sweep_field_problems, used by test_each_sweep_method_names_the_properties (shipped files: []) and by test_a_method_without_the_sentence_is_named (the same function on the stripped copy, named): a broken copy of the function cannot pass one without the other.",
+    "where": "next/tests/cross/test_schemas__agents_reviewers.py; next/tests/lint/test_agents_reviewers_files.py (t7)"
+  }
+]

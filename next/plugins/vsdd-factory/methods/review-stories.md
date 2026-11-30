@@ -1,0 +1,27 @@
+# review-stories
+
+## When
+The review of a `plan`; the lens `stories` of an on-demand review.
+
+## Inputs
+The story and epic paths; the contracts they cite; the module map; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
+
+## Steps
+1. Read the stories, the epics, the contracts they cite and the module map. Each story is an item to account for.
+2. Per story: each acceptance criterion decidable by a test and traced to a contract clause; the story's kind fits its work; one story's size; dependencies declared, no cycle among them.
+3. Across the plan: a clause in scope that no criterion covers; two stories of a wave writing the same files with no order declared between them.
+4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
+5. Shape each finding: `scope` `spec`; `owner` `story-writer`, or the contract's owner when the contract is wrong; category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
+6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
+7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
+
+## Do not
+- Decide pass or fail: that is the workflow's arithmetic.
+- Fix anything.
+- Report what you did not read.
+
+## Finish
+Before returning: every finding carries its key, its `owner`, a location with lines and a quote copied from the file, its severity and its category, and every item to account for has its `coverage` entry. `reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit. No closing command: a reviewer runs no gate.
+
+## Result
+`step` unchanged. `head` is the worktree's commit, or empty with no shell. `gates` is empty: a reviewer runs no gate. `data` holds `reviewed_sha`, `findings`, `claim_checks` and `coverage`. Other facts go in `summary`, at most 600 characters. A stop is `blocked`, kind `reviewer_blocked`, with the reason.

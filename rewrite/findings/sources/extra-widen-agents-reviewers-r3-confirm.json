@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-agents-reviewers-r3-C1-1",
+    "origin": "widen-agents-reviewers-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py (size_problems, total_max) and rewrite/spec/tables/lint-checks.toml ([L-SIZE]); the whole of next/plugins/vsdd-factory",
+    "problem": "Not caused by this unit and not by this round's fix: a level of the stack below it. L-SIZE fails in this tree: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree fails with 'the plugin is 3366802 bytes in all, over the 3145728-byte cap (icon included)', in `tools/check.py static` (1 failed, 560 passed) and in the round's pytest set (1 failed, 801 passed). Measured as the sum of blob sizes under next/plugins/vsdd-factory at each commit (git ls-tree -r -l; the sum at the last mark 472fc390 equals the number the test prints): trunk 06c7bef5 2972287; 93d3ae01 2974068; 916cb25b 3016009; 31b88659 3098566; d336def8 (agents-product, A2a) 3147096 -- the first level over the cap; e494317d (status) 3266260; 0c227315 (G3, this unit's base) 3317933; 27f8e392 (this unit) 3366555; 472fc390 (this round's fix, +247 bytes) 3366802. So the static tier is red on every level from agents-product up, whatever this unit does. decisions-later-2 item 21: 'The 3 MB cap on the shipped plugin (L-SIZE) | Stands; the unit that crosses it reports'.",
+    "proposed_resolution": "The orchestrating session puts the crossing (first at d336def8, agents-product) to the user, as item 21 asks, and the answer is built in one change: either (a) the cap is raised -- the total in [L-SIZE] of rewrite/spec/tables/lint-checks.toml and the default total_max of size_problems in next/tests/lint/shipped_lint.py move together to the new figure, with the planned growth of waves 3 to 6 measured against it; or (b) the cap stands and the shipped plugin is brought under 3145728 bytes (the largest contributors measured with git ls-tree -r -l HEAD -- next/plugins/vsdd-factory | sort -k4 -n). Test: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree passes on the stack's top; break: the old total_max (3 * 1024 * 1024) with today's tree, and it fails. Until then a unit stacked above d336def8 cannot show a green `tools/check.py static`.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

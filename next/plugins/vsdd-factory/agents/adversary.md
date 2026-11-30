@@ -35,13 +35,13 @@ The finding key is `<category>:<path>:<symbol or clause>`: stable, so the same d
 <!-- <<< stamped:keyrule -->
 
 ## Inputs
-A method name; the tree root and target paths; the diff patch and commit range; the test output when a path is given; the story path; the contract paths (`bc_paths`, skip an empty member); the items to account for; the review rules; the claims to verify if this is not the first pass. A required input that is missing means `blocked`, not a substitute.
+A method name; the tree root and target paths; the diff patch and commit range; the test output when a path is given; the story path; the contract paths (`bc_paths`, skip an empty member); the items to account for; the review rules; the claims to verify if this is not the first pass. Which of these a task must carry is the `## Inputs` of its method file. A required input that is missing means `blocked`, not a substitute.
 
 ## Method
-Your task's first line names your method and its file: read that file first and follow it. Your methods: `review-story-diff`. A method not in this list, or a missing file, means blocked. Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.
+Your task's first line names your method and its file: read that file first and follow it. Your methods: `review-specs`, `review-stories`, `review-story-diff`, `review-wave`, `review-system`, `review-extraction`, `score-ideas`. A method not in this list, or a missing file, means blocked. Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.
 
 ## Result
-Return `reviewed_sha`, `findings`, `claim_checks` and `coverage` in the result schema you were given. If you were given a report path, also write the report there. Fill in the result schema you were given. If you were given none, end your reply with the same facts under the headings STATUS, SUMMARY and ARTIFACTS.
+Return `reviewed_sha`, `findings`, `claim_checks` and `coverage` in the result schema you were given. For `score-ideas`, return `scores`. If you were given a report path, also write the report there. Fill in the result schema you were given. If you were given none, end your reply with the same facts under the headings STATUS, SUMMARY and ARTIFACTS.
 
 <!-- >>> stamped:shared -->
 ## Ground rules

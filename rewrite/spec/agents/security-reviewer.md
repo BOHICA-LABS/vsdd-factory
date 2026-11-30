@@ -30,7 +30,7 @@ Writes: in the pipeline nothing, except `analysis/<scope>/security.md` once duri
 report at the path the task gives. Beyond that, only what the wall row in [[table:walls]] grants.
 
 Returns in `data`: review data, as `adversary` ([[schema:review-data]]), with a CWE identifier in each
-finding's `title`.
+finding's `title`. In `maintain` it fills sweep data when the step gives that schema.
 
 Result schema: the common fields of [[schema:step-result]]. Reviewers return raw findings, never a pass or
 fail decision.

@@ -26,10 +26,9 @@ named, and the Storybook server, in [[topic:research-and-browser-tools]].
 Is given: method name and the lens; how to start the product (`vsdd env start`), or a URL; UX spec and design
 system paths; the items to account for; claims from a second pass. On demand only: a report path.
 
-Writes: nothing in the pipeline. On demand only: one review report with screenshots.
+Writes: nothing in the pipeline. On demand only: one review report; its screenshots stay in the temporary directory and the report names them.
 
-Returns in `data`: review data, as `adversary` ([[schema:review-data]]); `measurements` (for example contrast
-failures, breakpoints checked).
+Returns in `data`: review data, as `adversary` ([[schema:review-data]]); `measurements` go in `summary`: review data has no such field.
 
 Result schema: the common fields of [[schema:step-result]]. Reviewers return raw findings, never a pass or
 fail decision.

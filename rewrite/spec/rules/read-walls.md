@@ -102,13 +102,28 @@ How "the paths the call would read" is found:
   refs` and `coverage` print the paths and titles of files in the caller's denied classes other
   than `holdout` and `reviews`; `vsdd path` prints the path of any identified artifact, a holdout
   scenario's included." The grammar reads, per segment: each argument word and the
-  value of an `x=value` word; the target of an input redirect; a `file:` address in any of them; the
+  value of an `x=value` word; the target of an input redirect; a `file:` address in any of them,
+  read beside the word or value that holds it, whose own path the address replaces not; the
   command string of a shell, one level, whose own targets are read the same way — the `-c` string
   of a code interpreter (python, node, perl, ruby) is skipped, code and no path of its own; a
   word is dropped
   when it is empty, begins with `-`, or holds `$` or a backtick; `~` and `~/x` take the home, a
   relative word the segment's `where`, and a glob word is expanded by the globber, sorted, 200 paths
-  at most. Beside the tokens, an occurrence of a denied class's own path prefix in the raw command
+  at most; a candidate text spelled exactly as one of /dev/null, /dev/stdin, /dev/stdout,
+  /dev/stderr, /dev/tty, /dev/fd/0, /dev/fd/1 or /dev/fd/2 is dropped where the word is read,
+  before `~`, the working directory, a glob or `os.path.abspath` is applied to it, at every
+  position that reads a path and at every depth — the exact spelling of eight names, as typed, is
+  the one exemption, and no spelling anything normalises onto a name (a climb, a relative word, a
+  glob, an expansion, a target merged with another word's) carries it, while `/dev/fd/<n>` for n
+  above 2 is classed as any path. A stream name, six of the eight names above, is exempt
+  only while no redirect of the command opens a path; else every path any redirect opens is read
+  beside it — in every segment and shell string it enters, an `exec` segment's among them, by
+  every path-opening operator: `<`, `>`, `>>`, `>|`, `<>`, `&>`, `&>>`, and `>&word` for a
+  non-number word; a duplication opens none, and a program-less segment — a compound command's
+  closer — holds the name by its input redirects, the question running over the whole command.
+  Opaque shell text passes as the written limit says, a stream name beside it included; the rule
+  over-approximates, following no descriptor. Beside the tokens, an
+  occurrence of a denied class's own path prefix in the raw command
   text counts — compared without case, bounded by characters outside `[A-Za-z0-9_.-]`, and not
   continuing into a prefix of an allowed nested class.
 - **Browser tools** (`browser_navigate`, `browser_navigate_back`, `browser_tabs`, `browser_file_upload`,

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-agents-reviewers-C1-1",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/review-specs.md",
+    "problem": "Caused by the fix of WR-agents-reviewers-6 (3), and it fails a promise of section 3. Plan 3.3 gives review-specs its own 'Not: design the fix.', and R6 says its ## Do not then ends with review-story-diff's bullets, so the method should carry both. The fixer replaced '- Design the fix.' with '- Fix anything.' in review-specs.md (and in review-stories.md, where 3.3 names no such item), saying the new bullet carries the old meaning. It does not: 'fix anything' forbids changing files, while 'design the fix' forbids proposing the fix in a finding. The ## Do not of review-specs.md now reads: Decide pass or fail / Fix anything. / Report what you did not read. Nothing of 3.3's 'design the fix' is left, and no test pins it, so the break fails nothing.",
+    "proposed_resolution": "In methods/review-specs.md ## Do not, put '- Design the fix.' back before '- Fix anything.' and keep the two ending bullets of DO_NOT_ENDING. Add 'Design the fix.' to PINNED['review-specs'] in tests/lint/test_agents_reviewers_files.py. Break: cut the bullet and t4 fails by name (methods/review-specs.md: lacks the pinned sentence).",
+    "packages": ["A6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-C1-2",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Caused by the fix of WR-agents-reviewers-1. The device exemption the fix added (_DEVICES, _DEVICE_PREFIXES, _device_target, called in _bash) has two gaps. (1) No spec sentence states it: the Bash grammar of rewrite/spec/rules/read-walls.md lists the words it drops (empty, beginning with '-', holding '$' or a backtick) and no device, so the spec no longer says what the code does. (2) Four of its six spellings are reached by no test. In a clone of the mark I narrowed _DEVICES to ('/dev/null', '/dev/stderr') and set _DEVICE_PREFIXES = (). test_ordinary_commands.py, the seven test_walls_read_*.py files and the x1 cross test then gave '48 passed'. So /dev/stdin, /dev/stdout, /dev/tty and /dev/fd/<n> could be dropped from the list and nothing would fail. Lexical climbs are safe: 'cat /dev/fd/../../etc/passwd' as the holdout-evaluator still exits 10 [read-walls/class_denied], because read targets go through os.path.abspath first.",
+    "proposed_resolution": "Two changes. (a) In the Bash bullet of rewrite/spec/rules/read-walls.md, after the dropped-word sentence, add: 'a word naming /dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty or /dev/fd/<n> carries no class, as the temporary directory carries none'. (b) Add four entries to tests/hooks/cases/ordinary-commands.toml, caller vsdd-factory:holdout-evaluator, where root: 'curl -s -o /dev/stdout http://127.0.0.1:3000/ | head -n 5', 'curl -s http://127.0.0.1:3000/ | tee /dev/fd/2 | wc -l', 'curl -s -o /dev/tty http://127.0.0.1:3000/' and 'curl -s -X POST --data-binary @- http://127.0.0.1:3000/api < /dev/stdin'. Break: remove each name from _DEVICES, or the /dev/fd/ prefix, and its entry fails test_ordinary_commands_run_unblocked.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-C1-3",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_reviewers_files.py",
+    "problem": "Caused by the fix of WR-agents-reviewers-3 (8). _tools_in_order is a second copy of tests/lint/test_agent_files.py::_tools_expected. It has the same branches (DOCS, LOOKUP, DEEP, BROWSER, STORYBOOK, VSDD -> Bash, TOOL_SETS, a bare name), but returns a list where the original returns a set. The two agree today. If AF gains a set name and only _tools_expected learns it, the order check of t1 reports a wrong expected list while t3 passes. It is a second definition of one fact, against [K8].",
+    "proposed_resolution": "When lint-close takes the rows of 3.1 into test_agent_files, make _tools_expected return the tools in order (a list), have t3 compare set() of that list, and delete _tools_in_order. _tools_order_problems then calls af._tools_expected. Break: give AF a new set name in AGENT_TOOL_SETS; one function then carries it to both checks, and no copy disagrees.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-C1-4",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Open list for H3, the Bash word lookup of read-walls. This is the class of WR-agents-reviewers-1 (a /dev device named as a word reads as the class outside), and it is not closed. The fix exempts a list of names. Other harmless data devices still read as outside for a row that denies it. Measured through run_hook 'gate' with entries=None, in a factory project: 'head -c 16 /dev/urandom | od -An -tx1' exits 10 [read-walls/class_denied] as vsdd-factory:holdout-evaluator and 0 as vsdd-factory:ui-reviewer. /dev/zero and /dev/random are the same kind of device and get the same answer. The unit's change did not cause this: it blocked the same way at the base. It is off the path of ordinary use, because holdout-eval sends the evaluator to curl, the browser tools and the Playwright command line, which now pass.",
+    "proposed_resolution": "Replace the list with a rule: a word under /dev/ that is a character device by os.stat (stat.S_ISCHR) carries no class, and /dev/fd/<n> stays exempt by name. Keep the present names as the answer when stat fails. Add a corpus entry 'head -c 16 /dev/urandom | od -An -tx1' for vsdd-factory:holdout-evaluator to tests/hooks/cases/ordinary-commands.toml. Break: restrict the rule back to the list and the entry fails test_ordinary_commands_run_unblocked.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-C1-5",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_walls_read__agents_product.py",
+    "problem": "Not this unit's: it fails the same way on a clone of the base 6562de8d. tests/cross/test_walls_read__agents_product.py::test_calls_pass fails in the unit's pytest line, run by itself, and on that base clone. The product-owner's Write of .factory/specs/product/contracts/1.01/BC-1.01.001.md in a story_ready.make_project project exits 10 with '[artifacts/artifact_frozen] Why: ... the specification is approved and locked; it changes in an amendment run'. The cross test of agents-product (A2a) expects that Write to pass. The rule artifacts of artifacts-rule (H4), stacked below it, refuses it in that fixture. The two meet for the first time on this stack.",
+    "proposed_resolution": "agents-product's next round checks the cross test against the artifacts rule as built. Either the fixture makes a project whose specification is not yet approved (no lock), or the test writes a contract the rule leaves open, or it expects the artifact_frozen block, if the rule is right. Test: test_calls_pass passes on the stack with artifacts-rule below. Break: lock the spec in the fixture and the test is named.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-C1-6",
+    "origin": "widening agents-reviewers, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py",
+    "problem": "Not this unit's: it fails the same way on a clone of the base 6562de8d. tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules fails in the unit's pytest line, run by itself, and on that base clone. The test writes its module map at <tmp>/.factory/modules.toml. The provider gates/checks/modules.py::read reads the map at the path of artifacts.toml [module-map].glob, so feature_route._critical_modules returns (set(), ['the module map cannot be read (No such file or directory): no trivial route']).",
+    "proposed_resolution": "gate-plan, which owns the file, writes the map at checks.modules.map_path(tmp_path), so the path has one home, and keeps the assertion that 'app' is critical and 'aux' is not. Break: write the map at a fixed .factory/modules.toml again and the test fails.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

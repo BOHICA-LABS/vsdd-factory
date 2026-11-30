@@ -1,0 +1,82 @@
+[
+  {
+    "id": "WR-agents-reviewers-1",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (the Bash grammar's class of an argument word); reached from next/plugins/vsdd-factory/methods/holdout-eval.md step 3 (\"the browser tools at the `url`, `curl`, or the product's command the scenario names; ... the Playwright command line\")",
+    "problem": "Rule broken: a read-only command an agent improvises against the running product is blocked. read-walls judges a device path under /dev named as an argument word to be a read of the class `outside`, which the holdout-evaluator's row denies; the temp directory is exempt, /dev is not. The holdout-eval method sends the evaluator to curl and the Playwright command line, so these are its ordinary commands, and the plan's 1.4 has no row for them (it says the corpus does not apply). Measured through run_hook(payload, 'gate', entries=None) as vsdd-factory:holdout-evaluator in a story_ready project: (1) `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/` exit 10 [read-walls/class_denied]; (2) `curl -s -o /dev/null http://localhost:3000/` exit 10; (3) `curl -s --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/` exit 10; (4) `wget -q -O /dev/null http://127.0.0.1:3000/` exit 10; (5) `curl -s http://127.0.0.1:3000/ | tee /dev/stderr | grep -c item` exit 10; (6) `npx playwright screenshot http://127.0.0.1:3000 /dev/null` exit 10. The same commands pass with `> /dev/null`, with `-o /tmp/page.html`, and for the ui-reviewer (no `outside` in its row). The block text is \"Why: /dev/null is in the outside class ... Instead: This wall is locked. Work from what your prompt gives you, or return blocked and say what you need.\", so it leads the evaluator to return blocked on a holdout round rather than retry.",
+    "proposed_resolution": "H3: in read_walls.py's class lookup for Bash words, give the character devices /dev/null, /dev/stdout, /dev/stderr, /dev/stdin, /dev/tty and /dev/fd/<n> no class (as the temp directory has none), so they are never `outside`. Add the six commands above, as vsdd-factory:holdout-evaluator, to tests/hooks/cases/ordinary-commands.toml (the corpus), each expected to pass; break: remove the exemption and the six cases fail. A6b: add a 1.4 row to the plan for the evaluator's product commands (curl, wget, the Playwright command line) so the next rules round measures them.",
+    "packages": ["H3", "A6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-reviewers-2",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/review-wave.md (step 7); next/plugins/vsdd-factory/methods/review-scenarios.md (step 7); next/tests/lint/test_agents_reviewers_files.py (WITH_LENS, NO_REPORT, _method_problems, test_report_sentence)",
+    "problem": "Rule broken: plan 3.3 'The eight with a lens apply R5' and t7 'R5 is in the eight methods with a lens and no other'. The eight with a lens are the review skill's lenses (rewrite/spec/skills/review.md): review-specs, review-stories, review-story-diff (code <story>), review-system, review-extraction, review-diff, security-review, ui-review. The build puts R5 in ten: also (1) review-wave.md, whose 3.3 entry and When name no lens (integration-review-r<k>, the scoped review of feature), and (2) review-scenarios.md, whose owner has no Write tool, whose spec says 'Writes: nothing', and whose findings are walled. Measured: a Write of .factory/reviews/2026-11-29-scenarios-1.md as vsdd-factory:scenario-reviewer through the gate hooks exits 10 [write-scopes/class_not_granted]; a report there would carry scenario text out of the holdout class. The builder reported this as a departure, but its reading (the eight counted among the ten new methods) contradicts the plan's own section 2, which gives R5 to the two extended methods, making ten. The lint pins the wrong set: NO_REPORT = (pattern-sweep, holdout-eval) requires R5 in every other method (break: R5 cut from review-wave.md fails test_method_frame and test_report_sentence), and WITH_LENS is defined and never used.",
+    "proposed_resolution": "A6a and A6b: delete step 7 from review-wave.md and review-scenarios.md. In the lint, make WITH_LENS the eight lens methods named above and check in _method_problems and test_report_sentence that R5 is in exactly WITH_LENS and in no other of the twelve; drop NO_REPORT. Break: R5 added back to review-scenarios.md fails t7; R5 cut from ui-review.md fails t7.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-3",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (_method_problems for t4; _agent_problems for t1; test_tools for t3)",
+    "problem": "Rule broken: plan 5.1 'The methods, each a sentence t4 pins: ... a scenario not exercised, `ran` false with 0; no browser, `not_checkable`', t4 'the quoted sentences of 3.3', and t1 'the frame of 3.1 ... word for word'. Each sentence below was cut from a scratch clone of the mark and tests/lint/test_agents_reviewers_files.py plus tests/lint/test_agent_files.py still gave '64 passed': (1) holdout-eval.md '`ran` is false, with `satisfaction` 0, when you could not exercise it.' (a 5.1 row); (2) ui-review.md 'with neither, an item that needs a browser is `not_checkable`, with that reason' (a 5.1 row); (3) holdout-eval.md ': no scenario text, no path, no contract id.'; (4) review-scenarios.md '- Put scenario text, a title or a path in `summary`: counts only.'; (5) ui-review.md 'Open `http` addresses only.'; (6) holdout-evaluator.md's first line under ## Severity, 'You assign no severity: the table is here because the findings built from your scores carry one.' (3.1); (7) scenario-reviewer.md's wall bullet 'Review scenarios, never code (enforced); the walls row `vsdd-factory:scenario-reviewer` holds the rest of the wall.' (3.1: each wall '(enforced)' citing the walls row); (8) code-reviewer.md's tools reversed to \"StructuredOutput, Agent, Write, Glob, Grep, Read\" (3.1: 'its sets written out, in order'; test_tools compares sets).",
+    "proposed_resolution": "A6a/A6b: in test_agents_reviewers_files.py add a table PINNED = {method or agent: [sentences]} holding parts 1 to 7 (the quoted sentences of 3.3 for holdout-eval, review-scenarios and ui-review, the Severity first line of the evaluator, and per agent its '(enforced)' wall bullet naming `vsdd-factory:<agent>`), checked in _method_problems and _agent_problems with a problem naming the file and the sentence; in test_tools compare af._frontmatter_tools(text) as a list against the sets expanded in the order of af.AGENT_TOOL_SETS. Breaks: each of the eight cuts above fails t4, t1 or t3 by name.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-reviewers-4",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (_command_problems, test_commands_fit_the_row); next/tests/cross/test_gate_guard__agents_reviewers.py (test_the_units_own_command_set_agrees)",
+    "problem": "Rule broken: the 1.4 refusal 'a file naming a `vsdd` command its agent's row does not grant (t6, x1)' and t6 'Each backticked vsdd command in the six and the twelve ... an agent without Bash names none'. _command_problems judges a method only for owners that have Bash, and an agent file only when its agent lacks Bash. Parts: (1) a method of a Bash-less agent is never read: `vsdd -C <project dir> env start --subject s --json` added to review-specs.md (owner adversary, no Bash) gave '543 passed, 2 skipped, 1 xfailed' over tests/lint and x1; (2) the own file of an agent with Bash is never read: `vsdd -C <project dir> gate wave` added to ui-reviewer.md (row vsdd = [read, env], no measure group) gave '67 passed' over the unit lint, test_agent_files and x1; (3) x1's agreement test reads method texts only and compares first words with ('env', 'path'), so neither part 1 nor part 2 is run through the hook, and any `vsdd env <words>` passes it.",
+    "proposed_resolution": "A6a/A6b: in _command_problems iterate over every (file, agent) pair: each agent file with its own agent, each method with every agent of SET that lists it; for a pair whose agent has no Bash in its tools line any vsdd command is a problem naming the file and the agent; otherwise the command must be registered and in a held [callers] group. Have x1 build its command list from the same pairs (placeholders `<project dir>`, `<subject>`, `<id>` filled) and run each through run_hook as its agent, expecting no block. Breaks: parts 1 and 2 above each fail t6 by name.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-reviewers-5",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (_data_problems line 291, _report_problems line 345, _method_problems line 249)",
+    "problem": "Rule broken: a check that passes when it cannot measure (plan 5.1: the lint fails by name, nothing is skipped). Parts: (1) _data_problems reads `data.get(\"required\", [])`: with review-data.schema.json's `required` renamed in a scratch clone, test_result_names_the_data gave '1 passed', checking no field; (2) _report_problems reads `list(row.get(\"frontmatter\", {}))`: with the `frontmatter` line dropped from [review-report] in artifacts.toml, test_report_sentence gave '1 passed', checking no key; (3) _method_problems reads `af.METHOD_OWNERS.get(name, [])`: a method that leaves AF's table gets no form, and its id sentence and blocked sentence go unchecked.",
+    "proposed_resolution": "A6a/A6b: index the schema's `required`, the row's `frontmatter` and METHOD_OWNERS[name] directly, or append a problem naming the schema, row or method when the key is absent or empty ('review-data.schema.json has no required list'); add one TestBrokenFilesAreNamed case for each. Break: each of the three removals fails by name.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-6",
+    "origin": "widening agents-reviewers, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/review-diff.md (## When); next/plugins/vsdd-factory/agents/code-reviewer.md (description); next/plugins/vsdd-factory/methods/ui-review.md (step 4); the ## Do not of the eight new review methods",
+    "problem": "Rule broken: the method and agent texts of plan 3.1 to 3.3, where the account reports no departure. Parts: (1) review-diff.md's When begins 'The `review-code-reviewer-l<n>-p<k>` step of a story's review loop.' and code-reviewer.md's description says 'Use for the story loop's `diff` lens': no such step exists (rewrite/spec/workflows/story.md: the review loop runs the adversary, plus the security-reviewer), and 3.3 says 'Lens `diff [base]` only'; (2) ui-review.md step 4 roots every `location.path` at the tree root, where 3.3 roots the screen file at the project root (P) and finding.schema.json says 'the project root for files under .factory/' (review-story-diff.md's form is 'relative to the tree root, under `.factory/` relative to the project root'); (3) R6 ('## Do not ends with its bullets', review-story-diff's less its words on writing no file): the bullet 'Fix anything' is gone from review-specs, review-stories, review-wave, review-system, review-extraction, review-diff, review-scenarios and ui-review, and review-scenarios.md also lacks 'Report what you did not read.'",
+    "proposed_resolution": "A6a/A6b: (1) review-diff.md When: 'The lens `diff [base]` of an on-demand review.'; code-reviewer.md description: '... Use for the `diff` lens of an on-demand review and the pattern sweep of a maintenance run.'; (2) ui-review.md step 4: '`location.path` relative to the tree root, under `.factory/` relative to the project root: the screen file, or the source that renders it'; (3) each of the eight Do not sections ends '- Fix anything.' and '- Report what you did not read.'. Pin the three in t4 (sentence constants); breaks: the story-loop sentence restored, the root sentence cut, a Do not bullet cut each fail t4.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-7",
+    "origin": "widening agents-reviewers, review",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/adversary.md; rewrite/spec/agents/code-reviewer.md; next/plugins/vsdd-factory/agents/ui-reviewer.md; next/plugins/vsdd-factory/agents/holdout-evaluator.md",
+    "problem": "Rule broken: a file says something the code does not do (step 11, spec read-back). Parts: (1) the adversary's spec 'Returns in `data`' names review data only, while agents/adversary.md now returns `scores` for score-ideas (score-data); (2) the code-reviewer's spec says 'Sweep data for `pattern-sweep` (`findings`, `fixable`)', the sentence this unit extended, while sweep-data requires `sweep` too and pattern-sweep.md returns it; (3) ui-reviewer.md says 'The browser opens `http` addresses only (enforced)': read-walls judges only `file:` addresses (as reads; the ui-reviewer may read most classes), so an http-only rule is not enforced; (4) holdout-evaluator.md says 'You read only the scenarios you were given, the brief and the product's documentation (enforced)': `git show HEAD:src/app.py`, `git log -p -1` and `git grep TODO` as the evaluator pass every gate hook (run_hook 'gate', entries=None, exit 0), a limit the read-walls spec records ('What reaches the path another way passes: ... `git show` ... Give a walled agent no general shell'); the row's `commands = []` only keeps auto-allow from approving them.",
+    "proposed_resolution": "A6a: adversary spec adds 'Score data for `score-ideas` ([[schema:score-data]]).'; code-reviewer spec reads '(`sweep`, `findings`, `fixable`)'. A6b: ui-reviewer.md: 'Open `http` addresses only; a `file:` address is judged as a read (enforced).'; holdout-evaluator.md marks '(enforced)' only the file reads and searches, and says that git is refused by the row's commands. A rules package that wants git held for the evaluator adds the case to H3's open list.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-reviewers-8",
+    "origin": "widening agents-reviewers, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_schemas__agents_reviewers.py; next/tests/lint/test_agents_reviewers_files.py",
+    "problem": "Rule broken: wave-2 ORDER 7 rule 4 (the default ruff rule set over a unit's new files) and a test that checks its own copy. Parts: (1) `uv run --no-sync ruff check --no-cache` reports F401 '`pathlib.Path` imported but unused' at tests/cross/test_schemas__agents_reviewers.py:17; (2) E713 'Test for membership should be `not in`' at tests/lint/test_agents_reviewers_files.py:464; (3) x3's test_a_method_without_the_sentence_is_named rebuilds the field check inline instead of calling the check test_each_sweep_method_names_the_properties uses, so its claim that 'the check is loud' is a claim about its own copy.",
+    "proposed_resolution": "A6a/A6b: drop the unused import; write `R5 not in text`; move x3's field check into one function (`_sweep_problems(methods, names)`) used by both tests. Break: the function returning [] fails both x3 tests.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  }
+]

@@ -230,8 +230,12 @@ def test_read_targets_grammar():
     assert targets("FOO=docs/y.md mytool") == ["/proj/docs/y.md"]
     # R3 the input redirect, not the output redirect
     assert targets("sort < docs/in.md > docs/out.md") == ["/proj/docs/in.md"]
-    # R4 a file: address in a word, the address read instead of the word
-    assert targets("browse file:///proj/docs/z.md") == ["/proj/docs/z.md"]
+    # R4 a file: address in a word, read beside the word itself — the
+    # address replaces no word's own reading (finding STACK-agents-reviewers-1)
+    assert targets("browse file:///proj/docs/z.md") == [
+        "/proj/docs/z.md",
+        "/proj/file:/proj/docs/z.md",
+    ]
     # R5 the one-level command string of a shell, its own targets
     assert targets("sh -c 'cat a.md; cat < b.md'") == [
         "/proj/a.md",

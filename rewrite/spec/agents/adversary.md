@@ -33,7 +33,8 @@ Writes: nothing in the pipeline. On demand only: one review report at the path i
 Returns in `data`: review data ([[schema:review-data]]): `reviewed_sha`; `findings` (each with `key`, `title`,
 `severity`, `category`, `scope`, `owner`, `location`, `spec_ref`, `repro`, `observed`, `expected`);
 `claim_checks` (`key`, `outcome`, `note`); `coverage` (`item`, `state`, `note`). A defect outside the scope it
-was given is a finding whose `scope` names the level that should handle it.
+was given is a finding whose `scope` names the level that should handle it. `reviewed_sha` is copied from the
+task. Score data for `score-ideas`: `scores` (`idea`, `dimension`, `value`, `evidence`).
 
 Result schema: the common fields of [[schema:step-result]]. Reviewers return raw findings, never a pass or
 fail decision: whether a pass is clean is arithmetic in the workflow script.

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "TOY-1",
+    "outcome": "fixed",
+    "what_was_done": "Verified, not fixed here: the fence owner's change has landed. toy-build.js's Scenarios step names method 'holdout-eval' on this tree (line 4298), so the unit's agent file completes the roster without the B5 break; the node suites (tests/workflows and tests/conformance, 132 tests) pass with the unit's files on disk. Recorded because the plan's D10/RA-SE named this unit to write the finding and rely on the fix.",
+    "where": "next/tests/workflows/toys/toy-build.js (line 4298: method: 'holdout-eval'); next/tests/workflows/universal.test.mjs via node --test tests/workflows/*.test.mjs"
+  }
+]

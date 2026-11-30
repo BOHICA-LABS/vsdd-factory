@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-agents-reviewers-6",
+    "outcome": "fixed",
+    "what_was_done": "Added the two pins whose absence the check named. PINNED['ui-review'] gained 'relative to the tree root, under `.factory/` relative to the project root' (the step-4 rooting), and AGENT_PINNED gained 'code-reviewer': ('Use for the lens `diff [base]` of an on-demand review',) (the description sentence); the shipped texts already carry both, so no product file changed. Break verified by reverting each sentence in a scratch copy and running the file: t4 fails with \"methods/ui-review.md: lacks the pinned sentence ...\" and t1 with \"agents/code-reviewer.md: lacks the pinned sentence 'Use for the lens `diff [base]` of an on-demand review'\"; the t9 cases test_a_cut_pinned_sentence_is_named and test_a_cut_pinned_agent_sentence_is_named now iterate the new rows, so each revert fails by name.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (PINNED, AGENT_PINNED; break cases test_a_cut_pinned_sentence_is_named, test_a_cut_pinned_agent_sentence_is_named)"
+  },
+  {
+    "id": "WR-agents-reviewers-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "'- Design the fix.' is back in review-specs.md ## Do not, before '- Fix anything.' and the R6 ending bullets, so the section again ends '- Design the fix.' / '- Fix anything.' / '- Report what you did not read.' and plan 3.3's 'Not: design the fix.' holds word for word; the R6 ending the previous fix kept is unchanged, so DO_NOT_ENDING still passes. Pinned: PINNED['review-specs'] = ('Design the fix.',). Break verified by cutting the bullet: t4 fails with \"methods/review-specs.md: lacks the pinned sentence 'Design the fix.'\".",
+    "where": "next/plugins/vsdd-factory/methods/review-specs.md (## Do not); next/tests/lint/test_agents_reviewers_files.py (PINNED['review-specs'], break case test_a_cut_pinned_sentence_is_named)"
+  },
+  {
+    "id": "WR-agents-reviewers-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(a) The spec sentence the device exemption lacked stands in read-walls.md's Bash bullet, after the word-dropping rules: 'a word naming /dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty or /dev/fd/<n> carries no class'. That file is outside this unit's lines (it is fix-walls-read's and fix-walls-glob's hunk): the edit is a named hunk of this round, made under the assigned finding. (b) Four corpus entries, agents-reviewers-7 to -10, caller vsdd-factory:holdout-evaluator: /dev/stdout and /dev/fd/2 as tee argument words, /dev/tty as curl -o, and '< /dev/stdin' as the target of an input redirect; cases/ordinary-commands.toml is likewise a named hunk (the file the corpus loader reads). Break verified by narrowing the exemption in read_walls.py and running the corpus: with _DEVICES at /dev/null and /dev/stderr the test fails at agents-reviewers-7 ('read-walls/class_denied'), with _DEVICE_PREFIXES emptied at agents-reviewers-8, with /dev/stdin dropped at agents-reviewers-10; the file was restored byte-identical and the corpus passes again.",
+    "where": "rewrite/spec/rules/read-walls.md (Bash bullet); next/tests/hooks/cases/ordinary-commands.toml (agents-reviewers-7 to -10); break in next/tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked"
+  },
+  {
+    "id": "WR-agents-reviewers-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The order check's expansion can no longer drift from the frame's: _tools_in_order's unknown-name branch now delegates to af._tools_expected (it appended the raw set name), so the tool set t1's order check spells stays equal to what t3's af._tools_expected computes even when a set name is added to af alone; only a set that gains an ordered expansion in af needs a branch here, for its order to be judged. A test pins the agreement over every row of af.AGENT_TOOL_SETS, the 'Read' passthrough, and a name neither helper knows (test_tools_order_expansion_agrees_with_the_frame). The finding's literal deletion of _tools_in_order in favour of af._tools_expected is gated on lint-close taking the 3.1 rows into test_agent_files (tests/lint/test_agent_files.py is the lint unit's file; the condition does not hold on this tree), and the gate is recorded in the helper's docstring.",
+    "where": "next/tests/lint/test_agents_reviewers_files.py (_tools_in_order, test_tools_order_expansion_agrees_with_the_frame)"
+  }
+]

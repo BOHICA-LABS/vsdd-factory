@@ -757,3 +757,152 @@ name = "skills-tools-19"
 command = "vsdd export pdf 'my docs/rapport é [v1]*.md' --css 'my docs/house é.css' --replace --json"
 where = "root"
 caller = ""
+
+# --- the holdout-evaluator's product commands (wave-2 agents-reviewers; finding
+# WR-agents-reviewers-1): the evaluator's row denies `outside`, and a /dev
+# device named as an argument word must not read as one. Each passes with
+# `> /dev/null` and for the ui-reviewer; the words must pass too. -------
+
+[[entry]]
+name = "agents-reviewers-1"
+command = "curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-2"
+command = "curl -s -o /dev/null http://localhost:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-3"
+command = "curl -s --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-4"
+command = "wget -q -O /dev/null http://127.0.0.1:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-5"
+command = "curl -s http://127.0.0.1:3000/ | tee /dev/stderr | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-6"
+command = "npx playwright screenshot http://127.0.0.1:3000 /dev/null"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+# The remaining device spellings (finding WR-agents-reviewers-C1-2): each of
+# /dev/stdout, /dev/fd/0, /dev/fd/1, /dev/fd/2 and /dev/tty as an argument
+# word, and the target of an input redirect, passes the evaluator's row as
+# /dev/null does; /dev/fd/<n> for n above 2 is classed as any path. -------
+
+[[entry]]
+name = "agents-reviewers-7"
+command = "curl -s http://127.0.0.1:3000/ | tee /dev/stdout | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-8"
+command = "curl -s http://127.0.0.1:3000/ | tee /dev/fd/2 | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-9"
+command = "curl -s -o /dev/tty http://127.0.0.1:3000/health"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-10"
+command = "grep -c item < /dev/stdin"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+# The shell-string and value forms a wait-for-a-server loop improvises
+# (finding widen-agents-reviewers-r4-C2-1): a device name inside the command
+# string of a shell, as the value of an option written --name=value, or as
+# the value of a leading assignment, passes the evaluator's row as the bare
+# word does. Rows of the round's proposal that the rule still refuses are
+# kept out and returned with their tag (the round's record). -------
+
+[[entry]]
+name = "agents-reviewers-11"
+command = "sh -c 'until curl -s -o /dev/null http://127.0.0.1:3000/; do sleep 1; done'"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-12"
+command = "timeout 30 sh -c 'curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3000/'"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-13"
+command = "bash -c 'wget -q -O /dev/null http://127.0.0.1:3000/'"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-14"
+command = "wget -q --output-document=/dev/null http://127.0.0.1:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-15"
+command = "env npm_config_userconfig=/dev/null npx playwright screenshot http://127.0.0.1:3000 shot.png"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-16"
+command = "GIT_CONFIG_GLOBAL=/dev/null curl -s -o /dev/null http://127.0.0.1:3000/"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+# A stream word beside a redirect (finding widen-agents-reviewers-r5-C1-1,
+# the sixth round's ruling): the redirect's own path is judged beside the
+# stream word — inside the project it passes; 2>/dev/null opens no file the
+# reader takes; 2>&1 duplicates and opens nothing. Each row's command holds
+# the stream name /dev/stderr (tee) beside its redirect. -------
+
+[[entry]]
+name = "agents-reviewers-17"
+command = "curl -s http://127.0.0.1:3000/ 2>>build.log | tee /dev/stderr | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-18"
+command = "curl -s http://127.0.0.1:3000/ 2>/dev/null | tee /dev/stderr | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "agents-reviewers-19"
+command = "curl -s http://127.0.0.1:3000/ 2>&1 | tee /dev/stderr | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+# The wait loop a reviewer runs while the product starts: the -c string's
+# for header makes it opaque, and the shell string runs in a child, which
+# cannot repoint a sibling's descriptor — it passes under the written limit
+# beside the stream name of the tee after it (finding
+# widen-agents-reviewers-r6-C1-1). -------
+
+[[entry]]
+name = "agents-reviewers-20"
+command = "sh -c 'for i in 1 2 3; do curl -sf http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done'; curl -s http://127.0.0.1:3000/ | tee /dev/stderr | grep -c item"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"

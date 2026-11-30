@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-agents-reviewers-r6-C2-1",
+    "origin": "widen-agents-reviewers-r6, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/read-walls.md",
+    "problem": "This round's fix caused it, when it tightened the stream sentence to keep the file under the 16 KB cap. The sentence no longer says what the code does, in two places. (1) 'A stream name, six of the eight names above, is exempt only while ...' does not say which six. The cut removed the list (/dev/stdin, /dev/fd/0; /dev/stdout, /dev/fd/1; /dev/stderr, /dev/fd/2) and the clause '/dev/null and /dev/tty are no stream of a descriptor'. A reader cannot tell from the spec that /dev/tty is not a stream name. The code's set is reads._STREAM_DESCRIPTORS: stdin, stdout, stderr and /dev/fd/0 to /dev/fd/2. (2) '`>&word` for a non-number word' now says that `>&-` opens a path. reads._redirect_opens says it does not: it returns `not (target.isdigit() or target == \"-\")`. The sentence of the round before said 'non-number, non-`-` word'. The effect today is nil, because _collect_text drops a target that begins with '-', but the sentence and the branch differ. This is off the path of ordinary use.",
+    "proposed_resolution": "In rewrite/spec/rules/read-walls.md, replace 'A stream name, six of the eight names above, is exempt' with 'A stream name (the eight less /dev/null, /dev/tty) is exempt'. Replace 'and `>&word` for a\\n  non-number word;' with 'and `>&word` for a\\n  word no number or `-`;'. Measured on a copy, the file goes from 16,368 to 16,380 bytes, under spec_lint's MAX_BYTES of 16,384. Then run python3 -B rewrite/tools/spec_lint.py, which must report 0 problems.",
+    "packages": ["A6a", "H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-agents-reviewers-r6-C2-2",
+    "origin": "widen-agents-reviewers-r6, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py::stream_redirect_targets",
+    "problem": "This round's fix caused it. stream_redirect_targets is new, and no test reaches its fault branch, `except Exception: return ()`. In a clone of the mark, with that branch changed to `raise`, all 52 tests of test_walls_read_rule.py, test_walls_read_reads.py, test_walls_read_corpus.py and test_ordinary_commands.py pass. The branch fails open. If the stream question faults, every redirect target it would judge is dropped, while the stream name itself stays exempt in _collect_text, so the command passes the stream rule. The ruling says the rule over-approximates. Before this round, the same sweep ran inside read_targets' own try. I found no input that reaches the branch: file_address raised only AddressUnreadable for the malformed addresses I tried, and _address_or_none catches that. So this is a branch no test reaches, off the path of ordinary use.",
+    "proposed_resolution": "Keep the promise of walls-read 3.2 that the reader never raises, and test it. In next/tests/hooks/test_walls_read_reads.py, add a test that monkeypatches vsdd.hooks.reads._whole_call_stream_targets to raise RuntimeError. It asserts that reads.stream_redirect_targets(parse('cat /dev/stderr 2>>/x/s', '/p').segments, '') == (). It also asserts that the hook still answers that command for vsdd-factory:holdout-evaluator without a rule_error. Break: the except clause re-raises, and the test fails. If the orchestrating session prefers the over-approximation to hold under a fault, the other way is to drop the try so that a fault leaves as a rule_error, as recursive_roots does (the recorded departure WR-walls-read-C2-2). The departure is then written in the module docstring, and the test asserts rule_error instead.",
+    "packages": ["A6a", "H3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-agents-reviewers-r4-C1-1",
+    "origin": "widen-agents-reviewers-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_collect_text) and next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, _path_block)",
+    "problem": "I found this on the way while measuring STACK-agents-reviewers-1. It was not caused by this unit or by this round; it is a case for H3's open list of the Bash word lookup (beside WR-agents-reviewers-C1-4). The Bash grammar of read-walls judges each word only at its lexical form. reads._collect_text appends os.path.abspath(where + word), and _path_block judges that one text, so a '..' after a symlinked component is judged where the lexical climb lands, not where sh opens. The spec judges both forms for Read ('the physical form of the text as typed ... is judged beside them') and for Grep and Glob ('E is judged at its lexical and its physical form'), and its Bash sentence blocks 'a word ... that names a path in a denied class'. Measured through py/hook.py gate as vsdd-factory:holdout-evaluator, whose row denies outside and may read docs, with cwd written into the payload as the project root. Setup: <project>/docs/lnk2 is a symlink to <tmp>/out/a/b, and <tmp>/out/a/x.txt is a real file outside the project. 'cat docs/lnk2/../x.txt' exits 0 (allowed), and sh prints the file. 'cat <tmp>/out/a/x.txt' and 'cat /etc/hosts' are class_denied. The case needs a planted symlink, so it is off the path of ordinary use.",
+    "proposed_resolution": "Judge a Bash word at its physical form as well, the way Read judges it. In reads.read_targets (or in read_walls._bash, over the same words), give, beside os.path.abspath(where + word), the physical form of the typed text: os.path.realpath(where + word) without the lexical normalisation, so that a '..' binds to a link's target. Judge both forms; any denial blocks. Test in next/tests/hooks/test_walls_read_rule.py: the planted docs/lnk2 climb, 'cat docs/lnk2/../x.txt' for HOLDOUT_EVALUATOR, blocks class_denied. Break: the lexical form only, after which the row passes. Until then, the case goes on H3's open list of the Bash word lookup.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

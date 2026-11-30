@@ -46,6 +46,7 @@ __all__ = [
     "contains",
     "prefixes",
     "denies_product",
+    "stream_redirect_targets",
 ]
 
 _GLOB_MARKS = ("*", "?", "[")
@@ -80,8 +81,9 @@ def read_targets(seg: Segment, home: str = "") -> tuple[str, ...]:
     of the arguments (R1) and of ``x=value`` values (R2), the target of an
     input redirect (R3), the ``file:`` addresses among them (R4) and the
     targets inside the command string of a shell the segment runs, one level
-    (R5). ``()`` on any internal fault — a reader must never take the rule
-    down."""
+    (R5). The stream question over the whole command line is
+    :func:`stream_redirect_targets`, the rule's own. ``()`` on any internal
+    fault — a reader must never take the rule down."""
     try:
         return tuple(_segment_targets(seg, home, depth=0))
     except Exception:
@@ -113,44 +115,73 @@ def _segment_targets(seg: Segment, home: str, depth: int) -> list[str]:
             continue
         if arg and arg == code_string:
             continue
-        # R4: a file: address in the word replaces the word's own reading
+        # R4: a file: address in the word, read beside the word itself — the
+        # word's own path rides on no exemption of the address (R1)
         address = _address_or_none(arg)
         if address:
             _collect_text(found, address, where, home)
-        else:
-            # R1: the word itself
-            _collect_text(found, arg, where, home)
-        # R2: the value of an assignment or a long option
+        _collect_text(found, arg, where, home)
+        # R2: the value of an assignment or a long option, read both as its
+        # address and as itself, as R4 reads a word
         if "=" in arg and not arg.startswith("-"):
             name, _sep, value = arg.partition("=")
             if name and value:
-                _collect_text(found, _address_or_word(value), where, home)
+                _collect_both(found, value, where, home)
         elif arg.startswith("--") and "=" in arg:
             _sep, _eq, value = arg.partition("=")
             if value:
-                _collect_text(found, _address_or_word(value), where, home)
+                _collect_both(found, value, where, home)
     # R2: the value of a leading assignment (the parse moves it out of args)
     for _name, value in seg.assignments:
-        _collect_text(found, _address_or_word(value), where, home)
+        _collect_both(found, value, where, home)
+    inner_segments: tuple[Segment, ...] = ()
     if string:
         inner = parse(string, seg.where)
         if not inner.opaque:
-            for nested in inner.segments:
+            inner_segments = inner.segments
+            for nested in inner_segments:
                 found.extend(_segment_targets(nested, home, depth=1))
     return _dedupe(found)
 
 
-def _address_or_word(value: str) -> str:
-    """One candidate value for R2: its file: address when the value names
-    one, else the value itself."""
+def _collect_both(found: list[str], value: str, where: str, home: str) -> None:
+    """One R2 value read both ways: as the ``file:`` address it names, and as
+    itself — the address replaces no value's own reading (finding
+    STACK-agents-reviewers-1)."""
     address = _address_or_none(value)
-    return address if address else value
+    if address:
+        _collect_text(found, address, where, home)
+    _collect_text(found, value, where, home)
+
+
+#: The eight device names the reader exempts, one home (findings
+#: WR-agents-reviewers-1, STACK-agents-reviewers-1,
+#: widen-agents-reviewers-r4-C2-1): a candidate text spelled exactly as one
+#: of them is dropped where the word is read, before ``~``, the working
+#: directory, a glob or :func:`os.path.abspath` is applied to it. Every
+#: other spelling — a normalised, merged, expanded or climbed form — is read
+#: and classed as any path is; a descriptor above 2 is no device name.
+_DEVICES = (
+    "/dev/null",
+    "/dev/stdin",
+    "/dev/stdout",
+    "/dev/stderr",
+    "/dev/tty",
+    "/dev/fd/0",
+    "/dev/fd/1",
+    "/dev/fd/2",
+)
 
 
 def _collect_text(found: list[str], text: str, where: str, home: str) -> None:
     """One candidate text through S1's filters: dropped when empty, an option,
     an expansion or a backtick word; ``~`` takes ``home``; a relative word
-    takes ``where``; a glob word expands, sorted, capped."""
+    takes ``where``; a glob word expands, sorted, capped. An exemption is
+    decided for one word, at its exact spelling: a text that is one of
+    :data:`_DEVICES` exactly is dropped before anything normalises it
+    (finding STACK-agents-reviewers-1)."""
+    if text in _DEVICES:
+        return
     if not text or text.startswith("-"):
         return
     if "$" in text or "`" in text:
@@ -178,6 +209,152 @@ def _collect_text(found: list[str], text: str, where: str, home: str) -> None:
         found.extend(sorted(hits)[:_MAX_EXPANDED])
         return
     found.append(os.path.abspath(absolute))
+
+
+#: The stream names the command's own redirects decide the reading of,
+#: mapped to the descriptor each spells (finding widen-agents-reviewers-r5-C1-1,
+#: the ruling of the sixth round): each is an alias of a descriptor, and a
+#: descriptor is pointed at a file only by a redirect of the command itself.
+#: Four rounds each read one more form of what sh then did and each
+#: confirmation found a form read otherwise, so no model of sh's descriptor
+#: table stands behind the answer: the rule over-approximates on the whole
+#: command instead — a stream name anywhere in it makes every path any of its
+#: redirects opens a read target. ``/dev/null`` and ``/dev/tty`` are no
+#: stream of a descriptor and stay exempt as :data:`_DEVICES` exempt them.
+_STREAM_DESCRIPTORS = {
+    "/dev/stdin": 0,
+    "/dev/fd/0": 0,
+    "/dev/stdout": 1,
+    "/dev/fd/1": 1,
+    "/dev/stderr": 2,
+    "/dev/fd/2": 2,
+}
+
+
+def _redirect_opens(op: str, target: str) -> bool:
+    """Whether the redirect ``op`` with its ``target`` opens a path (finding
+    widen-agents-reviewers-r5-C1-1, the ruling of the sixth round): the
+    input forms ``<`` and ``<>``, the output forms ``>``, ``>>``, ``>|``,
+    ``&>`` and ``&>>``, whatever descriptor each carries — and ``>&word``,
+    whose ``word`` opens for writing when it is no number and no ``-``. A
+    duplication (``n>&m``, ``n<&m``) has a descriptor for a target and opens
+    no path; a here-document (``<<``, ``<<<``, ``<<-``) opens none either."""
+    base = op.lstrip("0123456789")
+    if base in ("<", "<>", ">", ">>", ">|", "&>", "&>>"):
+        return True
+    if base == ">&":
+        return not (target.isdigit() or target == "-")
+    return False
+
+
+def _call_world(call: tuple[Segment, ...] | None) -> list[tuple[Segment, int]]:
+    """The segments of one command line whose words and redirects the reader
+    sees, each with its depth: the line's own — an ``exec`` segment's among
+    them, a segment with no program of its own (a compound command's closer,
+    which carries the redirects written after ``done``, ``fi``, ``esac`` or a
+    subshell's ``)``) among them — and the segments of every shell string it
+    enters, one level; an opaque string is entered not at all, and its
+    segments are in no world."""
+    world: list[tuple[Segment, int]] = []
+    for segment in call or ():
+        world.append((segment, 0))
+        if not segment.program:
+            continue
+        if os.path.basename(segment.program) not in HEREDOC_SHELL_READERS:
+            continue
+        string = shell_command_string(segment.args)
+        if not string:
+            continue
+        inner = parse(string, segment.where)
+        if inner.opaque:
+            continue
+        world.extend((nested, 1) for nested in inner.segments)
+    return world
+
+
+def stream_redirect_targets(
+    call: tuple[Segment, ...] | None, home: str = ""
+) -> tuple[str, ...]:
+    """The paths the command reads through its redirects when any segment of
+    it names a stream (the ruling of the sixth round on finding
+    widen-agents-reviewers-r5-C1-1): a stream name at any position the
+    reader reads — a word, an input redirect's target, the value of an
+    assignment, of ``x=value`` and of ``--name=value``, a ``file:`` address —
+    in any segment of the call, with or without a program, at either depth,
+    makes every path any redirect of the command opens a read target: the
+    world of :func:`_call_world`, every operator that opens a path, whatever
+    its descriptor. A duplication opens no path and adds nothing; with no
+    path-opening redirect in the command the stream name stays exempt, as
+    :func:`_collect_text` exempts it. Asked once for the whole command, not
+    per segment: a stream name reads the redirects of every segment, whichever
+    of them spells the name. ``()`` on any internal fault — a reader must
+    never take the rule down."""
+    try:
+        return tuple(_whole_call_stream_targets(call, home))
+    except Exception:
+        return ()
+
+
+def _whole_call_stream_targets(
+    call: tuple[Segment, ...] | None, home: str
+) -> list[str]:
+    world = _call_world(call)
+    if not any(_segment_holds_stream(seg, depth) for seg, depth in world):
+        return []
+    found: list[str] = []
+    for segment, _depth in world:
+        for redirect in segment.redirects:
+            if _redirect_opens(redirect.op, redirect.target):
+                _collect_text(found, redirect.target, segment.where or "", home)
+    return found
+
+
+def _segment_holds_stream(seg: Segment, depth: int) -> bool:
+    """Whether the candidate texts of one segment — the positions
+    :func:`_segment_targets` reads — spell a stream name of
+    :data:`_STREAM_DESCRIPTORS` exactly."""
+    for redirect in seg.redirects:
+        base = redirect.op.lstrip("0123456789")
+        if base in ("<", "<>") and redirect.target in _STREAM_DESCRIPTORS:
+            return True
+    if not seg.program:
+        return False
+    args = seg.args
+    string = ""
+    if depth == 0 and os.path.basename(seg.program) in HEREDOC_SHELL_READERS:
+        string = shell_command_string(args) or ""
+    code_string = ""
+    if not string and os.path.basename(seg.program) in _CODE_INTERPRETERS:
+        code_string = shell_command_string(args) or ""
+    for arg in args:
+        if arg and arg == string:
+            continue
+        if arg and arg == code_string:
+            continue
+        if arg in _STREAM_DESCRIPTORS:
+            return True
+        if _address_or_none(arg) in _STREAM_DESCRIPTORS:
+            return True
+        if "=" in arg and not arg.startswith("-"):
+            name, _sep, value = arg.partition("=")
+            if name and value and _value_holds_stream(value):
+                return True
+        elif arg.startswith("--") and "=" in arg:
+            _sep, _eq, value = arg.partition("=")
+            if value and _value_holds_stream(value):
+                return True
+    for _name, value in seg.assignments:
+        if _value_holds_stream(value):
+            return True
+    return False
+
+
+def _value_holds_stream(value: str) -> bool:
+    """One ``x=value`` value, read both ways as :func:`_collect_both` reads
+    it: the address it names and itself."""
+    return value in _STREAM_DESCRIPTORS or (
+        _address_or_none(value) in _STREAM_DESCRIPTORS
+    )
 
 
 def _dedupe(paths: list[str]) -> list[str]:

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-agents-reviewers-F1-1",
+    "origin": "widening agents-reviewers, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+    "problem": "The cross test fails on this tree (2 failed, 95 passed in the cross run of the fixer's base 6562de8d with only this unit's files changed): the product-owner's Write of a new contract file .factory/specs/product/contracts/1.01/BC-1.01.001.md is blocked by the artifacts rule with artifacts/artifact_frozen ('it changes in an amendment run') instead of passing the wall. The test and every file it exercises are untouched by this unit's work; the meeting is the agents-product round 3 (the fixed-name place of a contract file) against the artifacts rule that landed above it.",
+    "proposed_resolution": "agents-product's third round settles where a fixed-name contract file may be newly written, and the cross test is run against that settlement; alternatively the artifacts rule's frozen set gains the create-once exception the product-owner's spec loop needs. Decided by the unit's round, not by this fixer.",
+    "packages": ["A2a", "H4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-reviewers-F1-2",
+    "origin": "widening agents-reviewers, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "The cross test fails on this tree: with the real reader FR._critical_modules, it writes the module map at <tmp>/.factory/modules.toml, but the reader answers 'the module map cannot be read (No such file or directory): no trivial route', so 'app' never joins the critical set. This is STACK-wave-checks-1 as recorded in rewrite/plans/wave-2/paths.txt: the fix is fix-plan-schedule's sanctioned hunk on this file ('the reader of the module map writes the map at a place it typed'), not yet landed on this base.",
+    "proposed_resolution": "Land fix-plan-schedule's hunk on next/tests/cross/test_wave_checks__gate_plan.py, which writes the map where the reader looks.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  }
+]

@@ -31,6 +31,8 @@ Writes: nothing.
 
 Returns in `data`: review data, as `adversary` ([[schema:review-data]]). Its findings quote scenarios, so they
 are walled: they go only to the `product-owner`, in a loop of their own, and are stored in the holdout class.
+`owner` is always `product-owner`; `summary` carries counts only. In `maintain` it fills sweep data when the
+step gives that schema.
 
 Result schema: the common fields of [[schema:step-result]]. Reviewers return raw findings, never a pass or
 fail decision.

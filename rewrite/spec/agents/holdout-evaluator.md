@@ -23,7 +23,8 @@ inherits its walls. The named sets are defined in [[topic:tool-sets]].
 
 ## Is given / writes / returns
 
-Is given: the scenario identifiers to run; how to start the product (`vsdd env start`). No source, test or
+Is given: the scenario identifiers to run; and where the scenario files are: a path each, or the scenario
+directory, in which a scenario's file is `<id>.md`; how to start the product (`vsdd env start`). No source, test or
 specification path.
 
 Writes: nothing. Its evaluation file is written by code from its result.

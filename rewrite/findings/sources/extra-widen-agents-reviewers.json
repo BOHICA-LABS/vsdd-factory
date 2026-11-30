@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-agents-reviewers-1",
+    "origin": "widening agents-reviewers, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/maintain.md (W11), the sentence 'each returns sweep data'",
+    "problem": "The plan's section 2 (agents-reviewers.md) asks that W11's sentence end ', except `holdout-eval`, which returns holdout data': the holdout-eval step of the scenario-freshness sweep returns holdout data (scores and symptoms, per holdout-data.schema.json), never sweep data. The unit's own spec files are edited with the code; maintain.md is the workflow unit's, so the unit files the correction instead of editing it.",
+    "proposed_resolution": "W11, package W11's file: 'each returns sweep data, except `holdout-eval`, which returns holdout data'.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-reviewers-2",
+    "origin": "widening agents-reviewers, builder",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass (the file agents-product owns)",
+    "problem": "The cross test fails on this tree as cut (commit 6562de8d), alone and not under load: its Write of a fresh contract (.factory/specs/product/contracts/1.01/BC-1.01.001.md, content 'The contract.') is blocked by the artifacts rule with tag artifacts/artifact_frozen, because the rule (landed on the stack above the agents) freezes contract writes to the minting flow and the test's payload carries no frontmatter. The test was written before artifacts-rule's landing; agents-product's third round is in flight and owns the file.",
+    "proposed_resolution": "agents-product's round updates the Write payload (the contract's frontmatter, or the minting flow the rule grants) so the cross test passes with the artifacts rule on the stack; re-run it beside this unit's files, which the test does not touch.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-reviewers-3",
+    "origin": "widening agents-reviewers, builder",
+    "severity": "minor",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules (the file gate-plan owns)",
+    "problem": "The cross test writes the module map at <tmp>/.factory/modules.toml, but the real reader (vsdd.gates.checks.modules.map_path) reads the registry's glob, .factory/specs/architecture/modules.toml, so _critical_modules answers 'the module map cannot be read (No such file or directory)' and the test fails on this tree as cut, alone and not under load. The test predates the wave-checks reader's registry path.",
+    "proposed_resolution": "gate-plan's test writes the map at the registry path (artifacts.toml [module-map].glob = .factory/specs/architecture/modules.toml), or wave-checks and gate-plan agree on one home and the test follows it.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]
