@@ -1,0 +1,62 @@
+[
+ {
+  "id": "OV-1",
+  "outcome": "fixed",
+  "what_was_done": "Applied on the trunk by the round widen-spec-round-2 (finding W3SP-6, 2026-11-28), each part measured against the trunk's tests: the two event types, the PostToolUse wire row, the row [rules.script-origin] and its place, the counts, the link in the rule model topic and the optional origin property of the caller-marker schema. The unit's registry row, events and marker property match those texts; no remainder.",
+  "where": "rewrite/spec/tables/ (landed)"
+ },
+ {
+  "id": "OV-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (S1's configuration record): the record of hooks.log_retention_days says that the retention covers a session's launch records beside its event files, and that a launch record is kept whole across its floor of one day (decision D36-6; [[record:workflow-launch]], 'Its life'). The code and its tests hold the behaviour.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "OV-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (C2's table): rewrite/spec/tables/callers.toml names the home of the run commands: a command of pipeline or measure takes --run, or is on RUN_COMMANDS of hooks/origin.py, or is named in the run-commands lint as accepting nothing. The lint holds the code side.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "OV-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in lint-close: its sort of the rule rows keeps script-origin directly above step-results (the one ordered pair: the verdict is set in the call step-results reads it in), with one sentence in the shared-files record the close reads.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "OV-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out: one public function for the millisecond UTC stamp of an event line, on vsdd.events, imported by hooks/caller.py, hooks/launches.py and the emitter's render, the three private copies deleted; a test stamps once and compares the spellings.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "OV-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For P2, in the unit origin-refusals of wave 4, whose plan holds it (sections 1 and 6): the message test's command world holds /clear and its map of states to codes holds session_cleared beside the other twelve.",
+  "where": "rewrite/plans/widen/wave-4/origin-refusals.md"
+ },
+ {
+  "id": "WB-origin-verdict-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit as its plan's D36-6 hunk: lifecycle_log._end_of_session prunes the launch records through launches.prune and reports launches_pruned on session.end; the event-type row names the field.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py"
+ },
+ {
+  "id": "WB-origin-verdict-2",
+  "outcome": "fixed",
+  "what_was_done": "The meeting it named did not stop a replay: the unit was replayed onto rules-order's sixth round at 03:14 and onto its seventh at 09:55 on 2026-11-30 with no conflict; both insertions of _end_of_session stand.",
+  "where": "the unit's replays (rewrite/LOG.md)"
+ },
+ {
+  "id": "WB-origin-verdict-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out: one sentence in tests/hooks/cases/README.md that names the [[verdict]] and [[launch]] tables of script-origin.toml and their runner, tests/hooks/test_origin_verdict_cases.py, beside the [[case]] and [[entry]] grammars.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-origin-verdict-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out, minor and off the path (the checks run as a user): two tests of the unit make a write fail with a directory at mode 0o500 and fail when run as root: leg B of tests/hooks/test_origin_verdict_recorder.py::test_write_fault and the part 'A fault on the write' of tests/hooks/test_origin_verdict_runner.py::test_clear_note run only when os.geteuid() != 0, as the round's own fix of test_differential does; under a root stand-in both pass, and without the guard both fail at the two assertions named.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

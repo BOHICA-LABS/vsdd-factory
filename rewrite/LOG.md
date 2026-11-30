@@ -4325,3 +4325,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The real story run from the replayed `prelude` passed** (09:48 to 09:53, 13 of 13 checks, one attempt, $0.44;
   `results/widen-chain-0948-story.json`): `rules-order`'s seventh and `agents-reviewers`' sixth round hold on the
   story path.
+
+- **The third round of `origin-verdict` reported at 09:54 and the unit is closed** (two passes): all four entries
+  fixed and confirmed; one minor left, off the path (two tests fail when run as root: close-out). Slip and scope
+  clean; sealed, folded and replayed onto the replayed `prelude` with no conflict (`37a42f7f`). The owner record
+  is written (10 outcomes, 7 triage, pending). A real story run from its worktree started at 09:56. Ten workflows
+  in flight.
