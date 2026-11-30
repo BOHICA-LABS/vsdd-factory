@@ -4532,3 +4532,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   Chained onto the top at 17:14 (`3f0826c3`): twenty-six levels.
 
 - `fix-gate-sweep`'s set on its chained tree ended at 17:36: node 272 of 272, 1,351 passed and the size cap failed.
+
+- **`survey-build` reported at 17:40 after a day's build; not closed.** Six blockers and twenty-two majors
+  at its review; after two fix passes eighteen entries are left, one of them a blocker the second pass caused
+  (the survey of every judged frame answers no done stage). It changed seventeen test files of other units; three
+  other changes outside its lines were read and sanctioned. Sealed. **Its replay onto the top stopped on a test
+  file of the unit status** (`STACK-survey-build-1`); ruled: the base stands whole there, and every other unit's
+  test gets its answer file by file. **`widen-survey-build-r3` launched at 17:44** (`wrtnq8x5v`):
+  twenty-four entries in four groups, breaks as data.

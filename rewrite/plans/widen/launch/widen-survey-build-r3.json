@@ -1,0 +1,255 @@
+{
+ "name": "widen-survey-build-r3",
+ "key": "survey-build",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/survey-build",
+ "base": "3f0826c393971dcafdc77bde9bff6f35338aebbf",
+ "plan": "rewrite/plans/widen/wave-3/survey-build.md",
+ "about": "A third round on the unit survey-build of wave 3 (package S3: the story as a frame; the frames wave, verify, release and maintain; units under a parent run; the tool's verdict in every close and the stages it judges; holdout evaluations; merge decisions and descoping; a hotfix cycle's target; route rows 5 and 17 to 19). The unit is built, reviewed (six blockers and twenty-two majors) and fixed in two passes; five of the six blockers are fixed and confirmed. It was sealed and replayed a few minutes ago onto the commit 3f0826c3 of the round fix-gate-sweep, the top of a chain of twenty-six closed levels that wait to land (below it: agents-product, status, verdicts-rest, agents-reviewers, agents-architect, survey-story, doctor, origin-manifest, flags-core, rules-order, rules-secrets, jobs-rest, delivery-governed, prelude, spike-bounds, gate-release, wf-plan, wf-ingest, fix-measured-verdicts, origin-verdict, gate-sweep, skills-authoring, wf-spec, story-rest, spike-walled and the round fix-gate-sweep), twelve of which were not below it when it was built; the replay stopped on one file, a test file of the unit status that this unit had changed. Your worktree is left in the middle of that replay. Twenty-four entries are given, in four groups: the stop and what the unit did to other units' tests; nine product defects, among them the one blocker left (the survey of every judged frame answers no done stage, caused by the second pass) and five things the units wf-ingest, wf-spec and the planning of wave 4 need of this unit; eight tests that cannot fail on the break they are written for; and four texts. Most of wave 4 is cut only when this unit is closed.",
+ "findings": [
+  {
+   "id": "STACK-survey-build-1",
+   "severity": "major",
+   "file": "next/tests/unit/test_status_report.py (the unit status's test file); and every test file of another unit that survey-build changed",
+   "packages": [
+    "S3"
+   ],
+   "problem": "the orchestrating session, at the replay of survey-build onto the top of the chain (`unit.sh sync survey-build widen/fix-gate-sweep`, 17:42 on 2026-11-30, after the unit reported and was sealed): the replay stopped on eight regions of one file, a test file of another unit; mark `conflict` taken; the worktree is left in the middle of the replay. A stopped replay, on a file that is not the unit's. survey-build was cut from the prelude of 2026-11-29 and built for a day; the chain it is replayed onto holds twelve newer levels and later rounds of the levels it stood on. Every file of the unit merged without a marker but one: tests/unit/test_status_report.py, which belongs to the unit status. The unit's second fix pass changed it without naming the change (its confirmer's WR-survey-build-C2-3: register_gate swapped for monkeypatch.setitem, two blocks indented under `if True:`), to stop two teardown errors of a gate registry that leaked; status's own later round, which is in the base now, repaired the same tests its own way. The eight regions are those two changes meeting. Beyond the marker: the unit changed seventeen files of other units (scope lists them: survey-plan's unit tests and its test project, survey-story's two test files, the preconditions test, three cross tests, delivery-governed's consumer file among them), most of them unnamed in its records, and one of those changes deleted a test and cut half of another (WR-survey-build-C2-1).",
+   "proposed_fix": "RULED BY THE ORCHESTRATING SESSION. (1) In tests/unit/test_status_report.py THE BASE'S FILE STANDS WHOLE: every region takes the base's side and the unit's change of that file goes; if a test of that file then fails on your tree for a reason your product change causes, it is named in your return with its line and what it printed, and the smallest change that keeps its assertion is a hunk you name and make. (2) EVERY OTHER TEST FILE OF ANOTHER UNIT THAT THIS UNIT CHANGED is read against the base's file (git diff <the base> -- <file>) and gets one of two answers in the round's record, file by file: the change stays, with the product change of this unit that makes it necessary named in one sentence and with no assertion deleted or weakened (a pin that moves, moves by what the unit's promise says; a stand-in is installed with monkeypatch and popped by it); or the change goes and the base's file stands. (3) THE STAND-IN THAT GIVES survey-plan's TESTS A CONVERGED VERDICT (the autouse fixture plan_review_ok and its module-local twins) is accepted on two conditions: it stands in only for the frames and subjects it names, each file saying in one comment which close it stands in for; and for each judged frame (spec, plan, ingest, feature) at least one test of the unit's own closes through the REAL verdict, with no stand-in, which the record names. (4) delivery-governed's consumer file (tests/cross/test_survey_build__delivery_governed.py) is that unit's promise to this one: test_reject_runs_the_real_descope comes back unchanged, and the reopening half of test_wait_checkpoint_approve_merged comes back with every assertion word for word; where its fixture can no longer make its next commit in a worktree that the merged story's cleanup removed, the fixture makes that commit where the product leaves a story after its merge (measure where, and say), and nothing else of the test changes. THE MEASURE OF THE WHOLE ENTRY: the unit's pytest line on the replayed tree, in which every test of another unit passes."
+  },
+  {
+   "id": "WR-survey-build-C2-1",
+   "severity": "major",
+   "file": "next/tests/cross/test_survey_build__delivery_governed.py",
+   "packages": [
+    "S3"
+   ],
+   "problem": "New, caused by fix round 2, in delivery-governed's own cross test. The round deleted test_reject_runs_the_real_descope, which launch note [8] names (the descope's answer reads descoped; the closure reads closed, descoped merge.<s>@<c>) and says not to weaken. That test passes on the mark. The round also cut the reopen-with-new-digest half of test_wait_checkpoint_approve_merged. That half cannot run once the forced cleanup has removed the merged worktree, which is a conflict for the owner to settle. Neither change is named in the round's record.",
+   "proposed_fix": "Put test_reject_runs_the_real_descope back unchanged. In test_wait_checkpoint_approve_merged, keep only the run refresh (ns.run = fx.run_survey(...)) and restore the reopening half. Name that half's fixture conflict (the next commit after the cleanup) to delivery-governed as a hunk with its reason. RULED with STACK-survey-build-1, part (4): build that."
+  },
+  {
+   "id": "WR-survey-build-C2-3",
+   "severity": "major",
+   "file": "next/tests/cross/test_gate_plan__survey_plan.py; next/tests/cross/test_baseline__survey_plan.py; next/tests/unit/test_status_report.py; next/tests/unit/test_survey_plan_close.py::test_t20_blocked_kinds_and_stuck_count",
+   "packages": [
+    "S3"
+   ],
+   "problem": "New, caused by fix round 2. Four test files of other units changed and none is named in widen-survey-build-fix-2.json. Two pins of gate calls moved from one to two; test_status_report swapped register_gate for monkeypatch.setitem and left two 'if True:' blocks; t20 gained a failing spec gate.",
+   "proposed_fix": "Name each change as a hunk with its reason in the fix record: 3.8's doubled measurement for the two pins and t20, the gate-registry seam for test_status_report. Dedent the two 'if True:' blocks. RULED with STACK-survey-build-1, parts (1) to (3): tests/unit/test_status_report.py takes the base's file whole, so nothing of it is named; the other three files, and every other test file of another unit the unit changed, get their answer file by file in the round's record."
+  },
+  {
+   "id": "WR-survey-build-4",
+   "severity": "blocker",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_gated_stages; state/surveys/steps.py::survey_done, survey_answer",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Row 16 of 1.4 still fails at the survey, and the fix caused a regression there. The checkpoint half works: checkpoint plan with no step record and a passing gate closes, and both named breaks are caught. But _gated_stages replaces ctx.measured['done'] with a new list, while survey_done had aliased ctx.output['_done'] to the old list. So neither the gated stage nor the review/scenarios stages _stages_row appends afterwards reach the survey's answer. Repro (stand-in gates passing, verdict converged, no step record): survey spec and survey ingest answer done [] on the mark, against ['review','scenarios'] and ['review'] on fix-1's tree. Every judged frame (spec, plan, ingest, feature) has gates, so every one loses review from its survey answer. No test reads a judged frame's survey 'done'.",
+   "proposed_fix": "Update the done list in place in _gated_stages: append the measured stages and remove the failed ones from the same list. Alternatively, have survey_answer read ctx.measured['done'] rather than the stale _done alias. Test through survey spec with no step record, a passing spec gate and a converged verdict: done == ['checks','review','scenarios']. Do the same for plan (schedule, review) and ingest (coverage, review). Break: replace the list."
+  },
+  {
+   "id": "WR-survey-build-C2-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_gated_stages (survey=False); state/surveys/steps.py::checkpoint_stages",
+   "packages": [
+    "S3"
+   ],
+   "problem": "New, caused by WR-4's fix. In the checkpoint the gated row adds a pending gate's stage to done and raises nothing, so the close rule closes on a gate that has not answered. Repro: checkpoint plan, the plan gate answering {ok:true, state:pending}, verdict converged; the closure reads closed with stages review and schedule, and decision plan opens. Also, a gate answering ok false is silent in the checkpoint ('failed' is dropped by 'if not survey: return'). The built-in done.stages has the same pending reading for a named stage.",
+   "proposed_fix": "In the checkpoint, a pending gate leaves its stage out of done and adds a hold line naming the gate and the retry; an ok-false gate puts its error in ctx.hold or ctx.errors. checkpoint_stages honours measured['state'] the same way. Tests through checkpoint plan: a pending gate leaves the closure open and the status partial (break: the stage added to done); an ok-false gate is named (break: drop it). The same reading in the built-in done.stages for a named stage: a gate that has not answered is no done stage, at the survey and at the checkpoint."
+  },
+  {
+   "id": "WR-wf-ingest-C2-3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Not caused by wf-ingest. Promise 7 of wave-3 ORDER.md 6.1 is not met at survey-build's mark. Measured by copying this unit's current tests/cross/test_survey_build__wf_ingest.py onto a clone of refs/widen/survey-build/last (baff2a06): N3 passes. The stage-done part now gets past the fresh survey and fails at `assert \"coverage\" in fresh[\"done\"]`, done = ['map', 'review-adversary-l1-p1', 'review-adversary-l1-p2', 'synthesis', 'synthesize'], though gate ingest was measured passing just before. There are two causes. (a) surveys/done.py stages() measures a gated stage only when a record already holds it (`if stage not in done: continue`), so 'coverage', which has no record, is never done. The promise says 'with or without a step record'. (b) surveys/row_stages.py _stages_row judges 'review' at unit = ctx.subject or ctx.frame.workflow, which is 'ingest', but a project ingest's step records carry subject ''. verdicts.verdict(root, 'ingest', workflow='ingest') counts 0 passes. At subject '' it counts 1 pass but still answers failed/no_result, with the problem 'no items for spec: vsdd.gates.gate_spec.items returned nothing'. That held both for the baseline fixture and for one with a BC-1.md committed in .factory's repository. (From: wf-ingest (W9), reported 01:28 on 2026-11-30.) Seen: state/surveys/done.py lines 53 to 55 of the unit's worktree: `for stage, gate in frame.gates: if stage not in done: continue`, so a gated stage with no step record is never measured and never done",
+   "proposed_fix": "survey-build (S3): in surveys/done.py stages(), measure each gated stage of frame.gates whether or not a record holds it: add it when its gate measured now passes, discard it when it does not. In row_stages._stages_row and _review_verdict, read the ingest verdict at the subject the ingest's records carry ('' for a project run), or have the ingest's records carry the subject the tool reads, and say which in SP/topics/verdicts.md. Settle where an ingest's loop items come from when the project has no recovered specs (gate_spec.items gives none). Test: tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict passes stacked. Break: the `if stage not in done: continue` line kept. W9 adjusts that test's arrangement only if S3's answer changes the subject or the items it must arrange. Also: ['WR-wf-ingest-C1-F1', 'WI-2']"
+  },
+  {
+   "id": "WR-wf-ingest-C1-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Not fixed; this is survey-plan's file, so this unit could not edit it. close_rule (lines 47-48) still returns 'port-analysis' in done for a reference ingest. Since the WR-5 reorder, a run whose disposition blocks or fails closes done without disposition.md and routes to spec. tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed shows it on the real tool and XFAILs. It is strict=False, so a regression after the fix would go silent again. The fixer forwarded it as WR-wf-ingest-F2-1. (From: wf-ingest (W9), reported 01:28 on 2026-11-30.) Seen: state/surveys/ingest.py is survey-plan's landed file and is not in the unit's lines: a hunk is to sanction",
+   "proposed_fix": "S3: in close_rule, close a reference ingest only when done holds both 'port-analysis' and 'disposition'. Test: port-analysis alone answers partial; both answer done. Break: the rule on port-analysis alone. When it lands, W9 removes the xfail marker from test_reference_close_with_disposition_owed (or makes it strict=True until then), and adds the path::reference case with the disposition blocked. Also: ['WR-wf-ingest-F1-1', 'WR-wf-ingest-F2-1']"
+  },
+  {
+   "id": "WB-wf-ingest-3",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (frame_config); rewrite/plans/widen/wave-3/wf-ingest.md N1",
+   "packages": [
+    "S3"
+   ],
+   "problem": "N1 of the plan promised config.frame = {mode, source: <codebase root, absolute>, inventory}; survey-plan's frame_config builds source as the reference's NAME for a reference run and '' for a project run, with no absolute codebase root. The script codes to D2 as built (frame.source when a non-empty string, else the project directory for a project run), so a reference run's tasks open with `Codebase root: <name>` and rely on the agent resolving the clone's name. (From: wf-ingest (W9), reported 01:28 on 2026-11-30.) Seen: the same file's frame_config; wf-ingest codes to the frame as built (its D2)",
+   "proposed_fix": "survey-plan's frame_config gives the reference's absolute root (`<root>/.reference/<subject>`) when the clone is there, or the script's fallback stands and the frame's `source` is documented as the reference's name."
+  },
+  {
+   "id": "ORCH-40",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py and surveys/verify.py (the frames' config and rounds_used), with state/story_unit.py::build as the model of what a story's survey answers while a direct stands",
+   "packages": [
+    "S3"
+   ],
+   "problem": "While a person's `direct` on the decision `finding.<W>` of a wave or `finding.verify` of a verify stands, the survey of that frame must answer `config.revise` as `{stage, note}` with the person's text and `rounds_used` at most the cap less one, as `story_unit.build` does for a story. The scripts of wave 4 pass `direct: <config.revise.note is a non-empty string>` to `converge` and put the note in each review prompt; at the cap the person's text stands for the arbiter and one more round runs (in verify a `hold` of `release` arrives the same way). Without it a run that starts with `rounds_used` at the cap makes no pass and ends `blocked`, `cap`, so a person's direction after a cap can never be carried out by the wave or the verify workflow. (From: the planning of wave 4, group Workflows (RESOLUTIONS-workflows.md P6).) Seen: state/surveys/__init__.py line 334 gives rounds_used 0 as a default; no revise text in surveys/wave.py or surveys/verify.py: read at the report where the wave and verify frames take rounds_used and config.revise from",
+   "proposed_fix": "In survey-build's correction (its next round): the wave and verify frames answer `config.revise = {stage, note}` from the standing `direct` (or `hold` of `release`) and `rounds_used <= cap - 1` while it stands, by the one function a story's survey uses, not a copy. Tests through the real command in a scratch project: with a direct settled on `finding.<W>` after the cap, `vsdd survey wave` answers the note and a `rounds_used` of the cap less one; the same for `finding.verify` and for a hold of `release`; without one, `rounds_used` is as counted. Break: drop the clamp; the wave's and verify's rows fail. The cross tests of wf-wave and wf-verify (wave 4) read the same answer. Also: ['WW-4 of the plans of wf-wave and wf-verify (wave 4)']"
+  },
+  {
+   "id": "ORCH-43",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (the merge branch), state/surveys/ (the failed_runs restart on a merge settlement; the release and maintain frames' checkpoints), state/route.py (the rows 'only open decisions remain' and 'release@<c> is approved'), and delivery-governed's chec",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Two units of wave 4 open a decision of kind `merge` that is no story's: `release` opens `merge.back@<C>` (unit `back`) when a hotfix's merge back into the integration branch conflicts, and `wf-maintain` opens `merge.maintain` (unit `maintain`), the one batched answer of a maintain run. Every reader of a merge decision was built for a story's (`merge.<S>@<cycle>`): a reader that takes the unit of such a decision for a story id would descope, restart or refuse a story named `back` or `maintain`, the frame that opened it would not list it or wait for it, and the route would name `release` while it is open. (From: the planning close of wave 4 (release and wf-maintain each open a merge decision that names no story).) Seen: not read in the unit's tree yet: read unit_outcome's merge branch and the route rows at the report",
+   "proposed_fix": "In survey-build's correction, as rewrite/plans/widen/wave-4/ORDER.md 9.3 words it: a decision of kind `merge` names a story only when its id is `merge.<S>@<cycle>` with S fitting project.STORY_GRAMMAR. For one that names none: (1) no reader takes its unit for a story id (the merge branch of unit_outcome, the restart of failed_runs on a merge settlement and delivery-governed's check 11b leave it alone); (2) the checkpoint of the frame that opened it lists it once among its decisions and answers needs_human while it is open (the release frame for `merge.back@<c>`, the maintain frame for `merge.maintain`); (3) the route counts it as an open decision of its cycle: the row 'only open decisions remain' is tried before the row '`release@<c>` is approved' for a cycle that holds an open decision. Tests through the real survey, checkpoint and route in a scratch project, one case a clause for each of the two ids; break: each clause's test fails when the reader takes the unit for a story. The units release (rl::merge_back) and wf-maintain (mb::no_story) run over the same list when they are built. Also: ['WC4-3 of the planning close of wave 4; rewrite/plans/widen/wave-4/ORDER.md 9.3']"
+  },
+  {
+   "id": "WR-survey-build-C1-1",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_hotfix_branch_of",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Class not closed. The fallback's break is not caught: put back, test_target_of_by_hand passes, because three hotfix branches exist by then. The new baseline reading guesses again. hotfix/<baseline version> is never the hotfix's own branch; repro: c-emergency with baseline v1.2.0 beside an old hotfix/1.2.0 adopts that branch at its old commit. The cited delivery-governed test passes only because both branches sit at the tag.",
+   "proposed_fix": "Guess nothing: refuse WorktreeError('hotfix_id') for an id that is not hotfix-<v>. Test it beside an old hotfix/1.2.0 branch with baseline v1.2.0 (break: either reading). Settle F1-5 by giving delivery_governed_fixtures.HOTFIX_CYCLE the D3 id hotfix-1.2.1 (delivery-governed's fixture)."
+  },
+  {
+   "id": "WR-survey-build-18",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_counters_row; state/surveys/verify.py::_gate_required",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Seven of the nine readers are fixed and caught. _counters_row has no fr::corrupt case: with its handlers put back to 'except Exception', the corrupt/counter/rounds/waived tests pass. _gate_required has no case either.",
+   "proposed_fix": "Add a case: verdicts.rounds_used and verdicts.waivers patched to raise StoreCorrupt make survey spec end on path H naming the record, and a StoreRefused leaves the default (break: catch Exception). For _gate_required, add a case behind gate-release's presence, with a GR.required that raises StoreCorrupt."
+  },
+  {
+   "id": "WR-survey-build-14",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The survey half is fixed and caught. The checkpoint half is untested: with the old branch put back, child_stories drops a descoped answer's error, and all 25 descope/child/blocked/merge/reject tests pass.",
+   "proposed_fix": "Through checkpoint story: a rejected merge.<s> whose story worktree holds an untracked file descopes the story and keeps the worktree, and the answer's error names 'could not be removed' (break: the old branch)."
+  },
+  {
+   "id": "WR-survey-build-27",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The code is fixed: there are no doubles, the duplicate definitions and SWEEP_KEYS are gone, and unit_tree('story','') raises. No break fails a test. Maintain hook plus step leaves one packet file while the answer carries ['finding.maintain','finding.maintain'] (probe), and the test counts files. The story double passes the 11 story tests. unit_tree('story','') answering the root passes 32 tests; test_worktrees.py has no such case, contrary to the account.",
+   "proposed_fix": "Assert that the checkpoint answer's decisions hold exactly one finding.maintain row, or count notify events. Add unit_tree(root,'story','') raising WorktreeError code missing to test_worktrees.py (a survey-build hunk line). Add a structural test that no FRAMES step has a module hook of the same table and step."
+  },
+  {
+   "id": "WR-survey-build-8",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_verdict_merge_routes.py::test_one_notify_through_the_story_checkpoint",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The test cannot fail: with _notify_channel put back in apply_assessment it passes. Its scenario is a waiting merge, which child_stories opens; apply_assessment opens nothing there.",
+   "proposed_fix": "Use a decision apply_assessment opens (a blocked step record giving blocked.<s>) with the unbuilt channel configured, and count exactly one notify.failed event for blocked.<s> (break: two)."
+  },
+  {
+   "id": "WR-survey-build-11",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Its three breaks are caught on this tree. But the test skips whenever gate_release imports, so it rests on another unit's absence, which the launch notes forbid. Once gate-release joins the stack, nothing guards scope full, first_release from the empty baseline, required, or proven left unwritten when the standing does not stand.",
+   "proposed_fix": "Never skip. Patch this unit's own verify._standing to a not-ok answer and verify._gate_required to (), so the test needs no GR state. Assert scope, first_release and required at the survey in a test with no GR dependency."
+  },
+  {
+   "id": "WR-survey-build-13",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps; state/surveys/maintain.py::_sweep_records",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Two breaks still pass. The six-key check passes because the test's record holds all six keys. The doubled decision (hook plus step) passes because the test counts packet files.",
+   "proposed_fix": "Add a three-key valid audit record {sweep:'audit', findings:[], fixable:[]} and assert the report omits 'the dependency audit was not measured' (break: six keys). Assert exactly one finding.maintain row in the answer."
+  },
+  {
+   "id": "WR-survey-build-16",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_verdict_merge_routes.py::test_required_checks_routes; state/surveys/steps.py::_lock_scope, survey_answer",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Parts a and e are caught. Three parts still have no test that fails. (b) An unknown route read as standard passes 24 tests. (c) A hotfix lock scope equal to the project's passes 7 tests; the cited test_target_of_by_hand takes no lock. (d) spikes_used printed as 0 passes 20 tests.",
+   "proposed_fix": "(b) pytest.raises(ValueError) for required_checks('weird','product',False). (c) survey verify (or wave) in a hotfix-<v> cycle opened as D3 says: the lock entry's scope names hotfix/<v> (break: the project's scope). (d) survey story with one ledger entry of the unit: spikes_used == 1 in the answer (break: 0)."
+  },
+  {
+   "id": "WR-survey-build-22",
+   "severity": "major",
+   "file": "next/tests/unit/test_survey_build_frames.py::test_hotfix_branch_is_tied_to_the_merge_guard_prefix",
+   "packages": [
+    "S3"
+   ],
+   "problem": "Most named tests now exist and fail on their breaks. fr::prefix_tie cannot fail: hotfix_branch spelling 'hotfix/' as a literal passes, because the constant's value equals the literal. The GR stand-in tests still skip, and WR-16's parts b, c and d remain untested.",
+   "proposed_fix": "monkeypatch merge_guard.HOTFIX_PREFIX to 'hf/' and assert hotfix_branch('hotfix-1.2.1') == 'hf/1.2.1' (break: the literal). Make the stand-in tests run by patching this unit's own seams rather than skipping."
+  },
+  {
+   "id": "WR-survey-build-23",
+   "severity": "major",
+   "file": "next/tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The delivery half is fixed and caught. The gate-release consumer test asserts either 'proven is a list' or 'the release gate is in the packet', which holds whether or not the checkpoint consumes GR.standing. It cannot fail on the break 'ignore the real standing'.",
+   "proposed_fix": "Build two states with the real GR. In one the standing stands: assert closure.proven == the standing's proven, filtered by the property registry. In the other it does not: assert proven is absent and the packet's review lines name each failing check. Keep the skip while GR is absent."
+  },
+  {
+   "id": "WR-survey-build-15",
+   "severity": "major",
+   "file": "rewrite/spec/topics/worktrees.md",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The code and tests are fixed. But topics/worktrees.md line 74 still says 'worktrees.remove_story forces nothing but with force=True: a descope takes a clean worktree', the reverse of the code now. The plan's section 2 table promised the same, and the departure is not reported.",
+   "proposed_fix": "Rewrite the sentence: remove_story forces by default (the delivery's cleanup of a merged worktree); a descope passes force=False and takes only a clean worktree. Report the departure from plan section 2."
+  },
+  {
+   "id": "WR-survey-build-21",
+   "severity": "minor",
+   "file": "rewrite/findings/outcomes/widen-survey-build.json",
+   "packages": [
+    "S3"
+   ],
+   "problem": "SP-F4's remainder (feature.py's two amendment queries) names 'survey-story's (S4)' as taker, a closed unit. The launch notes give that work to this unit, and the plan gives feature.py's hunks to survey-upkeep (S3). WB-gate-wave-4's 'where' still names test_step_results.py::test_grounding_uses_the_unit_tree although its text says the frames test.",
+   "proposed_fix": "Name survey-upkeep (S3) as SP-F4's taker, or build the two queries here with the two-cycle test. Point WB-gate-wave-4's where at test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree."
+  },
+  {
+   "id": "WR-survey-build-29",
+   "severity": "minor",
+   "file": "rewrite/spec/commands/checkpoint.md",
+   "packages": [
+    "S3"
+   ],
+   "problem": "The new sentence says the verdict judges review 'in the frames with a perimeter - spec, plan, ingest and feature'. But story, wave and verify have perimeters too, and their closes judge the verdict themselves; the four are what row_stages.JUDGED names.",
+   "proposed_fix": "Say: the review_verdict and stages rows judge review by verdict_closes in spec, plan, ingest and feature; the story's assessment and the wave and verify close rules judge the verdict in their own steps."
+  },
+  {
+   "id": "WR-survey-build-C2-4",
+   "severity": "minor",
+   "file": "next/tests/unit/test_survey_build_frames.py; test_survey_build_units.py; test_survey_build_verdict_merge_routes.py; next/tests/cross/test_delivery_governed__survey_build.py",
+   "packages": [
+    "S3"
+   ],
+   "problem": "New in fix round 2: ruff's default set finds 7 problems in the new test code. They are F401 at frames:498, units:176 twice and cross:78; F811 at cross:138; F541 twice at verdict:682.",
+   "proposed_fix": "Remove the unused imports and the redefinition, and drop the two f prefixes."
+  }
+ ],
+ "stopped_sync": {
+  "onto": "the commit 3f0826c3 of the round fix-gate-sweep, the top of twenty-six closed levels that stand on the trunk (agents-product, status, verdicts-rest, agents-reviewers, agents-architect, survey-story, doctor, origin-manifest, flags-core, rules-order, rules-secrets, jobs-rest, delivery-governed, prelude, spike-bounds, gate-release, wf-plan, wf-ingest, fix-measured-verdicts, origin-verdict, gate-sweep, skills-authoring, wf-spec, story-rest, spike-walled and the round fix-gate-sweep)"
+ },
+ "notes": "This round is held to its twenty-four entries: make what each gives, measured, and nothing beyond; if you see another problem, write it as a finding and leave the code. FOUR GROUPS, IN THIS ORDER. GROUP ONE, THE STOP AND OTHER UNITS' TESTS (STACK-survey-build-1, WR-survey-build-C2-1, -C2-3). Until next/tests/unit/test_status_report.py holds no marker no test of it runs: resolve it first, as ruled (the base's file whole), then python -B tools/build.py from next/. You run no git command that writes, none that continues or ends the rebase, and you do not stage a file: the orchestrating session finishes the replay when the round has closed. To see each side of any file: git -C <your worktree> show 3f0826c3:<path> is the base's, and git -C <your worktree> show 9be8c1717:<path> the unit's before the replay (read only). THEN MEASURE BEFORE YOU CHANGE ANYTHING ELSE: run your pytest line once on the replayed tree as it stands and give, in your return, every failure by name with what it printed; a failure of a test of another unit is either caused by this unit's change (it is then part of group one: the answer file by file) or it is not (run it at the base in a scratch clone: if it fails there too, name it and go on). The list of the seventeen files is what `sh /Users/jmagady/dev2/vsdd-factory/rewrite/tools/unit.sh scope survey-build` prints as OUTSIDE (you may run that one command of the main checkout; it writes nothing). GROUP TWO, THE PRODUCT (nine entries; each with its test first and its break in the table): WR-survey-build-4 (the blocker: one list of done stages, updated in place, read by the survey's answer), WR-survey-build-C2-2, then the five that other units need of this one, whose files are sanctioned for you in wave-3/paths.txt (state/surveys/done.py and ingest.py are survey-plan's, landed): WR-wf-ingest-C2-3 (a gated stage is done when its gate, measured now, passes, with or without a step record: promise 7 of wave-3/ORDER.md 6.1), WR-wf-ingest-C1-1, WB-wf-ingest-3, ORCH-40, ORCH-43; then WR-survey-build-C1-1 and WR-survey-build-18. The cross tests with the units that are now below you (tests/cross/test_survey_build__wf_ingest.py, test_survey_build__wf_spec.py, test_gate_release__survey_build.py, test_gate_sweep__survey_build.py, test_delivery_governed__survey_build.py) RUN on this tree, where they skipped by name before: each passes, or its failure is one of your entries, or it is named with what it printed. GROUP THREE, THE TESTS THAT CANNOT FAIL (eight entries, and the test half of WR-survey-build-18). The class 'a test passes on the break it was written for' has been found in this unit by both confirmers; it is closed by a measurement, not by another reading. YOUR BREAKS ARE DATA: one table, next/tests/unit/survey_build_breaks.json (yours: its line stands in wave-3/paths.txt), a JSON array whose every entry is {id, file, old, new, tests, why}: `file` a path from the repository's root, `old` a text that stands in that file exactly once, `new` the text that replaces it (the break), `tests` the pytest ids (from next/) that must then fail, `why` one sentence. It holds every break the entries of groups two and three name, and every break this unit's earlier returns claimed (read your own outcome files: a claimed break that is not in the table is added). THE MEASURE: python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py survey-build <the table's path in your worktree> applies each break to a scratch copy of your worktree as it stands, runs the tests the break names with your interpreter and prints one line a break: held, NOT HELD (every named test passes on the break), CANNOT APPLY, CONTROL FAILED or NOT RUN (the break made the tests uncollectable: such a break measures nothing and is rewritten). You may run it, and only it besides the scope command, from the main checkout; `--only <id> ...` runs some. THE ROUND IS DONE WHEN THE TOOL EXITS 0 OVER THE WHOLE TABLE: your return carries its whole output, word for word. A break that is not held means the TEST is rewritten until it is (the exact state asserted; the path run through the real command; the record read back), never that the break is dropped or softened. A test of yours never rests on another unit's absence: the tests that skipped while gate-release was absent run now. One test keeps the table honest: for every entry the file exists, the old text stands in it exactly once, old and new differ and every named test id names a test that exists (collected, not run). GROUP FOUR, THE TEXTS (WR-survey-build-15, -21, -29, -C2-4), last. YOUR PYTEST LINE is your unit's own (given to you), on the replayed tree: it takes two hours and more at this machine's load. Run your own files while you work, and the line twice in all: once after group one, as above, and once after your last change, each in the background with its output in a file under your own mktemp directory, waited for inside your turn. ONE CHECK FAILS ON THIS STACK AND IT IS NOT YOURS: the lint check L-SIZE holds the shipped plugin under 3,145,728 bytes, and with the closed units below you the plugin is over it, so tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree fails and tools/check.py static exits non-zero for that one reason. The cap is the user's decision and the question is with them. Report that one failure by name with the plugin's size, and go on: every other check and test of your line must pass; never shorten or leave out a file to fit, never change the cap or the test, and write no finding for it. The failures your earlier passes named as not yours (the conformance cases of the prelude, test_tool_named_once, test_flat_names_are_state_api_names) were of your old base: on this base their owners' rounds are below you, and each passes or is named with what it prints now. YOUR FILES are the lines of survey-build in rewrite/plans/widen/wave-3/paths.txt of the main checkout (read it there; never edit that file); a file you must change beyond them is named in your return as a hunk with its reason, and left alone, but for what group one rules. Leave no __pycache__ under next/plugins (python -B; PYTHONDONTWRITEBYTECODE=1 for a shell probe). Nobody starts a real claude session. TO THE CONFIRMER: (i) run the tool over the whole table yourself and give its output; a break that is not held is a finding. (ii) Give, file by file, the answer of group one for each of the files scope lists as OUTSIDE: the change stays and why, or it is gone; and say of each whether an assertion was deleted or weakened, with the diff's lines. (iii) Run the blocker's row through the real command for each judged frame (survey spec, plan, ingest and feature with no step record, a passing gate and a converged verdict) and give each `done`; then a pending gate and a failing gate at the survey and at the checkpoint of plan. (iv) Add twelve breaks of your own to a copy of the table under your own mktemp directory, in lines of the frames, of row_stages.py, row_units.py, units.py, story_unit.py and worktrees.py that a person's work rests on (what closes a run, what is admitted, what is merged or descoped, which branch a hotfix targets) and that no entry of the table names, and run the tool on the copy: each that is NOT HELD is a finding with the break; say how you chose them. (v) ANSWER THESE READINGS OF THE CODE AS BUILT, each in two or three sentences with the file and the function, for the orchestrating session to carry to the units that wait on this one: (1) config.frame.first_release for verify: the unit's own review (WR-survey-build-11, part 3) found it read from a key no cycle record has, so always false, and its fix makes it `not cycle.baseline`: read at the report that the frame answers a boolean that is true for a cycle with an empty baseline (the ask of WG4-workflows-5). (2) The verify close: as first built it also held on the release gate's standing; the unit's review (WR-survey-build-11, part 1) takes that out, as its plan's P2 has it (the close is the verdict's on a route with steps; the standing's faults are packet lines). RULED at 02:18 on 2026-11-30: P2 stands, and nothing is asked of survey-build for ORCH-38; the verdict is made right by the round fix-measured-verdicts, whose test builds a verify whose last round failed and sees the close held. The wave close keeps its own guard (the last round passed at the integration head): read at the report that the fix rounds left it. (3) RESOLUTIONS-workflows.md P10, for wf-maintain: which step `child_stories` follows (after `run`, the unit's promise, or after `decide`) and whether `admit_units` runs in the frame's own `begin`: read state/surveys/maintain.py and row_units.py as built and write the answer into wave-4/wf-maintain.md's launch notes; a hunk of state/surveys/maintain.py for wf-maintain only if apply_batch cannot be a row. (4) WS-3 and WS-4, from the builder of wf-spec (W4): the spec frame's config.frame.ui is the boolean project.ui, config.frame.scenario_rounds_used is an integer from 0, and covers is read from both intake records (survey-build 3.5); and the staged-done reading judges `checks` done when the spec gate passed and `review` done when the verdicts converge, with no step record of either (RS P9), so that a resume does not run a settled review again. Read at the report on a tree that holds both units: tests/cross/test_survey_build__wf_spec.py runs both cases (they skip, naming survey-build, until then). The review stage's reading rests on the verdict tool counting a pass's reviews by reviewer (WB-wf-spec-1, the round widen-wf-spec-r4, launched 06:36 on 2026-11-30): without it a multi-part spec review reads as failed. (5) widen-rules-order-r7-C1-4 (minor, from the seventh round of rules-order): state/worktrees.py::_checked_branch maps read_branch's None (a HEAD not in a form git writes, since that round) and a detached id to the same None, so the branch_mismatch refusals say 'is on a detached head' for a HEAD that is unreadable. Keep the two apart through gitfs.head_name (branch, detached, unreadable); for unreadable the refusal says 'is on a HEAD that is not in a form git writes; set it again with git switch <branch>'. Test in tests/unit/test_worktrees.py: a story worktree whose HEAD is a link to its branch is refused branch_mismatch with that sentence; break: the two answers merged again. As an entry of the round, when rules-order's seventh round is below the unit. (6) From gate-sweep (closed 2026-11-30, f51e27f1 on the chain's top; WB-gate-sweep-6 and the builder's deferred list): the sweep opens no decision and removes no dead run's files; `gates/gate_sweep.py` gives `sweep_data(root, run)` (each measured check's {sweep, findings, fixable, run, sha, truncated}; [] for a run with none; StoreRefused for an unsafe id) and `drop_run(root, run)`, and the maintain checkpoint is the caller of `drop_run` and the opener of the audit's finding decision (plan gate-sweep.md Q6, section 6). Read at the report whether survey-build's maintain checkpoint calls it as built; if it stubs or names another signature, that is an entry of its next round, with a cross test tests/cross/test_gate_sweep__survey_build.py. (vi) Say whether any test was weakened, skipped or deleted in this round, by name. Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Five tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail; tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded, by its window of 30 s to see both lanes): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. The scratchpad directory your session names is ONE directory shared by every agent of every workflow running now (on 2026-11-30 two confirmers wrote a file named pytest.out straight into it, and each got the other's output): never put a file directly in it; every log, clone, copy and output of yours is inside a directory your own mktemp -d call made. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_survey*.py tests/unit/test_checkpoint*.py tests/unit/test_preconditions.py tests/unit/test_route.py tests/unit/test_admission.py tests/unit/test_story_unit.py tests/unit/test_unit_outcome.py tests/unit/test_worktrees.py tests/unit/test_remeasure.py tests/unit/test_verdict*.py tests/unit/test_cycles*.py tests/unit/test_state_*.py tests/unit/test_status*.py tests/unit/test_delivery_*.py tests/unit/test_gate_wave*.py tests/unit/test_packet*.py tests/unit/test_registers*.py tests/unit/test_schema*.py tests/unit/test_prelude_*.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/conformance tests/cross tests/lint"
+}
