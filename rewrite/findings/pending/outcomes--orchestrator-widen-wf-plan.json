@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WP-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the table is the limits table's): the row 'Review passes: plan, ingest' of rewrite/spec/tables/limits.toml is split: the packet end for `ingest`, the arbitration end for `plan` (one more fix and pass after the arbiter's rulings, then the decision `finding`), which is what the script and the verdicts tool do as built.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WP-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (wave 3, in its fix rounds): its promises RS P9 (a) and (b) and the unit_tree reading for the plan frame close it: a stage whose last step is a clerk's or a review pass is reported done, and the checkpoint closes a finished plan run. Until then a finished plan run ends `partial` and says so. This unit's cross test tests/cross/test_survey_build__wf_plan.py holds the parts and skips, naming the unit and the promise, until both stand on one tree; it is read at survey-build's report with the entries of rewrite/plans/widen/launch/owed-survey-build.json.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WB-wf-plan-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Corrected by the fourth round of origin-manifest (the manifest test's expectations are rendered from the tree's own shipped scripts). That round stands in the lower chain of the stack, and this unit's base, the top of the upper chain, does not hold it yet: tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write fails on this unit's tree until the two chains are joined (after rules-order's sixth round). Read at the join that it passes with plan.js shipped.",
+  "where": "rewrite/STATE.md (the join of the two chains of the stack)"
+ },
+ {
+  "id": "widen-wf-plan-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WB-wf-plan-2, measured again by the third round's confirmer on the top of the stack: the correction is not an ancestor of this unit's commit until the chains are joined. Nothing is asked of origin-manifest.",
+  "where": "rewrite/STATE.md (the join of the two chains of the stack)"
+ },
+ {
+  "id": "WR-wf-plan-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "Closed by the third round of prelude (the conformance driver's survey answers carry the holdout thresholds the prelude's holdoutFindings refuses to default), which is below this unit since its replay: the node suites pass on its tree, 188 of 188, the conformance cases among them (the third round's fixer and confirmer, each).",
+  "where": "next/tests/conformance/ (prelude's files)"
+ },
+ {
+  "id": "WR-wf-plan-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls: with TMPDIR a link to a directory whose name holds a space, the corpus entry seam-2-4 (`vsdd feature route --delta-file {tmp}/delta.json`, the architect) is blocked read-walls/class_denied, because the grant of the {tmp} read is made at one spelling and the walk spells the path as the disk does. The read walls grant the read at the spelling the hook sees and at its real path, with a case in tests/hooks/test_walls_read_rule.py whose TMPDIR is such a link.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "WR-wf-plan-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-wf-plan-13, written by the unit's first fixer; one entry for the round fix-spike-walls.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ }
+]

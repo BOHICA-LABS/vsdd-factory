@@ -4111,3 +4111,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   in another form, unmarked (`ORCH-42`, major; the hook's answers measured: `ask` for `review prepare`, `allow` for
   `validate` and `path`); two runs ended by naming commands that do not exist (`ORCH-41`, minor).
   **`widen-skills-authoring-r4` launched at 02:25** (`w2ibei9gw`; six entries). The throwaway worktree is discarded.
+
+- **`wf-spec` reported at 02:19** (built, reviewed with three blockers, two fix passes; one major and one minor
+  left, in tests and comments). Slip and scope clean; sealed; **replayed onto the top at 02:27** (`3d1732a8`).
+  Measured there: node 198 of 199; universal test 10 asks `spec.js` for a wall test by a name that begins `walls`
+  (`STACK-wf-spec-1`). **`widen-wf-spec-r3` launched at 02:28** (`wzjkp0yvi`; three entries).
+
+- **The third round of `wf-plan` reported at 02:26** (one pass, nothing open): `plan.js` has its own wall test.
+  Slip and scope clean; sealed and folded (`0d3da413` on the top). Its set on that tree: node 188 of 188; 1,631
+  passed, 2 failed: the size cap, and the manifest test that pins one shipped script, whose correction stands in
+  the lower chain of the stack and reaches the top at the join. The owner record is written (7 outcomes, 4
+  triage, pending). A real story run from its worktree started at 02:27.
