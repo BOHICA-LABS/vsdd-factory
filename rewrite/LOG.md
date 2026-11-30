@@ -3843,3 +3843,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`5e0cf9a3`); its set and a real story run from it started at 17:59. The pending owner record is amended.
 - `fix-spike-walls` is cut only after `fix-walls-identity` has landed: both would build the on-disk path by
   `F_GETPATH`, and the round gives it one home.
+- **The real story run from `spike-bounds` at the top of the stack passed** (17:59 to 18:05, 13 of 13 checks;
+  `results/widen-spike-bounds-r4-story.json`): fifteen unlanded levels on the trunk run a story end to end.
