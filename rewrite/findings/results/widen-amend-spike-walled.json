@@ -1,0 +1,222 @@
+{
+ "logs": [],
+ "result": {
+  "key": "spike-walled",
+  "amendment": "rewrite/plans/widen/wave-3/spike-walled-amendment.md",
+  "review": {
+   "verdict": "The amendment needs another pass before a fixer builds from it. No blocker was found. For reads, the shape does what the ruling asks. I re-ran the planner's differential against a copy of its prototype: 244 forms (65 by hand, 177 from the corpus, 2 from the case table). For the implementer, main and another spike's runner it gives 732 pairs, 642 refused at .factory/holdout, 0 unequal. Against the public twin (the scenario-reviewer and the own runner) it gives 488 pairs, 0 unequal. Every form of WR-spike-walled-12 that I measured answers the same at the walled worktree and at its .factory analog, and the main session's root Grep passes while the exclude line stands. Every function the amendment removes has no caller outside spike_bounds.py, and the five public matcher names have no caller outside the two rules. Six things still need work: (1) a form that prints the walled text, git's reading of the spike's branch, is missing from the stated limit; (2) the behaviour table is wrong for spike runners when the walled place cannot be read; (3) the cost check leaves out the searches, which is where the shape adds work; (4) the spec sentence on what classes_of returns (topics/rule-model.md) is missing from the hunks; (5) six minors: tests that need rows and tags named, small decisions left to the fixer, findings accounts that overstate, and the fail-closed set narrowed against the ruling's wording; (6) the main session with the wall off is given the holdout class although its row lets it read holdout. Probes and prototype copy: /private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/review-amend.yWeQah (probes/test_rv_probe_a.py, _b.py, _c.py, _cost.py; proto/).",
+   "findings": [
+    {
+     "id": "AM-spike-walled-1",
+     "severity": "major",
+     "where": "Section 5 (the Containment bullet of rewrite/spec/rules/spike-bounds.md); section 2 'Removed' (the bullet 'The walled worktree'); section 8",
+     "problem": "The new limit sentence lists only 'a variable, a substitution, a script, a recursive search from above'. One form passes while sh prints the walled text: git's reading of the walled spike's branch. The read walls' own limit names only 'git show of the state branch', so the link does not cover it either. The bullet being removed and RESOLUTIONS-rules.md 6 both stated it ('git's reading of its branch'), so the new spec loses a sentence that is still true. Measured on the prototype and on the code as built, real hook, rows read-walls+spike-bounds and the whole registry, caller implementer, main and another spike's runner, after a commit in the kept worktree on its branch kept/walled. Each of these exits 0 and sh prints the scenario: `git show kept/walled:HS-001.md`, `git log -p -1 kept/walled`, `git diff develop kept/walled`, `git grep attacker kept/walled`, `git archive kept/walled | tar xOf -`. The differential cannot see this, because the form has no analog at the same relative place.",
+     "proposed_resolution": "The ruling forbids spike-bounds.md a list of its own, so add an open question for the session. Either the read-walls.md hunk widens its limit to 'git's reading of a branch: the state branch, and a walled spike's', or spike-bounds.md names the branch beside the link. Meanwhile add a w:: test that pins the pass of `git show <branch>:<file>` as a stated limit, so a later change to it is seen."
+    },
+    {
+     "id": "AM-spike-walled-2",
+     "severity": "major",
+     "where": "Section 3, row 6 (and 'D' as defined above the table); section 4, w::unmeasured",
+     "problem": "D includes 'another spike's runner' (d::places fires it). When the walled place cannot be read, row 6 says D gets rows 1 to 4 over walled_roots' set (class_denied, ancestor_search). For a spike runner that is wrong: read-walls answers read-walls/rule_error on every call, even a Read of src. The cause is StoreCorrupt from admissions.read_deny inside _deny_list. Measured with WAL a regular file, rows read-walls alone and read-walls+spike-bounds: other runner and own runner give `Read kept`, `cat kept`, `Grep root` and `Read src` all exit 10 read-walls/rule_error 'StoreCorrupt'; their Edit gives spike-bounds/ledger_unreadable. The code as built answers the same. The planner noted this only in its return, not in the file. A fixer writing w::unmeasured from the table would assert class_denied for the runner and fail, or 'fix' the join.",
+     "proposed_resolution": "Give row 6 its spike-runner line: every call is read-walls/rule_error, as built, from the spike-bounds join, and the spike-bounds runner check stands besides. Say that the amendment does not change it. Have w::unmeasured assert it for the other runner, or name the owner it is handed to."
+    },
+    {
+     "id": "AM-spike-walled-3",
+     "severity": "major",
+     "where": "Section 4, the w::cost row and 'The return adds fact 6's measure: under 2 ms'; section 7 fact 6",
+     "problem": "The ruling asks for an added median under 2 ms and asks the amendment to say how the fixer measures it. The amendment points to 'fact 6's measure', a probe in the planner's scratch directory that the fixer does not have. It reports only a Read and a cat. The shape adds work exactly in the searches: _walled_above runs a second _state_readings (with _byname_readings and _on_disk_spelling) for each home of a Grep that carries a glob. Measured on the prototype, CPU per call (time.process_time, median of 25, sup.fire, implementer, rows read-walls+spike-bounds): a root Grep with glob *.rs goes from 40.9 ms with no walled entry to 75.2 ms with one and 82.3 ms with eleven. As built: 42.8, 42.6, 50.1. A Read adds about 3 ms with eleven walled entries. The planner's own cost.txt shows the prototype's root Grep at +17.2 ms wall with one entry and +720 ms with eleven; fact 6 leaves these out. Most of the 34 ms comes from _on_disk_spelling scanning pytest's crowded temporary tree (50,950 entries in T). It depends on the environment and the base: fix-walls-identity's F_GETPATH avoids the scan.",
+     "proposed_resolution": "State the measure in the amendment. Calls: a Read, a cat of three words, a root Grep with and without a glob, a shallow root Glob. Callers: the implementer and the product-owner. With 0, 1 and 11 walled entries. Give the harness (sup.fire, N calls, median, process or wall time) and the bound for each call, and where the numbers go in the return. Either compute the walled homes' glob readings in the same pass as the state directory's, or have the session accept the per-home cost on the base it names (question 1)."
+    },
+    {
+     "id": "AM-spike-walled-4",
+     "severity": "major",
+     "where": "Section 2 'Hunks outside the unit's lines'; section 8 question 2",
+     "problem": "A hunk is missing. rewrite/spec/topics/rule-model.md ('Path classes' paragraph) states what classes_of returns: the product class, unclassified, and the computed classes project, own-worktree, tmp and outside. After the change, classes_of also returns holdout for a path in a walled spike's kept worktree when the caller's row denies holdout. The spec read-back (K9) would flag this sentence. That file is held by hook-core (wave 2) and session-rules (wave 1), and by no unit of wave 3, so it needs a sanctioned hunk. Two lines inside the unit's own files also stop being true: the walls.toml coverage comment '... kept out of the worktree a walled spike's ledger entry records (rule spike-bounds)' (now read-walls, through the class), and the hooks/paths.py module docstring 'the computed classes are the four of classes.toml's closing comment'.",
+     "proposed_resolution": "Add rule-model.md to the hunks, with its one sentence, and add it to the sanction list of question 2. Name the walls.toml comment change (the unit holds that hunk) and the paths.py docstring line in section 2."
+    },
+    {
+     "id": "AM-spike-walled-5",
+     "severity": "minor",
+     "where": "Section 4 (d:: differential: 'read-walls row alone', 'most are refused', 'Today 244', the case-table selection)",
+     "problem": "The differential's exemption list is not closed in the text. (a) Firing the read-walls row alone exempts every other rule. That is necessary, because with the whole registry a write form such as `echo x > <home>/new.md` answers write-scopes' code at .factory/holdout and spike-bounds' or write-scopes' code at the worktree. The amendment never says why. (b) 'most are refused' gives the fixer no threshold. (c) 'Today 244' can be read as a count to pin, but the corpus (an additive file) and cases/read-walls.toml grow with later units. (d) The ruling asks for 'every form of the read walls' own case tables'; the amendment takes only the two cases naming .factory/holdout and drops, without a reason, the cases that name .factory (the analog of the home).",
+     "proposed_resolution": "State that the differential fires the read-walls row alone because writes are judged by write-scopes and spike-bounds, and that the write forms are held by w::writes and w::blocked_tools. Give the refusal floor as a set (for example every hand form at or below the class home refused at both places), not 'most'. Say that no total count is asserted, only the hand table's floor of 60. Either include the .factory cases re-aimed at the home, or say why they are left out."
+    },
+    {
+     "id": "AM-spike-walled-6",
+     "severity": "minor",
+     "where": "Section 3, row 5",
+     "problem": "Row 5 says 'spike-bounds/walled_worktree, unless write-scopes refuses first'. For some Bash writes, read-walls refuses first, and another spike's runner gets write-scopes. Measured on the prototype with the whole registry: `echo x > new.md` with the working directory inside the worktree is read-walls/class_denied for main, the implementer and another runner (the word x is read in that directory). Every write of another spike's runner is write-scopes/class_not_granted. The implementer's Edit and Write are write-scopes/story_only.",
+     "proposed_resolution": "Write row 5 for each caller: main gets spike-bounds/walled_worktree; the implementer's file tools get write-scopes/story_only; another runner gets write-scopes/class_not_granted; a Bash write whose words or working directory lie in the worktree gets read-walls/class_denied."
+    },
+    {
+     "id": "AM-spike-walled-7",
+     "severity": "minor",
+     "where": "Sections 2 and 4 (the kept w:: tests; RW additions; spike-bounds.md Faults)",
+     "problem": "Several small decisions are left to the fixer. (a) w::passes, other_runner, attached, inputs and search_through_symlink 'stay, tagged read-walls/class_denied'. Their helpers block_tag and passes fire entries=(sup.ROW,) (spike-bounds alone) with spike-bounds/walled_worktree as the default tag, so under the new shape they need the read-walls row. Which rows, and which calls of walled_calls keep another tag (main's Edit is spike-bounds; the implementer's Edit under the whole registry is write-scopes/story_only), is not said. (b) What _exclude_ok(root, hidden) and _walled_above answer for a home outside the project root is unstated (the prototype's _hidden_rel gives '' and always refuses). (c) The helpers the code needs (_walled_prefix, _walled_name, _hidden_rel) are not named. (d) 'project.classify_worktree' reads like a method on the parameter `project`; it is vsdd.project.classify_worktree. (e) No Faults sentence is given for the write-path ledger_unreadable, and its reason text ('the spike ledger cannot be read: its walled place.') differs from the prototype's.",
+     "proposed_resolution": "Name the rows each kept test fires and the tag each call carries. State the answer for a home outside the root (refuse, as the prototype does). Name the helper functions. Write vsdd.project.classify_worktree. Give the Faults sentence for ledger_unreadable on a write."
+    },
+    {
+     "id": "AM-spike-walled-8",
+     "severity": "minor",
+     "where": "Section 6 (WR-12, C2-2)",
+     "problem": "Two dispositions overstate what the shape does. WR-12: 'The variable ... refused' is false for the form WR-12 lists, which puts the home, not the worktree, in the variable. Measured on the prototype, read-walls row, implementer and main: `D=.claude/worktrees; cat \"$D/<name>/HS-001.md\"` exits 0 while sh prints it, exactly as `D=.factory; cat \"$D/holdout/HS-001.md\"` does at holdout. 'Moot' holds because this is the stated variable limit, but only a variable holding the worktree's own path is refused. C2-2: 'line or no line' is true for main and the implementer only. For a row that denies a product class (a runner of a scenario-reviewer's spike), _recursive_root passes `grep -r x .claude` to _search_judged, and _walled_above judges it by _exclude_ok(root, home), as the read walls judge recursive roots for .factory.",
+     "proposed_resolution": "Reword WR-12: the variable holding the worktree's path is refused, and one holding the home passes inside the stated limit. Reword C2-2(2): for main and the implementer no Bash verdict depends on the line. For a row denying a product class, the read walls' own D13 judgment applies, at the home as at .factory."
+    },
+    {
+     "id": "AM-spike-walled-9",
+     "severity": "minor",
+     "where": "Section 2, walled_roots for a carrier of None; section 5, 'every kept worktree is read so, but the caller's own'",
+     "problem": "The ruling's fail-closed set is 'every path under .claude/worktrees/ ... but the caller's own worktree'. The amendment exempts only roots of own_roots(where, root, project), and own_roots is () for every row that is not the spike row. A main session started in a platform worktree (`claude --worktree` puts it under .claude/worktrees/<name>) therefore has its own worktree read as holdout while the walled place cannot be read. The set also adds named spikes' worktrees (question 3), and the spec sentence's 'every kept worktree' does not name the two homes.",
+     "proposed_resolution": "Exempt the linked worktree that holds where (paths.linked_worktree_of(where, root)) for every caller, not only through own_roots, or put the narrowing to the session as part of question 3. In the spec sentence, name the two homes: every directory of .claude/worktrees/ and every spike worktree of .worktrees/."
+    },
+    {
+     "id": "AM-spike-walled-10",
+     "severity": "minor",
+     "where": "Section 2, RW additions (_walled_above)",
+     "problem": "Two definitions of one thing (K8). _walled_above repeats, for each home, the sequence of D5 allowances that _search_judged's tail already holds for .factory: the root at the hidden directory, the Glob reach, the Grep glob, the exclude line. The repeat shares the helpers but not the control flow, so a later read-walls round that changes one sequence (for example fix-spike-walls, or a new allowance) leaves the other unchanged. The ruling's 'one verdict a path, by one machinery' points against the copy.",
+     "proposed_resolution": "Make the from-above tail one function over the hidden directories (.factory, then each home of _walled), with the .factory instance keeping today's texts and fixes. Or give the second copy a test that ties it to the first."
+    },
+    {
+     "id": "AM-spike-walled-11",
+     "severity": "minor",
+     "where": "Section 2 (RW hunk statements); section 3 table; the ruling's sentence on signatures",
+     "problem": "wave-3/ORDER.md 1, rule 1, asks for every changed statement of story-path code, by statement, with the test that holds it. The hidden keyword changes statements in _state_readings (the bare-name reading, the _state_relative call, three _resolved_parts and _folded_parts_below statements), _state_relative's return, _exclude_ok's return and _grep_glob_form's call. The amendment cites only 'test_walls_read_*.py'. The ruling's 'no signature that another unit calls changes' was cut from the file. The section 3 table has no rows for holdout readers, main with the wall off or the own runner at holdout, and no column saying where each verdict comes from, which the planner's specification asked for.",
+     "proposed_resolution": "List the changed statements with their holding tests. Restore the signature sentence. Add the missing callers to the table and a 'verdict from' column (read-walls, write-scopes or spike-bounds)."
+    },
+    {
+     "id": "AM-spike-walled-12",
+     "severity": "minor",
+     "where": "Section 2, MO (_HookProject.walled_worktrees reads policy.tables().row(self._agent_type)); section 4, p::carrier and w::writes",
+     "problem": "The carrier tests the raw row. For main with main_session_wall = false, that row still denies holdout, but read-walls and _walled_write judge the relaxed row. Measured on the prototype: the carrier holds both walled entries, and classes_of of a file in the kept worktree is ('unclassified', 'project', 'holdout'), for a caller that may read holdout. Verdicts are unchanged today: Read, Edit and the root Grep pass, because main's write list grants project. But write-scopes sees holdout where read-walls does not deny it, which contradicts section 1 ('for a caller whose row denies holdout') and the ruling's aim that read-walls and write-scopes see the same class.",
+     "proposed_resolution": "Compute the carrier from the relaxed row: drop MAIN_WALL_RELAXED_READ when the project's config turns the wall off. _HookProject has config, so there is no recursion through Ctx.row. Add main with the wall off to p::carrier, with the break being the raw row."
+    }
+   ]
+  },
+  "final": {
+   "summary": "AM-spike-walled-1: fixed. Measured again: `git show`, `log -p`, `diff`, `grep` and `archive` of the kept branch exit 0 while sh prints. The read-walls sentence now carries the branch clause, `w::limit_branch` pins the pass, and questions 3 and 5 hand the rest to the session and the user.\nAM-spike-walled-2: fixed. Measured again: with the walled place a file, every call of a spike runner that read-walls judges is `read-walls/rule_error`. Row 5 has its spike-runner line (as built, not changed) and `w::unmeasured` asserts it.\nAM-spike-walled-3: fixed. Measured again: a root Grep with a glob made a second directory scan, +37 ms CPU. The plan now reads the on-disk spelling once a call (`spelled`), `w::cost` holds that by count, and section 4 states the measure and the bound.\nAM-spike-walled-4: fixed. `rewrite/spec/topics/rule-model.md` is a named hunk with its sentence; the walls.toml comment and the paths.py docstring line are named.\nAM-spike-walled-5: fixed. The differential says why it fires the read-walls row alone, each hand form carries its expected exit (50 refused, 15 pass of 65), no total is asserted, and the case naming `.factory` alone is re-aimed at the home.\nAM-spike-walled-6: fixed. Measured again; row 4 is written for each caller.\nAM-spike-walled-7: fixed. The kept tests' rows and tags are stated (measured on 26 calls), as are the answer for a home outside the root (measured), the helper names, `vsdd.project.classify_worktree`, and the Faults sentence with one reason text.\nAM-spike-walled-8: fixed. Measured again; WR-12 and C2-2 are reworded as the reviewer proposed.\nAM-spike-walled-9: fixed. Measured again; the linked worktree that holds the payload cwd is exempt for every caller while the walled place cannot be read, and the spec sentence names the two homes.\nAM-spike-walled-10: fixed. One function, `_from_above`, runs the allowances for the state directory and then for each home; the read-walls tests pass unchanged on the prototype.\nAM-spike-walled-11: fixed. The changed statements are listed with the tests that hold them, the signature sentence is back, and the table has the missing callers and a \"From\" column.\nAM-spike-walled-12: fixed. Measured again; the carrier tests the wall-relaxed row through one function shared with `Ctx`, and `p::carrier` holds it.\n\nNo finding is rejected. The amendment is at /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/spike-walled-amendment.md. Nothing else is changed; the unit worktree's `git status` is empty.\n\n**Size.** The file is 18,827 bytes, over the 12 KB bound. Eleven of the twelve findings ask for added text (rows, statements, a measure, sentences), and I found nothing left to cut without losing something a fixer needs.\n\n**What grew in the plan since the last version:**\n- **Hook core.** `Ctx.main_session_wall` and `Ctx._relaxed_main_wall` now call two new module functions (`_wall_stands`, `_relaxed_row`), so the carrier and `Ctx.row` share one relaxation. This changes two bodies in `Ctx`, where before the hunk only added.\n- **Read walls.** The tail of `_search_judged` moves into `_from_above`, so more statements of H3's file change than before. The differential still shows 0 unequal pairs, and the one new over-refusal against ripgrep is the read walls' own \"pattern names the hidden directory\" test.\n- **Cost.** With one walled entry every measured call adds under 2 ms (0.0 to 0.7 ms). Eleven entries add 2.2 to 3.4 ms, about 0.25 ms an entry read; the plan bounds one entry and reports eleven.\n\n**One residual of AM-9, as the ruling's sentence has it:** while the walled place cannot be read, a caller whose payload cwd is inside a kept worktree reads that worktree. With a readable ledger the test is identity, and another spike's runner seated there is refused.\n\nProbes and the prototype of record are in /private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/amend-sw2.iKExZB (`test_probe_*.py`, `proto/`); the as-built differential probe is in /private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/amend-sw.cgAmj0.",
+   "removed": [
+    "rules/spike_bounds.py, lines 85 to 446 (the bound's own reader): _WORD_EDGE, _walled_worktree, _walled_named, _home, _search_reason, _SEARCH_FIX, _search_reaches, _glob_pieces, _ignored_readings, _directory_opens, _open_parts_match, _worktrees_excluded, _spellings, _raw_command_names, _form_under, _walled_unreadable",
+    "rules/read_walls.py: the public names BRACE_CAP, expand_braces, gitignore_match, parts_match, wildmatch (the module tail and their entries of __all__, which is [\"check\", \"SELFTEST_CASES\"] again)",
+    "tests/hooks/test_spike_walled_worktree.py: test_tilde_cd_is_a_limit, test_ancestor_passes, test_glob_differential_against_rg with DIFFERENTIAL_FIELDS and DIFFERENTIAL_RULE_ONLY, test_own_roots_exception",
+    "Tests rewritten under their names for the new codes: test_blocked_tools, test_path_table, test_unmeasured, test_cost (worktree file) and test_walled_present (corpus file)",
+    "rewrite/spec/rules/spike-bounds.md: the Containment bullet 'The walled worktree' whole; in Faults the clause of ledger_unreadable on a linked worktree and the sentence of walled_worktree on a hit through a search root; in 'Runs on' the clause 'any guarded tool called by a caller whose row denies holdout'",
+    "The second control flow of the earlier version of this amendment (_walled_above): the from-above judgment is one function now",
+    "The unit plan's D7 ('a bound, not a class'), its 3.2 path table, 5.4 S1 and S2 grammars and the 1.3 row 'a search from above passes' no longer hold"
+   ],
+   "added": [
+    "rules/spike_bounds.py: _walled_write(ctx) -> Block | None, called first in check. For a file-writing tool (paths.FILE_TOOLS) or Bash by a caller whose row denies holdout, it reads the targets write_scopes.check reads and blocks a form whose classes hold holdout outside the state region: walled_worktree ('{path} is in the kept worktree of walled spike {id}; {row} is denied holdout.'), or ledger_unreadable ('the spike ledger cannot be read, so every kept worktree is walled; {path} is in one.') when the walled place cannot be read.",
+    "hooks/model.py: module functions _wall_stands(project) -> bool and _relaxed_row(row, wall), holding the bodies of Ctx.main_session_wall and Ctx._relaxed_main_wall, which now call them; the cached property _HookProject.walled_worktrees: () when the wall-relaxed row does not deny holdout or cannot be read, else (root, id) for each triple of state.spikes.walled_worktrees, leaving out one whose agents hold the caller's agent id when the row is the spike row; None on StoreCorrupt.",
+    "hooks/paths.py: walled_roots(project, where=None) and walled_at(path, project, where=None) -> str | None, both in __all__; one branch in _classify after the own-worktree branch that appends holdout; one docstring sentence. With the carrier None, walled_roots gives every directory of <root>/.claude/worktrees/ and every spike worktree of <root>/.worktrees/, id \"\", but those under own_roots(where, root, project) or linked_worktree_of(where, root).",
+    "rules/read_walls.py, new private functions: _walled(ctx, row), _walled_name(id), _walled_prefix(walled_root, root), _walled_pairings(ctx, row), _walled_spike(ctx, row, shown), _hidden_rel(root, hidden), _walled_homes(ctx, row, forms, stems, root), and _from_above(ctx, row, forms, rest, tool, root, hidden, name, table, shown, spelled): the allowances of a search from above, one sequence for the state directory and for each home.",
+    "rules/read_walls.py, changed statements: the tail of _search_judged (from 'if above is None') calls _from_above for the state directory and then for each home; keyword hidden=None on _grep_glob_form, _state_readings, _state_relative and _exclude_ok; keyword spelled=None on _grep_glob_form, _state_readings and _byname_readings, which reads the on-disk spelling once a call; _class_block names the walled spike by its id; _bash's mentions gains _walled_pairings.",
+    "policy/walls.toml: the unit's comment sentence reworded (the class is computed by paths.py and judged by read-walls). policy/classes.toml: the closing comment names the computed holdout.",
+    "New test file tests/hooks/test_spike_walled_differential.py: test_places (implementer, main, another spike's runner; exit and code at the worktree equal those at .factory/holdout, read-walls row alone; each hand form carries its expected exit, 50 refused and 15 passing of 65 today; no total asserted) and test_twin (scenario-reviewer and own runner against the entry moved to the public place).",
+    "New or rewritten tests in the unit's own files: w::blocked_tools, w::path_table, w::writes, w::above, w::rg_sound, w::unmeasured, w::seated, w::cost (by count), w::limit_branch (git show of the kept branch pinned as a stated limit), p::carrier, c::walled_present, each with its break in section 4. The kept tests fire the rows read-walls and spike-bounds; of walled_calls the Edit is spike-bounds/walled_worktree and every other call read-walls/class_denied.",
+    "The cost measure the fixer returns: sup.fire, rows read-walls and spike-bounds, median of 25 by time.process_time after 3 warm-up calls, five calls from the root, implementer and product-owner, 0, 1 and 11 walled entries, _on_disk_spelling patched to return its argument; bound: under 2 ms added with one entry.",
+    "Spec text: the new Containment bullet, 'Runs on' clause and Faults sentences of rewrite/spec/rules/spike-bounds.md (the limit by a link, the two homes named); one passage in Mechanics of rewrite/spec/rules/read-walls.md, with the clause that the spike's branch stands where the state branch does; one sentence in 'Path classes' of rewrite/spec/topics/rule-model.md."
+   ],
+   "hunks_outside_the_lines": [
+    {
+     "path": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+     "reason": "Hook core. Two module functions above _HookProject (_wall_stands, _relaxed_row) hold the bodies of Ctx.main_session_wall and Ctx._relaxed_main_wall, which now call them; the cached property walled_worktrees is added beside own_worktrees and tests the wall-relaxed row. origin-verdict's wave-3 hunk is in Ctx.__init__, write_marker and __all__, so the two do not meet. Held unchanged by tests/hooks/test_ctx.py and test_session_rules_core.py, which pass on the prototype."
+    },
+    {
+     "path": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+     "reason": "The home of the class reading. Additions: walled_roots and walled_at (both in __all__), one branch in _classify after the own-worktree branch, one docstring sentence. _forms, _anchored, physical_form and _disk_spelling, which spike-bounds and the coming round fix-spike-walls hold, are not touched. Held unchanged by tests/hooks/test_walls_write_*.py, which pass on the prototype."
+    },
+    {
+     "path": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+     "reason": "Its line already stands in wave-3/paths.txt for the public matcher names; the reason changes. The names go back, and the hunk becomes: eight new private functions; the tail of _search_judged moved into _from_above; keywords hidden=None and spelled=None on the glob readers; _class_block; mentions in _bash. It meets fix-walls-identity in _state_relative and at the _folded_parts_below statement of _state_readings (question 1). Each changed statement is held unchanged for the state directory by a named test of tests/hooks/test_walls_read_rule.py; the file's tests pass on the prototype."
+    },
+    {
+     "path": "rewrite/spec/rules/read-walls.md",
+     "reason": "H3's page. One passage in Mechanics: a path in a walled spike's kept worktree is in holdout for a caller denied it; for a search from above its parent directory stands where the state directory stands; in the Bash limit the spike's branch stands where the state branch does. fix-walls-identity holds other sentences of the page, which stands at 15,008 bytes on the trunk tree. Without a line in paths.txt the fixer returns the passage as a finding that carries the text."
+    },
+    {
+     "path": "rewrite/spec/topics/rule-model.md",
+     "reason": "Hook core's page (session-rules in wave 1, hook-core in wave 2; no unit of wave 3 holds it). One sentence in 'Path classes': classes_of also gives holdout for a path in a walled spike's kept worktree when the call's caller is denied it. The page stands at 15,450 bytes. Without a line in paths.txt the fixer returns the sentence as a finding that carries the text."
+    }
+   ],
+   "findings": [
+    {
+     "id": "WR-spike-walled-1",
+     "becomes": "(a) The word with '..' after a symlink is handed on by name: ORCH-34, round fix-spike-walls (hooks/reads.py, hooks/paths.py). Both places pass it alike and d::places holds them alike. (b) Moot: _walled_unreadable is gone; w::unmeasured holds the fail-closed reading with its breaks. (c) The cd spelled with ~ is handed on to fix-spike-walls as a new entry for the session to write (question 4)."
+    },
+    {
+     "id": "WR-spike-walled-5",
+     "becomes": "Closed by the round: the outcome text of P3REQ-09 part 3 is rewritten to 'built as the class holdout (d::places); open: ORCH-34, the tilde cd'."
+    },
+    {
+     "id": "WR-spike-walled-9",
+     "becomes": "Closed by the round: root / WALLED_REL at tests/hooks/test_spike_walled_corpus.py line 40 and in the rewritten w::cost."
+    },
+    {
+     "id": "WR-spike-walled-12",
+     "becomes": "Moot: the bound has no open list of its own. A variable holding the worktree's own path and both Glob forms are refused. A variable holding the home (the form the finding lists) and the recursive shell readers from above pass inside the read walls' stated limit. The tilde cd and the '..' word are handed on. The over-refused brace glob stays refused, as the same glob is at the state directory."
+    },
+    {
+     "id": "WR-spike-walled-C1-2",
+     "becomes": "Closed by w::above: with the line missing the refusal is read-walls/ancestor_search, its fix names the line, and the test applies the fix and sees the call pass."
+    },
+    {
+     "id": "WR-spike-walled-C2-1",
+     "becomes": "Closed by the round: the three WALLED_REL imports move into the import blocks (test_spike_walled_seam.py:23, test_spike_walled_worktree.py:22, test_spike_walled_open.py:18)."
+    },
+    {
+     "id": "WR-spike-walled-C2-2",
+     "becomes": "(1) Moot: both untested branches are gone. (2) For main and the implementer no Bash verdict depends on the exclude line. For a spike runner whose entry denies a product class, the read walls' D13 judgment applies at the home: `grep -r x .claude` is refused without the line and passes with it (measured). That reading is H3's; the session writes the entry (question 4)."
+    },
+    {
+     "id": "WR-spike-walled-C2-3",
+     "becomes": "Moot: spike_bounds._home goes with the grammar, and read_walls.parts_match goes with the other four public names."
+    },
+    {
+     "id": "WB-spike-walled-1",
+     "becomes": "Untouched (SW-2, S1: the index cache)."
+    },
+    {
+     "id": "WB-spike-walled-2",
+     "becomes": "Touched: SW-3's owner takes the sentences of the amendment's section 5 in place of the plan's limit sentence."
+    },
+    {
+     "id": "WB-spike-walled-3",
+     "becomes": "Replaced: SW-5's open list is the read walls' limit by the link, plus the handed-on defects. Its S3 part (a walled finding returned on a --step the runner types) stays as it was."
+    },
+    {
+     "id": "WB-spike-walled-4",
+     "becomes": "Stays (SW-6, the exclude line in mount.ensure_excludes). Its reader is now read_walls._exclude_ok with the hidden directory; spike_bounds._worktrees_excluded goes."
+    },
+    {
+     "id": "WB-spike-walled-5",
+     "becomes": "Untouched (close-out: the promised_registry stand-in)."
+    }
+   ],
+   "measured": [
+    "Reviewer's AM-1, on the prototype, rows read-walls+spike-bounds and the whole registry, implementer, main and another spike's runner: `git show kept/walled:HS-001.md`, `git log -p -1 kept/walled`, `git diff develop kept/walled`, `git grep attacker kept/walled` and `git archive kept/walled | tar xOf -` each exit 0 while sh prints the scenario.",
+    "Reviewer's AM-2, walled place a regular file: the other runner and the own runner get read-walls/rule_error (StoreCorrupt) on Read kept, cat kept, Grep root and Read src; their Edit is spike-bounds/ledger_unreadable with the two rows.",
+    "Reviewer's AM-3, earlier prototype, CPU medians: a root Grep with glob *.rs goes from 39.3 ms to +37.2 ms with one walled entry; the call count shows two _on_disk_spelling scans. Revised prototype: one scan.",
+    "Revised prototype, the plan's cost measure (CPU median of 25, scan patched out, load 250): one walled entry adds 0.0 to 0.7 ms to each of Read src, cat of three words, root Grep, root Grep with a glob and root Glob by the implementer; eleven add 2.2 to 3.4 ms; the product-owner adds nothing. Unpatched, a root Grep costs 40 to 50 ms, the scan of a temporary directory of 51,546 entries.",
+    "Revised prototype, counts per call: state.spikes.walled_worktrees is read once for the implementer and main and never for the product-owner; _on_disk_spelling runs once for a root Grep with or without a glob.",
+    "Reviewer's AM-6, whole registry: main's Edit, Write and `echo >` into the worktree are spike-bounds/walled_worktree; the implementer's Edit and Write are write-scopes/story_only and its `echo >` spike-bounds/walled_worktree; another spike's runner gets write-scopes/class_not_granted; `echo x > new.md` and `touch new.md` with the cwd in the worktree are read-walls/class_denied for all three; the own runner's writes pass.",
+    "Reviewer's AM-8: `D=.claude/worktrees; cat \"$D/kept/HS-001.md\"` exits 0 while sh prints, as `D=.factory; cat \"$D/holdout/HS-001.md\"` does; a variable holding the worktree's own path is refused. A runner whose entry denies source: `grep -r x .claude` and `find .claude -type f` pass with the exclude line and are ancestor_search without it; the implementer and main pass both ways.",
+    "Reviewer's AM-9, walled place unreadable: on the earlier prototype main and the implementer seated in their own platform worktree were refused class_denied on its README. Revised prototype: they pass there, and reads of the kept worktree and of that worktree from the root stay class_denied.",
+    "Reviewer's AM-12: on the earlier prototype main with the wall off carried both walled entries and classes_of gave holdout. Revised prototype: the carrier is empty, classes_of gives ('unclassified', 'project'), Read and Edit pass.",
+    "Revised prototype, the differential, read-walls row alone, 244 forms: 732 pairs for the three callers denied holdout, 642 refused at holdout, 0 unequal; 488 pairs against the public twin for the scenario-reviewer and the own runner, 0 unequal. Of the 65 hand forms 50 are refused and 15 pass at both places for each of the three callers.",
+    "Revised prototype, rows read-walls+spike-bounds: the one unequal hand form for callers denied holdout is the Bash write redirect (passes at holdout, spike-bounds/walled_worktree at the worktree), which is why the differential fires the read-walls row alone.",
+    "Revised prototype against ripgrep, 266 Grep calls, five exclude-file fixtures: no call passes where rg prints a line of the walled worktree; 73 over-refusals (72 before; the new one is a brace glob naming the home, fired from inside .claude).",
+    "Revised prototype: write-scopes alone, 25 callers by 6 writes, equals the code as built on 150 of 150; 391 corpus calls at the root answer the same with the entry walled and public; the single rows of the earlier probe (exclude line, sibling worktree, gone worktree, unreadable place) keep every exit and code.",
+    "Revised prototype, the kept tests' calls with the rows read-walls and spike-bounds: all 26 calls of walled_calls by the implementer and main are read-walls/class_denied but the Edit, which is spike-bounds/walled_worktree; the other runner, the symlink searches and the odd names are class_denied; the own runner passes.",
+    "Revised prototype, a walled worktree outside the project root: Read and cat there are class_denied; a Grep or Glob from above it is ancestor_search with the stock fix; a Grep at the project root and a Read of src pass.",
+    "Suites on the revised prototype: 775 passed (tests/hooks/test_walls_read_*.py, test_walls_write_*.py, test_spike_bounds_*.py, test_ordinary_commands.py, test_ctx.py, test_session_rules_core.py, the unit's seam and corpus files, tests/unit/test_policy.py, the cross test of the main wall). One, the read-walls rg differential, failed with runner_timeout under machine load in the full run and passed alone (as built too); two spike-bounds tests failed for the scratch copy's own plugin root and passed with caller.PLUGIN_ROOT pointed at the worktree's plugin. The unit's test_spike_walled_worktree.py and test_paths_unlistable.py were not rerun this round.",
+    "Size, revised prototype against the worktree: spike_bounds.py 983 to 673 lines (-310), read_walls.py +111, paths.py +55, model.py +57. The amendment file is 18,827 bytes."
+   ],
+   "open_questions": [
+    "Session: cut the third round from a base that holds fix-walls-identity. Otherwise the replay meets that round in _state_relative and at the _folded_parts_below statement of _state_readings (gone there); the resolution is its text with `hidden` in place of root / \".factory\".",
+    "Session: sanction in wave-3/paths.txt the hunks hooks/model.py, hooks/paths.py, rewrite/spec/rules/read-walls.md and rewrite/spec/topics/rule-model.md, and the new reason of the standing read_walls.py line. The round is not cut without the two code hunks; without a spec line the fixer returns the sentence as a finding that carries the text.",
+    "Session: confirm three readings. (a) 'Every form and caller' in the differential: for a holdout reader place equality cannot hold (25 of 244 forms differ for classes other than holdout), so the scenario-reviewer and the own runner are compared against the same entry at the public place. (b) The named spikes' worktrees (.worktrees/spike-<name>) in the fail-closed set, where the ruling's sentence names only .claude/worktrees/. (c) The clause on the spike's branch stands in the read-walls sentence, not in spike-bounds.md, which keeps no list of its own.",
+    "Session: write two ledger entries. The tilde cd for fix-spike-walls: a cd whose target is spelled with ~ leaves the next segment's relative words unread, at holdout as at the worktree. And, for H3, D13's verdict by an exclude line that grep -r and find never read, seen at the home for a spike runner whose entry denies a product class.",
+    "User, not blocking: item 30 (refuse every recursive shell search from above while a walled worktree is kept), and whether git's reading of a walled spike's branch should be refused (bash-git's to build). As ruled meanwhile, both pass and the limit states them."
+   ]
+  }
+ }
+}

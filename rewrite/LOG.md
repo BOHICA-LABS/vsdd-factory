@@ -3932,3 +3932,21 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`a2f6000d`). **`widen-rules-order-r6` launched at 21:23** (`wu7lmcbm7`): a byte-level reader of HEAD ported from
   git's own and a seeded differential against the installed git. The real story run on the fifth round's commit
   was started from a throwaway worktree (`U/story-check`).
+- **The eighth round of `rules-secrets` reported at 21:26** (one pass, nothing open): the six upload rows of the
+  landed `test_paths_unlistable.py` now expect the rule's own refusal (`STACK-rules-secrets-2`). Sealed
+  (`5d117c59`). **The three units above `rules-order` replayed onto its fifth round at 21:26**, without a conflict:
+  `rules-secrets` `c0fd3dac`, `jobs-rest` `2e04d413`, `delivery-governed` `19d83865`. On that top the tests of three
+  collisions pass (62 passed); `test_state_facade` still fails there until the lower chain is replayed
+  (`survey-story`'s sealed fix is not yet below `doctor`).
+- **The real story run on `rules-order`'s fifth round passed** (21:24 to 21:28, 13 of 13 checks, one attempt,
+  $0.55; `results/widen-rules-order-r5-story.json`); the throwaway worktree is discarded.
+- **The amendment of `spike-walled`'s plan reported at 21:31** (`rewrite/plans/widen/wave-3/spike-walled-amendment.md`,
+  18.8 KB; `results/widen-amend-spike-walled.json`): its reviewer found twelve findings, four major, no blocker,
+  and the planner corrected all twelve by measurement. The class reading lives in `hooks/paths.py`; the read walls
+  judge a search from above for the state directory and then for each worktree home; `rules/spike_bounds.py` keeps
+  one check and shrinks by about 310 lines; on the prototype 732 pairs of the differential, none unequal.
+- **The orchestrating session's answers (21:35)**: the round is built on the unit's present base and not held for
+  the stack's replay (a `stopped_sync` round with a known resolution follows at the replay); four hunks sanctioned
+  in `wave-3/paths.txt`; three readings confirmed; `ORCH-34`, `ORCH-35` and `ORCH-36` written for `fix-spike-walls`;
+  item 30 written for the user (not blocking; default as ruled). **`widen-spike-walled-r3` launched at 21:37**
+  (`w154ztf68`; `launch/widen-spike-walled-r3.json` by `U/.orch/sw_r3.py`).

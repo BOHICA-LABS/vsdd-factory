@@ -567,6 +567,21 @@ spike-walled  hunk next/tests/unit/test_mount.py
 spike-walled  hunk rewrite/spec/commands/init.md
 spike-walled  hunk rewrite/spec/topics/state-directory.md
 spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+# Sanctioned by the orchestrating session for the unit's third round (2026-11-29), from section 2 of the amendment
+# rewrite/plans/widen/wave-3/spike-walled-amendment.md: the kept worktree of a walled spike is read as the class
+# holdout. hooks/paths.py: walled_roots and walled_at (in __all__), one branch in _classify after the own-worktree
+# branch, one docstring sentence; _forms, _anchored, physical_form and _disk_spelling are spike-bounds' and the coming
+# round fix-spike-walls' and are not touched. hooks/model.py: _wall_stands and _relaxed_row above _HookProject, the
+# bodies of Ctx.main_session_wall and Ctx._relaxed_main_wall calling them, the cached property walled_worktrees
+# beside own_worktrees; Ctx.__init__, write_marker and __all__ are origin-verdict's and are not touched. The line of
+# rules/read_walls.py above stands with a new reason: the public matcher names go back; eight private functions, the
+# tail of _search_judged moved into _from_above, the keywords hidden and spelled on the glob readers, _class_block's
+# reason, the mentions of _bash. The two spec pages: one passage in Mechanics of rules/read-walls.md (H3's page),
+# one sentence in 'Path classes' of topics/rule-model.md (hook core's page; no unit of this wave holds it).
+spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+spike-walled  hunk rewrite/spec/rules/read-walls.md
+spike-walled  hunk rewrite/spec/topics/rule-model.md
 
 # ---------------------------------------------------------------- skills group
 
