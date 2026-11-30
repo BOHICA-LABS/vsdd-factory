@@ -46,7 +46,8 @@ same launcher and would fail the same way.
 A rule that crashes every time blocks every call it guards, and the agent that sees the block cannot
 clear it. So the `rule_error` block's `Instead:` line is written for a person: it says to restart Claude
 Code with `VSDD_FACTORY_HOOKS_QUARANTINE=<rule>` set and to report the fault. The session briefing and
-`vsdd status` list each rule with repeated `rule.error` events, with the same line, so the person meets
+`vsdd status` list each rule with repeated `rule.error` events — three or more in the two newest daily
+files, the count [[topic:status-report]] states — with the same line, so the person meets
 it without reading an agent's output. When the quarantine applies is in [[topic:rule-tuning]].
 
 ## Which rules fail closed, and why

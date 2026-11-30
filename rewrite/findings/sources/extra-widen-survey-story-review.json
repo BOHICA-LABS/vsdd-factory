@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-survey-story-1",
+    "origin": "widening survey-story, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (next_step, _amendment_after_plan, _wave_rows); next/tests/unit/test_survey_story_routes.py; next/tests/unit/test_survey_story_settle.py::test_amend",
+    "problem": "Row 14's clause and row 10 give the wrong answers on a real project, and the amendment flow the route drives never ends. The rule broken: the table's row 14 clause, 'an amendment was approved and the plan has not been re-traced', means the amended specification was approved (history/design-v1/pipeline.md: 'When the amended specification is approved, plan runs in delta scope'), and the table puts row 10 ('feature with amend') before the plan row. The code keys the clause on the spec-gap decision settled amend (any cycle, not the open one) and checks it before row 10, which sits inside _wave_rows. A plan closure closed by the real frame carries a `closed` stamp (surveys/steps.py), so every amend settled during a wave is later than it. Measured on the story-ready project with the plan closure stamped 2026-11-01: (1) right after `settle_decision(spec-gap.S-9.01, amend)` next_step answers {workflow plan}; the table says feature --amend. (2) Following it (plan re-closed, stamp 2030) the route answers feature --amend. (3) After the amended spec decision is approved (2031), next_step answers {workflow feature, args {amend: true}} again, while the table says plan. The amendment request becomes done only through checkpoint plan (surveys/plan.py checkpoint_closure), which the route never names again, so the route loops on feature --amend. The tests pass for three reasons. The story-ready fixture's plan closure has no `closed` stamp (tests/e2e/fixtures/load.py close_plan), so _amendment_after_plan answers False and row 10 is reached. test_rows_plan_clause_either_side_of_the_stamp asserts `plan` after setting the request done, which is a plan already re-traced. test_amend marks the request done by hand instead of running feature --amend, the approval and checkpoint plan (1.4 row 2).",
+    "proposed_resolution": "In route.py, give row 14's clause one predicate in the cycle's own scope. It holds when an active amendment request of the open cycle exists and the cycle's own spec decision (cycles.own_spec_status approved) was settled after both the request's `received` and the plan closure's `closed` stamp. That is the comparison surveys/plan.py checkpoint_closure makes; share it, do not retype it. Walk row 10 in the table's order, before the plan row. Tests in test_survey_story_routes.py, over a plan closure stamped as the frame stamps it (closed before the amend). Right after the amend: feature with amend. After the amended spec is approved: plan. After checkpoint plan's D10 has marked the request done: wave. Break: key the clause on the spec-gap settlement again; the middle case must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-2",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_held_stories, _wave_rows); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (hold); next/plugins/vsdd-factory/py/vsdd/state/survey.py (run_survey's next); rewrite/spec/commands/survey.md",
+    "problem": "The route now writes and takes flush.lock. vsdd status, the session-start briefing, survey and checkpoint all read it. The rule broken: commands/status.md says 'Read-only: it computes the report and writes nothing', and status_report.status's docstring says 'Never raises, writes or starts a process'. Before this unit the route neither wrote nor locked (surveys/routes.py has no write). Now _wave_rows calls _held_stories, which calls settle.hold once per runnable story, and hold runs requests_reconcile. That holds flush.lock with a 3 s wait and writes request files. Measured: (1) after a settlement whose request write was lost (5.2's kill: settlement_sync raising StoreError), `status(root)` created .factory/requests/CR-001.md. (2) With flush.lock held by another process (a flush in progress), `status(root)` took 3.1 s and answered next = 'the route cannot read the store: flush.lock is held by another process' instead of the step. (3) run_survey computes output['next'] before the caller-marker check, so a survey refused 'no caller marker' writes too. (4) Each route call runs one full reconcile per runnable story. (5) commands/survey.md now says of the held story 'and nothing is written; the requests are brought level first', which contradicts itself.",
+    "proposed_resolution": "Split the hold. Add a read-only reader in surveys/settle.py, for example held_by(root, cycle, story). It takes no lock and writes nothing, and judges D10's release (a closed spike of the name whose verdict was recorded after the request's received) through one public predicate shared with requests._reconcile_spikes. hold stays reconcile + held_by and is called by the survey only; the route's _held_stories calls held_by. Correct survey.md's sentence. Tests: status(root) over a project whose settled decision has no request leaves .factory/requests unchanged. With flush.lock held by a child process, next_step answers the spike line at once. Break: the route calls hold again; both tests fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-3",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (hold); next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py",
+    "problem": "Two promises of the plan's section 3 differ, and the account reports neither. (1) 3.1: `FR.settle.hold` 'Raises only StoreCorrupt', and its docstring repeats this. It runs requests_reconcile, which raises StoreBusy when flush.lock is held (measured: the route caught StoreBusy from hold as 'flush.lock is held by another process'). It also raises StoreRefused (request_invalid, over_cap, bad_transition) from settlement_sync and request_set. The survey's refusal then reads 'the story's requests cannot be read: flush.lock is held by another process'. (2) 3.2: `FR.push_rows(root, run_id) -> str`, which section 2 also writes as surveys.push_rows(root, run_id). vsdd.state.surveys.push_rows is the module (measured: type module, callable False). The function is vsdd.state.surveys.push_rows.push_rows, so a consumer that calls the promised name gets a TypeError. survey-build (SS-1) is built against it.",
+    "proposed_resolution": "Record both departures, so that the orchestrating session passes them to story-rest and survey-build. (1) hold raises StoreError: StoreCorrupt naming a file, StoreBusy for the lock, StoreRefused from the reconcile. Correct the docstring. Once WR-survey-story-2's read-only reader exists, that reader is the one that raises only StoreCorrupt. (2) The callable is vsdd.state.surveys.push_rows.push_rows (surveys/__init__.py is not this unit's to change). Test: hold under a held flush.lock raises StoreBusy and the survey answers exit 1. Break: catch StoreBusy inside hold and return None; the test fails.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-4",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems, brief); next/tests/unit/test_survey_story_close.py::test_status_rows",
+    "problem": "The rule_errors text names the wrong event as the last error, and the wrong day after 'since'. This is a computed rule that answers otherwise than 3.3 and topics/status-report.md ('its last error was <detail>'). status_report.recent_events returns the newest daily file first, so items[-1] is the last event of the older file. The docstring says 'newest event last'. 'since <day>' takes that same event's day, not the day of the first counted error. Measured with four write-scopes rule.error events (2026-11-28 09:00 'OLDEST', 10:00 'second', 2026-11-29 09:00 'third', 23:00 'NEWEST'): 'the rule write-scopes failed 4 times since 2026-11-28: its last error was second error, day one'. The test writes identical lines, so the break items[0] in place of items[-1] passes test_status_rows (applied in the clone: 1 passed). Also, brief() recovers rule ids by parsing the problem text with a regex, a second reading of a value the row already holds.",
+    "proposed_resolution": "In problems(), order each rule's events by `ts`. The last error is the newest event; 'since' is the day of the oldest counted event. Let brief read the rule ids from a field the problem carries (for example `rule`), not from the text. Test: events with distinct ts and details across the two newest files, asserting the newest detail and the oldest day. Breaks: items[0] for the last, and the last event's day for 'since'; each must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-5",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (the fix line); rewrite/spec/topics/hook-failure.md; rewrite/findings/outcomes/widen-survey-story.json (WB-hook-core-5)",
+    "problem": "WB-hook-core-5 (HC-3) is marked fixed, but the spec file the finding names says something the code does not do. hook-failure.md, as this unit edited it, says the briefing and vsdd status list each rule with repeated rule.error events 'with the same line'. That line is the rule_error block's Instead: line, which says to restart Claude Code with VSDD_FACTORY_HOOKS_QUARANTINE=<rule> set and to report the fault (hooks/main.py _QUARANTINE_FIX). The built fix is 'restart Claude Code; vsdd explain --last shows the block'. It never names the quarantine switch, so a person who follows it restarts into the same crash loop. The finding's own problem is that 'a crash loop is visible only through the quarantine switch that a person must set by hand'. The account says the spec was read back as true.",
+    "proposed_resolution": "Make the fix line the Instead: line for the rule, from one home. Expose hooks/main.py's text as a public formatter (for example quarantine_fix(rule) -> str) and call it from status_rule_errors. Amend the plan's 3.3 fix text to match. Test: test_status_rows asserts that the fix carries 'VSDD_FACTORY_HOOKS_QUARANTINE=write-scopes'. Break: the old text; the test must fail. If the plan's text is kept instead, hook-failure.md's 'with the same line' must go, and the outcome is not fixed until the person is told how to stop the loop.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-6",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_held_refusal); rewrite/spec/commands/survey.md",
+    "problem": "M3's remedy hands the spike a pointer line as its mission. The text after `--` of `/vsdd-factory:spike open <name> -- <mission>` is the spike's mission (topics/named-spikes.md, topics/spikes.md). P3OPS-14's resolution asks for '-- <question>' carrying the packet's questions. M3 prints the request body's first line, and cycles' D3 body (requests._settlement_body) always begins with the header 'Decision <id>@<cycle>, settled <stamp>'. Measured through `vsdd decide blocked.S-9.01 open-spike name=cache-x -- one more` and `vsdd survey story`: 'story S-9.01 waits on spike cache-x: /vsdd-factory:spike open cache-x -- Decision blocked.S-9.01@c-1, settled 2026-11-29T11:49:16Z'. The note and the packet's question come after that line and never reach the command. The plan's 'first body line' assumed the body began with the question.",
+    "proposed_resolution": "In _held_refusal, take the mission from the first body line after the header that carries text. That is the settlement note when there is one, else the packet's first line that is not a heading. Cut it to 120 characters, on one line, and never run it. State the rule in survey.md. Test: ts::spike asserts the mission is the note, and with no note the packet's question line. Break: the first body line again; the test must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-7",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_story_routes.py; next/tests/unit/test_survey_story_close.py; next/tests/unit/test_session_rules_selftest.py (no test added)",
+    "problem": "Promised behaviour with no test that fails on its break. Each part was applied in the clone of the mark. (1) R2's feature leg: with route.py's kind test set back to `!= \"product\"`, test_survey_story_routes.py, test_route.py and test_survey_plan_routes.py give 24 passed. The plan's tr::rows promise ('a feature cycle past row 11 no longer meets the guard') has no test. The table's named fixture ('a standard-route feature whose delta specification is approved, with no run records on disk, gives plan') answers plan when measured by hand, but nothing holds it. (2) status_spec_stale's stored-approved guard: with the `status != approved` check dropped, test_status_rows passes. decision_status also reads stale for an open decision, so an open stale spec decision would be reported as 'changed after decision ... approved it'. (3) widen-survey-plan-r3-C2-2's selftest test (handed by launch note 4): with the selftest case environment's VSDD_EVENTS_DIR set to another directory, test_session_rules_selftest.py gives 9 passed. (4) push_rows's own step-fault branch: swallowing it passes test_push. (5) tr::story_ready compares only the first step of the story-ready project, where plan 7 says each step.",
+    "proposed_resolution": "Add the tests, each with its break. (1) A feature cycle on the standard route with its delta spec approved answers plan; break: kind `!= \"product\"`. (2) An open spec decision whose files changed gives no spec_stale problem; break: drop the approved check. (3) A selftest test that a case's events land under events_dir_default(case root); break: another literal in cmd_hooks.py. (4) A checkpoint_push that raises gives the error text 'the push row push failed'; break: swallow it. (5) next_step at each step of the first real run's flow (survey, live lock, checkpoint), the answers typed.",
+    "packages": ["survey-story"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-story-8",
+    "origin": "widening survey-story, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_cycles_settlement.py::test_t11_reconcile_and_not_built; rewrite/findings/outcomes/widen-survey-story.json; rewrite/spec/commands/survey.md; rewrite/spec/topics/story-life.md",
+    "problem": "Findings handed to the unit by the launch notes are either not done or not recorded. (1) widen-cycles-r4-C2-1 (note 3) is not done, although the account says the staged no-spikes case 'asserts the request's status'. The case still runs after the spike request is done and asserts nothing about an active request. requests.py's not-built branches stay. The finding's own break (in _reconcile_spikes's except ImportError branch, mark every active spike request done) gives test_cycles_settlement.py 5 passed. (2) WB-baseline-SP-1 (note 6, left-for-builder to survey-story) is neither done nor recorded: survey.md has no sentence on the story stage's baseline take job or the remeasure's `at`, and story-life.md does not link [[record:baseline]]. (3) Four others have no outcome entry: widen-survey-plan-r3-C1-2 part 2 and -C2-2 (built, except the selftest test, WR-survey-story-7 part 3), widen-spec-round-2-C1-6 (built), and WR-records-locks-F1-4 (the push part built; admit still does not ask locks.lock_holder, and the merged_sha reads wait for close-out).",
+    "proposed_resolution": "(1) Do what the finding asks. Run the staged absence between the 'recorded before' case and the 'recorded after: done' case, while spike_id is active, and assert request_read(...)['status'] == 'active'; the finding's break must then fail. (2) If the story survey calls the baseline's take job on this tree, write the two sentences. If it does not (ORDER.md gives that call to survey-build), record WB-baseline-SP-1 left-for-builder to survey-build with the sentences. story-life.md also needs a hunk line. (3) Add an outcome entry for each handed finding, with the remainders' owners (admit's lock_holder: the package that owns state/admission.py).",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-9",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-failure.md; next/tests/unit/test_survey_plan_lint.py",
+    "problem": "Two changed files lie outside the unit's lines of wave-2/paths.txt. (1) rewrite/spec/topics/hook-failure.md is session-rules' hunk (wave-1/paths.txt) and has no survey-story line. The plan says it is 'read back', but the builder changed its sentence. The account lists it among the spec files and does not name it as a hunk. (2) next/tests/unit/test_survey_plan_lint.py is survey-plan's. The account reports it as a departure with a reason: the lint's ALLOWED map needs an entry for push_rows's three broad handlers.",
+    "proposed_resolution": "The orchestrating session adds a survey-story hunk line for each file before the seal, or the edit to hook-failure.md is undone with WR-survey-story-5's resolution in its place.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-10",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_spec_stale_refusal); next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py; next/plugins/vsdd-factory/py/vsdd/state/route.py (_active_amendment); next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py",
+    "problem": "One home (K8). (1) survey.py calls settle_rows._reopen_stale_spec, another module's underscore name (the rule of WR-survey-plan-25). (2) 'The latest spec decision stored approved that reads stale' is computed three times: settle._readable_spec with _reopen_stale_spec, survey._spec_stale_refusal, and status_spec_stale.problems. Each re-sorts by `opened` instead of calling decisions.latest_decision, and the scopes differ: status reads every cycle, the survey only the open cycle's. In a later cycle with no spec decision of its own, status can say 'the next survey opens that decision again' while survey story opens nothing. (3) route._active_amendment retypes surveys/feature.py's _active_amendment query. push_rows retypes rows_after's filter (`row.table == \"checkpoint\" and row.after == \"push\"`).",
+    "proposed_resolution": "Add one public predicate in surveys/settle.py, for example stale_approved_spec(root, cycle) -> tuple | None, built on decisions.latest_decision and used by the reopening, the survey and the status row in one scope. Add a public name for the reopening, for example reopen_stale_spec(ctx). Share one amendment-request query. Let push_rows use rows_after, extended to give each row's name.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-11",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (_push_gap); route.py (_wave_rows); decisions.py; survey.py; status_rule_errors.py; rewrite/spec/topics/decisions.md",
+    "problem": "Dead code and text that no longer holds. (1) checkpoint._push_gap has no caller. The new comment says '_push_gap stays as the body of the step where no remote is configured', but nothing calls it. (2) The spike line's amendment branch ('on amendment <request>') cannot be reached: a story held by an amendment request implies an active amendment request in the cycle, so row 10 answers first. (3) Stale docstrings and comments: settle_decision says 'write the record and nothing else'. survey.py's module docstring says 'every precondition, with nothing written when one is unmet', and the comment on the decision check says 'before anything is written and without a lock'. route.py's module docstring says 'Built: rows 1 and 2 ... rows 12 to 16'. status_rule_errors.problems says 'newest event last'. (4) topics/decisions.md now says 'requests_reconcile marks it done'. For an amendment request it is the plan checkpoint that does (surveys/plan.py checkpoint_closure; checkpoint.md D10).",
+    "proposed_resolution": "Remove _push_gap and its comment, or call it. Remove the unreachable branch, or make the spike line name amendments only where row 10 cannot answer. Correct the five texts. Make decisions.md say that a spike request is done at the reconcile after its spike closes, and an amendment request at the plan checkpoint.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-12",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_spec_stale_refusal)",
+    "problem": "A fault inside D1's reopening escapes the survey as the dispatcher's exit 2. _spec_stale_refusal catches only Stop. A git fault in settle._changed_since (check=True), or a StoreBusy or StoreRefused from decision_open, leaves run_survey. Measured with _changed_since raising CalledProcessError(128): exit 2, 'internal error: CalledProcessError: Command ['git', 'diff'] returned non-zero exit status 128.', with an empty survey object (preconditions []). Exit 2 is the usage refusal; the survey's body answers 0 or 1.",
+    "proposed_resolution": "In _spec_stale_refusal, catch StoreError and subprocess.SubprocessError around the reopening and answer exit 1 naming the fault, as the frames' 5.1 does ('the stale specification could not be opened again: <fault>'). Test: a git fault, then exit 1 with the text and nothing replaced. Break: let it rise; the test must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-13",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_own_spec)",
+    "problem": "_own_spec catches `except Exception` and returns 'unreadable'. That handler is not a row of the plan's 5.1 (K4, K15). Any fault of own_spec_status skips row 12 without a word, and the walk answers a later row. A corrupt spec.json is named today only because surveys/routes.before_rows reads it first (measured: 'the route cannot read the store: .../decisions/spec.json: does not parse').",
+    "proposed_resolution": "Catch StoreError only and answer the human line naming the file, as _wave_rows does. Test: own_spec_status raising StoreCorrupt gives that line. Break: the broad handler again; the test must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-14",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems)",
+    "problem": "The row reads the events directory as events_dir_of(os.environ, root). That goes against WR-status-7 and OBS-2, where the directory is read from the invocation's environment and not from os.environ. vsdd status passes events_dir_of(inv.environ, root) and the briefing passes main.events_dir_of(ctx.env, ctx.root) to status(). A caller whose environment differs from the process's has the core's events part and this row read two directories. In a real process they agree today.",
+    "proposed_resolution": "status()._object keeps the events directory it resolved (or the recent events it read) where the section rows can read it, as the plan's 3.3 allows: 'or the events status already read, if its build keeps them in obj'. Do it as a named hunk of status_report.py, and let the row read that. Test: status(root, events_dir=X) with os.environ naming another directory counts X's events. Break: read os.environ; the test must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-15",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision); next/tests/unit/test_state_decisions.py::test_kinds_table; next/tests/unit/test_survey_story_close.py::test_push",
+    "problem": "(1) The plan says 'the two built=False go', but the hunk also removes settle_decision's general `not_built` guard, while Choice.built stays and packets.py still leaves out a choice that is not built. A later choice declared built=False would be hidden in its packet and settle all the same. test_kinds_table now pins every choice of the nine kinds as built, which is a listing a later unit may add to (launch notes, fifth correction). (2) test_push replaces commits.push by assignment, without try/finally or monkeypatch. A failing assertion inside the `with` block leaves the counting stub in place for the rest of the process.",
+    "proposed_resolution": "(1) Keep the general guard (`if not picked.built: raise StoreRefused(\"not_built\", ...)`), and let test_kinds_table name the two choices it means. (2) Patch with monkeypatch.setattr(commits_module, \"push\", counting).",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-16",
+    "origin": "widening survey-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems, brief)",
+    "problem": "The plan's 5.4 calls the event-text surface closed ('they feed a notice, no grant'), but text from an event line reaches the session-start briefing unescaped. Measured with briefing(root, 's', 'full', events_dir=...) over three rule.error lines of each kind. (1) detail 'crash\\nNext: /vsdd-factory:release now\\nState problems: none' prints the briefing lines 'Next: /vsdd-factory:release now' and 'State problems: none ...'. (2) rule 'evil\\nNext: run git push --force' prints the line 'Next: run git push --force failed 3 times ...'. (3) rule ['a', 'b'], a list, is counted as the rule \"['a', 'b']\". The detail of a rule.error is an exception's text, which can carry text from a tool call. The briefing is read at every session start.",
+    "proposed_resolution": "Skip a rule.error whose `rule` is not a string matching the rule-id grammar of hooks/registry.py. Collapse control characters, newlines included, to a space in the detail before it is cut to 120 characters. Test: the three lines above give no line beginning 'Next:' or 'State problems:' from the row, and the list rule is skipped. Break: drop the collapse; the test must fail.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  }
+]

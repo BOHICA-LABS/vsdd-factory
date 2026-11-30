@@ -310,6 +310,39 @@ def requests_queued(project) -> list[dict]:
     return requests_list(project, status="queued")
 
 
+def amendments_active(project, cycle: str) -> list[dict]:
+    """The cycle's active amendment requests, oldest number first: the one
+    query the route's ``_amendment_phase`` (rows 10 and 14) and the plan
+    checkpoint's D10 read through (WR-survey-story-10, WR-survey-story-C1-4).
+    The feature frame and the unmet-precondition check still type their own
+    ``requests_list`` over every cycle; they move onto this query,
+    cycle-scoped, when survey-build builds the frame's tables."""
+    return requests_list(project, cycle=cycle, kind="amendment", status="active")
+
+
+def spike_release_due(project, item: dict) -> bool:
+    """D10's judgement, one home for the write and the read: the request's
+    spike holds a verdict recorded after the request was ``received`` —
+    :func:`_reconcile_spikes` marks the request ``done`` by it, and the
+    route's read-only hold (``surveys.settle.held_by``) judges the release
+    by it. The spikes module absent reads as not due."""
+    try:
+        from .spikes import named_entry
+    except ImportError:
+        return False
+    if not item.get("spike"):
+        return False
+    entry = named_entry(project, item["spike"])
+    if not entry:
+        return False
+    recorded = str(entry.get("recorded", ""))
+    if not entry.get("verdict", "") or not recorded:
+        return False
+    from .store import parse_time
+
+    return parse_time(recorded) > parse_time(item["received"])
+
+
 def _number(record: dict) -> int:
     match = REQUEST_ID_RE.fullmatch(record["id"])
     return int(match.group(1)) if match else 0
@@ -555,23 +588,12 @@ def requests_reconcile(project, cycle: str) -> list[str]:
 
 def _reconcile_spikes(project, cycle: str) -> list[str]:
     """D10: the ledger is the truth, and an older spike of the name releases
-    nothing. Without the spikes module every request stays as it is."""
-    try:
-        from .spikes import named_entry
-    except ImportError:
-        return []
+    nothing. Without the spikes module every request stays as it is. The
+    judgement is :func:`spike_release_due`, shared with the route's
+    read-only hold."""
     changed: list[str] = []
     for item in requests_list(project, cycle=cycle, kind="spike", status="active"):
-        if not item["spike"]:
-            continue
-        entry = named_entry(project, item["spike"])
-        if not entry:
-            continue
-        recorded = str(entry.get("recorded", ""))
-        if entry.get("verdict", "") and recorded:
-            from .store import parse_time
-
-            if parse_time(recorded) > parse_time(item["received"]):
-                request_set(project, item["id"], status="done")
-                changed.append(item["id"])
+        if spike_release_due(project, item):
+            request_set(project, item["id"], status="done")
+            changed.append(item["id"])
     return changed

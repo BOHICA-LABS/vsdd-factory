@@ -141,21 +141,21 @@ def close_detail(ctx) -> dict:
 def checkpoint_closure(ctx) -> None:
     """D10: the plan checkpoint sets an amendment request ``done`` once the
     cycle's own ``spec`` decision was approved after the request's
-    ``received``. Runs after the built-in closure write; a store fault is
-    loud (5.1), never silent."""
-    from ..cycles import cycle_read, own_spec_status
-    from ..requests import requests_list, request_set
+    ``received`` — every cycle whose plan checkpoint runs, whatever its
+    opening request and kind (WR-survey-story-1: the story-ready product
+    cycle's first plan settles the amendment it caused too, or the route
+    answers ``feature --amend`` again). Runs after the built-in closure
+    write; a store fault is loud (5.1), never silent."""
+    from ..cycles import own_spec_status
+    from ..requests import amendments_active, request_set
     from ..store import StoreError
 
     try:
-        cycle = cycle_read(ctx.root, ctx.cycle) or {}
-        if str(cycle.get("request", "")) == "brief":
-            return
         if own_spec_status(ctx.root, ctx.cycle) != "approved":
             return
-        for record in requests_list(ctx.root, kind="amendment", status="active"):
+        settled = own_spec_settled(ctx.root, ctx.cycle)
+        for record in amendments_active(ctx.root, ctx.cycle):
             received = str(record.get("received", "") or "")
-            settled = _own_spec_settled(ctx)
             if settled > received:
                 request_set(ctx.root, str(record.get("id", "")), status="done")
     except StoreError as exc:
@@ -165,8 +165,11 @@ def checkpoint_closure(ctx) -> None:
     return
 
 
-def _own_spec_settled(ctx) -> str:
+def own_spec_settled(root, cycle: str) -> str:
+    """The cycle's own ``spec`` decision's settled stamp, ``""`` when the
+    cycle holds none — the approval-time comparison of D10, shared with the
+    route's rows 10 and 14 (WR-survey-story-1)."""
     from ..decisions import decision_read
 
-    record = decision_read(ctx.root, f"spec@{ctx.cycle}")
+    record = decision_read(root, f"spec@{cycle}")
     return str((record or {}).get("settled", "") or "")

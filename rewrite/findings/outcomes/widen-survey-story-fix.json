@@ -1,0 +1,134 @@
+[
+  {
+    "id": "WR-survey-story-1",
+    "outcome": "fixed",
+    "what_was_done": "Row 14's second clause is now one cycle-scoped predicate, route._amendment_phase: an active amendment request of the open cycle whose cycle's own spec decision was approved after both the request's received and the plan closure's closed stamp; the settled stamp is surveys.plan.own_spec_settled, made public from checkpoint_closure's private comparison (the shared home the finding asks for). Row 10 is walked in the table's order, ahead of the plan row; its condition excludes the approved phase, so the flow ends: amend gives feature --amend, the approved amended specification gives plan, checkpoint plan's D10 (request done) gives wave. The all-cycles spec-gap keying is gone. Test: tests/unit/test_survey_story_routes.py::test_amendment_rows_over_a_stamped_plan_closure over a plan closure stamped as the frame stamps it (plus ::test_amendment_approved_before_the_plans_closed_stamp on the closed-stamp side). Break verified: keying the clause on the spec-gap settlement again fails the first and third answer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_amendment_phase, next_step); next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py (own_spec_settled); next/tests/unit/test_survey_story_routes.py"
+  },
+  {
+    "id": "WR-survey-story-2",
+    "outcome": "fixed",
+    "what_was_done": "Split the hold. surveys/settle.py gains the read-only held_by(root, cycle, story): no lock, no write, judging D10's release through the new public requests.spike_release_due, the one predicate requests._reconcile_spikes now marks the request done by. hold is requests_reconcile + held_by and only the survey calls it; the route's _held_stories calls held_by. survey.md's sentence corrected: the read-only hold writes nothing, bringing the requests level is the survey's act (the wording now says so in one breath). Tests: ::test_route_reads_the_hold_without_writing proves status(root) over a lost request write leaves .factory/requests unchanged, that the route answers with requests_reconcile patched to raise, and that with flush.lock held by a child process the route answers the step, not the lock's refusal. Break verified: pointing _held_stories back at hold fails all three.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (held_by, hold); next/plugins/vsdd-factory/py/vsdd/state/requests.py (spike_release_due, _reconcile_spikes); next/plugins/vsdd-factory/py/vsdd/state/route.py (_held_stories); rewrite/spec/commands/survey.md; next/tests/unit/test_survey_story_routes.py"
+  },
+  {
+    "id": "WR-survey-story-3",
+    "outcome": "fixed",
+    "what_was_done": "Both departures corrected and recorded. (1) hold's docstring now says it raises StoreError: StoreCorrupt for a request file that does not parse, StoreBusy when flush.lock is held by the reconcile, StoreRefused from a reconcile it cannot complete; the read-only held_by raises only StoreCorrupt, as 3.1 promised. The behaviour is unchanged deliberately: catching StoreBusy inside hold would hide the lock from the survey, and the route no longer holds the lock at all (WR-survey-story-2). (2) The callable of the plan's 3.2 is vsdd.state.surveys.push_rows.push_rows; surveys/__init__.py is not this unit's file, so FR.push_rows as an attribute stays unprovided. Both departures are to be passed to story-rest (1) and survey-build (2). The plan's own 3.1/3.2 texts are outside this unit's editable paths; the orchestrating session carries the correction. Test: the lock half rides ::test_route_reads_the_hold_without_writing (child-process flush.lock); the docstring is the fix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (hold, held_by); next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py"
+  },
+  {
+    "id": "WR-survey-story-4",
+    "outcome": "fixed",
+    "what_was_done": "status_rule_errors.problems sorts each rule's events by ts, oldest first: the last error is the newest event's detail, 'since' names the day of the oldest counted event; the docstring's 'newest event last' is gone. The problem carries the rule in a 'rule' field and brief reads the ids from it instead of parsing the text. Test: test_status_rows now writes four write-scopes events with distinct ts and details across the two newest files and asserts the newest detail and the oldest day. Breaks verified: items[0] for the last error, and the last event's day for 'since', each fail the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems, brief); next/tests/unit/test_survey_story_close.py::test_status_rows"
+  },
+  {
+    "id": "WR-survey-story-5",
+    "outcome": "fixed",
+    "what_was_done": "The fix line is now hooks.main.quarantine_fix(rule) — the rule_error block's Instead: line exposed as a public formatter, the one home hook-failure.md describes — so the person is told to code with VSDD_FACTORY_HOOKS_QUARANTINE=<rule> set before restarting, and the spec file's 'with the same line' reads true. The plan's 3.3 fix text is superseded (the plan file is not this unit's to edit; the orchestrating session carries it); topics/status-report.md's row states the new line. Test: test_status_rows asserts the fix equals 'Code with VSDD_FACTORY_HOOKS_QUARANTINE=write-scopes set and report the fault. Restart Claude Code afterwards.'. Break verified: restoring the old text fails the test. Interface change against the plan's 3.3, declared: the fix field's text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (quarantine_fix; hunk outside paths.txt, hook-core's file — the finding's own resolution); next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems); rewrite/spec/topics/status-report.md; next/tests/unit/test_survey_story_close.py::test_status_rows"
+  },
+  {
+    "id": "WR-survey-story-6",
+    "outcome": "fixed",
+    "what_was_done": "M3's mission is the request body's first line after the 'Decision <id>@<cycle>, settled <stamp>' header that carries text — the settlement note, else the packet's first line that is not a heading — cut to 120 characters, one line, never run; survey._spike_mission implements it and survey.md states the rule. Tests: ::test_spike asserts the mission is the settlement note and the Decision header is not in it; ::test_mission_without_note (new) asserts the packet's question line with no note. Break verified: restoring the first-body-line reading fails both.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_held_refusal, _spike_mission); rewrite/spec/commands/survey.md; next/tests/unit/test_survey_story_settle.py"
+  },
+  {
+    "id": "WR-survey-story-7",
+    "outcome": "fixed",
+    "what_was_done": "All five promised tests added, each with its break verified in this round. (1) ::test_feature_delta_spec_answers_plan: a standard-route feature cycle with its delta spec approved answers plan; break: the kind test set back to != \"product\" fails it. (2) test_status_rows's open-decision leg: an open spec decision reading stale gives no spec_stale problem; break: dropping the stored-approved check in the shared predicate fails it. (3) tests/unit/test_session_rules_selftest.py::test_case_events_land_under_the_default_directory: the case environment's VSDD_EVENTS_DIR is events_dir_default of the case project, read off the launcher child's real environment; break: another literal in cmd_hooks.py fails it. (4) ::test_push_rows_step_fault: a raising checkpoint_push gives 'the push row push failed: the step exploded'; break: swallowing the fault fails it. (5) ::test_story_ready_each_step: next_step typed at each step of the first real run's flow — the fresh wave, the live lock of a survey in flight, the wave again once the run is over.",
+    "where": "next/tests/unit/test_survey_story_routes.py (1, 5); next/tests/unit/test_survey_story_close.py::test_status_rows (2), ::test_push_rows_step_fault (4); next/tests/unit/test_session_rules_selftest.py (3)"
+  },
+  {
+    "id": "WR-survey-story-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) widen-cycles-r4-C2-1 done: the staged no-spikes case now runs between the 'recorded before' case and 'recorded after: done', while the spike request is still active, and asserts request_read(...)['status'] == 'active'; requests.py's absent-register branch leaves the request as it is. (2) WB-baseline-SP-1 recorded in this file (see its entry) as left-for-builder to survey-build: the story survey on this tree calls no baseline take job. (3) Outcome entries added for the four handed findings: widen-survey-plan-r3-C1-2 part 2, widen-survey-plan-r3-C2-2, widen-spec-round-2-C1-6, WR-records-locks-F1-4, each with the remainders' owners.",
+    "where": "next/tests/unit/test_cycles_settlement.py::test_t11_reconcile_and_not_built; rewrite/findings/outcomes/widen-survey-story-fix.json"
+  },
+  {
+    "id": "WR-survey-story-9",
+    "outcome": "fixed",
+    "what_was_done": "The changed files outside the unit's paths.txt lines stay and are declared as hunks for the orchestrating session: (1) rewrite/spec/topics/hook-failure.md keeps the briefing-and-status sentence, which the WR-survey-story-5 quarantine formatter now makes true — session-rules' hunk line is asked for; (2) next/tests/unit/test_survey_plan_lint.py keeps the ALLOWED entry for push_rows's broad handlers (survey-plan's file; the departure the account reported stands); (3) next/tests/unit/test_survey_plan_settle.py gained the mechanical rename of WR-survey-story-10's public name in its import (test_t16 imports the reopening helper; survey-plan's file).",
+    "where": "rewrite/spec/topics/hook-failure.md; next/tests/unit/test_survey_plan_lint.py"
+  },
+  {
+    "id": "WR-survey-story-10",
+    "outcome": "fixed",
+    "what_was_done": "One home each. (1) surveys/settle.stale_approved_spec(root, cycle='') is the public predicate for 'latest spec decision stored approved and reading stale', used by the reopening (reopen_stale_spec, made public from _reopen_stale_spec), by survey._spec_stale_refusal and by the status row status_spec_stale.problems; scope stays as the plan gives it (the row reads every cycle, the survey the open cycle's). (2) The amendment query is requests.amendments_active, used by the route's _amendment_phase and by plan.checkpoint_closure — which thereby marks only the cycle's own requests done, as D10 says (it read every cycle's active amendment requests before; interface note declared). (3) push_rows uses surveys.rows_after, extended to give (name, fn) pairs — the name a row's fault is reported by; packet.py's caller adapted. route._active_amendment and _amendment_after_plan are gone. Test: the unit's three test files pass; the row's reading is held by test_status_rows, the survey's by test_reopen.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (stale_approved_spec, reopen_stale_spec); next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py; next/plugins/vsdd-factory/py/vsdd/state/survey.py; next/plugins/vsdd-factory/py/vsdd/state/requests.py (amendments_active); next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (rows_after; hunk outside paths.txt, survey-plan's file — the finding's own resolution); next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py"
+  },
+  {
+    "id": "WR-survey-story-11",
+    "outcome": "fixed",
+    "what_was_done": "checkpoint._push_gap removed with the comment that claimed it was still used (its one caller went when push_rows landed). The spike line's amendment branch removed, with the reachability proof in the docstring: an amendment hold implies an active amendment request in the cycle, so row 10 or the plan row answers first; the line now names spikes. The five texts corrected: settle_decision's 'write the record and nothing else', survey.py's module docstring (D1's reopening writes; the hold may bring the requests level), route.py's module docstring (rows 10 and 14's clause and the spike line built), status_rule_errors.problems (ordering stated), and topics/decisions.md now says which step marks which kind of request done — a spike request the reconcile after its spike closes, an amendment request the plan checkpoint.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py; next/plugins/vsdd-factory/py/vsdd/state/route.py (_wave_rows, module docstring); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision docstring); next/plugins/vsdd-factory/py/vsdd/state/survey.py (module docstring); next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; rewrite/spec/topics/decisions.md"
+  },
+  {
+    "id": "WR-survey-story-12",
+    "outcome": "fixed",
+    "what_was_done": "_spec_stale_refusal catches StoreError and subprocess.SubprocessError around the reopening and answers the survey's exit 1 with 'the stale specification could not be opened again: <fault>'; Stop keeps its own refusal. Test: ::test_reopen_fault_is_exit_one patches settle._record_commits to raise CalledProcessError(128, 'git') and asserts exit 1, the text, and nothing replaced. Break verified: letting the fault rise gives the dispatcher's exit 2 and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_spec_stale_refusal); next/tests/unit/test_survey_story_close.py::test_reopen_fault_is_exit_one"
+  },
+  {
+    "id": "WR-survey-story-13",
+    "outcome": "fixed",
+    "what_was_done": "route._own_spec no longer catches Exception: a StoreError from own_spec_status rises to the walk's one handler and answers the human line naming the file; no row is skipped without a word. Test: ::test_own_spec_corrupt_names_the_file arms row 12's own read with a StoreCorrupt naming spec.json (before_rows names a corrupt record file already, so the arm is the row's). Break verified: restoring the broad handler fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_own_spec, next_step); next/tests/unit/test_survey_story_routes.py::test_own_spec_corrupt_names_the_file"
+  },
+  {
+    "id": "WR-survey-story-14",
+    "outcome": "fixed",
+    "what_was_done": "status_report._object resolves the events directory once — the caller's argument, else the process default — keeps it in obj['_events_dir'] (a string, so the report serialises) and feeds the events part from it; status_rule_errors.problems reads that directory and only falls back to events_dir_of(os.environ, root) when the row is called directly without a report. The hunk is a named hunk of status_report.py, as the finding asks. Test: test_status_rows runs status(root, events_dir=X) with os.environ naming another directory and the problems counted are X's. Break verified: reading os.environ in the row fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_object; the unit's hunk); next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems); next/tests/unit/test_survey_story_close.py::test_status_rows"
+  },
+  {
+    "id": "WR-survey-story-15",
+    "outcome": "fixed",
+    "what_was_done": "settle_decision's general not_built guard restored (a choice declared built=False refuses before the record is written), so packets.py's hiding and the settle path agree again. test_kinds_table no longer pins every choice as built: it names the two choices it means, spec-gap amend and blocked open-spike, as a subset. test_push patches commits.push with monkeypatch.setattr instead of a bare assignment. Test: ::test_not_built_choice_refuses (new) declares a brief approve built=False and asserts the not_built refusal with the record still open. Break verified: removing the guard again fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision); next/tests/unit/test_state_decisions.py (test_kinds_table, test_not_built_choice_refuses); next/tests/unit/test_survey_story_close.py::test_push"
+  },
+  {
+    "id": "WR-survey-story-16",
+    "outcome": "fixed",
+    "what_was_done": "status_rule_errors skips a rule.error whose rule is not a string matching the rule-id grammar (hooks/registry.py's ids, HD1: a rule is one module), and collapses control characters and separators in the detail to a space before the 120-character cut. Test: test_status_rows drives the briefing with a multi-line detail ('crash', 'Next: /vsdd-factory:release now', 'State problems: none'), a rule with an embedded newline and a rule given as a list, and asserts the problem text is one line ending in the collapsed detail, that no briefing line is forged, and that the briefing names only write-scopes. Break verified: dropping the collapse fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems, _one_line); next/tests/unit/test_survey_story_close.py::test_status_rows"
+  },
+  {
+    "id": "widen-cycles-r4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Handed to this unit by launch note 3. The staged no-spikes case of test_t11_reconcile_and_not_built runs while the spike request is still active — between the 'verdict recorded before the request' case and the 'recorded after: done' case — and asserts the request's status stays 'active' through the reconcile that cannot read the register. The finding's break (marking the active request done in the absent-register branch) now fails the test.",
+    "where": "next/tests/unit/test_cycles_settlement.py::test_t11_reconcile_and_not_built"
+  },
+  {
+    "id": "WB-baseline-SP-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Left-for-builder to survey-build: the story survey on this tree calls no baseline take job (nothing under next/ measures a baseline nobody did), so the sentences cannot be written as built behaviour. The sentences for survey.md, for survey-build to land with the call: 'The story stage calls the baseline's take job for a baseline nobody measured: the measurement is keyed by the commit the stage runs at, and its answer rides in the stage's metrics. A remeasure of a red stage that sits at an earlier commit passes at, so the comparison is against the record taken there.' story-life.md then links [[record:baseline]] at the stage where the baseline is taken — a hunk for survey-build's paths line.",
+    "where": "rewrite/spec/commands/survey.md (the sentences, for survey-build); rewrite/spec/topics/story-life.md"
+  },
+  {
+    "id": "widen-survey-plan-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 (the default events directory's one home) built and held: vsdd/events.py has events_dir_default(project_root), called as events_dir_for's last line; surveys/notify.py::_failed calls it in place of the retyped path; test_t22_an_unresolvable_events_directory_is_loud stands. Recorded because the unit delivered the hunk and no outcome entry existed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py; next/tests/unit/test_events.py"
+  },
+  {
+    "id": "widen-survey-plan-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Built with the test the reviewer found missing: the hooks selftest's case environment sets VSDD_EVENTS_DIR to str(events_dir_default(root)) (cli/cmd_hooks.py), tests/unit/test_events.py holds events_dir_for(root) == events_dir_default(root) with the variable unset, and test_session_rules_selftest.py::test_case_events_land_under_the_default_directory holds the case environment to the helper (WR-survey-story-7 part 3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py; next/tests/unit/test_session_rules_selftest.py"
+  },
+  {
+    "id": "widen-spec-round-2-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "The notify contract's one home landed in the unit's checkpoint.md hunk before this round: lines 53 to 54 read 'a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a notify.failed event, never silence', and the D12 bullet reads 'when a decision opens, the configured channel sends one notification, as [[config:notify]] states'. Verified on this tree this round.",
+    "where": "rewrite/spec/commands/checkpoint.md"
+  },
+  {
+    "id": "WR-records-locks-F1-4",
+    "outcome": "fixed",
+    "what_was_done": "The push part built and now held end to end: the story checkpoint's push is surveys.push_rows.push_rows through the checkpoint table's push step, whose body is commits.push (off, no_remote and team are ok answers), the answer stored in the run record's push and visible to rows after the step (tests/unit/test_survey_story_close.py::test_push, ::test_push_rows_step_fault). Remainders stay with their owners: admit still does not ask locks.lock_holder — state/admission.py is S1's to change; the five direct reads of delivery.merged_sha become decisions.story_done at close-out — close-out's (G3). Recorded because the unit's account left the finding without an outcome entry.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py; next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py; next/tests/unit/test_survey_story_close.py"
+  }
+]

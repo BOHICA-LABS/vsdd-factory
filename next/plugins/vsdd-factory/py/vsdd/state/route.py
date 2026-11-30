@@ -1,16 +1,18 @@
 """The route: the rows of ``tables/routes.toml`` the slice builds, as an
 ordered list of named predicate functions (plan survey.md 3.5, decision D12).
 
-Built: rows 1 and 2 (not initialised; a live lock), rows 12 to 16 (spec,
-missing commands, plan, waiting on decisions, wave) and the guard D12 adds
-after row 2, which answers out loud for every state a built row does not
-match. Never raises for a readable project: a predicate that cannot judge
-answers False, and the walk ends at the guard's answer.
+Built: rows 1 and 2 (not initialised; a live lock), rows 10 (feature with
+amend), 12 to 16 (spec, missing commands, plan — with the amendment clause,
+waiting on decisions, wave) and the spike line between the plan row and row
+15, in the table's order; and the guard D12 adds after row 2, which answers
+out loud for every state a built row does not match. Never raises for a
+readable project: a store this walk cannot read answers the human line
+naming the file (5.1), and the walk ends at the guard's answer.
 """
 
 from __future__ import annotations
 
-from .store import root_of
+from .store import StoreError, root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
 
@@ -53,33 +55,149 @@ def next_step(root) -> dict:
     if len(cycles) != 1:
         return _guard()
     cycle = cycles[0]
-    if cycle.get("kind") != "product" or cycle.get("route", "standard") != "standard":
+    # R2: a feature cycle walks the standard rows with the product's.
+    if (
+        cycle.get("kind") not in ("product", "feature")
+        or cycle.get("route", "standard") != "standard"
+    ):
         return _guard()
 
-    # Row 12: the brief is approved and the specification is not converged,
-    # or its decision asked for revision.
-    if _brief_approved(root) and not _spec_ok(root):
-        return _workflow("spec")
-    # Row 13: the specification is approved and [commands] has no test or test_report.
-    if _spec_ok(root):
-        missing = _missing_commands(config)
-        if missing:
-            return _human(
-                "the lines to add to factory.toml: [commands] "
-                + " and ".join(f"{key} = <the project's {key} command>" for key in missing)
-            )
-        # Row 14: the plan unit is not closed.
-        if not _plan_closed(root, str(cycle.get("id", ""))):
-            return _workflow("plan")
-        # Rows 15 and 16: the open wave.
-        wave, waiting, runnable = _wave_state(root, str(cycle.get("id", "")))
-        if waiting and not runnable:
-            answer = _human("the decisions: " + ", ".join(dec for dec in waiting))
-            answer["args"]["decisions"] = list(waiting)  # D10: the ids are listed
-            return answer
-        if wave:
-            return _workflow("wave")  # a wave is open, or a later wave has runnable stories
+    # The rows a store fault can stand behind, one handler for all of them:
+    # a record this walk cannot read answers the human line naming the file
+    # (5.1), like the before-rows hook.
+    try:
+        # Row 12: the brief is approved and the cycle's own specification is
+        # not converged, or its decision asked for revision (CL-R2: the
+        # cycle's own decision is the one in cycles/<cycle>/decisions/).
+        if _brief_approved(root) and _own_spec(root, cycle) in ("", "revise"):
+            return _workflow("spec")
+        # Row 13: the specification is approved and [commands] has no test
+        # or test_report.
+        if _spec_ok(root):
+            missing = _missing_commands(config)
+            if missing:
+                return _human(
+                    "the lines to add to factory.toml: [commands] "
+                    + " and ".join(
+                        f"{key} = <the project's {key} command>" for key in missing
+                    )
+                )
+            cycle_id = str(cycle.get("id", ""))
+            # The R4 region, in the table's order (WR-survey-story-1): row
+            # 10, then the plan row (row 14), then the spike line and rows
+            # 15 and 16.
+            wave, waiting, runnable, held, effective = _wave_walk_state(root, cycle_id)
+            phase = _amendment_phase(root, cycle_id)
+            # Row 10: the amendment request is in flight and the cycle's own
+            # specification is not approved again after it — the amendment
+            # survey, with nothing else in the open wave able to run.
+            if phase == "open" and wave and not effective:
+                return {"kind": "workflow", "command": "feature",
+                        "args": {"amend": True}}
+            # Row 14: the plan unit not closed, or an amendment approved
+            # after the plan's ``closed`` stamp (the plan not re-traced).
+            if not _plan_closed(root, cycle_id) or phase == "approved":
+                return _workflow("plan")
+            answer = _wave_rows(root, cycle_id, wave, waiting, runnable, held, effective)
+            if answer is not None:
+                return answer
+    except StoreError as exc:
+        return _human(f"the route cannot read the store: {exc}")
     return _guard()
+
+
+def _own_spec(root, cycle: dict) -> str:
+    """The open cycle's own ``spec`` decision's status (CL-R2's one
+    predicate, R3). A store it cannot read raises ``StoreError``: the walk
+    answers the human line naming the file (5.1, WR-survey-story-13) —
+    no row is skipped without a word."""
+    from .cycles import own_spec_status
+
+    return own_spec_status(root, str(cycle.get("id", "")))
+
+
+def _amendment_phase(root, cycle_id: str) -> str:
+    """Where the cycle's active amendment request stands, one predicate for
+    rows 10 and 14 (R4, WR-survey-story-1): ``"open"`` when an active
+    amendment request's cycle's own ``spec`` decision is not approved again
+    after the request's ``received`` — the amendment survey is owed, row
+    10; ``"approved"`` when it was settled after both the request's
+    ``received`` and the plan closure's ``closed`` stamp — the amended
+    specification approved, the plan not re-traced, row 14's second clause;
+    ``""`` when no active amendment request answers. The comparison is
+    surveys.plan's checkpoint_closure (D10), shared
+    (:func:`surveys.plan.own_spec_settled`)."""
+    from .cycles import closure_read, own_spec_status
+    from .requests import amendments_active
+    from .surveys.plan import own_spec_settled
+
+    active = amendments_active(root, cycle_id)
+    if not active:
+        return ""
+    if own_spec_status(root, cycle_id) != "approved":
+        return "open"
+    settled = own_spec_settled(root, cycle_id)
+    closure = closure_read(root, cycle_id, "plan", "") or {}
+    closed = str(closure.get("closed", "") or "")
+    for item in active:
+        received = str(item.get("received", "") or "")
+        if settled > received and (not closed or settled > closed):
+            return "approved"
+        return "open"
+    return ""
+
+
+def _held_stories(root, cycle_id: str, runnable: list[str]) -> list[dict]:
+    """The runnable stories an active settlement request holds, read
+    without a lock or a write through the survey's read-only hold
+    (P3OPS-14 part 2, WR-survey-story-2): each answer carries the request's
+    id and its spike name, ``""`` for an amendment."""
+    from .surveys.settle import held_by
+
+    held = []
+    for story in runnable:
+        answer = held_by(root, cycle_id, story)
+        if answer:
+            held.append(
+                {"story": story, "request": answer["request"], "spike": answer["spike"]}
+            )
+    return held
+
+
+def _wave_walk_state(root, cycle_id: str) -> tuple:
+    """``(wave, waiting, runnable, held, effective)`` — the open wave's
+    inputs of rows 10, 14's clause, the spike line and rows 15 and 16,
+    computed once per walk."""
+    wave, waiting, runnable = _wave_state(root, cycle_id)
+    held = _held_stories(root, cycle_id, runnable) if wave else []
+    held_ids = {item["story"] for item in held}
+    effective = [story for story in runnable if story not in held_ids]
+    return wave, waiting, runnable, held, effective
+
+
+def _wave_rows(root, cycle_id: str, wave, waiting, runnable, held, effective) -> dict | None:
+    """The spike line (R4) ahead of the built rows 15 and 16, in the table's
+    order; ``None`` when none of them matches. Row 10 is the caller's, ahead
+    of the plan row. Every story here is held by its spike request: an
+    amendment hold in ``held`` means an active amendment request in the
+    cycle, and then row 10 or the plan row has answered already."""
+    if not wave:
+        return None
+    # The spike line: every story that could run is held by its active
+    # settlement request; the line names the spikes to close.
+    if held and not effective:
+        answer = _human(
+            "the stories wait on their settlement requests: "
+            + "; ".join(f"{item['story']} on spike {item['spike']}" for item in held)
+        )
+        answer["args"]["spikes"] = [item["spike"] for item in held]
+        return answer
+    # Rows 15 and 16: the open wave.
+    if waiting and not runnable:
+        answer = _human("the decisions: " + ", ".join(dec for dec in waiting))
+        answer["args"]["decisions"] = list(waiting)  # D10: the ids are listed
+        return answer
+    return _workflow("wave")  # a wave is open, or a later wave has runnable stories
 
 
 # --------------------------------------------------------------- helpers ---

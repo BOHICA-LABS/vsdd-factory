@@ -59,12 +59,33 @@ The object holds only what the briefing prints and what the hook rules test.
 | `running` | The live run the first non-stale lock entry holds: run, workflow, subject, started, session; `null` with none | One |
 | `locks` | Every entry of the run lock, each with `stale` computed | |
 | `stories` | The open wave's stories with their positions from the story ladder | 30 listed, then a count |
-| `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix` |
+| `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix`; a problem may carry `detail` (a subprocess fault's full text) and `rule` (the rule-errors row's rule id) |
 | `decisions_more`, `stories_more`, `problems_more` | The entries `_fit` dropped when the object passed its byte bound: stories first, then problems, then decisions | |
 | `next` | The object `{kind, command, args}` from the route table. `kind` is `workflow`, `human` or `done`. For the second of two open cycles `args` carries `cycle`. The briefing renders it as text | The rendered text is at most 200 characters |
 | `notes` | Free text a person asked to keep, through `vsdd note` ([[command:note]]) | 5 entries of 200 characters; the oldest is dropped |
 
 The lists are shortened so that the rendered object stays under 8,192 bytes.
+
+## The problems the sections read
+
+Two problems come from the section rows' file reads, each with its `code`, `text` and `fix`.
+
+- `spec_stale`: the latest `spec` decision is stored `approved` and reads `stale` — the specification
+  changed after the approval. "the specification changed after decision <id> approved it; the next
+  survey opens that decision again, or undo the change", fix `vsdd survey spec`.
+- `rule_errors`: a rule with `RULE_ERROR_REPEATS = 3` or more `rule.error` events in the two newest
+  daily event files — one failure is the block's own message, three are a pattern. Each rule's events
+  are ordered by `ts`: "the rule <id> failed <n> times since <the oldest counted day>: its last error
+  was <the newest event's detail, control characters collapsed, 120 characters>". The problem carries
+  `rule`, the rule id, beside `code`, `text` and `fix`, and the briefing reads it there (the one line
+  naming the rules). The fix is the
+  `rule_error` block's own Instead: line, from the one home in the hook runner
+  ([[topic:hook-failure]]): "Code with VSDD_FACTORY_HOOKS_QUARANTINE=<rule> set and report the fault.
+  Restart Claude Code afterwards." The briefing adds one line naming the rules. An event line that is
+  no JSON object, a `rule.error` whose `rule` is no rule id and one whose `ts` is no event stamp
+  ([[topic:event-log]], the one grammar) are skipped; only counted events' text, collapsed over the
+  composed problem, reaches the briefing; the events feed a
+  notice, no grant.
 
 ## Who writes what the report is computed from
 

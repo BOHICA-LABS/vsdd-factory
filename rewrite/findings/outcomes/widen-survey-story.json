@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3OPS-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the settle hunk in state/decisions.py (settlement_wants before the record, settlement_sync after it, a StoreError of the sync leaving the settlement standing); part 2, the hold (FR.settle.hold) and the survey's refusal, M3 for a spike request and the amendment line for an amendment request; part 3, the route's row 10 and the spike line with args.spikes. The ledger's part 4 (the request lifecycle) landed with cycles. Remainder for wave 2/W2 part 5: a spike served inside the story run, for story-rest (wave 3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (hold); next/plugins/vsdd-factory/py/vsdd/state/survey.py (_decision_refusal, _held_refusal); next/plugins/vsdd-factory/py/vsdd/state/route.py (_wave_rows); tests: next/tests/unit/test_survey_story_settle.py, next/tests/unit/test_survey_story_routes.py"
+  },
+  {
+    "id": "P3OPS-10",
+    "outcome": "fixed",
+    "what_was_done": "Parts 2 and 3, the story's half: a latest spec decision stored approved that reads stale is opened again by survey story, under the frame's D9 rule (the same reopening called from the story survey; an uncommitted record is the refusal, nothing replaced), and the status section spec-stale carries the briefing and status problem with the fix line. Parts 1, 2 for the frames and 4 landed with survey-plan.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (_spec_stale_refusal); next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py; tests: next/tests/unit/test_survey_story_close.py (test_reopen, test_status_rows)"
+  },
+  {
+    "id": "CL-R2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 3, route row 12 reads cycles.own_spec_status in (\"\", \"revise\"), the cycle's own decision and not the global approval. Remainder part 5 for close-out (wave 6), as the plan records.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_own_spec); test: next/tests/unit/test_survey_story_routes.py (test_row12_own_spec)"
+  },
+  {
+    "id": "WB-hook-core-5",
+    "outcome": "fixed",
+    "what_was_done": "HC-3, hook-core's finding whose ledger entry this id holds: the status section rule-errors lists each rule with three or more rule.error events in the two newest daily event files (the constant RULE_ERROR_REPEATS names the threshold, topic status-report.md states it), with the last error's day and detail, the fix line 'restart Claude Code; vsdd explain --last shows the block', and the briefing line naming the rules.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; test: next/tests/unit/test_survey_story_close.py (test_status_rows)"
+  }
+]

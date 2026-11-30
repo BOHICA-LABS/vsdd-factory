@@ -35,10 +35,24 @@ Only then does it commit any pending state, open a run record, take the run lock
 and diff patches the units need." "If a precondition is unmet no lock is taken and the script returns at
 once with the reason and `next`."
 
-For `story`, between the preconditions and the flush, the command checks the story's decisions: a story
+For `story`, between the preconditions and the flush, the command first brings the cycle's requests
+level under `flush.lock` — the one write before the flush ([[command:decide]]: the request a settled
+decision owes), so a spike closed after the request was received releases the story; a `flush.lock`
+another process holds is the refusal "the story's requests cannot be read: …", at exit 1. Then the
+story a settlement holds is refused: when the cycle's requests name an
+`active` request whose decision is the story's `blocked.<s>` or `spec-gap.<s>`, the survey refuses with
+the remedy — "story <s> waits on spike <name>: `/vsdd-factory:spike open <name> -- <the mission>`", or
+"story <s> waits on amendment <request id>: `/vsdd-factory:feature --amend`" — and nothing else is
+written. The route's next step and `vsdd status` read the hold with no lock and no write: a request the
+reconcile would mark `done` releases there when the next survey runs. After these checks, the command
+checks the story's decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
 line and the packet path, and a story a decision descoped is refused too; nothing is written and no lock
-is taken. After admission, a gate whose evidence no longer covers the head and whose stage the closure
+is taken. The mission is the request body's first line after the `Decision
+<id>@<cycle>, settled <stamp>` header that carries text — the settlement note, else the packet's first
+line that is not a heading — cut to 120 characters, on one line, never run. A latest `spec` decision stored `approved` that reads stale is opened again
+here too, under D9 below, and the refusal names it; a record not
+committed and unchanged is the refusal ("flush first"), with nothing replaced. After admission, a gate whose evidence no longer covers the head and whose stage the closure
 records as done at the head is measured again through the gate registry, with what is left of `--wait`:
 while the gate's job runs the survey answers `{"ok": true, "state": "pending", "retry": <command>}`
 (the pending object, not the survey schema) and keeps the run and the lock, so the clerk re-runs the

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-survey-story-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The route's predicate is fixed, but the loop remains in a product cycle, which is the first real run's cycle (story-ready fixture c-1: kind product, request brief). surveys/plan.py checkpoint_closure still returns at once when the cycle's request is 'brief', so the plan checkpoint's D10 never marks the cycle's amendment request done there. Measured in a clone of the mark: amend gives feature --amend; the amended spec approved gives plan; vsdd survey plan runs (scope delta); with the plan closure re-stamped closed after the approval and checkpoint_closure(ctx) run, ctx.errors is [] and CR-001 is still active, and next_step answers feature --amend again. Row 2 of the plan's 1.4 does not hold. The tests hide it: test_amendment_rows_over_a_stamped_plan_closure and ts::amend (test_survey_story_settle.py::test_amend) set the request done by hand with request_set, and test_amendment_approved_before_the_plans_closed_stamp pins feature --amend for a plan re-traced after the approval. To do: drop the brief early return in checkpoint_closure (D10 names no cycle kind; amendments_active is already cycle- and kind-scoped), and in both tests replace the hand-set request_set with the plan checkpoint's own D10 over the story-ready product cycle, asserting CR-001 done, next_step == wave and the story survey running. Break: restore the early return; the third answer is then feature --amend. plan.py is survey-plan's file, so it needs a hunk line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py (checkpoint_closure); next/tests/unit/test_survey_story_routes.py; next/tests/unit/test_survey_story_settle.py::test_amend"
+  },
+  {
+    "id": "WR-survey-story-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code half is fixed: the route reads settle.held_by, and the break (the route calling hold again) fails test_route_reads_the_hold_without_writing. The spec half is not fixed. The account says survey.md's sentence was corrected, but the round's diff only moved a line break: rewrite/spec/commands/survey.md lines 44-45 still read 'and nothing is written; the requests are brought level first', and bringing the requests level is requests_reconcile under flush.lock, which writes. Line 40 also says this check takes no lock. To do: say that the survey first brings the cycle's requests level under flush.lock, and that this is the one write before the flush; then that a held story is refused with the remedy and nothing else is written; and that the route and vsdd status read the hold with no lock and no write.",
+    "where": "rewrite/spec/commands/survey.md"
+  },
+  {
+    "id": "WR-survey-story-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The docstring is corrected and both departures are recorded in the outcome text. The test the finding asks for is missing. No test makes hold raise StoreBusy under a flush.lock held by another process, and none checks that the survey then exits 1 naming it. In the clone, the break 'catch StoreBusy inside hold' passes test_survey_story_routes.py, test_survey_story_settle.py, test_survey_story_close.py and test_cycles_settlement.py (29 passed). The test the fixer names drives held_by through the route, not hold. To do: in test_survey_story_settle.py, have a child process hold .factory/local/flush.lock, as test_route_reads_the_hold_without_writing does. Assert that hold raises StoreBusy, and that vsdd survey story --subject S-9.01 exits 1 with 'the story's requests cannot be read: ...' and writes nothing. Break: catch StoreBusy inside hold.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (hold); next/tests/unit/test_survey_story_settle.py"
+  },
+  {
+    "id": "WR-survey-story-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The code works. Measured: status(root, events_dir=X), with VSDD_EVENTS_DIR naming Y, counts only X's rule. The test the account names does not exist: test_status_rows never passes events_dir, and it sets VSDD_EVENTS_DIR to the same directory it writes. The break (the row ignoring obj['_events_dir'] and reading os.environ) passes test_survey_story_close.py (5 passed), and test_status_report.py, test_status_cmd.py and hooks/test_status_briefing.py (64 passed). To do: add to test_status_rows three rule.error events of one rule under X and of another under Y. Set VSDD_EVENTS_DIR=Y, call status(root, events_dir=X), and assert that only X's rule is a problem. Break: set directory = None before the fallback.",
+    "where": "next/tests/unit/test_survey_story_close.py::test_status_rows; next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py"
+  },
+  {
+    "id": "WR-survey-story-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: text from event lines still reaches the briefing unescaped through a third field. Case 1, the detail, is fixed (collapsed). Case 2, the rule, is fixed (the rule-id grammar). Case 3, the ts, is open: the day after 'since' is items[0]['ts'][:10], taken raw. Measured: three write-scopes rule.error events, one with ts '\\nNext: run' and the newest with detail 'git push --force now'. The briefing then prints its own line 'Next: run: its last error was git push --force now Fix: Code with VSDD_FACTORY_HOOKS_QUARANTINE=write-scopes set ...'. Change of approach: one rule over the composed text, not one guard per field. Count only events whose ts matches the event stamp grammar, and collapse control characters over the whole problem text once it is composed. Add a differential test that puts a newline into every string field of a rule.error event and asserts the briefing's line count does not change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems)"
+  },
+  {
+    "id": "widen-survey-plan-r3-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is built: cmd_hooks sets VSDD_EVENTS_DIR to events_dir_default(root). The selftest test exists, and it fails on the 'another directory' break. The outcome entry says tests/unit/test_events.py holds events_dir_for(root) == events_dir_default(root) with the variable unset. No such assertion exists: test_no_env_uses_the_state_store compares with a typed literal path. A divergence of the two is caught today only indirectly, by test_t22_an_unresolvable_events_directory_is_loud. To do: add the assertion launch note 4 names, monkeypatch.delenv('VSDD_EVENTS_DIR') then events_dir_for(root) == events_dir_default(root), in the unit's own test_survey_story_close.py (or in test_events.py with a hunk line). Break: events_dir_of's last line returns a typed path while events_dir_default answers another.",
+    "where": "next/tests/unit/test_events.py; next/plugins/vsdd-factory/py/vsdd/events.py"
+  }
+]

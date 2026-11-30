@@ -48,7 +48,7 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
     lines: list[str] = []
     for name in _SECTIONS:
         lines += _field_lines(name, detail.get(name))
-        for fn in rows_after("packet", name):
+        for _name, fn in rows_after("packet", name):
             try:
                 got = fn(root, cycle, detail)
             except Exception as exc:

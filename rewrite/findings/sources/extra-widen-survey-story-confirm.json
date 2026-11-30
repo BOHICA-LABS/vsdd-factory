@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-survey-story-C1-1",
+    "origin": "widening survey-story, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_story_routes.py",
+    "problem": "The fix round added three findings of ruff's default rule set to a new file of the unit, and the built version had none. F401: closure_update is imported at line 16 and never used at module level. F811: it is imported again inside _stamp_plan_closure (line 77) and test_feature_delta_spec_answers_plan (line 239). (The F541 in decisions.py and the F401/F841 in test_session_rules_selftest.py were already at the base.) Command: cd next && uv run --no-sync ruff check --no-cache tests/unit/test_survey_story_routes.py.",
+    "proposed_resolution": "Drop closure_update from line 16's import and keep cycle_write. The ruff line above then prints no finding for the file.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-C1-2",
+    "origin": "widening survey-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py; next/plugins/vsdd-factory/py/vsdd/state/requests.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py; next/tests/unit/test_session_rules_selftest.py",
+    "problem": "The fix round changed five files that are outside the unit's paths.txt lines, and its return does not name them as hunks. The return names only surveys/__init__.py, topics/hook-failure.md, test_survey_plan_lint.py and test_survey_plan_settle.py. The five are: (1) hooks/main.py, which gains the public quarantine_fix (hook-core's file); (2) state/requests.py, which gains amendments_active and spike_release_due, with _reconcile_spikes rewritten (cycles'); (3) state/surveys/plan.py, where own_spec_settled is made public and checkpoint_closure is cycle-scoped (survey-plan's); (4) state/surveys/packet.py, adapted to rows_after's pairs (survey-plan's); (5) tests/unit/test_session_rules_selftest.py, which gets the selftest events test launch note 4 asks for (session-rules'). Each change follows from a finding's proposed fix.",
+    "proposed_resolution": "The orchestrating session adds a survey-story hunk line for each of the five files, with its reason: the finding whose fix needed it (WR-survey-story-5, -10, -1/-10, -10, widen-survey-plan-r3-C2-2). It also tells the files' owners about the changed interfaces: rows_after returns (name, fn) pairs, and checkpoint_closure reads the cycle's own amendment requests only.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-C1-3",
+    "origin": "widening survey-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_object); next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (problems); rewrite/spec/topics/status-report.md",
+    "problem": "The fixes of WR-survey-story-14 and -4 put keys into the published status object that the spec does not name. (1) _object stores obj['_events_dir'], an absolute path, and vsdd status --json prints it. Measured: data['_events_dir'] == '<proj>/.factory/local/events'. Neither status-report.md nor status.schema.json lists the key, and it costs bytes of the 8 KB fit. (2) The rule_errors problem carries a 'rule' key, which neither the rule_errors row of status-report.md ('each with its code, text and fix') nor the schema's problem item names.",
+    "proposed_resolution": "Pass the resolved events directory to the section rows without storing it in the object: an argument of _problems_sections, or popped from obj before fit and return. Name 'rule' in status-report.md's rule_errors row and in status.schema.json's problem item. Test: vsdd status --json has no _events_dir key, and the rule_errors problem validates with its rule. Break: keep the key in the object.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-C1-4",
+    "origin": "widening survey-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (amendments_active)",
+    "problem": "The new amendments_active's docstring calls it 'the one query the route's rows 10 and 14, the feature frame and the plan checkpoint's D10 read through'. The feature frame does not read through it: surveys/feature.py lines 53 and 318 and state/preconditions.py line 103 still type requests_list(kind=\"amendment\", status=\"active\") themselves, across every cycle rather than the cycle's own.",
+    "proposed_resolution": "Correct the docstring to name its two readers, the route's _amendment_phase and surveys/plan.py checkpoint_closure. The three typed queries move onto amendments_active, cycle-scoped, in the unit that next changes surveys/feature.py and preconditions.py (survey-build). Test there: an active amendment request of another cycle does not mark this cycle's feature run as an amendment. Break: the all-cycles query.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  }
+]

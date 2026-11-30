@@ -12,6 +12,7 @@ import pytest
 
 from .state_fixtures import make_project, open_release, spec_file
 from vsdd.state import decisions, digests
+from vsdd.state.requests import requests_list
 from vsdd.state.gitrun import git as _REAL_GIT
 from vsdd.state.store import DecisionRefused, StoreRefused
 
@@ -115,11 +116,38 @@ def test_kinds_table():
             for choice in choices:
                 seen[choice.verb] = status
     assert seen == verbs
-    # amend and open-spike are not built on the slice (decision D10).
-    for kind, verb in (("spec-gap", "amend"), ("blocked", "open-spike")):
-        for choice in decisions.KINDS[kind]["approved"]:
-            if choice.verb == verb:
-                assert choice.built is False
+    # amend and open-spike settle, with their request files (P3OPS-14
+    # part 1): the two choices this wave built, named — not a listing pin a
+    # later unit's addition would break (WR-survey-story-15).
+    built_verbs = {
+        (kind, choice.verb)
+        for kind, groups in decisions.KINDS.items()
+        for choices in groups.values()
+        for choice in choices
+        if choice.built
+    }
+    assert {("spec-gap", "amend"), ("blocked", "open-spike")} <= built_verbs
+
+
+def test_not_built_choice_refuses(tmp_path, monkeypatch):
+    """The general ``not_built`` guard of ``settle_decision``
+    (WR-survey-story-15): a choice declared ``built=False`` refuses, hidden
+    in its packet or not."""
+    from vsdd.state.decisions import Choice, KINDS
+
+    root = make_project(tmp_path)
+    from vsdd.state.decisions import decision_open
+
+    decision_open(root, cycle="product-1", kind="brief", packet="# the brief")
+    monkeypatch.setitem(
+        KINDS, "brief", {"approved": (Choice(verb="approve", status="approved",
+                                       built=False),),
+                         "revise": (), "rejected": ()}
+    )
+    with pytest.raises(StoreRefused) as exc:
+        decisions.settle_decision(root, "brief@product-1", "approve", [], "", "sess-x")
+    assert exc.value.code == "not_built"
+    assert decisions.decision_read(root, "brief@product-1")["status"] == "open"
 
 
 def test_kinds_packet_over_cap(tmp_path):
@@ -219,7 +247,7 @@ def test_settle(tmp_path, monkeypatch):
     monkeypatch.setattr("vsdd.state.store.git", one_rev_parse)
 
     # Refusals, in order: unknown, ambiguous, not_open, stale, bad_choice,
-    # bad_key, note_required, not_built.
+    # bad_key, note_required, bad_name.
     with pytest.raises(StoreRefused) as exc:
         decisions.settle_decision(root, "plan", "approve", {}, "", "")
     assert exc.value.code == "unknown"
@@ -258,11 +286,13 @@ def test_settle(tmp_path, monkeypatch):
         decisions.settle_decision(root, "finding.S-7.04", "waive", {}, "note", "")
     assert exc.value.code == "bad_key"
 
-    # spec-gap amend is not built (decision D10).
+    # spec-gap amend settles, with its request file (P3OPS-14 part 1).
     decisions.decision_open(root, cycle="product-1", kind="spec-gap", packet="# Gap\n")
-    with pytest.raises(StoreRefused) as exc:
-        decisions.settle_decision(root, "spec-gap", "amend", {}, "", "")
-    assert exc.value.code == "not_built"
+    settled = decisions.settle_decision(root, "spec-gap", "amend", {}, "", "")
+    assert settled["status"] == "approved" and settled["choice"] == "amend"
+    amendment = requests_list(root, kind="amendment")
+    assert amendment and amendment[0]["decision"] == "spec-gap"
+    assert amendment[0]["status"] == "active"
 
     # Stale: a spec decision whose file changed since it was opened.
     spec_file(root, ".factory/specs/product/prd.md", "# PRD v1\n")
@@ -429,20 +459,25 @@ def test_blocked_reason_gates(tmp_path):
     assert settled["status"] == "approved"
 
     # The environment decision skips; the spike_limit one passes the reason
-    # gate for open-spike (whose request file is not built, decision D10:
-    # the refusal is not_built, after every earlier check passed).
+    # gate for open-spike, whose settlement writes the spike request
+    # (P3OPS-14 part 1: the request follows the record).
     settled = decisions.settle_decision(root, "blocked.environment", "skip", {}, "", "")
     assert settled["choice"] == "skip"
     decisions.decision_open(
         root, cycle="product-1", kind="blocked", packet="# S\n", subject="twice",
         reason="spike_limit",
     )
-    with pytest.raises(StoreRefused) as exc:
-        decisions.settle_decision(
-            root, "blocked.twice", "open-spike", {"name": "lockout-timing"}, "", ""
-        )
-    assert exc.value.code == "not_built"
-    # The reason gate holds before not_built: skip on a spike_limit record is
+    settled = decisions.settle_decision(
+        root, "blocked.twice", "open-spike", {"name": "lockout-timing"}, "", ""
+    )
+    assert settled["choice"] == "open-spike"
+    spike_requests = [
+        item for item in requests_list(root, kind="spike")
+        if item["decision"] == "blocked.twice"
+    ]
+    assert spike_requests and spike_requests[0]["status"] == "active"
+    # The reason gate holds before the choice is judged: skip on a
+    # spike_limit record is
     # refused as bad_choice, not not_built.
     with pytest.raises(DecisionRefused) as exc:
         decisions.settle_decision(

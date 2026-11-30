@@ -36,6 +36,7 @@ __all__ = [
     "EVENT_SCHEMA",
     "EventError",
     "EventLog",
+    "TS_READ_RE",
     "events_dir_for",
     "events_dir_of",
     "redact",
@@ -56,6 +57,11 @@ _TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z")
 # The log admits both the writer's millisecond form and the shell launcher's whole-second form
 # (the launcher writes runner.launch_failed and runner.disabled before any Python runs).
 _TS_READ_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z")
+#: The event stamp grammar a reader of the log admits, one home here: the
+#: writer's millisecond form and the shell launcher's whole-second form. A
+#: reader that judges events by their ``ts`` (the status rule-errors row)
+#: counts only events whose stamp matches (WR-survey-story-16).
+TS_READ_RE = _TS_READ_RE
 _TYPE_RE = re.compile(r"[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+")
 
 # The value of a secret-shaped assignment: a quoted string with spaces, or any
@@ -497,4 +503,13 @@ def events_dir_of(environ, project_root) -> Path | None:
         return Path(override)
     if not project_root:
         return None
+    return events_dir_default(project_root)
+
+
+def events_dir_default(project_root) -> Path:
+    """The default events directory of a project, ``.factory/local/events``
+    under its root: the one home of that path
+    (widen-survey-plan-r3-C1-2), called by :func:`events_dir_of` as its
+    last line and by every reader that must name the default without
+    reading the environment."""
     return Path(project_root).joinpath(*_LOG_RELATIVE)

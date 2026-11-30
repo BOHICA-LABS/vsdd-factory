@@ -275,6 +275,13 @@ def test_t11_reconcile_and_not_built(tmp_path, monkeypatch):
             ledger={"cache": {"verdict": "worked", "recorded": "2026-11-25T00:00:00Z"}},
         ):
             assert requests.requests_reconcile(root, "product-1") == []
+        # No spikes module at all — the absence is staged, since the
+        # register is built here — and so every request stays as it is:
+        # the active spike request stays active, status asserted
+        # (widen-cycles-r4-C2-1; break: marking it done in the absence).
+        with spikes_absent(monkeypatch):
+            assert requests.requests_reconcile(root, "product-1") == []
+            assert requests.request_read(root, spike_id)["status"] == "active"
         # Recorded after: done.
         with spikes_stub(
             monkeypatch,
@@ -283,24 +290,29 @@ def test_t11_reconcile_and_not_built(tmp_path, monkeypatch):
             ids = requests.requests_reconcile(root, "product-1")
         assert ids == [spike_id]
         assert requests.request_read(root, spike_id)["status"] == "done"
-        # No spikes module at all — the absence is staged, since the
-        # register is built here — and so every request stays as it is.
-        with spikes_absent(monkeypatch):
-            assert requests.requests_reconcile(root, "product-1") == []
 
-        # T11: the real settle_decision refuses not_built and writes no file.
+        # T11: the real settle_decision settles and writes the request
+        # itself, through the settlement sync after the record (P3OPS-14
+        # part 1); the reconcile stays idempotent on it.
         decisions.decision_open(
             root, cycle="product-1", kind="spec-gap", packet="Another gap."
         )
         files_before = sorted(p.name for p in (root / ".factory" / "requests").glob("*.md"))
-        with pytest.raises(StoreRefused) as exc:
-            decisions.settle_decision(root, "spec-gap@product-1", "amend", [], "", None)
-        assert exc.value.code == "not_built"
-        assert not (decision_dir / "spec-gap.md").exists() or "Another gap" in (
-            decision_dir / "spec-gap.md"
-        ).read_text(encoding="utf-8")
-        files_after = sorted(p.name for p in (root / ".factory" / "requests").glob("*.md"))
-        assert files_after == files_before  # no request file for a refused settle
+        settled = decisions.settle_decision(root, "spec-gap@product-1", "amend", [], "", None)
+        assert settled["status"] == "approved"
+        assert "Another gap" in (decision_dir / "spec-gap.md").read_text(encoding="utf-8")
+        made = [
+            item for item in requests.requests_list(root, cycle="product-1")
+            if item["decision"] == "spec-gap" and item["status"] == "active"
+        ]
+        superseded = [
+            item for item in requests.requests_list(root, cycle="product-1")
+            if item["decision"] == "spec-gap" and item["status"] == "dropped"
+        ]
+        assert len(superseded) == 1  # the reconcile's request, dropped by the sync
+        assert len(made) == 1 and made[0]["status"] == "active"
+        assert made[0]["id"] not in files_before  # written by this settle
+        assert requests.requests_reconcile(root, "product-1") == []  # once, at the settle
 
         # 5.2 row 1's second recovery: the queued request an open cycle's
         # record names is made active by the reconcile.

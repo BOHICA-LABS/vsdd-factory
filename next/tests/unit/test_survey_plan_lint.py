@@ -17,6 +17,12 @@ PACKAGE_DIR = Path(surveys.__file__).resolve().parent
 
 #: ``(file, function)`` -> (how many broad handlers it may hold, why).
 ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
+    ("push_rows.py", "push_rows"): (
+        3,
+        "the story checkpoint's push step never raises (plan widen/wave-2/"
+        "survey-story.md 3.2): the step's fault, a faulting table read and "
+        "each row's fault are the returned error text, named",
+    ),
     ("__init__.py", "run_survey"): (
         2,
         "the entry-point boundary: any fault after the lock is path H (5.1), "

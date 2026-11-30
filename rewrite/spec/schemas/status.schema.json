@@ -183,6 +183,9 @@
           "fix": {},
           "detail": {
             "description": "The full fault text of a subprocess fault (STACK-status-1): vsdd status --json prints it; the briefing does not, because the Next line says the cause in words."
+          },
+          "rule": {
+            "description": "The rule id of a rule_errors problem (HC-3), the one home of the repeated-error count the briefing names; absent on every other problem (WR-survey-story-C1-3)."
           }
         }
       }

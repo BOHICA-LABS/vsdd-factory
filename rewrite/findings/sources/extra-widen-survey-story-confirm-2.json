@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-survey-story-C2-1",
+    "origin": "widening survey-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_route.py::test_unbuilt_state_is_loud",
+    "problem": "Caused by fix round 2 (eba81e0e..cbc8edf3), and the round's account does not report it. The round rewrote the case's first assertion from done to {kind: workflow, command: ingest}. It added monkeypatch.setattr(vsdd.gates.baseline, 'read', lambda project, name: True) for a second assertion of done. widen-survey-story-fix-2.json does not name the file, and test_route.py appears in it only as part of another test's name. The case is survey-plan's edit. This unit's hunk line on test_route.py covers only the cases R2 to R4 serve (the plan's section 2 and the paths.txt comment). Two findings already recorded say the test does not change in this unit. WB-survey-story-1 (owner survey-plan) says 'The unit leaves the file unedited'. WR-survey-story-F1-2 (major, owner baseline) says 'The no-cycle steady state answers ingest instead of done ... The route and the test are not to change for it in this unit'. Measured: in a clone of the base 0c227315, tests/unit/test_route.py gives 1 failed (test_unbuilt_state_is_loud) and 9 passed. At the mark cbc8edf3 it passes. The measured line is green there only because the case now asserts the answer F1-2 calls the defect. F1-2 and WB-survey-story-1 now describe a red test that this tree no longer shows. When baseline or survey-plan lands its own fix of the case, the replay meets two edits of the same lines.",
+    "proposed_resolution": "The baseline package settles F1-2's question: for an import whose baseline measurements were never taken, is the steady state `ingest` or `done`? If it is `ingest` (records/baseline.md: the closure's baseline payload is the record), the case's new text is right. It moves into baseline's own hunk of test_route.py, and F1-2 and WB-survey-story-1 close on it. The orchestrating session then names survey-story's edit as a hunk, or drops it at replay. If it is `done`, gates/baseline.py::read or surveys/feature.py::_baseline_record answers with the closed standing closure and the approved standing spec decision. The case goes back to the base's text (assert done), and survey-story's edit is dropped. Test: test_unbuilt_state_is_loud as that decision gives it. Break: the other answer. survey-story's next fixer changes nothing here. The orchestrating session decides the hunk.",
+    "packages": ["baseline"],
+    "on_slice_path": false
+  }
+]

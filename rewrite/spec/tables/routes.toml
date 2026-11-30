@@ -108,6 +108,10 @@ condition = "A cycle is open that needs a plan (the route in its cycle.json is s
 next = "plan"
 
 [[row]]
+condition = "A cycle is open: every unit of the open wave that could run is held by its active settlement request (the spike request or amendment request a settled amend or open-spike owes; nothing else can run)"
+next = "human: the stories wait on their settlement requests, each named with its spike or amendment (args.spikes lists the spike names and amendment request ids)"
+
+[[row]]
 condition = "A cycle is open: every unit that could run waits on an open decision"
 next = "human: the list of decisions"
 

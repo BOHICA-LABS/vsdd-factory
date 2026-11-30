@@ -31,7 +31,10 @@ than one is refused `ambiguous` with the qualified ids ([[command:decide]]).
 ## What settling writes, and approved dependencies
 
 Settling writes the decision record and nothing else (for `spec-gap amend` and `blocked open-spike`, also
-the request file; until the survey holds the waiting unit, both refuse `not_built`): no file is promoted
+the request file, written after the record; the waiting unit is held while that request is active, and
+the request is marked `done` by the step that answers it: a spike request at the reconcile after its
+spike's verdict is recorded, an amendment request at the `plan` checkpoint once the cycle's own `spec`
+decision is approved — [[command:checkpoint]] D10): no file is promoted
 and git is not run — but for one `git rev-parse` on a `release` decision — so it always fits inside the
 hook's time limit. The next
 survey commits it. Dependencies approved by a `merge` decision are readable from the record:

@@ -37,7 +37,8 @@ from .model import (
     EVENT_RUNNER_SLOW,
 )
 
-__all__ = ["main", "run", "events_dir_of", "applies", "rule_config", "LOCKED_STRENGTH"]
+__all__ = ["main", "run", "events_dir_of", "applies", "rule_config", "LOCKED_STRENGTH",
+           "quarantine_fix"]
 
 #: The fixed fallback briefing of brief mode (HD3): a crash, the deadline or
 #: unreadable input never silences the session start.
@@ -302,6 +303,14 @@ _QUARANTINE_FIX = (
     "Code with VSDD_FACTORY_HOOKS_QUARANTINE={rule} set and report the fault. "
     "Restart Claude Code afterwards."
 )
+
+
+def quarantine_fix(rule: str) -> str:
+    """The ``rule_error`` block's Instead: line for ``rule`` — the one home
+    of the person's remedy for a crashing rule (hook-failure.md): the
+    session briefing and ``vsdd status`` print it for a rule whose
+    ``rule.error`` events repeat (HC-3, WR-survey-story-5)."""
+    return _QUARANTINE_FIX.format(rule=rule)
 
 
 def _as_list(outcome) -> list:

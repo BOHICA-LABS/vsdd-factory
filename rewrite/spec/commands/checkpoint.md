@@ -48,10 +48,13 @@ script computes itself are never stored. A last delivery `state` that is not `me
 `closure_update` then
 writes the position, the stage entries (only when new or at a new commit, so `at` dates the commit), the
 verdict, `flaky` and the decision pointer, and for a delivered story `state: closed` and `closed`, after
-which the story's evidence is dropped. `status` is `failed` with `--outcome failed`, `done` when every
+which the story's evidence is dropped. The story checkpoint's push is the frame's push step and every row
+placed after it: `commits.push` answers, `off`, `no_remote` and `team` are ok answers, a row after the
+push sees the answer, and a row that raises is the checkpoint's error, never silence. `status` is
+`failed` with `--outcome failed`, `done` when every
 story of the run is delivered, `blocked` when an undelivered story's closure names an open decision, else
-`partial`; `decisions` lists what this call opened; a configured [[config:notify]] channel is logged as
-`notify.failed`, never silent, until the channels are built.
+`partial`; `decisions` lists what this call opened; a configured [[config:notify]] channel sends one
+notification for each decision this call opened; a failure is a `notify.failed` event, never silence.
 
 ## Who may call it
 
@@ -90,11 +93,8 @@ the usage refusal's, as for the survey. Decisions of the build:
   a decision) opens `blocked.<unit>` and the result is `blocked`.
 - D10: the `plan` checkpoint sets an amendment request `done` once the cycle's own `spec` decision
   was approved after the request's `received`.
-- D12: when a decision opens, the configured [[config:notify]] channel runs. `command` runs
-  `/bin/sh -c <notify.command>` in a detached worker, bounded at 60 seconds, with
-  `VSDD_DECISION_ID`, `VSDD_DECISION_KIND`, `VSDD_DECISION_SUMMARY` and `VSDD_DECISION_PACKET` in
-  its environment, never in the command text; a failure, a timeout or an unbuilt channel is the
-  `notify.failed` event, never silence. `github-issue` is not built yet.
+- D12: when a decision opens, the configured channel sends one notification, as [[config:notify]]
+  states.
 - The push (D19's successor) is `commits.push`: `off`, `no_remote` and `team` are ok answers; a
   failed write or flush, or a push answer that is not ok, ends `ok` false at exit 1 — the lock is
   released all the same.

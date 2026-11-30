@@ -196,12 +196,13 @@ def tables() -> tuple[dict[str, Frame], list[Row]]:
 
 
 def rows_after(table: str, step: str) -> list:
-    """The rows registered after ``step`` of ``table``, in module order."""
-    return [row.fn for row in tables()[1] if row.table == table and row.after == step]
+    """The rows registered after ``step`` of ``table``, in module order, as
+    ``(name, fn)`` pairs — the name a fault of the row is reported with."""
+    return [(row.name, row.fn) for row in tables()[1] if row.table == table and row.after == step]
 
 
 def _run_rows(ctx: Ctx, table: str, step: str) -> None:
-    for fn in rows_after(table, step):
+    for _name, fn in rows_after(table, step):
         fn(ctx)
 
 

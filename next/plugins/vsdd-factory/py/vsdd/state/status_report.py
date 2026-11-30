@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,6 +74,8 @@ class Section:
 SECTIONS: tuple[Section, ...] = (
     # >>> sections
     Section("core", "vsdd.state.status_checks"),
+    Section("spec-stale", "vsdd.state.status_spec_stale"),
+    Section("rule-errors", "vsdd.state.status_rule_errors"),
     # <<< sections
 )
 
@@ -154,6 +157,18 @@ def _object(root: Path, *, events_dir, now) -> dict:
         _bare(obj, root, problems)
         return obj
 
+    # The one events directory of this report (WR-status-7, OBS-2,
+    # WR-survey-story-14): the argument the caller resolved from the
+    # invocation's environment, else the process's default — kept here so
+    # the events part and the section rows read the same directory.
+    if events_dir is None:
+        try:
+            from ..events import events_dir_of
+
+            events_dir = events_dir_of(os.environ, root)
+        except Exception:
+            events_dir = None
+    obj["_events_dir"] = str(events_dir) if events_dir is not None else None
     if obj["condition"] == "partial":
         # the mount problem has one home (_mount_problem); the object carries
         # it so the briefing and --json answer it without the command's checks
@@ -170,6 +185,10 @@ def _object(root: Path, *, events_dir, now) -> dict:
     _next_part(obj, root, problems)
     _collect_sections(obj, root, problems)
     _problems_sections(obj, root, problems)
+    # The resolved directory is the section rows' input, not a key of the
+    # report: status-report.md and the shipped schema name every key the
+    # object carries (WR-survey-story-C1-3).
+    obj.pop("_events_dir", None)
     return obj
 
 

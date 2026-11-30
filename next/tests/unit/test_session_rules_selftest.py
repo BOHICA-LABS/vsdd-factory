@@ -315,3 +315,37 @@ def test_clean(tmp_path, monkeypatch):
     result, code = cmd_hooks.selftest(plugin, _env())
     assert list(watch.iterdir()) == []  # the temporary case projects are gone
     assert code == 0, result
+
+
+def test_case_events_land_under_the_default_directory(tmp_path, monkeypatch):
+    """The case environment's ``VSDD_EVENTS_DIR`` is ``events_dir_default``
+    of the case project (widen-survey-plan-r3-C2-2, WR-survey-story-7 part
+    3): the launcher child the case drives reads its events directory from
+    the environment, so a case's events land under the project's one
+    default directory, whatever literal another line would type."""
+    from vsdd.cli import cmd_hooks
+    from vsdd.events import events_dir_default
+    from vsdd.hooks import registry
+
+    roots: list[Path] = []
+    real_default = cmd_hooks.events_dir_default
+
+    def recording(root):
+        roots.append(Path(root))
+        return real_default(root)
+
+    environments: list[str] = []
+    real_run = cmd_hooks.subprocess.run
+
+    def run(*args, **kwargs):
+        environments.append((kwargs.get("env") or {}).get("VSDD_EVENTS_DIR", ""))
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(cmd_hooks, "events_dir_default", recording)
+    monkeypatch.setattr(cmd_hooks.subprocess, "run", run)
+    launch, _plugin = helpers.launch_copy(tmp_path / "copy")
+    status, detail = cmd_hooks._run_case(launch, registry.SELFTEST[0], _env())
+    assert status in ("blocked", "not_blocked"), detail
+    assert roots, "the case environment never asked for the default directory"
+    assert environments, "the case never drove the launcher"
+    assert environments[0] == str(events_dir_default(roots[0]))

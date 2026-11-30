@@ -16,7 +16,15 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .store import DecisionRefused, StoreRefused, read_record, root_of, safe_segment, write_record
+from .store import (
+    DecisionRefused,
+    StoreError,
+    StoreRefused,
+    read_record,
+    root_of,
+    safe_segment,
+    write_record,
+)
 
 __all__ = ["settle_decision", "spec_locked", "artifact_locked", "guidance_locked"]
 
@@ -72,9 +80,9 @@ def _group(choices: list[Choice]) -> tuple[Choice, ...]:
 
 #: tables/decision-kinds.toml as data. The verb maps to the status of the list
 # it is in (topic decisions: approve -> approved, revise and hold -> revise,
-# drop, reject and descope -> rejected). ``amend`` and ``open-spike`` refuse
-# ``not_built`` until their request files come with the build that needs them
-# (decision D10).
+# drop, reject and descope -> rejected). ``amend`` and ``open-spike`` also
+# write their request, through the settlement sync after the record (D10,
+# P3OPS-14 part 1).
 KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
     "brief": {
         "approved": _group([_c("approve", status="approved")]),
@@ -127,7 +135,7 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
         "rejected": _group([_c("descope", status="rejected")]),
     },
     "spec-gap": {
-        "approved": _group([_c("amend", status="approved", built=False)]),
+        "approved": _group([_c("amend", status="approved")]),
         "revise": _group([_c("not-a-gap -- <reason>", status="revise", note=True)]),
         "rejected": _group([_c("descope", status="rejected")]),
     },
@@ -135,7 +143,7 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
         "approved": _group([
             _c("retry", status="approved"),
             _c("open-spike name=<name> (for spike_limit)", status="approved",
-               keys={"name": _REQUIRED}, reasons=("spike_limit",), built=False),
+               keys={"name": _REQUIRED}, reasons=("spike_limit",)),
             _c("skip (for an optional environment check)", status="approved",
                reasons=("environment",)),
         ]),
@@ -459,14 +467,17 @@ def settle_decision(
     settled_by: str | None = None,
     now: str | None = None,
 ) -> dict:
-    """Settle the decision: write the record and nothing else.
+    """Settle the decision: write the record, then the request the two
+    settlement choices owe (a fault of that write leaves the record
+    standing).
 
     Refuses in this order: ``unknown``, ``ambiguous``, ``not_open``,
     ``stale``, ``bad_choice`` (listing the kind's choices, and raised too
     when the record's reason does not allow the choice), ``bad_key``,
-    ``note_required``, ``not_built``. The read-modify-write holds
-    ``flush.lock`` (decision D1). ``settled_by`` defaults to ``session``
-    with a session id, else ``terminal``.
+    ``note_required``, ``not_built``, ``bad_name`` (an ``open-spike`` name
+    that is not a spike name). The read-modify-write holds ``flush.lock``
+    (decision D1). ``settled_by`` defaults to ``session`` with a session
+    id, else ``terminal``.
     """
     from .store import locked, now as now_stamp
 
@@ -533,6 +544,15 @@ def settle_decision(
             raise StoreRefused(
                 "not_built", f"{choice} is not built yet; the slice leaves it out (decision D10)"
             )
+        # The request the two settlement choices owe (P3OPS-14 part 1): the
+        # wants are judged before the record is written — an open-spike name
+        # that is not a spike name refuses ``bad_name`` and nothing is
+        # written — and the request itself is written after it, so a fault
+        # of the sync leaves the settlement standing and the next
+        # ``requests_reconcile`` writes the request (D3).
+        from . import requests as requests_store
+
+        requests_store.settlement_wants(record["kind"], choice, stored_values)
         record["status"] = picked.status
         record["choice"] = choice
         record["values"] = stored_values
@@ -541,6 +561,10 @@ def settle_decision(
         record["settled_by"] = settled_by or ("session" if session_id else "terminal")
         record["settled_by_session"] = session_id or ""
         write_record(path, record, cap=RECORD_CAP, schema="decision-record")
+        try:
+            requests_store.settlement_sync(project, cycle, record)
+        except StoreError:  # D3: the record stands; the request follows
+            pass
         return record
 
 

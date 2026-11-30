@@ -23,7 +23,7 @@ def _settle(ctx) -> None:
     _clear_revised(ctx)
     _apply_toolchain(ctx)
     _apply_selection(ctx)
-    _reopen_stale_spec(ctx)
+    reopen_stale_spec(ctx)
 
 
 def _clear_revised(ctx) -> None:
@@ -172,22 +172,55 @@ def _apply_selection(ctx) -> None:
         )
 
 
-def _reopen_stale_spec(ctx) -> None:
+def stale_approved_spec(root, cycle: str = "") -> tuple | None:
+    """The latest ``spec`` decision stored ``approved`` that reads ``stale``:
+    ``(qualified, record)``, else ``None`` — the one reading the reopening
+    below, the story survey's refusal (D1) and the status ``spec-stale`` row
+    share (WR-survey-story-10; decision_status's own store errors answer
+    ``None``, a corrupt record is the caller's to name). ``cycle`` narrows
+    the search to that cycle's own decisions; ``""`` reads every cycle's."""
+    from ..decisions import decision_read, decision_status as status_of
+    from ..store import StoreError
+
+    found = _latest_spec(root, cycle)
+    if found is None:
+        return None
+    qualified, record = found
+    if record.get("status") != "approved":
+        return None
+    try:
+        if status_of(root, qualified) != "stale":
+            return None
+    except StoreError:
+        return None
+    return qualified, decision_read(root, qualified)
+
+
+def _latest_spec(root, cycle: str) -> tuple | None:
+    """The newest ``spec`` decision, by ``opened``: the cycle's own when a
+    cycle is given, else the project's (:func:`decisions.latest_decision`)."""
+    from ..decisions import decisions_list, latest_decision
+
+    if not cycle:
+        return latest_decision(root, "spec")
+    pairs = decisions_list(root, kind="spec", cycle=cycle)
+    if not pairs:
+        return None
+    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    return pairs[-1]
+
+
+def reopen_stale_spec(ctx) -> None:
     """D9: a latest ``spec`` decision stored ``approved`` that reads
     ``stale`` is opened again, in its cycle, once — the record file committed
     and unchanged; else nothing is replaced: "flush first" (5.3)."""
     from ..cycles import committed_and_unchanged
-    from ..decisions import decision_status as status_of
     from ..digests import spec_digest
 
-    read = _readable_spec(ctx)
+    read = stale_approved_spec(ctx.root, ctx.cycle)
     if read is None:
         return
-    qualified, record = read
-    if record.get("status") != "approved":
-        return
-    if status_of(ctx.root, qualified) != "stale":
-        return
+    qualified, _record = read
     cycle = qualified.split("@", 1)[1]
     rel = f"cycles/{cycle}/decisions/spec.json"
     if not committed_and_unchanged(ctx.root, rel):
@@ -210,17 +243,6 @@ def _reopen_stale_spec(ctx) -> None:
 
     decision_open(ctx.root, cycle=cycle, kind="spec", packet=packet, digest=digest,
                   files=files)
-
-
-def _readable_spec(ctx):
-    from ..decisions import decision_read, decisions_list
-
-    pairs = decisions_list(ctx.root, kind="spec", cycle=ctx.cycle or None)
-    if not pairs:
-        return None
-    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
-    qualified, _record = pairs[-1]
-    return qualified, decision_read(ctx.root, qualified)
 
 
 def _changed_since(root, cycle: str) -> list[str]:
@@ -285,7 +307,58 @@ def _state_rel(name: str) -> str:
 
 def _checkpoint_reopen(ctx) -> None:
     """D9 by the checkpoint, before the close rule is judged."""
-    _reopen_stale_spec(ctx)
+    reopen_stale_spec(ctx)
+
+
+def hold(root, cycle: str, story: str) -> dict | None:
+    """The story's hold (P3OPS-14 part 2, plan widen/wave-2/survey-story.md
+    3.1; D2): the first ``active`` request of the cycle whose decision is
+    this story's ``blocked.<story>`` or ``spec-gap.<story>``, as
+    ``{request, decision, spike}``; ``None`` when none. The hold reads
+    requests, not decisions: the story is held until
+    :func:`requests_reconcile` marks the request ``done``, so the cycle's
+    requests are brought level first — a settled decision whose request was
+    never written has it written here, and a spike closed after the request
+    was received releases the story (CY D10).
+
+    Raises ``StoreError`` (WR-survey-story-3): ``StoreCorrupt`` for a
+    request file that does not parse or validate, ``StoreBusy`` when
+    ``flush.lock`` is held by another process for the reconcile, and
+    ``StoreRefused`` from a reconcile it cannot complete. The route reads
+    the write-free :func:`held_by` instead; this function is the survey's.
+    """
+    from ..requests import requests_reconcile
+
+    if not cycle:
+        return None
+    requests_reconcile(root, cycle)
+    return held_by(root, cycle, story)
+
+
+def held_by(root, cycle: str, story: str) -> dict | None:
+    """The read-only hold (WR-survey-story-2): the request :func:`hold`
+    would answer, judged without taking ``flush.lock`` and without writing
+    one file — the route's and the status's reading. D10's release is
+    judged through the same predicate the reconcile marks it by
+    (:func:`requests.spike_release_due`), so a spike closed after the
+    request's ``received`` releases the story here as the next survey's
+    reconcile would write it. Raises only ``StoreCorrupt``."""
+    from ..requests import requests_list, spike_release_due
+
+    if not cycle:
+        return None
+    wanted = (f"blocked.{story}", f"spec-gap.{story}")
+    for item in requests_list(root, cycle=cycle, status="active"):
+        if str(item.get("decision", "")) not in wanted:
+            continue
+        if item["kind"] == "spike" and spike_release_due(root, item):
+            continue
+        return {
+            "request": str(item.get("id", "")),
+            "decision": str(item.get("decision", "")),
+            "spike": str(item.get("spike", "")),
+        }
+    return None
 
 
 ROWS = [

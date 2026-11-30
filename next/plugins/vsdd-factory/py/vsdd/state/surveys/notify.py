@@ -122,14 +122,12 @@ def _failed(root, session: str, opened: dict, detail: str) -> None:
     directory cannot be resolved, the default location stands in — the
     log line itself must not go missing (WR-survey-plan-19)."""
     try:
-        from pathlib import Path
-
-        from ...events import EventLog, events_dir_for
+        from ...events import EventLog, events_dir_default, events_dir_for
 
         try:
             where = events_dir_for(root)
         except Exception:
-            where = Path(root) / ".factory" / "local" / "events"
+            where = events_dir_default(root)
         EventLog(where, session or "unknown").log(
             "notify.failed",
             severity="warn",

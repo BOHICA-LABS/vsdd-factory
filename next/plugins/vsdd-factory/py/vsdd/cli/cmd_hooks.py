@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 from .dispatch import Command, Refuse, Reply
+from ..events import events_dir_default
 
 _SUMMARY = "run every gate's blocking case through the launcher and confirm it blocks"
 
@@ -201,7 +202,7 @@ def _run_case(launch: Path, case, environ: dict) -> tuple[str, str]:
             return "launch_failed", f"cannot prepare the case project: {error}"
         env = dict(environ)
         env["CLAUDE_PROJECT_DIR"] = str(root)
-        env["VSDD_EVENTS_DIR"] = str(root / ".factory" / "local" / "events")
+        env["VSDD_EVENTS_DIR"] = str(events_dir_default(root))
         env["CLAUDE_PLUGIN_ROOT"] = str(launch.resolve().parents[1])
         try:
             run = subprocess.run(

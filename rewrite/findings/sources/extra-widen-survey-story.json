@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-survey-story-1",
+    "origin": "widening survey-story, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_route.py::test_unbuilt_state_is_loud (the unit's base commit 0c227315)",
+    "problem": "The test fails on the unit's base, deterministically and alone (a full run of the unit's measured line and a solo run agree): the imported-project fixture writes the standing import closure closed and approves the standing spec decision, but creates no baseline record, so gates.baseline.read answers None, surveys.feature.baseline_of answers \"\" and route row 7 answers ingest where the test expects done. The fixture simulates the importer's after-state (P6) without the baseline that P5 writes, so the test's expectation predates the baseline package's landing; the failing case is in the file survey-plan owns (paths.txt: 'test_unbuilt_state_is_loud' is survey-plan's edit), and the unit's own route tests are unaffected.",
+    "proposed_resolution": "survey-plan (or the owner of the fixture the test shares) stands the baseline record in: BL.create of an import baseline before the walk, as the importer's cross test does. The unit leaves the file unedited: its hunk line covers only the cases R2 to R4 serve.",
+    "packages": [
+      "survey-plan"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-survey-story-2",
+    "origin": "widening survey-story, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (the two hunks), next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (the push call); the plan's section 6 records it as SS-1 (S3, survey-build)",
+    "problem": "SS-1, planned at the writing of this unit's plan and recorded here so the ledger holds it: the two hunks in state/survey.py (the hold in _decision_refusal, the stale reopening at the unmet-precondition return) and the story checkpoint's call of surveys.push_rows stand in the built functions until the story survey and checkpoint join survey-plan's row tables, at which point they move into frame rows (SP-F4) and the hunks go.",
+    "proposed_resolution": "survey-build (wave 3) takes the two hunks and the push call into its row tables with SP-F4; until then the hunks stand, held by the story-path tests of this unit.",
+    "packages": [
+      "survey-build"
+    ],
+    "on_slice_path": false
+  }
+]

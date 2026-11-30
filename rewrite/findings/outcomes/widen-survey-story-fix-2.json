@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-survey-story-1",
+    "outcome": "fixed",
+    "what_was_done": "Dropped the brief early return in surveys/plan.py::checkpoint_closure: D10 now runs for every cycle whose plan checkpoint runs, whatever the cycle's opening request and kind (the docstring says so, and names the loop it breaks). The two tests stopped setting the request done by hand and run the plan checkpoint's own D10 over the story-ready product cycle through the real commands instead: test_amend (test_survey_story_settle.py) opens and approves the cycle's own spec decision an hour after the request's received (the frame's stamps carry one second; a same-second approval is not after it), releases the story run's live lock - in the real flow the story's own checkpoint ended it - and runs `vsdd survey plan` and `vsdd checkpoint plan`, then asserts CR-001 done, hold(...) is None and the story survey back at exit 0; test_amendment_rows_over_a_stamped_plan_closure (test_survey_story_routes.py) runs the same real plan survey and checkpoint before asserting next_step == wave and CR-001 done. The plan closure keeps its stamped closed state through the checkpoint, so row 14's clause is judged on the approval. Break verified: with the early return restored both tests fail - the request stays active and the third answer is not wave.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py; next/tests/unit/test_survey_story_settle.py::test_amend; next/tests/unit/test_survey_story_routes.py::test_amendment_rows_over_a_stamped_plan_closure (and the _plan_checkpoint helper)"
+  },
+  {
+    "id": "WR-survey-story-2",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the story paragraph of the spec page: the command first brings the cycle's requests level under flush.lock, named as the one write before the flush, with the busy lock's refusal ('the story's requests cannot be read: ...', at exit 1) stated; then the held story is refused with the remedy and nothing ELSE is written; and the route's next step and `vsdd status` read the hold with no lock and no write. The decisions check follows, still 'nothing is written and no lock is taken', and the mission sentences are unchanged. The old 'and nothing is written; the requests are brought level first' order - which hid a write inside a no-write sentence - is gone.",
+    "where": "rewrite/spec/commands/survey.md (the story paragraph)"
+  },
+  {
+    "id": "WR-survey-story-3",
+    "outcome": "fixed",
+    "what_was_done": "Added the requested test. A child process holds .factory/local/flush.lock (the same spawn test_route_reads_the_hold_without_writing uses), then hold() must raise StoreBusy, and `vsdd survey story --subject S-9.01` must exit 1 with 'the story's requests cannot be read: ...' naming flush.lock - and write nothing: no request file appears and no run record appears (snapshot before and after). Break verified: a hold that catches the fault and falls through to the read-only answer fails the test at pytest.raises(StoreBusy).",
+    "where": "next/tests/unit/test_survey_story_settle.py::test_hold_busy_lock_is_exit_one"
+  },
+  {
+    "id": "WR-survey-story-14",
+    "outcome": "fixed",
+    "what_was_done": "test_status_rows gained the requested segment: three rule.error events of a second rule ('other-rule') under a second events directory Y, VSDD_EVENTS_DIR set to Y, then status(root, events_dir=X) computed, and the rule_errors problems name only X's rule (write-scopes). Break verified: with the row ignoring the report's directory (directory = None before the fallback) the environment's Y is read and the assertion fails.",
+    "where": "next/tests/unit/test_survey_story_close.py::test_status_rows (the WR-survey-story-14 segment)"
+  },
+  {
+    "id": "WR-survey-story-16",
+    "outcome": "fixed",
+    "what_was_done": "Changed of approach, as proposed: one rule over the composed text, not one guard per field. problems() counts only rule.error events whose ts matches the event stamp grammar - events.TS_READ_RE, the read grammar of the log made public in events.py (that file is already this unit's hunk) as the one home - so the day of the oldest counted event is a date, and the control-character collapse runs over the composed problem text and the fix line once (_one_line), after composition. Added the differential test: beside three clean events of a counted rule, one further event whose ts is no stamp at all and one whose detail carries a newline injection leave the briefing's line count unmoved, keep the count at 4 ('failed 4 times since 2026-12-01') and ride collapsed inside the one problem line. Break verified: with the stamp filter disabled, the raw ts reaches the composed text and the line count grows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; next/plugins/vsdd-factory/py/vsdd/events.py (public TS_READ_RE); next/tests/unit/test_survey_story_close.py::test_event_fields_carry_no_briefing_line"
+  },
+  {
+    "id": "widen-survey-plan-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Added the missing assertion as its own test: monkeypatch.delenv('VSDD_EVENTS_DIR'), then events_dir_for(root) == events_dir_default(root). It lives in this unit's own test file, so test_events.py needed no hunk line. Break verified: with events_dir_of's last line returning a typed literal that diverges from events_dir_default, the equality fails.",
+    "where": "next/tests/unit/test_survey_story_close.py::test_events_dir_for_matches_the_default_without_the_variable"
+  },
+  {
+    "id": "WR-survey-story-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Dropped closure_update from line 16's module-level import; the two functions that use it keep their local imports. `uv run --no-sync ruff check --no-cache tests/unit/test_survey_story_routes.py` prints no finding; with the import restored it prints the F401 and the two F811 again (verified).",
+    "where": "next/tests/unit/test_survey_story_routes.py (line 16)"
+  },
+  {
+    "id": "WR-survey-story-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The five files the fix round changed outside the unit's paths.txt lines, named for the hunk lines the orchestrating session adds, each with the finding that needed it: next/plugins/vsdd-factory/py/vsdd/hooks/main.py (quarantine_fix, hook-core's; the rule-errors fix's one home, WR-survey-story-5), next/plugins/vsdd-factory/py/vsdd/state/requests.py (amendments_active, spike_release_due; cycles', WR-survey-story-10 and WR-survey-story-C1-4), next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py (own_spec_settled and the cycle-scoped checkpoint_closure; survey-plan's, WR-survey-story-1), next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (rows_after's (name, fn) pairs; survey-plan's) and next/tests/unit/test_session_rules_selftest.py (session-rules'; the case environment's VSDD_EVENTS_DIR from events_dir_default, widen-survey-plan-r3-C2-2). This round adds one more outside the lines for the same treatment: the two status.schema.json copies (shipped next/plugins/vsdd-factory/schemas/status.schema.json and design rewrite/spec/schemas/status.schema.json, status's files) name the problems' rule field, WR-survey-story-C1-3. Two changed interfaces, told again: rows_after returns (name, fn) pairs, and checkpoint_closure is cycle-scoped and runs for every cycle's plan checkpoint (the brief early return is gone, WR-survey-story-1). events.py already carries this unit's hunk line and gained the public TS_READ_RE (WR-survey-story-16); state/requests.py and state/surveys/plan.py are the two files above.",
+    "where": "the hunk list in this outcome; no paths.txt edit (this worktree's paths.txt is the base's)"
+  },
+  {
+    "id": "WR-survey-story-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "status_report._object pops _events_dir from the object after the section rows ran and before fit and return, so the report and `vsdd status --json` carry only named keys; the section row reads the resolved directory while the loops run, and the brief/render path is unchanged. 'rule' is named in rewrite/spec/topics/status-report.md - the problems row of the object table ('a problem may carry detail and rule') and the rule_errors row ('The problem carries rule, the rule id, beside code, text and fix') - and in the problem item of both status.schema.json copies (shipped and design; status's files, named as hunks in the C1-2 outcome). Test: test_status_rows asserts _events_dir absent from the computed object and from the status --json output. Break verified: keeping the key fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/schemas/status.schema.json; rewrite/spec/schemas/status.schema.json; rewrite/spec/topics/status-report.md; next/tests/unit/test_survey_story_close.py::test_status_rows"
+  },
+  {
+    "id": "WR-survey-story-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Corrected the docstring of amendments_active to name its two readers, the route's _amendment_phase (rows 10 and 14) and the plan checkpoint's D10, and to say what remains: the feature frame's and the unmet-precondition check's own typed requests_list calls (surveys/feature.py lines 53 and 318, preconditions.py line 103, not cycle-scoped) move onto this query, cycle-scoped, when survey-build builds the frame's tables - the move and its test ('another cycle's active amendment does not make this cycle's feature run an amendment') belong to survey-build by the finding's own words, so this round changed the docstring only, in state/requests.py (a hunk to name, see C1-2). No interface changed: the function's signature and answer are the base's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (::amendments_active docstring)"
+  }
+]

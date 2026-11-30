@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-survey-story-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 is confirmed: the amendments_active docstring now names its two readers, the route's _amendment_phase and the plan checkpoint's D10. Part 2 has no owner. The finding's own fix moves the three typed queries onto amendments_active, cycle-scoped, in survey-build, with a test there. The fixer recorded that only in the docstring. The outcome says fixed, and widen-survey-story-fix-2's sources file is []. surveys/feature.py lines 53 and 318 and state/preconditions.py line 103 still call requests_list(kind='amendment', status='active') across every cycle. Resolution, as left-for-builder for survey-build: in those three calls, replace the all-cycles query with requests.amendments_active(root, <the frame's cycle>). Test in survey-build: with two cycles open, an active amendment request of the other cycle does not make this cycle's feature run an amendment and does not meet its precondition. Break: restore the all-cycles requests_list.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (amendments_active); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+  }
+]

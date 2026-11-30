@@ -22,8 +22,8 @@ call." The grammar and the nine kinds are the decisions design's ([[topic:decisi
 are no positional values and no quoted strings."
 
 Settling: "`settle_decision` writes the decision record and nothing else (with one small exception: for
-`spec-gap amend` and `blocked open-spike`, also the request file; until the survey holds the waiting unit,
-both refuse `not_built`): it does not promote any file, it does not run git — but for one `git rev-parse`
+`spec-gap amend` and `blocked open-spike`, also the request file, written after the record; the survey
+holds the waiting unit while that request is active): it does not promote any file, it does not run git — but for one `git rev-parse`
 on a `release` decision — and it returns in a few milliseconds, which is what lets the hook that captures a typed decision stay
 inside its four-second deadline on a specification of any size. The next survey commits the record."
 Choices map to statuses ("`approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`,

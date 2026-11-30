@@ -2,13 +2,16 @@
 survey-2.md 3.1, decisions D2, D3, D6, D7, D11, D13).
 
 Built for the ``story`` workflow with ``--subject``. The order the plans
-fix: usage checks; the caller marker; every precondition, with nothing
-written when one is unmet; **the decision check** (D6: an open decision
-waits, a rejected one was descoped); the opening flush; ``run_begin``, which
-settles the lock and writes the run record; the story's admission; **the
-re-measure** through the gate registry, which may answer pending; the unit.
-The body prints nothing and returns ``(object, code)`` — 0 or 1; a usage
-error is the dispatcher's ``Refuse``, exit 2.
+fix: usage checks; the caller marker; the preconditions, with nothing
+written when one is unmet — unless the unmet row is the approved
+specification that reads stale, which D1's reopening opens again; **the
+decision check** (D6: an open decision waits, a rejected one was
+descoped; a story an active settlement request holds waits on it, and the
+check brings the cycle's requests level); the opening flush;
+``run_begin``, which settles the lock and writes the run record; the
+story's admission; **the re-measure** through the gate registry, which may
+answer pending; the unit. The body prints nothing and returns ``(object,
+code)`` — 0 or 1; a usage error is the dispatcher's ``Refuse``, exit 2.
 """
 
 from __future__ import annotations
@@ -117,13 +120,21 @@ def run_survey(inv, args) -> tuple[dict, int]:
         return output, 1
     unmet = [row for row in rows if not row["met"]]
     if unmet:
+        # D1 (P3OPS-10 part 2): the one unmet row an edited specification
+        # gives — the approved specification that reads stale — opens the
+        # spec decision again, once, and the refusal names it.
+        stale_refusal = _spec_stale_refusal(root, cycle_id, unmet)
+        if stale_refusal:
+            output["error"] = stale_refusal
+            return output, 1
         output["error"] = "; ".join(
             f"{row['name']}: {row['detail']}" for row in unmet if row["detail"]
         ) or "; ".join(f"{row['name']}: unmet" for row in unmet)
         return output, 1
 
     # --- the decision check (D6): an open decision waits, a rejected one ---
-    # --- was descoped; both before anything is written and without a lock ---
+    # --- was descoped; the hold the settlement owes is judged here, and  ---
+    # --- bringing the requests level is the one write it may make        ---
     refusal = _decision_refusal(root, cycle_id, subject)
     if refusal:
         output["error"] = refusal
@@ -225,9 +236,21 @@ def run_survey(inv, args) -> tuple[dict, int]:
 
 
 def _decision_refusal(root, cycle_id: str, subject: str) -> str:
-    """Why the story must not run yet (D6): ``""`` when it may. An open
-    decision waits on the person; a rejected one was descoped, and closing it
-    belongs with the wave."""
+    """Why the story must not run yet (D6): ``""`` when it may. A story held
+    by its settlement's active request waits on it (P3OPS-14 part 2: the
+    spike request, the amendment request); an open decision waits on the
+    person; a rejected one was descoped, and closing it belongs with the
+    wave."""
+    from .store import StoreError
+    from .surveys.settle import hold
+
+    try:
+        held = hold(root, cycle_id, subject)
+        if held:
+            return _held_refusal(root, subject, held)
+    except StoreError as exc:  # 5.1: exit 1 naming the file, never a raise
+        return f"the story's requests cannot be read: {exc}"
+
     from .story_unit import unit_decisions
 
     blocking = unit_decisions(root, cycle_id, subject)["blocking"]
@@ -244,6 +267,81 @@ def _decision_refusal(root, cycle_id: str, subject: str) -> str:
     if blocking["status"] == "rejected":
         return f"story {subject} was descoped by decision {ident}; not built yet"
     return ""
+
+
+def _held_refusal(root, subject: str, held: dict) -> str:
+    """The held story's refusal (plan widen/wave-2/survey-story.md 3.1): a
+    spike request answers M3, the remedy with the spike's mission — the
+    request body's first line after the ``Decision`` header that carries
+    text (WR-survey-story-6), printed, cut to 120 characters, never run
+    (5.4); an amendment request names the change request and the amendment
+    survey."""
+    from .requests import request_read
+
+    if held["spike"]:
+        mission = ""
+        record = request_read(root, held["request"])
+        if record is not None:
+            mission = _spike_mission(str(record.get("body", "")))
+        return (
+            f"story {subject} waits on spike {held['spike']}: "
+            f"/vsdd-factory:spike open {held['spike']} -- {mission}"
+        )
+    return (
+        f"story {subject} waits on amendment {held['request']}: "
+        f"/vsdd-factory:feature --amend"
+    )
+
+
+def _spike_mission(body: str) -> str:
+    """The mission M3 hands the spike (WR-survey-story-6): the request
+    body's first line after the ``Decision <id>@<cycle>, settled ...``
+    header that carries text — the settlement note when there is one, else
+    the packet's first line that is not a heading — cut to 120
+    characters, on one line, never run (5.4)."""
+    for line in body.split("\n")[1:]:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        return line[:120]
+    return ""
+
+
+def _spec_stale_refusal(root, cycle_id: str, unmet: list[dict]) -> str:
+    """D1 (P3OPS-10 part 2; SV D9): the approved specification is opened
+    again by ``survey story`` too. When the one unmet row is the approved
+    specification that reads stale, the reopening ``survey-plan`` built
+    runs — it opens the decision once, with the files changed since the
+    approval, and nothing is replaced when the record is not committed and
+    unchanged (5.3) — and the refusal names the decision. A store or git
+    fault inside the reopening is the survey's exit 1 naming the fault,
+    never the dispatcher's usage refusal (WR-survey-story-12)."""
+    import subprocess
+
+    if len(unmet) != 1 or str(unmet[0].get("name", "")) != "spec_approved":
+        return ""
+    from .store import StoreError
+    from .surveys import Ctx, Stop
+    from .surveys.settle import reopen_stale_spec, stale_approved_spec
+
+    try:
+        found = stale_approved_spec(root, cycle_id)
+        if found is None:
+            return ""
+        qualified, _record = found
+        ctx = Ctx(root=root, frame=None, cycle=cycle_id, subject="", run_id="")
+        # The same function the frames' settle step runs (D9), called from
+        # the story survey here; the plan's section 4 names it.
+        reopen_stale_spec(ctx)
+    except Stop as stop:  # 5.3: the record is not committed: flush first
+        return stop.error
+    except (StoreError, subprocess.SubprocessError) as exc:
+        return f"the stale specification could not be opened again: {exc}"
+    ident = qualified.split("@", 1)[0]
+    return (
+        f"the approved specification reads stale: decision {ident} is open again "
+        "with the files changed since the approval; settle it"
+    )
 
 
 def _success(inv, root, output: dict, run: dict, cycle_id: str, subject: str) -> dict:

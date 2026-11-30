@@ -34,6 +34,7 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
     from ..cli.dispatch import Refuse
     from .runs import run_read
     from .store import StoreRefused
+    from .surveys.push_rows import push_rows
 
     root = root_of(inv.root)
     workflow = str(getattr(args, "workflow", ""))
@@ -123,7 +124,11 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
                 errors.append(flushed.get("error") or f"the flush is {flushed.get('state', 'failed')}")
         except Exception as exc:
             errors.append(f"the flush failed: {exc}")
-        push_gap = _push_gap(root)
+        # The story checkpoint's push (P3OPS-14, D4): the checkpoint table's
+        # push step and the rows placed after it — ``commits.push`` answers
+        # (``off``, ``no_remote`` and ``team`` are ok), and the ``push_record``
+        # row stores the answer in the run record.
+        push_gap = push_rows(root, run_id)
     finally:
         finally_error = _release_path(root, run_id)
         if finally_error:
@@ -344,27 +349,6 @@ def _had_steps(root, run_id: str) -> bool:
         return run_has_steps(root, run_id)
     except Exception:
         return False
-
-
-def _push_gap(root) -> str:
-    """D19: with ``state.push`` true and no push function shipped, the run
-    ends all the same and the gap is named once the lock is released."""
-    from ..config import ConfigError, load
-    from .store import git as run_git
-
-    try:
-        config = load(root / ".factory" / "factory.toml")
-        if not config.data["state"]["push"]:
-            return ""
-    except (ConfigError, KeyError, OSError):
-        return ""
-    try:
-        remotes = run_git(root / ".factory", "remote").strip()
-    except Exception:
-        return ""
-    if not remotes:
-        return ""
-    return "the state push is not built yet; the state branch has a remote, so run the push by hand or unset state.push"
 
 
 def _release_path(root, run_id: str) -> str:

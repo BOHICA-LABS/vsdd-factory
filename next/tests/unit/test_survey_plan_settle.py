@@ -51,13 +51,13 @@ def test_t16_stale_spec_reopened_once_with_the_files(tmp_path):
     import pytest
 
     from vsdd.state.surveys import Frame
-    from vsdd.state.surveys.settle import _reopen_stale_spec
+    from vsdd.state.surveys.settle import reopen_stale_spec
 
     frame = Frame(workflow="spec", lock=True, options=(), preconditions=(),
                   gates=(), decision="spec", module=None)
     ctx = SimpleNamespace(root=root, frame=frame, cycle=CYCLE, subject="", errors=[])
     with pytest.raises(Exception, match="flush first"):
-        _reopen_stale_spec(ctx)
+        reopen_stale_spec(ctx)
     _qualified, record = _latest_spec(root)
     assert record["status"] == "approved"  # untouched
 

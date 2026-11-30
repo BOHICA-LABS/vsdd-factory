@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-survey-story-F1-1",
+    "origin": "widening survey-story, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (checkpoint_push's docstring)",
+    "problem": "The docstring says commits.push 'stands in for the story checkpoint's _push_gap'; the fix round removed _push_gap as dead code (WR-survey-story-11), so the stand-in wording names a function that no longer exists.",
+    "proposed_resolution": "Reword the docstring's first sentence to name the step itself ('The story checkpoint's push step: commits.push answers, off, no_remote and team are ok answers.').",
+    "packages": ["survey-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-story-F1-2",
+    "origin": "widening survey-story, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read) against next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_standing_baseline) and next/tests/unit/test_route.py::test_unbuilt_state_is_loud",
+    "problem": "The no-cycle steady state answers ingest instead of done. _standing_baseline requires gates.baseline.read(root, name) to return a record for the closed standing import closure whose standing spec decision is approved; read answers none (the baseline record is keyed by the commit, and the take job that would record it is WB-baseline-SP-1, not built), so _baseline_of answers '' and the route's row 7 fires. Verified on this worktree with every tracked file at the base commit 0c227315 and the unit's new modules moved aside: the test fails there too, so the break did not come from this unit's fix round; it fails the unit's measured pytest line.",
+    "proposed_resolution": "Owner: the baseline package. Either gates.baseline.read answers the closed standing closure with the approved standing spec decision as the record of record (the stand-in _baseline_record's docstring declares exactly that), or test_unbuilt_state_is_loud's fixture takes the baseline record through the take job once it exists. The route and the test are not to change for it in this unit.",
+    "packages": ["baseline"],
+    "on_slice_path": false
+  }
+]

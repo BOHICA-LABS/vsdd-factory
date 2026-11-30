@@ -47,8 +47,17 @@ def test_row_live_lock(tmp_path):
 def test_row_spec(tmp_path):
     root = make_story_project(tmp_path)
     # The approval story_ready ran is dropped: an open spec decision replaces
-    # the approved one, which sends the project to spec.
+    # the approved one. R3 (CL-R2): the spec row fires on the cycle's own
+    # decision when it is absent or asked for revision — an open one waits
+    # on the person, and the walk ends at the guard's answer.
     decision_open(root, cycle="c-1", kind="spec", packet="# Revised specification")
+    next_move = next_step(root)
+    assert next_move["kind"] == "human"
+    assert next_move["args"]["reason"].startswith("this project state needs a route row")
+    # The revision: the row fires again (CL-R2's `revise` leg).
+    from vsdd.state.decisions import settle_decision
+
+    settle_decision(root, "spec@c-1", "revise", [("stage", "review")], "redo", "sess")
     next_move = next_step(root)
     assert next_move == {"kind": "workflow", "command": "spec", "args": {}}
 
