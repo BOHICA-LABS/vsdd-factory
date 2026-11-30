@@ -632,6 +632,10 @@ skills-authoring  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
 skills-authoring  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_retire*.py
 skills-authoring  hunk next/plugins/vsdd-factory/templates/brief.md
 skills-authoring  hunk rewrite/spec/commands/review-prepare.md
+# Sanctioned at the report of its third round (2026-11-30): the one sentence of each command's page that says a
+# relative path under .factory is read against the project root when the start directory holds no such file.
+skills-authoring  hunk rewrite/spec/commands/validate.md
+skills-authoring  hunk rewrite/spec/commands/retire.md
 
 # After agents-analysis, observe, export, lint.
 skills-tools  own  next/plugins/vsdd-factory/skills/research/SKILL.md

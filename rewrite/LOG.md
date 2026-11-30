@@ -4087,3 +4087,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   entry, the close's note and the round's reason are corrected; the round stands. What other units ask of
   `survey-build` is gathered for its next round (`launch/owed-survey-build.json`: four entries, one of them new,
   `ORCH-40`; two of the asks are met as built).
+
+- **The third round of `skills-authoring` reported at 02:11** (two passes; 18 entries given): each method the
+  author and review skills dispatch says what an on-demand task gives, finds or lacks; `validate` and `retire` read
+  a printed path from below the project root; the brief template holds its headings. Two majors and two minors are
+  left, in the round's own lint check and in three review sentences it wrote. Two spec sentences outside the unit's
+  lines were read and sanctioned as hunks. Slip clean; sealed; **replayed onto the top at 02:12** (`7b97864b`).
+  **The typed run of `author` started at 02:13**, one real headless session from a throwaway worktree at that
+  commit (`U/.orch/typed_skill.py`); `review` follows, then a short fourth round.
