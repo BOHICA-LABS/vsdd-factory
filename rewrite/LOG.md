@@ -4180,3 +4180,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`ORCH-44` written** (03:22): in nine of the last twelve real story runs a step's first result was refused
   for a limit its own schema states (the summary's cap, `data` absent) and given again; the brief names neither.
   For a short round on the prelude, measured over runs before and after.
+
+- **The fifth round of `agents-reviewers` reported at 05:15** (two passes; between 03:23 and 05:15 no workflow
+  reported: long steps under a load average of 300): the device names are decided for one exactly spelled word
+  where the word is read, confirmed for `/dev/null` and `/dev/tty`; one major is open, the fourth time in the
+  class: a stream name stands for a descriptor that a redirect of the same command can point at a file. Measured
+  on this machine at 05:17: on macOS only an input redirect's file is read that way; the confirmer measured the
+  output case in a Linux container. Slip and scope clean; sealed in the unit's worktree and not replayed.
+  **Ruled, a change of shape**: when a command holds a stream name, every path a redirect of the command opens is
+  a read target; no descriptor is followed. **`widen-agents-reviewers-r6` launched at 05:19** (`w1lvbgnxp`).
+  `ORCH-45` written for `fix-spike-walls` from two observations of the round.
