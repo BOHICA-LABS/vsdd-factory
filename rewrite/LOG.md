@@ -4371,3 +4371,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   ', else none' on a required input). Sealed and folded (`0d06fa07` on the old top). The owner record is
   written (8 outcomes, 5 triage). Item 32 added to 'Waiting on the user' (the unit's question Q2, not blocking).
   A typed run of `author architecture` started at 10:27. Eight workflows in flight.
+
+- **A typed run of `author architecture` in a fresh project holds** (10:27 to 10:34, one real headless session,
+  $2.53; `results/widen-skills-authoring-r5-typed-architecture.json`): the architect read the rendered sentence,
+  wrote and validated seven artifacts, and the session ended with what the skill relays. `skills-authoring` is
+  closed in its worktree.

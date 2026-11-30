@@ -1,0 +1,100 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-arch-20261130-162724-50d0",
+ "launched_with": "typed_skill.py arch \"/vsdd-factory:author architecture Describe the tally tool as two modules: a command line front and a counting core that reads a text file.\" --fresh --budget 3 --timeout 20, from a throwaway worktree at the unit's sealed commit after its fifth round (a fresh sample project with no cycle)",
+ "run": {
+  "probe": "typed-arch",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 20.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "7effb3c0-b7f7-4a47-8e10-1cd17ce32942",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 416.6,
+    "cost_usd": 2.5293,
+    "agent_starts": 1,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 2.5293,
+  "warnings": [],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-arch",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "7effb3c0-b7f7-4a47-8e10-1cd17ce32942",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 2,
+    "cost_usd": 2.5293,
+    "seconds": 416.6,
+    "cause": "no_workflow",
+    "agent_starts": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: 2 permission denial(s)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 0,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-arch-20261130-162724-50d0-project (1 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 2.5293,
+   "agent_starts": 1
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-arch-20261130-162724-50d0/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}
