@@ -4200,3 +4200,16 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from `wf-ingest`'s worktree passed** (05:22 to 05:26, 13 of 13 checks, one attempt, $0.56;
   `results/widen-wf-ingest-r3-story.json`). `wf-ingest` is closed on the stack.
+
+- **The fourth round of `importer` reported at 05:38** (two passes): two of its three entries confirmed (a spec
+  clause; a guard removed), and the mount is judged by its registration at five sites. Two majors left. The
+  mount refusal's class is open a fourth time, off the path: the pass added commands for two more shapes and the
+  confirmer measured eight further shapes where a printed command fails or harms (one leaves a detached
+  worktree's commit on no ref; one lets a commit in the moved-aside directory move the state branch). New, on the
+  path of ordinary use (`widen-importer-r4-C2-1`): in a fresh clone that holds the old state branch only as a
+  remote's, `vsdd init` names the import and the import says there is no old state. Slip and scope clean; sealed
+  and folded (`2ad4b51d` on the old top). **Ruled, a change of shape**: a command is printed only for a row of one
+  closed table of facts read from git's own list; every other combination gets one general refusal with no
+  command; a generated test runs every printed command over the product of the facts. The plan's 1.4 and 3.5
+  amended. **`widen-importer-r5` launched at 05:48** (`wxfu784ps`). `skills-control` waits for the remote-only
+  entry, which its `setup` skill walks into.

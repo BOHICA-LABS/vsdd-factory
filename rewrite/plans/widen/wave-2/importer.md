@@ -45,6 +45,7 @@ The route is `survey-plan`'s; the baseline record and its parts are `baseline`'s
 | `import` without `--dry-run`, with `VSDD_CALLER` set or no terminal: exit 2 | C3 |
 | Uncommitted old state or story worktree: exit 1, `blocked`, the paths listed, also in a dry run | C4 |
 | No pre-1.0 state (`none`, `unmounted`, `partial`, 1.0 with no tag); a linked worktree; no git identity; the tag elsewhere: exit 2 | C5, C4 |
+| A clone that holds the old state branch only as a remote's (`refs/remotes/<remote>/factory-artifacts`, no local branch, no mount): exit 2 with M3, never the no-state refusal; M3's command, run as printed, makes the tracking branch and the mount, and the next dry run answers `planned` (`widen-importer-r4-C2-1`; `vsdd init` names the import there) | C5 |
 
 **The corpus.** No shell text is read. Asked for in the return: the entry `vsdd import
 --dry-run` (`caller = ""`, `where = "root"`) in the corpus file.
@@ -167,6 +168,13 @@ again`. M2 `the story worktree <path> has uncommitted work; commit it there and 
 factory-pre-1.0 names <sha>, not the old state's tip: delete or rename it (git tag -d
 factory-pre-1.0) and run again`. M5 `state is busy; run again`. M6 `<W> is not the import's work
 directory; move it aside`. A kept worktree's `reason` ends `git worktree remove <path>`.
+
+**M3's forms (ruled 2026-11-30, the fifth round).** The mount refusal prints a command only for a row of its own
+closed table of facts, read from `git worktree list --porcelain` in the root and from what stands at `.factory`;
+the test runs every printed command as printed, over the generated combinations of facts, and holds that it
+exits 0, that no worktree, commit or file is lost, and that the next dry run answers `planned`. Every other
+combination gets one general form that prints no command: it names the two facts and what the import needs
+(the branch `factory-artifacts` checked out in a worktree at `.factory`, and nothing else there).
 
 ### 3.6 Test support for later units
 
