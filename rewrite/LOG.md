@@ -4135,3 +4135,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   rows of the packages table, wrote wave 5's triage (16 entries, four held) and carried five names into the
   launch notes of `flags-story` and `flags-plan`. Twelve questions go to the user, each built at its default
   (item 31). One finding has no owner yet (`WM-4`: a stale integration tree read as current).
+
+- **The round `fix-measured-verdicts` cut from the top at 02:41 and launched at 02:41** (`wxh8hmhge`; `ORCH-38`,
+  `ORCH-39`; `launch/fix-measured-verdicts.json`; its path lines in `wave-3/paths.txt`). Ruled for `ORCH-38`: a
+  property with a generated acceptance (a failing check's finding is judged in the same bucket before and after
+  either gate's cut, over every row of both check tables), no new key in a round entry.

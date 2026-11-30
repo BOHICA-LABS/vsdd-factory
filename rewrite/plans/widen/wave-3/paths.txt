@@ -655,3 +655,19 @@ skills-tools  hunk rewrite/spec/skills/export-pdf.md
 # Sanctioned at its close (2026-11-29): one sentence that said the main session runs `vsdd retire` in the research
 # skill; the skill is a fork, and the page takes the sentence of commands/retire.md (WR-skills-tools-7).
 skills-tools  hunk rewrite/spec/topics/artifact-rules.md
+
+# The round fix-measured-verdicts (2026-11-30, on the stack, cut from the top, gate-release): ORCH-38 (what a gate
+# stores of a failed round's finding is judged as the gate raised it: the function _cut_findings of each gate) and
+# ORCH-39 (a passed round resolves a claim on a measured finding it does not raise again: _measured_review). Each
+# hunk is the named function, the pins of a landed or closed test on the old cut, and one spec sentence a page.
+fix-measured-verdicts  own  rewrite/findings/outcomes/fix-measured-verdicts*.json
+fix-measured-verdicts  own  next/tests/unit/test_measured_verdicts_*.py
+fix-measured-verdicts  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-measured-verdicts  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+fix-measured-verdicts  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+fix-measured-verdicts  hunk next/tests/unit/test_gate_wave_job.py
+fix-measured-verdicts  hunk next/tests/unit/test_gate_release_*.py
+fix-measured-verdicts  hunk next/tests/unit/test_verdict*.py
+fix-measured-verdicts  hunk rewrite/spec/topics/convergence.md
+fix-measured-verdicts  hunk rewrite/spec/commands/gate-wave.md
+fix-measured-verdicts  hunk rewrite/spec/commands/gate-release.md
