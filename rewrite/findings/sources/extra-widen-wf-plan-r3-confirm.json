@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-wf-plan-r3-C1-1",
+    "origin": "widen-wf-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (line 607)",
+    "problem": "This round's change did not cause it: the round touched only next/tests/workflows/plan.test.mjs and next/tests/workflows/plan_scenario.mjs. It is WB-wf-plan-2 measured again. The launch notes say origin-manifest's fourth round corrected WB-wf-plan-2, but this tree does not hold that correction. On this tree (wf-plan HEAD e678a011, on the stack top 1cd90256) the test fails in the confirmer's pytest line and fails again when run alone (`1 failed in 3.23s`). The failing line is `assert manifest.read_bytes().decode() == wm.render(entries)`: the table rendered at line 607 from the hardcoded `{\"story\": story.read_bytes()}` lacks the row `plan = { sha256 = \"1942462c6c748401d70d0ac35a4e3e418e871eb758c52a7b6b65ecb21ad7a61e\", bytes = 141847 }` that the build writes for the shipped plan.js. On this tree the file is exactly as the P1 commit d9cc65554 left it, and that is the only commit that touches it. The correction (tree_rows, and the edited script's name read from wm.script_files of the copy, widen-origin-manifest-r4-C1-1) is at refs/widen/origin-manifest/last = 88e0a06f9 ('origin-manifest: widen-origin-manifest-r4-2'), and `git merge-base --is-ancestor 88e0a06f9 HEAD` says it is not below this HEAD. So on this tree `tools/check.py static` fails for two reasons, not one: L-SIZE (test_the_real_tree, the plugin at 4215874 bytes against the 3145728-byte cap) and this test.",
+    "proposed_resolution": "origin-manifest: put its fourth round (refs/widen/origin-manifest/last, 88e0a06f9) under wf-plan in the stack, or land it before the commit that lands workflows/plan.js. Then run tests/lint/test_origin_manifest_build.py on the tree that ships plan.js. It must pass with no edit by wf-plan. The break is the one origin-manifest's fourth round gave: with the hardcoded {'story': ...} dict put back at line 607, the test fails on any tree that ships two scripts.",
+    "packages": ["origin-manifest"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-wf-plan-1",
+    "outcome": "fixed",
+    "what_was_done": "New scenario outlineFailed (the outline step returns status 'failed' without throwing, close FAILED_CLOSE) and a j16 row wanting 'failed' beside outlineBlocked and outlineUnusable. Measured: flipping the outline's stop word in plan.js to end('blocked', o.summary) for every outline that is not done now fails j16 and j16 alone; all 19 tests pass with the fix standing.",
+    "where": "next/tests/workflows/plan.test.mjs (j16); next/tests/workflows/plan_scenario.mjs (outlineFailed)"
+  },
+  {
+    "id": "WR-wf-plan-2",
+    "outcome": "fixed",
+    "what_was_done": "j7's notOnPath row now asserts the M1 sentence's two distinguishing marks: 'vsdd_not_on_path:' (with the colon) and the remedy sentence 'Start a new session and run the command again'. The raw error 'vsdd_not_on_path' alone matches neither. Measured: dropping notOnPath(g) in measure() fails j7 and j7 alone; all 19 tests pass with the fix standing.",
+    "where": "next/tests/workflows/plan.test.mjs (j7, the scheduleNotOnPath row)"
+  },
+  {
+    "id": "WR-wf-plan-3",
+    "outcome": "fixed",
+    "what_was_done": "Change of approach as directed: the whole setup (the seam s2 project gp.project builds, its approved specification, a real vsdd survey plan opening the run, the dumped scenario's records through the real store_step, plan schedule to a pass, the checkpoint asked) is now tests/unit/test_wf_plan_seam.py::dumped_plan_run, exercised on every tree by the new seam test s5 (asserts the schedule's pass and the checkpoint's typed answer, no survey-build needed). x2 keeps only the promise assertions: the next survey's done holds schedule and review and the closure reads closed (clean); the verdict rebuild's blocked/cap and finding.plan open with the closure not closed (theCap); the located finding stored through the hook runner and the ungrounded one refused (N3). N3's second write of S-1.01 is dropped (gp.project commits it once). The NameError is gone: no undefined name remains; CYCLE itself has no reader after the move (the cycle comes from the survey's answer), so it is not imported and ruff is clean over tests/cross (F821 and F401 both). Ran x2 once with the skip lifted in a scratch copy of the tree: each test reaches its survey-build assertion and fails there - N1 at '\"schedule\" in second[\"done\"]' (done read ['outline', 'review-adversary-l1-p1', 'write-1']), N2 at 'the cap opened no finding.plan decision', N3 at the step-results/tree_unknown refusal of the located finding. The scratch copy was removed afterwards.",
+    "where": "next/tests/cross/test_survey_build__wf_plan.py; next/tests/unit/test_wf_plan_seam.py (dumped_plan_run, test_s5)"
+  },
+  {
+    "id": "WR-wf-plan-7",
+    "outcome": "fixed",
+    "what_was_done": "j7's many row now deep-equals the whole failure list of the schedule-fix-1 prompt, every failure in order; a cut fails it (measured with the put-back of slice(0, 5): j7 alone fails). The confirm's 'more than 20 failures (say 25)' is not reachable through a validated relay: S_GATE caps failures at maxItems 20, so a clerk answer of 25 is refused at the call boundary ('result of  · schedule-1.failures: more than 20 items', measured) and the run never reaches the fix step. slice(0, 20) is therefore observationally equivalent to no cut (measured: it passes), 20 is the whole list a plan schedule can carry, and the deep-equal of that whole list is the strongest whole-form test there is. The scenario's comment records the ceiling.",
+    "where": "next/tests/workflows/plan.test.mjs (j7, the manyGateFindings row); next/tests/workflows/plan_scenario.mjs (manyGateFindings, its comment)"
+  },
+  {
+    "id": "WR-wf-plan-9",
+    "outcome": "fixed",
+    "what_was_done": "'-C {root} ' dropped from wf-plan-7's command, so the corpus holds the survey exactly as the script sends it (the survey relay goes out before RUN.dir is set, and the prelude's relay adds -C only then). tests/hooks/test_ordinary_commands.py passes with the entry as changed (run together with the seam file: 9 passed). No other entry changed: wf-plan-6 is right as the confirm says, and wf-plan-1 to -5 keep the 'each beginning vsdd -C {root}' prefix the unit plan's section 2 mandates for the builder's five entries - the confirm audited and named wf-plan-7 only, so wf-plan-1's survey line was left standing (the same no-minus-C argument applies to it; if the reviewer wants it levelled too, it is one deletion in this unit's hunk on the corpus).",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (wf-plan-7)"
+  },
+  {
+    "id": "WR-wf-plan-13",
+    "outcome": "not-fixed",
+    "what_was_done": "No change, as the finding directs: next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py is not a file this unit owns, nothing in it changed, and no work-around was made. Assigned to H3 (spike-walled, whose hunk read_walls.py is; wave 1's fix-walls-identity holds the reading) as left-for-builder: read_walls grants the {tmp} read at the spelling the hook sees and at its realpath, with a walls-read case whose TMPDIR is a symlink to a spaced directory. One ledger record for the defect - this id; fix round 1's WR-wf-plan-F1-1 (rewrite/findings/sources/extra-widen-wf-plan-fix.json) is the same defect and is retired in favour of this id. Returned under foreign_defects, blocking false. Reproduction stands as the confirm measured it: with TMPDIR a symlink to a spaced directory, corpus entry seam-2-4 is blocked read-walls/class_denied.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (untouched); rewrite/findings/outcomes/widen-wf-plan-fix-2.json (the retirement of WR-wf-plan-F1-1)"
+  },
+  {
+    "id": "WR-wf-plan-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In plan.js, surveyNext = s.next is assigned as soon as the survey is classified, immediately after the run id is adopted and before the first end() call, so every close path - the double-silent fallback included - falls back to the survey's next; the late duplicate assignment after applyLimits() is removed. j11 gained the row: openedRunFailure with the close silent twice asserts result.next deep-equals the survey's next ({kind: 'workflow', command: 'vsdd-factory:wave', args: {}}). Measured: removing the early assignment fails j11 and j11 alone; all 19 tests pass with the fix standing. No interface changed.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (the survey's classification); next/tests/workflows/plan.test.mjs (j11, the openedSilent row)"
+  }
+]

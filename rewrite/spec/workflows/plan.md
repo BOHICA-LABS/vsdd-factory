@@ -17,43 +17,62 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 
 ### survey
 
-- Step and agent: clerk.
+- Step and agent: a clerk relay named `survey`; it is asked once more when it names no `workflow`
+  (nothing printed, a usage refusal), and never again when the tool was not on the path.
 - Produces: survey; preconditions: a cycle is open and the specification is approved. The scope is
   `delta` after an amendment or on a project with a baseline.
 
 ### outline
 
-- Step and agent: story-writer (planner), method `decompose`.
+- Step and agent: story-writer (planner), step `outline`, method `decompose`, subject `''`.
 - Produces: epics and the story list with contract references and dependencies (outline data).
+- The outline names one epic at least, each with a non-empty id given once and one story at least,
+  each story id non-empty and given once; otherwise the run is `blocked`, "The outline is
+  unusable: <why>.", and no write step starts.
+- Before the outline, while `schedule` is not done, one readiness relay (a clerk, named
+  `readiness`) runs `vsdd gate plan`; its `metrics.lacks` names the readiness chores the outline and
+  write stages see, so the first measure spares a fix round.
 - Gate: `r.status == "done"`.
 
 ### write
 
-- Step and agent: story-writer (planner), method `story`, one per epic, in parallel.
+- Step and agent: story-writer (planner), step `write-<i>` (one an epic, `i` from 1 in outline
+  order), method `story`, subject `''`, all in one `parallel()`; every step awaited.
 - Produces: story files — acceptance criteria traced to contract clauses, size estimate, criticality,
   kind, flags. Service clones are stories of kind `facade`.
-- Gate: `r.status == "done"` for every epic.
+- Each write step ends with `vsdd gate plan --story <id> --run <id>` for each story it wrote; the
+  stage's gate stays `r.status == "done"`. One write step with no result or `failed` ends the run
+  `failed`, a `blocked` one `blocked`, the summary naming each `write-<i>` not done.
 
 ### schedule and readiness
 
-- Step and agent: one clerk running `vsdd plan schedule` ([[command:plan-schedule]]), as one job.
-- Produces: the wave schedule by topological layering with priority and the stories-per-wave limit,
-  the assignment of each hidden scenario to the earliest wave that covers its contracts, the plan
-  gate result, the baseline check, and an estimate of stories, waves and agents. The baseline check
-  records the suite on the integration branch; for an empty repository it records "no suite yet" and
-  requires the scaffold story.
-- Gate: `gate.passed`; fixes by story-writer, at most 2 rounds, each ending with
+- Step and agent: clerk relays named `schedule-<n>`, `n` counted over the run, running `vsdd plan
+  schedule` ([[command:plan-schedule]]), as one job.
+- Produces: the wave schedule, the scenario assignment, the plan gate result, the baseline check and
+  the estimate, as [[command:plan-schedule]] defines them.
+- The clerk's step is repeated after each fix round and each fix of the review; at most 2 fix rounds
+  a run; a result with `ok` false ends the run unfixed. A fix round is a story-writer step named
+  `schedule-fix-<k>`, `k` 1 or 2 over the run, each of its steps ending with
   `vsdd gate plan --story <id>` for the stories it changed.
+- Gate: `gate.passed`. A pass names `sha` and, in `metrics.waves`, the story ids of every wave; a
+  pass without a usable sha or waves is unusable and the run ends `failed`, never reviewed.
 
 ### review
 
-- Step and agent: adversary (reviewer), method `review-stories`; fixes by story-writer.
+- Step and agent: adversary (reviewer), step `review-adversary-l1-p<p>` (one a pass, `p` the pass
+  number), method `review-stories`, subject `''`; the fix step is `fix-story-writer-l1-p<p>`
+  (story-writer, method `story`).
+- The items are the stories of the schedule's waves; the commit reviewed is the passing schedule's
+  `sha`. After a review fix the plan is measured again, and a changed dependency moves the waves.
 - Produces: review data.
-- Gate: `converge()` at the `plan` perimeter, cap 2 ([[topic:convergence]]).
+- Gate: `converge()` at the `plan` perimeter, cap 2 ([[topic:convergence]]). At the cap the
+  architect arbitrates (`arbitrate`, step `arbitrate-l1`); a walled finding (category holdout, or a
+  location under `.factory/holdout/`) reaches neither the fixer's nor the arbiter's prompt.
 
 ### close
 
-- Step and agent: clerk.
+- Step and agent: clerk relays named `close`, then `close-2` when the close printed nothing; a
+  close that answered nothing twice ends the run `failed`, the run lock's sentence.
 - Produces: `next` is `wave`. Decision `plan` only when configured or when the estimate is over
   `stops.plan_ceiling_agents` ([[topic:human-stops]]).
 
@@ -68,11 +87,21 @@ The scaffold's green gate is the first run of the commands that the approved too
 into `factory.toml`, and a wrong command shows there as a `blocked` decision with the reason
 `environment`, not later in every story. A missing tool on the machine is the same decision.
 
-The plan gate checks coverage and shape in code: every contract the cycle added or changed is covered
-by a story criterion (on a first release that is every contract; on a project with a baseline it is
-the cycle's delta, so recovered or already-built contracts need no new story), every criterion traces
-to a clause, the graph has no cycle, no story is over the size limit, no placeholder text, every wave
-has scenarios or a recorded reason.
+What the plan gate checks is [[command:gate-plan]].
+
+## Starting again
+
+One table, read top down, gives the stage the run starts at; the stages run in order from it.
+
+| `done` holds | Starts at |
+|---|---|
+| `review` | `close` |
+| `schedule` | `schedule` |
+| anything else, `outline` included | `outline` |
+
+D3: the outline is never skipped alone. Its product, the epic list, is in no record a script reads,
+so `outline` and `write` run again unless `schedule` is done (a passing plan gate proves the stories
+written), with the earlier-work line; both methods continue a file they find.
 
 ## Ends
 

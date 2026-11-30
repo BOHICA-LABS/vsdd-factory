@@ -1,0 +1,8 @@
+[
+  {
+    "id": "AU-S2-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 5 for SP/workflows/plan.md built by wf-plan, as RW section 7 assigns to this unit: in 'schedule and readiness' the Produces bullet reads 'Produces: the wave schedule, the scenario assignment, the plan gate result, the baseline check and the estimate, as [[command:plan-schedule]] defines them.' - the baseline-check sentence this bullet kept is now dropped (WR-wf-plan-8: plan-schedule.md held it word for word) -, and the last paragraph of 'Readiness' reads 'What the plan gate checks is [[command:gate-plan]].'. The review section's walled clause reads 'a walled finding (category holdout, or a location under .factory/holdout/)', which walled() decides, not the reviewer (WR-wf-plan-8). Parts 1 to 4 are story-rest's; the parts of wave.md, verify.md and feature.md go to their wave 4 units W3, W7 and W6.",
+    "where": "rewrite/spec/workflows/plan.md (schedule and readiness, review, Readiness); the wording held by rewrite/tools/spec_lint.py"
+  }
+]

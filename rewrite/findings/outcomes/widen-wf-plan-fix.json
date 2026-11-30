@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-wf-plan-1",
+    "outcome": "fixed",
+    "what_was_done": "New test j16, table-driven over 20 stop rows of 3.3 and 5.1 (opened run, unknown limit, outline stop, unusable outline, write blocked and dead, schedule ok false, not-on-path, three M4 rows, schedule-fix stops both ways, M3, reviewer rows, fixer blocked, a throw): each asserts that the last checkpoint command carries --outcome failed exactly for the failed rows, through closeOutcome() over the clerk prompts. New scenarios outlineBlocked, scheduleFixStopBlocked and scheduleFixStopFailed give the stops the old tests had no scene for. Measured: flipping each of the seven words in plan.js (M4, M5, M3, the schedule's ok false, the write stage both ways, the outline's stop, the schedule-fix stop) makes j16 fail; the restored file passes 18/18.",
+    "where": "next/tests/workflows/plan.test.mjs (j16, closeOutcome, assertResultShape unchanged for the word); next/tests/workflows/plan_scenario.mjs (three new scenarios)"
+  },
+  {
+    "id": "WR-wf-plan-2",
+    "outcome": "fixed",
+    "what_was_done": "All ten: (1) the review row of the step table carries looped: true and passFromName: true, so contract() holds the reviewer's echoed identity to loop 1 and the pass of its name; (2) clerkAnswer answers the readiness relay's `vsdd gate plan --json` with metrics.lacks (['harness']), and j1 asserts 'Readiness chores named: harness' in the outline and the write prompts; the new seam test s4 holds the real command's answer to metrics.lacks as a list of strings; (3) closeSilentOnce: the close silent once then answered by close-2, its word taken (j11); (4) j5 gained the repeated story id, the empty story id and the epic with the empty id (the outline schema requires the key, the script the text); (5) j9 asserts the fixer's dispute note in the arbiter's prompt; (6) new waivedFinding: a survey-waived finding converges on pass 1 (j9); (7) scheduleNotOnPath: the schedule relay's not-on-path is blocked with the prelude's M1 sentence (j7); (8) j1 asserts the done summary's counts; (9) j8 parses the pass-2 review prompt's claims and holds each to key, resolution (fixed or disputed), commit, with no title, quote, note, observed or expected; (10) j7 asserts 20 failures ride whole and 22 findings are cut to 20 in the schedule-fix prompt, j8 asserts 12 advisory are cut to 10.",
+    "where": "next/tests/workflows/plan_scenario.mjs (step table, clerkAnswer, ten new or grown scenarios); next/tests/workflows/plan.test.mjs (j1, j5, j7, j8, j9, j11); next/tests/unit/test_wf_plan_seam.py::test_s4_gate_plan_answers_the_readiness_lacks"
+  },
+  {
+    "id": "WR-wf-plan-3",
+    "outcome": "fixed",
+    "what_was_done": "x2's N1/N2 tests rebuilt over one real project per test: a real `vsdd survey plan` opens the run, the scenario's dumped records are stored through the real store_step under it, the real plan schedule job measures a pass (the seam s2 route, over the seam project), the real `vsdd checkpoint plan` runs, and the assertions follow: the next survey's done holds schedule and review and the closure of cycles.closure_read reads closed for the clean records; for theCap's, a decision finding.plan is open and the closure is not closed. The undefined _project_root() and _cycle() are gone (no ruff F821), the 'or True' is gone, the skip and its reason naming survey-build and promise RS P9 stand, so the tests first run when the unit is stacked on survey-build. The old _rebuild pin of the tool's verdict stays as the first assertions of each test.",
+    "where": "next/tests/cross/test_survey_build__wf_plan.py (test_clean_records_close_the_plan, test_the_cap_leaves_the_plan_open_with_finding_plan, helpers _plan_project, _checkpoint, _store_dumped)"
+  },
+  {
+    "id": "WR-wf-plan-4",
+    "outcome": "fixed",
+    "what_was_done": "Named hunk, one statement, in the closed stack's test (below d9cc65554, not on the trunk): line 607 of tests/lint/test_origin_manifest_build.py now builds the manifest entries from every *.js of the copy's workflows directory through wm.script_files(copy_root / 'plugins' / 'vsdd-factory') instead of pinning {'story': ...}, so shipping plan.js stops breaking it. Verified in this tree with plan.js shipped: tests/lint passes. The orchestrating session is asked to add next/tests/lint/test_origin_manifest_build.py to paths.txt as a hunk of wf-plan (or hand the file to origin-manifest at once); recorded also under foreign_defects.",
+    "where": "next/tests/lint/test_origin_manifest_build.py (TestPipelineInCopy::test_problem_differs_then_write)"
+  },
+  {
+    "id": "WR-wf-plan-5",
+    "outcome": "fixed",
+    "what_was_done": "p2 now isolates the sentences the paths live in: the story and epic globs are matched against the outline prompt's where part alone (the prompt up to 'Decompose the approved specification'), the module-map glob against the review prompt's 'The module map is at' sentence alone, and the contract glob against the outline's 'every criterion traced to the contract it realizes at' sentence alone. The break edits the where sentence only (.factory/stories to .factory/story), which is the change a code drift would make, and fails the story and epic rows.",
+    "where": "next/tests/lint/test_plan_workflow.py::test_where_paths_are_the_registry_globs"
+  },
+  {
+    "id": "WR-wf-plan-6",
+    "outcome": "fixed",
+    "what_was_done": "The script remembers resuming (done holds review) and words the close for it: the summary is 'The plan was scheduled and reviewed by an earlier run.' with no counts, and the M2 sentence for that case reads 'The stages of the plan were finished by an earlier run, but the checkpoint answered \"<status>\": the plan is not closed.' - without 'in this run'. j4 asserts both on the [review] row. INTERFACE NOTE: this departs from plan 3.3's summary row for a run started at the close; the counts sentence keeps its wording for a run that ran the stages.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (end, the close stage); next/tests/workflows/plan.test.mjs (j4)"
+  },
+  {
+    "id": "WR-wf-plan-7",
+    "outcome": "fixed",
+    "what_was_done": "3.4's schedule-fix row is honoured: measure() keeps the gate's findings beside the failures, and the schedule-fix prompt carries every failure whole (never cut) and at most 20 findings, key, owner and location among them. j7 asserts the prompt of a run whose gate answered 20 failures and 22 findings: the 20 failures arrive whole and the findings arrive cut to 20. No departure to record; the plan's row stands as written.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (measure, chase); next/tests/workflows/plan.test.mjs (j7, scenario manyGateFindings)"
+  },
+  {
+    "id": "WR-wf-plan-8",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/workflows/plan.md: the Produces bullet of 'schedule and readiness' keeps only the sentence that points at [[command:plan-schedule]] (the baseline-check sentence is plan-schedule.md 22-23's, word for word); the review bullet's clause reads 'a walled finding (category holdout, or a location under .factory/holdout/)', which walled() decides, not the reviewer. The AU-S2-01 outcome in the unit's outcomes file no longer says the bullet 'becomes' the RW sentence and its remainder names the takers: story-rest (parts 1 to 4), then W3, W7 and W6 for wave.md, verify.md and feature.md.",
+    "where": "rewrite/spec/workflows/plan.md; rewrite/findings/outcomes/widen-wf-plan.json (AU-S2-01)"
+  },
+  {
+    "id": "WR-wf-plan-9",
+    "outcome": "fixed",
+    "what_was_done": "Appended wf-plan-6 (`vsdd -C {root} gate plan --json`, the readiness relay) and wf-plan-7 (`vsdd -C {root} survey plan --guidance-uri keep%20stories%20small --repo api --wait 540 --json`, the survey as sent for the object form), both for the clerk; both pass the real hook runner in tests/hooks/test_ordinary_commands.py (19 passed). The script's whole command list, for the origin-verdict lint when the units meet: (1) vsdd survey plan [--guidance-uri <enc>] [--repo <safe>] --wait 540 --json; (2) vsdd gate plan --json; (3) vsdd plan schedule --run <id> --wait 540 --json; (4) vsdd checkpoint plan --run <id> [--outcome failed] --json; (5) the write and fix steps' closing vsdd gate plan --story <id> --run <id> (corpus wf-plan-1 to -5; entries 6 and 7 add the two forms the list lacked).",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (wf-plan-6, wf-plan-7); next/tests/hooks/test_ordinary_commands.py (run, 19 passed)"
+  },
+  {
+    "id": "WR-wf-plan-10",
+    "outcome": "fixed",
+    "what_was_done": "Removed the unused `import pytest` from both new files; ruff F401 is gone and both files pass.",
+    "where": "next/tests/lint/test_plan_workflow.py; next/tests/unit/test_wf_plan_seam.py"
+  },
+  {
+    "id": "WR-wf-plan-11",
+    "outcome": "fixed",
+    "what_was_done": "j2 now extracts the --guidance-uri word and asserts it matches /^[A-Za-z0-9%._~-]+$/ and decodes back to the person's text exactly, for the text form, the object form and the SCENARIOS.objectArgs form (which no test used; now run). The old character-class assertions are gone; the enc()'d word with ( ) * ! percent-encoded passes and a plain encodeURIComponent word would not.",
+    "where": "next/tests/workflows/plan.test.mjs (j2)"
+  },
+  {
+    "id": "WR-wf-plan-12",
+    "outcome": "fixed",
+    "what_was_done": "The double-silent close branch sets out.next to the survey's next (a {kind: ''} object when the survey never answered one), so 3.3's next on every path holds on closeSilentAlways and closeNotOnPath too, and j11 asserts next.kind there. assertResultShape now validates every scenario's result against the shipped workflow-result.schema.json through the harness's validateValue, as story.test.mjs does; every scenario validates.",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (end, both next branches); next/tests/workflows/plan.test.mjs (assertResultShape, j11)"
+  },
+  {
+    "id": "WR-wf-plan-13",
+    "outcome": "fixed",
+    "what_was_done": "Recorded as this unit's foreign defect WR-wf-plan-F1-1 in rewrite/findings/sources/extra-widen-wf-plan-fix.json for package H3 (read_walls.py is not a file this unit owns, and no work-around was made): with TMPDIR a symlink to a spaced directory, the corpus's seam-2-4 command is blocked read-walls/class_denied, pre-existing at the base. The proposed resolution (grant at both spellings, plus a walls-read case with a symlinked TMPDIR) travels with it; a test in this unit's own files would only re-pin another package's rule, so none was added. Returned under foreign_defects, blocking false.",
+    "where": "rewrite/findings/sources/extra-widen-wf-plan-fix.json (WR-wf-plan-F1-1)"
+  }
+]

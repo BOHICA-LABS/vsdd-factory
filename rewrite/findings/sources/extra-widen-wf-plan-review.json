@@ -1,0 +1,132 @@
+[
+  {
+    "id": "WR-wf-plan-1",
+    "origin": "widening wf-plan, review",
+    "severity": "major",
+    "where": "next/tests/workflows/plan.test.mjs (j5, j6, j7, j10 reMeasure, j12, j13) and next/tests/workflows/plan_scenario.mjs (BLOCKED_CLOSE, FAILED_CLOSE, CLOSED)",
+    "problem": "Rule broken: 3.3's row 'A step ends blocked or failed; 5.1's stops; a throw' gives each stop its own word, and the word's only effect is `--outcome failed` on the close command (D10); 1.4 row 8 ('a plan the gate still fails; a review at its cap: blocked') names j7 and j9 as its tests. But the scenarios answer the close with a fixed word (BLOCKED_CLOSE, FAILED_CLOSE), and the tests assert `run.result.status`, which is the stub's word and not the script's. Each of these breaks of plan.js passes every test of plan.test.mjs (run in a clone of the mark): (1) M4 `stop: 'failed'` to 'blocked'; (2) M5 `end('blocked', ...)` to 'failed'; (3) M3 `stop: 'blocked'` to 'failed'; (4) the schedule's `ok` false `stop: 'blocked'` to 'failed'; (5) the write stage: `end(anyFailed ? 'failed' : 'blocked', ...)` to always 'failed', and `anyFailed` to always false; (6) the outline's stop word `o.status === 'failed' ? 'failed' : 'blocked'` to always 'blocked'; (7) the schedule-fix stop word to always 'blocked'. Reproduction: a write step that returns no usable result twice (steps: {'write-1': (r) => ({...r, step: {...r.step, name: 'other'}})}) closes with `vsdd -C /proj checkpoint plan --run r1 --outcome failed --json` and the run reports status 'done' with summary 'The write stage stopped: write-1: ...', because the default close answers done. Only j3 (opened, unknownLimit), j10 (blockedReviewer, foreign, fixerBlocked) and j11 (threw) look at the close command.",
+    "proposed_resolution": "In plan.test.mjs add one table-driven test over every stop scenario of 3.3 and 5.1 (outlineNoEpics, outlineRepeatedEpic, outlineEpicNoStory, writeBlocked, writeDead, a write step failed by no usable result, gateFailsThreeTimes, scheduleOkFalse, scheduleNoSha, scheduleNoWaves, scheduleUnsafeId, reMeasureFails, deadReviewer, spikeLimit, smallBudget, a schedule-fix step failed): the last checkpoint call's command carries `--outcome failed` exactly for the rows whose word is failed. Better still, let the default close stub answer the word the command implies ('failed' with --outcome failed, else 'blocked' for a stopped run) so `result.status` reflects the script. Break: each of the seven flips above must fail the new test.",
+    "packages": ["wf-plan"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-plan-2",
+    "origin": "widening wf-plan, review",
+    "severity": "major",
+    "where": "next/tests/workflows/plan_scenario.mjs (stepRows, clerkAnswer), next/tests/workflows/plan.test.mjs, next/tests/unit/test_wf_plan_seam.py",
+    "problem": "Rule broken: every guard, path and promised part has a test that fails on its break (checklist step 7). Each break below, applied to plan.js in a clone of the mark, passes every test of plan.test.mjs: (1) the review step without `loop: 1, pass` in its options: contract() holds the identity of fix and arbitrate calls (`looped`) but its review row has no `looped`, though the launch notes (a) ask contract(run) to hold every reviewing, fixing and arbitrating call's identity (ORCH-31); only the cross test x1 fails on it; (2) the readiness relay's answer: the default clerk answers `vsdd -C /proj gate plan --json` with 'the clerk was asked for an unknown command' (ok false), so in every scenario the chores are 'none yet'; `const chores = 'none yet'` passes, and no seam test holds the real `gate plan --json` answer in a plan run (measured here: ok true, passed false, metrics.lacks ['harness'], exit 1); (3) dropping the `close-2` relay: no scenario has a silent first close and an answering second; (4) dropping the repeated-story-id refusal (5.1 'a repeated or empty id'; j5 covers a repeated epic id only, and no test has an empty story id or an epic with no id); (5) the arbiter's prompt without the dispute notes (`disputed: ''`; 3.4's arbitrate row 'the dispute notes'); (6) `waived: []` in place of the survey's `s.waived`; (7) the schedule's M1 (`notOnPath(g)` dropped); (8) the done summary's counts ('about 0 agents'); (9) the claim shape in the review prompt (plan j8 'claims with no title, quote or note'): j8 asserts no claim shape, and adding titles and notes to the claims fails only universal u10, which already fails for plan.js (WB-wf-plan-1); (10) the cuts 'at most 10 advisory' and 'at most 20' failures removed.",
+    "proposed_resolution": "plan_scenario.mjs: give the review row `looped: true, passFromName: true`; have clerkAnswer answer a `gate plan` command with no --story by `gate(0, {passed: false, sha: '', metrics: {lacks: sc.lacks || ['harness'], waves: {}, estimate: {}}})`. plan.test.mjs: j1 asserts 'Readiness chores named: harness' in the outline and every write prompt, and 'none yet' when the relay answers ok false; j11 gains a close answering nothing once then done (three clerk calls at the close counted: close, close-2); j5 gains a repeated story id, an empty story id and an epic with no id; j9 asserts the dispute note in the arbiter's prompt; j9 or j10 a survey `waived` key that makes a finding advisory; j7 a schedule relay answering vsdd_not_on_path ends with NOT_ON_PATH_SUMMARY; j1 asserts the done summary '2 stories in 2 waves, about 9 agents'; j8 asserts the pass-2 prompt's claims carry key and resolution and no title, note or observed; j7/j10 assert the cuts. test_wf_plan_seam.py: an s-test runs `vsdd gate plan --json` in a real plan run (survey plan first) and asserts `metrics.lacks` is a list naming what the project lacks. Break: each of the ten above fails its test.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-3",
+    "origin": "widening wf-plan, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_build__wf_plan.py",
+    "problem": "Rule broken: a cross test is read against the promise as the wave's ORDER.md 6.1 row 7 states it (RS P9: a gated stage is done when its gate passes; review is done by verdict_closes over the tool's verdict; at the plan perimeter a cap holds and opens finding.plan) and against plan 7's x2 row ('the clean records and a real passing schedule: done holds schedule and review, the checkpoint closes the plan; theCap's: not closed, finding.plan'). x2 does not test it: (1) test_clean_records_close_the_plan calls `_project_root()` and `_cycle()`, which the module defines nowhere (ruff F821, line 88, twice): the day survey-build lands it fails with NameError; (2) its assertion is `closure.get(\"state\") == \"closed\" or True`, which cannot fail; (3) neither test runs a real passing `plan schedule` or `vsdd checkpoint plan`: test_the_cap_leaves_the_plan_open_with_finding_plan only rebuilds the verdict through verdicts.rebuild, which x1 already does, and never looks at `done`, the closure or `finding.plan`. So N1 and N2, the promise the plan's M2 interim waits on (WP-3), have no test that would show them met or unmet.",
+    "proposed_resolution": "Rewrite the two N1/N2 tests over one real project (tests/unit/gate_plan_project.py, as s2 does): open the run with `vsdd survey plan`, store the dumped `clean` records under that run through steps.store_step (as s3 does), run `plan schedule --run` to a pass with the job helper s2 uses, then `vsdd checkpoint plan --run <id> --json` and assert that a second survey's `done` holds 'schedule' and 'review' and that cycles.closure_read(root, cycle, 'plan', '') reads closed; for `theCap`'s records, assert the checkpoint does not close the plan and its decisions hold a `finding.plan` decision. Remove the `or True`. Keep the skip and its reason. Break: drop the store of the review records; the clean test must fail.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-4",
+    "origin": "widening wf-plan, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (line 607); the builder's WB-wf-plan-2",
+    "problem": "The unit's pytest line and tools/check.py static fail on this test because the unit ships workflows/plan.js: line 607 builds the expected manifest from `wm.entries_for({\"story\": story.read_bytes()})`, a pin of the workflows listing to story.js alone. Measured: the test passes at the base 9c35d0a4 and fails on the mark. The builder recorded it as WB-wf-plan-2, minor, for origin-manifest, and left the check failing. The launch notes' fifth correction holds over that: 'An exact pin of a landed test that your sanctioned files extend is a hunk you name in your return with its reason, one line, and you make it; you do not write an expected failure in its place.' The test's commit d9cc65554 is in the closed stack below the unit, not on the trunk 124a02eb, so whether it counts as 'landed' is the orchestrating session's call; either way the failure is caused by this unit, and 'every check passes in its tree' is a condition of done.",
+    "proposed_resolution": "Make the one-line hunk and name it in the return: line 607 becomes the entries of every script of the copy's workflows directory, e.g. `wm.entries_for({p.stem: p.read_bytes() for p in sorted((copy_root / \"plugins\" / \"vsdd-factory\" / \"workflows\").glob(\"*.js\"))})`; the orchestrating session adds the hunk line to paths.txt (or, if it rules the file closed, sends it to origin-manifest at once, since the unit cannot pass its line without it). Break: restore the {'story': ...} dict; the test fails with plan.js on the tree.",
+    "packages": ["wf-plan", "origin-manifest"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-5",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_plan_workflow.py::test_where_paths_are_the_registry_globs (p2)",
+    "problem": "p2 does not fail on its own planned break. Applying plan 7's break to the code, the `where` sentence spelling `.factory/story` (all three paths of the 'Stories directory' sentence), passes p2, because the outline prompt outside `where` still spells `.factory/stories/E-<N>/S-<N>.<NN>.md`. The test's own 'break' replaces the text in every prompt at once, which no single code change does, so it shows the regex works but not that `where` is tied to the registry. (The module-map break, a wrong modules.toml path, does fail p2.)",
+    "proposed_resolution": "Cut the `where` sentences out of the outline prompt (from 'Plan of cycle' to the end of the 'Stories directory' sentence) and match the story and epic globs against that text alone; match the module-map glob against the review prompt's 'The module map is at' sentence alone. Break: `.factory/story` in the `where` line of plan.js must fail p2.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-6",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (the close summary and end()'s M2)",
+    "problem": "A run resumed with `review` done (1.4 row 3; 3.5 starts it at close) reports false facts. Measured with SCENARIOS.startReview: a close answering done gives 'The plan is scheduled and reviewed. 0 stories in 0 waves, about 0 agents.', because items, waves and agentsEstimate are only set by a measure in this run; a close answering partial gives M2, 'Every stage of the plan finished in this run, but the checkpoint answered \"partial\": the plan is not closed.', though no stage ran in this run. Once survey-build lands (N1, N2) the first case is what a person sees after a kill between the review and the close.",
+    "proposed_resolution": "In plan.js, when the run starts at close (done holds review), make the summary say the stages were finished by an earlier run and leave out the counts (or take them from the checkpoint's answer if it carries them), and word M2 for that case without 'in this run'. Test: j4's `[review]` case asserts the summary. Break: the counts sentence on a resumed run fails it.",
+    "packages": ["wf-plan"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-plan-7",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (measure(), chase())",
+    "problem": "An unreported departure from 3.4's schedule-fix row, whose task adds 'the failures; at most 20 findings'. measure() returns only `failures` on a fail and drops `g.findings`, and chase() passes the failures cut to 20, so the gate's findings never reach the story-writer. Those carry the key, owner and location: measured in a real plan run, `vsdd gate plan --json` answers the finding key 'P-READY:no_chore:lack: harness', owner 'story-writer', beside the plain failure string. The fixer cannot tell a finding it owns from one it does not, which D8 relies on in the review.",
+    "proposed_resolution": "measure() keeps `findings: g.findings || []` on a fail; the schedule-fix prompt carries every failure and at most 20 findings, as 3.4 says; j7 asserts both in the schedule-fix-1 prompt. Otherwise record the departure in 3.4 and in rewrite/spec/workflows/plan.md. Break: drop the findings from the prompt; j7 fails.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-8",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/plan.md (schedule and readiness; review); rewrite/findings/outcomes/widen-wf-plan.json (AU-S2-01)",
+    "problem": "(1) The Produces bullet of 'schedule and readiness' keeps 'The baseline check records the suite on the integration branch; for an empty repository it records \"no suite yet\" and requires the scaffold story.', which rewrite/spec/commands/plan-schedule.md lines 22-23 hold word for word. That is a fact in two places, which AU-S2-01 exists to remove, and RW section 7 says the whole bullet becomes the one sentence (only a sentence the command file does not hold stays, and is reported). The outcome record says the bullet 'becomes' the RW sentence, which is not true of the tree. Its remainder names 'its wave 4 unit' instead of the packages RW names (W3, W7, W6). (2) review: 'a finding the reviewer marked walled reaches neither the fixer's nor the arbiter's prompt' says no reviewer's mark: a finding is walled by the prelude's walled(), its category holdout or a location under .factory/holdout/.",
+    "proposed_resolution": "Drop the kept baseline sentence from the bullet. Correct the AU-S2-01 outcome's what_was_done and name W3 (wave.md), W7 (verify.md), W6 (feature.md) and story-rest (parts 1 to 4). Reword the review bullet to 'a walled finding (category holdout, or a location under .factory/holdout/) reaches neither the fixer's nor the arbiter's prompt'. Run spec_lint.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-9",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (wf-plan entries); the builder's return",
+    "problem": "The corpus does not hold two commands in the form the script sends them, and the return gives no list of the script's commands, which the launch notes (c) ask for so that origin-verdict's run-command lint can be checked against it. (1) The readiness relay, `vsdd -C <dir> gate plan --json` (clerk), has no entry. (2) The survey relay runs before RUN.dir is set, so it is sent without -C: `vsdd survey plan --guidance-uri <enc> [--repo <name>] --wait 540 --json`; wf-plan-1 carries `-C {root}`. Measured through the real hook runner (an added entry in a clone): both pass for caller vsdd-factory:clerk; the readiness command with caller '' is blocked gate-guard/not_granted, as it should be. The script's commands, for the record: survey (no -C), `gate plan --json`, `plan schedule --run <id> --wait 540 --json`, `checkpoint plan --run <id> [--outcome failed] --json` (clerk); `gate plan --story <id> --run <id> --wait 540 --json` (story-writer closing); and the prelude's spike commands.",
+    "proposed_resolution": "Append wf-plan-6 `vsdd -C {root} gate plan --json` and wf-plan-7 `vsdd survey plan --guidance-uri keep%20stories%20small --repo api --wait 540 --json`, both where 'root', caller vsdd-factory:clerk, to the unit's hunk of ordinary-commands.toml. Put the command list in the return.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-10",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_plan_workflow.py:19; next/tests/unit/test_wf_plan_seam.py:16",
+    "problem": "ruff check --no-cache with the default rule set over the unit's new files: F401 `pytest` imported but unused, in both files (wave-2 ORDER.md 7, rule 4: a finding in a new file is a finding). The F821 hits in x2 are WR-wf-plan-3.",
+    "proposed_resolution": "Remove the two unused imports; `uv run --no-sync ruff check --no-cache` over the unit's files prints nothing.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-11",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/plan.test.mjs (j2); next/tests/workflows/plan_scenario.mjs (SCENARIOS.objectArgs)",
+    "problem": "j2's text-form assertions cannot fail. `/guidance-uri \\S*[;(]!]/` is the class [;(] followed by the literal '!]', which no encoded or raw word contains. `/guidance-uri \\S*stories/` after decoding %20 never matches, encoded or raw, because the word after --guidance-uri is 'keep'. Break: replacing enc() by a plain encodeURIComponent, which leaves ( ) * ! raw, passes plan.test.mjs. Only the object form's `keep%20stories%20small` catches an unencoded guidance. The plan's j2 row ('quotes, ;, (, *, ! never raw') is not asserted, and SCENARIOS.objectArgs, whose guidance holds '(fast) *now*!', is defined but used by no test.",
+    "proposed_resolution": "In j2 take the word after --guidance-uri, assert it matches /^[A-Za-z0-9%._~-]+$/ and that decodeURIComponent of it equals the guidance text, for the text form and for SCENARIOS.objectArgs. Break: plain encodeURIComponent fails j2.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-12",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (end(), the silent-close branch); next/tests/workflows/plan.test.mjs (assertResultShape)",
+    "problem": "3.3 promises `next` on every path; when the close answers nothing twice the result carries no `next` (measured: closeSilentAlways and closeNotOnPath). The schema does not require `next`, and story.js does the same. Plan 7 says each j-test ends with the result valid against workflow-result, but assertResultShape checks keys by hand and never validates against the schema, as story.test.mjs does with validateValue. Measured with the harness's validateValue: every scenario's result is valid today.",
+    "proposed_resolution": "On the silent-close branch set out.next = surveyNext (null when unknown), or record the exception in 3.3. In assertResultShape call validateValue(<workflow-result.schema.json>, run.result, t) as story.test.mjs:736 does. Break: a status outside the enum fails it.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-plan-13",
+    "origin": "widening wf-plan, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml entry seam-2-4, under the read-walls rule (rules/read-walls.md)",
+    "problem": "Pre-existing, not this unit's: with TMPDIR set to a symlink to a directory whose name holds a space (checklist step 12), tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked fails on corpus entry seam-2-4, `vsdd feature route --run r-1 --delta-file {tmp}/delta.json --wait 540` (caller vsdd-factory:architect), blocked `read-walls/class_denied`. With a plain TMPDIR it passes. It fails the same way at the base 9c35d0a4 (scratch clone), so the unit did not cause it.",
+    "proposed_resolution": "The read-walls owner reads the {tmp} file at the spelling the hook sees and at its realpath (the symlinked temporary root with a space), and grants the architect's --delta-file read there as it does under a plain TMPDIR. Add a case to tests/hooks/test_walls_read_rule.py with TMPDIR a symlink to a spaced directory. Break: the case blocks.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

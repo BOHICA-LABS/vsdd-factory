@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-plan-C1-1",
+    "origin": "widening wf-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js (end(), the branch for a close that answers nothing twice)",
+    "problem": "Caused by the fix of WR-wf-plan-12. When the close answers nothing twice, end() sets out.next = surveyNext || { kind: '' }, but surveyNext is assigned only after applyLimits(), late in the survey's handling. A run that stops before that point gets next {kind: ''} although the survey answered a next. Those stops are: ok false with a run id, an unmet precondition with a run id, done not a list, an unusable tier_override, an unknown limit key. Measured: openedRunFailure and unknownLimit, each with closeSilentAlways' close, return next {\"kind\": \"\"}, while the survey answered {\"kind\": \"workflow\", \"command\": \"vsdd-factory:wave\", \"args\": {}}. No test reaches the { kind: '' } fallback branch.",
+    "proposed_resolution": "In plan.js, assign surveyNext = s.next as soon as the survey is classified, before the first end() call, so every close path falls back to the survey's next. Add a j11 row to plan.test.mjs: openedRunFailure with the close silent twice asserts result.next deep-equals the survey's next. Removing the early assignment must then fail it.",
+    "packages": ["wf-plan"],
+    "on_slice_path": false
+  }
+]

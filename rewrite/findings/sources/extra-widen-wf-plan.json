@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-wf-plan-1",
+    "origin": "widening wf-plan, builder",
+    "severity": "major",
+    "where": "next/tests/workflows/universal.test.mjs (test '10 and 8. walled scenario text reaches no other agent, and claims carry no title or note'), against the mandates of rewrite/plans/widen/wave-3/wf-plan.md 5.1 and 3.5",
+    "problem": "u10 runs every shipped script under stubs it fixes at the call site and that a scenario module cannot steer (the profile's survey answer is overwritten: okStub and identityStub reset `done` to [] and answer every clerk relay with the schema's minimal object). For plan.js that run can never reach a claim prompt, on two counts: (1) the outline step's stubbed data is minimal(S_OUTLINE_DATA) = {epics: []}, so the run stops at the outline's mandated refusal ('The outline is unusable: no epics were named.', plan 5.1/j5); (2) even past it, the schedule relay under okStub is the minimal S_GATE answer (`ok` true, `passed` false, empty `sha`, no `metrics`), so measure() spends its two fix rounds and ends blocked with M3, never reaching the review whose pass 2 prompt carries claims with '\"resolution\"'. Empirically, at the base of the stamped plan.js: calls survey, survey, outline, close, status '', and u10's assert 'plan: no claim was ever passed' fails; the failure is present with the shipped plan.js of this unit and absent without it. Proposed resolution, prelude's to pick one of: give the scenario profile a clerk-steering hook u10 honours (the survey's `done` and the schedule relay's answer); or make u10's claim assertion conditional on the run having reached its review, on the sentence of story's leg, whose review is preceded by gated steps only. Until then u10 fails for plan.js in every tree that holds it, and so does tests/conformance/test_conformance.py::test_node_agrees and ::test_holdout_differential at this tree's base commit 9c35d0a4 for a different, older reason: the conformance case files h02-mean-under-threshold.json, h03-no-scores.json and h05-not-run-scores-zero.json carry `opts` without the full triple of holdout thresholds (mean_min, stddev_max, must_pass_min) that holdoutFindings refuses to default since L2-catchup-fix-1, so the node driver throws 'holdoutFindings() was given no must_pass_min' for every case at once (39 node failures, 2 pytest failures at the untouched base).",
+    "proposed_resolution": "Owner prelude (the owner of universal.test.mjs and tests/conformance): either steer the plan leg through the profile (a clerk hook the universal harness honours, or profile-held stub amendments), or relax u10's claim assertion for a script whose review sits behind a relay; and refresh the three conformance case files to carry the full triple holdoutFindings requires. Neither is wf-plan's file to edit.",
+    "packages": [
+      "prelude"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WP-2",
+    "origin": "widening wf-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/limits.toml, the row 'Review passes: plan, ingest'",
+    "problem": "The limits row sends open findings to the packet after the review passes are spent. For the plan perimeter the end is arbitration instead: one more fix and pass after the arbiter's rulings, then decision `finding` \u2014 what the prelude's converge() as built does with `extra` (cap 2, the arbiter at the cap, one extra pass, then `blocked`, `cap`). The row reads `plan` as packet-bound, which the plan workflow's design (wf-plan D7, topics/convergence.md) does not follow.",
+    "proposed_resolution": "Split the row: the packet end for `ingest`, the arbitration end for `plan` (one more fix and pass, then decision `finding`), in the one home of the table; the script and the verdicts tool already behave so.",
+    "packages": [
+      "close-out"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WP-3",
+    "origin": "widening wf-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md D1 (survey-plan's stage reading), next/plugins/vsdd-factory/workflows/plan.js (3.3, D2)",
+    "problem": "N1 to N4 stand as planned and are survey-build's to close (RS P9): a stage whose last step is a clerk's (`schedule`) or a review pass is not reportable as done by survey-plan's stage reading, `worktrees.unit_tree(root, 'plan', '')` refuses `tree_unknown` for every workflow but `story`, and the tool recomputes no plan review at the checkpoint. Until survey-build lands, a finished plan run ends `partial` and says so loudly (M2, 'the checkpoint answered \"partial\": the plan is not closed.'); x2 (tests/cross/test_survey_build__wf_plan.py) holds the parts and skips naming this unit and the promise.",
+    "proposed_resolution": "survey-build (S3) closes it with RS P9 (a), (b) and the unit_tree reading; x2 then runs unskipped and the checkpoint closes a finished plan.",
+    "packages": [
+      "survey-build"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-plan-2",
+    "origin": "widening wf-plan, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (line 607)",
+    "problem": "The test regenerates the workflow manifest's entries from a dict that hardcodes the one shipped script, `wm.entries_for({'story': story.read_bytes()})`, and asserts the manifest on disk equals `wm.render(entries)`. It passed while story.js was the only script in plugins/vsdd-factory/workflows/; with the second shipped script (workflows/plan.js, this unit) the manifest on disk holds a `plan` row the rendered single-entry table lacks, and the assert fails. The build itself is clean (tools/build.py --check passes; the row is correct).",
+    "proposed_resolution": "origin-manifest (P4) widens the test's entries to every file of the copy's workflows directory (manifest_rules.script_files of the copy), or drops the hardcoded {'story': ...} dict for the entries of the copy; one line at line 607.",
+    "packages": [
+      "origin-manifest"
+    ],
+    "on_slice_path": true
+  }
+]

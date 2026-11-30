@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-wf-plan-F1-1",
+    "origin": "widening wf-plan, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Pre-existing, not this unit's; surfaced through the ordinary-commands corpus (entry seam-2-4, `vsdd feature route --delta-file {tmp}/delta.json`, architect): with TMPDIR a symlink to a directory whose name holds a space, the command is blocked read-walls/class_denied. The {tmp} read is granted at the spelling the hook sees, but the walk spells the paths as the disk does, so the grant at one spelling does not cover the other (the fix-walls-identity reading of the same class). It passes with a plain TMPDIR and fails the same way at this unit's base commit 9c35d0a4.",
+    "proposed_resolution": "Grant the {tmp} read at both the spelling the hook sees and its realpath, and add a walls-read case whose TMPDIR is a symlink to a spaced directory, so the two spellings stay covered.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-plan-F1-2",
+    "origin": "widening wf-plan, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/workflows/universal.test.mjs (test 10, the shipped-workflow loop)",
+    "problem": "Universal test 10 cannot pass for a shipped script whose plan gate is clerk-relayed, so the plan leg fails since plan.js shipped: the generic clerk stub answers the schedule relay with the schema's minimal object (ok true, passed false, sha '', metrics {}), measure() never sees a passing gate, and the run ends blocked after two fix rounds before any review pass. The planter agent is never called, `withClaims` stays empty, and the test dies on 'AssertionError: plan: no claim was ever passed'. Measured identical with the builder's plan.js before this fix round's edits (the fix round's three statements are all downstream of the review), so the unit's change did not cause it; the leg never ran before this unit, when story.js was the only shipped script.",
+    "proposed_resolution": "Give u10 a seam for a clerk-relayed gate answer: let the shipped script's UNIVERSAL export carry the gate answer the clerk returns (say `gateAnswer`), have okStub apply it for relay prompts that name a gate command, and give the plan's UNIVERSAL export a passing plan-schedule answer (ok, passed, sha, metrics.waves with ids that pass safe()); alternatively seed the run's survey state so the leg starts past the schedule stage. Until then the universal suite holds one red test on any tree that ships plan.js.",
+    "packages": ["prelude"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-plan-F1-3",
+    "origin": "widening wf-plan, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/conformance/conformance.test.mjs and next/workflow-lib/prelude.js",
+    "problem": "Pre-existing at the pristine base commit 9c35d0a4 (measured in a scratch export of that commit: 1 passed, 39 failed, the same as on this tree): the Node conformance runner dies on the holdout cases with 'Error: holdoutFindings() was given no must_pass_min: pass the survey's config.holdout.' at holdoutFindings (driver.js, the stamped prelude), so almost every case produces no result and pytest's test_node_agrees fails with it. The driver's survey answers carry a config without the holdout thresholds the prelude's holdoutFindings refuses to default.",
+    "proposed_resolution": "In the conformance driver's stub (or the cases' survey answers), give config.holdout its three thresholds, or let the driver's judge call pass the case's own thresholds; the suite is closed to this unit, which ships no case and no prelude line.",
+    "packages": ["prelude"],
+    "on_slice_path": true
+  }
+]

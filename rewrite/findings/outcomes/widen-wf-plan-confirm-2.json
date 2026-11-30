@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-wf-plan-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's, and still not fixed. The fixer was right to change nothing: read_walls.py is not in the round's diff (1932adc2..0fa4b72c) and no work-around was made. Reproduced again in a clone of the mark 0fa4b72c: with TMPDIR a symlink to a directory with a space in its name, tests/hooks/test_ordinary_commands.py fails on seam-2-4, read-walls/class_denied (1 failed, 3 passed). What is left is a ledger action, not a wf-plan change. WR-wf-plan-F1-1 (rewrite/findings/sources/extra-widen-wf-plan-fix.json) has no outcome entry. Its retirement appears only in the text of fix-2's outcome for this id, so the ledger still holds two open records for one defect. To do: the orchestrating session assigns this id to H3 as left-for-builder. read_walls grants the {tmp} read both at the spelling the hook sees and at its realpath. Add a walls-read case whose TMPDIR is a symlink to a spaced directory; it must fail while the grant covers only one spelling. Close WR-wf-plan-F1-1 with an outcome that names this id as the one record.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+  }
+]

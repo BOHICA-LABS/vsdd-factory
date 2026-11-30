@@ -1276,3 +1276,47 @@ name = "gate-release-2"
 command = "vsdd -C {root} gate release --run r-1"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the plan workflow's ordinary commands (wave 3, wf-plan) ------------------
+
+[[entry]]
+name = "wf-plan-1"
+command = "vsdd -C {root} survey plan --guidance-uri keep%20stories%20small --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-plan-2"
+command = "vsdd -C {root} plan schedule --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-plan-3"
+command = "vsdd -C {root} checkpoint plan --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-plan-4"
+command = "vsdd -C {root} checkpoint plan --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-plan-5"
+command = "vsdd -C {root} gate plan --story S-1.02 --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:story-writer"
+
+[[entry]]
+name = "wf-plan-6"
+command = "vsdd -C {root} gate plan --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-plan-7"
+command = "vsdd survey plan --guidance-uri keep%20stories%20small --repo api --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
