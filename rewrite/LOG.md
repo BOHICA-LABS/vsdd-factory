@@ -3925,3 +3925,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the bytecode folders the builder left under `next/plugins` removed; **taken up again at the review at 20:51**
   (`wqdcqndh9`). `U/.orch/recover_build.py` now does the recovery. `rewrite/workflows/widen-build-unit.js` no longer
   requires that one field of a builder (a missing list reads as no departure).
+- **The fifth round of `rules-order` reported at 21:21** (two passes): `ORCH-31`'s refusal in the step-results
+  rule (`pass_identity_incomplete`) and the resolver of a git directory are built and confirmed; three entries left,
+  one a major of the same class a second time (the test of a git directory is not git's for odd spellings of HEAD;
+  one opened by the round's fix). Three hunks sanctioned, the pending owner record rewritten, sealed and folded
+  (`a2f6000d`). **`widen-rules-order-r6` launched at 21:23** (`wu7lmcbm7`): a byte-level reader of HEAD ported from
+  git's own and a seeded differential against the installed git. The real story run on the fifth round's commit
+  was started from a throwaway worktree (`U/story-check`).

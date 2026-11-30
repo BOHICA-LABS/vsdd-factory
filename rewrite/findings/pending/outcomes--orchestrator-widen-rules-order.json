@@ -1,23 +1,5 @@
 [
  {
-  "id": "widen-rules-order-r4-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "For the round fix-rules-order, cut after this unit has landed (the unit waits for the user's word on the plugin's size cap, rewrite/STATE.md, Waiting on the user, item 27). Not caused by the fourth round: the same at both of its marks. The third case of one class, the reader taking for the git directory what git would not: a directory named .git below the worktree root that git does not accept as a repository, with a planted rebase-merge/head-name, lets a rebase of the integration branch continue. It needs a file written under a directory named .git, so it is not on the path of ordinary use. The orchestrating session rules on the approach for that round: no new git subprocess in a rule; the one resolver in hooks/gitfs.py accepts a candidate only as git's own discovery does (HEAD reads as a ref or a hex id; objects/ or a commondir that holds one; refs/), and walks past one that fails; the rebase reader and the branch reader both read through it, which closes widen-rules-order-r4-C2-3 with it.",
-  "where": "rewrite/STATE.md (the rounds planned after landings)"
- },
- {
-  "id": "widen-rules-order-r4-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "For the round fix-rules-order, cut after this unit has landed (the unit waits for the user's word on the plugin's size cap, rewrite/STATE.md, Waiting on the user, item 27). Landed code of H1 (hooks/gitfs.py, from the thin slice), not this unit's and not caused by it: worktree_root and git_dir take any entry named .git, so a HEAD file written at <root>/src/.git names a branch git does not use, and a commit on the integration branch from that directory passes merge-guard. It needs a file written; minor. This unit holds a hunk in gitfs.py (the resolver's public name), so the fix waits for its landing and is made with widen-rules-order-r4-C2-1 in one resolver.",
-  "where": "rewrite/STATE.md (the rounds planned after landings)"
- },
- {
-  "id": "widen-rules-order-r4-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "For the round fix-rules-order, cut after this unit has landed (the unit waits for the user's word on the plugin's size cap, rewrite/STATE.md, Waiting on the user, item 27). A test helper, no verdict of a rule: plant_rebase_state reads a relative gitdir pointer raw and would write outside the test's tree; its one caller runs before the pointer is made relative, so no test is wrong today. It reads through the resolver in that round.",
-  "where": "rewrite/STATE.md (the rounds planned after landings)"
- },
- {
   "id": "WB-rules-order-1",
   "outcome": "left-for-builder",
   "what_was_done": "For H2, in the unit rules-bash (wave 3), which holds the hunks of rules/merge_guard.py and hooks/shell.py and builds on this unit's reader; the line is in rewrite/plans/widen/wave-3/LAUNCH-NOTES.md. A substitution inside a for or case header is not read, and the position scan sees its git words: `for f in $(git ls-files src); do ...; done` is refused as opaque_git at the project root on the integration branch and passes in a story worktree. An over-refusal, measured, not on the path a story takes.",

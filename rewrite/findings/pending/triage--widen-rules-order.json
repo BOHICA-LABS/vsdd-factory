@@ -1,17 +1,5 @@
 [
  {
-  "id": "widen-rules-order-r4-C2-1",
-  "unit": "fix-rules-order"
- },
- {
-  "id": "widen-rules-order-r4-C2-3",
-  "unit": "fix-rules-order"
- },
- {
-  "id": "widen-rules-order-r4-C2-2",
-  "unit": "fix-rules-order"
- },
- {
   "id": "WB-rules-order-1",
   "unit": "rules-bash"
  },

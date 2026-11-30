@@ -720,6 +720,13 @@ rules-order  hunk next/tests/lint/test_lint_xref.py
 # directory gets its public name, git_dir, with no change of behaviour, so that the rebase reader reads through the one
 # resolver (WR-rules-order-C2-2).
 rules-order  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+# Sanctioned by the orchestrating session for the unit's fifth round (2026-11-29; ORCH-31 and the resolver of a git
+# directory): the tests of hooks/gitfs.py, where the differential against git lives; one public name in
+# state/verdicts.py, FIX_DATA, so that the step-results rule reads the methods the verdict reader counts and types
+# none; and the branch reader of project.py, which reads HEAD through the one resolver.
+rules-order  hunk next/tests/hooks/test_gitfs.py
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/project.py
 
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/hooks/edits.py
