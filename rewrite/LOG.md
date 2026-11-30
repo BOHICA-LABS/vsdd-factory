@@ -4051,3 +4051,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`w2vku9cxw`; three entries). Ruled for the class of the mount refusal, open a second time: the refusal is chosen
   by whether anything stands at the mount, and the remedy names a move-aside target the command saw free (measured:
   `mv` onto an existing file overwrites it silently).
+
+- **The set of `prelude`'s fourth round on the top of the stack ended at 01:12** (00:47 to 01:12; build check
+  clean; node 168 of 168; 1,046 passed, 10 skipped, 1 expected failure, 1 failed, the size cap: the plugin there is
+  4,073,924 bytes). `prelude` is closed on the stack with its fourth round.
