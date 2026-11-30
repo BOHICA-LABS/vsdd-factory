@@ -3965,3 +3965,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`wxamso6x8`; eighteen entries; five hunks sanctioned): one added sentence in `## Inputs` of each dispatched
   method, nothing reworded; the confirmer reads every method alone beside the prompt block. A typed run of the
   skills in a real session is owed by the orchestrating session after the round.
+- **The fourth round of `gate-release` reported at 21:57** (two passes, nothing open): the stopped replay's three
+  regions hold both sides and the unit's repro lines go through the one builder. `unit.sh continue` finished the
+  replay onto `e810dabd`; slip and scope clean; `unit.sh sync gate-release widen/spike-bounds` put it on the top of
+  the closed stack (`b3ea920e` on `5e0cf9a3`). Its set on the stack and a real story run from its worktree started
+  at 21:58.
