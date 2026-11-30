@@ -4457,3 +4457,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The rounds `fix-gate-sweep` and `fix-gate-release` were cut on `gate-sweep` and launched at 13:02 and 13:03**
   (`wphorpqcx`, `wd19zufn7`): five and seven small entries, files that do not meet, breaks as data. Thirteen
   workflows are in flight.
+
+- **The wide set on the chain's top ended at 14:16** (11:46 to 14:16): 4,202 passed, node 216 of 216, and the one
+  failure L-SIZE; the twenty levels as replayed onto the prelude's fifth round are green but for the size cap.
