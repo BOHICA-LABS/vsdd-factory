@@ -4434,3 +4434,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **`skills-authoring` replayed onto the top at 12:00** (`429bc729`; one additive file resolved by the
   tool; scope and slip clean); its set on that tree is running. `rewrite/WARMUP.md` refreshed.
+
+- **The unit `rules-bash` (H2) was cut on the top `cfc488da` and its build launched at 12:05**
+  (`web6i9peg`): what its row needs is closed below it; the two conditions of its cut were checked on the top;
+  its notes name the four pieces of work that run beside it on files it reads or changes. Eleven workflows are
+  in flight.
