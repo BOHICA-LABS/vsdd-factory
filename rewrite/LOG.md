@@ -3915,3 +3915,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   order` before the ledger build (2,349 findings: 1,963 fixed, 315 left for a builder, 21 rejected, 48 open, 2 not
   fixed), `LANDED` extended, the generators run, spec lint clean, the main checkout's build check clean and static
   check passed. Committed with everything written during the hold since 18:22.
+- **The lower part of the waiting stack replayed onto the new trunk (20:36)**: `agents-product` (`d6d71f63`),
+  `status` (`70b94bb8`), `verdicts-rest` (`9fa62fb0`). **The replay of `agents-reviewers` stopped** on the import
+  lines of `rules/read_walls.py` (the trunk's `import unicodedata`, the unit's `import re`).
+  **`widen-agents-reviewers-r4` launched at 20:39** (`w6ljyxz3a`; `stopped_sync`; `STACK-agents-reviewers-1`): the
+  region, the merged file read whole, and a device target in a variant spelling measured.
