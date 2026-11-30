@@ -3925,7 +3925,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the bytecode folders the builder left under `next/plugins` removed; **taken up again at the review at 20:51**
   (`wqdcqndh9`). `U/.orch/recover_build.py` now does the recovery. `rewrite/workflows/widen-build-unit.js` no longer
   requires that one field of a builder (a missing list reads as no departure).
-- **The fifth round of `rules-order` reported at 21:21** (two passes): `ORCH-31`'s refusal in the step-results
+- **The fifth round of `rules-order` reported at 21:22** (two passes): `ORCH-31`'s refusal in the step-results
   rule (`pass_identity_incomplete`) and the resolver of a git directory are built and confirmed; three entries left,
   one a major of the same class a second time (the test of a git directory is not git's for odd spellings of HEAD;
   one opened by the round's fix). Three hunks sanctioned, the pending owner record rewritten, sealed and folded
