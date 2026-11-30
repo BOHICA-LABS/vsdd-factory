@@ -3950,3 +3950,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   in `wave-3/paths.txt`; three readings confirmed; `ORCH-34`, `ORCH-35` and `ORCH-36` written for `fix-spike-walls`;
   item 30 written for the user (not blocking; default as ruled). **`widen-spike-walled-r3` launched at 21:37**
   (`w154ztf68`; `launch/widen-spike-walled-r3.json` by `U/.orch/sw_r3.py`).
+- **The planning of wave 4 launched for three of its four groups at 21:42** (`widen-plan-wave.js`; arguments by
+  `U/.orch/plan4_args.py`, saved as `launch/plan-wave4-<group>.json`): State (`wynw3dfy4`), Gates (`wbztsthwp`), End
+  to end (`wrexf3rf5`). The planners read the trunk commit `5f43473b` and a quiet worktree at the stack's top
+  (`U/plan-base`, cut at `5e0cf9a3`). Not held for a quiet stack: planners read and run no suite. The group Workflows
+  is held until `prelude`'s third round is sealed and replayed. `D33-4`'s part on the claim commands goes to
+  `team-claims` by name in `read_first`, not in the triage file (a later triage file would take the entry from
+  `team-sync`, which is building it).

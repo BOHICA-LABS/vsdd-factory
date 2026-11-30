@@ -1,0 +1,36 @@
+{
+ "wave": 4,
+ "group": "workflows",
+ "units": [
+  {
+   "key": "wf-wave",
+   "packages": "W3"
+  },
+  {
+   "key": "wf-verify",
+   "packages": "W7"
+  },
+  {
+   "key": "wf-maintain",
+   "packages": "W11"
+  },
+  {
+   "key": "wf-feature",
+   "packages": "W6, S5"
+  }
+ ],
+ "read_first": [
+  "rewrite/plans/widen/wave-4/ORDER.md, whole: section 1 says what this wave is planned against (the trunk commit and the top of the stack of closed units, as code; every unit that is on neither, as a promise read from its plan and never from a worktree's unfinished code), section 2 gives your group's row and what its seam review looks at, section 3 what is handed to your unit with no ledger entry.",
+  "What has changed since that file was written, which holds over it: the trunk holds fifty-five levels (the two rounds fix-walls-identity and fix-driver-attribution landed after it: rules/read_walls.py with its tests, and the driver of the real story run under next/tests/e2e). The stack top named for this run (plan-base, at the commit 5e0cf9a3) holds the closed units through spike-bounds on an older trunk commit, so for a file of those two rounds the trunk commit's text is the newer one. Rounds are in flight on prelude (its third: the tool's copy of the holdout findings takes the prelude's refusal of a call without a threshold; step() holds a returned identity to its loop and pass and starts the step again; no signature changes; a fourth will make universal test 10 exempt a script that cannot reach a review under the universal stubs), on rules-order (its sixth: the inside of hooks/gitfs.py, the reading of HEAD), on origin-manifest (its tests read every shipped script of the tree), on importer (its third) and on spike-walled (its third, by the amendment rewrite/plans/widen/wave-3/spike-walled-amendment.md: a walled spike's kept worktree is read as the class holdout, hooks/paths.py gains walled_roots and walled_at, hooks/model.py a cached property). A plan that leans on one of these says so under needs.",
+  "rewrite/plans/widen/wave-3/ORDER.md sections 6, 7, 8 and 9 (9.5 and 9.6: handed to this wave; 9.7: D41), and sections 1 and 3 of the plan of every unit your unit comes after: rewrite/plans/widen/wave-3/<key>.md, wave-2/<key>.md or wave-1/<key>.md, with what the built units handed on in rewrite/plans/widen/wave-3/LAUNCH-NOTES.md and wave-2/LAUNCH-NOTES.md and in rewrite/findings/pending/outcomes--orchestrator-widen-<key>.json. A unit that is on neither the trunk nor the stack is being built now or is not cut: plan against the promised signature, say in your plan which promise you planned against, and list it under needs, so that the plan can be corrected for what was built before your unit is cut.",
+  "The findings your unit takes are its entries of rewrite/findings/triage/widen-wave4.json. One more, by the orchestrating session's answer: the part of D33-4 about `claim release` and `claim take` (the groups of the wall table's callers and the person-only list) is team-claims'; the entry stays with team-sync in the ledger until that unit closes, so team-claims' plan takes its part by name and says so.",
+  "The orchestrating session's answers to the questions of the preparation, which every plan of the wave holds to: PR3-4 part 2 and a standing probe of budget.total join the next probe round, and S5P-N12 stays with the probe rounds: no plan builds on their outcome, and a plan that would says so under open questions as a probe, with what a yes and a no change. A finding held by a unit that is still being built joins the triage when its holder closes; a plan does not take it early. CL-R1 and fix-team-core-C1-3 stay with hub-state as drafted. The sentence of rewrite/spec/workflows/verify.md ('trivial, baseline only') is corrected by the spec round after the landings; wf-verify reads 'the suite and traceability' (D40, answer 3). CL-R4 (the version of a maintenance cycle's release) is planned at the finding's default and listed for the user at the close. The second clause of the D36 backstop is assumed by no plan. The group End to end settles the split of next/tests/e2e by path between its two units, and its plans name every file of that folder once. No plan assumes an answer on the plugin's size cap (3,145,728 bytes today; the stack is over it and the question is with the user): each plan states in its section on files how many bytes it adds to the shipped plugin, measured where a like file exists (a workflow script of the kind wave 3 ships adds about 150 KB), and never plans to shorten a file to fit.",
+  "Decisions: D36 (only a shipped workflow script delivers a story: rewrite/spec/topics/script-origin.md; its packages P1 and P4 are the units origin-manifest and origin-verdict, P2 and P5 are origin-refusals and origin-report in this wave, P3 is origin-proof in wave 5: no other unit builds any of it, and a unit that edits a file with a D36 section leaves room for it); D31 (feature flags, packages F1 to F6) and D33 (team use, packages M1 to M6) in rewrite/spec/decisions-later.md; D38 to D41 in rewrite/spec/decisions-later-2.md. The platform behaviour shown by the probe rounds is rewrite/spec/topics/platform-proven.md and -2.md to -9.md; where your plan would rest on platform behaviour nobody has shown, say so under open questions as a probe, with what a yes and a no change.",
+  "How units are built here, which a plan must fit: each in its own git worktree, by a Sonnet builder that has only your plan and the files it cites; about fourteen workflows run at once on one machine and a whole-suite run takes two hours there, so section 7 names the unit's own test files for the builder to run while it works; cross tests go under next/tests/cross/ and are left out of a unit's own run with --ignore-glob='tests/cross/*'; a hook-runner test that is about no rule passes entries=(); no builder and no test starts a real claude session (a stand-in is used; the orchestrating session makes the real story runs); the rules of rewrite/plans/widen/wave-3/ORDER.md section 7 hold for wave 4.",
+  "What the building of waves 2 and 3 taught, each of which cost a fix round and each of which a plan prevents by saying it: a test never pins a count or a listing that a later unit adds to (the number of shipped workflow scripts, the rows of a table, the names a package exports, the line number of a call in another unit's file): it reads the tree it judges; a test that needs a stand-in in a registry (the gate registry, the hook registry, the check registry) installs it with monkeypatch and pops nothing (tests/conftest.py errors a test that leaves the gate registry changed); a landed test that holds a closed list (the files that may name a tool, the names of the state package's API, the event types) is named in the plan with the hunk the unit needs in it; a measured set of test files never names a folder and a file inside that folder (pytest then collects the file alone); a module of the state package exports only names of the state API's spec page; every refusal a command prints names a remedy that a test runs as a person would type it."
+ ],
+ "base": {
+  "trunk": "5f43473ba0ca7aa8435000362f02f6b388af3464",
+  "stack_top": "plan-base"
+ }
+}
