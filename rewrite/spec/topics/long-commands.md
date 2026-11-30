@@ -27,7 +27,15 @@ re-attaches, and does not wait for or read the background task. The platform's n
 it the opposite, to wait for the result and not to start a second copy; a job command starts none. So the
 agent is given the rule together with that reason, where it will have read it before the notice arrives: in
 every method whose closing command is a job command (the list above), and in the clerk's rules, where it
-applies to the job commands the clerk relays. A lint test checks the sentence is there.
+applies to `story deliver`, until the relay says which command is a job. A lint test checks the sentence is
+there.
+
+A command the job cuts at its limit leaves nothing behind (ORCH-12): at the deadline the command's whole
+process group is TERM'd, five seconds of grace pass with the group's leader unreaped - ended early only
+where the platform can peek at a leader it has not reaped (Python's `os.waitid` with `WNOWAIT`) and see
+that it is gone - so that its id stays
+the group's, the group is KILL'd in every case - a member that ignores TERM survives the TERM, never the
+KILL - and only then is the leader reaped.
 
 The pending answer, from the state design, which owns the tool's behaviour: "returns either the command's
 ordinary result or `{ok: true, state: "pending", retry: "<the same command>"}`. The caller runs the same

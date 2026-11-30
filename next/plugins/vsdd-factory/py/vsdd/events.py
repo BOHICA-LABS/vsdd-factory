@@ -34,6 +34,7 @@ from .schema import ValidationError, validate
 __all__ = [
     "SEVERITIES",
     "EVENT_SCHEMA",
+    "TERMINAL_SESSION",
     "EventError",
     "EventLog",
     "TS_READ_RE",
@@ -47,6 +48,13 @@ __all__ = [
 ]
 
 SEVERITIES = ("info", "warn", "block", "error")
+
+#: The session name under which a job, a state decision or a delivery with no
+#: caller marker and no session logs its events (E2RUN-5): a person at a
+#: terminal. One home, spelled once here; the job layer
+#: (``gates.jobs._session_of``), ``state.cmd_decide`` and the delivery
+#: writers import it (WR-jobs-rest-13).
+TERMINAL_SESSION = "terminal"
 
 MAX_LINE_BYTES = 4096
 MAX_DAY_BYTES = 20 * 1024 * 1024

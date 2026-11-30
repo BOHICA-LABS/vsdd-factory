@@ -1111,9 +1111,9 @@ def _created_event(ctx, root, story, head: str, branch: str, url: str) -> None:
         return
     session = str((ctx.args or {}).get("session", "") or "") if ctx is not None else ""
     try:
-        from ..events import EventError, EventLog, events_dir_for
+        from ..events import TERMINAL_SESSION, EventError, EventLog, events_dir_for
 
-        EventLog(events_dir_for(root), session or "terminal").log(
+        EventLog(events_dir_for(root), session or TERMINAL_SESSION).log(
             "pr.created", head=head, branch=branch, story=story, url=url
         )
     except (EventError, OSError):

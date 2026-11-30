@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-jobs-rest-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: _retire_key takes the settle lock with take_lock(wait=0.0), holds it across the deletion, skips the key while .cmd.lock is held and unlinks the side locks only through _unlink_lock_if_free. The test cannot fail for its break. test_prune_leaves_a_settle_lock_taken_between_probe_and_delete creates the settle.lock with os.open(O_CREAT) and never ages it, so the key's newest file is fresh, prune never reaches _retire_key, and the bare unlink restored in a clone of the mark passes it ('2 passed in 99.80s', with test_prune_settling_key). With one added line, os.utime(settle_path, (old, old)) after the flock, the test passes on the fix and fails on the break ('assert ['784afd150e77f330'] == []'). The cmd-lock half has no test at all: with both the held-cmd-lock skip and the guarded unlink removed, every prune test passes ('4 passed'). To do: add that utime line, and add a test in which an aged key's .cmd.lock is held by another descriptor: prune leaves the key and the .cmd.lock path. Breaks: the bare unlink; the cmd-lock probe removed.",
+    "where": "next/tests/unit/test_jobs_rest_loop.py (test_prune_leaves_a_settle_lock_taken_between_probe_and_delete); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_retire_key)"
+  },
+  {
+    "id": "WR-jobs-rest-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds: with the store-at-that-moment check removed, test_tmp_sweep_judges_the_store_at_that_moment fails ('a job attached during prune lost its temporary output'). Part 2 has no test, and neither does the new age guard. With _drop_tree replaced by shutil.rmtree, the tmp tests pass ('2 passed'). With both mtime checks removed, test_tmp_swept and the judges test pass ('2 passed'). Measured by hand, the code itself is right: a registered .worktrees/_tmp-mutation-<key> aged to 2025 is removed together with its registration (git worktree list afterwards shows only the main tree). To do: in test_tmp_swept, make the gone tree with git worktree add --detach and assert that git worktree list --porcelain no longer names it; add a fresh, unaged orphan tree and tmp file that must survive. Breaks: rmtree in place of _drop_tree; the mtime checks removed.",
+    "where": "next/tests/unit/test_jobs_rest_loop.py (test_tmp_swept); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_sweep_job_temps, _drop_tree)"
+  },
+  {
+    "id": "WR-jobs-rest-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The class is not closed. The reviewer named test_env.py::test_start_retries_on_the_next_port as a user of LISTEN_RUN, and line 543 still formats directory=stubs unquoted. Under step 12's environment (TMPDIR a symlink to 'a dir with space', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null) it fails with 'AssertionError: neither event ended the watch ... 1 failed in 60.39s', and the redirect writes a stray empty file named 'a' beside the spaced directory, outside tmp_path. Step 12 over the seven test_jobs_rest files and test_cmd_env.py passes ('63 passed', no stray file). Change of approach: replace the bare template with a function listen_run(directory) in _jobs_rest.py that quotes the path itself, so that no call site can splice an unquoted path, and run step 12 over test_env.py too. Break: one site given the raw path.",
+    "where": "next/tests/unit/test_env.py (test_start_retries_on_the_next_port, line 543); next/tests/unit/_jobs_rest.py (LISTEN_RUN)"
+  },
+  {
+    "id": "WR-jobs-rest-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3, 6 and 9 hold their breaks: the cut sentence fails callers; log_cap defaulting fails context_cut; --noproxy dropped with the environment passed whole fails real_curl; a 'fail' row fails doctor_curl; ruff is clean. Part 5 is a new problem, WR-jobs-rest-C1-2. Part 4 is not fixed. The two held-port legs of test_port_choice cannot fail for their break: the held product (LISTEN_RUN) makes its own up-file, so its port also answers and is passed over by the look. With _pick_port's record exclusion removed (taken.add -> pass), test_port_choice passes ('1 passed in 5.08s'). The guard itself is held elsewhere: test_env.py::test_two_subjects_get_different_ports and ::test_concurrent_starts_claim_distinct_ports fail on that break. To do: in both held-port legs, unlink the held product's up-file after its start and assert that the later start's log has no 'port 28100 was already answering' line. Break: the record exclusion removed.",
+    "where": "next/tests/unit/test_jobs_rest_ready.py (test_port_choice)"
+  },
+  {
+    "id": "WR-jobs-rest-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2 and 4 are done. Part 1 is tested: with the count not carried, test_cut_carries_the_previous_count fails. Part 3 is only narrowed. Late bytes are copied only when they arrive before the second read, so bytes an O_APPEND writer adds during the payload write and before the truncate are still lost. The docstring says 'bytes appended between the read and the truncate are copied back'. Measured: a writer appended numbered lines for 4 s while cut_log ran 5570 times, and the kept tail's numbering has 265 gaps. No test fails with the late copy removed ('8 passed'). To do: state the residual in cut_log's docstring and in records/job.md (a line appended while a cut writes can be lost; nothing decides from a log), or re-read from the old end after the write, in a loop, until nothing new arrives, then truncate, with a concurrent-appender test. Break: the late copy removed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log); rewrite/spec/records/job.md"
+  },
+  {
+    "id": "WR-jobs-rest-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 are right. The sentence env-start.md now has for part 1 misstates the condition: 'its log line names the last curl exit as unknown when no look ever ran'. env._watch writes 'unknown' when the last look returned no exit code, because curl could not be run or passed its five-second limit (_answers returns None). With a curl present, the first look always runs at the watch's start. The hang leg of ready::unanswered asserts '(last curl exit unknown)' for looks that ran and hung. To do: '... and its log line names the last look's curl exit, or unknown when that look could not be run or passed its five seconds.'",
+    "where": "rewrite/spec/commands/env-start.md (Where the product runs)"
+  },
+  {
+    "id": "WR-jobs-rest-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The refusal 'no port is free' now keeps its log, and its test fails on the break (_delete_key put back). The refusal 'record over the limit' also calls _clear now, but nothing tests it: with _delete_key put back in _launch_locked, test_env.py::test_start_refuses_an_oversize_product_record and test_jobs_rest_schema.py pass ('6 passed'). To do: assert Path(output['log']).exists() in test_start_refuses_an_oversize_product_record. Break: _delete_key back in that refusal.",
+    "where": "next/tests/unit/test_env.py (test_start_refuses_an_oversize_product_record); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked)"
+  },
+  {
+    "id": "WR-jobs-rest-13",
+    "outcome": "not-fixed",
+    "what_was_done": "vsdd.events.TERMINAL_SESSION is the one home, and jobs._session_of, state/cmd_decide.py, delivery/pr.py and delivery/deliver.py import it. The lint the fixer reports as passing, test_jobs_rest_cli.py::test_terminal_session_has_one_home, does not exist: a search of next/tests finds no such test and no test that names TERMINAL_SESSION. So a fifth literal 'terminal', or a consumer turned back to the literal, fails nothing. To do: add the test. It asserts that the four consumer modules hold no string constant 'terminal' used as a session name and that events.py holds it exactly once. The settled_by value 'terminal' in state/decisions.py is another field and stays. Break: the literal back in one consumer.",
+    "where": "next/tests/unit/test_jobs_rest_cli.py"
+  }
+]

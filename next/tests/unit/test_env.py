@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import signal
+import shutil
 import subprocess
 import sys
 import threading
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit import _jobs_rest
 from vsdd.events import EventLog, events_dir_for
 from vsdd.gates import env
 from vsdd.gates.env import SETTLE_SECONDS, start, stop
@@ -77,6 +79,15 @@ def root(tmp_path: Path, monkeypatch):
     stop_products(project, grace=1.5)
 
 
+@pytest.fixture(autouse=True)
+def no_readiness(monkeypatch):
+    """The readiness look of the rewritten start (jobs-rest.md 5.2) is
+    switched off here: every test of this file keeps its timing and asks no
+    ``curl``. The look's own tests are ``tests/unit/test_jobs_rest_ready.py``."""
+    monkeypatch.setattr(env, "READY_SECONDS", 0.0)
+    monkeypatch.setattr(env, "probe_tool", lambda: None)
+
+
 # --- start ------------------------------------------------------------------
 
 
@@ -84,8 +95,10 @@ def test_start_records_caller_and_port(root: Path):
     output, code = start(root, "demo-1", caller("sess-1", "agent-1"))
     assert code == 0
     assert output["ok"] is True
-    assert set(output) == {"ok", "url", "port", "pid"}
+    assert set(output) == {"ok", "url", "port", "pid", "ready", "log"}
     assert output["url"] == f"http://127.0.0.1:{output['port']}"
+    assert output["ready"] is False  # the look is off in this file's fixture
+    assert output["log"].endswith(f"{job_key('env', 'demo-1', '')}.log")
     assert 28100 <= output["port"] <= 28199
     record = record_for(root, "demo-1")
     assert record["state"] == "running"
@@ -120,181 +133,12 @@ def test_start_replaces_product_of_older_commit(root: Path):
     assert_gone(first["pid"])  # the old product dies
 
 
-def test_held_answer_decides_on_a_read_after_the_probe(root: Path):
-    from vsdd.gates.env import _held_answer
-
-    started, code = start(root, "demo-1", caller("sess-1", "agent-1"))
-    assert code == 0
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    key = job_key("env", "demo-1", "")
-    fresh = json.loads((store / f"{key}.json").read_text(encoding="utf-8"))
-    assert fresh["state"] == "running"
-    # A 'starting' snapshot taken before the start call wrote 'running' and
-    # released the settle lock: the product it names is healthy, so the
-    # answer comes from the fresh read and the product survives (D14,
-    # S3R-jobs-C2-1).
-    snapshot = dict(fresh, state="starting")
-    answered = _held_answer(root, key, snapshot, fresh["commit"], store / f"{key}.log")
-    assert answered is not None, "the healthy product was treated as a stale start"
-    answer, answer_code = answered
-    assert answer_code == 0
-    assert answer == {"ok": True, "url": fresh["url"], "port": fresh["port"], "pid": fresh["pid"]}
-    time.sleep(0.3)
-    try:
-        os.kill(fresh["pid"], 0)
-    except OSError:
-        raise AssertionError("the running product was killed off a stale snapshot")
-
-
-def _product_record(root: Path, key: str, **fields) -> dict:
-    record = {
-        "v": 1,
-        "key": key,
-        "kind": "product",
-        "command": RUN,
-        "subject": "demo-1",
-        "commit": "",
-        "state": "running",
-        "created": "2026-01-01T00:00:00Z",
-        "started": None,
-        "finished": None,
-        "pid": 999999,  # the house dead pid
-        "nonce": "b" * 16,
-        "session_id": "sess-A",
-        "agent_id": "agent-A",
-        "port": 28100,
-        "url": "http://127.0.0.1:28100",
-        "cwd": str(root / ".worktrees" / "_integration"),
-    }
-    record.update(fields)
-    return record
-
-
-def test_held_answer_answers_the_live_record_over_a_dead_pid_snapshot(root: Path):
-    from vsdd.gates.env import _held_answer
-
-    started, code = start(root, "demo-1", caller("sess-1", "agent-1"))
-    assert code == 0
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    key = job_key("env", "demo-1", "")
-    # A stale running snapshot at the head commit: answering from it would
-    # return the dead pid 999999 instead of the live product (D14,
-    # S3R-jobs-fix-3-C1-2).
-    snapshot = _product_record(root, key)
-    answered = _held_answer(root, key, snapshot, "", store / f"{key}.log")
-    assert answered is not None
-    answer, answer_code = answered
-    assert answer_code == 0
-    assert answer["pid"] == started["pid"], "the answer came from the stale snapshot"
-    time.sleep(0.3)
-    try:
-        os.kill(started["pid"], 0)
-    except OSError:
-        raise AssertionError("the running product was killed off a stale snapshot")
-
-
-def test_held_answer_does_not_stop_on_a_stale_other_commit_snapshot(root: Path):
-    from vsdd.gates.env import _held_answer
-
-    started, code = start(root, "demo-1", caller("sess-1", "agent-1"))
-    assert code == 0
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    key = job_key("env", "demo-1", "")
-    # A stale running snapshot at another commit: acting on it would stop the
-    # live product the holder is serving and answer nothing (D14).
-    snapshot = _product_record(root, key, commit="0" * 40)
-    answered = _held_answer(root, key, snapshot, "", store / f"{key}.log")
-    assert answered is not None, "the healthy product was replaced off a stale snapshot"
-    answer, answer_code = answered
-    assert answer_code == 0
-    assert answer["pid"] == started["pid"]
-    time.sleep(0.3)
-    try:
-        os.kill(started["pid"], 0)
-    except OSError:
-        raise AssertionError("the running product was killed off a stale snapshot")
-
-
-def _overlapping_starts_over_a_stale_record(root: Path, monkeypatch, commit: str) -> None:
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    store.mkdir(parents=True, exist_ok=True)
-    key = job_key("env", "demo-1", "")
-    # A stale running record whose product is long gone; the commit decides
-    # which wrong branch the pre-fix code took: answering the dead pid at the
-    # head commit, stopping the first start's new product at another commit.
-    (store / f"{key}.json").write_text(
-        json.dumps(_product_record(root, key, commit=commit)), encoding="utf-8"
-    )
-    lock_path = store / f"{key}.lock"
-    holder = subprocess.Popen(
-        [sys.executable, "-c", HOLD_LOCK, str(lock_path)], start_new_session=True
-    )
-    entered = threading.Event()
-    original_held_answer = env._held_answer
-
-    def announced(*args, **kwargs):
-        entered.set()  # the second start is past its failed lock probe
-        return original_held_answer(*args, **kwargs)
-
-    monkeypatch.setattr(env, "_held_answer", announced)
-    outcomes: list = []
-
-    def second_start() -> None:
-        outcomes.append(start(root, "demo-1", caller("sess-2", "agent-2")))
-
-    try:
-        wait_for_lock(lock_path)
-        thread = threading.Thread(target=second_start)
-        thread.start()
-        assert entered.wait(5.0), "the second start never reached the held state"
-        holder.terminate()  # the lock comes free; the first start begins
-        holder.wait(timeout=10)
-        first, first_code = start(root, "demo-1", caller("sess-1", "agent-1"))
-        assert first_code == 0, first
-        thread.join(timeout=15)
-        assert outcomes, "the second start never returned"
-        second, second_code = outcomes[0]
-        assert second_code == 0, second
-        # Both overlapping starts return the same live pid (D14).
-        assert second["pid"] == first["pid"], "the second start answered the stale record"
-        time.sleep(0.3)
-        os.kill(first["pid"], 0)
-    finally:
-        if holder.poll() is None:
-            holder.kill()
-
-
-def test_overlapping_starts_agree_over_a_stale_record_at_the_head_commit(
-    root: Path, monkeypatch
-):
-    _overlapping_starts_over_a_stale_record(root, monkeypatch, commit="")
-
-
-def test_overlapping_starts_agree_over_a_stale_record_at_another_commit(
-    root: Path, monkeypatch
-):
-    _overlapping_starts_over_a_stale_record(root, monkeypatch, commit="0" * 40)
-
-
 # --- the held-state cases a start must decide (S3R-jobs-fix-3-C2-1) -----------
 #
-# What a start must decide about the key it wants, at the head commit and at
-# another:
-#
-#   1. a start call in flight (its settle lock held) is waited for: its
-#      running record is answered at the same commit and its product replaced
-#      at another one, and a settling call that dies mid-settle while a second
-#      start waits is taken over from instead of waited out (D14);
-#   2. a running product is answered at the same commit and replaced at
-#      another one (D14);
-#   3. a product whose leader died while its group lives is case 2: the lock
-#      is the group's, inherited by every member, so liveness is judged with
-#      killpg as stop_products signals, never with the pid alone;
-#   4. a stale record with nothing alive behind a free lock is cleared;
-#   5. a holder that exits without writing - or one that has taken the lock
-#      but not yet written, record or none - is waited on like a start in
-#      flight: answered at the same commit, replaced at another, a freed lock
-#      taken, and only a failure after _STARTING_WAIT distinguishes it.
+# The held-state tests this comment described were rewritten, with their
+# cases, into the one-loop tests of ``tests/unit/test_jobs_rest_loop.py``
+# (jobs-rest.md 5.2): the loop probes the product lock and decides on a
+# record read after the probe, once per round, under the settle lock.
 
 #: A product whose group outlives its leader: the shell forks ``sleep`` and
 #: waits; killing the shell leaves ``sleep`` holding the inherited lock.
@@ -405,6 +249,31 @@ def test_start_replaces_a_leaders_surviving_group_at_another_commit(
         assert record_for(project, "demo-1")["pid"] == second["pid"]
     finally:
         stop_products(project, grace=1.5)
+
+
+def _product_record(root: Path, key: str, **fields) -> dict:
+    """A well-formed product record of ``key``; a shape the loop's rows read."""
+    record = {
+        "v": 1,
+        "key": key,
+        "kind": "product",
+        "command": RUN,
+        "subject": "demo-1",
+        "commit": "",
+        "state": "running",
+        "created": "2026-01-01T00:00:00Z",
+        "started": None,
+        "finished": None,
+        "pid": 999999,  # the house dead pid
+        "nonce": "b" * 16,
+        "session_id": "sess-A",
+        "agent_id": "agent-A",
+        "port": 28100,
+        "url": "http://127.0.0.1:28100",
+        "cwd": str(root / ".worktrees" / "_integration"),
+    }
+    record.update(fields)
+    return record
 
 
 def test_start_clears_a_stale_record_with_nothing_alive(root: Path):
@@ -530,142 +399,6 @@ def test_start_replaces_a_start_in_flight_at_another_commit(root: Path, monkeypa
     assert_gone(first["pid"])  # the replaced product is dead
 
 
-def test_start_takes_over_when_the_settling_start_call_dies(root: Path, monkeypatch):
-    from vsdd.gates.jobs import _lock_held
-
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    key = job_key("env", "demo-1", "")
-    settle_lock = store / f"{key}.settle.lock"
-    # The helper's start call settles for the real SETTLE_SECONDS (2 s): a
-    # window wide enough to kill it in.
-    helper = subprocess.Popen(
-        [sys.executable, "-B", str(HELPER), "env-start", str(root), "demo-1"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    entered = threading.Event()
-    original_held_answer = env._held_answer
-
-    def announced(*args, **kwargs):
-        entered.set()  # the second start has joined the settle wait
-        return original_held_answer(*args, **kwargs)
-
-    monkeypatch.setattr(env, "_held_answer", announced)
-    outcomes: list = []
-
-    def second_start() -> None:
-        outcomes.append(start(root, "demo-1", caller("sess-2", "agent-2")))
-
-    try:
-        deadline = time.monotonic() + 10
-        record: dict = {}
-        while time.monotonic() < deadline:
-            try:
-                record = record_for(root, "demo-1")
-            except FileNotFoundError:
-                record = {}
-            if (
-                record.get("state") == "starting"
-                and isinstance(record.get("pid"), int)
-                and _lock_held(settle_lock)
-            ):
-                break
-            time.sleep(0.05)
-        else:
-            raise AssertionError("the settling start never wrote its record")
-        thread = threading.Thread(target=second_start)
-        thread.start()
-        assert entered.wait(5.0), "the second start never joined the settle wait"
-        began = time.monotonic()
-        helper.kill()  # the settling call dies; its product keeps the lock
-        helper.wait(timeout=10)
-        killed_pid = record["pid"]
-        thread.join(timeout=15)
-        assert outcomes, "the second start never returned"
-        second, code = outcomes[0]
-        elapsed = time.monotonic() - began
-        # Taken over from, not waited out (pre-fix: exit 1, 'another start of
-        # this subject is still settling', after _STARTING_WAIT with the
-        # orphaned product alive, S3R-jobs-fix-4-C1-1).
-        assert code == 0, second
-        assert elapsed < 4.0, "the dead settling call was waited out"
-        assert second["pid"] != killed_pid
-        _poll_gone(killed_pid)  # the orphan was stopped by its recorded pid
-        assert record_for(root, "demo-1")["state"] == "running"
-    finally:
-        if helper.poll() is None:
-            helper.kill()
-
-
-def _overlapping_start_yet_to_write(root: Path, monkeypatch, commit: str) -> None:
-    go = threading.Event()
-    original_launch = env._launch
-
-    def delayed_launch(*args, **kwargs):
-        go.wait(5.0)  # the lock is taken; no record is in the store yet
-        return original_launch(*args, **kwargs)
-
-    monkeypatch.setattr(env, "_launch", delayed_launch)
-    mark_first = _split_heads(monkeypatch, "a" * 40, commit) if commit else None
-    store = root_of(root) / ".factory" / "local" / "jobs"
-    lock_path = store / f"{job_key('env', 'demo-1', '')}.lock"
-    entered = threading.Event()
-    original_held_answer = env._held_answer
-
-    def announced(*args, **kwargs):
-        # The second start's snapshot is taken (no record: the first call is
-        # still held in the delayed launch), so the first may now write.
-        entered.set()
-        go.set()
-        return original_held_answer(*args, **kwargs)
-
-    monkeypatch.setattr(env, "_held_answer", announced)
-    outcomes: list = []
-
-    def first_start() -> None:
-        if mark_first is not None:
-            mark_first()
-        outcomes.append(start(root, "demo-1", caller("sess-1", "agent-1")))
-
-    thread = threading.Thread(target=first_start)
-    thread.start()
-    wait_for_lock(lock_path)
-    began = time.monotonic()
-    second, code = start(root, "demo-1", caller("sess-2", "agent-2"))
-    elapsed = time.monotonic() - began
-    assert entered.is_set(), "the second start never reached the held state"
-    thread.join(timeout=15)
-    assert outcomes, "the first start never returned"
-    first, first_code = outcomes[0]
-    assert code == 0, second
-    assert first_code == 0, first
-    assert elapsed < 4.0, "the start waited out _STARTING_WAIT on a delayed holder"
-    if commit:
-        # At another commit joining means replacing: a new pid, the old
-        # product gone, the record at the new commit (D14).
-        assert second["pid"] != first["pid"]
-        record = record_for(root, "demo-1")
-        assert record["commit"] == commit
-        assert record["pid"] == second["pid"]
-        assert_gone(first["pid"])
-    else:
-        # The first call's product is answered, not a second one started.
-        assert second["pid"] == first["pid"]
-        time.sleep(0.3)
-        os.kill(first["pid"], 0)
-
-
-def test_start_waits_for_a_start_yet_to_write_its_record(root: Path, monkeypatch):
-    _overlapping_start_yet_to_write(root, monkeypatch, "")
-
-
-def test_start_replaces_a_start_yet_to_write_its_record_at_another_commit(
-    root: Path, monkeypatch
-):
-    _overlapping_start_yet_to_write(root, monkeypatch, "0" * 40)
-
-
 def test_start_waits_out_a_recordless_holder(root: Path):
     store = root_of(root) / ".factory" / "local" / "jobs"
     store.mkdir(parents=True, exist_ok=True)
@@ -726,6 +459,9 @@ def test_start_refuses_an_oversize_product_record(tmp_path: Path):
     assert not (root / ".factory" / "local" / "jobs" / f"{key}.json").exists(), (
         "a refused start leaves no record behind"
     )
+    # The refusal names the log as its evidence and keeps it: the clear takes
+    # the record, never the log (WR-jobs-rest-12).
+    assert Path(output["log"]).exists(), "the refusal deleted the log it named"
 
 
 def test_start_recovers_from_a_start_call_killed_mid_settle(root: Path):
@@ -797,13 +533,28 @@ def test_settle_is_two_seconds_by_design():
 
 
 def test_start_retries_on_the_next_port(tmp_path: Path, monkeypatch):
-    project = make_project(tmp_path, run='if [ "$VSDD_PORT" = 28100 ]; then exit 1; fi; sleep 30')
-    monkeypatch.setattr(env, "SETTLE_SECONDS", 0.3)
+    """D6: the watch ends on an event - the command's exit, then the stub's
+    answer - and the next port is tried, without shortening a timer an
+    expected event must beat."""
+    stubs = tmp_path / "stub"
+    _jobs_rest.stub_curl(stubs, "upfile")
+    monkeypatch.setenv("PATH", f"{stubs}{os.pathsep}{os.environ.get('PATH', '')}")
+    monkeypatch.setattr(env, "probe_tool", lambda: shutil.which("curl"))
+    project = make_project(
+        tmp_path,
+        run='if [ "$VSDD_PORT" = 28100 ]; then exit 1; fi; '
+        + _jobs_rest.listen_run(stubs),
+    )
+    monkeypatch.setattr(env, "SETTLE_SECONDS", 60.0)
+    monkeypatch.setattr(env, "READY_SECONDS", 15.0)
     try:
+        began = time.monotonic()
         output, code = start(project, "demo-1", caller("sess-1", "agent-1"))
         assert code == 0, output
-        # The taken port was left behind, not retried three times (D15).
+        assert time.monotonic() - began < 60.0, "neither event ended the watch"
+        # The exited port was left behind, not retried three times (D15).
         assert output["port"] == 28101
+        assert output["ready"] is True
     finally:
         stop_products(project, grace=1.5)
 
@@ -902,6 +653,55 @@ def assert_gone(pid: int) -> None:
     raise AssertionError(f"process {pid} is still alive")
 
 
+def test_stop_polls_for_the_teardown_after_the_kill(root, monkeypatch):
+    """The product half of WR-observe-F2-2: after the KILL, ``stop_products``
+    polls for the lock to come free within a bounded wait (WR-jobs-rest-2).
+    A group not yet torn down when a single fixed look ran went unreported
+    and kept its record, which the next stop then deleted unreported."""
+    from vsdd.gates import jobs
+
+    store = root / ".factory" / "local" / "jobs"
+    store.mkdir(parents=True, exist_ok=True)
+    key = job_key("env", "demo-1", "")
+    record = {
+        "v": 1,
+        "key": key,
+        "kind": "product",
+        "command": RUN,
+        "subject": "demo-1",
+        "commit": "",
+        "state": "running",
+        "created": "2026-01-01T00:00:00Z",
+        "started": "2026-01-01T00:00:00Z",
+        "finished": None,
+        "pid": 999999,
+        "nonce": "c" * 16,
+        "session_id": None,
+        "agent_id": None,
+        "port": 28100,
+        "url": "http://127.0.0.1:28100",
+        "cwd": str(root / ".worktrees" / "_integration"),
+    }
+    (store / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
+
+    probes = {"n": 0}
+
+    def still_tearing_down(path):
+        probes["n"] += 1
+        return probes["n"] <= 3  # held twice past the KILL, then free
+
+    killed = []
+    monkeypatch.setattr(jobs, "_lock_held", still_tearing_down)
+    monkeypatch.setattr(jobs.os, "killpg", lambda *args, **kwargs: killed.append(args))
+
+    stopped = stop_products(root, subject="demo-1", grace=0.0)
+    assert [one["subject"] for one in stopped] == ["demo-1"], (
+        "a product whose teardown outlived the KILL was not reported stopped"
+    )
+    assert probes["n"] >= 4, "the lock was not polled again after the KILL"
+    assert len(killed) == 2, "TERM and then KILL were both signalled"
+
+
 def test_stop_products_by_subject_session_and_ports(root: Path, tmp_path: Path):
     from vsdd.gates.jobs import list_jobs, product_ports
 
@@ -918,6 +718,11 @@ def test_stop_products_by_subject_session_and_ports(root: Path, tmp_path: Path):
     assert product_ports(root) == set()
 
     # A product that swallows TERM still dies: the grace is honoured, then KILL.
+    # WR-observe-F2-2: once under load, a stop answered [] for a product whose
+    # port product_ports had just answered - the KILL's teardown was still
+    # running when the one fixed look after it ran. The product now polls for
+    # the lock to come free after the KILL (WR-jobs-rest-2), and the retry
+    # this test once carried is gone.
     began = time.monotonic()
     stopped = stop_products(trapped, subject="demo-2", grace=2.0)
     elapsed = time.monotonic() - began

@@ -10,7 +10,7 @@ for a caller that is not a person. It logs ``decision.recorded`` or
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Reply, Refuse
-from ..events import EventLog, events_dir_for
+from ..events import TERMINAL_SESSION, EventLog, events_dir_for
 from .decisions import parse_decide, settle_decision
 from .store import DecisionRefused, StoreError
 
@@ -26,7 +26,7 @@ def _log(log: EventLog, type_: str, **fields) -> None:
 
 def _run(inv, args) -> Reply:
     inv.require_person("decide")
-    log = EventLog(events_dir_for(inv.root), "terminal")
+    log = EventLog(events_dir_for(inv.root), TERMINAL_SESSION)
     tokens = list(args.tokens)
     try:
         ident, choice, pairs, note = parse_decide(tokens)

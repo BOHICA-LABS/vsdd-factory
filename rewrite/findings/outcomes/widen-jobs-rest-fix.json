@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-jobs-rest-1",
+    "outcome": "fixed",
+    "what_was_done": "test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises now asserts that the re-run's record carries an integer command_pgid - the fresh cmd lock was taken at once, and under the break (the cmd.lock unlink replaced by pass) the worker is locked out of the escapee's file for its whole five-second wait and records no group at all. The outsider-alive check is kept, and the elapsed bound is tightened from 6.0 s to 2.5 s over the control. Break verified by reading the flow: with the unlink removed neither assertion can pass (command_pgid stays None, elapsed grows by the five-second wait).",
+    "where": "next/tests/unit/test_jobs.py (test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises)"
+  },
+  {
+    "id": "WR-jobs-rest-2",
+    "outcome": "fixed",
+    "what_was_done": "stop_products' _terminate now polls for the lock to come free for up to AFTER_KILL_WAIT = 2 s after the KILL, instead of sleeping a fixed 0.05 s and probing once, so a group still tearing down is reported stopped and its record deleted with it. The test's retry leg is removed, and a deterministic test stands in its place: a fake _lock_held that stays held for two probes past the KILL must be polled at least four times and the product reported stopped; the single fixed look fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_terminate, AFTER_KILL_WAIT); next/tests/unit/test_env.py (test_stop_products_by_subject_session_and_ports without the retry; test_stop_polls_for_the_teardown_after_the_kill)"
+  },
+  {
+    "id": "WR-jobs-rest-3",
+    "outcome": "fixed",
+    "what_was_done": "prune's aged-out deletion is now _retire_key: the key's settle lock is taken with take_lock(wait=0.0) and held across the whole deletion (a start call that takes it between the probe and the unlink is left whole and the key is skipped); the product lock goes only through _unlink_lock_if_free; the cmd lock is never unlinked while a live command tree holds it, the key staying with it; the settle lock file itself is unlinked last, while this call holds it. The bare unlink is gone. Test: a settle lock taken under prune's blind probe survives the prune with its key whole - the bare unlink fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (prune, _retire_key); next/tests/unit/test_jobs_rest_loop.py (test_prune_leaves_a_settle_lock_taken_between_probe_and_delete; test_prune_settling_key kept green)"
+  },
+  {
+    "id": "WR-jobs-rest-4",
+    "outcome": "fixed",
+    "what_was_done": "_sweep_job_temps judges each candidate against the store at that moment (_key_has_files re-reads the store as each candidate is judged, not the snapshot prune walked), sweeps only candidates whose own mtime is older than prune's cutoff, and removes _tmp- trees through git worktree remove --force and a prune, as gate_wave._drop_stale_trees does, with an rmtree only for a directory git does not register. Tests: one with the record landing after prune's snapshot (the attached job's tree and output survive; the snapshot-only sweep deletes them) and the aged-out leftovers going; test_tmp_swept gained the cutoff legs.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_sweep_job_temps, _key_has_files, _drop_tree); next/tests/unit/test_jobs_rest_loop.py (test_tmp_sweep_judges_the_store_at_that_moment, test_tmp_swept)"
+  },
+  {
+    "id": "WR-jobs-rest-5",
+    "outcome": "fixed",
+    "what_was_done": "take_lock now retries an inode mismatch at once, a bounded INODE_SPINS = 50 times, whatever wait is (the deadline check before the retry is gone), so wait=0.0 with the path's inode replaced under the opener answers with the path's lock instead of None; and the OSError of os.open propagates, so an unwritable store makes start raise instead of dressing refusal 7 or 8 up in 0.1 s. Tests: an _acquire that swaps the path once must still return the new inode's descriptor at wait=0; a 0o500 store makes start raise OSError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (take_lock, INODE_SPINS); next/tests/unit/test_jobs_rest_loop.py (test_take_lock_retries_an_inode_swap_at_zero_wait, test_start_on_a_read_only_store_raises)"
+  },
+  {
+    "id": "WR-jobs-rest-6",
+    "outcome": "fixed",
+    "what_was_done": "Every path the test templates splice into shell text goes through shlex.quote: stub_curl's directory (whose own double quotes around the splice were removed, so the quoting is the splice's alone), LISTEN_RUN's directory at every format site, _run_for's stubs, and the kill test's COMMAND pidfile. Step 12 re-run: the four formerly failing tests (ready::answers_ends_watch, ready::joined_looks_once, cli::start, kill::term_ignored) pass under a TMPDIR with a space, and no stray file named dir is left in the temporary root.",
+    "where": "next/tests/unit/_jobs_rest.py (quoted, stub_curl); next/tests/unit/test_jobs_rest_ready.py; next/tests/unit/test_jobs_rest_cli.py; next/tests/unit/test_cmd_env.py; next/tests/unit/test_jobs_rest_kill.py"
+  },
+  {
+    "id": "WR-jobs-rest-7",
+    "outcome": "fixed",
+    "what_was_done": "(1) JR-1 (G1, the unstopable orphan whose pid was never written, proposed: the launched shell writes its pid before exec) and JR-3 (G1, a stopper can unlink a record a start has just written, shipped mitigation: the start rewrites the whole record; proposed: stoppers take S) written to rewrite/findings/sources/extra-widen-jobs-rest.json with owner G1, and JR-5 (init-detect's redundant kill after JobTimeout) with owner S1. (2) JR-2 recorded as built here in the outcomes file, with WP-25 (fixed, D6), JR-4 (fixed, the machine.curl row) and E2RUN-5 (fixed, the G1 remainder: _session_of) beside them. (3) WB-gate-wave-5 rewritten as left-for-builder with its remainder for agents-reviewers: no shipped method carries the restart step the spec sentence obliges. (4) The three hunks for paths.txt are named to the orchestrator: rewrite/spec/schemas/job-record.schema.json, rewrite/spec/schemas/env-result.schema.json and next/tests/unit/test_jobs.py.",
+    "where": "rewrite/findings/sources/extra-widen-jobs-rest.json; rewrite/findings/outcomes/widen-jobs-rest.json"
+  },
+  {
+    "id": "WR-jobs-rest-8",
+    "outcome": "fixed",
+    "what_was_done": "All nine. (1) cli::callers selects every method of the three on disk that names env start, whether or not it still says ready, so a cut sentence fails instead of skipping; demo.md carries the sentence and the test runs. (2) log::context_cut asserts _log_cap is None by default. (3) ready::real_curl sets a dead proxy (127.0.0.1:9) in the test process instead of deleting the variables. (4) port_choice gained the two held-port legs: 28100 held by a live record, 28101 picked; 28100 held and 28101 answering, 28102 with the pass-over line. (5) log::job_end runs a 1 MB run_shell job and asserts the row's bound: at most LOG_CAP + 64 bytes, newest lines kept. (6) doctor_curl asserts the doctor's exit code is the same with the row warning and with it ok. (7) odd_path goes through launch.sh twice, the second start answered from the record, ready true both legs. (8) stale_starting runs both legs, the stale record at no commit and at the head commit, through the same dance. (9) ruff's F401/F841 findings are gone from the unit's test files (ruff check clean).",
+    "where": "next/tests/unit/test_jobs_rest_cli.py; next/tests/unit/test_jobs_rest_ready.py; next/tests/unit/test_jobs_rest_log.py; next/tests/unit/test_jobs_rest_loop.py; next/tests/unit/test_jobs_rest_kill.py"
+  },
+  {
+    "id": "WR-jobs-rest-9",
+    "outcome": "fixed",
+    "what_was_done": "cut_log stats the file first and reads only its tail (one header line, one alignment byte, the last cap bytes), so no prune poll or JobContext look reads a whole megabyte; the header carries an existing cut header's count forward, so a twice-cut log names the sum; and bytes appended between the read and the truncate are read back behind the payload before it is written. records/job.md's cap sentence says the count is the sum of every cut, and that a cut killed between its write and its truncate can leave stale bytes behind the kept ones - nothing decides from a log (the plan's 5.2 sentence, which said a kill leaves the log empty, is outside this unit's editable paths; the spec file now carries the fact). Test: a twice-cut log's header equals the first cut's count plus the second cut's own drop.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log); rewrite/spec/records/job.md; next/tests/unit/test_jobs_rest_log.py (test_cut_carries_the_previous_count; test_cut_examples and the rest kept green)"
+  },
+  {
+    "id": "WR-jobs-rest-10",
+    "outcome": "fixed",
+    "what_was_done": "env-start.md gives the two-second watch to a missing curl only, and says that with a curl present whose look cannot be run, hangs, or answers nothing, the watch runs the full fifteen seconds and names the last curl exit as unknown when no look ever ran. long-commands.md's ORCH-12 paragraph says the grace ends early where the platform can peek at an unreaped leader (os.waitid with WNOWAIT). env.py's module docstring no longer says ok true means 'started, not yet listening': an ok answer is a product's record whose ready carries the one look's verdict.",
+    "where": "rewrite/spec/commands/env-start.md; rewrite/spec/topics/long-commands.md; next/plugins/vsdd-factory/py/vsdd/gates/env.py (module docstring)"
+  },
+  {
+    "id": "WR-jobs-rest-11",
+    "outcome": "fixed",
+    "what_was_done": "_record no longer wraps schema_of in any except: a missing or broken job-record schema raises StoreError out of start, so a recorded live product is never turned into refusal 8 by a registry fault. _validated catches (StoreError, OSError, ValueError) and raises the ValueError that names the env-result schema. Interface note: start's promise widens - a StoreError can now leave it, by the reviewer's 'let a missing job-record schema raise'. Test: schema_of patched to raise StoreError makes _record raise (the broad except made it None), and _validated raises its named ValueError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_record, _validated); next/tests/unit/test_jobs_rest_schema.py (test_missing_schema_raises_not_refuses, with the kind-enum leg of test_ties)"
+  },
+  {
+    "id": "WR-jobs-rest-12",
+    "outcome": "fixed",
+    "what_was_done": "The refusals 'no port is free in 28100-28199' (in _choose_port) and 'record over the limit' (in _launch_locked) remove the record and result only, through _clear, instead of _delete_key, so the log they name - with D4's passed-over lines - survives. Test: the all-answer leg asserts the log named by the refusal exists and carries the passed-over line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_choose_port, _launch_locked); next/tests/unit/test_jobs_rest_ready.py (test_port_choice's final leg)"
+  },
+  {
+    "id": "WR-jobs-rest-13",
+    "outcome": "fixed",
+    "what_was_done": "One home: vsdd.events.TERMINAL_SESSION is the constant, spelled once in events.py, imported and used by jobs._session_of, state/cmd_decide.py and the two delivery writers (pr.py, deliver.py). A lint test in the unit's own files holds the four consumer modules to zero literals and to the imported name, and events.py to exactly one. Hunks outside this unit's paths.txt, each for finding WR-jobs-rest-13: next/plugins/vsdd-factory/py/vsdd/events.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py, next/plugins/vsdd-factory/py/vsdd/delivery/pr.py, next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_session_of); next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py; next/tests/unit/test_jobs_rest_cli.py (test_terminal_session_has_one_home)"
+  },
+  {
+    "id": "WR-jobs-rest-14",
+    "outcome": "fixed",
+    "what_was_done": "The minimal branch's kind is the enum [job, product, null] in both schema twins, and a fixture with kind posted joins the invalid fixtures with its expect sidecar, so a minimal record typed as any string fails the schema. The shipped and spec twins are byte-identical (build --check clean), and the fixture is swept by the generic fixture tests.",
+    "where": "next/plugins/vsdd-factory/schemas/job-record.schema.json; rewrite/spec/schemas/job-record.schema.json; next/tests/unit/fixtures/schemas/job-record/invalid_minimal-kind.json (+ .expect.txt)"
+  },
+  {
+    "id": "WB-gate-wave-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Changed from fixed with WR-jobs-rest-7's correction: the spec sentence stands, but no shipped method carries the step that restarts a product the wave gate's rounds displaced, so the outcome is left-for-builder with the remainder for agents-reviewers.",
+    "where": "rewrite/findings/outcomes/widen-jobs-rest.json; rewrite/spec/commands/env-start.md"
+  }
+]

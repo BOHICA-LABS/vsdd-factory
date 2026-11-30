@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WB-jobs-rest-1",
+    "origin": "widening jobs-rest, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/jobs-rest.md section 3.4",
+    "problem": "The plan's schema sketch says the minimal record's state is 'any of the five' values, but the union of the job branch's states (queued, running, done) and the product branch's (starting, running) is four values; no fifth state is written anywhere in the code (the pending answer's state is a result field, not a record state).",
+    "proposed_resolution": "The minimal branch's state enum carries the four values the code writes: queued, running, done, starting. No change is needed unless a fifth state arrives with a later package.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-jobs-rest-2",
+    "origin": "widening jobs-rest, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports",
+    "problem": "The test failed once in this unit's first full pytest line (four concurrent starts; the run's precise assertion output was not captured) and passed on its own immediately afterwards, twice. It is a fresh load-only sighting of the shape the launch notes catalogue, alongside the four trunk tests already catalogued there.",
+    "proposed_resolution": "If it recurs, make the four threads' start calls meet the same rendezvous barrier the stress test's process storm uses (wait until every thread is about to call start), so a thread descheduled mid-boot cannot shrink the overlap the test asserts about. Nothing in the product is implicated: the storm test of the same overlap passed in the same line.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "JR-1",
+    "origin": "widening jobs-rest, plan section 6; written by the fixer round after the reviewer found it missing (WR-jobs-rest-7)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked: the pid is written by the start call after the fork returns, not by the launched shell before exec)",
+    "problem": "Nothing stops a product whose process id was never written: a start call killed between the fork and the pid write leaves an orphan holding the product lock with a record that names no pid, and the next start waits five seconds and refuses (plan 5.2, case pid_unwritten). Nor is a product stopped that closed its own lock while it still listens: a lock-free record is deleted without a signal.",
+    "proposed_resolution": "The shipped limit stands for 1.0: the orphan is not stopped, and the next start's refusal after the wait is the loud, safe answer (the tool never kills what it did not record, D2). The proposed repair for a later round: the launched shell writes its own pid to the store before it execs the run command, so the record is complete ahead of any kill. Owned by G1.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "JR-3",
+    "origin": "widening jobs-rest, plan section 6; written by the fixer round after the reviewer found it missing (WR-jobs-rest-7)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (stop_products deletes a lock-free key's record); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (attach rewrites the whole record each round)",
+    "problem": "A stopper can unlink a record a start has just written: the stopper read the key as lock-free and deletes the files in the window between the start's first write of the record and the start's second whole write, so the record the start believed it wrote is gone.",
+    "proposed_resolution": "The shipped mitigation stands for 1.0: a start heals the wound itself - it rewrites the whole record when it writes the pid and at every later state change (plan 5.2, loop::record_rewritten) - and the proposed repair for a later round is that stoppers take the subject's settle lock before deleting, so no start is mid-write under them. Owned by G1.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "JR-5",
+    "origin": "widening jobs-rest, plan section 6; written by the fixer round after the reviewer found it missing (WR-jobs-rest-7)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py (the worker's own kill after JobTimeout)",
+    "problem": "Init-detect's own kill after JobTimeout is now redundant: this unit's deadline branch of JobContext.run (ORCH-12) TERMs the whole group, grants the grace with the leader unreaped, KILLs the group in every case and reaps, so the caller's second kill of the same group can only meet an empty one.",
+    "proposed_resolution": "The redundant kill is init-detect's to drop: it is harmless where it stands (a signal to a gone group is swallowed), and removing it belongs to the package that owns init-detect (S1), in its own round, with its own tests. Owned by S1.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

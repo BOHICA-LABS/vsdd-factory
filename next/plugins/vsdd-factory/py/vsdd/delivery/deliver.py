@@ -664,9 +664,9 @@ def _events_and_flush(ctx, root, story, branch, new, url: str = "") -> None:
     session = str(ctx.args.get("session", "") or "")
     if not _merged_event_fired(root, story, new):
         try:
-            from ..events import EventError, EventLog, events_dir_for
+            from ..events import TERMINAL_SESSION, EventError, EventLog, events_dir_for
 
-            EventLog(events_dir_for(root), session or "terminal").log(
+            EventLog(events_dir_for(root), session or TERMINAL_SESSION).log(
                 "pr.merged", head=new, branch=branch, story=story, url=url
             )
         except (EventError, OSError):

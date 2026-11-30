@@ -1,0 +1,98 @@
+[
+  {
+    "id": "step3-jobs-fix-4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The held-state handling of env start is rewritten as one loop under one rule (D1): the start calls of a subject run one at a time under the settle lock, each round probes the product lock and then reads the record, and the stop is ordered with the nonce that read carried, once per nonce (D2). No branch patches the old read.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (start, _launch_locked, _watch); next/tests/unit/test_jobs_rest_loop.py (test_live_settler, test_stale_starting); next/tests/unit/test_jobs_rest_stress.py (test_one_product)"
+  },
+  {
+    "id": "step3-jobs-fix-4-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "A starting record is stopped only through its row of the loop table, which requires the record read after the probe, a live group and a nonce not yet stopped; a stale starting record behind a start in flight is waited on, never acted on. The case comment in the test file points at the loop's table.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (start rows 4 and 5); next/tests/unit/test_jobs_rest_loop.py (test_stale_starting, test_dead_settler, test_kills_before_fork)"
+  },
+  {
+    "id": "ORCH-12",
+    "outcome": "fixed",
+    "what_was_done": "The deadline branch of JobContext.run: TERM to the group, five seconds of grace with the leader unreaped (cut short only where os.waitid with WNOWAIT exists and shows the leader exited, fact 5), then KILL to the group in every case, then the reap. A leader that dies of TERM no longer skips the KILL its TERM-ignoring members need.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (JobContext.run, JobContext._grace); next/tests/unit/test_jobs_rest_kill.py (test_term_ignored, test_grace_ends_early)"
+  },
+  {
+    "id": "ORCH-18",
+    "outcome": "fixed",
+    "what_was_done": "test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises takes a control: the first attach of the same spec, timed in the same run. Its assertions on the re-run are an integer command_pgid on the record (the worker took its fresh cmd lock at once) and elapsed - control < 2.5 s, one spawn's worth - not the cmd lock's five-second wait, not the escapee's lifetime, not a wall-clock bound under load. The break - the attempt waits for the escapee - still fails the test. Applied beyond the unit's paths.txt lines: the hunk is tests/unit/test_jobs.py, sanctioned by the launch notes.",
+    "where": "next/tests/unit/test_jobs.py (test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises)"
+  },
+  {
+    "id": "WR-observe-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "_terminate polls the product lock for AFTER_KILL_WAIT (2 s) after the KILL and returns only when the group's teardown has left it, so a stop can no longer answer while a dying group still holds the lock and a listing read after the stop observes a settled store. Tested by test_stop_polls_for_the_teardown_after_the_kill.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_terminate, AFTER_KILL_WAIT); next/tests/unit/test_env.py (test_stop_polls_for_the_teardown_after_the_kill)"
+  },
+  {
+    "id": "widen-hook-core-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Settled with WR-observe-F2-2 in the same hunk: _terminate's post-KILL poll of the lock for AFTER_KILL_WAIT is what removes the race this sighting reported; test_stop_polls_for_the_teardown_after_the_kill pins it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_terminate); next/tests/unit/test_env.py (test_stop_polls_for_the_teardown_after_the_kill)"
+  },
+  {
+    "id": "WR-gate-wave-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Settled with ORCH-18 in the same hunk: the same test measures the re-run against a control taken in the same run and asserts an integer command_pgid and elapsed - control < 2.5, instead of an absolute wall-clock bound.",
+    "where": "next/tests/unit/test_jobs.py (test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises)"
+  },
+  {
+    "id": "PR4-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2 (long-commands.md states the premise as observed, read back; the job outlives its step, tests/unit/test_jobs.py::test_job_outlives_killed_starter kept in the shape seam 3 gave it). Part 3 is built by agents-support (L::rerun, the re-run sentence and its lint); the remainder for E2: part 5, the eleven-minute gate; for B8: part 4, the Linux leg.",
+    "where": "rewrite/spec/topics/long-commands.md; next/tests/unit/test_jobs.py"
+  },
+  {
+    "id": "D33-31",
+    "outcome": "left-for-builder",
+    "what_was_done": "Left for team-sync (3), as the plan says: a JobSpec field, a record key and a property of job-record, set by the sync's worker. Nothing built here reads [flags]; a key without the property fails schema::every_record's shape only when the sync lands.",
+    "where": "next/tests/unit/test_jobs_rest_schema.py (test_every_record); next/plugins/vsdd-factory/schemas/job-record.schema.json"
+  },
+  {
+    "id": "WB-gate-wave-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the limit is documented where the fact lives - env-start.md states that a wave gate's rounds and a local delivery re-set the integration tree beneath a product running there, and that the step which started a product for a subject that is no story restarts it after the gate. Pinning the product's cwd to a detached worktree would be a design change beyond this unit. Left-for-builder for agents-reviewers: no shipped method yet carries the step that restarts the displaced product, so the obligation the spec sentence states has no taker until the reviewers' methods are written (WR-jobs-rest-7).",
+    "where": "rewrite/spec/commands/env-start.md"
+  },
+  {
+    "id": "WB-agents-support-5",
+    "outcome": "fixed",
+    "what_was_done": "The clause in the paragraph beginning 'The platform's notice at that moment' now reads 'applies to story deliver, until the relay says which command is a job'; the relay's own line stays prelude's.",
+    "where": "rewrite/spec/topics/long-commands.md"
+  },
+  {
+    "id": "WB-wave-checks-4",
+    "outcome": "fixed",
+    "what_was_done": "The job layer's prune sweeps the leftovers whose job is gone for good: local/tmp/<key>.* files and .worktrees/_tmp-<check>-<key> trees whose 16-hex key holds no file in the store. Each candidate is judged against the store at that moment (_key_has_files, so a job that attached while prune ran keeps its leftovers); only a candidate older than the retention cutoff is swept (an unaged orphan survives); a registered tree is removed the wave gate's way (_drop_tree: git worktree remove --force and a prune, rmtree behind it), so no registration is left behind. Keys the store still names, and every worktree whose name is not the _tmp-<check>-<key> shape, are never touched.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (prune, _sweep_job_temps, _key_has_files, _drop_tree, _tmp_trees); next/tests/unit/test_jobs_rest_loop.py (test_tmp_swept, test_tmp_sweep_judges_the_store_at_that_moment)"
+  },
+  {
+    "id": "WP-25",
+    "outcome": "fixed",
+    "what_was_done": "The load-failing test shrank the post-launch watch to 0.3 s, less than a loaded machine needs to start a shell. The watch now ends on events (D6): the stub's up-file answers the look, the command's exit starts the next port, and the waits are 60 s, so no timer an expected event must beat is shortened.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_watch); next/tests/unit/test_jobs_rest_ready.py (test_answers_ends_watch, test_port_choice, test_three_in_all)"
+  },
+  {
+    "id": "JR-2",
+    "outcome": "fixed",
+    "what_was_done": "The two C1 schema stubs were replaced by the shipped files: next/plugins/vsdd-factory/schemas/{job-record,env-result}.schema.json, of which rewrite/spec/schemas/ carries the twins. Both build results and every record the layer writes validate against them (schema_of reads the shipped registry), and fixtures pin both directions under tests/unit/fixtures/schemas/. Built here, as plan section 6 assigns.",
+    "where": "next/plugins/vsdd-factory/schemas/job-record.schema.json; next/plugins/vsdd-factory/schemas/env-result.schema.json; next/tests/unit/test_jobs_rest_schema.py"
+  },
+  {
+    "id": "JR-4",
+    "outcome": "fixed",
+    "what_was_done": "Row R-CURL of ORDER.md 6.2 built here: the doctor check module and its one row machine.curl in the table, which answers whether curl is on PATH through the one look env start asks. The row warns without curl, never fails and never raises, so it is never the line that changes the doctor's exit status; the test holds both the warn and the ok legs and the equality of the doctor's exit code across them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_jobs.py; next/plugins/vsdd-factory/py/vsdd/doctor/table.py (the one row); next/tests/unit/test_jobs_rest_cli.py (test_doctor_curl)"
+  },
+  {
+    "id": "E2RUN-5",
+    "outcome": "fixed",
+    "what_was_done": "The built G1 remainder of delivery-pr's finding: a job whose caller has no session - a person at a terminal - leaves its job.started and job.done events under the fixed name terminal, the one vsdd state decide writes its line under (jobs._session_of, with the name spelled once as vsdd.events.TERMINAL_SESSION). Acceptance held: with no caller marker and no session, both events are left, and no event names another session.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_session_of); next/tests/unit/test_jobs_rest_cli.py (test_job_events_for_a_terminal_session)"
+  }
+]

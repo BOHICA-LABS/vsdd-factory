@@ -66,6 +66,11 @@ def project(tmp_path, monkeypatch):
     set_keys(root, "commands", run=RUN)
     (root / ".worktrees" / "S-1.01").mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(env, "SETTLE_SECONDS", 0.3)  # the CLI test runs unpatched
+    # The readiness look of the rewritten start (jobs-rest.md 5.2) is switched
+    # off here; the launched test below brings the stub back on the child's
+    # PATH, where the real code asks it.
+    monkeypatch.setattr(env, "READY_SECONDS", 0.0)
+    monkeypatch.setattr(env, "probe_tool", lambda: None)
     yield root
     stop_products(root, grace=1.5)
 
@@ -224,8 +229,15 @@ def _launch_cli(env_vars, project, cwd, *args):
 
 
 @requires_uv
-def test_cli_env_commands(project, tmp_path):
+def test_cli_env_commands(project, tmp_path, monkeypatch):
+    from tests.unit import _jobs_rest
+
+    stubs = tmp_path / "stub"
+    _jobs_rest.stub_curl(stubs, "upfile")
+    set_keys(project, "commands", run=_jobs_rest.listen_run(stubs))
     env_vars = _launcher_environ("cmdenv0001")
+    # The stub answers the readiness look: it is first on the child's PATH.
+    env_vars["PATH"] = f"{stubs}:{env_vars['PATH']}"
     write_marker(project, "cmdenv0001", "sess-cli-1", "agent-cli-1")
     # P3SEAM-20: --wait is global; a command that is not a job accepts it and
     # ignores it, so the closing command of a workflow carries it unchanged.
@@ -238,7 +250,8 @@ def test_cli_env_commands(project, tmp_path):
     assert len(lines) == 1
     payload = json.loads(lines[0])
     assert payload["ok"] is True
-    assert set(payload) == {"ok", "url", "port", "pid"}
+    assert set(payload) == {"ok", "url", "port", "pid", "ready", "log"}
+    assert payload["ready"] is True, payload
     assert payload["url"] == f"http://127.0.0.1:{payload['port']}"
     record = json.loads(record_path(project, "S-1.01").read_text(encoding="utf-8"))
     assert record["session_id"] == "sess-cli-1"
@@ -325,17 +338,25 @@ def test_start_refusal_product_record_over_cap(project, monkeypatch):
 
 
 def test_start_refusal_another_start_still_settling(project, monkeypatch):
-    """A holder the wait can resolve nothing for - here one that leaves no
-    record behind at all - is answered with the still-settling refusal after
-    the wait, not with a hang or a crash (S3R-jobs-b-C1-1)."""
+    """The settle lock held past the wait is the still-settling refusal, exit
+    1 (S3R-jobs-b-C1-1); a product lock held over no usable record is the new
+    twin, the recorded-holder refusal (3.1 refusal 8)."""
+    monkeypatch.setattr(env, "READY_SECONDS", 0.0)
     monkeypatch.setattr(env, "_STARTING_WAIT", 0.2)
     key = job_key("env", "S-1.01", "")
-    with _grab_lock(store_of(project) / f"{key}.lock"):
+    with _grab_lock(store_of(project) / f"{key}.settle.lock"):
         output, code = env.start(project, "S-1.01", None)
     assert code == 1
     assert output["ok"] is False
     assert "still settling" in output["error"]
     assert output["log"].endswith(f"{key}.log")
+    stop = store_of(project) / f"{key}.lock"
+    with _grab_lock(stop):
+        twin, code = env.start(project, "S-1.01", None)
+    assert code == 1
+    assert twin["ok"] is False
+    assert "product lock stays held" in twin["error"]
+    assert "did not record" in twin["error"]
 
 
 def test_start_refusals_are_all_named_in_the_spec():
@@ -353,6 +374,7 @@ def test_start_refusals_are_all_named_in_the_spec():
         "product lock stays held",
         "`ports.lock` stays held while another start is choosing a port",
         "4,000-byte cap less the 128 bytes kept for later writes",
-        "still settling after the five-second wait",
+        "still settling after the wait for the settle lock",
+        "held by a process the tool did not record",
     ):
         assert case in text, f"env-start.md does not name the refusal: {case}"

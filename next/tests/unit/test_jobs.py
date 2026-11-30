@@ -709,7 +709,9 @@ def test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises(tmp_path: P
         f"'{escapee_pid_file}' & sleep 1; echo ready"
     )
     sp = spec(root, args={"command": escapee_command, "cwd": str(root)})
+    began = time.monotonic()
     first = attach(root, sp, wait=30, retry="retry")
+    control = time.monotonic() - began
     assert first.pending is False
     assert first.output["ok"] is True
     from vsdd.gates.jobs import _lock_held
@@ -753,9 +755,22 @@ def test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises(tmp_path: P
         assert second.pending is False
         assert second.output["ok"] is True
         assert record_for(root, sp)["starts"] == 2
-        # The re-run did not wait out the escapee's five seconds: attach gave
-        # this attempt a fresh cmd lock.
-        assert elapsed < 5.0, "the re-run waited for the escapee's cmd lock"
+        # The re-run's own worker took its fresh cmd lock at once - attach
+        # unlinks the escapee's file before the spawn - so the record carries
+        # an integer command_pgid: under a break of the unlink the worker is
+        # locked out of the escapee's file for its whole five-second wait and
+        # records no group at all (ORCH-18, WR-jobs-rest-1).
+        rerun_record = record_for(root, sp)
+        assert isinstance(rerun_record.get("command_pgid"), int), (
+            "the re-run's worker recorded no command group: its cmd lock was not taken at once"
+        )
+        # The re-run did not wait out the escapee's 60-second sleep: its extra
+        # cost over the control attempt of the same run is one spawn's worth,
+        # not the escapee's lifetime and not the cmd lock's five-second wait
+        # (ORCH-18: the bound is measured, not wall-clock under load).
+        assert elapsed - control < 2.5, (
+            f"the re-run waited for the escapee: {elapsed:.1f}s against a control of {control:.1f}s"
+        )
         escapers.append(int(escapee_pid_file.read_text()))
         try:
             os.killpg(outsider.pid, 0)

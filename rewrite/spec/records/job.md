@@ -16,8 +16,9 @@ earlier command (one that left its group with `setsid`) holds only an unlinked i
 the new worker's lock-taking nor authorise a kill for it. While the lock is held, a process group the
 record names was born of that attempt's command; before any kill, `attach` compares the group leader's `ps`
 start time with the record's time, so a number reused after the old group exited or a reboot is never
-signalled. `<key>.settle.lock` is held by an `env start` call and is
-never passed to the product: held, a `starting` record belongs to a live start call; free, it is stale.
+signalled. `<key>.settle.lock` is held by an `env start` call, from before the call probes the product
+lock until it answers, and is never passed to the product: held, a `starting` record belongs to a live
+start call; free, it is stale. `prune` leaves a key whose settle lock is held.
 A record also carries `command_pgid` and `command_started` while a command of a job runs; a worker that
 could not take the cmd lock records neither.
 
@@ -30,4 +31,10 @@ stopped by `env stop`, by the hook runner when that agent stops, and by the chec
 
 Written by any long command, the first time it is run for that key; and by `vsdd env start`.
 
-Cap 4,000 bytes plus the log. Kept 7 days.
+Cap 4,000 bytes for the record. The log is cut to its last 256 KB, from a line start, under a line saying
+how many bytes were dropped - the sum of every cut of that log: when its job ends; while a job's command
+runs, whenever it passes twice that;
+and, for a product's log, whenever a job or `env` command of the project finds it past twice that. The cap
+bounds what is kept, not how fast a process writes. A cut killed between its write and its truncate can
+leave stale bytes behind the kept ones, and a line an appending writer adds while a cut writes its payload
+can be lost - only the bytes the cut read are carried back; nothing decides from a log. Kept 7 days.

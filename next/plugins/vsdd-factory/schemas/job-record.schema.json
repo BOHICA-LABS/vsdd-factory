@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-record.schema.json",
+  "type": "object",
+  "description": "Fields of a job record (records/job.md): a detached gate or delivery job, or a product started by vsdd env start. One record per key, written whole by its builder; anyOf holds one branch per builder, each requiring exactly the keys that builder writes.",
+  "anyOf": [
+    {
+      "type": "object",
+      "description": "A detached job, written by attach from the job specification (jobs._job_record). args and error_shape are not required: the writer sheds them rather than break the cap. command_started is written only when a command of the job runs.",
+      "additionalProperties": false,
+      "required": ["v", "key", "kind", "command", "subject", "commit", "state", "created",
+                   "started", "finished", "pid", "nonce", "session_id", "agent_id", "starts",
+                   "collected", "work", "limit_seconds", "command_pgid"],
+      "properties": {
+        "v": {"enum": [1]},
+        "key": {"type": "string", "minLength": 16, "maxLength": 16},
+        "kind": {"enum": ["job"]},
+        "command": {"type": "string", "minLength": 1},
+        "subject": {"type": "string", "minLength": 1},
+        "commit": {"type": "string"},
+        "state": {"enum": ["queued", "running", "done"]},
+        "created": {"type": "string", "minLength": 1},
+        "started": {"type": ["string", "null"]},
+        "finished": {"type": ["string", "null"]},
+        "pid": {"type": ["integer", "null"]},
+        "nonce": {"type": "string", "minLength": 16, "maxLength": 16},
+        "session_id": {"type": ["string", "null"]},
+        "agent_id": {"type": ["string", "null"]},
+        "starts": {"type": "integer", "minimum": 1},
+        "collected": {"type": "boolean"},
+        "work": {"type": "string", "minLength": 1},
+        "args": {"type": "object"},
+        "error_shape": {"type": "object"},
+        "limit_seconds": {"type": "integer", "minimum": 1},
+        "command_pgid": {"type": ["integer", "null"]},
+        "command_started": {"type": ["string", "null"]}
+      }
+    },
+    {
+      "type": "object",
+      "description": "A product, written by env start from the run configuration (env._product_record). The starting record carries pid null until the fork returns; started and finished stay null in the starting record.",
+      "additionalProperties": false,
+      "required": ["v", "key", "kind", "command", "subject", "commit", "state", "created",
+                   "started", "finished", "pid", "nonce", "session_id", "agent_id", "port",
+                   "url", "cwd"],
+      "properties": {
+        "v": {"enum": [1]},
+        "key": {"type": "string", "minLength": 16, "maxLength": 16},
+        "kind": {"enum": ["product"]},
+        "command": {"type": "string", "minLength": 1},
+        "subject": {"type": "string", "minLength": 1},
+        "commit": {"type": "string"},
+        "state": {"enum": ["starting", "running"]},
+        "created": {"type": "string", "minLength": 1},
+        "started": {"type": ["string", "null"]},
+        "finished": {"type": ["string", "null"]},
+        "pid": {"type": ["integer", "null"]},
+        "nonce": {"type": "string", "minLength": 16, "maxLength": 16},
+        "session_id": {"type": ["string", "null"]},
+        "agent_id": {"type": ["string", "null"]},
+        "port": {"type": "integer", "minimum": 28100, "maximum": 28199},
+        "url": {"type": "string", "minLength": 1},
+        "cwd": {"type": "string", "minLength": 1}
+      }
+    },
+    {
+      "type": "object",
+      "description": "The last-resort record for a write that busts the cap (jobs._minimal_record): only what serving and liveness read. Its key and kind come from the record it was derived from, which a lost record file leaves null.",
+      "additionalProperties": false,
+      "required": ["v", "key", "kind", "state", "nonce", "collected", "starts"],
+      "properties": {
+        "v": {"enum": [1]},
+        "key": {"type": ["string", "null"]},
+        "kind": {"enum": ["job", "product", null]},
+        "state": {"enum": ["queued", "running", "done", "starting"]},
+        "nonce": {"type": ["string", "null"]},
+        "collected": {"type": "boolean"},
+        "starts": {"type": "integer", "minimum": 1}
+      }
+    }
+  ]
+}

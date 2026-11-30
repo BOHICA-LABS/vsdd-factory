@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-jobs-rest-1",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_jobs.py (test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises); rewrite/findings/outcomes/widen-jobs-rest.json (ORCH-18, WR-gate-wave-C2-3)",
+    "problem": "ORCH-18 and WR-gate-wave-C2-3 are recorded fixed, but the rewritten bound no longer fails for the break ORCH-18 says must still fail. The guard is that a re-run gets a fresh cmd lock and so does not wait out _take_cmd_lock's five seconds behind the escapee. The new assertion `elapsed - control < 6.0` admits exactly that five-second wait. Break, the listed one, in a clone of the mark: attach's `(store / f\"{key}.cmd.lock\").unlink()` replaced by `pass`, so the re-run's worker meets the escapee's lock and waits 25 polls. Result: `1 passed in 8.09s`. The builder's departure says the unlink makes the listed break 'unobservable' and replaced it with an 8 s sleep in attach's loss branch. That reasoning does not hold: removing the unlink is the listed break, and it shows as +5 s, which the new bound allows.",
+    "proposed_resolution": "Measure the guarded property without wall-clock time. After the re-run, assert that the record carries an integer command_pgid: the worker took the fresh cmd lock at once and recorded the group. Under the break, _take_cmd_lock returns None after five seconds, on_command is None and no group is recorded. Keep the outsider-alive assertion for 'nor authorises'. Drop the elapsed bound, or tighten it to well under five seconds over the control (for example `< 2.5`). Break: the cmd.lock unlink in attach removed; the test fails.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-2",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (stop_products, _terminate); next/tests/unit/test_env.py (test_stop_products_by_subject_session_and_ports); rewrite/findings/outcomes/widen-jobs-rest.json (WR-observe-F2-2, widen-hook-core-r3-C1-4)",
+    "problem": "WR-observe-F2-2 asked G1 to pin down which side races. The outcome guesses 'a listing that transiently observes nothing', marks it fixed and adds a retry to the test. The listing cannot miss the record: records are written whole by os.replace and nothing else writes the record during the stop. The racing side is the product. _terminate sends KILL, sleeps a fixed 0.05 s, and stop_products then decides from one _lock_held probe. A group the scheduler has not torn down yet reads as 'outlived the KILL': it is not reported and its record stays. Any later stop then finds the lock free and calls _delete_key without reporting it. Simulation with the worktree's code (the one post-KILL probe answers 'held', as a slow teardown does): 'stop answered [] / record still there: True / test's _product_alive would say: False (so the retry does not run; the leg fails) / a second stop answers []'. The retry closes only the case where the group is still dying 0.5 s later. Lock release after KILL measured 0.5 ms median here at load 30; at this machine's load of 400 to 600 it can exceed 50 ms. In ordinary use, vsdd env stop then answers exit 1 'no product was stopped' for a product that is dying, and the checkpoint leaves the record (rows 2 and 4 of 1.4 under load).",
+    "proposed_resolution": "In stop_products, after the KILL, wait for the event with a bound instead of a fixed look. Poll _lock_held every 0.05 s for up to two seconds (for example), and report the product stopped once the lock frees. Only a lock still held at the bound is the escaped case that keeps its record. Remove the test's retry. Test: _lock_held wrapped to answer 'held' for the first N probes after the KILL; the stop still reports the product and deletes its record. Break: the single probe after the fixed 0.05 s. Record the two outcomes as not fixed until this lands.",
+    "packages": ["G1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-jobs-rest-3",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (prune, the delete branch)",
+    "problem": "D7 and 5.3 are built only in part. D7: 'prune leaves a key whose S is held and unlinks side locks only through _unlink_lock_if_free'. 5.3: 'Each taken first; S free'. prune probes the settle lock with _lock_held and later unlinks .settle.lock and .cmd.lock with a bare path.unlink(), as at the base (plan 1.2: 'prune unlinks side locks whoever holds them'). A start call that takes S between the probe and the unlink holds an unlinked inode, and the next start call takes a fresh S, so two start calls of one subject run at once and D1 is broken. The second can read the first's starting record with a live group and stop it by nonce. Reproduction (worktree code; an old key, _lock_held wrapped so a holder process takes S right after prune's probe): 'prune removed: [c000b5fe2d7be483] / settle.lock path exists after prune: False / a second start call takes S while the first still holds it: True'. loop::prune_settling_key covers only an S held before prune looks.",
+    "proposed_resolution": "In prune's delete branch, take the key's settle lock first with take_lock(wait=0.0) and hold it across the deletion (skip the key when it is not had). Unlink .cmd.lock only through _unlink_lock_if_free (skip the key when it is held). Unlink the settle lock last, while holding it. Test: the reproduction above as loop::prune_settle_race; the settle lock path and the key survive, or the holder's inode is still the path's. Break: the bare unlink of the side locks.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-4",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (prune, _sweep_job_temps, _tmp_trees); rewrite/findings/outcomes/widen-jobs-rest.json (WB-wave-checks-4)",
+    "problem": "The WB-wave-checks-4 sweep decides on a snapshot of the store's keys taken when prune begins. It removes the trees and temporary files of any key not in that snapshot. A job attached by another process while this prune is still in its loop (the loop reads every log through cut_log) has its record, then its check's .worktrees/_tmp-<check>-<key> and local/tmp/<key>.* files, by the time the sweep runs, and both are deleted under the live check. Simulation (worktree code; a job record, tree and output written while prune is in its loop): 'live job's record present: True / live job's tree survives: False / live job's output survives: False'. The outcome's sentence 'Keys the store still names ... are never touched' is not true of the code. Part 2: a registered git worktree is removed with shutil.rmtree, which leaves its registration until the next `git worktree prune`; gate_wave._drop_stale_trees uses `git worktree remove --force` and then prune.",
+    "proposed_resolution": "Decide each candidate on the store as it is when that candidate is judged, not on the snapshot. Sweep a tree or file only when its key holds no file in the store at that moment AND its own mtime is older than prune's cutoff (a leftover of a job gone for good is at least as old as its key's newest file). Remove a tree the way gate_wave._drop_stale_trees does, or leave trees to it and sweep only local/tmp. Test: the simulation above as loop::tmp_sweep_spares_a_new_job; the tree and output survive. Break: the snapshot taken once at prune's start. Record WB-wave-checks-4 as not fixed until this lands.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-5",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (take_lock); next/plugins/vsdd-factory/py/vsdd/gates/env.py (start)",
+    "problem": "take_lock differs from its promise on two paths, and the builder reported neither. (1) Plan 3.2: 'another inode is closed and tried again at once'. With wait=0.0, which is how start probes the product lock, an inode the path no longer names is closed and the call returns None without the retry. Measured: 'take_lock(wait=0.0) after the path was re-created under it: None | the path's lock is free now: True'. (2) os.open failing returns None, which every caller reads as 'held'. Plan 3.1 promises that 'an unwritable store's OSError' leaves start, 'as at the base'. Instead, a store directory that is read-only answers refusal 7 at once. Measured through the launcher: 'exit 1 in 0.1s: {\"ok\": false, \"error\": \"another start of this subject is still settling\", ...}'. That message is false: nobody is settling. A product lock that cannot be opened gives five seconds and then refusal 8, 'held by a process the tool did not record'.",
+    "proposed_resolution": "In take_lock: (1) retry an inode mismatch at once, a bounded number of times (say three) whatever wait is; (2) let the OSError of os.open propagate, so start raises it as promised (or return a distinct value that start turns into its own refusal naming the path). Tests: loop::take_lock with wait=0.0 and the unlink-once wrapper returns the new file's descriptor; a read-only store makes start raise OSError. Breaks: the deadline check before the retry; the swallowed OSError.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-6",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "next/tests/unit/_jobs_rest.py (LISTEN_RUN); next/tests/unit/test_jobs_rest_ready.py (_run_for); next/tests/unit/test_jobs_rest_kill.py (COMMAND)",
+    "problem": "Tests that pass only where the temporary path has no space. The test support writes paths into shell text unquoted: LISTEN_RUN's `: > {directory}/up-$VSDD_PORT`, _run_for's `: > {stubs}/up-$VSDD_PORT`, and the kill test's `echo $$ > {pidfile}`. Checklist step 12, run with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null and TMPDIR a symlink to 'dir with space', over the seven test_jobs_rest_*.py files: '4 failed, 42 passed'. The failures were ready::answers_ends_watch, ready::joined_looks_once, cli::start (the up-file is never made, so ready stays false) and kill::term_ignored (FileNotFoundError on leader.pid). The redirect also wrote a stray 74-byte file named 'dir' beside the temporary directory, outside tmp_path. ready::three_in_all passed only because it does not assert ready. The same LISTEN_RUN is used by the hunks of test_env.py (test_start_retries_on_the_next_port) and test_cmd_env.py (test_cli_env_commands).",
+    "proposed_resolution": "Quote every path the tests put into shell text with shlex.quote: LISTEN_RUN as a function of the directory, _run_for, the kill COMMAND. Re-run step 12's environment over the unit's files; all pass. Break: the quote removed in one template; the run with a spaced TMPDIR fails.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-7",
+    "origin": "widening jobs-rest, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-jobs-rest.json; rewrite/findings/sources/extra-widen-jobs-rest.json; rewrite/plans/widen/wave-2/paths.txt (the unit's lines, in the main checkout)",
+    "problem": "The ledger record is not as the plan and the notes give it. (1) Section 6 says 'The builder writes JR-1 (G1) ..., JR-2 (C1) ..., JR-3 (G1)', and ORCH-12's line adds 'JR-5 (S1): init-detect's own kill after JobTimeout is now redundant'. None of the four is in a source file, which holds WB-jobs-rest-1 and -2 only. So the two limits the build ships with, the unrecorded orphan of the pid_unwritten kill point (loop::kills_pid_unwritten) and the stopper's unlink, have no owner. (2) WP-25 (fixed, D6), JR-4 (R-CURL, fixed here) and E2RUN-5's G1 remainder (job.started and job.done under 'terminal', built as _session_of and tested by cli::job_events_for_a_terminal_session) have no outcome entry. So E2RUN-5 stays left-for-builder in the ledger although its remainder is built. (3) WB-gate-wave-5 is recorded fixed by a sentence in env-start.md that says 'the step that started it restarts it after the gate'. No shipped method carries that step, and the methods that start a product for a subject that is no story (holdout-eval, ui-review) are agents-reviewers' and not yet built. (4) rewrite/spec/schemas/job-record.schema.json and env-result.schema.json changed outside the unit's paths.txt lines. The plan gave them to C1 as JR-2, and the return does not name them as hunks: it names only next/tests/unit/test_jobs.py, whose line is also missing from paths.txt.",
+    "proposed_resolution": "Add JR-1, JR-3 (G1, with the plan's proposals: the launched shell writes its pid before exec; stoppers take S) and JR-5 (S1) to sources/extra-widen-jobs-rest.json. Record JR-2 as built here (the twins replaced by the shipped files). Add outcomes for WP-25 (fixed), JR-4 (fixed) and E2RUN-5 (fixed: the G1 remainder, with its test). Record WB-gate-wave-5 as left-for-builder with its remainder for agents-reviewers: each method that starts a product for a subject that is no story restarts it after a wave gate's round. Give the orchestrating session the two spec-schema hunks and the test_jobs.py hunk for paths.txt.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-8",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs_rest_cli.py, test_jobs_rest_log.py, test_jobs_rest_ready.py, test_jobs_rest_loop.py, test_jobs_rest_kill.py",
+    "problem": "Tests of section 7 that cannot fail for the plan's break, or that omit a case of their row. Each break below was applied in a clone of the mark. (1) cli::callers selects methods by 'env start' AND 'ready', so with the P-READY sentence cut from demo.md it skips: '1 skipped'. demo.md's sentence is still held by tests/lint/test_agents_support_files.py (L::pinned), so the promise is guarded elsewhere, but this test cannot fail. (2) log::context_cut passes the plan's break 'log_cap defaulting' (JobContext's default set to LOG_CAP: '1 passed'), because the uncapped leg prints 10 KB, far under 2 x LOG_CAP. (3) ready::real_curl passes the plan's break '--noproxy dropped, http_proxy set' ('1 passed in 61.49s'): the test deletes the proxy variables, and _answers passes only PATH and LC_ALL. (4) ready::port_choice lacks two of the plan's five D4 cases: '28100 held, 28101' and '28100 held and 28101 answers, 28102'. (5) log::job_end does not measure row 5. Its job is run_sleep under a test-side flood, and it asserts '< 2 * LOG_CAP', not 'at most LOG_CAP + 64 bytes, newest lines kept', for a job whose command prints 1 MB. The code holds the row: a run_shell job printing 1 MB of numbered lines ended at 262,083 bytes with its last line kept. (6) cli::doctor_curl never asserts R-CURL's 'the exit status is unchanged': `code` is assigned and unused. (7) cli::odd_path does not run the 'answer' of 5.1's row (a second start answered) and runs in process, not through launch.sh. (8) loop::stale_starting runs one of the 'both commits' of step3-jobs-fix-4-C2-2 part (2). (9) ruff's default rules give 8 findings in the new test files: test_jobs_rest_cli.py:254 F841, test_jobs_rest_kill.py:13, 14 and 20 F401, test_jobs_rest_log.py:180 F841, test_jobs_rest_loop.py:569 and 570 F841, test_jobs_rest_ready.py:22 F401.",
+    "proposed_resolution": "(1) Select every one of demo, holdout-eval and ui-review that is on disk and names `env start`, require the sentence in each, and skip only when none exists. (2) Assert JobContext(...)._log_cap is None without the argument, or print more than 2 x LOG_CAP in the uncapped leg. (3) Set http_proxy, HTTP_PROXY and ALL_PROXY to a dead proxy (http://127.0.0.1:9) in the test process and still expect ready true; the break 'environment passed whole and --noproxy dropped' then fails. (4) Add the two held-port cases with a live product record. (5) A run_shell job printing 1 MB of numbered lines: the log is at most LOG_CAP + 64 bytes and ends with the last line and the exit line. (6) Assert the two runs' exit codes are equal. (7) Add the answered second start and run the leg through launch.sh. (8) Add the head-commit case. (9) Remove the unused names. Each gets its break.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-9",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log)",
+    "problem": "cut_log. (1) The header understates what was dropped when a log is cut twice. Row 5's job printed about 1,010,000 bytes. JobContext's end cut at 2 x cap dropped about 750 KB. The worker's end cut at the cap then dropped the earlier header and a partial line. The log finishes with '# log cut: 134 bytes dropped', so a reader takes it for nearly complete (measured: first line b'# log cut: 134 bytes dropped', 262,083 bytes). (2) It reads the whole file to learn its size. Every prune reads every free key's log, JobContext's poll reads up to 512 KB every 0.2 s, and a product log grown large between prunes is read whole. A MemoryError there is not an OSError, so 'never raises' does not hold. (3) Bytes an O_APPEND writer adds between the read and the truncate are lost without trace. (4) Plan 5.2 says 'a kill mid-cut leaves it empty'. Write-then-truncate leaves the new payload followed by stale old bytes.",
+    "proposed_resolution": "Stat first; read only the last cap + 1 bytes (seek or os.pread). When the kept window begins with a '# log cut: N bytes dropped' line, add N into the new count. After writing, copy any bytes past the length that was read in behind the payload before truncating. Correct 5.2's kill sentence, or truncate before writing. Test: log::cut_examples gains a twice-cut log whose header gives the sum. Break: the count not carried.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-10",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/env-start.md (Where the product runs); rewrite/spec/topics/long-commands.md (the ORCH-12 paragraph); next/plugins/vsdd-factory/py/vsdd/gates/env.py (module docstring)",
+    "problem": "Sentences that say what the code does not do. (1) env-start.md: 'When the readiness cannot be measured — no curl on PATH, or a look that cannot be run or passes its five seconds — the two-second watch answers ready: false with the log line that says so.' With a curl present that cannot be run or hangs, _watch runs the full READY_SECONDS (15 s) and logs '# not ready: <url> did not answer in 15 s (last curl exit unknown)'. ready::unanswered's hang leg asserts exactly that line. Only a missing curl gets the two-second watch and the 'not measured' line, as plan 5.1 gives it. (2) long-commands.md: 'five seconds of grace pass with the group's leader unreaped'. Where os.waitid with WNOWAIT exists, the grace ends as soon as the leader has exited (D8; kill::grace_ends_early). (3) env.py's module docstring still says 'three launches in all, so ``ok: true`` means started, not yet listening'; `ready` now says whether it answers.",
+    "proposed_resolution": "(1) Give the two-second watch to a missing curl only, and say a look that fails or hangs counts as no answer within the fifteen seconds. (2) Add 'cut short where the platform can see, without reaping, that the leader has exited'. (3) Replace the docstring clause with the ready semantics.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-11",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_record line 190, _validated line 230)",
+    "problem": "Two broad excepts, where 5.1 says 'No broad except: cut_log catches OSError; _answers OSError and TimeoutExpired'. Both wrap schema_of in `except Exception`. _record's turns a missing or broken schema registry into 'record unusable'. Every held product lock then reads as row 5 and ends in refusal 8, 'held by a process the tool did not record', even when a recorded live product holds it. The message hides the real cause.",
+    "proposed_resolution": "Catch the store's StoreError and the registry's OSError and ValueError only. In _record, let a missing job-record schema raise (it is a broken install, not a stranger's lock), or answer a refusal of its own that names the missing schema. Test: schema_of patched to raise StoreError; start does not answer refusal 8. Break: the broad except back.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-12",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_choose_port, _launch_locked: the _delete_key calls)",
+    "problem": "Two refusals delete the log they name. 'No port is free' and 'the product record would be ...' call _delete_key, which unlinks <key>.log. The refusal's `log` then names a file that is gone. D4's lines ('# port N was already answering; passed over') are written to that log first, so when every port answers, the log naming the 100 passed-over ports is deleted before the answer points the caller to it. The base's ordering truncated the log after the port choice, so it had nothing to lose there. P-READY tells the method to read 'the log it names'.",
+    "proposed_resolution": "In those two refusals remove the record and result only (as _clear does), not the log. Test: ready::port_choice's all-answer leg asserts the log exists and names the passed-over ports. Break: _delete_key back.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-13",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_session_of); next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py:29; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py:1116; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py:669",
+    "problem": "One home: the fixed session name of a person at a terminal is now the literal \"terminal\" in four modules. This unit adds the fourth, in jobs._session_of. A change to the name in one place would split a terminal delivery's pr.merged from its job.started and job.done.",
+    "proposed_resolution": "One constant beside EventLog in vsdd/events.py (for example TERMINAL_SESSION), imported by the four callers. Test: a lint that the literal appears only there. Break: a fifth literal.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-14",
+    "origin": "widening jobs-rest, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/job-record.schema.json (the minimal branch); rewrite/spec/schemas/job-record.schema.json",
+    "problem": "Plan 3.4 says 'kind and state enums', but the minimal branch types kind as any string or null. A minimal record with kind 'posted' validates. _minimal_record copies kind from a job or product record, so the values written are 'job', 'product' or null.",
+    "proposed_resolution": "Give the minimal branch kind {\"enum\": [\"job\", \"product\", null]} in both twins. schema::every_record keeps passing. A fixture invalid_minimal-kind.json with its .expect.txt is the break's twin.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

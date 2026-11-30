@@ -423,8 +423,26 @@ def test_cross_module_wrappers_and_callers():
     fails with the file and line."""
     sites = every_sites()
     # gates/env.py calls the _emit defined in gates/jobs.py: that call is a
-    # site of env.py and it resolves there
-    assert ("vsdd.gates.env", 292, "env.started") in sites
+    # site of env.py and it resolves there. The line is read from the module
+    # as it stands — every call of a wrapper that feeds it the "env.started"
+    # literal — so the next edit of env.py cannot move the number out from
+    # under the assertion (STACK-jobs-rest-1): the scan must still report
+    # that call, at the line its own source shows, through the cross-module
+    # wrapper.
+    env_path = PACKAGE / "gates" / "env.py"
+    env_tree = ast.parse(env_path.read_text(encoding="utf-8"), filename=str(env_path))
+    started_calls = [
+        node.lineno
+        for node in ast.walk(env_tree)
+        if isinstance(node, ast.Call)
+        and any(
+            isinstance(argument, ast.Constant) and argument.value == "env.started"
+            for argument in (*node.args, *(keyword.value for keyword in node.keywords))
+        )
+    ]
+    assert started_calls, "gates/env.py passes the env.started literal to no call"
+    for line in started_calls:
+        assert ("vsdd.gates.env", line, "env.started") in sites, (line, started_calls)
     env_sites = [site for site in sites if site[0] == "vsdd.gates.env"]
     assert any(value == "env.started" for _, _, value in env_sites), env_sites
 

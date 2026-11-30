@@ -2,11 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "env-result.schema.json",
   "type": "object",
-  "description": "Output of vsdd env start: ok, url, port, pid (state.md#2.16: a product process on its own port, recorded as a job record with the caller's agent id from the caller marker). The design gives no types and no required list.",
-  "properties": {
-    "ok": {},
-    "url": {},
-    "port": {},
-    "pid": {}
-  }
+  "description": "Output of vsdd env start (commands/env-start.md): the launched product's answer, or the refusal of the start. A launched product answers with ready true once its url answered one look of curl, and ready false when the look found no curl, never ran, or the wait ended first - always exit 0. A refused start is the second branch, exit 1.",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "url", "port", "pid", "ready", "log"],
+      "properties": {
+        "ok": {"enum": [true]},
+        "url": {"type": "string", "minLength": 1},
+        "port": {"type": "integer", "minimum": 28100, "maximum": 28199},
+        "pid": {"type": "integer", "minimum": 1},
+        "ready": {"type": "boolean"},
+        "log": {"type": "string", "minLength": 1}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error", "log"],
+      "properties": {
+        "ok": {"enum": [false]},
+        "error": {"type": "string", "minLength": 1},
+        "log": {"type": "string", "minLength": 1}
+      }
+    }
+  ]
 }

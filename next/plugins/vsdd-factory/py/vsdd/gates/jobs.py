@@ -41,6 +41,7 @@ import importlib
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -53,12 +54,13 @@ from pathlib import Path
 
 from ..config import Config, ConfigError
 from ..config import load as _load_config
-from ..events import EventError, EventLog, events_dir_for
+from ..events import EventError, EventLog, TERMINAL_SESSION, events_dir_for
 from ..project import FACTORY_DIR
 
 __all__ = [
     "ALARM_MARGIN",
     "DEFAULT_WAIT",
+    "LOG_CAP",
     "MAX_WAIT",
     "POLL",
     "RECORD_CAP",
@@ -72,6 +74,7 @@ __all__ = [
     "attach",
     "clamp_wait",
     "command_env",
+    "cut_log",
     "job_key",
     "list_jobs",
     "prune",
@@ -81,6 +84,7 @@ __all__ = [
     "run_sleep",
     "stop_products",
     "store_of",
+    "take_lock",
     "worker_main",
 ]
 
@@ -102,9 +106,24 @@ RECORD_CAP = 4000
 RECORD_HEADROOM = 128
 #: Finished, lock-free keys younger than this are kept.
 RETAIN_DAYS = 7
+#: The byte cap of one job log (D5): what a log keeps, from a line start,
+#: under a line naming the bytes dropped. The cap bounds what is kept, not
+#: how fast a process writes.
+LOG_CAP = 256 * 1024
 #: Seconds past the run-time limit at which the worker's alarm backstop fires
 #: (D9): the belt behind ``ctx.run``'s own deadline.
 ALARM_MARGIN = 30
+
+#: Seconds after the KILL of a product's group within which ``stop_products``
+#: keeps polling for the lock to come free (WR-observe-F2-2): a group still
+#: tearing down is not a product that escaped, and a stop that reported
+#: nothing leaves its record for the next stop to delete unreported.
+AFTER_KILL_WAIT = 2.0
+
+#: How many immediate retries of a stale-inode ``take_lock`` answer a caller
+#: gets whatever ``wait`` is (3.2): each retry is two stat calls wide, so the
+#: bound is never a wait in practice, only a stop against pathologic churn.
+INODE_SPINS = 50
 
 _WORK_RE = re.compile(r"^vsdd(\.[a-z_][a-z0-9_]*)+:[a-z_][a-z0-9_]*$")
 _KEY_RE = re.compile(r"[0-9a-f]{16}")
@@ -228,6 +247,115 @@ def _append_line(path: Path, line: str) -> None:
         handle.write((line.rstrip("\n") + "\n").encode("utf-8"))
 
 
+def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
+    """Cut the log at ``path`` in place to its last ``cap`` bytes (D5).
+
+    When the file is larger than ``over`` (default ``cap``), the last ``cap``
+    bytes are kept, less a partial first line, written in place under the line
+    ``# log cut: <n> bytes dropped``; the bytes dropped are returned, else 0.
+    The count carries the previous cut's line forward, so a twice-cut log's
+    header names the sum (WR-jobs-rest-9). Only the tail is read: the size
+    comes from a stat, and bytes appended between the read and the truncate
+    are copied back behind the payload before it lands. The copy-back carries
+    what the reads saw, no more: a line an ``O_APPEND`` writer adds while the
+    payload itself is written can still be lost - nothing decides from a log
+    (WR-jobs-rest-9). A next line the writer adds after the cut lands after
+    it (the append writes at the new end). Never raises: a log that is
+    absent, a directory, unreadable or unwritable is left as it is.
+    """
+    try:
+        with open(path, "r+b") as handle:
+            handle.seek(0, os.SEEK_END)
+            size = handle.tell()
+            if over is None:
+                over = cap
+            if size <= over:
+                return 0
+            # The previous cut's count, when the file begins with its line:
+            # the new header carries it forward, so the sum is not lost.
+            carried = 0
+            handle.seek(0)
+            head = handle.read(len(b"# log cut: ") + 64)
+            if head.startswith(b"# log cut: ") and b"\n" in head:
+                line = head[: head.find(b"\n")]
+                try:
+                    carried = int(line[len(b"# log cut: ") : -len(b" bytes dropped")])
+                except ValueError:
+                    carried = 0
+            window_at = max(size - cap, 0)
+            prefix = b""
+            tail = b""
+            if window_at > 0:
+                handle.seek(window_at - 1)
+                prefix = handle.read(1)
+                tail = handle.read()
+            else:
+                handle.seek(0)
+                tail = handle.read()
+            # Less a partial first line: when the window begins mid-line, drop
+            # through its newline, so only whole lines are kept. No newline in
+            # the window - nothing there is a whole line - keeps it as it is.
+            if window_at > 0 and prefix != b"\n":
+                newline = tail.find(b"\n")
+                if newline != -1:
+                    tail = tail[newline + 1 :]
+            # The previous header, when the kept tail still holds it, folds
+            # into the new one instead of nesting two headers.
+            if window_at == 0 and tail.startswith(b"# log cut: ") and b"\n" in tail:
+                tail = tail.partition(b"\n")[2]
+            dropped = carried + (size - len(tail))
+            payload = b"# log cut: %d bytes dropped\n" % dropped + tail
+            # Bytes appended while we read sit behind the end the tail read
+            # stopped at; they are copied back before the truncate, not lost.
+            end_of_read = handle.tell()
+            handle.seek(end_of_read)
+            late = handle.read()
+            handle.seek(0)
+            handle.write(payload + late)
+            handle.truncate()
+            return dropped
+    except OSError:
+        return 0
+
+
+def take_lock(path: Path, *, wait: float = 0.0) -> int | None:
+    """Take an exclusive, non-blocking ``flock`` on ``path`` (D1); the descriptor.
+
+    The lock is the path's inode: the descriptor is returned only while its
+    ``(st_dev, st_ino)`` is the path's now, so a file the store re-created
+    under us is closed and tried again at once - immediately, a bounded
+    number of times, whatever ``wait`` is (3.2). A held lock is retried every
+    0.05 s until ``wait`` has passed; ``None`` means the lock was not had and
+    the caller owns no descriptor. An ``OSError`` of ``os.open`` - an
+    unwritable store among them - raises, as 3.1 promises of ``start``.
+    """
+    deadline = time.monotonic() + max(wait, 0.0)
+    spins = 0
+    while True:
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+        locked = _acquire(fd)
+        if locked:
+            try:
+                mine = os.fstat(fd)
+                target = os.stat(path)
+                same = (mine.st_dev, mine.st_ino) == (target.st_dev, target.st_ino)
+            except OSError:
+                same = False
+            if same:
+                return fd
+        else:
+            os.close(fd)
+            if time.monotonic() >= deadline:
+                return None
+            time.sleep(0.05)
+            continue
+        # Locked, but on an inode the path no longer names: try again at once.
+        os.close(fd)
+        spins += 1
+        if spins >= INODE_SPINS:
+            return None
+
+
 def _acquire(fd: int) -> bool:
     """Take an exclusive, non-blocking ``flock`` on an open descriptor."""
     try:
@@ -302,6 +430,17 @@ def _emit(root: Path, session_id: str | None, type_: str, **fields) -> None:
         EventLog(events_dir_for(root), session_id).log(type_, **fields)
     except (EventError, OSError):
         pass  # an event failure never fails the job that logged it
+
+
+def _session_of(session_id: str | None) -> str:
+    """The session name a job's own events are left under (E2RUN-5).
+
+    A person at a terminal runs a job with no caller marker and no session:
+    its ``job.started`` and ``job.done`` are still left, under the fixed name
+    :data:`~vsdd.events.TERMINAL_SESSION`, the one ``vsdd state decide``
+    writes its line under.
+    """
+    return session_id or TERMINAL_SESSION
 
 
 # ---------------------------------------------------------------------------
@@ -597,6 +736,7 @@ def worker_main(payload: dict) -> None:
         failure = _job_failure(payload["error_shape"], _limit_message(limit), log_path)
         try:
             _write_result(store, key, failure)
+            cut_log(log_path)  # the log is cut when its job ends (D5)
             current = _read_json(record_path) or {}
             current.update({"state": "done", "finished": _now(), "pid": os.getpid()})
             try:
@@ -607,7 +747,7 @@ def worker_main(payload: dict) -> None:
             pass
         _emit(
             root,
-            payload.get("session_id"),
+            _session_of(payload.get("session_id")),
             "job.done",
             id=key,
             command=payload["command"],
@@ -651,6 +791,7 @@ def worker_main(payload: dict) -> None:
         # is what later authorises the kill (S3R-jobs-C1-1).
         on_command=note_command if cmd_lock_fd is not None else None,
         cmd_lock_fd=cmd_lock_fd,
+        log_cap=LOG_CAP,
     )
     try:
         returned = _resolve(payload["work"])(ctx)
@@ -669,6 +810,7 @@ def worker_main(payload: dict) -> None:
         )
     guard["pgid"] = None
     _write_result(store, key, result)
+    cut_log(log_path)  # the log is cut when its job ends (D5)
     record = _read_json(record_path) or {}
     record.update({"state": "done", "finished": _now(), "pid": os.getpid()})
     try:
@@ -677,7 +819,7 @@ def worker_main(payload: dict) -> None:
         _write_record(store, key, _minimal_record(record, "done"))
     _emit(
         root,
-        payload.get("session_id"),
+        _session_of(payload.get("session_id")),
         "job.done",
         id=key,
         command=payload["command"],
@@ -704,6 +846,7 @@ class JobContext:
         limit_seconds: int | None = None,
         on_command=None,
         cmd_lock_fd: int | None = None,
+        log_cap: int | None = None,
     ):
         self.root = root
         self.key = key
@@ -714,6 +857,10 @@ class JobContext:
         self._guard = guard
         self._limit_seconds = limit_seconds
         self._on_command = on_command
+        #: When set, ``run`` with no ``output=`` cuts the job log to this cap
+        #: while the command runs and at its end (D5). Only the worker passes
+        #: ``LOG_CAP``.
+        self._log_cap = log_cap
         #: The per-key command lock, inherited by every command this context
         #: runs (D3, S3R-jobs-C1-1): while the flock lives, the recorded
         #: ``command_pgid`` is still this job's command.
@@ -735,9 +882,12 @@ class JobContext:
 
         Standard output and error go to ``output`` (truncated first) when
         given, else are appended to the job log; the log always gets one line
-        naming the command and one with the exit code. At the deadline the
-        group is signalled (TERM, 5 seconds, KILL) and ``JobTimeout`` is
-        raised. An empty ``command`` is a ``ValueError``.
+        naming the command and one with the exit code, and, with ``log_cap``
+        set, is cut to its cap while the command runs and at its end. At the
+        deadline the group is signalled (TERM, 5 seconds of grace with the
+        leader unreaped, KILL to the group in every case, then the reap,
+        D8/ORCH-12) and ``JobTimeout`` is raised. An empty ``command`` is a
+        ``ValueError``.
         """
         if not isinstance(command, str) or not command.strip():
             raise ValueError("the command is empty")
@@ -777,20 +927,26 @@ class JobContext:
                 if left <= 0:
                     timed_out = True
                     self._signal_group(process.pid, signal.SIGTERM)
-                    for _ in range(50):  # five seconds of grace, then KILL
-                        if process.poll() is not None:
-                            break
-                        time.sleep(0.1)
-                    if process.poll() is None:
-                        self._signal_group(process.pid, signal.SIGKILL)
-                        process.wait()
+                    # Five seconds of grace with the leader unreaped, so its id
+                    # stays the group's (the proof the KILL needs), cut short
+                    # only where waitid can peek without reaping (D8, fact 5).
+                    self._grace(process)
+                    # In every case the whole group, then the reap: a leader
+                    # that died of TERM never skips the KILL its TERM-ignoring
+                    # members still need (ORCH-12).
+                    self._signal_group(process.pid, signal.SIGKILL)
+                    process.wait()
                     break
+                if self._log_cap is not None and output is None:
+                    cut_log(self.log, cap=self._log_cap, over=2 * self._log_cap)
                 time.sleep(min(POLL, max(left, 0.01)))
         finally:
             self._guard["pgid"] = None
             handle = process.stdout
             if handle is not None:
                 handle.close()
+        if self._log_cap is not None and output is None:
+            cut_log(self.log, cap=self._log_cap, over=2 * self._log_cap)
         seconds = time.monotonic() - started
         code = process.returncode if process.returncode is not None else -1
         _append_line(self.log, f"# exit {code} ({seconds:.1f}s)" + (" at the limit" if timed_out else ""))
@@ -800,6 +956,28 @@ class JobContext:
             reported = int(self._limit_seconds) if self._limit_seconds is not None else int(limit)
             raise JobTimeout(_limit_message(reported))
         return CommandResult(code, seconds, target)
+
+    @staticmethod
+    def _grace(process: subprocess.Popen) -> None:
+        """Five seconds of grace, the leader unreaped throughout (D8).
+
+        Where ``os.waitid`` with ``WNOWAIT`` exists the grace ends when it
+        shows the leader exited and still waitable; where it does not (macOS
+        under Python 3.11 and 3.12, fact 5) the grace runs in full and the
+        leader's poll is left to the reap that follows the KILL.
+        """
+        waitid = getattr(os, "waitid", None)
+        can_peek = waitid is not None and hasattr(os, "WNOWAIT") and hasattr(os, "P_PID")
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            if can_peek:
+                try:
+                    seen = waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT | os.WNOHANG)
+                except (ChildProcessError, OSError):
+                    return  # not our child, or already gone: nothing waits
+                if seen is not None:
+                    return  # exited, still unreaped: the id is the group's
+            time.sleep(0.05)
 
     @staticmethod
     def _signal_group(pid: int, sig: int) -> None:
@@ -983,7 +1161,7 @@ def attach(root: object, spec: JobSpec, *, wait: int | None = None, retry: str) 
                     pass
                 _emit(
                     root,
-                    spec.session_id,
+                    _session_of(spec.session_id),
                     "job.started",
                     id=key,
                     command=spec.command,
@@ -1075,14 +1253,27 @@ def list_jobs(root: object) -> list[dict]:
 
 
 def prune(root: object, *, days: int = RETAIN_DAYS) -> list[str]:
-    """Delete every file of each lock-free key whose newest file is older than ``days``."""
+    """Sweep the store: cut logs, and delete old lock-free keys with their files.
+
+    Each key, before its age is considered: the log of a held key is cut past
+    twice the cap when its record is a product's, never a live job's; the log
+    of a free key is cut at the cap (D5). A free key whose settle lock is held
+    is a start in flight and is left whole (D7).
+    """
     store = store_of(root)
     cutoff = time.time() - days * 86400
     removed: list[str] = []
-    for key, paths in sorted(_key_paths(store).items()):
+    keys = _key_paths(store)
+    for key, paths in sorted(keys.items()):
         lock_path = store / f"{key}.lock"
         if _lock_held(lock_path):
+            record = _read_json(store / f"{key}.json")
+            if isinstance(record, dict) and record.get("kind") == "product":
+                cut_log(store / f"{key}.log", over=2 * LOG_CAP)
             continue
+        cut_log(store / f"{key}.log")
+        if _lock_held(store / f"{key}.settle.lock"):
+            continue  # a start call is settling this key: leave it (D7)
         newest = 0.0
         for path in paths:
             try:
@@ -1090,17 +1281,136 @@ def prune(root: object, *, days: int = RETAIN_DAYS) -> list[str]:
             except OSError:
                 continue
         if newest and newest < cutoff:
-            if not _unlink_lock_if_free(lock_path):
-                continue  # a re-attach took the lock while we looked away
-            for path in paths:
-                if path == lock_path:
-                    continue
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
-            removed.append(key)
+            if _retire_key(store, key, paths, lock_path):
+                removed.append(key)
+    _sweep_job_temps(store, root, set(keys), cutoff)
     return removed
+
+
+def _retire_key(store: Path, key: str, paths: list[Path], lock_path: Path) -> bool:
+    """Delete an aged-out key's files; True when the key went, False when it stays.
+
+    The key's settle lock is taken - never stolen - and held across the
+    deletion, so a start call that takes it between prune's probe above and
+    the unlink keeps it, and a second start cannot settle beside the first
+    (D7, WR-jobs-rest-3). The product lock is unlinked only while free, and
+    the cmd lock never while a live command's tree holds it.
+    """
+    settle_path = store / f"{key}.settle.lock"
+    settle_fd = take_lock(settle_path, wait=0.0)
+    if settle_fd is None:
+        return False  # a start call took the settle lock in the last moment
+    try:
+        cmd_path = store / f"{key}.cmd.lock"
+        if _lock_held(cmd_path):
+            return False  # a command's tree still speaks for this key
+        if not _unlink_lock_if_free(lock_path):
+            return False  # a re-attach took the lock while we looked away
+        for path in paths:
+            if path == lock_path or path == settle_path:
+                continue
+            if path == cmd_path:
+                _unlink_lock_if_free(cmd_path)
+                continue
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        # Last, still held: a later opener meets a fresh inode, and
+        # ``take_lock``'s inode check hands it back (fact 1).
+        try:
+            settle_path.unlink()
+        except OSError:
+            pass
+        return True
+    finally:
+        os.close(settle_fd)  # releases this call's flock
+
+
+_TMP_FILE_RE = re.compile(r"\A([0-9a-f]{16})\.")
+_TMP_TREE_RE = re.compile(r"\A_tmp-[a-z0-9][a-z0-9.-]*-([0-9a-f]{16})\Z")
+
+
+def _sweep_job_temps(store: Path, root: Path, keys: set[str], cutoff: float) -> None:
+    """Remove a wave check's leftovers whose job is gone for good (WB-wave-checks-4).
+
+    A check that runs in a tree of its own leaves ``.worktrees/_tmp-<check>-<key>``
+    and files under ``local/tmp/<key>.*``; the frame removes them on the next
+    run of the same job, and when the job is gone for good - its record aged
+    out or deleted - nothing else did. Each candidate is judged against the
+    store at this moment, not the snapshot the loop above walked: a job that
+    attached while prune ran keeps its leftovers (WR-jobs-rest-4). Only a
+    candidate older than the retention cutoff is swept, so a brand-new
+    neighbour of a fresh store is never mistaken for an orphan.
+    """
+    local = store.parent
+    try:
+        candidates = list((local / "tmp").iterdir())
+    except OSError:
+        candidates = []
+    for path in candidates:
+        match = _TMP_FILE_RE.match(path.name)
+        if match is None:
+            continue
+        key = match.group(1)
+        if key in keys or _key_has_files(store, key):
+            continue
+        try:
+            if path.is_file() and path.stat().st_mtime < cutoff:
+                path.unlink()
+        except OSError:
+            pass
+    for tree in _tmp_trees(root):
+        match = _TMP_TREE_RE.match(tree.name)
+        if match is None:
+            continue
+        key = match.group(1)
+        if key in keys or _key_has_files(store, key):
+            continue
+        try:
+            if tree.stat().st_mtime >= cutoff:
+                continue
+        except OSError:
+            continue
+        _drop_tree(root, tree)
+
+
+def _key_has_files(store: Path, key: str) -> bool:
+    """True when the store holds a file of ``key`` at this moment."""
+    for suffix in (".json", ".log", ".result.json", ".lock", ".settle.lock", ".cmd.lock"):
+        try:
+            if (store / f"{key}{suffix}").exists():
+                return True
+        except OSError:
+            return True  # unable to ask: the safer answer is to leave it
+    return False
+
+
+def _drop_tree(root: Path, tree: Path) -> None:
+    """Remove a leftover ``_tmp-`` tree the way the wave gate does
+    (``gate_wave._drop_stale_trees``): ``git worktree remove --force`` and a
+    prune, so no registration is left behind; a directory git does not
+    register is removed outright."""
+    from ..state.store import StoreRefused, git
+
+    try:
+        git(root, "worktree", "remove", "--force", str(tree))
+    except StoreRefused:
+        pass
+    try:
+        git(root, "worktree", "prune")
+    except StoreRefused:
+        pass
+    if tree.exists():
+        shutil.rmtree(tree, ignore_errors=True)
+
+
+def _tmp_trees(root: Path) -> list[Path]:
+    """The ``_tmp-<check>-<key>`` trees of the worktrees directory."""
+    try:
+        return [entry for entry in (root / ".worktrees").iterdir() if entry.is_dir()]
+    except OSError:
+        return []
 
 
 # ---------------------------------------------------------------------------
@@ -1119,20 +1429,24 @@ def stop_products(
     agent_id: str | None = None,
     session_id: str | None = None,
     subject: str | None = None,
+    nonce: str | None = None,
     grace: float = 5.0,
+    own_settle: bool = False,
 ) -> list[dict]:
     """Stop matching products; return ``{subject, port, pid}`` for each one stopped.
 
-    A filter that is given must equal the record's field. A matching record
-    whose lock is already free is deleted and not returned. One still in
-    ``state: starting`` is stale when its settle lock is free - the start call
-    that held it died mid-settle - and its product is stopped by the pid the
-    start wrote right after forking it; while the settle lock is held, a live
-    start call is still settling and is left alone. A product whose lock is
-    still held after the KILL keeps its record and is not reported, so its
-    port stays taken. The lock file is removed only after it has been taken,
-    so a live holder is never made invisible. Never raises for a process
-    that is gone.
+    A filter that is given must equal the record's field; ``nonce`` is one
+    more, so a caller that read the record may stop only what it read (D2).
+    A matching record whose lock is already free is deleted and not returned.
+    One still in ``state: starting`` is stale when its settle lock is free -
+    the start call that held it died mid-settle - and its product is stopped
+    by the pid the start wrote right after forking it; while the settle lock
+    is held, a live start call is still settling and is left alone, unless
+    ``own_settle`` says the caller holds that settle lock itself (the start
+    loop's stop of a recorded orphan, D1). A product whose lock is still held
+    after the KILL keeps its record and is not reported, so its port stays
+    taken. The lock file is removed only after it has been taken, so a live
+    holder is never made invisible. Never raises for a process that is gone.
     """
     root = root_of(root)
     store = store_of(root)
@@ -1144,16 +1458,20 @@ def stop_products(
             continue
         if subject is not None and record.get("subject") != subject:
             continue
+        if nonce is not None and record.get("nonce") != nonce:
+            continue
         key = str(record["key"])
         lock_path = store / f"{key}.lock"
         if not _lock_held(lock_path):
             _delete_key(store, key)
             continue
-        if record.get("state") == "starting":
+        if record.get("state") == "starting" and not own_settle:
             # The settle lock is held by the live start call and is never
             # passed to the product: held, a start call is still settling and
             # cleans up after itself. Free, the start call died mid-settle -
             # the record is stale and its product is stopped by pid below.
+            # The start loop's own stop holds the settle lock itself and
+            # names the nonce it read, so it is not passed over (D1, D2).
             if _lock_held(store / f"{key}.settle.lock"):
                 continue
         pid = record.get("pid")
@@ -1180,7 +1498,11 @@ def stop_products(
 
 
 def _terminate(pid: int, grace: float, lock_path: Path) -> None:
-    """TERM the process group, wait up to ``grace`` for the lock, then KILL."""
+    """TERM the process group, wait up to ``grace`` for the lock, then KILL,
+    and poll a bounded while longer for the teardown the KILL began
+    (WR-observe-F2-2): a group not yet torn down when the one fixed look ran
+    went unreported and kept its record, which the next stop then deleted
+    unreported."""
     try:
         os.killpg(pid, signal.SIGTERM)
     except (OSError, ProcessLookupError):
@@ -1194,7 +1516,11 @@ def _terminate(pid: int, grace: float, lock_path: Path) -> None:
         os.killpg(pid, signal.SIGKILL)
     except (OSError, ProcessLookupError):
         pass
-    time.sleep(0.05)
+    deadline = time.monotonic() + AFTER_KILL_WAIT
+    while time.monotonic() < deadline:
+        if not _lock_held(lock_path):
+            return
+        time.sleep(min(0.1, max(deadline - time.monotonic(), 0.01)))
 
 
 def _delete_key(store: Path, key: str) -> None:

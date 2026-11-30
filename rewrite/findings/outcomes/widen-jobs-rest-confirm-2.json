@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-jobs-rest-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The residual is now stated where the finding asked: rewrite/spec/records/job.md says a line an appending writer adds while a cut writes its payload can be lost, and cut_log's docstring adds 'The copy-back carries what the reads saw, no more: a line an O_APPEND writer adds while the payload itself is written can still be lost - nothing decides from a log'. But the sentence the finding quoted as false is still in the docstring word for word, just before that new sentence: 'bytes appended between the read and the truncate are copied back behind the payload before it lands'. So the docstring contradicts itself. The fixer's account says that sentence 'remains true'. It is not. In jobs.py lines 310-315, cut_log reads late = handle.read() and then calls write(payload + late) and truncate(). A line appended after that late read and before the truncate is between the read and the truncate, and the truncate drops it. Measured: an O_APPEND writer in its own process wrote numbered lines while cut_log(cap=4096) ran 11085 times in 3 s, and the kept 364 lines had 3 gaps in their numbering. To do: in cut_log's docstring, replace 'bytes appended between the read and the truncate are copied back behind the payload before it lands' with 'bytes appended while the tail was being read are copied back behind the payload' and keep the residual sentence. This is documentation only, so no test. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log docstring)"
+  }
+]

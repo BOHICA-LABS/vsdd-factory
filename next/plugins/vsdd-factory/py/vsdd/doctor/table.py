@@ -203,6 +203,7 @@ CHECKS = (
     Check("machine.docker", "machine", "vsdd.doctor.checks_machine:docker"),
     Check("machine.shim", "machine", "vsdd.doctor.checks_machine:shim_row"),
     Check("machine.attribution", "machine", "vsdd.doctor.checks_machine:attribution"),
+    Check("machine.curl", "machine", "vsdd.doctor.checks_jobs:curl"),
     Check("project.state", "project", "vsdd.doctor.checks_project:state"),
     Check("project.config", "project", "vsdd.doctor.checks_project:config_row",
           needs="project"),

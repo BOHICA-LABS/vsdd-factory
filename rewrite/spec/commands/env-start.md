@@ -27,20 +27,32 @@ Where the product runs, and how the port is chosen (G1): a story id runs in its 
 else in the integration worktree (`.worktrees/_integration/`), both paths under the root as
 [[topic:worktrees]] lays them out, and a worktree directory that does not exist is the negative answer.
 The port is the lowest in 28100 to 28199 that no live product record holds, chosen without a socket under
-the store's `ports.lock`. A product that exits within two seconds of the start is retried on the next
-port, three in all; `ok: true` therefore means started, not yet listening, and the caller's first request
-retries. A start at the same head commit answers the running product's record; a start at a new commit
-stops the old product and starts again. Each start decides on a record read after its lock probe, and a
-lock held over a record whose product's process group is gone is a start in flight: the call waits while
-the lock stays held for the running record that holder will write, takes the lock when it comes free, and
-answers or replaces only from a record whose group lives (the recorded pid is only the group's leader, so
-the group is what liveness is judged on, as `stop_products` signals it). A lock held over no usable
-record - a start call that has taken the lock but not yet written, or a holder that will exit without
-writing - is waited on the same way, whether the record is absent or still `starting`: the start that
-waits answers the holder's product at the same commit, replaces it at another, takes a freed lock, and
-fails only after the five seconds; a `starting` record whose settle lock has come free is a start call
-that died mid-settle, and the product it left holding the lock is stopped by the pid the locked body
-wrote.
+the store's `ports.lock`. A port that already answers is passed over before the launch —
+`curl -q -s -o /dev/null --max-time 2 --noproxy '*' http://127.0.0.1:<port>/`, whose exit 0 is any HTTP
+answer — and a port passed over is no attempt of the three; a port the look does not pass over reads as
+this product's, and the log names what was passed. Readiness is that look's exit 0, asked on the url the
+product was given; the tool itself opens no socket. After a launch the watch polls the process and looks
+every quarter-second, and ends on an event: the command's exit (the next port; the three attempts count
+launches, so the three are three launches, whatever ports they took), an answer (`ready: true`), or, once
+two seconds have passed and, when a `curl` is present, fifteen seconds have passed too, `ready: false`.
+The two-second watch is the missing `curl`'s alone: with a `curl` on `PATH` whose look cannot be run, hangs,
+or answers nothing, the watch runs the full fifteen seconds and its log line names the last look's curl
+exit, or unknown when that look could not be run or passed its five seconds (WR-jobs-rest-10). Readiness is
+not stored: an answer from the running record looks once, now. A start at the same head commit answers
+the running product's record; a start at a new commit stops the old product and starts again. The start
+calls of a subject run one at a time: the call takes the subject's settle lock before it probes the
+product lock and holds it to the return, so the wait for another start is up to fifty seconds. Under the
+settle lock each round probes the product lock and then reads the record: the product lock taken — a
+stale record and result are cleared, and the product is launched; the lock held over a `running` record
+whose process group lives at this commit — answered; the lock held over a `running` record whose group
+lives at another commit, or over a `starting` record whose group lives — the product is stopped by the
+nonce the read carried, once per nonce, and the round runs again; anything else — a record that fails
+[[schema:job-record]], a record of another key, a `starting` record without a pid, a group that is gone,
+or a nonce stopped once already — is waited on, and five seconds after the start or the last stop the
+call is refused: the tool does not stop what it did not record. A limit of the integration worktree: a wave
+gate's rounds and a local delivery re-set the tree beneath a product running there, so a product started
+for a subject that is no story runs under whatever tree the gate's round forces, and the step that started
+it restarts it after the gate (WB-gate-wave-5).
 
 ## Who may call it
 
@@ -53,14 +65,16 @@ itself.
 
 ## Output and failure cases
 
-`{ok, url, port, pid}`. A refused start is the negative answer, `{ok: false, error, log}`, exit 1: the
-worktree for the subject does not exist, `commands.run` is empty, no port is free in 28100 to 28199, the run
-command exits on three ports, the product lock stays held, `ports.lock` stays held while another start is
-choosing a port, the product record would exceed the job record's 4,000-byte cap less the 128 bytes kept for
-later writes, or another start of the subject is still settling after the five-second wait; `log` names the
-product's log file. A subject outside the id grammar (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`) is a usage error,
-exit 2. The product is stopped by [[command:env-stop]], by the hook runner when that agent stops, and by
-[[command:checkpoint]] for anything left.
+`{ok, url, port, pid, ready, log}` ([[schema:env-result]]): a started product answers exit 0 with `ready`
+the one look's answer, and `log` naming the product's log file. A refused start is the negative answer,
+`{ok: false, error, log}`, exit 1: the worktree for the subject does not exist, `commands.run` is empty, no
+port is free in 28100 to 28199, the run command exits on three ports, `ports.lock` stays held while another
+start is choosing a port, the product record would exceed the job record's 4,000-byte cap less the 128 bytes
+kept for later writes, another start of the subject is still settling after the wait for the settle lock, or
+the product lock stays held: the lock's path is held by a process the tool did not record. A subject outside
+the id grammar (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`) is a usage error, exit 2. The product is stopped by
+[[command:env-stop]], by the hook runner when that agent stops, and by [[command:checkpoint]] for anything
+left.
 
 ## Feature flags (decision D31; built when the build widens)
 

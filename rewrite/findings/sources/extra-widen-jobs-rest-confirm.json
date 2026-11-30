@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-jobs-rest-C1-1",
+    "origin": "widening jobs-rest, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-jobs-rest.json (ORCH-18, WR-observe-F2-2, widen-hook-core-r3-C1-4, WB-wave-checks-4)",
+    "problem": "Caused by the fix round. The fix round changed the approach behind four outcome entries, and the entries still describe the old one. ORCH-18 says 'the assertion is that the re-run's extra cost stays inside the cmd lock's own bounded wait of five seconds'; the test now asserts an integer command_pgid and a 2.5 s bound over the control. WR-observe-F2-2 describes the test's retry and names the helper _product_alive, and both are gone. widen-hook-core-r3-C1-4 says 'the retry ... covers this sighting'. WB-wave-checks-4 does not name the store-at-that-moment check, the age cutoff or the git worktree removal. Checklist step 8 asks that an entry be true of the tree now.",
+    "proposed_resolution": "Rewrite the four entries in rewrite/findings/outcomes/widen-jobs-rest.json to describe the tree as it is. ORCH-18 and WR-gate-wave-C2-3: the command_pgid assertion plus elapsed - control < 2.5. WR-observe-F2-2 and widen-hook-core-r3-C1-4: the product side raced, and _terminate now polls the lock for AFTER_KILL_WAIT after the KILL (test_env.py::test_stop_polls_for_the_teardown_after_the_kill). WB-wave-checks-4: the per-candidate store check, the age cutoff and _drop_tree. A record change only; no test.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-C1-2",
+    "origin": "widening jobs-rest, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_jobs_rest_log.py (test_job_end); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (worker_main: the end-of-job cut_log)",
+    "problem": "Caused by WR-jobs-rest-8 part 5's fix. The worker's end-of-job cut (D5 'when its job ends') no longer has a test. test_job_end now runs a run_shell job that prints 1.9 MB, and JobContext.run's own final cut at twice the cap already brings that log under LOG_CAP. With worker_main's cut_log(log_path) removed in a clone of the mark, all 44 tests of test_jobs_rest_log.py and test_jobs.py pass ('44 passed in 73.73s'). test_job_end's docstring still claims 'the worker's end-of-job cut is the only cutter: with that call removed the log stays a megabyte and this test fails'. The guard matters: a run_shell job printing 400,000 bytes, between the cap and twice the cap, ends at 262,148 bytes with the cut and 400,134 bytes without it. The test it replaced (run_sleep under a flood) did guard this cut.",
+    "proposed_resolution": "In test_jobs_rest_log.py keep the 1 MB leg for row 5, and add a leg whose output lies between LOG_CAP and 2 x LOG_CAP (for example 4000 lines of 100 bytes) that asserts the log is at most LOG_CAP + 64 bytes with its newest line kept. Correct the docstring. Break: worker_main's end-of-job cut_log removed; the new leg fails.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-jobs-rest-C1-3",
+    "origin": "widening jobs-rest, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_demo.py (test_passing_record_returned_unmeasured)",
+    "problem": "Not this unit's file; nothing ties it to this unit's change. In the confirmer's measured pytest line (1123 passed, 49 min, load about 40 to 70), test_passing_record_returned_unmeasured failed once with 'assert (2 == 0)' on its first gate demo. Exit 2 is dispatch's exit for a refusal or a crash. Run alone it passed ('1 passed in 4.50s'), and its file passed ('14 passed'). Eighteen further runs of the same first gate demo also passed: six processes at once, three each, with stderr captured. The assertion drops run_gate's stderr and the result, so the sighting carries no cause.",
+    "proposed_resolution": "Make the assertion in test_gate_demo.py::test_passing_record_returned_unmeasured carry its evidence: assert code == 0 and first['passed'] is True, (code, first, _err). The next sighting then names the refusal or the internal error. If it recurs, settle the cause in the gate it names. Owned by the package of the story gates.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

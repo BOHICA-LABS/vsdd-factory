@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-jobs-rest-3",
+    "outcome": "fixed",
+    "what_was_done": "test_prune_leaves_a_settle_lock_taken_between_probe_and_delete now ages the settle lock file it creates: os.utime(settle_path, (old, old)) after the flock, with a comment saying why (only the held flock may protect the key, never the file's fresh mtime). Verified both ways on the bare-unlink break (the retire's take_lock result not honoured): with the utime line the test fails on the break; without it the test passes trivially, exactly as the finding measured. Added test_prune_leaves_a_key_whose_cmd_lock_is_held: an aged key whose .cmd.lock another descriptor holds is left whole by prune, the key's files and the cmd lock path included; it fails when _retire_key's cmd-lock probe is removed.",
+    "where": "next/tests/unit/test_jobs_rest_loop.py (test_prune_leaves_a_settle_lock_taken_between_probe_and_delete, test_prune_leaves_a_key_whose_cmd_lock_is_held); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_retire_key, unchanged)"
+  },
+  {
+    "id": "WR-jobs-rest-4",
+    "outcome": "fixed",
+    "what_was_done": "test_tmp_swept now makes the gone tree with git worktree add --detach, so it is a registered worktree, and asserts after prune that git worktree list --porcelain no longer names it - _drop_tree's registration cleanup is what the old directory-only assert could not see. Added a fresh, unaged orphan tree (.worktrees/_tmp-mutation-<ef*16>) and a fresh unaged local/tmp/<key>.check.json of a job gone for good that must survive the sweep. Verified: with _drop_tree reduced to its rmtree tail the registration assert fails; with both mtime checks removed the fresh-survival asserts fail.",
+    "where": "next/tests/unit/test_jobs_rest_loop.py (test_tmp_swept); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_sweep_job_temps, _drop_tree, unchanged)"
+  },
+  {
+    "id": "WR-jobs-rest-6",
+    "outcome": "fixed",
+    "what_was_done": "The bare LISTEN_RUN template is replaced by the function listen_run(directory) in tests/unit/_jobs_rest.py, which shlex-quotes the directory itself, so no call site can splice a raw path; the template stays private (_LISTEN_RUN). Every site uses it: test_jobs_rest_ready.py's fixture, both sites of test_jobs_rest_cli.py, test_cmd_env.py::test_cli_env_commands and test_env.py::test_start_retries_on_the_next_port (the former line 543). Verified under step 12's environment (TMPDIR a symlink to 'a dir with space', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8): the test passes with listen_run (0.34 s) and fails with one site given the raw path ('neither event ended the watch', 120.34 s).",
+    "where": "next/tests/unit/_jobs_rest.py (listen_run); next/tests/unit/test_jobs_rest_ready.py; next/tests/unit/test_jobs_rest_cli.py; next/tests/unit/test_cmd_env.py; next/tests/unit/test_env.py (test_start_retries_on_the_next_port)"
+  },
+  {
+    "id": "WR-jobs-rest-8",
+    "outcome": "fixed",
+    "what_was_done": "Both held-port legs of test_port_choice now unlink the held product's own up-file after its start, so the held port no longer answers the look and the pass-over can only be the record exclusion's work. Each leg additionally asserts the later start's log has no '# port 28100 was already answering; passed over' line. Verified: with _pick_port's taken.add(record[\"port\"]) replaced by pass, the test fails (the later start takes the held port).",
+    "where": "next/tests/unit/test_jobs_rest_ready.py (test_port_choice); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_pick_port, unchanged)"
+  },
+  {
+    "id": "WR-jobs-rest-9",
+    "outcome": "fixed",
+    "what_was_done": "The residual is stated, per the finding's first option. cut_log's docstring now says the copy-back carries what the reads saw, no more: a line an O_APPEND writer adds while the payload itself is written can still be lost, and nothing decides from a log. rewrite/spec/records/job.md's log paragraph carries the same residual: a line an appending writer adds while a cut writes its payload can be lost - only the bytes the cut read are carried back. The docstring's old sentence 'bytes appended between the read and the truncate are copied back' remains true and is now bounded by the residual.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log docstring); rewrite/spec/records/job.md"
+  },
+  {
+    "id": "WR-jobs-rest-10",
+    "outcome": "fixed",
+    "what_was_done": "The sentence of env-start.md (Where the product runs) is reworded to the finding's text: 'the watch runs the full fifteen seconds and its log line names the last look's curl exit, or unknown when that look could not be run or passed its five seconds', which is what env._watch writes (unknown when _answers returned None), not 'unknown when no look ever ran'.",
+    "where": "rewrite/spec/commands/env-start.md"
+  },
+  {
+    "id": "WR-jobs-rest-12",
+    "outcome": "fixed",
+    "what_was_done": "test_start_refuses_an_oversize_product_record now asserts Path(output['log']).exists() after the refusal, so the over-limit refusal that clears the record must keep the log it names as evidence. Verified: with _delete_key put back in the over-limit refusal's branch, the test fails.",
+    "where": "next/tests/unit/test_env.py (test_start_refuses_an_oversize_product_record); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked, unchanged)"
+  },
+  {
+    "id": "WR-jobs-rest-13",
+    "outcome": "fixed",
+    "what_was_done": "Added test_terminal_session_has_one_home to test_jobs_rest_cli.py. It parses vsdd/events.py with ast and asserts exactly one assignment of the literal 'terminal' to TERMINAL_SESSION, then, for the four consumer modules (gates/jobs.py, state/cmd_decide.py, delivery/pr.py, delivery/deliver.py), that no string constant 'terminal' appears anywhere in the module and that each imports TERMINAL_SESSION. The settled_by value in state/decisions.py is another field and is not scanned. Verified: with the literal 'terminal' put back in _session_of, the test fails.",
+    "where": "next/tests/unit/test_jobs_rest_cli.py (test_terminal_session_has_one_home)"
+  },
+  {
+    "id": "WR-jobs-rest-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The four outcome entries were rewritten to describe the tree now: ORCH-18 and WR-gate-wave-C2-3 name the measured bound the test really asserts (an integer command_pgid on the re-run's record and elapsed - control < 2.5), not the cmd lock's five-second wait; WR-observe-F2-2 and widen-hook-core-r3-C1-4 name the built guard, _terminate polling the product lock for AFTER_KILL_WAIT after the KILL with test_stop_polls_for_the_teardown_after_the_kill, not the removed _product_alive retry; WB-wave-checks-4 names _key_has_files, the retention cutoff and _drop_tree, which the old entry left out. Each entry also names the test or code that now holds it.",
+    "where": "rewrite/findings/outcomes/widen-jobs-rest.json (ORCH-18, WR-observe-F2-2, widen-hook-core-r3-C1-4, WR-gate-wave-C2-3, WB-wave-checks-4)"
+  },
+  {
+    "id": "WR-jobs-rest-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_job_end's docstring no longer claims the worker's end-of-job cut is the only cutter of its megabyte log (the context's own poll cut at twice the cap trims a megabyte too); it points at the new leg. Added test_job_end_cut_between_the_caps: a job whose output is 4000 lines of 100 bytes (400,000, inside the band LOG_CAP < size < 2 x LOG_CAP where ctx.run's over=2*cap cut does nothing) asserts the finished log is at most LOG_CAP + 64 bytes under a '# log cut:' line with the newest numbered line kept. Verified: with worker_main's end-of-job cut_log removed, the new test fails.",
+    "where": "next/tests/unit/test_jobs_rest_log.py (test_job_end, test_job_end_cut_between_the_caps); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (worker_main, unchanged)"
+  }
+]
