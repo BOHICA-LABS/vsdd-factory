@@ -4166,3 +4166,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **Wave 4's launch tooling is written**: `rewrite/tools/make_unit_args_w4.py` (tried in a dry run) and
   `wave-4/LAUNCH-NOTES.md`. `OR-1` (one row of the event types table) is given to `origin-refusals` as a
   sanctioned hunk in place of a spec round before its cut.
+
+- **The real story run from the joined stack passed** (03:08 to 03:19, 13 of 13 checks, one attempt, $0.57;
+  `prelude` at `14a76f0c`: fourteen closed levels on the new trunk, `rules-order`'s sixth round among them;
+  `results/widen-rules-order-r6-story.json`). It took ten minutes under the load; one step result was refused for
+  a missing field and given again.
