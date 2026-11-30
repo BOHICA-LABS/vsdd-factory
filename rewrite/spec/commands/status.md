@@ -47,6 +47,18 @@ Read-only form: "Any caller, subject to its wall." "Because it releases locks an
 
 ## Messages and failure cases
 
+It answers in all five conditions (P3REQ-13): `legacy` and `unmounted` name `/vsdd-factory:setup` and exit 1; it
+exits 2 only outside any project (`none`), on `--fix` with `--wave`, or on a bad option. `--fix` never forces
+and mounts nothing in an `unmounted` clone (`init` does); a mount on another branch is a `failed` repair,
+with the terminal remedy (D11). The checks are the section table's core rows, 10 s each: `mount`, `records`,
+`validate`, `uncommitted`, `unpushed`, `lock`, `jobs`, `spikes`, `caps` (a record file past the byte limit its
+`[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands` and `hub`
+(member repositories are not checked yet); each is silent when clean, and one that cannot measure answers
+`check_failed` naming itself. The repairs, in order — `mount` first, a mount that cannot be repaired leaves
+the rest `skipped` — are `lock`, `story_worktrees`, `spike_worktrees`, `runs`, `jobs`, `evidence`, `tmp`,
+`catalogue`, then the flush; every repair observes, then acts, and a proof that fails gives `kept` with the
+reason. Later units add a section row apiece: the table is the one extension point.
+
 On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts;
 uncommitted files in the old directory are kept and reported. It reports "commands not configured" when
 `[commands]` keys are unset — "a gate with no command still never reads as a pass". It reports a waived

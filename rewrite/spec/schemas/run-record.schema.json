@@ -61,6 +61,24 @@
     "amendment": {
       "type": "boolean",
       "description": "True when the run holds an amendment."
+    },
+    "ended_by": {
+      "type": "string",
+      "description": "Why the run ended, when a reason was given: clear when the session was cleared (/clear) while it ran (decision D39 answer 18). Empty or absent for every other end."
+    },
+    "push": {
+      "type": "object",
+      "description": "The state push the checkpoint made for this run, as the checkpoint's push_record row stored it: the answer's state and error (findings WR-records-locks-6, -7 and -C2-1: one fault handler).",
+      "properties": {
+        "state": {
+          "type": "string",
+          "description": "The push answer's state: synced, off, no_remote, refused, missing, unreachable, failed, partial or team."
+        },
+        "error": {
+          "type": "string",
+          "description": "The push answer's error text; empty when the push wanted nothing to say."
+        }
+      }
     }
   },
   "required": [

@@ -13,7 +13,11 @@ cycle, session, start, agent count, parent run, the stories admitted to it, the 
 given, whether it holds an amendment, and `ended`, which is empty while the run is live
 ([[topic:run-lock]]).
 
-Written by `vsdd survey`, which records each story unit it returns in the run record's `stories`
+A run the session was cleared out of carries `ended_by: "clear"` with its `ended`, and both refusals that name
+the run say so and point at `vsdd status` for the command that starts the work again (D10, PR7-3). The
+checkpoint's `push_record` row stores the state push the checkpoint made as `push: {state, error}` — the
+briefing's push source (findings WR-records-locks-6, -7 and -C2-1: one fault handler). Written by `vsdd survey`, which records
+each story unit it returns in the run record's `stories`
 (finding P3BLD-23); the admission commands (`vsdd gate plan --story`, `vsdd story new-fix`) record
 admitted stories in it. For `spike` the survey stores the question in the run record and takes no lock;
 `vsdd feature route` marks the amendment flag in the run record.

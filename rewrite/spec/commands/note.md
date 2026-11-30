@@ -36,4 +36,5 @@ Tracked `.factory/notes.json` ([[record:notes]]); the report that reads it is co
 
 ## Failure cases
 
-The 5-entry, 200-character limits are enforced at display; nothing else is specified.
+A note longer than 200 characters is refused, not cut, and so is one the event redactor would change: notes
+are pushed (D8). No text, a `notes.json` that does not parse, or a busy flush is a usage error, exit 2.

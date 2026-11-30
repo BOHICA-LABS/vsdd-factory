@@ -64,6 +64,21 @@ def start(project: Path, *, source: str = "startup", env_extra: dict | None = No
     return helpers.run_hook(payload, "brief", env=base_env(project, env_extra))
 
 
+
+def briefing_only(out: str) -> bool:
+    """The session-briefing context alone, no core notice beside it (the
+    session-briefing row prints on every start; plan widen/wave-2
+    status.md 1.1, which this file's silence rows predate)."""
+    if not out.strip():
+        return True
+    document = json.loads(out)
+    context = document["hookSpecificOutput"]["additionalContext"]
+    return "systemMessage" not in document and (
+        context.startswith("vsdd-factory:")
+        or context.startswith("Context was compacted.")
+    )
+
+
 def stdout_of(out: str) -> dict:
     return json.loads(out) if out.strip() else {}
 
@@ -78,11 +93,11 @@ def test_tf_silent(tmp_path):
     comment or of the key order."""
     project = make(tmp_path)
     code, out, err = start(project)
-    assert code == 0 and out == "" and err == ""
+    assert code == 0 and err == "" and briefing_only(out)
     assert record_path(project).is_file()
 
     code, out, err = start(project)
-    assert code == 0 and out == "" and err == ""
+    assert code == 0 and err == "" and briefing_only(out)
 
     # A comment and the key order change nothing; nor does an untold section.
     (project / ".factory" / "factory.toml").write_text(
@@ -90,7 +105,7 @@ def test_tf_silent(tmp_path):
         encoding="utf-8",
     )
     code, out, err = start(project)
-    assert code == 0 and out == "" and err == ""
+    assert code == 0 and err == "" and briefing_only(out)
 
 
 def test_tf_announced_once(tmp_path):
@@ -122,7 +137,7 @@ def test_tf_announced_once(tmp_path):
 
     # A second start is silent (announced once):
     code, out, err = start(project)
-    assert code == 0 and out == "" and err == ""
+    assert code == 0 and err == "" and briefing_only(out)
 
 
 def test_tf_first_upgrade(tmp_path):
@@ -175,7 +190,7 @@ def test_tf_sources(tmp_path):
         code, out, err = start(project, source=source)
         document = stdout_of(out)
         assert document["systemMessage"].endswith("configuration changed: [commands]"), source
-        assert start(project, source=source)[1] == "", source  # said once per change
+        assert briefing_only(start(project, source=source)[1]), source  # said once per change
 
 
 def test_tf_launcher(tmp_path):
@@ -195,7 +210,7 @@ def test_tf_launcher(tmp_path):
         }
     )
     first = helpers.launch("sh", launch_sh, argv, project, stdin_text=payload)
-    assert first.returncode == 0 and first.stdout.strip() == "", first.stderr
+    assert first.returncode == 0 and briefing_only(first.stdout), first.stderr
     (project / ".factory" / "factory.toml").write_text(
         BASE_TOML + "[limits]\ngate_minutes = 4\n", encoding="utf-8"
     )
@@ -204,7 +219,7 @@ def test_tf_launcher(tmp_path):
     document = json.loads(second.stdout)
     assert document["systemMessage"].endswith("configuration changed: [limits]")
     third = helpers.launch("sh", launch_sh, argv, project, stdin_text=payload)
-    assert third.returncode == 0 and third.stdout.strip() == ""
+    assert third.returncode == 0 and briefing_only(third.stdout)
 
 
 def test_tf_examples(tmp_path):
@@ -260,8 +275,8 @@ def test_tf_examples(tmp_path):
     ]
     project = make(tmp_path, base)
     # (a) starts on the base file twice before the ladder walks; both silent.
-    assert start(project)[1].strip() == ""
-    assert start(project)[1].strip() == ""
+    assert briefing_only(start(project)[1])
+    assert briefing_only(start(project)[1])
     for step, toml, labels in cases[1:]:
         (project / ".factory" / "factory.toml").write_text(toml, encoding="utf-8")
         code, out, err = start(project)
@@ -274,7 +289,7 @@ def test_tf_examples(tmp_path):
             # the file before the loader knows the section (D1).
             assert document["systemMessage"].endswith(want), (step, document.get("systemMessage"))
         else:
-            assert out.strip() == "", (step, out)
+            assert briefing_only(out), (step, out)
         # A second start of the same file announces no change. A section the
         # loader does not know yet (i) keeps its own invalid-configuration
         # notice, which repeats; the fingerprint announcement does not.
@@ -286,8 +301,8 @@ def test_tf_examples(tmp_path):
     # (j) a fresh project whose file is `schema = 1` alone, twice: none.
     fresh = make(tmp_path / "fresh" if not (tmp_path / "fresh").exists() else tmp_path / "f2",
                  "schema = 1\n")
-    assert start(fresh)[1].strip() == ""
-    assert start(fresh)[1].strip() == ""
+    assert briefing_only(start(fresh)[1])
+    assert briefing_only(start(fresh)[1])
 
 
 def test_tf_schema(tmp_path):

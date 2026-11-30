@@ -24,7 +24,8 @@ vsdd-factory: acme-api. Cycle auth-sso (feature).
 Build: wave W-02, 3 of 5 stories delivered, 1 blocked. Specification and plan are closed.
 Waiting on you (1): finding.S-7.04  Waive or direct: lockout counter race
   Read .factory/cycles/auth-sso/decisions/finding.S-7.04.md, then /vsdd-factory:decide finding.S-7.04 <choice>
-Running: wave W-02, started 14:02 in this session. Do not start it again. The driver is active: continue it.
+Running: wave W-02, started 14:02 in this session. Do not start it again.
+The driver is active. When the running workflow returns, start the command in `next` with the Workflow tool and repeat; at a decision for a person run `vsdd driver pause <id>` and stop; at done, or after two runs with no progress, run `vsdd driver off`.
 Next: /vsdd-factory:wave
 Named spikes open: uv-startup
 Note: PR 41 needs the staging secret before it can merge.
@@ -37,16 +38,24 @@ Full report: /vsdd-factory:status
 | Position | A cycle is open | The cycle's closure records |
 | Waiting on you | A decision is open. At most three, then a count. Identifiers are qualified with `@<cycle>` when two cycles are open. A `blocked` decision's line states its reason. | The open decision records |
 | Running | The run lock is held by a live run. It says whether that run belongs to this session, and whether the driver is active or paused (`pipeline.md` S9). | `local/lock.json`, the run record, `local/driver.json` |
-| Next | Always | The route, rendered from the `next` object |
+| Next | Always | The route, rendered from the `next` object; when the route cannot be computed, the fault's cause in words |
 | Named spikes | Any are open | The spike ledger |
 | Note | Any exist. At most two. | `notes.json` |
-| State problems | The condition is `partial` (the mount is broken); the last push failed; `[commands]` is not configured; a rule has repeated `rule.error` events ([[topic:hook-failure]]) | The mount test; the push result the checkpoint recorded in the run record; `factory.toml`; the event log |
+| State problems | The condition is `partial` (the mount is broken); the last push failed; `[commands]` is not configured; a rule has repeated `rule.error` events ([[topic:hook-failure]]); the route cannot be computed | The mount test; the `push` the checkpoint stored in the newest run record; `factory.toml`; the event log; the route's fault |
 | Full report | Always | |
+
+When the route cannot be computed — the project is no git repository, or a git command fails — the Next
+line names the cause in words a person can act on, once (measured on `git ls-files`, the route's one
+subprocess, exiting 128 there; STACK-status-1). The error's own text, of the shape "Command … returned
+non-zero exit status …", never enters the briefing: it rides in the problem's `detail`, which
+`vsdd status --json` prints, while the problem's line only points at the Next line.
 
 ## The driver lines
 
-When `local/driver.json` names this session, the "Running" line is followed by the instruction that lets a
-compacted main session carry on without the person. When the driver is on: "The driver is active. When the
+When `local/driver.json` names this session, the driver line follows — with or without a live run (D7,
+following the flag, not a lock). With a live run it begins "The driver is active. When the running
+workflow returns,"; with none, "Start the command in `next`" — and the rest of the instruction is
+the same. When the driver is on: "The driver is active. When the
 running workflow returns, start the command in `next` with the Workflow tool and repeat; at a decision for
 a person run `vsdd driver pause <id>` and stop; at done, or after two runs with no progress, run `vsdd
 driver off`." When the driver is paused at a decision: "The driver is paused at `<id>`. When that decision

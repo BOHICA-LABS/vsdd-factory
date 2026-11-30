@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-status-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The collect, problems and report loops are built and their breaks fail tests (dropping _problems_sections or _collect_sections fails tr::sections; silencing the report loop fails test_sections_raising_verbs_are_loud_in_every_loop). Two parts have no test that fails, measured in a clone of mark 846ef8e1: (1) the brief loop's section_failed in status_report.render replaced by pass: all of test_status_report.py and test_status_cmd.py pass, because the raising-verb test asserts only that the core lines survive render, never a 'brief raised' problem (the account says it does); (2) cmd_status._text's printing of the report lines (lines.extend(report_lines) replaced by pass): every test passes. What to do: in tr::sections assert the 'brief raised' section_failed after render; in tm run vsdd status text with a fixture row whose report answers a line and assert it under 'Sections:'; each break as above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (render); next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_text); next/tests/unit/test_status_report.py"
+  },
+  {
+    "id": "WR-status-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The cycle is taken after the @, the packet path carries the cycle and the blocked reason is stated; both breaks (partition index 0, the reason dropped) fail test_decisions_packet_paths_and_others_case. The others-line part has no test that fails: test_others_line_keeps_identifiers_intact feeds an all-lowercase id (finding.s-9.01@hotfix-2), so restoring other.capitalize() passes every test of test_status_report.py. What to do: build the others line through _others_part from two open cycles with a real story id in upper case (finding.S-9.01@hotfix-2) and assert it survives; break: capitalize().",
+    "where": "next/tests/unit/test_status_report.py (test_others_line_keeps_identifiers_intact)"
+  },
+  {
+    "id": "WR-status-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 (the _push_part half) and 3 are built and tested (their breaks fail). Part 1 is not: status() now carries mount_broken in the partial condition, but the command doubles it. Reproduced: a mounted project with .factory/.git unlinked, vsdd status --json answers problems ['mount_broken', 'mount_broken'] — _object adds it through _mount_problem and status_checks._check_mount, a second definition that does not use _mount_problem, adds it again. The outcome's 'the check keeps still when the object already carries the code' is not in the code. Also _locks_part's new StoreCorrupt branch has no test (replaced by pass: all of test_status_report.py passes). What to do: one home — _check_mount returns [] (or goes) because the object carries the problem; tm::conditions partial asserts exactly one mount_broken in --json and text; tr::corrupt with a corrupt run.json of a live, locked run; breaks: the check restored, the branch silenced.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_mount); next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_mount_problem, _locks_part)"
+  },
+  {
+    "id": "WR-status-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 4 hold (the swallowed briefing fails tb::crash) and the flush filter of part 3 is tested. Two parts have no test that fails: (2) the ceiling over the joined text — test_the_ceiling_bounds_the_whole_text writes forty other sessions' starts, but _another_session prints one line, so the joined text stays under the patched 600 characters, and restoring the briefing-only ceiling passes every test of test_status_briefing.py; (3) the session filter of _compaction_trigger — dropped, every test passes. What to do: a ceiling test whose runner lines are long (this session's compaction.flush_failed with a 3,000-character error) asserting len(text) <= RULE_CEILING; a compaction.start of another session newer than this session's, asserting compaction.done's trigger is this session's; breaks as above.",
+    "where": "next/tests/hooks/test_status_briefing.py; next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py"
+  },
+  {
+    "id": "WR-status-6",
+    "outcome": "not-fixed",
+    "what_was_done": "caps, counts and jobs are built and their breaks fail tests. Part 3 is built but untested: test_uncommitted_and_unpushed_faults_are_never_clean patches a git that raises whatever check is, so _check_uncommitted and _check_unpushed with check=False (and no timeout) pass every test of test_status_checks.py; CHECK_SECONDS is never asserted. The spec sentence of rewrite/spec/commands/status.md, 'counts (the deferred register, warned at 40)', now contradicts the code, which warns past 40 (strict >). What to do: a fake git that returns '' when check is False and raises when it is True, asserting check_failed for both checks, and an assertion that timeout=CHECK_SECONDS is passed; break: check=False. Spec: 'counts (the deferred register past the deferred-item row's max_files, 40)'.",
+    "where": "next/tests/unit/test_status_checks.py; rewrite/spec/commands/status.md"
+  },
+  {
+    "id": "WR-status-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 hold: the subdirectory walk and the text replies are tested and their breaks fail. Part 3 has no test: _events_dir reading os.environ instead of inv.environ passes every test of test_status_cmd.py. What to do: a tm test passing VSDD_EVENTS_DIR through dispatch main's environ (naming a file, so the events part answers unreadable) and asserting the problem; break: os.environ.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_events_dir); next/tests/unit/test_status_cmd.py"
+  },
+  {
+    "id": "WR-status-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The code computes the named wave from the plan closure and the data carries it, but the test does not fail on its break: test_wave_success_lists_every_story_from_the_closure asks for W-02, which is the open wave (W-01's closure is closed, so admission.open_wave answers W-02), so the old filter over the object's fitted stories answers the same; with _wave_view's rows taken from obj['stories'] every test of test_status_cmd.py passes. For W-01, the wave that is not open, only the state is asserted. What to do: assert W-01's stories ['S-1.01', 'S-1.02'] with positions in --json and in the text; break: rows from obj['stories'].",
+    "where": "next/tests/unit/test_status_cmd.py (test_wave_success_lists_every_story_from_the_closure)"
+  },
+  {
+    "id": "WR-status-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2 and 7 are built and their breaks fail tests. Parts 3 to 6 have no test that fails, each break applied alone in a clone of mark 846ef8e1 and test_status_fix.py run whole: (3) the merged_sha fallback restored; (4) _prune_worktrees made a no-op; (5) the symlink guard dropped, and the safe-segment guard dropped; (6) the sandbox sentence dropped from the git-refused details, and the mount failure's old 'nothing was changed' text restored — all pass. _prune_worktrees swallows every fault and its observation is discarded (the return value is unused). Part 5's guard also raises instead of keeping (WR-status-C1-2) and part 4 brought a removal without proofs (WR-status-C1-1). What to do: tf tests — a closure with delivery.merged_sha and no head keeps the branch; a symlinked run directory pointing outside the runs directory is left; a dirty story worktree (git refuses) carries the sandbox sentence; the mount failure names what was run; the prune's observation used (or the claim dropped); each break as above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py; next/tests/unit/test_status_fix.py"
+  },
+  {
+    "id": "WR-status-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Of the review's 21 breaks, applied again in a clone of mark 846ef8e1 and the named test file run whole, 12 still fail no test: B12 (the main_checkout proof of story_worktrees dropped), B13 (the branch proof dropped), B14 (the runs retention window dropped), B15 (run_removable dropped), B28 (trusting git worktree repair's exit code), B39 (the command's _section_checks dropped), B29 (Next made droppable), B21 (the unwritable-log line dropped), B22 (flush_failed taken at any time), B5 (.git as a file: the -d test is shadowed by the -f .git/config test), B6 (the backslash remote), B38 (the others line's decision ids dropped); also the config loop's 20,000-line cap. Passing now: B40, B31, B19, B20, B7, B8, B2, B37. Still absent: tf::mount's pointer-deleted, moved-repository, interrupted-mount and other-branch cases (the only mount test patches mount_state); tb::sources through launch; a failed flush through the real compaction rule; test_another_session_line_and_unwritable_log still never asserts the unwritable line. The launcher tests still inherit CLAUDE_PROJECT_DIR: with it set to an empty directory, 3 of 7 tests of test_status_launcher.py fail (test_unmounted_line_under_every_interpreter, test_agrees_with_detect_over_the_fixtures, test_the_line_in_every_mode_on_a_clone_that_has_the_ref). The outcome says each of these is covered. What to do: the review's resolution, each test with its break: one test per 5.3 proof failing in turn with nothing touched; tf::mount's four cases and both remedies of 3.2 run as printed; --fix through the command with a seeded check; a D5 case where Next is the last droppable line; the unwritable log through VSDD_EVENTS_DIR naming a file; a flush_failed older than the start; a backslash remote and a 20,001-line config; drop the shadowed -d test or keep it with a reason; _brief passing an environment without CLAUDE_PROJECT_DIR.",
+    "where": "next/tests/unit/test_status_fix.py; next/tests/unit/test_status_cmd.py; next/tests/unit/test_status_report.py; next/tests/hooks/test_status_briefing.py; next/tests/hooks/test_status_launcher.py"
+  },
+  {
+    "id": "WR-status-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The reassignment exists only as prose inside the WR-status-12 record. rewrite/findings/outcomes/widen-status-fix.json holds no record with the id WR-session-rules-10, WR-session-rules-C1-1, WSR-2, WB-gate-wave-7 or WB-status-3, so the builder's records stand: WSR-2 rejected, the session-rules pair left 'for a hooks-surface round', WB-gate-wave-7 to two candidate owners; WB-status-3 still stands in rewrite/findings/sources/extra-widen-status.json. What to do: one outcome record per id — WR-session-rules-10 and WR-session-rules-C1-1 left-for-builder, package H9, unit close-out, each with the ledger's resolution word for word; WSR-2 left-for-builder, H9, close-out, 'purity-advice reads ctx.new_content for Edit and MultiEdit'; WB-gate-wave-7 left-for-builder to survey-upkeep (wave 3) with the sweep and its test and break; WB-status-3 withdrawn, replaced by WR-status-6 part 2.",
+    "where": "rewrite/findings/outcomes/widen-status-fix.json"
+  },
+  {
+    "id": "WR-status-13",
+    "outcome": "not-fixed",
+    "what_was_done": "All four changes are in the code, but none has a test that fails, against the finding's 'one test each': the old running line with the stray space, notes[:2], the plain 'Problems:' label after --fix, and text appended to the pause refusal each pass every test of the named files (test_status_report.py, test_status_notes_driver.py, test_status_cmd.py, test_status_fix.py). The account's 'exercised by the raising-repair test's reply text' is not so: that test calls cmd_status._repairs and never renders text. What to do: one assertion each — 'Running: spec, started 10:00.' with an empty subject; the two newest of three notes; the label in vsdd status --fix text; the exact pause refusal; each break as above.",
+    "where": "next/tests/unit/test_status_report.py; next/tests/unit/test_status_cmd.py; next/tests/unit/test_status_notes_driver.py"
+  },
+  {
+    "id": "WR-status-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The code catches StoreBusy and StoreRefused as proposed, but the test the outcome describes does not exist (no test names row_push_record or _store_push; removing the except passes every test). The outcome's 'not degraded to ok false' is also untrue: checkpoint_answer sets ok false whenever ctx.errors is not empty; what the change buys is that the release and answer steps now run. What to do: a test through a real checkpoint with runs.run_set patched to raise StoreBusy for the push key: the lock is released, status is computed, error names the push record; break: the except removed. Correct the outcome text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py; next/tests/unit/test_status_report.py"
+  },
+  {
+    "id": "WR-status-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The schema formatting, the dead code, the duplicate _has_ref, the debug print and the public fit hold. The F841 the review named is still there: ruff reports tests/hooks/test_status_clear.py:97, step_ctx built and never used — the fixer removed seen_before instead — so the StructuredOutput half of tx::refresh is never asserted. The fix added F401 at tests/unit/test_status_checks.py:191 (from vsdd.gates import jobs, unused). What to do: assert liveness.refresh(step_ctx) on a stale entry before the run call; drop the unused import; ruff check clean over the unit's files.",
+    "where": "next/tests/hooks/test_status_clear.py; next/tests/unit/test_status_checks.py"
+  },
+  {
+    "id": "WR-status-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The spec sentences are corrected (records/run.md 'ended' and the handler's findings, records/notes.md, the status schema's problems_more, the wave states of the topic) and the required list holds: dropping 'updated' from it fails test_invalid_fixture_fails[status/invalid_missing_required.json]. One part is prose only: P3OPS-19's outcome is 'corrected here' inside the WR-status-16 record, but no record with the id P3OPS-19 was written, so the builder's text, which credits rules/session_briefing.py with the driver line, stands. What to do: an outcome record for P3OPS-19 naming status_checks._brief_driver, with tr::driver.",
+    "where": "rewrite/findings/outcomes/widen-status-fix.json (P3OPS-19)"
+  }
+]

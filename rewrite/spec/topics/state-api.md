@@ -9,7 +9,9 @@ sources: [state.md#4, state.md#2.8, hooks.md#5]
 The functions the state design provides in `<plugin>/py/vsdd/state/` and the hook design imports
 (need S7). The two designs build to one signature each, and each returns within one second except
 `flush`: `detect`, `status`, `briefing`, `flush`, `digest`, `verdict`, `caller`, `lock_seen`,
-`lock_release`, and the store functions below.
+`lock_release`, and the store functions below. `status(root)` computes the status object
+([[topic:status-report]]) and `briefing(root, session_id, source)` renders it ([[topic:briefing]]),
+one from the other, both without a write or a subprocess.
 
 Two of them resolve the shared names other files define: `vsdd.project.path_class(path)` resolves a
 path to one of the seven product classes with the precedence of [[table:path-classes]]; the stores'

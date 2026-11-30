@@ -1,0 +1,86 @@
+[
+  {
+    "id": "P3COV-11",
+    "outcome": "fixed",
+    "what_was_done": "Spec-text only; no code carries it. The four mapping rows exist only in rewrite/design; the spec files this unit shipped say no vsdd stale (topics/seams-state.md), ingest ends at decision spec, and no lessons register is named. Verified by reading the shipped pages, not by editing them: nothing in the shipped spec holds the removed mechanisms.",
+    "where": "rewrite/spec (read-back check); no row rewritten because the design rows are outside the spec"
+  },
+  {
+    "id": "P3OPS-19",
+    "outcome": "fixed",
+    "what_was_done": "The briefing's driver line follows the flag whenever driver.json names this session, with or without a live run (rules/session_briefing.py renders it from the flag; status_checks.brief's _brief_driver keeps it out of the drop set). Proved by tr::driver: flag on, no lock, the line is present; another session's flag, absent.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py; tests/unit/test_status_report.py::test_driver_line_follows_the_flag_not_a_lock"
+  },
+  {
+    "id": "P3OPS-20",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 and 3: the refresh on StructuredOutput with step.run and on vsdd calls with --run was already built in hooks/liveness.py (run_of); this unit proved it (tx::refresh) and built part 3, the release at a session end storing the reason: _release passes reason=clear to lock_release, which stores ended_by in each ended run, and both refusals (run_require and store_step) say the session was cleared and name vsdd status.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py, next/plugins/vsdd-factory/py/vsdd/state/{locks,runs,steps}.py; tests/hooks/test_status_clear.py"
+  },
+  {
+    "id": "P3OPS-23",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 and 2: the launcher's find_unmounted recognises the unmounted clone from .git with shell built-ins only (local ref, packed-refs, remotes named in config, 20,000-line caps) and brief mode prints one fixed line naming /vsdd-factory:setup; vsdd status reports the unmounted condition with the same line instead of exiting 2. Part 3 (the sentences of topics/hooks-inert.md and state-directory.md) is left-for-builder for S1 per the plan.",
+    "where": "next/plugins/vsdd-factory/py/{find-root.sh,launch.sh}; tests/hooks/test_status_launcher.py; tests/unit/test_status_cmd.py::test_conditions_unmounted"
+  },
+  {
+    "id": "P3REQ-13",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2 (the launcher's line and vsdd status reporting the condition with it). Remainder for S1: part 3, the unmounted rows of topics/hooks-inert.md and topics/state-directory.md, whose sentences the plan wrote; S1 owns those files and the unit never edited them.",
+    "where": "rewrite/findings ledger; the sentence text is in rewrite/plans/widen/wave-2/status.md section 2"
+  },
+  {
+    "id": "PR7-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2 — the lock is released at every session end (as built), a clear stores ended_by 'clear' in the ended run, and both refusals (run_require, store_step) name the clear and point at vsdd status; the spec pages topics/run-lock.md and records/run.md say so. Remainder for P4 (origin-verdict): part 3, the verdict's wording in records/workflow-launch.md and the codes table.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/{runs,steps,locks}.py, next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py; tests/hooks/test_status_clear.py"
+  },
+  {
+    "id": "WR-records-locks-6",
+    "outcome": "fixed",
+    "what_was_done": "In commits._push one except GitError handler now stands around everything after the mount's head is read: a git fault of any measuring call (config --get, remote list, tracking read, containment, merge-base, the authors log) answers failed with branch, head and the remote as it stands, the cause from _cause. The three git_fault calls and git_fault itself are gone. Proved by the four push:: tests of ORDER.md 9 and the whole file staying green (27 passed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; tests/unit/test_records_locks_push.py::{test_config_get_fault,test_tracking_fault}"
+  },
+  {
+    "id": "WR-records-locks-7",
+    "outcome": "fixed",
+    "what_was_done": "Effect 3 and the catch-all: the failed result now carries branch and, once read, head and remote (the one handler); the M2 placeholder and the M4 words-without-command case were already on the tree and are covered by the finding's tests. result['branch'] == BRANCH is asserted in never_raises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; tests/unit/test_records_locks_push.py::test_never_raises (branch assertion), ::test_tracking_fault (remote), ::test_rc_misshapen (M4 in words)"
+  },
+  {
+    "id": "WR-records-locks-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The docstring of _rc_push_command is reworded to its narrow catch (TypeError or GitError degrade M4 to words; anything else is push's failed). push::rc_misshapen (mount.rc_push_command patched to None over an orphan remote branch: refused, error ending 'set the remote's old state branch aside') and push::relist_sandboxed (push 124 plus a refused re-list: failed with the sandbox's remedy) are in place, with the _network_fault routing in _push_not_done intact.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; tests/unit/test_records_locks_push.py::{test_rc_misshapen,test_relist_sandboxed}"
+  },
+  {
+    "id": "WR-session-rules-10",
+    "outcome": "left-for-builder",
+    "what_was_done": "This unit builds H9's briefing rule, not the selftest/explain surface of package H9's earlier work; the finding's parts 1 to 3 belong to the hooks selftest command (cli/cmd_hooks.py) and its gate-case readers, which session-rules owns and no wave-2 unit holds a hunk in. The finding stays for a hooks-surface round; session-briefing's own module constants follow the plan (EVENT_SESSION_START, EVENT_COMPACTION_DONE).",
+    "where": "rewrite/plans/widen/wave-2/ORDER.md section 5 rows: the selftest surface is session-rules' file"
+  },
+  {
+    "id": "WR-session-rules-C1-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Same owner as WR-session-rules-10: the fault is in vsdd explain's event reader (cli/cmd_explain.py, package H9 session-rules), a file no wave-2 unit holds; the briefing rule this unit builds reads the log through status_report.recent_events, which lists with a glob and reads with errors='replace', never raising into the caller's Refuse path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::recent_events (this unit's read path); the explain fix belongs to session-rules"
+  },
+  {
+    "id": "WSR-2",
+    "outcome": "rejected",
+    "what_was_done": "Rejected as a build item of this unit: purity-advice reading ctx.new_content needs hook-core's H4 edits.result delivered through the rule's Ctx, and WSR-2's own resolution text says 'purity-advice judges the written text meanwhile'. The plan's section 6 leaves WSR-2 to close-out with artifacts-rule's build; nothing in this unit's files gates on it.",
+    "where": "rewrite/plans/widen/wave-2/status.md section 6 ('WSR-2 is not built')"
+  },
+  {
+    "id": "WB-walls-write-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "The remedy test of method_grant_unread belongs to the write-scopes remedy suite once rules-order has flipped the @<method> grants (rules-order is in flight, above this unit in the stack); the grant flip and its case table are rules-order's named hunks, and the remedy suite lives in walls-write's test files, which this unit does not hold.",
+    "where": "rewrite/plans/widen/wave-2/ORDER.md section 9 (rules-order rows); tests/hooks/cases/write-scopes.toml"
+  },
+  {
+    "id": "WB-gate-wave-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "The run-record debris of a killed command is covered here: the --fix table's tmp repair sweeps local/tmp/*.tmp files and *.rm directories a day old, and the runs repair renames and removes lock-free ended runs past retention. The job-key sweep the finding names — .worktrees/_tmp-*-<key> trees and local/tmp/<key>.* of a dead job key — belongs to the gate-wave/jobs surface (jobs.prune's own data), which no hunk of this unit holds; gate-wave's fix round or wave 3's survey-upkeep must take the _tmp-* trees.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (repair_tmp, repair_runs); tests/unit/test_status_fix.py::test_kill_between_rename_and_removal_is_finished"
+  }
+]

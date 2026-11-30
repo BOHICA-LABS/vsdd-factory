@@ -575,52 +575,34 @@ def _push(root, *, budget: float, started: float) -> dict:
         )
     if not _is_commit(mounted_head):
         return _push_result(state="failed", branch=branch, error="the state branch has no commit yet")
-    def git_fault(exc: GitError, remote_name: str = "") -> dict:
-        """A git fault of a measuring call: ``failed`` with the cause named
-        (the sandbox as flush names it) and the keys that were known."""
-        return _push_result(
-            state="failed",
-            branch=branch,
-            remote=remote_name,
-            head=mounted_head,
-            error=_cause(str(exc), getattr(exc, "stderr", "")),
-        )
 
+    # One fault handler for everything after the mount's head is read
+    # (findings WR-records-locks-6, -7 and -C2-1): a git fault anywhere in
+    # the measuring and pushing below is `failed` with the keys that were
+    # known — the remote empty until push_remote answers — and the cause
+    # from _cause, never a measured verdict over an unread answer.
     remote = ""
-    try:
-        remote = push_remote(base)
-    except StoreRefused:
-        try:
-            remotes = _remotes(run_git, base)
-        except GitError as exc:
-            return git_fault(exc)
-        # The remotes are listed; the choice stays the person's: <name> is a
-        # placeholder, not a proposal (finding WR-records-locks-7).
-        return _push_result(
-            state="refused",
-            branch=branch,
-            head=mounted_head,
-            error=(
-                f"the state branch has no remote chosen among {len(remotes)} "
-                f"({', '.join(remotes)}); run: "
-                f"git -C .factory config branch.{branch}.remote <name>"
-            ),
-        )
-    except GitError as exc:
-        # `git config --get` and `git remote` fail (128, say a malformed
-        # config.worktree): a fault, never a reading of `no_remote` (finding
-        # WR-records-locks-6).
-        return git_fault(exc)
-    if not remote:
-        return _push_result(state="no_remote", branch=branch, head=mounted_head)
-
-    try:
-        tracking = _tracking_head(run_git, base, remote, branch)
-    except GitError as exc:
-        return git_fault(exc)
-
     last_error = ""
     try:
+        try:
+            remote = push_remote(base)
+        except StoreRefused:
+            remotes = _remotes(run_git, base)  # a GitError: the one handler below answers
+            # The remotes are listed; the choice stays the person's: <name> is a
+            # placeholder, not a proposal (finding WR-records-locks-7).
+            return _push_result(
+                state="refused",
+                branch=branch,
+                head=mounted_head,
+                error=(
+                    f"the state branch has no remote chosen among {len(remotes)} "
+                    f"({', '.join(remotes)}); run: "
+                    f"git -C .factory config branch.{branch}.remote <name>"
+                ),
+            )
+        if not remote:
+            return _push_result(state="no_remote", branch=branch, head=mounted_head)
+        tracking = _tracking_head(run_git, base, remote, branch)
         for _attempt in (1, 2):
             remaining = budget - (time.monotonic() - started)
             if remaining <= 0:
@@ -939,8 +921,10 @@ def _rc_push_command(remote: str) -> list[str]:
     init-detect's ``mount.rc_push_command`` (promise P7), read by
     ``getattr`` so the push works while that unit is still building; with
     none, M4 names the step in words instead of a command (finding
-    WR-records-locks-7). The wide catch is deliberate: a missing or
-    misshapen stand-in degrades the advice, it never fails the push."""
+    WR-records-locks-7). The catch is narrow (finding WR-records-locks-C2-1):
+    a result that is not iterable (``TypeError``), or one whose git run
+    failed (``GitError``), degrades M4 to words; anything else is a
+    surprise, and ``push`` answers ``failed``."""
     from . import mount as mount_module
 
     maker = getattr(mount_module, "rc_push_command", None)

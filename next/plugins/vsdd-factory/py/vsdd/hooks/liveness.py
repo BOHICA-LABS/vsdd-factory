@@ -140,7 +140,14 @@ def _release(ctx: Ctx) -> list[dict]:
         return []
     reason = str(ctx.raw.get("reason", "") or "")
     try:
-        released = lock_release(project, session=session, wait=RELEASE_WAIT)
+        released = lock_release(
+            project,
+            session=session,
+            wait=RELEASE_WAIT,
+            # A clear ends the session's runs, and the run record says why it
+            # ended; every other session end keeps the plain end (D10).
+            reason=reason if reason == "clear" else "",
+        )
     except StoreBusy as busy:
         released = _released_under_busy(busy)
         _log_released(ctx, released, reason)

@@ -478,11 +478,13 @@ def lock_release(
     force: bool = False,
     wait: float = LOCK_WAIT_DEFAULT,
     now: str | None = None,
+    reason: str = "",
 ) -> list[dict]:
     """Remove each entry matching any selector and end its run — each live
     child of it first (decision D5); returns the removed entries.
-    ``StoreBusy`` after ``wait``, which bounds the whole call;
-    ``ValueError`` with no selector.
+    ``reason`` (the session-end reason, ``clear`` for a clear) is stored in
+    each ended run's ``ended_by`` (D10). ``StoreBusy`` after ``wait``, which
+    bounds the whole call; ``ValueError`` with no selector.
 
     Ending a run takes ``flush.lock`` inside the ``lock.flock`` this call
     holds, so each :func:`runs.run_end` gets only the wait budget left. An
@@ -524,9 +526,13 @@ def lock_release(
                         # and the entry stays, so the next release finishes.
                         for child in runs_store.run_children(project, entry["run"], live=True):
                             left = wait - (time.monotonic() - started)
-                            runs_store.run_end(project, child, now=stamped, wait=max(left, 0.0))
+                            runs_store.run_end(
+                                project, child, now=stamped, wait=max(left, 0.0), reason=reason
+                            )
                         left = wait - (time.monotonic() - started)
-                        runs_store.run_end(project, entry["run"], now=stamped, wait=max(left, 0.0))
+                        runs_store.run_end(
+                            project, entry["run"], now=stamped, wait=max(left, 0.0), reason=reason
+                        )
                     except StoreBusy:
                         keep.append(entry)  # its run is not ended: the entry stays
                         kept_busy.append(entry)

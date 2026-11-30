@@ -38,7 +38,7 @@ The object holds only what the briefing prints and what the hook rules test.
   "others": [],
   "requests_queued": 0,
   "driver": { "state": "on", "at": null },
-  "next": { "kind": "workflow", "command": "/vsdd-factory:wave", "args": {} },
+  "next": { "kind": "workflow", "command": "wave", "args": {} },
   "notes": [ { "at": "2026-11-26T16:40:00Z", "text": "PR 41 needs the staging secret before it can merge." } ]
 }
 ```
@@ -48,13 +48,19 @@ The object holds only what the briefing prints and what the hook rules test.
 | `schema`, `updated`, `project` | Format version, when it was computed, project name | |
 | `cycle` | The active cycle, or `null` | One |
 | `cycle.units` | State of each non-story unit: `open`, `closed`, `blocked`, `failed` | One entry per workflow |
-| `cycle.waves` | Gate status of each wave: `open`, `gating`, `passed`, `failed`. `passed` is the only passing value. | 60 waves |
-| `cycle.wave` | Counts for the open wave | |
+| `cycle.waves` | Gate status of each wave: `open`, `gating`, `passed`. A wave is `passed` when its wave closure is closed, `gating` while that closure stands open, `open` with none yet; `passed` is the only passing value. | 60 waves |
+| `cycle.wave` | Counts for the open wave: a blocked story counts as delivered | |
 | `decisions` | Open decisions: identifier, kind, one line, packet path | 12 listed, then a count |
 | `spikes` | Open named spikes | 8 |
 | `others` | One line each for a second cycle in flight (a critical fix), with its qualified decision identifiers | 3 |
 | `requests_queued` | How many change requests wait for the cycle to close | |
 | `driver` | Whether the driver is `on`, `paused` (and at which decision) or `off`, and in which session | |
+| `condition` | The project's condition, one of the five of [[topic:state-directory]] | |
+| `running` | The live run the first non-stale lock entry holds: run, workflow, subject, started, session; `null` with none | One |
+| `locks` | Every entry of the run lock, each with `stale` computed | |
+| `stories` | The open wave's stories with their positions from the story ladder | 30 listed, then a count |
+| `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix` |
+| `decisions_more`, `stories_more`, `problems_more` | The entries `_fit` dropped when the object passed its byte bound: stories first, then problems, then decisions | |
 | `next` | The object `{kind, command, args}` from the route table. `kind` is `workflow`, `human` or `done`. For the second of two open cycles `args` carries `cycle`. The briefing renders it as text | The rendered text is at most 200 characters |
 | `notes` | Free text a person asked to keep, through `vsdd note` ([[command:note]]) | 5 entries of 200 characters; the oldest is dropped |
 

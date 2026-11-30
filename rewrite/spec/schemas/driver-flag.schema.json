@@ -2,5 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "driver-flag.schema.json",
   "type": "object",
-  "description": "Fields of driver.json (state.md#2.8): on, paused at a decision id, or absent; and the session."
+  "description": "local/driver.json (records/driver-flag.md): the driver flag, not tracked, cap 500 bytes. on, paused at a decision id, or absent (absent reads as off); and the session. Written by vsdd driver on, driver pause <decision> and driver off.",
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": ["on", "paused"],
+      "description": "The driver position; the file removed is off."
+    },
+    "at": {
+      "type": "string",
+      "description": "The decision the loop is paused at; empty when on."
+    },
+    "session": {
+      "type": "string",
+      "description": "The session the flag names."
+    },
+    "since": {
+      "type": "string",
+      "description": "When the flag was last written."
+    }
+  },
+  "additionalProperties": false
 }

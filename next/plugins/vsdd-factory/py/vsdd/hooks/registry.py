@@ -421,6 +421,17 @@ RULES: tuple[RuleEntry, ...] = (
             "forbidden patterns"
         ),
     ),
+    RuleEntry(
+        id="session-briefing",
+        on=(("SessionStart", ()),),
+        kind="recorder",
+        fail="open",
+        locked=True,
+        summary=(
+            "Composes and prints the session briefing at session start, computed "
+            "from the records, with the runner's own lines beside it"
+        ),
+    ),
     # <<< rules
 )
 

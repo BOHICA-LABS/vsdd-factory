@@ -1,0 +1,1 @@
+$.condition: value 'halfway' is not one of ['none', 'legacy', 'ready', 'partial', 'unmounted']

@@ -57,7 +57,8 @@ The run lock is `.factory/local/lock.json` ([[record:lock]]).
 - The runner does this through two core duties wired beside the rules, not through a rule (the finding
   P3BLD-14 moved them out of lifecycle-log): the refresh on every guarded `PreToolUse` call, passing the
   call's facts to `lock_seen`, and the release on `SessionEnd` whatever its reason, giving the session's
-  entries to `lock_release` with a 0.5 s wait inside the event's deadline. The release logs each released
+  entries to `lock_release` with a 0.5 s wait inside the event's deadline. A release for reason `clear`
+  stores `ended_by: "clear"` in each ended run (D10); every other reason ends the runs plainly. The release logs each released
   entry as `lock.released` with the run and the session-end reason; when the store signals a busy flush,
   it logs what it can and releases nothing by other means — the lock then goes stale by time. A fault in
   either duty is logged as `runner.liveness_error` and never blocks a call or changes its output.

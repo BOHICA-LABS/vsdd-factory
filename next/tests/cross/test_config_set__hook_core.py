@@ -52,7 +52,11 @@ def test_schema_top_level_properties_are_the_two_tuples():
 def test_team_added_between_two_starts_is_announced(tmp_path):
     """Plan 4's second case for this file (WR-hook-core-6): `[team] enabled =
     true` added between two session starts is announced, whatever
-    `config.invalid` says about the section the loader does not know yet."""
+    `config.invalid` says about the section the loader does not know yet.
+    STACK-status-1: the first start announces no change of the
+    configuration — the fingerprint's notice is absent from whatever the
+    start prints; it is not a silent start, because the session-briefing
+    row prints the briefing on every start."""
     project = helpers.make_project(tmp_path)
     payload = {
         "hook_event_name": "SessionStart",
@@ -61,7 +65,11 @@ def test_team_added_between_two_starts_is_announced(tmp_path):
         "cwd": str(project),
     }
     code, out, err = helpers.run_hook(payload, "brief", env=base_env(project))
-    assert code == 0 and out == "", (code, out, err)
+    assert code == 0, (code, out, err)
+    document = json.loads(out) if out.strip() else {}
+    assert "gate-bearing configuration changed" not in document.get(
+        "systemMessage", ""
+    ), document
 
     (project / ".factory" / "factory.toml").write_text(
         "schema = 1\n[team]\nenabled = true\n", encoding="utf-8"

@@ -1,0 +1,20 @@
+{
+  "workflow": "wave",
+  "subject": "W-02",
+  "repository": "",
+  "cycle": "product-1",
+  "session": "0c1d2e3f4a5b",
+  "start": "2026-11-26T14:02:00Z",
+  "agents": 3,
+  "parent": "",
+  "stories": ["S-9.01", "S-9.02"],
+  "request": "",
+  "amendment": false,
+  "ended": "2026-11-26T15:10:00Z",
+  "ended_by": "clear",
+  "push": {
+    "state": "failed",
+    "error": "the Bash sandbox refuses writes under .factory/.git; run vsdd status --fix in your own terminal"
+  },
+  "id": "r-20261126-1402-7q"
+}

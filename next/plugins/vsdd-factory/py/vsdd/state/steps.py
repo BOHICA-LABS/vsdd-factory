@@ -128,7 +128,11 @@ def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: s
     if run_record is None:
         raise StoreRefused("run_not_live", f"no live run {run_id!r}")
     if run_record.get("ended", "") != "":
-        raise StoreRefused("run_not_live", f"run {run_id!r} ended {run_record['ended']}")
+        # A run the session was cleared out of says so and names the way
+        # back, like run_require does (D10, PR7-3).
+        from .runs import ended_message
+
+        raise StoreRefused("run_not_live", ended_message(run_record))
     if _has_holdout_finding(result):
         raise StoreRefused(
             "walled_not_built",

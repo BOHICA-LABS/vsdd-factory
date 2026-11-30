@@ -2,22 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "status.schema.json",
   "type": "object",
-  "description": "The object vsdd status --json prints and the briefing renders (state.md#2.7, whose example and field table this shape is copied from). The lists are shortened so that the rendered object stays under 8,192 bytes. The object holds only what the briefing prints and what the hook",
-  "x-note": [
-    "rules test. The design gives no required list."
-  ],
+  "description": "The object vsdd status --json prints and the briefing renders (topics/status-report.md). Computed from the records on every ask; never stored. Every key is always present (the state design's status plan 3.1); the lists are shortened so that the rendered object stays under 8,192 bytes.",
   "properties": {
     "schema": {
       "type": "integer",
-      "description": "Format version; 1 in the design's example."
+      "description": "Format version; 1."
     },
     "updated": {
       "type": "string",
-      "description": "When it was computed. ISO timestamp; the design gives no tighter type."
+      "description": "When it was computed. ISO 8601 UTC."
     },
     "project": {
       "type": "string",
       "description": "Project name."
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "none",
+        "legacy",
+        "ready",
+        "partial",
+        "unmounted"
+      ],
+      "description": "The mount condition detect answers, one of the five."
     },
     "cycle": {
       "description": "The active cycle, or null; one.",
@@ -30,10 +38,10 @@
           "description": "State of each non-story unit: open, closed, blocked, failed; one entry per workflow."
         },
         "waves": {
-          "description": "Gate status of each wave: open, gating, passed, failed. passed is the only passing value. Up to 60 waves."
+          "description": "Gate status of each wave: open, gating, passed. A wave is passed when its wave closure is closed, gating while that closure stands open, open with none yet; passed is the only passing value. Up to 60 waves."
         },
         "wave": {
-          "description": "Counts for the open wave: id, stories, delivered, blocked."
+          "description": "Counts for the open wave: id, stories, delivered, blocked. A blocked story counts as delivered."
         }
       }
     },
@@ -47,7 +55,10 @@
           "id": {},
           "kind": {},
           "question": {},
-          "packet": {}
+          "packet": {},
+          "blocked": {
+            "description": "True when the decision blocks the cycle."
+          }
         }
       }
     },
@@ -55,15 +66,20 @@
       "type": "array",
       "description": "Open named spikes; 8 listed.",
       "maxItems": 8,
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "others": {
       "type": "array",
       "description": "One line each for a second cycle in flight (a critical fix), with its qualified decision identifiers; 3 listed.",
       "maxItems": 3,
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "requests_queued": {
+      "type": "integer",
       "description": "How many change requests wait for the cycle to close."
     },
     "driver": {
@@ -79,6 +95,51 @@
         },
         "at": {
           "description": "The decision paused at, or null."
+        },
+        "session": {
+          "type": "string",
+          "description": "The session the flag names, empty when off."
+        }
+      }
+    },
+    "running": {
+      "description": "The live run the first non-stale lock entry holds, or null.",
+      "properties": {
+        "run": {},
+        "workflow": {},
+        "subject": {},
+        "started": {},
+        "session": {}
+      }
+    },
+    "locks": {
+      "type": "array",
+      "description": "Every entry of the run lock, each with stale computed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scope": {},
+          "run": {},
+          "workflow": {},
+          "subject": {},
+          "session": {},
+          "taken": {},
+          "seen": {},
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "stories": {
+      "type": "array",
+      "description": "The open wave's stories with their positions; 30 listed, then a count.",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "position": {}
         }
       }
     },
@@ -105,9 +166,77 @@
         "type": "object",
         "properties": {
           "at": {},
-          "text": { "maxLength": 200 }
+          "text": {
+            "maxLength": 200
+          }
         }
       }
+    },
+    "problems": {
+      "type": "array",
+      "description": "What is wrong, each entry with the command that fixes it: the unreadable parts, the section faults and the checks' findings.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {},
+          "text": {},
+          "fix": {},
+          "detail": {
+            "description": "The full fault text of a subprocess fault (STACK-status-1): vsdd status --json prints it; the briefing does not, because the Next line says the cause in words."
+          }
+        }
+      }
+    },
+    "decisions_more": {
+      "type": "integer",
+      "description": "Open decisions past the 12 listed."
+    },
+    "stories_more": {
+      "type": "integer",
+      "description": "Wave stories past the 30 listed."
+    },
+    "problems_more": {
+      "type": "integer",
+      "description": "Problems past those listed; _fit shortens the problems list too, and this counts what it dropped."
+    },
+    "wave": {
+      "description": "The wave named by vsdd status --wave W, straight from the plan closure: id, state, and every story of the wave with its position. An empty object when no --wave was named.",
+      "properties": {
+        "id": {},
+        "state": {},
+        "stories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {},
+              "position": {}
+            }
+          }
+        }
+      },
+      "type": "object"
     }
-  }
+  },
+  "required": [
+    "condition",
+    "cycle",
+    "decisions",
+    "decisions_more",
+    "driver",
+    "locks",
+    "next",
+    "notes",
+    "others",
+    "problems",
+    "problems_more",
+    "project",
+    "requests_queued",
+    "running",
+    "schema",
+    "spikes",
+    "stories",
+    "stories_more",
+    "updated"
+  ]
 }

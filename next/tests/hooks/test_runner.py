@@ -403,7 +403,12 @@ class TestSessionNotices:
         code, out, err = helpers.run_hook(
             helpers.payload("SessionStart/startup.json"), "brief", env=base_env(healthy)
         )
-        assert code == 0 and out == ""  # none on a healthy project
+        # The session-briefing row's context alone: no core notice on a
+        # healthy project (the row postdates this test's silence premise).
+        assert code == 0, out
+        document = json.loads(out) if out.strip() else {}
+        assert "systemMessage" not in document, document
+        assert document["hookSpecificOutput"]["additionalContext"].startswith("vsdd-factory:")
 
     def test_config_problem_alone_announces(self, tmp_path):
         project = helpers.make_project(tmp_path)

@@ -102,15 +102,30 @@ def run_live(project, run_id: str) -> bool:
 def run_require(project, run_id: str, *, story: str | None = None) -> dict:
     """The run record for every command given ``--run``: ``run_unknown``,
     ``run_ended``, or, with ``story``, ``story_not_in_run`` — the one
-    membership check (findings P3OPS-07, P3REQ-07)."""
+    membership check (findings P3OPS-07, P3REQ-07). A run the session was
+    cleared out of says so, with the command that starts the work again
+    (D10, PR7-3)."""
     record = run_read(project, run_id)
     if record is None:
         raise StoreRefused("run_unknown", f"no run {run_id!r}")
     if record.get("ended", "") != "":
-        raise StoreRefused("run_ended", f"run {run_id!r} ended {record['ended']}")
+        raise StoreRefused("run_ended", ended_message(record))
     if story is not None and story not in record.get("stories", []):
         raise StoreRefused("story_not_in_run", f"story {story!r} is not admitted to {run_id!r}")
     return record
+
+
+def ended_message(record: dict) -> str:
+    """The ``run_ended`` message of a record: the plain end for most runs;
+    for one whose session was cleared, the reason and the way back (D10)."""
+    ended = record.get("ended", "")
+    if record.get("ended_by", "") != "clear":
+        return f"run {record.get('id', '')!r} ended {ended}"
+    return (
+        f"run {record.get('id', '')!r} ended {ended}: the session was cleared (/clear) "
+        "while it ran, and a clear ends the session's runs. Run vsdd status for the "
+        "command that starts the work again."
+    )
 
 
 def run_admit(project, run_id: str, story: str) -> dict:
@@ -126,9 +141,10 @@ def run_admit(project, run_id: str, story: str) -> dict:
         return record
 
 
-def run_set(project, run_id: str, *, agents=None, amendment=None, request=None) -> dict:
+def run_set(project, run_id: str, *, agents=None, amendment=None, request=None, push=None) -> dict:
     """Update the mutable fields of a live run: the agent count, the amendment
-    flag, the request or question. Under ``flush.lock`` (decision D1)."""
+    flag, the request or question, or the state push the checkpoint made. Under
+    ``flush.lock`` (decision D1)."""
     with locked(project, "flush.lock"):
         record = run_require(project, run_id)
         if agents is not None:
@@ -137,15 +153,20 @@ def run_set(project, run_id: str, *, agents=None, amendment=None, request=None) 
             record["amendment"] = bool(amendment)
         if request is not None:
             record["request"] = request
+        if push is not None:
+            record["push"] = {"state": str(push.get("state", "")), "error": str(push.get("error", ""))}
         write_record(run_path(project, run_id), record, cap=RUN_CAP, schema="run-record")
         return record
 
 
-def run_end(project, run_id: str, *, now: str | None = None, wait: float = 3.0) -> dict | None:
+def run_end(
+    project, run_id: str, *, now: str | None = None, wait: float = 3.0, reason: str = ""
+) -> dict | None:
     """Set ``ended`` once — the first end time stays; ``None`` for a run that
-    does not exist. Under ``flush.lock`` (decision D1), waited for at most
-    ``wait`` seconds: a caller already holding another file lock passes the
-    budget it has left, so its own deadline bounds the whole call."""
+    does not exist. ``reason`` (a session's clear, D10) is stored as
+    ``ended_by`` with the end. Under ``flush.lock`` (decision D1), waited for
+    at most ``wait`` seconds: a caller already holding another file lock
+    passes the budget it has left, so its own deadline bounds the whole call."""
     path = run_path(project, run_id)
     with locked(project, "flush.lock", wait=wait):
         record = read_record(path, "run-record")
@@ -153,6 +174,8 @@ def run_end(project, run_id: str, *, now: str | None = None, wait: float = 3.0) 
             return None
         if record.get("ended", "") == "":
             record["ended"] = now or now_stamp()
+            if reason:
+                record["ended_by"] = str(reason)
             write_record(path, record, cap=RUN_CAP, schema="run-record")
         return record
 

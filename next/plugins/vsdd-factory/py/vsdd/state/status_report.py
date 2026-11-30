@@ -1,0 +1,889 @@
+"""The status object and the briefing (topics/status-report.md, briefing.md;
+plan widen/wave-2/status.md 3.1).
+
+:func:`status` computes the report from the records on every ask: tens of
+small file reads, no subprocess, never a raise and never a write. The
+briefing (:func:`briefing`) renders it, and ``vsdd status --json`` prints it,
+so the two cannot disagree. What needs git is a check of the command, not a
+part of this module (D4).
+
+Sections. :data:`SECTIONS` is the one table every later extension joins
+(D2): a later unit adds a module and one row, and the module defines any of
+``collect``, ``problems``, ``brief``, ``report``, ``checks`` and
+``REPAIRS`` (plan 3.3). One loop per verb runs the rows in order, each in a
+``try``, so a faulting section can take only its own part down.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+from .store import root_of
+
+__all__ = ["briefing", "status"]  # the facade lists only state-api names
+
+#: The briefing's part of the design's limit (D5; topics/briefing.md).
+BRIEF_CHARS = 1_200
+#: The briefing's line limit; lines drop from the bottom, never the project,
+#: driver and Next lines (D5).
+BRIEF_LINES = 12
+#: The slots of the briefing, in print order; a section's ``brief`` names a
+#: slot of this tuple and the assembler prints its line there.
+BRIEF_SLOTS = (
+    "compact",
+    "project",
+    "position",
+    "waiting",
+    "running",
+    "driver",
+    "next",
+    "spikes",
+    "notes",
+    "problems",
+    "full",
+)
+#: The lines a fit never drops (D5).
+BRIEF_PROTECTED = ("project", "driver", "next")
+
+#: The object's compact size bound, in bytes of JSON (topics/status-report.md).
+OBJECT_BYTES = 8_192
+
+_DECISIONS_LISTED = 12
+_SPIKES_LISTED = 8
+_OTHERS_LISTED = 3
+_STORIES_LISTED = 30
+_QUESTION_CHARS = 120
+
+
+@dataclass(frozen=True)
+class Section:
+    """One row of :data:`SECTIONS`: a module name in ``vsdd.state`` that
+    defines any of the section verbs (plan 3.3)."""
+
+    id: str
+    module: str
+
+
+#: The section table. A later unit adds one row between the markers; the
+#: first row is this unit's core (its checks, repairs and briefing lines).
+SECTIONS: tuple[Section, ...] = (
+    # >>> sections
+    Section("core", "vsdd.state.status_checks"),
+    # <<< sections
+)
+
+
+def verbs_of(section: Section) -> object | None:
+    """The row's module, imported once here; ``None`` when it will not
+    import — the section loop's ``try`` turns that into ``section_failed``."""
+    try:
+        return importlib.import_module(section.module)
+    except Exception:
+        return None
+
+
+def section_failed(problems: list[dict], text: str) -> dict:
+    """The one ``section_failed`` problem, built in one home for the four
+    section loops (collect, problems, brief, report; plan 3.3)."""
+    problem = {
+        "code": "section_failed",
+        "text": text,
+        "fix": "vsdd status lists what it could read; fix the record named",
+    }
+    problems.append(problem)
+    return problem
+
+
+def _mount_problem(condition: str) -> dict | None:
+    """The mount problem of a condition, the one home ``_object`` and the
+    command's ``mount`` check share (plan 3.1, 3.3)."""
+    if condition == "ready":
+        return None
+    fix = "/vsdd-factory:status --fix" if condition == "partial" else "/vsdd-factory:setup"
+    return {
+        "code": "mount_broken",
+        "text": f"the state directory is in the {condition} condition",
+        "fix": fix,
+    }
+
+
+# ------------------------------------------------------------------ object ---
+
+
+def status(root, *, events_dir=None, now=None) -> dict:
+    """The status object, every key always present (plan 3.1). Never
+    raises, writes or starts a process; a part that cannot read comes back
+    empty with an ``unreadable`` problem, a section that raises with
+    ``section_failed``."""
+    root = root_of(root)
+    obj = _object(root, events_dir=events_dir, now=now)
+    fit(obj)
+    return obj
+
+
+def _object(root: Path, *, events_dir, now) -> dict:
+    from .mount import detect
+
+    obj = {
+        "schema": 1,
+        "updated": _now_or(now),
+        "project": "",
+        "condition": detect(root),
+        "cycle": None,
+        "decisions": [],
+        "spikes": [],
+        "others": [],
+        "requests_queued": 0,
+        "driver": {"state": "off", "at": None, "session": ""},
+        "running": None,
+        "locks": [],
+        "stories": [],
+        "next": {"kind": "human", "command": "", "args": {}},
+        "notes": [],
+        "problems": [],
+        "decisions_more": 0,
+        "stories_more": 0,
+        "problems_more": 0,
+    }
+    problems: list[dict] = obj["problems"]
+    if obj["condition"] in ("none", "legacy", "unmounted"):
+        _bare(obj, root, problems)
+        return obj
+
+    if obj["condition"] == "partial":
+        # the mount problem has one home (_mount_problem); the object carries
+        # it so the briefing and --json answer it without the command's checks
+        problems.append(_mount_problem("partial"))
+    _project_name(obj, root, problems)
+    _cycle_part(obj, root, problems, now=now)
+    _driver_part(obj, root, problems)
+    _locks_part(obj, root, problems, now=now)
+    _notes_part(obj, root, problems)
+    _spikes_part(obj, root, problems)
+    _requests_part(obj, root, problems)
+    _events_part(obj, root, problems, events_dir=events_dir)
+    _push_part(obj, root, problems)
+    _next_part(obj, root, problems)
+    _collect_sections(obj, root, problems)
+    _problems_sections(obj, root, problems)
+    return obj
+
+
+def _now_or(now) -> str:
+    from .store import now as now_stamp
+
+    return now or now_stamp()
+
+
+def _bare(obj: dict, root: Path, problems: list[dict]) -> None:
+    """The three conditions with no records to read: empty lists, and one
+    problem whose line is the condition's (plan 3.1, D3)."""
+    obj["project"] = root.name
+    lines = {
+        "none": (
+            "this is not an initialised vsdd-factory project; "
+            "run /vsdd-factory:setup in this session"
+        ),
+        "legacy": (
+            "this project has pre-1.0 factory state; to migrate it, run "
+            "/vsdd-factory:setup in this session (a person can run the import in "
+            "their own terminal)"
+        ),
+        "unmounted": (
+            "this clone has factory state that is not mounted, so the factory "
+            "gates are off here. Run /vsdd-factory:setup in this session to mount it."
+        ),
+    }
+    code = {"none": "not_initialised", "legacy": "legacy_state", "unmounted": "unmounted"}
+    problems.append(
+        {"code": code[obj["condition"]], "text": lines[obj["condition"]], "fix": "/vsdd-factory:setup"}
+    )
+    obj["next"] = {
+        "kind": "human",
+        "command": "/vsdd-factory:setup",
+        "args": {"reason": lines[obj["condition"]]},
+    }
+
+
+def _unreadable(problems: list[dict], path, exc) -> dict:
+    problem = {
+        "code": "unreadable",
+        "text": f"cannot read {path}: {exc}",
+        "fix": "restore the record from git or repair it; vsdd status lists the rest",
+    }
+    problems.append(problem)
+    return problem
+
+
+def _project_name(obj: dict, root: Path, problems: list[dict]) -> None:
+    from ..config import load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+        name = (data.get("project") or {}).get("name", "")
+        obj["project"] = str(name) or root.name
+    except Exception as exc:
+        obj["project"] = root.name
+        _unreadable(problems, root / ".factory" / "factory.toml", exc)
+
+
+def _config_of(root: Path):
+    from ..config import load
+
+    return load(root / ".factory" / "factory.toml")
+
+
+def _cycle_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
+    try:
+        from .cycles import closures_list, cycle_read, cycles_open
+
+        open_cycles = cycles_open(root)
+        if not open_cycles:
+            return
+        cycle = open_cycles[0]  # the oldest open one (cycles_open sorts)
+        cycle_id = str(cycle.get("id", ""))
+        record = cycle_read(root, cycle_id) or cycle
+        units: dict[str, str] = {}
+        for closure in closures_list(root, cycle_id):
+            workflow = str(closure.get("workflow", ""))
+            subject = str(closure.get("subject", ""))
+            if subject == "" and workflow and workflow != "story":
+                units[workflow] = str(closure.get("state", "open"))
+        waves = _waves(root, cycle_id, units)
+        entry = {
+            "id": cycle_id,
+            "kind": str(record.get("kind", "")),
+            "title": str(record.get("title", "")),
+            "opened": str(record.get("opened", "")),
+            "units": units,
+            "waves": waves,
+            "wave": None,
+        }
+        entry["wave"] = _wave_counts(root, cycle_id)
+        obj["cycle"] = entry
+        _decisions_part(obj, root, cycle_id, problems)
+        _stories_part(obj, root, cycle_id)
+        _others_part(obj, open_cycles)
+    except Exception as exc:
+        problems.append(
+            {
+                "code": "section_failed",
+                "text": f"the cycle section could not be computed: {exc}",
+                "fix": "vsdd status lists what it could read; fix the record named",
+            }
+        )
+
+
+def _waves(root: Path, cycle_id: str, units: dict) -> dict[str, str]:
+    """Each wave of the plan closure: passed when its wave closure is closed,
+    gating while the closure stands open, open with none yet (the spec's
+    topic says so of this computation)."""
+    from .cycles import closure_read
+
+    plan = closure_read(root, cycle_id, "plan", "") or {}
+    names = plan.get("waves") or {}
+    waves: dict[str, str] = {}
+    for name in sorted(names):
+        closure = closure_read(root, cycle_id, "wave", str(name))
+        if closure is None:
+            waves[str(name)] = "open"
+        elif closure.get("state") == "closed":
+            waves[str(name)] = "passed"
+        else:
+            waves[str(name)] = "gating"
+    return waves
+
+
+def _wave_counts(root: Path, cycle_id: str) -> dict | None:
+    from .admission import open_wave
+    from .cycles import closure_read
+    from .story_unit import position
+
+    wave = open_wave(root, cycle_id)
+    if not wave:
+        return None
+    plan = closure_read(root, cycle_id, "plan", "") or {}
+    stories = list(((plan.get("waves") or {}).get(wave)) or [])
+    delivered = 0
+    blocked = 0
+    for story in stories:
+        try:
+            pos = position(root, cycle_id, str(story))
+        except Exception:
+            pos = ""
+        if pos == "delivered":
+            delivered += 1
+        elif _blocked(root, cycle_id, str(story)):
+            blocked += 1
+            delivered += 1  # a blocked story counts as delivered
+    return {"id": wave, "stories": len(stories), "delivered": delivered, "blocked": blocked}
+
+
+def _blocked(root: Path, cycle_id: str, story: str) -> bool:
+    from .decisions import decisions_list, decision_status
+
+    try:
+        for qualified, _record in decisions_list(root):
+            ident = qualified.split("@", 1)[0]
+            subject = ident.split(".", 1)[1] if "." in ident else ""
+            if subject == story and decision_status(root, qualified) == "open":
+                return True
+    except Exception:
+        return False
+    return False
+
+
+def _decisions_part(obj: dict, root: Path, cycle_id: str, problems: list[dict]) -> None:
+    from .cycles import cycles_open
+    from .decisions import decision_status, decisions_list
+
+    try:
+        many = len(cycles_open(root)) > 1
+        rows = []
+        for qualified, record in decisions_list(root):
+            try:
+                if decision_status(root, qualified) != "open":
+                    continue
+            except Exception:
+                pass
+            bare = qualified.split("@", 1)[0]
+            # the qualified id is <bare>@<cycle>: the cycle is the part after
+            # the @, not the part before it (the id the packet is named by)
+            _bare_part, _sep, cycle_of = qualified.partition("@")
+            kind = str(record.get("kind", ""))
+            question = _question(root, cycle_of, bare, record)
+            if kind == "blocked":
+                # a blocked decision's line states its reason (topics/briefing.md)
+                reason = str(record.get("reason", "") or "").strip()
+                if reason:
+                    question = f"{question} (blocked: {reason})"
+            rows.append(
+                {
+                    "id": qualified if many else bare,
+                    "kind": kind,
+                    "question": question,
+                    "packet": _packet_rel(root, cycle_of, bare),
+                    "blocked": bool(record.get("blocked", False)),
+                }
+            )
+        obj["decisions"] = rows
+    except Exception as exc:
+        problems.append(
+            {
+                "code": "section_failed",
+                "text": f"the decisions could not be listed: {exc}",
+                "fix": "restore the decision record named, or settle it with vsdd decide",
+            }
+        )
+
+
+def _packet_rel(root: Path, cycle: str, bare: str) -> str:
+    """The packet's path relative to the project root, built from the
+    decisions store's own directory helper (finding WR-status-2: the cycle
+    is the ``@`` part of the qualified id)."""
+    from .cycles import cycle_dir
+    from .store import safe_segment
+
+    checked_cycle = safe_segment(str(cycle))
+    checked_bare = safe_segment(str(bare))
+    directory = cycle_dir(root, checked_cycle) / "decisions" / f"{checked_bare}.md"
+    try:
+        return directory.relative_to(root).as_posix()
+    except ValueError:
+        return directory.as_posix()
+
+
+def _question(root: Path, cycle: str, bare: str, record: dict) -> str:
+    """The packet's third line (D12: ``# <id>``, blank, summary), cut at
+    120; else "see the packet"."""
+    path = root / _packet_rel(root, cycle, bare)
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        summary = lines[2] if len(lines) > 2 else ""
+    except (OSError, IndexError):
+        summary = str(record.get("summary", ""))
+    summary = summary.strip()
+    if not summary:
+        return "see the packet"
+    if len(summary) > _QUESTION_CHARS:
+        summary = summary[: _QUESTION_CHARS - 1] + "…"
+    return summary
+
+
+def _stories_part(obj: dict, root: Path, cycle_id: str) -> None:
+    from .admission import open_wave
+    from .cycles import closure_read
+    from .story_unit import position
+
+    wave = open_wave(root, cycle_id)
+    if not wave:
+        return
+    plan = closure_read(root, cycle_id, "plan", "") or {}
+    stories = list(((plan.get("waves") or {}).get(wave)) or [])
+    rows = []
+    for story in stories:
+        try:
+            pos = position(root, cycle_id, str(story))
+        except Exception:
+            pos = ""
+        rows.append({"id": str(story), "position": pos})
+    obj["stories"] = rows
+
+
+def _others_part(obj: dict, open_cycles: list[dict]) -> None:
+    others = []
+    for cycle in open_cycles[1:]:
+        cycle_id = str(cycle.get("id", ""))
+        kind = str(cycle.get("kind", ""))
+        decisions = [row["id"] for row in obj["decisions"] if f"@{cycle_id}" in row["id"]]
+        line = f"cycle {cycle_id} ({kind}) is in flight"
+        if decisions:
+            line += ": " + ", ".join(decisions)
+        others.append(line)
+    obj["others"] = others[:_OTHERS_LISTED]
+
+
+def _driver_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    from .driver import driver_read
+    from .store import StoreCorrupt
+
+    try:
+        flag = driver_read(root)
+    except StoreCorrupt as exc:
+        _unreadable(problems, root / ".factory" / "local" / "driver.json", exc)
+        obj["problems"][-1]["fix"] = "vsdd driver off"
+        return
+    obj["driver"] = {
+        "state": str(flag.get("state", "off")),
+        "at": flag.get("at") or None,
+        "session": str(flag.get("session", "")),
+    }
+
+
+def _locks_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
+    from .locks import lock_entries, lock_is_stale
+    from . import runs as runs_store
+    from .store import StoreCorrupt
+
+    try:
+        entries = lock_entries(root)
+    except Exception as exc:
+        _unreadable(problems, root / ".factory" / "local" / "lock.json", exc)
+        return
+    rows = []
+    for entry in entries:
+        try:
+            stale = lock_is_stale(root, entry, now=now)
+        except Exception:
+            stale = False
+        rows.append(
+            {
+                "scope": str(entry.get("scope", "")),
+                "run": str(entry.get("run", "")),
+                "workflow": str(entry.get("workflow", "")),
+                "subject": str(entry.get("subject", "")),
+                "session": str(entry.get("session", "")),
+                "taken": str(entry.get("taken", "")),
+                "seen": str(entry.get("seen", "")),
+                "stale": bool(stale),
+            }
+        )
+    obj["locks"] = rows
+    live = next((row for row in rows if not row["stale"]), None)
+    if live is None:
+        obj["running"] = None
+        return
+    started = ""
+    try:
+        record = runs_store.run_read(root, live["run"])
+        started = str((record or {}).get("start", ""))
+    except StoreCorrupt as exc:
+        # a corrupt run record is a loud unreadable, not a silent gap (5.1)
+        _unreadable(problems, runs_store.runs_dir(root) / str(live["run"]) / "run.json", exc)
+    except Exception:
+        started = ""
+    obj["running"] = {
+        "run": live["run"],
+        "workflow": live["workflow"],
+        "subject": live["subject"],
+        "started": started,
+        "session": live["session"],
+    }
+
+
+def _notes_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    from .notes import notes_list
+    from .store import StoreCorrupt
+
+    try:
+        obj["notes"] = notes_list(root)
+    except StoreCorrupt as exc:
+        _unreadable(problems, root / ".factory" / "notes.json", exc)
+
+
+def _spikes_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    from .spikes import spikes_list
+
+    try:
+        entries = spikes_list(root, open_only=True, named_only=True)
+    except Exception as exc:
+        _unreadable(problems, root / ".factory" / "spikes", exc)
+        return
+    names = []
+    for entry in entries:
+        name = str(entry.get("name", "") or entry.get("id", ""))
+        # A name is shown as text, never joined into a path (5.1).
+        if name:
+            names.append(name)
+    obj["spikes"] = names[:_SPIKES_LISTED]
+
+
+def _requests_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    from .requests import requests_queued
+
+    try:
+        obj["requests_queued"] = len(requests_queued(root))
+    except Exception as exc:
+        _unreadable(problems, root / ".factory" / "requests", exc)
+
+
+def _events_part(obj: dict, root: Path, problems: list[dict], *, events_dir) -> None:
+    """The event log's part: read but not required. Unreadable now, so a
+    briefing line never hides a broken log (5.1) — a directory path that
+    exists but is no directory is unreadable, not silence."""
+    if events_dir is None:
+        return
+    directory = Path(events_dir)
+    try:
+        if directory.exists() and not directory.is_dir():
+            raise NotADirectoryError(f"not a directory: {directory}")
+        recent_events(directory)
+    except Exception as exc:
+        _unreadable(problems, directory, exc)
+
+
+#: The push states the report stays quiet about; every other stored state
+#: (refused, missing, failed, unreachable, partial, rewritten, …) is a
+#: problem (plan 3.1; finding WR-status-4).
+_QUIET_PUSH_STATES = frozenset({"off", "no_remote", "synced", "team", ""})
+
+
+def _push_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    """The push the checkpoint stored in the newest run record (the
+    briefing's push source); a stored push that is not quiet is a problem."""
+    from . import runs as runs_store
+    from .store import StoreCorrupt
+
+    directory = runs_store.runs_dir(root)
+    try:
+        entries = sorted(directory.iterdir()) if directory.is_dir() else []
+    except OSError:
+        return
+    records: list[dict] = []
+    for entry in entries:
+        try:
+            record = runs_store.run_read(root, entry.name)
+        except StoreCorrupt as exc:
+            # a corrupt run record is a loud unreadable, not a silent gap (5.1)
+            _unreadable(problems, entry / "run.json", exc)
+            continue
+        except Exception:
+            continue
+        if record:
+            records.append(record)
+    # the newest push, ordered as runs_list orders them — (start, id), never
+    # the directory name, whose random suffix outranks the minute's order
+    # (finding WR-status-C1-4)
+    records.sort(key=lambda item: (str(item.get("start", "")), str(item.get("id", ""))))
+    push: dict = {}
+    for record in reversed(records):
+        found = record.get("push")
+        if isinstance(found, dict) and found.get("state"):
+            push = found
+            break
+    state = str(push.get("state", ""))
+    if state in _QUIET_PUSH_STATES:
+        return
+    problems.append(
+        {
+            "code": "push_failed",
+            "text": f"the last state push {state}: {push.get('error', '')}".rstrip(),
+            "fix": (
+                "remove the cause and push from your own terminal "
+                "(git -C .factory push); the next checkpoint pushes too"
+            ),
+        }
+    )
+
+
+def _next_part(obj: dict, root: Path, problems: list[dict]) -> None:
+    from .route import next_step
+
+    try:
+        obj["next"] = next_step(root)
+    except Exception as exc:
+        words, machine = _route_fault(exc, root)
+        obj["next"] = {
+            "kind": "human",
+            "command": "",
+            "args": {"reason": f"the route could not be computed: {words}"},
+        }
+        if machine:
+            # A subprocess fault's own text ("Command '['git', ...]'
+            # returned ...") is machine text: the briefing says the cause
+            # once, in words on the Next line, and the raw error rides in
+            # ``detail``, which vsdd status --json prints (STACK-status-1).
+            problems.append(
+                {
+                    "code": "section_failed",
+                    "text": "the route could not be computed; the cause is on the Next line",
+                    "fix": "vsdd status --json carries the full error",
+                    "detail": str(exc),
+                }
+            )
+        else:
+            problems.append(
+                {"code": "section_failed", "text": f"the route raised: {exc}", "fix": "vsdd status"}
+            )
+
+
+def _route_fault(exc: BaseException, root: Path) -> tuple[str, bool]:
+    """The route fault's cause in words a person can act on, and whether the
+    exception's own text is machine text the briefing must not carry
+    (STACK-status-1 part 2). Measured conditions: a project that is no git
+    repository — the route's one subprocess, ``git ls-files`` in
+    surveys/routes.py, exits 128 and says so on stderr —; a git that fails
+    for another reason; a git command that times out; and git missing
+    outright, named by the program name exactly (finding
+    widen-status-r3-C1-1). Any other fault already speaks in words and
+    passes through unchanged."""
+    if isinstance(exc, subprocess.CalledProcessError) and _is_git_cmd(exc.cmd):
+        stderr = _stderr_text(getattr(exc, "stderr", None))
+        if exc.returncode == 128 and (
+            "not a git repository" in stderr or not (root / ".git").exists()
+        ):
+            return (
+                "this project is not a git repository; the factory reads the tracked "
+                "files with git, so initialise one (git init) or run it inside a repository",
+                True,
+            )
+        return (
+            f"a git command failed (exit {exc.returncode}); check the repository, "
+            "then run vsdd status again",
+            True,
+        )
+    if isinstance(exc, subprocess.TimeoutExpired) and _is_git_cmd(exc.cmd):
+        return (
+            "a git command timed out; check the repository, then run vsdd status again",
+            True,
+        )
+    # The program name exactly: subprocess raises FileNotFoundError with
+    # ``filename`` set to the executable, so only the git program itself
+    # answers install advice — a fault over a project path that merely holds
+    # the letters git (<tmp>/github/…, .gitignore) keeps its own text
+    # (widen-status-r3-C1-1).
+    if isinstance(exc, FileNotFoundError) and getattr(exc, "filename", None) == "git":
+        return (
+            "git is not installed or not on the path; install it, then run vsdd status again",
+            True,
+        )
+    return str(exc), False
+
+
+def _is_git_cmd(cmd: object) -> bool:
+    """Whether a subprocess error's command is a git invocation.
+
+    The route's one subprocess is the list ``["git", "ls-files", "-z"]``
+    (surveys/routes.py), so a list command is the only shape a fault here
+    can carry; a string command has no producer (finding
+    widen-status-r3-C1-1)."""
+    if isinstance(cmd, (list, tuple)):
+        return bool(cmd) and cmd[0] == "git"
+    return False
+
+
+def _stderr_text(stderr: object) -> str:
+    """A subprocess error's stderr as text: raw bytes (the route's call
+    captures without ``text=True``), a string, or nothing."""
+    if isinstance(stderr, bytes):
+        return stderr.decode("utf-8", "replace")
+    return str(stderr) if stderr else ""
+
+
+def _fit(obj: dict) -> None:
+    """Shorten ``stories``, then ``problems``, then ``decisions`` until the
+    compact JSON is under :data:`OBJECT_BYTES` (plan 3.1)."""
+    order = (("stories", "stories_more"), ("problems", "problems_more"), ("decisions", "decisions_more"))
+
+    def size() -> int:
+        return len(json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+    changed = True
+    while size() > OBJECT_BYTES and changed:
+        changed = False
+        for key, counter in order:
+            if obj.get(key):
+                obj[key].pop()
+                obj[counter] = int(obj.get(counter, 0)) + 1
+                changed = True
+                break
+
+
+#: The public name of the fitter: the command fits again after its checks
+# extended the problems (plan 3.1; the facade lists only the state-api names,
+# so the command imports this one and not a private).
+fit = _fit
+
+
+# --------------------------------------------------------- the section loops ---
+
+
+def _collect_sections(obj: dict, root: Path, problems: list[dict]) -> None:
+    """One loop over the rows' ``collect`` verbs, in row order, each in a
+    ``try`` (plan 3.3): a verb answers new keys; an existing key, a raise
+    and a module that will not import are a ``section_failed``."""
+    for section in SECTIONS:
+        module = verbs_of(section)
+        if module is None:
+            section_failed(problems, f"the {section.id} section's module does not import")
+            continue
+        collect = getattr(module, "collect", None)
+        if collect is None:
+            continue
+        try:
+            found = collect(root, obj)
+        except Exception as exc:
+            section_failed(problems, f"the {section.id} section's collect raised: {exc}")
+            continue
+        if not isinstance(found, dict):
+            continue
+        for key, value in found.items():
+            if key in obj:
+                section_failed(
+                    problems,
+                    f"the {section.id} section answers the existing key {key}",
+                )
+                continue
+            obj[key] = value
+
+
+def _problems_sections(obj: dict, root: Path, problems: list[dict]) -> None:
+    """One loop over the rows' ``problems`` verbs (plan 3.3: file reads
+    only), each in a ``try``; a problem extends the object's."""
+    for section in SECTIONS:
+        module = verbs_of(section)
+        if module is None:
+            continue  # the collect loop named it; one fault, one problem
+        found_problems = getattr(module, "problems", None)
+        if found_problems is None:
+            continue
+        try:
+            problems.extend(dict(problem) for problem in found_problems(root, obj))
+        except Exception as exc:
+            section_failed(problems, f"the {section.id} section's problems raised: {exc}")
+
+
+# --------------------------------------------------------------- briefing ---
+
+
+def briefing(root, session_id: str, source: str, *, events_dir=None, now=None) -> str:
+    """The session briefing: the status object rendered by the section rows'
+    ``brief`` verbs, cut at the limits from the bottom with the project,
+    driver and Next lines kept (D5)."""
+    obj = status(root_of(root), events_dir=events_dir, now=now)
+    return render(obj, session_id, source)
+
+
+def render(obj: dict, session_id: str, source: str = "") -> str:
+    """Render an object that :func:`status` computed: one loop over the
+    rows' ``brief`` verbs, the compact line first for source ``compact``.
+
+    A module that will not import is not named here — ``_collect_sections``
+    named it once (one fault, one problem; finding WR-status-C1-3). The
+    problem lines are built only after every ``brief`` verb ran, so a brief
+    fault is named in the text it belongs to."""
+    problems: list[dict] = obj.setdefault("problems", [])
+    lines: list[tuple[str, str]] = []
+    if source == "compact":
+        lines.append(
+            ("compact", "Context was compacted. This briefing is computed from disk and is current.")
+        )
+    for section in SECTIONS:
+        module = verbs_of(section)
+        if module is None:
+            continue  # the collect loop named the import failure once
+        brief = getattr(module, "brief", None)
+        if brief is None:
+            continue
+        try:
+            lines.extend((slot, str(text)) for slot, text in brief(obj, session_id))
+        except Exception as exc:
+            section_failed(problems, f"the {section.id} section's brief raised: {exc}")
+    rendered: list[tuple[str, str]] = []
+    placed = False
+    for slot, text in lines:
+        if slot == "full" and not placed:
+            rendered.extend(_problem_lines(problems))
+            placed = True
+        rendered.append((slot, text))
+    if not placed:
+        rendered.extend(_problem_lines(problems))
+    return _render(rendered)
+
+
+def _problem_lines(problems: list[dict]) -> list[tuple[str, str]]:
+    """The briefing's ``Problem:`` lines, one per problem with its ``Fix:``."""
+    lines: list[tuple[str, str]] = []
+    for problem in problems:
+        line = f"Problem: {problem.get('text', '')}"
+        if problem.get("fix"):
+            line += f" Fix: {problem['fix']}"
+        lines.append(("problems", line))
+    return lines
+
+
+def _render(lines: list[tuple[str, str]]) -> str:
+    kept = list(lines)
+    while kept and (len(kept) > BRIEF_LINES or sum(len(text) + 1 for _slot, text in kept) > BRIEF_CHARS):
+        droppable = len(kept) - 1
+        while droppable >= 0 and kept[droppable][0] in BRIEF_PROTECTED:
+            droppable -= 1
+        if droppable < 0:
+            break
+        del kept[droppable]
+    return "\n".join(text for _slot, text in kept)
+
+
+# ------------------------------------------------------------ recent events ---
+
+
+def recent_events(events_dir) -> list[dict]:
+    """The events of the two newest daily files, newest file first (D6's
+    readers). Lines that are no JSON object are skipped; a file that cannot
+    be read raises, and the caller's ``try`` answers for it."""
+    directory = Path(events_dir)
+    if not directory.is_dir():
+        return []
+    days = sorted(
+        (path for path in directory.glob("*.jsonl") if path.is_file()),
+        key=lambda path: path.name,
+        reverse=True,
+    )[:2]
+    events: list[dict] = []
+    for path in days:
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(event, dict):
+                events.append(event)
+    return events

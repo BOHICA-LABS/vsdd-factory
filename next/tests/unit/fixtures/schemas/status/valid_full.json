@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "updated": "2026-11-26T16:40:00Z",
+  "project": "acme-api",
+  "condition": "ready",
+  "cycle": {
+    "id": "auth-sso",
+    "kind": "feature",
+    "title": "Single sign-on for the admin console",
+    "opened": "2026-11-23",
+    "units": {
+      "spec": "closed",
+      "plan": "closed",
+      "verify": "open"
+    },
+    "waves": {
+      "W-01": "passed",
+      "W-02": "open"
+    },
+    "wave": {
+      "id": "W-02",
+      "stories": 5,
+      "delivered": 3,
+      "blocked": 1
+    }
+  },
+  "decisions": [
+    {
+      "id": "finding.S-7.04",
+      "kind": "finding",
+      "question": "Waive or direct: lockout counter race",
+      "packet": ".factory/cycles/auth-sso/decisions/finding.S-7.04.md",
+      "blocked": false
+    }
+  ],
+  "spikes": [
+    "uv-startup"
+  ],
+  "others": [],
+  "requests_queued": 1,
+  "driver": {
+    "state": "paused",
+    "at": "finding.S-7.04",
+    "session": "0c1d"
+  },
+  "running": {
+    "run": "r-20261126-1402-7q",
+    "workflow": "wave",
+    "subject": "W-02",
+    "started": "2026-11-26T14:02:00Z",
+    "session": "0c1d"
+  },
+  "locks": [
+    {
+      "scope": "acme-api:develop",
+      "run": "r-20261126-1402-7q",
+      "workflow": "wave",
+      "subject": "W-02",
+      "session": "0c1d",
+      "taken": "2026-11-26T14:02:00Z",
+      "seen": "2026-11-26T14:31:10Z",
+      "stale": false
+    }
+  ],
+  "stories": [
+    {
+      "id": "S-7.01",
+      "position": "delivered"
+    },
+    {
+      "id": "S-7.02",
+      "position": "open"
+    }
+  ],
+  "next": {
+    "kind": "workflow",
+    "command": "/vsdd-factory:wave",
+    "args": {}
+  },
+  "notes": [
+    {
+      "at": "2026-11-26T16:40:00Z",
+      "text": "PR 41 needs the staging secret before it can merge."
+    }
+  ],
+  "problems": [
+    {
+      "code": "commands_unset",
+      "text": "[commands] has no test command",
+      "fix": "add test = <the project's test command> under [commands] in .factory/factory.toml"
+    }
+  ],
+  "decisions_more": 0,
+  "stories_more": 3,
+  "problems_more": 0,
+  "wave": {
+    "id": "W-01",
+    "state": "open",
+    "stories": [
+      {
+        "id": "S-1.01",
+        "position": "ready"
+      }
+    ]
+  }
+}

@@ -4,7 +4,6 @@ never by git's text; the mount is never written; nothing raises."""
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
@@ -362,6 +361,7 @@ def test_never_raises(tmp_path, monkeypatch):
     result = commits.push(root)
     assert result["state"] == "failed" and result["ok"] is False
     assert "RuntimeError" in result["error"]
+    assert result["branch"] == BRANCH  # the one key a catch-all still knows
 
 
 def test_no_lock_over_network(tmp_path):
@@ -831,3 +831,115 @@ def test_no_rc_command(tmp_path, monkeypatch):
     assert result["state"] == "refused" and result["ok"] is False
     assert "shares no history with this clone's" in result["error"]
     assert result["error"].endswith("set the remote's old state branch aside")
+
+
+def test_config_get_fault(tmp_path, monkeypatch):
+    """`git config --get` dying (128, a malformed configuration) is `failed`
+    with the mount's head, never a reading of `no_remote` and never the
+    catch-all's repr (finding WR-records-locks-6)."""
+    root = fx.make_project(tmp_path, remote=True)
+    _push_on(root)
+    real = gitrun.git
+
+    def dying_config(cwd, *args, check=True, timeout=10, input=None):
+        if check and args and args[0] == "config" and "--get" in args:
+            raise GitError("git config died: 128", 128, "")
+        return real(cwd, *args, check=check, timeout=timeout, input=input)
+
+    monkeypatch.setattr(gitrun, "git", dying_config)
+    result = commits.push(root)
+    assert result["state"] == "failed" and result["ok"] is False
+    assert result["head"] == _mount_head(root)
+    assert result["branch"] == BRANCH
+    assert not result["error"].startswith("push failed unexpectedly")
+
+
+def test_tracking_fault(tmp_path, monkeypatch):
+    """The tracking read dying after a synced push is `failed` with the
+    remote and the mount's head, not a silent recreation of the deleted
+    remote branch (finding WR-records-locks-6, effect 3)."""
+    root = fx.make_project(tmp_path, remote=True)
+    _push_on(root)
+    assert commits.push(root)["state"] == "synced"
+    real = gitrun.git
+
+    def dying_rev_parse(cwd, *args, check=True, timeout=10, input=None):
+        if args and args[0] == "rev-parse" and any(
+            "refs/remotes/" in str(part) for part in args
+        ):
+            raise GitError("git rev-parse died: 128", 128, "")
+        return real(cwd, *args, check=check, timeout=timeout, input=input)
+
+    (root / ".factory" / "notes.json").write_text(
+        '{\n  "notes": [ "more work" ]\n}\n', encoding="utf-8"
+    )
+    subprocess.run(
+        ["git", *AUTHOR, "add", "-A"], cwd=root / ".factory", check=True,
+        capture_output=True, env=fx.git_env(),
+    )
+    subprocess.run(
+        ["git", *AUTHOR, "commit", "-qm", "more work"], cwd=root / ".factory", check=True,
+        capture_output=True, env=fx.git_env(),
+    )
+    monkeypatch.setattr(gitrun, "git", dying_rev_parse)
+    result = commits.push(root)
+    assert result["state"] == "failed" and result["ok"] is False
+    assert result["remote"] == "origin"
+    assert result["head"] == _mount_head(root)
+    assert not result["error"].startswith("push failed unexpectedly")
+
+
+def test_rc_misshapen(tmp_path, monkeypatch):
+    """A stand-in of ``rc_push_command`` that is not iterable degrades M4 to
+    words; the answer is `refused` with the step named (finding
+    WR-records-locks-C2-1)."""
+    root = fx.make_project(tmp_path, remote=True)
+    _push_on(root)
+    bare = root.parent / "remote.git"
+    monkeypatch.setattr(
+        mount_module, "rc_push_command", lambda remote: None, raising=False
+    )
+    _orphan_remote(bare)
+    result = commits.push(root)
+    assert result["state"] == "refused"
+    assert result["error"].endswith("set the remote's old state branch aside")
+    assert "After vsdd init --fresh, run:" not in result["error"]
+
+
+def test_relist_sandboxed(tmp_path, monkeypatch):
+    """The push's write refused by the sandbox and the re-list's `ls-remote`
+    refused too: `failed` with the sandbox's remedy, not `unreachable`
+    (finding WR-records-locks-C2-1)."""
+    root = fx.make_project(tmp_path, remote=True)
+    _push_on(root)
+    assert commits.push(root)["state"] == "synced"
+    (root / ".factory" / "notes.json").write_text(
+        '{\n  "notes": [ "sandbox work" ]\n}\n', encoding="utf-8"
+    )
+    assert commits.flush(root, "sandbox work")["state"] == "committed"
+
+    real = gitrun.git
+    calls: list[list[str]] = []
+
+    def sandboxed(cwd, *args, check=True, timeout=10, input=None):
+        calls.append(list(args))
+        if "push" in args and "-c" in args:
+            # the push fails plainly: no sandbox mark, so _push_not_done runs
+            raise GitError(
+                "fatal: unable to access the remote: gnutls handshake failed", 128,
+                "fatal: unable to access the remote: gnutls handshake failed",
+            )
+        if args and args[0] == "ls-remote" and any("push" in c for c in calls):
+            # the re-list is refused by the sandbox: failed, named like flush
+            raise GitError(
+                "fatal: cannot fork: Operation not permitted", 1,
+                "fatal: cannot fork: Operation not permitted",
+            )
+        return real(cwd, *args, check=check, timeout=timeout, input=input)
+
+    monkeypatch.setattr(gitrun, "git", sandboxed)
+    result = commits.push(root)
+    assert any("push" in call for call in calls)
+    assert any(call and call[0] == "ls-remote" for call in calls)
+    assert result["state"] == "failed" and result["ok"] is False
+    assert "the Bash sandbox refuses writes under .factory/.git" in result["error"]

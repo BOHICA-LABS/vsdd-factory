@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-status-1",
+    "origin": "widening status, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/status.md section 5.3 and 4 ('One home': spikes.retain_days)",
+    "problem": "The plan reads `spikes.retain_days` as an existing shared name, but the spike package defines no such constant (state/spikes.py has no retention window; its ledger entries carry `recorded`). The spike_worktrees repair needs a retention window, so status_fix.py defines SPIKE_RETAIN_DAYS = 30 as the interim home.",
+    "proposed_resolution": "Move the window into the spike package (a `retain_days` constant beside the ledger's caps) when survey-upkeep builds spike retention in wave 3, and have status_fix.repair_spike_worktrees read it from there.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-status-2",
+    "origin": "widening status, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-api.md",
+    "problem": "The state-api topic did not name status(root) and briefing(root, session_id, source) in a form the facade test extracts, so the first shipment of the two flat names fails tests/unit/test_state_facade.py::test_flat_names_are_state_api_names. Fixed here by a sanctioned hunk naming both in call form; future façade additions should extend the same sentence.",
+    "proposed_resolution": "No further action; the hunk is in this unit's return as a sanctioned edit outside its paths.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-status-3",
+    "origin": "widening status, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_counts)",
+    "problem": "The `counts` check's threshold (warn at 40 deferred entries) is this unit's choice; no spec page states a deferred-register bound, and the command page's `counts` row did not exist before.",
+    "proposed_resolution": "The status-report topic now carries the checks' one-line contracts including the warn-at-40 bound; if the register's own cap lands later (registers or deferred-item work), the check should read it from there instead of the constant.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]

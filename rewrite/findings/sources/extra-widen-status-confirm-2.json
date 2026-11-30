@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-status-C2-1",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (_files_match_tree, _finished_killed_removal, repair_spike_worktrees)",
+    "problem": "Caused by the fix to WR-status-C1-1. The killed-removal proof never loses work, but it does not do what it promises, and it is recorded nowhere. (1) _files_match_tree requires the files left to equal the delivery head's tree exactly. The proof in C1-1 was 'every file left matches', and plan 5.2 says the next run finishes a removal killed halfway. A git worktree remove killed after git had deleted some tracked files therefore stays kept forever. Measured: a delivered S-1.01 worktree with its .git and a.txt deleted answers story_worktrees kept. (2) git ls-tree -r runs without -z, so core.quotePath quotes any name with a space or a non-ASCII character. Such a name never equals the real path. Measured: a delivered worktree tracking 'pro j é.txt', with only .git deleted, answers kept (the plain-name twin answers done). Plan 7 puts one project at 'pro j é'. (3) The removal (shutil.rmtree) and its proof are in no spec sentence: commands/status.md is silent, and plan 5.3 was not amended, which C1-1 named as the condition for the removal. (4) repair_spike_worktrees keeps a second 'if holder.resolve() != root.resolve()' check (lines 360-363) after a check that already covers it. It is dead code.",
+    "proposed_resolution": "In _files_match_tree, list the tree with git ls-tree -r -z <head>. Require every regular file left to be in the tree with the same blob (a subset), not the whole tree. Write the killed-removal proof into commands/status.md's repair sentence, and have the orchestrating session amend plan 5.3's story_worktrees row. Delete the dead branch. Tests in tf::killed: a pointerless worktree with one tracked file already deleted gives done; a tracked 'pro j é.txt' gives done; an untracked file gives kept (as now). Breaks: equality restored, and -z dropped.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C2-2",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (_prune_worktrees)",
+    "problem": "Caused by the fix to WR-status-9 part 4 and C1-1. The prune's observation now reads git's stderr: git 2.50.1 prints the 'Removing worktrees/<name>' lines there. To get at stderr, _prune_worktrees runs its own subprocess.run of git and imports gitrun's private _REPO_LOCATING_KEYS. This breaks gitrun's rule that 'every git call the product makes goes through git', and it is an underscore import from another module (one home, K8). The copy drops GIT_TERMINAL_PROMPT=0, so it no longer agrees with the helper it copies. The proof also matches the admin entry's basename to the story name, where the proof is about the entry 'pointing at this directory'. git names a second worktree with the same basename '<name>1'.",
+    "proposed_resolution": "Observe the prune through gitrun.git. Run git worktree list --porcelain before the prune (stdout), take the 'worktree <path>' blocks marked 'prunable', run git(root, 'worktree', 'prune'), and use those paths as the observation. _finished_killed_removal then compares the directory's own path to the observed paths, not a name. Test: tf::killed as now. Break: the observation ignored, so the directory stays kept.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

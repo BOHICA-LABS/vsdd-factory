@@ -1,0 +1,6 @@
+{
+  "notes": [
+    { "at": "2026-11-26T16:40:00Z", "text": "PR 41 needs the staging secret before it can merge." },
+    { "at": "", "text": "The demo account is demo@example.com." }
+  ]
+}

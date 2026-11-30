@@ -36,4 +36,6 @@ Main session (the command table's driver row); the `auto-allow` rule grants the 
 
 ## Output and failure cases
 
-Acknowledgement; the flag is local and untracked.
+Acknowledgement with the flag and whether it changed; `on` again changes nothing. No caller marker, or none
+with a session id, is a usage error, exit 2. The flag is local and untracked; `on` and `pause` overwrite
+another session's flag, and no read precedes a write (D9).

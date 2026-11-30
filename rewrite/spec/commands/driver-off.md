@@ -29,4 +29,4 @@ Removes the driver state from `local/driver.json` ([[record:driver-flag]]).
 
 ## Output and failure cases
 
-Acknowledgement; the flag is local and untracked.
+Acknowledgement; the file is removed, a corrupt file included. The flag is local and untracked.

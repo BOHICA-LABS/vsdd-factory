@@ -1,0 +1,571 @@
+"""The core section of the status report (plan widen/wave-2/status.md 3.3).
+
+The first row of ``status_report.SECTIONS``: this module defines the core
+``checks`` (the command only; they may start git), the core ``brief`` (the
+briefing's own lines) and the core ``REPAIRS`` (the safe repairs of plan
+5.3, in ``status_fix``). A later unit adds a module and one row; nobody
+edits this file for a new section.
+
+Every check is silent when clean: it returns ``[]`` and the report carries
+nothing. A check that cannot measure — it raised, it timed out, git is
+missing — answers ``check_failed`` naming itself, never silence (5.1).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from .status_fix import REPAIRS  # noqa: F401 - the section's third verb
+
+__all__: list[str] = []  # the facade lists only state-api names
+
+#: Seconds one check may run (D4: the command's checks get 10 s each).
+CHECK_SECONDS = 10
+
+_CHECK_IDS = (
+    "mount",
+    "records",
+    "validate",
+    "uncommitted",
+    "unpushed",
+    "lock",
+    "jobs",
+    "spikes",
+    "caps",
+    "unclassed",
+    "counts",
+    "commands",
+    "hub",
+)
+
+
+def checks(root, obj: dict, inv) -> list[dict]:
+    """The command's checks, each named, each bounded, each loud when it
+    cannot measure. The problems join the object's (plan 3.2)."""
+    problems: list[dict] = []
+    for check_id in _CHECK_IDS:
+        runner = globals()[f"_check_{check_id}"]
+        try:
+            found = runner(root, obj, inv)
+        except Exception as exc:
+            found = [
+                {
+                    "code": "check_failed",
+                    "text": f"the {check_id} check could not run: {exc}",
+                    "fix": "fix what it names, then run vsdd status again",
+                }
+            ]
+        problems.extend(found)
+    return problems
+
+
+def _problem(code: str, text: str, fix: str) -> dict:
+    return {"code": code, "text": text, "fix": fix}
+
+
+# ---------------------------------------------------------------- the checks ---
+
+
+def _check_mount(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    # The object already carries mount_broken for the partial condition, from
+    # the one home _mount_problem (finding WR-status-4): the check adds it a
+    # second time no more. The other conditions are answered before the
+    # checks run (the command replies early).
+    return []
+
+
+def _check_records(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..config import ConfigError, load
+    from .cycles import closure_read, cycles_open
+    from .decisions import decisions_list
+    from .store import StoreCorrupt
+
+    found: list[dict] = []
+    try:
+        load(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError) as exc:
+        found.append(
+            _problem(
+                "records_corrupt",
+                f"factory.toml does not load: {exc}",
+                "fix .factory/factory.toml; built-in defaults hold until it loads",
+            )
+        )
+    try:
+        for cycle in cycles_open(root):
+            cycle_id = str(cycle.get("id", ""))
+            closure_read(root, cycle_id, "plan", "")
+            _decisions_parse(root, decisions_list)
+    except StoreCorrupt as exc:
+        found.append(
+            _problem(
+                "records_corrupt",
+                str(exc),
+                "restore the record from git (git -C .factory checkout -- <path>) or fix it",
+            )
+        )
+    return found
+
+
+def _decisions_parse(root, decisions_list) -> None:
+    """Touch every open decision record once, so a corrupt one is a
+    ``records_corrupt`` and not a silent gap."""
+    for qualified, _record in decisions_list(root):
+        del qualified
+
+
+def _check_validate(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..config import load
+    from .artifacts import changed_paths, check_paths
+
+    config = load(root / ".factory" / "factory.toml")
+    rels = changed_paths(root)
+    if not rels:
+        return []
+    problems = check_paths(root, rels, config=getattr(config, "data", config))
+    if not problems:
+        return []
+    detail = "; ".join(str(item) for item in problems[:5])
+    return [
+        _problem(
+            "validate_failed",
+            f"{len(problems)} changed file(s) fail their checks: {detail}",
+            "vsdd validate names each one; fix or waive the files, then flush",
+        )
+    ]
+
+
+def _check_uncommitted(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from .gitrun import git
+
+    # a git fault raises and the check's one handler answers check_failed
+    # (finding WR-status-6: a fault is never a clean answer)
+    status = git(root / ".factory", "status", "--porcelain", check=True, timeout=CHECK_SECONDS)
+    lines = [line for line in status.splitlines() if line.strip()]
+    if not lines:
+        return []
+    detail = ", ".join(line.strip() for line in lines[:5])
+    return [
+        _problem(
+            "uncommitted_state",
+            f"the state directory holds uncommitted changes: {detail}",
+            "run /vsdd-factory:status --fix, or finish the command that stopped midway",
+        )
+    ]
+
+
+def _check_unpushed(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from .gitrun import GitError, git
+
+    try:
+        ahead = git(
+            root / ".factory",
+            "rev-list",
+            "--count",
+            "@{upstream}..HEAD",
+            check=True,
+            timeout=CHECK_SECONDS,
+        ).strip()
+    except GitError as exc:
+        message = f"{exc} {getattr(exc, 'stderr', '')}".strip()
+        if "no upstream" in message:
+            return []  # no upstream: nothing is unpushed, and that is clean
+        return [
+            _problem(
+                "check_failed",
+                f"the unpushed check could not run: {message}",
+                "fix what it names, then run vsdd status again",
+            )
+        ]
+    if not ahead.isdigit() or int(ahead) == 0:
+        return []
+    return [
+        _problem(
+            "unpushed_state",
+            f"the state branch holds {int(ahead)} commit(s) the remote lacks",
+            "the next checkpoint pushes; a person can push from their own terminal",
+        )
+    ]
+
+
+def _check_lock(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    found: list[dict] = []
+    for entry in obj.get("locks", []):
+        if entry.get("stale"):
+            found.append(
+                _problem(
+                    "lock_stale",
+                    f"the run lock on {entry.get('scope', '')} is stale: run {entry.get('run', '')} "
+                    f"last seen {entry.get('seen', '')} in session {entry.get('session', '')}",
+                    "/vsdd-factory:status --fix releases it; vsdd lock release is the terminal form",
+                )
+            )
+    return found
+
+
+def _check_jobs(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..gates.jobs import list_jobs
+
+    running = [job for job in list_jobs(root) if str(job.get("state", "")) == "running"]
+    if not running:
+        return []
+    names = ", ".join(str(job.get("key", "")) for job in running[:5])
+    return [
+        _problem(
+            "jobs_running",
+            f"{len(running)} job(s) are recorded as running: {names}",
+            "vsdd env stop ends them; vsdd status --fix prunes the records",
+        )
+    ]
+
+
+def _check_spikes(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..project import main_checkout
+    from .spikes import spikes_list, worktree_rel
+
+    root_path = Path(root)
+    found: list[dict] = []
+    for entry in spikes_list(root_path, open_only=True, named_only=True):
+        name = str(entry.get("name", "") or entry.get("id", ""))
+        if not name:
+            continue
+        path = root_path / worktree_rel(name)
+        if path.is_dir():
+            continue
+        if main_checkout(path) is not None:
+            continue
+        found.append(
+            _problem(
+                "spike_worktree_missing",
+                f"the open spike {name} has no worktree at {worktree_rel(name)}",
+                "vsdd spike close " + name,
+            )
+        )
+    return found
+
+
+def _check_caps(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    """A record file past the byte limit its ``[caps]`` row sets, and the
+    count of the files waived past their kind's cap (plan 3.3;
+    commands/status.md "reports a waived cap file count"). A ``[caps]`` row's
+    key is an artifact kind, not a file: the files of a kind are the
+    registry's business, never a path spelled here (finding WR-status-6)."""
+    from ..config import _artifact_caps, load
+    from .artifacts import glob_regex, kind_of, registry, tree_rels
+
+    config = load(root / ".factory" / "factory.toml")
+    data = getattr(config, "data", config)
+    caps = data.get("caps") if isinstance(data, dict) else {}
+    if not isinstance(caps, dict):
+        caps = {}
+    known = _artifact_caps()
+    raised = {
+        str(key): int(value)
+        for key, value in caps.items()
+        if key != "waived" and key in known and isinstance(value, int) and value > 0
+    }
+    waived = [str(pattern) for pattern in (caps.get("waived") or []) if str(pattern).strip()]
+    if not raised and not waived:
+        return []
+    kinds = registry().kinds
+    found: list[dict] = []
+    waived_count = 0
+    for rel in tree_rels(root):
+        kind_name = kind_of(rel)
+        if kind_name is None or kind_name == "_unknown":
+            continue
+        kind = kinds.get(kind_name)
+        default = kind.max_bytes if kind is not None else None
+        try:
+            size = (Path(root) / rel).stat().st_size
+        except OSError:
+            continue
+        inside_state = rel[len(".factory/") :] if rel.startswith(".factory/") else rel
+        is_waived = any(
+            glob_regex(pattern).fullmatch(rel) or glob_regex(pattern).fullmatch(inside_state)
+            for pattern in waived
+        )
+        if is_waived:
+            if default is not None and size > default:
+                waived_count += 1
+            continue
+        if kind_name in raised and size > raised[kind_name]:
+            found.append(
+                _problem(
+                    "cap_raised",
+                    f"{rel} is {size} bytes; its [caps] row allows {raised[kind_name]}",
+                    "vsdd checkpoint archives it; retire records the work is done with",
+                )
+            )
+    if waived_count:
+        found.append(
+            _problem(
+                "cap_waived",
+                f"{waived_count} file(s) ride waived past their kind's cap",
+                "shrink the files, or drop the waiver from [caps] once they fit",
+            )
+        )
+    return found
+
+
+def _check_unclassed(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..config import load
+    from .detection import unclassed_files
+
+    config = load(root / ".factory" / "factory.toml")
+    files = unclassed_files(root, getattr(config, "data", config))
+    if not files:
+        return []
+    detail = ", ".join(str(item) for item in files[:5])
+    return [
+        _problem(
+            "unclassed_files",
+            f"{len(files)} tracked file(s) fall in no path class: {detail}",
+            "extend the [paths] classes in .factory/factory.toml, or waive the files",
+        )
+    ]
+
+
+def _check_counts(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    """The deferred-work register over its ``max_files`` — the same bound the
+    artifact registry's ``register_limit`` enforces, read from the registry
+    row, never a retyped constant (finding WR-status-6); strict ``>``, like
+    ``register_limit``."""
+    from .artifacts import registry
+    from .registers import defer_list
+
+    kind = registry().kinds.get("deferred-item")
+    limit = kind.max_files if kind is not None else None
+    if not limit:
+        return []
+    answer = defer_list(root)
+    entries = answer.get("entries", []) if isinstance(answer, dict) else []
+    if len(entries) <= limit:
+        return []
+    return [
+        _problem(
+            "deferred_many",
+            f"the deferred-work register holds {len(entries)} entries",
+            "vsdd defer list, then retire or take the ones the work is past",
+        )
+    ]
+
+
+def _check_commands(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    missing = _missing_commands(root)
+    if not missing:
+        return []
+    detail = " and ".join(f"{key} = <the project's {key} command>" for key in missing)
+    return [
+        _problem(
+            "commands_unset",
+            f"[commands] has no {' and '.join(missing)}",
+            f"add {detail} under [commands] in .factory/factory.toml; a gate with no "
+            "command still never reads as a pass",
+        )
+    ]
+
+
+def _missing_commands(root) -> list[str]:
+    """The ``[commands]`` keys a gate needs and the configuration does not
+    set — the same list route row 13 answers on; the tie test holds the two
+    together."""
+    from ..config import load
+    from .decisions import spec_approved
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+    except Exception:
+        return []
+    section = data.get("commands") or {}
+    if not isinstance(section, dict):
+        return ["test", "test_report"]
+    approved, _why = spec_approved(root)
+    if not approved:
+        return []
+    missing = [key for key in ("test", "test_report") if not section.get(key)]
+    return [key for key in missing if key in ("test", "test_report")]
+
+
+def _check_hub(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    from ..config import load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+        layout = (data.get("project") or {}).get("layout", "single")
+    except Exception:
+        return []
+    if layout != "hub":
+        return []
+    return [
+        _problem(
+            "hub_unchecked",
+            "this project uses the hub layout; the member repositories are not "
+            "checked yet",
+            "vsdd status lists each repository beside the cycle once hub-state lands",
+        )
+    ]
+
+
+# ------------------------------------------------------------- the briefing ---
+
+
+def brief(obj: dict, session_id: str) -> list[tuple[str, str]]:
+    """The core lines of the briefing, each tagged with its slot (plan 3.1)."""
+    lines: list[tuple[str, str]] = []
+    _brief_project(obj, lines)
+    _brief_waiting(obj, lines)
+    _brief_running(obj, session_id, lines)
+    _brief_driver(obj, session_id, lines)
+    _brief_next(obj, lines)
+    if obj.get("spikes"):
+        lines.append(("spikes", "Named spikes open: " + ", ".join(obj["spikes"])))
+    for note in obj.get("notes", [])[-2:]:
+        # the newest two (notes_list is oldest first, the newest kept last)
+        lines.append(("notes", f"Note: {note.get('text', '')}"))
+    # the problem lines are the renderer's (status_report.render): they are
+    # built after every section's brief ran, so a brief fault is in them
+    # (finding WR-status-C1-3)
+    lines.append(("full", "Full report: /vsdd-factory:status"))
+    return lines
+
+
+def _brief_project(obj: dict, lines: list[tuple[str, str]]) -> None:
+    cycle = obj.get("cycle")
+    if cycle:
+        head = f"vsdd-factory: {obj.get('project', '')}. Cycle {cycle.get('id', '')} ({cycle.get('kind', '')})."
+        lines.append(("project", head))
+        lines.extend(("position", text) for text in _position(obj, cycle))
+    else:
+        lines.append(("project", f"vsdd-factory: {obj.get('project', '')}. No cycle is open."))
+    for other in obj.get("others", []):
+        # the first character only: capitalize() would lowercase the rest of
+        # the line, identifiers included (finding WR-status-2)
+        lines.append(("position", other[:1].upper() + other[1:]))
+
+
+def _position(obj: dict, cycle: dict) -> list[str]:
+    units: dict[str, str] = cycle.get("units") or {}
+    parts: list[str] = []
+    wave = cycle.get("wave")
+    if wave:
+        parts.append(
+            f"Build: wave {wave.get('id', '')}, {wave.get('delivered', 0)} of "
+            f"{wave.get('stories', 0)} stories delivered, {wave.get('blocked', 0)} blocked."
+        )
+    tail = []
+    spec = units.get("spec", "")
+    plan = units.get("plan", "")
+    if wave:
+        if spec == "closed" and plan == "closed":
+            tail.append("Specification and plan are closed.")
+    elif spec != "closed":
+        parts.append("Specification is open.")
+    elif plan != "closed":
+        parts.append("The plan is open.")
+    else:
+        parts.append("Specification and plan are closed.")
+    for name, state in sorted(units.items()):
+        if name in ("spec", "plan") or state not in ("open", "blocked", "failed"):
+            continue
+        tail.append(f"{name.capitalize()} is {state}.")
+    queued = obj.get("requests_queued", 0)
+    if queued:
+        tail.append(
+            f"{queued} change request waits for the cycle to close."
+            if queued == 1
+            else f"{queued} change requests wait for the cycle to close."
+        )
+    text = " ".join(parts)
+    if tail:
+        text = text + " " + " ".join(tail)
+    return [text]
+
+
+def _brief_waiting(obj: dict, lines: list[tuple[str, str]]) -> None:
+    decisions = list(obj.get("decisions", []))
+    if not decisions:
+        return
+    more = int(obj.get("decisions_more", 0))
+    count = len(decisions) + more
+    listed = decisions[:3]
+    names = "; ".join(f"{row.get('id', '')}  {row.get('question', '')}" for row in listed)
+    if len(decisions) > len(listed) or more:
+        hidden = len(decisions) - len(listed) + more
+        names += f"; …and {hidden} more"
+    lines.append(("waiting", f"Waiting on you ({count}): {names}"))
+    for row in listed:
+        lines.append(
+            (
+                "waiting",
+                f"  Read {row.get('packet', '')}, then /vsdd-factory:decide {row.get('id', '')} <choice>",
+            )
+        )
+
+
+def _brief_running(obj: dict, session_id: str, lines: list[tuple[str, str]]) -> None:
+    running = obj.get("running")
+    if not running:
+        return
+    started = str(running.get("started", ""))
+    clock = started[11:16] if len(started) >= 16 else started
+    # an empty subject leaves no stray double space (finding WR-status-13)
+    what = " ".join(part for part in (str(running.get("workflow", "")), str(running.get("subject", ""))) if part)
+    line = f"Running: {what}, started {clock}"
+    if session_id and running.get("session", "") == session_id:
+        line += " in this session"
+    line += ". Do not start it again."
+    lines.append(("running", line))
+
+
+_DRIVER_TAIL = (
+    "at a decision for a person run `vsdd driver pause <id>` and stop; at done, "
+    "or after two runs with no progress, run `vsdd driver off`."
+)
+_DRIVER_WITH_RUN = (
+    "The driver is active. When the running workflow returns, start the command "
+    "in `next` with the Workflow tool and repeat; " + _DRIVER_TAIL
+)
+_DRIVER_WITHOUT_RUN = (
+    "Start the command in `next` with the Workflow tool and repeat; " + _DRIVER_TAIL
+)
+
+
+def _brief_driver(obj: dict, session_id: str, lines: list[tuple[str, str]]) -> None:
+    """The driver line whenever the flag names this session, with or
+    without a live run (D7)."""
+    driver = obj.get("driver") or {}
+    if driver.get("state", "off") == "off" or driver.get("session", "") != session_id:
+        return
+    if driver.get("state") == "paused":
+        lines.append(
+            (
+                "driver",
+                f"The driver is paused at {driver.get('at') or '<a decision>'}. "
+                "When that decision is settled, resume the driver loop.",
+            )
+        )
+        return
+    lines.append(("driver", _DRIVER_WITH_RUN if obj.get("running") else _DRIVER_WITHOUT_RUN))
+
+
+def _brief_next(obj: dict, lines: list[tuple[str, str]]) -> None:
+    nxt = obj.get("next") or {}
+    kind = str(nxt.get("kind", ""))
+    if kind == "workflow":
+        # the route's command is the bare workflow name ("wave"); the plugin's
+        # command is namespaced (finding WR-status-3): /vsdd-factory:wave
+        command = str(nxt.get("command", "")).lstrip("/")
+        prefix = "vsdd-factory:"
+        if command.startswith(prefix):
+            command = command[len(prefix) :]
+        rendered = f"/vsdd-factory:{command}"
+    elif kind == "human":
+        rendered = str((nxt.get("args") or {}).get("reason", ""))
+    else:
+        rendered = "the work is done"
+    if len(rendered) > 200:
+        rendered = rendered[:199] + "…"
+    lines.append(("next", f"Next: {rendered}"))

@@ -32,4 +32,5 @@ Main session; granted to the main session's own calls by `auto-allow`.
 
 ## Output and failure cases
 
-Acknowledgement; the briefing reports the paused state and how to continue.
+Acknowledgement with the flag; a decision that is not open answers negatively with "no open decision
+<id>; vsdd status lists them". The briefing reports the paused state and how to continue.

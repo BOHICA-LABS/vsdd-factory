@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-status-r3-C2-1",
+    "origin": "widen-status-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_route_fault, _is_git_cmd); next/tests/unit/test_status_report.py",
+    "problem": "Beside the fix of widen-status-r3-C1-1; not caused by this pass (the predicate came with the round's first fix, of STACK-status-1). The False answer of _is_git_cmd, the guard that lets a CalledProcessError or TimeoutExpired of a command other than git pass through as its own text, is reached by no test and by no producer. Measured in a clone of refs/widen/status/last (0dafa6f2): with _is_git_cmd's body replaced by 'return True', tests/unit/test_status_report.py, test_status_cmd.py, test_status_checks.py and tests/hooks/test_status_briefing.py still pass (75 passed). Every subprocess call that can reach next_step is a list beginning 'git' (surveys/routes.py:149; the fixer's docstring says so), so the guard is dead as built. And if a producer appeared, the pass-through would put the text 'Command [...] returned non-zero exit status N' into the briefing, which topics/briefing.md says never happens.",
+    "proposed_resolution": "In status_report._route_fault, drop the git-only guard, so that a CalledProcessError or TimeoutExpired of any command is machine text with its raw text in detail. Keep the not-a-repository words for git exit 128, and name exc.cmd[0] in the other words (the git wording stays as it is). Then delete _is_git_cmd. Test in tests/unit/test_status_report.py: next_step raises subprocess.CalledProcessError(1, ['uv', 'run', 'x']). The reason holds no 'returned non-zero exit status', the problem's detail does, and the rendered briefing does not. Break: put the git-only guard back. If a command other than git is meant to keep its own text, write that into rewrite/spec/topics/briefing.md instead, and pin it with the same test (break: _is_git_cmd returns True).",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-status-r3-C2-2",
+    "origin": "widen-status-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_unpushed); next/tests/unit/test_status_checks.py",
+    "problem": "Met while running the case of widen-status-r3-C1-1 through the real entry point; not caused by this round (it came with the first fix pass's change to the unpushed check, WR-status-6). _check_unpushed builds its text as f\"{exc} {exc.stderr}\". gitrun.git's GitError already carries stderr in its message on every failure: a non-zero exit gives 'git ... exited N: <stderr>', a timeout gives the detail, and a missing git gives the same text twice. So the problem line says git's error twice. Measured: bin/vsdd status in a mounted project with PATH holding uv, python3, sh, cat, dirname and uname but no git prints 'Problem: the unpushed check could not run: git is not available: [Errno 2] No such file or directory: 'git' git is not available: [Errno 2] No such file or directory: 'git''. The other check_failed lines (validate, uncommitted, unclassed) say it once. Off the path of ordinary use: the remedy is unchanged.",
+    "proposed_resolution": "In status_checks._check_unpushed, set message = str(exc). Keep the no-upstream test as it is: the stderr is inside str(exc) for a non-zero exit. Test in tests/unit/test_status_checks.py: _check_unpushed on a mounted project with PATH pointed at an empty directory gives one check_failed whose text holds 'git is not available' exactly once. The existing no-upstream test keeps passing. Break: put the concatenation with exc.stderr back.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

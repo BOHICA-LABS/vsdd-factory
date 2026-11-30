@@ -1,0 +1,200 @@
+"""The ``session-briefing`` rule ([[rule:session-briefing]]; plan
+widen/wave-2/status.md 3.6, D6).
+
+Composes and prints the session briefing at every ``SessionStart``: the
+state design's briefing, computed from the records, then the runner lines of
+decision D6 — each only when there is something to say. A subagent receives
+nothing. Fails open: a fault is the runner's announcement, never a blocked
+session start.
+"""
+
+from __future__ import annotations
+
+import time
+
+from ..hooks.model import (
+    EVENT_COMPACTION_FLUSH_FAILED,
+    EVENT_COMPACTION_START,
+    EVENT_SESSION_END,
+    Context,
+)
+
+__all__ = ["EVENT_COMPACTION_DONE", "EVENT_SESSION_START", "RULE_CEILING", "check"]
+
+#: The rule's own hard ceiling (plan 3.6; the briefing's part is 1,200
+#: characters and 12 lines before the rule ever sees it).
+RULE_CEILING = 2_000
+
+#: The events this rule logs, its two module constants (plan 3.6).
+EVENT_SESSION_START = "session.start"
+EVENT_COMPACTION_DONE = "compaction.done"
+
+_ANOTHER_SESSION_WINDOW = 30 * 60
+
+
+def check(ctx, cfg):  # noqa: ARG001 - cfg is the rule's tuning table
+    """One ``SessionStart``: the briefing, then D6's lines, joined and cut at
+    :data:`RULE_CEILING` on a line boundary. ``None`` for a subagent. A
+    briefing that raises reaches the runner: its ``fail=open`` answer is the
+    core's fallback, never a swallowed fault and an empty session start
+    (finding WR-status-5)."""
+    if ctx.agent_id:
+        return None
+    source = str(ctx.raw.get("source", "") or "")
+    text = _briefing_text(ctx, source)
+    lines = [text] if text else []
+    lines.extend(_runner_lines(ctx, source))
+    return Context(_ceiling("\n".join(lines)))
+
+
+def _briefing_text(ctx, source: str) -> str:
+    from ..hooks import main
+    from ..state.status_report import briefing
+
+    return briefing(
+        ctx.root,
+        ctx.session_id,
+        source,
+        events_dir=main.events_dir_of(ctx.env, ctx.root),
+    )
+
+
+def _ceiling(text: str) -> str:
+    """Cut at :data:`RULE_CEILING` on a line boundary, from the bottom."""
+    if len(text) <= RULE_CEILING:
+        return text
+    lines = text.splitlines()
+    out: list[str] = []
+    used = 0
+    for line in lines:
+        if used + len(line) + 1 > RULE_CEILING and out:
+            break
+        out.append(line)
+        used += len(line) + 1
+    return "\n".join(out)
+
+
+def _runner_lines(ctx, source: str) -> list[str]:
+    """D6's four lines, each only when there is something to say."""
+    lines: list[str] = []
+    events_dir = _events_dir(ctx)
+    recent: list[dict] = []
+    if events_dir is not None:
+        try:
+            from ..state.status_report import recent_events
+
+            recent = recent_events(events_dir)
+        except Exception:
+            recent = []
+    scope = _auto_allow_scope(ctx)
+    if scope:
+        lines.append(f"The auto-allow scope is {scope}.")
+    other = _another_session(recent, str(ctx.session_id or ""))
+    if other:
+        lines.append(
+            "Another session started in this project under 30 minutes ago and has "
+            f"not ended (session {other})."
+        )
+    flush_failed = _flush_failed(recent, str(ctx.session_id or ""))
+    if flush_failed:
+        lines.append(
+            f"The state flush before the last compaction failed ({flush_failed}); "
+            "tell the person. The next checkpoint flushes."
+        )
+    logged = ctx.log(EVENT_SESSION_START, "info", source=source)
+    if not logged:
+        lines.append("The event log is not writable.")
+    if source == "compact":
+        ctx.log(EVENT_COMPACTION_DONE, "info", trigger=_compaction_trigger(recent, str(ctx.session_id or "")))
+    return lines
+
+
+def _events_dir(ctx):
+    try:
+        from ..hooks import main
+
+        return main.events_dir_of(ctx.env, ctx.root)
+    except Exception:
+        return None
+
+
+def _auto_allow_scope(ctx) -> str:
+    """The configured scope of the ``auto-allow`` rule, when it is not
+    ``off`` and reads (D6's first line)."""
+    try:
+        project = ctx.project
+        if project is None:
+            return ""
+        rules = project.config.get("hooks", "rules") or {}
+        options = rules.get("auto-allow")
+        scope = options.get("scope", "off") if isinstance(options, dict) else "off"
+        return str(scope) if scope and scope != "off" else ""
+    except Exception:
+        return ""
+
+
+def _recent_of(recent: list[dict], kind: str) -> list[dict]:
+    return [event for event in recent if str(event.get("type", "")) == kind]
+
+
+def _another_session(recent: list[dict], own_session: str) -> str:
+    """The session id of another session whose ``session.start`` is under 30
+    minutes old with no ``session.end`` after it (D6's second line). Our own
+    session is never another session."""
+    now = time.time()
+    starts: dict[str, float] = {}
+    for event in _recent_of(recent, EVENT_SESSION_START):
+        session = str(event.get("session_id", "") or "")
+        if not session or session == own_session:
+            continue
+        stamp = _stamp(event)
+        earlier = starts.get(session)
+        if earlier is None or stamp > earlier:
+            starts[session] = stamp
+    for event in _recent_of(recent, EVENT_SESSION_END):
+        session = str(event.get("session_id", "") or "")
+        if session in starts and _stamp(event) >= starts[session]:
+            del starts[session]
+    for session, stamp in starts.items():
+        if session and 0 < now - stamp < _ANOTHER_SESSION_WINDOW:
+            return session
+    return ""
+
+
+def _flush_failed(recent: list[dict], own_session: str) -> str:
+    """The error of a ``compaction.flush_failed`` after this session's last
+    ``compaction.start`` (D6's third line; the compaction rule logs it).
+    Both kinds are read for this session's id only (finding WR-status-5):
+    another session's failed flush is not this session's news."""
+    last_start = 0.0
+    for event in _recent_of(recent, EVENT_COMPACTION_START):
+        if str(event.get("session_id", "") or "") != own_session:
+            continue
+        stamp = _stamp(event)
+        if stamp > last_start:
+            last_start = stamp
+    for event in _recent_of(recent, EVENT_COMPACTION_FLUSH_FAILED):
+        if str(event.get("session_id", "") or "") != own_session:
+            continue
+        if _stamp(event) >= last_start and last_start > 0:
+            return str(event.get("error", "") or "the flush did not finish")
+    return ""
+
+
+def _compaction_trigger(recent: list[dict], own_session: str) -> str:
+    """The trigger of the newest ``compaction.start`` of this session, else
+    empty."""
+    best = (0.0, "")
+    for event in _recent_of(recent, EVENT_COMPACTION_START):
+        if str(event.get("session_id", "") or "") != own_session:
+            continue
+        stamp = _stamp(event)
+        if stamp >= best[0]:
+            best = (stamp, str(event.get("trigger", "") or ""))
+    return best[1]
+
+
+def _stamp(event: dict) -> float:
+    from ..state.store import parse_time
+
+    return parse_time(str(event.get("ts", "") or ""))

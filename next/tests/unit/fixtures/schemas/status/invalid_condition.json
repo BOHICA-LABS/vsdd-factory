@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "updated": "2026-11-26T16:40:00Z",
+  "project": "acme-api",
+  "condition": "halfway",
+  "cycle": null,
+  "decisions": [],
+  "spikes": [],
+  "others": [],
+  "requests_queued": 0,
+  "driver": { "state": "off", "at": null, "session": "" },
+  "running": null,
+  "locks": [],
+  "stories": [],
+  "next": { "kind": "human", "command": "", "args": {} },
+  "notes": [],
+  "problems": [],
+  "decisions_more": 0,
+  "stories_more": 0,
+  "problems_more": 0
+}

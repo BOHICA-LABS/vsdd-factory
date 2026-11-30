@@ -90,4 +90,77 @@ find_root() {
   done
 }
 
+# find_unmounted — recognise the clone whose 1.0 state branch exists but is
+# not mounted (P3OPS-23; plan widen/wave-2/status.md 3.7). Sets
+# FACTORY_UNMOUNTED=1 when $1/.git is a directory and the state branch's ref
+# exists in it — loose, or as a line of packed-refs — locally or on a remote
+# the configuration names. A remote name that carries a backslash is skipped:
+# the reader is a shell built-in, not git, and detect measures (5.4). Every
+# loop is a built-in while read given up silently after 20,000 lines; the
+# whole walk starts no process and reads no file but the two it names.
+
+FU_STATE_BRANCH=factory-artifacts
+
+find_unmounted() {
+  FACTORY_UNMOUNTED=
+  fu_d="$1"
+  case "$fu_d" in
+    */) fu_d="${fu_d%/}" ;;
+  esac
+  case "$fu_d" in /*) ;; *) return 0 ;; esac
+  [ -d "$fu_d/.git" ] || return 0
+  fu_config="$fu_d/.git/config"
+  [ -f "$fu_config" ] || return 0
+  fu_packed="$fu_d/.git/packed-refs"
+
+  # The branch at the local repository: loose, then packed.
+  if [ -f "$fu_d/.git/refs/heads/$FU_STATE_BRANCH" ]; then
+    FACTORY_UNMOUNTED=1
+    return 0
+  fi
+  if _fu_packed_has "$fu_packed" "refs/heads/$FU_STATE_BRANCH"; then
+    FACTORY_UNMOUNTED=1
+    return 0
+  fi
+
+  # The branch on a named remote: loose, then packed, one remote at a time.
+  fu_count=0
+  while IFS= read -r fu_line; do
+    fu_count=$((fu_count + 1))
+    [ "$fu_count" -gt 20000 ] && break
+    case "$fu_line" in
+      "[remote \""*"\"]")
+        fu_name=${fu_line#'[remote "'}
+        fu_name=${fu_name%"\"]"}
+        case "$fu_name" in
+          *\\*) continue ;;
+        esac
+        [ -n "$fu_name" ] || continue
+        if [ -f "$fu_d/.git/refs/remotes/$fu_name/$FU_STATE_BRANCH" ]; then
+          FACTORY_UNMOUNTED=1
+          return 0
+        fi
+        if _fu_packed_has "$fu_packed" "refs/remotes/$fu_name/$FU_STATE_BRANCH"; then
+          FACTORY_UNMOUNTED=1
+          return 0
+        fi
+        ;;
+    esac
+  done < "$fu_config"
+}
+
+_fu_packed_has() {
+  # True when a line of $1 ends in " $2"; given up after 20,000 lines.
+  [ -f "$1" ] || return 1
+  fu_p_count=0
+  while IFS= read -r fu_p_line; do
+    fu_p_count=$((fu_p_count + 1))
+    [ "$fu_p_count" -gt 20000 ] && return 1
+    case "$fu_p_line" in
+      *" $2") return 0 ;;
+    esac
+  done < "$1"
+  return 1
+}
+
 find_root

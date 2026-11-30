@@ -33,20 +33,19 @@ After a compaction it adds nothing of its own about what was running. The briefi
 names the live workflow from the lock and the run record, and the survey reports worktrees with
 uncommitted work when the workflow continues.
 
-It adds runner lines only when there is something to say:
+It adds four runner lines of its own, each only when there is something to say (decision D6; the rest of
+this design's earlier list stays the hook core's session-start notices):
 
-- gates that are relaxed;
-- the main-session wall switched off;
-- the `auto-allow` scope;
-- a change to any gate-bearing section of the configuration since the last session (the fingerprint
-  list of [[topic:rule-tuning]], not only `[hooks]`), including a write the tool made;
-- a configuration or policy fault;
-- another session that started in this project in the last 30 minutes and has not ended.
+- the `auto-allow` scope, when it is configured and not `off`;
+- another session whose `session.start` is under 30 minutes old with no `session.end` after it;
+- a `compaction.flush_failed` after this session's last `compaction.start`, with the fix;
+- "the event log is not writable" when logging the `session.start` event returns false.
 
 When all is normal it adds nothing.
 
-It enforces the state design's length limit, and a hard ceiling of 2,000 characters of its own. It
-logs `session.start`.
+It enforces the state design's length limit, and a hard ceiling of 2,000 characters of its own, cut on a
+line boundary. It logs `session.start` (with the source), and for source `compact` also
+`compaction.done` with the trigger of the session's newest `compaction.start`.
 
 In a project with no configuration file none of this runs (see [[topic:hooks-inert]]).
 

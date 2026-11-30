@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-status-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Of the twelve breaks, eleven now fail tests, all applied in a clone of the mark b9107a9b: B12, B13, B14, B15, B21, B22, B29, B38, B39, B6 and the 20,000-line config cap. B5 still passes, but its reason is now written, as the finding allowed. B28 still fails no test. I made git worktree repair's exit code the judge (return done when the call does not raise) and all 43 tests of test_status_fix.py and test_status_cmd.py passed. The record says the terminal-remedy test catches this; it does not, because in that test git worktree repair exits non-zero, so the break never runs. tf::mount's real cases are still absent: repository moved, interrupted mount, another branch, and the two remedies of 3.2 run as printed. Both mount tests patch mount_state. A failed flush through the real compaction rule, feeding the briefing line, is still absent. By hand through bin/vsdd, row 3 of 1.4 holds: pointer deleted gives ready, repository moved gives ready, another branch gives failed with the remedy, and the remedy works as printed. One case departs from plan 7, which says an interrupted mount gives ready. Simulated as pointer and admin entry both gone with the state files left, it answers failed (with a working remedy). No test decides between the two. What to do: add the four tf::mount cases through the real git calls, each with its expected answer. For B28, include a case where git worktree repair exits 0 and the mount stays broken. Add a tb::lines case where the compaction rule itself logs compaction.flush_failed and the next SessionStart briefing carries the line. Each test with its break.",
+    "where": "next/tests/unit/test_status_fix.py (tf::mount), next/tests/hooks/test_status_briefing.py (tb::lines)"
+  },
+  {
+    "id": "WR-status-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The five records now exist. WSR-2 names H9 and close-out. WB-gate-wave-7 names survey-upkeep with the sweep, its test and its break. WB-status-3 is recorded as withdrawn and replaced by WR-status-6 part 2. The two session-rules records (WR-session-rules-10 and WR-session-rules-C1-1) still do not name close-out. Their text gives the owner as 'For H9 (the unit status, wave 2, with a named hunk in the file)', which is this unit, and its run is ending. The finding asked for left-for-builder, H9, close-out. What to do: rewrite both records as left-for-builder to H9 in close-out, keeping the ledger's resolution text.",
+    "where": "rewrite/findings/outcomes/widen-status-fix-2.json (the WR-session-rules-10 and WR-session-rules-C1-1 objects)"
+  },
+  {
+    "id": "WR-status-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The test exists and fails on its break: with the except replaced, test_push_row_survives_a_busy_store_through_a_real_checkpoint fails. The outcome record's text is corrected. The code still carries the same untrue claim. The docstring of row_push_record._store_push says the answer 'must not degrade to ok false', but checkpoint_answer (surveys/steps.py) sets ok false whenever ctx.errors is non-empty, and the row appends to ctx.errors. What to do: change the docstring to say what the catch does. The release and answer steps still run, and the answer is ok false with the error that names the push record.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py (_store_push docstring)"
+  },
+  {
+    "id": "WR-status-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Two parts are still wrong. (1) Default ruff is not clean over the unit's files. This round added F401 at tests/unit/test_status_report.py:521, an unused 'from vsdd.state import locks as locks_store' in test_corrupt_run_of_a_live_locked_run_is_named_by_both_readers. The account's 'default ruff is clean' is untrue. (2) The step_ctx assertion exists but cannot fail. Both contexts carry session_id sess_live, the lock entry's own session, and lock_seen refreshes by session as well as by run. So both halves pass with the run id never read. I broke liveness.run_of's StructuredOutput branch to return '', then _run_argument to return '', then run_of as a whole to return '': the test passed each time. What to do: drop the import. Give step_ctx and run_ctx a session_id other than the lock entry's, so that only the run id can match, and keep the stale-then-refreshed assertions. Breaks: run_of's StructuredOutput branch returns '', and _run_argument returns ''.",
+    "where": "next/tests/hooks/test_status_clear.py::test_refresh_on_a_step_result_and_on_a_run_call; next/tests/unit/test_status_report.py:521"
+  },
+  {
+    "id": "WR-status-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "An import failure is now named once. Restoring section_failed in render's import branch fails test_sections_raising_verbs_are_loud_in_every_loop, and so does restoring it in cmd_status._section_report's. The second half, a brief fault reaching the briefing text, has no test that fails. With render building its Problem lines without the 'brief raised' problems, all 59 tests of test_status_report.py, test_status_cmd.py and test_status_briefing.py passed. The raising-verb test asserts the fault only in obj['problems'], never in the rendered text. What to do: in that test, assert that the text render returns carries 'Problem: the boom section's brief raised'. Break: build the problem lines before the brief loop.",
+    "where": "next/tests/unit/test_status_report.py::test_sections_raising_verbs_are_loud_in_every_loop"
+  },
+  {
+    "id": "WR-status-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Both records are now 'fixed' and name their tests. The P3OPS-20 record names tx::refresh (test_refresh_on_a_step_result_and_on_a_run_call) as the guard of part 1, the refresh on a step result and on a --run call through liveness.run_of. That test fails on no break of run_of: it passes with run_of returning '' (see WR-status-15 part 2). So the record names a guard that does not guard. The P3OPS-23 record stands. What to do: once WR-status-15's test fails on the run_of breaks, the P3OPS-20 record is true as written. Until then it is fixed in name only.",
+    "where": "rewrite/findings/outcomes/widen-status-fix-2.json (the P3OPS-20 object)"
+  }
+]

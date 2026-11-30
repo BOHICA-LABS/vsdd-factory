@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-status-C1-1",
+    "origin": "widening status, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (_finished_killed_removal, repair_story_worktrees, repair_spike_worktrees, _prune_worktrees, the module docstring)",
+    "problem": "Caused by the fix to WR-status-9 part 4. A delivered story's (or a closed, past-retention spike's) .worktrees/<name> directory whose .git is absent is removed with shutil.rmtree: no main_checkout, no branch proof, no dirty-tree refusal — none of plan 5.3's proofs, and 5.3 lists no such removal (K7). Reproduced: a delivered S-1.01 with a real worktree, an untracked my-unsaved-work.txt written into it and its .git deleted; vsdd status --fix --json answers story_worktrees done 'finished the removal of S-1.01: git worktree prune opened it', exit 0, and the file is gone. On that path the story branch is never dropped (story/S-1.01 stays). _prune_worktrees, the only evidence that git was removing the tree, swallows every fault and its observation is discarded. The module docstring says the mount repair runs the prune; it does not.",
+    "proposed_resolution": "In _finished_killed_removal, keep the directory: answer kept with the reason and the hand remedy ('the worktree's .git pointer is gone: check .worktrees/<name> and remove it by hand'), unless plan 5.3 is amended first with a proof (for example: this run's git worktree prune removed the admin entry that pointed at this directory, and every file left matches the delivery head's tree). Fix the docstring. Test tf::killed with an untracked file in the pointerless tree: kept, the file there; break: the rmtree restored.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C1-2",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (repair_runs)",
+    "problem": "Caused by the fix to WR-status-9 part 5. `if safe_segment(run_id) != run_id:` cannot be true: store.safe_segment returns its argument or raises StoreRefused. So the 'kept' branch is dead, and one run directory whose name is no safe segment makes the runs repair failed and --fix exit 1 on every run. Reproduced: .factory/local/runs/.half-written (an empty directory) in a mounted project; vsdd status --fix --json exits 1, ok false, error \"StoreRefused: '.half-written' is not a safe path segment\".",
+    "proposed_resolution": "try: safe_segment(run_id) except StoreRefused: kept with the reason, continue. Test tf with that directory: runs kept, exit 0; break: the try removed.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C1-3",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (render, _collect_sections); next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_section_report)",
+    "problem": "Caused by the fix to WR-status-1. One section module that will not import gives three section_failed problems through vsdd status (the collect loop, render's brief loop and the report loop each append one) and two in the briefing, against the code's own comment 'one fault, one problem'. render appends its fault to the object after fit and after the core brief built the problem lines, so a brief fault never reaches the briefing text.",
+    "proposed_resolution": "Name an import failure once, in _collect_sections, and let render and _section_report skip a module that does not import; a brief fault recorded before the problem lines are built, or named in the briefing's own line. Test: the ghost row gives exactly one section_failed in vsdd status --json; break: render's append restored.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C1-4",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_push_part)",
+    "problem": "Caused by the fix to WR-status-4 part 2. _push_part now reads the run directories in name order and takes the last stored push as the newest; runs_list, which it replaced, orders by (start, id). Run ids are r-YYYYMMDD-HHMM-<random>, so of two runs opened in the same minute the 'newest' push is chosen by the random suffix: a fresh failure can be hidden by an older synced push, or a stale failure shown.",
+    "proposed_resolution": "Sort the records read by (start, id), as runs_list does, before taking the newest push. Test: two runs with the same minute, the later start failed and the earlier synced, ids ordered the other way: push_failed reported; break: name order.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C1-5",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-status-fix.json (the P3OPS-20 and P3OPS-23 records)",
+    "problem": "Caused by the fix round's records. The extra records for P3OPS-20 and P3OPS-23 set the outcome left-for-builder with 'the finding's remainder stays where the ledger put it', but the ledger's standing outcomes hand the remainder to this unit itself, plan section 6 says fixed for both, and the builder recorded fixed. No remainder is named with a package and a resolution. The parts are built and now tested: breaks B2 (run_require's clear message) and B7 (the line in every mode) each fail a test.",
+    "proposed_resolution": "Record P3OPS-20 and P3OPS-23 as fixed, with the tests that guard them (test_gate_red_run_after_a_clear_names_it and test_clear_ends_the_run_and_both_refusals_name_it; part 1's step-result refresh once WR-status-15's unused step_ctx is asserted; test_the_line_in_every_mode_on_a_clone_that_has_the_ref and the tl tests); or name each remainder's package and resolution.",
+    "packages": ["S2b", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-C1-6",
+    "origin": "widening status, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/status.schema.json and rewrite/spec/schemas/status.schema.json (wave)",
+    "problem": "Caused by the fix to WR-status-8. The schema's wave says 'Absent without --wave', and the outcome says it is left out of required for that reason, but cmd_status.run and _error_reply always put \"wave\": {} in the reply without --wave. The property has no \"type\".",
+    "proposed_resolution": "Describe wave as an empty object without --wave (or leave the key out of the reply then), give it \"type\": \"object\" in both twins, and add a valid fixture with \"wave\": {}.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

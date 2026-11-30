@@ -56,6 +56,10 @@ print_migration_line() {
   printf 'vsdd-factory: this project has pre-1.0 factory state. To migrate it, run /vsdd-factory:setup in this session (a person can instead run the import in their own terminal; /vsdd-factory:status shows the state either way).\n'
 }
 
+print_unmounted_line() {
+  printf 'vsdd-factory: this clone has factory state that is not mounted, so the factory gates are off here. Run /vsdd-factory:setup in this session to mount it.\n'
+}
+
 fail() {                                    # $1 = code, $2 = fixed message (no double quotes inside)
   append_event "runner.launch_failed" "error" "$1"
   case "$mode" in
@@ -126,9 +130,15 @@ case "$entry" in
 
     if [ -z "$FACTORY_ROOT" ]; then
       # Not a 1.0 factory project: completely inert. Legacy state is announced
-      # on the session start only.
+      # on the session start only, and so is a clone whose state branch is
+      # simply not mounted (P3OPS-23).
       if [ "$mode" = brief ] && [ -n "$FACTORY_LEGACY" ]; then
         print_migration_line
+      elif [ "$mode" = brief ]; then
+        find_unmounted "${CLAUDE_PROJECT_DIR:-$PWD}"
+        if [ -n "$FACTORY_UNMOUNTED" ]; then
+          print_unmounted_line
+        fi
       fi
       exit 0
     fi

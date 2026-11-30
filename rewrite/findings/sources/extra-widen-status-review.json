@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-status-1",
+    "origin": "widening status, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_object, render, verbs_of); next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_section_checks, _section_repairs, _text)",
+    "problem": "The section table is only half dispatched. Plan 3.3 says a row's module may define six verbs: collect, problems, brief, report, checks and REPAIRS. One loop per verb runs the rows in order, each in a try, and a section that raises is section_failed. As built: (1) status_report._object has no loop over SECTIONS, so a row's collect(root, obj) and problems(root, obj) are never called. Searching both modules for getattr finds only 'brief', 'checks' and 'REPAIRS'. (2) cmd_status._text has no loop for report(obj). (3) verbs_of returns None when a row's module will not import, and every loop then does `continue`. A broken row disappears silently, although verbs_of's docstring says 'the section loop's try turns that into section_failed'. (4) render's `except Exception: continue` also drops a raising brief() silently. Units are already built against the missing verbs. survey-story's two rows define status_spec_stale.problems(root, obj) and status_rule_errors.problems(root, obj) (wave-2/survey-story.md lines 111 and 115), and wave 3's team, flags and survey_build rows are additive rows of the same table (wave-3/ORDER.md line 296). Their problems would never reach the object or the briefing, and no error would show.",
+    "proposed_resolution": "In status_report._object, after the core parts, run one loop per verb over SECTIONS in row order, each in a try. collect: merge the returned keys; a key already present gives problem section_failed naming the section. problems: extend obj['problems']. In cmd_status._text, add the rows' report(obj) lines after Problems. When a module does not import, or a verb raises, add problem section_failed with the section id and the error, in all four loops (render, checks, repairs and the new two). Test tr::sections: patch status_report.SECTIONS on the real module (never sys.modules) to add a fixture row defining every verb. Each verb's output must appear (key, problem, briefing line, report line). A row whose module is missing, and one whose problems() raises, must each give section_failed. Break: drop the problems loop; the test fails.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-2",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_decisions_part, _packet_rel, _question, _others_part); next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_brief_project, _brief_waiting)",
+    "problem": "Every open decision is shown with a wrong packet path and no question. (1) _decisions_part takes the cycle from `qualified.partition('@')[0]`, which is the decision id, not the cycle. decisions_list yields '<id>@<cycle>'. _packet_rel then answers '.factory/cycles/decisions/<id>.md', a file that never exists. Reproduction: make_project, then decision_open(kind='finding', subject='S-1.01') in product-1. The status object gives packet '.factory/cycles/decisions/finding.S-1.01.md', and the file on disk is '.factory/cycles/product-1/decisions/finding.S-1.01.md'. The briefing prints 'Read .factory/cycles/decisions/finding.S-1.01.md, then /vsdd-factory:decide ...'. _standing decisions would also miss their directory, because '_standing' fails CYCLE_ID_RE. (2) As a result, question is always 'see the packet'; D12 (the packet's third line) is never read. (3) _brief_project prints `other.capitalize()`, which lowercases everything after the first letter. With a hotfix cycle open, the line reads 'Cycle hotfix-2 (hotfix) is in flight: finding.s-9.01@hotfix-2', so the person is given a decision id that does not exist. (4) topics/briefing.md says 'A blocked decision's line states its reason', and _brief_waiting never uses blocked. The tests build the object by hand (test_status_report._obj), so no test reaches any of these.",
+    "proposed_resolution": "In _decisions_part, take the cycle as `qualified.partition('@')[2]`. Build the packet path from the decisions store's own directory (decisions._decisions_dir / cycles.cycle_dir, one home), relative to the root. In _brief_project, upper-case only the first character. In _brief_waiting, state the reason of a blocked decision. Test tr::decisions: real decision_open calls in two cycles, one of them _standing. Each packet path must exist on disk, question must be the packet's third line, and the others line must keep the id's case. Break: partition index 0.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-3",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_brief_next); rewrite/spec/topics/status-report.md (example); next/tests/unit/test_status_report.py (_obj)",
+    "problem": "The Next line names commands that do not exist. route.next_step answers workflow commands as bare names ('spec', 'plan', 'wave', 'feature', 'ingest'; route.py _workflow, surveys/routes.py). _brief_next renders them as '/' + command, so every session start where the route answers a workflow prints 'Next: /spec', 'Next: /plan' or 'Next: /wave'. topics/briefing.md's example says 'Next: /vsdd-factory:wave'. The driver line tells the session to 'start the command in `next`'. The test fixture sets next.command to '/vsdd-factory:wave', a value the route never produces, so it cannot see the problem. Launch note [4] (SC-2) says the example of topics/status-report.md reads \"command\": \"wave\". The example still reads \"/vsdd-factory:wave\".",
+    "proposed_resolution": "Render kind workflow as '/vsdd-factory:' + the command, with any leading '/' or 'vsdd-factory:' stripped first so the rendering is idempotent. Change the example in topics/status-report.md to \"command\": \"wave\". Test tr::next with the route's real answer: a project at route row 14 (spec approved, commands set, plan open) must brief 'Next: /vsdd-factory:plan'. Break: render '/' + command.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-4",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (_object, _push_part, _locks_part)",
+    "problem": "The status object, and so the briefing, misses problems that plan 3.1, 5.1 and topics/briefing.md require. (1) In the partial condition, status() adds no mount_broken problem. Only the command's _check_mount adds it, so the session briefing of a broken mount says nothing. Reproduction: unlink .factory/.git; detect gives partial; status(root)['problems'] is []. The briefing has four lines and no Problem line. This is against plan 3.1 row 1 ('ready; partial: the object; with problem mount_broken, fix /vsdd-factory:status --fix') and briefing.md 'State problems | The condition is partial'. (2) A corrupt run record gives no unreadable problem. Reproduction: write '{ nope' to a run.json; status() problems are []. _push_part's `except Exception: return` and _locks_part's run_read handler both swallow it, against 5.1 row 1 ('a ... run ... file corrupt: unreadable with the path; never a clean report'). (3) _push_part reports only the states failed and unreachable. The push answers refused, missing, partial and rewritten carry ok false, and the briefing is silent on them although the spec says 'the last push failed'.",
+    "proposed_resolution": "(1) In _object, add mount_broken with fix '/vsdd-factory:status --fix' when the condition is partial. Keep one home: _object calls the core check's helper, and _check_mount stops adding a duplicate. (2) In _push_part and _locks_part, catch StoreCorrupt and answer _unreadable with the run path. (3) Report every stored push whose state is not off, no_remote, synced or team. Tests: tr::partial (the briefing of a partial project names /vsdd-factory:status --fix); tr::corrupt with a corrupt run.json; tr::push with a stored refused. Break each.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-5",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py (check, _briefing_text, _ceiling, _flush_failed, _compaction_trigger)",
+    "problem": "The rule departs from plan 3.6, 5.1 and rules/session-briefing.md in four ways. (1) When briefing() raises, the rule catches the error, logs its own rule.error and returns a Context without the briefing. The runner sees no crash, so its fallback text never fires. Reproduction: patch status_report.briefing to raise, then run_hook(SessionStart/startup.json, 'brief') gives exit 0 and stdout ''. A silent session start is against 'Fails open, announced', 5.1's 'the core's fallback' and the plan's tb::crash, which does not exist. (2) RULE_CEILING is applied only to the briefing text, which is already at most 1,200 characters, never to the briefing plus D6's lines. A compaction.flush_failed whose error is 3,000 characters gives an additionalContext of 3,407 characters. (3) _flush_failed and _compaction_trigger read every session's compaction.start and compaction.flush_failed, but the spec says 'after this session's last compaction.start' and 'the trigger of the session's newest compaction.start'. The same reproduction, with the events of session 'OTHER', shows another session's failed flush to sess_9f83ab. (4) The event names are retyped as string literals ('session.end', 'compaction.start', 'compaction.flush_failed'), where plan 4 names model.EVENT_SESSION_END, EVENT_COMPACTION_START and EVENT_COMPACTION_FLUSH_FAILED.",
+    "proposed_resolution": "(1) Let a briefing() exception propagate out of check, so the row's fail='open' gives the runner's FALLBACK_TEXT and FALLBACK_SYSTEM. Drop the rule's own rule.error log; the runner logs that event. (2) Apply _ceiling to the joined text. (3) Filter both readers to events whose session_id is ctx.session_id. (4) Import the three model constants. Tests: tb::crash (patch the attribute on the real module; the output carries the fallback systemMessage); tb::lines with a long flush error (the context is at most 2,000 characters and ends on a whole line); another session's flush_failed is not shown. Break each.",
+    "packages": ["H9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-6",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_caps, _check_counts, _check_uncommitted, _check_unpushed, _check_jobs, CHECK_SECONDS); rewrite/spec/commands/status.md; rewrite/findings/sources/extra-widen-status.json (WB-status-3)",
+    "problem": "Core checks that can never fire, or that pass when they cannot measure. (1) caps reads each [caps] key as a file under .factory. The keys are artifact kind names with raised byte caps, plus a waived list (config/caps.md; config.py _apply_caps). So raised caps and waived files are never reported. Reproduction: '[caps] deferred-item = 3000, waived = [\".factory/deferred/big.md\"]'; the config loads them, and checks() reports nothing about caps. This is against commands/status.md ('raised caps and waived files'; 'a waived cap file count') and config/caps.md ('Every raised cap is listed in vsdd status'). The builder rewrote the spec sentence to match the code: 'a record file past the byte limit its [caps] row sets'. (2) counts warns at 40 from a retyped constant (`len(entries) < 40`). The deferred-item row of policy/artifacts.toml has max_files = 40 and cap_note 'at most 40, reported by vsdd status when exceeded', artifacts.py register_limit uses `count > max_files`, and plan 4 says max_files is read from the registry row. The plan's break for tc::rows ('warn at 40') is what was built. test_counts_check_warns_at_forty asserts it: with the correct rule (break B30) that test fails. The spec now says 'warned at 40', and WB-status-3 says no spec states a bound. (3) uncommitted and unpushed run git with check=False, so a git failure (a corrupt index, a sandbox refusal, exit 128) returns '' and reads as clean, against 5.1's 'check_failed naming the check'. CHECK_SECONDS (10 s; D4; commands/status.md '10 s each') is never used: git's default 60 s holds. (4) jobs names records by 'id', which job records lack (they carry 'key'), so the problem reads '2 job(s) are recorded as running: , '.",
+    "proposed_resolution": "(1) caps: list each [caps] kind whose value exceeds the shipped default (config._artifact_caps), and the count of waived files. Restore the spec sentence of commands/status.md. (2) counts: read max_files of the deferred-item row from artifacts.registry() and warn when the count exceeds it. Restore 'reported when exceeded' in the spec, and withdraw WB-status-3. (3) uncommitted and unpushed: check=True, timeout=CHECK_SECONDS. Answer silence only for the no-upstream case of rev-list (its exact exit and message); any other GitError is check_failed. (4) jobs: name records by key. Tests tc::rows: a seeded fault for each check, with its problem and fix (caps raised, 40 and 41 deferred items, a corrupt .factory index, a running job record). Breaks: `>=` for counts; check=False for uncommitted.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-7",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (run)",
+    "problem": "(1) The command takes the condition from `inv.root if inv.root is not None else inv.start`. Plan 3.2 says it is 'detect of inv.root, else of the nearest ancestor of inv.start holding .git'. Run from a subdirectory of a legacy or unmounted project (dispatcher with -C <root>/src, HOME outside it), it answers exit 2, 'this is not an initialised vsdd-factory project'. It should answer exit 1 naming the migration or the mount, so 1.4 row 2 holds only from the project root. (2) In text mode, the legacy, unmounted and unknown --wave replies carry no text, so the dispatcher prints the whole object as JSON instead of the error line. (3) _events_dir reads os.environ through events_dir_for, not the dispatcher's inv.environ (OBS-2: the mapping the call was given).",
+    "proposed_resolution": "(1) Walk up from inv.start to the first directory holding .git, stopping below HOME as find_project_root does, and run detect there. (2) Give those replies text=error + newline. (3) Use events.events_dir_of(inv.environ, root). Test tm::conditions from <root>/src for legacy and unmounted (exit 1, the line). Break: detect of inv.start.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-8",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_wave_view, run)",
+    "problem": "`vsdd status --wave W` reports only the open wave. _wave_view filters obj['stories'], which holds only the open wave's stories, by W's ids. For a plan with W-01 and W-02 open at W-01, '--wave W-02' prints 'Wave W-02 (open):' with no stories. With --json, --wave changes nothing at all: the view exists only in the text. No test runs a known wave; tm::wave covers only the unknown-wave refusal.",
+    "proposed_resolution": "Compute the view for W itself: story_unit.position for each id of the plan closure's waves[W]. Put it in the reply data as a key the status schema declares, and render the text from it. Test tm::wave: two waves. '--wave' of the one that is not open lists its stories with their positions, in the text and in the JSON. Break: filter obj['stories'].",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-9",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (repair_lock, repair_story_worktrees, _delivery_head, repair_runs, repair_mount, repair_catalogue, module docstring)",
+    "problem": "Repairs that depart from 5.2 and 5.3. (1) repair_lock on StoreBusy reads `released` before it is assigned, which raises UnboundLocalError (reproduced with lock_release patched to raise StoreBusy). The command's loop then reports the lock repair as failed, exit 1, instead of kept. (2) repair_story_worktrees skips the branch proof when the configuration does not load: wanted is '', so `if wanted and read_branch(path) != wanted` is skipped, and the worktree is removed anyway. That is a destructive action without its proof; 5.3 says a failing proof gives kept. (3) _delivery_head falls back to delivery.merged_sha, where 5.3 says only the closure's delivery.head may drop the branch. (4) A worktree removal killed halfway is never finished. Nothing runs `git worktree prune`, though the module docstring says the mount repair does, and 5.2 says prune opens that repair. A story worktree whose .git file is gone answers kept ('hangs off another checkout') on every later --fix. (5) repair_runs joins the record's id field into a path (runs_dir / run_id), not the directory name it read, against 5.1 ('an id unsafe as a path segment: never joined into a path'). is_dir also follows a symlink, against 5.3's 'a real directory directly under local/runs/'. (6) The mount repair's failed detail says 'nothing was changed' after it ran git worktree repair and mount_state. A repair git refused lacks 3.2's sentence 'if the Bash sandbox refused the write, run vsdd status --fix in your own terminal'. (7) catalogue deletes and rebuilds the cache on every --fix and reports done every time a cache exists. 'Done, then nothing' holds only in a project with no artifacts, which is the only one the test uses.",
+    "proposed_resolution": "(1) Return _answer('lock', 'kept', ..., 0) on StoreBusy. (2) Give kept, with the reason, when the configuration or the branch name cannot be read. (3) Use delivery.head only. (4) Run `git worktree prune` before story_worktrees and spike_worktrees, or inside them, observe the result, and treat a directory whose admin entry is gone as kept with that reason. Fix the docstring to match. (5) Iterate the directories of runs_dir; take the id from the directory name, require it to equal the record's id and to pass safe_segment, and require not is_symlink(). (6) Report what was run, and append the sandbox sentence to every 'git refused' detail. (7) Rebuild only when the cache does not load as a sound cache (catalogue's own check). Tests: tf::failed (StoreBusy gives kept); tf::proofs (one test per proof, each failing in turn, nothing touched); tf::killed (a worktree with its .git gone is finished by the next --fix). Break each.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-10",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_status_fix.py, test_status_cmd.py, test_status_report.py; next/tests/hooks/test_status_briefing.py, test_status_launcher.py, test_status_clear.py",
+    "problem": "Many guards, paths and refusals have no test that can fail. Each break was applied in a clone of the mark 852ac8e6 and run against the named test file; none of the following failed a test. (1) The 5.3 proofs: B12 (main_checkout skipped), B13 (branch proof skipped), B14 (the runs retention window dropped), B15 (run_removable dropped). No test removes a delivered story's worktree at all, and runs-by-hand lacks the 29-day case. (2) B28, trusting `git worktree repair`'s exit code, which is the plan's break for tf::mount. tf::mount has no pointer-deleted, moved-repository, interrupted-mount or other-branch case; its one test patches mount_state. (3) B39 (the command's _section_checks removed) and B40 (the flush after --fix removed): no test runs a check or the flush through the command. (4) B31 (_fit made a no-op): test_object_fitter asserts `>= 0`, and test_object_fits_under_8k_bytes allows 10,192 bytes. (5) B29 (Next made droppable): there is no worst-case D5 test. (6) B19 (the 30-minute window dropped), B20 (session.end ignored), B21 (the 'not writable' line removed), B22 (flush_failed taken at any time). test_another_session_line_and_unwritable_log sets VSDD_LOG_READONLY, which nothing reads, and never asserts the unwritable line. (7) B5 (.git as a file), B6 (a backslash remote), B7 (call it in every mode, the plan's own break for tl::line), B8 (no 20,000-line cap). tl::agrees covers 3 of the 8 fixtures, and the launcher tests inherit CLAUDE_PROJECT_DIR from the test process. (8) B2 (run_require's clear message removed): only store_step's refusal is tested; nothing calls `vsdd gate red --run` after a clear. (9) B37 (the push_record row made a no-op): tr::push calls run_set directly, where the plan says a real `checkpoint spec --run`. (10) B38 (the others line's decision ids dropped). Plan section 7 tests that are absent: tb::crash, tb::table, tb::sources through launch, tm::wave on a known wave, tf::failed, the worktree half of tf::killed, and a project at 'pro j é' for 1.4 row 6 (only a docstring mentions it).",
+    "proposed_resolution": "Add each test with its break, as section 7 words them. Tests for 5.3: one per proof, failing in turn, nothing touched. tf::mount: the pointer deleted, the repository moved, an interrupted mount, another branch; each remedy of 3.2 run as printed. tm::plain: run --fix through the command and see a seeded check and the flush commit. tr::limits: the worst case of D5 at 1,200 and 1,201 characters, and an object over 8,192 bytes cut to under it. tb::lines: 29 and 31 minutes, an ended session, an unwritable log (VSDD_EVENTS_DIR naming a file), and a flush_failed through the real compaction rule. tl::line: every 5.1 row, both modes on a clone that has the ref, CLAUDE_PROJECT_DIR cleared. tx::refusal: through the runner and `vsdd gate red --run`. tr::push: through a real checkpoint. Each new test fails on its break.",
+    "packages": ["S2c", "S2a", "S2b", "H9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-11",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-status.json (P3OPS-20, P3OPS-23, WR-records-locks-C2-1); next/tests/unit/test_records_locks_push.py::test_relist_sandboxed",
+    "problem": "Three outcomes marked fixed are not confirmed in every part. (1) P3OPS-20 part 3 and D10: the refusal of a --run call after a clear (runs.run_require) has no test. Break B2 restores the plain message and every test still passes. (2) P3OPS-23: the plan's break for tl::line, 'call it in every mode' (B7), fails no test, and the launcher rows of 5.1 have none (WR-status-10 part 7). (3) WR-records-locks-C2-1 part 2: test_relist_sandboxed never reaches _push_not_done's re-list. The push's own 'Operation not permitted' is a sandbox fault, and _run_push answers failed before any re-list. So ORDER.md 9's break, '_network_fault in _push_not_done replaced by a plain unreachable' (B42), passes all 27 tests of the file. This is the gap the finding was about.",
+    "proposed_resolution": "(1) tx::refusal: after the clear, `vsdd gate red --run <id>` through the dispatcher must refuse with the clear named. (2) tl::line as in WR-status-10 part 7. (3) In test_relist_sandboxed, make the push fail without a sandbox mark (exit 1, '! [rejected]'), so that _push_not_done runs, and have the re-list's ls-remote raise GitError('... Operation not permitted', 1, ...). Assert failed with the sandbox remedy. Break B42 must then fail.",
+    "packages": ["S2b", "S2c", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-12",
+    "origin": "widening status, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-status.json (WR-session-rules-10, WR-session-rules-C1-1, WSR-2, WB-gate-wave-7); rewrite/findings/sources/extra-widen-status.json (WB-status-3)",
+    "problem": "Findings handed to this unit leave the ledger without an owner, or are dropped. (1) Launch note [2] hands WR-session-rules-10 and WR-session-rules-C1-1 to status (package H9). The outcome leaves them to 'session-rules' or 'a hooks-surface round'. session-rules is a landed unit of wave 1 with nothing left to build, so no unit will build them, and C1-1 is a major (`vsdd explain` gives an internal error on an unreadable log). (2) WSR-2 is marked rejected, but plan section 6 assigns it as left-for-builder to H9 in close-out ('purity-advice reads ctx.new_content for Edit and MultiEdit'). Rejecting it drops it. (3) WB-gate-wave-7 (packages S2c; launch note [5]) is left to 'gate-wave's fix round or wave 3's survey-upkeep': two candidate owners and no resolution of its own. (4) WB-status-3 says no spec states a deferred-register bound. policy/artifacts.toml's deferred-item row says max_files = 40, 'reported by vsdd status when exceeded'.",
+    "proposed_resolution": "(1) Build both in this unit's fix round as named hunks in cli/cmd_hooks.py and cli/cmd_explain.py, with the tests and breaks the findings give. Otherwise record them left-for-builder to close-out with those resolutions word for word. (2) Make the outcome left-for-builder, package H9, unit close-out, with the plan's sentence. (3) Make the outcome left-for-builder to survey-upkeep (wave 3), resolution: its sweep removes .worktrees/_tmp-*-<key> and .factory/local/tmp/<key>.* for each lock-free job key past jobs.RETAIN_DAYS, with a test and its break. (4) Withdraw WB-status-3; WR-status-6 part 2 replaces it.",
+    "packages": ["S2c", "H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-13",
+    "origin": "widening status, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_brief_running, brief); next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py (_text); next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py (_set)",
+    "problem": "Briefing and report text that misleads. (1) A run with an empty subject reads 'Running: spec , started 10:00. Do not start it again.' (2) The briefing shows the two oldest notes. notes_list is oldest first and brief takes [:2], so after six notes through bin/vsdd the briefing shows notes 2 and 3 and never the note just added. (3) After a successful --fix, the text still lists the problems found before the repairs, each with 'Fix: run /vsdd-factory:status --fix'. Seen: uncommitted_state printed above 'flush: done'. (4) The pause refusal appends '(no decision ...)' to the plan's text 'no open decision <id>; vsdd status lists them'.",
+    "proposed_resolution": "(1) Omit the subject and its space when it is empty. (2) Brief the newest two notes (obj['notes'][-2:]). (3) After repairs, recompute the object, or mark the problems of the first pass as before the repairs. (4) Use the plan's text. One test each.",
+    "packages": ["S2c", "S2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-status-14",
+    "origin": "widening status, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py (_store_push)",
+    "problem": "The push_record row can fail a checkpoint that has already closed and pushed. run_set takes flush.lock with the default wait. A StoreBusy (or a StoreRefused from a run another process ended) raises out of _run_rows into run_checkpoint's generic `except Exception`. _fault then answers ok false, 'the <workflow> checkpoint could not finish', after the closure, the flush and the push were all done. The row only feeds a briefing line.",
+    "proposed_resolution": "In _store_push, catch StoreBusy and StoreRefused and append one line to ctx.errors naming the push answer that was not stored. The checkpoint's own answer, closure and lock release are then unchanged in kind. Test: run_set patched to raise StoreBusy; the checkpoint still releases its lock and names the push line. Break: let it raise.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-15",
+    "origin": "widening status, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_fingerprint.py; next/tests/hooks/test_runner.py; rewrite/spec/topics/state-api.md; rewrite/spec/schemas/run-record.schema.json; next/plugins/vsdd-factory/schemas/run-record.schema.json; next/tests/hooks/test_status_clear.py; next/tests/hooks/test_status_launcher.py; next/tests/unit/test_records_locks_push.py; next/plugins/vsdd-factory/py/vsdd/state/status_fix.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+    "problem": "Files outside the unit's lines of wave-2/paths.txt, and hunk hygiene. (1) and (2): test_hook_core_fingerprint.py and test_runner.py, reported as departures. These are the direct consequence of the session-briefing row, and the right change. (3) rewrite/spec/topics/state-api.md: reported, and right. (4) rewrite/spec/schemas/run-record.schema.json changed (the twin of ended_by and push). It is not in paths.txt and was not reported. (5) The hunk in the shipped run-record.schema.json reformats the whole file (90 lines changed to add two properties), so any other unit's hunk on that file now conflicts. (6) ruff F841 at tests/hooks/test_status_clear.py:99 (step_ctx, assigned and unused). _has_ref is defined twice in test_status_launcher.py and never used. A debug print('CALLS:', calls) is left in test_relist_sandboxed. (7) Dead code: repair_mount loads the configuration and deletes `branch`; commits._push has `except GitError: raise`. cmd_status calls status_report._fit, another module's underscore name.",
+    "proposed_resolution": "The orchestrating session sanctions hunks (1) to (4); (4) is added to paths.txt beside the shipped twin. Restore run-record.schema.json's original formatting, with only the two properties added. Remove the unused variable, the duplicate helper, the print and the dead code. Give _fit a public name, or call it inside status().",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-status-16",
+    "origin": "widening status, review",
+    "severity": "minor",
+    "where": "rewrite/spec/records/run.md; rewrite/spec/records/notes.md; next/plugins/vsdd-factory/schemas/status.schema.json; rewrite/spec/topics/status-report.md; next/plugins/vsdd-factory/schemas/run-record.schema.json; rewrite/findings/outcomes/widen-status.json",
+    "problem": "Spec and record sentences that differ from the code or from each other. (1) records/run.md says ended_by is stored 'with its `end`'; the field is `ended`. It cites 'finding WR-records-locks-1: one fault handler'; the handler is WR-records-locks-6, -7 and -C2-1. The same wrong id is in run-record.schema.json's push description and in row_push_record.py's docstring. (2) records/notes.md says 'the limits are enforced at display' beside 'the store keeps the newest five' and the refusal of a long note. (3) status.schema.json describes problems_more with 'a problem is never dropped', while _fit drops problems. The schema has no required list, so tm::schema's validation against it proves no key. (4) topics/status-report.md lists `failed` among cycle.waves values, but _waves never answers it: a failed wave closure reads `gating`. (5) The outcome of P3OPS-19 says rules/session_briefing.py renders the driver line; status_checks._brief_driver does.",
+    "proposed_resolution": "Correct each sentence to the code (or the code to the sentence, for (4): a wave closure whose state is failed answers failed). Give status.schema.json a required list of every key _object builds, and test it with a fixture missing one key. Correct the outcome text.",
+    "packages": ["S2c", "S2a"],
+    "on_slice_path": false
+  }
+]
