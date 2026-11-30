@@ -4040,3 +4040,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   helper). Measured there: universal 29 of 30, the one failure asking `plan.js` for its own wall test.
   **`widen-wf-plan-r3` launched at 00:47** (`wpmqu6ppj`; `launch/widen-wf-plan-r3.json` by `U/.orch/wp_r3.py`): that
   test and nothing else.
+
+- **The real story run from the new top passed** (00:47 to 00:51, 13 of 13 checks, one attempt, $0.41; `gate-release`
+  at `1cd90256`, with `prelude`'s fourth round and its one changed prompt line stamped into `story.js`;
+  `results/widen-prelude-r4-story.json`). The node suites pass there, 168 of 168.
