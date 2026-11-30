@@ -4540,3 +4540,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   file of the unit status** (`STACK-survey-build-1`); ruled: the base stands whole there, and every other unit's
   test gets its answer file by file. **`widen-survey-build-r3` launched at 17:44** (`wrtnq8x5v`):
   twenty-four entries in four groups, breaks as data.
+
+- **`ORCH-54` found and measured (17:49)**: the rule spike-bounds reads the step journal with a pattern that does
+  not match the label the prelude writes since its fourth round (the run id stands in it), so no step admission
+  is recorded and the check of a spike runner's step is off for every spike a workflow starts. Ruled: the rule
+  reads the label as written, compares the run too, and one test ties the two sides. **`fix-spike-label` cut on
+  the top and launched at 17:50** (`w86nq2ytq`).
+- **The wide set on `spike-walled` ended at 17:46**: 3,181 passed, the size cap failed, and one lint test of
+  `wf-spec` failed under load and passes alone (`ORCH-55`).

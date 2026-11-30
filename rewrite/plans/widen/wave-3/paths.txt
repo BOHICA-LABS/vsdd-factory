@@ -859,3 +859,19 @@ fix-walls-rule  hunk next/tests/hooks/test_walls_read_rule.py
 fix-walls-rule  hunk rewrite/spec/rules/read-walls.md
 fix-walls-rule  hunk rewrite/spec/topics/information-walls.md
 fix-walls-rule  hunk rewrite/spec/topics/ancestor-searches.md
+
+# The round fix-spike-label (2026-11-30, on the stack, cut from the top): the rule spike-bounds reads the label the
+# prelude writes for a step's spike, with the run in it (ORCH-54: the two had drifted and the asker check was off;
+# WR-prelude-11 with WB-prelude-8; the three acceptance tests of WR-registers-spikes-F1-1), and one test ties the
+# two sides. The prelude's label stands: no script changes.
+fix-spike-label  own  rewrite/findings/outcomes/fix-spike-label*.json
+fix-spike-label  own  next/tests/hooks/test_spike_label_*.py
+fix-spike-label  own  next/tests/cross/test_prelude__spike_bounds_label.py
+fix-spike-label  own  next/tests/hooks/spike_label_breaks.json
+fix-spike-label  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
+fix-spike-label  hunk next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py
+fix-spike-label  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+fix-spike-label  hunk next/tests/hooks/test_spike_bounds_rule.py
+fix-spike-label  hunk next/tests/unit/test_registers_spikes_open.py
+fix-spike-label  hunk rewrite/spec/rules/spike-bounds.md
+fix-spike-label  hunk rewrite/spec/topics/prelude-run-spike.md
