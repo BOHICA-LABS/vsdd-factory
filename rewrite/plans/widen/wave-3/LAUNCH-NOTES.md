@@ -470,4 +470,16 @@ the units (its section 6), unit by unit.
   runs the suite and traceability (verify.md 2 and commands/gate-release.md agree).' Its cross test
   `tests/cross/test_survey_build__gate_release.py` is collected and skips until you are on the tree (promises
   2 and 3 of wave-3/ORDER.md 6.1: `worktrees.target_of` and `surveys.verify.required_checks`); make it run.
-
+- `wf-spike-discover` (W1, W10): from the fourth round of the unit prelude (B4a, B5), `widen-prelude-r4-C2-1`,
+  ruled by the orchestrating session on 2026-11-30: the close-mode line of `runSpike`'s named form and the message
+  M6 are as built, not as your plan's 3.1 item 6 and 3.3 quote them. The line was shortened to fit the spec
+  lint's 400-character line, which the spec page that must copy it is held to: 'close it with the command below
+  and a "refused" finding whose answer is "no named spike <name> was open; this call's empty one is closed"'.
+  Take both texts from `rewrite/spec/topics/prelude-run-spike.md` (a lint test holds the page to the prelude,
+  line for line), quote neither from your plan, and let your test of closing a name that was not open assert
+  the built message; break: reword the message in a scratch copy of the stamped script and that test fails.
+  Also from that round: universal test 10 holds its marker and claim assertions for a shipped script whose run
+  under the universal stubs reaches a review, and exempts one that reaches none only when its own test file
+  `tests/workflows/<script>.test.mjs` names a top-level `test(` call whose literal name begins `walls`: if
+  `spike.js` or `discover.js` can end before any review under the universal profile, its wall test carries
+  that name.

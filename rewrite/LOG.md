@@ -4026,3 +4026,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`gate-sweep` cut from the top of the stack (`bed6f074`) and launched at 00:23** (`wraijoyfz`): the second unit
   build has closed, so one is cut. One hunk sanctioned at the cut: the shared home in `gates/gatelib.py` that
   `gate-release`'s `GR-5` asks for, additions only.
+
+- **The fourth round of `prelude` reported at 00:45** (two passes; three minors left, each with an owner): universal
+  test 10 measures its exemption from the recorded calls and asks a script that reaches no review for a wall test of
+  its own, by a name that begins `walls`; the listing test is generated and keyed on the function's name. The round's
+  second pass changed one line of the prelude, against its notes (the close-mode line of a named spike, shortened so
+  that the spec page that copies it passes the spec lint). **Ruled at 00:46: the built words stand**; a launch note
+  gives them to `wf-spike-discover`. Slip and scope clean; sealed; **replayed at 00:46 without a conflict: `prelude`
+  `fcb78b97`, `spike-bounds` `1165bdef`, `gate-release` `1cd90256`**. The owner record is written (16 outcomes, 13
+  triage, pending). The round's set on the stack and a real story run from the top started at 00:47.
+
+- **`wf-plan` replayed onto the top at 00:47** (`e678a011`; a generated file and the additive corpus resolved by the
+  helper). Measured there: universal 29 of 30, the one failure asking `plan.js` for its own wall test.
+  **`widen-wf-plan-r3` launched at 00:47** (`wpmqu6ppj`; `launch/widen-wf-plan-r3.json` by `U/.orch/wp_r3.py`): that
+  test and nothing else.

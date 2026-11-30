@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-prelude-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the unit's second fix pass and read again by the orchestrating session on the top of the stack (gate-release at bed6f074, which holds the unit with its third round): convergence.replay holds a walled finding out of the fix input of a pass whose loop did not pass holder and carries the claim {key, resolution: 'held', commit: ''} before any dispute; the conformance case l09-claims-shape passes on the tool's copy (tests/conformance/test_conformance.py -k l09: 1 passed) and tests/unit/test_prelude_tool.py holds no expected failure (9 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (replay); next/tests/conformance/cases/l09-claims-shape.json"
+ },
+ {
+  "id": "WR-prelude-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "This unit's side is built and confirmed (its second fix pass): the label of an unnamed spike step is exactly `spike <n> <run>: <stepKey>`, <run> being the vsdd run id, held by p7 and by the universal test of the spike wrapper. The rule's side is for H8, in the round fix-spike-walls: rules/spike_bounds.py reads the run from the label and refuses an opening whose run differs (asker_mismatch), with the three acceptance tests of WR-registers-spikes-F1-1 run against the shipped label in a run directory the platform names, and the rule's spec page says so.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "WB-prelude-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Settled as WR-prelude-11 records it: the carrier is the label, in the form `spike <n> <run>: <stepKey>`, whose step group stays the key, and the prelude ships that form. The rule's side (the parse, the comparison and the page rewrite/spec/rules/spike-bounds.md) is for H8 in the round fix-spike-walls.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "WB-prelude-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2, in the unit story-rest (wave 3), which owns workflows/story.js and whose launch note is written: the shape test of the tier_override block is dead since the typed survey.config (the harness refuses a config of another shape before the script reads it); the block reads the typed members directly, and H2's test, which reads run.error, stays as it is.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (story-rest)"
+ },
+ {
+  "id": "WB-prelude-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (wave 3), whose launch note is written: the frames return the open findings of a directed unit, so that converge's direct can start with the fix; the prelude reads them as built.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-build)"
+ },
+ {
+  "id": "WB-verdicts-rest-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (wave 3), whose launch note is written (survey-story, which the finding names, is closed): the story survey replaces each waiver word walled:<12 hex> with the walled finding's own key before the script reads waived, and a survey test holds that a waived walled finding reaches converge() as advisory; the break hands the raw waiver words. This unit pins the contract in both copies: the conformance cases j10-walled-waiver-expanded (advisory) and j11-walled-waiver-raw-hash (blocking).",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-build)"
+ },
+ {
+  "id": "WB-prelude-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in the close-out: the fixture story_ready (next/tests/unit/story_ready.py) gains a cycle at the plan stage, so that the seam test s6 of gated(each) runs the real answer of `vsdd gate plan --story` in place of the promised shape it builds today; or the real-call half of s6 moves into a cross test with gate-plan.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-prelude-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A5, in the close-out: the technical-writer's agent file gains the heading `## Severity` above its severity guidance, laid out as adversary.md's, so that the build stamps the severity table and the finding-key rule into it (the build's is_reviewer reads the heading).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-prelude-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1, in the close-out (jobs-rest is closed on the stack): the list of job commands moves into rewrite/spec/topics/long-commands.md as a generated source that tools/build.py stamps into the prelude, as CLOSE_RESERVE is, in place of the second list JOB_COMMANDS that test b4 ties to the agent files' JOB_GATE_NAMES today.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-prelude-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in the unit lint-close (wave 5): the method table (rewrite/spec/tables/step-methods.toml) gains the column that says which methods return findings, the build's reviewer decision drops its tier clause, and the eight lint tests that read the clause are adjusted there. Until then a builder file with the heading is stamped by the heading and a rostered reviewer keeps its stamps by tier (the unit's D6).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 5, lint-close)"
+ },
+ {
+  "id": "widen-prelude-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the orchestrating session at 23:13 on 2026-11-29: the line `prelude  own  next/tests/conformance/test_prelude_*.py` with its comment is in the main checkout's rewrite/plans/widen/wave-3/paths.txt, and the worktree's copy of that file was put back (git checkout HEAD -- in the worktree) before the seal; unit.sh scope prelude prints nothing. The notes of the fourth round tell its fixer never to edit that file.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "widen-prelude-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-20, measured on this unit's tree by its confirmer: with the closed units below it the plugin is over the cap of the lint check L-SIZE (3,145,728 bytes). The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The unit lands after the answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-prelude-r3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-37: tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded fails only under this machine's load (its 60 polls end before the two lanes show) and passes alone. It is named in the standing notes of every round and unit as the fifth load-only test, and is corrected with the other four in the close-out's round on load-only tests: the wait holds to a monotonic deadline from the moment the worker's record says running, and the assertion stays.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-prelude-r4-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built in part by the round's second pass: items 8 and 10 of rewrite/spec/packaging/tests-workflows.md state the exemption, the demand and the message as holdWalls builds them. Held for the spec round after landings: the two sentences key the exemption on 'the planter agent', which the page names nowhere; item 10's first sentence names the planter (the reviewer whose stubbed answers carry the two planted findings: vsdd-factory:adversary for a shipped script, the scenario-reviewer for the toy) in place of 'a scenario-reviewer finding', and both exemption sentences read 'records no call of that agent (the adversary, for a shipped script)'.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "widen-prelude-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Ruled by the orchestrating session at 00:46 on 2026-11-30, the finding's way (a): the built words stand. The round's second pass shortened the close-mode line of runSpike's named form to 399 characters (the spec page must copy the line and the spec lint caps a line at 400): 'a \"refused\" finding whose answer is' and the message 'no named spike <name> was open; this call's empty one is closed'. The same prompt defines the word two lines above ('return its finding (verdict \"refused\")'), no row of the unit's 1.4 changes, and no behaviour does. For W1, in the unit wf-spike-discover (wave 3, not cut), whose launch note is written: the close line and the message M6 are taken from rewrite/spec/topics/prelude-run-spike.md as built, where its plan's 3.1 item 6 and 3.3 quote the older words, and its test of closing a name that was not open asserts the built message.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (wf-spike-discover)"
+ },
+ {
+  "id": "widen-prelude-r4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B4a, in the close-out: case (a) of the test 'the measured exemption' in next/tests/workflows/universal.test.mjs writes the wall file in each of the three forms the matcher reads and the message names (single-, double- and backtick-quoted) and holds each; today it holds the backtick form alone. The single-quoted form is held by the real tree once wf-ingest stands on the stack (its wall test walls::summaries is read by universal test 10).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
