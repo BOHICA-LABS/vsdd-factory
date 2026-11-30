@@ -10,7 +10,7 @@ Brief `SP/packages/W7.md`; spec `SP/workflows/verify.md`. Base: trunk
 **Planned against.** Code, at the stack top: section 4's first paragraph, `SS`, the harness.
 Promises: `survey-build` (`SB` 3.1 to 3.3, 3.5, 3.7; `RS` P2; `O3` 9.4); `story-rest` 3.1;
 `prelude`'s fourth round (test 10 exempts a script that reaches no review and names a test
-`walls…`); in this wave `team-claims.md` 3.3, `hub-state.md` 3.6 and 3.8. `RX` =
+`walls…`); in this wave `team-claims.md` 3.3, `hub-state.md` 3.6. `RX` =
 `RESOLUTIONS-workflows.md` here: its P1 to P9 are part of this plan; `R4` = `RESOLUTIONS-state.md`.
 
 ## 1. Scope
@@ -26,9 +26,9 @@ tests, eight corpus entries, `verify.md`. One hunk in `GR`.
 | Item | Taker | Meanwhile (test) |
 |---|---|---|
 | `release.js`; `CL-R4` part 2 | `wf-release` (5); `release` (4) | - |
-| A hub (`P3REQ-05`) | `hub-state` (4); `hub-run` (5): WV-7 | `--repo` only relays the survey's refusal, `blocked` (v3); a joined gate answer (`metrics.repos`): `blocked`, M11 (v9) |
+| A hub (`P3REQ-05`) | `hub-state` (4); `hub-gates`, `hub-run` (5): WV-7 | `--repo` only relays the survey's refusal, `blocked` (v3; the cross test of 4); a joined gate answer (`metrics.repos`): `blocked`, M11 (v9) |
 | The delta's patch in the gate's result | G6b: H1, this unit's hunk | M5, `blocked` (v7) |
-| Fix stories for a failed gate round; a claim on a measured finding | G6b: WV-1; G3: WW-1 | M6, `blocked` (v9); open to the cap (v13) |
+| A served gate answer resets no tree (WM-4) | `ORDER.md` 9.5: no owner yet | The product reviews read the tree as it stands: a limit, in `verify.md` (D5) |
 | One review a subsystem in full scope | S3, G3: WV-4 | one review of the whole tree (v6) |
 
 **1.4 Ordinary use.** Rows 1 to 8 through the harness on the shipped `VJ`; row 9 through the real
@@ -49,8 +49,8 @@ hook runner. The unit reads no shell text.
 ## 2. Files
 
 **New.** `VJ`; `SC` (3.5; `RW` P1); `VT` (v1 to v16); `T/lint/test_verify_workflow.py` (p1, p2);
-`U/test_wf_verify_seam.py` (s1 to s5); `X/test_team_claims__wf_verify.py`. No `.mjs` file holds a
-prelude marker string.
+`U/test_wf_verify_seam.py` (s1 to s5); `X/test_{team_claims,hub_state}__wf_verify.py`. No `.mjs`
+file holds a prelude marker string.
 
 **Extended.** `TH/cases/ordinary-commands.toml` (`where = "root"`; each `vsdd -C {root}
 ...`): `wf-verify-1` to `-6`, as the clerk, 3.3's commands with `c-1`, `r-1` and round 1, the close
@@ -60,7 +60,8 @@ holdout-evaluator and the ui-reviewer. One the base blocks is reported.
 `metrics["proven"]`, `output["metrics"]["base"] = base` and
 `output["diff_patch"] = _review_patch(root, cycle, base, head)`; the new `_review_patch` returns
 `diffpatch.write_patch(root, cycle, base, head, tree=worktrees.integration_path(root))`, or `""`
-when git or the store refuses. **Story-path statements changed.** None.
+when git, the store or `worktrees` (`WorktreeError`, at a hub) refuses. **Story-path statements
+changed.** None.
 
 **Generated** (`tools/build.py`): the stamped region of `VJ`; its row of `H/workflow-scripts.toml`.
 **Bytes shipped:** about 140,000: 124,337 of stamped prelude, about 15,000 of its own, 115 in the
@@ -71,7 +72,7 @@ manifest, 600 for H1.
 subsystem waits for the survey to name them."; (c) Arguments: D10, "any other word is refused",
 "`repo` is refused by the survey"; (d) under "Checks in each round": D8, D4 and `RX` P6 as
 sentences, and D5: measured runs "beside the adversary and the security reviewer; the UI review and the
-scenarios start when it has returned"; (e) "Fix rounds": 3.3's command, and "a round in which no
+scenarios start when it has returned", with D5's limit; (e) "Fix rounds": 3.3's command, and "a round in which no
 fix story is delivered ends the run `partial`"; (f) "Required checks": after "all that apply", ";
 a maintenance cycle (no route), all that apply, in delta scope" (`CL-R4`); the paragraph is the
 home of each route's verify (`AU-P2-05`); `trivial` is the spec round's; (g) the "Blocking when"
@@ -153,7 +154,9 @@ or `frame.first_release` no boolean: `failed`, M3. Then:
   `needs.ui`, one evaluator a batch (D5). A reviewer `blocked`: `{ok: false, blocked: true}`; not
   `done`, or another `reviewed_sha`: `{ok: false}`. Findings: the reviews', then
   `holdoutFindings('', scores, ...)` with `RX` P4's options, `scope: 'system'`. Every claim is
-  shown, a walled one stripped (`RX` P5); `claim_checks` are the reviews' alone (D9).
+  shown, a walled one stripped (`RX` P5). `claim_checks` are the reviews' and, for each claim
+  on a finding that a failed round or `holdoutFindings` raised in this loop, `{key, outcome}`:
+  `resolved` when this round's findings do not hold the key, `not_resolved` when they do (D9).
 - **`fix(open, advisory, k)`.** `new-fix-r<k>`: `ok` false, or no unit: `blocked`, M6 (the missing
   tool: M1). `runStories(units)`: a skipped unit: `partial`, M8; no result `done`: `partial`, M9.
   Resolutions: every open key `fixed`, `commit` the `merged_sha` of the done story whose `fixes`
@@ -161,20 +164,12 @@ or `frame.first_release` no boolean: `failed`, M3. Then:
 - **`arbitrate(open, k, notes)`.** The findings for which `walled()` is false; none: `null`. One
   architect step; not `done`: `null`; else its rulings for the keys shown.
 
-**3.5 For later units.** `SC` exports `UNIVERSAL` (`{args: {cycle: 'c-1'}, text: 'cycle=c-1',
-survey, children}`: the survey adds a `standard` route's `config.frame`; the child is `RX` P1's),
-`SCENARIOS`, `runVerify`, `contract(run)` and the forms `dump <name>` and `batch <file>` (`RX` P7).
+**3.5 For later units.** `SC` exports `UNIVERSAL` (the `verify` profile and child of `RX` P1),
+`SCENARIOS`, `runVerify`, `contract(run)` and the forms `dump <name> [<file>]` and `batch
+<file>` (`RX` P7; `ORDER.md` 9.7).
 
-**Messages.** M1: `NOT_ON_PATH_SUMMARY`. M2: "Verify converged in this run, but the checkpoint answered
-"<status>": it is not closed." M3, M4: "The survey's answer is unusable:
-<why>."; "The release gate's answer is unusable: <why>." M5: "The release gate named no diff patch
-for <sha12>: the delta cannot be reviewed without it." M6: "Round <k> left <n> finding(s) open and
-no fix story was written for them<: error>." M7: "verify reads only=<checks>, cycle=<id> and
-repo=<name>: <what is wrong>." M8: "<n> of <m> open stories were delivered; not delivered: <ids>.";
-in a fix round, "A fix round did not fit in this run." M9: "The head is still <sha12> after the
-fix round of round <k>." M10: "Measured only: <name> <passed, failed or its error>; ... No review
-ran." M11: "The release gate answered for a hub: verify there is not built." None names a
-command. **Changed promises.** H1 adds two keys to a release result; nothing else reads them.
+**Messages.** M1 to M11, none naming a command: their texts are `ORDER.md` 9.9, moved there
+unchanged. **Changed promises.** H1 adds two keys to a release result; nothing else reads them.
 
 ## 4. Interfaces this unit needs
 
@@ -193,17 +188,20 @@ loop, pass, method)`; a passed round wants `review-system`, the two others by it
 wanted: WW-4, here for `finding.verify`, until then v10's last case); `gate-release` with H1;
 `delivery-governed`; `verdicts-rest`; `prelude`; `story-rest`. Same wave. `team-claims` 3.3, as
 `RX` P7 quotes it: 3.4's Stories is that first call; `X/test_team_claims__wf_verify.py`, through
-`node SC batch`. `hub-state` 3.6 refuses `--repo` for `verify`; its 3.8 answer holds
-`metrics.repos` and none of 3.3's `metrics` keys (M11, WV-7). No code crossing: `flags-jobs` (a
-`flags` row reaches `VJ` as a name in `metrics.required`); `origin-report` (tests 14 and 15: a
-refused survey ends `blocked`; `VJ` holds no `workflow(`); `origin-refusals` (`R4` P5: section 7).
+`node SC batch`. `hub-state` 3.6 (`RX` P8; `ORDER.md` 9.7) refuses `--repo` for `verify` (M9 at
+a hub, M1 in a single project: exit 2, `ok` false, the M-text in `error`);
+`X/test_hub_state__wf_verify.py` gives each real answer to `VJ` (`node SC dump refused <file>`):
+`blocked`. `hub-gates` (5), later: its joined answer holds `metrics.repos` and none of 3.3's
+keys (M11, WV-7; v9's stubs meanwhile). No code crossing: `flags-jobs`
+(a `flags` row reaches `VJ` as a name in `metrics.required`); `origin-report` (tests 14 and 15: a
+refused survey ends `blocked`; `VJ` holds no `workflow(`); `origin-refusals` (`ORDER.md` 1.2).
 
 **One home.** Read, never retyped: the tiers, `safe`, the relay text, the check names, the
 thresholds. Tied by test (p1): 3.3's four paths to `worktrees.integration_path` and
 `artifacts.registry()`; its agents and methods to `verdicts.PERIMETERS["release"]`. New shared
 names: 3.3's step names; `diff_patch` and `metrics.base` of a release result (`GR`).
 
-**Facts about tools.** F1: WV-1's first sentence, run on the stack's modules. F2: `env start`
+**Facts about tools.** F2: `env start`
 takes `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`; a cycle id has at most 40.
 
 ## 5. Design decisions
@@ -211,14 +209,16 @@ takes `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`; a cycle id has at most 40.
 - **D1. Every step's subject is `""`,** the run's (`SB` 3.1; `GR.review_rounds(project, "")`), as
   is the unit of `holdoutFindings`, whose keys then equal the tool's. `env start` gets the cycle.
 - **D2. Review steps carry the lint's names** (`RX` P3): `` `review-${lens}-l${LOOP}-p${k}` `` and
-  `` `arbitrate-l${LOOP}` ``, `LOOP` 1. The tool reads no name; `verify.md` takes them (WW-3).
+  `` `arbitrate-l${LOOP}` ``, `LOOP` 1. The tool reads no name; `verify.md` takes them. p2 reads
+  `VJ` and `SP/tables/step-methods.toml`, never a method's `## When` (WW-3).
 - **D3. One system review a round, in both scopes:** the survey names no subsystem and the tool
   counts one record a method a pass (WV-4).
 - **D4. A round's reviews are the ones its gate result asks** (`needs`, `holdout_batches`), as the
   verdict does; a route with no `adversarial` step launches none (`O3` 9.4).
 - **D5. Measured beside the reviews that only read** (`RX` P9): the UI reviewer and the evaluators
   run the product in the tree the gate's job resets, so they start when it has returned. A failed
-  measured check drops the round's reviews, as the tool reads a failed round.
+  measured check drops the round's reviews, as the tool reads a failed round. A fully served
+  answer runs no job and resets no tree: WM-4, a stated limit (`ORDER.md` 9.5).
 - **D6. `holder: true`.** A scenario finding is answered by a fix story the tool writes, so `fix`
   must run when only walled findings are open; `VJ` shows the arbiter none, takes no ruling for a
   key it did not show, and puts no finding's text in a command or summary.
@@ -226,8 +226,10 @@ takes `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`; a cycle id has at most 40.
   the round before: the tool numbers rounds by run and commit.
 - **D8. Fix stories the cycle still holds are delivered first, and no round starts while one is
   open:** a round over a tree that lacks an admitted fix finds it again.
-- **D9. A claim on a measured finding is decided as the tool decides it** (`RX` P5), by the
-  reviewers' `claim_checks` alone: one no reviewer confirms stays open to the cap (WW-1).
+- **D9. The next passed round confirms a claim on a measured or holdout finding** (WW-1;
+  `ORDER.md` 9.6): built in `verdicts._measured_review` by the round `fix-measured-verdicts`,
+  below this unit; `VJ` adds the same lines (s3). A reviewer's finding is closed only by a
+  reviewer's `claim_checks`.
 - **D10. `only` measures.** Its names go to the gate as `--only`; the gate refuses an unknown one
   and M10 quotes it. No review runs: outside a measured round it counts for nothing.
 - **D11. The word `failed`:** a step of `VJ`'s own without a usable result, an unusable answer, a
@@ -269,19 +271,17 @@ verdict, which the tool rebuilds whole (s3).
   in this unit's outcome file. **GR-1, SB-F8:** the spec round's. **`P3OPS-22`:** `wf-wave`'s; `VJ`
   has the same `fix`, claims every key `fixed` (v10) and takes its line after.
 - Written here:
-  - **WV-1** (G6b, G6a, S3). `gate_release._cut_findings` stores `repro: ""`, so
-    `convergence.judge` counts a failed gate's finding advisory and `new_fix` serves no unit for
-    a failed round. It keeps `repro`, cut to 120 characters, in both gates (gate-wave's
-    `job::round_cap` pins `""`); the verify close also asks `GR.standing(...).complete`. With WW-1.
-  - **WW-1, WW-3, WW-4, WW-5** (`wf-wave` writes them) cover `VJ`; WV-2 and WV-5 are withdrawn
-    into WW-1 and WW-3.
-  - **WV-7** (`hub-run`; G6b). `GH.joined` of `gate release` gives the `metrics` 3.3 reads: the
-    union of `required`; `needs` true where a member's is; one rotation's `holdout` and batches;
-    `base`; a patch a member, or none.
-  - **WV-3** (G6b). `_finish` draws the rotation on every route, and `_covered_by_scores` reads
-    `wave` steps under the cycle id: every passed round asks every batch.
-  - **WV-4** (S3, G3). `config.frame.subsystems`, and a pass that counts each record of a method.
-  - **WV-6** (B6). `step_name_problems` reads nothing declared outside `converge(`.
+  - **WV-1** (G6b, G6a, G3) is ORCH-38: a failed round's stored finding lost its `repro`, so
+    the tool rebuilt the round as passed and `new_fix` served it no unit. Closed with WW-1
+    (ORCH-39) by the round `fix-measured-verdicts`, below this unit. The verify close is the
+    verdict's alone (`survey-build`'s P2: standing faults are packet lines): that round's
+    test holds a failed last round open; nothing is asked of S3.
+  - **WW-3, WW-4, WW-5** (`wf-wave` writes them) cover `VJ`; WV-2 and WV-5 are withdrawn into
+    WW-1 and WW-3.
+  - **WV-7** (`hub-run`; G6b). `GH.joined` of `gate release` gives the `metrics` 3.3 reads:
+    `hub-gates.md` 1.3 lists them, in these words.
+  - **WV-3** (G6b): every passed round asks every batch. **WV-4** (S3, G3): subsystems.
+    **WV-6** (B6): step names declared outside `converge(`. Texts: `ORDER.md` 9.9.
 
 ## 7. Tests
 
@@ -302,7 +302,7 @@ test first shows the input accepted.
 | v10 | "Three rounds", by hand: a reviewer's finding open after round 1 (converged in 2), 2 (in 3), 3 (the arbiter: `defect`, a fourth round; `spec_gap`); `rounds_used` 2 (the arbiter after round 1; with a note, no arbiter and a second round), 3 (no round, a note or none: WW-4); claims `fixed` with the story's commit and no text | cap 2; every ruling taken; arbitrate under `direct` |
 | v11 | 3.4's `fix`: `ok` false or no unit (M6); none delivered (M9); one of two (goes on); none fits (M8) | go on when none was delivered |
 | v12 | Row 6: the runner isolated, its label the step key and no question; a `blocked` evaluator; a reviewer dead twice | a label with the question |
-| v13 | D9 by hand: a failed baseline, then a passed round; a scenario under its floor, then over: the claim is shown, no reviewer confirms it, the finding is open to the cap (`blocked`, `cap`); a reviewer's `resolved` closes it. M2 | resolve by the measurement |
+| v13 | D9 by hand: a failed baseline, then a passed round: its claim `resolved`, converged in 2; a scenario under its floor, then over: `resolved`; under again: `not_resolved`, open to the cap (`blocked`, `cap`); a reviewer's finding no reviewer checks stays open. M2 | resolve a key the round raises again; leave a measured claim to the reviewers |
 | v14 | Row 7; an unknown name (the gate's error quoted); a plain close | start the loop after |
 | v15 | 5.1's reviewer and close rows; a tier override on every step after the survey | return before the close on a throw |
 | v16 | Named `walls: ...`. A planted `holdout` finding, one located under `.factory/specs/../holdout/`, a marked symptom and spike question of the evaluator: the marker is in no prompt or label outside `HOLDERS` but that spike's runner, and in no summary; the walled path's claim has no location | show the arbiter `open` |
@@ -311,9 +311,9 @@ test first shows the input accepted.
 | p2 | `step_name_problems(VJ)` is empty; `VJ` holds `review-${` and `arbitrate-l${` inside `converge(`, and no `workflow(` | declare `review` above the call |
 | s1 | Real `survey verify` through `bin/vsdd`: every key 3.3 reads, typed, `first_release` a boolean; `cycle` fits F2 | read `s.scope` |
 | s2 | Real `gate release`, `--only baseline`, whole, then again (served): 3.3's keys on each; H1: `diff_patch` holds `git diff <base> <sha>` | `more` from `out_of_date` |
-| s3 | The dumped `clean`, `reviewFixed`, `holdoutCap` and `measuredCap` records through `store_step` (under `steps/verify/_/`) and real rounds: `verdicts.verdict(root, "", workflow="verify")` is the script's: outcome, reason, passes, head, blocking keys | the cycle as `holdoutFindings`' unit |
+| s3 | The dumped `clean`, `reviewFixed`, `holdoutFixed`, `holdoutAgain` and `measuredFixed` records through `store_step` (under `steps/verify/_/`) and real rounds: `verdicts.verdict(root, "", workflow="verify")` is the script's: outcome, reason, passes, head, blocking keys | the cycle as `holdoutFindings`' unit |
 | s4 | Real `story new-fix --verify` over a stored reviewer finding: `units[0].fixes` is its key | read `source` |
-| s5 | A located finding of `review-adversary-l1-p1` through `run_hook` (`O3` 6.4) is stored, after its blocked twin | subject `c-1` |
+| s5 | A located finding of `review-adversary-l1-p1` through `run_hook` (`O3` 6.4) is stored, after its blocked twin; above `origin-refusals`, with `OS.SHIPPED_ROW` and `**OS.session(...)` (`ORDER.md` 1.2, rule 4) | subject `c-1` |
 
 Environment: the template's; `O3` 6.4 for s1, s2, s4, s5, their caller markers from
 `story_ready.write_caller` (`R4` P5); no real session.
@@ -321,7 +321,8 @@ Environment: the template's; `O3` 6.4 for s1, s2, s4, s5, their caller markers f
 ## 8. Order of work, and what the builder returns
 
 **Before.** On the base and passing: `prelude` with its fourth round, `origin-manifest-r4`,
-`story-rest`, `survey-build`, `gate-wave`, `gate-release`, `delivery-governed`, `verdicts-rest`;
+`story-rest`, `survey-build`, `gate-wave`, `gate-release`, `delivery-governed`, `verdicts-rest`,
+the round `fix-measured-verdicts`;
 name any signature that differs from section 4. **Trap:** universal test 1 refuses `require`,
 `process`, `fetch` or `module` before `.` or `(` anywhere in `VJ`'s own part, comments too.
 
@@ -332,5 +333,5 @@ While working: `node --test` on `VT` and the universal tests; `pytest` on sectio
 `T/lint/test_{roster_lint,lint_steps,build}.py` and `TH/test_ordinary_commands.py`. The real
 story run before the landing is the orchestrating session's.
 
-**Returns:** the template's seven; the bytes `VJ` ships; WV-1, -3, -4, -6, -7 as findings; each
-test of section 7 that holds only with a need unmet (WV-1, WW-1, WW-4), by name, with the need.
+**Returns:** the template's seven; the bytes `VJ` ships; WV-3, -4, -6, -7 as findings; each
+test of section 7 that holds only with a need unmet (WW-4), by name, with the need.

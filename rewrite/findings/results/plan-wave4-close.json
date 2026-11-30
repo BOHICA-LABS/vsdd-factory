@@ -1,0 +1,294 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "4",
+  "groups": [
+   "state",
+   "gates",
+   "workflows",
+   "e2e"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/REVIEW-cross-groups.md",
+   "verdict": "No blocker, six majors, five minors. The promises that cross the groups agree word for word: u14 and u15 against the four scripts, team-claims' batch against runStories, --repo and its refusals, the flags check at a hub, the caller markers, D36-18 and H1's keys. Every entry of the wave-4 triage file is claimed by its unit, and every double claim covers disjoint parts. The six majors: (1) the Hub chain and the place of hub-gates, which hub-run's After row lacks; (2) maintain at a hub, where wf-maintain holds a refusal hub-state removes and its frame row then reads the hub root; (3) two new merge decisions that name no story, given opposite reader rules; (4) the integration worktree under the delivery lock, where release writes a fourth copy and hub-gates, fix-gate-release and H1 change the same calls in no stated order; (5) a stale integration tree that maintain's product sweeps read as current, with no signal (WM-4 is not closed by gate-sweep.md); (6) RS P5 does not make the step-results stand-in (F3, F4) a rule for units built above origin-refusals.",
+   "findings": 11,
+   "blockers": 0,
+   "majors": 6
+  },
+  "integrated": {
+   "summary": "Wave 4's planning is closed. All 11 findings of the cross review and the 14 findings the four groups left open are decided: 21 fixed, 4 need a person (WC4-5, which has no owner; WG4-gates-2, WG4-e2e-2 and WG4-e2e-11, which are user questions built at their defaults), none rejected. One line each is in /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS.md, with the orchestrating session's own items (10), the spec round (13 rows, each with the unit it waits before), the 12 user questions with defaults, the probes owed, what has no owner, and the units moved.\n\nWhat changed in the order of work:\n- hub-gates is cut from hub-state as a unit of its own and, by the After rule, is the first unit of wave 5: hub-run needs it, so it stands on chain 3, and four of its After units are of wave 4. The plan was split with no new design: hub-state.md keeps all but the gates (27,991 bytes), hub-gates.md is stage 2 (19,993 bytes, eight sections, in the wave-4 directory; its lines stand in wave-4/paths.txt until wave 5's file takes them). Two things moved with the cut so that hub-state ships no untested code: it gains f::ingest and f::cross_hold, and SH.baselined as stage 1's reader of a member's baseline.\n- hub-state waits for origin-refusals and team-claims, and for neither release nor flags-jobs (WC4-11): with stage 2 cut out it edits no file of either. This reads your note 'hub-state and hub-gates come after both' by the reason it gives, which names files only hub-gates now changes. If you meant hub-state too, one After row restores it and no plan changes.\n- release is After gate-sweep and its local landing enters gatelib's home; fix-gate-release comes before hub-gates; wf-wave and wf-verify are After the round fix-measured-verdicts and now build the rule (the next passed round resolves a claim on a measured or holdout finding; raised again stays open), with their 'open to the cap' tests turned into tests of it; wf-feature is After survey-build; e2e-smoke is After e2e-story.\n- maintain at a hub is built (WC4-2): wf-maintain's frame row reads ctx.site, so either landing order passes. A merge decision that names no story has one promise asked of survey-build (wave-4/ORDER.md 9.3), tested by both release and wf-maintain.\n- No seam is needed.\n\nOpen for you:\n- WM-4, widened, has no owner (needs_owner): a tree no gate job reset is read as current by maintain's product sweeps and by verify after a served release answer. Both plans state the limit. I did not take the review's 'scenario-freshness reports the head it measured': the evaluator's method returns head empty and the scripts read no state, so there is nothing to report.\n- survey-build's correction must carry ORCH-40, P10's two questions, and 9.3; the launch notes of flags-story and flags-plan the five names; team-sync's N1 and N2.\n- Two 'Owns' cells of the master ORDER.md (release, team-delivery) and PACKAGES.md (G1, G2 to hub-gates; 98 units) are yours: neither is a move or a wait, so I left them.\n- Of next_triage, P3REQ-05 and D33-5 are held by wave-4 units and D33-6, D33-19 by team-sync until those close.\n\nEvery plan is under 28,000 bytes in eight sections. To make room, facts about tools, message texts, worked examples and finding texts were moved unchanged into wave-4/ORDER.md 8 and 9.9, which the plans cite. paths.txt parses in unit_scope.py's format (296 rules) and its own lines are disjoint. Each group record opens with a paragraph saying what the close changed in it.\n\nTwo departures from the instructions: one batch of mechanical trims in hub-state.md (a row renumbering and the facts paragraph moved out) was applied with a script, not the Edit tool; and rewrite/tools/spec_lint.py ran once by mistake (read-only; it printed 0 problems). Nothing was committed, and nothing under next/, rewrite/spec/, rewrite/history/ or rewrite/tools/ was edited.",
+   "resolutions": [
+    {
+     "id": "WC4-1",
+     "outcome": "fixed",
+     "what_was_done": "hub-gates is cut from hub-state as a unit of its own. By the After rule of the master ORDER.md 6 it is no unit of wave 4 (hub-run needs it, so it stands on chain 3; four of its After units are of this wave): it is the first unit of wave 5 (wave-4/ORDER.md 9.1). Master ORDER.md: its row in section 4; hub-run's After row gains it; chain 3 reads 'hub-state, hub-gates then hub-run' with both exceptions stated as chain 6 states its pair; rows for waves 4 and 5 in section 6. The plan was split without new design: hub-state.md keeps all but the gates, hub-gates.md is stage 2. hub-state is replaced by hub-gates as the second unit in BL, G/env.py, GW, GR, GS and the three test files, in flags-jobs (2, N1), release (2), RS P1 and P9 and RG4's head paragraph. The five tests are X/test_{gate_release,gate_sweep,flags_plan,wf_ingest,flags_jobs}__hub_gates.py, direct and never skipped. wf-verify 4 says the joined answer is hub-gates', a later wave's; v9's stubs hold M11 meanwhile."
+    },
+    {
+     "id": "WC4-2",
+     "outcome": "fixed",
+     "what_was_done": "By the review's first way, so that either landing order passes (wave-4/ORDER.md 9.2). wf-maintain's frame_row reads getattr(ctx, \"site\", None): with a site whose name is not empty it takes site.config and worktrees.unit_tree(root, \"maintain\", \"\", repo=site.name); else the root. hub-state states the promise in the same words in its 3.6 and defines unit_tree with repo. mr::hub holds that reading on a hand-made ctx; X/test_hub_state__wf_maintain.py (wf-maintain's) skips until U/hub_project.py is on the tree, then runs survey maintain --repo api at a hub and expects the member's tree and sweeps. The row that left MR at a hub to hub-run is gone from wf-maintain 1.3."
+    },
+    {
+     "id": "WC4-3",
+     "outcome": "fixed",
+     "what_was_done": "One promise, wave-4/ORDER.md 9.3, asked of survey-build at its correction beside P10: a merge decision whose id is not merge.<S>@<cycle> with S a story id names no story; no reader (unit_outcome's merge branch, failed_runs' restart, delivery-governed's check 11b) takes its unit for a story id; the frame that opened it lists it once and reads needs_human while it is open (REL-7 for release, the maintain frame for merge.maintain); the route counts it as an open decision, the row 'only open decisions remain' tried before 'release@<c> approved'. rl::merge_back and mb::no_story run over that list through the real survey, checkpoint and route; a clause the base does not meet is reported and held by a strict xfail. Recorded in wave-4/ORDER.md 6.4 as a promise of survey-build to both units. Carried: the orchestrating session puts it into survey-build's correction."
+    },
+    {
+     "id": "WC4-4",
+     "outcome": "fixed",
+     "what_was_done": "wave-4/ORDER.md 9.4 gives the lines one home and an order. release is cut After gate-sweep (master ORDER.md 4) and RD.land's local merge enters gatelib's context manager; if the manager as built cannot serve a landing, the builder keeps deliver._under_lock's lines for that one merge and names them for fix-gate-release. fix-gate-release comes before hub-gates, which adds one keyword, repo, to the home (a hunk of G/gatelib.py, additions only) and names GR._review_patch among the callers it changes. wf-verify's H1 _review_patch returns \"\" for a WorktreeError too."
+    },
+    {
+     "id": "WC4-5",
+     "outcome": "needs-a-person",
+     "what_was_done": "gate-sweep's plan (3.1, step 4) sets the tree only when a row outside NO_TREE is due, so WM-4 cannot be closed on it. WM-4 is widened to the stale case and returned under needs_owner with three candidates (gate-sweep's next round; survey-build; G1's env start). Until one lands, wf-maintain (1.3, section 2, 6) and wf-verify (1.3, D5, section 2 d) name the limit and write it into SP/workflows/maintain.md and verify.md. Not taken: 'scenario-freshness reports the head it measured beside the gate's sha': the evaluator's method returns head empty and the scripts read no state, so no step measures a head (wave-4/ORDER.md 9.5)."
+    },
+    {
+     "id": "WC4-6",
+     "outcome": "fixed",
+     "what_was_done": "Rule 4 added to wave-4/ORDER.md 1.2 and RS P5: once origin-refusals is on a unit's base, a test that sends a step identity through the hook runner adds OS.SHIPPED_ROW to its entries and **OS.session(...) to its payload; a test written on a base without it is brought to those forms when its unit is replayed above origin-refusals. Named in wf-verify 7 (s5), wf-feature 4 (N1) and 3.6 (IT), and origin-refusals 3.5."
+    },
+    {
+     "id": "WC4-7",
+     "outcome": "fixed",
+     "what_was_done": "Each script's unit writes X/test_hub_state__wf_<name>.py (wave-4/ORDER.md 6.1 row 6 and 9.7): it skips until U/hub_project.py is on the tree, runs the real survey with --repo in a single project (M1) and at a hub (M3 for wave and maintain with none; M9 for verify and feature), and gives each refused answer to the script through its scenario module: ok false with the M-text, the run blocked. wf-wave, wf-verify and wf-feature gain the optional <file> of dump; wf-maintain's test is WC4-2's. hub-state 3.6 states the refusal's form: Refuse, exit 2, with --json ok false and the M-text in error."
+    },
+    {
+     "id": "WC4-8",
+     "outcome": "fixed",
+     "what_was_done": "hub-state records P3REQ-05 as left-for-builder with the parts it builds (3, 6, the survey halves of 1, 4, 5, 7, 8 for routes.toml) and names the remainder for hub-gates, which claims it in hub-gates.md 6 and is in next_triage for wave 5. D33-26 (survey-upkeep; team-claims builds its part) is in the list of wave-4/ORDER.md 1."
+    },
+    {
+     "id": "WC4-9",
+     "outcome": "fixed",
+     "what_was_done": "RS P9, RG4 Q1, flags-jobs N1 and hub-gates.md 4 say in the same words: the flags row tests getattr(scope, \"repo\", \"\") before it loads the root's own file, and scope.root stays the hub's root in a member's run. flags-jobs' r::hub gains the case of a scope with repo set and no file at its root, with the break 'load before testing repo'."
+    },
+    {
+     "id": "WC4-10",
+     "outcome": "fixed",
+     "what_was_done": "The half of P10 about where admit_units runs is a promise of survey-build to team-claims too (wave-4/ORDER.md 6.4), stated in team-claims 4 in the same words. sv:wave runs through the real survey wave before the unit is sealed; a base that admits in the frame's own begin is reported. Carried: survey-build's correction."
+    },
+    {
+     "id": "WC4-11",
+     "outcome": "fixed",
+     "what_was_done": "With stage 2 cut out, hub-state edits no file of release or flags-jobs (checked against the three plans' file lists), so it waits for neither; the wait on G/baseline.py and G/env.py::_launch_locked falls on hub-gates alone. Written into wave-4/ORDER.md 6.3 and the master ORDER.md 6. This reads the orchestrating session's note by the reason it gives; if the note was meant of hub-state too, one After row restores it."
+    },
+    {
+     "id": "WG4-state-11",
+     "outcome": "fixed",
+     "what_was_done": "The fence is opened to origin-refusals in three grants, as ruled: rows of wave-4/paths.txt with the class of forms last, and wave-4/ORDER.md 1.2. Q1 as planned (three marker writers become one call of the helper; two case projects). Q2 as a class by form (F1, F3, F4 only; the builder returns the files; each member sanctioned at the report; another form refused and named); the six members the plan expects have lines. Q3 on its condition: the plan gained lk::store_calls, which reads the plugin's source and holds that every product call of store_step passes origin=. P5's three rules, with rule 4, are wave-4/ORDER.md 1.2."
+    },
+    {
+     "id": "WG4-gates-1",
+     "outcome": "fixed",
+     "what_was_done": "hub-gates.md 4 states the hub unit's half in flags-jobs' words (wave-4/ORDER.md 6.1 row 5): treejob.Scope.repo: str = \"\", set to the member's name on each member's gate run; no flags row per member; gate tests with [flags] off; the direct test X/test_flags_jobs__hub_gates.py. The taker of FJ-7 is hub-run (wave 5) by the wave table (G7's hub part, After hub-gates); flags-lifecycle reads TC's readers and is not the taker. Wave 5's planning may give it to hub-gates, which edits the same files first (wave-4/ORDER.md 9.8)."
+    },
+    {
+     "id": "WG4-gates-2",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 1 for the user (RESOLUTIONS.md 5): a release baseline for each release line. Built at its default: one standing record of the highest release; a hotfix on an older line than the newest release compares strictly until it closes. Another answer changes BL.SOURCES and load, the baseline part of release, and rl::hotfix_line."
+    },
+    {
+     "id": "WG4-gates-3",
+     "outcome": "fixed",
+     "what_was_done": "The five names (SCK.Item, SCK.Entry, SCK.normal, PC.remove_when, flags_story_project.product) are recorded in wave-4/ORDER.md 6.4 as promises of flags-story and flags-plan to flags-jobs, in RG4 Q3's words. No file of wave-3/ was edited. Carried: the orchestrating session puts them into the launch notes of both units before either is cut."
+    },
+    {
+     "id": "WG4-gates-4",
+     "outcome": "fixed",
+     "what_was_done": "The After rows are wave-4/ORDER.md 6.3 (hub-gates After release for G/baseline.py and After flags-jobs for G/env.py, the three test files and the flags test); the statements with their holding tests are wave-4/ORDER.md 1.1; hub-gates.md 2 names flags-jobs as first and leaves release's four statements of BL, load's among them. release and flags-jobs can be built at the same time."
+    },
+    {
+     "id": "WG4-gates-5",
+     "outcome": "fixed",
+     "what_was_done": "wave-4/paths.txt names each unit's hunk in the three test files both edit by function: flags-jobs first (the three lines of --only flags; test_cached_keeps_skipped_reasons; cli::only), hub-gates second (the --repo hub block; test_hub_refused and test_usage_refusals' --repo; cli::usage and cli::hub_refused). The other eight landed test files flags-jobs edits are named by function too."
+    },
+    {
+     "id": "WG4-gates-9",
+     "outcome": "fixed",
+     "what_was_done": "The limit stands as planned: a pr-mode release under the default release.github_release is refused with M-HOST. REL-5 (host.release in D/host.py) goes to team-delivery (wave 6) and rests on a probe of the next round (wave-4/ORDER.md 9.8; RESOLUTIONS.md 6)."
+    },
+    {
+     "id": "WG4-gates-12",
+     "outcome": "fixed",
+     "what_was_done": "wave-4/ORDER.md 8, 'On landing': whichever of release, flags-jobs and origin-refusals lands later runs its measured set again on the stack. The orchestrating session's to do; no plan text is needed."
+    },
+    {
+     "id": "WG4-gates-16",
+     "outcome": "fixed",
+     "what_was_done": "wave-4/paths.txt gives release its four modules (release, release_files, release_land, cmd_release), two test supports and four test files, with its hunks in G/baseline.py, the corpus and two spec files. The 'Owns' cells of release and team-delivery in the master ORDER.md 4 are neither a move nor a wait, so they were left for the orchestrating session (RESOLUTIONS.md 3, item 6)."
+    },
+    {
+     "id": "WG4-workflows-18",
+     "outcome": "fixed",
+     "what_was_done": "wave-4/paths.txt: H1 is a hunk of wf-verify in G/gate_release.py, additions only (_review_patch, and metrics.base and diff_patch in _finish's result), with no order among it, flags-jobs' row lines and fix-measured-verdicts' _cut_findings; FR/row_maintain.py with its test support and tests is wf-maintain's own. wf-feature is After survey-build in the master ORDER.md 4. The bytes each script ships are in wave-4/ORDER.md 4."
+    },
+    {
+     "id": "WG4-workflows-8",
+     "outcome": "fixed",
+     "what_was_done": "(a) hub-state 6 and hub-gates.md 6 record part 7 of P3REQ-05 as the gate's alone: verify.js ends blocked with M11 on a joined answer until GH.joined gives what WV-7 lists (hub-run). (b) Settled by WC4-2: frame_row reads ctx.site. (c) hub-state 3.6 states RX P8 in the words the four scripts hold; team-claims 3.3 states P7 with the shape of elsewhere and names the four cross tests."
+    },
+    {
+     "id": "WG4-e2e-2",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 6 for the user: whether the headless tiers drop --strict-mcp-config and run with the plugin's MCP servers live. The flag stays until the answer. Yes is a fix round on e2e-story after two probes (RESOLUTIONS-e2e.md 3.3); no rejects PR9-agents-2 for the tiers."
+    },
+    {
+     "id": "WG4-e2e-11",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 7 for the user: the repository secret ANTHROPIC_API_KEY, needed by the job e2e-smoke of ci.yml and the jobs story and smoke-macos of e2e.yml. The user sets it in their own terminal. Both plans now say that no plan, builder, test, step or session holds or prints its value. Without it the jobs fail in this repository; a different answer turns fail_secret and e2e.yml's failing step into a skip."
+    },
+    {
+     "id": "WG4-e2e-12",
+     "outcome": "fixed",
+     "what_was_done": "The conformance job of e2e.yml is built by origin-proof (wave 5), as a job below the file's marker line: recorded in the master ORDER.md 4 (origin-proof's row) and in e2e-story 1.3; its open question is struck."
+    }
+   ],
+   "units_moved": [
+    "hub-gates: a new unit (the ninety-eighth), cut from hub-state's second stage and placed in wave 5 as its first unit. Master ORDER.md: its row in section 4 (packages G1, G2; After hub-state, team-claims, release, flags-jobs, gate-release, gate-sweep, flags-plan, wf-ingest and the round fix-gate-release); wave 5 has 7 units (section 3); the header and the estimate say 98. Its plan is wave-4/hub-gates.md and its lines stand in wave-4/paths.txt.",
+    "hub-run (5): After gains hub-gates (inside wave 5), an exception to the After rule stated on chain 3.",
+    "hub-state (4): stays in wave 4. Packages become S1, S2a, S3 (the hub parts of G1 and G2 go with hub-gates). After gains survey-upkeep, team-sync, rules-bash, spike-walled and, inside the wave, origin-refusals and team-claims. It waits for neither release nor flags-jobs.",
+    "release (4): After gains gate-sweep.",
+    "wf-wave and wf-verify (4): After gain the round fix-measured-verdicts.",
+    "wf-feature (4): After gains survey-build.",
+    "e2e-smoke (4): After gains e2e-story (inside the wave), and with it story-rest and delivery-pr.",
+    "origin-proof (5): builds the conformance job of e2e.yml, below that file's marker line (its Builds cell; no move).",
+    "Master ORDER.md section 6: the rows of wave 4 (the E2E pair is disjoint paths and After; hub-state After origin-refusals and team-claims; release, wf-wave, wf-verify and wf-feature After; a pointer to wave-4/ORDER.md 6) and two rows of wave 5 (hub-gates, hub-run).",
+    "Master ORDER.md section 8: chain 3 reads 'hub-state, hub-gates then hub-run' with two exceptions to the After rule (hub-state's waits inside wave 4; hub-run's wait on hub-gates in wave 5); chain 5 states e2e-smoke's wait on e2e-story.",
+    "No unit of wave 4 changed its wave."
+   ],
+   "needs_inside_wave": [
+    "Promise 1, origin-refusals -> team-claims: the row judge (after usage) stops a survey whose caller is not judged shipped before begin, exit 1, with project_ready, hooks_alive and shipped_script listed; nothing is fetched, pushed or written, so the remote's refs and the claims stay as they were. Cross test X/test_origin_refusals__team_claims.py (team-claims writes it).",
+    "Promise 2, origin-report -> team-claims: status.schema.json declares work_claims (array of objects), work_claims_more (integer, minimum 0) and sync (object or null), verbatim as RESOLUTIONS-state.md P6 gives them, none required; SR._fit has P7's loop, which shortens a section's list beside an integer <name>_more before the core's three lists. Cross test X/test_origin_report__team_claims.py.",
+    "Promise 3, team-claims -> wf-wave, wf-verify, wf-maintain, wf-feature: 'the first runStories() call of wave.js, verify.js, feature.js and maintain.js gets s.units.filter(starts) in the survey's order, with RUN.limits.stories_per_run as returned'; starts(u) is u.position !== 'delivered' && !(u.blocked && u.blocked.open); the survey gains elsewhere, [{story, holder, at}], absent with team use off. Cross tests X/test_team_claims__wf_{wave,verify,maintain,feature}.py over U/fixtures/team_claims/batch.json, each through node <scenario module> batch <file>.",
+    "Promise 4, origin-report -> every shipped script (waves 3 and 4): the first argument of a workflow() call is a quoted literal 'vsdd-factory:<roster name>' and the name workflow stands nowhere else in code but as a property or object key; at a survey with ok false and no run_id the script returns at once status 'blocked', a summary holding the first 560 characters of the survey's error, and next as given, and does not ask again when the answer names its workflow. Held by u14 and u15 of TW/universal.test.mjs; no cross test.",
+    "Promise 5, flags-jobs -> hub-gates (wave 5): the flags row tests getattr(scope, \"repo\", \"\") before it loads the root's own file, config.load(<scope.root>/.factory/factory.toml), never scope.config, and at a hub fails 'cannot measure: in a hub'. hub-gates adds treejob.Scope.repo: str = \"\", last, sets it to the member's name on each per-member run of gate wave, release and sweep, keeps scope.root the hub's root and makes no flags row per member. Direct test X/test_flags_jobs__hub_gates.py.",
+    "Promise 6, hub-state -> wf-wave, wf-verify, wf-maintain, wf-feature: survey wave and survey maintain take --repo <name>, required at a hub (M3) and refused in a single project (M1); survey verify and survey feature refuse --repo at a hub (M9) and in a single project (M1). Each refusal is the dispatcher's Refuse: exit 2, with --json the survey's failure object, ok false, the M-text in error. Cross tests X/test_hub_state__wf_{wave,verify,maintain,feature}.py (wave-4/ORDER.md 9.7).",
+    "Promise 7, hub-state -> wf-maintain: once hub_usage ran, ctx.site is a Site(name, root, git, config, branch) in every frame, name \"\" at the hub level and in a single project, the member's in a maintain run with --repo; WT.unit_tree(root, \"maintain\", \"\", repo=<name>) is integration_path(root, repo=<name>). frame_row reads getattr(ctx, \"site\", None). Cross test X/test_hub_state__wf_maintain.py (wave-4/ORDER.md 9.2).",
+    "Promise 8, e2e-smoke -> origin-refusals (D36-18): no session command line holds --no-session-persistence, a flag no file under tests/e2e spells as a string constant; no session environment holds CLAUDE_CODE_SKIP_PROMPT_HISTORY; probes 7 and 10 start /vsdd-factory:story S-1.01 on story-ready, probe 7's spike /vsdd-factory:spike <q>; probe 8's survey must be refused; a judged try's session records are removed. Cross test X/test_e2e_smoke__origin_refusals.py (origin-refusals writes it).",
+    "Promise 9, wf-verify (H1) -> readers of a release result, and hub-gates: the result gains metrics.base and diff_patch, built in gate_release._finish by the new _review_patch(root, cycle, base, head), which returns \"\" when git, the store or worktrees (WorktreeError) refuses. Held by wf-verify's s2 through the real gate.",
+    "Promise 10, flags-jobs -> wf-verify, wf-wave, wf-maintain, release: flags is a check of each of the three gates; GR.required(route) and standing's required and checks gain flags for every route but trivial, hotfix, bugfix; a script reads it as a name in metrics.required. No cross test (v8 of wf-verify).",
+    "Promise 11, release -> survey-build's release checkpoint and later units: vsdd release --run <id> answers {ok, error, state: '' | awaiting_merge | published, version, tag}; closure(C, 'release') holds release.{approved, version, tag, commit, branch, landed, published, merge_back, notes} and, written by the last part alone, top-level version and tag. Held by rc::launcher through the real survey and checkpoint.",
+    "Rows: Section rows origin, claims and hub in status_report.SECTIONS; Check rows origin.report and delivery.hub in doctor/table.py; survey rows judge (origin-refusals), hub_usage and hub_site (hub-state), team_claims_claim and team_claims_answer (team-claims), maintain_frame and maintain_batch (wf-maintain); checkpoint rows of team-claims, hub-state and wf-maintain; the frame multi; preconditions layout_hub and shipped_script; four rows of sync.ROWS, two rules of adoption.RULES, the row work-claim of record_kinds; 'claim take' in HUMAN_ONLY and 'claim release' in [callers].author; the flags rows of GW, GR (two) and GS; BL.NAMES and the third row of SOURCES; the corpus entries of seven units; one manifest row a script; u14 and u15 appended to universal.test.mjs; one job each below the marker lines of ci.yml and e2e.yml. Schemas, one editor a wave: status (origin-report), survey, checkpoint-result and work-claim (team-claims), job-record (flags-jobs).",
+    "After, inside the wave: origin-report After origin-refusals (it reads the codes, do_of, start_line, the event); hub-state After origin-refusals (S/preconditions.py, FR/steps.py) and After team-claims (S/admission.py::admit, FR/units.py, commands/survey.md and checkpoint.md); e2e-smoke After e2e-story (RESOLUTIONS-e2e.md 3.1).",
+    "After, of earlier work: release After gate-sweep (gatelib's home); wf-wave and wf-verify After the round fix-measured-verdicts; wf-feature After survey-build; hub-gates (wave 5) After hub-state, team-claims, release, flags-jobs, gate-release, gate-sweep, flags-plan, wf-ingest and the round fix-gate-release.",
+    "Not waiting: hub-state for release or flags-jobs; release and flags-jobs for each other (they share only the additive corpus); team-claims for any unit of the wave; the four wf units for any unit of the wave or each other.",
+    "Owed by wave 3 (wave-4/ORDER.md 6.4), carried by the orchestrating session: survey-build at its correction: ORCH-40 (config.revise = {stage, note} and rounds_used <= cap - 1 while a direct stands), P10 (which step child_stories follows; admit_units runs after the rows that follow begin), the reading of a merge decision that names no story (9.3), config.frame.first_release a boolean (met as built). flags-story and flags-plan: SCK.Item(path, line, key, fallback), SCK.Entry(path, line, key, value), SCK.normal(value) -> str, PC.remove_when(text) -> tuple[str, str], flags_story_project.product. team-sync: Plan.{full, base, ours, theirs, lost, set_aside(path, reason, theirs_by), remove(path), add(path, data)} and commits.state_message(root, reason, *, run='') -> str. gate-sweep: the context manager in gates/gatelib.py for the integration worktree under the delivery lock."
+   ],
+   "wave_seam": "None. No widen-fix-open run in a worktree seam-<n> is asked for. Every mechanical change that more than one unit of the wave needs has one owner, and the units that need it are cut After that owner or after a round the orchestrating session cuts: origin-refusals (the marker helper and the stand-in verdict row, with the fence's three grants of wave-4/ORDER.md 1.2); e2e-story (what e2e-smoke needs of the driver); gate-sweep of wave 3 (the home of the integration worktree under the delivery lock, wave-4/ORDER.md 9.4); the spec round's OR-1 before origin-refusals. The round fix-measured-verdicts, which stands below wf-wave and wf-verify, is a fix round on two findings (ORCH-38, ORCH-39), not a mechanical change. Full text: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/ORDER.md section 7.",
+   "plan_files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/paths.txt",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/hub-gates.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/hub-state.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/team-claims.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/origin-refusals.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/origin-report.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/release.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/flags-jobs.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-wave.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-verify.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-maintain.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-feature.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/e2e-story.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/e2e-smoke.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS-state.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS-gates.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS-workflows.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS-e2e.md"
+   ],
+   "next_triage": [
+    {
+     "id": "P3REQ-05",
+     "unit": "hub-gates"
+    },
+    {
+     "id": "AU-S2-08",
+     "unit": "hub-run"
+    },
+    {
+     "id": "WB-agents-analysis-4",
+     "unit": "wf-release"
+    },
+    {
+     "id": "D33-5",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-6",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-7",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-8",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-10",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-11",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-15",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-16",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-19",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-20",
+     "unit": "team-records"
+    },
+    {
+     "id": "D33-28",
+     "unit": "team-records"
+    },
+    {
+     "id": "PR7-5",
+     "unit": "team-records"
+    },
+    {
+     "id": "S4R-verdicts-15",
+     "unit": "team-records"
+    },
+    {
+     "id": "D31-4",
+     "unit": "flags-lifecycle"
+    },
+    {
+     "id": "D31-10",
+     "unit": "flags-lifecycle"
+    },
+    {
+     "id": "D36-13",
+     "unit": "origin-proof"
+    },
+    {
+     "id": "D36-20",
+     "unit": "origin-proof"
+    }
+   ],
+   "needs_owner": [
+    "WM-4, widened (written by wf-maintain; no ledger entry yet; major). Nothing makes .worktrees/_integration for a maintain run, and a tree that no gate job reset is read as current: gate sweep sets the tree only when a row outside NO_TREE = {spec, debt, collect} is due (wave-3/gate-sweep.md 3.1), a fully served release answer (gate_release._served) runs no job, and env start runs every non-story subject in that tree and compares its head with nothing. So maintain's scenario-freshness, accessibility and design-drift, and verify's UI reviewer and evaluators after a served answer, can measure an older commit with no failure. Candidates: gate-sweep's next round (set the tree whenever a product sweep is due, the due list passed by the frame); survey-build; G1 (env start for a non-story subject takes the run's measured head and refuses another). Both plans state the limit meanwhile (wave-4/ORDER.md 9.5).",
+    "widen-spec-round-2-C2-2 (ledger; left-for-builder, minor; no packages): the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml lists no SubagentStop, though rules/read-walls.md, the SubagentStop cell of tables/events.toml and the code's registry run the rule on SubagentStop for the final-message check.",
+    "widen-spec-round-2-C1-6 (ledger; left-for-builder, minor; no packages): rewrite/spec/commands/checkpoint.md states the notify channel contract a second time (D12), which config/notify.md now holds, and still says a configured channel 'is logged as notify.failed, never silent, until the channels are built', which the built command channel makes false.",
+    "Held back by the triage rule, for the orchestrating session to apply when it writes widen-wave5.json: P3REQ-05 is held by hub-state and D33-5 by team-claims (both wave 4) until those units close; D33-6 and D33-19 are held by team-sync (wave 3) and only their M3 remainder (T-HANDOFF; an unpublished settlement), which team-claims' plan hands on, is team-records'.",
+    "Left out of wave 5's triage though a package of wave 5 is among theirs, because the remainder is another package's or the finding closes earlier: P3OPS-11 (remainder S1), P3OPS-12 (G5, S2a), P3REQ-04 (survey-upkeep holds it; remainder S3), WB-survey-plan-1 (importer holds it), D33-27 (release holds it; remainder M4, wave 6), CL-R4 and PR7-2 (closed inside wave 4), D33-4 (team-sync holds it; team-claims builds the claim release and claim take part).",
+    "Findings the plans write that have no ledger id yet, with the taker the close names, to enter when the units land: FJ-7 and WV-7 (hub-run, wave 5, unless wave 5's planning gives them to hub-gates, which edits the same files first); HS-6 (hub-run); FJ-6 (flags-lifecycle); REL-6 (wf-release); TC-1 (team-records); REL-5 and TC-2 (team-delivery, wave 6); ES-1 (lint-close); WW-5, WF-1, ORP-6, ES-2, ES-3, REL-3, REL-4, WM-6 (close-out); REL-1, REL-2, WM-2, WM-3, WF-2, WF-3, WF-5, WV-4 (S3: survey-build's rounds or close-out; no unit of S3 is still to come after hub-state)."
+   ]
+  }
+ }
+}

@@ -14,6 +14,16 @@ Planned against trunk `5f43473b` and the stack's top `5e0cf9a3` (`plan-base`); w
 unit on neither is its plan's promise. `REVIEW-gates.md` stood beside this file and was read
 (WG4-gates-1, -4, -5); no resolution of another group did.
 
+**Corrected at the planning close** (`RESOLUTIONS.md`; `ORDER.md` holds wherever this file
+differs from it). Stage 2 of `hub-state` is cut as the unit `hub-gates` of wave 5 (P11;
+`hub-gates.md`): wherever this file says "`hub-state`, stage 2", or names `hub-state` as the
+writer of a hunk under `G/`, of `V/flags/plan_checks.py`, of `WF/ingest.js`, of
+`U/test_jobs_rest_cli.py::test_repo_refused` or of the five cross tests, read `hub-gates`; the
+five tests are `X/test_<provider>__hub_gates.py`, direct and never skipped. `hub-state` waits
+for neither `release` nor `flags-jobs`. P5 gained a rule 4 and the terms of the three grants;
+P9 says in what order the row reads its two facts. Section 4's items are decided in
+`RESOLUTIONS.md`.
+
 ## 1. The findings, one line each
 
 | Id | Outcome | What was done |
@@ -50,7 +60,7 @@ unit on neither is its plan's promise. `REVIEW-gates.md` stood beside this file 
 | `origin-report` | `origin-refusals` | It reads P2's and P4's names; `../ORDER.md` 6 |
 | `hub-state` | `origin-refusals` | `S/preconditions.py`, `FR/steps.py`, `U/test_jobs_rest_cli.py`; every run command of its tests needs a marker judged shipped (P5) |
 | `hub-state` | `team-claims` | `S/admission.py::admit`, `FR/units.py`, `G/feature_route.py::_measure`, `SP/commands/{survey,checkpoint}.md` |
-| `hub-state`, stage 2 | `release`, `flags-jobs` (Gates group) | `BL`; `G/env.py::_launch_locked`, the rows of `GW`, `GR`, `GS` and the tests of WG4-gates-5 |
+| `hub-gates` (5; was `hub-state`, stage 2) | `hub-state`, `team-claims`, `release`, `flags-jobs` | `BL`; `G/env.py::_launch_locked`, the rows of `GW`, `GR`, `GS` and the tests of WG4-gates-5; `G/feature_route.py::_measure` |
 
 `team-claims` waits for no unit of this group: what it needs of `origin-refusals` and of
 `origin-report` is held by its two cross tests. `origin-report` and `hub-state` do not wait for
@@ -178,6 +188,16 @@ any subject. So the remedy must stand first in what a script passes on.
   nothing when it is parsed.
 - Rule 3 (D6): in the suite a `store_step` call that passes no verdict stores; a test that wants
   the product's refusal puts the default back as `st::door` does.
+- Rule 4 (added at the close, WC4-6): once `origin-refusals` is on a unit's base, a test of that
+  unit that sends a step identity through the hook runner adds `OS.SHIPPED_ROW` to its entries
+  (form F3) and `**OS.session(...)` to its payload (form F4). A test written before that, on a
+  base without `origin-refusals`, is brought to the same forms as a member of Q2's class.
+- The grants, as the orchestrating session ruled them (`ORDER.md` 1.2). Q1 as planned. Q2 as a
+  class by form: the builder applies only F1, F3 and F4 and returns the list of files; the
+  orchestrating session reads each member and sanctions it as a hunk at the unit's report; a
+  change of another form is refused and named. Q3 on a condition: the fixture stands only
+  beside `lk::store_calls`, a test of the unit that reads the plugin's source and holds that
+  every product call of `store_step` passes `origin=`.
 
 **P6. `status.schema.json`: one editor, four properties.** `origin-report` edits
 `P/schemas/status.schema.json` and `SP/schemas/status.schema.json`; no other unit of the wave
@@ -268,15 +288,17 @@ writes nothing (`i::refused`; `i::remedies` runs the remedy, after which the sam
 its block). `team-claims` expects that refusal and builds none of it.
 
 **P9. The `flags` check at a hub** (the State side of `REVIEW-gates.md` WG4-gates-1).
-- `hub-state` makes no `flags` row per member. It adds `treejob.Scope.repo: str = ""`, and each
+- `hub-gates` makes no `flags` row per member. It adds `treejob.Scope.repo: str = ""`, and each
   per-member run of `gate wave`, `gate release` and `gate sweep` sets it to the member's name.
-- `flags-jobs` decides "in a hub" from the project's own configuration at the root or from
-  `scope.repo`, never from `scope.config`, which in a member's run is a view whose `layout` is
-  `single`. In a hub its row fails "cannot measure: in a hub"; the per-repository form is
-  `hub-run`'s (FJ-7).
-- `hub-state`'s gate tests run with `[flags]` off. `X/test_flags_jobs__hub_state.py`, written by
-  `hub-state`: at a hub with `[flags]` on, each of the three gates, run through `GH.sites`, fails
-  with that failure and none passes.
+  `scope.root` stays the hub's root in a member's run.
+- `flags-jobs` decides "in a hub" from two facts, read in this order: `getattr(scope, "repo",
+  "")` is not empty; or the project's own configuration at the root,
+  `config.load(<scope.root>/.factory/factory.toml)`, reads layout `hub`. It never decides from
+  `scope.config`, which in a member's run is a view whose `layout` is `single`. In a hub its
+  row fails "cannot measure: in a hub"; the per-repository form is `hub-run`'s (FJ-7).
+- `hub-gates`' gate tests run with `[flags]` off. `X/test_flags_jobs__hub_gates.py`, written by
+  `hub-gates`, a direct test: at a hub with `[flags]` on, each of the three gates, run through
+  `GH.sites`, fails with that failure and none passes.
 
 **P10. The doctor's lines at a hub.** `hub-state` adds the row `Check("delivery.hub", "delivery",
 "vsdd.doctor.checks_hub:members", needs="config")`: `delivery.hub.<name>` for a member's state and
@@ -307,6 +329,11 @@ as a unit `hub-gates`.
 - Spec files: `commands/{env-start,gate-red,gate-green}.md` with stage 2, the others with stage 1.
 - Cut as `hub-gates`, stage 2 is After `hub-state`, `team-claims`, `release`, `flags-jobs`,
   `gate-release`, `gate-sweep`, `flags-plan` and `wf-ingest`, and its cross tests are direct ones.
+- Decided at the close: it is cut, as a unit of wave 5 (`ORDER.md` 9.1). Two things moved with
+  the cut. `g::ingest` and `g::cross_hold` stay `hub-gates`' tests through the real gates, and
+  `hub-state` gains `f::ingest` and `f::cross_hold`, which hold the same stage-1 code through
+  the survey and the checkpoint alone. `SH.baselined` is stage 1's reader of a member's
+  baseline; `BL`'s writing under that name is stage 2's.
 
 ## 3. Files two units change, and hunks in another unit's file
 

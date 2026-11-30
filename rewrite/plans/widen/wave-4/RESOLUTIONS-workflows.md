@@ -15,6 +15,15 @@ and `stampedTempWorkflow`; `PR`'s `runStories` and `converge`; `FR/steps.py` (`s
 the checkpoint steps and `ctx.opened`); `FR/feature.py::units`; `shipped_lint._SLOT`;
 `worktrees.set_integration`.
 
+**Corrected at the planning close** (`RESOLUTIONS.md`; `ORDER.md` holds wherever this file
+differs from it). P5 (a) is reworded: WW-1 and WV-1 are built first, by the round
+`fix-measured-verdicts`. P9's last clause is not true of every run: a sweep job that needs no
+tree, and a fully served release answer, reset none (WM-4, `ORDER.md` 9.5). P10's "pass it by"
+means "take it for no story's": `ORDER.md` 9.3 says what a `merge` decision that names no story
+is to each reader. `MR.frame_row` reads `ctx.site` (`ORDER.md` 9.2), so `maintain` at a hub is
+no longer left to `hub-run`. Each script also writes `X/test_hub_state__wf_<name>.py`
+(`ORDER.md` 9.7). Sections 3 and 4 are decided in `RESOLUTIONS.md`.
+
 ## 1. The findings, one line each
 
 | Id | Outcome | What was done |
@@ -94,13 +103,16 @@ one from `s.config.holdout`: no spread, no default (the prelude throws without o
 `verify.js`; `maintain.js` has none. `symptoms` are the evaluators'. Unit and scope: `W`,
 `'integration'`; `''`, `'system'`; `'maintain'`, the default.
 
-**P5. Claims.** (a) A claim on a finding that a measured check or a scenario score raised is
-decided as the tool decides it (`verdicts._measured_review`): only a reviewer's `claim_checks`
-resolve it, and the script adds none. A finding no reviewer confirms stays open to the cap and
-ends at `finding.<unit>`. The scripts' verdicts are then the tool's rebuild (`wf-wave`
-`lint::rebuild` with `holdoutCap`; `wf-verify` s3 with `holdoutCap` and `measuredCap`). The rule
-"the next measurement resolves it" is WW-1 (G3), one entry for the tool and both scripts, made
-together with WV-1. (b) Both scripts pass `holder: true` on their one loop: a scenario finding is
+**P5. Claims.** (a) Reworded at the planning close, as the orchestrating session ruled WW-1 with
+WV-1 (`ORDER.md` 9.6). A claim on a finding that a measured check or a scenario score raised is
+decided as the tool decides it (`verdicts._measured_review`, as the round
+`fix-measured-verdicts` builds it below both units): for a passed round, each such claim of the
+loop gets `{key, outcome}`, `resolved` when the round does not raise the finding again,
+`not_resolved` when it does: the measurement is the confirmation. Both scripts add the same
+lines in `review()`, for the keys a failed gate round or `holdoutFindings` raised in this loop.
+A reviewer's finding is still resolved only by a reviewer's `claim_checks`. The scripts'
+verdicts are the tool's rebuild (`wf-wave` `lint::rebuild` with `holdoutFixed` and
+`holdoutAgain`; `wf-verify` s3 with `holdoutFixed`, `holdoutAgain` and `measuredFixed`). (b) Both scripts pass `holder: true` on their one loop: a scenario finding is
 answered by a fix story, so `fix` must be given it. Every claim goes to the round's reviewers; a
 claim whose path is `walled()` goes as `{key, resolution, commit}`; the arbiter is shown only
 findings that are not walled. Held by `walls` (`wf-wave`) and v16 (`wf-verify`).

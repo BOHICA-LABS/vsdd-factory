@@ -12,6 +12,12 @@ keep it under the cap: a builder reads the section of its unit with its plan, an
 may not write those. Paths are abbreviated as in `../ORDER.md`; `PB`, `RN`, `LD`, `ST` =
 `E/{probe,run,fixtures/load,probes/story}.py`; `TS` = `SP/packaging/e2e-story-tier.md`.
 
+**Decided at the planning close** (`RESOLUTIONS.md`): section 2's items are written into
+`../ORDER.md` (4, 6, 8), `ORDER.md` and `paths.txt`; the conformance job of `e2e.yml` is
+`origin-proof`'s (wave 5); WG4-e2e-2 and WG4-e2e-11 are questions 6 and 7 for the user. The
+value of the secret `ANTHROPIC_API_KEY` is never held by a plan, a builder, a test or a
+session, and no step prints it: the owner sets it in their own terminal.
+
 ## 1. One line per finding
 
 - **WG4-e2e-1: fixed,** form (b). `e2e-story` owns `PB` and `RN` and builds what `e2e-smoke` called h1 to h4, worded as that plan worded them: its statements C1 (`--allowedTools` left out when empty) and C4 (`_workflow_file` reads `run.json`), and seven public names, held by `sd::smoke_needs`. `e2e-smoke` edits no file of `e2e-story`, changes no story-path statement, needs no story run of its own, and is cut After `e2e-story` (3.1). Its `rn::paths` asserts only what the smoke tier owns. For the close: section 2, items 1 and 2.

@@ -53,7 +53,7 @@ No shell text is read; section 2 adds corpus entries.
 **New.** `FJ`: `export const meta = {` to the lone `}` (name `feature`, `description`, `whenToUse`,
 phases `Survey`, `Delta`, `Stories`, `Evolve`, `Checks`, `Review`, `Close`); the two marker lines,
 between which only `tools/build.py` writes; the body of section 3. `FC`, `FT`, `LT`, `IT`;
-`U/test_wf_feature_close.py` (N1); `X/test_team_claims__wf_feature.py` (N2). **Shipped bytes:**
+`U/test_wf_feature_close.py` (N1); `X/test_{team_claims,hub_state}__wf_feature.py` (N2, N3). **Shipped bytes:**
 `FJ` about 165,000 (124,337 the stamped prelude at the stack top; a body of `SJ`'s size, 39 KB),
 and about 110 in the manifest.
 
@@ -179,9 +179,9 @@ in `PL.READINESS_ORDER`, a chore (`gate_plan_project.story_md` plus the line `im
 <method>`), `gate plan --story`, then `delivery.merged_sha` set by `closure_update`, the child's
 stand-in; the fix story likewise (`metrics.missing` is `[]`). `node FC dump imported <file>` runs
 `FJ` on those answers: its prompts dictate the commands the test ran, in that order; each dumped
-step result passes the real hook runner; `checkpoint feature` answers `done`, `next` `verify`.
+step result passes the real hook runner (N1's rule 4); `checkpoint feature` answers `done`, `next` `verify`.
 
-**For other groups.** `hub-state`: `RX` P8. `team-claims`: N2. `origin-report`: `FJ` holds no
+**For other groups.** `hub-state`: N3. `team-claims`: N2. `origin-report`: `FJ` holds no
 `workflow(` call; an unmet precondition is R2. **Changed promises.** None.
 
 ## 4. Interfaces this unit needs
@@ -208,18 +208,22 @@ step carries one `green` entry, so there `delta` ends `blocked` and `FJ` reaches
 
 - N1, `survey-build`, After (`RX` 3): the standard close by the tool's verdict (`RS` P9, its
   3.5); `unit_tree(root, "feature", "")` is the root. `U/test_wf_feature_close.py` runs: a located
-  `review-specs` finding through `run_hook`; a real survey, `dump stdFresh`'s records, a real
-  checkpoint (`needs_human`, decision `spec`; break: close on the step named `review`).
+  `review-specs` finding through `run_hook` (above `origin-refusals`, with `OS.SHIPPED_ROW` in
+  its entries and `**OS.session(...)` in its payload: `ORDER.md` 1.2, rule 4); a real survey,
+  `dump stdFresh`'s records, a real checkpoint (`needs_human`, decision `spec`; break: close on
+  the step named `review`).
 - N2, `team-claims` 3.3, as `RX` P7 quotes it: 3.4's first call; `s.elsewhere` is `[{story,
   holder, at}]`, absent with team use off. `X/test_team_claims__wf_feature.py`, through `node FC
   batch`.
+- N3, `hub-state` 3.6 (`RX` P8; `ORDER.md` 9.7): `--repo` is refused, M9 at a hub and M1 in a
+  single project: exit 2, `ok` false, the M-text in `error`. `X/test_hub_state__wf_feature.py`
+  gives each real answer to `FJ` (`node FC dump refused <file>`): R2, `blocked`.
 
 **One home.** Read, not retyped: the prelude's tables, schemas and rules; the tool's intents and
 severities. New shared names, home `FJ`: `READY`, `ROUTE`, 3.3's step names, the subject `scenarios`
 under the workflow `feature`; home `FC`: `UNIVERSAL`, `runFeature`.
 
-**Facts about tools.** Item 102: `parallel()` takes thunks. Items 37, 103: an open object carries
-keys its schema does not name; each read of `config.frame` is typed. Universal test 1:
+**Facts about tools.** Items 102, 37 and 103: `ORDER.md` 9.9, moved unchanged. Universal test 1:
 no string or comment of `FJ` puts `.` or `(` after `module`, `process`, `require` or `fetch`.
 
 ## 5. Design decisions
@@ -283,19 +287,12 @@ leaves the run to the next survey, which 3.4 and `todo` then follow (`resume::un
 
 From `W3/ORDER.md` 9.6, recorded when their holders close: `P3OPS-07` part 3, `P3REQ-07`
 parts 3 and 5 (`resume::units`, `::killed`, `seam::child`); `AU-S2-01` part 5 (d). S5's three open
-findings are `importer`'s. Written here:
-
-- WF-1 (B4a, B5; `close-out`): the specification's check and review stand in two scripts;
-  `route-data` is no prelude literal (`tools/build.py`: `NON_PRELUDE_SCHEMAS` to `LITERAL_NAMES`,
-  `S_ROUTE`), so `FJ` types `ROUTE`.
-- WF-2 (G5, S3): a standard route that changes no specification file cannot close: `gate spec`
-  answers "nothing to check" and does not pass.
-- WF-3 (S3): `FR/feature.py::units` lists delivered stories, descopes and settles none; with
-  `--amend`, `config.frame.request` is the cycle's own request (wanted: `requests`, the ids).
-- WF-4 (G5, S2c): `gate_spec.items` names the whole specification in a `feature` run; "in delta
-  scope" would be the delta's files.
-- WF-5 (S3): the `feature` close reads no verdict of the subject `scenarios` (`RS` P9 a: `spec`
-  alone): a scenario loop that stops shows in the result's `summary`, not in the packet.
+findings are `importer`'s. Written here, their texts in `ORDER.md` 9.9, moved unchanged: WF-1
+(B4a, B5; `close-out`): the check and review stand in two scripts; `ROUTE` is typed in `FJ`.
+WF-2 (G5, S3): a standard route that changes no specification file cannot close. WF-3 (S3):
+`units` lists delivered stories; an amendment's `requests`. WF-4 (G5, S2c): the whole
+specification in a `feature` run. WF-5 (S3): the close reads no verdict of the subject
+`scenarios`.
 
 ## 7. Tests
 
@@ -326,8 +323,8 @@ scenario; `node FC batch <file>` is `RX` P7's form.
 
 A refusal test first shows the input accepted. Universal tests 1 to 13 run on `FJ` by its
 profile, held as `RX` P1 says (the child runs first; under 7 `delta` throws), 14 and 15 once
-`origin-report` holds them. Under their stubs `FJ` reaches no review: `walls::prompts` is its
-wall test. No test pins how many scripts ship. Environment: the template's
+`origin-report` holds them. Under their stubs `FJ` reaches no review: `walls::prompts`, a
+top-level test of `FT` whose name begins `walls`, is its wall test (`UT` 10 reads the name). No test pins how many scripts ship. Environment: the template's
 and `W3/ORDER.md` 6.4, callers by `survey_plan_project.caller_key` (`R4` P5); one project
 path holds a space and `é`.
 

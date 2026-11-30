@@ -77,8 +77,9 @@ rest adds.
 
 The (c) statements are held by `U/test_story_ready.py`, `U/test_survey_plan_frame.py` and the test
 functions of `TH/test_step_results.py`, passing at the base and unchanged (only `call` gains the
-row); the added ones by `U/test_{preconditions,dispatch,state_steps}.py`, unchanged. `hub-state` is
-second in `S/preconditions.py`, `FR/steps.py` and `U/test_jobs_rest_cli.py`: After this unit (`RS` P1).
+row); the added ones by `U/test_{preconditions,dispatch,state_steps}.py`, unchanged. After this
+unit, second: `hub-state` in `S/preconditions.py`, `FR/steps.py`; `hub-gates` (5) in
+`U/test_jobs_rest_cli.py`.
 
 **Generated.** None. **Spec files.**
 `SP/topics/script-origin-routes.md`: a row "A run going when the session is cleared with `/clear`:
@@ -183,8 +184,9 @@ keys=("name",), session_id, agent_id, run) -> {session_id, agent_id, transcript_
 goes through the real recorder with the text of the plugin's `story.js` (edited when not
 `shipped`); the step's transcript lies in the run directory; the saved copy unless `scriptPath` is
 a key. `OS.SHIPPED_ROW`: a recorder row whose module (`TH/origin_standin.py`) sets
-`ctx.origin = CM.shipped()`. A unit stacked on this one takes its markers from `CM` and is held by
-`rn::light`, `lk::switches` and D6 (`RS` P5).
+`ctx.origin = CM.shipped()`. A unit stacked on this one takes its markers from `CM`, is held by
+`rn::light`, `lk::switches` and D6, and gives a hook-runner test that sends a step identity
+`OS.SHIPPED_ROW` in its entries and `**OS.session(...)` in its payload (`ORDER.md` 1.2).
 
 **Changed promises.** `store_step`: one product caller (`_store`); 48 test calls in 21 files,
 served by D6. `check`: `survey_preconditions`; `route.py` passes none. Every run command now needs
@@ -214,7 +216,8 @@ fixture; probe 8 is unchanged. `X/test_e2e_smoke__origin_refusals.py` parses eve
 and fails on a string constant equal to the flag; it skips until `E/` holds a smoke runner.
 `X/test_team_sync__origin_refusals.py`: with `[team] enabled`, against a bare remote,
 R1's surveys leave the remote's refs and the state directory as they were; it skips until `FR` has
-a row `team_sync`.
+a row `team_sync`. `team-claims` holds the same of its claims:
+`X/test_origin_refusals__team_claims.py`, its file.
 
 **One home.** Read, never retyped: the run-command list and its function, the verdict's shape, the
 workflow-name rule, the plugin's root, the rows of `check`. New shared names: those of 3.1 and 3.5,
@@ -222,10 +225,8 @@ workflow-name rule, the plugin's root, the rows of `check`. New shared names: th
 `CODES`, `ALL_CODES`, `WORDINGS`, `STATE_CODES` and part 3 against `SP/tables/script-origin-codes.toml`;
 `STATE_CODES` against `OR.STATES`.
 
-**Facts about tools.** F1, Python 3.11.7: 3.3's second parse over `subject`, `--run` (required),
-`--refreeze`, `--only` printed `refreeze, run, subject` for `S-1 --ru=r-1 --refreeze`, and `run,
-subject` for `S-1 --run ""` and for `--run r -- --only`. F2: `import vsdd.rules.gate_guard` after
-`vsdd.cli.dispatch` took 52 to 63 ms. F3: platform items 56, 61, 68, 106.
+**Facts about tools.** F1 to F3 (3.3's second parse; the 52 to 63 ms of importing `gate_guard`;
+platform items): `ORDER.md` 9.9, moved unchanged.
 
 ## 5. Design decisions
 
@@ -241,7 +242,8 @@ subject` for `S-1 --run ""` and for `--run r -- --only`. F2: `import vsdd.rules.
   `step.rejected`. The store's door writes no event: its one product caller has logged.
 - **D6.** In the suite a `store_step` call that passes no verdict gets a shipped one, by one fixture
   that changes the keyword's default; the other way is a hunk at each of 48 calls, four in a fenced
-  file. `st::door` and `st::fresh` hold the product's default against it.
+  file. `st::door` and `st::fresh` hold the product's default against it; `lk::store_calls`
+  holds that no product call leans on it.
 - **D7.** An unknown state is told `unreadable`; the start line always holds both forms.
 
 **5.1 Cannot measure; unexpected input.**
@@ -316,6 +318,7 @@ state_steps}.py`; `TH/test_{step_results,ordinary_commands,rule_tables}.py`; `te
 | `hs::stored`, `::refused`, `::no_identity`, `::old_core`, `::order` | U3, R3, U4 through `run_hook` with the real rows; the block comes before a gate mismatch and an ungrounded finding; D5's events | Test after `_gate_blocks` |
 | `lk::switches` | For each registered command that takes `--run` or is listed, each option its help names, set in turn against a marker that is not shipped: exit 2, the state directory unchanged; `survey`, for every frame: exit 1 or 2 | Skip the gate under `--force` |
 | `lk::missing_verdict`, `::no_configuration` | The four readers refuse a call with none. The syntax trees from `run_gate`, `RO.judge`, `_origin_refusal`, `message` and the door, through `RF` and `RO`, hold no `environ`, `getenv`, `config` or `cfg`; the wording's two reads are exempt | Admit `None`; read `inv.config` |
+| `lk::store_calls` | The syntax tree of every `*.py` under `P/py/`: each call of `store_step` passes `origin=`, and one exists | A product call without it |
 | The two cross tests | 4 | The flag passed; the row after `marker` |
 
 Environment: the template's list. No test pins a count.
@@ -323,7 +326,7 @@ Environment: the template's list. No test pins a count.
 ## 8. Order of work, and the return
 
 **Before the cut.** On the stack: `origin-verdict`, `survey-build`, `rules-order`. OR-1 in the
-spec. Q1 to Q3 granted; the hunks of 2 in `paths.txt`, the last row as a class of forms.
+spec.
 
 **Steps.** `CM`, `OS`, the fixture; `RF` with `ms`; the store and the rule with `st`, `hs` and the
 table; `check`, `RO` with `op`; the dispatcher with `rn`; the three builders; one full run to list
@@ -334,7 +337,5 @@ run, `tools/check.py static`, the full run with `--ignore-glob='tests/cross/*'`,
 **Return.** The template's seven items; each test moved, with its form; `TH/test_latency.py`'s
 median; what `rn::light` measured.
 
-**Open questions.** None for a person or a probe. For the close, to grant in `paths.txt` (`RS`
-P5): Q1, the four builder hunks of 2 (the fence closes them; without them every survey a test
-makes is refused); Q2, the forms F1, F3 and F4 in other units' tests, the list returned; Q3, D6's
-fixture in `T/conftest.py`.
+**Open questions.** None. Granted (`ORDER.md` 1.2): Q1; Q2 by form (F1, F3, F4 alone; the files
+returned; a change of another form named, not made); Q3, on `lk::store_calls`.

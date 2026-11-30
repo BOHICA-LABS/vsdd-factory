@@ -33,7 +33,7 @@ double; the eleven-minute gate. The checks each leg adds; `tier.py`; `e2e.yml`.
 |---|---|---|
 | O-DRIVER, the nine-leg probe, the tested-through version | `origin-proof` (5) | `named_workflow_ran` stands; `KJ.run_record` is false (`sd::diagnosis`) |
 | The weekly macOS smoke job of `e2e.yml` | `e2e-smoke`: a job below the marker | `sw` holds the job `story`, not the set of jobs |
-| The conformance job of `e2e.yml` | The close; `origin-proof` (5) proposed | `tier.py --legs conformance` exits 2 (`tt::refusals`) |
+| The conformance job of `e2e.yml` | `origin-proof` (5): a job below the marker line (`../ORDER.md` 4) | `tier.py --legs conformance` exits 2 (`tt::refusals`) |
 
 **1.4 Ordinary use.** Entries: `uv run --no-sync python -B tests/e2e/run.py story ...`, `tier.py`,
 `e2e.yml`.
@@ -331,4 +331,5 @@ SIGTERM ends a headless session? Item 68 shows the event, not a hook's end. No: 
 for a spike? Without one `plain` measures only when a step asks. (3) The user's: `PR9-agents-2`, the
 flag `--strict-mcp-config` out of the command line. Until the answer it stays, as `tests-e2e.md` has
 it; `RE` 3.3 says what a yes opens and builds. (4) The user's, with `e2e-smoke`'s job: the repository
-has no `ANTHROPIC_API_KEY` secret (`RE` 2). (5) The close: the conformance job's unit.
+has no `ANTHROPIC_API_KEY` secret (`RE` 2): the owner sets it in their own terminal, and no
+plan, test, step or session holds or prints its value.

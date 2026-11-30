@@ -323,4 +323,5 @@ once.
 3. Probe. Does the main transcript hold a hook's text for a blocked main-session call? No: the text
    legs of 2 and 9 go.
 4. The user, one question with `e2e-story`'s `e2e.yml` (`RE` 2). The repository has no
-   `ANTHROPIC_API_KEY` secret: by `ci.md` the job fails on a pull request until the owner sets one.
+   `ANTHROPIC_API_KEY` secret: by `ci.md` the job fails on a pull request until the owner sets
+   one, in their own terminal; no plan, test, step or session holds or prints its value.

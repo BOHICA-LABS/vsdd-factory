@@ -1,9 +1,10 @@
 # The widening: order of work
 
-How the rest of 1.0 is built after the thin slice: 91 packages, 97 units in seven waves, then cutover
+How the rest of 1.0 is built after the thin slice: 91 packages, 98 units in seven waves, then cutover
 (the five packages and units of decision D36 were added on 2026-11-25, after the review; the unit
 `survey-story` on 2026-11-26, at the planning close of wave 2; the unit `spike-walled` the same day, by
-decision D40, answer 11; the unit `survey-upkeep` on 2026-11-27, at the planning close of wave 3).
+decision D40, answer 11; the unit `survey-upkeep` on 2026-11-27, at the planning close of wave 3; the
+unit `hub-gates` on 2026-11-30, at the planning close of wave 4, cut from `hub-state` into wave 5).
 Written 2026-11-25 against commit `0f52e854` and `rewrite/STATE.md` of 13:54, and corrected for
 `REVIEW.md` (one line per finding in `RESOLUTIONS.md`). Beside it: `ORCHESTRATION.md` (how a unit is
 built and lands), `HELPER.md` and `SCRIPTS.md` (the git helper; the workflow scripts),
@@ -62,7 +63,7 @@ is longest (section 8), then in table order.
 |---|---|---|---|
 | 1 | 15, and 2 run from the main checkout | Now (section 9) | Its plan is corrected; four rule units are cut from seam 1, and `walls-read` from the stack's top once the three it comes after are there (section 6). Base: the newest trunk commit that passed every check on a quiet tree, `0f52e854` or later, never `db0d655c` |
 | 2 | 29 | While wave 1 builds | Its After units are on the stack; steps 4 and 5 of the slice are committed; seam 2 is below it (every unit but `delivery-pr`: `wave-2/ORDER.md` 3) |
-| 3 to 6 | 21, 12, 6, 7 | While the wave before builds | Its After units have landed (during the hold: are on the stack) |
+| 3 to 6 | 21, 12, 7, 7 | While the wave before builds | Its After units have landed (during the hold: are on the stack) |
 | 7 | 4 | While wave 6 builds | Wave 6 green; all 91 packages built; the story run passed at the roster tier |
 | End | 1 | | E3, E4 and M5 passed on one commit |
 
@@ -172,23 +173,24 @@ what it must not touch and the findings it takes.
 
 | Key (wave) | Packages | Builds | Owns | After |
 |---|---|---|---|---|
-| `release` (4) | G7 | `vsdd release` | `G/{release,cmd_release}.py` | delivery-governed, gate-release, survey-build, survey-upkeep |
-| `hub-state` (4) | S1, S2a, S3, G1, G2 | The hub: `init --hub`, `[[repo]]`, names and locks by repository, `--repo`, a worktree per repository; the `multi` survey and checkpoint; one row in `doctor`'s `delivery` section | The hub paths of `S/` and `G/`; `S/survey.py` | survey-build, config-set, jobs-rest |
-| `wf-wave`, `wf-verify`, `wf-maintain` (4) | W3; W7; W11 | `wave.js`; `verify.js`; `maintain.js` (three units) | Workflow files | story-rest, prelude, survey-build; then delivery-governed and gate-wave; gate-release; gate-sweep |
-| `wf-feature` (4) | W6, S5 | `feature.js`; the import-then-feature fixture | Workflow files | wf-spec, story-rest, prelude, importer |
+| `release` (4) | G7 | `vsdd release` | `G/{release,release_files,release_land,cmd_release}.py` | delivery-governed, gate-release, gate-sweep, survey-build, survey-upkeep |
+| `hub-state` (4) | S1, S2a, S3 | The hub, all but its gates (cut in two at the planning close of wave 4: `wave-4/ORDER.md` 9.1): `init --hub`, `[[repo]]`, names and locks by repository, `--repo` in every survey, a worktree per repository; the `multi` survey and checkpoint; one row in `doctor`'s `delivery` section | The hub paths of `S/`; `S/survey.py` | survey-build, config-set, jobs-rest, survey-upkeep, team-sync, rules-bash, spike-walled; origin-refusals and team-claims (inside the wave: After) |
+| `wf-wave`, `wf-verify`, `wf-maintain` (4) | W3; W7; W11 | `wave.js`; `verify.js`; `maintain.js` (three units) | Workflow files | story-rest, prelude, survey-build; then delivery-governed and gate-wave; gate-release; gate-sweep. `wf-wave` and `wf-verify` also the round `fix-measured-verdicts` (`wave-4/ORDER.md` 9.6) |
+| `wf-feature` (4) | W6, S5 | `feature.js`; the import-then-feature fixture | Workflow files | wf-spec, story-rest, prelude, importer, survey-build |
 | `team-claims` (4) | M2 | All of M2; the "machine lease" the slice's plans left is these claims | `S/{claims,cmd_claim}.py`; rows; a hunk in `R/gate_guard.py` | team-sync, gate-plan, delivery-governed, prelude, survey-upkeep |
 | `flags-jobs` (4) | F6 | All of F6 | `V/flags/tree_checks.py`; rows | flags-story, flags-plan, gate-release, gate-sweep |
 | `e2e-story` (4) | E2 | The three kills, the eleven-minute gate, the `pr` run, budgets, `e2e.yml` | `E/` but the smoke files | story-rest, delivery-pr |
-| `e2e-smoke` (4) | E1 | The probe runner, the smoke probes, the other overlays, the prompt counts | The smoke files of `E/` | rules-bash, wf-spike-discover |
+| `e2e-smoke` (4) | E1 | The probe runner, the smoke probes, the other overlays, the prompt counts | The smoke files of `E/` | rules-bash, wf-spike-discover; e2e-story (inside the wave: After), and with it story-rest, delivery-pr |
 | `origin-refusals` (4) | P2 | All of P2: the precondition `shipped_script` of the survey, the dispatcher's refusal of a run command, `not_shipped_run` in `step-results` and the step store; the one message function; the event `origin.refused`; the marker test helper; `D36-18` | Its own module in `S/`; hunks in the survey, `C/dispatch.py`, the step store and `R/step_results.py` | origin-verdict, survey-build, rules-order |
 | `origin-report` (4) | P5 | All of P5: the lines of `status`, `doctor` and the briefing from one function; the two universal harness tests | Its own module; rows for `status` and `doctor`; two tests in `TW/` | origin-refusals (inside the wave: After), status, doctor, prelude |
 | `wf-release` (5) | W7 | `release.js` | Workflow files | release, wf-verify |
-| `hub-run` (5) | G7, W12 | `gate contracts`, `gate integration`, `repos split`; all of W12; hub delivery | `G/{gate_contracts,gate_integration,repos}.py`, workflow files | hub-state, release, wf-wave |
+| `hub-gates` (5) | G1, G2 | The gates at a hub, cut from `hub-state` at the planning close of wave 4 (plan: `wave-4/hub-gates.md`): a member's site and baseline in the story gates; `--repo` in `env start`, `gate wave`, `gate ingest`, `gate release`, `gate sweep`; `gate ingest` and `gate release` over every member, joined; `feature route` and `gate plan` at a hub; `treejob.Scope.repo` | `G/hubgate.py`; hunks in `G/`, `V/flags/plan_checks.py`, `WF/ingest.js` | hub-state, team-claims, release, flags-jobs, gate-release, gate-sweep, flags-plan, wf-ingest; the round `fix-gate-release` |
+| `hub-run` (5) | G7, W12 | `gate contracts`, `gate integration`, `repos split`; all of W12; hub delivery | `G/{gate_contracts,gate_integration,repos}.py`, workflow files | hub-state, release, wf-wave; hub-gates (inside the wave: After) |
 | `team-records` (5) | M3 | All of M3 | `S/{decisions,cmd_decide,claims}.py` | team-claims, skills-control, rules-order |
 | `flags-lifecycle` (5) | F3 | All of F3 | `V/flags/lifecycle.py`; rows; the pull-request body | flags-jobs, delivery-governed, release |
 | `release-tools` (5) | R1, CO1 | All of both | `tools/{release,cutover}.py`, `release.yml`, the migration page | ci, importer, e2e-story |
-| `origin-proof` (5) | P3 | All of P3: the check every headless driver makes around a session, and its use in the story tier; the nine-leg probe on the real platform; the conformance facts; the tested-through version with its release check (`D36-20`) | The driver check in `E/`; the probe; rows in `T/conformance/` | origin-report, e2e-smoke, e2e-story, wf-spike-discover |
-| `team-delivery` (6) | M4 | The rest of M4: delivery, release and a wave on a team | `D/`, `G/release.py`, `WF/{story,wave}.js` | team-records, wf-release |
+| `origin-proof` (5) | P3 | All of P3: the check every headless driver makes around a session, and its use in the story tier; the nine-leg probe on the real platform; the conformance facts, with the conformance job of `e2e.yml`, a job below that file's marker line (the planning close of wave 4); the tested-through version with its release check (`D36-20`) | The driver check in `E/`; the probe; rows in `T/conformance/` | origin-report, e2e-smoke, e2e-story, wf-spike-discover |
+| `team-delivery` (6) | M4 | The rest of M4: delivery, release and a wave on a team; `host.release` in `D/host.py` (REL-5 of `release`, on a probe: `wave-4/RESOLUTIONS-gates.md` 3) | `D/`, `G/release{,_land}.py`, `WF/{story,wave}.js` | team-records, wf-release |
 | `hand-commits` (6) | M4 | Commits the factory did not make, with team use on or off: noticed, listed, review and release-packet items; a scenario at each perimeter | `S/handcommits.py`; rows; one section of the adversary's methods | release, wf-wave, wf-verify, wf-release |
 | `flags-duties` (6) | F4 | All of F4 | Sections in `P/methods/`, `T/lint/test_flag_duties.py`, `TW/flag_*`, the overlay | flags-lifecycle, skills-authoring, wf-plan, wf-feature, wf-maintain, origin-proof |
 | `proof-drivers` (6) | E3, E4 | The greenfield driver; the four brownfield fixtures and drivers | `E/proofs/` | e2e-smoke, hub-run, wf-release, origin-proof |
@@ -242,9 +244,14 @@ must first write and is on no chain of section 8.
 | 3 | `team-sync` | The fetch before the four surveys `survey-build` adds | Row: the fetch is one row of the survey frame `survey-plan` built (`wave-3/ORDER.md` 6.1, row 1) |
 | 3 | `survey-build`, `story-rest` and the four `wf-*` units; `survey-upkeep`; `flags-story`, `flags-plan`; `gate-sweep`; `team-harness`; `wf-spike-discover` | What each needs of `prelude`; of `survey-build`; of `survey-build`, `team-sync`, `rules-bash`, `gate-release` and `flags-story`; of `gate-release`; of `team-sync`; of `spike-walled` | After: `wave-3/ORDER.md` 6.3 |
 | 3 | Every other need of the wave | | `wave-3/ORDER.md` 6: promises 1 to 17 with their cross tests, and the rows |
-| 4 | `e2e-story`, `e2e-smoke` | Both write under `E/` | Disjoint paths in `wave-4/paths.txt` |
+| 4 | `e2e-story`, `e2e-smoke` | Both write under `E/`; `e2e-smoke` calls driver code `e2e-story` must first write | Disjoint paths in `wave-4/paths.txt`, and After: `e2e-smoke` is cut when `e2e-story` is on the stack. It is on chain 5: the exception is stated in section 8 |
 | 4 | `origin-report` | The event `origin.refused` and the message function, of `origin-refusals` | After: it is cut when `origin-refusals` is on the stack |
-| 4 | `origin-refusals` | Smoke probes 7 and 10 and the layer-4 command line in the form the refusals need (`D36-18`), of `e2e-smoke` | Promise: `e2e-smoke` writes them as `D36-18` gives them; the wave's planning close fixes the text |
+| 4 | `origin-refusals` | Smoke probes 7 and 10 and the layer-4 command line in the form the refusals need (`D36-18`), of `e2e-smoke` | Promise: `wave-4/ORDER.md` 6.1, row 8 |
+| 4 | `hub-state` | `S/preconditions.py` and `FR/steps.py` as `origin-refusals` changes them; `S/admission.py::admit` and `FR/units.py` as `team-claims` does | After: story-path statements in one file. It is on chain 3: the exception is stated in section 8. It waits for neither `release` nor `flags-jobs` |
+| 4 | `release`; `wf-wave`, `wf-verify`; `wf-feature` | The home of the integration worktree under the delivery lock, of `gate-sweep` (3); the round `fix-measured-verdicts`; the standard close, of `survey-build` (3) | After: `wave-4/ORDER.md` 6.3 |
+| 4 | Every other need of the wave | | `wave-4/ORDER.md` 6: promises 1 to 11 with their cross tests, the rows, and what units of wave 3 still owe (6.4) |
+| 5 | `hub-gates` | The hub's state, of `hub-state`; the files `team-claims`, `release` and `flags-jobs` change first (4) | After, across waves: no wait inside wave 5 |
+| 5 | `hub-run` | The per-member gates, `treejob.Scope.repo`, `GH.sites` and `GH.joined`, of `hub-gates` | After: the exception of chain 3 (section 8) |
 | 6 | `hand-commits`, `flags-duties` | Each adds a section to the adversary's method files | Each under its own heading, at the place `wave-6/ORDER.md` names |
 
 A wave's planning close adds each further need its plans turn up to that wave's `ORDER.md` in one
@@ -278,14 +285,20 @@ spare; a sixth was added with decision D36. A free place in the window goes to t
    `team-delivery`, `proof-team`, `cutover`.
 2. **Gates:** `gate-wave`, `gate-release` with `delivery-governed`, `release`, `wf-release`,
    `proof-drivers`, the proofs.
-3. **Hub:** `survey-plan`, `survey-build`, `hub-state`, `hub-run`, `proof-drivers`, `proof-brown`.
+3. **Hub:** `survey-plan`, `survey-build`, `hub-state`, `hub-gates` then `hub-run`, `proof-drivers`,
+   `proof-brown`. Two exceptions to the After rule of section 6, ruled at the planning close of wave 4:
+   in wave 4 `hub-state` waits for `origin-refusals` and `team-claims`, which change story-path
+   statements in its files first; in wave 5 `hub-run` waits for `hub-gates`, the gates' half of the hub,
+   cut from `hub-state` (`wave-4/ORDER.md` 9.1).
 4. **Flags:** `flags-core`, `flags-story`, `flags-jobs`, `flags-lifecycle`, `flags-duties`, then
    the proofs, which run on the tool as it will ship.
 5. **Rules,** made of the slowest kind of unit (the slice's rules unit took a build and five
    rounds): `session-rules` and `walls-write`, `rules-order`, `rules-bash`, `e2e-smoke`,
    `proof-drivers`. It was seven waves long; `rules-order` now starts beside `hook-core`, once the
    first real run has passed, which leaves it a wave to spare, and the stop rule of
-   `REVIEW-CHECKLIST.md` holds each of its units to two rounds unless a blocker stays.
+   `REVIEW-CHECKLIST.md` holds each of its units to two rounds unless a blocker stays. An exception to
+   the After rule of section 6, ruled at the planning close of wave 4: `e2e-smoke` waits inside wave 4
+   for `e2e-story`, which builds what it needs of the driver (`wave-4/RESOLUTIONS-e2e.md` 3.1).
 
 6. **Script origin** (decision D36), a unit in every wave from 2 to 5 and no wave to spare:
    `origin-manifest`, `origin-verdict`, `origin-refusals` then `origin-report`, `origin-proof`; then
@@ -294,7 +307,7 @@ spare; a sixth was added with decision D36. A free place in the window goes to t
 
 **Estimate.** Seven waves and the cutover, but the window sets the date, not the count of waves. A
 slice unit took about four hours for its first run and three more for each further fix round; with
-its landing, about six hours a unit. 97 units through a window of 8 are about twelve windows: 70
+its landing, about six hours a unit. 98 units through a window of 8 are about twelve windows: 70
 to 75 hours of building if no place stands empty. The longest chain is six units and a proof: 45 to
 50 hours. So at 8 in flight the machine is the limit, and from about 12 the chains are; probe P3
 says how many this machine holds. The proofs' own runs and fix rounds come on top.

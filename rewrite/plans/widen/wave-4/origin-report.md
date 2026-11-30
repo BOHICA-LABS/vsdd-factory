@@ -197,7 +197,8 @@ while the rows run); `SR.recent_events` (raises when a file does not read); `S/c
 **Seams,** through real code: `F::event_seam`, `F::remedy_is_ox`, `F::no_state`, `C::from_file`.
 
 **To others.** The Workflows group: 3.5's last paragraph. `origin-proof`: `SO.origin_report`.
-`team-claims`: the three properties of `RS` P6, and ORP-1.
+`team-claims`: `RS` P6's three properties and P7's loop, held by its
+`X/test_origin_report__team_claims.py`; ORP-1.
 
 **One home.** Read, never retyped: the codes, the start line and each `do` (`OX`); the record's
 reader (`LN`); the states (`OR`); `SR.recent_events`; `events.TS_READ_RE`; `callers.caller`;
@@ -353,4 +354,4 @@ count or name list of a landed test.
 under `P/`; in the read-back a search of `rewrite/spec/` for "runner line" and "14 and 15"; each
 script of the tree that fails u14 or u15, named with its owner, not edited: information only.
 
-**Open questions.** None for a person or a probe; for the close, `RS` 4.
+**Open questions.** None; no probe.

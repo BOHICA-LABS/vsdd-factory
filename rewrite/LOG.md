@@ -4125,3 +4125,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from `wf-plan`'s worktree passed** (02:27 to 02:32, 13 of 13 checks, one attempt, $0.51;
   `results/widen-wf-plan-r3-story.json`). `wf-plan` is closed on the stack.
+
+- **The planning of wave 4 is closed** (the close reported at 02:35): no blocker across the groups, six majors,
+  five minors; 21 of 25 findings fixed in the plans, four for a person. `hub-gates` is a new unit, the
+  ninety-eighth, cut from `hub-state` and the first of wave 5; `release` is After `gate-sweep`; `wf-wave` and
+  `wf-verify` are After the round `fix-measured-verdicts`; `wf-feature` After `survey-build`; `e2e-smoke` After
+  `e2e-story`. Written: the wave's `ORDER.md`, `paths.txt` (296 rules), `RESOLUTIONS.md`, `hub-gates.md`. The
+  orchestrating session corrected one superseded sentence in two files, two cells of the master order and two
+  rows of the packages table, wrote wave 5's triage (16 entries, four held) and carried five names into the
+  launch notes of `flags-story` and `flags-plan`. Twelve questions go to the user, each built at its default
+  (item 31). One finding has no owner yet (`WM-4`: a stale integration tree read as current).

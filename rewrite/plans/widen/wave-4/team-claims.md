@@ -139,9 +139,12 @@ ids; `lost`, `{scope, cycle, holder}` each; `holder`, the claim that refused or 
   // story_agents))` over `config.prelude_limits()`. `starts(u)`: `u["position"] != "delivered"
   and not (u["blocked"] and u["blocked"]["open"])`.
 
-**Promise to the Workflows group:** the first `runStories()` call of `wave.js`, `verify.js`,
-`feature.js` and `maintain.js` gets `s.units.filter(starts)` in the survey's order, with
-`RUN.limits.stories_per_run` as returned.
+**Promise to the Workflows group** (`ORDER.md` 6.1, row 3; `RESOLUTIONS-workflows.md` P7): the
+first `runStories()` call of `wave.js`, `verify.js`, `feature.js` and `maintain.js` gets
+`s.units.filter(starts)` in the survey's order, with `RUN.limits.stories_per_run` as returned.
+`feature.js` also reads `s.elsewhere`, `[{story, holder, at}]`, absent with team use off. The
+cross tests are the consumers', `X/test_team_claims__wf_{wave,verify,maintain,feature}.py`, each
+over `U/fixtures/team_claims/batch.json`.
 
 **3.4 `S/claims_sync.py`.** `begun(root, cycle, story) -> bool | None` (T-RELEASE; `None`:
 unmeasured). `releasable(claim, *, ending="", full=False, root) -> str`, a reason or
@@ -214,7 +217,10 @@ cycle_open}`; `clone.clone_read`; `preflight.{run, plugin_version}` (the `identi
 budget=60.0)` with the reasons `claim` and `open`; `sync.{hold, remedy, ROWS, Row}` and its four
 row kinds; `sync_push.push_commit(root, commit, *, built_on, remote, timeout) -> {verdict,
 remote_head, error}`; `sync_combine.{changed_between, Plan}`; `clone.clone_update`. `SB`:
-`cycle_units`, `admit_units`, the frames. `SU`: `adoption.{RULES, decide}`. **Asked of
+`cycle_units`, `admit_units`, the frames; and, asked of it at its correction (`ORDER.md` 6.4,
+P10): `admit_units` runs after the rows that follow `begin`, so 3.3's claim precedes admission
+(D2). `sv:wave` holds it through the real `survey wave` before the unit is sealed; a base that
+admits in the frame's own `begin` is reported. `SU`: `adoption.{RULES, decide}`. **Asked of
 `team-sync`** (a hunk in its file if unbuilt). **N1:** a `local` row reads `plan.full`,
 `plan.base`, `plan.ours`, `plan.theirs` and calls
 `plan.set_aside(path, reason, theirs_by)`, `plan.remove(path)`, `plan.add(path, data)`,
@@ -227,26 +233,17 @@ touches `Plan`.
 `X/test_origin_refusals__team_claims.py`, written here: such a survey leaves the remote's refs
 and claims as they were. `origin-report`: P6 and P7, with their cross test
 `X/test_origin_report__team_claims.py`, written here. `hub-state`: After this unit, second in
-three of its files (P1); `init --hub` on a team clone is its refusal (P8). The Workflows group:
-3.3's promise; the cross test is the consumer's, `X/test_team_claims__wf_<name>.py`, over
-`batch.json`.
+`S/admission.py::admit` and `FR/units.py`; `hub-gates` (5), second in
+`G/feature_route.py::_measure` (`ORDER.md` 1.1); `init --hub` on a team clone is `hub-state`'s
+refusal (P8). The Workflows group: 3.3's promise.
 
 **One home.** Read, not retyped: `CLOSE_RESERVE`, `prelude_limits`, `HUMAN_ONLY`, the preflight's
 identity, `record_kinds`, `RULES["none"]`, `changed_between`. Ties: `s:table_tie`; `b:table` with
 `tb`; `r:closed_tie` (what `cycle_units` drops as delivered or descoped is closed for
 `releasable`). New shared names: section 3's.
 
-**Facts about tools** (git 2.50.1, in `mktemp -d`, `GIT_CONFIG_GLOBAL=/dev/null`).
-- F1. A commit C built on `R0` with a temporary index (`read-tree`, `update-index --add
-  --cacheinfo` or `--force-remove`, `write-tree`, `commit-tree`) changes the claim path alone
-  and leaves the mount's `git status` empty; `push --porcelain
-  --force-with-lease=refs/heads/F:<R0> shared <C>:refs/heads/F` prints `Done`.
-- F2. `merge --ff-only C` over an untracked file of the claim's name and content exits 1, the
-  head unchanged; with the file absent, 0.
-- F3. `cat-file -e R0:<absent path>` exits 128, as a broken object does: absence is read from
-  `ls-tree -r -z --name-only <rev> -- cycles`. `rev-list --count <base>..refs/heads/<branch>`
-  prints `0`, then `1` after a commit; an absent branch, and `commit-tree` without an identity,
-  exit 128. The sandbox: item 41.
+**Facts about tools,** F1 to F3 (git 2.50.1: the claim commit and its leased push; `merge
+--ff-only` over an untracked file; absence by `ls-tree`): `ORDER.md` 9.9, moved unchanged.
 
 ## 5. Design decisions
 
@@ -371,4 +368,4 @@ once, the whole suite
 the worktree before the unit lands. Return: the template's seven items; each hunk of section 2;
 the bytes added.
 
-**Open questions.** None for a person. For the close: N1, N2; `RS` 3 and 4.
+**Open questions.** None for a person. N1, N2: `ORDER.md` 6.4.

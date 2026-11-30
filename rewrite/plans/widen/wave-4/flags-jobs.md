@@ -35,7 +35,7 @@ met". The flags a started product was given, in its job record (`D31-9`).
 |---|---|---|
 | The cleanup story, `flags.removal`'s rule in `story new-fix --maintain`, `merge.flag-<stem>`, the release packet, `report debt` | `flags-lifecycle` (5), with 3.5 | A due flag is never `fixable` (D8): the real `story new-fix --maintain` writes it no story (`m::not_fixable_meanwhile`) |
 | F-CHOICE in the sweep | Built: through `gate spec --full` (`../wave-3/RESOLUTIONS.md`, WC3-15) | A finding of `spec`, in no `fixable` (`g::choice_in_spec`); open question 1 |
-| A hub: the forms per repository | A hub unit: FJ-7 | The check fails "cannot measure: in a hub", decided as N1 says (`r::hub`) |
+| A hub: the forms per repository | `hub-run` (5): FJ-7 | The check fails "cannot measure: in a hub", decided as N1 says (`r::hub`) |
 | A state-API home for "the cycle that delivered a story has closed" (FC-2) | `close-out` (6) | `TC.story_released` (D6), on `cycles`' public readers (`m::released`) |
 
 **1.4 Ordinary use.** W1, W2 through `P/bin/vsdd`; the rest through `dispatch.main` and a real job.
@@ -58,7 +58,7 @@ No shell text is read.
 19,895), about 29 KB with the hunks; no file is shortened to fit. `U/flags_jobs_project.py`;
 `U/test_flags_jobs_{r,b,m,e,g,v}.py` (rows, runbook, removal, evidence, gates, env);
 `U/fixtures/schemas/job-record/{valid_product-flags,invalid_product-flags-on}.json` with its
-`.expect.txt`. No cross test here: `X/test_flags_jobs__hub_state.py` is `hub-state`'s (N1).
+`.expect.txt`. No cross test here: `X/test_flags_jobs__hub_gates.py` is `hub-gates`' (N1).
 
 **Extended**, each a named hunk asked for `paths.txt`.
 - `GW`: the line `("flags", "vsdd.flags.tree_checks:CHECK"),` directly above `# <<< wave checks`.
@@ -70,15 +70,15 @@ No shell text is read.
 changed:** in `_launch_locked`, directly after `record = _product_record(...)`:
 `record.update(_flag_record(root, config, subject, worktree))`. Held by `U/test_env.py`,
 `U/test_cmd_env.py`, `U/test_jobs_rest_{loop,schema}.py`, passing at the base, unchanged.
-`hub-state` changes other statements of the function and is second (`RG4` Q4).
+`hub-gates` (5) changes other statements of the function and is second (`RG4` Q4).
 - `P/schemas/job-record.schema.json`, the product branch: `flags`, not required: a closed object
 requiring `on` (at most 8 strings of at most 100 characters) and `on_n` (an integer, 0 or more),
 "Written by env start while flags are on: the flags the override variable turned on (F-KEY)".
 - `TH/cases/ordinary-commands.toml` (additive): W5's two entries.
 - **Landed tests that pin a list** (each hunk reads the tree it judges): four files of
 `gate-wave` and `wave-checks`, four of `gate-release`, three of `gate-sweep`. The list, by file,
-function and assertion, is in `RG4` Q4 (moved there unchanged), beside `hub-state`'s hunks in
-three of the same files; `hub-state` is second and takes this unit's version. Any other test that
+function and assertion, is in `RG4` Q4, beside `hub-gates`' hunks in
+three of the same files; `hub-gates` is second and takes this unit's version. Any other test that
 pins these, or writes a release record by hand, is found by `grep` at the cut and returned by name.
 
 **Generated.** `tools/build.py` after the schema edit; `--check` clean.
@@ -181,18 +181,20 @@ in `fixable`.
 *, added=None, repo="", rev="") -> Found(items, problems)`; `entries(tree, config, repo="") ->
 Entries(by_key, outside, problems)`; `records(project)`; `marked_lines`; `product_env`; `MARKER`;
 `FlagsUnmeasured`. `PC.required_empty(config, keys)`. `artifacts.headings`. `GR.ROWS`; `GS.CHECKS`,
-its wrapper reading `Outcome.metrics["fixable"]`, `sweep_data`. **And, by `RG4` Q3** (not yet in
-their 3.1: asked of the close before either is cut): `SCK.Item(path, line, key, fallback)`;
+its wrapper reading `Outcome.metrics["fixable"]`, `sweep_data`. **And, by `RG4` Q3** (carried into
+both units' launch notes: `ORDER.md` 6.4): `SCK.Item(path, line, key, fallback)`;
 `SCK.Entry(path, line, key, value)`; `SCK.normal(value) -> str`; `PC.remove_when(text) ->
 tuple[str, str]`; `flags_story_project.product`. One not public at the cut is reported, and the
 close sanctions a public alias in its owner's file: no second reader is written.
 
-**Seams, same wave.** **N1, a hub** (`RG4` Q1). The row decides "in a hub" from the root's own
-file, `config.load(<scope.root>/.factory/factory.toml)`, or from `getattr(scope, "repo", "")`,
-never from `scope.config`: once `hub-state` lands that is a member's view and reads `single`.
-`hub-state` adds `TJ.Scope.repo`, is second, and writes the cross test; the per-repository form
-is FJ-7's. Its hunks in `GW`, `GR`, `GS` are other statements than the row lines; `job-record`
-has one editor a wave, this unit. `origin-refusals`: these tests write caller markers only
+**Seams.** **N1, a hub** (`RG4` Q1; `ORDER.md` 6.1, row 5). The row tests
+`getattr(scope, "repo", "")` before it loads the root's own file,
+`config.load(<scope.root>/.factory/factory.toml)`; it never decides from `scope.config`, which
+in a member's run is a view that reads `single`. `scope.root` stays the hub's root in a
+member's run. `hub-gates` (5), After this unit, adds `TJ.Scope.repo`, sets it to the member's
+name, is second, and writes the direct test `X/test_flags_jobs__hub_gates.py`; the
+per-repository form is FJ-7's (`hub-run`). Its hunks in `GW`, `GR`, `GS` are other statements
+than the row lines; `job-record` has one editor a wave, this unit. `origin-refusals`: these tests write caller markers only
 through the closed builders of `RG4` Q7. Provided to `release` and the Workflows group: 3.2 and
 the changed promises.
 
@@ -200,8 +202,7 @@ the changed promises.
 `TJ.finding` with its key cutter, `newfix.kind_of`. New shared names: `TC`'s of 3.1, 3.5, 3.6 and
 `headed`; `MEM`; `lifecycle.cleanup_ready`.
 
-**Facts about tools,** two (how the three gates carry a row's `Outcome.metrics`;
-`date.fromisoformat` in Python 3.11.7 and the UTC day): `RG4` section 6, moved there unchanged.
+**Facts about tools:** two, in `RG4` section 6, moved unchanged.
 
 ## 5. Design decisions
 
@@ -304,7 +305,7 @@ of 3.3 and a job; the break is that clause's check removed.
 | `r::clauses`, `::examples` | 3.3, M3's remedies. F-USED by hand: live, read keyed: held; new, read only by a bypass: refused; inherited, so read: held; `planned`, `dropped`, `removed`: not expected; permanent: expected. D11: `"False"`, `false`: one value; `true`, `false`: counts; another default; no default; none captured: `unmeasured`, no finding | count a bypass for a new flag; expect a planned flag; compare raw; count a key with no fallback |
 | `r::marked`, `::marked_tie` | D3 by hand: on the line; the line before; two before: counted; no reason: counted. 5.4 | read the match's line only |
 | `r::caps`, `::odd_names` | 25 bypasses: 20 findings, `bypasses` 25; 9 unrecorded keys: 8 findings, one line, `refused.registered` 9; 60 unkeyed: at most 50 places, under 1,200 bytes. The real `fix_units` serves `Legacy Flag é` | no cap; the key raw |
-| `r::unmeasured`, `::store_faults`, `::hub`, `::unknown_gate` | 5.1; M1's remedy written, then measured. A hub in both forms of N1: the root's layout `hub`; a scope whose `config` is a single-layout view, with `repo` set | pass on `problems`; read the layout from `scope.config` |
+| `r::unmeasured`, `::store_faults`, `::hub`, `::unknown_gate` | 5.1; M1's remedy written, then measured. A hub in both forms of N1: the root's layout `hub`; a scope whose `config` is a single-layout view, with `repo` set, also with no file at its root | pass on `problems`; read the layout from `scope.config`; load before testing `repo` |
 | `b::clauses`, `::examples`, `::paths`, `::differential` | D10 by hand: missing; both with text: held; one without; text under a sub-heading only: held; fenced; lower case: held; `## Kill switch procedure`: held; the heading last. M2's remedy | equality for contains; a blank line as text |
 | `m::when_examples`, `::released` | D6 by hand: the day before, the day, after; a story's cycle open, then closed by `cycle_close` with a version; delivered into a cycle then dropped and closed: not released; an epic with one of two released, both, one dropped, all dropped; an unknown id | `>` for `>=`; delivered for released; closed for released; skip the dropped |
 | `m::due_examples`, `::on_examples` | `TAB`'s sentence, a state a row: not met; met, not on; due; `until` tomorrow: held; today: due; an open removing story; a delivered one, a permanent flag: not listed; `lifetime: unknown`. D7: an enable story's cycle open, then closed; the value still the default; none captured | drop a condition; on from delivery alone |
@@ -315,11 +316,10 @@ of 3.3 and a job; the break is that clause's check removed.
 | `g::sweep`, `::choice_in_spec` | W3 through the real `GS.work`: `fixable` holds the bypass, default and runbook keys; valid `sweep-data`; 1.3's second row through the real `gate spec` | `fixable` in the wave |
 | `v::record`, `::off_same`, `::cap`, `::schema` | 3.6: a real product prints its environment; the record's `on` are the override's true keys; off, the base's keys; an oversize record refused as at the base; the fixtures | another subject; the key after the bar |
 
-Also section 2's landed tests, with their hunks.
+Also section 2's landed tests.
 
 **Environment.** The template's and, for W1 and W2, `../wave-3/ORDER.md` 6.4. Jobs are awaited with
-`--wait 120`; `v::record` waits 60 s at most. While working: the `pytest` line of `RG4` section
-6, moved there unchanged.
+`--wait 120`; `v::record` waits 60 s at most. While working: the `pytest` line of `RG4` section 6.
 
 ## 8. Order of work, and what the builder returns
 
@@ -336,7 +336,7 @@ worktree before it lands.
 **Return** the template's seven items; FJ-1 to FJ-7 in `extra-widen-flags-jobs.json`; each name of
 `RG4` Q3 as built; each changed test of another unit, by name.
 
-**Open questions** (for the user; no probe is needed).
+**Open questions** (for the user; no probe).
 1. F-CHOICE in the sweep. The brief says "advisory"; as wave 3 closed it, a refusal fails the sweep's
 `spec` check like any finding of the locked set. "Fails nothing" would be one function here and
 one statement in `SW/spec.py`.

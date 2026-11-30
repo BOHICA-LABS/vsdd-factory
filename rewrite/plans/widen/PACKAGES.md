@@ -30,8 +30,8 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | S4 | S; the plan fixture, the open-spike request | S2a | cycles (1), survey-plan, survey-story (2) |
 | S5 | - | S1, S2a | importer (2), wf-feature (4) |
 | S6 | - | S2a, S2b | registers-spikes, registers-ideas (1), spike-walled (3) |
-| G1 | S; the `env start` loop, readiness, log cap; the hub | B3 | jobs-rest (2), hub-state (4) |
-| G2 | S; baseline comparison, flaky rerun, red at a commit; the hub | S2a, G1 | baseline (2), hub-state (4) |
+| G1 | S; the `env start` loop, readiness, log cap; the hub | B3 | jobs-rest (2), hub-gates (5) |
+| G2 | S; baseline comparison, flaky rerun, red at a commit; the hub | S2a, G1 | baseline (2), hub-gates (5) |
 | G3 | S; `review show`, `prepare`, four perimeters, holdout, walled findings | S2a, B5 | verdicts-rest (2) |
 | G4a | S* (`delivery`); `pr` mode, the `gh` double, rebase | G2, G3, S3 | delivery-pr (2) |
 | G4b, G6b | - | G4a; G6a | delivery-governed, gate-release (3) |

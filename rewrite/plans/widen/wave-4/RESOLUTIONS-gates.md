@@ -17,6 +17,16 @@ release commit, `T` its target branch, `IB` the integration branch, `W` the bran
 "Fixed" means the two plans and this file now say it. Where another group's plan, a plan of wave
 3 or the close must also write something, the line says "carried:" and section 3 holds the text.
 
+**Corrected at the planning close** (`RESOLUTIONS.md`; `ORDER.md` holds wherever this file
+differs from it). Stage 2 of `hub-state` is cut as the unit `hub-gates` of wave 5: in Q1, Q4
+and section 3, where this file names `hub-state` as the unit that is second in `G/baseline.py`,
+`G/env.py` and the three test files, that adds `TJ.Scope.repo`, or that writes the cross test,
+read `hub-gates`; the test is `X/test_flags_jobs__hub_gates.py`, a direct one. Q1's row reads
+`getattr(scope, "repo", "")` before it loads the root's file. `release` is cut After
+`gate-sweep` and its local landing enters `gatelib`'s home (`ORDER.md` 9.4). REL-7 is asked of
+`survey-build` at its correction, with the reading of a `merge` decision that names no story
+(`ORDER.md` 9.3). Section 3's items are decided in `RESOLUTIONS.md`.
+
 ## 1. The findings, one line each
 
 | Id | Outcome | What was done |
@@ -44,10 +54,11 @@ release commit, `T` its target branch, `IB` the integration branch, `W` the bran
 ## 2. The promises between units
 
 **Q1. The `flags` check at a hub** (WG4-gates-1; `flags-jobs` N1, 5.1; a promise for `ORDER.md` 6).
-- `flags-jobs` builds no hub form. Its rows decide "in a hub" in `TC.measure`, from two facts: the
-  project's own configuration, `config.load(<scope.root>/.factory/factory.toml)`, reads layout
-  `hub`; or `getattr(scope, "repo", "")` is not empty. It never decides from `scope.config`: once
-  `hub-state` lands, a member's gate runs with `VH.view(config, name)`, whose layout is `single`.
+- `flags-jobs` builds no hub form. Its rows decide "in a hub" in `TC.measure`, from two facts,
+  read in this order: `getattr(scope, "repo", "")` is not empty; or the project's own
+  configuration, `config.load(<scope.root>/.factory/factory.toml)`, reads layout `hub`. It never
+  decides from `scope.config`: once `hub-gates` lands, a member's gate runs with
+  `VH.view(config, name)`, whose layout is `single`.
   Either fact fails the check: `flags: <row>: cannot measure: in a hub`, one finding, as 5.1. A
   `ConfigError` from that read is 5.1's third row. With flags not on the row is skipped as
   anywhere. `r::hub` takes both forms: the root's layout `hub`; a scope whose `config` is a

@@ -27,9 +27,8 @@ the tool's rebuild; a seam test; corpus entries; two spec files.
 
 | Item | Taker | Meanwhile (test) |
 |---|---|---|
-| `repo` on a hub | `hub-state` (4), `hub-run` (5) | `--repo` goes to the survey alone; its usage refusal ends the run `blocked` (`hd::refused`) |
-| `P3OPS-22`: a fix story's dispute | The next holder of `SJ` (WW-2) | Every claim is `fixed`; an undelivered fix story's finding comes back; at the cap a person decides (`fx::undelivered`) |
-| A claim on a measured finding, confirmed by the next measurement | G3 (WW-1) | Only the reviewers' `claim_checks` decide, as in the tool's replay: a wave that raised a holdout finding ends at its cap with `finding.<W>` (`gl::holdout_cap`) |
+| `repo` on a hub | `hub-state` (4), `hub-run` (5) | `--repo` goes to the survey alone; its usage refusal ends the run `blocked` (`hd::refused`; N5) |
+| `P3OPS-22`: a fix story's dispute | A round cut once this unit and `story-rest` are closed (WW-2) | Every claim is `fixed`; an undelivered fix story's finding comes back; at the cap a person decides (`fx::undelivered`) |
 | Team use; the `flags` check; `UT` 14, 15 | `team-claims`, `flags-jobs`, `origin-report` (4); `team-delivery` (6) | A story in the gate's `pending` ends the run `partial` (`pt::pending`) |
 
 **1.4 Ordinary use.** Through the harness on the shipped `WJ` with the real `SJ`; row 7 through the
@@ -50,7 +49,8 @@ real hook runner. No shell text is read.
 
 ## 2. Files
 
-**New.** `WJ`; `WS` (3.7); `WT`; `WL`; `U/test_wf_wave_seam.py`; `X/test_team_claims__wf_wave.py`.
+**New.** `WJ`; `WS` (3.7); `WT`; `WL`; `U/test_wf_wave_seam.py`;
+`X/test_{team_claims,hub_state}__wf_wave.py`.
 
 **Extended.** `TH/cases/ordinary-commands.toml`, `where = "root"`, each beginning `vsdd -C
 {root}`: `wf-wave-1` to `-6` (`vsdd-factory:clerk`), 3.4's clerk commands with `W-1` and `r-1`, the
@@ -148,7 +148,10 @@ whose path is `walled()` is given as `{key, resolution, commit}`.
   `g.sha`: `{ok: false}`. Else `{ok: true, head: g.sha, coverage_missing: [], findings,
   claim_checks}`: the reviewers', then `holdoutFindings(W, scores, {mean_min, must_pass_min,
   stddev_max, seed, contracts, scope: 'integration', symptoms})`, three named from
-  `s.config.holdout`, two from `g.holdout`; called in every passed round.
+  `s.config.holdout`, two from `g.holdout`; called in every passed round. For each claim on a
+  finding that a failed gate round or `holdoutFindings` raised in this loop, `claim_checks`
+  gains `{key, outcome}`: `resolved` when this round's findings do not hold the key,
+  `not_resolved` when they do (D10).
 - **`fix(open, advisory, k)`.** The units are `g.fix_units`, else `new-fix-r<k>`'s; none: stop, M8.
   `runStories`; `skipped` not empty: stop, M5. No child `done` with a `merged_sha`: stop, M6 (D3).
   Else a claim a finding by `claimOf(f, units, results)`, the one function a later row extends:
@@ -170,10 +173,8 @@ of round `<k>` was delivered (`<a child's summary>`); this result's decisions sa
 
 **3.7 `WS`.** `WAVE_FILE`; `runWave(scenario)` (the clerk answers, the reviewers' by pass, children
 by story id: `SJ` unless the scenario names another); `gate()`, `fixUnit()`; `SCENARIOS`;
-`UNIVERSAL = {args: {wave: 'W-1'}, text: 'W-1', children: {'vsdd-factory:story': <file>}}`, the
-file made by `HM.stampedTempWorkflow` under `fs.mkdtempSync`, removed at exit: one gated implement
-step (`tdd`, `gate green`) whose throw it catches, no `phase()` call, a delivered story's result
-(D7); the forms `dump <name>`, `commands` and `batch <file>` (N4), behind `isMain`. Every canned
+`UNIVERSAL`, the `wave` profile of `RX` P1 with its stamped, phase-free child (D7); the forms `dump <name> [<file>]` (the file's answers laid over the scenario), `commands`
+and `batch <file>` (N4), behind `isMain`. Every canned
 `config` is `surveyConfig()`.
 
 **Errors.** None leaves the script: 3.3's one `catch` gives the error's first 300 characters.
@@ -199,21 +200,22 @@ holds its text and `rounds_used` is at most the cap less one (WW-4; until then `
 `story-rest`: a child that waits for a merge returns `needs_human`. N3 `prelude` round 4.
 Same wave. N4 `team-claims` 3.3: "the first `runStories()` call of `wave.js` gets
 `s.units.filter(starts)` in the survey's order, with `RUN.limits.stories_per_run` as returned"
-(3.5's Stories); `X/test_team_claims__wf_wave.py`, through `node WS batch` (`RX` P7). No code
-crosses: `hub-state` (the survey takes `--repo`, required at a hub); `origin-report` (tests 14, 15
-on `WJ`); `origin-refusals` (`RS` P5: section 7). One reading with the other three scripts: P1 to
-P9 of `RX`, part of this plan (D2, D4, D6 to D8, N4, 1.3's claim rule, 3.3's `agents`, `spent`
-and word for a bad argument).
+(3.5's Stories); `X/test_team_claims__wf_wave.py`, through `node WS batch` (`RX` P7). N5
+`hub-state` 3.6 (`RX` P8; `ORDER.md` 9.7): `--repo` is refused in a single project (M1) and
+required at a hub (M3): exit 2, `ok` false, the M-text in `error`.
+`X/test_hub_state__wf_wave.py` gives each real answer to `WJ` (`node WS dump refused <file>`):
+`blocked`; and runs the accepted `--repo api` at a hub. No code crosses:
+`origin-report` (tests 14, 15 on `WJ`); `origin-refusals` (`ORDER.md` 1.2: section 7). One
+reading with the other three scripts: P1 to P9 of `RX`, part of this plan (D2, D4, D6 to D8,
+D10, N4, 3.3's `agents`, `spent` and word for a bad argument).
 
 **One home for each fact.** Read, never retyped: the tiers, the thresholds, the schemas. 3.4's
 three directories are tied to the globs of `V/policy/artifacts.toml` (`lint::ties`). New shared
 names: 3.4's step names; `WS`'s exports; `wf-wave-1` to `-8`; WW-1 to WW-5.
 
-**Facts about tools.** Item 102: a `parallel()` takes thunks, `min(16, CPUs - 2)` at once. `UT` 1
-refuses `require`, `process`, `fetch` or `module` before a `.` or `(` in the hand-written part,
-comments and strings included (`RW` P11), and a declaration of a prelude name. `HM` records a
-child's `phase()` titles as the parent's, which `UT` 2 holds to the parent's `meta`. `UT` 6 and 10
-want a step that is not the clerk's; under their stubs the gate never passes.
+**Facts about tools,** four (item 102's `parallel()`; what `UT` 1 refuses in the hand-written
+part, comments and strings included; a child's `phase()` titles under `UT` 2; `UT` 6 and 10
+under their stubs): `ORDER.md` 9.9, moved unchanged.
 
 ## 5. Design decisions
 
@@ -222,8 +224,9 @@ want a step that is not the clerk's; under their stubs the gate never passes.
   `review-<w>-l<x>-p${…}`, `fix-…` or `arbitrate-l${…}`, a literal slot taking no hyphen, so the
   spec's `integration-review-r<k>`, `security-r<k>`, `ux-review-r<k>`, `holdout-r<k>-b<i>` and
   `arbitrate` become 3.4's, written as in `wf-verify` D2: `` `review-${lens}-l${LOOP}-p${k}` ``,
-  `lens` an agent's name or `` `holdout-b${i}` ``, and `` `arbitrate-l${LOOP}` `` (`lint::names`).
-  The tool reads the identity, never the name. WW-3.
+  `lens` an agent's name or `` `holdout-b${i}` ``, and `` `arbitrate-l${LOOP}` `` (`lint::names`,
+  which reads `WJ` and `SP/tables/step-methods.toml`, never a method's `## When`). The tool
+  reads the identity, never the name. WW-3.
 - **D3. A fix round that delivered nothing ends the run `partial`.** `gate wave` keeps a round's
   number while the head stands (`_round_write`): a further pass has no round, and the tool's replay
   answers `no_result` for it.
@@ -236,6 +239,10 @@ want a step that is not the clerk's; under their stubs the gate never passes.
 - **D8.** The thresholds are named one by one: a key of `g.holdout` cannot replace one, and none
   has a default.
 - **D9.** The UI review's lenses are the four that need the running product; the spec names none.
+- **D10. The next passed round confirms a claim on a measured or holdout finding** (WW-1;
+  `ORDER.md` 9.6). The round `fix-measured-verdicts`, below this unit, builds the rule in
+  `verdicts._measured_review`; `WJ` adds the same lines (`lint::rebuild`). A reviewer's finding
+  is closed only by a reviewer's `claim_checks`.
 
 **5.1 When it cannot measure, and input it does not expect.**
 
@@ -266,16 +273,12 @@ each by a type test); findings and claims (into a prompt only through `walled()`
 | `P3OPS-22` | 1 a fix story's result carries what its fixer disputed: `SJ`, closed to this wave. 2 `fix()` maps it: a row of `claimOf`, not built while 4 is missing. 3 a scenario: `fx::undelivered` holds today's rule. 4, found here: the tool reads a wave's fix as `fixed` always (`_fix_of`, `implicit`) and a pass at an unmoved head has no round | `left-for-builder`: "Built here: `claimOf` as the one place; 3 for the rule that stands; remainder for W2, G3, G6a: WW-2" |
 | `P3OPS-07` part 4, the harness half; `AU-S2-01` part 5 for `wave.md`; SB-F3 | `pt::resume`; section 2's two sentences; D1 | built, recorded in this unit's outcome file: the entries are `survey-build`'s and `story-rest`'s |
 
-Written here (WW-1, -3, -4, -5 also for `wf-verify`). **WW-1** (G3): no record confirms a claim
-on a finding that a measured check or a scenario score raised.
-`_measured_review`, for a passed round, adds `{key, outcome: "resolved"}` for each such claim that
-the round does not raise again; `WJ` and `verify.js` then add the same lines. **WW-2**
-(W2, G3, G6a), in one unit: `SJ` returns `disputed: [{key, note}]` when the implement step of a
-story with `fixes` returns `resolutions` marked `disputed`; `claimOf` gives such a key `disputed`
-with the note when its story was not delivered and the finding is not `walled()`; `_fix_of` reads
-those resolutions from the fix stories' step records; `gate wave` writes a round a pass. **WW-3**
-(A6a, A6b): `## When` of `methods/{review-wave,review-system,security-review,ui-review,
-holdout-eval}.md` names the old step names of `wave` and `verify`. **WW-4** (S3): N1's sentence.
+Written here (WW-3, -4, -5 also for `wf-verify`). **WW-1** (G3) is ORCH-39 in the ledger,
+closed by the round `fix-measured-verdicts` before this unit is cut: D10. **WW-2**
+(W2, G3, G6a): the dispute of a fix story, one round once this unit and `story-rest` are
+closed. **WW-3** (A6a, A6b): the `## When` lines of five method files name the old step names
+of `wave` and `verify`; one round once this unit and `wf-verify` are closed. The texts of
+both are `ORDER.md` 8, moved there unchanged. **WW-4** (S3): N1's sentence.
 **WW-5** (B5): `HM` keeps a child's phases apart, so `UT` 2 runs the real child under each parent.
 
 ## 7. Tests
@@ -291,11 +294,11 @@ A refusal test first shows the input accepted.
 | `pt::resume` | D1. Units `delivered`; `ready`; `green`, `blocked.open`; `evidenced`, `merge` approved; `ready`, `deferred: []`; `ready`, `deferred: [f]`; a fix story: the 2nd, 4th, 5th, 6th, 7th start, in order, each as `position`. None to start: the gate at once. `rounds_used` 2, cap 3: one pass, then the cap's rule | `!u.deferred` back; `used: 0` |
 | `hd::args`, `::bad_arg`, `::refused`, `::close` | 3.3's first three rows and its last; 5.1 | Adopt the run before classifying |
 | `gl::cap`, `::direct`, `::spent`, `::blocked` | Cap 3, a finding kept: three passes, `arbitrate-l1` at pass 3 with the plain findings only, a fourth pass, `blocked`, `cap`; a `spec_gap` ruling. A note, `rounds_used` 2: pass 1, no arbiter, a fix, pass 2. `rounds_used` 3: no pass. A reviewer `blocked`: `needs_human`; the budget: M7 | Arbitrate with `direct`; read every `blocked` as a refusal |
-| `gl::thresholds`, `::unmeasured`, `::holdout_cap` | D8; 5.1. Thresholds 0.9, 0.7, 0.1, a must-pass scenario at 0.65: a finding (none under the canned 0.6); at 0.70: none. A holdout finding whose scenario passes next round stays open to the cap, in no arbiter's prompt | Spread `g.holdout` last; a default threshold |
+| `gl::thresholds`, `::unmeasured`, `::measured_claims` | D8; 5.1. Thresholds 0.9, 0.7, 0.1, a must-pass scenario at 0.65: a finding (none under the canned 0.6); at 0.70: none. D10 by hand: a holdout finding claimed fixed, its scenario passing in the next passed round: `resolved`, converged in 2; under its floor again: `not_resolved`, open to the cap, in no arbiter's prompt; the same pair for a failed gate round's finding; a reviewer's finding no reviewer checks stays open | Spread `g.holdout` last; a default threshold; resolve a key the round raises again |
 | `fx::undelivered`, `::none`, `::no_units`, `::short` | D3, `P3OPS-22`. Two fix stories, one delivered: claims `fixed` with the sha and with `''`, the next round runs; a child result carrying `disputed` changes nothing. None delivered: M6, no further gate. `new-fix` `ok` false: M8. `skipped`: M5 | Claim `disputed`; go on with nothing delivered |
 | `walls: no walled text reaches an agent denied holdout` | `UT` 10's two plants in every reviewer answer and a child's `deferred`, and a spike the evaluator asks with the marker in its question: the marker is in no prompt or label outside `HOLDERS` but the runner's prompt; claims carry no text | Drop a `walled()` filter |
 | `res::keys`, `cmd::forms`, `contract` | 3.3 on every path: keys, types, the schema, its size. Every clerk command is a row of 3.4. Each prompt starts with its method line, and the method's Result names each required `data` key | Drop `spent` on the early return |
-| `WL` `lint::node`, `::names`, `::rebuild`, `::reads`, `::ties` | `WT` passes in Node. `step_name_problems(WJ)` is empty. `clean`, `fixed`, `gateFailed`, `theCap`, `holdoutCap` dumped: `verdicts.rebuild` with `perimeter="wave"`, the dumped gate answers as `rounds` and the thresholds gives the script's `outcome`, `reason`, `passes`, `rounds_used`, `head`, nothing skipped. Each member `WJ` reads off a relayed object is `required` in its schema, but `config.revise` and `holdout.{seed,contracts}`. 3.4's directories | A fifth pass after the cap; read `g.round` |
+| `WL` `lint::node`, `::names`, `::rebuild`, `::reads`, `::ties` | `WT` passes in Node. `step_name_problems(WJ)` is empty. `clean`, `fixed`, `gateFailed`, `theCap`, `holdoutFixed`, `holdoutAgain` dumped: `verdicts.rebuild` with `perimeter="wave"`, the dumped gate answers as `rounds` and the thresholds gives the script's `outcome`, `reason`, `passes`, `rounds_used`, `head`, nothing skipped. Each member `WJ` reads off a relayed object is `required` in its schema, but `config.revise` and `holdout.{seed,contracts}`. 3.4's directories | A fifth pass after the cap; read `g.round` |
 | `U/test_wf_wave_seam.py` `seam::commands`, `::keys` | Each line of `node WS commands` (run and wave id replaced), in a project of `survey_build_project`: no usage error, an object of its schema. A real `survey wave`, `gate wave` (passed, failed) and `story new-fix` carry 3.4's keys, typed; a fix unit's `fixes` holds its key | `--subject` spelt `--wave`; read `unit.fix` |
 
 The seam test gives `bin/vsdd` what `../wave-3/ORDER.md` 6.4 names; its caller marker is
@@ -304,15 +307,13 @@ The seam test gives `bin/vsdd` what `../wave-3/ORDER.md` 6.4 names; its caller m
 ## 8. Order of work, and what the builder returns
 
 Before the start, in the base and passing: `prelude` with its fourth round, `origin-manifest-r4`,
-`story-rest`, `survey-build`, `delivery-governed`, `gate-wave`. Order: (1) `WS` with `pt::clean`; (2) `WJ` stage
+`story-rest`, `survey-build`, `delivery-governed`, `gate-wave`, the round `fix-measured-verdicts`. Order: (1) `WS` with `pt::clean`; (2) `WJ` stage
 by stage, `tools/build.py` after each edit, with `WT`; (3) `WL`, the seam and cross tests, the corpus; (4) the
 spec files, `python3 -B rewrite/tools/spec_lint.py`. While working: `node --test` on `WT` and
 `UT`; `uv run --no-sync pytest -q` on `WL`, the seam test, `T/lint/test_{lint_steps,roster_lint}.py`
 and `TH/test_ordinary_commands.py`; once, waited for, the whole suite
 (`--ignore-glob='tests/cross/*'`), `tools/build.py --check`, `tools/check.py static`. The real
 story run is made from the worktree before the unit lands. Return: the template's seven items;
-the bytes of `WJ`; WW-1 to WW-5 as findings.
+the bytes of `WJ`; WW-2 to WW-5 as findings.
 
-**Open questions.** For the user: until WW-1 is built, a wave or a verify in which a must-pass
-scenario or a measured check fails once ends with a person's decision even after the fix: a
-declared limit of both, or is WW-1 cut first?
+**Open questions.** None; no probe.

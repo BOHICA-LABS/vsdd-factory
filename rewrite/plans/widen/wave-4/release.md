@@ -65,7 +65,7 @@ and reassigned `PARTS` are not touched); every changed statement, each held uned
 named, record): raise BaselineError("no_record", ...)`, naming both. New `_other_line`: the
 cycle's `kind` is `hotfix` and `named`, its tag, is not `record.release_tag`.
 
-`hub-state` changes other statements of `BL` and is second, cut After this unit (`RG4` Q4).
+`hub-gates` (5) changes other statements of `BL`, second, After this unit (`RG4` Q4).
 `TH/cases/ordinary-commands.toml`: 1.4's entry. No landed test holds a closed list this unit adds
 to. **Generated.** None; no schema edit (both schemas are open).
 
@@ -143,9 +143,9 @@ the head the branch is landed.
 
 - **Local,** under `local.LOCK`. The head an ancestor of `R`: `local.move_branch(ctx, b, old, R)`;
 absent with `create` (`RB` alone): `update-ref refs/heads/<b> R ""`. Else a merge in the
-integration worktree, set as `deliver._under_lock` sets it (`integration_is_ours`,
-`set_integration`): `merge --no-ff --no-commit R`, the commit `Merge release <V> into <b>`,
-`move_branch`; unmerged entries: `merge --abort`, `conflict`.
+integration worktree, proved and set through `gatelib`'s one home of those lines (`gate-sweep`'s
+context manager; `ORDER.md` 9.4), never a copy: `merge --no-ff --no-commit R`, the commit `Merge
+release <V> into <b>`, `move_branch`; unmerged entries: `merge --abort`, `conflict`.
 - **`pr`,** the head by `remote.fetch`. `W` is pushed again, as in D3, when the remote lacks it (a
 host may delete a merged head); then the pull request of `W` into the branch (`host.find`: a
 merged one is landed, an open one used, else `host.open_pull`); CI as `delivery.ci` asks, polled
@@ -160,7 +160,7 @@ a `T` that is not at the approved commit, `...: run /vsdd-factory:verify`.
 - M-HOST `release.github_release is true and no release page can be published yet: run vsdd
 config set release.github_release false, then /vsdd-factory:release again`.
 - M-TAG, M-BRANCH, M-DIRTY, M-CONFLICT, M-PUBLISH, M-FILE: the six texts, each with its remedy,
-are in `RG4` section 5, moved there unchanged.
+are in `RG4` section 5, moved unchanged.
 
 **3.8 Other names.** `RL.approval(root, cycle) -> Approval(ok, commit, begun, error)` (D2);
 `RL.version_of(root, config, cycle, approved) -> str`; `RL.released(root) -> list[tuple[str, str]]`,
@@ -175,8 +175,7 @@ unchanged for the two old names.
 **At the base** (each opened). `jobs.{JobSpec, attach}`; `dispatch.{Command, Refuse, Reply,
 empty_of}`; `runs.run_require`; `cycles.{cycle_read, closure_read, closure_update, closures_list}`;
 `decisions.{decision_read, decision_status}`; `surveys.packet.open_unit_decision`; `store.locked`;
-`gitrun.git`; `WT.{detached, set_integration, is_ancestor}`; `gate_wave.integration_is_ours`;
-`catalogue.entries`; `callers.caller`; `BL.{create, read}`; `deliver.title`; `local.{LOCK,
+`gitrun.git`; `WT.{detached, is_ancestor}`; `catalogue.entries`; `callers.caller`; `BL.{create, read}`; `deliver.title`; `local.{LOCK,
 lock_wait, hook_git, move_branch, unmerged, sandbox_in}`; `checks.{delivery_mode, ci_required}`;
 `pr.{chosen_remote_name, CI_POLL}`; `remote.{address, fetch, push}`; `host.{serves, find, read,
 open_pull, checks, merge, job_run}`.
@@ -187,7 +186,9 @@ cycles.cycle_read(root, C)) -> (branch, head)` (the record, not the id), `WT.hot
 the opening (`rl::hotfix`); its row `baseline_take`, D6 (`rl::baseline_next`);
 `surveys.feature.hotfix_version`, which D4's last-number rule calls and does not retype.
 `delivery-governed`: `D/`'s public names (`rd::pr`); `governed.measure`, handed here, is not
-called (`RG4` Q6). `origin-verdict` promise 14: the command takes `--run`.
+called (`RG4` Q6). `origin-verdict` promise 14: the command takes `--run`. `gate-sweep`:
+`gatelib`'s home (`rd::local_merge`; `ORDER.md` 9.4). `SB`, at its correction (`ORDER.md` 9.3):
+a `merge` decision that names no story, REL-7 among its readers (`rl::merge_back`).
 **Same wave:** no name called, no cross test. `origin-refusals` refuses a `--run` command with
 no shipped caller marker: these tests write markers only through the closed builders `RG4` Q7
 names. Provided: 3.2, 3.3, 3.4 and `RF.SECTIONS`, to the units `RG4` section 3 lists.
@@ -196,8 +197,8 @@ names. Provided: 3.2, 3.3, 3.4 and `RF.SECTIONS`, to the units `RG4` section 3 l
 `merge_guard.HOTFIX_PREFIX` (a hotfix's `V` is `WT.hotfix_branch(id)` less it), `pr.CI_POLL`. New
 shared names: those of section 3; `release` in `BL.NAMES`.
 
-**Facts about tools,** F1 to F5 (git 2.50.1 and Python 3.11 under `mktemp -d`; `update-ref`,
-tags and their push, the TOML rewrite): `RG4` section 5, moved there unchanged.
+**Facts about tools,** F1 to F5 (`update-ref`, tags and their push, the TOML rewrite): `RG4`
+section 5, moved unchanged.
 
 ## 5. Design decisions
 
@@ -323,7 +324,7 @@ A refusal is first run to `published` with its cause absent. No test pins the ro
 | `rl::again`, `::publish_retry`, `::kill_points` | Row 2; D10; 5.2 | Skip a part by a stored flag; record before the command runs |
 | `rl::version_examples` | D4, by the seven rows worked by hand, in `RG4` section 5 | Take the newest closed cycle; raise the last number on `standard` |
 | `rl::refused`, `::renewed`, `::corrupt`, `::crash`, `::remedies` | D2: fresh, begun, published; an approval after `T` moved ends `published` and the real checkpoint closes; 5.1; 3.7 | Read the computed status when begun; begin on a stale one |
-| `rl::hotfix`, `::merge_back`, `::baseline_next` | Rows 3, 4, 6; D6; D7: none, open (`vsdd status` lists it), approved after a hand merge, approved and still conflicting, rejected; the real `baseline_take` takes `mutation` at `R` | Move `RB` on an older line; open the decision twice; drop the `SOURCES` row |
+| `rl::hotfix`, `::merge_back`, `::baseline_next` | Rows 3, 4, 6; D6; D7: none, open (`vsdd status` lists it; `ORDER.md` 9.3's readers), approved after a hand merge, approved and still conflicting, rejected; the real `baseline_take` takes `mutation` at `R` | Move `RB` on an older line; open the decision twice; drop the `SOURCES` row |
 | `rl::hotfix_line` | Row 7; D8 by the three schedules of `RG4` Q2, worked by hand there | Write the record on an older line; drop `load`'s statement; refuse a cycle that is no hotfix |
 | `rl::tag_elsewhere`, `::branch_proofs`, `::proofs`, `::host_release`, `::store_faults` | 5.1, 5.3, M-HOST | `tag -f`; adopt any `W` |
 | `rf::grammar`, `::differential`, `::faults`, `::odd`, `::changelog` | 5.4; by hand: an empty log, two sections, the heading present, no story | Replace the first match unchecked |
@@ -337,17 +338,17 @@ Environment: the template's and `../wave-3/ORDER.md` 6.4. A job is awaited with 
 ## 8. Order of work, and what the builder returns
 
 **Before the builder starts,** on the trunk and passing: `delivery-governed`, `gate-release`,
-`survey-build`, `survey-upkeep`; this plan corrected for the names `SB` and `SU` built. **Steps,**
+`gate-sweep`, `survey-build`, `survey-upkeep`; this plan corrected for the names `SB` and `SU`
+built. **Steps,**
 each with its tests: (1) `RF`, the oracle; (2) `BL`'s statements, `RL`; (3) `RD`; (4) the command,
 the corpus entry; (5) the spec files, `tools/check.py static`, the whole suite once, less
 `tests/cross/`. `BL` is story-path code: the real story is run from the worktree before the unit
-lands. **Asked of the close:** `RG4` section 3. **The return:** the template's seven items; item
+lands. **The return:** the template's seven items; item
 3 names what `SB` and `SU` built otherwise; item 6: `D33-27` in five parts, `CL-R4`, `D33-18`,
 REL-1 to REL-7.
 
 **Open questions.** 1 (the user). The version: D4, with no major release and no version a person
 names; another rule changes `RL.version_of` alone. 2 (the user). `merge.back`: D7's reading of
-`approve` and `reject`. 3 (a probe, with P-GH of `delivery-pr`). The host's release call, its merge
-by `merge` where only squash is allowed, a second pull request of one head, a head branch deleted
-on merge: a yes to the first lets `team-delivery` build REL-5's part; the others change the
-double and `RD`'s `pr` lines.
+`approve` and `reject`. 3 (a probe, with P-GH of `delivery-pr`): the four host questions of
+`RG4` section 7; a yes to the release call lets `team-delivery` build REL-5's part, the others
+change the double and `RD`'s `pr` lines.

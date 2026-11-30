@@ -30,8 +30,8 @@ two `maintain` keys; `D/newfix.py` and 3.3's methods are built.
 |---|---|---|
 | A hub; flags; claims; u14, u15 | `hub-state`, `flags-jobs`, `team-claims`, `origin-report` (4) | No script change: `repo` goes to the survey as `--repo`; N4, N5 held (`open::survey`, `stories::calls`) |
 | A route row for a maintenance cycle with an undelivered fix story; `status` showing a story's decision under the batch | S3, S2c: WM-2 | The packet names `/vsdd-factory:maintain` (`mb::remedy`) |
-| The report naming an unfinished sweep and the evaluator's scores; the integration worktree for a product sweep | S3, G1: WM-3, WM-4 | `sweeps.unfinished`, `findings.scenarios` (`path::unfinished`) |
-| `MR` at a hub (it reads `ctx.root`; `hub-state` 3.6 keeps the member on `ctx.site`) | `hub-run` (5) | The base's survey refuses a hub first (`mr::hub`) |
+| The report naming an unfinished sweep and the evaluator's scores | S3: WM-3 | `sweeps.unfinished`, `findings.scenarios` (`path::unfinished`) |
+| The integration worktree made, and at the head, for a product sweep (WM-4) | No owner yet: `ORDER.md` 9.5 | A product sweep reads the tree as the last gate job left it: a limit, written in `maintain.md` |
 
 **1.4 Ordinary use.** No shell text is read; the clerk's commands join the corpus.
 
@@ -64,7 +64,7 @@ two `maintain` keys; `D/newfix.py` and 3.3's methods are built.
 - `TW/maintain.test.mjs`; `T/lint/test_maintain_workflow.py`; `MR`; `U/wf_maintain_project.py`
   (on `U/{survey_build_project,sweep_project,delivery_governed_fixtures}.py` as built; a path
   with a space and `é`; no record JSON by hand); `U/test_wf_maintain_{rows,batch,seam}.py`;
-  `X/test_team_claims__wf_maintain.py` (not run).
+  `X/test_{team_claims,hub_state}__wf_maintain.py` (not run).
 
 **Extended.** `TH/cases/ordinary-commands.toml`: `wf-maintain-1` to `-5`, the clerk,
 `where = "root"`, each `vsdd -C {root} ... --json`: `survey maintain --wait 540`; that with
@@ -86,7 +86,8 @@ its inputs, and says why each other one is not. A sweep returns sweep data, exce
 `holdout-eval`, which returns holdout data, and the two researcher sweeps, which write a research
 report." (3) "Dependency triage and post-release signals follow the measured job: when its
 `audit` check failed, and when its `collect` check passed with files; the three sweeps that run
-the product follow it too. Stories admitted in an
+the product follow it too, in the integration worktree as the last gate job left it (WM-4's
+limit, `ORDER.md` 9.5). Stories admitted in an
 earlier run are delivered before the sweeps. A sweep that does not finish does not stop the
 others; the result names it." (4) Sections "The merge batch" (3.6, 5.2's table), "Step names"
 (3.3).
@@ -157,8 +158,12 @@ alone: such a run holds no lock.
    its units that `starts` and were not started in 1.
 4. `end('done', ...)`: the close.
 
-**3.5 `MR`: the frame row,** `Row("survey", "answer", "maintain_frame", frame_row)`. It adds to
-`ctx.output["config"]["frame"]`: `tree`, `str(worktrees.unit_tree(root, "maintain", ""))`;
+**3.5 `MR`: the frame row,** `Row("survey", "answer", "maintain_frame", frame_row)`. It reads
+`site = getattr(ctx, "site", None)` (`hub-state` 3.6, in its words: `ORDER.md` 9.2): with a
+site whose `name` is not empty, `config` is `site.config` and the tree
+`worktrees.unit_tree(root, "maintain", "", repo=site.name)`; else the root's configuration and
+`worktrees.unit_tree(root, "maintain", "")`. It adds to `ctx.output["config"]["frame"]`: `tree`,
+that path as a string;
 `sweeps`, `[{name, inputs}]` in `SWEEPS` order for each row that is due and, when `maintain.sweeps`
 is not empty, named there; `skipped`, `{name: reason}` for the rest, and `not a sweep` for a
 configured name of no row. `SWEEPS` is `((name, fn), ...)`, `fn(root, config) -> dict | str`:
@@ -208,7 +213,12 @@ opens or joins the maintenance cycle, refuses beside another cycle (`D/newfix.py
 - **N3 `prelude`.** u10 exempts a script whose test file names a test beginning `walls`.
 - **Same wave. N4 `team-claims` 3.3,** as `RX` P7 quotes it: stage 1 of 3.4 is that first call;
   `X/test_team_claims__wf_maintain.py`, through the `batch` form. **N5 `origin-report` 3.5** (u14,
-  u15): `UT` holds it.
+  u15): `UT` holds it. **N6 `hub-state` 3.6** (`RX` P8; `ORDER.md` 9.2, 9.7): `--repo` is
+  required at a hub (M3) and refused in a single project (M1), exit 2, `ok` false, the M-text in
+  `error`; `ctx.site`; `unit_tree`'s `repo`. `X/test_hub_state__wf_maintain.py` skips until
+  `U/hub_project.py` is on the tree, then: each refusal, given to `MJ` (`replay`), ends
+  `blocked`; `survey maintain --repo api` at a hub answers the member's tree and the sweeps due
+  by the member's view.
 
 **One home for each fact.** The sweep names: the headings of `SP/workflows/maintain.md`;
 `MR.SWEEPS` and `MJ`'s table are tied to them, and `MJ`'s agents and methods to
@@ -216,15 +226,9 @@ opens or joins the maintenance cycle, refuses beside another cycle (`D/newfix.py
 `config.frame.{tree, sweeps, skipped}`; `merge.maintain`; `MR`'s names; `starts`, in each parent
 script (WM-6).
 
-**Facts about tools.** F1: `step()` never returns `null`; `HM`'s `parallel()` turns a throwing
-thunk into `null`, as the platform's, which queues thunks past fourteen (item 102). F2: u6 wants
-a step that is not the clerk's and the data fields in each method's Result, where they are. F3:
-`decision_open` replaces its id's record;
-`accepted_records` reads `spec` decisions only. F4: `checkpoint_decide` empties `ctx.opened`;
-rows after one step run in module-name order. F5: `env start --subject maintain` runs in
-`.worktrees/_integration` and refuses when it is absent. F6:
-u1 refuses `require`, `process`, `fetch` or `module` before `.` or `(` anywhere in the body,
-comments too.
+**Facts about tools,** F1 to F6: `ORDER.md` 9.9, moved unchanged. F5: `env start --subject
+maintain` runs in `.worktrees/_integration` and refuses when it is absent. F6: u1 refuses
+`require`, `process`, `fetch` or `module` before `.` or `(` anywhere in the body, comments too.
 
 ## 5. Design decisions
 
@@ -302,7 +306,8 @@ The triage gives this unit none. Handed with no ledger entry (`ORDER.md`
   of the story decisions it settles". WM-2 (S3, S2c): the route row "a maintenance cycle holds an
   admitted story neither delivered nor descoped, and no decision is open: `maintain`"; 1.3's
   `status` line. WM-3 (S3): the report lists each due sweep with no done record, and the
-  evaluator's scores. WM-4 (G1, S3): F5. WM-5 (A3): `risk-sweep` and `discovery` return no sweep
+  evaluator's scores. WM-4 (G7, S3 or G1: `ORDER.md` 9.5): F5, and a tree no sweep job reset
+is read as current. WM-5 (A3): `risk-sweep` and `discovery` return no sweep
   data: their findings reach no fix story. WM-6 (B4a): `starts` belongs in the prelude.
 
 ## 7. Tests
@@ -321,19 +326,12 @@ accepted.
 | `fixes::answers`, `close::word`, `resume::table` | 5.1; 3.2 E to H; 5.2 | `--outcome failed` on `blocked` |
 | `walls: no sweep's text reaches another step` | A marker in every finding, symptom and summary, and in a holder's spike question, is in no prompt or label outside `HM.HOLDERS` but that spike's runner, in no command, not in the result | put `r.summary` in `summary` |
 | `lint::node`, `::build`, `::ties`; `UT` | the node file from pytest; `build(check_only=True)` clean, the manifest's `maintain` row `matches`; section 4's ties; u1 to u15, u2, u7 and u13 as `RX` P1 and P2 hold them | rename a sweep in one table |
-| `mr::due`, `::faults`, `::other_frames`, `::hub` | the due examples through `bin/vsdd survey maintain`; 5.1; `survey story` as at the base; a hub: refused as at the base, `frame_row` not reached | due while `project.ui` is false |
+| `mr::due`, `::faults`, `::other_frames`, `::hub` | the due examples through `bin/vsdd survey maintain`; 5.1; `survey story` as at the base; `frame_row` on a hand-made `ctx`, `unit_tree` stood in: no `site` and a site named `""` give the root's tree and sweeps, a site named `api` its view's and `repo="api"` | due while `project.ui` is false; the root's view for a member |
 | `mb::states`, `::remedy`, `::stale`, `::kill`, `::keeps_answer`, `::faults`, `::differential`, `::no_story` | 5.2's table cell by cell: none, one, three stories waiting; one of three rejected alone first. Row 4 as typed, through the real survey, checkpoint and `decide`; R4; 5.3; 5.4 (2). Through the real survey and checkpoint the open batch is listed once and read as no story's by each merge reader `RX` P10 names | settle without the digest; replace a settled batch; read `merge.maintain` as a story's |
 | `seam::run`, `::close` | N1, N2: the real survey's frame read by the script (`replay`); its dumped sweep records, stored by `steps.store_step`, give the real `new-fix` one story a fixable finding and the real checkpoint its report and, for a critical triage finding outside `fixable`, `finding.maintain` | name the triage step `triage` |
 
-**Worked: which sweeps run.** Nine due, none asked: nine. `sweeps=docs-drift`:
-that step alone, no relay. `sweeps=dependency-triage`: the relay, then triage only when
-`audit.passed` is false; `audit` in `metrics.skipped`: `skipped`, with its reason; `passed` true:
-in neither list. `collect.passed` true with `files` `[]`: no signals step; one file: one.
-`sweeps=accessibility`: the relay, then that step; the relay `ok` false: `unfinished`,
-`unmeasured`. `sweeps=risks-and-assumptions`: the relay beside that step.
-**Worked: due.** No scenario; one `retired`; one `active`: not, not, due. 13 active,
-`holdout.batch` 12: two batches. `maintain.sweeps = ["docs-drift", "nosuch"]`: one sweep; eight
-skipped as `not in maintain.sweeps`; `nosuch` as `not a sweep`.
+**Worked,** by hand: which sweeps run (`sweeps::worked`) and which are due (`mr::due`):
+`ORDER.md` 9.9, moved there unchanged.
 
 Environment: the template's and `W3/ORDER.md` 6.4; caller markers from
 `story_ready.write_caller` (`R4` P5); a seam test waits 120 s at most.
@@ -355,10 +353,5 @@ fixed. The story run before the landing is the orchestrating session's.
 
 **Return:** the template's seven items; section 6's findings; the bytes shipped.
 
-**Open questions.**
-1. *The user.* Scenario freshness re-runs every active hidden scenario in each run, one evaluator
-   step a `holdout.batch`. A rotation sample would be one more key.
-2. *The close.* `MR` and its tests are `S/` code: `RX` 3 asks `paths.txt` to give them to this
-   unit; and WM-4's taker, for a run whose relay is not `ok`.
-
-No probe.
+**Open question,** for the user: scenario freshness re-runs every active hidden scenario in each
+run, one evaluator step a `holdout.batch`; a rotation sample would be one more key. No probe.

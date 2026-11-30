@@ -483,3 +483,19 @@ the units (its section 6), unit by unit.
   `tests/workflows/<script>.test.mjs` names a top-level `test(` call whose literal name begins `walls`: if
   `spike.js` or `discover.js` can end before any review under the universal profile, its wall test carries
   that name.
+- `flags-story` (F2), `flags-plan` (F4): from the planning of wave 4, group Gates (`rewrite/plans/widen/wave-4/RESOLUTIONS-gates.md`,
+  Q3; `WG4-gates-3`), carried at the wave's planning close on 2026-11-30: the unit `flags-jobs` of wave 4 codes
+  against five public names of your modules, in exactly these forms; build them so, and say in your return
+  where each stands. In `flags-story`: `SCK.Item(path: str, line: int, key: str, fallback: str | None)`, the
+  element of `Found.items` that `SCK.reads` and `SCK.bypasses` return (a read: `key` is the group `key`, `""`
+  for an unkeyed read, and `fallback` is the text the group `default` captured, `None` where the matching
+  pattern has no such group; a bypass: `key` is the pattern's group `key`, `""` with none, and `fallback` is
+  `None`); `SCK.Entry(path: str, line: int, key: str, value: str | None)`, the values of `Entries.by_key`
+  (`value` is what a definition pattern's group `value` captured, `None` with none); `SCK.normal(value: str)
+  -> str`, the comparison form of your D6 (casefolded, one pair of quotes stripped); and
+  `flags_story_project.product`, in `tests/unit/flags_story_project.py`: the callable that file hands to
+  `story_ready.make_project(product=)` (the tally sample with an interface module, a definitions file and a
+  suite setup reading the override variable). In `flags-plan`: `PC.remove_when(text: str) -> tuple[str, str]`,
+  `("date", "<yyyy-mm-dd>")` or `("after", "<id>")` by your D7's grammar; any other text raises
+  `ArtifactError`; whether the id names a story or an epic is the caller's question. A name you cannot give
+  in that form is a finding with the reason, not a different name.
