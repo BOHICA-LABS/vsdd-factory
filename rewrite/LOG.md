@@ -4294,3 +4294,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   with H3's open list; one of them ruled (a wall's reader does not fail open). Slip and scope clean; sealed and
   folded (`03e728c3` on `verdicts-rest`). The owner record is extended (21 outcomes, 9 triage). The chain above is
   replayed when `rules-order`'s seventh round reports and the top's set has ended. Twelve workflows in flight.
+
+- **The round `fix-measured-verdicts` reported at 09:20 and is closed** (two passes): a gate's stored finding is
+  judged as the gate raised it (both gates; the kept repro 512 characters), a passed round resolves a claim on a
+  measured key it does not raise again, and, found by the first confirmer, the release gate now gives a failing
+  row the default finding the wave gate has (without it a failed release round still rebuilt as converged). The
+  conformance case r31 is renamed with the ruled expectation and paired with r36: four hunks sanctioned. One
+  minor left, to `fix-gate-release`, with `ORCH-48` (a passed round with no holdout batch resolves a holdout
+  key). Sealed and replayed onto the top with no conflict (`b82b3e71`; nineteen levels). Its set and a real
+  story run started at 09:22. What it built is written into `wave-4/LAUNCH-NOTES.md`. Eleven workflows in flight.

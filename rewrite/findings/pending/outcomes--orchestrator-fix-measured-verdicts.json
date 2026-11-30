@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-measured-verdicts-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a and G6b, in the round fix-gate-release: the default finding of a failing check that carries none of its own has two homes that agree today, gate_wave._findings_of and gate_release._default_findings (built by this round for ORCH-38). One public function gives it, called by both gates with their own repro text; a test parametrised over both gates holds the same title, observed and path, the repro's command words differing; break: the title changed in one call.",
+  "where": "rewrite/STATE.md (the round fix-gate-release, cut after gate-release and gate-sweep are closed, before hub-gates)"
+ }
+]

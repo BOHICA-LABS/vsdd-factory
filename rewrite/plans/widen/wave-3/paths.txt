@@ -687,6 +687,14 @@ fix-measured-verdicts  hunk next/tests/unit/test_verdict*.py
 fix-measured-verdicts  hunk rewrite/spec/topics/convergence.md
 fix-measured-verdicts  hunk rewrite/spec/commands/gate-wave.md
 fix-measured-verdicts  hunk rewrite/spec/commands/gate-release.md
+# Sanctioned at its close (2026-11-30), each diff read: the conformance case r31 pinned the behaviour ORCH-39 changes
+# (a failed round's measured finding stayed open after a passed round that does not raise it); it is renamed with
+# the ruled expectation, its pair r36 (raised again by the round's review: stays open) is added, with their row
+# in the suite's table and its spec page.
+fix-measured-verdicts  hunk next/tests/conformance/cases/r31-wave-*.json
+fix-measured-verdicts  hunk next/tests/conformance/cases/r36-wave-measured-finding-raised-again-open.json
+fix-measured-verdicts  hunk next/tests/conformance/test_conformance.py
+fix-measured-verdicts  hunk rewrite/spec/packaging/tests-conformance.md
 
 # The round fix-index-wall (2026-11-30, on the stack, cut from the joined top, prelude): ORCH-47 (the catalogue's
 # index cache, .factory/local/index.json, holds the frontmatter of every artifact of every class and is readable by

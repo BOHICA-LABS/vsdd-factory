@@ -84,7 +84,19 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   `rewrite/plans/widen/wave-4/ORDER.md` 9.6): a gate's stored finding of a failed round is judged as the gate
   raised it, and for a passed round the tool resolves each claim on a measured or holdout finding that the round
   does not raise again. Your script adds the same lines, and your rebuild test holds its verdict to the tool's.
-  The orchestrating session writes here what that round built before your cut.
+  WHAT THAT ROUND BUILT (closed on the stack at 09:22 on 2026-11-30): both gates' `_cut_findings` keep what
+  `convergence.judge` reads of a finding, the `spec_ref` whole, the `repro` to `gate_wave.REPRO_KEPT` (512)
+  characters with a cut mark, and `grounded` where the finding carries it; the release gate gives a failing row
+  that carries no finding of its own the default finding, as the wave gate does (`gate_release._default_findings`);
+  in `state/verdicts.py::_measured_review` a passed round adds `{key, outcome: 'resolved'}` for each claim on a
+  key an earlier round of the loop raised from measurement (a stored round finding, or a holdout finding rebuilt
+  from that round's own thresholds) and that the round does not raise again; a reviewer's own claim check on a
+  key keeps the reviewer's word, `not_resolved` included. The conformance pair is
+  `r31-wave-measured-finding-resolved` and `r36-wave-measured-finding-raised-again-open` (Python only: the
+  prelude's `converge` and `convergence.replay` did not change). `rewrite/spec/topics/wave-script.md` still
+  builds `claim_checks` from reviewers alone: your plan's WW-1 adds the lines, and your rebuild test holds them
+  to the tool's. One limit stands for `fix-gate-release` (`ORCH-48`): a passed round that scored no holdout
+  still resolves a holdout key; do not build on it.
 - `wf-verify` (W7), `wf-maintain` (W11): the limit of `rewrite/plans/widen/wave-4/ORDER.md` 9.5 (a stale
   integration worktree is read as current, WM-4) has no owner yet: build what your plan states of it and write
   the limit into your spec page as planned; the orchestrating session rules on it and writes the ruling here.
