@@ -4006,3 +4006,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   units' tests (each member sanctioned at the report), and for one suite-wide fixture on a condition (a test holds
   that every product call of `store_step` passes its verdict); `hub-state`'s second stage is cut as `hub-gates`.
   Its plans are committed.
+
+## 2026-11-30
+
+- **The set of `prelude` on the stack ended at 00:12** (23:15 to 00:12; node 167 of 167; 1,756 passed, 1 failed, the
+  size cap): its third round holds on the stack and `STACK-prelude-1` is closed. The throwaway worktree is discarded.
