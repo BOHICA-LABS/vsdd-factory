@@ -4303,3 +4303,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   minor left, to `fix-gate-release`, with `ORCH-48` (a passed round with no holdout batch resolves a holdout
   key). Sealed and replayed onto the top with no conflict (`b82b3e71`; nineteen levels). Its set and a real
   story run started at 09:22. What it built is written into `wave-4/LAUNCH-NOTES.md`. Eleven workflows in flight.
+
+- **The real story run from `fix-measured-verdicts`' worktree passed** (09:21 to 09:26, 13 of 13 checks, one attempt, $0.57;
+  `results/fix-measured-verdicts-story.json`): the top of the stack, nineteen levels.
