@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-skills-control-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "setup's step 12 now carries the relaying clause the confirmation asked for: 'The answer ends with what this skill relays, and names no command, skill or workflow that neither this file nor the output of a command it ran names.' — the notice init returns names 'vsdd config set team.enabled true' and doctor names fixes, which the file does not name. The class is closed, not only the example: PINNED['setup']['relay'] became RELAY_OUTPUT, so all four files pin a relaying form (status and drive RELAY_OUTPUT, decide RELAY_CONTEXT, setup RELAY_OUTPUT) and no file pins RELAY_BASE; the constant is kept only as the break's mutation. The spec page states the clause after step 11, with the notice and the doctor fixes as its reason. This is the second departure from the launch notes' ruling (b), for the orchestrating session to accept as it accepted decide's. Break: test_setup_relay_break_base_clause_restored writes the base clause back into a copy of setup and the pinned check fails with 'setup.relay missing'.",
+  "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (step 12); next/tests/lint/test_skills_control_files.py (RELAY_BASE comment, PINNED['setup']['relay'], test_setup_relay_break_base_clause_restored); rewrite/spec/skills/setup.md"
+ },
+ {
+  "id": "WR-skills-control-3",
+  "outcome": "fixed",
+  "what_was_done": "_clause_missing takes the block-intro paragraph as the clause's carrier only in a file with no numbered step or table row at all (decide). In a file with steps, an ask line that no step or row names is itself a failure, answered 'no numbered step or table row names <line>' — the intro, which always holds the clause, never answers for it. _clause_missing gained an optional body parameter so the break is shown in place: test_ask_clause_break_stub_step_gets_reported writes status's step 2 back as '2. Run the line.' and the check reports `vsdd status --fix`, then asserts the unmutated file answers cleanly. Measured against the old code's behaviour: the stub fell to the intro and passed, which was the finding.",
+  "where": "next/tests/unit/test_skills_control_commands.py (_clause_missing, test_ask_clause_break_stub_step_gets_reported; called from test_gate_answers_of_every_line)"
+ },
+ {
+  "id": "WR-skills-control-6",
+  "outcome": "fixed",
+  "what_was_done": "test_setup_keys_are_the_replies is rebuilt on the closed rule the finding asked for: every backticked snake-case word of setup steps 2, 5, 6 and 8 is a key of that step's measured reply or a word of a short named list, VALUE_WORDS (the condition and state values none, unmounted, legacy, ready, partial, blocked; the program name vsdd; the two commands init and config the steps read beside the reply; and the literal check answer ok). KNOWN_REPLY_KEYS and its skipping filter are gone. Part (a): step 2 must name `condition` and the five values, and status --json's condition is asserted for legacy (exit 1, condition legacy) and ready as it already was for none and unmounted. Part (b): a blocked import --dry-run is brought about (an uncommitted file in the legacy project's mounted state; measured reply exit 1, state blocked), its reply's `uncommitted` key is asserted, and step 6 must name `uncommitted` and `blocked`. Part (c): the closed rule via _assert_step_names_reply_keys, over the measured replies of each step (status --json; the unmounted and the mounted init replies; the planned and blocked import replies; the ready init reply). Both of the finding's breaks were measured one by one on a mutated copy of the skill file, restored afterwards: renaming `condition` to `conditions` in step 2 fails, and renaming `uncommitted` to `dirty` in step 6 fails.",
+  "where": "next/tests/unit/test_skills_control_commands.py (VALUE_WORDS, _assert_step_names_reply_keys, test_setup_keys_are_the_replies); the breaks measured on mutated copies of next/plugins/vsdd-factory/skills/setup/SKILL.md"
+ },
+ {
+  "id": "WR-skills-control-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "_named_reference_problems now reads the slash form `/vsdd-factory:<name>` by its whole span, up to a backtick, a space or the end of the word, requires the span to be lower-case letters, digits and hyphens, and resolves it only to a skills/ folder, a workflows/<name>.js script or a LATER key. The bare form (no slash), which is what the Agent tool is handed, additionally resolves to agents/<name>.md — setup's `vsdd-factory:architect`. test_named_reference_breaks gained the confirmation's three shapes, each found when added to status: '/vsdd-factory:architect' (an agent in the slash form), '/vsdd-factory:story.js' (read whole, so the dot fails the spelling) and '/vsdd-factory:Wave' (capitalised, never read before).",
+  "where": "next/tests/lint/test_skills_control_files.py (_named_reference_problems, _one_reference_problem, test_named_reference_breaks)"
+ },
+ {
+  "id": "WR-skills-control-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_method_conventions_inputs_qualify_p1, the non-strict xfail that could never fail (an unmet wording stayed xfail for ever; a met one XPASSed, which fails nothing), is removed from this unit's lint file with its section comment, which now records that the qualification is A2b's to carry. The finding WR-skills-control-17 carries the resolution; A2b's own method tests hold the qualifier when it lands.",
+  "where": "next/tests/lint/test_skills_control_files.py (the removed xfail and its section comment)"
+ },
+ {
+  "id": "WR-skills-control-17",
+  "outcome": "not-fixed",
+  "what_was_done": "Unchanged, and rightly so: next/plugins/vsdd-factory/methods/conventions.md is agents-architect's (A2b) file and this unit does not own it. Left-for-builder for A2b: qualify the Inputs clause to 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names', with a test in A2b's method tests that reads it beside setup's P1. The problem was filed twice — WR-skills-control-17 and WR-skills-control-F1-1 (rewrite/findings/sources/extra-widen-skills-control-fix.json): keep WR-skills-control-17 as the id and read F1-1 as its alias; no third filing is made in this round. The non-strict xfail this unit had pinned on its own wording of the clause is removed (WR-skills-control-C1-3), so nothing of this unit's stands in A2b's way.",
+  "where": "rewrite/findings/sources/extra-widen-skills-control-fix.json (F1-1, the alias of this finding); the resolution travels with this outcomes file"
+ }
+]

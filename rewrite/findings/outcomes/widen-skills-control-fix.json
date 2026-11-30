@@ -1,0 +1,104 @@
+[
+  {
+    "id": "WR-skills-control-1",
+    "outcome": "fixed",
+    "what_was_done": "decide's closing sentence is now the relaying form: '...names no command, skill or workflow that neither this file, the context you were given, nor the output of a command it ran names.' This departs from the launch notes' base clause exactly as the finding rules (the orchestrating session accepts the departure). PINNED['decide']['relay'] became the new RELAY_CONTEXT and DECIDE_BODY carries it character for character; the spec page states the same boundary in 'What it does'.",
+    "where": "next/plugins/vsdd-factory/skills/decide/SKILL.md (closing line); next/tests/lint/test_skills_control_files.py (RELAY_CONTEXT, PINNED['decide']['relay'], DECIDE_BODY); rewrite/spec/skills/decide.md"
+  },
+  {
+    "id": "WR-skills-control-2",
+    "outcome": "fixed",
+    "what_was_done": "Added test_named_skills_and_workflows_exist with _named_reference_problems and the LATER table ({brief, author, review, defer: skills-authoring; plan, ingest, spec: their wf units}). Every vsdd-factory:<name> reference in the four files must be a folder under skills/, a script under workflows/, an agent file, or a LATER key, all read from disk. test_named_reference_breaks drives the review's three breaks (settle, wave, drives) and each is found.",
+    "where": "next/tests/lint/test_skills_control_files.py (test_named_skills_and_workflows_exist, test_named_reference_breaks)"
+  },
+  {
+    "id": "WR-skills-control-3",
+    "outcome": "fixed",
+    "what_was_done": "status step 2 now names both block lines and step 5 carries the ask clause; setup steps 4, 5 and 7 carry it (step 4 also for the scan). _chunk_has_clause, which always landed on the intro's chunk, is replaced by _steps_and_rows, _leading_words_held and _clause_missing: the numbered step or table row that names each ask line in its placeholder form must hold ASK_CLAUSE; a line no step names (decide's) needs the clause in the paragraph introducing its block; the intro never satisfies it.",
+    "where": "next/plugins/vsdd-factory/skills/status/SKILL.md (steps 2, 5); next/plugins/vsdd-factory/skills/setup/SKILL.md (steps 4, 5, 7); next/tests/unit/test_skills_control_commands.py (test_gate_answers_of_every_line, _clause_missing and helpers)"
+  },
+  {
+    "id": "WR-skills-control-4",
+    "outcome": "fixed",
+    "what_was_done": "test_plugin_variable_in_one_text_line rewritten: one pattern, r'\\$\\{?CLAUDE_[A-Z0-9_]+', over every line of every body, blocks included, except exactly the launcher text line, which the test names by its text (LAUNCHER_LINE) and requires once. Verified by hand that all four of the review's injections are caught.",
+    "where": "next/tests/lint/test_skills_control_files.py (test_plugin_variable_in_one_text_line, PLUGIN_VARIABLE, LAUNCHER_LINE)"
+  },
+  {
+    "id": "WR-skills-control-5",
+    "outcome": "fixed",
+    "what_was_done": "Step 3's two scope meanings are pinned in PINNED['setup'] as scope-core and scope-extended (with scope-off from WR-skills-control-12); the parametrised loud test drops each from a copy and requires _pinned_problems to name it.",
+    "where": "next/tests/lint/test_skills_control_files.py (PINNED['setup']['scope-core'], ['scope-extended'], _pinned_problems, test_pinned_sentence_is_loud); next/plugins/vsdd-factory/skills/setup/SKILL.md (step 3)"
+  },
+  {
+    "id": "WR-skills-control-6",
+    "outcome": "fixed",
+    "what_was_done": "Added test_setup_keys_are_the_replies: the none, ready, legacy and unmounted conditions each measured through the real dispatcher; the keys step 8 (detected, undetected, checks, unclassed, unclassed_count, leftovers) and step 6 (counts, left_out, nonconforming, not_imported, worktrees, report) name are asserted against the replies in both directions, and status --json's condition is asserted in every case (none = exit 2 with no condition; unmounted = exit 1). Added test_status_unmounted_is_exit_1 to Tc::status for W1's unmounted case.",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_setup_keys_are_the_replies, test_status_unmounted_is_exit_1, KNOWN_REPLY_KEYS, _step_text)"
+  },
+  {
+    "id": "WR-skills-control-7",
+    "outcome": "fixed",
+    "what_was_done": "test_drive_loop_and_decide_resume now runs the second status --json after the pause and asserts the opened id with a non-empty packet (the reply's top-level decisions, as the row reads it), and asserts row_of over the real route's next (ready workflow row 1; paused human-no-ids row 3) plus the malformed-name and empty shapes. KS.row_of learned N16's name condition (a bare lower-case, digit and hyphen command; anything else falls to the last row). The second status --json is pinned in Tf as drive.second-status, loud on drop.",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_drive_loop_and_decide_resume); next/tests/unit/test_skills_control_support.py (row_of); next/tests/lint/test_skills_control_files.py (PINNED['drive']['second-status'])"
+  },
+  {
+    "id": "WR-skills-control-8",
+    "outcome": "fixed",
+    "what_was_done": "test_setup_conditions sets user.email and user.name in its repository after git init, as test_setup_mounts_fresh_clone already does, so the test no longer leans on a global git identity.",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_setup_conditions)"
+  },
+  {
+    "id": "WR-skills-control-9",
+    "outcome": "fixed",
+    "what_was_done": "The failure section's last sentence is reworded to 'When a failure this section names stops the loop after step 1 succeeded, run `vsdd driver off`; the pause of step 3 is no failure and leaves the flag paused.', so the pause stop keeps the flag paused for the typed decide's resume sentence. Pinned as drive.off-on-failure, loud on drop.",
+    "where": "next/plugins/vsdd-factory/skills/drive/SKILL.md ('## If something fails'); next/tests/lint/test_skills_control_files.py (PINNED['drive']['off-on-failure'])"
+  },
+  {
+    "id": "WR-skills-control-10",
+    "outcome": "fixed",
+    "what_was_done": "Setup step 2 gained 'An exit 1 with `condition` `legacy` or `unmounted` is that answer.', pinned as setup.exit-1. The exit-1 answer is measured in test_status_unmounted_is_exit_1 and in test_setup_keys_are_the_replies (exit 1, condition unmounted).",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (step 2); next/tests/lint/test_skills_control_files.py (PINNED['setup']['exit-1']); next/tests/unit/test_skills_control_commands.py (test_status_unmounted_is_exit_1)"
+  },
+  {
+    "id": "WR-skills-control-11",
+    "outcome": "fixed",
+    "what_was_done": "Setup's sh block gained the composed `vsdd init --auto-allow <scope> --hub` and `vsdd init --remote <remote> --label '<label>'` lines; steps 4 and 5 name the composed forms. The corpus gained skills-control-17 for `vsdd init --remote origin --label 'Ada laptop'`; skills-control-6 became `vsdd driver pause spec.S-9.01` and SAMPLES['decision id'] is now spec.S-9.01, the real id form. ALL_LINES gained the composed lines and the real pause id, so the gate-answer and clause-location measurement covers them.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (sh block, steps 4, 5); next/tests/hooks/cases/ordinary-commands.toml (skills-control-6, skills-control-17); next/tests/unit/test_skills_control_support.py (SAMPLES); next/tests/unit/test_skills_control_commands.py (ALL_LINES)"
+  },
+  {
+    "id": "WR-skills-control-12",
+    "outcome": "fixed",
+    "what_was_done": "Setup step 3 gained '`off` approves none of them: each such call asks.'; rewrite/spec/skills/setup.md step 3 restores `off` among the scopes, agreeing with rules/auto-allow.md again; test_setup_names_rule_scopes now requires all three of AA.SCOPES backticked in the step.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (step 3); rewrite/spec/skills/setup.md (step 3); next/tests/lint/test_skills_control_files.py (test_setup_names_rule_scopes)"
+  },
+  {
+    "id": "WR-skills-control-13",
+    "outcome": "fixed",
+    "what_was_done": "The note line `vsdd note '<note>'` stands in an sh block of its own after status step 5 (which keeps the span naming it and gained the ask clause). The span special cases are dropped from Tf::test_every_sh_line_is_a_corpus_entry and from Tc::_line_owners; the frame's sh-line checks (granted, corpus) now cover the note line.",
+    "where": "next/plugins/vsdd-factory/skills/status/SKILL.md (step 5 and its block); next/tests/lint/test_skills_control_files.py (test_every_sh_line_is_a_corpus_entry); next/tests/unit/test_skills_control_commands.py (_line_owners)"
+  },
+  {
+    "id": "WR-skills-control-14",
+    "outcome": "fixed",
+    "what_was_done": "The packages fields of the builder's six findings are now package ids: SC-1 ['S2a'], SC-2 ['S2c'], SC-3 ['S1', 'W12'], SC-4 ['H7'], SC-5 ['B8'], SC-6 ['B6'].",
+    "where": "rewrite/findings/sources/extra-widen-skills-control.json"
+  },
+  {
+    "id": "WR-skills-control-15",
+    "outcome": "fixed",
+    "what_was_done": "The line above decide's skeleton block now reads 'the frontmatter and opening lines, from the skeleton in the design; What it does gives the rest'.",
+    "where": "rewrite/spec/skills/decide.md"
+  },
+  {
+    "id": "WR-skills-control-16",
+    "outcome": "fixed",
+    "what_was_done": "The three named-break checks are now functions of the texts, each asserted empty on the shipped texts and non-empty on the mutation: _frontmatter_problems (with the allowed-tools break), _pinned_problems (the loud test drops each sentence from a copy), _drive_rows_problems (the row-dropped copy is run through the order check). _clean_label is removed and test_shipped_lint_functions_are_clean passes its labels directly.",
+    "where": "next/tests/lint/test_skills_control_files.py (_frontmatter_problems, _pinned_problems, _drive_rows_problems, the three break tests, test_shipped_lint_functions_are_clean)"
+  },
+  {
+    "id": "WR-skills-control-17",
+    "outcome": "not-fixed",
+    "what_was_done": "next/plugins/vsdd-factory/methods/conventions.md is not this unit's file (paths.txt gives skills-control no line under methods/; the hunk belongs to another unit and the finding names package A2b), so the clause is not edited here. The finding is filed as WR-skills-control-F1-1 in rewrite/findings/sources/extra-widen-skills-control-fix.json for agents-architect (A2b), with the qualifier the reviewer proposes, and this unit's lint file carries test_method_conventions_inputs_qualify_p1 as an expected failure naming the finding id; it passes once A2b qualifies the clause.",
+    "where": "rewrite/findings/sources/extra-widen-skills-control-fix.json; next/tests/lint/test_skills_control_files.py (test_method_conventions_inputs_qualify_p1, xfail)"
+  }
+]

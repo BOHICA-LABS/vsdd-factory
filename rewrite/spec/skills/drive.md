@@ -13,9 +13,10 @@ person does not type each command.
 
 Invoked by: person.
 
-Frontmatter beyond `name` and `description`:
+Frontmatter beyond `name`:
 
 ```
+description: "Runs the factory pipeline from where it stands, one workflow after another, until a person is needed."
 disable-model-invocation: true
 ```
 
@@ -23,10 +24,15 @@ disable-model-invocation: true
 
 Instructs the main session to run `vsdd driver on` ([[command:driver-on]]), read `next` from
 `vsdd status --json` ([[command:status]]), start that workflow with the Workflow tool, read `next` from its
-result and repeat. At a human decision it runs `vsdd driver pause <decision id>` ([[command:driver-pause]])
-and stops; when the person settles that decision, the `decide` hook's context tells the main session to resume
-([[skill:decide]]), so the person does not type `/vsdd-factory:drive` again after each approval. At done, or
-after two runs with `progress: false`, it runs `vsdd driver off` ([[command:driver-off]]).
+result and repeat. A `next` of `kind` `workflow` is started by a Workflow call of exactly two keys, `name`
+(`vsdd-factory:` and the workflow's bare name) and `args` (`next.args`); `script` and `scriptPath` are never
+passed. At a human decision it runs `vsdd driver pause <decision id>` ([[command:driver-pause]]) with the
+first id, runs `vsdd status --json` again and takes each decision's packet from that reply: step 2's reply
+predates the run, and a result carries none; when the person settles that decision, the `decide` hook's
+context tells the main session to resume ([[skill:decide]]), so the person does not type
+`/vsdd-factory:drive` again after each approval. A `human` next without ids, a `done` next, or anything
+else the reply gives turns the driver off with `vsdd driver off` ([[command:driver-off]]). Two runs in a
+row whose result does not say `progress: true` turn it off too: a missing `progress` counts as none.
 
 It lives in the main session because a workflow may nest only one level. After a compaction the briefing tells
 the main session that the driver is active or paused and how to continue. The driver only steers: if the main

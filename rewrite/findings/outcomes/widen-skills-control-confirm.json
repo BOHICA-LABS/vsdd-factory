@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-skills-control-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The clauses are in status steps 2 and 5 and setup steps 4, 5 and 7, and dropping each of them (status step 5, setup step 7, drive row 2) fails test_gate_answers_of_every_line. But _clause_missing still lets the paragraph above a block answer for an ask line that no numbered step or row names, in every file, not only in decide. In the file the intro holds the generic clause, so the intro answers for such a line, against the finding's rule ('never in the intro') and the test's own comment. Break in a clone of the mark: status step 2 written back as '2. Run the line.' (no span, no clause). Result: tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line plus tests/lint/test_skills_control_files.py gave 63 passed, 1 xfailed. For `vsdd status --fix` (answered ask) the best match falls to 0 and the intro paragraph carries the clause.",
+    "where": "next/tests/unit/test_skills_control_commands.py"
+  },
+  {
+    "id": "WR-skills-control-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Three of the review's five renames now fail: notice, left_out and unclassed_count. Two still fail nothing. Renaming `condition` to `conditions` in setup step 2 gave 63 passed, 1 xfailed (test_setup_keys_are_the_replies plus the whole lint file): the test never reads step 2. Renaming `uncommitted` to `dirty` in setup step 6 gave the same, because `uncommitted` is not in step 6's fixed key list and the second loop skips every word outside the typed KNOWN_REPLY_KEYS. So a renamed key passes whatever its new spelling. status --json's condition is asserted for none and unmounted, not for legacy (measured: exit 1, condition legacy) or ready. The unmounted case of status (test_status_unmounted_is_exit_1) and the rest of the finding hold.",
+    "where": "next/tests/unit/test_skills_control_commands.py"
+  },
+  {
+    "id": "WR-skills-control-17",
+    "outcome": "not-fixed",
+    "what_was_done": "next/plugins/vsdd-factory/methods/conventions.md is unchanged. Its Inputs clause still opens with the unqualified 'The build rules to record, each with its source'. It is A2b's file, not this unit's, so leaving it is right; it stays open for agents-architect (A2b). The fixer filed the same problem a second time as WR-skills-control-F1-1 (rewrite/findings/sources/extra-widen-skills-control-fix.json): one problem under two ids. It also added a non-strict xfail test in this unit's lint file (see WR-skills-control-C1-3).",
+    "where": "next/plugins/vsdd-factory/methods/conventions.md"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-skills-control-1",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/note.md",
+    "problem": "SC-1: the note page's Syntax gives the note in double quotes, but a double-quoted text gets no caller marker (the grammar of a call that gets one holds single-quoted strings alone) and the skill therefore teaches the single-quoted form. The page should say: `vsdd note '<text>'`: one single-quoted argument that holds no single quote; a double-quoted text gets no caller marker ([[topic:caller-identity]]).",
+    "proposed_resolution": "One sentence on the note command's page, by package S2a (status).",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-control-2",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/status-report.md",
+    "problem": "SC-2: the example `next` object on the status-report page reads \"command\": \"/vsdd-factory:wave\" while the built route answers the workflow's bare name (\"command\": \"wave\"), which drive's table reads. The page should give \"command\": \"wave\" and say that for `kind` `workflow`, `command` is the workflow's bare name and the briefing prints /vsdd-factory:<name>.",
+    "proposed_resolution": "Correct the example and add the sentence, by package S2c (status).",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-control-3",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/ORDER.md",
+    "problem": "SC-3: the hub's promise is open. `repos scan` is unregistered on this tree (NOT_BUILT holds (repos, scan) for hub-run), no reply shape for `vsdd repos scan --list` is promised, and how the confirmed list reaches `vsdd init --hub` is undecided. Setup step 4 stops after the scan with the built refusal named; Tf::test_repos_scan_is_still_unregistered fails naming SC-3 once hub-run registers the command, so the exception cannot be forgotten.",
+    "proposed_resolution": "hub-state (S1) and hub-run (W12) settle the reply shape, the list's transport to init --hub, and register the command; then a hunk in setup step 4 (its last sentence) lifts NOT_BUILT.",
+    "packages": ["S1", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-control-4",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/decisions.md",
+    "problem": "SC-4: the decisions rule's resume sentence tells the model to start the command in `next` with the Workflow tool, but the driver flag stays `paused` after the settle, so the next /vsdd-factory:drive opens on a paused flag and replays the resume (a second `vsdd driver on`, harmless but untidy, and status reports the pause until then). The rule that returns the resume sentence could equally set the flag `on`; decide's `vsdd driver on` then changes nothing and stays, as the built text stands.",
+    "proposed_resolution": "Rules-order (H7) decides whether the rule or the skill owns the resume; with the rule, de's two lines lose the first and the spec sentence moves.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-control-5",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/skills-control.md",
+    "problem": "SC-5: the plan's open questions Q1 (probe P10-1, answered yes by probe round 10: `Arguments: $ARGUMENTS` stands as written, no fallback sentence) and Q2 (one real /vsdd-factory:drive session over two workflows, a pause, a typed decide and the resume) are owed after this unit and the two wf-* units it names are built. The orchestrating session types the skills; nobody else types one.",
+    "proposed_resolution": "The orchestrating session runs P10-3 with the built files after the stack is joined; the outcome decides whether drive's loop is the one the person gets.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-control-6",
+    "origin": "widening skills-control, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/skill-file.md",
+    "problem": "SC-6: the frame (F-a to F-i) lives in wave-3/ORDER.md section 10 and in the topic page; L-SKILL of the landed lint unit holds key set, budget and shape, but not yet the frame's every clause (the pinned sentences, the one-text-block rule for the plugin variable, the once-a-file sentences). Until lint-close holds every skill file to the frame clause by clause, only the three skills units' own lints do.",
+    "proposed_resolution": "B6 (lint-close) brings every skill file, preview included or named as the exception, to the topic page's frame in L-SKILL.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

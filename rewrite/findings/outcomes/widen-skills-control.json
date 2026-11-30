@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "K1's part 3 built: setup step 10 tells the person in words what doctor measured about the integration and release branches, on a not-protected branch says that the factory relies on the repository's own protection and leaves the choice to the person after the fix doctor names (N9), on an unmeasured one says it may be unprotected, never that it is fine (N10), and makes no call that changes the repository's rules on the host (N11); the check itself is doctor's (ORCH-7 part 2, built by doctor), and D2's documents are part 4, still open.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 10; next/tests/lint/test_skills_control_files.py pinned N9 to N11"
+  },
+  {
+    "id": "PR3-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "K1's part 3 built: setup step 11 says after (c) or (d) that the factory's agents never read CLAUDE.md and an unattended session may not load it, so nothing a factory run needs may live only there (N15). Parts 1 and 2 (the smoke driver's project root, the note in the sample-project page) remain for E1.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 11; next/tests/lint/test_skills_control_files.py pinned N15"
+  },
+  {
+    "id": "D33-30",
+    "outcome": "left-for-builder",
+    "what_was_done": "K1's part 1 built and held by Tf::absent: the setup skill carries no team-use passage (no team.enabled, no [team], no config set team) and no --repo hint. The passage itself is M5's, to go after step 5's notice when the team proof has passed.",
+    "where": "next/tests/lint/test_skills_control_files.py::test_no_repo_hint_no_team_passage_no_rewrite"
+  },
+  {
+    "id": "P3COV-12",
+    "outcome": "fixed",
+    "what_was_done": "Setup step 10 says that at a project.storybook warning the person registers the project's Storybook server in .mcp.json at the project root, under the name storybook (N12), and that until then the UI methods read its index.json. Confirmed against doctor's own project.storybook line by Tc::doctor.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 10; next/tests/unit/test_skills_control_commands.py::test_doctor_lines_and_shim; pinned N12 in next/tests/lint/test_skills_control_files.py"
+  },
+  {
+    "id": "P3COV-13",
+    "outcome": "fixed",
+    "what_was_done": "The first alternative (D40, answer 22): setup step 10 says that a person creates the remote and sets delivery.mode, and setup does neither (N13); no step that creates a remote was built. Confirmed against doctor's delivery.mode line by Tc::doctor.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 10; next/tests/unit/test_skills_control_commands.py::test_doctor_lines_and_shim; pinned N13 in next/tests/lint/test_skills_control_files.py"
+  },
+  {
+    "id": "P9A-3c",
+    "outcome": "fixed",
+    "what_was_done": "The decide skill body now says, when no context came from the hook, that nothing was recorded and the person types the command again; it also resumes a paused driver by vsdd driver on, vsdd status --json and /vsdd-factory:drive from its step 3. The spec page rewrite/spec/skills/decide.md carries the same sentences, and the body reads no file and names no plugin path.",
+    "where": "next/plugins/vsdd-factory/skills/decide/SKILL.md; rewrite/spec/skills/decide.md; next/tests/lint/test_skills_control_files.py::test_decide_body_character_for_character"
+  },
+  {
+    "id": "WB-auto-allow-6",
+    "outcome": "fixed",
+    "what_was_done": "Setup step 3 words the scopes as the rule now means them: core approves the build and test commands of [commands] and of each [[component]]; extended approves the other configured commands too, never test_report, and the read-only commands inside the caller's own worktree, and is recommended for unattended runs. The scopes named are held to auto_allow.SCOPES by Tf::test_setup_names_rule_scopes.",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 3; next/tests/lint/test_skills_control_files.py::test_setup_names_rule_scopes"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-skills-control-F1-1",
+    "origin": "widening skills-control, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/conventions.md",
+    "problem": "WR-skills-control-17, filed for its owner: the Inputs clause opens with an unqualified 'The build rules to record, each with its source' and ends with 'A required input that is missing means `blocked`, not a substitute'. Read alone beside setup's P1 (which gives a CLAUDE.md to copy from, not a list of rules with sources), an architect may stop blocked on a typed setup 11(c) although Steps item 3 covers the CLAUDE.md case.",
+    "proposed_resolution": "agents-architect (A2b) qualifies the clause: 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names'. The skills-control unit carries the expected-failure test test_method_conventions_inputs_qualify_p1 in next/tests/lint/test_skills_control_files.py, naming the finding id; it passes once the clause is qualified.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]

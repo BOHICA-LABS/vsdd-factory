@@ -1574,3 +1574,112 @@ name = "importer-1"
 command = "vsdd import --dry-run"
 where = "root"
 caller = ""
+
+# --- the skills-control unit (wave-3, K1): the sh lines of the status,
+# --- setup, decide and drive skill files, filled (the note line of the
+# --- status skill's step 5 among them), and the composed --hub init of
+# --- setup step 4. The import line the person runs is person-only and
+# --- carries no entry; the dry run is importer-1. The single quotes of the
+# --- skill lines stay (F-e).
+
+[[entry]]
+name = "skills-control-1"
+command = "vsdd status"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-2"
+command = "vsdd status --fix"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-3"
+command = "vsdd note 'Keep reviews under 400 lines, é included.'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-4"
+command = "vsdd driver on"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-5"
+command = "vsdd status --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-6"
+command = "vsdd driver pause spec.S-9.01"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-7"
+command = "vsdd driver off"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-8"
+command = "vsdd repos scan --list"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-9"
+command = "vsdd init --auto-allow core"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-10"
+command = "vsdd init"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-11"
+command = "vsdd init --label 'Ada laptop'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-12"
+command = "vsdd init --remote origin"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-13"
+command = "vsdd config --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-14"
+command = "vsdd doctor"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-15"
+command = "vsdd doctor --install-shim"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-16"
+command = "vsdd init --auto-allow core --hub"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-control-17"
+command = "vsdd init --remote origin --label 'Ada laptop'"
+where = "root"
+caller = ""

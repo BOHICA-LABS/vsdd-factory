@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-skills-control-C2-1",
+    "origin": "widening skills-control, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_control_commands.py (_clause_missing, _leading_words_held, test_gate_answers_of_every_line)",
+    "problem": "Class not closed: a second case of WR-skills-control-3. The fix did not cause it. The rule is the launch notes' ruling (a): the step that names an ask line carries the ask clause, and in a file with steps, an ask line that no step or row names is itself a failure. The fix stopped the intro paragraph from answering. But _clause_missing still decides which step names a line with _leading_words_held, a prefix match of two or more leading words. So a step that names a different, longer line answers for an ask line that no step names. Measured in a clone of the mark (51fdc94f), each running test_gate_answers_of_every_line with the lint file. (1) setup step 9 written back as '9. Run the line.' (no span, no clause) gave 80 passed with the whole command file: `vsdd doctor` (answered ask) is credited to step 11, which names `vsdd doctor --install-shim`. (2) drive step 1 written back as '1. Run the line.' gave 64 passed: `vsdd driver on` (answered ask) is credited to the rows that name `vsdd driver pause <decision id>` and `vsdd driver off`. The finding's own break (status step 2 stubbed) does fail, because no other status step shares the leading words `vsdd status`. A realistic drop of only the clause from a step that keeps its span also fails.",
+    "proposed_resolution": "In _clause_missing, for a file with steps, a step or row names an ask line only when it holds the line's whole placeholder form as a backticked span: fold(raw) equal to one of the step's spans, or, for a drive table row, its Do cell. Drop the prefix match of _leading_words_held, or require k == len(words). Every ask line of the four files is named that way today: status steps 2 and 5; setup steps 4, 5, 6, 7, 9 and 11; drive step 1 and its rows. So the shipped files pass. Breaks, each pinned in place as test_ask_clause_break_stub_step_gets_reported does: setup step 9 as '9. Run the line.' must report `vsdd doctor`, and drive step 1 as '1. Run the line.' must report `vsdd driver on`. Keep status's stub break.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-C2-2",
+    "origin": "widening skills-control, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (test_timeout_kills_and_resume_continues)",
+    "problem": "A test of the real run's harness failed under load and passed alone. It is not this unit's file, and this unit's change did not cause it. In the confirmer's pytest line, run in one process at a load average of about 160 to 250, it failed at line 1117 with `assert record[\"attempts\"][1][\"killed\"] is False` -> True is False: the resumed second attempt was itself killed by the driver's time limit. Run once more by itself it passed (1 passed in 10.10 s). It is not one of the five load failures the launch notes name.",
+    "proposed_resolution": "Package E2 (the harness's kills). Make the resumed attempt of test_timeout_kills_and_resume_continues independent of the machine's load. Either give the resume leg a timeout well above the stand-in session's run time, or have the stand-in signal that it finished by its own record and not by wall-clock time. Then rerun it beside a loaded suite. The test is fenced in this wave (tests/unit/test_e2e_*.py), so the change is E2's.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

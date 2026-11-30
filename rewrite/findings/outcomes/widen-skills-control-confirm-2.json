@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-skills-control-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) and (b) hold, and both renames the finding names now fail. Measured in a clone of the mark (51fdc94f), one at a time, running test_setup_keys_are_the_replies: `condition` -> `conditions` in setup step 2 failed (AssertionError: condition); `uncommitted` -> `dirty` in step 6 failed. Part (c), the closed rule, is not built as stated for step 5. The rule is that every backticked snake-case word of a step is a key of that step's reply. Step 5's replies are init's: the unmounted reply that lists `remotes`, and the mounted reply that carries `notice` and `team`. But the test overwrites the unmounted init reply with `vsdd status --json`'s reply (`code, data = _vsdd(clone, \"status\", \"--json\")`) before it calls `_assert_step_names_reply_keys(5, step5, data, mounted)`. So every key of status (condition, next, driver, decisions, ...) is admitted for step 5. The fixer's account says the check runs against 'the unmounted and the mounted init replies'; the code does not do that. Break in the clone: `team` -> `driver` in setup step 5 gave 1 passed. `team` is not in step 5's fixed list, and `driver` is a key of the status reply. Fix: keep the unmounted init reply under its own name (e.g. `unmounted_init`) and call `_assert_step_names_reply_keys(5, step5, unmounted_init, mounted)`. Add `team` to step 5's fixed list. Break: `team` -> `driver` in step 5 must fail.",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_setup_keys_are_the_replies, the step-5 leg)"
+  },
+  {
+    "id": "WR-skills-control-17",
+    "outcome": "not-fixed",
+    "what_was_done": "next/plugins/vsdd-factory/methods/conventions.md is unchanged against the base 2ad4b51d (git diff --stat over methods/ prints nothing). Its Inputs clause still opens with the unqualified 'The build rules to record, each with its source'. It is A2b's file, so this unit was right to leave it. It is left-for-builder for agents-architect (A2b). Qualify the clause as '..., as the task gives them or read from the `CLAUDE.md` it names', with a test in A2b's method tests that reads it beside setup's P1. Keep WR-skills-control-17 as the id. WR-skills-control-F1-1 in rewrite/findings/sources/extra-widen-skills-control-fix.json is still filed under its own id and is an alias of this one. The ledger should merge it, not count it twice. With C1-3 fixed, nothing of this unit pins a wording of that file.",
+    "where": "next/plugins/vsdd-factory/methods/conventions.md"
+  }
+]

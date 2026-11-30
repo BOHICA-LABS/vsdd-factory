@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-skills-control-C1-1",
+    "origin": "widening skills-control, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+    "problem": "Class not closed: the second case of WR-skills-control-1, a closing clause that forbids naming what the file tells the session to relay. The fix of round 1 did not cause it. The fix gave decide the relaying form, but setup's step 12 keeps the base clause: 'names no command, skill or workflow that this file does not name'. Meanwhile setup tells the session to relay command output: step 5 'Show `notice` word for word', step 9 'Run `vsdd doctor` ... show it', step 10 'the person chooses after the fix `doctor` names', step 6 the import's plan. Measured on a fresh clone (team use off, the ordinary mount of row W5): `vsdd init --label 'Ada laptop'` replies with state ready and the notice 'This state was written on another clone. If both will run the factory, first turn team use on there: set enabled = true under [team] in its .factory/factory.toml (vsdd config set team.enabled true, in your own terminal there).' That notice names `vsdd config set team.enabled true`, which setup's file does not name. Measured `vsdd doctor` on a ready project prints 'Reinstall the plugin, or in the plugin's source repository run: uv run python tools/build.py' (origin.install.wire) and 'fix: install gh'. A session that obeys step 12 withholds or rewrites what step 5 says to show word for word. This is on the path of ordinary use: row W5.",
+    "proposed_resolution": "Give setup's step 12 the relaying form that status and drive carry: 'The answer ends with what this skill relays, and names no command, skill or workflow that neither this file nor the output of a command it ran names.' Set PINNED['setup']['relay'] = RELAY_OUTPUT in next/tests/lint/test_skills_control_files.py, and state the clause in rewrite/spec/skills/setup.md. The orchestrating session must accept a second departure from the notes' ruling (b), as it did for decide. To close the class and not only this example: the base clause fits only a file that relays nothing, and all four files relay something (st the tool's Next: line, dr the route's next and the run results, de the hook's context and status's reply, su init's notice, doctor's lines and the import's plan). So pin a relaying clause in each file and drop RELAY_BASE. Break: restoring the base clause in setup must fail the setup-relay pinned case.",
+    "packages": ["K1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-control-C1-2",
+    "origin": "widening skills-control, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_control_files.py",
+    "problem": "The fix of WR-skills-control-2 caused this. _named_reference_problems reads every `vsdd-factory:` name with [a-z0-9-]+, whether or not it has the slash, and accepts any folder of three: a skills/ folder, workflows/<name>.js or agents/<name>.md. So a slash command that does not exist passes when it is an agent's name, a dotted name passes on its prefix, and a capitalised name is never read. Measured on the shipped texts with each line added to status: '/vsdd-factory:architect' gives [], '/vsdd-factory:story.js' gives [] (read as story), '/vsdd-factory:Wave' gives [], '/vsdd-factory:wave' is found. These are the kinds of name the two typed runs of ORCH-41/42 (b) ended by naming.",
+    "proposed_resolution": "Read the slash form `/vsdd-factory:<name>` by its whole span, up to a backtick, a space or the end of the word. Require that span to be lower-case letters, digits and hyphens, and to be a folder under skills/, a script under workflows/ or a LATER key. Accept agents/<name>.md only for the bare form handed to the Agent tool (setup's `vsdd-factory:architect`). Add the three forms above to test_named_reference_breaks: each must be found.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-C1-3",
+    "origin": "widening skills-control, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_control_files.py",
+    "problem": "The fix of WR-skills-control-17 caused this. test_method_conventions_inputs_qualify_p1 is a non-strict xfail that pins one exact wording ('as the task gives them or read from the `CLAUDE.md` it names') of another unit's file, methods/conventions.md, owned by A2b. If A2b qualifies the clause in other words, the test stays xfail for ever. If A2b uses these words, it XPASSes, which fails nothing. So the test can never fail. It reports as '1 xfailed' in every run of this unit, and it puts a check on A2b's text in this unit's lint.",
+    "proposed_resolution": "Remove test_method_conventions_inputs_qualify_p1 from next/tests/lint/test_skills_control_files.py. The finding WR-skills-control-17 carries the resolution, and A2b's own method tests should hold the qualifier when it lands.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  }
+]

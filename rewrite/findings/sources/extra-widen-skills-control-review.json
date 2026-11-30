@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-skills-control-1",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/decide/SKILL.md (body lines 9 and 25); next/tests/lint/test_skills_control_files.py (PINNED['decide']['relay'], DECIDE_BODY); rewrite/spec/skills/decide.md",
+    "problem": "decide contradicts itself. Its body says 'Relay the recorded decision and the next command from the context you were given'. Its closing sentence says the answer 'names no command, skill or workflow that this file does not name'. The next command always comes from the hook's context, and decide never names it. Measured through the real hook (full registry, UserPromptExpansion, a ready project whose path holds a space and an e-acute, driver paused at spec.S-9.01), the context was: 'vsdd-factory: decision spec.S-9.01 is recorded: approve. next: {\"kind\":\"workflow\",\"command\":\"wave\",\"args\":{}} The driver was paused at this decision. ...'. 'wave' is not named in decide, so a session that obeys the closing sentence withholds the next command, which is the skill's whole relay. The resume path has the same problem: carrying on 'as /vsdd-factory:drive does from its step 3' names the route's workflow. The launch notes give the base clause to every file except st and dr. They missed that decide relays text it did not write. The builder followed the notes word for word, so the defect is in the ruling as applied to this file, and the fix needs the orchestrating session to accept the departure.",
+    "proposed_resolution": "Give decide's closing sentence the relaying form, extended to the hook's context: 'The answer ends with what this skill relays, and names no command, skill or workflow that neither this file, the context you were given, nor the output of a command it ran names.' Update PINNED['decide']['relay'] and DECIDE_BODY in Tf to that text, and add a sentence to rewrite/spec/skills/decide.md. Test: test_decide_body_character_for_character with the new text. Break: restore the base clause and the test fails.",
+    "packages": ["K1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-control-2",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_control_files.py (no check of /vsdd-factory: names)",
+    "problem": "The launch notes (ORCH-41/ORCH-42, lesson b) say this unit's lint must check that every /vsdd-factory: name and every vsdd command a skill file names exists on the tree (the skills folder, the workflows folder and the dispatcher's command table, read from the tree), or stands in a small table of the test that names the later or sibling unit shipping it. The vsdd half exists (test_spans_name_registered_commands, SL.mention_problems). The /vsdd-factory: half does not: SL.mention_problems skips 'vsdd-factory:' spans on purpose, and no test of Tf reads them. This is the exact failure two of the three typed runs showed. Breaks in a clone of the mark, Tf run each time: (1) status step 4 '/vsdd-factory:drive' changed to '/vsdd-factory:settle': 54 passed; (2) '`/vsdd-factory:wave`' added to drive step 7: 54 passed; (3) decide's '/vsdd-factory:drive' changed to '/vsdd-factory:drives': 53 passed. The builder's return does not report the check as missing.",
+    "proposed_resolution": "Add test_named_skills_and_workflows_exist to Tf. In each of the four files, whole text with blocks included, collect every '/vsdd-factory:<name>' and every 'vsdd-factory:<name>' given as a Workflow name. Each <name> must be a folder under plugins/vsdd-factory/skills/ or a script under plugins/vsdd-factory/workflows/ (both listed from disk), or a key of a small table LATER = {<name>: <unit>} (skills-authoring's brief, author, review and defer, and any workflow the route names that is not on the tree). Breaks: the three above, each failing the test.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-3",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_control_commands.py (_chunk_has_clause, test_gate_answers_of_every_line); next/plugins/vsdd-factory/skills/status/SKILL.md step 5; next/plugins/vsdd-factory/skills/setup/SKILL.md step 7",
+    "problem": "The ruling in the launch notes, '(a) a line that is answered ask says in one clause of its step that it asks for the person's approval', is not met in two steps, and the test that should hold it cannot fail. Parts: (1) status step 5 runs `vsdd note '<note>'`, which the hook answers ask (measured: verdict ask, exit 0), and the step has no such clause. (2) setup step 7 runs `vsdd init`, answered ask at scope off (the builder's own measurement), and the step has no such clause. (3) _chunk_has_clause splits each body into paragraphs. All four files keep their numbered steps in one paragraph after the sh block, so the first chunk holds the intro, the block and the first steps. For a filled line it either finds the line in that block-bearing chunk, or falls back to chunks[0]. Either way the intro's generic sentence ('Unless the project's auto-allow scope already allows a call, the call asks for the person's approval') satisfies it. Break in a clone of the mark: every per-step clause removed from status, setup and drive, the intro kept; Tf plus test_gate_answers_of_every_line gave 55 passed.",
+    "proposed_resolution": "In the files: add the clause to status step 5 (the note) and setup step 7 (`vsdd init`). In the test: for each line answered ask, find the numbered step or table row that names the line in its placeholder form (the backticked span, or the row's Do cell) and require ASK_CLAUSE inside that step. Do not count the intro or the block chunk. A line run only from a block, with no step naming it, is a failure of its own. Break: drop the clause from setup step 9 and the test fails, naming `vsdd doctor`.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-4",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_control_files.py::test_plugin_variable_in_one_text_line",
+    "problem": "The launch notes, carrying what the skills-tools review found, ask that the guard refuse every form of a plugin variable in a skill body (${CLAUDE_...}, ${CLAUDE_...:-x} and the bare $CLAUDE_...), except the one text line the test names. The test reads only the literal '${CLAUDE_PLUGIN_ROOT}' outside blocks. It exempts setup's prose even from that ('or name == \"setup\"'), and it does not name the launcher line it allows. Breaks in a clone of the mark, Tf run each time: (1) 'Read $CLAUDE_PLUGIN_ROOT/skills/status/extra.md first.' in status step 4: 54 passed; (2) '${CLAUDE_PLUGIN_ROOT:-x}/notes.md' in drive step 6: 54 passed; (3) '${CLAUDE_PLUGIN_DATA}/x' in status step 4: 54 passed; (4) '${CLAUDE_PLUGIN_ROOT}/skills/setup/more.md' in setup step 9: caught only by SL.root_path_problems in test_shipped_lint_functions_are_clean, not by this test.",
+    "proposed_resolution": "One pattern, r'\\$\\{?CLAUDE_[A-Z0-9_]+', over each file's whole body, blocks included. Remove exactly one line from that scan: the launcher line, which the test names by its text ('sh \"${CLAUDE_PLUGIN_ROOT}/bin/vsdd\" import --auto-allow <scope>', in a text block of setup). Any other match is a failure. Breaks: the four above, each failing this test.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-5",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_control_files.py::test_setup_names_rule_scopes; next/plugins/vsdd-factory/skills/setup/SKILL.md step 3; rewrite/findings/outcomes/widen-skills-control.json (WB-auto-allow-6)",
+    "problem": "WB-auto-allow-6 is marked fixed: setup must say what the scopes now mean. The text is in step 3, but no test fails when it is gone. test_setup_names_rule_scopes only checks that the backticked words `core` and `extended` appear and belong to AA.SCOPES. Break in a clone of the mark: '`core` approves the build and test commands of `[commands]` and of each `[[component]]`; ' replaced by '`core` approves some commands; ', and '`extended` approves the other configured commands too, never `test_report`, and the read-only commands inside the caller's own worktree, and is recommended for unattended runs.' replaced by '`extended` approves everything.'. Tf gave 54 passed. An outcome marked fixed with no test that fails on its break is major under the checklist.",
+    "proposed_resolution": "Pin the two meanings in PINNED['setup'] as two keys ('scope-core', 'scope-extended') with the text of step 3, taken from rewrite/spec/rules/auto-allow.md Part two. Alternatively, add a test that step 3 names `[commands]`, `[[component]]` and `test_report` and the words 'build and test', 'read-only' and 'own worktree'. Break: the replacement above fails it.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-6",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_setup_conditions, test_setup_mounts_fresh_clone, test_status_ready_fix_and_none)",
+    "problem": "The plan's Tc::setup is to prove, case by case, 'condition, the codes, every key 3.3 names', with the break 'Rename unclassed_count in su'. The test checks only state, created, notice, remotes and team. It never runs `vsdd status --json` to read `condition` in the none, ready, legacy and unmounted cases, which is how setup step 2 routes. The other keys setup tells the session to show are never checked against the replies: detected, undetected, checks, unclassed, unclassed_count, leftovers, config (init); counts, left_out, nonconforming, not_imported, worktrees, report, uncommitted, blocked (import --dry-run). Break in a clone of the mark: `condition`, `notice`, `left_out`, `uncommitted` and `unclassed_count` renamed in setup; Tf plus the setup tests of Tc gave 57 passed. The same gap is in W1: the unmounted case of status (exit 1 with error) has no test, only legacy. The reviewer measured both through the real entry: an unmounted clone answered exit 1 with condition 'unmounted', and they hold today, unguarded.",
+    "proposed_resolution": "Add test_setup_keys_are_the_replies. Collect the backticked key words of setup steps 2, 5, 6 and 8. For each condition (none, ready, legacy, a one-remote fresh clone, a two-remote clone), run the step's command and assert each key the step names is a key of its reply. The commands are status --json, init, import --dry-run and config --json; for the two-remote clone, `vsdd init --label 'Ada laptop'`, whose reply is state 'unmounted' with remotes. Also assert status --json's `condition` in each case, and add the unmounted case to Tc::status. Break: rename `unclassed_count` in setup and the test fails.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-7",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume; next/tests/unit/test_skills_control_support.py::row_of",
+    "problem": "The plan's Tc::drive proves less than it should. Parts: (1) KS.row_of is never called by any test (dead), so 'each next the real route gives in built projects ... fits the row KS.row_of names' is untested; row_of also ignores N16's name condition (lower-case letters, digits and hyphens, or the row does not fit). (2) 'a decision opened after step 2 is in the second status --json reply, with its packet' (D7, WG3-skills-10) is not asserted: the test opens the decision after step 2, never runs status --json again and never reads decisions[].packet. (3) The plan's break 'drop the second status --json': in a clone of the mark, '`vsdd status --json` again; ' removed from drive's human-with-ids row; Tf plus test_drive_loop_and_decide_resume gave 55 passed. The behaviour holds today: the reviewer measured the second reply after the pause, and decisions held ('spec.S-9.01', packet present).",
+    "proposed_resolution": "In Tc::drive, after the pause run M(vsdd status --json) and assert the opened id is in decisions with a non-empty packet. Run route.next_step over the built projects (ready; ready with an open decision; done if a builder exists) and assert KS.row_of(next) is the expected row. Teach row_of N16's name condition, so a workflow next whose command is not a bare lower-case name gives row 5. Pin 'vsdd status --json` again' inside the human-with-ids row in Tf. Break: remove it and the test fails.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-8",
+    "origin": "widening skills-control, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_control_commands.py::test_setup_conditions (line 251)",
+    "problem": "test_setup_conditions passes only on a machine with a global git identity. Checklist step 12, the unit's three test files with GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=fr_FR.UTF-8, TMPDIR set to a symlink to a directory named 'tmp dir é' and stdin empty: '1 failed, 67 passed', and the failure is test_setup_conditions:252, 'assert 2 == 0' on {'error': 'git has no identity (user.email, user.name); configure it in your own terminal', 'ok': False}. The test runs git init with no user.email or user.name. Its sibling test_setup_mounts_fresh_clone sets both. With the identity kept and stdin closed (0<&-), all 68 pass, so the identity is the only cause.",
+    "proposed_resolution": "In test_setup_conditions, after git init, run `git config user.email` and `git config user.name` in the test's repository, as test_setup_mounts_fresh_clone does. Check: rerun the unit's files under the environment above and all 68 pass.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-9",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/drive/SKILL.md, '## If something fails', last sentence",
+    "problem": "The sentence 'Whatever stopped the loop, run `vsdd driver off` when step 1 succeeded.' also reads as covering the stop of the human-with-ids row. That stop must leave the flag paused at the decision (plan 5.2's flag table). rules/decisions.py _paused_line adds the resume sentence to a typed decide's context only while the flag pauses at that decision. A session that reads the sentence literally turns the driver off after the pause, the resume is lost, and the person must type /vsdd-factory:drive again. The plan's (8) reads 'F-f, and vsdd driver off if step 1 had succeeded'. 'Whatever stopped the loop' widens it, and the return does not report that.",
+    "proposed_resolution": "Reword: 'When a failure this section names stops the loop after step 1 succeeded, run `vsdd driver off`; the pause of step 3 is no failure and leaves the flag paused.' Pin it in PINNED['drive']. Break: restore 'Whatever stopped the loop' and the pinned test fails.",
+    "packages": ["K1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-control-10",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 2",
+    "problem": "Step 2 says 'Run `vsdd status --json`; read `condition`; an exit 2 without one counts as `none`'. It never says that exit 1 is an answer. status answers exit 1 for two of the five conditions it routes, as measured through the real entry: a legacy project gave exit 1 with condition 'legacy', and a fresh clone with state on its remote gave exit 1 with condition 'unmounted'. The page's F-f section says a command that 'exits with a code this page does not name ... could not run: show what it printed and stop'. The only exit 1 the page names is doctor's in step 9. A literal session stops at the legacy and the unmounted rows of W5. status's own file says 'Exit 1 and exit 2 are answers'; setup does not.",
+    "proposed_resolution": "Add to step 2: 'An exit 1 with `condition` `legacy` or `unmounted` is that answer.' Test: a Tf pinned key on that sentence. Break: drop it and the pinned test fails.",
+    "packages": ["K1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-control-11",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md (sh block, steps 4 and 5); next/tests/hooks/cases/ordinary-commands.toml (skills-control-6, -16)",
+    "problem": "Some lines the session is told to run are not sh lines of the file, so they are never measured as the session types them. Parts: (1) step 5 says to run `vsdd init --remote <remote>`, 'with the label if given'. The session must build `vsdd init --remote <remote> --label '<label>'`, which is neither in the sh block nor a corpus entry, against F-c's sentence ('that line ... and nothing else'). Measured through the real entry: ask, exit 0, state ready. The corpus instead carries the composed --hub line (skills-control-16), which step 4 builds the same way. (2) The corpus and SAMPLES fill <decision id> as 'D-0001'. Real ids are '<kind>.<subject>': the store gave 'spec.S-9.01', which measured ask and exit 0 for `vsdd driver pause spec.S-9.01`. So the corpus does not hold the form the session types.",
+    "proposed_resolution": "Add `vsdd init --remote <remote> --label '<label>'` and `vsdd init --auto-allow <scope> --hub` to setup's sh block, and the remote-and-label line to the corpus as an entry of its own. Set SAMPLES['decision id'] to a real id form ('spec.S-9.01') and update skills-control-6. test_every_sh_line_is_a_corpus_entry then holds both. Break: drop the new entry and the test fails.",
+    "packages": ["K1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-control-12",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md step 3; rewrite/spec/skills/setup.md step 3",
+    "problem": "setup's scope question offers only `core` and `extended`. Decision D4 asks 'May the plugin approve its own routine tool calls ...?', and rules/auto-allow.md (the Relax row; Part two, '### off') gives `off`, `core` or `extended` as the answer setup collects. init accepts --auto-allow off, which measured ask. The unit's edit of rewrite/spec/skills/setup.md step 3 removed `off` from '(`off`, `core`, or `extended`, each described', so the spec now disagrees with rules/auto-allow.md. A person who answers no has no line in the skill, and the session must improvise.",
+    "proposed_resolution": "Step 3 gains '`off` approves none of them: each such call asks.' and keeps `off` among the scopes. rewrite/spec/skills/setup.md step 3 restores `off`. test_setup_names_rule_scopes then requires all three of AA.SCOPES. Break: drop `off` and the test fails.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-13",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/status/SKILL.md step 5",
+    "problem": "The note line `vsdd note '<note>'` is a command the main session runs, and F-c puts those in sh blocks. Here it stands as a span in step 5. F-c's sentence and the frame's sh-line checks (test_sh_lines_are_granted_vsdd_calls) do not cover it, and two tests special-case it by scanning status's spans for 'vsdd note'.",
+    "proposed_resolution": "Put `vsdd note '<note>'` in an sh block of its own in step 5 (status already holds the F-c sentence once). Drop the span special case from test_every_sh_line_is_a_corpus_entry and _line_owners. Break: move it back to a span and the corpus or frame test no longer sees it.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-14",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-skills-control.json",
+    "problem": "The builder's six findings (SC-1 to SC-6) name unit keys, not package ids, in `packages`: 'status' (SC-1, SC-2), 'hub-state' and 'hub-run' (SC-3), 'rules-order' (SC-4), 'orchestration' (SC-5), 'lint' (SC-6). The plan's section 6 gives S2a, S2c, S1 plus W12, H7, B8 and B6. Every other extra-widen-*.json file uses package ids. As written, the by-package lists cannot file them under the packages that must settle them, and 'orchestration' and 'lint' are not the owners the plan names.",
+    "proposed_resolution": "Set packages: SC-1 ['S2a'], SC-2 ['S2c'], SC-3 ['S1', 'W12'], SC-4 ['H7'], SC-5 ['B8'], SC-6 ['B6'].",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-15",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/decide.md (the line above the skeleton block)",
+    "problem": "The spec page still introduces its skeleton block as 'the whole file, from the skeleton in the design'. The shipped file now holds three more paragraphs and an sh block after the skeleton: the no-context sentence, the resume, the ask clause and the two ruled sentences. Plan 3.6 itself says 'de grows by three paragraphs and a block'. The sentence is stale.",
+    "proposed_resolution": "Reword to 'the frontmatter and opening lines of the file, from the skeleton in the design; What it does gives the rest'.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-16",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_control_files.py (test_frontmatter_break_allowed_tools; the mutation halves of test_pinned_sentence_is_loud and test_drive_table_five_conditions_in_order; _clean_label)",
+    "problem": "Several 'break' tests check their own mutation instead of running a check on the mutated copy, so they cannot fail. Parts: (1) test_frontmatter_break_allowed_tools asserts that an added key changes list(front); test_frontmatter is never run on the mutation. (2) The second half of test_pinned_sentence_is_loud asserts that a copy with five words cut no longer contains them. (3) The loop of test_drive_table_five_conditions_in_order asserts that a copy with a row dropped has four rows; the order check is never run on it. (4) _clean_label is the identity, dead code. The real guards live in the first halves and do fail on the real file, but the builder lists these as 'the named breaks', and their 'loud' claim rests on nothing.",
+    "proposed_resolution": "Write each check as a function of the texts (frontmatter_problems(texts), pinned_problems(texts), drive_rows_problems(texts)). Assert it is empty on the shipped texts and non-empty on the mutated copy. Remove _clean_label.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-control-17",
+    "origin": "widening skills-control, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/conventions.md (## Inputs, first clause)",
+    "problem": "Read alone beside setup's P1, as the launch notes ask: the Inputs clause opens with 'The build rules to record, each with its source' with no 'when', and ends with 'A required input that is missing means `blocked`, not a substitute'. P1 gives a CLAUDE.md to copy from, not a list of rules with sources. An architect that reads the first clause as required may stop blocked on a typed setup 11(c), even though Steps item 3 covers the CLAUDE.md case. This is a finding against the method, not an edit of setup. The builder judged that the architect can do the task from P1. The reviewer finds that likely but not certain.",
+    "proposed_resolution": "agents-architect: qualify the clause as 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names'. Test: in tests/lint/test_agent_files.py or the unit's own method test, every unqualified required input of conventions.md is given by P1 or the author task.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]
