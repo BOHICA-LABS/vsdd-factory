@@ -4069,3 +4069,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The close of wave 4's planning launched at 01:18** (`wlk0o5xy2`; `widen-plan-close.js`; the four groups' saved
   results and 23 notes of rulings, questions for the user and probes). The planners' two helper worktrees are
   discarded.
+
+- **`wf-ingest` reported at 01:28** (built, reviewed, two fix passes; four majors and two minors left). Slip and
+  scope clean; sealed; **replayed onto the top at 01:30** (`1ef3391c`), where the node suites pass, 192 of 192.
+  **`widen-wf-ingest-r3` launched at 01:31** (`wu1s9r19j`; four entries of its own files; the stop of a failed
+  fixer, wrong a second time, is ruled as a class: one table of causes and one generated test over every place
+  the script can stop). What it found in other units' files goes to `survey-build`'s correction (a gated stage
+  done by its gate without a step record; the close rule of a reference ingest) and to the spec round.
+
+- **`story-rest` cut from the top at 01:32 and launched at 01:33** (`w2wj835x1`; `launch/widen-story-rest.json`
+  with six corrections by `U/.orch/cut_story_rest.py`). Cut ahead of the pace of one cut a closed build: the
+  workflow and end-to-end units of wave 4 all come After it. Fourteen workflows are in flight.
