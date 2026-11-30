@@ -39,7 +39,7 @@ def test_reader_takes_what_the_pattern_takes():
     argument = re.compile(caller.ARGUMENT_PATTERN)
     safe = string.ascii_letters + string.digits + "_@%+=:,./-"
     pool = safe + "'\x01\x7fé~$&|>"
-    body_pool = safe + "\x01\x7fé~$&|>"  # a quoted body may also hold a blank
+    body_pool = safe + " \x01\x7fé~$&|>"  # a quoted body may also hold a blank
     rng = random.Random(20260402)
 
     def one_token() -> str:
@@ -71,4 +71,20 @@ def test_reader_takes_what_the_pattern_takes():
     for form in ('"x"', 'a="y z"'):
         assert argument.fullmatch(form) is None, form
         assert auto_allow.read_command("ls " + form) is not None, form
+
+    # quoted bodies with a blank (STACK-hook-core-2): the reader and the
+    # pattern agree — both take the assignment and the bare quoted word
+    for form in ("a='x y'", "'a b.c/d'"):
+        taken = form_taken(auto_allow, form)
+        assert taken == (argument.fullmatch(form) is not None), form
+
+
+def form_taken(auto_allow, form):
+    calls = auto_allow.read_command("ls " + form)
+    return (
+        calls is not None
+        and len(calls) == 1
+        and calls[0].program == "ls"
+        and len(calls[0].args) == 1
+    )
 

@@ -34,7 +34,7 @@
             "onFailure": "block"
           }
         ],
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)"
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*"
       }
     ],
     "SubagentStart": [

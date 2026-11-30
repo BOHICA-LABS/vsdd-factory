@@ -933,3 +933,67 @@ tool = "Bash"
 call = "cd '{wt}' && pytest -q"
 pair = "test"
 expect = "none"
+
+# --- the rows rules-secrets added (widen wave 2) ------------------------------
+
+[[row]]
+id = "read-skills"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{plugin}/skills/preview/guide.md"
+expect = "allow"
+
+[[row]]
+id = "web-researcher"
+scope = "extended"
+caller = "vsdd-factory:researcher"
+tool = "WebFetch"
+input = { url = "https://example.com/docs" }
+judging = ["secrets"]
+expect = "allow"
+
+[[row]]
+id = "web-main"
+scope = "extended"
+caller = ""
+tool = "WebFetch"
+input = { url = "https://example.com/docs" }
+pair = "web-researcher"
+expect = "none"
+
+[[row]]
+id = "loopback-demo"
+scope = "extended"
+caller = "vsdd-factory:demo-recorder"
+tool = "Bash"
+call = "curl -sS -X POST -d '{\"a\":1}' http://127.0.0.1:{port}/api"
+judging = ["secrets"]
+expect = "allow"
+
+[[row]]
+id = "loopback-unjudged"
+scope = "extended"
+caller = "vsdd-factory:demo-recorder"
+tool = "Bash"
+call = "curl -sS -X POST -d '{\"a\":1}' http://127.0.0.1:{port}/api"
+pair = "loopback-demo"
+expect = "none"
+
+[[row]]
+id = "loopback-foreign"
+scope = "extended"
+caller = "vsdd-factory:demo-recorder"
+tool = "Bash"
+call = "curl -sS -X POST -d '{\"a\":1}' https://example.com/api"
+pair = "loopback-demo"
+expect = "none"
+
+[[row]]
+id = "loopback-impl"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "curl -sS -X POST -d '{\"a\":1}' http://127.0.0.1:{port}/api"
+pair = "loopback-demo"
+expect = "none"

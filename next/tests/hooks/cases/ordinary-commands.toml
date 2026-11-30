@@ -1174,3 +1174,47 @@ caller = "vsdd-factory:implementer"
 # (test_rebase_control_options_judged_on_the_rebase_state), which plants the
 # state it judges (the finding widen-rules-order-r3-C1-2: the shared
 # fixture's git state stays real, so the corpus carries no planted rows).
+
+# --- the secrets rule's ordinary commands (widen wave 2, rules-secrets) -----
+
+[[entry]]
+name = "rules-secrets-test-env-present"
+command = "test -f .env && echo present"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-grep-env-gitignore"
+command = "grep -n .env .gitignore"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-printenv-home"
+command = "printenv HOME"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-set-options"
+command = "set -euo pipefail"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-gh-auth-status"
+command = "gh auth status"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-bracket-api-key-set"
+command = "[ -n \"$API_KEY\" ] && echo set"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-secrets-env-version"
+command = "env --version"
+where = "root"
+caller = ""

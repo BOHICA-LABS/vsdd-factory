@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..hooks import caller as _caller
+from ..hooks import registry as _registry
+from ..hooks import webcalls as _webcalls
 from ..hooks.model import Permit
 
 __all__ = [
@@ -46,6 +48,16 @@ SCOPES = ("off", "core", "extended")
 
 _CORE = SCOPES.index("core")
 _EXTENDED = SCOPES.index("extended")
+
+#: The MCP atoms the ``web`` and ``loopback-browser`` rows judge at
+#: ``extended`` (3.5): taken from :data:`registry.TOOL_ATOMS`, the one home,
+#: never spelled a second time (WR-rules-secrets-11).
+_RESEARCH_ATOM = next(
+    (atom for atom in _registry.TOOL_ATOMS if "perplexity" in atom), ""
+)
+_BROWSER_ATOM = next(
+    (atom for atom in _registry.TOOL_ATOMS if "playwright" in atom), ""
+)
 
 #: The configured command keys approved at ``core`` (D5, decision D39
 #: answer 11); the other string keys of ``[commands]`` at ``extended`` — never
@@ -508,13 +520,19 @@ def check(ctx, cfg):
         if level >= _CORE:
             rows.extend(["filter", "command", "git"])
         if level >= _EXTENDED:
-            rows.append("read")
+            rows.extend(["read", "loopback"])
     elif tool in ("Edit", "Write"):
         if level >= _CORE:
             rows.append("edit")
     elif tool == "Workflow":
         if level >= _CORE:
             rows.append("workflow")
+    elif tool in ("WebFetch", "WebSearch") or _registry.matches(_RESEARCH_ATOM, tool):
+        if level >= _EXTENDED:
+            rows.append("web")
+    elif _registry.matches(_BROWSER_ATOM, tool):
+        if level >= _EXTENDED:
+            rows.append("loopback-browser")
     if not rows:
         return None
 
@@ -535,6 +553,10 @@ def check(ctx, cfg):
             return None
         if tool == "Workflow" and _workflow(ctx):
             return _permit(scope, ["workflow"])
+        if "web" in rows and _web(ctx):
+            return _permit(scope, ["web"])
+        if "loopback-browser" in rows and _loopback_browser(ctx):
+            return _permit(scope, ["loopback-browser"])
         return None
     except (AttributeError, _policy_invalid()):
         raise
@@ -570,10 +592,113 @@ def _plugin_read(ctx) -> bool:
     if target is None:
         return False
     resolved = Path(os.path.realpath(target))
-    for name in ("methods", "templates", "assets"):
+    for name in ("methods", "templates", "assets", "skills"):
         if _inside(Path(os.path.realpath(root / name)), resolved):
             return True
     return False
+
+
+# --- the extended web rows (3.5) -----------------------------------------------
+
+_ADDRESS_IN_TEXT_RE = re.compile(r"https?://\S+")
+
+
+def _plugin_agent(ctx) -> bool:
+    """A row of this plugin's own agents — never ``main`` (D12: the main
+    session has no web or research tool)."""
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    name = str(row.name)
+    if row.get("tool_only"):
+        return False
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    return name.startswith(f"{getattr(plugin, 'PLUGIN_NAME')}:")
+
+
+def _own_ports(ctx):
+    """The ports of the run's live products (D7), or ``None`` on a fault."""
+    try:
+        from ..gates.jobs import product_ports
+
+        project = ctx.project
+        if project is None:
+            return None
+        return product_ports(project.root)
+    except Exception:
+        return None
+
+
+def _web(ctx) -> bool:
+    """The ``web`` row: a plugin agent's WebFetch, WebSearch or research
+    call, while ``secrets`` judges the call at full strength."""
+    if not _plugin_agent(ctx):
+        return False
+    return _judges(ctx, "secrets")
+
+
+def _loopback_browser(ctx) -> bool:
+    """The ``loopback-browser`` row: a plugin agent's navigation whose
+    ``url`` field, whole, is a loopback address on a port of the run's live
+    products, with the row's ``vsdd`` holding ``env``, and ``read-walls`` and
+    ``secrets`` judging. No string is searched for addresses inside
+    (WR-rules-secrets-6): a ``file:`` url with a loopback address baked into
+    its fragment opens a file, and is refused — as is any other string of
+    the input that carries an address of its own."""
+    if not ctx.tool.endswith("browser_navigate"):
+        return False
+    if not _plugin_agent(ctx):
+        return False
+    row = ctx.row
+    if "env" not in (row.get("vsdd") or ()):
+        return False
+    if not (_judges(ctx, "read-walls") and _judges(ctx, "secrets")):
+        return False
+    ports = _own_ports(ctx)
+    if ports is None:
+        return False
+    tool_input = ctx.tool_input
+    url = tool_input.get("url") if isinstance(tool_input, dict) else None
+    if not isinstance(url, str) or not url:
+        return False
+    port = _webcalls.loopback_port(url)  # the whole text, nothing inside it
+    if port is None or port not in ports:
+        return False
+    for text in _input_strings(tool_input):
+        if text == url:
+            continue
+        if _ADDRESS_IN_TEXT_RE.search(text):
+            return False
+    return True
+
+
+def _input_strings(value) -> list[str]:
+    """Every string of a tool input, at any depth (5.4 S4). The one walker
+    lives in :func:`vsdd.hooks.webcalls.input_strings`, public, shared with
+    the secrets rule (WR-rules-secrets-C1-3)."""
+    return _webcalls.input_strings(value)
+
+
+def _loopback_form(ctx, call: Call) -> bool:
+    """The Bash ``loopback`` row: a curl whose every address is loopback on a
+    port of the run's live products, by the closed grammar of
+    :mod:`vsdd.hooks.webcalls`, with the row's ``vsdd`` holding ``env`` and
+    the ``secrets`` rule judging the call at full strength
+    (WR-rules-secrets-4)."""
+    if call.dup:
+        return False
+    project = ctx.project
+    if project is None:
+        return False
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    if "env" not in (row.get("vsdd") or ()):
+        return False
+    if not _judges(ctx, "secrets"):
+        return False
+    ports = _own_ports(ctx)
+    if ports is None:
+        return False
+    return _webcalls.loopback_call(call.program, list(call.args), ports)
 
 
 def _edit(ctx, level: int) -> bool:
@@ -821,6 +946,8 @@ def _approve_one(ctx, scope: str, rows: list[str], call: Call, segment,
     ``calls`` is the whole text's calls."""
     if "filter" in rows and call.joiner == "|" and _filter_form(call):
         return "filter"
+    if "loopback" in rows and _loopback_form(ctx, call):
+        return "loopback"
     if "command" in rows and _command_form(ctx, scope, call, segment, rest, calls):
         return "command"
     if "git" in rows and _git_form(ctx, call, segment):

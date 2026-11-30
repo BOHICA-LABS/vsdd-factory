@@ -385,7 +385,22 @@ RULES: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="auto-allow",
-        on=(("PreToolUse", ("Bash", "Edit", "Write", "Read", "Workflow")),),
+        on=(
+            (
+                "PreToolUse",
+                (
+                    "Bash",
+                    "Edit",
+                    "Write",
+                    "Read",
+                    "Workflow",
+                    "WebFetch",
+                    "WebSearch",
+                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
+                    "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
+                ),
+            ),
+        ),
         kind="advisor",
         fail="open",
         summary=(
@@ -441,6 +456,29 @@ RULES: tuple[RuleEntry, ...] = (
         summary=(
             "Composes and prints the session briefing at session start, computed "
             "from the records, with the runner's own lines beside it"
+        ),
+    ),
+    RuleEntry(
+        id="secrets",
+        on=(
+            (
+                "PreToolUse",
+                (
+                    "Bash",
+                    "Read",
+                    "Grep",
+                    "WebFetch",
+                    "WebSearch",
+                    "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
+                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
+                ),
+            ),
+        ),
+        kind="gate",
+        fail="closed",
+        summary=(
+            "Blocks reading, copying, archiving or printing secrets, and a "
+            "secret value in a web call or an upload of an agent row."
         ),
     ),
     # <<< rules

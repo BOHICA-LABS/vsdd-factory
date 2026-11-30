@@ -37,7 +37,9 @@ from tests.hooks.test_runner import base_env
 from tests.hooks.test_walls_read_rule import SCENARIO
 from vsdd.hooks import main as hook_main
 from vsdd.hooks import paths
+from vsdd.hooks import webcalls
 from vsdd.hooks.model import Ctx
+from vsdd.hooks.shell import parse as shell_parse
 
 AGENT = "vsdd-factory:implementer"
 
@@ -170,17 +172,53 @@ def _fire(project, command, agent):
 # --- the 24 measurements through the runner -------------------------------------
 
 
+def _agent_upload(command: str) -> bool:
+    """Whether the command is an upload by the rule secrets' own reading —
+    the program and the option that make it an upload, read through the
+    rule's public reader :func:`vsdd.hooks.webcalls.upload_flag`, the
+    reader of the upload verdict ``secrets.py::_upload_block`` (the
+    rule's upload rows, X): a ``curl`` or ``wget`` segment whose words
+    carry the rule's upload flag. The rule refuses such a call from an
+    agent that does not go to the product this run started; the six rows
+    it answers true for here are the curl uploads to the outside host
+    ``https://example.com/api`` (rows 1, 2, 3, 5, 21 and 22)."""
+    for segment in shell_parse(command, "/").segments:
+        if not segment.program:
+            continue
+        name = os.path.basename(segment.program)
+        if (
+            name in ("curl", "wget")
+            and webcalls.upload_flag(name, segment.args) is not None
+        ):
+            return True
+    return False
+
+
 @pytest.mark.parametrize("number", sorted(_MEASUREMENTS))
 @pytest.mark.parametrize("agent", ["main", AGENT])
 def test_measurement_passes(project, number, agent):
-    """Every measurement answers exit 0 through the whole registry — the
-    thirteen that crashed with ``rule_error`` before the fix (rows 1 to 13),
-    and the eleven that passed before it and must pass after (rows 14 to
-    24) (finding ORCH-25)."""
+    """Every measurement passes the whole registry without a crash of the
+    helper — the thirteen that crashed with ``rule_error`` before the fix
+    (rows 1 to 13), and the eleven that passed before it and must pass
+    after (rows 14 to 24) (finding ORCH-25). The main session's rows answer
+    exit 0. The implementer's upload rows — the six curl uploads to the
+    outside host, rows 1, 2, 3, 5, 21 and 22, told apart by
+    :func:`_agent_upload` — answer the rule secrets' own refusal, exit 10
+    with the code ``secrets/upload_blocked`` and nothing else: the rule's
+    design for an agent, not a crash of the helper (finding
+    STACK-rules-secrets-2). Every other implementer row answers exit 0. Of
+    every row a ``rule_error``, a ``runner_timeout`` or a traceback is
+    refused."""
     for command in _MEASUREMENTS[number]:
         code, _out, err = _fire(project, command, agent)
-        assert code == 0, "%s\n%s" % (command, err)
+        if agent == AGENT and _agent_upload(command):
+            assert code == 10, "%s\n%s" % (command, err)
+            assert "secrets/upload_blocked" in err, "%s\n%s" % (command, err)
+        else:
+            assert code == 0, "%s\n%s" % (command, err)
         assert "rule_error" not in err, err
+        assert "runner_timeout" not in err, err
+        assert "Traceback" not in err, err
 
 
 @pytest.mark.parametrize("agent", ["main", AGENT])

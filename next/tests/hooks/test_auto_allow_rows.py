@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 
 from tests.hooks import runner_helpers as helpers
+from vsdd.gates import env as gates_env
+from vsdd.gates.jobs import stop_products
 from vsdd.hooks.model import Ctx, RuleEntry
 from vsdd.hooks.registry import RULES
 
@@ -198,6 +200,7 @@ def _payload(row: dict, paths: dict) -> dict:
     name = {
         "Bash": "PreToolUse/bash-main.json",
         "Read": "PreToolUse/auto-allow-read.json",
+        "WebFetch": "PreToolUse/rules-secrets-webfetch.json",
         "Edit": "PreToolUse/auto-allow-edit.json",
         "Write": "PreToolUse/auto-allow-edit.json",
         "Workflow": "PreToolUse/auto-allow-workflow.json",
@@ -274,6 +277,7 @@ FACTORIES = (
     'build = "npm run build"\n',
     'lint = "ruff check ."\n',
     'test_report = "cat build/report.xml"\n',
+    'run = """sleep 30"""\n',
 )
 
 
@@ -316,22 +320,45 @@ def _paths(root, worktree, plugin_root, other):
     }
 
 
+#: The rows whose call holds the ``{port}`` placeholder (the loopback rows of
+#: rules-secrets' case block): the only rows a live product serves
+#: (WR-rules-secrets-15).
+def _needs_port(row: dict) -> bool:
+    return "{port}" in json.dumps(row)
+
+
 @pytest.fixture()
 def world(tmp_path, monkeypatch):
     plugin_root = tmp_path / "standin-plugin"
     _write_standin_tree(plugin_root)
     root, worktree = make_case_project(tmp_path, "core")
     other = _second_project(tmp_path)
-    return tmp_path, plugin_root, root, worktree, other, monkeypatch
+    (root / ".worktrees" / "_integration").mkdir(parents=True, exist_ok=True)
+    yield tmp_path, plugin_root, root, worktree, other, monkeypatch
 
 
-def _run_row(world, row, scope=None):
+@pytest.fixture()
+def port_world(world, monkeypatch):
+    """The world with one live product: started for the rows whose call
+    holds ``{port}``, stopped in the fixture's teardown (WR-rules-secrets-15)."""
+    _tmp_path, _plugin_root, root, _worktree, _other, monkeypatch = world
+    monkeypatch.setattr(gates_env, "SETTLE_SECONDS", 0.3)
+    output, start_code = gates_env.start(root, "demo-1", None)
+    assert start_code == 0, output
+    try:
+        yield world, output["port"]
+    finally:
+        stop_products(root, grace=1.5)
+
+
+def _run_row(world, row, scope=None, port=None):
     tmp_path, plugin_root, root, worktree, other, monkeypatch = world
     config = root / ".factory" / "factory.toml"
     config.write_text(
         "".join(FACTORIES).replace("{scope}", scope or row["scope"]), encoding="utf-8"
     )
     paths = _paths(root, worktree, plugin_root, other)
+    paths["{port}"] = str(port or 28100)
     payload = _payload(row, paths)
     entries, env = _entries(row, monkeypatch, plugin_root)
     environment = {
@@ -348,14 +375,8 @@ def _run_row(world, row, scope=None):
 DECISION = "permissionDecision"
 
 
-@pytest.mark.parametrize("row_id", [row["id"] for row in _load_rows()])
-def test_row(world, row_id):
-    """Each row of the case table runs through the real hook runner with this
-    unit's row and its judging fixtures, and comes out as its ``expect``
-    says."""
-    rows = {row["id"]: row for row in _load_rows()}
-    row = rows[row_id]
-    code, out, err = _run_row(world, row)
+def _run_row_expect(world, row, port=None):
+    code, out, err = _run_row(world, row, port=port)
     kind = row["expect"]
     if kind == "allow":
         assert code == 0, err
@@ -376,6 +397,31 @@ def test_row(world, row_id):
     elif kind == "block":
         assert code == 10, (out, err)
         assert "vsdd-factory blocked" in err, err
+
+
+@pytest.mark.parametrize(
+    "row_id",
+    [row["id"] for row in _load_rows() if not _needs_port(row)],
+)
+def test_row(world, row_id):
+    """Each row whose call holds no ``{port}`` runs through the real hook
+    runner with this unit's row and its judging fixtures, and comes out as
+    its ``expect`` says — no product started for them
+    (WR-rules-secrets-15)."""
+    rows = {row["id"]: row for row in _load_rows()}
+    _run_row_expect(world, rows[row_id])
+
+
+@pytest.mark.parametrize(
+    "row_id",
+    [row["id"] for row in _load_rows() if _needs_port(row)],
+)
+def test_port_row(port_world, row_id):
+    """The rows whose call holds ``{port}``: the same, against the one live
+    product the fixture started for them."""
+    world, port = port_world
+    rows = {row["id"]: row for row in _load_rows()}
+    _run_row_expect(world, rows[row_id], port=port)
 
 
 def _decision(out: str):
@@ -439,6 +485,9 @@ def test_closed():
         "ro-deny-rg", "ro-deny-find", "ro-deny-ls", "filter-grep-r",
         "filter-grep-operand", "filter-head-operand", "callers-clerk",
         "callers-subagent", "callers-other",
+        "read-skills", "web-researcher", "web-main",
+        "loopback-demo", "loopback-unjudged", "loopback-foreign",
+        "loopback-impl",
     }
     assert set(ids) == plan, (set(ids) ^ plan)
 

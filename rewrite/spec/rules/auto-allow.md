@@ -33,7 +33,7 @@ for this plugin's workflows.
 
 ## Part one: the built-in permit (always on, narrow)
 
-- a `Read` of a file under the plugin's `methods/`, `templates/` or `assets/` directory;
+- a `Read` of a file under the plugin's `methods/`, `templates/`, `assets/` or `skills/` directory;
 - a `Bash` command that is exactly one call of the `vsdd` command (`vsdd ...` or `vsdd -C <dir> ...`)
   with no pipe, redirect or second segment, whose subcommand the caller's row grants. For the main
   session only read-only subcommands are permitted this way; anything that changes state still
@@ -142,14 +142,20 @@ What decision D4 lists, made to work unattended.
   `py/vsdd/rules/auto_allow.py`), every operand and option value inside the worktree, `read-walls`
   and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with `r`, `ls` with `R`) only for
   a row whose `read_deny` names no product class.
-- Not built yet, each until its owner lands: a `curl`, `wget` or browser call to the loopback port of
-  a product that `vsdd env start` started for the run (`rules-secrets`, wave 2, with the port lookup
-  of `jobs-rest`); any Bash command of a spike runner inside its own spike worktree (an allow-list
-  cannot read "every path" of an arbitrary command; decision D39, answer 10); `WebFetch`,
-  `WebSearch` and the research tools under `secrets` (`rules-secrets`, wave 2); `git` subcommands
-  beyond the five of the git table (`rules-bash`, wave 3, after the one git reader of shell.py);
-  `[[repo]]` command overrides (the hub, wave 4); `MultiEdit` and `NotebookEdit` (the spec names
-  `Edit` and `Write`; the limit stands until a decision widens it). Each gets no permit meanwhile.
+- A `curl` call to the loopback port of a product that `vsdd env start` started for the run, by a
+  caller's row whose `vsdd` holds `env` (`rules-secrets`, with the port lookup of `jobs-rest`), with
+  `secrets` judging: the closed grammar of `webcalls.loopback_call` — every word a flag, a valued
+  option with its value or an address, each address loopback on a recorded port.
+- A browser navigation (`browser_navigate`) to a loopback address on such a recorded port, by a
+  caller's row whose `vsdd` holds `env`, with `read-walls` and `secrets` judging.
+- `WebFetch`, `WebSearch` and the research tools under `secrets`, for a plugin agent's row
+  (`rules-secrets`).
+- Not built yet, each until its owner lands: any Bash command of a spike runner inside its own spike
+  worktree (an allow-list cannot read "every path" of an arbitrary command; decision D39, answer 10);
+  `git` subcommands beyond the five of the git table (`rules-bash`, wave 3, after the one git reader
+  of shell.py); `[[repo]]` command overrides (the hub, wave 4); `MultiEdit` and `NotebookEdit` (the
+  spec names `Edit` and `Write`; the limit stands until a decision widens it). Each gets no permit
+  meanwhile.
 
 `extended` goes beyond the list in decision D4, so the plugin never turns it on by itself: `setup`
 describes both scopes and the person chooses. With `core` alone a wave in the default permission mode

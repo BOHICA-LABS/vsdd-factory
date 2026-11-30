@@ -294,13 +294,32 @@ def test_only_hosterror(world, monkeypatch):
 
 
 def test_tool_named_once():
-    """D33-18 (2): no other module spells the tool as a command, over the
-    plugin's Python; ``merge_guard.py`` is exempt until ``rules-bash``."""
+    """D33-18 (2): no module but the host module spells the tool as a command,
+    over the plugin's Python; ``merge_guard.py`` stays exempt until
+    ``rules-bash``, and ``rules/secrets.py`` is exempt by its path below the
+    scanned root, not by its bare name, so a second ``secrets.py`` elsewhere
+    is still held; ``rules/secrets.py`` itself is held to the one spelling
+    counted below. The exemption is of one statement: the host-tool rows of
+    the secrets rule are a fail-closed gate's and stay (wave 3's
+    RESOLUTIONS-rules.md 1.1); their move to the host module is the
+    close-out's."""
     spelled = re.compile(r"[\"']gh[\"']")
+    sec = PLUGIN_PY / "rules" / "secrets.py"
     offenders = []
     for path in PLUGIN_PY.rglob("*.py"):
         if path.name == "host.py" or path.name == "merge_guard.py":
             continue
+        if path == sec:
+            continue
         if spelled.search(path.read_text(encoding="utf-8")):
             offenders.append(path)
     assert not offenders, offenders
+    # The exemption above is of one statement, not of the file: the
+    # program-name comparison of _credential_block ("gh" auth, the rows X6).
+    # A second spelling goes through the host module (D33-18, RES 1.1).
+    hits = spelled.findall(sec.read_text(encoding="utf-8"))
+    assert len(hits) == 1, (
+        f"rules/secrets.py holds the quoted tool {len(hits)} times; the one "
+        "allowed spelling is the program-name comparison of _credential_block "
+        "(the rows X6): a second spelling goes through the host module"
+    )
