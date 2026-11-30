@@ -4282,3 +4282,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`e67aa633`) onto that: one chain of eighteen levels. No conflict but the generated manifest and the additive
   corpus, both resolved by the helper. The set of the replayed units on the top and a real story run from it
   started at 08:57. Thirteen workflows in flight.
+
+- **The real story run from the top of the joined stack passed** (08:57 to 09:02, 13 of 13 checks, one attempt, $0.49;
+  `results/widen-stack-top-0857-story.json`): eighteen levels, three workflow scripts shipped.
