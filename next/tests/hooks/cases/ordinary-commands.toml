@@ -1320,3 +1320,39 @@ name = "wf-plan-7"
 command = "vsdd survey plan --guidance-uri keep%20stories%20small --repo api --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the ingest workflow's relays (widen wave 3, wf-ingest) ------------------
+
+# The clerk's five commands of an ingest run (plan widen/wave-3/wf-ingest.md
+# 2, the corpus row of 1.4): the survey with and without a subject and a
+# guidance, the coverage gate's relay, and the close with both outcomes.
+
+[[entry]]
+name = "wf-ingest-1"
+command = "vsdd -C {root} survey ingest --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-ingest-2"
+command = "vsdd -C {root} survey ingest --subject libfoo --guidance-uri keep%20the%20names --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-ingest-3"
+command = "vsdd -C {root} gate ingest --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-ingest-4"
+command = "vsdd -C {root} checkpoint ingest --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-ingest-5"
+command = "vsdd -C {root} checkpoint ingest --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"

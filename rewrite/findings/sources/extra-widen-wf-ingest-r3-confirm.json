@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-wf-ingest-r3-C1-1",
+    "origin": "widen-wf-ingest-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "The rows of stopWords paste the step's summary into a sentence that adds its own full stop. (1) A summary that already ends in a full stop gets two. Every reason the prelude makes ends in one ('The agent budget for this run is spent.', 'The step returned no usable result.', 'The token budget for this run is nearly spent.'). So 5.1's budget row reads 'The extraction review of m-core stopped: The agent budget for this run is spent..' (limits {agents: 3}), 'The correction of m-core did not run to done: The agent budget for this run is spent..' (agents 4, a finding at review-m-core-l1-p1) and 'The review correction of the recovered specifications stopped: The agent budget for this run is spent..' (agents 12, a finding at review-adversary-l1-p1). A fixer that answers null gives '... did not run to done: The step returned no usable result..'. (2) An empty summary gives ': .': fix-m-core-l1-p1 answering failed with summary '' ends 'The correction of m-core did not run to done: .'. runReview falls back to converge's code word 'no_result' instead. (3) The absent row added this round is worded with the id '(unnamed)'. chainStop is given the results only, so a hole cannot name its chain ('The chain of (unnamed) left no result.'); the ruling worded it 'The chain of <id> left no result'. stopOf strips the full stop and stopWords does not: the same doubled stop as WR-wf-ingest-12 part 3, which was fixed only in the direction line. Parts (1) and (2) came with the WR-wf-ingest-12 fix (round 1); part (3) is this round's.",
+    "proposed_resolution": "In ingest.js, word every detail through one helper used by stopWords and stopOf alike: String(d || '').trim().replace(/\\.+$/, ''), with a fixed word such as 'no summary' when it is empty. Give chainStop the job ids, chainStop(results, ids), so that an absent result reads 'The chain of <ids[i]> left no result.'. In stop::table add cells whose detail ends in a full stop and cells whose detail is empty, asserting one full stop and no ': .'; the absent cell asserts the id of the hole. Break: drop the strip; the new cells fail.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-ingest-r3-C1-2",
+    "origin": "widen-wf-ingest-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_origin_manifest_build.py",
+    "problem": "TestPipelineInCopy::test_problem_differs_then_write fails on this base, alone too (5.26 s), against the round's notes, which said it was gone. It is WB-wf-ingest-4 and WR-wf-ingest-F1-2 again. Line 608 compares the whole regenerated manifest with wm.render(wm.entries_for({'story': story.read_bytes()})), a render of one script, and the copy also ships ingest.js. Printed: \"E           [scripts]\" / \"E         + ingest = { sha256 = \\\"b07c8570d6bd8a899994a4ac178af2f4ecd6be8b832621613ac336e85b9a9185\\\", bytes = 156504 }\" / \"E           story = { sha256 = \\\"f20b9a05...\\\", bytes = 144585 }\" at tests/lint/test_origin_manifest_build.py:608. Because of it, check.py static exits 1 on every tree that ships a second workflow script. The failure is not caused by this round's change, which does not touch the file; tools/build.py --check is clean.",
+    "proposed_resolution": "In test_problem_differs_then_write, build the expected render from every script in the copy's workflows/ directory (wm.entries_for({name: path.read_bytes() for name, path in wm.script_files(copy plugin).items()})), or assert only the story row's state. Test: the case passes with ingest.js present and fails when a byte of the story row is changed.",
+    "packages": ["P1"],
+    "on_slice_path": false
+  }
+]

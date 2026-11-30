@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wf-ingest-F2-1",
+    "origin": "widening wf-ingest, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "problem": "close_rule closes a reference ingest once 'port-analysis' is in done, whatever --outcome says: a run whose disposition step blocks or fails closes 'done' at the script's own close, without disposition.md, and the next route is spec. Measured with the real tool: survey --subject libfoo, a stored port-analysis record, then checkpoint ingest --run <id> --json answered status done, progress true, and the next route was spec. This is the checker's WR-wf-ingest-C1-1, caused by the wf-ingest fixer's reorder that runs port-analysis first; the file is survey-plan's (wave-2 paths.txt), so this unit did not edit it. The defect is shown on the real tool by the expected-failure seam test tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed, which xfails naming the finding id.",
+    "proposed_resolution": "In close_rule, close a reference ingest only when done holds both 'port-analysis' and 'disposition'. Break: the rule on port-analysis alone answers done. When it lands, the seam test stops xfailing (it is marked strict=False) and wf-ingest can add the path::reference case with the disposition blocked.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-F2-2",
+    "origin": "widening wf-ingest, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml",
+    "problem": "The ingest reference row (the [[step]] with workflow = \"ingest\", stage = \"disposition; port-analysis\", line 229) lists the two reference stages in the old order with their agents and methods, while the shipped script, its scenario and SP/workflows/ingest.md run port-analysis first and the disposition second. This is the checker's WR-wf-ingest-C1-5; the table is the prelude unit's hunk in wave-3 paths.txt, so this unit did not edit it.",
+    "proposed_resolution": "In B5's next round of the table, beside WR-wf-ingest-F1-3, write the row as stage = \"port-analysis; disposition\" with the agents and methods in that order, and run spec_lint.",
+    "packages": ["B5"],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-wf-ingest-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In runReview's fix callback (next/plugins/vsdd-factory/workflows/ingest.js) the cause is now r.status === 'blocked' ? 'blocked' : 'not done', so a review fixer that answers failed falls through to converge's failed/no_result and the run ends failed with --outcome failed, worded by stopWords['not done']; a blocked correction stays blocked. Added the scenario reviewFailedFixer (next/tests/workflows/ingest_scenario.mjs); rev::loop in next/tests/workflows/ingest.test.mjs asserts status failed, --outcome failed on the close line, and the wording. As the round notes rule for the class: one generated test, stop::table in tests/workflows/ingest.test.mjs, reads the script's stopWords table out of ingest.js and holds every row of it at every place that can stop for it (chain analysis, chain review, chain fixer, the synthesis, the spec review, its fixer, the coverage relay, port analysis, disposition), building the pairs from the table and the places, with a reason for every pair that cannot occur; a second cell holds chainStop itself read from the source. Break run: with cause 'blocked' restored for every not-done status, stop::table (spec review fixer x failed) and rev::loop fail.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runReview fix callback); tests next/tests/workflows/ingest.test.mjs rev::loop and stop::table, next/tests/workflows/ingest_scenario.mjs reviewFailedFixer"
+  },
+  {
+    "id": "WR-wf-ingest-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In chainStop (next/plugins/vsdd-factory/workflows/ingest.js) the first way of the entry: the results array is read through Array.from, so a hole of the sparse array becomes undefined; say() tests r before r.cause; an absent result is a cause of its own in the stopWords table, worded 'The chain of <id> left no result.'. In chain::throws the eight throwing chains come first and the sound chain sits at index 8, outside the first WIDTH = 8 slots, with assertions that analyze-m-m8 and review-m-m8-l1-p1 run. The chainStop cell of stop::table feeds it a sparse array with a hole and asserts the failed word with the absent wording. Breaks run: a return after the worker's catch makes chain::throws red (m-m8 never dispatched); reading the sparse array without Array.from makes the absent-row cell red.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (stopWords.absent, chainStop, inWidth); tests next/tests/workflows/ingest.test.mjs chain::throws and stop::table"
+  },
+  {
+    "id": "WR-wf-ingest-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Reconnaissance of the built tool: the survey's --repo is parsed with help 'not built yet' (py/vsdd/state/cmd_survey.py), the story path refuses it outright as not built, and the ingest frame (py/vsdd/state/surveys/ingest.py, the frames' run_survey) never reads it; the configuration's [[repo]] hub-member names are held to a non-empty unique string only. A real probe in a scratch project: vsdd survey ingest answers exit 0, ok true, a run opened, for both --repo my_repo and --repo a/b. No built code reads a repository name, so per the notes repoOk stays as it is, and the underscore is named where the grammar is stated: the door's usage message in ingest.js ('letters, digits, dot, underscore, hyphen and slash, a letter or digit first') and the sentence of rewrite/spec/workflows/ingest.md, in the same words. open::usage now asserts that my_repo reaches the survey's command line and that the refusal spells the grammar the spec gives.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (usage message); next/tests/workflows/ingest.test.mjs open::usage; rewrite/spec/workflows/ingest.md arguments"
+  },
+  {
+    "id": "WR-wf-ingest-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The sentence 'The stop is worded by the step that stopped the chain.' of the validate section is replaced, word for word as the entry gives it, by the sentence naming the step and its cause: blocked or not run to done (with the step's summary), a review that accounts to a commit other than the head, still contradicted at the cap, or an error thrown by the chain; a chain that throws fails the run, and the chains behind it still run. Read back against the stopWords table after the C2-1 and C1-2 changes: the five cause rows (blocked, not done, foreign commit, cap, threw) are the causes the sentence names, and the throw-fails-run half is inWidth's and chain::throws' behavior. python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "where": "rewrite/spec/workflows/ingest.md validate section; checked by python3 -B rewrite/tools/spec_lint.py and read back against next/tests/workflows/ingest.test.mjs stop::table"
+  }
+]

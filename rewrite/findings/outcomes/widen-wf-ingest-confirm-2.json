@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-wf-ingest-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The inWidth half holds: each job's throw becomes a failed result for its own slot. In a clone of the mark (refs/widen/wf-ingest/last, 2d2a1f83), removing that catch fails chain::throws. Two parts are still open. (1) The chainStop half does nothing. results is new Array(n), and Array.prototype.filter skips holes, so `!r` never sees a slot that was never filled. With inWidth's catch reduced to `void e`, SCENARIOS.chainThrowing ends needs_human with 'The recovered baseline is on disk; approve the spec decision.' and no --outcome failed, which is the original symptom. Also, say() reads r.cause before its fallback, so an explicit undefined would throw. (2) The eight-of-nine case does not test that the worker keeps running. Its sound chain is index 3, inside the first WIDTH = 8 slots, so it is always dispatched. Breaking the catch with a `return` (the worker stops after its first throw) leaves chain::throws green. A probe with the sound chain at index 8, after eight throwing chains, shows the break: analyze-m-m8 never runs.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js"
+  },
+  {
+    "id": "WR-wf-ingest-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, and not this unit's file. In state/surveys/ingest.py, close_rule (lines 47-48) still returns 'port-analysis' in done for a reference ingest. A run whose disposition blocks or fails therefore still closes done without disposition.md. The fixer forwarded it as WR-wf-ingest-F2-1 for S3. tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed shows it on the real tool: run alone in the clone it XFAILs. It is marked strict=False, so after S3's fix lands a later regression would go back to a silent xfail. Still open for S3.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py"
+  },
+  {
+    "id": "WR-wf-ingest-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The dead branch is now a project-only guard. projectDirEmpty reaches it, and in a clone of the mark, breaking the guard (if (false && ...)) fails path::reference. The codebase-root rule and the D2 departure are now in the spec. One part is still wrong: the new spec sentence gives the repo grammar as 'letters, digits, dot, hyphen and slash, a letter or digit first, no ..', but repoOk is /^[A-Za-z0-9][A-Za-z0-9._/-]*$/, which also takes an underscore. Probe on the mark: repo=my_repo and repo=org/my_repo pass the door and reach '--repo my_repo' on the survey line. The door's own usage message leaves the underscore out too.",
+    "where": "rewrite/spec/workflows/ingest.md"
+  },
+  {
+    "id": "WR-wf-ingest-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, and not this unit's file. rewrite/spec/tables/step-methods.toml line 229 still reads stage = \"disposition; port-analysis\", with the agents and methods in that order (lines 230-231). The script and the spec run port-analysis first. The fixer forwarded it as WR-wf-ingest-F2-2 for B5. Still open for B5.",
+    "where": "rewrite/spec/tables/step-methods.toml"
+  }
+]

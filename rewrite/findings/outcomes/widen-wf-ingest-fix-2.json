@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-wf-ingest-2",
+    "outcome": "fixed",
+    "what_was_done": "The scenario stub's defaultStep now answers a review whose task names no commit with a value that is never the head (''), so a broken 'Copy into reviewed_sha: <sha>.' line makes the script's own check fail the chain or the review instead of passing on the survey's head; and val::claims asserts 'Copy into reviewed_sha: h0.' on the chain's review-m-core-l1-p1 prompt beside the review stage's. Break checked by design: dropping ${HEAD} from the chain's line now fails val::loop's clean run and the new prompt assertion.",
+    "where": "next/tests/workflows/ingest_scenario.mjs (defaultStep), next/tests/workflows/ingest.test.mjs (val::claims)"
+  },
+  {
+    "id": "WR-wf-ingest-6",
+    "outcome": "fixed",
+    "what_was_done": "Part 18: result::paths now calls assertResultShape on c, unmet (C), d (D), e (E), g (G) and h (H) beside A, B and F, all against the shipped S_WORKFLOW_RESULT, so a mistyped out.next or out.progress on any path fails the test. Part 14: test_seam_survey feeds the replay a canned close whose word ('partial') differs from the script's own judgment for a clean run ('done') and asserts the run returns it; after storing the replayed records it asks the real 'vsdd checkpoint ingest --run <second run_id>' and asserts its word ('partial': the fixture's files are cited by no analysis, so the gate measured now does not pass and the run stays open). The circular comparison with the fed answer is gone.",
+    "where": "next/tests/workflows/ingest.test.mjs (result::paths), next/tests/unit/test_wf_ingest_seam.py (test_seam_survey)"
+  },
+  {
+    "id": "WR-wf-ingest-7",
+    "outcome": "fixed",
+    "what_was_done": "Dropped _ensure_bc1 from test_finished_run_closes_needs_human_over_the_review_verdict: its review records carry no finding, and the uncommitted .factory/specs/product/BC-1.md it wrote made the fresh survey refuse the changed tree. In test_survey_upkeep__wf_ingest.py the test now builds the baseline fixture, cites every uncited file, measures a real gate ingest (as the stage-done part does), and asserts a '<part>: <mode>' line of the measured parts in the close packet, instead of looking for the row's bare name 'baseline_parts'. Both tests still skip while survey-build's unit_tree and survey-upkeep's packet rows are absent, naming the unit and the promise.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py (test_finished_run_closes_needs_human_over_the_review_verdict), next/tests/cross/test_survey_upkeep__wf_ingest.py (test_ingest_close_packet_holds_the_report_lines)"
+  },
+  {
+    "id": "WR-wf-ingest-9",
+    "outcome": "fixed",
+    "what_was_done": "The stopped-resume wording now carries the uncited count and the first three paths, the analysis directory to cite them in, and the command to run after: 'The cited share is S, under T, with N files uncited, the first: ... Cite them in the analyses under DIR, then run /vsdd-factory:ingest again; it measures the gate and closes the run.' The remedy is stated in rewrite/spec/workflows/ingest.md's coverage section, and resume::table asserts each part of the wording and the 600-character cap.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runCoverage, the done-has-synthesis branch), rewrite/spec/workflows/ingest.md (coverage and baseline), next/tests/workflows/ingest.test.mjs (resume::table past-gap test)"
+  },
+  {
+    "id": "WR-wf-ingest-12",
+    "outcome": "fixed",
+    "what_was_done": "Each stop branch in chain() and in runReview's review and fix callbacks now sets a cause code - blocked, not done, foreign commit (<sha> against the head), cap, threw - and one table (stopWords) keys every stop's wording, with the step's summary only as the detail of blocked and not done. The foreign-commit stops name the sha pair ('elsewhere against the head h0'), never the reviewer's free summary; a blocked reviewer or correction in the review stage keeps the run blocked even where converge words it failed. A change against the plan's 3.4 wording: the stop sentence 'The <stage> of <id> stopped: <summary>.' is now produced from the cause table, so an analysis failure reads 'did not run to done: <summary>' - summary texts only, no step names or interfaces changed. val::loop and cov::rounds assert the wordings; chainForeignSha and reviewForeignSha carry non-empty reviewer summaries and the tests assert the stops do not speak them.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (chain, stopWords, chainStop, runReview), next/tests/workflows/ingest.test.mjs (val::loop, cov::rounds gap-chain test)"
+  },
+  {
+    "id": "WR-wf-ingest-14",
+    "outcome": "fixed",
+    "what_was_done": "One table: the scenario module's stepRows gained a key per row and a 'table' command form that prints the rows as JSON ({key, step, agent, method, data}); tests/lint/test_ingest_workflow.py builds its TABLE from that command (agent/method/data normalized) instead of keeping a second copy, and the seam's SEAM_ROWS read from it unchanged. The duplicate agent/method test (test_methods_and_agents_of_the_table in the lint module) is dropped; the seam's parametrized test_seam_agents keeps the check over the same rows. This adds one command form to the plan's section 2 list (dump, replay, refs, and now table), consumed by tests only.",
+    "where": "next/tests/workflows/ingest_scenario.mjs (stepRows, table), next/tests/lint/test_ingest_workflow.py (TABLE, dropped test), next/tests/unit/test_wf_ingest_seam.py (comment)"
+  },
+  {
+    "id": "WR-wf-ingest-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The defect is confirmed (reproduced by the checker's measurement and by this unit's expected-failure seam test), but the file is next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py, survey-plan's own file in wave-2's paths, and no wave-3 line gives this unit a hunk on it, so it was not edited: the finding is forwarded as WR-wf-ingest-F2-1 in rewrite/findings/sources/extra-widen-wf-ingest-fix-2.json for the owner package S3, with the proposed close_rule fix. The unit's own test shows the defect on the real tool: test_reference_close_with_disposition_owed xfails (strict=False) naming the finding id, asserting the checkpoint does not answer 'done' while the disposition is owed; it passes once S3's round lands.",
+    "where": "next/tests/unit/test_wf_ingest_seam.py (test_reference_close_with_disposition_owed), rewrite/findings/sources/extra-widen-wf-ingest-fix-2.json"
+  },
+  {
+    "id": "WR-wf-ingest-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "inWidth now takes jobs of {id, at}, catches each thunk's error into a failed result for its own slot (cause 'threw', the id kept), and the worker goes on; chainStop reads an absent result as failed and words it from the cause table. A throwing chain now ends the run failed with --outcome failed and the wording 'The chain of <id> stopped on an error: <message>.', and the chains behind it still run. A new node test proves both halves: one throwing module fails the run through the close (not through the script's outer error handler), and with eight of nine chains throwing the ninth still runs to its review. Plan 5.1's row 'a thrown step: failed' holds again for chains.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (inWidth, chainStop and both call sites), next/tests/workflows/ingest.test.mjs (chain::throws), next/tests/workflows/ingest_scenario.mjs (chainThrowing)"
+  },
+  {
+    "id": "WR-wf-ingest-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "resume::table's done: ['port-analysis'] case now asserts that no map, no analyze- and no review- step runs on the resume between the two reference stages - only the owed disposition. Putting the pipeline row's open() back to 'disposition' fails the test, since the map and every chain would run again.",
+    "where": "next/tests/workflows/ingest.test.mjs (resume::table)"
+  },
+  {
+    "id": "WR-wf-ingest-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The dead 'if (!SRC)' branch is now a project-only guard, worded for what it guards ('The survey answered no project directory and its frame no source; a project ingest has no codebase root.'), and a scenario (projectDirEmpty: project_dir '' with a silent frame) reaches it in path::reference, which asserts the blocked stop and that no map ran. rewrite/spec/workflows/ingest.md's Arguments now state the door refusal of an unsafe repo (letters, digits, dot, hyphen and slash, a letter or digit first, no '..') and the codebase-root rule, including the reference run's derived root under .reference/<source> with an absolute frame source kept - the departure from plan D2's 'blocked', stated in the spec and here: D2's sentence 'absent ... blocked for reference' does not hold; the code derives the root from the subject the run opened with.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (the guard), next/tests/workflows/ingest_scenario.mjs (projectDirEmpty), next/tests/workflows/ingest.test.mjs (path::reference), rewrite/spec/workflows/ingest.md (Arguments)"
+  },
+  {
+    "id": "WR-wf-ingest-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The staleness is confirmed (the table's row at line 229 reads stage = \"disposition; port-analysis\" with agents and methods in that order, while the shipped script and the spec run port-analysis first), but rewrite/spec/tables/step-methods.toml is the prelude unit's hunk in wave-3 paths.txt, so it was not edited: the finding is forwarded as WR-wf-ingest-F2-2 in rewrite/findings/sources/extra-widen-wf-ingest-fix-2.json for the owner package B5, with the row text to write in B5's next round beside WR-wf-ingest-F1-3, and spec_lint to run after.",
+    "where": "rewrite/findings/sources/extra-widen-wf-ingest-fix-2.json"
+  }
+]

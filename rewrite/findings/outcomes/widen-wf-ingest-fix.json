@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-wf-ingest-1",
+    "outcome": "fixed",
+    "what_was_done": "For a reference run SRC is now RUN.dir/.reference/<REF> unless the survey's frame names an absolute path (kept when given); the scenario module's default reference frame is the real survey's shape (source = the bare reference name, state/surveys/ingest.py frame_config); path::reference asserts 'Codebase root: /proj/.reference/libfoo.'; new seam test test_seam_survey_reference builds a real .reference/libfoo git worktree, runs the real 'vsdd survey ingest --subject libfoo', asserts the frame's bare-name source, and replays it through the shipped script asserting the same root (the replay form gained an args field).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (the frame block); next/tests/workflows/ingest.test.mjs (path::reference); next/tests/workflows/ingest_scenario.mjs (surveyAnswer, replay); next/tests/unit/test_wf_ingest_seam.py (test_seam_survey_reference). Break: reverting SRC to frame.source alone fails path::reference (verified)."
+  },
+  {
+    "id": "WR-wf-ingest-2",
+    "outcome": "fixed",
+    "what_was_done": "Both review tasks now carry the value: 'Copy into reviewed_sha: <HEAD>.' in the chain's extraction review and in the review stage's task; the security task names the commit ('The commit reviewed: <HEAD>.'). The scenario's stub copies reviewed_sha from that prompt line instead of echoing a canned head, so a script that failed to name the sha fails its own check. val::claims asserts 'Copy into reviewed_sha: h0.' on the pass-2 review prompt; syn::steps asserts the security task's commit line.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (chain review, review, security tasks); next/tests/workflows/ingest_scenario.mjs (defaultStep headAsked); next/tests/workflows/ingest.test.mjs (val::claims, syn::steps)."
+  },
+  {
+    "id": "WR-wf-ingest-3",
+    "outcome": "fixed",
+    "what_was_done": "One reader of chain results, chainStop(), is shared by runPipeline and runCoverage; runCoverage stops the run on a gap chain that failed or stayed contradicted after its passes, before the next measure. Two new cases in cov::rounds: gapChainFailed (the run stops failed, one measure, --outcome failed) and gapChainContradicted (the run stops blocked naming the chunk, one measure).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (chainStop, runCoverage); next/tests/workflows/ingest.test.mjs (cov::rounds, the new test); next/tests/workflows/ingest_scenario.mjs (gapChainFailed, gapChainContradicted). Break verified: disabling the chainStop call in runCoverage fails the new test."
+  },
+  {
+    "id": "WR-wf-ingest-4",
+    "outcome": "fixed",
+    "what_was_done": "The chain's extraction review is given the analyze step's artifacts (the analysis files it wrote) as its items when the step reported any; the given items stay the fallback. cov::rounds gained gapArtifacts: the review prompt carries the analysis files and not the raw uncited source paths.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (chain, reviewItems); next/tests/workflows/ingest_scenario.mjs (base.artifacts, gapArtifacts); next/tests/workflows/ingest.test.mjs (cov::rounds artifacts test)."
+  },
+  {
+    "id": "WR-wf-ingest-5",
+    "outcome": "fixed",
+    "what_was_done": "W9's parts: runReference runs port-analysis first and disposition second (the disposition task now says it judges from the port analysis on disk, and the model/reimagine/enhance-or-leave value list is gone); the reference PLAN row stays open while either stage is owed and the pipeline row keys on port-analysis; the spec's as=reference section states the new order and the resume row. path::reference asserts port-analysis precedes disposition, resume::table the done:['port-analysis'] row. The close rule in state/surveys/ingest.py is not this unit's file: filed as foreign defect WR-wf-ingest-F1-1 (S3).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runReference, PLAN); rewrite/spec/workflows/ingest.md (as=reference); next/tests/workflows/ingest.test.mjs (path::reference, resume::table); rewrite/findings/sources/extra-widen-wf-ingest-fix.json (F1-1)."
+  },
+  {
+    "id": "WR-wf-ingest-6",
+    "outcome": "fixed",
+    "what_was_done": "The scenario's close now answers by the --outcome the script sent (failed, else the open decision) unless the scenario gives close answers of its own, and every stop test asserts the script's summary and the close line's --outcome instead of a canned word. The 18 parts: 1 chainReviewerBlocked, 2 chainForeignSha, 3 reviewForeignSha now meaningful (the stub copies the sha from the task), 4 reviewBlockedReviewer worded on reviewer_blocked, 5 reviewFailedReviewer (no_result, failed), 6 chainAnalyzeFailed (failed, not blocked), 7 a failed synthesis step fails the run in syn::steps, 8 badTierOverride in use (stops before any step) , 9 unknownLimit in use (failed through the close), 10 surveyUnmet (a precondition unmet, no run_id, one call), 11 the refs form reads the shipped script's own REF_RE and climbing guard, 12 gap rounds skipped after synthesis on a resume (in resume::table, with WR-9), 13 val::loop asserts the chain's third pass ran (the cap is 3), 14 seam::survey repaired (the or True is an assert on the prompt, the project-as-root is asserted, the tautological word comparison is one honest assert), 15 path::reference gained the frame-absent and inventory cases, 16 open::survey gained the repo refusal (surveyUnmet-shaped error, one call, no step), 17 the walled scenario poisons a fixer's and the audit's summaries with the marker and the no-leak loop covers them, 18 assertResultShape validates every result against the shipped S_WORKFLOW_RESULT (read from the prelude) and path F (a stopped run) is checked.",
+    "where": "next/tests/workflows/ingest.test.mjs (whole file); next/tests/workflows/ingest_scenario.mjs (closeAnswerOf, SCENARIOS, refs); next/tests/unit/test_wf_ingest_seam.py (test_seam_survey)."
+  },
+  {
+    "id": "WR-wf-ingest-7",
+    "outcome": "fixed",
+    "what_was_done": "The cross test compiles and ruff-checks now: survey_plan_project is called by the name it is imported under and NEXT is defined (the 12 F821s are gone). The stage-done part arranges a real passing 'gate ingest' over the baseline fixture, stores no 'coverage' record (the stage is a relay), and asserts 'coverage' in the fresh survey's done, no coverage record on disk, and the close at needs_human with decision spec (promise 7, RS P9 (a)); ruff's remaining findings in the unit's files are 0. One skip condition is precise (worktrees' own WorktreeError that the ingest tree is unbuilt; any other fault fails); the upkeep test's skip keys on the unit's own file for the promise (surveys/row_ingest_packet.py) and the test asserts the third promised packet line, baseline_parts.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/tests/cross/test_survey_upkeep__wf_ingest.py."
+  },
+  {
+    "id": "WR-wf-ingest-8",
+    "outcome": "fixed",
+    "what_was_done": "test_refs passes the names to the refs form on standard input only and writes nothing to the tree; the stray next/.refs-probe is removed from the worktree and no shutil call remains (the old rmtree-on-a-file removed nothing). test_ties takes the plugin path through monkeypatch.syspath_prepend, and the seam module's two bare sys.path inserts are an autouse monkeypatch fixture. ruff is clean on all four of the unit's Python files.",
+    "where": "next/tests/lint/test_ingest_workflow.py (test_refs, test_ties); next/tests/unit/test_wf_ingest_seam.py (_plugin_on_path); next/.refs-probe deleted."
+  },
+  {
+    "id": "WR-wf-ingest-9",
+    "outcome": "fixed",
+    "what_was_done": "A resumed run past the gap rounds (synthesis in done) whose gate measure does not pass now stops blocked at the first failing measure, with the share and the remedy in the stop line, instead of measuring on as if the gate had passed. The spec's coverage section says so, and resume::table holds the case (resumedPastGapRounds: one measure, no gap chains, the share named, no --outcome failed).",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runCoverage, the done.has('synthesis') branch); rewrite/spec/workflows/ingest.md (coverage and baseline); next/tests/workflows/ingest.test.mjs (resume::table); next/tests/workflows/ingest_scenario.mjs (resumedPastGapRounds)."
+  },
+  {
+    "id": "WR-wf-ingest-10",
+    "outcome": "fixed",
+    "what_was_done": "inWidth is one parallel() of min(WIDTH, n) worker thunks over one shared queue - no sequential batches - so a slow chain never holds back the ones behind it. limits::budget runs nine chains with the first slow and asserts the ninth starts before the first ends (a batch of eight fails that), beside the existing width-max bound of eight.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (inWidth); next/tests/workflows/ingest.test.mjs (limits::budget)."
+  },
+  {
+    "id": "WR-wf-ingest-11",
+    "outcome": "fixed",
+    "what_was_done": "An unsafe repo is refused at the door, as source is: a new usage sentence ('repo' is a repository name ...) fires for a value that is not letters, digits, dot, hyphen and slash with a letter or digit first, or that climbs with '..'; no clerk call runs and no command line is built. open::usage holds the cases ('../x', 'a/../../x', 'x y', '*') and open::survey keeps the safe pass-through.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (repoOk, usage); next/tests/workflows/ingest.test.mjs (open::usage)."
+  },
+  {
+    "id": "WR-wf-ingest-12",
+    "outcome": "fixed",
+    "what_was_done": "Every chain result names the step that stopped it (by: 'analysis', 'extraction review' or 'correction') and carries that step's own summary; chainStop words the stop by it ('The analysis of m-core stopped: ...', 'The extraction review of ... stopped: ...'), so a refusal by the agent budget no longer reads as a review that did not converge and a failed review no longer borrows the analysis's words. Terminal periods are normalized: a guidance or a reason that ends in a full stop is not given two.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (chain, chainStop, the open sentences); next/tests/workflows/ingest.test.mjs (val::loop, syn::steps, args::forms)."
+  },
+  {
+    "id": "WR-wf-ingest-13",
+    "outcome": "fixed",
+    "what_was_done": "The three spec sentences: the map gate is stated as D4's gate (1 to 30 modules, name, paths, unshared and non-empty slug, one retry, then blocked) instead of 'done plus at least one module'; 'one correction each' over three passes is 'two corrections'; and 'a stage's own name reaches done from the step that closes it' now exempts coverage, a relay, whose done comes from the gate measured now, never from a step.",
+    "where": "rewrite/spec/workflows/ingest.md (map, validate, Step names)."
+  },
+  {
+    "id": "WR-wf-ingest-14",
+    "outcome": "fixed",
+    "what_was_done": "The background sentences are read from agents/clerk.md (the fact's one home; a tie test asserts the scenario's copy is the file's), the step table is written once on the Python side (the seam test derives its rows from the lint module's TABLE and DATA_FIELDS) beside the one JS copy the stubs run on, the seam test uses the public gate_ingest.coverage instead of _source_files, ruff's default set is clean over the unit's files (the F401s and F841s are gone), and every wait in the seam tests is bounded at 60 s (the replay timeout and the gate measure's wait).",
+    "where": "next/tests/workflows/ingest_scenario.mjs (BACKGROUND_SENTENCES, stepRows); next/tests/unit/test_wf_ingest_seam.py (SEAM_ROWS, coverage, timeouts); next/tests/lint/test_ingest_workflow.py (TABLE as the Python home)."
+  },
+  {
+    "id": "WR-wf-ingest-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Right as found: two rows for ingest/synthesize, the older one at line ~213 without ingest-synthesis, contradicting the RW P8 row at line ~313. The table is prelude's hunk in rewrite/plans/widen/wave-3/paths.txt (RW P8) and this unit may not edit it, and spec_lint is rewrite/tools/, which this step does not edit either; the duplicate is filed as foreign defect WR-wf-ingest-F1-3 (package B5): prelude's round deletes the older row, and a spec_lint refusal of duplicate (workflow, stage) rows would hold the shape.",
+    "where": "rewrite/spec/tables/step-methods.toml (lines ~213 and ~313, unedited); rewrite/findings/sources/extra-widen-wf-ingest-fix.json (F1-3)."
+  }
+]

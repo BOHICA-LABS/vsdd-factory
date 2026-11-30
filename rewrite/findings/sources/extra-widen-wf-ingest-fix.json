@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-wf-ingest-F1-1",
+    "origin": "widening wf-ingest, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "problem": "The reference close rule (close_rule, the branch for a subject) is satisfied when 'port-analysis' is in done. WR-wf-ingest-5 orders the reference stages port-analysis first and disposition second (the disposition reads the port analysis), so a run killed between the two stages holds a done port-analysis and the close rule would let the unit close without a disposition. The script's own PLAN row keeps the run open while either stage is owed, so only a resumed close that skips the script is exposed.",
+    "proposed_resolution": "Close a reference ingest when done holds both 'port-analysis' and 'disposition'. This unit's file is not on wf-ingest's lines of paths.txt (the file is survey-plan's, and WR-wf-ingest-5 assigns the change to S3), so the rule is left as found.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-F1-2",
+    "origin": "widening wf-ingest, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/lint/test_origin_manifest_build.py",
+    "problem": "TestPipelineInCopy::test_problem_differs_then_write (around line 607) asserts the whole workflow manifest equals wm.render(entries_for({'story': story_bytes})) - a render of one shipped script. With more than one shipped workflow the full manifest carries the other scripts' rows and the assert fails; it fails now that wf-ingest ships ingest.js beside story.js (pytest: test_problem_differs_then_write, the diff showing the ingest row as unexpected). This is the failure the launch notes call 'the landed manifest test that pins one shipped script (a round of origin-manifest follows)'; it is reported by name and left, and no hunk was taken.",
+    "proposed_resolution": "Derive the expected rows from every script of the copy (or assert only the story row's state), as origin-manifest's round judges; build.py --check and the manifest row of ingest are consistent on this tree (tools/build.py --check passes).",
+    "packages": ["P1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-F1-3",
+    "origin": "widening wf-ingest, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml",
+    "problem": "Two rows for ingest/synthesize: the older one (around line 213) lists agents architect, architect, product-owner, security-reviewer, product-owner with methods architecture, verification-assessment, recover-contracts, security-review, domain-spec - it lacks ingest-synthesis - and contradicts the RW P8 row around line 313, which lists six agents and methods beginning with codebase-analyzer and ingest-synthesis. WR-wf-ingest-15.",
+    "proposed_resolution": "Prelude's round (B5, the table's owner in paths.txt, RW P8) deletes the older row; spec_lint (rewrite/tools/, not this step's to edit) could refuse a duplicate (workflow, stage) pair so the drift cannot return.",
+    "packages": ["B5"],
+    "on_slice_path": true
+  }
+]

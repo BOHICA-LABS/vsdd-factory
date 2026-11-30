@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-agents-analysis-1",
+    "outcome": "fixed",
+    "what_was_done": "AA-1's three parts. (1) The script's synthesize stage names the method: the step `synthesis` (codebase-analyzer, `ingest-synthesis`) runs first and alone, then the four-task batch, then `synthesize` (domain-spec). (2) The spec sentence: the synthesize section of rewrite/spec/workflows/ingest.md now opens 'First codebase-analyzer, method ingest-synthesis (analysis/<scope>/synthesis.md).' (3) The row of rewrite/spec/tables/step-methods.toml (workflow ingest, stage synthesize, agents positional from codebase-analyzer) was already in the base at the cut, delivered by prelude's P8. Held by the node test syn::steps (synthesis first, alone; a step not done stops the rest) and the seam test seam::agents.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js; rewrite/spec/workflows/ingest.md; next/tests/workflows/ingest.test.mjs (syn::steps); next/tests/unit/test_wf_ingest_seam.py (test_seam_agents)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-wf-ingest-C2-1",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Caused by the WR-wf-ingest-12 fix. In runReview's fix callback, every fixer status other than done now sets cause = 'blocked': `if (r.status !== 'done') { who = 'review correction'; cause = 'blocked'; ... }`. The stop then returns blocked before the failed branch. So a review fixer that returns failed now closes the run blocked, with no --outcome failed. Plan 3.4's review row says 'a fixer blocked (blocked); no_result (failed)', and the fixer's account says only that a blocked correction stays blocked. Probe (a review finding, with fix-codebase-analyzer-l1-p1 answering status failed): on the mark 2d2a1f83 the run ends needs_human, 'The review correction of the recovered specifications stopped: the fixer fell over.', close line 'checkpoint ingest --run r1 --json'. On fix-1 (2a027f30) the same scenario ended failed, 'Review did not converge (no_result).', with --outcome failed. No test covers a failed review fixer. rev::loop has only reviewBlockedFixer.",
+    "proposed_resolution": "In runReview's fix callback, set cause = r.status === 'blocked' ? 'blocked' : 'not done', as the chain's own fix callback does. Only cause 'blocked' takes the early blocked return; a failed fixer falls to converge's failed/no_result and is worded by stopWords['not done']: 'The review correction of the recovered specifications did not run to done: <summary>.' Add a scenario reviewFailedFixer, a fixer returning status failed. In rev::loop, assert status failed, --outcome failed on the close line, and that wording. Break: cause 'blocked' for every fixer status that is not done; the new case fails.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-C2-2",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md",
+    "problem": "The WR-wf-ingest-12 and C1-2 fixes left a validate-stage sentence behind. Line 59-60 says 'The stop is worded by the step that stopped the chain.' The stop is now worded from the cause table stopWords: blocked, not done, foreign commit (<sha> against the head <head>), cap, threw. A step's summary is used only as the detail of blocked and not done. The spec also does not say that a chain that throws fails the run while the chains behind it still run, or that a foreign reviewed_sha fails it.",
+    "proposed_resolution": "Replace the sentence in the validate section: 'The stop names the step that stopped the chain and its cause: blocked or not run to done (with the step's summary), a review that accounts to a commit other than the head, still contradicted at the cap, or an error thrown by the chain; a chain that throws fails the run, and the chains behind it still run.' Run python3 -B rewrite/tools/spec_lint.py.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-ingest-C2-3",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "problem": "Not caused by wf-ingest. Promise 7 of wave-3 ORDER.md 6.1 is not met at survey-build's mark. Measured by copying this unit's current tests/cross/test_survey_build__wf_ingest.py onto a clone of refs/widen/survey-build/last (baff2a06): N3 passes. The stage-done part now gets past the fresh survey and fails at `assert \"coverage\" in fresh[\"done\"]`, done = ['map', 'review-adversary-l1-p1', 'review-adversary-l1-p2', 'synthesis', 'synthesize'], though gate ingest was measured passing just before. There are two causes. (a) surveys/done.py stages() measures a gated stage only when a record already holds it (`if stage not in done: continue`), so 'coverage', which has no record, is never done. The promise says 'with or without a step record'. (b) surveys/row_stages.py _stages_row judges 'review' at unit = ctx.subject or ctx.frame.workflow, which is 'ingest', but a project ingest's step records carry subject ''. verdicts.verdict(root, 'ingest', workflow='ingest') counts 0 passes. At subject '' it counts 1 pass but still answers failed/no_result, with the problem 'no items for spec: vsdd.gates.gate_spec.items returned nothing'. That held both for the baseline fixture and for one with a BC-1.md committed in .factory's repository.",
+    "proposed_resolution": "survey-build (S3): in surveys/done.py stages(), measure each gated stage of frame.gates whether or not a record holds it: add it when its gate measured now passes, discard it when it does not. In row_stages._stages_row and _review_verdict, read the ingest verdict at the subject the ingest's records carry ('' for a project run), or have the ingest's records carry the subject the tool reads, and say which in SP/topics/verdicts.md. Settle where an ingest's loop items come from when the project has no recovered specs (gate_spec.items gives none). Test: tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict passes stacked. Break: the `if stage not in done: continue` line kept. W9 adjusts that test's arrangement only if S3's answer changes the subject or the items it must arrange.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

@@ -11,8 +11,18 @@ Reads an existing codebase and records what it is: module map, recovered contrac
 conventions, the dependency list, the toolchain, security and verification gaps, and a measured
 baseline — ending at the spec decision on the recovered baseline.
 
-Arguments: `source` (path or URL; default the project), `as` (`project` or `reference`), `guidance`,
-`repo`. Preconditions: none beyond the common one ([[table:preconditions]]).
+Arguments: `guidance` is the main argument: the text typed after the command. `source` is given
+only with `as: reference` and is the name of a clone under `.reference/` ([[command:survey]],
+`reference_present`). `as` is `project` or `reference`, `project` when absent; with `project` a
+`source` is refused, and with `reference` the `source` name becomes `--subject`. `repo` passes the
+repository through to the survey, and a `repo` that is not a repository name — letters, digits,
+dot, underscore, hyphen and slash, a letter or digit first, no `..` — is refused at the door with
+no call made. Preconditions: none beyond the common one ([[table:preconditions]]). The codebase root of a
+run is the survey frame's `source` when it is an absolute path; for a reference run whose frame
+does not name one, it is the clone under `.reference/<source>` in the project directory (a
+departure from plan D2's `blocked`, which kept the run from deriving the root); for a project run
+it is the project directory, and a project survey that answers no project directory and no frame
+source stops the run `blocked` before any step.
 
 ## Stages in order
 
@@ -26,7 +36,8 @@ Arguments: `source` (path or URL; default the project), `as` (`project` or `refe
 - Step and agent: codebase-analyzer, method `ingest-broad`, on the builder tier by the roster's
   `[overrides]` ([[table:roster]]).
 - Produces: the module map (module-map data), which the script fans out over.
-- Gate: `r.status == "done"` and at least one module.
+- Gate: the script's own: 1 to 30 modules, each with a name, a list of paths and a slug that is
+  neither empty nor shared; one retry with the gate's reason, then the run stops `blocked`.
 
 ### analyze
 
@@ -40,6 +51,16 @@ Arguments: `source` (path or URL; default the project), `as` (`project` or `refe
 - Step and agent: adversary (reviewer), method `review-extraction`, the second pipeline stage for
   each module; corrections by codebase-analyzer (planner tier, method `ingest-deepen`), at most 2
   rounds.
+- The chain is one converge loop at the `spec` perimeter, cap 3, no arbiter: the analysis step,
+  then at most three passes of the extraction review and two corrections. The loop's steps
+  carry no pass identity, so the tool's rebuild never joins them to a review's passes; validation
+  starts at pass 1 in every run, since a `done` review record does not say it was clean. A module
+  whose extraction is still contradicted after the third pass stops the run `blocked`, naming the
+  modules; a chain whose analysis or correction failed stops it `failed`; one that was blocked, or
+  refused by the budget, blocks it. The stop names the step
+  that stopped the chain and its cause: blocked or not run to done (with the step's summary), a
+  review that accounts to a commit other than the head, still contradicted at the cap, or an error
+  thrown by the chain; a chain that throws fails the run, and the chains behind it still run.
 - Produces: confirmed or corrected analysis.
 - Gate: no claim contradicts the code.
 
@@ -47,6 +68,15 @@ Arguments: `source` (path or URL; default the project), `as` (`project` or `refe
 
 - Step and agent: clerk running `vsdd gate ingest` ([[command:gate-ingest]]) as one job; a second
   analyze round over the files no analysis cited, at most 2 rounds.
+- The relay runs at most three times a run; between two measures, the first 200 uncited paths
+  travel, as JSON in one analyzer prompt, in chunks of 40 through the chains of the validate stage,
+  and a chain that failed or stayed contradicted stops the run, as in the validate stage. With the
+  share unmet after the third measure, the run closes `blocked` with the share. A run resumed past
+  the gap rounds — the synthesis stage is done — with a gate that no longer passes stops `blocked`
+  with the share and the remedy, and never measures on. The remedy is worded, not implied: the
+  stop names the count of uncited files and the first three, the analysis directory to cite them
+  in, and the command to run after — `/vsdd-factory:ingest` again, which measures the gate and
+  closes the run.
 - Produces: coverage evidence, and the measured baseline — the suite result with the identities of
   the tests that fail today, lint and format findings, the mutation score per module, scanner
   findings in existing dependencies, and whether a suite, a JUnit report and CI exist.
@@ -54,22 +84,29 @@ Arguments: `source` (path or URL; default the project), `as` (`project` or `refe
 
 ### synthesize
 
-- Step and agent, in parallel: architect, method `architecture` (recovered architecture, module
+- First codebase-analyzer, method `ingest-synthesis` (`analysis/<scope>/synthesis.md`). Then, in
+  parallel: architect, method `architecture` (recovered architecture, module
   criticality, `conventions.md`, `review-rules.md`, `dependencies.toml` with the current dependencies
   as the approved list, and `toolchain.toml` with the commands the project uses or, where it has
   none, the ones a harness story will provide); architect, method `verification-assessment` (the
-  verification gap analysis, an assessment of kind `verification`); product-owner, method
-  `recover-contracts` (recovered contracts marked `origin: recovered`, scenario seeds);
+  verification gap analysis, an assessment of kind `verification`, given the measured baseline);
+  product-owner, method `recover-contracts` (recovered contracts marked `origin: recovered`, scenario seeds);
   security-reviewer, method `security-review` (security and dependency audit, written once to
   `analysis/<scope>/security.md`). Then product-owner (project context, method `domain-spec`).
 - Produces: the baseline that `feature` and `spec` build on.
-- Gate: artifacts valid.
+- Gate: every step `done`; each method validates what it wrote.
 
 ### review
 
 - Step and agent: adversary (reviewer), method `review-specs`; fixes by the owning planner.
-- Produces: review data.
-- Gate: `converge()` at the `spec` perimeter, cap 2 ([[topic:convergence]]).
+- One adversary a pass, at the `spec` perimeter with a cap of 2 over the survey's used rounds
+  ([[topic:convergence]]). The fixer of a finding is its owner among codebase-analyzer (method
+  `ingest-deepen`), product-owner (method `recover-contracts`) and architect (method
+  `architecture`), asked in that order; a `coverage` finding is routed by its item; any other
+  owner is disputed by the script, with no step. A walled finding reaches no fixer
+  ([[topic:walled-findings]]). At the cap the run goes on to the close.
+- Produces: review data, the review records carrying `loop: 1` and the pass.
+- Gate: `converge()` at the `spec` perimeter, cap 2; converged, or open at the cap, goes on.
 
 ### close
 
@@ -78,14 +115,28 @@ Arguments: `source` (path or URL; default the project), `as` (`project` or `refe
   baseline. The packet is the ingest report, with low-confidence areas and any critical security
   finding at the top, the recovered contract set, the measured baseline and the toolchain lines.
 
+### Step names
+
+The stages name their steps: `survey`, `map` (with `map-retry1`), `analyze-<id>` and the chain's
+`review-<id>-l1-p<k>` and `fix-<id>-l1-p<k>` of one chain per module or gap chunk (`<id>` is
+`m-<slug>` of the module's name, or `g-r<r>-c<c>` of a gap chunk), `coverage`, `coverage-2`,
+`coverage-3`, `synthesis`,
+`architecture`, `verification`, `contracts`, `security`, `synthesize`,
+`review-adversary-l1-p<k>`, `fix-<owner>-l1-p<k>`, `disposition`, `port-analysis`, `close`. A
+stage's own name reaches `done` from the step that closes it — for `coverage`, a relay, the name
+reaches `done` from the gate measured now, never from a step; the script names no step `review`,
+`analyze` or `validate` — those names reach `done` only from the tool, which judges the review
+stage by its verdict.
+
 ## `as: reference`
 
-With `as: "reference"` the map, analyze and validate stages run, followed by two stages of their own:
-`disposition` (codebase-analyzer, method `disposition`, judged against the approved brief or the
-`guidance` argument: model, reimplement, enhance or leave) writes `analysis/<ref>/disposition.md`,
-and `port-analysis` (codebase-analyzer, method `port-analysis`) writes
-`analysis/<ref>/port.md`. The assessments stage of `spec` and the delta step of a `feature` with
-intent `port` read both.
+With `as: "reference"` the map, analyze and validate stages run, followed by two stages of their own,
+in this order: first `port-analysis` (codebase-analyzer, method `port-analysis`) writes
+`analysis/<ref>/port.md`, then `disposition` (codebase-analyzer, method `disposition`, judged
+against the approved brief or the `guidance` argument, on the port analysis the run wrote) writes
+`analysis/<ref>/disposition.md`. The run stays open while either stage is owed, and a run resumed
+between them runs only the one that is owed. The assessments stage of `spec` and the delta step of
+a `feature` with intent `port` read both.
 
 ## What the baseline is for
 

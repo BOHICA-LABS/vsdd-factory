@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-wf-ingest-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: both review tasks and the security task now carry the survey's head. The chain's extraction-review line has no test that fails on its break, though. In a clone of the mark (refs/widen/wf-ingest/last, 2a027f30), changing 'Copy into reviewed_sha: ${HEAD}.' in chain() back to \"the survey's head\" leaves all 23 node tests green. The reason is the scenario stub: defaultStep sets reviewed_sha to headAsked ? headAsked[1] : (sc.head ?? 'h0'), so when the prompt names no commit it falls back to the survey's own head and the script's check passes. The review-stage line (val::claims) and the security line (syn::steps) do fail on their breaks.",
+    "where": "next/tests/workflows/ingest_scenario.mjs"
+  },
+  {
+    "id": "WR-wf-ingest-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 13, 15, 16 and 17 each fail a test on their break in a clone of the mark: 26 script breaks were applied and each made a named node test or tests/lint::test_refs fail. Two parts are still open. Part 18: assertResultShape (which checks against the shipped S_WORKFLOW_RESULT) runs on paths A, B and F only. Paths C (unmet), D, E, G and H are never checked against the schema. Breaking path D (out.next = 'none') or path H (out.progress = 'no') fails no ingest test; only universal test 10 fails, and it fails without any break. So the account's 'on every path A-H' is not true. Part 14: seam::survey still compares dumped['result']['status'] with closed['status'], and closed is the very checkpoint answer the replay was fed. The real checkpoint of the replayed run (the second run id) is no longer asked at all.",
+    "where": "next/tests/workflows/ingest.test.mjs"
+  },
+  {
+    "id": "WR-wf-ingest-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The names compile, ruff is clean, and both skips are precise: WorktreeError, and survey-upkeep's own row_ingest_packet.py, which paths.txt line 213 gives to survey-upkeep. The stage-done part still cannot pass when stacked. It calls _ensure_bc1, which writes an uncommitted .factory/specs/product/BC-1.md, before the fresh survey, and the real survey refuses: 'some changed files stay uncommitted; the files refused: .factory/specs/product/BC-1.md'. This was measured twice: in a clone of this mark with the skip removed, and on a clone of survey-build's mark (refs/widen/survey-build/last, baff2a06) with this file copied in. There the N3 part passed and this part failed at the fresh survey. With _ensure_bc1 removed it reaches the coverage assertion. Also, the upkeep test's new third assertion ('baseline_parts' in json.dumps(closed)) looks for the row's name, not one of its lines, and the test measures no baseline, so promise 8's '<part>: <mode>' line is never set up.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+  },
+  {
+    "id": "WR-wf-ingest-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The resumed run with synthesis done and a gate that does not pass now stops blocked at one measure and names the share (resume::table fails on the break). The remedy it names is not something a person can do: 'renew the analyses or open the decision with the share as it is' gives no command, and nothing in the spec opens the spec decision with an unmet share. Since synthesis stays in done, every rerun of the same command stops at the same measure. The spec's coverage section says 'with the share and the remedy' but does not say what the remedy is. The reviewer's remedy (the analysis must cite the new files; revise the ingest) is not used.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js"
+  },
+  {
+    "id": "WR-wf-ingest-12",
+    "outcome": "not-fixed",
+    "what_was_done": "This is the same class a second time. The fix names the step that stopped the chain, but the reason is still the step's own free summary, even when the cause is the script's own check. Probe on the mark: a chain reviewer whose result is done, with reviewed_sha 'elsewhere' and the summary 'Reviewed the analysis; two claims hold.', stops the run with 'The extraction review of m-core stopped: Reviewed the analysis; two claims hold.' and --outcome failed. Nothing in it says the commit was foreign. The review stage's foreign commit reads 'Review did not converge (no_result).', which does not name the cause either.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js"
+  },
+  {
+    "id": "WR-wf-ingest-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the background sentences come from agents/clerk.md (line 16), the seam uses the public gate_ingest.coverage, ruff's default set is clean over the four Python files, and the waits are 60. Still open: two step tables remain with nothing tying them together, the scenario's stepRows() in ingest_scenario.mjs and the lint module's TABLE in test_ingest_workflow.py. Also, test_seam_agents now checks the same TABLE rows, in the same way, as test_methods_and_agents_of_the_table.",
+    "where": "next/tests/workflows/ingest_scenario.mjs"
+  }
+]

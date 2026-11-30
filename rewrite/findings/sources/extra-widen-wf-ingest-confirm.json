@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-wf-ingest-C1-1",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "problem": "The reorder of WR-wf-ingest-5 (port-analysis, then disposition) makes a reference run whose disposition step stops close as done. close_rule closes a reference ingest as soon as 'port-analysis' is in done, and checkpoint_decide applies it whatever --outcome says. Measured with the real tool on a temporary project: survey ingest --subject libfoo, then a stored done port-analysis record, then 'vsdd checkpoint ingest --run <id> --json' (the close the script sends after a blocked disposition) answered status done, progress true. The closure was written closed, and the next survey's route moved on to spec. The script's own word was blocked, but the checkpoint's word is the run's, so the person sees done and disposition.md is never written. In the scenario harness the same run ends needs_human, because the stub close answers for the checkpoint. Before the fix the old order kept the two consistent. This supersedes WR-wf-ingest-F1-1, which rated it minor and said only a resumed close that skips the script is exposed: the script's own close after a blocked or failed disposition is exposed too.",
+    "proposed_resolution": "In state/surveys/ingest.py close_rule, close a reference ingest only when done holds both 'port-analysis' and 'disposition' (the S3 part of WR-wf-ingest-5). Test in test_survey_plan_close or survey-build's own test: a reference run with port-analysis done and no disposition answers partial; with both, done. Break: the rule on port-analysis alone; the test fails. W9 adds a path::reference case once the rule lands: the disposition step blocked, the close not done.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-C1-2",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "A chain that throws is now dropped without a word, and the run carries on as if the module had been validated. The cause is two of the fixes together. The platform's parallel() turns a throwing thunk into null (harness.mjs line 16). inWidth's workers (WR-wf-ingest-10) leave the slot of a thrown chain undefined, and a worker that dies stops taking work. chainStop (WR-wf-ingest-3) then skips the hole through its 'r && ...' filter. Probes on the mark: one module whose analyze step throws ends needs_human with 'The recovered baseline is on disk; approve the spec decision.' after coverage, synthesis, the review and a close without --outcome failed. With eight of nine modules throwing, all eight workers die, the ninth module is never analysed, and the run still ends the same way. The same probes on the built mark (3a82ba7c) ended 'The script stopped on an error: Cannot read properties of null' with --outcome failed. Plan 5.1's row 'a thrown step: failed; the close runs' no longer holds inside a chain.",
+    "proposed_resolution": "In inWidth, catch each thunk's error and record a failed result for its index ({id, outcome: 'failed', reason: <message>, by: 'chain'}), and keep the worker running. In chainStop, read an absent result as failed, never as clean. Tests in val::loop or limits::budget: one chain's step throws, so the run is failed with --outcome failed; eight of nine throw, so the ninth still runs and the run is failed. Break: the 'r &&' skip again; both fail.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-ingest-C1-3",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/ingest.test.mjs",
+    "problem": "The fixer changed the reference pipeline row's open() from !done.has('disposition') to !done.has('port-analysis') (WR-wf-ingest-5), and no test fails when it is changed back. In a clone of the mark, restoring 'disposition' leaves all 23 node tests green. resume::table's done: ['port-analysis'] case asserts only that port-analysis is not called and disposition is. With the break, a run resumed between the two stages runs the map and every chain again before the disposition.",
+    "proposed_resolution": "In resume::table, assert that the done: ['port-analysis'] case calls no map, analyze or review step (CALLS(ref, 'map').length === 0). Break: the pipeline row open on 'disposition'; the case fails.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-ingest-C1-4",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "The fixes of WR-wf-ingest-1 and -11 left a dead branch and two rules the spec does not state. (1) 'if (!SRC) return await end(\"blocked\", \"as=reference needs the survey's frame to name the codebase root; frame.source is empty.\")' can no longer happen for a reference run: SRC is always <RUN.dir>/.reference/<REF> or an absolute frame source. Its message names as=reference, and no test reaches it. (2) SP/workflows/ingest.md's Arguments still say only \"`repo` passes the repository through to the survey\", but an unsafe repo is now refused at the door with no clerk call. (3) The codebase-root rule for a reference (the clone under .reference/<name>, with an absolute frame source kept) appears nowhere in the spec. This departs from plan D2 ('blocked for reference' when the frame names no source), which the fix needed because the real survey's frame gives the bare name.",
+    "proposed_resolution": "Drop the dead branch, or turn it into a project-only guard with a message about a project run, plus a test that reaches it. In rewrite/spec/workflows/ingest.md, Arguments: a repo that is not one safe name (letters, digits, dot, hyphen, slash, a letter or digit first, no '..') is refused before the survey. Add to a stage section: the codebase root is the project directory, or <project>/.reference/<source> for as: reference. Report the D2 change as a departure.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-ingest-C1-5",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml",
+    "problem": "The reorder of WR-wf-ingest-5 made the ingest reference row stale. stage = \"disposition; port-analysis\" with methods [\"disposition\", \"port-analysis\"] (line 229) lists the stages in the old order, while SP/workflows/ingest.md and ingest.js now run port-analysis first, because disposition.md takes the port analysis as its input. The table is prelude's hunk in paths.txt (line 71), not this unit's.",
+    "proposed_resolution": "In B5's next round of the table (beside WR-wf-ingest-F1-3), rewrite the row as stage = \"port-analysis; disposition\" with agents and methods in that order (positional), and run spec_lint.",
+    "packages": ["B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-ingest-C1-F1",
+    "origin": "widening wf-ingest, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "problem": "This was found on the way and was not caused by this unit. At survey-build's mark (refs/widen/survey-build/last, baff2a06), promise 7's clause 'a gated stage is done when its gate, measured now, passes, with or without a step record' is not built. done.stages measures a frame gate only for a stage already in done ('if stage not in done: continue'). The ingest's coverage stage is a relay and leaves no record, so it never becomes done. Measured: wf-ingest's stage-done cross test, copied onto a clone of that mark with _ensure_bc1 removed, measured gate ingest as passed ({ok: true, passed: true}), yet the fresh survey's done was ['map', 'review-adversary-l1-p1', 'review-adversary-l1-p2', 'synthesis', 'synthesize'], with no coverage. Until this holds, a finished project ingest never closes at the spec decision: close_rule waits on every frame gate's stage.",
+    "proposed_resolution": "In state/surveys/done.py stages(), for each (stage, gate) of frame.gates, measure the gate whether or not the stage is in done, and add the stage when the answer passes (a record is not needed). Test: survey-build's own stage-done test for ingest's coverage with no record; wf-ingest's X/test_survey_build__wf_ingest.py stage-done part (once WR-wf-ingest-7 is closed). Break: the 'not in done' skip; both fail.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

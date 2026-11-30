@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-wf-ingest-r3-C2-1",
+    "origin": "widen-wf-ingest-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Some stops still get their status, or their wording, outside the cause table, next to the round's one table. They agree with the table today, so a run behaves the same. (1) chainStop decides that an absent result fails with `!r` in its failed filter and never reads stopWords.absent.word. The absent test asserts the literal 'failed'. In the clone of refs/widen/wf-ingest/last, setting the absent row to { word: 'blocked' } leaves node 194/194, and the run still fails. (2) inWidth's catch writes outcome: 'failed' beside cause 'threw', instead of taking stopWords.threw.word. stop::table would catch a difference here: with the threw row set to 'blocked', stop::table goes red. (3) No test and no path reaches runReview's fallback for a stop without a cause (`v.outcome === 'failed' || (v.outcome === 'blocked' && v.reason !== 'cap')`). Replacing it with a throw leaves node 194/194. Every converge stop other than converged and cap comes after a callback that set a cause. spec_gap cannot occur at perimeter 'spec' without an arbiter, because REACH.spec includes 'spec'. This round changed the branch's word from converge's failed/blocked to always blocked, which goes against plan 3.4's review row, 'no_result (failed)'. (4) chain()'s fix callback repeats the comment line 'A blocked correction is a blocked chain, a failed one a failed chain'. Parts (3) and (4) came with this round's fix. Parts (1) and (2) are older, and the fix left them. Not on the path of ordinary use.",
+    "proposed_resolution": "In ingest.js: chainStop classifies each result by its row, `const rowOf = (r) => (r ? stopWords[r.cause] : stopWords.absent)`, and takes the word from rowOf(r).word, falling back to r.outcome only for a result with no cause. inWidth's catch sets outcome: stopWords.threw.word. runReview drops its fallback for a stop without a cause and returns null after `if (cause)`, or throws there as an internal error. Delete the repeated comment line. In ingest.test.mjs, the absent-row test asserts hole.word === STOP_TABLE.absent.word. Break: absent row { word: 'blocked' }; the absent test must fail.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-ingest-r3-C2-2",
+    "origin": "widen-wf-ingest-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_tree.py",
+    "problem": "This is ORCH-20 (rewrite/STATE.md, Waiting on the user, item 27), measured again on this unit. It is not in the unit's files, and this round did not cause it. tools/check.py static passes its 30 checks and then fails its pytest step on tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 4232619 bytes in all, over the 3145728-byte cap (icon included)'. Run alone, it fails in 0.45 s. At the base 1cd90256, in a scratch clone, it fails alone too with 4073924 bytes, so the base does not pass every check. This unit adds 158695 bytes: ingest.js is 158590 of them and its row in workflow-scripts.toml the rest. This round changed the total by 2086 bytes (4230533 at the previous mark b6e1efba). Under decisions-later-2.md row 21 ('Stands; the unit that crosses it reports'), this is the unit's report: the plugin was already over the cap below this unit.",
+    "proposed_resolution": "As ORCH-20: the user decides item 27, and the cap stands until then. If the user raises it, the new figure goes into the default of tests/lint/shipped_lint.py size_problems (total_max) and into the L-SIZE row of rewrite/spec/tables/lint-checks.toml, with test_the_real_tree passing on the stack and failing when the figure is set one byte under the tree's size. If the cap stands, lint-close (B6) names the files to cut, largest first under py/, and the break is the same.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

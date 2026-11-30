@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WI-1",
+    "origin": "widening wf-ingest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md (close section); next/plugins/vsdd-factory/py/vsdd/state/packets.py; next/tests/cross/test_survey_upkeep__wf_ingest.py",
+    "problem": "The packet rows of an ingest close are unbuilt: the spec packet of an ingest close carries no `low_confidence` line from the synthesis record, no critical finding of the security audit, and no `baseline_parts` part of the measured baseline (survey-upkeep 3.8, RW S1f). Until it lands, an ingest close's decision packet leads with none of the ingest report the spec promises.",
+    "proposed_resolution": "survey-upkeep (S3) adds the packet's ingest rows in row_ingest_packet.py: the `Low confidence:` line of the synthesis record, the critical findings of the security step's record, and the baseline's parts. The cross test tests/cross/test_survey_upkeep__wf_ingest.py of this unit holds the three lines and first runs when survey-upkeep is stacked under it.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WI-2",
+    "origin": "widening wf-ingest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (S1e: the stage-done rule of the ingest review); next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "N2 (RW S1e) and N4 stand as promises: the review stage of the ingest frame is done by the tool's verdict over the run's subject at the spec perimeter (survey-build, RS P9), and the packet rows of WI-1 (survey-upkeep). Until survey-build lands, `worktrees.unit_tree(root, 'ingest', subject)` is refused `missing`, a finished ingest run ends `partial`, and a located finding of the review step is refused `step-results/tree_unknown`.",
+    "proposed_resolution": "survey-build (S3) takes S1e: unit_tree for ingest, the review stage done by verdict_closes at the spec perimeter, and config.frame.items; the stage-done part is held by this unit's cross test tests/cross/test_survey_build__wf_ingest.py, which skips until then.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WI-4",
+    "origin": "widening wf-ingest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md (Arguments); next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Nothing brings a URL or an outside path under `.reference/`: the built `source` is the name of a clone a person made, and the run reads it as the survey frame gives it. Fetching or cloning a reference would be a new command, which no plan builds (the plan's open question 1).",
+    "proposed_resolution": "A later unit (importer, S5, or a wave 4 `hub`/`import` unit) builds the command that brings a repository under `.reference/`; until then the source is a person's clone, and an unsafe name is refused at the door.",
+    "packages": [
+      "S5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-ingest-1",
+    "origin": "widening wf-ingest, builder",
+    "severity": "major",
+    "where": "next/tests/workflows/universal.test.mjs (test 10 and 8, the shipped-scripts loop); next/tests/workflows/ingest_scenario.mjs",
+    "problem": "u10 demands, for every shipped script, at least one review prompt that carries a claim (`\"resolution\"`), but the assertion is unconditional where RW P1 planned an exemption: 'A shipped script whose run reaches no review under these stubs is held by its unit's own wall test'. ingest.js cannot reach a review under the universal stubs at all: the stubs' minimal answer for the map step carries `data: {modules: []}`, which the map gate of the plan (D4: 1 to 30 modules, refuse 0) must refuse, so the run ends at Map with no reviewer call. The minimal() helper of the harness can never produce a non-empty map, so no profile of the script's own can bridge this.",
+    "proposed_resolution": "prelude makes u10's claim and marker assertions conditional on the run having reached a call of the planter agent (or of any step), as P1's own text foresees; until then the wall duty for ingest.js is carried by ingest.test.mjs's walls::summaries, which plants the two findings in a chain and in the review and asserts the marker and the claims' shape over every prompt and label.",
+    "packages": [
+      "B4a"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-ingest-2",
+    "origin": "widening wf-ingest, builder",
+    "severity": "major",
+    "where": "next/tests/conformance/cases/h02-mean-under-threshold.json; next/tests/conformance/cases/h03-no-scores.json; next/tests/conformance/cases/h05-not-run-scores-zero.json; next/workflow-lib/prelude.js (holdoutFindings, L2-catchup-fix-1)",
+    "problem": "The conformance suite disagrees with the shipped prelude at the base commit 9c35d0a4 (proved in a scratch copy of that commit): holdoutFindings() demands every one of mean_min, stddev_max and must_pass_min as numbers (no silent default), but the holdout case files h02, h03 and h05 carry opts without them. One throw discards the whole driver run, so all 40-plus conformance node cases fail and pytest's test_node_agrees and test_holdout_differential fail with them. Not caused by this unit: the suite fails the same way with no ingest script on the tree.",
+    "proposed_resolution": "The conformance cases' opts gain the three keys (as h01 has them), or the driver passes the survey's own defaults; the owner of tests/conformance settles it with the prelude's L2-catchup-fix-1 change.",
+    "packages": [
+      "B4a"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-ingest-3",
+    "origin": "widening wf-ingest, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (frame_config); rewrite/plans/widen/wave-3/wf-ingest.md N1",
+    "problem": "N1 of the plan promised config.frame = {mode, source: <codebase root, absolute>, inventory}; survey-plan's frame_config builds source as the reference's NAME for a reference run and '' for a project run, with no absolute codebase root. The script codes to D2 as built (frame.source when a non-empty string, else the project directory for a project run), so a reference run's tasks open with `Codebase root: <name>` and rely on the agent resolving the clone's name.",
+    "proposed_resolution": "survey-plan's frame_config gives the reference's absolute root (`<root>/.reference/<subject>`) when the clone is there, or the script's fallback stands and the frame's `source` is documented as the reference's name.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-ingest-4",
+    "origin": "widening wf-ingest, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write",
+    "problem": "The landed manifest test pins the shipped-workflow set of one: it compares the regenerated manifest with wm.render(wm.entries_for({'story': story.read_bytes()})), which renders a story-only row, so it fails as soon as a second workflow script ships (ingest.js landed; the sandbox copy regenerates both rows while the render has one). The unit's own test_lint_homes and build --check agree the committed manifest is current.",
+    "proposed_resolution": "origin-manifest widens the test's entries_for argument to every shipped script (or renders from the copy's own workflows directory), so the pin names the files it means instead of the count.",
+    "packages": [
+      "P1"
+    ],
+    "on_slice_path": false
+  }
+]
