@@ -76,5 +76,53 @@
   "outcome": "left-for-builder",
   "what_was_done": "For H3, through the unit close-out (wave 6). Not caused by this unit and not on the path of ordinary use: other harmless data devices (/dev/urandom, /dev/zero, /dev/random) named as a word still read as the class outside for a caller that denies it. Whether the exemption becomes a rule (a character device by stat) in place of a list of names is a decision about a wall and is not taken in a fix round.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-agents-reviewers-r6-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the sixth round's second pass and confirmed: the refusal of a stream name beside an opaque shell string is retired (reads.unreadable_stream_call and its branch in read_walls._bash are gone), because it blocked the wait loops a reviewer types (a for loop in a -c string beside tee /dev/stderr) and protected nothing: an opaque string reads a denied file by itself and passes at the base. RULED BY THE ORCHESTRATING SESSION AT 09:13 on 2026-11-30, after the fact: the third sentence of the ruling of 05:17 is withdrawn; a stream name beside shell text the reader does not enter is judged as that text alone is, and the text itself is ORCH-45's, in the round fix-spike-walls, which must keep the three wait-and-fetch lines of this finding passing (they join the corpus there).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py; rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Fixed in every part but one sentence of part (4), minor and off the path: the members '<' and '<>' of reads._redirect_opens change no answer of the rule, because R3 reads every input redirect, so no test fails when they are removed. For the round fix-spike-walls: a reader-level test in tests/hooks/test_walls_read_reads.py (stream_redirect_targets of `cat /dev/stderr </abs/a 0<>/abs/b 2>>/abs/c` gives the three paths, and () without the stream name; break: the two members removed), and the docstring of test_stream_redirect_rule_property says that an input operator removed changes no answer.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r6-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the round fix-spike-walls, which edits the page: in rewrite/spec/rules/read-walls.md 'A stream name, six of the eight names above' names its six ('the eight less /dev/null, /dev/tty'), and '`>&word` for a non-number word' says 'a word no number or `-`', as reads._redirect_opens has it; the file stays under the lint's 16,384 bytes (measured by the confirmer: 16,380); spec_lint 0 problems.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r6-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED BY THE ORCHESTRATING SESSION AT 09:13 on 2026-11-30: the second way. A wall's reader does not answer 'no targets' when it faults: the try around the stream question in reads.stream_redirect_targets goes, so a fault leaves as the rule's error, which the runner answers as it answers any rule fault, as recursive_roots does (the recorded departure WR-walls-read-C2-2); the departure is written in the module docstring, and a test that makes _whole_call_stream_targets raise asserts the rule error. For the round fix-spike-walls.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The open list for H3 of the Bash word lookup of read-walls (the false refusal of /dev/urandom; the word with '..' after a symbolic link, judged at its lexical form only; brace expansion; the opaque segment), measured by the fifth round's second confirmer; none caused by this unit. It replaces widen-agents-reviewers-r5-C1-2, widen-agents-reviewers-r4-C1-1 and WR-agents-reviewers-C1-4. For the round fix-spike-walls, beside ORCH-34 (the same '..' case, measured at a walled worktree) and ORCH-45 (the opaque string).",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Superseded by widen-agents-reviewers-r5-C2-1, the open list measured again.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Superseded by widen-agents-reviewers-r5-C2-1, the open list, which holds its case (a Bash word judged at its lexical form only).",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-agents-reviewers-r4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The size cap again (ORCH-20, item 27 of 'Waiting on the user'), measured on this tree; the same matter as widen-agents-reviewers-r3-C1-1 and settled with it by the user's answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27; the round fix-size-cap)"
  }
 ]

@@ -13,6 +13,26 @@
  },
  {
   "id": "WR-agents-reviewers-C1-4",
-  "unit": "close-out"
+  "unit": "fix-spike-walls"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C1-1",
+  "unit": "fix-spike-walls"
+ },
+ {
+  "id": "widen-agents-reviewers-r6-C2-1",
+  "unit": "fix-spike-walls"
+ },
+ {
+  "id": "widen-agents-reviewers-r6-C2-2",
+  "unit": "fix-spike-walls"
+ },
+ {
+  "id": "widen-agents-reviewers-r5-C2-1",
+  "unit": "fix-spike-walls"
+ },
+ {
+  "id": "widen-agents-reviewers-r4-C2-2",
+  "unit": "fix-size-cap"
  }
 ]

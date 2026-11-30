@@ -4285,3 +4285,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from the top of the joined stack passed** (08:57 to 09:02, 13 of 13 checks, one attempt, $0.49;
   `results/widen-stack-top-0857-story.json`): eighteen levels, three workflow scripts shipped.
+
+- **The sixth round of `agents-reviewers` reported at 09:11 and the unit is closed** (two passes): the ruled
+  over-approximation for the stream names is built and held by a generated property of 781 commands. The first
+  pass built the ruling's third sentence (a stream name beside an opaque string is refused); its confirmer found
+  it blocked a reviewer's wait loops and protected nothing; the second pass retired it. Ruled at 09:13: that
+  sentence is withdrawn, the opaque string is `ORCH-45`'s. Three minors left, off the path, to `fix-spike-walls`
+  with H3's open list; one of them ruled (a wall's reader does not fail open). Slip and scope clean; sealed and
+  folded (`03e728c3` on `verdicts-rest`). The owner record is extended (21 outcomes, 9 triage). The chain above is
+  replayed when `rules-order`'s seventh round reports and the top's set has ended. Twelve workflows in flight.
