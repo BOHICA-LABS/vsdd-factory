@@ -4421,3 +4421,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   of a script's own task text (the half of `widen-prelude-r5-C1-2` left for this replay).
 - **`team-sync`'s whole set on its replayed commit ended at 11:48**: 2,445 passed and the size cap failed, nothing
   of the unit's; the throwaway worktree is discarded.
+
+- **`spike-walled`'s replay onto the top stopped at 11:57 on three regions of `rules/read_walls.py`**
+  (`STACK-spike-walled-1`): the landed round `fix-walls-identity` and the stream rule of `agents-reviewers` meet
+  the unit's second hidden directory and its walled pairings. Ruled: the base's body stands whole in each region
+  and the unit's one change is made in it; one row a meeting with its break. **`widen-spike-walled-r4` launched
+  at 11:58** (`w2t9eyaxf`; a `stopped_sync` round, narrow line).
+- **The rounds `fix-hook-caller` and `fix-git-forms` were cut on the top `cfc488da` and launched at 11:59**
+  (`wpf4nkvf0`, `whk8ibnya`): a project path with an apostrophe through the caller grammar and the reason of the
+  hook's question; the rule of git's own forms carried to `commondir` and packed-refs, breaks as data. Ten
+  workflows are in flight.
