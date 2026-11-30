@@ -30,8 +30,11 @@ own 'Generated with Claude Code' line in a free-form commit.
 
 Rows that are placeholders until their package lands: with `[team] enabled = true` a line `team.pending`
 (unmeasured; team-sync builds the team lines); with `project.layout = "hub"` a line `delivery.branches.hub`
-(unmeasured, no call; hub-state builds a hub's repository lines); the `origin` section is origin-manifest's and
-holds no row yet, so no manifest need exist.
+(unmeasured, no call; hub-state builds a hub's repository lines); the `origin` section is origin-manifest's
+`origin.install` row, whose lines are `manifest`, `script:<name>`, `wire`, `claude-code` and
+`session-records` — and until origin-verdict wires the PostToolUse tool for `Workflow`, every install
+shows the `origin.install.wire` warning, which is a known line of this stage and not a fault of the
+install.
 
 The checks are a table (plan `widen/wave-2/doctor.md` 3.2): every row is data, a row's function imported when it
 runs, and a row that crashes costs one `fail` line, "the check crashed: <Type>: <text>", while the rest of the

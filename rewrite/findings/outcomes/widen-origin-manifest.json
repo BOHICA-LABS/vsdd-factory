@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D36-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 5. (1) The seventh product of tools/build.py: workflow_manifest_product and MANIFEST_TMP, wired into build() after the stamping, writing the manifest to a temporary file beside it and renaming; --check names the drifting scripts (changed, added, removed) or the unreadable reason, and leaves the file alone (tests/lint/test_origin_manifest_build.py::TestWriteThenCheck, TestDriftRows, T9, T10). (2) A reader apart from the policy loader: py/vsdd/hooks/workflow_manifest.py with parse/read/render and the reasons missing/unreadable/unparseable/invalid/empty (tests/unit/test_origin_manifest_reader.py, T1 to T8, with the differential second reader). (3) The refusals: a script not UTF-8, with a BOM, a carriage return, a NUL, a name that is no key, two scripts with the same bytes; a stale manifest stays stale under a fault (TestRefusals, T11). The checkout remedy CR_FIX measured on a CRLF clone (TestCrRemedy, T12), the attribute answers in a repository and out of one (TestAttributeRows, T13), the real tree (TestRealTree, T14), the pipeline through main() in a copy (TestPipelineInCopy, T15), the interrupted write (T16), policy apart (T17), the ASCII switch (T18). (5) The .gitattributes line plugins/vsdd-factory/workflows/*.js -text, committed and checked by TestRealTree. Remainder for B4a: the wording of packaging/build-step.md (OM-1, in extra-widen-origin-manifest.json).",
+    "where": "next/tools/build.py; next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py; next/.gitattributes; next/tests/lint/test_origin_manifest_build.py; next/tests/unit/test_origin_manifest_reader.py"
+  },
+  {
+    "id": "D36-16",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the probe of D36-16 as round 9 ran it (row 11, agree: the launched text is byte-identical to the file at 105,895 bytes, code points 183 and 8212), so ASCII_ONLY = False in py/vsdd/hooks/workflow_manifest.py and the plan's section 3 item 2 stays unapplied (the prelude keeps its two characters); the build's half of either result is the switch, held by tests/lint/test_origin_manifest_build.py::TestAsciiSwitch, and the probe's fact is recorded in packaging/workflow-manifest.md with its date and version. Remainder for P3: the Linux leg of the probe and the conformance row of packaging/proof-script-origin.md; for the orchestrating session: the item of the platform record (the round-9 file already carries the measurement).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (ASCII_ONLY); rewrite/spec/packaging/workflow-manifest.md; next/tests/lint/test_origin_manifest_build.py::TestAsciiSwitch"
+  },
+  {
+    "id": "D36-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: O-INSTALL's row of vsdd doctor. next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py (TESTED_THROUGH and install) turns install_report's lines into the table's grammar: id origin.install.<subject> with ':' as '.', origin.install.script alone when the name is no script name, ok for matches, unmeasured for unmeasured and unreadable, else warn, data {subject, state}, fix empty, never fail, never raising; one row Check(\"origin.install\", \"origin\", \"vsdd.doctor.checks_origin:install\") between the markers of next/plugins/vsdd-factory/py/vsdd/doctor/table.py. The variable's value is tested per item 97 of topics/platform-proven-7.md and the round-9 correction of the O-INSTALL row: 1 is off, unset, empty and 0 print none, any other value is a line of state unmeasured. The eight cases of D36-14 run through the real bin/vsdd doctor --json on copies of the shipped plugin, the exit status the sound copy's each time (next/tests/unit/test_origin_manifest_install.py::TestDoctorRow, T24). Remainder for P5: O-REPORT's row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py; next/plugins/vsdd-factory/py/vsdd/doctor/table.py; next/tests/unit/test_origin_manifest_install.py"
+  }
+]

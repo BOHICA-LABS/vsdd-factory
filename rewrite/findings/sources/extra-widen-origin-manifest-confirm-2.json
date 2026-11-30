@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-origin-manifest-C2-1",
+    "origin": "widening origin-manifest, confirmation",
+    "severity": "major",
+    "where": "next/tools/build.py (_cr_remedy, the cat-file question); next/tests/lint/test_origin_manifest_build.py (TestCrRemedy); rewrite/spec/packaging/workflow-manifest.md (the checkout paragraph)",
+    "problem": "Caused by the fix to WR-origin-manifest-C1-1, part 1. The new blob question, `git -C <next_root> --no-optional-locks cat-file blob :<relative>`, names an index path. git resolves such a path from the repository's top level, not from the directory -C sets. The two questions before it (ls-files, status) take pathspecs, which git resolves from that directory. So when next/ is a subdirectory of the repository, the blob question always fails and the checkout form can never be given. That is this repository's layout until cutover, and the layout tools/build.py runs in today. The spec's sentence ('When git holds the script tracked and unchanged and the committed bytes hold no carriage return of their own, the remedy is ... delete that script and check it out again') then gives the other answer, and the checkout form confirmed for WR-origin-manifest-5 is gone in that layout. Measured in this worktree: `git -C next cat-file blob :plugins/vsdd-factory/workflows/story.js` prints 'fatal: path 'plugins/vsdd-factory/workflows/story.js' does not exist (neither on disk nor in the index)', while `:./plugins/vsdd-factory/workflows/story.js` prints the script. Measured with the mark's workflow_manifest_product on the 4.4 (c) clone with the override, built twice with the same steps: with next_root at the top level the line names 'rm plugins/vsdd-factory/workflows/story.js && git checkout -- ...'; with next_root a subdirectory, and git status equally clean, it names the keep-text form 'tr -d ...'. Every test in TestCrRemedy builds the repository at next_root, so none sees this. Not on the path of ordinary use: the keep-text remedy that is printed still repairs the script. Run from next/, it left no carriage return; the build then names the override through ATTR_FIX, and passes once the override is removed. So U5 holds, and nothing uncommitted is destroyed.",
+    "proposed_resolution": "In _cr_remedy, spell the index path from the directory -C sets: f':./{relative}'. Or take the object id from `git -C <next_root> ls-files -s -z -- <relative>` and run `cat-file blob <oid>`. Measured in a clone of the mark: with ':./', the same clone gets the checkout form in both layouts, and all 31 tests of test_origin_manifest_build.py pass. Test in T12: a variant of test_clone_of_the_checkout_facts, and one of test_a_committed_carriage_return_gets_the_remedy_that_keeps_the_text, on a repository whose top level is the parent of next/ (origin_manifest_tree.repo with the repository one level up). The first gets the checkout form, and its printed remedy, run from next/ once the override is removed, restores the bytes; the second still gets the keep-text form. Break: spell the path ':{relative}' again, and the subdirectory checkout variant fails because it gets the keep-text form.",
+    "packages": ["P1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-manifest-C2-2",
+    "origin": "widening origin-manifest, confirmation",
+    "severity": "minor",
+    "where": "next/tools/build.py (_stamp_agents)",
+    "problem": "Not caused by this unit; met during the confirmer's ruff run. `uv run --no-sync ruff check --no-cache tools/build.py` reports F841: the local `agents = roster.get(\"agents\", {})` in _stamp_agents is assigned and never used (line 438 on this unit's tree, line 431 at the base a2eeff79, from e6d25b0f4). The count is the same at the base, so it is not this unit's finding.",
+    "proposed_resolution": "In _stamp_agents, drop the unused assignment, or use it where the roster's agents are read. Check: `ruff check --no-cache --select F841 tools/build.py` reports nothing. Break: put the assignment back, and the check reports F841.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

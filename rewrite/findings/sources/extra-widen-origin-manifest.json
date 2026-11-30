@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-origin-manifest-1",
+    "origin": "widening origin-manifest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/build-step.md lines 11 and 24",
+    "problem": "The build now generates seven things: build-step.md still reads 'tools/build.py generates six things' and 'The build generates nothing for the hook runner from the workflows:', and its table of the generated files has no row for py/vsdd/hooks/workflow-scripts.toml.",
+    "proposed_resolution": "'six things' becomes 'seven things'; 'The build generates nothing for the hook runner from the workflows:' becomes 'From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:'; the table gains the row. B4a's file, hence the finding stays with B4a (the plan's OM-1).",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-origin-manifest-2",
+    "origin": "widening origin-manifest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/python-package.md",
+    "problem": "The runner's file list in python-package.md does not name py/vsdd/hooks/workflow_manifest.py (shipped code) nor py/vsdd/hooks/workflow-scripts.toml (generated, committed), which the plugin now ships.",
+    "proposed_resolution": "The runner's files gain workflow_manifest.py and the generated workflow-scripts.toml. B3's file, hence the finding stays with B3 (the plan's OM-2).",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-origin-manifest-3",
+    "origin": "widening origin-manifest, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/workflow-manifest.md (O-INSTALL's row in tables/script-origin-proof-checks.toml as built)",
+    "problem": "Item 97 of topics/platform-proven-7.md measures the variable =1 as the refusing value and =0 as read as unset, but the values between them (empty, other strings, surrounding whitespace) are not measured as the platform reads them; O-INSTALL now prints an unmeasured line for any value that is not 1, 0, empty or absent, and what Claude Code itself reads as 'off' beyond =0 remains unprobed.",
+    "proposed_resolution": "A probe leg for P3: set CLAUDE_CODE_SKIP_PROMPT_HISTORY to '', ' 1', '2' and 'true' on a real session and record which leave a transcript; then either the O-INSTALL row narrows to the measured set or keeps 'any other value unmeasured' knowingly (the plan's OM-4).",
+    "packages": ["P3"],
+    "on_slice_path": false
+  }
+]

@@ -233,6 +233,7 @@ CHECKS = (
           needs="config"),
     Check("team.pending", "team", "vsdd.doctor.checks_delivery:team_pending",
           needs="config"),
+    Check("origin.install", "origin", "vsdd.doctor.checks_origin:install"),
     # <<< checks
 )
 

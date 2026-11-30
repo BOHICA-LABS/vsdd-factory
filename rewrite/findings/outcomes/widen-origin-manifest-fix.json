@@ -1,0 +1,140 @@
+[
+  {
+    "id": "WR-origin-manifest-1",
+    "outcome": "fixed",
+    "what_was_done": "In workflow_manifest_product, when a write build finds the manifest already current it now removes a MANIFEST_TMP left beside it (best effort, OSError swallowed) before returning. The plan's 5.2/5.3 sentence is amended here by this finding: the write build's repair covers the temporary file even when the manifest itself is current, which is the case a revert or a pull leaves behind. Test: next/tests/lint/test_origin_manifest_build.py::TestInterruptedWrite::test_a_leftover_temporary_file_is_cleared_when_current (a current manifest, a temporary file written by hand: --check names it, the write build clears it, --check is clean). Break: drop the unlink and the temporary file survives both runs.",
+    "where": "next/tools/build.py (workflow_manifest_product, the current-manifest return); next/tests/lint/test_origin_manifest_build.py::TestInterruptedWrite"
+  },
+  {
+    "id": "WR-origin-manifest-2",
+    "outcome": "fixed",
+    "what_was_done": "The read faults of the scripts' directory ('<name>: unreadable', an OSError on read_bytes, a directory named x.js included) now go into the same faults list as the text faults of entries_for, and the one early return stops the manifest write for both. Test: the directory-script case of next/tests/lint/test_origin_manifest_build.py::TestRefusals::test_each_fault_and_its_clean_twin also edits story.js and asserts the manifest's bytes unchanged and no drift line. Break: let the read fault pass beside the text faults and the edited story's manifest is rewritten.",
+    "where": "next/tools/build.py (workflow_manifest_product, the faults list); next/tests/lint/test_origin_manifest_build.py::TestRefusals"
+  },
+  {
+    "id": "WR-origin-manifest-3",
+    "outcome": "fixed",
+    "what_was_done": "parse now catches RecursionError beside TOMLDecodeError and ValueError and raises 'unparseable', so no deeply nested manifest can escape as a traceback in read, install_report or the build's old-manifest comparison. Measured here: a valid row whose value nests 2,000 arrays raises RecursionError inside tomllib on this interpreter (3.14.7); the bare-'[' form of the reviewer's 20,004-byte manifest raises TOMLDecodeError on 3.14 and RecursionError on the 3.11 floor, and both now leave as 'unparseable'. Tests: TestShapeRows::test_deeply_nested_brackets_are_unparseable (T2), TestReadPaths keeps its rows (T1), and the build repairs such a file through TestDriftRows' rows. Break: drop RecursionError from the except and the pytest.raises assert fails with an escaped RecursionError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (parse); next/tests/unit/test_origin_manifest_reader.py::TestShapeRows"
+  },
+  {
+    "id": "WR-origin-manifest-4",
+    "outcome": "fixed",
+    "what_was_done": "read now judges the path by os.stat before anything is opened: FileNotFoundError is 'missing', any other OSError 'unreadable', a non-regular file (a FIFO, a device, a directory) 'unreadable' without being opened, an oversized st_size 'unreadable', and the open reads at most MAX_BYTES + 1 bytes (a file grown between stat and read still cannot pass). script_state uses the same stat: FileNotFoundError 'missing', other OSError 'unreadable', a non-regular file 'unreadable' - no Path.exists(), which raised PermissionError on 3.12 and answered 'missing' on 3.14 for a workflows/ directory without search permission. Tests: TestReadPaths::test_a_fifo_at_the_path_is_unreadable_without_blocking (a FIFO row with a 5 s thread guard) and TestScriptState::test_a_workflows_dir_without_search_permission_is_unreadable (chmod-000 directory). Break: revert to read_bytes/exists and the FIFO test hangs past its guard and the chmod test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (read, script_state); next/tests/unit/test_origin_manifest_reader.py::TestReadPaths, ::TestScriptState"
+  },
+  {
+    "id": "WR-origin-manifest-5",
+    "outcome": "fixed",
+    "what_was_done": "CR_FIX is gone; _fault_line now names a remedy for the one faulting script: _cr_remedy gives CR_CHECKOUT_FIX ('rm <path> && git checkout -- <path>', with the .git/info/attributes lead) only when git reports the path tracked (git ls-files) and unchanged (git status --porcelain); any fault of git, an untracked path or a committed edit names CR_KEEP_FIX, which rewrites the carriage returns to line feeds in place (tr -d '\\r') and keeps the text. No wildcard over the workflows remains anywhere. 5.3 of the plan is amended here by this finding (the destructive action names one script and only when git can restore it); the spec's checkout paragraph rewritten. Tests: TestCrRemedy::test_clone_of_the_checkout_facts (the checkout form, named for story.js alone) and TestCrRemedy::test_a_new_or_edited_script_gets_the_remedy_that_keeps_the_text (a modified tracked script and a new untracked script both get the text-keeping form, the commands run, the text survives). Break: reintroduce the wildcard rm and both tests fail.",
+    "where": "next/tools/build.py (CR_CHECKOUT_FIX, CR_KEEP_FIX, _cr_remedy, _fault_line); next/tests/lint/test_origin_manifest_build.py::TestCrRemedy; rewrite/spec/packaging/workflow-manifest.md"
+  },
+  {
+    "id": "WR-origin-manifest-6",
+    "outcome": "fixed",
+    "what_was_done": "T12 now runs the command after 'run: ' of every carriage-return line with sh -c in the clone's root, after the override is removed, and asserts each script's CRLF is gone and the next build passes with --check clean. Break: a remedy without the rm leaves the carriage returns in place and the asserts fail.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestCrRemedy::test_clone_of_the_checkout_facts"
+  },
+  {
+    "id": "WR-origin-manifest-7",
+    "outcome": "fixed",
+    "what_was_done": "T17 copies the shipped plugin's py/ tree into the test's own plugin-shaped directory, writes a sound manifest into the copy and runs the child (PYTHONPATH at the copy) twice: once sound ('READ-OK': policy.tables() loads and read parses) and once with the copy's manifest corrupt ('READ-RAISED'). The break 'tables() reads MF' now fails the corrupt run, because the tables the child loads are the copy's own, beside the corrupt manifest. Break: make policy.tables load the manifest and the child dies before printing.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPolicyApart::test_tables_load_while_read_raises"
+  },
+  {
+    "id": "WR-origin-manifest-8",
+    "outcome": "fixed",
+    "what_was_done": "Four tests stub git on the test's own PATH (or, for the timeout, patch subprocess.run): test_an_answer_that_is_not_triples (four NUL fields: 'the answer is not NUL-separated triples'), test_a_false_work_tree_answer_asks_nothing (rev-parse answers false; a trace file records that rev-parse ran and check-attr never did, and no problem is reported), test_a_partial_answer_names_the_missing_path (one triple only: 'no answer for plugins/vsdd-factory/workflows/wave.js'), test_a_timeout_is_a_problem (subprocess.run raises TimeoutExpired: 'git did not answer inside 30 s'). Each case's break (dropping the triples guard, treating false as a fault, skipping the completeness loop, dropping the timeout catch) fails its test.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestAttributeRows"
+  },
+  {
+    "id": "WR-origin-manifest-9",
+    "outcome": "fixed",
+    "what_was_done": "The empty CLAUDE_CODE_SKIP_PROMPT_HISTORY now gives the unmeasured line, which names the empty value and says the platform's answer to it is not measured, because the empty string is set and item 97 measured unset, 0 and 1 alone; only unset and 0 print none. The O-INSTALL row's wording ('Unset or 0 prints none; any other value prints a line that says unmeasured') already says so. P9A-3a's outcome is recorded beside this file's siblings. Test: TestLines::test_variable_lines asserts the empty value gives ('session-records', 'unmeasured') and that the text shows the empty value beside 'is'. Break: treat the empty value as unset and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (_variable_line); next/tests/unit/test_origin_manifest_install.py::TestLines::test_variable_lines"
+  },
+  {
+    "id": "WR-origin-manifest-10",
+    "outcome": "fixed",
+    "what_was_done": "T24 gains D36-14's eighth case: the copy run with CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 through the real bin/vsdd doctor --json (the origin.install.session-records line, warn, data {subject, state: off}) with =0 beside it as the control (no session-records line). Every case now asserts code == sound_code and asserts the changed copy's origin.install.wire line beside the sound copy's, through one like_sound helper. The D36-14 outcome text is corrected ('unset, empty and 0 print none' was wrong). Break: make a warn line fail and the status comparisons fail.",
+    "where": "next/tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary; rewrite/findings/outcomes/widen-origin-manifest-fix.json (D36-14)"
+  },
+  {
+    "id": "WR-origin-manifest-11",
+    "outcome": "fixed",
+    "what_was_done": "_claude_code_line gives the 'the running version could not be read' unmeasured line whenever _version_tuple(claude_version) is None, not only when the text is empty: 'x' or 'unknown (Claude Code)' against a tested version is unmeasured, never silence. Test: TestVersions::test_a_running_text_without_a_version_is_unmeasured ('x' and 'unknown (Claude Code)' against '2.1.332'). Break: revert to the empty-string test and the unmeasured line vanishes ('x' compares older).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (_claude_code_line); next/tests/unit/test_origin_manifest_install.py::TestVersions"
+  },
+  {
+    "id": "WR-origin-manifest-12",
+    "outcome": "fixed",
+    "what_was_done": "_undecodable_workflows reports '<toy path>: unreadable' when a toy's bytes cannot be read at all (a broken symlink, an OSError) beside its not-utf8 report, both outside the plugin's own workflows/ directory, whose scripts the manifest product reports. Tests: TestToys::test_both_toy_faults_are_reported on an in_sandbox copy: a not-utf8 toy and a broken-symlink toy each named by the real tools/build.py --check, exit 1, no traceback. Break: skip silently on OSError and the 'broken.js: unreadable' assert fails; skip the not-utf8 report and the other assert fails.",
+    "where": "next/tools/build.py (_undecodable_workflows); next/tests/lint/test_origin_manifest_build.py::TestToys"
+  },
+  {
+    "id": "WR-origin-manifest-13",
+    "outcome": "left-for-builder",
+    "what_was_done": "Correction of the first fix round's marking (WR-origin-manifest-13, raised again by the confirming round and recorded as left-for-builder in widen-origin-manifest-fix-2.json): only the 'meanwhile' part was built - the known-line sentence of rewrite/spec/commands/doctor.md and of the checks_origin.py docstring, both still true until origin-verdict lands - while the main part is P4's: wires the PostToolUse row for Workflow in the rule registry, replaces T24's like_sound helper with an assertion that the sound copy shows no origin.install.wire line, and drops the known-line sentence from doctor.md and the docstring. Break: remove the registry's PostToolUse row, and T24 fails.",
+    "where": "rewrite/spec/commands/doctor.md (hunk); next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py (module docstring)"
+  },
+  {
+    "id": "WR-origin-manifest-14",
+    "outcome": "fixed",
+    "what_was_done": "The spec's probe sentence now cites item 94 with its own date and version: probed at 105,895 bytes on Claude Code 2.1.332, macOS 26.5.2, on 2026-11-26 (round 9's sizes/P9-11), dropping the 'again' and the false 2026-11-29. The D36-16 outcome is corrected in this file.",
+    "where": "rewrite/spec/packaging/workflow-manifest.md ('Text and bytes'); rewrite/findings/outcomes/widen-origin-manifest-fix.json (D36-16)"
+  },
+  {
+    "id": "WR-origin-manifest-15",
+    "outcome": "fixed",
+    "what_was_done": "parse is strict: after the grammar rows it compares the text with render() of its own rows and raises invalid ('the manifest is not in the build's exact shape: the header line, [scripts] and sorted rows hold nothing else') - a text with no header, unsorted rows, a sub-table, hexadecimal or underscore integers, a slack spelling or a literal string is refused. The spec sentence (the reader refuses the rest) now holds as written, so it was not narrowed. The second reader of T4 enforces the same written shape by its own code (whole header line, exact row grammar, sorted, one digest per name), and the differential gains the copied-digest and sub-table mutations. Tests: TestShapeRows::test_only_the_written_shape_parses; TestSecondReader::test_differential (2,000 texts, eight mutations). Break: loosen parse to the data shape alone and test_only_the_written_shape_parses fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (parse); next/tests/unit/test_origin_manifest_reader.py::TestShapeRows, ::TestSecondReader"
+  },
+  {
+    "id": "WR-origin-manifest-16",
+    "outcome": "fixed",
+    "what_was_done": "workflow_manifest_product takes the manifest's path from the module's MANIFEST_REL, the scripts' directory from SCRIPTS_REL, and the *.js listing from script_files() (4.3: one home for each fact); the product no longer spells the paths itself. Test: TestModuleNameHome::test_the_product_follows_the_module_names patches MANIFEST_REL and asserts the renamed file is written and the standard path is not. Break: hard-code the path in the product and the renamed file never appears.",
+    "where": "next/tools/build.py (workflow_manifest_product); next/tests/lint/test_origin_manifest_build.py::TestModuleNameHome"
+  },
+  {
+    "id": "WR-origin-manifest-17",
+    "outcome": "fixed",
+    "what_was_done": "The one broad except of checks_origin.install is now named in the module docstring as 5.1's row for the row's own answer, as amended by this finding (the plan text is outside this unit's writable files, so the amendment is recorded here and in the outcome). Test: TestRowNeverRaises::test_install_report_raising_is_one_unmeasured_line patches install_report to raise RuntimeError and asserts the one ('origin.install', 'unmeasured') line whose summary names it. Break: drop the except and RuntimeError escapes the row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py; next/tests/unit/test_origin_manifest_install.py::TestRowNeverRaises"
+  },
+  {
+    "id": "WR-origin-manifest-18",
+    "outcome": "fixed",
+    "what_was_done": "workflow_manifest_product's write accepts a FileNotFoundError from os.replace when the manifest on disk already equals the wanted text (a build running beside this one renamed the shared temporary file first, 5.2 as widened): the end state is right and the build exits clean; a FileNotFoundError with a different manifest on disk is raised on into the problem line as before. Test: TestRivalRename::test_a_concurrent_rename_is_accepted performs the rename and raises FileNotFoundError from it, as the rival build would. Break: accept no FileNotFoundError and the problem line appears.",
+    "where": "next/tools/build.py (workflow_manifest_product, the write); next/tests/lint/test_origin_manifest_build.py::TestRivalRename"
+  },
+  {
+    "id": "WR-origin-manifest-19",
+    "outcome": "fixed",
+    "what_was_done": "The tautological test_break_reads_empty_manifest_for_no_file (which asserted its own monkeypatch) is deleted; T1's break ('read gives Manifest({}) for no file') is covered by TestReadPaths::test_missing, which fails on that break. The module docstring records the plan-name-to-class mapping (T1 TestReadPaths, T2 TestShapeRows, T3 TestRoundTrip, T4 TestSecondReader, T5 TestDigests, T6 TestTextExamples, T7 TestEntriesFor, T8 TestScriptState).",
+    "where": "next/tests/unit/test_origin_manifest_reader.py (module docstring; the deleted test)"
+  },
+  {
+    "id": "WR-origin-manifest-20",
+    "outcome": "fixed",
+    "what_was_done": "entries_for leaves both scripts of a same-bytes pair out of the rows, as 3.1's 'entries for the sound scripts only' says; no row the reader refuses can be rendered from a pair. Origin-proof reads this through the plan sentence, unchanged; the disposition is recorded in this outcomes file for the P4/P5 units that build on the module. Tests: TestEntriesFor::test_two_equal asserts the empty rows for a pair and the third script's survival beside it; the differential agrees with the second reader. Break: keep both rows and test_two_equal fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (entries_for); next/tests/unit/test_origin_manifest_reader.py::TestEntriesFor::test_two_equal"
+  },
+  {
+    "id": "P9A-3a",
+    "outcome": "fixed",
+    "what_was_done": "The function of O-INSTALL reads the value of CLAUDE_CODE_SKIP_PROMPT_HISTORY, not its presence: 1 gives the off line, unset and 0 give none, any other value - the empty string included, which is set and was never measured - gives the unmeasured line that names the value. Held by TestLines::test_variable_lines, one case for each of unset, 0, 1, '' and 'yes'. This is the P1 side of the finding; T1's D36-14 case (=1 with =0 as the control) runs through the real doctor in TestDoctorRow.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py (_variable_line); next/tests/unit/test_origin_manifest_install.py::TestLines::test_variable_lines"
+  },
+  {
+    "id": "D36-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Outcome text corrected (WR-origin-manifest-10): the variable's value is read per item 97 and the round-9 correction of the O-INSTALL row - 1 is off, unset and 0 print none, any other value (the empty string included) is a line of state unmeasured; the earlier 'unset, empty and 0 print none' was wrong. All eight cases run through the real bin/vsdd doctor --json, the exit status the sound copy's each time. Remainder for P5: O-REPORT.",
+    "where": "next/tests/unit/test_origin_manifest_install.py::TestDoctorRow"
+  },
+  {
+    "id": "D36-16",
+    "outcome": "left-for-builder",
+    "what_was_done": "Outcome text corrected (WR-origin-manifest-14): the probe is item 94 of topics/platform-proven-7.md, round 9's sizes/P9-11, measured 2026-11-26 on Claude Code 2.1.332, macOS 26.5.2 (not 2026-11-29, and no second probe ran); the spec's sentence cites it the same way. Remainders unchanged: for P3 the Linux leg of the probe and the conformance row; for the orchestrating session the item of the platform record.",
+    "where": "rewrite/spec/packaging/workflow-manifest.md ('Text and bytes')"
+  }
+]

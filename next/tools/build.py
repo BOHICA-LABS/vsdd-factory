@@ -13,7 +13,10 @@ Generates, in this order (packaging.md 2.5, as corrected by P3BLD-21):
    clerk variants receive their own blocks (agents-skills.md 2.7) — and the stamped severity table
    plus finding-key rule in every reviewer agent file (an agent the roster's tier makes a reviewer);
 5. ``<plugin>/hooks/hooks.json``, from the rule registry (``vsdd/hooks/registry.py``, B4b) — a rule
-   cannot be registered and unwired, which is what happened to the old pre-compaction hooks.
+   cannot be registered and unwired, which is what happened to the old pre-compaction hooks;
+6. ``<plugin>/py/vsdd/hooks/workflow-scripts.toml``, the workflow manifest (O-MANIFEST in
+   ``packaging/workflow-manifest.md``; the rules are ``vsdd/hooks/workflow_manifest.py``), from
+   ``<plugin>/workflows/*.js``.
 
 ``--check`` changes nothing and exits 1, naming each problem and each drifting file, when any
 generated copy differs or a marker pair is not exactly one opening followed by one closing in place.
@@ -24,10 +27,14 @@ Standard library only. Run from ``next/``: ``uv run --no-sync python tools/build
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import Mapping
 
 NEXT = Path(__file__).resolve().parent.parent
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
@@ -428,7 +435,6 @@ def _display(path: Path) -> str:
 
 def _stamp_agents(problems: list[str], drifted: list[str], check_only: bool) -> None:
     roster = tomllib.loads(ROSTER.read_text())
-    agents = roster.get("agents", {})
     severity = (NEXT / "workflow-lib" / "severity.md").read_text()
     keyrule = (NEXT / "workflow-lib" / "finding-key.md").read_text().rstrip("\n")
     agent_files = sorted(AGENTS_DIR.glob("*.md")) if AGENTS_DIR.is_dir() else []
@@ -457,6 +463,295 @@ def _hooks_json() -> tuple[str, list[str]]:
     return registry.hooks_json(), []
 
 
+# Generated block 6: the workflow manifest (O-MANIFEST). The rules of name,
+# digest and text are workflow_manifest.py's; this file holds the writing, the
+# git call and the --check.
+
+MANIFEST_TMP = ".workflow-scripts.toml.tmp"
+
+# The two remedies a carriage-return fault may name, one script at a time
+# (4.4 c, as WR-origin-manifest-5 and WR-origin-manifest-C1-1 widen it): the
+# checkout of the committed bytes only when git holds the script tracked and
+# unchanged and the committed bytes hold no carriage return of their own, so a
+# new or edited script — and one whose committed text is already at fault — is
+# never destroyed; otherwise one that keeps the text. Every fault of git while
+# the questions are asked falls back to the remedy that keeps the text, and the
+# path is spelled quoted, once, for the shell.
+CR_CHECKOUT_FIX = ("remove any line for *.js from .git/info/attributes, then in the directory "
+                   "that holds tools/ run: rm {path} && git checkout -- {path}")
+CR_KEEP_FIX = ("its text can be kept: in the directory that holds tools/ run: "
+               "tr -d '\\r' < {path} > {path}.lf && mv {path}.lf {path}")
+ATTR_FIX = (
+    "Restore 'plugins/vsdd-factory/workflows/*.js -text' in .gitattributes; "
+    "remove any line for *.js from .git/info/attributes"
+)
+
+
+def _cr_remedy(relative: str, next_root: Path, environ: Mapping[str, str] | None) -> str:
+    """The remedy one carriage-return fault names (4.4 c): the checkout of the
+    committed bytes only when git holds the path tracked and unchanged and the
+    committed blob holds no carriage return of its own; any fault of git, an
+    untracked path, a committed edit or a committed carriage return names the
+    remedy that keeps the text and repairs the line endings in place. The
+    status and cat-file questions run under ``--no-optional-locks`` so a
+    ``--check`` never takes ``.git/index.lock`` and never rewrites the index
+    (WR-origin-manifest-C1-1). The blob question spells an index path;
+    ``:<path>`` git reads from the repository's top level, so the path is
+    spoken from the directory ``-C`` sets, ``:./<path>``, which is the only
+    form that answers when ``next_root`` is a subdirectory of the repository
+    (WR-origin-manifest-C2-1)."""
+    quoted = shlex.quote(relative)
+    keep = CR_KEEP_FIX.format(path=quoted)
+    tracked = _git_run(["git", "-C", str(next_root), "ls-files", "--", relative], environ)
+    if not (isinstance(tracked, subprocess.CompletedProcess) and tracked.returncode == 0
+            and tracked.stdout.strip()):
+        return keep
+    status = _git_run(["git", "-C", str(next_root), "--no-optional-locks", "status",
+                       "--porcelain", "--", relative], environ)
+    if not (isinstance(status, subprocess.CompletedProcess) and status.returncode == 0
+            and not status.stdout.strip()):
+        return keep
+    blob = _git_run(["git", "-C", str(next_root), "--no-optional-locks", "cat-file", "blob",
+                     f":./{relative}"], environ)
+    if not (isinstance(blob, subprocess.CompletedProcess) and blob.returncode == 0
+            and b"\r" not in blob.stdout):
+        return keep
+    return CR_CHECKOUT_FIX.format(path=quoted)
+
+
+def _undecodable_workflows(problems: list[str]) -> set[Path]:
+    """The workflow files whose bytes are no UTF-8 text or that cannot be
+    read at all, which the loop below must not read as text. A toy is
+    reported here, for a fault of either kind; a script of the plugin's own
+    ``workflows/`` is reported by the manifest product."""
+    skip: set[Path] = set()
+    for path in _workflow_files():
+        try:
+            path.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            if path.parent != PLUGIN / "workflows":
+                problems.append(f"{_display(path)}: not-utf8")
+            skip.add(path)
+        except OSError:
+            if path.parent != PLUGIN / "workflows":
+                problems.append(f"{_display(path)}: unreadable")
+            skip.add(path)
+    return skip
+
+
+def _fault_line(problem: str, datas: dict[str, bytes], remedies: dict[str, str]) -> str:
+    """A fault of :func:`workflow_manifest_product` with its line number and,
+    for a carriage return, the one script's remedy of the checkout facts
+    (4.4 c, as WR-origin-manifest-5 widens it)."""
+    name, _, word = problem.partition(": ")
+    if word not in ("carriage-return", "nul", "non-ascii"):
+        return problem
+    number = None
+    if word == "non-ascii":
+        index = next((i for i, byte in enumerate(datas.get(name, b"")) if byte >= 0x80), -1)
+    else:
+        index = datas.get(name, b"").find(b"\r" if word == "carriage-return" else b"\x00")
+    if index >= 0:
+        number = datas.get(name, b"")[:index].count(b"\n") + 1
+    line = f" (line {number})" if number is not None else ""
+    fix = f". {remedies[name]}" if word == "carriage-return" else ""
+    return f"{problem}{line}{fix}"
+
+
+def _git_run(args: list[str], environ: Mapping[str, str] | None) -> "subprocess.CompletedProcess[bytes] | str":
+    """One git run with ``LC_ALL=C``, a closed standard input and 30 s; a
+    string is why it could not be run at all."""
+    env = dict(os.environ if environ is None else environ)
+    env["LC_ALL"] = "C"
+    try:
+        return subprocess.run(args, capture_output=True, timeout=30, env=env, input=b"")
+    except subprocess.TimeoutExpired:
+        return "git did not answer inside 30 s"
+    except FileNotFoundError:
+        return "there is no git on PATH"
+    except OSError as exc:
+        return f"git could not be started: {type(exc).__name__}"
+
+
+def _text_attribute_answers(next_root: Path, names: dict[str, str], environ: Mapping[str, str] | None,
+                            problems: list[str]) -> dict[str, str]:
+    """git's answer for the ``text`` attribute of every script (4.4 b).
+
+    ``names`` maps a script's name to its path under ``next_root``; the answer
+    dict maps the name back. Outside a work tree nothing is asked (D7); any
+    other fault of git is a problem of the table row ``git could not answer``.
+    """
+    answers: dict[str, str] = {}
+    if not names:
+        return answers
+    why = "git could not answer for the text attribute: %s"
+    probe = _git_run(["git", "-C", str(next_root), "rev-parse", "--is-inside-work-tree"], environ)
+    if isinstance(probe, str):
+        problems.append(why % probe)
+        return answers
+    if probe.returncode == 128 and b"not a git repository" in probe.stderr:
+        return answers
+    if probe.returncode != 0:
+        text = probe.stderr.decode("utf-8", "replace").strip()
+        problems.append(why % (text.splitlines()[0] if text else f"git exited {probe.returncode}"))
+        return answers
+    if probe.stdout.decode("utf-8", "replace").strip() != "true":
+        return answers  # inside .git or a bare repository: not a work tree
+    done = _git_run(
+        ["git", "-C", str(next_root), "check-attr", "-z", "text", "--", *sorted(names.values())],
+        environ,
+    )
+    if isinstance(done, str):
+        problems.append(why % done)
+        return answers
+    if done.returncode != 0:
+        text = done.stderr.decode("utf-8", "replace").strip()
+        problems.append(why % (text.splitlines()[0] if text else f"git exited {done.returncode}"))
+        return answers
+    parts = done.stdout.split(b"\0")
+    if parts and parts[-1] == b"":
+        parts.pop()
+    if not parts or len(parts) % 3:
+        problems.append(why % "the answer is not NUL-separated triples")
+        return answers
+    for index in range(0, len(parts), 3):
+        relative = parts[index].decode("utf-8", "surrogateescape")
+        attribute = parts[index + 1].decode("utf-8", "surrogateescape")
+        answer = parts[index + 2].decode("utf-8", "surrogateescape")
+        if attribute == "text":
+            answers[Path(relative).stem] = answer
+    for name, relative in sorted(names.items()):
+        if name not in answers:
+            problems.append(why % f"no answer for {relative}")
+    return answers
+
+
+def workflow_manifest_product(plugin: Path, next_root: Path, *, check_only: bool,
+                              environ: Mapping[str, str] | None = None,
+                             ) -> tuple[list[str], list[str]]:
+    """The seventh product (O-MANIFEST): the workflow manifest of ``plugin``.
+
+    Reads the bytes of every ``*.js`` directly under ``<plugin>/workflows/``
+    after the stamping, judges each by :mod:`vsdd.hooks.workflow_manifest`,
+    asks git for the ``text`` attribute of each script, and writes the
+    manifest to ``MANIFEST_TMP`` beside it before renaming (5.2). Under
+    ``--check`` nothing is written and the drifted line names the scripts
+    that changed, were added or were removed. Returns ``(drifted, problems)``.
+    """
+    from vsdd.hooks import workflow_manifest as manifest_rules
+
+    def disp(path: Path) -> str:
+        try:
+            return str(path.relative_to(next_root))
+        except ValueError:
+            return str(path)
+
+    drifted: list[str] = []
+    problems: list[str] = []
+    manifest_path = plugin / manifest_rules.MANIFEST_REL
+    manifest_disp = disp(manifest_path)
+    tmp_path = manifest_path.parent / MANIFEST_TMP
+
+    datas: dict[str, bytes] = {}
+    faults: list[str] = []
+    directory = plugin / manifest_rules.SCRIPTS_REL
+    if not directory.is_dir():
+        problems.append(f"{disp(directory)}: not a directory")
+        return [], problems  # untouched: there is nothing to measure the manifest from
+    for name, path in sorted(manifest_rules.script_files(plugin).items()):
+        try:
+            datas[name] = path.read_bytes()
+        except OSError:
+            faults.append(f"{name}: unreadable")
+
+    entries, text_faults = manifest_rules.entries_for(datas)
+    faults.extend(text_faults)
+    names = {}
+    for name in datas:
+        try:
+            names[name] = str((directory / f"{name}.js").relative_to(next_root))
+        except ValueError:
+            names[name] = str(directory / f"{name}.js")
+    remedies = {name: _cr_remedy(names[name], next_root, environ)
+                for name, _, word in (one.partition(": ") for one in faults)
+                if word == "carriage-return"}
+    problems.extend(_fault_line(one, datas, remedies) for one in faults)
+    if faults:  # D6: a stale manifest refuses, never admits
+        return [], problems
+
+    if check_only and tmp_path.exists():
+        problems.append(f"{disp(tmp_path)}: left by an interrupted build; run tools/build.py")
+
+    answers = _text_attribute_answers(next_root, names, environ, problems)
+    for name in sorted(datas):
+        answer = answers.get(name)
+        if answer is not None and answer != "unset":
+            problems.append(f"{name}: git answers {answer!r} for the text attribute. {ATTR_FIX}")
+
+    wanted_text = manifest_rules.render(entries)
+    old_manifest = None
+    old_text: str | None = None
+    old_fail = "missing"
+    if manifest_path.is_file():
+        try:
+            old_text = manifest_path.read_bytes().decode("utf-8")
+            old_manifest = manifest_rules.parse(old_text, manifest_disp)
+        except UnicodeDecodeError:
+            old_fail = "unparseable"
+        except manifest_rules.ManifestUnreadable as exc:
+            old_fail = exc.reason
+        except OSError:
+            old_fail = "unreadable"
+    elif manifest_path.exists():
+        old_fail = "unreadable"
+
+    if old_text == wanted_text:
+        if not check_only and tmp_path.exists():
+            # A build killed before its rename leaves the temporary file
+            # behind (5.2); a write build clears it even when the manifest
+            # itself is already current (WR-origin-manifest-1).
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        return drifted, problems
+
+    if check_only:
+        if old_manifest is None:
+            drifted.append(f"{manifest_disp} (unreadable: {old_fail})")
+            return drifted, problems
+        diffs = []
+        for name in sorted(set(old_manifest.scripts) | set(entries)):
+            before, after = old_manifest.scripts.get(name), entries.get(name)
+            if before is None:
+                diffs.append(f"{name}: added")
+            elif after is None:
+                diffs.append(f"{name}: removed")
+            elif before.sha256 != after.sha256 or before.size != after.size:
+                diffs.append(f"{name}: changed")
+        drifted.append(f"{manifest_disp} ({', '.join(diffs) or 'changed'})")
+        return drifted, problems
+
+    try:
+        tmp_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path.write_text(wanted_text, encoding="utf-8")
+        try:
+            os.replace(tmp_path, manifest_path)
+        except FileNotFoundError:
+            # A build running beside this one renamed the shared temporary
+            # file first (5.2, as WR-origin-manifest-18 widens it): the
+            # manifest on disk is then already the wanted text and the end
+            # state is right.
+            if manifest_path.read_bytes() != wanted_text.encode("utf-8"):
+                raise
+    except OSError as exc:
+        problems.append(
+            f"{manifest_disp}: the manifest could not be written: {type(exc).__name__}: {exc}")
+        return drifted, problems
+    drifted.append(manifest_disp)
+    return drifted, problems
+
+
 def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
     """Regenerate everything; return the drifted files and the problems."""
     problems: list[str] = []
@@ -483,7 +778,10 @@ def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
         if not check_only:
             PRELUDE_SRC.write_text(assembled)
 
+    skip = _undecodable_workflows(problems)
     for path in _workflow_files():
+        if path in skip:
+            continue
         text = path.read_text()
         problems.extend(_hand_literal_problems(path, text, [PRELUDE_MARKERS]))
         try:
@@ -513,6 +811,11 @@ def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
                 hooks_path.write_text(wanted_hooks)
     except Exception as exc:  # a registry fault names itself at the build
         problems.append(f"hooks/hooks.json: the registry could not be generated: {exc}")
+
+    # Step 6 (O-MANIFEST): the workflow manifest, after the stamping.
+    manifest_drift, manifest_problems = workflow_manifest_product(PLUGIN, NEXT, check_only=check_only)
+    drifted.extend(manifest_drift)
+    problems.extend(manifest_problems)
 
     # Guard: a stamped prelude marker appears only in files the build stamps,
     # scanned over the whole of next/ (excluding virtual environments and
