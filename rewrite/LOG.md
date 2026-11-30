@@ -4530,3 +4530,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   orchestrating session with `run_breaks.py`. Two entries left, off the path, the same class a third time:
   **ruled (`ORCH-53`), no further round; through the close-out the shape changes to bounds at the source.**
   Chained onto the top at 17:14 (`3f0826c3`): twenty-six levels.
+
+- `fix-gate-sweep`'s set on its chained tree ended at 17:36: node 272 of 272, 1,351 passed and the size cap failed.
