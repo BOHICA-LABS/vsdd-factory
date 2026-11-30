@@ -187,6 +187,20 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   load average of 160 to 250 and passed alone (`WR-skills-control-C2-2`): the resumed attempt was itself killed
   by the driver's limit. Give the resume leg a limit well above the stand-in's run time, or let the stand-in
   say it finished by its own record; it is the sixth test that fails only under load.
+- `e2e-story` (E2): `story-rest` is closed (2026-11-30) and is the top of the stack you are cut from: the promise
+  your plan was planned against (its plan's 1.4 row 4) is code in your base. As built: a step's spike is served
+  at every stage, within the survey's limits (`workflows/story.js`; the dump of
+  `tests/workflows/story_scenario.mjs` carries a `spikes` list, and `label` and `prompt` on every dumped call);
+  where the code differs from the promise the code holds, and you say so in your return. Since your plan's
+  base three things changed in what you read: the `gh` double gained one handler (`api -i <path>`,
+  `control.set_api`, built by `doctor`; `seed`, `set_checks`, `read` and `calls` are as you read them); every
+  `vsdd -C` line a script dictates carries the project directory as one shell word, bare for a plain path and
+  single-quoted otherwise (the prelude's fifth round), which is what a transcript check of yours reads; and the
+  universal test of dictated lines holds a script's own task text too. EVERY REAL RUN IS THE ORCHESTRATING
+  SESSION'S: the plain story run and each of your six legs are made from your worktree after your build
+  (`ORDER.md` 1.1), so your tests rest on the scripted run and the stand-in, and your return gives, for each
+  leg, the exact command, what it should cost and how long it should take, and what a failure of each of its
+  checks would mean. Your pytest line gains `tests/cross`: your tree stands on a stack.
 
 ## For the orchestrating session at a cut
 
