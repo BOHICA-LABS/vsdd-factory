@@ -1,0 +1,192 @@
+{
+ "note": "The build step of wf-spec ended without a valid structured result (the retry cap of five was passed; the last error: \"Output does not match required schema: root: must have required property 'departures_from_plan'\"). This is the last result the builder tried to return, taken from its transcript by the orchestrating session; the mark built was taken and the record files are in the worktree.",
+ "attempted_result": {
+  "blocked": false,
+  "breaks": [
+   {
+    "applied": "drop the properties step from the architecture stage",
+    "test_that_failed": "tests/workflows/spec.test.mjs path::fresh"
+   },
+   {
+    "applied": "rename the UNIVERSAL export (no universal profile)",
+    "test_that_failed": "tests/workflows/universal.test.mjs test 10 (failed naming the missing export)"
+   },
+   {
+    "applied": "intake covers accepts any claimed name (grammar dropped)",
+    "test_that_failed": "tests/workflows/spec.test.mjs intake::covers"
+   },
+   {
+    "applied": "resume runs a done stage (done-check inverted)",
+    "test_that_failed": "tests/workflows/spec.test.mjs resume::done"
+   },
+   {
+    "applied": "feasibility allows a third revise round",
+    "test_that_failed": "tests/workflows/spec.test.mjs feas::examples"
+   },
+   {
+    "applied": "assessments skipped when a list is absent rather than present",
+    "test_that_failed": "tests/workflows/spec.test.mjs assess::examples"
+   },
+   {
+    "applied": "checks stage bound lifted to a fourth clerk",
+    "test_that_failed": "tests/workflows/spec.test.mjs checks::examples (third-clerk count assertion)"
+   },
+   {
+    "applied": "routing by the finding's owner field before the path's part",
+    "test_that_failed": "tests/workflows/spec.test.mjs checks::examples"
+   },
+   {
+    "applied": "show held claims to every reviewer",
+    "test_that_failed": "tests/workflows/spec.test.mjs wall::prompts"
+   },
+   {
+    "applied": "converge cap ignores used",
+    "test_that_failed": "tests/workflows/spec.test.mjs loop::clean/::used"
+   },
+   {
+    "applied": "a passing check keeps the old set (D4 dropped)",
+    "test_that_failed": "tests/workflows/spec.test.mjs loop::units (::regate 'commit under review: cs3')"
+   },
+   {
+    "applied": "the survey is asked only once",
+    "test_that_failed": "tests/workflows/spec.test.mjs end::precondition/::survey_lost/::not_on_path"
+   },
+   {
+    "applied": "tie table owner retyped product->architect",
+    "test_that_failed": "tests/lint/test_spec_workflow.py::test_tie_tables"
+   },
+   {
+    "applied": "seam stage rename properties->props",
+    "test_that_failed": "tests/lint/test_spec_workflow.py::test_seam_stages"
+   }
+  ],
+  "check_output": "build --check: 'all generated copies are current'. check.py static: '659 passed, 4 failed' on the pre-rename tree (L-SIZE + test_lint_steps + test_origin_manifest_build + test_roster_lint); after the fixes the three non-size failures clear. Full node: 'tests 139, pass 139, fail 0'. Final focused pytest line: '225 passed, 3 skipped in 213.43s'. spec_lint: '0 problem(s)'. Findings files: both parse as arrays; referenced paths exist.",
+  "commands_run": [
+   {
+    "command": "cd next && uv run --no-sync python tools/build.py",
+    "result": "spec.js stamped; workflow-scripts.toml written; final state: 'all generated copies are current' via --check"
+   },
+   {
+    "command": "cd next && uv run --no-sync python -B tools/check.py static",
+    "result": "659 passed, 4 failed before fixes (L-SIZE + 3 since fixed); L-SIZE is the pre-existing plugin-size condition (plugin 5108KB > 3MB cap)"
+   },
+   {
+    "command": "cd next && node --test tests/workflows/*.test.mjs",
+    "result": "139 passed, 0 failed"
+   },
+   {
+    "command": "cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider <plan line>",
+    "result": "first full line completed with exit code 0; a belt-and-braces rerun was stopped by PID at 21% all-green under extreme machine load"
+   },
+   {
+    "command": "cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider <focused line incl. tests/lint, hooks, cross",
+    "result": "225 passed, 3 skipped in 213.43s"
+   },
+   {
+    "command": "cd . && python3 -B rewrite/tools/spec_lint.py",
+    "result": "0 problem(s)"
+   },
+   {
+    "command": "cd . && python3 -B -c 'assert all(isinstance(json.load(open(p)), list) ...)'",
+    "result": "both findings files parse; referenced paths exist"
+   },
+   {
+    "command": "sh rewrite/tools/unit.sh mark wf-spec built",
+    "result": "1204a75494a4b1c77037e3260c44403b418e0cca"
+   }
+  ],
+  "cross_tests": [
+   "next/tests/cross/test_survey_build__wf_spec.py"
+  ],
+  "deferred": [
+   "Flag proposal and its check (D31) to flags-plan/flags-duties",
+   "the spec claim (D33) and shipped_script (D36) to team-claims/origin-refusals",
+   "review-and-checks judged by the tool, the scenario loop's earlier passes and the product UI (N2-N4) to survey-build (RW S1c/S1d)",
+   "a hub repo to hub-state and a product-owner spike to spike-walled — each met meanwhile by the loud paths R2/R7/M3/M4 built in spec.js"
+  ],
+  "files_changed": [
+   "next/plugins/vsdd-factory/workflows/spec.js",
+   "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+   "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml",
+   "next/tests/hooks/cases/ordinary-commands.toml",
+   "next/tests/lint/test_spec_workflow.py",
+   "next/tests/lint/test_origin_manifest_build.py",
+   "next/tests/workflows/spec.test.mjs",
+   "next/tests/workflows/spec_scenario.mjs",
+   "next/tests/cross/test_survey_build__wf_spec.py",
+   "rewrite/spec/workflows/spec.md",
+   "rewrite/findings/outcomes/widen-wf-spec.json",
+   "rewrite/findings/sources/extra-widen-wf-spec.json"
+  ],
+  "findings_fixed": 4,
+  "findings_left": [
+   "WS-1 narrowed (script head is still a per-script copy; one prelude helper each for the survey and the close remains open; prelude is at its 400-line cap)"
+  ],
+  "foreign_defects": [
+   {
+    "blocking": true,
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "id": "WB-wf-spec-1",
+    "package": "verdicts-rest"
+   },
+   {
+    "blocking": false,
+    "file": "next/tests/conformance/cases/ (h*/l* case opts)",
+    "id": "WB-wf-spec-4",
+    "package": "prelude"
+   }
+  ],
+  "mark": "1204a75494a4b1c77037e3260c44403b418e0cca",
+  "needs": [
+   {
+    "blocking": true,
+    "from_unit": "survey-build",
+    "what": "RW S1c/S1d: checks done by the spec gate without a step record, review done by the two verdicts, config.frame.ui boolean, config.frame.scenario_rounds_used, worktrees.unit_tree(root,'spec','') = project root; until then the cross test skips naming the unit and promise"
+   },
+   {
+    "blocking": true,
+    "from_unit": "verdicts-rest",
+    "what": "WB-wf-spec-1: rebuild must key spec review records by part and union coverage rows; until then seam::rebuild holds only single-reviewer-pass scenarios"
+   }
+  ],
+  "new_findings": 4,
+  "spec_files_changed": [
+   "rewrite/spec/workflows/spec.md"
+  ],
+  "spec_readback": "rewrite/spec/workflows/spec.md gained, under their headings: the intake step names (intake / intake-retry1, both reading as the stage) and the covers grammar (product-owner: domain/contracts/scenarios; architect: architecture incl. verification-properties and assessments; anything else logged and ignored); the feasibility step names (feasibility, feasibility-retry<k>, feasibility-contracts-r<n>) with D8's in-run settlement rule; the assessments conditions (steps run when data.clones_required resp. data.port_candidates is not an empty array; the last step running is named assessments); the checks stage bound (three clerk runs, at most two fix rounds, each fix closing with vsdd gate spec --only <part>, metrics.items as the review's item list); and the review section rewritten for the two loops (subjects '' and scenarios, never beside each other), per-part adversary steps review-<part>-l<k>-p<n>, the ui-reviewer at lens heuristics, claim routing to the raiser, fixes fix-<method>-l<k>-p<n> closing gate --only <part> then checks-l1-p<n>, a passing check replacing the reviewed set, and the D11/D12 count-only verdicts. AU-S2-01 part 5 applied: 'References between artifacts...' now points to [[command:gate-spec]]. spec_lint: 0 problems.",
+  "summary": "Built workflows/spec.js (survey asked twice, intake covers grammar, domain/contracts, architecture+properties, feasibility rounds, assessments, scenarios, ux, checks with 3-clerk/2-fix bounds, specification and scenario review loops under holder:true with PARTS/FIXES routing, R1-R11 ends) with spec_scenario.mjs and contract() against plan 3.3, spec.test.mjs, test_spec_workflow.py (tie/wall/seam), the cross test, corpus entries wf-spec-1..8, H1 metrics.items in gate_spec.py, the manifest-row hunk, and spec.md sentences. Findings WS-1..WS-5 addressed (WS-1 narrowed). Checks: build --check clean; node suites 139 pass; full pytest line exit 0 (659 pass, only pre-existing L-SIZE failing; plugin 5108KB over cap — user's question); focused re-run 225 pass. Findings for verdicts-rest and prelude recorded. Mark: 1204a7549.",
+  "tests": [
+   {
+    "state": "passed",
+    "test": "node tests/workflows/spec.test.mjs (18 tests: path::fresh, no_ui, contract, args::forms/refused, intake::covers, resume::done/revise, feas::examples, assess::examples, ux::frame, checks::examples, route::owner, wall::prompts, loop::clean/units, end::precondition and friends)"
+   },
+   {
+    "state": "passed",
+    "test": "node tests/workflows/universal.test.mjs (tests 1-14 + prelude amendments over every shipped script incl. spec.js)"
+   },
+   {
+    "state": "passed",
+    "test": "node tests/workflows/prelude.test.mjs (p1-p14)"
+   },
+   {
+    "state": "passed",
+    "test": "pytest tests/lint/test_spec_workflow.py (test_spec_scenarios_pass_in_node, test_tie_tables, test_wall_differential, test_seam_stages, test_seam_commands, test_seam_rebuild[x])"
+   },
+   {
+    "state": "passed",
+    "test": "pytest tests/lint/test_origin_manifest_build.py (33, incl. the manifest-row hunk test_pipeline_in_copy)"
+   },
+   {
+    "state": "passed",
+    "test": "pytest tests/hooks/test_ordinary_commands.py (4, incl. wf-spec-1..8)"
+   },
+   {
+    "state": "skipped",
+    "test": "pytest tests/cross/test_survey_build__wf_spec.py (2, skipping naming survey-build per the skip rule)"
+   }
+  ],
+  "tests_failed": 0,
+  "tests_passed": 18,
+  "unit": "widen-wf-spec"
+ }
+}

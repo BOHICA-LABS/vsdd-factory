@@ -3920,3 +3920,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   lines of `rules/read_walls.py` (the trunk's `import unicodedata`, the unit's `import re`).
   **`widen-agents-reviewers-r4` launched at 20:39** (`w6ljyxz3a`; `stopped_sync`; `STACK-agents-reviewers-1`): the
   region, the merged file read whole, and a device target in a variant spelling measured.
+- **The build step of `wf-spec` ended at 17:22 the same way as `wf-ingest`'s** (the retry cap passed: the property
+  `departures_from_plan` missing in eight returns). Work done and marked (`1204a754`); the attempted result saved;
+  the bytecode folders the builder left under `next/plugins` removed; **taken up again at the review at 20:51**
+  (`wqdcqndh9`). `U/.orch/recover_build.py` now does the recovery. `rewrite/workflows/widen-build-unit.js` no longer
+  requires that one field of a builder (a missing list reads as no departure).

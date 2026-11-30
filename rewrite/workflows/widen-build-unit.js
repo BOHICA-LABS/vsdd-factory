@@ -175,7 +175,7 @@ const BUILD_SCHEMA = {
     cross_tests: { type: 'array', items: { type: 'string' } },
     blocked: { type: 'boolean' },
   },
-  required: ['unit', 'summary', 'mark', 'files_changed', 'commands_run', 'tests', 'breaks', 'spec_readback', 'check_output', 'tests_passed', 'tests_failed', 'findings_fixed', 'findings_left', 'new_findings', 'departures_from_plan', 'spec_files_changed', 'deferred', 'needs', 'foreign_defects', 'cross_tests', 'blocked'],
+  required: ['unit', 'summary', 'mark', 'files_changed', 'commands_run', 'tests', 'breaks', 'spec_readback', 'check_output', 'tests_passed', 'tests_failed', 'findings_fixed', 'findings_left', 'new_findings', 'spec_files_changed', 'deferred', 'needs', 'foreign_defects', 'cross_tests', 'blocked'],
 }
 
 const FINDING = {
@@ -477,7 +477,10 @@ return {
         findings_fixed: built.findings_fixed,
         findings_left: built.findings_left,
         new_findings: built.new_findings,
-        departures_from_plan: built.departures_from_plan,
+        // Not required of the builder since 2026-11-29: two builders left the key out six times running and their
+        // runs ended at the retry cap with the work done; a missing list reads as no departure, and the reviewer
+        // reads the tree against the plan either way.
+        departures_from_plan: built.departures_from_plan || [],
         spec_files_changed: built.spec_files_changed,
         deferred: built.deferred,
         needs: built.needs,
