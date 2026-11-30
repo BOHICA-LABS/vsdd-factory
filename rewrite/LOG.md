@@ -4361,3 +4361,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   turn. `ORCH-49` written (minor: that refusal's remedy says to type again). **`setup` was not typed, on
   purpose**: at the user's real home a headless session could install the shim or write the user's settings
   file; a note for `e2e-smoke` is in `wave-4/LAUNCH-NOTES.md`. Nine workflows in flight.
+
+- **The fifth round of `skills-authoring` reported at 10:26 and the unit is closed in its worktree** (two passes): the
+  check l7 reads no prose (typed rows, one renderer, equality), the twenty sentences are rendered again, and the
+  security lens's story path is none again. The orchestrating session read all twenty before and after: the
+  meaning holds. Ruled at 10:28: the changed sources of architecture and of security's scanner outputs are
+  accepted as built (they are the methods' own conditions). Left, off the path: two majors of the lint's rules
+  and one open list, to the close-out; one item of the list is the orchestrating session's own (a Glob clause's
+  ', else none' on a required input). Sealed and folded (`0d06fa07` on the old top). The owner record is
+  written (8 outcomes, 5 triage). Item 32 added to 'Waiting on the user' (the unit's question Q2, not blocking).
+  A typed run of `author architecture` started at 10:27. Eight workflows in flight.
