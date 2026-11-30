@@ -17,8 +17,10 @@ the order of the codes below.
 
 from __future__ import annotations
 
+import fcntl
 import fnmatch
 import os
+import unicodedata
 from pathlib import Path
 
 from ..hooks import paths, policy, reads
@@ -192,13 +194,7 @@ def _class_block(row, cls: str, shown) -> Block:
 def _under_state(path, root) -> bool:
     if root is None:
         return False
-    try:
-        Path(os.path.realpath(str(path))).relative_to(
-            Path(os.path.realpath(str(root / ".factory")))
-        )
-    except ValueError:
-        return False
-    return True
+    return _same_or_below(Path(str(path)), root / ".factory")
 
 
 # --- Read ----------------------------------------------------------------------
@@ -528,19 +524,51 @@ def _components_kept(text: str) -> tuple[str, ...]:
     return tuple(part for part in text.split("/") if part)
 
 
+def _f_getpath_spelling(real: str) -> str | None:
+    """The on-disk spelling the platform answers for an open of ``real``:
+    ``F_GETPATH``'s answer, cut at its first NUL byte and decoded with
+    :func:`os.fsdecode` — one call, the spelling ``getcwd`` returns where
+    the resolved text keeps the payload's case, Unicode form or Data-volume
+    prefix (finding fix-walls-anchor-r2-C2-3). ``None`` where the platform
+    has no ``F_GETPATH``, or the open or the call raises."""
+    command = getattr(fcntl, "F_GETPATH", None)
+    if command is None:
+        return None
+    fd = None
+    try:
+        fd = os.open(real, os.O_RDONLY)
+        raw = fcntl.fcntl(fd, command, bytes(1024))
+    except (OSError, ValueError):
+        return None
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    cut = raw.split(b"\0", 1)[0]
+    return os.fsdecode(cut) if cut else None
+
+
 def _on_disk_spelling(real: str) -> str | None:
-    """The on-disk spelling of a resolved path — each component replaced by
-    the parent directory's entry that names it, the exact name when one
-    matches, else the entry :func:`os.path.samefile` identifies (finding
-    fix-walls-anchor-r2-C1-2). rg strips with ``getcwd``, which returns the
-    names on disk; on a case-insensitive file system the payload's cwd text
-    can hold a case the disk does not, and the real path read from the
-    payload keeps it, where the on-disk spelling is what rg's working
-    directory spells. ``None`` when a parent directory cannot be read or a
-    component is found in none of its entries: the walked path is kept
-    whole, fail closed."""
+    """The on-disk spelling of a resolved path, asked of the system: the
+    platform's ``F_GETPATH`` answer where it has one
+    (:func:`_f_getpath_spelling`), else the walk that replaces each
+    component with the parent directory's entry that names it, the exact
+    name when one matches, else the entry :func:`os.path.samefile`
+    identifies (finding fix-walls-anchor-r2-C1-2). rg strips with
+    ``getcwd``, which returns the names on disk; on a case-insensitive file
+    system the payload's cwd text can hold a case the disk does not, and
+    the real path read from the payload keeps it, where the on-disk
+    spelling is what rg's working directory spells. ``None`` when neither
+    can be read — a parent directory cannot be read, or a component is
+    found in none of its entries: the walked path is kept whole, fail
+    closed."""
     if real == "/":
         return real
+    asked = _f_getpath_spelling(real)
+    if asked is not None:
+        return asked
     parts = real.split("/")
     if not parts or parts[0] != "":
         return None
@@ -649,10 +677,12 @@ def _state_readings(
     the walked text, one leading ``/`` removed, split at ``/``; the walked
     path's parts kept whole wherever a strip base does not strip it
     (:func:`_byname_readings`). The state directory's parts below the
-    search root are read resolved, and, where a case-insensitive file
-    system makes the spellings differ, read again without case, in the
-    on-disk spelling the walker displays (finding
-    fix-walls-anchor-r2-C1-2). A canonical E at or below the working
+    search root are read by :func:`_resolved_parts` — on the resolved
+    text, and by file identity where the text says outside, so a search
+    root spelled in a case, Data-volume or Unicode-variant spelling the
+    resolver does not unify is contained all the same (finding ORCH-28,
+    which takes the folded reading of fix-walls-anchor-r2-C1-2 over). A
+    canonical E at or below the working
     directory is therefore read stripped to the state directory's path
     relative to the working directory (its own name when E is the working
     directory), so a ``**``-glob naming an ancestor of the project there,
@@ -697,15 +727,6 @@ def _state_readings(
         if physical
         else None
     )
-    if below is None and physical:
-        # on a case-insensitive file system the payload's spelling of the
-        # working directory can differ in case from the state directory's
-        # on-disk ancestors, and the case-sensitive comparison above reads
-        # the state directory as outside the search root while rg, walking
-        # the target as the payload spells it, displays it below: the
-        # folded comparison keeps the readings, fail closed (finding
-        # fix-walls-anchor-r2-C1-2)
-        below = _folded_parts_below(root / ".factory", Path(physical))
     if below:
         readings.append(below)
     if below is not None:
@@ -748,19 +769,16 @@ def _state_readings(
 def _state_relative(root: Path, cwd: str) -> tuple[str, ...] | None:
     """The state directory's path relative to the working directory the
     Grep tool runs in, kept as a stated over-approximation beside the
-    strip rule of :func:`_state_readings` (finding fix-walls-read-r2-C1-2).
-    ``None`` when no working directory is given or the state directory is
-    not below it; the other readings then carry the spellings the walked
-    paths can hold (finding fix-walls-glob-C1-1, and fix-walls-glob-r2-C2-1
-    for the one rule that reads them)."""
+    strip rule of :func:`_state_readings` (finding fix-walls-read-r2-C1-2),
+    contained by :func:`_resolved_parts` — text, and identity where the
+    text says outside (finding ORCH-28). ``None`` when no working directory
+    is given or the state directory is not below it; the other readings
+    then carry the spellings the walked paths can hold (finding
+    fix-walls-glob-C1-1, and fix-walls-glob-r2-C2-1 for the one rule that
+    reads them)."""
     if not cwd:
         return None
-    try:
-        return Path(os.path.realpath(str(root / ".factory"))).relative_to(
-            os.path.realpath(cwd)
-        ).parts
-    except ValueError:
-        return None
+    return _resolved_parts(root / ".factory", Path(cwd))
 
 
 def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
@@ -794,28 +812,37 @@ def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
 def _gitignore_match(pattern: str, parts: tuple[str, ...]) -> bool:
     """Whether one gitignore glob matches the components of the path
     relative to the anchor: a pattern holding ``/`` is matched whole, one
-    without matches the last component at any depth. Read once as written —
-    the case-sensitive reading of the globset grammar, where ``[!A-Z]``
-    keeps its capital letters — and once without case, as the rest's
-    ``.factory`` test is, a state spelling in a variant case judged by the
-    on-disk name (finding WR-walls-read-12); either match refusing, so the
-    folded reading only adds refusals (finding fix-walls-read-r2-C1-2:
-    folded alone read ``[!A-Z]`` as ``[!a-z]`` and allowed what ripgrep
-    prints)."""
+    without matches the last component at any depth. Read as written — the
+    case-sensitive reading of the globset grammar, where ``[!A-Z]`` keeps
+    its capital letters — without case, a state spelling in a variant case
+    judged by the on-disk name (finding WR-walls-read-12), and in the NFC
+    form, the other Unicode form matched by the disk's (finding
+    fix-walls-identity-C1-1); any match refusing, so the folded readings
+    only add refusals (finding fix-walls-read-r2-C1-2: folded alone read
+    ``[!A-Z]`` as ``[!a-z]`` and allowed what ripgrep prints)."""
+    forms = (
+        lambda text: text,
+        lambda text: unicodedata.normalize("NFC", text),
+    )
+
     if "/" in pattern:
         typed = [part for part in pattern.split("/") if part]
-        return (
-            _parts_match(typed, [str(part) for part in parts])
-            or _parts_match(
-                [part.lower() for part in typed],
-                [part.lower() for part in parts],
-            )
-        )
+        for fold in forms:
+            left = [fold(part) for part in typed]
+            right = [fold(str(part)) for part in parts]
+            if _parts_match(left, right) or _parts_match(
+                [part.lower() for part in left],
+                [part.lower() for part in right],
+            ):
+                return True
+        return False
     if not parts:
         return False
-    return _wildmatch(pattern, parts[-1]) or _wildmatch(
-        pattern.lower(), parts[-1].lower()
-    )
+    for fold in forms:
+        left, right = fold(pattern), fold(str(parts[-1]))
+        if _wildmatch(left, right) or _wildmatch(left.lower(), right.lower()):
+            return True
+    return False
 
 
 def _parts_match(pattern_parts: list[str], parts: list[str]) -> bool:
@@ -992,31 +1019,29 @@ def _above_any(evaluate: Path, root: Path, names, classes) -> bool:
 def _resolved_parts(inner: Path, outer: Path) -> tuple[str, ...] | None:
     """The parts of ``inner`` resolved, relative to ``outer`` resolved, or
     ``None`` when it lies outside — the one reading for both callers
-    (finding WR-walls-read-C2-2)."""
+    (finding WR-walls-read-C2-2). The text answer stands wherever the text
+    gives it; where the text says outside, containment is read by file
+    identity (findings ORCH-28, fix-walls-anchor-r2-C2-1): the parts of the
+    resolved ``inner`` below its nearest self-or-ancestor that exists and is
+    :func:`os.path.samefile` the resolved ``outer`` — the walk of
+    ``hooks.paths._disk_spelling`` turned round. An ancestor whose stat
+    raises :class:`OSError` is skipped and the walk goes on upward; an
+    ``outer`` that cannot be stat'ed answers ``None`` by identity."""
+    inner_real = Path(os.path.realpath(str(inner)))
+    outer_real = Path(os.path.realpath(str(outer)))
     try:
-        return Path(os.path.realpath(str(inner))).relative_to(
-            Path(os.path.realpath(str(outer)))
-        ).parts
+        return inner_real.relative_to(outer_real).parts
     except ValueError:
-        return None
-
-
-def _folded_parts_below(inner: Path, outer: Path) -> tuple[str, ...] | None:
-    """The parts of ``inner`` below ``outer`` where a case-insensitive file
-    system makes the spellings differ (finding fix-walls-anchor-r2-C1-2):
-    the resolved parts compared without case, the tail given in the on-disk
-    spelling, which is what the walker displays below the target. ``None``
-    when the folded comparison also fails — the state directory is then
-    genuinely outside the search root."""
-    whole = Path(os.path.realpath(str(inner))).parts
-    prefix = Path(os.path.realpath(str(outer))).parts
-    if len(whole) < len(prefix):
-        return None
-    if [part.lower() for part in whole[: len(prefix)]] != [
-        part.lower() for part in prefix
-    ]:
-        return None
-    return whole[len(prefix):]
+        pass
+    parts = inner_real.parts
+    for index in range(len(parts), 0, -1):
+        ancestor = Path(*parts[:index])
+        try:
+            if os.path.exists(ancestor) and os.path.samefile(ancestor, outer_real):
+                return parts[index:]
+        except OSError:
+            continue
+    return None
 
 
 def _same_or_below(inner: Path, outer: Path) -> bool:
@@ -1078,39 +1103,77 @@ def _recursive_root(ctx, row, root_text: str) -> Block | None:
 def _product_ancestry(ctx, row, evaluate: Path, root: Path) -> bool:
     """Whether ``evaluate`` is on one line of ancestry with
     ``<worktree root>/<prefix>`` of a configured glob of a denied product
-    class (D5)."""
+    class (D5): the containing worktree is looked up at the root's own
+    spelling of the search root, read by identity (finding
+    fix-walls-identity-C1-2), and, no worktree containing it, at every
+    worktree root under ``.worktrees`` the search reaches — an unreadable
+    listing refusing (finding fix-walls-identity-C1-3)."""
     classes = tables().classes
     project = ctx.project
     if project is None:
         return False
-    from ..project import containing_worktree
+    from ..project import classify_worktree, containing_worktree
 
-    worktree = containing_worktree(evaluate, root=root)
-    base = Path(os.path.realpath(worktree.path)) if worktree is not None else root
-    config = getattr(project, "config", None)
-    for name in _deny_list(row):
-        if not reads.is_product(name, classes):
-            continue
-        spec = classes.get(name) or {}
-        field = spec.get("from_config")
-        if not isinstance(field, str) or "." not in field:
-            continue
-        section, key = field.split(".", 1)
+    parts = _resolved_parts(evaluate, root)
+    located = root.joinpath(*parts) if parts is not None else evaluate
+    worktree = containing_worktree(located, root=root)
+    if worktree is not None:
+        bases = [Path(os.path.realpath(worktree.path))]
+    else:
+        bases = [root]
+        anchor = root / ".worktrees"
         try:
-            globs = config.get(section, key)
-        except KeyError:
-            # only the absence of the configured globs is the measured miss;
-            # any other fault leaves as rule_error (finding WR-walls-read-11)
-            globs = None
-        if not isinstance(globs, list):
-            continue
-        for glob in globs:
-            stem = reads.glob_stem(str(glob))
-            if not stem:
+            names = sorted(os.listdir(anchor))
+        except FileNotFoundError:
+            names = []
+        except OSError:
+            return True
+        for name in names:
+            kind = classify_worktree(name)
+            if kind is None:
                 continue
-            candidate = base.joinpath(*stem.split("/"))
-            if _same_or_below(candidate, evaluate) or _same_or_below(evaluate, candidate):
+            holder = anchor / name
+            bases.append(holder)
+            if kind.kind != "integration":
+                continue
+            try:
+                bases.extend(
+                    holder / repo
+                    for repo in sorted(os.listdir(holder))
+                    if not repo.startswith(".")
+                )
+            except FileNotFoundError:
+                pass
+            except OSError:
                 return True
+    config = getattr(project, "config", None)
+    for base in bases:
+        for name in _deny_list(row):
+            if not reads.is_product(name, classes):
+                continue
+            spec = classes.get(name) or {}
+            field = spec.get("from_config")
+            if not isinstance(field, str) or "." not in field:
+                continue
+            section, key = field.split(".", 1)
+            try:
+                globs = config.get(section, key)
+            except KeyError:
+                # only the absence of the configured globs is the measured
+                # miss; any other fault leaves as rule_error (finding
+                # WR-walls-read-11)
+                globs = None
+            if not isinstance(globs, list):
+                continue
+            for glob in globs:
+                stem = reads.glob_stem(str(glob))
+                if not stem:
+                    continue
+                candidate = base.joinpath(*stem.split("/"))
+                if _same_or_below(candidate, evaluate) or _same_or_below(
+                    evaluate, candidate
+                ):
+                    return True
     return False
 
 

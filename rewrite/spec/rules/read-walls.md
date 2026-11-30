@@ -65,7 +65,13 @@ How "the paths the call would read" is found:
   directory the pattern climbs to) whenever the row denies a class with shipped globs — for a spike
   row they are `spike_walls_unbuilt`, judged before the tmp-and-plugin test. In order:
   check 5; E denied; for a row that denies a product class, E above the project, or on one line of
-  ancestry with a configured glob of such a class, is an `ancestor_search`; for a row that denies
+  ancestry with a configured glob of such a class, is an `ancestor_search` (containment read on
+  the resolved text and, where that says outside, by file identity — the nearest self-or-ancestor
+  that is `os.path.samefile` the resolved other side); the containing worktree is looked up at
+  the root's own spelling of E, read by that same identity, and when no worktree contains E the
+  globs are judged beside the project root at every worktree root under `.worktrees` that E
+  reaches, an unreadable listing refusing (findings fix-walls-identity-C1-2,
+  fix-walls-identity-C1-3, 2026-11-29); for a row that denies
   a class with shipped globs, the climb refusal; then, for E above a denied class with shipped
   globs, the call is an
   `ancestor_search` when E is the state directory or under it, or the rest of the pattern holds

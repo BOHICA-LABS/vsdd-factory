@@ -9,6 +9,7 @@ import json
 import os
 import shlex
 import shutil
+import unicodedata
 
 import pytest
 
@@ -79,8 +80,27 @@ def tool_payload(tool, tool_input, agent=IMPLEMENTER, cwd=None, **fields):
     if agent is None:
         payload.pop("agent_type")
         payload.pop("agent_id")
+    # the working directory named is the payload's: fire() defaults the
+    # payload's cwd to the project, so a row written with cwd= for another
+    # directory runs where it says only when the helper writes it
+    # (finding ORCH-29)
+    if cwd is not None:
+        payload["cwd"] = cwd
     payload.update(fields)
     return payload
+
+
+def test_tool_payload_carries_cwd():
+    """The helper writes the cwd it is given into the payload, and none when
+    none was given (finding ORCH-29): fire() sets the payload's cwd to the
+    project when the payload carries none, so a row that names another
+    working directory without the write runs at the project and measures
+    nothing — the orchestrating session's first measurement of ORCH-28 was
+    wrong for that reason. Break: the write removed, and the first
+    assertion fails."""
+    carried = tool_payload("Grep", {"pattern": "x"}, cwd="/somewhere/else")
+    assert carried["cwd"] == "/somewhere/else"
+    assert "cwd" not in tool_payload("Grep", {"pattern": "x"})
 
 
 def allowed(project, payload, **kw):
@@ -1232,6 +1252,14 @@ ORDINARY_GLOBS = (
     "src/**", "src/**/*.rs", "docs/**/*.md", "**/src/**",
 )
 
+#: The nine globs of the orchestrating session's measurement table
+#: (finding ORCH-28), weighed as hand globs at every variant placement of
+#: test_differential_on_variant_spellings.
+TABLE_GLOBS = (
+    "*", "**/Data/**", "**/app/**", "**/Src/**", "**/SRC/**", "**/café/**",
+    "factory-project/**", "**/factory-project/**", "*.rs",
+)
+
 
 def _swept_spellings(cwd, path_field):
     """The spellings of the search target the cwd-empty sweep walks: the
@@ -1341,7 +1369,15 @@ def _walked_chains(lines, cwd, path_field, extra_cuts=()):
     chains = set()
     for line in lines:
         path_text = line.split(":", 1)[0]
-        parts = tuple(part for part in path_text.split("/") if part and part != ".")
+        # a '.' of the printed path is kept, a leading './' alone dropped:
+        # rg drops only the leading './' of the candidate path, so a '.'
+        # the strip leaves mid-path stays in the walked text the glob is
+        # matched at — the chain names it, and the './'-led globs are
+        # generated at the dot placements (finding
+        # fix-walls-anchor-r2-C2-2)
+        parts = tuple(part for part in path_text.split("/") if part)
+        if parts and parts[0] == ".":
+            parts = parts[1:]
         if ".factory" not in parts:
             continue
         head = parts[:parts.index(".factory")]
@@ -1433,11 +1469,33 @@ def _walked_components_kept(text):
 
 
 def _on_disk_spelling(real):
-    """The pin's statement of the rule's on-disk spelling (finding
-    fix-walls-anchor-r2-C1-2): each component replaced by the parent
-    directory's entry that names it, the exact name when one matches, else
-    the ``os.path.samefile`` match; ``None`` when a parent directory
-    cannot be read or a component is found in none of its entries."""
+    """The pin's statement of the rule's on-disk spelling (findings
+    fix-walls-anchor-r2-C1-2 and fix-walls-anchor-r2-C2-3): the platform's
+    ``F_GETPATH`` answer for an open of the path where it has one, cut at
+    its first NUL byte and decoded, else the walk that replaces each
+    component with the parent directory's entry that names it, the exact
+    name when one matches, else the ``os.path.samefile`` match; ``None``
+    when a parent directory cannot be read or a component is found in none
+    of its entries."""
+    import fcntl
+
+    fd = None
+    try:
+        command = getattr(fcntl, "F_GETPATH", None)
+        if command is not None:
+            fd = os.open(real, os.O_RDONLY)
+            raw = fcntl.fcntl(fd, command, bytes(1024))
+            cut = raw.split(b"\0", 1)[0]
+            if cut:
+                return os.fsdecode(cut)
+    except (OSError, ValueError):
+        pass
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
     if real == "/":
         return real
     parts = real.split("/")
@@ -1472,22 +1530,29 @@ def _on_disk_spelling(real):
     return current
 
 
-def _folded_parts_below(root, physical):
-    """The pin's statement of the rule's folded reading (finding
-    fix-walls-anchor-r2-C1-2): the state directory's resolved parts below
-    the search root where a case-insensitive file system makes the
-    spellings differ, in the on-disk spelling the walker displays."""
+def _resolved_parts(inner, outer):
+    """The pin's statement of the rule's containment (finding ORCH-28): the
+    resolved ``inner`` relative to the resolved ``outer`` where the text
+    gives it, else the parts below the nearest self-or-ancestor of
+    ``inner`` that exists and is ``os.path.samefile`` the resolved
+    ``outer``; ``None`` when no such ancestor exists."""
     from pathlib import Path
 
-    whole = Path(os.path.realpath(str(Path(root) / ".factory"))).parts
-    prefix = Path(os.path.realpath(str(physical))).parts
-    if len(whole) < len(prefix):
-        return None
-    if [part.lower() for part in whole[: len(prefix)]] != [
-        part.lower() for part in prefix
-    ]:
-        return None
-    return whole[len(prefix):]
+    inner_real = Path(os.path.realpath(str(inner)))
+    outer_real = Path(os.path.realpath(str(outer)))
+    try:
+        return inner_real.relative_to(outer_real).parts
+    except ValueError:
+        pass
+    parts = inner_real.parts
+    for index in range(len(parts), 0, -1):
+        ancestor = Path(*parts[:index])
+        try:
+            if os.path.exists(ancestor) and os.path.samefile(ancestor, outer_real):
+                return parts[index:]
+        except OSError:
+            continue
+    return None
 
 
 def _pinned_state_readings(root, cwd, tool_input, lexical, physical):
@@ -1506,22 +1571,17 @@ def _pinned_state_readings(root, cwd, tool_input, lexical, physical):
     beside the drop (finding fix-walls-anchor-r2-C1-1), or, without a
     working directory, both absolute spellings
     whole and every byte offset of each walked text, the typed spelling
-    among them; the state directory's parts below the search root read
-    resolved, and, where the case-folded comparison reads them below what
-    the resolved one reads outside, folded (finding
-    fix-walls-anchor-r2-C1-2). The drop, the change or the addition of any
+    among them; the state directory's parts below the search root read by
+    file identity where the resolved text says outside (finding ORCH-28,
+    which takes the folded reading of fix-walls-anchor-r2-C1-2 over). The
+    drop, the change or the addition of any
     reading on any branch fails the pin."""
     from pathlib import Path
 
     readings = [(".factory",)]
 
     def parts_below(outer):
-        try:
-            return Path(os.path.realpath(str(Path(root) / ".factory"))).relative_to(
-                Path(os.path.realpath(str(outer)))
-            ).parts
-        except ValueError:
-            return None
+        return _resolved_parts(Path(root) / ".factory", outer)
 
     relative = parts_below(cwd) if cwd else None
     if relative is not None:
@@ -1532,11 +1592,6 @@ def _pinned_state_readings(root, cwd, tool_input, lexical, physical):
         if below_typed:
             readings.append(_walked_components(typed) + below_typed)
     below = parts_below(physical) if physical else None
-    if below is None and physical:
-        # a case-insensitive file system: the spellings differ in case, so
-        # the folded comparison keeps the readings, fail closed (finding
-        # fix-walls-anchor-r2-C1-2)
-        below = _folded_parts_below(root, physical)
     if below:
         readings.append(below)
     if below is not None:
@@ -1627,14 +1682,16 @@ CLOSED_AT_EVERY_PLACEMENT = (
 #: ``cwd-link`` for the same real-path reading. Measured with ripgrep
 #: 15.2.0; each entry names its placements.
 CLOSED_AT_PLACEMENTS = (
-    # at the dot placements the kept readings carry the '.' the strip
-    # leaves in the walked remainder, and the name-led globs match them
-    # where rg, printing no file under the state directory, prints nothing
-    # (finding fix-walls-anchor-r2-C1-1)
+    # '*/*' and the name-led globs are refused at the dot placements by the
+    # dropped reading — the components with the '.' dropped, ('factory-
+    # project', '.factory') — while rg, printing no file under the state
+    # directory, prints nothing; at 'root-dot' and for the './'-led and
+    # '.'-bearing globs at 'dot-mid' the over-refusal is the kept reading's,
+    # whose '.' the dropped reading loses (finding fix-walls-anchor-r2-C2-2)
     ("*/*", ("beside", "cwd-empty-climb", "cwd-empty-link", "cwd-empty-root",
              "dot-mid", "dot-slash", "link-beside-abs", "link-beside-rel",
-             "parent-abs", "parent-by-..", "self-abs", "src-by-..",
-             "sub-climb", "trailing-slashes")),
+             "parent-abs", "parent-by-..", "root-dot", "self-abs",
+             "src-by-..", "sub-climb", "trailing-slashes")),
     ("factory-project/*", ("beside", "parent-abs", "parent-by-..",
                            "link-beside-abs", "link-beside-rel", "sub-climb",
                            "dot-slash", "trailing-slashes", "dot-mid",
@@ -1653,8 +1710,8 @@ CLOSED_AT_PLACEMENTS = (
                   "worktree-root", "worktree-parent", "beside", "link-abs",
                   "link-beside-abs", "link-beside-rel", "self-abs",
                   "prefix-sibling", "sub-climb", "dot-slash", "dot-mid",
-                  "trailing-slashes", "cwd-link", "cwd-empty-root",
-                  "cwd-empty-link")),
+                  "trailing-slashes", "cwd-link", "root-dot",
+                  "cwd-empty-root", "cwd-empty-link")),
     ("**/factory-project/**", ("link-beside-abs", "link-beside-rel", "sub-climb", "cwd-link")),
     # at the placements without a working directory, the walked text is
     # read at every byte offset, so the project's own name may stand as the
@@ -1707,6 +1764,17 @@ CLOSED_AT_PLACEMENTS = (
     ("../**", ("parent-by-..", "src-by-..", "worktree-parent")),
     ("../*", ("src-by-..",)),
     ("../.[f]actory", ("src-by-..",)),
+    # the kept reading at the dot placements, '.' carried: rg, given the
+    # typed spelling with its '.' mid-path, drops a leading './' of the
+    # candidate and so matches none of these globs at the walked path
+    # (finding fix-walls-anchor-r2-C2-2)
+    ("**/./factory-project/.factory", ("dot-mid",)),
+    ("*/factory-project/.factory", ("dot-mid",)),
+    ("./*/.factory", ("dot-mid",)),
+    ("./factory-project/*", ("dot-mid",)),
+    ("./factory-project/.[f]actory", ("dot-mid",)),
+    ("./factory-project/.factory/**", ("dot-mid",)),
+    ("./factory-project/{.factory,.specs}", ("dot-mid",)),
 )
 
 
@@ -1766,6 +1834,11 @@ def test_grep_glob_differential_against_rg(tmp_path):
         # matched at (finding fix-walls-anchor-r2-C1-1)
         ("dot-mid", str(tmp_path), str(tmp_path) + "/./" + name),
         ("trailing-slashes", str(tmp_path), name + "//"),
+        # the project root named by the path: the walked paths carry the
+        # '.' the typed target spells, and the './'-led globs generated
+        # from them weigh the kept readings (finding
+        # fix-walls-anchor-r2-C2-2)
+        ("root-dot", str(project), "."),
         # the payload's cwd text spelled through a link to the project,
         # itself: the walked paths begin with the text, and rg's override
         # root — its working directory read by getcwd — does not strip
@@ -1929,39 +2002,554 @@ def test_grep_glob_differential_against_rg(tmp_path):
     # and prints the holdout line
     assert code_ == 10, err
     assert printed, (climb, err)
+    # the case-variant working directory is weighed by the variant
+    # differential's 'cwd-case' placement (finding fix-walls-anchor-r2-C1-2
+    # part c): the block that weighed '**/src/**' at it here stood under a
+    # pytest.skip that reported this whole differential skipped on a
+    # case-sensitive file system after every placement had been weighed
 
-    # the on-disk spelling of the working directory as a strip base — the
-    # 'cwd-case' placement: rg strips with getcwd, which answers the names
-    # on disk, so a payload cwd spelled in a case the disk does not carry
-    # is no strip for rg and the walked path is matched whole (finding
-    # fix-walls-anchor-r2-C1-2; measured, where os.getcwd() in the variant
-    # cwd answers the on-disk case and rg, spawned by name with the
-    # absolute target, prints the holdout line; skipped on a case-sensitive
-    # file system, where the variant spelling names nothing; break: the
-    # on-disk base removed)
-    caps = make(tmp_path / "caps" / "Src" / "app", story="S-9.01")
+
+#: Over-refusals of the variant placements, read like
+#: CLOSED_AT_PLACEMENTS: the rule refuses while rg 15.2.0, spawned both
+#: ways, prints nothing under ``.factory/``. The walked paths of a
+#: variant spelling carry the components the glob names and the readings
+#: of the spelling's own walk do not (findings ORCH-28,
+#: fix-walls-anchor-r2-C2-1 and fix-walls-anchor-r2-C1-2); the case fold
+#: of finding WR-walls-read-12 matches the walked spelling whole where
+#: rg's globset reads the case as written (**/SRC/**, **/Src/**); the
+#: form fold of finding fix-walls-identity-C1-1 matches the NFC glob at
+#: the café the typed spelling carries in the other Unicode form
+#: (**/café/** at the NFD placements, and the café families of
+#: cwd-nfd-above). Fail closed, measured.
+VARIANT_CLOSED_AT_PLACEMENTS = (
+    ("**/../**", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("**/../.factory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("**/.factory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("**/SRC/**", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-data", "parent-nfd",)),
+    ("**/SRC/café/app/factory-project/.factory", ("parent-case",)),
+    ("**/Src/**", ("cwd-case", "cwd-nfd-above", "parent-case",)),
+    ("**/app/**", ("cwd-nfd-above",)),
+    ("**/app/factory-project/.factory", ("cwd-nfd-above", "parent-case", "parent-nfd",)),
+    ("**/café/app/factory-project/.factory", ("parent-nfd",)),
+    ("**/café/**", ("cwd-nfd", "cwd-nfd-above", "parent-nfd",)),
+    ("**/café/app/**", ("cwd-nfd-above",)),
+    ("**/café/app/factory-project/**", ("cwd-nfd-above",)),
+    ("**/café/app/factory-project/.factory", ("cwd-nfd-above", "parent-case",)),
+    ("**/factory-project/**", ("cwd-own-case",)),
+    ("**/factory-project/.factory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("**/src/**", ("cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("*/*", ("cwd-nfd-above", "parent-case", "parent-data", "parent-nfd",)),
+    ("*/.factory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("*/app/factory-project/.factory", ("cwd-nfd-above", "parent-nfd",)),
+    ("*/café/app/factory-project/.factory", ("parent-case",)),
+    ("../.factory/**", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("../{.factory,.specs}", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    (".[f]actory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    (".factory/**", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("?factory", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("SRC/*/app/factory-project/.factory", ("parent-case",)),
+    ("SRC/café/*/factory-project/.factory", ("parent-case",)),
+    ("SRC/café/app/*/.factory", ("parent-case",)),
+    ("SRC/café/app/factory-project/.factory/**", ("parent-case",)),
+    ("SRC/café/app/factory-project/{.factory,.specs}", ("parent-case",)),
+    ("[.]*", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("café/*/factory-project/.factory", ("parent-nfd",)),
+    ("café/app/*/.factory", ("parent-nfd",)),
+    ("café/app/factory-project/.factory/**", ("parent-nfd",)),
+    ("café/app/factory-project/{.factory,.specs}", ("parent-nfd",)),
+    ("café/*/factory-project/.factory", ("cwd-nfd-above",)),
+    ("café/app/*/.factory", ("cwd-nfd-above",)),
+    ("café/app/factory-project/.factory/**", ("cwd-nfd-above",)),
+    ("café/app/factory-project/{.factory,.specs}", ("cwd-nfd-above",)),
+    ("factory-project/*", ("cwd-nfd-above", "parent-case", "parent-data", "parent-nfd",)),
+    ("factory-project/.[f]actory", ("cwd-nfd-above", "parent-case", "parent-data", "parent-nfd",)),
+    ("factory-project/.factory/**", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("factory-project/{.factory,.specs}", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+    ("{.factory,.specs}", ("cwd-case", "cwd-data", "cwd-nfd", "cwd-nfd-above", "cwd-own-case", "parent-case", "parent-data", "parent-nfd",)),
+)
+
+
+@pytest.mark.skipif(
+    shutil.which("rg") is None or shutil.which("node") is None,
+    reason="rg (ripgrep) or node is not on PATH: the differential needs "
+    "both, the hand-picked rows of test_search_verdicts hold the rule "
+    "without them",
+)
+def test_differential_on_variant_spellings(tmp_path):
+    """The differential over the variant spellings (findings ORCH-28,
+    fix-walls-anchor-r2-C2-1 and fix-walls-anchor-r2-C1-2): a search root
+    above the project in the other case, through the Data volume, typed in
+    the other Unicode form, and the working directory through the Data
+    volume, in the other case, typed NFD, and the project's own name in the
+    other case, with the NFD working directory also given a path above the
+    project (finding fix-walls-identity-C1-1), each a placement generated
+    and weighed both ways like the placements of
+    test_grep_glob_differential_against_rg, with its pin. A placement the
+    machine's conditions do not meet is named in the skip, and the skip
+    names only what this test did not weigh."""
+    project = make(tmp_path / "caps" / "Src" / "café" / "app", story="S-9.01")
+    above = project.parent
     from vsdd.hooks import paths as hook_paths
 
-    if not hook_paths._folds(caps):
-        pytest.skip(
-            "the file system folds no case: the on-disk spelling of the "
-            "working directory is the payload's own"
+    case_above = os.path.join(str(above.parent.parent.parent), "SRC", "café", "app")
+    case_cwd = os.path.join(str(above.parent.parent.parent), "src", "café", "app", "factory-project")
+    own_case_cwd = os.path.join(str(project.parent), "Factory-Project")
+    data_above = "/System/Volumes/Data" + str(above)
+    data_root = "/System/Volumes/Data" + str(project)
+    nfd_above = unicodedata.normalize("NFD", str(above))
+    nfd_root = unicodedata.normalize("NFD", str(project))
+    folds = hook_paths._folds(project)
+    placements = []
+    unweighed = []
+    if folds and os.path.isdir(case_above):
+        placements.append(("parent-case", str(project), case_above))
+    else:
+        unweighed.append("parent-case")
+    if os.path.isdir(data_above) and os.path.samefile(data_above, above):
+        placements.append(("parent-data", str(project), data_above))
+    else:
+        unweighed.append("parent-data")
+    if nfd_above != str(above) and os.path.isdir(nfd_above) and os.path.samefile(nfd_above, above):
+        placements.append(("parent-nfd", str(project), nfd_above))
+    else:
+        unweighed.append("parent-nfd")
+    if os.path.isdir(data_root) and os.path.samefile(data_root, project):
+        placements.append(("cwd-data", data_root, None))
+    else:
+        unweighed.append("cwd-data")
+    if folds and os.path.isdir(case_cwd):
+        placements.append(("cwd-case", case_cwd, None))
+    else:
+        unweighed.append("cwd-case")
+    # the working directory typed in the other Unicode form, and the
+    # project's own name in the other case (finding ORCH-28); the latter is
+    # the over-refusal family "**/factory-project/**" sits in
+    if nfd_root != str(project) and os.path.isdir(nfd_root) and os.path.samefile(nfd_root, project):
+        placements.append(("cwd-nfd", nfd_root, None))
+    else:
+        unweighed.append("cwd-nfd")
+    if folds and os.path.isdir(own_case_cwd) and os.path.samefile(own_case_cwd, project):
+        placements.append(("cwd-own-case", own_case_cwd, None))
+    else:
+        unweighed.append("cwd-own-case")
+    # the working directory typed NFD with the path a directory above the
+    # project: the tail's NFD café read against the NFC glob (finding
+    # fix-walls-identity-C1-1)
+    if nfd_root != str(project) and os.path.isdir(nfd_root) and os.path.samefile(nfd_root, project):
+        placements.append(("cwd-nfd-above", nfd_root, str(above)))
+    else:
+        unweighed.append("cwd-nfd-above")
+    closed_somewhere = {
+        (label, glob_field.replace("factory-project", project.name))
+        for glob_field, labels in VARIANT_CLOSED_AT_PLACEMENTS
+        for label in labels
+    }
+    splits = dict(zip(["*"], node_glob_field_splits(["*"])))
+    place_globs = {}
+    fields = {"*"}
+    for label, cwd, path_field in placements:
+        lines = _rg_spawn_lines("*", cwd, path_field, splits["*"])
+        assert lines, (label, cwd, path_field)
+        chains = _walked_chains(lines, cwd, path_field, ())
+        globs_here = _generated_globs(chains, project.name) + list(ORDINARY_GLOBS)
+        # the measurement table's nine globs weighed at every variant
+        # placement (finding ORCH-28)
+        globs_here += list(TABLE_GLOBS)
+        place_globs[label] = list(dict.fromkeys(globs_here))
+        fields.update(globs_here)
+    unique_fields = sorted(fields)
+    splits.update(zip(unique_fields, node_glob_field_splits(unique_fields)))
+    # one pin per placement, as in the main differential
+    from pathlib import Path
+
+    from vsdd.hooks import reads as hook_reads
+    from vsdd.rules import read_walls as read_walls_rule
+
+    pin_root = Path(os.path.realpath(str(project)))
+    for label, cwd, path_field in placements:
+        pin_input = {"path": path_field} if path_field else {}
+        pin_lexical, pin_physical, _pin_rest = hook_reads.search_root(
+            "Grep", dict(pin_input), cwd
         )
-    variant = os.path.join(
-        str(caps.parents[2]), "src", "app", "factory-project"
+        pin_args = (pin_root, cwd, pin_input, str(pin_lexical), str(pin_physical))
+        assert read_walls_rule._state_readings(
+            *pin_args
+        ) == _pinned_state_readings(*pin_args), label
+    weighed = {}
+    for label, cwd, path_field in placements:
+        for glob_field in place_globs[label]:
+            printed = _rg_spawn_prints(glob_field, cwd, path_field, splits[glob_field])
+            payload = {"pattern": "attacker", "glob": glob_field}
+            if path_field is not None:
+                payload["path"] = path_field
+            code_, _out, err = fire(
+                project,
+                {**tool_payload("Grep", payload, agent=None), "cwd": cwd},
+            )
+            refused = code_ == 10
+            weighed[(label, glob_field)] = (refused, printed)
+            if refused and not printed:
+                assert (label, glob_field) in closed_somewhere, (label, glob_field, err)
+            else:
+                assert refused == bool(printed), (label, glob_field, printed, err)
+    # the closed list is checked both ways, as in the main differential
+    for glob_field, labels in VARIANT_CLOSED_AT_PLACEMENTS:
+        for label in labels:
+            glob_field_named = glob_field.replace("factory-project", project.name)
+            assert glob_field_named in place_globs[label], (label, glob_field_named)
+            refused, printed = weighed[(label, glob_field_named)]
+            assert refused and not printed, (label, glob_field_named, printed)
+    if unweighed:
+        pytest.skip(
+            "this machine does not meet the conditions of, so not weighed: "
+            + ", ".join(unweighed)
+        )
+
+
+def test_search_roots_in_variant_spellings(tmp_path):
+    """Family A of ORCH-28, with fix-walls-anchor-r2-C2-1: a search root
+    above the project spelled the way the resolver does not spell it — the
+    other case, through the Data volume, the other Unicode form, the
+    ``/.vol`` spelling — is above the denied classes by identity, so the
+    Grep glob branch refuses with the exclusion overridden and the Glob
+    branch of item 75 refuses with the listing, where the resolved text
+    read the search root above no denied class. Rows for the main session
+    under the wall switch and for the implementer; each spelling weighed
+    only where it names the directory."""
+    project = make(tmp_path / "caps" / "Src" / "café" / "app", story="S-9.01", wall=True)
+    above = project.parent
+    from vsdd.hooks import paths as hook_paths
+
+    stat = os.stat(above)
+    case = os.path.join(str(above.parent.parent.parent), "SRC", "café", "app")
+    data = "/System/Volumes/Data" + str(above)
+    nfd = unicodedata.normalize("NFD", str(above))
+    vol = f"/.vol/{stat.st_dev}/{stat.st_ino}"
+    spellings = (
+        ("case", case, hook_paths._folds(project) and os.path.isdir(case)),
+        ("data", data, os.path.isdir(data) and os.path.samefile(data, above)),
+        ("nfd", nfd, nfd != str(above) and os.path.isdir(nfd) and os.path.samefile(nfd, above)),
+        ("vol", vol, os.path.exists(vol)),
     )
+    weighed = []
+    for label, spelled, stands in spellings:
+        if not stands:
+            continue
+        weighed.append(label)
+        for agent in (None, IMPLEMENTER):
+            err = blocks(
+                project,
+                tool_payload("Grep", {"pattern": "attacker", "path": spelled, "glob": "*"}, agent=agent),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, (label, err)
+            err = blocks(
+                project,
+                tool_payload(
+                    "Grep", {"pattern": "attacker", "path": spelled, "glob": "**/factory-project/**"}, agent=agent
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, (label, err)
+            err = blocks(
+                project,
+                tool_payload("Glob", {"pattern": "**/*.md", "path": spelled}, agent=agent),
+                "ancestor_search",
+            )
+            assert "a glob from above the state directory lists its files" in err, (label, err)
+            if label == "vol":
+                continue
+            # the working directory is the spelled search root itself
+            # (finding fix-walls-anchor-r2-C2-1 part 3): the state directory
+            # still lies below it by identity, so the same two globs refuse
+            err = blocks(
+                project,
+                tool_payload(
+                    "Grep", {"pattern": "attacker", "path": spelled, "glob": "*"},
+                    agent=agent, cwd=spelled,
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, (label, err)
+            err = blocks(
+                project,
+                tool_payload(
+                    "Grep",
+                    {"pattern": "attacker", "path": spelled, "glob": "**/factory-project/**"},
+                    agent=agent, cwd=spelled,
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, (label, err)
+    if not weighed:
+        pytest.skip(
+            "no variant spelling of the search root names the directory on "
+            "this machine"
+        )
+
+
+def test_working_directory_through_data_volume(tmp_path):
+    """Family B of ORCH-28: the working directory spelled through the macOS
+    Data volume, no path — rg's ``getcwd`` answers the on-disk path, so the
+    walked path of the by-name spawn is matched whole and a glob naming a
+    component of the working directory's path reaches the state directory
+    (rg, spawned by name with the absolute target, prints the holdout
+    line). Weighed for the implementer, with the hook's project root
+    spelled on disk and spelled through the Data volume, where the Data
+    spelling of the project exists and names the same file."""
+    project = make(tmp_path / "caps" / "Src" / "café" / "app", story="S-9.01", wall=True)
+    data_root = "/System/Volumes/Data" + str(project)
+    if not (os.path.isdir(data_root) and os.path.samefile(data_root, project)):
+        pytest.skip("no Data-volume spelling of the project on this machine")
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "attacker", "glob": "**/app/**"}, cwd=data_root),
+        "ancestor_search",
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "attacker", "glob": "**/app/**"}, cwd=data_root),
+        "ancestor_search",
+        env_extra={"VSDD_FACTORY_ROOT": data_root},
+    )
+    assert "a Grep glob overrides the exclusion" in err, err
+
+
+def test_unicode_form_hand_rows(tmp_path):
+    """The working directory typed in the other Unicode form (finding
+    fix-walls-identity-C1-1): the tail below a search root above the project
+    spells the café as the typed root carries it, rg walks and displays the
+    form the disk carries, and the NFC glob is refused for the main session
+    and the implementer through the form fold. Skipped where the NFD
+    spelling names nothing. Break: the form fold out of
+    ``_gitignore_match``, and the rows exit 0."""
+    project = make(tmp_path / "caps" / "Src" / "café" / "app")
+    nfd_root = unicodedata.normalize("NFD", str(project))
+    if nfd_root == str(project) or not (
+        os.path.isdir(nfd_root) and os.path.samefile(nfd_root, project)
+    ):
+        pytest.skip("the NFD spelling of the project names nothing on this machine")
+    target = str(project.parents[2])
+    for agent in (None, IMPLEMENTER):
+        for glob_field in ("café/**", "**/café/**"):
+            err = blocks(
+                project,
+                dict(
+                    tool_payload("Grep", {"pattern": "attacker", "path": target, "glob": glob_field}, agent=agent),
+                    cwd=nfd_root,
+                ),
+                "ancestor_search",
+            )
+            assert "a Grep glob overrides the exclusion" in err, (glob_field, err)
+
+
+def test_product_ancestry_reads_spelled_worktrees(tmp_path):
+    """D5's worktree measure (findings fix-walls-identity-C1-2 and
+    fix-walls-identity-C1-3): the containing-worktree lookup is given the
+    search root at the project root's own spelling first — the lookup reads
+    by text, so a worktree root spelled in a variant of the root's spelling
+    was read as no worktree and the call was allowed where the resolved
+    text refuses — and a search of ``.worktrees`` itself, contained by no
+    worktree, judges the worktree roots it spans beside the project root,
+    while the implementer, who denies no product class, stays allowed. Each
+    row skipped by its own measured condition. Break: the identity step, or
+    the listing, out of ``_product_ancestry``, and the rows exit 0."""
+    project = make(tmp_path / "caps" / "Src" / "café" / "app", story="S-9.01")
+    worktree = project / ".worktrees" / "S-9.01"
+    (worktree / "src").mkdir(parents=True, exist_ok=True)
+    (worktree / "src" / "lib.rs").write_text("x\n", encoding="utf-8")
+    case = os.path.join(str(project.parent), "Factory-Project", ".worktrees", "S-9.01")
+    data = "/System/Volumes/Data" + str(worktree)
+    nfd = unicodedata.normalize("NFD", str(worktree))
+    from vsdd.hooks import paths as hook_paths
+
+    spellings = (
+        ("case", case, hook_paths._folds(project) and os.path.isdir(case)
+         and os.path.samefile(case, worktree)),
+        ("data", data, os.path.isdir(data) and os.path.samefile(data, worktree)),
+        ("nfd", nfd, nfd != str(worktree) and os.path.isdir(nfd)
+         and os.path.samefile(nfd, worktree)),
+    )
+    weighed = []
+    for label, spelled, stands in spellings:
+        if not stands:
+            continue
+        weighed.append(label)
+        code_, _out, err = fire(
+            project,
+            tool_payload("Grep", {"pattern": "attacker", "path": spelled}, agent=HOLDOUT_EVALUATOR),
+        )
+        assert code_ == 10, (label, err)
+        # the case and NFD spellings refuse in the product branch; the Data
+        # spelling is refused before it, at the class judgment of the raw
+        # spelling (the runner re-roots a spelling whose ancestor is the
+        # root only where its text reads below the root)
+        if not spelled.startswith("/System/Volumes/Data"):
+            assert "ancestor_search" in err, (label, err)
+            assert "the search reaches a product class the row denies" in err, (label, err)
+    if not weighed:
+        pytest.skip("no variant spelling of the worktree root names it on this machine")
+    # .worktrees itself: in no worktree, and above every worktree's product
+    # classes (finding fix-walls-identity-C1-3)
+    holder = str(project / ".worktrees")
+    err = blocks(
+        project,
+        tool_payload("Grep", {"pattern": "attacker", "path": holder}, agent=HOLDOUT_EVALUATOR),
+        "ancestor_search",
+    )
+    assert "the search reaches a product class the row denies" in err, err
+    data_holder = "/System/Volumes/Data" + holder
+    if os.path.isdir(data_holder) and os.path.samefile(data_holder, project / ".worktrees"):
+        code_, _out, err = fire(
+            project,
+            tool_payload("Grep", {"pattern": "attacker", "path": data_holder}, agent=HOLDOUT_EVALUATOR),
+        )
+        assert code_ == 10, err
+    allowed(
+        project,
+        tool_payload("Grep", {"pattern": "attacker", "path": holder}, agent=IMPLEMENTER),
+    )
+
+
+def test_resolved_parts_text_and_identity(tmp_path):
+    """The unit behaviour of ``_resolved_parts`` (finding ORCH-28): the
+    text answers as it did — below by text, outside by both, an inner that
+    does not exist below an outer that does, an outer that does not exist
+    — and identity answers where the text says outside but the file system
+    calls the two the same directory, for every spelling the resolver does
+    not unify."""
+    from vsdd.rules import read_walls
+
+    outer = tmp_path / "Src" / "app"
+    inner = outer / "factory-project"
+    inner.mkdir(parents=True)
+    stranger = tmp_path / "caps"
+    stranger.mkdir()
+    # below by text
+    assert read_walls._resolved_parts(inner, outer) == ("factory-project",)
+    # outside by both: no reading makes a sibling lie below its neighbour
+    assert read_walls._resolved_parts(stranger, outer) is None
+    # an inner that does not exist below an outer that does: the text
+    # answers with the missing leaf spelled
+    assert read_walls._resolved_parts(outer / "missing", outer) == ("missing",)
+    # an outer that does not exist: None by text and by identity
+    assert read_walls._resolved_parts(inner, stranger / "nowhere") is None
+    # identity, for every spelling of the outer that names the same
+    # directory: the parts of the resolved inner below it
+    stat = os.stat(outer)
+    spellings = (
+        ("case", os.path.join(str(tmp_path), "SRC", "app"),
+         os.path.isdir(os.path.join(str(tmp_path), "SRC", "app"))),
+        ("data", "/System/Volumes/Data" + str(outer),
+         os.path.isdir("/System/Volumes/Data" + str(outer))),
+        ("nfd", unicodedata.normalize("NFD", str(outer)),
+         unicodedata.normalize("NFD", str(outer)) != str(outer)
+         and os.path.isdir(unicodedata.normalize("NFD", str(outer)))),
+        ("vol", f"/.vol/{stat.st_dev}/{stat.st_ino}",
+         os.path.exists(f"/.vol/{stat.st_dev}/{stat.st_ino}")),
+    )
+    weighed = []
+    for label, spelled, stands in spellings:
+        if not stands:
+            continue
+        weighed.append(label)
+        assert read_walls._resolved_parts(inner, spelled) == ("factory-project",), label
+        # the state-directory side: an inner at the on-disk spelling below
+        # an outer spelled in the variant names the tail
+        assert read_walls._resolved_parts(inner / ".factory", spelled) == (
+            "factory-project", ".factory",
+        ), label
+    if not weighed:
+        pytest.skip("no variant spelling names the directory on this machine")
+
+
+def test_on_disk_spelling_asks_the_platform(monkeypatch, tmp_path):
+    """Where the platform answers the on-disk path for an open descriptor,
+    the walk lists no directory: ``F_GETPATH`` answers in one call
+    (finding fix-walls-anchor-r2-C2-3). Skipped where the platform has no
+    ``F_GETPATH``. Break: the walk run where the platform answers, and the
+    counted listings rise."""
+    import fcntl
+
+    from vsdd.rules import read_walls
+
+    if not hasattr(fcntl, "F_GETPATH"):
+        pytest.skip("the platform answers no path for an open descriptor")
+    real = os.path.realpath(str(tmp_path))
+    assert read_walls._on_disk_spelling(real) is not None
+    counted = []
+    listing = os.scandir
+
+    def counting(path):
+        counted.append(path)
+        return listing(path)
+
+    monkeypatch.setattr(os, "scandir", counting)
+    assert read_walls._on_disk_spelling(real) == real
+    assert counted == [], counted
+
+
+def test_on_disk_spelling_fallback_walk(monkeypatch, tmp_path):
+    """The fallback walk of ``_on_disk_spelling`` (finding
+    fix-walls-anchor-r2-C2-3): with ``F_GETPATH`` taken away, the walk still
+    spells the case-variant working directory as the disk does, and the T12
+    row at the variant cwd — the glob ``**/src/**`` of the ordinary set —
+    stays refused for the main session and the implementer. Skipped where
+    the file system folds no case. Break: the walk's ``samefile`` matching
+    removed, and the spelling comes back as the typed text and the rows
+    exit 0."""
+    import fcntl
+
+    from vsdd.hooks import paths as hook_paths
+    from vsdd.rules import read_walls
+
+    project = make(tmp_path / "caps" / "Src" / "app", story="S-9.01")
+    if not hook_paths._folds(project):
+        pytest.skip("the file system folds no case: the walk has no variant to spell")
+    variant = os.path.join(str(tmp_path), "caps", "src", "app", "factory-project")
     assert os.path.isdir(variant)
-    printed = _rg_spawn_prints("**/src/**", variant, None, splits["**/src/**"])
+    monkeypatch.delattr(fcntl, "F_GETPATH", raising=False)
+    spelled = read_walls._on_disk_spelling(os.path.realpath(variant))
+    assert spelled == str(project), (spelled, str(project))
     for agent in (None, IMPLEMENTER):
         err = blocks(
-            caps,
+            project,
             dict(
                 tool_payload("Grep", {"pattern": "attacker", "glob": "**/src/**"}, agent=agent),
                 cwd=variant,
             ),
             "ancestor_search",
         )
-    assert printed, err
+        assert "a Grep glob overrides the exclusion" in err, err
+
+
+def test_walked_path_kept_whole_when_spelling_unreadable(tmp_path):
+    """The fail-closed branch of the on-disk strip base (finding
+    fix-walls-anchor-r2-C1-2 part a): where neither the platform's answer
+    nor the walk can read the on-disk spelling of the working directory,
+    the walked path is kept whole, and a glob naming a component of the
+    working directory's trunk refuses. The working directory and its
+    parent lose their read bit, traversal kept, the modes restored in a
+    ``finally``; skipped when the process is root, whom the modes do not
+    bind. Break: the kept-whole reading removed, and the row is allowed."""
+    project = make(tmp_path / "sealed" / "Src", story="S-9.01", wall=True)
+    if os.geteuid() == 0:
+        pytest.skip("the process is root: a mode binds it not")
+    holder = project.parent
+    sealed = holder.parent
+    try:
+        os.chmod(holder, 0o111)
+        os.chmod(sealed, 0o111)
+        err = blocks(
+            project,
+            tool_payload("Grep", {"pattern": "attacker", "glob": "**/sealed/**"}, cwd=str(holder)),
+            "ancestor_search",
+        )
+        assert "a Grep glob overrides the exclusion" in err, err
+    finally:
+        os.chmod(holder, 0o755)
+        os.chmod(sealed, 0o755)
 
 
 def test_confinement_multi_piece_guard(tmp_path):

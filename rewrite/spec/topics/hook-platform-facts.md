@@ -65,8 +65,20 @@ working directory, against its on-disk spelling — `getcwd` answers the names o
 a case-insensitive file system a case variant of the payload's spelling is no strip for rg —
 and against its text, which rg's PWD fallback can use; the strip by bytes, the
 path as typed, a leading `./` dropped, a `.` the strip leaves in the walked remainder kept
-beside the drop, the state directory's parts below the search root folded where the case of
-the payload's spelling differs — a command-line measurement of rg 15.2.0 of 2026-11-29
+beside the drop, the state directory's parts below the search root contained, where the
+resolved text says outside, by file identity, the spellings of the measurement below — a
+command-line measurement of rg 15.2.0 of 2026-11-29
 beside the reading of the tool's code ([[rule:read-walls]]); the differential of [[rule:read-walls]]
 runs rg both ways this reading gives, at a link typed absolute and relative, the link to the
 project root, the byte-prefix sibling, the climb and the canonical root among its placements.
+
+The containment spellings, measured 2026-11-29 on macOS (APFS, the case-insensitive default),
+on the command line: `os.path.realpath` unifies none of the four spellings of one directory
+with its on-disk path — a case variant of a component, the path spelled through
+`/System/Volumes/Data`, a name typed in the other Unicode normalisation, and the
+`/.vol/<device>/<inode>` spelling; `os.path.samefile` identifies each of the four with the
+on-disk directory; and `fcntl(F_GETPATH)` on an open of the directory answers the on-disk
+path, as `getcwd` answers it there, for the case, Data-volume and Unicode spellings alike.
+rg's override root is its working directory as `getcwd` answers it, so the rule reads the
+strip against the on-disk spelling and contains by identity where the resolved text says
+outside.
