@@ -4271,3 +4271,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from `spike-walled`'s worktree passed** (06:48 to 06:53, 13 of 13 checks, one attempt;
   `results/widen-spike-walled-r3-story.json`), on its old base; one more is owed after its replay.
+
+- **The fifth round of `spike-bounds` reported at 08:55 with nothing open** (two passes): the region of
+  `_product_ancestry` resolved as ruled (the landed body whole, the unit's one line in it), and a test of the join
+  at the bases under `.worktrees` added. Set: 3,018 passed, the size cap failed. Between 06:53 and 08:55 no
+  workflow reported; all fourteen were alive at 08:55.
+
+- **The join of the stack is complete (08:57)**: `unit.sh continue spike-bounds` (`9531780f` on `prelude`
+  `14a76f0c`), `gate-release` replayed onto it (`e47fd0d8`), the closed `wf-plan` (`9fde8fca`) and `wf-ingest`
+  (`e67aa633`) onto that: one chain of eighteen levels. No conflict but the generated manifest and the additive
+  corpus, both resolved by the helper. The set of the replayed units on the top and a real story run from it
+  started at 08:57. Thirteen workflows in flight.
