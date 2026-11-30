@@ -94,5 +94,35 @@
   "outcome": "left-for-builder",
   "what_was_done": "For B4a, in the close-out: case (a) of the test 'the measured exemption' in next/tests/workflows/universal.test.mjs writes the wall file in each of the three forms the matcher reads and the message names (single-, double- and backtick-quoted) and holds each; today it holds the backtick form alone. The single-quoted form is held by the real tree once wf-ingest stands on the stack (its wall test walls::summaries is read by universal test 10).",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-prelude-r5-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, in the round fix-hook-caller, cut on the top of the stack when the chain is whole (with ORCH-46, the same two files): the caller grammar of hooks/caller.py admits the one form the prelude's shellWord emits for a word that holds an apostrophe (single-quoted runs joined by an escaped quote), hooks/shell.py reads the same word, control characters stay refused, and `vsdd init` and the survey refuse a project path that holds one by name, so no run opens that cannot close. Until then a project whose path holds an apostrophe is blocked at the clerk's first relayed line, as it was before the fifth round; a path with a space or an accented letter works since that round (measured by its confirmer through the real hook entry: allowed and marked).",
+  "where": "rewrite/STATE.md (the round fix-hook-caller)"
+ },
+ {
+  "id": "widen-prelude-r5-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Two owners. W3, in the unit wf-wave of wave 4 (a launch note is written): the two lines of rewrite/spec/topics/wave-script.md that dictate `vsdd -C ${RUN.dir} env start`, and wave.js built from them, use the prelude's shellWord. B5, at the replay of story-rest onto this round: story.js's green command uses the prelude's shellWord and the unit's own copy goes, and the universal test 'the dictated vsdd lines' drops its 'prose' exemption, so every `vsdd -C` line of every recorded prompt is held; break: a toy's task text given an unquoted line.",
+  "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (wf-wave); rewrite/STATE.md (the replay of story-rest)"
+ },
+ {
+  "id": "widen-prelude-r5-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E1, in the unit e2e-story of wave 4 (a launch note is written): the real-run fixture's refusal of a directory outside its set of characters states a stale reason and keeps every real story run off a path with a space; sample-project.md and tests/e2e/fixtures/load.py state the grammar as it stands and refuse only what the hook refuses. Until then the orchestrating session makes such a run with U/.orch/story_spaced.py, which widens the set for one process.",
+  "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (e2e-story)"
+ },
+ {
+  "id": "WR-story-rest-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the fifth round of the prelude and confirmed (one pass): shellWord makes the project directory one POSIX shell word in brief()'s closing line, relay()'s -C prefix and runSpike()'s command; a plain path gives the same commands byte for byte; a universal test holds every dictated line over every shipped script and toy with a directory that holds a space, a quote and accented letters; the confirmer ran every line through sh, bash, dash and shlex for seven directories.",
+  "where": "next/workflow-lib/prelude.js"
+ },
+ {
+  "id": "ORCH-44",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the fifth round of the prelude and confirmed: the brief's line on the returned step names the limits the store holds (the summary's cap, stamped from the step record's schema; `data` present; a gate entry whole), held by the prelude's test p16. The measure over ten real story runs is the orchestrating session's (rewrite/STATE.md).",
+  "where": "next/workflow-lib/prelude.js"
  }
 ]

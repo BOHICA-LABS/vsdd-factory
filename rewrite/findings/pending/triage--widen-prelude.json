@@ -50,5 +50,17 @@
  {
   "id": "widen-prelude-r4-C2-2",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-prelude-r5-C1-1",
+  "unit": "fix-hook-caller"
+ },
+ {
+  "id": "widen-prelude-r5-C1-2",
+  "unit": "wf-wave"
+ },
+ {
+  "id": "widen-prelude-r5-C1-3",
+  "unit": "e2e-story"
  }
 ]

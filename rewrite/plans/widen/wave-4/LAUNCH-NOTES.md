@@ -129,6 +129,17 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   after its third round before you write either, and run its table of breaks after your hunks
   (`python3 -B rewrite/tools/run_breaks.py team-sync next/tests/unit/team_sync_breaks.json`, from your tree's
   copy of the table): every break still held.
+- `wf-wave` (W3), and every unit that writes a workflow script: since the fifth round of the prelude (2026-11-30) a
+  command a script dictates holds each argument as one POSIX shell word, and the project directory goes into it
+  through the prelude's `shellWord(RUN.dir)`, never bare. The two lines of `rewrite/spec/topics/wave-script.md` that
+  dictate `vsdd -C ${RUN.dir} env start --subject ${W}` are corrected by you with the script
+  (`widen-prelude-r5-C1-2`); the universal test 'the dictated vsdd lines' holds every such line of every recorded
+  prompt with a directory that holds a space, a quote and accented letters.
+- `e2e-story` (E1): the fixture's refusal of a run directory outside `A-Za-z0-9_@%+=:,./-` states a reason that is
+  stale since the same round (`widen-prelude-r5-C1-3`): the hook approves and marks `vsdd -C '<a directory with a
+  space>'`. `rewrite/spec/packaging/sample-project.md` and `tests/e2e/fixtures/load.py` state the grammar as it
+  stands and refuse only what the hook refuses (an apostrophe until `fix-hook-caller` closes; a control
+  character), and one story of the tier runs under a directory with a space and an accented letter.
 - `e2e-story` (E2): `tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues` failed once under a
   load average of 160 to 250 and passed alone (`WR-skills-control-C2-2`): the resumed attempt was itself killed
   by the driver's limit. Give the resume leg a limit well above the stand-in's run time, or let the stand-in

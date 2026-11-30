@@ -4388,3 +4388,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   it reproduced a confirmer's finding and held a control. **`widen-team-sync-r3` launched at 10:38**
   (`wmq48zhp7`): fourteen entries; done when the tool exits 0 over the unit's table. N1 and N2 of `team-claims`
   are not built in team-sync: a note for `team-claims` is in `wave-4/LAUNCH-NOTES.md`.
+
+- **The fifth round of the prelude reported at 11:26, both entries confirmed in one pass**: `shellWord` makes the
+  project directory one shell word in the three places a script dictates a command; a plain path gives the same
+  commands byte for byte; the brief names the limits a step's result is held to. Found on the way: a path with
+  an apostrophe is still blocked by the hook's caller grammar (`widen-prelude-r5-C1-1`, major, H1, older than the
+  round): to a round `fix-hook-caller` with `ORCH-46`. Sealed and folded (`a0b37e30`); the owner record is
+  extended; notes for `wf-wave` and `e2e-story` written. Ten real story runs for `ORCH-44`'s measure started at
+  11:28, and one real story run in a path with a space and an accented letter at 11:28.
