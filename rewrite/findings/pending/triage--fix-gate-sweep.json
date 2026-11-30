@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-gate-sweep-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-gate-sweep-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-53",
+  "unit": "close-out"
+ }
+]

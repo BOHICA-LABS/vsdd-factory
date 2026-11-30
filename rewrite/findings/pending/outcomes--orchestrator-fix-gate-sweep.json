@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-gate-sweep-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Off the path of ordinary use; the third time on the class. Entered with fix-gate-sweep-C1-2 as ORCH-53 and RULED: no further round on the cutter; through the close-out its shape changes to bounds at the source (a failure line cut where it is made, a finding's text held by its schema), after which the cutter and its generated test go and the one refusal that stays has its test. The orchestrating session measured the round's table itself: seventeen of seventeen breaks held.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-53); rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-gate-sweep-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Off the path of ordinary use: the code is fixed (a count line is read only when its digits are ASCII); one drawn case of the generated test spells its Arabic-Indic digits with a space, so a break that reads them as the base did is not held. With ORCH-53, through the close-out; the test goes with the cutter.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-53); rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

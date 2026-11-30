@@ -4524,3 +4524,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The set over `wf-spec` and `story-rest` on the replayed chain ended at 16:57**: node 272 of 272, 2,032 passed
   and the size cap failed; the verdict tool's count by reviewer and `fix-measured-verdicts` hold together in the
   gates' tests.
+
+- **The round `fix-gate-sweep` reported at 17:12 and is closed**: one cutter for the record and the reply
+  with one generated test, the oracle of `--only`, two texts. Seventeen of seventeen breaks held, measured by the
+  orchestrating session with `run_breaks.py`. Two entries left, off the path, the same class a third time:
+  **ruled (`ORCH-53`), no further round; through the close-out the shape changes to bounds at the source.**
+  Chained onto the top at 17:14 (`3f0826c3`): twenty-six levels.
