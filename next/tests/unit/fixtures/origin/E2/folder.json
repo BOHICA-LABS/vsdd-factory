@@ -1,0 +1,125 @@
+{
+ "session_id": "00000000-0000-4000-8000-000000000004",
+ "folder": "{folder}",
+ "project": "{project}",
+ "transcript": "{folder}.jsonl",
+ "agents": {
+  "aa87af8abe06a5545": "wf_32d23b5b-596",
+  "aac1e2609402e759f": "wf_32d23b5b-596",
+  "a79c0aef30c657893": "wf_3090f0df-bc5"
+ },
+ "scripts": [
+  "inline-echo-wf_3090f0df-bc5.js",
+  "named-wf_32d23b5b-596.js"
+ ],
+ "lists": [
+  {
+   "step": 0,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_32d23b5b-596"
+   ]
+  },
+  {
+   "step": 1,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_32d23b5b-596"
+   ]
+  },
+  {
+   "step": 2,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_32d23b5b-596"
+   ]
+  },
+  {
+   "step": 3,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_32d23b5b-596"
+   ]
+  },
+  {
+   "step": 4,
+   "lists": {
+    "workflows": [
+     "scripts",
+     "wf_32d23b5b-596.json"
+    ],
+    "workflows_scripts": [
+     "inline-echo-wf_3090f0df-bc5.js",
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_3090f0df-bc5",
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_3090f0df-bc5"
+   ]
+  },
+  {
+   "step": 5,
+   "lists": {
+    "workflows": [
+     "scripts",
+     "wf_32d23b5b-596.json"
+    ],
+    "workflows_scripts": [
+     "inline-echo-wf_3090f0df-bc5.js",
+     "named-wf_32d23b5b-596.js"
+    ],
+    "subagents_workflows": [
+     "wf_3090f0df-bc5",
+     "wf_32d23b5b-596"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_3090f0df-bc5"
+   ]
+  }
+ ]
+}

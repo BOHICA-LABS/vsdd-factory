@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-origin-verdict-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 4 hold: D36-3, D36-7, D36-21 and D36-6 are left-for-builder with 'Built here ...; remainder for ...', D36-21 names C2: OV-3 and D36-6 names S1: OV-2; OV-1 to OV-6 are entered and WB-origin-verdict-4 is folded into OV-5. Still wrong in part 5: OV-4 and OV-5 carry \"packages\": [\"P4\"], while wave-3/ORDER.md 9.6 hands OV-4 to lint-close (package B6, as rewrite/plans/widen/ORDER.md's table gives it) and OV-5 to close-out (the label other sources use, \"packages\": [\"close-out\"]). The ledger routes by that field, so both land on P4's list and not with the units that settle them; only the proposed_resolution text names them. Set OV-4's packages to [\"B6\"] and OV-5's to [\"close-out\"].",
+    "where": "rewrite/findings/sources/extra-widen-origin-verdict.json"
+  },
+  {
+    "id": "WR-origin-verdict-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3 and 5 hold: platform_unrecognised's no-tie clause excludes a began line, session_cleared's when is the code's rows 4 and 8 without the 'older than the clear' clause, O-RUN names hooks/origin.py and HUMAN_ONLY of rules/gate_guard.py, hook-runner.md's layout has the two lines; spec_lint prints 0 problems, and the differential's reference walks the table in order and agrees. Still wrong in part 4: three replacements cite decision D36 for choices D36 does not make (decisions-later.md D36 has five clauses: shipped scripts only, refuse early, byte match, locked, built after the first story run): O-VERDICT 'The wait precedes every \"no entry\" answer (decision D36)'; O-RUN 'decision D36 gives the list its one home in the tool's code'; records/workflow-launch.md 'the caps of decision D36'. A reader who follows the citation finds none of the three there. Drop the citation from those three sentences (the wait, the list's home and the caps are the build's choices, stated by the sentences themselves), and cite a decision of decisions*.md only where it holds the text.",
+    "where": "rewrite/spec/tables/script-origin-checks.toml; rewrite/spec/records/workflow-launch.md"
+  },
+  {
+    "id": "WR-origin-verdict-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Parts 1 to 4 hold as written: random.Random(36) over independent dimensions, want from a reference that walks the codes table's rows in order, all six keys compared, and row 11 before row 10 fails DF (measured: 1 failed). But the generated sessions do not reach the state space: over seed 36 the reference answers platform_unrecognised 907, main_session 316, several_ties 64, no_launch_record 56, session_cleared 37, direct_dispatch 37, resumed_elsewhere 25, unreadable 21, no_reference 19, not_shipped 8, launch_conflict 7, shipped 2, no_saved_copy 1 and sources_differ 0 times. Break in a clone of the mark: row 15 (sources_differ) removed from CHECKS, or only its size test removed: DF passes (1 passed); only J::worked_examples fails. So the second checker of 5.4 (4) still passes where it cannot measure. Change of approach: the test asserts a coverage floor computed from the reference (each of OR.STATES and shipped reached at least 10 times over the 1,500 sessions), and the generator is weighted to meet it (a sound payload in most draws; a first entry that is a non-resume launch with manifest read and a named workflow in most draws; later entries resumes of one digest; copies of the entry's size with other bytes). Break: row 15 removed, and DF fails.",
+    "where": "next/tests/hooks/test_origin_verdict_differential.py"
+  },
+  {
+    "id": "WR-origin-verdict-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3, 5, 6 and 8 fail on their breaks, each applied alone in a clone of the mark (config_error check removed: test_prune_proof_configuration_loaded fails; WAIT_SECONDS 0.0: J::test_wait and RN::test_late_line_shipped fail; the write events removed: RC::test_write_fault fails; exists in place of the listing: J::test_names fails; the session_cleared case renamed: CS::test_every_state_has_a_case fails; the record moved to the project root: RN::test_record_guarded fails). Still passing on the break: (4) the per-key cut of 64 characters: with key[:_KEY_MAX] removed from launch_line, RC, J, CS, LA and test_schema_fixtures pass (237 passed), because the test's keys are 4 and exactly 64 characters long. Add a key of 100 characters to RC::launch_line_rows' wide payload and assert it is cut to its first 64. (7) J::cost: with every saved copy hashed in _row_sources_differ, test_cost passes (1 passed): twenty copies of 745 bytes cost nothing a 20 ms median can see. Count what judge opens instead (a recording wrapper on builtins.open in the test) and assert each judgement reads only the run's own copy; break: hash every copy, and the count assertion fails.",
+    "where": "next/tests/hooks/test_origin_verdict_recorder.py; next/tests/hooks/test_origin_verdict_judge.py"
+  },
+  {
+    "id": "WR-origin-verdict-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The byte cut, the empty key name and the over-cap run id are fixed: their breaks fail RC::test_launch_line_rows and RC::test_unread_line_when_refused. A second case of the class (a launch line that cannot be written leaves no unread line): a lone surrogate in tool_input.name or in a key name. _fit_line's size() encodes strictly, so launch_line raises (measured: UnicodeEncodeError 'utf-8' codec can't encode character '\\udcff' in position 232: surrogates not allowed, for name 'a\\udcffb'; the same for a key '\\udcff'); the runner logs rule.error, no line is written, and the run's steps meet no_launch_record instead of platform_unrecognised, against 5.4 (2) ('all else an unread line'). Before the fix LN.append raised the same in _serialize; the fix moved the raise into launch_line, which the plan calls pure. size() also re-states launches._serialize, a second home of the line's serialization. Change of approach: launch_line returns only what LN.append accepts. One public serializer in hooks/launches.py, used by append and by the cut; lone surrogates in name and keys replaced before the cut; whatever still does not serialize under LINE_CAP becomes the unread 'line' line inside launch_line. A property test over generated payloads (names and keys of random code points, surrogates included, run ids up to 5,000 characters) asserts that LN.append accepts every line launch_line returns. Break: drop the surrogate handling, and the property test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py"
+  },
+  {
+    "id": "WR-origin-verdict-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, as the fixer says: the main checkout's rewrite/plans/widen/wave-3/paths.txt still has no origin-verdict hunk line for next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py, next/tests/unit/test_origin_manifest_install.py or rewrite/spec/commands/doctor.md (launch note [1], WR-origin-manifest-13), and this round added a fourth file outside the unit's lines, rewrite/spec/topics/hook-runner.md (the two layout lines of WR-origin-verdict-3 part 5, sanctioned by launch note [2]). The orchestrating session adds the four hunk lines; no code change.",
+    "where": "rewrite/plans/widen/wave-3/paths.txt"
+  }
+]

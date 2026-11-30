@@ -42,9 +42,23 @@ launched with and whether the plugin shipped that text, noted at the one moment 
 - **`resume`**: true when `tool_input.resumeFromRunId` equals `tool_response.runId`.
 
 A launch the recorder could not read gets a line of a second shape, `{"v", "ts", "session_id",
-"unread"}`, where `unread` is `run` (the payload had no `runId`), `script` (it had no `script` text) or
-`both`. A step of that session whose run has no line then meets `platform_unrecognised`, not
-`no_launch_record`: the platform's report moved, and the run was not launched with the hooks off.
+"unread"}`, where `unread` is `run` (the payload had no `runId`), `script` (it had no `script` text),
+`both`, or `line` (a launch line the writer refused even cut). A step of that session whose run has no
+line then meets `platform_unrecognised`, not `no_launch_record`: the platform's report moved, and the
+run was not launched with the hooks off.
+
+A session begun again gets a line of a third shape, `{"v", "ts", "session_id", "began": "clear"}`,
+written on the `SessionStart` that follows a `/clear` (decision D39, answer 18). Rows 4 and 8 of the
+verdict answer `session_cleared` on it: the factory does not carry a run across a clear, and the line
+is why the surviving run's steps are told that and not `platform_unrecognised`.
+
+A line that fails the shipped schema makes the verdict `unreadable` wherever the record is read, never
+a skipped line: the record is the launch's one witness, and a line the reader cannot trust is a record
+that cannot admit anything (the caps — the record under
+[[schema:workflow-launch]]'s three shapes, `MAX_BYTES` a mebibyte, a written line under 4096 bytes, a
+digest of 64 lower-case hex digits checked by the writer, the name cut to 200 characters, `keys` to 32
+names of 64; a lone surrogate in the name or in a key name is replaced by `?` before the cut, and a
+run id that has no UTF-8 form is recorded as the unread line with reason `line`).
 
 ## Written by
 
@@ -76,6 +90,10 @@ resumed. Files are deleted at a session's end, in the pass that deletes old even
 - the verdict sets a file's modification time to now when it reads one more than an hour old
   (O-VERDICT), so the time is that of the session's last judged step, not of its last launch. A session
   that still works a run launched long ago keeps its file while another session ends.
+
+A prune of the launch records that a proof refused — no project to read the key from, a configuration
+fault — is not silence: the `session.end` line carries `launches_prune_skipped` with its reason, and
+`launches_pruned` is then 0.
 
 A run with no line is refused, so deleting a file can only refuse, never admit. What it refuses after
 these three is a run whose session judged nothing for the whole period, which then starts again by its

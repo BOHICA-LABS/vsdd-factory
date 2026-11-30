@@ -28,6 +28,26 @@ _ANSWER_CACHE: dict[tuple[str, str], dict | None] = {}
 
 _FIELDS = ("session_id", "agent_id", "agent_type", "cwd")
 
+#: The verdict's fields (decision D36): the keys of the marker's ``origin``
+#: object, all required, exactly these.
+_ORIGIN_FIELDS = ("state", "run", "workflow", "digest", "keys", "name")
+
+
+def _origin_of(marker: dict) -> dict | None:
+    """The marker's verdict, read back: the ``origin`` object when it is a
+    dict of exactly the six keys, ``keys`` a list of strings and the rest
+    strings, else ``None`` — a marker without it, and a malformed one, is a
+    call that carries no verdict, which every reader refuses."""
+    origin = marker.get("origin")
+    if not isinstance(origin, dict) or set(origin) != set(_ORIGIN_FIELDS):
+        return None
+    keys = origin["keys"]
+    if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys):
+        return None
+    if any(not isinstance(origin[field], str) for field in _ORIGIN_FIELDS if field != "keys"):
+        return None
+    return {field: origin[field] for field in _ORIGIN_FIELDS}
+
 
 def calls_dir(project) -> Path:
     return root_of(project) / ".factory" / "local" / "hooks" / "calls"
@@ -35,9 +55,11 @@ def calls_dir(project) -> Path:
 
 def caller(key: str, *, project) -> dict | None:
     """The calling session and agent, once: ``{session_id, agent_id,
-    agent_type, cwd}`` with a missing field as ``""``. ``None`` for no key, a
-    key outside ``[A-Za-z0-9_-]{8,64}``, or no marker file;
-    :class:`StoreCorrupt` for a marker without a ``session_id``."""
+    agent_type, cwd, origin}`` with a missing field as ``""``; ``origin`` is
+    the verdict of the rule ``script-origin`` for the call, or ``None`` when
+    the call carries none (decision D36). ``None`` for no key, a key outside
+    ``[A-Za-z0-9_-]{8,64}``, or no marker file; :class:`StoreCorrupt` for a
+    marker without a ``session_id``."""
     if not key or not isinstance(key, str) or not KEY_RE.fullmatch(key):
         return None
     directory = calls_dir(project)
@@ -53,6 +75,7 @@ def caller(key: str, *, project) -> dict | None:
             "corrupt", f"{directory / (key + '.json')}: a caller marker carries no session_id"
         )
     answer = {field: str(marker.get(field, "")) for field in _FIELDS}
+    answer["origin"] = _origin_of(marker)
     path = directory / f"{key}.json"
     try:
         path.unlink()

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "OV-1",
+    "origin": "widening origin-verdict, builder (plan section 6)",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/event-types.toml; rewrite/spec/tables/events.toml; rewrite/spec/tables/rules.toml; rewrite/spec/overview.md; rewrite/spec/topics/rule-model.md; rewrite/spec/topics/hook-runner.md; rewrite/spec/topics/hook-wiring.md; rewrite/spec/schemas/caller-marker.schema.json",
+    "problem": "The spec texts of the widening (the two event types, the PostToolUse wire row, the [rules.script-origin] row and its place, the 18-rule and eight-event counts, the link in the rule model topic and the optional origin property of the design caller-marker schema) were written by the spec pass for things the code did not yet hold; H1 and B4b build against them, so the texts had to be in place before the cut.",
+    "proposed_resolution": "Applied on the trunk by the round widen-spec-round-2 (finding W3SP-6, 2026-11-28), every part measured against the trunk's tests: no remainder for this unit. The unit's registry row, events and marker property match those texts word for word; where a text stood ahead of the code and stayed so (the shipped caller-marker schema copy, rules/script-origin.md's SessionStart, the hook-runner layout), the unit's own hunks close it.",
+    "packages": [
+      "P4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "OV-2",
+    "origin": "widening origin-verdict, builder (plan section 6)",
+    "severity": "minor",
+    "where": "rewrite/spec/config/hooks.md (the configuration record that holds hooks.log_retention_days); the launch records' life is [[record:workflow-launch]]",
+    "problem": "The key hooks.log_retention_days is to cover the launch records too, and the launch records are never to go while younger than one day, whatever the key says (the unit built MIN_KEEP_DAYS = 1 in the code, decision D36-6's floor). The key's own record does not yet say its reach extends to the launch records nor name the floor: a reader of the configuration record alone would not know why a one-day key deletes nothing for a day.",
+    "proposed_resolution": "S1 adds to the key's record: the retention covers the session's launch records beside its event files, and a launch record is kept whole across its floor of one day (decision D36-6; [[record:workflow-launch]], \"Its life\"). The unit's code and its tests hold the behaviour; the record sentence is the remainder.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "OV-3",
+    "origin": "widening origin-verdict, builder (plan section 6)",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/callers.toml",
+    "problem": "O-RUN's run commands live in one home in the tool's code (OR.RUN_COMMANDS, matched on the longest subcommand), but tables/callers.toml — the table that names the caller groups and the person-only list's world — does not name the list. A reader of the table sees pipeline and measure without seeing that a run command is 'on the list or carrying --run', and a new command's author has no signpost from the table to the list.",
+    "proposed_resolution": "C2 adds to tables/callers.toml (a cell or a comment naming the list's home): a command of pipeline or measure takes --run or is on OR.RUN_COMMANDS of hooks/origin.py, or is named in the run-commands lint as accepting nothing (O-RUN). The lint (LR::groups) already holds the code side; the table's sentence is the remainder.",
+    "packages": [
+      "C2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "OV-4",
+    "origin": "widening origin-verdict, builder (plan section 6)",
+    "severity": "minor",
+    "where": "rewrite/plans/../SHARED-FILES.md (the close's file); the sort is lint-close's",
+    "problem": "Rule rows are unordered in the registry, but the script-origin row stands directly above step-results: order carries meaning here alone (decision D2 of the plan; the verdict is set in the same call that step-results reads it). Nothing yet tells the close's sorting of rule rows to keep that one pair in order — a sort that alphabetised the rows would part them.",
+    "proposed_resolution": "lint-close: the close's sort of rule rows keeps script-origin directly above step-results, as OV-1's rules.toml row already spells the order; one sentence in the shared-files record the close reads, naming the one ordered pair.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "OV-5",
+    "origin": "widening origin-verdict, builder (plan section 6; folds WB-origin-verdict-4)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/plugins/vsdd-factory/py/vsdd/hooks/launches.py; next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "problem": "The millisecond UTC stamp of an event line is spelled in four private copies: the event log's writer, the marker's writer, the launch record's stamp and wherever the emitter renders. The unit added the fourth (LN.stamp) instead of importing another module's private helper, because no module owns the stamp publicly — one home is wanted (folded here: WB-origin-verdict-4, the same count of four).",
+    "proposed_resolution": "close-out: one public stamp function, most naturally on vsdd.events, with the three hooks-side copies (caller, launches, the emitter's render) importing it and the privates deleted; the tie held by a test that stamps once and compares the spellings.",
+    "packages": [
+      "close-out"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "OV-6",
+    "origin": "widening origin-verdict, builder (plan section 6)",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/script-origin-codes.toml (the message's wording, code.session_cleared); the message test is P2's",
+    "problem": "The refusal message's test of package P2 builds every state and wording; /clear is to be a command in that test's message world (the start line it names, the clear's own remedy), and session_cleared is to stand in the test's map of states to codes. The unit built the state and the code; P2's test is not built yet and would otherwise miss the new state.",
+    "proposed_resolution": "P2 (origin-refusals): when the message function and its test are built, the test's command world holds /clear and its map holds session_cleared -> the code session_cleared, beside the other twelve states.",
+    "packages": [
+      "P2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-origin-verdict-1",
+    "origin": "widening origin-verdict, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/workflow-launch.md; next/plugins/vsdd-factory/py/vsdd/hooks/launches.py",
+    "problem": "The record spec's \"Its life\" says the delete pass runs \"in the pass that deletes old event files (rule lifecycle-log)\", and tables/event-types.toml already names launches_pruned on session.end, but rules/lifecycle_log.py's own documentation said nothing of the launch records; a reader of the rule module alone would not know launch files were being deleted there.",
+    "proposed_resolution": "Done here as the plan's D36-6 hunk: lifecycle_log._end_of_session now prunes the launch records through launches.prune and reports the count as launches_pruned on session.end; no spec text remains outstanding, the event-type row already names the field.",
+    "packages": [
+      "P4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-origin-verdict-2",
+    "origin": "widening origin-verdict, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py; next/plugins/vsdd-factory/py/vsdd/hooks/launches.py",
+    "problem": "rules-order's fifth round, running while this unit was built, changes rules/lifecycle_log.py, hooks/gitfs.py and hooks/gitcmd.py; this unit's _prune_launches addition to lifecycle_log._end_of_session sits in the same function that round touches. Whoever replays this unit onto that round must merge two insertions in one function.",
+    "proposed_resolution": "The replay merges this unit's fields[\"launches_pruned\"] line and _prune_launches function with that round's changes to _end_of_session; both are additive, so the merge is mechanical. Named here so the orchestrating session expects it.",
+    "packages": [
+      "P4"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-origin-verdict-3",
+    "origin": "widening origin-verdict, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/script-origin.toml",
+    "problem": "The case table's [[verdict]] and [[launch]] tables are a third case grammar beside the [[case]] tables of the gates and the [[entry]] corpus; a reader of tests/hooks/cases/README.md learns of neither. The shared case loaders are untouched (D3 holds), but the directory's README should name the two grammars so the next rule that records rather than refuses copies the shape instead of forcing a case table into expect.outcome.",
+    "proposed_resolution": "One sentence in tests/hooks/cases/README.md naming [[verdict]]/[[launch]] and their runner, tests/hooks/test_origin_verdict_cases.py. Owner: the lint or hook-core unit that owns the README (a file this unit's paths do not give it).",
+    "packages": [
+      "P4"
+    ],
+    "on_slice_path": false
+  }
+]

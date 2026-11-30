@@ -32,6 +32,43 @@
     "ts": {
       "type": "string",
       "description": "ISO 8601 UTC with millisecond precision, the event log's form."
+    },
+    "origin": {
+      "type": "object",
+      "description": "The verdict of the rule script-origin for the call, when the rule judged it (decision D36): present exactly when the rule set one on the hook context. A marker without it is the marker of a call that was not judged, which every reader refuses with the code unjudged.",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "main_session",
+            "platform_unrecognised",
+            "direct_dispatch",
+            "session_cleared",
+            "several_ties",
+            "no_launch_record",
+            "resumed_elsewhere",
+            "launch_conflict",
+            "no_reference",
+            "not_shipped",
+            "no_saved_copy",
+            "sources_differ",
+            "unreadable",
+            "shipped"
+          ],
+          "description": "The state the verdict ended in (tables/script-origin-codes.toml); shipped admits."
+        },
+        "run": {"type": "string", "description": "The platform's run id, empty until the verdict found one."},
+        "workflow": {"type": "string", "description": "The run's first entry's workflow, empty until that entry is read."},
+        "digest": {"type": "string", "description": "The run's first entry's digest, empty until that entry is read."},
+        "keys": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The run's first entry's keys, empty until that entry is read."
+        },
+        "name": {"type": "string", "description": "The run's first entry's name, empty until that entry is read."}
+      },
+      "required": ["state", "run", "workflow", "digest", "keys", "name"],
+      "additionalProperties": false
     }
   },
   "required": ["v", "key", "session_id", "agent_id", "agent_type", "cwd", "ts"],

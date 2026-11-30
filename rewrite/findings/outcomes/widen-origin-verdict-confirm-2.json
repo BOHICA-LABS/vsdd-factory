@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-origin-verdict-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The state floor holds: over seed 36 the reference gives every state at least 27 times (unreadable 27, shipped 29, sources_differ 61), and each of the 15 rows of CHECKS removed one at a time fails test_differential. The second break the finding names still passes: with the size test of _row_sources_differ removed (`if status.st_size != first.get(\"bytes\"): return ...`), test_differential passes (1 passed in 42 s). Measured cause: the generator never draws a saved copy that cannot be read, and in that world the two judges disagree. The reference opens the copy before it compares, so an OSError gives unreadable. The judge answers on the size without opening the copy. Sessions 10, 21 and 25 of seed 36, with their one copy set to mode 000: reference unreadable, judge sources_differ. The spec's O-VERDICT reads 'the bytes of the run's saved copy', and state.sources_differ is 'the digest of the saved copy is not the digest of the run's entries'; no size shortcut is written. So the differential still passes in a world where it cannot measure. Not on the path of ordinary use: both answers refuse, and the copy is the platform's own file.",
+    "where": "next/tests/hooks/test_origin_verdict_differential.py"
+  },
+  {
+    "id": "WR-origin-verdict-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 4 is fixed: with [:_KEY_MAX] dropped, test_launch_line_rows fails on the 100-character key. Part 7 is fixed only for one way of reading. The guard records builtins.open alone. A break that hashes every saved copy through open fails test_cost (23 scripts opened). The same break written with pathlib.Path(...).read_bytes() goes through io.open, which the wrapper does not see, and test_cost passes (1 passed in 1.40 s); os.open would pass too. So J::cost still passes when every saved copy is hashed, for any spelling but open's.",
+    "where": "next/tests/hooks/test_origin_verdict_judge.py"
+  },
+  {
+    "id": "WR-origin-verdict-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The main checkout's rewrite/plans/widen/wave-3/paths.txt still has no origin-verdict line for next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py, next/tests/unit/test_origin_manifest_install.py, rewrite/spec/commands/doctor.md and rewrite/spec/topics/hook-runner.md. This round added a fifth file outside the unit's lines: rewrite/spec/tables/event-types.toml, the hunk that WR-origin-verdict-C1-3's fix sanctions. That this is the orchestrating session's to do, and no fixer's, holds.",
+    "where": "rewrite/plans/widen/wave-3/paths.txt"
+  }
+]

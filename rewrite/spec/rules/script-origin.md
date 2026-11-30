@@ -19,7 +19,7 @@ judge ([[topic:caller-identity]]).
 | Registration | |
 |---|---|
 | Kind | recorder |
-| Runs on | `PostToolUse` for `Workflow`; `PreToolUse` for `Bash` and `StructuredOutput` |
+| Runs on | `PostToolUse` for `Workflow`; `PreToolUse` for `Bash` and `StructuredOutput`; `SessionStart` for the clear (decision D39, answer 18) |
 | Result | none of its own: a line of the launch record, and the verdict on the hook context |
 | Fails | open: a crash is logged and blocks nothing. A call it could not judge carries no verdict, and no verdict is a refusal at every place that reads one, so what the rule guards fails closed |
 | Relax | locked (decision D36, clause 4): no key, no strength, no override |
@@ -29,7 +29,8 @@ call:
 
 ```python
 RuleEntry(id="script-origin",
-          on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput"))),
+          on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
+              ("SessionStart", ())),
           kind="recorder", fail="open", locked=True,
           summary="Only a step of a run of a workflow script the plugin ships can open a run, "
                   "act on one or have its result stored")
@@ -76,6 +77,12 @@ The function never raises: a fault while judging is the state `unreadable`. It r
 no environment variable, no file of the plugin's `workflows/` directory and, at this step, not the
 manifest.
 
+On `SessionStart` with source `clear` (decision D39, answer 18), the
+rule appends one line of the record's third shape, `{"v", "ts", "session_id", "began": "clear"}`, to
+the new session's record. The factory does not carry a run across a clear: rows 4 and 8 of the
+verdict answer `session_cleared`, whose code is its own, and a run launched after the clear is judged
+on its own entries. A fault there is logged and the briefing is unchanged.
+
 ## Why it is locked, and what the two switches do
 
 No key of `factory.toml` names it, and a `[hooks.rules.script-origin]` table is a configuration error
@@ -119,14 +126,14 @@ invalidate it.
 
 ## Cases
 
-Cases in `tests/hooks/cases/script-origin.toml`: one that must give `shipped` and one for each state
-of [[table:script-origin-codes]], on payloads and session folders cut from the probe evidence, and one
-that must write the expected launch line ([[packaging:proof-script-origin]]). The verdict reads no
-manifest, so a case of the verdict needs none: its launch record says what the manifest held. A case
-of the recorder that runs through the real launcher, or through `vsdd hooks selftest` against an
-installed plugin, takes its script text from one of that plugin's own workflow files when it runs,
-because the recorder reads the installed plugin's manifest and no other. In-process cases pass the
-recorder a manifest made from the case's own script files.
+Cases in `tests/hooks/cases/script-origin.toml`, as `[[verdict]]` and `[[launch]]` tables and no
+`[[case]]` — the shared loaders read `expect.outcome`, which this rule has not: one that must give
+`shipped`, one for each state of [[table:script-origin-codes]], on payloads and session folders cut
+from the probe evidence, and the launch cases through the real runner. The verdict reads no manifest,
+so a case of the verdict needs none: its launch record says what the manifest held. A launch case of
+the recorder that runs through the real launcher takes its script text from one of the plugin's own
+workflow files when it runs, because the recorder reads the installed plugin's manifest and no other;
+in-process cases pass the recorder a manifest made from the case's own script files.
 
 The two launcher cases the meta-test wants for decision D36 are in `tests/hooks/cases/step-results.toml`:
 a result with a step identity returned by a step of an improvised run, which `step-results` blocks with

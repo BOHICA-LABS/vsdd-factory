@@ -1,0 +1,65 @@
+{
+ "session_id": "00000000-0000-4000-8000-000000000005",
+ "folder": "{folder}",
+ "project": "{project}",
+ "transcript": "{folder}.jsonl",
+ "agents": {
+  "adf5891bd8d7ad6c9": "wf_95148449-07a",
+  "a3e7e909c451e67ee": "wf_95148449-07a"
+ },
+ "scripts": [],
+ "lists": [
+  {
+   "step": 0,
+   "lists": {
+    "workflows": "<absent>",
+    "workflows_scripts": "<absent>",
+    "subagents_workflows": [
+     "wf_95148449-07a"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_95148449-07a"
+   ]
+  },
+  {
+   "step": 1,
+   "lists": {
+    "workflows": "<absent>",
+    "workflows_scripts": "<absent>",
+    "subagents_workflows": [
+     "wf_95148449-07a"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_95148449-07a"
+   ]
+  },
+  {
+   "step": 2,
+   "lists": {
+    "workflows": "<absent>",
+    "workflows_scripts": "<absent>",
+    "subagents_workflows": [
+     "wf_95148449-07a"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_95148449-07a"
+   ]
+  },
+  {
+   "step": 3,
+   "lists": {
+    "workflows": "<absent>",
+    "workflows_scripts": "<absent>",
+    "subagents_workflows": [
+     "wf_95148449-07a"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_95148449-07a"
+   ]
+  }
+ ]
+}

@@ -47,6 +47,8 @@ hook entry and the `vsdd` command.
       registry.py             the rule table: (event, tool) -> rule modules; generates hooks.json
       emit.py                 the only module that writes a hook's stdout, stderr and exit code
       caller.py               the caller marker and the vsdd-call grammar; the plugin's root and name ([[record:caller-marker]])
+      origin.py               the verdict of `script-origin`: one loop over the states of the codes table ([[table:script-origin-codes]])
+      launches.py             the session launch record: one JSONL file per session ([[record:workflow-launch]])
       policy.py               loads the three policy tables
       paths.py                path normalisation, symlink resolution, path-class matching
       shell.py                splits a Bash command into segments, tokens, redirect targets, command families

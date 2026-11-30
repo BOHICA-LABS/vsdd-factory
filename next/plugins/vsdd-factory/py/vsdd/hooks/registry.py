@@ -86,7 +86,7 @@ TOOL_ATOMS: tuple[str, ...] = (
     "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
 )
 
-#: The seven rows of tables/events.toml, in table order (HD4 fixes the
+#: The eight rows of tables/events.toml, in table order (HD4 fixes the
 #: deadlines; the table fixes mode, matcher, timeout and onFailure).
 EVENTS: tuple[EventSpec, ...] = (
     EventSpec("SessionStart", "brief", None, 15, 8.0),
@@ -99,6 +99,10 @@ EVENTS: tuple[EventSpec, ...] = (
         4.0,
         on_failure=True,
     ),
+    # Decision D36: wired for Workflow and nothing else — the recorder's one
+    # launch line per accepted run, in notify mode. Outside the row markers:
+    # this row is the widening's, not a record store's injection.
+    EventSpec("PostToolUse", "notify", "^Workflow$", 5, 1.0),
     EventSpec("SubagentStart", "notify", "^vsdd-factory:|^workflow-subagent$", 5, 1.0, is_async=True),
     EventSpec("SubagentStop", "notify", "^vsdd-factory:|^workflow-subagent$", 5, 4.0),
     EventSpec("PreCompact", "notify", None, 30, 25.0),
@@ -319,6 +323,21 @@ RULES: tuple[RuleEntry, ...] = (
             "A direct merge into, push to, commit on or move of the "
             "integration or release branch is refused, and the governed tool "
             "command is named"
+        ),
+    ),
+    # The script-origin row stands directly above step-results, and nowhere
+    # else: PreToolUse rules run in table order, and step-results reads the
+    # verdict script-origin sets in the same call (decision D36-2).
+    RuleEntry(
+        id="script-origin",
+        on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
+            ("SessionStart", ())),
+        kind="recorder",
+        fail="open",
+        locked=True,
+        summary=(
+            "Only a step of a run of a workflow script the plugin ships can open a run, "
+            "act on one or have its result stored"
         ),
     ),
     RuleEntry(

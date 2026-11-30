@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-origin-verdict-r3-C1-1",
+    "origin": "widen-origin-verdict-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "problem": "Caused by the fix of WR-origin-verdict-C2-2. It carried the old comment over `except OSError` into the merged handler and added to it. The comment over the one handler `except (LaunchesUnreadable, OSError)` in _record says, for both faults, that \"the event says why the run's steps will meet platform_unrecognised and not no_launch_record\". O-LAUNCH (rewrite/spec/tables/script-origin-checks.toml) says the opposite for a failed write: \"A write that fails logs the same event, and the run's steps meet `no_launch_record`.\" Measured from a clone of the mark d72d708ec, with the fixture of test_write_fault (leg B, `.factory/local/hooks/launches` at mode 0o500): the hook exits 0, LN.read returns [], and OR.judge(fx.step_payload(0), project, wait=0.0) answers `no_launch_record`. Only the unsafe session id gives `platform_unrecognised`, and it does so on row 2, from the step payload's own id, not from anything the recorder wrote. The code is right and only the comment misleads. No test holds either half of the sentence.",
+    "proposed_resolution": "In _record (rules/script_origin.py), reword the comment so that it covers both cases. An unsafe session id arrives as LaunchesUnreadable; the step's payload carries the same id, so row 2 answers platform_unrecognised. A record that cannot be written arrives as OSError; no line is written, so the run's steps meet no_launch_record, as O-LAUNCH says. Extend test_write_fault (tests/hooks/test_origin_verdict_recorder.py) to judge a step of that run after each fault and assert `platform_unrecognised` for the unsafe id and `no_launch_record` for the unwritable directory. Breaks: in CHECKS (hooks/origin.py), give row 9 the state platform_unrecognised in place of no_launch_record, and the second assertion fails; drop the safe_segment test from _payload_shape, and the first assertion fails.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-origin-verdict-r3-C1-2",
+    "origin": "widen-origin-verdict-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_differential.py",
+    "problem": "Caused by the fixes of WR-origin-verdict-4 and WR-origin-verdict-5. Root reads a file at mode 0o000, so the skip as root is needed only for the mode-0o000 dimension. Each fix put that skip at the top of a whole test instead. (1) test_differential (tests/hooks/test_origin_verdict_differential.py, line 406: `if hasattr(os, \"geteuid\") and os.geteuid() == 0: pytest.skip(...)`). As root, the 1,500-session agreement of all six keys, the state floor of COVER over every state, and the guard on each of the fifteen CHECKS rows are no longer measured; the launch notes say that floor stands. (2) test_cost (tests/hooks/test_origin_verdict_judge.py, line 393). As root, the one-open guard (`read_scripts == [own_copy]`) and the median under 20 ms are lost too. Both tests ran as root before this round. The CI job runs on ubuntu-latest as a user that is not root, so the loss shows only where the suite runs as root (a container, for example). Nothing is measured wrongly; the tests are skipped and reported as skipped.",
+    "proposed_resolution": "(1) In test_differential, drop the skip as root at the top. Keep drawing the dimension: as root both judges read the copy and still agree. Assert `blind >= BLIND_COVER` only when `os.geteuid() != 0`, as tests/unit/test_export_engine.py:726 does. (2) In test_cost, seal the strangers only when not root, and keep the `shipped`, one-open and median assertions on every run. Test and break: with monkeypatch.setattr(os, 'geteuid', lambda: 0) in a test that calls the body of test_differential, remove row 15 of CHECKS; the differential fails, where today it skips.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  }
+]

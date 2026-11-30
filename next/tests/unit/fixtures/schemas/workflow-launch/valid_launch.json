@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "ts": "2026-12-02T09:14:03.118Z",
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "run": "wf_1a2b3c4d-5e6",
+  "digest": "9f2c7ab5c3d84e10f6a2b1c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a1",
+  "bytes": 118213,
+  "manifest": "read",
+  "workflow": "story",
+  "keys": ["args", "name"],
+  "name": "vsdd-factory:story",
+  "resume": false
+}

@@ -73,14 +73,19 @@ code = "main_session"
 [state.platform_unrecognised]
 when = """
 The payload has no `session_id` or no `transcript_path`. Or the step's transcript is in neither place
-the platform keeps one, a run directory under `subagents/workflows/` or `subagents/` itself; a session
-folder that does not exist or cannot be listed is this case. Or the launch record has no entry for the
-step's run and holds a line that says a launch could not be read."""
+the platform keeps one, a run directory under `subagents/workflows/` or `subagents/` itself, and the
+launch record holds no `began` line; a session folder that does not exist or cannot be listed is this
+case. Or the launch record has no entry for the step's run and holds a line that says a launch could
+not be read."""
 code = "platform_unrecognised"
 
 [state.direct_dispatch]
 when = "No run directory holds the step's transcript and `subagents/agent-<agent_id>.jsonl` exists: an agent dispatched with the Agent tool ([[topic:platform-proven-4]], item 56)"
 code = "direct_dispatch"
+
+[state.session_cleared]
+when = "The session was begun again with `/clear`: the launch record holds a `began` line, and either no run directory holds the step's transcript, or, after the wait of O-VERDICT, the record holds no entry for the run and no line that says a launch could not be read. The factory does not carry a run across a clear (decision D39, answer 18)"
+code = "session_cleared"
 
 [state.several_ties]
 when = "More than one run directory holds the step's transcript"
@@ -133,6 +138,10 @@ do = "`vsdd doctor` shows which. Take the switch away, or run that version of Cl
 
 [code.direct_dispatch]
 told = "This agent was dispatched directly, not as a step of a factory workflow. It can do its own work; it cannot open a factory run or act for one."
+do = "The start line"
+
+[code.session_cleared]
+told = "This session was cleared with /clear while this workflow run was going. The factory does not carry a run across a clear."
 do = "The start line"
 
 [code.records_disagree]

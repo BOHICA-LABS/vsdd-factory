@@ -43,6 +43,7 @@ def test_caller(tmp_path):
         "agent_id": "ag-1",
         "agent_type": "builder",
         "cwd": str(root),
+        "origin": None,
     }
     # Deleted on read…
     assert not path.exists()

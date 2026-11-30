@@ -1,0 +1,25 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "{folder}/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Workflow",
+  "tool_input": {
+    "name": "vsdd-factory:named",
+    "args": "{project}",
+    "script": "export const meta = {\n  name: 'named',\n  description: 'Round-6 leg A: two typed steps, one Bash command each',\n  phases: [{ title: 'P' }],\n}\n\nconst SCHEMA = {\n  type: 'object',\n  properties: { out: { type: 'string' } },\n  required: ['out'],\n}\n\nphase('P')\nconst a = await agent(\n  'Run exactly one Bash command: echo named-one-$((1+1)). Return exactly its stdout as out.',\n  { agentType: 'vsdd-factory:worker', model: 'sonnet', effort: 'low', schema: SCHEMA, label: 'S1', phase: 'P' },\n)\nconst b = await agent(\n  'Run exactly one Bash command: echo named-two-$((2+2)). Return exactly its stdout as out.',\n  { agentType: 'vsdd-factory:worker', model: 'sonnet', effort: 'low', schema: SCHEMA, label: 'S2', phase: 'P' },\n)\nreturn { one: a, two: b }\n"
+  },
+  "tool_response": {
+    "status": "async_launched",
+    "taskId": "wc5etmbrn",
+    "taskType": "local_workflow",
+    "workflowName": "named",
+    "runId": "wf_a2c47ea1-daa",
+    "summary": "Round-6 leg A: two typed steps, one Bash command each",
+    "transcriptDir": "{folder}/subagents/workflows/wf_a2c47ea1-daa",
+    "scriptPath": "{folder}/workflows/scripts/named-wf_a2c47ea1-daa.js"
+  },
+  "tool_use_id": "chatcmpl-tool-81e435b9a0d441d5",
+  "duration_ms": 2
+}

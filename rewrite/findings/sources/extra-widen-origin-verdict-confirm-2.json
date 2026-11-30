@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-origin-verdict-C2-1",
+    "origin": "widening origin-verdict, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/workflow-launch.md",
+    "problem": "Caused by the fix of WR-origin-verdict-11. launch_line (hooks/origin.py, _clean) now replaces a lone surrogate in the name, in each key name and in the line's session_id with '?' before the cut. Measured through the real launcher: a Workflow payload with name 'story\\udcff' and key 'args\\udfff' records name 'story?' and keys ['args?', 'name']. A run id that has no UTF-8 form now gives the unread line 'line' from launch_line itself. No spec text says this. The record's 'name' item still reads 'the name the caller passed', and the caps parenthesis lists only the cuts.",
+    "proposed_resolution": "Add one sentence to the caps parenthesis of rewrite/spec/records/workflow-launch.md: a lone surrogate in name or in a key name is replaced by '?' before the cut, and a run id with no UTF-8 form is recorded as the unread line with reason line. The test already exists: tests/hooks/test_origin_verdict_recorder.py::test_generated_lines_are_writable, which fails when the replacement is dropped. spec_lint must stay at 0 problems.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-C2-2",
+    "origin": "widening origin-verdict, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "problem": "Caused by the fix of WR-origin-verdict-11. Since launch_line returns only lines that launches.append accepts, the fallback in _record is a branch no test reaches. That fallback is the second append of the unread 'line' line under 'except LaunchesUnreadable', and its log with reason 'line'. The one LaunchesUnreadable left to the first append is unsafe_id from _safe(ctx.session_id), and ctx.session_id is the payload's own, so the second append fails the same way and logs 'write'. Measured in a clone of the mark: the success path replaced by 'raise RuntimeError(...)', and test_origin_verdict_recorder.py, test_origin_verdict_runner.py, test_origin_verdict_cases.py and tests/unit/test_origin_verdict_launches.py pass (48 passed). test_unread_line_when_refused now passes through launch_line's own 'line' answer. The comment over 'except OSError' ('An unsafe session id ...') also names a fault that arrives as LaunchesUnreadable, not as OSError.",
+    "proposed_resolution": "In rules/script_origin.py::_record, remove the second append. One 'except (LaunchesUnreadable, OSError)' then logs workflow.launch_unread with reason 'write' and returns, and its comment says that launch_line turns a refused line into the unread line. tests/hooks/test_origin_verdict_recorder.py::test_write_fault keeps holding both faults (unsafe id, unwritable directory), and test_unread_line_when_refused holds the reason 'line'. If the fallback is kept as a defence instead, add a test that patches the attribute launch_line on the real module (never a sys.modules stand-in) to return a line of 4096 bytes, and asserts the unread 'line' line and its event. Break: drop the second append, and that test fails.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  }
+]

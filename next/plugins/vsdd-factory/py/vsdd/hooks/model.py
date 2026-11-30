@@ -56,6 +56,8 @@ __all__ = [
     "EVENT_SESSION_END",
     "EVENT_COMPACTION_START",
     "EVENT_COMPACTION_FLUSH_FAILED",
+    "EVENT_WORKFLOW_LAUNCHED",
+    "EVENT_WORKFLOW_LAUNCH_UNREAD",
     "MAIN_WALL_KEY",
     "MAIN_WALL_RELAXED_READ",
     "MAIN_WALL_RELAXED_WRITE",
@@ -90,6 +92,8 @@ EVENT_AGENT_STOP = "agent.stop"              # an agent stops; its products were
 EVENT_SESSION_END = "session.end"            # a session ended; the log was pruned
 EVENT_COMPACTION_START = "compaction.start"  # around a compaction
 EVENT_COMPACTION_FLUSH_FAILED = "compaction.flush_failed"  # the flush before a compaction failed
+EVENT_WORKFLOW_LAUNCHED = "workflow.launched"  # a Workflow launch was recorded
+EVENT_WORKFLOW_LAUNCH_UNREAD = "workflow.launch_unread"  # a launch could not be read or written
 
 #: The main wall ([[topic:rule-model]], decision D6 of the widening): the
 #: ``[hooks] main_session_wall`` key of the governing project. ``False``
@@ -280,6 +284,10 @@ class Ctx:
         self.started = time.monotonic()
         #: one git subprocess per rule (hooks.md 2.4); the loop resets it.
         self._git_used = False
+        #: the verdict of the rule ``script-origin`` (decision D36): ``None``
+        #: until that rule sets it, and only it; the runner's marker duty
+        #: copies it into the caller marker when it is not ``None``.
+        self.origin: dict | None = None
         self._cache: dict = {}
 
     # -- payload fields ----------------------------------------------------

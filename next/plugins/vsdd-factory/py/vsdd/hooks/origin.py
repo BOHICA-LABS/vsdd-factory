@@ -1,0 +1,636 @@
+"""The verdict of the rule ``script-origin`` (decision D36, O-VERDICT in
+tables/script-origin-checks.toml).
+
+Pure functions over the payload and the project root, one loop over
+:data:`CHECKS`. The module reads no configuration, no environment variable, no
+file of the plugin's ``workflows/`` directory and, on the judging path, not the
+manifest; :func:`judge` never raises — a fault while judging is the state
+``unreadable``, the other keys empty. Names are compared with what
+``os.listdir`` returns, never by ``exists`` (fact F2 of the unit plan), so a
+case difference on a case-insensitive volume cannot invent a tie.
+
+The launch line (:func:`launch_line`) is the recorder's half: one line of
+[[record:workflow-launch]] from a ``PostToolUse`` payload, carrying the
+manifest's answer of the moment — the one judgement that the plugin shipped
+the text. :func:`judge` names no manifest at all: the verdict takes the run's
+first entry and looks nothing up again.
+
+Standard library only; heavy neighbours (the rule's reader, the policy tables,
+the launch record) are imported inside the functions that use them.
+"""
+
+from __future__ import annotations
+
+import os
+import stat
+import time
+
+__all__ = [
+    "CHECKS",
+    "RUN_COMMANDS",
+    "SHIPPED",
+    "STATES",
+    "WAIT_SECONDS",
+    "WAIT_STEP",
+    "is_acceptance_call",
+    "is_run_command",
+    "judge",
+    "launch_line",
+    "step_identity",
+    "verdict",
+]
+
+#: The state every reader refuses but one: only ``shipped`` admits.
+SHIPPED = "shipped"
+
+#: The states of the verdict, in the order [[table:script-origin-codes]]
+#: defines them. The marker schema's ``enum`` lists these and ``shipped``; a
+#: test ties the two lists.
+STATES = (
+    "main_session",
+    "platform_unrecognised",
+    "direct_dispatch",
+    "session_cleared",
+    "several_ties",
+    "no_launch_record",
+    "resumed_elsewhere",
+    "launch_conflict",
+    "no_reference",
+    "not_shipped",
+    "no_saved_copy",
+    "sources_differ",
+    "unreadable",
+)
+
+#: The run commands that take no ``--run`` (O-RUN in
+#: tables/script-origin-checks.toml; this tuple is the list's one home in the
+#: tool's code). ``survey`` refuses as a precondition of its own; the rest at
+#: the dispatcher. Matched, as ``[callers]`` is, on the longest subcommand, by
+#: the function ``gate-guard`` decides a subcommand with (decision D8). A
+#: ``pipeline`` or ``measure`` command without ``--run`` is named here or in
+#: the run-commands lint's ``ACCEPTS_NOTHING`` (finding D36-21).
+RUN_COMMANDS = (
+    "survey",
+    "gate spec",
+    "gate plan",
+    "idea register",
+    "discover collect",
+    "repos split",
+)
+
+#: The wait before a "no entry" answer: the recorder is another process, and
+#: its line may not be there yet (O-VERDICT; decision D9: the wait precedes
+#: every "no entry" answer, on a monotonic clock).
+WAIT_SECONDS = 1.0
+WAIT_STEP = 0.05
+
+_NAME_MAX = 200
+_KEYS_MAX = 32
+_KEY_MAX = 64
+
+ #: The begun line of a cleared session (decision D5).
+_BEGAN = "began"
+_UNREAD = "unread"
+
+
+def _text(value) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def verdict(state: str, run: str = "", first=None) -> dict:
+    """The verdict object ``{state, run, workflow, digest, keys, name}``. The
+    four run fields come from the run's first entry, empty until it is read."""
+    first = first if isinstance(first, dict) else {}
+    keys = first.get("keys")
+    return {
+        "state": state,
+        "run": run if isinstance(run, str) else "",
+        "workflow": _text(first.get("workflow")),
+        "digest": _text(first.get("digest")),
+        "keys": [key for key in keys if isinstance(key, str)] if isinstance(keys, list) else [],
+        "name": _text(first.get("name")),
+    }
+
+
+def step_identity(tool_input) -> dict | None:
+    """The call's step identity: its ``step`` object with a non-empty string
+    ``run``, else ``None``. ``step_results.check`` returns before reading the
+    project exactly when this is ``None`` (the seam of O-STORE); a test ties
+    the two."""
+    step = tool_input.get("step") if isinstance(tool_input, dict) else None
+    if not isinstance(step, dict):
+        return None
+    run = step.get("run")
+    if not isinstance(run, str) or not run:
+        return None
+    return step
+
+
+def is_run_command(call) -> bool:
+    """Whether a plain ``vsdd`` call (a :class:`gate_guard.ToolCall`) asks for
+    a run command (decision D4): it carries ``--run``, or the group that holds
+    its longest matching entry is :data:`RUN_COMMANDS` — no matching entry of a
+    ``[callers]`` group is longer, so ``gate spec --only prd`` is the
+    spec-check group's and no run command. In doubt, no: a fault of the policy
+    tables is answered ``False`` — the longer entry that would spare the call
+    cannot be ruled out."""
+    from ..rules import gate_guard as GG
+
+    if GG.carries(call, "--run"):
+        return True
+    entry = GG.longest_entry(call, RUN_COMMANDS)
+    if entry is None:
+        return False
+    own = _tokens(entry)
+    try:
+        matched = _matching_callers(call)
+    except Exception:
+        return False  # the tables cannot be read: in doubt it does not judge
+    for longer in matched:
+        if _tokens(longer) > own:
+            return False
+    return True
+
+
+def _tokens(entry: str) -> int:
+    return len(entry.split())
+
+
+def _matching_callers(call) -> list[str]:
+    """Every entry of every ``[callers]`` group the call matches, as text. A
+    fault of the policy tables raises: the caller decides the doubt."""
+    from ..rules import gate_guard as GG
+
+    from .policy import tables
+
+    walls = tables().walls
+    if not isinstance(walls, dict):
+        raise ValueError("the [callers] table is not a mapping")
+    callers = walls.get("callers")
+    if not isinstance(callers, dict):
+        raise ValueError("no [callers] table")
+    matched: list[str] = []
+    for entries in callers.values():
+        if not isinstance(entries, list):
+            continue
+        longer = GG.longest_entry(call, [text for text in entries if isinstance(text, str)])
+        if longer is not None:
+            matched.append(longer)
+    return matched
+
+
+def is_acceptance_call(ctx) -> bool:
+    """Whether the hook should judge this call (O-VERDICT): a plain ``vsdd``
+    call of ``survey`` or a run command, or a ``StructuredOutput`` call
+    carrying a step identity. Every other call, a read command included, is
+    not judged: nothing is read and nothing is waited for. In doubt it does
+    not judge."""
+    if ctx.tool == "StructuredOutput":
+        return step_identity(ctx.tool_input) is not None
+    if ctx.tool != "Bash":
+        return False
+    command = ctx.command
+    if command is None:
+        return False
+    from .caller import is_vsdd_call
+
+    if not is_vsdd_call(command):
+        return False
+    from ..rules.gate_guard import tool_call
+
+    call = tool_call(command.segments[0])
+    if call is None:
+        return False
+    return is_run_command(call)
+
+
+# --- the recorder's line ----------------------------------------------------
+
+
+def _clean(text: str) -> str:
+    """The text without lone surrogates: they are replaced, because a string
+    that carries one has no strict UTF-8 encoding and a line that carries it
+    is a line the writer refuses (finding WR-origin-verdict-11). The clean
+    text is the identity on every string a strict encoding takes."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return text.encode("utf-8", "replace").decode("utf-8", "replace")
+    return text
+
+
+def launch_line(payload, manifest, *, ts) -> tuple[dict, str]:
+    """The record line for one ``PostToolUse`` payload, and its kind: ``""``
+    for a launch line, else what the writer could not take — ``run``,
+    ``script``, ``both`` or ``line``. Pure: the manifest's reader is not
+    called, only its :meth:`name_of`; ``manifest`` ``None`` reads as an
+    unreadable manifest. Whatever the payload held, the line returned is one
+    :func:`launches.append` accepts: the names are cleaned of lone
+    surrogates, the line is cut under the writer's cap, and a line the cap
+    cannot hold is the unread line of reason ``line``."""
+    tool_input = payload.get("tool_input")
+    tool_input = tool_input if isinstance(tool_input, dict) else {}
+    response = payload.get("tool_response")
+    response = response if isinstance(response, dict) else {}
+    run = response.get("runId")
+    run_ok = isinstance(run, str) and run != ""
+    script = tool_input.get("script")
+    script_ok = isinstance(script, str) and script != ""
+    line = {
+        "v": 1,
+        "ts": ts,
+        "session_id": (
+            _clean(payload["session_id"])
+            if isinstance(payload.get("session_id"), str)
+            else ""
+        ),
+    }
+    if not run_ok or not script_ok:
+        if not run_ok and not script_ok:
+            reason = "both"
+        elif not run_ok:
+            reason = "run"
+        else:
+            reason = "script"
+        line[_UNREAD] = reason
+        return line, reason
+    from . import workflow_manifest as WM
+
+    digest, size = WM.text_digest(script)
+    if manifest is None:
+        held, name = "unreadable", ""
+    else:
+        held, name = "read", manifest.name_of(digest)
+    keys = sorted(key for key in tool_input if key != "script" and isinstance(key, str) and key)
+    name_key = tool_input.get("name")
+    line.update({
+        "run": run,
+        "digest": digest,
+        "bytes": size,
+        "manifest": held,
+        "workflow": name,
+        "keys": [_clean(key)[:_KEY_MAX] for key in keys[:_KEYS_MAX]],
+        "name": _clean(name_key)[:_NAME_MAX] if isinstance(name_key, str) else "",
+        "resume": tool_input.get("resumeFromRunId") == run,
+    })
+    try:
+        fitted = _fit_line(line)
+    except UnicodeEncodeError:
+        # A field the cleaning does not reach (the run id) that no bytes
+        # under the cap hold: the launch line is lost, the record still says
+        # the launch could not be read.
+        fitted = None
+    if fitted is None:
+        return {"v": 1, "ts": ts, "session_id": line["session_id"], _UNREAD: "line"}, "line"
+    return fitted, ""
+
+
+def _fit_line(line: dict) -> dict | None:
+    """The line under the writer's cap, cut by bytes: the keys go first, then
+    the name shrinks, until one write holds the line — ``None`` when nothing
+    under the cap holds it and the writer would refuse it whole. The
+    character caps alone bound no serialization — 200 non-ASCII characters
+    are 600 bytes and more, and a refused line is a launch the record never
+    sees (decision D6)."""
+    from .launches import LINE_CAP, serialize
+
+    def size(value: dict) -> int:
+        return len(serialize(value))
+
+    while size(line) >= LINE_CAP:
+        if line["keys"]:
+            line["keys"] = line["keys"][:-1]
+            continue
+        half = len(line["name"].encode("utf-8")) // 2
+        if not half:
+            return None  # hopeless: the writer refuses, and the line is the unread one
+        line["name"] = line["name"].encode("utf-8")[:half].decode("utf-8", "ignore")
+    return line
+
+
+# --- the judge ----------------------------------------------------------------
+
+
+class _World:
+    """The facts of one judgement, computed lazily and cached; every reader
+    opens no book but the session folder and the launch record."""
+
+    def __init__(self, payload, root, wait: float, sleep):
+        self.payload = payload if isinstance(payload, dict) else {}
+        self.root = root
+        self.wait = wait
+        self.sleep = sleep
+        self.agent_id = self.payload.get("agent_id")
+        self.session_id = self.payload.get("session_id")
+        self.transcript = self.payload.get("transcript_path")
+        self.run = ""
+        self._ties = None
+        self._record = None
+        self._polled = False
+
+    @property
+    def folder(self) -> str:
+        """The session folder: ``transcript_path`` without ``.jsonl``."""
+        return self.transcript[: -len(".jsonl")]
+
+    def ties(self) -> list[str]:
+        """The run directories under ``subagents/workflows/`` that hold this
+        step's transcript, in listing order. A folder that is absent or cannot
+        be listed ties nothing."""
+        if self._ties is None:
+            found = []
+            for name in self._listed(os.path.join(self.folder, "subagents", "workflows")):
+                run_dir = os.path.join(self.folder, "subagents", "workflows", name)
+                names = self._listed(run_dir)
+                if f"agent-{self.agent_id}.jsonl" in names:
+                    found.append(name)
+            self._ties = found
+        return self._ties
+
+    def subagents_list_agent(self) -> bool:
+        """Whether ``subagents/`` lists the step's transcript: a direct
+        dispatch with the Agent tool (item 56)."""
+        return f"agent-{self.agent_id}.jsonl" in self._listed(
+            os.path.join(self.folder, "subagents")
+        )
+
+    def record(self) -> list[dict]:
+        """The launch record, read once and only after the wait of O-VERDICT
+        when no entry for the run is on it (decision D9). A fault of the
+        record is the caller's ``unreadable``: the read helper raises."""
+        if self._record is None:
+            deadline = time.monotonic() + self.wait
+            while True:
+                lines = self._read()
+                if self._entries(lines) or time.monotonic() >= deadline:
+                    self._record = lines
+                    break
+                self.sleep(WAIT_STEP)
+            self._polled = True
+        return self._record
+
+    def lines_now(self) -> list[dict]:
+        """The launch record read without the wait: the record's own answer
+        for the rows that run before any entry can be expected."""
+        if self._record is None:
+            self._record = self._read()
+        return self._record
+
+    def entry_lines(self) -> list[dict]:
+        """The record's entries for the run, in file order."""
+        return self._entries(self.record())
+
+    def first_entry(self) -> dict:
+        entries = self.entry_lines()
+        return entries[0] if entries else {}
+
+    def saved_copies(self) -> list[str]:
+        """The names under ``workflows/scripts/`` that end ``-<run>.js``."""
+        suffix = f"-{self.run}.js"
+        return [
+            name
+            for name in self._listed(os.path.join(self.folder, "workflows", "scripts"))
+            if name.endswith(suffix) and len(name) > len(suffix)
+        ]
+
+    def copy_path(self, name: str) -> str:
+        return os.path.join(self.folder, "workflows", "scripts", name)
+
+    # -- internals ---------------------------------------------------------
+
+    def _read(self) -> list[dict]:
+        from . import launches
+
+        lines = launches.read(self.root, self.session_id)
+        # The record's time is that of the session's last judged step from
+        # here: the first read refreshes it ([[record:workflow-launch]]).
+        launches.refresh(self.root, self.session_id)
+        return lines
+
+    def _entries(self, lines: list[dict]) -> list[dict]:
+        """The record's launch entries for the run: every line whose ``run``
+        is the run's id. An empty run has no entries — the launch line's
+        schema forbids an empty ``run``."""
+        return [
+            line
+            for line in lines
+            if isinstance(line.get("run"), str) and line.get("run") and line.get("run") == self.run
+        ]
+
+    @staticmethod
+    def _listed(directory) -> list[str]:
+        try:
+            return os.listdir(directory)
+        except OSError:
+            return []
+
+    @property
+    def polled(self) -> bool:
+        return self._polled
+
+
+def _has(lines: list[dict], key: str) -> bool:
+    return any(key in line for line in lines)
+
+
+def _payload_shape(world: _World) -> bool:
+    """Row 2: a session id or transcript path that is no string; an id no safe
+    segment; a path that is not absolute or does not end ``.jsonl``."""
+    if not isinstance(world.session_id, str) or not world.session_id:
+        return True
+    if not isinstance(world.transcript, str) or not world.transcript:
+        return True
+    from ..state.store import safe_segment
+
+    try:
+        safe_segment(world.session_id)
+    except Exception:
+        return True
+    if not os.path.isabs(world.transcript) or not world.transcript.endswith(".jsonl"):
+        return True
+    return False
+
+
+def _row_direct_dispatch(world: _World):
+    ties = world.ties()
+    if len(ties) == 1:
+        world.run = ties[0]
+        return None
+    if len(ties) > 1:
+        return None
+    if world.subagents_list_agent():
+        return {}
+    return None
+
+
+def _row_cleared_no_tie(world: _World):
+    if world.ties():
+        return None
+    if _has(world.lines_now(), _BEGAN):
+        return {}
+    return None
+
+
+def _row_unrecognised_no_tie(world: _World):
+    if world.ties():
+        return None
+    return {}
+
+
+def _row_several_ties(world: _World):
+    if len(world.ties()) > 1:
+        return {}
+    return None
+
+
+def _row_unread_launch(world: _World):
+    if world.entry_lines():
+        return None
+    if _has(world.record(), _UNREAD):
+        return {"run": world.run}
+    return None
+
+
+def _row_cleared_record(world: _World):
+    if world.entry_lines():
+        return None
+    if _has(world.record(), _BEGAN):
+        return {"run": world.run}
+    return None
+
+
+def _row_no_launch_record(world: _World):
+    if world.entry_lines():
+        return None
+    return {"run": world.run}
+
+
+def _row_resumed_elsewhere(world: _World):
+    entries = world.entry_lines()
+    if not entries:
+        return None
+    if entries[0].get("resume") is True:
+        return {"run": world.run, "first": entries[0]}
+    return None
+
+
+def _row_launch_conflict(world: _World):
+    entries = world.entry_lines()
+    if not entries:
+        return None
+    digests = {line.get("digest") for line in entries if isinstance(line.get("digest"), str)}
+    if any(line.get("resume") is not True for line in entries[1:]) or len(digests) > 1:
+        return {"run": world.run, "first": entries[0]}
+    return None
+
+
+def _row_no_reference(world: _World):
+    first = world.first_entry()
+    if not first:
+        return None
+    if first.get("manifest") == "unreadable":
+        return {"run": world.run, "first": first}
+    return None
+
+
+def _row_not_shipped(world: _World):
+    first = world.first_entry()
+    if not first:
+        return None
+    if first.get("workflow") == "":
+        return {"run": world.run, "first": first}
+    return None
+
+
+def _row_no_saved_copy(world: _World):
+    first = world.first_entry()
+    if not first:
+        return None
+    if len(world.saved_copies()) != 1:
+        return {"run": world.run, "first": first}
+    return None
+
+
+def _row_sources_differ(world: _World):
+    import hashlib
+
+    first = world.first_entry()
+    if not first:
+        return None
+    copies = world.saved_copies()
+    if len(copies) != 1:
+        return None  # row 14's answer, reached again only by a swap of rows
+    path = world.copy_path(copies[0])
+    try:
+        status = os.stat(path)
+    except OSError as exc:
+        raise _Fault() from exc
+    if not stat.S_ISREG(status.st_mode):
+        raise _Fault()
+    # The read precedes the compare (WR-origin-verdict-4): O-VERDICT reads the
+    # bytes of the run's saved copy, so a copy that cannot be read is
+    # ``unreadable`` wherever its size stands, as the reference of the
+    # differential has it — the size answers nothing on its own.
+    try:
+        with open(path, "rb") as handle:
+            data = handle.read()
+    except OSError as exc:
+        raise _Fault() from exc
+    if status.st_size != first.get("bytes") or hashlib.sha256(data).hexdigest() != first.get(
+        "digest"
+    ):
+        return {"run": world.run, "first": first}
+    return None
+
+
+class _Fault(Exception):
+    """Raised inside a row to reach :func:`judge`'s one broad except."""
+
+
+# Each row: (state, predicate). The predicate answers the verdict's keyword
+# arguments when the row applies — the run and, once read, the first entry —
+# else ``None``. The first row that applies is the state; none of them is
+# ``shipped``. A fix adds a row (decision D1).
+CHECKS = (
+    ("main_session", lambda world: {} if not world.agent_id else None),
+    (
+        "platform_unrecognised",
+        lambda world: {} if _payload_shape(world) else None,
+    ),
+    ("direct_dispatch", _row_direct_dispatch),
+    ("session_cleared", _row_cleared_no_tie),
+    ("platform_unrecognised", _row_unrecognised_no_tie),
+    ("several_ties", _row_several_ties),
+    ("platform_unrecognised", _row_unread_launch),
+    ("session_cleared", _row_cleared_record),
+    ("no_launch_record", _row_no_launch_record),
+    ("resumed_elsewhere", _row_resumed_elsewhere),
+    ("launch_conflict", _row_launch_conflict),
+    ("no_reference", _row_no_reference),
+    ("not_shipped", _row_not_shipped),
+    ("no_saved_copy", _row_no_saved_copy),
+    ("sources_differ", _row_sources_differ),
+)
+
+
+def judge(payload, root, *, wait=WAIT_SECONDS, sleep=time.sleep) -> dict:
+    """The verdict for one payload against the project root ``root`` — never
+    raises, every path a :func:`verdict`. The first row of :data:`CHECKS` that
+    applies is the state; none of them is ``shipped``; a fault anywhere is
+    ``unreadable`` with the other keys empty."""
+    world = _World(payload, root, wait, sleep)
+    try:
+        for state, applies in CHECKS:
+            found = applies(world)
+            if found is None:
+                continue
+            return verdict(state, **found)
+        first = world.first_entry()
+        if first:
+            return verdict(SHIPPED, run=world.run, first=first)
+        # No entry: nothing is proved, so nothing is admitted — a fall
+        # through the whole loop with an empty first entry is the refusal
+        # ``unreadable``, never a ``shipped`` with empty fields.
+        return verdict("unreadable")
+    except Exception:
+        return verdict("unreadable")

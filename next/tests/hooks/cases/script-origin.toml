@@ -1,0 +1,144 @@
+# The cases of the rule `script-origin` (decision D36; plan 2, D3). Two tables and no
+# [[case]]: the shared loaders read `expect.outcome`, which this rule has not — it is a
+# recorder that refuses nothing itself. `tests/hooks/test_origin_verdict_cases.py` runs these.
+#
+# A [[verdict]] case builds the leg's session from `tests/unit/origin_sessions.py` and judges one
+# step payload of it. `leg` names the probe leg (round 6), `record` the launch record's lines as
+# JSON, one per value, and `want` the verdict's state. A verdict case reads no manifest: its
+# launch record says what the manifest held.
+# A [[launch]] case runs one `PostToolUse` payload of the leg through the real runner and expects
+# the line's kind: "" for a launch, or run, script, both.
+
+[[verdict]]
+name = "shipped-a-named-run"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"named","keys":["args","name"],"name":"vsdd-factory:named","resume":false}',
+]
+want = "shipped"
+
+[[verdict]]
+name = "main-session"
+leg = "A"
+record = []
+payload = { session_id = "00000000-0000-4000-8000-000000000001", cwd = "{project}" }
+want = "main_session"
+
+[[verdict]]
+name = "platform-unrecognised-unsafe-id"
+leg = "A"
+record = []
+payload = { agent_id = "afc0f68ae0c912b1a", session_id = "no/slashes", transcript_path = "{folder}.jsonl" }
+want = "platform_unrecognised"
+
+[[verdict]]
+name = "direct-dispatch"
+leg = "A"
+record = []
+agent_file = true
+payload = { agent_id = "ghost", session_id = "00000000-0000-4000-8000-000000000001", transcript_path = "{folder}.jsonl" }
+want = "direct_dispatch"
+
+[[verdict]]
+name = "session-cleared"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","session_id":"00000000-0000-4000-8000-000000000001","began":"clear"}',
+]
+payload = { agent_id = "ghost", session_id = "00000000-0000-4000-8000-000000000001", transcript_path = "{folder}.jsonl" }
+want = "session_cleared"
+
+[[verdict]]
+name = "no-launch-record"
+leg = "A"
+record = []
+want = "no_launch_record"
+
+[[verdict]]
+name = "resumed-elsewhere"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"named","keys":[],"name":"","resume":true}',
+]
+want = "resumed_elsewhere"
+
+[[verdict]]
+name = "launch-conflict"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"named","keys":[],"name":"","resume":false}',
+  '{"v":1,"ts":"t2","run":"wf_a2c47ea1-daa","digest":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","bytes":9,"manifest":"read","workflow":"named","keys":[],"name":"","resume":true}',
+]
+want = "launch_conflict"
+
+[[verdict]]
+name = "unreadable-foreign-line"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"named","keys":[],"name":"","resume":false}',
+  "not json at all",
+]
+want = "unreadable"
+
+[[verdict]]
+name = "no-reference"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"unreadable","workflow":"","keys":[],"name":"","resume":false}',
+]
+want = "no_reference"
+
+[[verdict]]
+name = "not-shipped"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"","keys":[],"name":"","resume":false}',
+]
+want = "not_shipped"
+
+[[verdict]]
+name = "no-saved-copy"
+leg = "E3b"
+record = [
+  '{"v":1,"ts":"t","run":"wf_95148449-07a","digest":"abababababababababababababababababababababababababababababababab","bytes":5,"manifest":"read","workflow":"inline-echo","keys":["scriptPath"],"name":"","resume":false}',
+]
+want = "no_saved_copy"
+
+[[verdict]]
+name = "several-ties"
+leg = "A"
+record = []
+extra_runs = ["wf_twin-0001"]
+want = "several_ties"
+
+[[verdict]]
+name = "sources-differ"
+leg = "A"
+record = [
+  '{"v":1,"ts":"t","run":"wf_a2c47ea1-daa","digest":"MATCHES","bytes":766,"manifest":"read","workflow":"named","keys":[],"name":"","resume":false}',
+]
+rewrite_copy = "// appended after the launch\n"
+want = "sources_differ"
+
+[[launch]]
+name = "launch-named-run"
+leg = "A"
+kind = ""
+
+[[launch]]
+name = "launch-unread-run"
+leg = "A"
+drop = "runId"
+kind = "run"
+
+[[launch]]
+name = "launch-unread-script"
+leg = "A"
+drop = "script"
+kind = "script"
+
+[[launch]]
+name = "launch-unread-both"
+leg = "A"
+drop = "both"
+kind = "both"

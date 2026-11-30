@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "SessionStart",
+  "session_id": "00000000-0000-4000-8000-000000000009",
+  "cwd": "{root}",
+  "transcript_path": "{root}/00000000-0000-4000-8000-000000000009.jsonl",
+  "source": "clear"
+}

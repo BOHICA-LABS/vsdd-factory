@@ -70,8 +70,11 @@ call's keys and whether it is a resume. It logs `workflow.launched`. This is whe
 the manifest is read here and by no later check. A manifest that is missing or does not parse is written
 into the entry, and that run's steps meet `no_reference`. A payload with no `runId` or no `script` text
 gets a line that says what was missing and logs `workflow.launch_unread`; that session's steps then meet
-`platform_unrecognised`. A write that fails logs the same event, and the run's steps meet
-`no_launch_record`."""
+`platform_unrecognised`. A line the writer refuses even cut is recorded as the unread line with the
+reason `line`, and the run's steps meet `platform_unrecognised`. A write that fails logs the same
+event, and the run's steps meet
+`no_launch_record`. Beside it, the `SessionStart` of a cleared session writes the record's `began` line
+(decision D39, answer 18), and a fault there is logged and leaves the briefing unchanged."""
 unmeasured = "A launch made while the hooks were off leaves no entry, and its steps are refused. A call the `Workflow` tool rejects fires no hook; it starts no run either (item 61, route 4)"
 
 [O-VERDICT]
@@ -87,8 +90,10 @@ refuses = """
 `origin` is `{state, run, workflow, digest, keys, name}`. `state` is `shipped` only when no `[state]` row
 of [[table:script-origin-codes]] applies; otherwise it is the first that does, in that table's order,
 which is where each state is defined. `run` is the platform's run id; the other four are the run's first
-entry's. The procedure is in [[rule:script-origin]]. Before it answers `no_launch_record` the check
-looks again every 50 ms for up to one second, because the recorder is another process. When it has read
+entry's. The procedure is in [[rule:script-origin]]. The wait precedes every "no entry" answer: before it
+answers `no_launch_record` the check looks again every 50 ms for up to one second on a
+monotonic clock, because the recorder is another process, and the same wait serves the rows that read
+the record and find no entry of the run. When it has read
 a launch record whose modification time is more than an hour old it sets that time to now, so that a
 session still working a run keeps its record ([[record:workflow-launch]], "Its life")."""
 unmeasured = "Whether the files it reads are as the platform and the recorder wrote them: any process of the same user can rewrite them ([[topic:script-origin-limit]]). Which file of a shipped parent dispatched a child's step: the child carries the parent's verdict, and O-SCRIPT keeps the children shipped"
@@ -118,8 +123,10 @@ runs = """
 For every run command but `survey`, which O-OPEN refuses as a precondition so that its answer lists
 every row. A run command is a `vsdd` command given `--run`, or one of `commands` below: the commands
 that only a workflow's clerk step is given (the groups `pipeline` and `measure` of [[table:walls]]),
-that write, and that take no `--run`. The list is a constant of the tool's code beside the person-only
-list ([[table:callers]]) and is matched as that list is, on the longest subcommand, by the function
+that write, and that take no `--run`. The list lives in the tool's code, in the verdict module
+`hooks/origin.py`, beside the person-only list `HUMAN_ONLY` of `rules/gate_guard.py`
+([[table:callers]]) — the list has its one home in the tool's code, and no other file
+holds a second copy — and is matched as that list is, on the longest subcommand, by the function
 `gate-guard` decides a subcommand with; so `gate spec --only`, which another group grants, is not one.
 A lint holds the list to its rule: every subcommand of the two groups takes `--run`, is on the list, or
 is named in the lint as accepting nothing (`report debt`, a derived view; `status --fix`, a repair).
@@ -163,8 +170,9 @@ form = "The rule's row, the loader's list of locked rules, and static tests"
 runs = "In the lint and unit layers; the loader at every load of `factory.toml`. Package P4 builds the row, the loader's part and the tests over its own functions; package P2 the rest"
 reads = "The registry row of `script-origin`; `factory.toml`; the functions that record, judge, refuse and build the message, each with every function it calls; every command's parser"
 refuses = """
-A row that is not `locked`. Any key under `[hooks.rules.script-origin]`: the loader reports it as a
-configuration error and nothing changes. A read of the configuration or of an environment variable in
+A row that is not `locked`. The table itself (decision D36, the rule locked): any `[hooks.rules.script-origin]` table,
+empty or with any key — strength included — is the configuration error the loader reports, `the rule is
+locked and takes no key (decision D36); remove the table`, and the loader loads nothing of it. A read of the configuration or of an environment variable in
 one of those functions or in a function it calls: a test walks the syntax trees from the named
 functions, not over whole modules, and exempts two things only, the caller key the dispatcher reads and
 the two files the message builder reads for its wording. A command option that changes the answer: a

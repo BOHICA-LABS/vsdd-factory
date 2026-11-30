@@ -171,7 +171,7 @@ def test_shape():
     expected = {
         "PreToolUse": 4.0, "UserPromptExpansion": 4.0, "SubagentStop": 4.0,
         "SessionStart": 8.0, "PreCompact": 25.0, "SubagentStart": 1.0,
-        "SessionEnd": 1.0,
+        "SessionEnd": 1.0, "PostToolUse": 1.0,
     }
     for event in registry.EVENTS:
         assert event.deadline == expected[event.name], event.name
@@ -388,8 +388,10 @@ def test_all_names_exist():
     import vsdd.hooks.emit  # noqa: F401
     import vsdd.hooks.fingerprint
     import vsdd.hooks.gitfs
+    import vsdd.hooks.launches
     import vsdd.hooks.main
     import vsdd.hooks.model
+    import vsdd.hooks.origin
     import vsdd.hooks.policy
     import vsdd.hooks.registry
     import vsdd.hooks.shell
@@ -400,8 +402,10 @@ def test_all_names_exist():
         vsdd.hooks.emit,
         vsdd.hooks.fingerprint,
         vsdd.hooks.gitfs,
+        vsdd.hooks.launches,
         vsdd.hooks.main,
         vsdd.hooks.model,
+        vsdd.hooks.origin,
         vsdd.hooks.policy,
         vsdd.hooks.registry,
         vsdd.hooks.shell,

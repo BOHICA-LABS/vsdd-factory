@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-origin-verdict-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The comment over the one handler 'except (LaunchesUnreadable, OSError)' in _record is reworded to say of each fault what its steps meet: the unsafe session id arrives as LaunchesUnreadable and the step's payload carries the same id, so O-VERDICT's second row answers platform_unrecognised; a record that cannot be written arrives as OSError, no line is written, so the run's steps meet no_launch_record, as O-LAUNCH (tables/script-origin-checks.toml) says. test_write_fault (tests/hooks/test_origin_verdict_recorder.py) is extended to judge a step of the run beside each fault: with the step payload's own id set to the same unsafe 'no/slashes', the judged state is platform_unrecognised; with leg B's launches/ at mode 0o500, the judged state is no_launch_record. Both breaks measured on the fixed tree: giving row 9 of CHECKS the state platform_unrecognised fails the second assertion (at the leg-B judge line); dropping the safe_segment test from _payload_shape fails the first (at the unsafe-id judge line, the judged state becomes unreadable through the record read of the unsafe id). The recorder file's seven tests pass (7 passed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (_record, comment); next/tests/hooks/test_origin_verdict_recorder.py (test_write_fault)"
+  },
+  {
+    "id": "widen-origin-verdict-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_differential (tests/hooks/test_origin_verdict_differential.py): the skip as root at the top is gone — as root the 1,500-session agreement, the COVER floor over every state and the guard on each of the fifteen CHECKS rows are measured again; the sealed-copy dimension still draws (as root both judges read the copy and agree), and the blind floor is asserted only where a mode-0o000 copy faults, 'if hasattr(os, \"geteuid\") and os.geteuid() != 0', as tests/unit/test_export_engine.py does. (2) test_cost (tests/hooks/test_origin_verdict_judge.py): the skip as root is gone; the strangers are sealed at mode 0o000 only when not root, and the shipped, one-open and median assertions stand on every run — as root the one-open guard carries what the mode cannot. Break measured with os.geteuid patched to return 0: the differential's body runs and passes with CHECKS intact (the former skip is gone), and with row 15 of CHECKS removed it fails (judge shipped, reference unreadable on a blind session — a row lost is a failure under the simulated root, where before it skipped); test_cost's body likewise runs to the end under the simulated root with every assertion executed. Both files pass with the line's invocation (12 passed over the two files).",
+    "where": "next/tests/hooks/test_origin_verdict_differential.py (test_differential, docstring, pytest import dropped); next/tests/hooks/test_origin_verdict_judge.py (test_cost, docstring)"
+  }
+]

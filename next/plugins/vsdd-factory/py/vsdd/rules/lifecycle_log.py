@@ -132,7 +132,40 @@ def _end_of_session(ctx) -> None:
     fields = {"reason": str(ctx.raw.get("reason", "") or ""), "pruned": len(pruned)}
     if skipped:
         fields["prune_skipped"] = skipped
+    launches_pruned, launches_skipped = _prune_launches(ctx)
+    fields["launches_pruned"] = len(launches_pruned)
+    if launches_skipped:
+        # A skipped prune of the launch records is said out loud, not read
+        # from a silent zero: launches_pruned 0 is a fact, the skip its why.
+        fields["launches_prune_skipped"] = launches_skipped
     ctx.log(EVENT_SESSION_END, "info", **fields)
+
+
+def _prune_launches(ctx) -> tuple:
+    """The launch records of dead sessions, deleted under the same proofs as
+    the event files (finding D36-6): the configuration loaded, and the
+    launches directory resolving inside the governing project's
+    ``.factory/local/``. Never the ending session's own record, never a file
+    younger than one day whatever ``hooks.log_retention_days`` says
+    ([[record:workflow-launch]], "Its life" — the launch record's reader
+    refreshes a record it reads, so the file's age is the session's last
+    judged step). Returns ``(names, skipped)``: a fault is a skipped prune
+    with its reason, never a fault of the session end — deleting a record can
+    only refuse a run, never admit one."""
+    try:
+        project = ctx.project
+        if project is None:
+            return [], "no project"
+        if project.config_error is not None:
+            return [], f"invalid configuration: {project.config_error}"
+        days = int(project.config.get("hooks", "log_retention_days"))
+        from ..hooks import launches
+
+        # The session's own project: the root the launcher exported, the one
+        # the records were written under.
+        return launches.prune(ctx.root or project.root, keep=ctx.session_id or "", days=days), ""
+    except Exception as exc:
+        return [], f"{type(exc).__name__}: {exc}"
 
 
 def _prune(ctx):

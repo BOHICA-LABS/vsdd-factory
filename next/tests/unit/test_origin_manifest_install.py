@@ -365,12 +365,13 @@ class TestDoctorRow:
         assert sound_ids[f"origin.install.script.{present}"]["data"] == \
             {"subject": f"script:{present}", "state": "matches"}
 
+        # P4's wire stands (WR-origin-manifest-13): the sound install shows
+        # no origin.install.wire line at all, and every changed copy keeps the
+        # sound copy's exit status (D36-14) with no wire line beside it.
+        assert not [one for one in sound["checks"] if one["id"] == "origin.install.wire"]
+
         def like_sound(built, case: str) -> None:
-            # The changed copy keeps the sound copy's exit status (D36-14,
-            # WR-origin-manifest-10) and its wire state beside it.
-            line = sup.find_line(built, "origin.install.wire")
-            assert line["status"] == sound_ids["origin.install.wire"]["status"], case
-            assert line["summary"] == sound_ids["origin.install.wire"]["summary"], case
+            assert not [one for one in built["checks"] if one["id"] == "origin.install.wire"], case
 
         # Case: a script that differs. The script is a present name of the
         # copy, its bytes read from the copy.
@@ -447,7 +448,6 @@ class TestDoctorRow:
         code, out = run_doctor(plugin / "bin" / "vsdd", home)
         built = json.loads(out)
         assert code == sound_code
-        like_sound(built, "wire")
         line = sup.find_line(built, "origin.install.wire")
         assert line["status"] == "warn" and "no PostToolUse wire" in line["summary"]
 

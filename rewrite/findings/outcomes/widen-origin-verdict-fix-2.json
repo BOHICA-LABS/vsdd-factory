@@ -1,0 +1,56 @@
+[
+    {
+        "id": "WR-origin-verdict-4",
+        "outcome": "fixed",
+        "what_was_done": "The generator is weighted to reach the states: a sound payload in 6 of 10 draws; a first entry for the tie that is in most draws a non-resume launch whose manifest was read and whose workflow is named; later entries resumes of one digest (85 of 100), the rest conflicts; the single saved copy drawn as match, other-bytes (the entry's size) or other-size, and the entry made coherent with it in 6 of 10 draws; a foreign line in 4 of 100. test_differential now counts the reference's answers and asserts the coverage floor: each of OR.STATES and shipped at least COVER = 10 of the 1,500 sessions, computed from the reference. Measured over seed 36 (a counting driver over the same generator): sources_differ 61, shipped 29, unreadable 27, not_shipped 33, session_cleared 41, no_reference 46, no_launch_record 58, direct_dispatch 73, no_saved_copy 81, launch_conflict 91, resumed_elsewhere 119, main_session 154, several_ties 177, platform_unrecognised 510. Interface note: none; only the test file changed. Break measured: row 15 (sources_differ) removed from CHECKS, and test_differential fails (1 failed).",
+        "where": "next/tests/hooks/test_origin_verdict_differential.py (test_differential, build_session)"
+    },
+    {
+        "id": "WR-origin-verdict-5",
+        "outcome": "fixed",
+        "what_was_done": "(4) RC::test_launch_line_rows' wide payload gains a key of 100 characters, and the test asserts it is cut to its first 64 — \"a\"*64 in line[\"keys\"] and \"a\"*100 not, beside the all-keys-at-most-64 assertion that now has something to bite. (7) J::test_cost wraps builtins.open with a recording wrapper and asserts each of the twenty judgements reads exactly one script from the folder, the run's own copy named-wf_32d23b5b-596.js; the median stays under 20 ms. Breaks measured: with [:_KEY_MAX] dropped from launch_line, test_launch_line_rows fails (1 failed); with _row_sources_differ reading every copy in the scripts folder, test_cost fails (1 failed).",
+        "where": "next/tests/hooks/test_origin_verdict_recorder.py (test_launch_line_rows); next/tests/hooks/test_origin_verdict_judge.py (test_cost)"
+    },
+    {
+        "id": "WR-origin-verdict-11",
+        "outcome": "fixed",
+        "what_was_done": "One public serializer: hooks/launches.py's _serialize is launches.serialize, in __all__ (LINE_CAP beside it), used by append and by the cut, so the line's serialization has one home. launch_line cleans lone surrogates in the keys, the name and the line's session_id before the cut (replaced, never dropped: _clean is the identity on every string a strict encoding takes); the run id is untouched, because the verdict matches it against the platform's directory names. _fit_line answers None when nothing under LINE_CAP holds the line, and launch_line then returns the unread 'line' line itself — a UnicodeEncodeError inside the cut is caught to the same answer — so launch_line never raises and never returns a line append refuses. Interface note: launch_line's second return value gains the reason 'line' (the plan's 3 said '' | run | script | both; the runner's fallback of WR-11's first fix already wrote that shape, and the shipped schema's unread enum has had 'line' since); launches.serialize is new public name; _fit_line (private) returns dict | None. The rule's runner half is unchanged. Break measured: the replacement dropped (identity in the except), and test_generated_lines_are_writable fails (1 failed).",
+        "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (launch_line, _fit_line, _clean); next/plugins/vsdd-factory/py/vsdd/hooks/launches.py (serialize); next/tests/hooks/test_origin_verdict_recorder.py (test_generated_lines_are_writable: 300 generated payloads, seed 511, names and keys of random code points with surrogates, run ids to 4,700 characters, surrogate run ids every fiftieth — every line appended and read back, sound payloads launch lines, over-cap and surrogate run ids the unread 'line' line)"
+    },
+    {
+        "id": "WR-origin-verdict-3",
+        "outcome": "fixed",
+        "what_was_done": "The three citations of decision D36 dropped: O-VERDICT's 'The wait precedes every \"no entry\" answer (decision D36)' now states the wait; O-RUN's 'decision D36 gives the list its one home in the tool's code' is now 'the list has its one home in the tool's code'; records/workflow-launch.md's '(the caps of decision D36 —' is now '(the caps —'. The citations that hold (O-LAUNCH's refusal sentence, O-LOCK's locked-row wording, the record's sources line) are untouched. spec_lint: 0 problems.",
+        "where": "rewrite/spec/tables/script-origin-checks.toml (O-VERDICT, O-RUN); rewrite/spec/records/workflow-launch.md"
+    },
+    {
+        "id": "WR-origin-verdict-2",
+        "outcome": "fixed",
+        "what_was_done": "OV-4's packages set to [\"B6\"] (lint-close) and OV-5's to [\"close-out\"], the label other source files use; the ledger routes both off P4's list.",
+        "where": "rewrite/findings/sources/extra-widen-origin-verdict.json"
+    },
+    {
+        "id": "WR-origin-verdict-13",
+        "outcome": "not-fixed",
+        "what_was_done": "Nothing, by design: the four hunk lines in the main checkout's rewrite/plans/widen/wave-3/paths.txt are the orchestrating session's to add, and a fixer writes nothing in the main checkout and never edits paths.txt. Verified still missing this round: next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py, next/tests/unit/test_origin_manifest_install.py, rewrite/spec/commands/doctor.md (launch note [1], WR-origin-manifest-13) and rewrite/spec/topics/hook-runner.md (the layout lines of launch note [2] and WR-origin-verdict-3 part 5). Recorded as a foreign defect of this round so it travels with the return.",
+        "where": "rewrite/plans/widen/wave-3/paths.txt (main checkout)"
+    },
+    {
+        "id": "WR-origin-verdict-C1-1",
+        "outcome": "fixed",
+        "what_was_done": "WB-origin-verdict-1, -2 and -3 restored beside OV-1 to OV-6, with their texts exactly as the built mark 4862a98e holds them (problems, resolutions, severities, on_slice_path); WB-4 stays folded into OV-5, whose origin line already says so.",
+        "where": "rewrite/findings/sources/extra-widen-origin-verdict.json"
+    },
+    {
+        "id": "WR-origin-verdict-C1-2",
+        "outcome": "fixed",
+        "what_was_done": "The two unused imports removed: tempfile at tests/hooks/test_origin_verdict_runner.py and tests.unit.origin_sessions at tests/hooks/test_origin_verdict_recorder.py:156 (test_launch_line_rows). ruff check --no-cache over the unit's files exits 0.",
+        "where": "next/tests/hooks/test_origin_verdict_runner.py; next/tests/hooks/test_origin_verdict_recorder.py"
+    },
+    {
+        "id": "WR-origin-verdict-C1-3",
+        "outcome": "fixed",
+        "what_was_done": "launches_prune_skipped added to the extra list of session.end in tables/event-types.toml; records/workflow-launch.md's 'Its life' gains the sentence that a launch prune a proof refused — no project to read the key from, a configuration fault — is reported as launches_prune_skipped with its reason, and launches_pruned is then 0, as lifecycle_log._prune_launches builds the fields. Matches the code this unit's hunk (lifecycle_log.py) ships. spec_lint: 0 problems.",
+        "where": "rewrite/spec/tables/event-types.toml; rewrite/spec/records/workflow-launch.md"
+    }
+]

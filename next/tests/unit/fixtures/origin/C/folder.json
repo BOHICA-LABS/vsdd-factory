@@ -1,0 +1,48 @@
+{
+ "session_id": "00000000-0000-4000-8000-000000000003",
+ "folder": "{folder}",
+ "project": "{project}",
+ "transcript": "{folder}.jsonl",
+ "agents": {
+  "a578959e0e6337757": "wf_88203be7-c61"
+ },
+ "scripts": [
+  "outer-wf_88203be7-c61.js"
+ ],
+ "lists": [
+  {
+   "step": 0,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "outer-wf_88203be7-c61.js"
+    ],
+    "subagents_workflows": [
+     "wf_88203be7-c61"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_88203be7-c61"
+   ]
+  },
+  {
+   "step": 1,
+   "lists": {
+    "workflows": [
+     "scripts"
+    ],
+    "workflows_scripts": [
+     "outer-wf_88203be7-c61.js"
+    ],
+    "subagents_workflows": [
+     "wf_88203be7-c61"
+    ]
+   },
+   "runs_with_own_transcript": [
+    "wf_88203be7-c61"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "key": "3f9a1c2b4d5e6f7011223344556677ee",
+  "session_id": "sess_9f83ab",
+  "agent_id": "afc0f68ae0c912b1a",
+  "agent_type": "workflow-subagent",
+  "cwd": "/repo",
+  "ts": "2026-11-24T09:31:12.512Z",
+  "origin": {
+    "state": "shipped",
+    "run": "wf_1a2b3c4d-5e6",
+    "workflow": "story",
+    "digest": "9f2c7ab5c3d84e10f6a2b1c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a1",
+    "keys": ["args", "name"],
+    "name": "vsdd-factory:story"
+  }
+}

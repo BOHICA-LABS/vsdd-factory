@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-origin-verdict-r3-C2-1",
+    "origin": "widen-origin-verdict-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_recorder.py",
+    "problem": "This round's fix did not cause it. Since the unit was built (at its HEAD baa7ec96), two of its tests make a write fail by setting a directory's mode, and they fail when run as root. A root process writes into a directory at mode 0o500, so no fault happens. This is the root behaviour of widen-origin-verdict-r3-C1-2 again, but here the test fails instead of being skipped. (1) test_write_fault (tests/hooks/test_origin_verdict_recorder.py), leg B: it sets `.factory/local/hooks/launches` to mode 0o500 and asserts `not LN.read(...)`, the launch_unread/write event, and, since this round, that the step is judged `no_launch_record`. (2) test_clear_note (tests/hooks/test_origin_verdict_runner.py, line 446): it sets the same directory to mode 0o500 and asserts the launch_unread/write event of the SessionStart fault. Measured from a clone of refs/widen/origin-verdict/last (701becaf) with a root stand-in, a pytest plugin that sets os.geteuid to return 0 and makes os.chmod to 0o500 do nothing, so the directory stays writable as it does for root. Both tests fail: test_write_fault at `assert not LN.read(fx2.project, fx2.session_id)`, because the line was written, and test_clear_note at the write-event assertion. The CI job (ubuntu-latest) does not run as root, so this shows only where the suite runs as root. A regular file in place of `launches/` is no substitute for the mode, because root meets that fault too: probed the same way, the hook exits 0 and logs the write event, but LN.read raises LaunchesUnreadable('malformed') and the step is judged `unreadable`, not the `no_launch_record` the leg measures.",
+    "proposed_resolution": "In test_write_fault, run leg B (the hook call on the 0o500 directory and its three assertions) only when `os.geteuid() != 0`, as tests/unit/test_export_engine.py:726 and this round's fix of test_differential do. Do the same for the part 'A fault on the write' of test_clear_note. The unsafe-id leg of test_write_fault and the other parts of test_clear_note stay measured on every run. Test and break: under the root stand-in above, both tests pass; remove the guard, and they fail at the two assertions named.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  }
+]

@@ -4,7 +4,7 @@
 
 [event-types]
 "session.start" = "session start (extra: source)"
-"session.end" = "session end, after the prune (extra: reason, pruned, prune_skipped, launches_pruned)"
+"session.end" = "session end, after the prune (extra: reason, pruned, prune_skipped, launches_pruned, launches_prune_skipped)"
 "agent.start" = "a factory agent or workflow step starts (extra: agent_type, agent_id, cwd)"
 "agent.stop" = "a factory agent or workflow step stops; a refused stop writes none (extra: agent_type, agent_id, cwd, stopped)"
 "rule.block" = "a rule returns Block (extra: id, rule, code, reason, fix, looked, target or command)"

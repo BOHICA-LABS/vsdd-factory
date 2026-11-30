@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-origin-verdict-1",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (_row_unread_launch, _row_cleared_record, _row_no_launch_record)",
+    "problem": "A promised interface differs and the departure is not reported. Plan 3.2: judge's verdict has `run` \"\" until one tie is found, then the run; O-VERDICT: `run` is the platform's run id. Rows 7, 8 and 9 of OR.CHECKS run only after exactly one tie was found (world.run is set by row 3), yet each returns {} and so verdict(state) with run \"\". Measured on leg A of the fixtures (one tie, wf_a2c47ea1-daa): no record -> {'state': 'no_launch_record', 'run': '', ...}; an unread line -> {'state': 'platform_unrecognised', 'run': '', ...}; a began line -> {'state': 'session_cleared', 'run': '', ...}. No test checks `run` on these rows (J::path_table checks it only for shipped; RN::judged_forms only the state). The marker and caller()['origin'] carry the same empty run, which origin-refusals (origin.refused's run) and origin-report read.",
+    "proposed_resolution": "In origin.py rows 7, 8 and 9 return {\"run\": world.run} (the first entry stays empty: none was read). J::path_table (or J::worked_examples) asserts run == RUN and the four entry fields empty for no_launch_record, the unread line and the began line. Break: return {} again, and the test fails.",
+    "packages": ["P4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-origin-verdict-2",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-origin-verdict.json; rewrite/findings/sources/extra-widen-origin-verdict.json",
+    "problem": "Outcomes marked fixed that are not, and findings the plan writes left unentered. The plan's section 6: 'Outcome left-for-builder (\"Built here: ...; remainder for ...\") unless given', with a remainder per row. (1) D36-3 is fixed, but its remainder 'P2: step-results reads it' is not built (the builder's own deferred list says so). (2) D36-7 is fixed, but origin.refused (P2) is not built; its what_was_done says 'remains P2's'. (3) D36-21 is fixed, but the dispatcher's use of is_run_command (P2) is not built and OV-3 (C2: tables/callers.toml names RUN_COMMANDS) is not applied: rewrite/spec/tables/callers.toml names no run-command list. (4) D36-6 is fixed, but its proposed resolution's 'Say in the key's row that it covers the launch records too' (OV-2, S1) is not done: rewrite/spec/tables/hooks-config-keys.toml still reads 'Files older than log_retention_days (default 30) are deleted at session end.' (5) ORDER.md section 5 has this builder enter OV-1 to OV-6 in extra-widen-origin-verdict.json; the file holds WB-origin-verdict-1 to -4 and none of OV-1..OV-6 (WB-origin-verdict-4 restates OV-5 under another id), while ORDER.md section 6 sends OV-6 to origin-refusals and OV-4 to lint-close, OV-5 to close-out. With fixed outcomes and no OV entries, the remainders P2, C2, S1, lint-close and close-out are to settle have no ledger owner.",
+    "proposed_resolution": "Rewrite D36-3, D36-7, D36-21 and D36-6 as left-for-builder, each 'Built here: <what this unit built>; remainder for P2 (origin-refusals): <step-results reads ctx.origin | origin.refused | the dispatcher's refusal with is_run_command>' and, for D36-21, 'C2: OV-3', for D36-6, 'S1: OV-2'. Enter OV-1 (applied on the trunk by widen-spec-round-2, W3SP-6: record it so), OV-2 (S1), OV-3 (C2), OV-4 (lint-close), OV-5 (close-out; fold WB-origin-verdict-4 into it) and OV-6 (P2) in extra-widen-origin-verdict.json with the plan's texts. D36-1, D36-2, D36-4 stay fixed; P9A-3b stays left-for-builder; PR7-3 after WR-origin-verdict-3.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-3",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "rewrite/spec/tables/script-origin-codes.toml; rewrite/spec/tables/script-origin-checks.toml; rewrite/spec/rules/script-origin.md; rewrite/spec/records/workflow-launch.md; rewrite/spec/schemas/workflow-launch.schema.json and next/plugins/vsdd-factory/schemas/workflow-launch.schema.json; rewrite/spec/topics/hook-runner.md",
+    "problem": "Spec sentences of this unit's hunks say other than the code. PR7-3, marked fixed, is about this wording (status' outcome leaves 'the verdict's wording in records/workflow-launch.md and the codes table' to P4), so the stale text is major. (1) The codes table's header: states are 'in the order they are tested. The first row that applies is the state.' [state.platform_unrecognised], tested before [state.session_cleared], applies whenever 'the step's transcript is in neither place'; for the in-flight step after a /clear (no tie, no subagents/agent file, a began line: PR7-3's 'the first post-clear event of the in-flight step ties to no run') the table answers platform_unrecognised, while row 4 of OR.CHECKS and the plan's D5 answer session_cleared. (2) [state.session_cleared].when adds 'and the run's first entry, if the record holds one, is older than the clear', which no row computes: the code never compares line times, and a record holding the run's entry before a began line goes on to shipped. (3) O-RUN's new sentence puts the list 'in the verdict module beside the person-only list': HUMAN_ONLY is in rules/gate_guard.py, RUN_COMMANDS in hooks/origin.py. (4) The hunks cite 'decision D5', 'decision D7', 'decision D8', 'decision D9' for the unit plan's D5, D7, D8, D9; in the spec 'decision D<n>' is decisions.md, whose D5 is the model policy, D7 typed decisions, D8 the spike workflow and D9 the review pass (rules/script-origin.md, records/workflow-launch.md, O-LAUNCH, O-VERDICT, O-RUN and O-LOCK, the codes table, and the third shape's description in both copies of the workflow-launch schema, the shipped one included); records/workflow-launch.md also leans on 'the plan's D6 caps'. (5) topics/hook-runner.md's layout still has no line for hooks/origin.py and hooks/launches.py, which launch note [2] gives this unit.",
+    "proposed_resolution": "(1) The no-tie clause of [state.platform_unrecognised].when gains 'and the launch record holds no began line'. (2) [state.session_cleared].when becomes 'The launch record holds a began line, written on the SessionStart of a /clear, and either no run directory holds the step's transcript, or, after the wait of O-VERDICT, the record has no entry for the run and no line that says a launch could not be read. The factory does not carry a run across a clear (decision D39, answer 18).' (3) O-RUN: 'The list is RUN_COMMANDS in hooks/origin.py; the person-only list is gate_guard.HUMAN_ONLY'. (4) Replace each plan decision number with what it names (D39 answer 18; D36 clause 4; the sentence itself) and drop 'the plan's D6'. (5) Two layout lines in topics/hook-runner.md (a hunk line for paths.txt). Test: the reference judge of WR-origin-verdict-4, walking the codes table's [state.*] rows in order, fails on the current text of (1) and passes after it.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-4",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_origin_verdict_differential.py",
+    "problem": "DF::differential, which the plan's 5.4 (4) names the second checker of the closed surface 'the launch record', is not a differential and fails on no break. (1) SEED = 36 is defined and never used: the '1,500 generated sessions' are 15 fixed shapes (index % 15), each built 100 times on leg A. (2) For a record the reader refuses or an empty one, `want = \"unreadable\" if got[\"state\"] == \"unreadable\" else want` takes the judge's own answer as the expectation. (3) reference_judge is written from OR.CHECKS' rows (rows 4 and 8 as the code has them), not from the codes table read in order, so it shares the code's reading (it cannot see WR-origin-verdict-3 part 1) and compares the state only (it cannot see WR-origin-verdict-1). (4) The plan's break, row 11 before row 10 (launch_conflict above resumed_elsewhere in CHECKS), applied in a clone of the mark: test_origin_verdict_differential.py, test_origin_verdict_judge.py and test_origin_verdict_cases.py, 31 passed. No session has a resume first entry followed by a non-resume or a second digest.",
+    "proposed_resolution": "Generate with random.Random(36) over independent dimensions: payload shape (main session, unsafe id, relative or other-suffix transcript, sound); ties 0, 1, 2; a subagents/agent file; the record as 0 to 4 lines drawn from the three shapes with the run, resume, digest, manifest and workflow drawn; a foreign line; saved copies 0, 1, 2, of equal or other size and bytes. Compute want from a reference that walks the [state.*] rows of tables/script-origin-codes.toml in their order, never from got, and compare all six keys. Break: row 11 before row 10, and DF fails.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-5",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_origin_verdict_launches.py; next/tests/hooks/test_origin_verdict_judge.py; next/tests/hooks/test_origin_verdict_recorder.py; next/tests/hooks/test_origin_verdict_cases.py; next/tests/hooks/test_origin_verdict_runner.py",
+    "problem": "Guards and rows of the plan whose tests pass on the plan's break (each applied alone in a clone of the mark, the named files run). (1) 5.3's first proof, 'prune deletes a file only when the configuration loaded': `project.config_error is not None` removed from lifecycle_log._prune_launches -> test_origin_verdict_launches.py and test_session_rules_lifecycle.py, 15 passed; no test makes the configuration fail. (2) D9's wait on the shipped path: WAIT_SECONDS = 1.0 -> 0.0 -> judge, runner and cases files, 41 passed; J::wait passes wait=0.2 and accepts 0.15 to 3 s where the plan's row is 'no_launch_record within 0.95 to 3 s' through the default. (3) 3.3's PostToolUse write fault: the ctx.log of workflow.launch_unread with reason write removed from _record -> recorder and cases, 24 passed; RC::write_fault asserts only no line and exit 0, so the failure would be silent. (4) 5.1's launch_line rows (RC::unread_rows): tool_response no object, runId empty or no string, script no string, a lone surrogate, a name of 5,000 characters and 200 keys appear in no test; the D6 caps removed (name and keys uncut) -> recorder and cases, 24 passed. (5) 5.1's 'the agent file in another case -> no tie' (fact F2): ties() and subagents_list_agent() using os.path.exists in place of the listing -> J::names and J::payload_rows pass; J::names renames the run directory, not the agent file, and accepts any of three states. (6) CS::states: STATES_REQUIRED is a retyped list without session_cleared; the session-cleared [[verdict]] case removed -> test_every_state_has_a_case passes, against 'each of STATES ... a state with no table fails'. (7) J::cost: hashing every file of workflows/scripts/ -> passes (the twenty extra copies are 12 bytes; a shipped copy is about 120 KB). (8) R4, RN::record_guarded: the target is a literal path, not LN.path, so moving the record out of hooks/ passes; the plan's implementer Write call is not tested.",
+    "proposed_resolution": "One test per part, each with its break: (1) a SessionEnd through run_hook with a factory.toml that does not load and a 40-day-old record of another session: it stays, launches_pruned 0; (2) J::wait through the default wait asserting 0.95 to 3 s, and a run_hook case whose launch line is appended 0.3 s after the step's call starts, which is shipped; (3) RC::write_fault asserts the warn event workflow.launch_unread with reason write for both faults; (4) RC::unread_rows with every 5.1 row of launch_line, asserting the unread kind, the digest of a lone surrogate and the caps (name 200, keys 32 of 64); (5) J::names with Agent-<ID>.jsonl beside a step of agent_id <id> on a case-insensitive volume (skipped on a case-sensitive one): no tie; (6) STATES_REQUIRED read from OR.STATES or the codes table's [state.*]; (7) shipped-size copies, or count the bytes read; (8) the target from LN.path, and an implementer Write to it.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-6",
+    "origin": "widening origin-verdict, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py::test_record_guarded",
+    "problem": "A test that passes only on a machine whose temporary directory has no space. The command is built as f\"echo x >> {target}\" with the path unquoted. Run with TMPDIR set to a symlink to a directory 'with space' (step 12's environment, with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed): the redirect splits at the space, read-walls blocks it as stray_state_path, and the assertion that write-scopes or gate-guard blocked it fails ('1 failed, 59 passed' over the unit's nine files; every other test passed).",
+    "proposed_resolution": "Quote the path with shlex.quote in both commands of test_record_guarded (and take it from LN.path, WR-origin-verdict-5 part 8); run the unit's files under step 12's environment again.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-7",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py::test_corpus; next/tests/lint/test_origin_verdict_wire.py::test_no_configuration",
+    "problem": "Two tests leave files outside pytest's tmp_path on every run. RN::corpus makes tempfile.mkdtemp(prefix=\"origin-corpus-\") under TMPDIR with one project per corpus entry and never removes it: one run left 920 KB in 165 projects, and this machine's TMPDIR holds 13 origin-corpus-* directories now. LW::no_configuration writes a NamedTemporaryFile(delete=False) fixture module (import os / def getenv_user) and never unlinks it. The disk is short and several suites run at once.",
+    "proposed_resolution": "RN::corpus takes tmp_path (or tmp_path_factory) and makes each project under it; LW::no_configuration writes its fixture module under tmp_path or unlinks it in a finally. Test: a run of the two files leaves no new entry in TMPDIR.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-8",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (_judge); next/plugins/vsdd-factory/py/vsdd/state/callers.py (_ORIGIN_FIELDS); next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (verdict, is_acceptance_call)",
+    "problem": "Second homes that agree today. (1) _judge re-implements is_acceptance_call (is_vsdd_call, tool_call(segments[0]), is_run_command, step_identity) instead of calling it after the lazy is_vsdd_call test; with OR.is_acceptance_call broken to answer True for every vsdd call, test_not_judged, test_judged_forms and test_corpus pass (3 passed): the function plan 3.3 names and test_acceptance_forms tests is not the one the hook runs. (2) The verdict's six keys are spelled in origin.verdict(), callers._ORIGIN_FIELDS and the marker schema's required list; CA::schema_tie ties the schema to a literal set and nothing ties _ORIGIN_FIELDS to verdict(). (3) STATES_REQUIRED of test_origin_verdict_cases.py retypes OR.STATES (WR-origin-verdict-5 part 6).",
+    "proposed_resolution": "(1) After `if not is_vsdd_call(command): return` (Bash) _judge calls _origin.is_acceptance_call(ctx) and nothing else; the lazy import test stays. (2) callers reads the field list from one constant (or a test asserts set(_ORIGIN_FIELDS) == set(OR.verdict('x'))). Break: is_acceptance_call answering True fails test_not_judged.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-9",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (judge)",
+    "problem": "A branch no test reaches, which would admit on a fault. After the loop over CHECKS, judge returns verdict(SHIPPED, run=world.run) when the run has no first entry. Rows 7 to 9 make it unreachable today (replaced by a raise, judge, cases and DF pass: 31 passed), but a row removed or reordered would turn 'no entry' into shipped with empty fields instead of a refusal.",
+    "proposed_resolution": "Return verdict(\"unreadable\") when no first entry is there after the loop (shipped requires the entry), with a J test that patches CHECKS to an empty tuple and expects unreadable.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-10",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py (_prune_launches); next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (_matching_callers); next/plugins/vsdd-factory/py/vsdd/hooks/launches.py (_safe)",
+    "problem": "Broad catches that are no row of 5.1. (1) _prune_launches ends in `except Exception: return []`: a fault of the prune (ctx.project raising, the retention key unreadable, a defect in the call) is silent and session.end reports launches_pruned 0 as a clean pass. (2) _matching_callers answers [] on any exception of policy.tables(): then no [callers] entry can be longer, and 'vsdd gate spec --only prd' and 'vsdd gate plan --story S' are judged as run commands, against D4's 'in doubt it does not judge'. (3) _safe catches Exception where StoreRefused is meant.",
+    "proposed_resolution": "(1) Add launches_prune_skipped (the fault's type) to session.end beside prune_skipped, a 5.1 row, and a test that patches launches.prune to raise. (2) is_run_command answers False when the tables cannot be read; a test patches tables() to raise and expects gate spec --only prd not judged. (3) Catch StoreRefused.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-11",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (launch_line); next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (_record)",
+    "problem": "The D6 caps do not bound the line, and the overflow is told as a write fault. Measured in a clone: a name of 200 non-ASCII characters and 32 keys of 64 non-ASCII characters serialise to 4,668 bytes; append raises malformed; _record logs workflow.launch_unread with reason write (nothing failed to write) and writes no line, so the run's steps meet no_launch_record and not the unread line's platform_unrecognised. A tool_input key \"\" fails the schema (keys items minLength 1) the same way. Off the ordinary path: the platform fixes the Workflow tool's key names.",
+    "proposed_resolution": "launch_line drops empty key names and cuts name and keys by bytes so the serialised line stays under 4096 bytes; if append still refuses the line as malformed, _record writes the unread line with a reason of its own ('line') and logs that reason. Tests in RC::unread_rows for both inputs.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-12",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/launches.py (read, _prune)",
+    "problem": "File handling that follows a planted link. (1) read() stats with stat(), which follows a link, then read_bytes() the whole file: a record that is a link to a FIFO, or to /dev/zero (size 0 passes the MAX_BYTES test), hangs the hook until the platform's timeout instead of answering unreadable; the saved copy's read checks S_ISREG first, the record's does not. (2) _prune lets through a launches/ that resolves to .factory/local itself (`directory != local and local not in directory.parents` passes equality), where 5.3 says inside. Both need a planted link; forging a record is the stated limit, but a hang is no refusal.",
+    "proposed_resolution": "read opens with O_RDONLY|O_NOFOLLOW|O_NONBLOCK, refuses a non-regular file by fstat as malformed, and reads at most MAX_BYTES + 1 bytes; _prune requires local in directory.parents. Tests: a FIFO record is unreadable within the wait; launches/ linked to .factory/local prunes nothing.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-13",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/paths.txt (origin-verdict's lines)",
+    "problem": "Three changed files are outside the unit's lines of paths.txt (git diff 21bd119e 4862a98e): next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py (the docstring), next/tests/unit/test_origin_manifest_install.py (TestDoctorRow) and rewrite/spec/commands/doctor.md. Launch note [1] (WR-origin-manifest-13) asks for each; the return names the test file as a hunk but not the other two. No other changed path is outside the lines, and nothing in the change names a path of the main checkout.",
+    "proposed_resolution": "The orchestrating session adds three hunk lines for origin-verdict under WR-origin-manifest-13; no code change.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-14",
+    "origin": "widening origin-verdict, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_{judge,recorder,runner}.py; next/tests/lint/test_origin_verdict_{wire,run_commands}.py; next/tests/unit/test_origin_verdict_launches.py; next/tests/cross/test_config_set__origin_verdict.py",
+    "problem": "Smaller gaps between the plan's section 7 rows and the built tests. (1) J::payload_rows has no id with 'é' (it uses 'a+b'). (2) LW::loader does not go through the start notice. (3) LR::groups has no fixture table that fails it. (4) LA::concurrent's `assert len(stamps) == len(set(stamps)) or True` asserts nothing. (5) LA::life does not run key 0 (23 hours stays, 25 goes) through run_hook. (6) RN::corpus does not assert 'an entry with --run is judged; none waits'. (7) RC::fixture_lines runs legs A, B and E2 only: leg C is used by no test, E3b's own line (scriptPath) and E2's second launch are not checked, and no case uses a manifest from WM.render that holds the leg's text. (8) The cross test inserts the plugin into sys.path and does not put it back.",
+    "proposed_resolution": "Each as the plan's row: (1) 'é' among the ids; (2) the start notice of a session with the table shows the D7 line; (3) a fixture [callers] table with a pipeline command that takes no --run fails the lint's function; (4) drop the line or assert per-process order; (5) key 0 through run_hook; (6) assert sleep is never called and that the --run entries carry origin; (7) legs C, E3b and E2's second launch, and a WM.render manifest holding the text gives workflow its name; (8) monkeypatch.syspath_prepend.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  }
+]

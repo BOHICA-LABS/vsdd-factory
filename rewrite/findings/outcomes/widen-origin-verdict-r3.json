@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-origin-verdict-4",
+    "outcome": "fixed",
+    "what_was_done": "Way (a), as ruled: _row_sources_differ (hooks/origin.py, row 15) reads the saved copy before it compares — the size test stands after the read, beside the digest compare — so a copy that cannot be read is unreadable wherever its size stands, as O-VERDICT ('the bytes of the run's saved copy') and the differential's reference have it. The differential's generator gains the dimension: in some draws the single saved copy is left unable to be read (mode 0o000, only under one tie and no foreign line; the mode is put back by the test after both judges have run; the test skips as root), and test_differential asserts a blind floor BLIND_COVER = 10 of sessions whose reference answer is unreadable beside the sealed copy — every row before 15 answers with another name, so such a session's entry is otherwise coherent. Break measured: the size test put back before the read and test_differential fails (judge sources_differ with the entry's fields, reference unreadable with empty fields). Cost given: the judgement of a shipped run, 60 judgements over leg A, mean before 2.0-2.5 ms and after 1.1-2.6 ms, median about 0.3 ms both ways — unchanged within the machine's noise, for a shipped run's copy is read in either order and the added read lands only where the size differs, a refusal path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (_row_sources_differ); next/tests/hooks/test_origin_verdict_differential.py (build_session, test_differential, BLIND_COVER)"
+  },
+  {
+    "id": "WR-origin-verdict-5",
+    "outcome": "fixed",
+    "what_was_done": "The guard of test_cost is independent of how a file is read: the twenty strangers' copies stand at mode 0o000 while the judgement runs (the mode put back in a finally; the test skips as root), so a read of a stranger faults whatever its spelling — open, io.open, os.open or pathlib.Path.read_bytes — the judgement answers unreadable, and the assertion state == 'shipped' fails. Break measured: with _row_sources_differ mutated to hash every .js copy in the folder read through pathlib.Path.read_bytes, test_cost fails (assert 'sources_differ' == 'shipped'); the open-count assertion still holds the count, and without the sealing the same break passes as the finding records.",
+    "where": "next/tests/hooks/test_origin_verdict_judge.py (test_cost)"
+  },
+  {
+    "id": "WR-origin-verdict-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "One sentence added to the caps parenthesis of the record spec, in the entry's words: a lone surrogate in the name or in a key name is replaced by '?' before the cut, and a run id that has no UTF-8 form is recorded as the unread line with reason 'line'. The holding test already exists (test_generated_lines_are_writable). spec_lint run after: 0 problems.",
+    "where": "rewrite/spec/records/workflow-launch.md"
+  },
+  {
+    "id": "WR-origin-verdict-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The second append is removed from _record (the fallback under 'except LaunchesUnreadable' that appended the unread 'line' line): one 'except (LaunchesUnreadable, OSError)' now logs workflow.launch_unread with reason 'write' and returns, and its comment names the unsafe session id as arriving as LaunchesUnreadable, not OSError. The branch was unreachable as a distinct outcome because launch_line returns only lines the writer accepts and the one LaunchesUnreadable left (unsafe_id) faults the second append the same way it faults the first. The two tests hold both outcomes on the fixed code: test_write_fault (reason 'write', no record, exit 0, for the unsafe id and the unwritable directory) and test_unread_line_when_refused (reason 'line' from launch_line's own unread line).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (_record); held by next/tests/hooks/test_origin_verdict_recorder.py::test_write_fault and next/tests/hooks/test_origin_verdict_recorder.py::test_unread_line_when_refused"
+  }
+]

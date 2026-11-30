@@ -233,6 +233,9 @@ def write_marker(ctx, key: str, root: Path | str) -> Path:
         "cwd": ctx.cwd,
         "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
     }
+    origin = getattr(ctx, "origin", None)
+    if origin is not None:
+        marker["origin"] = origin  # the verdict of script-origin, when it judged
     path = marker_path(root, key)
     temporary = _temporary_path(root, key)
     try:

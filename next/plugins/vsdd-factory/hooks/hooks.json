@@ -37,6 +37,18 @@
         "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*"
       }
     ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'f=\"${CLAUDE_PLUGIN_ROOT}/py/launch.sh\"; [ -r \"$f\" ] && exec sh \"$f\" hook notify; d=\"${CLAUDE_PROJECT_DIR:-$PWD}\"; case \"$d\" in /*) ;; *) exit 0;; esac; h=\"${HOME%/}\"; while [ -n \"$d\" ] && [ \"$d\" != \"$h\" ] && [ \"$d\" != / ]; do [ -f \"$d/.factory/factory.toml\" ] && { exit 0 ; }; d=\"${d%/*}\"; done; exit 0'",
+            "timeout": 5
+          }
+        ],
+        "matcher": "^Workflow$"
+      }
+    ],
     "SubagentStart": [
       {
         "hooks": [

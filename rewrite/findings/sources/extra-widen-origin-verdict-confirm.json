@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-origin-verdict-C1-1",
+    "origin": "widening origin-verdict, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-origin-verdict.json",
+    "problem": "Caused by the fix of WR-origin-verdict-2: the file was rewritten to hold OV-1 to OV-6 only, and the builder's WB-origin-verdict-1, -2 and -3 are gone from it; the account names only the folding of WB-origin-verdict-4 into OV-5. No other file of rewrite/findings holds the three (a search finds them only quoted in extra-widen-origin-verdict-review.json). WB-3 is an open remainder with an owner of its own (one sentence in tests/hooks/cases/README.md naming the [[verdict]] and [[launch]] tables and their runner); WB-2 is a note for the replay of this unit onto rules-order's round; WB-1 records the launch prune's documentation as done. Nothing is to be dropped, and the removal is unreported.",
+    "proposed_resolution": "Put WB-origin-verdict-1, -2 and -3 back into extra-widen-origin-verdict.json beside OV-1 to OV-6, with their texts as the built mark 4862a98e holds them (WB-origin-verdict-4 stays folded into OV-5 and named there). Check: the file parses as an array and holds the ids WB-origin-verdict-1 to -3 and OV-1 to OV-6.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-C1-2",
+    "origin": "widening origin-verdict, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py; next/tests/hooks/test_origin_verdict_recorder.py",
+    "problem": "Caused by the fix round: the default ruff rule set (checklist step 3) finds two unused imports in the unit's new test files, where the built mark had none of them. `uv run --no-sync ruff check --no-cache` over the unit's files prints: F401 `tempfile` imported but unused at tests/hooks/test_origin_verdict_runner.py:12 (test_corpus moved from mkdtemp to tmp_path and left the import); F401 `tests.unit.origin_sessions` imported but unused at tests/hooks/test_origin_verdict_recorder.py:156 (in the new test_launch_line_rows). Found 2 errors.",
+    "proposed_resolution": "Remove `import tempfile` from test_origin_verdict_runner.py and the `OSession` import from test_launch_line_rows. Check: ruff check --no-cache over the unit's fourteen files exits 0.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-verdict-C1-3",
+    "origin": "widening origin-verdict, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/event-types.toml; rewrite/spec/records/workflow-launch.md",
+    "problem": "Caused by the fix of WR-origin-verdict-10 part 1: lifecycle_log._end_of_session now writes the field launches_prune_skipped on session.end when a proof of the launch prune failed, but the spec does not name it. tables/event-types.toml's row reads \"session.end\" = \"session end, after the prune (extra: reason, pruned, prune_skipped, launches_pruned)\", and records/workflow-launch.md's \"Its life\" says nothing of a skipped launch prune. A reader of the event log meets a field no table documents. The table is outside the unit's lines in paths.txt.",
+    "proposed_resolution": "A hunk in tables/event-types.toml: the session.end row's extra list gains launches_prune_skipped; one sentence in records/workflow-launch.md's \"Its life\": a prune skipped because a proof failed (the configuration did not load, no project, a fault) is reported on session.end as launches_prune_skipped with its reason, and launches_pruned is then 0. The orchestrating session adds the hunk line for tables/event-types.toml. Check: spec_lint prints 0 problems; test_prune_proof_configuration_loaded stays the test of the field.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  }
+]

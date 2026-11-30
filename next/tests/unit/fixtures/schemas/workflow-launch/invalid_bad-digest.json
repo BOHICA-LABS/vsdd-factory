@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "ts": "2026-12-02T09:14:03.118Z",
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "run": "wf_1a2b3c4d-5e6",
+  "digest": "9F2C",
+  "bytes": 118213,
+  "manifest": "read",
+  "workflow": "story",
+  "keys": [],
+  "name": "",
+  "resume": false
+}

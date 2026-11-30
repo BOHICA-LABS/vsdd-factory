@@ -109,6 +109,7 @@ _LOCKED_HOOK_RULES = (
     "write-scopes",
     "gate-guard",
     "decisions",
+    "script-origin",
     "step-results",
     "session-briefing",
 )
@@ -480,6 +481,15 @@ def _apply_hook_rules(container: dict, incoming: object, where: str, problems: d
         problems_of_rule: list[str] = []
         if not isinstance(table, dict):
             collected[name] = [f"{where}.{name} must be a table, got {_type(table)}"]
+            continue
+        # Decision D36, clause 4 (D7 of the widening): the rule is locked and
+        # takes no key, with strength or without — the table itself is the
+        # configuration error, and nothing of it is loaded.
+        if name == "script-origin":
+            collected[name] = [
+                f"{where}.{name}: the rule is locked and takes no key (decision D36); "
+                "remove the table"
+            ]
             continue
         rules_entry: dict = {}
         if name == "auto-allow":

@@ -9,10 +9,10 @@ refuses nothing, so the exit status is left alone. Its one broad
 row's own answer, as WR-origin-manifest-17 records it, and is held by a
 test of its own.
 
-Until origin-verdict (P4) wires the PostToolUse tool for ``Workflow``, the
-shipped ``hooks.json`` holds no wire, so every install shows the
-``origin.install.wire`` warning; the line is one of this stage's known
-lines, and it disappears with P4's wiring (WR-origin-manifest-13).
+The shipped ``hooks.json`` carries the PostToolUse wire for ``Workflow``
+(P4's wiring, WR-origin-manifest-13): a sound install shows no
+``origin.install.wire`` line at all, and the line appears only when the
+wire is absent or its file cannot be read.
 """
 
 from __future__ import annotations
