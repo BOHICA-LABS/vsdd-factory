@@ -3989,3 +3989,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The fourth planning group of wave 4, Workflows, launched at 23:17** (`w985ijmci`), reading `U/plan-base-2` at
   `bed6f074`. A first launch twenty seconds earlier was stopped: the orchestrating session had typed the trunk's
   full commit id and it was not a commit. Nothing was written by it.
+- **The real story run from the top of the stack passed** (23:15 to 23:22, 13 of 13 checks; `gate-release` at
+  `bed6f074`, sixteen unlanded levels, the hook's and the script's side of `ORCH-31` both on the tree;
+  `results/widen-prelude-r3-story.json`).
