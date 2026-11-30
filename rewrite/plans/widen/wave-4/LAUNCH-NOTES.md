@@ -112,6 +112,18 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   `review prepare`, `new brief`, `checkpoint brief`, `defer add`, `defer list`, `retire`. The session took the
   hook's reason for the command's output (`ORCH-46`), so a probe that holds the denial as its expected end
   reads it from the run's result (the permission denials), never from the session's last text.
+- `e2e-smoke` (E1): from the close of skills-control on 2026-11-30: `/vsdd-factory:setup` WAS NOT TYPED by the
+  orchestrating session and is not typed by a probe at a person's real home: its offers install a shim under the
+  home directory and write the settings file the fix of `machine.attribution` names, the hook lets the main
+  session's Write of that file pass, and a headless session that ignored 'each only on a yes' would change the
+  person's own configuration. A probe that types `setup` runs with HOME and the Claude configuration directory
+  in a scratch directory and asserts that nothing outside it was written, or it does not type it. `status` and
+  `decide` were typed (10:10): `status` ran its one line and named the next command without starting it; a
+  typed `decide` on a settled decision was refused by the rule before the model's first turn.
+- `e2e-story` (E2): `tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues` failed once under a
+  load average of 160 to 250 and passed alone (`WR-skills-control-C2-2`): the resumed attempt was itself killed
+  by the driver's limit. Give the resume leg a limit well above the stand-in's run time, or let the stand-in
+  say it finished by its own record; it is the sixth test that fails only under load.
 
 ## For the orchestrating session at a cut
 

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-skills-control-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Fixed in two of three parts and confirmed (both named renames fail their test). Part (c) is left, in the unit's own test and off the path of ordinary use: tests/unit/test_skills_control_commands.py::test_setup_keys_are_the_replies overwrites the unmounted init reply with the reply of status before it judges step 5, so every key of status counts as a key of step 5. For the close-out: keep the reply of `init --label` under its own name, judge step 5 against it, add `team` to the step's words; break: `team` to `driver` in step 5 fails the test.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-skills-control-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Class not closed, in the unit's own test and off the path of ordinary use (every shipped step carries its clause, and dropping the clause alone fails): _clause_missing credits an ask line to a step by a prefix of its leading words, so a step that names a longer line answers for an ask line no step names. For the close-out, the change of approach the entry gives: a step or a row names an ask line only when it holds the line's whole placeholder form as one backticked span; the two breaks pinned in place (setup step 9 and drive step 1 reduced to 'Run the line.' are reported).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-skills-control-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A2b, through the close-out (the unit agents-architect is closed): the Inputs clause of methods/conventions.md is qualified as 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names', with a test in that package's method tests that reads it beside setup's prompt block; break: the qualifier dropped. Read alone today, the method lets the architect do the task (the builder's measurement); the qualifier makes it say so.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-skills-control-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-skills-control-17, filed by the first fixer; one entry for the close-out.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-skills-control-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2, in a unit of wave 4's end-to-end group (the file is fenced until then): tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues failed once under a load average of 160 to 250 (the resumed attempt was itself killed by the driver's limit) and passed alone; give the resume leg a limit well above the stand-in's run time, or let the stand-in say it finished by its own record. A sixth test that fails only under load.",
+  "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (e2e-story)"
+ },
+ {
+  "id": "WB-skills-control-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (S2a's page): rewrite/spec/commands/note.md gives the note as one single-quoted argument that holds no single quote, and says a double-quoted text gets no caller marker.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WB-skills-control-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (S2c's page): the example `next` object of rewrite/spec/topics/status-report.md reads \"command\": \"wave\", with the sentence that for the kind workflow the command is the workflow's bare name and the briefing prints /vsdd-factory:<name>, as the built route answers and drive's table reads.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WB-skills-control-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For hub-state (wave 4) and hub-run (wave 5), which settle the reply of `vsdd repos scan --list`, how the confirmed list reaches `init --hub`, and register the command; then one sentence of setup's step 4 lifts the stop. The unit's test test_repos_scan_is_still_unregistered fails by name when the command is registered, so the hunk cannot be forgotten.",
+  "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (hub-state)"
+ },
+ {
+  "id": "WB-skills-control-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H7, through the close-out (rules-order is closed): whether the decisions rule or the decide skill owns the resume after a settle; today the flag stays paused until the skill's `vsdd driver on`, which is harmless. If the rule takes it, decide's two lines lose the first and the spec sentence moves.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-skills-control-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The orchestrating session's: probe P10-3, one real /vsdd-factory:drive session over two workflows with a pause, a typed decide and the resume, from the top of the stack once this unit stands on it with two workflow units. At the default permission mode a headless session is denied `vsdd driver on` (the hook asks), so the probe needs a mode in which the question is answered: a point for the probe's design.",
+  "where": "rewrite/STATE.md (probe P10-3)"
+ },
+ {
+  "id": "WB-skills-control-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in lint-close: L-SKILL holds every skill file to the frame of rewrite/spec/topics/skill-file.md clause by clause (the pinned sentences, the one text block for the plugin variable, the once-a-file sentences); until then the three skills units' own lints do.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ }
+]

@@ -4349,3 +4349,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The real story run from `story-rest`'s worktree passed** (09:58 to 10:08, 13 of 13 checks, one attempt, $0.55;
   `results/widen-story-rest-story.json`): the widened story script delivers a real story. One more is owed after
   its replay.
+
+- **`skills-control` reported at 10:08 and is closed in its worktree** (built, reviewed with seventeen findings, two
+  fix passes): the four skills hold the frame and the two sentences ruled after the typed runs; the one major on
+  the path is fixed. Left, off the path: two majors of its own tests and a minor of another unit's method, to
+  the close-out. Slip and scope clean; sealed (`54abfd2d` on the importer's commit). The owner record is written
+  (11 outcomes, 9 triage).
+
+- **Two of its skills typed in real sessions (10:10)**: `status` ran its one line and named the next command
+  without starting it; a typed `decide` on a settled decision was refused by the rule before the model's first
+  turn. `ORCH-49` written (minor: that refusal's remedy says to type again). **`setup` was not typed, on
+  purpose**: at the user's real home a headless session could install the shim or write the user's settings
+  file; a note for `e2e-smoke` is in `wave-4/LAUNCH-NOTES.md`. Nine workflows in flight.

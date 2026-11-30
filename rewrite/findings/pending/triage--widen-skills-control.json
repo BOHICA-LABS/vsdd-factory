@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-skills-control-6",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-skills-control-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-skills-control-17",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-skills-control-C2-2",
+  "unit": "e2e-story"
+ },
+ {
+  "id": "WB-skills-control-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-skills-control-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-skills-control-3",
+  "unit": "hub-state"
+ },
+ {
+  "id": "WB-skills-control-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-skills-control-6",
+  "unit": "lint-close"
+ }
+]

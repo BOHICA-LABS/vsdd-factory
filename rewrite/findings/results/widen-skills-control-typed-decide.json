@@ -1,0 +1,100 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-decide-20261130-161022-9d6f",
+ "launched_with": "typed_skill.py decide \"/vsdd-factory:decide spec approve\" --budget 3 --timeout 20, from a throwaway worktree at the unit's sealed commit (the story-ready sample project, whose specification is approved)",
+ "run": {
+  "probe": "typed-decide",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 20.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "9bdb0066-4214-4d51-b000-d330dd84b855",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 4.1,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 0.0,
+  "warnings": [],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-decide",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "9bdb0066-4214-4d51-b000-d330dd84b855",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 0,
+    "cost_usd": 0.0,
+    "seconds": 4.1,
+    "cause": "blocked_before_first_turn",
+    "agent_starts": 0
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: num_turns 0 with 'UserPromptExpansion operation blocked by hook:\\n[sh -c \\'f=\"~/.cache/vsdd-factory/e2e/typed-decide-20261130-161022-9d6f/plugin/py/launch.sh\"; [ -r \"$f\" ] && exec sh \"$f\" hook gate; d=\"${CLAUDE_PROJECT_DIR:-$PWD}\"; case \"$d\" in /*) ;; *) exit 0;; esac; h=\"${HOME%/}\"; while [ -n \"$d\" ] && [ \"$d\" != \"$h\" ] && [ \"$d\" != / ]; do [ -f \"$d/.factory/factory.toml\" ] && { printf \"vsdd-factory: the plugin files are missing, so the factory gates cannot run. Reinstall the plugin.\\\\n\" >&2; exit 2 ; }; d=\"${d%/*}\"; done; exit 0\\']: vsdd-factory blocked this /vsdd-factory:decide call. [decisions/not_open b-2d7bbc]\\nWhy: \\'spec\\' is approved, not open. It was settled approve at 2026-11-30T16:10:25Z.\\nInstead: Type the command again with the line above in mind.\\nMore: vsdd explain b-2d7bbc\\n\\nThis hook comes from the vsdd-factory@inline plugin.\\n\\nOriginal prompt: /vsdd-factory:decide spec approve' (a blocked prompt, item 46)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 1,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-decide-20261130-161022-9d6f-project (0 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.0,
+   "agent_starts": 0
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-decide-20261130-161022-9d6f/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}

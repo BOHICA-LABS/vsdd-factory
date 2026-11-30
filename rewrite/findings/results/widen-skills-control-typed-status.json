@@ -1,0 +1,98 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-status-20261130-161018-dd5b",
+ "launched_with": "typed_skill.py status \"/vsdd-factory:status\" --budget 3 --timeout 20, from a throwaway worktree at the unit's sealed commit (the story-ready sample project; the default permission mode)",
+ "run": {
+  "probe": "typed-status",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 20.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "f92e3c97-1609-44a6-9653-394444bf8716",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 18.3,
+    "cost_usd": 0.0279,
+    "agent_starts": 0,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 0.0279,
+  "warnings": [],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-status",
+  "tier": "cheap",
+  "ok": true,
+  "failed": [],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "f92e3c97-1609-44a6-9653-394444bf8716",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 2,
+    "cost_usd": 0.0279,
+    "seconds": 18.3,
+    "cause": "no_workflow",
+    "agent_starts": 0
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": true,
+    "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 1,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-status-20261130-161018-dd5b-project (0 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.0279,
+   "agent_starts": 0
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-status-20261130-161018-dd5b/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}
