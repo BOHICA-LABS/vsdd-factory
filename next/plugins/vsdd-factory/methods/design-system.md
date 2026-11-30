@@ -6,6 +6,8 @@ The `ux` stage of a `spec` run, when no design system exists yet; after an inges
 ## Inputs
 The product spec paths; the design system path, under the project. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand task the product spec paths are what Glob finds under the project directory line's .factory/specs/product/, else none; the design system path, under the project, is what Glob finds under the UX directory line's design-system/, else none.
+
 ## Steps
 1. When none exists: copy every file under `assets/design-system/` in the plugin directory (the parent of this file's `methods` folder) to the same relative path under the design system path, with Glob, Read and Write — a file already there is kept, never written over; then set the tokens and the registry to the product.
 2. After an ingest: derive the components from the code instead, by the Storybook tools or the project's Storybook `index.json`, and the analysis.

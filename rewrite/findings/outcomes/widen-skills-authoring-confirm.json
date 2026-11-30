@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-skills-authoring-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Parts 1 and 2 hold: each prompt line and each listed step sentence, dropped or changed in a clone of refs/widen/skills-authoring/last, is named by l5 (review's Patch and Scope lines, author's <directory line>, brief's Draft line, defer step 4, review step 2, author step 7, brief steps 3 and 8, all measured). Part 3 holds in part: l3 names a conform prefix sent to the story-writer and two conform rows swapped, and h4 (test_h4_conform_rows_to_the_walls) fails when CONFORM_ROWS sends specs/ux/design-system/ to the story-writer. But the two exclusions of plan 3.4's conform mapping are held by nothing: l3's _conform_problems reads only the first backticked span of a path cell, CONFORM_ROWS carries the exclusions only in a comment, and h4 samples only the prefix. Dropping ' but `evaluations/`' from the holdout row, or ' but `inputs/`' from the research row, of skills/author/SKILL.md: the unit's four test files give 27 passed, 3 xfailed (measured, each). Both excluded prefixes matter: as the row's agent a write there is refused, write-scopes/class_code_only ('the holdout-evaluations class, which only vsdd writes'; 'the research-inputs class'), so a conform row without its exclusion dispatches an agent that cannot write the file. A second case of the same class is WR-skills-authoring-8 part 1. Proposed change of approach: one loop under one rule in place of a list of chosen sentences -- test_checks_are_loud generates its breaks from each shipped file itself, every non-blank body line dropped in turn and every backticked span of every table cell dropped in turn, and some check of l1 to l6 must name each; l3 compares each conform row cell for cell, the path cell parsed into its prefix and its `but` exclusion, with CONFORM_ROWS gaining the excluded prefix; h4 holds each exclusion to the walls (the row's agent at holdout/evaluations/ and research/inputs/ is class_code_only). Break: ' but `evaluations/`' dropped is named by l3.",
+    "where": "next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 5 hold: the conform table is the Path/Agent/Method table, held by l3 (with WR-4's remainder); step 4 lists the six techniques of the old brainstorming skill's step 2 and step 5 the stage-3 questions of the old guided-brief-creation skill, both pinned by l5 (TECHNIQUES, QUESTIONS); no `PD` stands in the four files; the author prompt line is `<directory line>`, compared line for line. Part 1's text is in the files (the paragraph saying what the skill does, ## Rules, ## Steps) but no test holds it, against the finding's 'l5 pins the new lines': in a clone of the mark, dropping defer's paragraph, dropping defer's '## Rules', dropping review's '## Steps', or renaming author's '## Steps' to '## How' each gives 6 passed for l1 to l6 (measured). Fix: l1 holds plan 3.1's layout in order in each file (F-b's line, a paragraph, ## Rules, ## Steps, ## If something fails), as part of WR-skills-authoring-4's generated loop; break: each heading dropped, and the paragraph dropped, is named.",
+    "where": "next/tests/unit/test_skills_authoring_support.py"
+  },
+  {
+    "id": "WR-skills-authoring-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The named parts hold: S.skill and S.frontmatter_of read through vsdd.frontmatter.split; fill is used by corpus_lines and c1, c6; CONFORM_ROWS by l3 and h4; M6['brief'], _file_form and _row_of are gone. One more name of the same class is defined and used nowhere: SAMPLE['title_plain'] (test_skills_authoring_support.py line 356; c1 types its own title_plain literal at test_skills_authoring_commands.py line 120, and no other file reads the key; it was dead before the fix too). Fix: remove the key, or have c1 read its titles from SAMPLE.",
+    "where": "next/tests/unit/test_skills_authoring_support.py"
+  }
+]

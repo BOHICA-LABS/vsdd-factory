@@ -6,6 +6,8 @@ The `review-<lens>-l<n>-p<k>` step of a story's review loop. The diff against th
 ## Inputs
 The tree root; the diff patch and the commit range; the changed files; the test output, when a path is given (empty on a first run); the story path; the contract paths (`bc_paths`: skip an empty member, one contract id derives to no project file); the review rules; the items to account for; the claims to verify; the items not yet covered. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the diff patch is the Patch; the changed files are those the diff patch touches; the story path is the Scope; the contract paths are what the contract Glob above finds for the contracts cited by the story path; a cited contract that is not found stays blocked, and they are none when no contract is cited; the test output and the items not yet covered are empty on a first run; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the patch, the changed files under the tree root, the story, each contract, the review rules, and the test output when a path is given.
 2. Per item to account for, those not yet covered first: does the diff meet it, and would a test fail if it did not? One `coverage` entry, the item copied; an item not yet covered ends `checked`, or `not_checkable` with the reason.

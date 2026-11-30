@@ -6,6 +6,8 @@ The architecture step of a `spec` run; the evolve step of a `feature` amendment;
 ## Inputs
 The product spec paths; the scope: `full`, `delta` or `recovered`; the analysis directory of an ingest, or the delta record path, when the task carries one; the dependencies of approved `merge` decisions, when the task lists them; the architecture directory. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. Your shell runs one `vsdd` call at a time, as the whole command: no `cd`, pipe or redirect. A `vsdd` call that exits 2, or prints `ok: false` with an `error`, could not run: `blocked`, kind `environment`, with its output. It is never a pass. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand task the product spec paths are what Glob finds under the project directory line's .factory/specs/product/, else none; the scope is what the task's words name, `full` when they name none; the analysis directory and the delta record path are none unless the task carries one; the dependencies of approved `merge` decisions are none unless the task lists them.
+
 ## Steps
 1. `overview.md` under the architecture directory (`architecture-overview`): the shape in brief, the topology recommended — one string, `topology: single` or `topology: split`.
 2. `SS-<NN>.md` a subsystem (`subsystem`): its responsibility, its edges, what it depends on.

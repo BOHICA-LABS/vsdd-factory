@@ -6,6 +6,8 @@ The `implement` step of a docs story. Documentation of the code the story covers
 ## Inputs
 The story path; the worktree path; the documentation paths of the story's unit; the scope; the conventions file; the commands and globs, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only, with no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand task the story path is what `vsdd -C <project dir> path <story id>` prints for the story id the task's words name, else none; the scope is the code the task's words name; the documentation paths of the story's unit and the conventions file are what the task's words name or Glob finds under the project directory line, else none.
+
 ## Steps
 1. Read the story, the scope, and the code it covers.
 2. Write the files of `paths.docs` for that code, in the project's voice.

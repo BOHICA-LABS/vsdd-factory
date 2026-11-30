@@ -3,7 +3,9 @@
 Deletes one file in a class that allows deletion and refuses anywhere else;
 the one route a shell deletion inside the state directory has. The work is
 ``vsdd.state.registers.retire``; this module resolves the path against the
-start directory and translates the store's refusals into a ``Refuse``.
+start directory and translates the store's refusals into a ``Refuse``; a
+relative path whose first component is ``.factory`` is read against the
+project root when the start directory holds no such file.
 """
 
 from __future__ import annotations
@@ -24,7 +26,13 @@ _LEAVING = (StoreRefused, StoreCorrupt, ConfigError, PolicyInvalid, RegistryErro
 def _run(inv, args: argparse.Namespace) -> Reply:
     given = Path(args.path)
     if not given.is_absolute():
+        relative = given
         given = inv.start / given  # one path, relative to the start directory
+        if not given.exists() and relative.parts and relative.parts[0] == ".factory":
+            # The printed paths are relative to the project root: a call from
+            # below the root reads one there when the start directory holds
+            # no such file (WR-skills-authoring-F13).
+            given = inv.root / relative
     try:
         return Reply.of(
             registers.retire(

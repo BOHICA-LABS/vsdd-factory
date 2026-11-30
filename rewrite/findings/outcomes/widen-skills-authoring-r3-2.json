@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-skills-authoring-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Under the sanctioned hunk, the on-demand sentence of methods/research.md and methods/ingest-deepen.md moved from the end of `## Inputs` to its head: the line, then a blank line, directly under the heading, so the section ends with the standing blocked sentence again. The diff of each file stays +2/-0 against 6d546407. Measured: the A3 owner lint passes (tests/lint/test_agents_analysis_files.py::test_checks_are_loud among 178 passed of the owner lint run) and l7 returns [].",
+  "where": "next/plugins/vsdd-factory/methods/research.md, next/plugins/vsdd-factory/methods/ingest-deepen.md"
+ },
+ {
+  "id": "WB-skills-authoring-4",
+  "outcome": "fixed",
+  "what_was_done": "In the added sentence of methods/review-story-diff.md, 'the story path is the Scope', and the contract paths are what the contract Glob above finds for the contracts the story cites; a cited contract that is not found stays blocked, and they are none when the story cites none. l7's new label check (generated from the lens table and the prompt labels) holds the code lens's story path by the prompt's Scope label. Break in test_checks_are_loud: 'Glob finds under the tree root' written back into the sentence, and l7 names review-story-diff (asserted with the Scope needle).",
+  "where": "next/plugins/vsdd-factory/methods/review-story-diff.md; next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+ },
+ {
+  "id": "WR-skills-authoring-F5",
+  "outcome": "fixed",
+  "what_was_done": "methods/holdout-scenarios.md's added sentence now anchors the contract paths 'under the project directory line's .factory/specs/product/', the line `author holdout` does carry, else none. l7 gained the directory-line check: every '<Name> directory line' an author method's sentence names must be given, by the paragraph of skills/author/SKILL.md parsed by the test, to every type row and conform row that dispatches the method -- for holdout-scenarios the skill gives the Holdout directory line and not the Product spec directory line, so the stale anchor is named. Break: 'the Product spec directory line' written back, and l7 names holdout-scenarios (asserted in test_checks_are_loud).",
+  "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md; next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+ },
+ {
+  "id": "widen-skills-authoring-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The added sentences rewritten. (1) review-extraction: the source root is the Tree root, the module's analysis file is what Glob finds under the Scope, and the source paths are what that file cites. (2) review-specs: the unit's files are found by Glob under the Scope, by the contract Glob above; the brief is the brief.md Glob finds beside the contract Glob above, else none. (3) security-review: the story path is none (the security lens names no story). (4) review-stories and review-system aligned: each contract derivation reads 'the contract Glob above' with 'a cited contract that is not found stays blocked, and they are none when no contract is cited', and each other Glob is opened 'beside the contract Glob above', beside the standing sentence's one state root. l7 gained the label table generated from the lens table's scope cells and the prompt labels: source root by Tree root, unit, story and subsystem paths by Scope, the code lens's story path by Scope. Break: 'the source root is the Scope' written back, and l7 names review-extraction (asserted in test_checks_are_loud).",
+  "where": "next/plugins/vsdd-factory/methods/review-extraction.md, review-specs.md, review-stories.md, review-system.md, security-review.md; next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+ },
+ {
+  "id": "widen-skills-authoring-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "_no_sentence_row_problems no longer accepts a clause head found in the prompt lines joined with the row's reason. Each clause of a row's reason must pair the input's head with a carrier the skill file itself names -- ROW_CARRIERS: 'the task's words' (evidence Task: or File:), 'the directory line' (evidence the <directory line> placeholder), 'the project directory line' (evidence Project directory:) -- or the method's own stated conditional; any other source, or none, is a problem, and an input no clause carries is a problem. The three shipped rows pass unchanged. Break: decision-record's reason written with 'the brief's' for both clauses, monkeypatched in test_checks_are_loud, and the check names it.",
+  "where": "next/tests/lint/test_skills_authoring_files.py::_no_sentence_row_problems, test_checks_are_loud"
+ },
+ {
+  "id": "WR-skills-authoring-F13",
+  "outcome": "fixed",
+  "what_was_done": "(1) test_wr9_answers_as_before writes <root>/docs/x.md, absent below `sub dir`; from `sub dir`, `vsdd validate 'docs/x.md' --json` exits 2 with 'is not a file in the project' and `vsdd retire 'docs/x.md' --json` answers exit 1 with its path under `sub dir`, the root's file kept. Measured break: with the `.factory` condition dropped from both commands the test fails (validate reads the root's file and exits 0); the guard was restored and the test passes. (2) retire.md's path paragraph and validate.md's What-it-does paragraph now say that a relative path whose first component is `.factory` that the start (working) directory does not hold is read against the project root; rewrite/tools/spec_lint.py answers 0 problem(s).",
+  "where": "next/tests/unit/test_skills_authoring_commands.py::test_wr9_answers_as_before; rewrite/spec/commands/retire.md; rewrite/spec/commands/validate.md"
+ }
+]

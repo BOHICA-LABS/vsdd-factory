@@ -24,7 +24,17 @@ def _run(inv, args) -> Reply:
         for given in args.paths:
             path = Path(given)
             if not path.is_absolute():
+                relative = path
                 path = inv.start / path
+                if (
+                    not path.exists()
+                    and relative.parts
+                    and relative.parts[0] == ".factory"
+                ):
+                    # The printed paths are relative to the project root: a
+                    # call from below the root reads one there when its own
+                    # directory holds no such file (WR-skills-authoring-F13).
+                    path = inv.root / relative
             try:
                 rel = path.resolve().relative_to(root.resolve()).as_posix()
             except ValueError:

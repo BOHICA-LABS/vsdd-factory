@@ -4,6 +4,8 @@
 The `analyze` step of an `ingest`, and the round of corrections after validation. The pass that reads each module and records how it behaves.
 
 ## Inputs
+On an on-demand task the codebase path is the project directory line; the scope is the conformed file the task's words name; the module or the targets are the task's words; the paths of the analysis files of the scope are what Glob finds under the project directory line's .factory/analysis/, else none; a correction round's findings are the task's words, else none.
+
 The codebase path; the scope; the module or the targets, verbatim from the workflow; paths of the analysis files of the scope; for a correction round, the findings in the task, each with its key. `<project dir>` is the task's `Project directory:` line, else your working directory. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps

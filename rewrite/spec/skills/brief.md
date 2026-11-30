@@ -29,4 +29,6 @@ dispatches the `product-owner` with the method `brief` to write the final text o
 the cycle and the `brief` decision.
 
 The main session may write the `brief` class inside the state directory (the draft) and nothing else there;
-the final text is written by the dispatched agent.
+the final text is written by the dispatched agent. `vsdd new brief` stamps the skeleton; the sections are the
+seven headings of the skill file. With a cycle open the skill goes on only on the person's word. It has no
+supporting file.

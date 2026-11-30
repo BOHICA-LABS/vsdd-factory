@@ -1,0 +1,171 @@
+[
+ {
+  "id": "WR-skills-authoring-F1",
+  "origin": "widening skills-authoring, fixer round 1 (part 1 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/story.md (## Inputs)",
+  "problem": "The required input 'The epic's outline entry' is neither given by the author skill's on-demand prompt (Method, Project directory, Stories directory, Task, the on-demand sentence) nor declared absent, and the method's own rule reads 'A required input that is missing means blocked, not a substitute': read alone, the dispatched story-writer answers blocked, although the method's When names 'the story task of the author skill'. `author story` cannot run.",
+  "proposed_resolution": "Give the listed inputs an on-demand form, as the review methods do: on an on-demand task the input is the epic and contracts the task's words name, found by Glob under the Stories directory line, else none.",
+  "packages": [
+   "A2b"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F2",
+  "origin": "widening skills-authoring, fixer round 1 (part 2 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/spec-delta.md (## Inputs)",
+  "problem": "The required inputs 'The change request path; the delta it carries' are neither given by the author skill's on-demand prompt nor declared absent ('This is an on-demand task: no change request, delta record, ... is given.'), so the contract row's change of an existing contract is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the task's words are the change request and name the contract that is the delta; say so in ## Inputs.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F3",
+  "origin": "widening skills-authoring, fixer round 1 (part 3 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/requirements.md (## Inputs)",
+  "problem": "The required inputs 'The brief path; the domain paths' are neither given by the author skill's on-demand prompt nor declared absent, so `author requirements` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the brief sits at the product directory line's brief.md when Glob finds it, else none; the domain paths are what Glob finds under the product directory's domain/, else none.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F4",
+  "origin": "widening skills-authoring, fixer round 1 (part 4 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/domain-spec.md (## Inputs)",
+  "problem": "The required inputs 'The brief path; research paths' are neither given by the author skill's on-demand prompt nor declared absent, so `author domain` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the brief is the product directory line's brief.md when Glob finds it, else none; the research paths are what Glob finds under .factory/research, else none.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F5",
+  "origin": "widening skills-authoring, fixer round 1 (part 5 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md (## Inputs)",
+  "problem": "The required input 'The contract paths' is neither given by the author skill's on-demand prompt nor declared absent, so `author holdout` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the contract paths are what Glob finds under the product spec directory line, else none; the scenario loop's findings and claims stay the loop's own.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F6",
+  "origin": "widening skills-authoring, fixer round 1 (part 6 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/ux-spec.md (## Inputs)",
+  "problem": "The required inputs 'The product spec paths; the design system path' are neither given by the author skill's on-demand prompt nor declared absent, so `author ux` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the product spec paths are what Glob finds under the product directory line and the design system path what Glob finds under the UX directory line's design-system/, else none.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F7",
+  "origin": "widening skills-authoring, fixer round 1 (part 6 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/design-system.md (## Inputs)",
+  "problem": "The required inputs 'The product spec paths; the design system path, under the project' are neither given by the author skill's on-demand prompt nor declared absent, so `author design-system` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the product spec paths are what Glob finds under the product directory line and the design system path is under the UX directory line, else none.",
+  "packages": [
+   "A2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F8",
+  "origin": "widening skills-authoring, fixer round 1 (part 7 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/architecture.md (## Inputs)",
+  "problem": "The required inputs 'The product spec paths; the scope: full, delta or recovered' are neither given by the author skill's on-demand prompt nor declared absent (the prompt declares no delta record given), so `author architecture` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the scope is delta, the product spec paths are what Glob finds under the architecture directory line, and the analysis directory, delta record and merge dependencies are absent; say so.",
+  "packages": [
+   "A2b"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F9",
+  "origin": "widening skills-authoring, fixer round 1 (part 8 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/data-model.md (## Inputs)",
+  "problem": "The required inputs 'The domain spec and the contracts that name entities' are neither given by the author skill's on-demand prompt nor declared absent, so `author data-model` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the domain spec and contracts are what Glob finds under the prompt's directory lines, else none.",
+  "packages": [
+   "A2b"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F10",
+  "origin": "widening skills-authoring, fixer round 1 (part 9 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/docs.md (## Inputs)",
+  "problem": "Of the required inputs, only the worktree path is given by the author skill's on-demand prompt; 'The story path', 'the documentation paths of the story's unit', 'the scope' and 'the conventions file' are neither given nor declared absent, so `author doc <story id>` is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the story file comes from `vsdd path <story id>` with the task's story id, the scope covers the code the task names, and the documentation paths and conventions file are what the project's config and Glob find, else none.",
+  "packages": [
+   "A5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F11",
+  "origin": "widening skills-authoring, fixer round 1 (part 10 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/research.md (## Inputs)",
+  "problem": "The required input 'the report kind (domain, or technical when the skill says general)' is not decided by the author skill's on-demand prompt, which names no kind, so conform's researcher row is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the report kind is the kind of the conformed file's own frontmatter, or the task's words, else none.",
+  "packages": [
+   "A3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F12",
+  "origin": "widening skills-authoring, fixer round 1 (part 11 of WR-skills-authoring-1, SA-4)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/ingest-deepen.md (## Inputs)",
+  "problem": "The required inputs 'The codebase path; the scope; the module or the targets, verbatim from the workflow' are not given by the author skill's on-demand prompt, which carries no workflow, so conform's codebase-analyzer row is blocked by the method's own rule.",
+  "proposed_resolution": "On an on-demand task the codebase is the project directory line, the scope is the conformed file the task names, and the module or targets are the task's words, else none.",
+  "packages": [
+   "A3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F13",
+  "origin": "widening skills-authoring, fixer round 1 (WR-skills-authoring-9, code side)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py",
+  "problem": "Both commands resolve a relative path against inv.start alone (the directory the call runs in), while the state paths the commands print -- and the skills' lines carry -- are relative to the project root. From a session started below the project root (measured): retire of a listed path answers exit 1 not_deletable ('unclassified, project') against <root>/sub dir/.factory/..., and validate answers exit 2 'is not a file in the project', where F-f stops the skill.",
+  "proposed_resolution": "When the call's directory holds no such file, read a relative path whose first component is .factory against the project root the launcher found. The unit's test_wr9_paths_from_a_subdirectory (expected failure, naming WR-skills-authoring-9) runs `retire` and `validate` from a subdirectory with the project's environment (env=_env(project), cwd=sub) and holds the fix; its measurement needs that composition, corrected in fix round 2 after WR-skills-authoring-C1-1: the environment built from the subdirectory itself stops the launcher's root walk below HOME and answers exit 2 before the defect is reached, and test_wr9_defer_list_from_a_subdirectory holds the composition (defer list exits 0 from below the root with the project's environment; the environment from the subdirectory answers exit 2). Until then the skill files say the printed paths are relative to the root.",
+  "packages": [
+   "S1",
+   "S6"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-skills-authoring-F14",
+  "origin": "widening skills-authoring, fixer round 1 (WR-skills-authoring-10, SA-1's resolution)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/templates/brief.md",
+  "problem": "The plan's SA-1 resolution is that the template's body becomes the seven headings of skills/brief/SKILL.md step 5 (with In:/Out: under Scope and ## Notes); as built, the template is frontmatter plus one paragraph and names no heading, so `new brief` stamps none of the sections the person settled and methods/brief.md step 1's 'every heading of its kind's skeleton' holds nothing. validate checks no heading either.",
+  "proposed_resolution": "C2 gives the template the seven headings, with In:/Out: under Scope and ## Notes, and its own test names each heading (break: one dropped). The unit's test_template_brief_headings (expected failure, naming WR-skills-authoring-10) holds the fix meanwhile.",
+  "packages": [
+   "C2"
+  ],
+  "on_slice_path": false
+ }
+]

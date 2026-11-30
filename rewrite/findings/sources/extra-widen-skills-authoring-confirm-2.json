@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-skills-authoring-C2-1",
+    "origin": "widening skills-authoring, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py",
+    "problem": "New, caused by the fix of WR-skills-authoring-4. It is not on the path of ordinary use: the shipped text is right, and the loop measures today. The generated loop of test_checks_are_loud checks only that _named_by(plugin) is non-empty after each break (the bare `assert named` and `assert _named_by(plugin)`). Nothing checks that an unbroken scratch tree is silent, so the 322 generated breaks pass on any scratch tree that some check already faults, whatever the break. Measured in a clone of the mark refs/widen/skills-authoring/last (3b0353d6): an unbroken scratch tree gives {} today. With _scratch's two new copytree lines (agents/, methods/) removed and the paragraph check of S.frame_problems set to `if False:`, tests/lint/test_skills_authoring_files.py::test_checks_are_loud still gives '1 passed in 7.48s': every break is 'named' by l3's 'agents/<agent>.md is absent'. With the copy kept, the same paragraph break fails the test at ('brief', 9, 'This skill guides the person ...'). The loop holds only because this round added the copy. The next check that reads a path _scratch does not copy makes it vacuous again, and every guard it stands for can then be lost silently.",
+    "proposed_resolution": "In next/tests/lint/test_skills_authoring_files.py, test_checks_are_loud, before the targeted breaks and the generated loop: assert _named_by(_scratch(tmp_path / 'baseline')) == {}, with the problems in the assertion message. Break: remove the agents/ copytree line from _scratch; the baseline assertion then fails and names 'agents/... is absent'.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-C2-2",
+    "origin": "widening skills-authoring, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py",
+    "problem": "New, caused by the fix of WR-skills-authoring-4 (not on the path of ordinary use). test_checks_are_loud makes a fresh scratch tree for every break. Each tree now copies agents/ and methods/ beside the four skill folders, about 508 KB and 101 files, and no tree is removed. Measured in a clone of the mark, with --basetemp in a scratch directory: one run of the test leaves 341 trees, 35,123 files and 173,200 KB, in 20.4 s. pytest keeps the last three temporary roots, tests/lint is in every unit's measured line, and the launch notes say this machine's disk is short. This confirmation's own measurement script ran the same 180 line drops and 142 span drops on one tree, writing the one skill file back between breaks.",
+    "proposed_resolution": "In test_checks_are_loud, build one scratch tree for the generated loop and reuse it: write the broken text, take _named_by, then write the shipped text back before the next break. A helper can do the same for the targeted breaks. Test: after the generated loop, tmp_path holds one scratch tree for it (count the plugins/ trees under tmp_path), and the loop's assertions are unchanged. Break: go back to a fresh tree per break; the count assertion fails.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

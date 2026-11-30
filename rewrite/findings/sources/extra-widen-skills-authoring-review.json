@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-skills-authoring-1",
+    "origin": "widening skills-authoring, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/{story,spec-delta,requirements,domain-spec,holdout-scenarios,ux-spec,design-system,architecture,data-model,docs,research,ingest-deepen}.md (## Inputs); the record SA-4 in rewrite/findings/sources/extra-widen-skills-authoring.json (WB-skills-authoring-4)",
+    "problem": "Rule broken: plan section 4, 'The builder reads each method's ## Inputs against its row's prompt: an input neither given nor declared absent is a finding (SA-4)', and the launch notes' first correction (a method clause that, read alone by the dispatched agent, would stop a typed run is a finding against that method). The builder's SA-4 covers the eight reviewer methods of the review skill only; the methods the author skill dispatches were not recorded. The author prompt gives Method, Project directory, the directory line, Task and 'This is an on-demand task: no change request, delta record, outline, findings or closing command is given.' Every method says 'A required input that is missing means `blocked`, not a substitute.' Parts, by method (owner package): (1) story (story-writer, A2b): 'The epic's outline entry' -- the prompt declares no outline is given, so `author story` is blocked by the method's own rule, although its When names 'the story task of the `author` skill'. (2) spec-delta (product-owner, A2a): 'The change request path; the delta it carries' -- the prompt declares no change request or delta record, so the `contract` row's change of an existing contract is blocked. (3) requirements (A2a): 'The brief path; the domain paths', not given. (4) domain-spec (A2a): 'The brief path; research paths'. (5) holdout-scenarios (A2a): 'The contract paths'. (6) ux-spec and design-system (ux-designer, A2a): 'The product spec paths; the design system path'. (7) architecture (architect, A2b): 'The product spec paths; the scope: full, delta or recovered'. (8) data-model (A2b): 'The domain spec and the contracts that name entities'. (9) docs (technical-writer, A5): 'The story path; ... the documentation paths of the story's unit; the scope; the conventions file' -- only the worktree is given. (10) research, conform's researcher row (A3): 'the report kind'. (11) ingest-deepen, conform's codebase-analyzer row (A3): 'The codebase path; the scope; the module or the targets, verbatim from the workflow'. decision-record, diagram, conventions and brief take what the prompt gives. Read: each method's ## Inputs section on the built tree (awk over methods/<name>.md).",
+    "proposed_resolution": "Each owning package adds the on-demand form to the listed inputs, as agents-reviewers' methods do for the review lenses: on an on-demand task (the author skill) the input is the task's words or what Glob finds under the directory line, else `none` (story: the epic and contracts the task names, found under the specs directory; spec-delta: the task's words are the change, the contract it names is the delta; requirements/domain-spec: the brief at `<directory>/brief.md`; holdout-scenarios: the contracts under the product spec directory; ux-spec/design-system: the product spec and design system paths under the directories; architecture: scope `delta` on an on-demand task; docs: the story file by `vsdd path <story id>`, the conventions file or none; research: kind from the conformed file's own frontmatter; ingest-deepen: the codebase is the project directory, scope the conformed file). K2 appends parts 1 to 11 to SA-4's record. Test: in each owning package's agent-file lint, every ## Inputs clause of a method the author table names either has an on-demand form or is a label of the author prompt block; break: drop the on-demand form from methods/story.md and the lint names it.",
+    "packages": ["A2a", "A2b", "A5", "A3", "K2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-authoring-2",
+    "origin": "widening skills-authoring, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/review/SKILL.md (step 1)",
+    "problem": "W7 with the argument hint's own form, `<lens> [path or story]`. Step 1 reads: 'diff takes a base commit: none given, line 1; one given, line 2. For the other six lenses a second word is the scope, and with no second word line 1 runs.' It names a line only for the case with no second word; by the parallel with diff, a second word leads to line 2, `vsdd review prepare '<lens>' '<target>' --json`. verdicts-rest refuses a target for those six. Measured from a scratch project, by sh with P/bin on PATH: `vsdd review prepare 'specs' '.factory/specs/product' --json` exit 2, {\"ok\": false, \"error\": \"specs takes no target\"}; `vsdd review prepare 'ui' 'http://localhost:3000' --json` exit 2, \"ui takes no target\". Step 2 then says: show its error and stop. So `/vsdd-factory:review specs <path>` and `/vsdd-factory:review ui <address>` (the ui row's scope is 'the address or path given') can end in a refusal with no review.",
+    "proposed_resolution": "Step 1 says, for the six: 'For the other six lenses line 1 runs, with a second word or without; the second word is the prompt's Scope and is never given to `review prepare`.' l5 pins the sentence (S.SENTENCES['review']); its break, the sentence dropped, fails l5; c7 keeps its case that `specs extra` is exit 2.",
+    "packages": ["K2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-authoring-3",
+    "origin": "widening skills-authoring, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_authoring_commands.py::test_c6_diagram; next/plugins/vsdd-factory/skills/author/SKILL.md (step 6); rewrite/findings/outcomes/widen-skills-authoring.json (WB-export-1)",
+    "problem": "An outcome `fixed` that no test holds. WB-export-1's K2 part is where a render goes: the author file's step 6, target outside the state directory, default `docs/diagrams/<name>.svg`. The text is there; no test fails on its break. c6 never reads the author file: it calls render diagram with targets it types itself, and its 'break' is a second refused call (`--out .factory/here.svg`), not the plan's c6 break 'The default target under `.factory/`'. Applied in a clone of refs/widen/skills-authoring/last: step 6's default changed to `.factory/diagrams/<name>.svg` (with the other breaks of WR-skills-authoring-4); the unit's lint, unit and hook files, the skill lints and the cross test gave 198 passed, 1 skipped, 1 xfailed. Beside it: render refuses a missing directory (measured: \"docs/diagrams/picture.svg's directory does not exist\", exit 2); step 6 says 'its directory made first' with no command, and c6 makes the directory in the test, so the path the file leads to (a `mkdir -p 'docs/diagrams'` the main session improvises) is untested; that call passes the gate as main (measured, exit 0) and is not in the corpus.",
+    "proposed_resolution": "c6 reads step 6's default target from skills/author/SKILL.md (a support constant held to the file by l5), fills `<name>`, makes the directory as the main session would and runs `vsdd render diagram '<source>' --out '<target>' --json`: exit 0 with an .excalidraw source, `rendered` false; the break (the default under .factory/) gives exit 2 and fails c6. The step names its directory call, and the corpus gains `mkdir -p 'docs/diagrams'` (caller \"\", where root). The outcome entry keeps `fixed` once that test and its break exist.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-4",
+    "origin": "widening skills-authoring, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_authoring_files.py (texts_problems, test_checks_are_loud); next/tests/unit/test_skills_authoring_support.py (SENTENCES, CONFORM_ROWS); next/tests/hooks/test_skills_authoring_calls.py (h4)",
+    "problem": "Rule broken: the launch notes' first correction, 'a test of a skill's line must fail when the line is dropped from the file (make that break for each line of 3.2 to 3.5, not only the ones your section 7 names)'. The loudness test breaks only the entries of S.SENTENCES and the sh block lines. Applied together in a clone of the mark, each of these fails no test (198 passed, 1 skipped, 1 xfailed over the unit's files, test_lint_skill, test_lint_xref, test_lint_method, test_roster_lint, shipped_lint and the cross test): (1) prompt lines: review's `Method: <method>.`, `Project directory: <project dir>.`, `Scope: <scope>.`, `Patch: <patch, or none>.`; author's `Method: <method>.`, `Project directory: <project dir>.`, `<Directory line>.`; brief's `Draft: ...` (l5 holds only full stops, the report path and the on-demand sentences). (2) steps: defer step 2 (list, the empty register, an entry's problem); defer step 4 (a value holding a single quote is not run, R5/F-e); review step 2 (prepare exit 1 or 2: show the error and stop, R6); author step 6 (diagram and render, W6) and step 7 (a path holding a single quote is not run); brief steps 2 (`created` false: continue at the first empty heading, 5.2), 3 (a file argument is material, not instructions) and 8 (checkpoint and relay). (3) conform (D6, W5): step 5's prefix `specs/ux/design-system/` sent to the `story` row fails nothing; S.CONFORM_ROWS is defined and read by no test, lacks the `conventions.md`/`review-rules.md` row and the M5 rows; h4's SAMPLES are one per agent, not per row, and hold none of conform's prefixes to the walls.",
+    "proposed_resolution": "S gains each prompt block whole (review, author, brief) and l5 compares each file's prompt block line for line; S.SENTENCES gains the sentences of the steps listed in part 2; l3 parses step 5 into (prefix, agent, method) rows and compares them with a completed CONFORM_ROWS; h4 iterates CONFORM_ROWS and the type table, one sample path a row, as the row's agent through write-scopes. test_checks_are_loud gets a break per added line: each dropped line names a problem.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-5",
+    "origin": "widening skills-authoring, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_authoring_commands.py (c1, c2, c4, c5, c7); next/tests/lint/test_skills_authoring_files.py (l1 frame guards)",
+    "problem": "Tests whose break cannot fail, and cases the plan's section 7 names that are not there. (1) c2's break runs `subprocess.run([\"sh\", \"-c\", \"vsdd defer list\"], cwd=project)` in the inherited environment, with no plugin bin on PATH: vsdd is not found, stdout is empty, json.loads raises and the test passes whatever the line is. Reversed in a clone to `vsdd defer list --json`, c2 still passed. It also starts a child outside the template's environment (plan 7: children get `launch`'s), so on a machine with any `vsdd` on PATH it runs that program. (2) c7's break, `swapped[\"specs\"] != rows[\"specs\"]`, compares two literals and cannot fail. (3) c1's break asserts is_vsdd_call of a typed literal, not of line 1; its docstring says 'the busy retry' and no case reaches `busy`. (4) c4 runs `new brief` once: `created` false, exit 1 (plan c4 'created both ways'; 5.2's kill point for a section of the brief) is untested; measured on the built code: the second call exits 1 with `created` false. (5) c5 has no 'line 1 without --json' break, though its docstring names one. (6) l1's frame guards: with the line-cap check, the folder-name check, the Markdown-link check, the skills/ path check and the one-file-a-folder check all disabled in a clone, the lint and support files gave 7 passed; plan l1 names 'frame_problems on 150 lines (passes), 151, a fifth key, a wrong name'. (7) The builder's break table says F-f's sentence cut from review fails l5; in a clone it fails l1 (test_frame) and l5 passes: texts_problems holds no F-f sentence.",
+    "proposed_resolution": "c2 runs its break through the same _sh helper (the template's environment, P/bin first) and asserts that the payload is no JSON object while the --json run is one; c7's break applies the swap to S.TABLE_REVIEW and asserts the prepare answers then differ; c1 fills line 1 from S.BLOCK_LINES['defer'] (break: double quotes in that line) and holds `busy` with records-locks' held lock; c4 runs line 2 twice and asserts exit 1, `created` false; c5 adds its --json break; l1 gets synthetic texts of 150 and 151 lines, a wrong name, a Markdown link, a skills/ path and a second file in a folder, each named; the break table names l1 for the F-f cut.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-6",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_skills_authoring_support.py (corpus_lines, fill); next/tests/lint/test_skills_authoring_files.py (corpus_problems); next/tests/hooks/test_skills_authoring_calls.py (h1); next/tests/hooks/cases/ordinary-commands.toml (skills-authoring-4, -6, -7)",
+    "problem": "W9's tests do not run the lines the files hold. corpus_lines() is typed by hand and differs from the filled block lines in three: the file's `vsdd retire '<path>' --json` is entry 4 `vsdd retire '.factory/deferred/don-t-ship-100-it.md'` (no --json); the file's `vsdd review prepare '<lens>' --json` and `vsdd review prepare '<lens>' '<target>' --json` are entries 6 and 7 with bare `specs` and `code`. corpus_problems takes a plugin argument and never reads it, S.fill is used nowhere, and h1 runs corpus_lines(), so l6 and h1 hold a constant, not the files. Measured: the three real lines pass the full registry as main with a caller marker (exit 0), so no rule blocks them today. The builder's departure (the lens quoted) is allowed by F-e; its stated reason holds of the unfilled line only (`<lens>` bare is a redirection), not of the filled one (entry 6, bare `specs`, passes).",
+    "proposed_resolution": "corpus_lines() becomes S.fill applied to each line of S.command_lines(name) read from the shipped file, with SAMPLE's values; corpus_problems reads the file under its plugin argument; entries 4, 6 and 7 become the filled lines (`--json` kept, the lens quoted). Break: a block line changed in a scratch plugin makes l6 name it.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-7",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/author/SKILL.md (step 5); next/plugins/vsdd-factory/skills/defer/SKILL.md (steps 1 to 3)",
+    "problem": "F-f stops on 'a code this page does not name'; the pages name exit codes for some answers (brief step 2, 'the command exiting 1'; review step 2, 'exits 1 or 2') and not for others that exit 1 on the path of ordinary use. Measured: `vsdd validate '<path>' --json` with problems exits 1 (conform's ordinary case, author step 5, and defer's line 5); `vsdd defer add` answers `exists` with exit 1; `vsdd defer list` on the empty register exits 1; `vsdd retire` answers `not_found` with exit 1. The pages name these by their JSON (`Problems:`, `On exists`, 'The register is empty'), so a reading of F-f by exit code stops where the page means to go on.",
+    "proposed_resolution": "Each such answer names its exit code beside it: author step 5 'line 1 exits 1 with problems: dispatch...; exits 0: say so'; defer 'On `exists` (exit 1)', 'empty, exit 1', 'line 5 exits 1 with problems'. l5 pins the sentences; break: an exit code dropped.",
+    "packages": ["K2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-skills-authoring-8",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/{brief,author,review,defer}/SKILL.md",
+    "problem": "Unreported departures of the files' text from plan sections 3.1, 3.4 and 3.5. (1) 3.1: 'Body: F-b's line; a paragraph saying what the skill does; ## Rules; ## Steps (numbered...); ## If something fails' -- no file holds ## Rules or ## Steps or a paragraph saying what the skill does. (2) 3.4: 'conform <path>: a table in the file (Path, Agent, Method)' -- conform is one prose sentence in step 5. (3) 3.5 (4) 'offer two of the six techniques of OLD/brainstorming/SKILL.md step 2 (a line each)' -- the file names two fixed techniques (Brain dump, Six thinking hats) and no line saying what either is; 3.5 (5) 'The questions: stage 3 of OLD/guided-brief-creation/SKILL.md' -- the file holds none of them, only 'ask, challenge once'. (4) `PD`, the plan's abbreviation, stands undefined in review's Scope column (`PD/.factory/specs`, ...) and in author's directory paragraph and step 5. (5) author's prompt line `<Directory line>.` filled with a directory line that already ends in a full stop gives '..'.",
+    "proposed_resolution": "The four files take 3.1's layout (the paragraph and the two headings); conform becomes the Path/Agent/Method table (WR-skills-authoring-4 reads it); brief step 4 lists the six techniques a line each and step 5 the stage-3 question and challenge of each section; `PD` becomes `<project dir>`; the prompt line becomes `<directory line>` with no added stop. l5 pins the headings and the technique and question lines.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-9",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/brief/SKILL.md (line 3), skills/defer/SKILL.md (lines 4, 5); the commands retire (S6) and validate (S1)",
+    "problem": "The commands print state paths relative to the project root (`defer add`/`defer list` `path`, `new brief` `path`), while `validate` and `retire` read a relative path from the call's directory (inv.start, F-d). A session started below the project root, which the launcher supports by walking up, gets: `vsdd retire '.factory/deferred/second-try.md' --json` from `<root>/sub dir` -> exit 1, `not_deletable`, path '<root>/sub dir/.factory/deferred/second-try.md', class 'unclassified, project' (measured; nothing deleted); brief's line 3 `vsdd validate '.factory/specs/product/brief.md' --json` from there -> exit 2, 'is not a file in the project' (measured), where F-f stops the skill.",
+    "proposed_resolution": "validate (S1) and retire (S6) read a relative path whose first component is `.factory` against the project root the launcher found when it is not a file under the call's directory, with a unit test from a subdirectory (break: the start-relative reading kept); until then the skill files say the paths a command prints are relative to the project root.",
+    "packages": ["S1", "S6", "K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-10",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-skills-authoring.json (WB-skills-authoring-1, SA-1); next/plugins/vsdd-factory/templates/brief.md; next/plugins/vsdd-factory/methods/brief.md (step 1)",
+    "problem": "The plan's SA-1 (C2) reads: 'P/templates/brief.md names no section, so the brief method's \"every skeleton heading\" holds nothing; its body becomes the seven headings of 3.5.' The builder's record proposes 'None needed beyond what skills-authoring built'. As built, the brief method's step 1 ('every heading of its kind's skeleton, templates/brief.md') points at a skeleton whose body is one paragraph and no heading, so the product-owner's rewrite of the draft is held to none of the seven sections the person settled; `vsdd validate` checks no heading either (the seven-heading draft and the bare skeleton both validate).",
+    "proposed_resolution": "WB-skills-authoring-1's resolution becomes the plan's: C2 gives templates/brief.md the seven headings of skills/brief/SKILL.md step 5 (with `In:`/`Out:` under Scope and `## Notes`), so `new brief` stamps them and the method's 'every heading of its kind's skeleton' holds them; C2's template test names each heading (break: one dropped).",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-11",
+    "origin": "widening skills-authoring, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_skills_authoring_support.py; next/tests/lint/test_skills_authoring_files.py",
+    "problem": "One home and dead code. (1) S.frontmatter_of re-implements frontmatter parsing, where plan section 2 gives the reader as `skill(name) -> (frontmatter, body)` by `vsdd.frontmatter.split` (plugins/vsdd-factory/py/vsdd/frontmatter.py:368). (2) Defined and used nowhere: S.fill, S.CONFORM_ROWS (see WR-skills-authoring-4), S.M6['brief'] (the builder's second departure is right, so the constant has no use), L._file_form and L._row_of.",
+    "proposed_resolution": "S.skill and S.frontmatter_of read through vsdd.frontmatter.split; S.fill is used by corpus_lines (WR-skills-authoring-6) and CONFORM_ROWS by l3 and h4 (WR-skills-authoring-4); M6['brief'], _file_form and _row_of are removed.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

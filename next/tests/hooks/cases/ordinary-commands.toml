@@ -1383,3 +1383,98 @@ name = "gate-sweep-4"
 command = "vsdd -C {root} gate sweep --run r-1 --wait 540 --json --only audit"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the skills-authoring unit (wave-3, K2): the lines of the defer, review,
+# --- author and brief skill blocks, filled from the plan's SAMPLE. Single
+# --- quotes stay (F-e); the percent escapes ride the defer add options alone
+# --- (F-e, C1), where the command decodes them.
+
+[[entry]]
+name = "skills-authoring-1"
+command = "vsdd defer add --title 'don%27t ship 100%25 \"it\"' --target 'S-9.01' --source 'the retro' --severity 'major' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-2"
+command = "vsdd defer add --title 'gardén gate' --slug 'garden-gate' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-3"
+command = "vsdd defer list --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-4"
+command = "vsdd retire '.factory/deferred/don-t-ship-100-it.md' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-5"
+command = "vsdd validate '.factory/deferred/don-t-ship-100-it.md' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-6"
+command = "vsdd review prepare 'specs' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-7"
+command = "vsdd review prepare 'code' 'S-9.01' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-8"
+command = "vsdd path 'S-9.01' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-9"
+command = "vsdd validate '.factory/stories/S-9.01.md' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-10"
+command = "vsdd render diagram '.factory/specs/architecture/assets/system.drawio' --out 'docs/diagrams/system.svg' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-11"
+command = "vsdd status --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-12"
+command = "vsdd new brief --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-13"
+command = "vsdd validate '.factory/specs/product/brief.md' --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-14"
+command = "vsdd checkpoint brief --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "skills-authoring-15"
+command = "mkdir -p 'docs/diagrams'"
+where = "root"
+caller = ""

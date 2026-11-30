@@ -6,6 +6,8 @@ The lens `diff [base]` of an on-demand review.
 ## Inputs
 The diff patch; the tree root; the conventions and review rules, or `none`; the items to account for; the claims to verify. Use paths as given; build none. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the patch, then each changed file whole, with the conventions and review rules when the task gives them.
 2. Logic and boundaries; error handling; whether each test would fail on wrong code; departures from the conventions and review rules.

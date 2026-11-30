@@ -6,6 +6,8 @@ The review of a `plan`; the lens `stories` of an on-demand review.
 ## Inputs
 The story and epic paths; the contracts they cite; the module map; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the story and epic paths are what Glob finds under the Scope, else none; the contracts they cite are what the contract Glob above finds for the contracts cited by the story and epic paths; a cited contract that is not found stays blocked, and they are none when no contract is cited; the module map is what Glob finds under `<project dir>/.factory/specs`, else none; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the stories, the epics, the contracts they cite and the module map. Each story is an item to account for.
 2. Per story: each acceptance criterion decidable by a test and traced to a contract clause; the story's kind fits its work; one story's size; dependencies declared, no cycle among them.

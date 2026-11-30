@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-skills-authoring-1",
+    "outcome": "fixed",
+    "what_was_done": "The method files belong to the agent packages, so the unit's work is the record, the lint read-back and the expected-failure test. (1) The eleven parts are appended to SA-4's record (rewrite/findings/sources/extra-widen-skills-authoring.json, WB-skills-authoring-4, key extended_by_fix_round), one part per method with its owner package: story (A2b); spec-delta, requirements, domain-spec, holdout-scenarios, ux-spec, design-system (A2a); architecture, data-model (A2b); docs (A5); research, ingest-deepen (A3). (2) The twelve method files are written to rewrite/findings/sources/extra-widen-skills-authoring-fix.json as foreign defects F1 to F12 (F1 to F12 map one to one). (3) The unit's lint reads every listed input back: tests/lint/test_skills_authoring_files.py::test_method_inputs_on_demand, an expected failure naming the finding (strict=False), which requires each listed input's ## Inputs clause to carry an on-demand form (or none, from the task, Glob, prompt label) -- it fails today for all eleven and goes green when the owning packages fix their files, without becoming an error later. No method file was edited: they are not this unit's.",
+    "where": "rewrite/findings/sources/extra-widen-skills-authoring.json; rewrite/findings/sources/extra-widen-skills-authoring-fix.json; next/tests/lint/test_skills_authoring_files.py::test_method_inputs_on_demand"
+  },
+  {
+    "id": "WR-skills-authoring-2",
+    "outcome": "fixed",
+    "what_was_done": "skills/review/SKILL.md step 1 now reads, for the six scopes-taking lenses: 'For the other six lenses line 1 runs, with a second word or without; the second word is the prompt's Scope and is never given to `review prepare`.' The sentence is pinned by S.SENTENCES['review'] (l5) and its break -- the sentence dropped -- is applied in test_checks_are_loud, where l5 names it. c7 keeps its case that a surplus target (`specs extra`) exits 2, which is what the sentence now prevents reaching.",
+    "where": "next/plugins/vsdd-factory/skills/review/SKILL.md (step 1); next/tests/unit/test_skills_authoring_support.py (S.LENS_NO_TARGET); next/tests/lint/test_skills_authoring_files.py (l5, test_checks_are_loud)"
+  },
+  {
+    "id": "WR-skills-authoring-3",
+    "outcome": "fixed",
+    "what_was_done": "c6 now reads step 6's default target and directory call from the shipped author file (S.DIAGRAM_DEFAULT and S.DIAGRAM_MKDIR, each asserted present in the file), makes the directory with the file's own `mkdir -p 'docs/diagrams'` through the skill's sh environment, and renders the .excalidraw source with line 2 filled from the file's block: exit 0, rendered false. The break -- the default aimed under .factory/ -- exits 2 and fails c6. Step 6 of skills/author/SKILL.md names the mkdir call in so many words, and the corpus gains skills-authoring-15, `mkdir -p 'docs/diagrams'`, caller \"\", where root (it passes the full registry as main). The WB-export-1 outcome entry keeps `fixed` on the strength of the new test and break.",
+    "where": "next/tests/unit/test_skills_authoring_commands.py::test_c6_diagram; next/plugins/vsdd-factory/skills/author/SKILL.md (step 6); next/tests/unit/test_skills_authoring_support.py (S.DIAGRAM_DEFAULT, S.DIAGRAM_MKDIR); next/tests/hooks/cases/ordinary-commands.toml (skills-authoring-15)"
+  },
+  {
+    "id": "WR-skills-authoring-4",
+    "outcome": "fixed",
+    "what_was_done": "l5 now compares each prompt block line for line with S.PROMPT_BLOCKS (review, author, brief); S.SENTENCES gains the listed step sentences (defer list step, defer quote step, defer exists/not_found/validate exit codes; review prepare-fail; author conform exit codes, diagram step, author quote step; brief created-false, material-file, techniques, questions, done step); l3 parses the conform table into (prefix, agent, method) rows and compares them with the completed S.CONFORM_ROWS (14 rows: the two agentless M5 routes, domain/, decisions/, conventions.md, review-rules.md and the rest, each owned row tied to the agent's file and AF.AGENT_METHODS); h4 (test_h4_conform_rows_to_the_walls) iterates the conform rows, one sample path each through write-scopes as the row's agent and blocked as main, and holds the two agentless routes to main's grant. test_checks_are_loud gains a break per added line: every prompt line dropped, each dropped conform row and a row whose prefix is sent to another agent are each named.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (l5 PROMPT_BLOCKS, l3 _conform_problems, test_checks_are_loud); next/tests/unit/test_skills_authoring_support.py (SENTENCES, PROMPT_BLOCKS, CONFORM_ROWS); next/tests/hooks/test_skills_authoring_calls.py (test_h4_conform_rows_to_the_walls)"
+  },
+  {
+    "id": "WR-skills-authoring-5",
+    "outcome": "fixed",
+    "what_was_done": "All seven sub-parts. (1) c2's break runs through the unit's _sh environment (plugin bin first, template's) and holds the output form: the flagless line prints the indented reply, the --json line the compact one-line object (measured: without --json the reply is still a JSON object, indented, per dispatch.py's documented default, so the reviewer's 'no JSON object' reading is reversed in the letter and kept in the spirit -- the flag pins the form). (2) c7's break swaps two rows of the constant and holds that the answers `review prepare` gave match the constant and differ from the swapped one. (3) c1 composes line 1 from S.BLOCK_LINES['defer'][0] by S.fill; its break double-quotes the title value and the line leaves the grammar; `busy` is reached against records-locks' held flush lock, and the retry after release answers `exists`. (4) c4 runs `new brief` twice and holds exit 1 with `created` false. (5) c5's second break runs line 1 without --json through _sh. (6) l1's guards are exercised on synthetic files in test_frame_is_loud: 150 lines pass, 151 are named, a wrong frontmatter name, a Markdown link, a skills/ path and a second file in the folder are each named. (7) The plan's break table is corrected here, since rewrite/plans/ is not this unit's to edit: the F-f sentence cut from `review` fails l1 (test_frame), where S.frame_problems holds FAILURES_SENTENCE; l5 holds no F-f sentence.",
+    "where": "next/tests/unit/test_skills_authoring_commands.py (c1, c2, c4, c5, c7); next/tests/lint/test_skills_authoring_files.py (test_frame_is_loud)"
+  },
+  {
+    "id": "WR-skills-authoring-6",
+    "outcome": "fixed",
+    "what_was_done": "corpus_lines() is now S.fill applied to each line of S.command_lines(name) read from the shipped skill files, with SAMPLE's values (the --slug line carries the accent title, the review line that takes a target carries the code lens); corpus_problems(plugin) reads the file under its plugin argument, so a block line changed in a scratch plugin is named by l6, and the loudness test's block-line breaks run through it. Entries 4, 6 and 7 of the corpus are the filled lines (`--json` on retire, the lens quoted) and the corpus gains the mkdir entry; corpus_mkdir_line() ties it. h1 therefore runs the lines the files hold. l6's set is the corpus lines plus the mkdir line.",
+    "where": "next/tests/unit/test_skills_authoring_support.py (corpus_lines, _CORPUS_FILL); next/tests/lint/test_skills_authoring_files.py (corpus_problems); next/tests/hooks/cases/ordinary-commands.toml (skills-authoring-4, -6, -7, -15)"
+  },
+  {
+    "id": "WR-skills-authoring-7",
+    "outcome": "fixed",
+    "what_was_done": "The exit codes are named beside the answers: author step 5 reads 'Line 1 exits 1 with `problems`: dispatch ... Line 1 exits 0: nothing to conform'; defer names `exists` (exit 1), the empty register (exit 1), `not_found` (exit 1, the entry gone already), line 5 ('it exits 1 while `problems` stand'); each sentence is pinned by S.SENTENCES (EXISTS_EXIT, NOT_FOUND_EXIT, VALIDATE_EXIT, LIST_STEP, CONFORM_EXIT) with its break in test_checks_are_loud. A reading of F-f by exit code now goes on where the page means to go on.",
+    "where": "next/plugins/vsdd-factory/skills/author/SKILL.md (step 5); next/plugins/vsdd-factory/skills/defer/SKILL.md (steps 1 to 3); next/tests/unit/test_skills_authoring_support.py; next/tests/lint/test_skills_authoring_files.py (l5, test_checks_are_loud)"
+  },
+  {
+    "id": "WR-skills-authoring-8",
+    "outcome": "fixed",
+    "what_was_done": "All five departures closed. (1) Each of the four files now has the paragraph saying what the skill does after F-b's line, then ## Rules (F-c's sentence, then C1 or C4, then C5, and the printed-paths sentence) and ## Steps around the numbered steps and the blocks. (2) conform is the Path/Agent/Method table in skills/author/SKILL.md, first match, with the two agentless route rows and the lead sentence, held by l3's _conform_problems against S.CONFORM_ROWS. (3) brief step 4 lists the six techniques of the old brainstorming skill a line each (TECHNIQUES) and step 5 carries the stage-3 question and challenge of each section (QUESTIONS); both pinned by l5. (4) `PD` stands nowhere; the tables and prose carry `<project dir>`. (5) the author prompt line is `<directory line>` with no added full stop, and l5's full-stop check exempts that one placeholder line while the block is compared line for line.",
+    "where": "next/plugins/vsdd-factory/skills/{brief,author,review,defer}/SKILL.md; next/tests/unit/test_skills_authoring_support.py (CONFORM_LEAD, TECHNIQUES, QUESTIONS, PROMPT_BLOCKS); next/tests/lint/test_skills_authoring_files.py (texts_problems, _conform_problems)"
+  },
+  {
+    "id": "WR-skills-authoring-9",
+    "outcome": "fixed",
+    "what_was_done": "The unit's part: defer, author and brief ## Rules now say 'Paths the commands print are relative to the project root: run each line from the project root.', pinned by S.ROOT_PATHS in l5 with its break. The code part belongs to S1 and S6 and is written as the foreign defect WR-skills-authoring-F13 (next/plugins/vsdd-factory/py/vsdd/state/{cmd_validate,cmd_retire}.py): the unit's test_wr9_paths_from_a_subdirectory -- an expected failure naming the finding, strict=False -- runs `retire` and `validate` from a subdirectory through the skill's environment and holds the fixed behaviour (exit 0), so the owners' fix turns it green.",
+    "where": "next/plugins/vsdd-factory/skills/{defer,author,brief}/SKILL.md (## Rules); next/tests/unit/test_skills_authoring_commands.py::test_wr9_paths_from_a_subdirectory; rewrite/findings/sources/extra-widen-skills-authoring-fix.json (F13)"
+  },
+  {
+    "id": "WR-skills-authoring-10",
+    "outcome": "fixed",
+    "what_was_done": "The template belongs to C2 and is written as the foreign defect WR-skills-authoring-F14 (next/plugins/vsdd-factory/templates/brief.md, package C2, the SA-1 resolution as the reviewer restated it). The unit's test_template_brief_headings -- an expected failure naming the finding, strict=False -- reads the shipped template and holds the seven headings of skills/brief/SKILL.md step 5 plus ## Notes and In:/Out:, so C2's fix turns it green; the builder's departure record (extra-widen-skills-authoring.json, WB-skills-authoring-1) stays for C2's attention.",
+    "where": "rewrite/findings/sources/extra-widen-skills-authoring-fix.json (F14); next/tests/lint/test_skills_authoring_files.py::test_template_brief_headings"
+  },
+  {
+    "id": "WR-skills-authoring-11",
+    "outcome": "fixed",
+    "what_was_done": "S.skill and S.frontmatter_of read through vsdd.frontmatter.split (the plan's one reader); frame_problems is adapted to the dict it returns (the true/false scalar, the quoted hint). S.fill is used by corpus_lines and S.CONFORM_ROWS by l3 and h4. Removed: the M6['brief'] entry (the file rightly carries no M6 sentence), the lint's dead _file_form and _row_of. No frontmatter parsing is re-implemented anywhere in the unit.",
+    "where": "next/tests/unit/test_skills_authoring_support.py; next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WB-export-1",
+    "outcome": "fixed",
+    "what_was_done": "K2's part (where a render goes) now has the test its `fixed` outcome lacked: c6 reads step 6's default target and mkdir call from skills/author/SKILL.md, makes the directory and renders outside the state directory, and the break -- the default under .factory/ -- is refused (WR-skills-authoring-3's fix).",
+    "where": "next/tests/unit/test_skills_authoring_commands.py::test_c6_diagram; next/plugins/vsdd-factory/skills/author/SKILL.md (step 6)"
+  }
+]

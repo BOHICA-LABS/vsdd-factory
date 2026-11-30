@@ -1,0 +1,53 @@
+[
+  {
+    "id": "WB-skills-authoring-1",
+    "origin": "widening skills-authoring, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/skills-authoring.md section 6 (SA-1); next/plugins/vsdd-factory/templates/brief.md",
+    "problem": "SA-1 (package C2): P/templates/brief.md names no section -- the template is frontmatter plus one introductory paragraph -- so the brief method's 'every skeleton heading' held nothing. Settled as the plan says: the skill's body now carries the seven headings (## What it is, ## Who it is for, ## Why it matters, ## What makes it different, ## Scope with In:/Out:, ## Success, ## Constraints) and step 5 edits the draft section by section; the skeleton stays as built and no registry row names a heading. No change to the template or the method file is needed for the typed run; the finding is recorded so C2 knows the headings live in the skill.",
+    "proposed_resolution": "None needed beyond what skills-authoring built: the seven headings are the skill's, not the template's. If a later unit wants the skeleton to stamp them, that is a change to templates/brief.md in its own round.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-authoring-2",
+    "origin": "widening skills-authoring, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/skills-authoring.md section 6 (SA-2); rewrite/spec/skills/author.md",
+    "problem": "SA-2 (packages H3, A5): open question Q2 -- may the technical-writer write documentation outside a story worktree when author doc dispatches it? The default stood (D7): the doc type takes a story id and works in its worktree; outside one the skill answers M2 and nothing is written. The user's answer did not arrive before the cut, so the default is what shipped.",
+    "proposed_resolution": "A yes for the user loosens the technical-writer row's story_only cell in walls.toml and drops the doc row's story id; until then the refusal and h5 stand.",
+    "packages": ["H3", "A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-authoring-3",
+    "origin": "widening skills-authoring, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/author.md, rewrite/spec/skills/review.md",
+    "problem": "SA-3 (K2, fixed): the spec's 'or' cells left which type dispatches which method undecided (contract: requirements or spec-delta; requirements/domain; ux/design-system), and review.md still wrote review prepare <lens> [base] where verdicts-rest built a target. Fixed here: author.md's table is the settled table of the plan's 3.4 (one row per method, the 'or' resolved to the person's task), and review.md now reads review prepare <lens> [target] with 'The prompt is the labelled lines of the skill file.'",
+    "proposed_resolution": "Resolved in this unit's spec files; nothing left.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-skills-authoring-4",
+    "origin": "widening skills-authoring, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/review-specs.md, methods/review-stories.md, methods/review-story-diff.md, methods/review-system.md, methods/review-extraction.md, methods/review-diff.md, methods/security-review.md, methods/ui-review.md (SA-4)",
+    "problem": "SA-4 (package A6a, the agents-reviewers unit): a method's Inputs clause that, read alone by the agent the review skill dispatches, would stop a typed run -- an input neither given by the skill's prompt block nor declared absent in the method, where 'A required input that is missing means blocked, not a substitute', and the dispatched reviewer has no shell to derive it. Every reviewer method lists 'the claims to verify' with no 'or none' form, while the review skill's prompt ends 'This is an on-demand review: no earlier review, no builder's summary and no claim is given.'; read alone the agent must answer blocked for want of claims. Beside that: review-specs requires 'the brief' (the prompt names only the scope directory); review-stories requires 'the module map'; review-story-diff requires 'the changed files', 'the story path' and 'the items not yet covered' (the patch and the tree root are given, the id is the target, but those three are not); ui-review requires 'the UX spec and design system paths' (the prompt gives only the address or path and the UI lens). The builders of the review skill did not edit the methods: this finding is the method text's, as the launch notes require.",
+    "proposed_resolution": "agents-reviewers adds the on-demand absent form to each listed input, the way review-diff already declares 'the conventions and review rules, or none': 'the claims to verify, or none' everywhere, 'the brief' resolvable by the declared Glob or 'or none', 'the module map, or none', 'the changed files, from the patch' or 'or none', 'the story path, or none', 'the items not yet covered, empty on a first run', 'the UX spec and design system paths, or none'. Until then the review skill's own sentence 'no claim is given' is the dispatch's declared-absent form, which is why the typed run is not blocked in practice -- but the method files should say so themselves.",
+    "packages": ["A6a"],
+    "on_slice_path": true,
+    "extended_by_fix_round": "widen skills-authoring, fix-1 (finding WR-skills-authoring-1): the eleven methods the author skill dispatches carry the same defect. Parts, by method (owner package; each input is one the author prompt block neither gives nor declares absent, and each method ends 'A required input that is missing means blocked, not a substitute'): (1) story (A2b): 'The epic's outline entry' -- `author story` is blocked, although the method's When names 'the story task of the author skill'. (2) spec-delta (A2a): 'The change request path; the delta it carries' -- the contract row's change of an existing contract is blocked. (3) requirements (A2a): 'The brief path; the domain paths'. (4) domain-spec (A2a): 'The brief path; research paths'. (5) holdout-scenarios (A2a): 'The contract paths'. (6) ux-spec and design-system (A2a): 'The product spec paths; the design system path'. (7) architecture (A2b): 'The product spec paths; the scope: full, delta or recovered'. (8) data-model (A2b): 'The domain spec and the contracts that name entities'. (9) docs (A5): 'The story path; the documentation paths of the story's unit; the scope; the conventions file' -- only the worktree line is given. (10) research, conform's researcher row (A3): 'the report kind'. (11) ingest-deepen, conform's codebase-analyzer row (A3): 'The codebase path; the scope; the module or the targets, verbatim from the workflow'. The form each owner adds, as the review-skill record above gives it: on an on-demand task the input is the task's words, what Glob finds under the prompt's directory line, or none. K2's lint (tests/lint/test_skills_authoring_files.py::test_method_inputs_on_demand) reads each listed input back until the owners fix it."
+  },
+  {
+    "id": "WB-skills-authoring-5",
+    "origin": "widening skills-authoring, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/review-prepare.md line 23",
+    "problem": "The sentence quoting the review skill still reads: the `review` skill \"first runs `vsdd review prepare <lens> [base]`, one command that writes the\" patch. The review skill's invocation is now `vsdd review prepare <lens> [target]` (this wave's skills-authoring corrected [base] to [target] in rewrite/spec/skills/review.md, the parameter verdicts-rest built). The stale quotation is in the commands file, which this unit does not own.",
+    "proposed_resolution": "verdicts-rest (the file's owner) updates the quoted invocation to `vsdd review prepare <lens> [target]` so the two spec files quote the same command.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-skills-authoring-r4-C2-1",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/security-review.md (the on-demand sentence of ## Inputs); next/tests/lint/test_skills_authoring_files.py (_carrier_licensed)",
+    "problem": "Caused by the fix of widen-skills-authoring-r4-C1-2. The new grammar allows no plain 'none' as a carrier. To fit it, the fixer changed security-review's on-demand sentence from 'the story path is none' to 'the story path is the Scope'. For the security lens the Scope is never a story. With no path it is 'the whole tree', and otherwise it is the path or module list the person gave (skills/review/SKILL.md: the 'Scope with no path' cell of the security row, and 'the second word is the prompt's Scope'). So `/vsdd-factory:review security` sends the security-reviewer an instruction to take 'the whole tree' as its story path. The method also says 'A required input that is missing means `blocked`', and the agent file says the agent 'would rather block'. The old text was right. Measured on scratch trees: the old 'the story path is none,' is named by l7 (\"the carrier 'none' of 'the story path is none' is none of the review sentence's forms\"), and 'the story path is the Tree root,' is named by no check. This is on the path of ordinary use: row W7 of 1.4 ('review <lens>, all eight') leads to it through the security row of skills/review/SKILL.md.",
+    "proposed_resolution": "In security-review's sanctioned hunk, put back 'the story path is none'. It may also say 'the tree root or module list is the Scope'. In _carrier_licensed, make two changes. First, allow a plain 'none' for an input that no label of S.PROMPT_BLOCKS['review'] carries and that SCOPE_CELL_LABELS pairs with no label for the method's scope cell. Second, allow 'the Scope' and 'the Tree root' only for the input that SCOPE_CELL_LABELS pairs with that label for the method's cell. This is part (3) of widen-skills-authoring-r4-C1-2. Update the 'good' texts of the r3 and r4 break blocks of test_checks_are_loud that quote 'the story path is the Scope,' for security-review. Breaks: 'the story path is the Scope,' in security-review is named, and 'the story path is none,' stays silent.",
+    "packages": ["K2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-skills-authoring-r4-C2-2",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_approval_clause_problems); next/tests/unit/test_skills_authoring_support.py (filled_lines, corpus_lines)",
+    "problem": "Caused by the fix of widen-skills-authoring-r4-C1-3. _approval_clause_problems(plugin) reads the approval clause from the plugin under check, but it judges the block lines of the shipped tree. The cause: S.filled_lines(name) calls S.command_lines(name) with no body, so it reads S.PLUGIN. Measured on a scratch tree: the brief block gains `vsdd defer list --json`, a line the gate answers `ask`, and the clause stays as shipped. _approval_clause_problems(scratch) is [], and l6 is silent too. On the shipped tree the two trees are the same, so the shipped clauses are measured correctly. Beside it, S.filled_lines is a second copy of the placeholder-filling code in corpus_lines (one home).",
+    "proposed_resolution": "Give S.filled_lines a body argument and pass it to S.command_lines(name, body). Call it from _approval_clause_problems with the plugin's body (_body_of(plugin, name, problems)). Build corpus_lines on filled_lines, so the filling has one home. Break in test_approval_clauses_match_the_gate: the scratch brief above is named, as 'the approval clause names checkpoint brief, new brief, the gate asks checkpoint brief, defer list, new brief'.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-skills-authoring-r4-C2-3",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_walls_project)",
+    "problem": "Caused by the fixes of widen-skills-authoring-r4-C1-2 and -C1-3. _walls_project makes its factory project with tempfile.mkdtemp(prefix='skills-authoring-walls-'), and nothing removes it. Every process that runs l7 or the approval check leaves a directory behind in TMPDIR. Measured: this machine's TMPDIR now holds 32 skills-authoring-walls-* directories, each with factory-project/.factory/factory.toml.",
+    "proposed_resolution": "Remove the project when the process ends: keep the mkdtemp and register atexit.register(shutil.rmtree, <the mkdtemp directory>, True) beside it, or make the project under pytest's session-scoped tmp_path_factory. Test: a subprocess with TMPDIR set to a fresh tmp_path imports the module under python -B, calls _walls_project(), exits, and leaves that directory empty. Break: the cleanup line dropped, and the test fails.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-skills-authoring-r4-C2-4",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems, total_max=3 * 1024 * 1024)",
+    "problem": "Not this unit's, and not caused by it. This is the same matter as ORCH-20, measured on this stack. The L-SIZE total cap fails on the tree the unit was cut from. In a clone of the base 1cd90256, tests/lint/test_lint_tree.py fails with 1 failed, 17 passed. The plugin is 4,073,924 bytes there, 928,196 over the cap of 3,145,728. At the unit's mark 1e832d80 it is 4,100,726 bytes: the unit's four skill files and method hunks add 26,802. tools/check.py static and the measured pytest set both fail in test_the_real_tree with 'the plugin is 4100726 bytes in all, over the 3145728-byte cap (icon included)'. The cap is the user's decision (decision D40, answer 21), already asked in rewrite/STATE.md, Waiting on the user, item 27.",
+    "proposed_resolution": "No change in this unit. The orchestrating session adds this stack's measure to the waiting item: 4,073,924 bytes at 1cd90256 and 4,100,726 at the K2 mark. Meanwhile the default stands: the cap as written, and the check stays red. If the user raises the cap, B6 (lint-close) changes total_max in tests/lint/shipped_lint.py size_problems, together with rewrite/spec/packaging/tests-lint.md and rewrite/spec/tables/lint-checks.toml. Test: test_the_real_tree passes. Break: test_the_total_at_the_cap_and_one_over fails for a total one byte over the new cap.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

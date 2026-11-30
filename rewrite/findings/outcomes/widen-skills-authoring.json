@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-export-1",
+    "outcome": "fixed",
+    "what_was_done": "K2's part of XF1, where a render goes: decision D8 settles that a render is made by the main session outside the state directory (the user's answer 13, D39). skills/author/SKILL.md step 6 offers line 2 after a diagram with a target outside the state directory that the person names, default docs/diagrams/<name>.svg, its directory made first, and says 'rendered' false: the source is the deliverable; the skill never offers --replace. rewrite/spec/skills/author.md gains the sentence 'A render is made by the main session, outside the state directory (D39, answer 13).' c6 proves both sides: a target under .factory/ is exit 2 with nothing written, and an .excalidraw source with no program is exit 0 with rendered false. The build did not touch vsdd render diagram itself: the shipped refusal stands and is what the skill directs around.",
+    "where": "next/plugins/vsdd-factory/skills/author/SKILL.md (step 6); next/tests/unit/test_skills_authoring_commands.py::test_c6_diagram; rewrite/spec/skills/author.md"
+  }
+]

@@ -20,7 +20,7 @@ commit for `diff` (default `git merge-base HEAD <[branches].integration>`); anot
 ## What it does
 
 "For an on-demand review: writes the diff patch and returns its path and the next free report path." The
-`review` skill "first runs `vsdd review prepare <lens> [base]`, one command that writes the" patch, so the
+`review` skill "first runs `vsdd review prepare <lens> [target]`, one command that writes the" patch, so the
 reviewer's inputs and the report destination are chosen by code, not by the reviewer. `review diff` and
 `review path` are one `review prepare`.
 

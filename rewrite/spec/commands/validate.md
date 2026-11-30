@@ -28,7 +28,9 @@ item is reported when at least one of its defining files is among the files chec
 tree. A `toml` or `json` body must parse (`frontmatter_invalid`), a `raw` file is checked for its size
 only, and for a kind with a template the frontmatter block is flat: a line over 200 characters, or
 starting with a space or a dash, is `frontmatter_invalid`. Every reference is checked for existence — a
-kind's file by its derived path, an item by its heading, the items read from the whole tree.
+kind's file by its derived path, an item by its heading, the items read from the whole tree. A
+relative `PATH` whose first component is `.factory` that the working directory does not hold is read
+against the project root.
 
 ## The lock
 

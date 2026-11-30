@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-skills-authoring-C1-1",
+    "origin": "widening skills-authoring, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_skills_authoring_commands.py (test_wr9_paths_from_a_subdirectory, _child, _env)",
+    "problem": "Caused by the fix of WR-skills-authoring-9. The expected failure that is to turn green when S1 and S6 fix the subdirectory reading cannot measure that fix. It runs its calls as _sh(sub, ...), and _env(sub) builds the environment with environ_for(sub), which sets HOME to sub's parent, the project root. The launcher's root walk stops below HOME, so from 'sub dir' every call answers exit 2, 'this is not an initialised vsdd-factory project (condition 'none'); run /vsdd-factory:setup' (measured with --runxfail). The defect it names is never reached. In a clone of the mark, with the subdirectory call given the project's environment, the same test fails on the real defect: retire, exit 1 not_deletable, class 'unclassified, project'. So after S1 and S6 fix validate and retire, the test stays red, and under strict=False it never fails the run: it is a check that passes when it cannot measure. The sentence of WR-skills-authoring-F13, 'The unit's test_wr9_paths_from_a_subdirectory ... holds the fix', is untrue as the test stands.",
+    "proposed_resolution": "Give _child a cwd distinct from the root whose environment it uses (e.g. _child(root, line, cwd=None) with env=_env(root) and cwd=cwd or root), and run the two subdirectory calls with the project's environment and cwd=sub. Add a plain test, not an expected failure, that holds the precondition: from sub, with the project's environment, `vsdd defer list --json` exits 0 and lists the entry, so the root walk reaches the project. Break: the environment built from sub again; the precondition test fails, naming the root walk. Then correct F13's sentence.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-skills-authoring-C1-2",
+    "origin": "widening skills-authoring, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_conform_problems)",
+    "problem": "Caused by the fix of WR-skills-authoring-4. Three branches the fix added to _conform_problems are reached by no test: a conform row of other than three cells; a row whose path cell holds no backticked span; and an agentless row whose Method cell names no /vsdd-factory: route. In a clone of the mark, each branch set to `if False:` in turn leaves the whole lint file at 8 passed, 2 xfailed (measured). The checklist rule is that a branch no test reaches is tested or removed.",
+    "proposed_resolution": "Add the three breaks to test_checks_are_loud: a conform row with a fourth cell; the stories row's path written without backticks; and the brief row's route dropped ('| none | |'). Assert that each is named by its own message. Or remove a branch whose case the tuple comparison with S.CONFORM_ROWS already names.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

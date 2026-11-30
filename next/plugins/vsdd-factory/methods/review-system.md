@@ -6,6 +6,8 @@ The `system-review-<unit>-r<k>` step of a `multi` run; the lens `system` of an o
 ## Inputs
 The tree root; a subsystem's paths, or the delta's patch and commit range; the subsystem's architecture, contracts and properties; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the subsystem's paths are the Scope; the subsystem's architecture and properties are what Glob finds under `<project dir>/.factory/specs`, else none; the contracts are what the contract Glob above finds for the contracts cited by the subsystem's architecture and properties; a cited contract that is not found stays blocked, and they are none when no contract is cited; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the architecture, the contracts, the properties and the review rules.
 2. A contract's behaviour end to end: the code of the subsystem carries each clause through every boundary it names.

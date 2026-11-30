@@ -20,8 +20,9 @@ argument-hint: "<lens> [path or story]"
 
 ## What it does
 
-Instructs the main session to dispatch the reviewer for the lens with a fixed prompt. The skill first runs
-`vsdd review prepare <lens> [base]` ([[command:review-prepare]]), one command that writes the diff patch (for
+Instructs the main session to dispatch the reviewer for the lens with a fixed prompt. The prompt is the
+labelled lines of the skill file. The skill first runs
+`vsdd review prepare <lens> [target]` ([[command:review-prepare]]), one command that writes the diff patch (for
 `code` and `diff`) and returns the next free report path to hand the reviewer. The reviewer's type decides
 which walls apply; when it needs a spike it dispatches the spike runner itself.
 

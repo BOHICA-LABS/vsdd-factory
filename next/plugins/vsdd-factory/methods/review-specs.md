@@ -6,6 +6,8 @@ The spec loop of a `spec` and a `feature` run, once a review unit; the review of
 ## Inputs
 The unit's files; the brief; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the unit's files are what Glob finds under the Scope, else none; the contracts of the unit are what the contract Glob above finds; a cited contract that is not found stays blocked, and they are none when no contract is cited; the brief is the brief.md Glob finds under `<project dir>/.factory/specs`, else none; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the unit's files, the brief and the review rules. Each contract of the unit is an item to account for.
 2. Per contract: a test can decide it; one reading; no conflict with the other files of the unit.

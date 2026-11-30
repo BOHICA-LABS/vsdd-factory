@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-skills-authoring-r4-C1-1",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_authoring_files.py (FORBIDDEN, word_problems)",
+    "problem": "Caused by the fix of ORCH-41. The fix removed `vsdd decide` from l4's FORBIDDEN list entirely. Only the one settle sentence needed an exemption. So row R5 of the plan's 1.4 (a `vsdd decide` in a body is refused by l2 and l4) no longer holds for any other mention. Measured on a scratch tree: the sentence 'When the person says yes, run `vsdd decide <id> <choice>` for them.' was added to brief's body before '## If something fails', and no check from l1 to l7 named it (_named_by gave {}). Before the fix, l4 named it. At run time the hook still refuses the call: main's Bash `vsdd decide brief approve` exits 10, gate-guard/person_only, measured through the real hook entry. So nothing is settled. What regressed is the lint row.",
+    "proposed_resolution": "Keep 'vsdd decide' in FORBIDDEN. In word_problems, take the held settle sentence (S.DECIDE, folded) out of each body before the forbidden-word scan, so the one allowed span passes and any other mention is named. Break in test_checks_are_loud: the sentence above added to a scratch brief, named by l4 with 'holds the forbidden word'. The break must fail when the exemption is widened to the whole body. The orchestrating session amends the plan: R5 of 1.4 to '`vsdd decide` in a body outside the settle sentence', and C5 of 3.1 to the new text.",
+    "packages": ["K2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-skills-authoring-r4-C1-2",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_review_label_problems, SCOPE_CELL_LABELS, _review_glob_problems)",
+    "problem": "Class not closed: the review side of l7 passes where it cannot measure. This is the third round on that side (WB-skills-authoring-4, widen-skills-authoring-r3-C1-2, now), and each round added a chosen phrase. Measured on scratch trees with the shipped check, these are named by no check: (1) review-specs: 'the brief is the Brief line' (the review prompt has no Brief line); (2) review-system: 'the subsystem's architecture and properties are the Architecture directory line,' (the review prompt has no directory line); (3) review-stories: the module map's Glob put under `<project dir>/.factory/reviews`, a class the adversary's row denies (measured: the adversary's Glob there is refused, read-walls). (4) In the shipped tree, security-review's sentence takes the scanner output, the test output and the contracts from 'the task's words' and 'the contracts the task cites', but the review prompt block has no Task line. The author side names breaks of the same kind: architecture.md 'the analysis directory is the Analysis directory line' is named, and the conventions reason 'claude.md is the brief line's' is named. The shipped review sentences otherwise name only places the agents may read (measured for every Glob clause of the eight).",
+    "proposed_resolution": "Replace the chosen phrases with a grammar for the review on-demand sentence, generated and not typed. Each clause is '<input head> is/are <carrier>', and the carrier is one of: a label of the review prompt block, read from S.PROMPT_BLOCKS['review'] (Scope, Tree root, Patch, Commit range, Items to account for, Review rules, Conventions, and UI lens for ui); 'the contract Glob above', with 'stays blocked' in the same sentence; 'what Glob finds under <root>', where root is the Scope or a `<project dir>/.factory/<dir>` whose path class the dispatched agent's walls.toml row may read (the class from classes.toml, the row from vsdd.hooks.policy); 'none, as the prompt's last line declares'; 'empty on a first run'; or the method's own conditional. Any other clause is a problem. Breaks in test_checks_are_loud: the three texts above, each named for its method, each failing when its rule is removed alone. Rewrite security-review's sentence in its sanctioned hunk so its carriers are prompt labels. The orchestrating session has 5.2 or 5.4 of the plan amended first.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-skills-authoring-r4-C1-3",
+    "origin": "widen-skills-authoring-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/brief/SKILL.md and skills/defer/SKILL.md (the approval clause of the Rules); next/tests/unit/test_skills_authoring_support.py (ASKS_APPROVAL)",
+    "problem": "Caused by the fix of ORCH-42. The approval clauses name fewer lines than the hook asks for. Measured through the real hook entry, as the main session at permission_mode default with the full registry: `vsdd review prepare 'specs' --json` asks, as do `vsdd new brief --json`, `vsdd checkpoint brief --json`, `vsdd defer add --title 'x' --json`, `vsdd retire '<path>' --json` and `vsdd defer list --json`. `vsdd status --json` and `vsdd validate '<path>' --json` are allowed. Brief's clause names only `new brief`, and defer's names `defer add` and `retire` but not `defer list`. The rule beside the clauses (a line that is not approved stops the skill) covers every line, so nothing runs twice. But a reader takes each clause for the whole list. The plan's 3.6 puts `defer list` in the read group, which the read group of walls.toml's [callers] does not hold.",
+    "proposed_resolution": "Generate each clause's list in the lint from the hook's own answer. For each filled block line of a skill, run the gate as main at permission_mode default, as h1 does, and require the clause to name exactly the command words whose answer is `ask`: brief `new brief` and `checkpoint brief`; defer `defer add`, `defer list` and `retire`; review `review prepare`. The texts change in the Rules only. Break: `checkpoint brief` dropped from brief's clause, named. The orchestrating session corrects the read list of the plan's 3.6.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

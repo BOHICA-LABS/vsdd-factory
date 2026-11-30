@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-skills-authoring-4",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed by the finding's change of approach. (1) test_checks_are_loud now generates its breaks from each shipped file under one rule: every non-blank line of each of the four files dropped in turn (180 breaks) and every backticked span of every table cell dropped in turn, cell for cell (142 breaks), and some check of l1 to l6 must name each -- the scratch plugin tree now carries agents/ and methods/ beside skills/, so the tie check reads the copy faithfully and cannot fire spuriously. Where the older narrow list owned a break by name it still does: a dropped line that is a listed sentence or a prompt line is l5's to name, a block line l2's. Three classes the honest loop exposed are pinned: S.frontmatter_of now catches FrontmatterError so a dropped frontmatter delimiter is named (the frontmatter does not parse) instead of crashing; the three dispatch intro lines (review step 3, author step 1, brief step 7) joined S.SENTENCES (DISPATCH_REVIEW, DISPATCH_AUTHOR, DISPATCH_BRIEF); the lens table's scope-with-no-path and items cells are compared against the new S.TABLE_REVIEW_CELLS. (2) l3's _conform_problems parses the path cell into prefix and `but` exclusion (_conform_path, a regex) and compares each conform row cell for cell with S.CONFORM_ROWS, which gained the excluded prefix (rows are (prefix, exclusion, agent, method)); the break ' but `evaluations/`' dropped is named by l3's conform-table comparison, as is ' but `inputs/`'. (3) h4 gains test_h4_conform_exclusions_to_the_walls: per excluded row, the row's agent writing under the excluded prefix (.factory/holdout/evaluations/, .factory/research/inputs/) is refused with write-scopes/class_code_only, while the row's own prefix stays writable (test_h4_conform_rows_to_the_walls, now over the four-field rows).",
+  "where": "next/tests/lint/test_skills_authoring_files.py (test_checks_are_loud, _conform_path, _conform_problems, _scratch, _table_shape_problems); next/tests/unit/test_skills_authoring_support.py (CONFORM_ROWS, TABLE_REVIEW_CELLS, DISPATCH_*, frontmatter_of); next/tests/hooks/test_skills_authoring_calls.py (test_h4_conform_exclusions_to_the_walls, _conform_samples)"
+ },
+ {
+  "id": "WR-skills-authoring-8",
+  "outcome": "fixed",
+  "what_was_done": "frame_problems (l1) holds plan 3.1's layout in order in each file: the body opens with F-b's Arguments line, a paragraph saying what the skill does stands between it and ## Rules, and the `## ` headings are exactly ## Rules, ## Steps, ## If something fails, in order. Each heading dropped or renamed, and the paragraph dropped, is named by l1 -- the generated loop of WR-skills-authoring-4 applies each drop, and the renamed-heading case (author's ## Steps to ## How) is the heading-sequence mismatch.",
+  "where": "next/tests/unit/test_skills_authoring_support.py (frame_problems); next/tests/lint/test_skills_authoring_files.py (test_checks_are_loud, the line-drop loop)"
+ },
+ {
+  "id": "WR-skills-authoring-11",
+  "outcome": "fixed",
+  "what_was_done": "SAMPLE['title_plain'] is removed; no file read it (c1 types its own, richer, title literals -- the title with a semicolon, a star and an accent). The unit's remaining SAMPLE keys are each read by corpus_lines, c1 or c6.",
+  "where": "next/tests/unit/test_skills_authoring_support.py (SAMPLE)"
+ },
+ {
+  "id": "WR-skills-authoring-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "_child and _sh take a cwd distinct from the root whose environment they use (env=_env(root), cwd=given), and the two subdirectory calls of the expected-failure test run as _sh(project, ..., cwd=sub). Measured with --runxfail: the test now fails on the real defect, retire exit 1 not_deletable 'unclassified, project' against the subdirectory's spelling of the path, where before the fix every call answered exit 2 'this is not an initialised vsdd-factory project' because _env(sub) put HOME beside the subdirectory and the launcher's root walk stopped below it. The plain test the finding asks for is test_wr9_defer_list_from_a_subdirectory: from sub with the project's environment `vsdd defer list --json` exits 0 and lists the entry; its break builds the environment from sub again and the same call answers exit 2 'not an initialised'. F13's sentence is corrected in rewrite/findings/sources/extra-widen-skills-authoring-fix.json: the expected-failure test holds the defect from below the root, the plain test holds the environment composition.",
+  "where": "next/tests/unit/test_skills_authoring_commands.py (_child, _sh, test_wr9_paths_from_a_subdirectory, test_wr9_defer_list_from_a_subdirectory); rewrite/findings/sources/extra-widen-skills-authoring-fix.json (F13's proposed_resolution)"
+ },
+ {
+  "id": "WR-skills-authoring-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The three unreached branches of _conform_problems each have their break in test_checks_are_loud, named by its own message: a conform row given a fourth cell ('a conform row of 4 cells'), the stories row's path cell stripped of its backticks ('the conform path cell is neither `path` nor `path` but `exclusion`'), and the brief row's route dropped ('the agentless conform row names no route'). The last two are besides exercised generically: the generated span loop drops the same spans cell for cell and l3 names each.",
+  "where": "next/tests/lint/test_skills_authoring_files.py (test_checks_are_loud, the conform-shape breaks)"
+ }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "WB-skills-authoring-4",
+    "outcome": "fixed",
+    "what_was_done": "Each of the eight review methods the review skill's lens table dispatches gained one sentence at the end of its ## Inputs, opening 'On an on-demand review': review-specs (unit's files by Glob under the Scope, the brief the brief.md Glob finds under <project dir>/.factory/specs, else none, claims none), review-stories (story and epic paths by Glob under the Scope, contracts by the declared Glob, module map by Glob under <project dir>/.factory/specs, else none, claims none), review-story-diff (changed files from the patch, story path by Glob under the tree root, else none, contract paths by the declared Glob, test output and items not yet covered empty on a first run, claims none), review-system (subsystem's paths the Scope, architecture, contracts and properties by Glob under <project dir>/.factory/specs, else none, claims none), review-extraction (source root the Scope, analysis file and source paths by Glob under the Scope, else none, claims none), review-diff (claims none), security-review (scanner output paths and test output none unless the task's words name paths, story path by Glob under the tree root, contract paths by the declared Glob, claims none), ui-review (UX spec and design system paths by Glob under <project dir>/.factory/specs/ux, else none, claims none). No command is named; only Glob, the prompt's own lines and the roots the methods' standing sentences already declare. No standing sentence changed: the diff of each file is additions only (2 added lines each, 0 removed).",
+    "where": "next/plugins/vsdd-factory/methods/{review-specs,review-stories,review-story-diff,review-system,review-extraction,review-diff,security-review,ui-review}.md; test: l7 check method_dispatch_problems with the per-method sentence-drop break in next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+  },
+  {
+    "id": "WR-skills-authoring-F1",
+    "outcome": "fixed",
+    "what_was_done": "methods/story.md ## Inputs gained the ruling's one sentence: 'On an on-demand task the epic's outline entry is the epic and the contracts the task's words name, found by Glob under the Stories directory line, else none, and the fast route's delta record path, route stories and readiness chores and a fix's findings are none, as the prompt's last line declares.' Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/story.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F2",
+    "outcome": "fixed",
+    "what_was_done": "methods/spec-delta.md ## Inputs gained the ruling's one sentence: the change request path is none, the change request is the task's words, and the delta it carries (the contracts changed and added, the modules) is what the task's words name, found by Glob under the Product spec directory line, else none. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/spec-delta.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F3",
+    "outcome": "fixed",
+    "what_was_done": "methods/requirements.md ## Inputs gained the ruling's one sentence: the brief path is the Product spec directory line's brief.md when Glob finds it, else none; the domain paths are what Glob finds under the Product spec directory line's domain/, else none; a feasibility round's architect's issues are none unless the task's words name them. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/requirements.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F4",
+    "outcome": "fixed",
+    "what_was_done": "methods/domain-spec.md ## Inputs gained the ruling's one sentence: the brief path is the Product spec directory line's brief.md when Glob finds it, else none; the research paths are what Glob finds under the project directory line's .factory/research/, else none (the proposal's place is not a prompt directory line; anchored on the carried Project directory line and within the product-owner row's reads, which name no research denial, per the notes' allowance to choose and say); an ingest's analysis paths and recovered contracts are none unless the task's words name them. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/domain-spec.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F5",
+    "outcome": "fixed",
+    "what_was_done": "methods/holdout-scenarios.md ## Inputs gained the ruling's one sentence: the contract paths are what Glob finds under the Product spec directory line, else none, and the scenario loop's findings and claims are the loop's own. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/holdout-scenarios.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F6",
+    "outcome": "fixed",
+    "what_was_done": "methods/ux-spec.md ## Inputs gained the ruling's one sentence: the product spec paths are what Glob finds under the project directory line's .factory/specs/product/, else none, and the design system path is what Glob finds under the UX directory line's design-system/, else none. The ux-designer prompt carries no product directory line, so the proposal's 'product directory line' is anchored on the carried Project directory line, within the ux-designer row's reads; additions only.",
+    "where": "next/plugins/vsdd-factory/methods/ux-spec.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F7",
+    "outcome": "fixed",
+    "what_was_done": "methods/design-system.md ## Inputs gained the ruling's one sentence: the product spec paths are what Glob finds under the project directory line's .factory/specs/product/, else none, and the design system path, under the project, is what Glob finds under the UX directory line's design-system/, else none. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/design-system.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F8",
+    "outcome": "fixed",
+    "what_was_done": "methods/architecture.md ## Inputs gained the ruling's one sentence: the product spec paths are what Glob finds under the project directory line's .factory/specs/product/, else none, the scope is what the task's words name, `full` when they name none, and the analysis directory, the delta record path and the dependencies of approved `merge` decisions are none, as the prompt's last line declares. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/architecture.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F9",
+    "outcome": "fixed",
+    "what_was_done": "methods/data-model.md ## Inputs gained the ruling's one sentence: the domain spec and the contracts that name entities are what Glob finds under the project directory line's .factory/specs/product/, else none. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/data-model.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F10",
+    "outcome": "fixed",
+    "what_was_done": "methods/docs.md ## Inputs gained the ruling's one sentence: the story path is what `vsdd -C <project dir> path <story id>` prints for the story id the task's words name, else none (a read command the technical-writer row of policy/walls.toml grants through the read group), the scope is the code the task's words name, and the documentation paths of the story's unit and the conventions file are what the task's words name or Glob finds under the project directory line, else none. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/docs.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F11",
+    "outcome": "fixed",
+    "what_was_done": "methods/research.md ## Inputs gained the ruling's one sentence: the question or topic and the report kind (`domain`, or `technical` when the skill says `general`) are the task's words, the kind is the conformed file's own when a file is named, and the paths of earlier research and of collected inputs are what Glob finds under the project directory line's .factory/research/, else none. No command named; the researcher row has no shell. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/research.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F12",
+    "outcome": "fixed",
+    "what_was_done": "methods/ingest-deepen.md ## Inputs gained the ruling's one sentence: the codebase path is the project directory line, the scope is the conformed file the task's words name, the module or the targets are the task's words, and the paths of the analysis files of the scope are what Glob finds under the project directory line's .factory/analysis/, else none; a correction round's findings are in the task's words, else none. Additions only.",
+    "where": "next/plugins/vsdd-factory/methods/ingest-deepen.md; test: l7 check and its break in next/tests/lint/test_skills_authoring_files.py"
+  },
+  {
+    "id": "WR-skills-authoring-F13",
+    "outcome": "fixed",
+    "what_was_done": "In cmd_validate.py the relative-path statement now reads 'path = inv.start / path' and, when that path does not exist and the given path's first component is .factory, reads it again against inv.root, the project root the launcher found (statement listed: the branch after 'path = inv.start / path'). In cmd_retire.py the same guard was added after 'given = inv.start / given' (statement listed; the module docstring records the reading). No answer for a path that resolved before changed: the fallback fires only when the start-directory path does not exist and the first component is .factory. test_wr9_paths_from_a_subdirectory lost its xfail (WR-skills-authoring-9) and passes; the new test_wr9_answers_as_before holds both commands' answers from the project root and from a call's directory that holds the file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py; tests: next/tests/unit/test_skills_authoring_commands.py::test_wr9_paths_from_a_subdirectory and ::test_wr9_answers_as_before"
+  },
+  {
+    "id": "WR-skills-authoring-F14",
+    "outcome": "fixed",
+    "what_was_done": "templates/brief.md keeps its frontmatter and its body is now the seven headings of skills/brief/SKILL.md step 5 - ## What it is, ## Who it is for, ## Why it matters, ## What makes it different, ## Scope (with In: and Out: under it), ## Success, ## Constraints - and ## Notes, each empty for the guided run to fill. test_template_brief_headings lost its xfail (WR-skills-authoring-10) and passes.",
+    "where": "next/plugins/vsdd-factory/templates/brief.md; test: next/tests/lint/test_skills_authoring_files.py::test_template_brief_headings; the stamping and validating tests are next/tests/unit/test_skills_authoring_commands.py::test_c4_brief and the catalogue tests (results in the round's check run)"
+  },
+  {
+    "id": "WB-skills-authoring-5",
+    "outcome": "fixed",
+    "what_was_done": "The one stale quotation in rewrite/spec/commands/review-prepare.md (line 23) now reads `vsdd review prepare <lens> [target]`, matching rewrite/spec/skills/review.md; rewrite/tools/spec_lint.py answers 0 problems. Made under the unit's sanctioned hunk for that file.",
+    "where": "rewrite/spec/commands/review-prepare.md; check: python3 -B rewrite/tools/spec_lint.py"
+  },
+  {
+    "id": "WR-skills-authoring-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "test_checks_are_loud now opens with the baseline assertion an unbroken scratch tree is silent: baseline = _named_by(_scratch(tmp_path / 'baseline')); assert baseline == {}, with the problems in the message. The l7 check entered _named_by, so the baseline covers it too. Break measured: with the agents/ copytree line dropped from _scratch the test fails at the baseline and the problems name 'agents/architect.md is absent', 'agents/product-owner.md is absent' and their kind; restored afterwards.",
+    "where": "next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud (baseline), _scratch, _named_by"
+  },
+  {
+    "id": "WR-skills-authoring-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The generated loop reuses one scratch tree: the broken text is written, the seven checks read it, the shipped text is written back before the next break; the loop's assertions are unchanged. After the loop the test counts the plugins/ trees under tmp_path and holds the loop's share to exactly one (assert trees_after - trees_before == 1). Break measured: with scratch trees created inside the loop again (a canary tree each 97th break) the count assertion fails; restored afterwards. The loudness test runs in about 45 s against the former per-break trees.",
+    "where": "next/tests/lint/test_skills_authoring_files.py::test_checks_are_loud (the generated loop and the tree count)"
+  }
+]

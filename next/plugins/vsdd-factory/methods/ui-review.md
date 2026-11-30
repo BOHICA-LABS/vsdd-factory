@@ -6,6 +6,8 @@ The spec loop on the UX files; the `ux-review-r<k>` step; two sweeps of a `maint
 ## Inputs
 The lens; a subject, a URL, or neither when the UX files are under review; the UX spec and design system paths; the items to account for; the claims to verify. Use paths as given; build none. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the UX spec and design system paths are what Glob finds under `<project dir>/.factory/specs/ux`, else none; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the UX files the lens names. With a product: Start the product: `vsdd -C <project dir> env start --subject <subject> --json`, as the whole command of its own Bash call, gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names. Open `http` addresses only. With no browser tool, the Playwright command line where installed; with neither, an item that needs a browser is `not_checkable`, with that reason.
 2. By lens: `accessibility`, keyboard, names and roles, contrast; `visual`, the design system's tokens, the screen files; `responsive`, the breakpoints the UX files name; `heuristics`, the ten usability heuristics, with no product over the UX files; `completeness`, every screen and state named can be reached; `design drift`, a value written out where a token exists, by the Storybook tools, else Storybook's `index.json`.

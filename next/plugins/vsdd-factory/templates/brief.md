@@ -2,4 +2,22 @@
 title: 
 status: draft
 ---
-One paragraph stating what the buyer is buying, for the decision to approve.
+## What it is
+
+## Who it is for
+
+## Why it matters
+
+## What makes it different
+
+## Scope
+
+In:
+
+Out:
+
+## Success
+
+## Constraints
+
+## Notes

@@ -22,7 +22,9 @@ argument-hint: "<add or list or resolve> ..."
 
 Instructs the main session: `add` runs `vsdd defer add` ([[command:defer-add]]) and writes the entry; `list`
 runs `vsdd defer list` ([[command:defer-list]]); `resolve` runs `vsdd retire <path>` ([[command:retire]]), the
-one command that deletes a file in a class that allows deletion.
+one command that deletes a file in a class that allows deletion. The body is added by Edit. `resolve` lists
+first and gives `vsdd retire` only a listed path. Free text is percent-escaped on `defer add` alone; a path
+holding a single quote is not run.
 
 Because `defer` cannot be invoked by the model, the old rule that only a person may defer work is enforced by
 the platform and not by a paragraph of prose. Inside the state directory the main session writes only `brief`

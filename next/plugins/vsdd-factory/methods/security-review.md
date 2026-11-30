@@ -6,6 +6,8 @@ The `review-security-reviewer-l<n>-p<k>` step of a story's review loop, and the 
 ## Inputs
 The tree root or module list; the diff patch and the commit range; the scanner output paths; the test output when a path is given; the story path; the contract paths (`bc_paths`: skip an empty member); the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the scanner output paths are none; the test output is none unless a path is given; the story path is none; the contract paths are what the contract Glob above finds; a cited contract that is not found stays blocked, and they are none when no contract is cited; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the patch or the modules, the contracts, the review rules, and the scanner output given.
 2. Review through the security lens: input handling, injection, authentication, authorisation, secrets, path and request forgery, cryptography, error leakage, new dependencies.

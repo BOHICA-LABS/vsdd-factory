@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-skills-authoring-r3-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The three breaks of the entry are named and the shipped sentences are silent. But no test fails for any one of the new rules alone. In a clone of the mark, each rule was disabled alone and test_checks_are_loud still passed: the tree-root rule, the rule that the clause names the contract Glob, the 'stays blocked' rule, the 'else none' rule, and the 'beside the contract Glob above' opening rule. Only unwiring the whole of _review_glob_problems made it fail. The cause: the needles 'tree root' and 'declared Glob finds' are words of the quoted clause, and every other rule's message quotes that clause too. No break reaches the 'stays blocked' branch or the opening branch at all. Each rule does work alone, measured on scratch trees, each break named by that one rule: 'the story file Glob finds under the Scope or the tree root' (security-review); 'the declared Glob finds for the contracts the story cites' (review-story-diff); ', else none' after that clause; 'stays blocked' dropped from review-specs; review-stories' module-map clause without its opening. Part 2: the 'else none' rule reads only the next clause, so 'the contract paths what the contract Glob above finds for the contracts the story cites or else none' is named by no check.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_review_glob_problems; test_checks_are_loud, the Glob block)"
+  },
+  {
+    "id": "widen-skills-authoring-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Most of it is fixed. The old _carrier_allowed fails test_checks_are_loud. Dropping the half 'only when every row that dispatches the method has a line' fails the unit-grade assertion. Both breaks of the entry are named. Still open: the half that carries a '<X> directory' head only by the directory line named X has no test. In a clone of the mark, `named.group(1) in {name.lower() for name in lines}` was replaced by `bool(lines)` and test_checks_are_loud passed. The rule does work (measured: _carrier_allowed('the analysis directory', 'the directory line', '', body, frozenset({'Architecture'})) is False, and 'the architecture directory' is True). No break or assertion uses a method that has a directory line with the head of another directory.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_carrier_allowed; test_checks_are_loud, the carriers block)"
+  },
+  {
+    "id": "ORCH-41",
+    "outcome": "not-fixed",
+    "what_was_done": "The new sentences are in the four files and l5 holds them; each break fails test_texts: the old settle sentence back in brief, RELAY_END dropped from defer, the decision-record sentence dropped from author. l2 holds the `vsdd decide` span to the dispatcher's table (break: `vsdd decides` fails test_commands). The route check works: `/vsdd-factory:status` and `/vsdd-factory:wave`, both roster names the tree does not ship, are named only by _route_problems. But no test fails without the route check. In a clone of the mark, `problems.extend(_route_problems(plugin))` was removed and all 10 tests of the lint file passed. The one l4 break, `/vsdd-factory:featrure`, is also named by the roster check, so it does not show the route check works.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_route_problems, word_problems; test_checks_are_loud, the l4 block)"
+  }
+]

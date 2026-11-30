@@ -6,6 +6,8 @@ The `validate` step of an `ingest`, per module; the lens `extraction` of an on-d
 ## Inputs
 The source root; the module's analysis file and source paths; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
+On an on-demand review the source root is the Tree root; the module's analysis file is what Glob finds under the Scope, else none; the source paths are what the module's analysis file cites; the claims to verify are none, as the prompt's last line declares.
+
 ## Steps
 1. Read the module's analysis file, then the source it cites. Each analysis file is an item to account for.
 2. Per claim that cites code, read the lines it cites: true; wrong, with the correction in `expected`; or citing nothing that exists.
