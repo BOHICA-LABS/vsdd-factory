@@ -130,6 +130,13 @@ wf-spec  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
 # Entries wf-spec-1 to -8.
 wf-spec  hunk next/tests/hooks/cases/ordinary-commands.toml
 wf-spec  hunk rewrite/spec/workflows/spec.md
+# The fourth round of wf-spec (2026-11-30; WB-wf-spec-1, ruled): the tool's rebuild counts a pass's review records
+# by reviewer (the step's name less its retry suffix), not by method alone, so a pass of one adversary a part
+# rebuilds as the script judged it. The keying of review records in _classify and what reads it, the tests of
+# the verdict tool for it, and the one sentence of the spec page that states the key.
+wf-spec  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+wf-spec  hunk next/tests/unit/test_verdicts*.py
+wf-spec  hunk rewrite/spec/topics/verdicts.md
 
 # After survey-plan, gate-plan, the agents, schemas; After prelude.
 wf-plan  own  next/plugins/vsdd-factory/workflows/plan.js

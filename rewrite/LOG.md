@@ -4235,3 +4235,21 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **Ruled, a change of shape for l7**: it reads no prose; the on-demand sentence is rendered from a typed row and
   the check is equality plus typed rules over rows. **`widen-skills-authoring-r5` launched at 06:12**
   (`wblzjypra`). Fourteen workflows in flight.
+
+- **The third round of `wf-spec` reported at 06:30 with nothing of its own open** (two passes): the wall test under
+  the name the universal suite reads, the seam tests storing the subjects the script emits, two comments. One
+  outcome filed under a wrong id was corrected by hand in the unit's record; the plan names `walls::prompts`.
+  Slip and scope clean; sealed and folded (`24fa80e3` on the old top).
+
+- **The real story run from `wf-spec`'s worktree passed** (06:31 to 06:36, 13 of 13 checks, one attempt, $0.47;
+  `results/widen-wf-spec-r3-story.json`).
+
+- **`WB-wf-spec-1` measured at 06:35 and ruled**: the verdict tool keeps one review record a method of a pass, so
+  a spec pass of one adversary a part rebuilds as failed where the script converged (3 of 5 rebuild scenarios
+  fail with the marks lifted). A major on the path of ordinary use of the spec workflow, in G3's file. Ruled:
+  built now in `wf-spec`'s worktree as three sanctioned hunks; a pass's reviews are counted by reviewer.
+  **`widen-wf-spec-r4` launched at 06:36** (`w1t4mjaxn`). `WS-3` and `WS-4` added to what is read at
+  `survey-build`'s report.
+
+- **The shared scratchpad named in the common notes of rounds and builds** (`fix_round.py`, `make_unit_args_w2.py`):
+  two confirmers wrote `pytest.out` straight into the session's scratchpad and each got the other's output.

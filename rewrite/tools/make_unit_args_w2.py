@@ -48,6 +48,7 @@ COMMON = (
     "fails in your whole-suite run, run it once by itself, and if it passes, name it in your return and go on; do not edit "
     "it and do not write a finding for it. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed "
     "name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. "
+    "The scratchpad directory your session names is ONE directory shared by every agent of every workflow running now (on 2026-11-30 two confirmers wrote a file named pytest.out straight into it, and each got the other's output): never put a file directly in it; every log, clone, copy and output of yours is inside a directory your own mktemp -d call made. "
     "Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by "
     "a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of "
     "other sessions that way). "

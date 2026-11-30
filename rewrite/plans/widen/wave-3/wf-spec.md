@@ -43,7 +43,7 @@ real hook runner; the others run `SJ` in the harness.
 | 6 | A finding in each loop; one open at the cap | fixed, converged; at the cap the run still closes | `loop::fixed`, `::cap` |
 | 7 | The eight commands of section 2, each as its caller | no block | `TH/test_ordinary_commands.py` |
 | 8 | Refused: an unmet precondition; a bad argument | `blocked`, one clerk step; `failed`, no agent | `end::precondition`, `args::refused` |
-| 9 | Blocked: walled text toward an agent denied `holdout` | in no such prompt | `wall::prompts`, `::differential` |
+| 9 | Blocked: walled text toward an agent denied `holdout` | in no such prompt | `walls::prompts`, `::differential` |
 
 **The corpus.** No shell text is read; section 2 adds entries.
 
@@ -99,7 +99,7 @@ build it on every path, as in `story.js`; R2 adds `next` alone.
 | R1 | A bad argument (3.1) | `failed`, naming it; no agent |
 | R2 | The survey answers nothing twice; `ok` false or an unmet precondition, no `run_id`; `vsdd` not found | `blocked`: its `error`, else the unmet rows, else `NOT_ON_PATH_SUMMARY`; `next` the survey's |
 | R3 | `ok` false with a `run_id`; an unknown limit key; an exception | `end('failed')`: closed with `--outcome failed` |
-| R4 | No usable `config.tier_override` | `end('blocked')` |
+| R4 | Unreachable (the typed survey refuses it): not coded | none |
 | R5 | A producing step not `done`; of the parallel three, the first in stage order once all ended | `end('failed')` if its status is `failed`, else `end('blocked')`; its `summary` |
 | R6 | No usable feasibility judgement | `end('blocked')`, M2 |
 | R7 | `ux` is to run and `config.frame.ui` is no boolean | `end('blocked')`, M3, before the parallel three |
@@ -269,7 +269,7 @@ What cannot be measured ends on R2 to R11, never on `done` (`end::*`, `checks::e
 | `config.frame` absent or no object | no amendment line; R7 at `ux` | `ux::frame` |
 | `covers`: a name the agent may not claim, a non-string | ignored, logged; the stage runs | `intake::covers` |
 | No `data.feasibility`, or a wrong type; a list that is no array | the architect is asked, then R6; its step runs | `feas::examples`, `assess::examples` |
-| A finding with no path, a path outside the three directories, an owner that is no planner | held; routed by `row` | `route::owner`, `wall::prompts` |
+| A finding with no path, a path outside the three directories, an owner that is no planner | held; routed by `row` | `route::owner`, `walls::prompts` |
 | `sources` empty, 21 long, a non-string; `only` unknown; `variant`, `repo` unsafe | R1 | `args::refused` |
 | A guidance with quotes, `;`, `*`, a newline; a source with a space and `é` | one encoded segment; verbatim in JSON | `args::forms` |
 
@@ -312,7 +312,7 @@ SC tables` the three tables. `<g>::<n>` is a test of `ST`, or `test_<g>_<n>` of 
 | `assess::examples`; `ux::frame` | both `[]`: none; clones only: one step, named `assessments`; both: two; a list absent: its step runs. True: three; false: none; absent: R7 after `domain` ran | skip on absent; default false |
 | `checks::examples` | passes at once; after 1 round; after 2; a third failure: R8; `ok` false; with and without `metrics.items` | a third round; pass on `ok` false |
 | `route::owner`, `::method` | each row of `FIXES` by hand; an owner that does not own the path; no planner; no path; a coverage finding | route by the path's owner |
-| `wall::prompts` | universal 10's marker in a scenario-reviewer finding and in adversary findings under `HD`, reaching it by `..`, with no path: only product-owner and scenario-reviewer prompts hold it; no held claim reaches an adversary; no scenario path in the result | show a held claim |
+| `walls::prompts` | universal 10's marker in a scenario-reviewer finding and in adversary findings under `HD`, reaching it by `..`, with no path: only product-owner and scenario-reviewer prompts hold it; no held claim reaches an adversary; no scenario path in the result | show a held claim |
 | `wall::differential` (`LT`) | over 200 generated paths, `shown` only where `path_class` gives a specification class; equal for plain paths; nothing `walled()` is `shown` | match before `..` resolves |
 | `loop::clean`, `::fixed`, `::cap`, `::used` | passes 3: clean at 1; fixed at 2; open at 3: `blocked`, `cap`, no arbiter, the run closes; `rounds_used` 2: one pass; 3: none | `cap + 1` |
 | `loop::units`, `::regate`, `::stops`; `scen::items` | units by items; claims to their raiser; `skipped` is missing; a new `sha` after a fix round; each stop of R9; `scen` from `scenarios`, from `scenarios-check`, none: R8 | keep the old `sha`; `failed` for a blocked fixer |
