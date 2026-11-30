@@ -4213,3 +4213,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   command; a generated test runs every printed command over the product of the facts. The plan's 1.4 and 3.5
   amended. **`widen-importer-r5` launched at 05:48** (`wxfu784ps`). `skills-control` waits for the remote-only
   entry, which its `setup` skill walks into.
+
+- **`skills-control` cut and launched at 05:54** (`wiscgu6oz`; K1, the skills `status`, `setup`, `decide`, `drive`),
+  from `widen/importer` at `2ad4b51d`: it builds skill files and tests only, so the importer's open entries do
+  not hold it. Its notes carry the two sentences ruled for every skill after the typed runs, and that every
+  test and probe of `setup` runs with `HOME` under a scratch directory. Fourteen workflows in flight.
