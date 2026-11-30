@@ -1356,3 +1356,30 @@ name = "wf-ingest-5"
 command = "vsdd -C {root} checkpoint ingest --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- gate-sweep: the clerk's two sweep commands (wave-3) ---------------------
+
+[[entry]]
+name = "gate-sweep-1"
+command = "vsdd gate sweep --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "gate-sweep-2"
+command = "vsdd gate sweep --run r-1 --wait 540 --json --only audit"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+# The workflow relay's form, with the project directory (1.4; WR-gate-sweep-13).
+[[entry]]
+name = "gate-sweep-3"
+command = "vsdd -C {root} gate sweep --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "gate-sweep-4"
+command = "vsdd -C {root} gate sweep --run r-1 --wait 540 --json --only audit"
+where = "root"
+caller = "vsdd-factory:clerk"

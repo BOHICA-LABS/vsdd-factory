@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-gate-sweep-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2), (4) and (5) hold: the move's statement-by-statement list is in the fix outcome, and test_report_placeholder_home pins gatelib.REPORT_PLACEHOLDER == checks.mutation.PLACEHOLDER. Two parts remain. Part (1): the WorktreeError catch added to gatelib.integration_under_lock makes the docstring true, but no test fails when it is broken. Measured in a clone of the mark with the catch changed to another exception type: test_tree_refused, test_not_ours and test_lock_busy all pass, because work() still catches WorktreeError round the with block, so the shared home's own refusal is never checked. Part (3): no test compares the context manager's refusals with the wave gate's on the same projects. test_lock_busy, test_not_ours and test_not_ours_branch_worktree match literal prefixes, and only two of integration_is_ours' refusal shapes are covered (a plain directory and a branch worktree). The fix outcome hands the comparison to G6b, but the launch note ('Hold with a test that what your context manager proves is what gate_wave.integration_is_ours proves today, the same refusals on the same projects') and the finding's own G7 part give it to this unit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (integration_under_lock); next/tests/unit/test_gate_sweep_job.py"
+  },
+  {
+    "id": "WR-gate-sweep-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2) and (3) hold, and so does most of (4): test_relayed_only ends with a passing full sweep, test_source_timeout and test_output_kept_as_bytes fail on their breaks (a literal budget; output decoded), and the not-due and plain-directory remedies are run. Two parts remain. Part (1): test_differential loops only over only in ('', 'audit'), so bench is never measured alone, and the 25 bench-with---only cases of the domain the finding names are not run. Part (4): test_not_ours_branch_worktree, added for WR-gate-sweep-5, checks a refusal whose remedy ('git worktree remove --force .worktrees/_integration' and run the gate again) no test runs, although the launch notes require every refusal's remedy to be run as a person would type it.",
+    "where": "next/tests/unit/test_gate_sweep_job.py (test_differential, test_not_ours_branch_worktree)"
+  }
+]

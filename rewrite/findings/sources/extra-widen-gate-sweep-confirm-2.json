@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-gate-sweep-C2-1",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_cut_reply, _more_of)",
+    "problem": "Caused by the fix of WR-gate-sweep-C1-4. Two branches the fix added are reached by no test: (1) _cut_reply's second loop, which runs after the 'and <n> more' line is appended (lines.pop(-2) while the reply is still over RESULT_MAX); (2) _more_of's ValueError branch (a line 'and <x> more' whose x is not a number counts as one). Measured with branch markers in a clone of the mark, over the four test_gate_sweep_* files (71 passed): _cut_reply's failure-line path was entered once, and the second loop and the ValueError branch never ran. By reading (not measured): the second loop stops at two lines, so when the first line, one finding and the count line together are still over RESULT_MAX, the reply stays over the cap.",
+    "proposed_resolution": "In _cut_reply, use one loop under one rule: pop failure lines from the end while more than one line is left and the reply, with the count line 'and <hidden> more' appended, is over RESULT_MAX. hidden counts a popped real line as one and a popped count line as its n. Append the count line once, after the loop. This removes the second loop. Tests in test_gate_sweep_job.py: (a) a fixture row whose failure lines include a real line 'and then some more', cut from the reply and counted as one, so the real lines plus n equal the lines given; (b) a generated set of failure-line lengths, ASCII and non-ASCII, with one finding sized so that the count line decides the fit; every reply is at most RESULT_MAX and its real lines plus n equal the uncapped count. Break: append the count line after the cut without weighing it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C2-2",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-sweep.md (the paragraph 'The result holds the checks' findings in table order')",
+    "problem": "Caused by the fix of WR-gate-sweep-C1-4. The spec page says the result holds the findings 'cut from the end to stay within 48,000 bytes (metrics.findings_total counts all)', and the plan's 5.1 j row says the same. Since the fix, when the findings are down to one and the printed reply is still over 48,000 bytes, _cut_reply also cuts the reply's failure lines from the end, with one 'and <n> more' line, and the evidence record keeps its own lines. The page does not say this, so a reader of the page expects at most the standard cap of 20 failure lines in every reply.",
+    "proposed_resolution": "In rewrite/spec/commands/gate-sweep.md, after the sentence on the findings' cut, add: 'When the first finding alone still leaves the result over 48,000 bytes, its failure lines are cut from the end too, one `and <n> more` line counting what went; the evidence record keeps its own lines.' The orchestrating session amends the plan's 5.1 j row to match. Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

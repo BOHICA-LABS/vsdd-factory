@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-wave-checks-2",
+    "outcome": "fixed",
+    "what_was_done": "The unit's spec page took the wave gate's wording: the quoted design text in rewrite/spec/commands/gate-sweep.md now says clone fidelity runs 'when commands.fidelity is set', and the new '## How it measures' section carries the sweep's sentence 2 ('fidelity ... are due when commands.fidelity ... is set (the tool cannot tell which files are a service clone's)'), which is the sweep's part of the sentence WC-2 left for the builder. The commands.fidelity row of rewrite/spec/tables/config-keys.toml is not a path of this unit; WB-gate-sweep-1 in rewrite/findings/sources/extra-widen-gate-sweep.json carries the one-clause addition that file still wants.",
+    "where": "rewrite/spec/commands/gate-sweep.md (## How it measures, sentences 1 and 2); tests/unit/test_gate_sweep_job.py::test_fidelity_when_set (the sweep measures commands.fidelity when it is set, in IT at H, and an exit 1 fails it; corrected by widen-gate-sweep fix-1, WR-gate-sweep-7 and -12: the where cited test_gate_sweep_rows.py::test_worked_examples, which never sets the key)"
+  }
+]

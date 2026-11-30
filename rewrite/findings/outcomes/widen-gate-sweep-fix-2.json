@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-gate-sweep-8",
+    "outcome": "fixed",
+    "what_was_done": "The G7 parts. (3) test_cm_refusal_matches_the_proof calls gatelib.integration_under_lock directly on four shapes of the proof's refusals - a plain directory, a branch worktree, a .git that is not a registered worktree, and git unable to list (store.git patched to raise StoreRefused) - and asserts on each that the yielded line equals \".worktrees/_integration is not the tool's worktree (\" + gate_wave.integration_is_ours(root)[1] + \")\" and that gate_wave.work answers the same words on the same project. test_cm_busy_matches_the_wave_answer holds the delivery lock and asserts the context manager's busy line equals gate_wave.work's answer under the same held lock. (1) test_cm_yields_the_worktree_error asserts the WorktreeError case on the context manager itself: with a head git cannot resolve, the cm yields refused == str(the WorktreeError) instead of raising; reversing the catch to another exception type (verified) fails the test. test_cm_prepares_the_tree holds the no-refusal path: refused == \"\" and the tree stands at the head. (2) and (4) already held (test_report_placeholder_home; the move's statement list in the fix-1 outcome, still the round fix-gate-release's: replace in gate_wave.work and gate_release's work the lock entry with its StoreBusy catch, the integration_is_ours proof, _drop_stale_trees between proof and set_integration, and set_integration's WorktreeError branch, then point reports.py and mutation.py at gatelib.REPORT_PLACEHOLDER).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (unchanged this round); next/tests/unit/test_gate_sweep_job.py (test_cm_refusal_matches_the_proof, test_cm_busy_matches_the_wave_answer, test_cm_yields_the_worktree_error, test_cm_prepares_the_tree)"
+  },
+  {
+    "id": "WR-gate-sweep-14",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_differential now loops only over ('', 'audit', 'bench'): bench is measured alone over the whole {unset, exit 0, 1, 2, 127} x {unset, exit 0, 1, 2, 127} domain, agreeing with the grammar. (4) test_not_ours_branch_worktree now runs the refusal's remedy as a person would type it - git worktree remove --force .worktrees/_integration in the project - and asserts the sweep answers a pass. Parts (2) and (3) already held.",
+    "where": "next/tests/unit/test_gate_sweep_job.py (test_differential, test_not_ours_branch_worktree)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_needs_tree catches Exception from check.due and answers True, the comment naming 5.1 f: the frame evaluates the due again inside run_checks and reports 'check <name> crashed' as a measured failure, with the other rows judged and the record written. test_due_crash_is_a_measured_failure: a fixture audit row whose due raises RuntimeError('due broke'), beside the real debt row, answers ok true, passed false, failures ['check audit crashed: RuntimeError: due broke'], debt measured, the record written. Verified: dropping the catch fails the test (the RuntimeError escapes work()).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_needs_tree); next/tests/unit/test_gate_sweep_job.py (test_due_crash_is_a_measured_failure)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_fit_failed takes the uncapped total and its 'and <n> more' counts total minus the lines kept, so the lines the evidence cap had cut before the fitting are hidden in the same count; the dead 'if not mark' branch is gone (the count is at least 1 whenever the fit popped). _measured passes total=len(measured.failures). test_failed_count_counts_the_hidden: 25 failure lines of 400 non-ASCII characters; in the record, the lines shown plus n equal 25. Verified: fitting with the popped count again fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_fit_failed, _measured); next/tests/unit/test_gate_sweep_job.py (test_failed_count_counts_the_hidden)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_measured hands result() the uncapped measured.failures, so the reply's failures are capped once by result(); the capped list stays only for the record (where _fit_failed counts against the uncapped total). test_failures_capped_once: 25 short failure lines answer 19 lines and 'and 6 more', exactly. Verified: capping twice fails the test ('and 1 more').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_measured); next/tests/unit/test_gate_sweep_job.py (test_failures_capped_once)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_cut_reply, when the findings are down to one and the printed reply is still over RESULT_MAX, cuts the reply's failure lines from the end, folding any cut 'and <n> more' line's count into one final 'and <n> more' (helper _more_of), and leaves the record as the sweep wrote it; the first failure line, and so error, always stays. test_reply_trims_its_failure_lines: 25 failure lines of 400 'ue' and 5 findings print within RESULT_MAX, the reply's real lines plus its count equal 25, and the record keeps its own count. Verified: cutting findings only fails the test (about 50.9k bytes printed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_cut_reply, _more_of); next/tests/unit/test_gate_sweep_job.py (test_reply_trims_its_failure_lines)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "test_debt_figure_reads_the_register asserts the four sentence-4 values by key (units_read 2, waivers 1, advisories 0, flaky 2, baselines 1) and asserts 'flags' absent only while no row of the shipped registers.DEBT_ROWS is named flags; the monkeypatched half (a ('flags', None) row appended, figure's flags counted) is kept, so the flags build's row no longer breaks the test. The break stays the fixed four keys and the monkeypatched half.",
+    "where": "next/tests/unit/test_gate_sweep_rows.py (test_debt_figure_reads_the_register)"
+  },
+  {
+    "id": "WR-gate-sweep-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "_printed_length weighs the reply locally as len(json.dumps(answer).encode('utf-8')) + 1, with no import of the dispatcher's underscore name. test_printed_weight_is_the_dispatchers runs the real command through dispatch.main, asserts the printed bytes carry the escaped non-ASCII project path, and pins len(printed bytes) == _printed_length(parsed reply). Verified: weighing with ensure_ascii=False fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_printed_length); next/tests/unit/test_gate_sweep_cli.py (test_printed_weight_is_the_dispatchers)"
+  }
+]

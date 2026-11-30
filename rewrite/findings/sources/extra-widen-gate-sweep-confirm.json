@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-gate-sweep-C1-1",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_needs_tree, work)",
+    "problem": "Caused by the fix of WR-gate-sweep-9 (4). Plan 5.1 f says a row that raises answers G: 'check <name> crashed: ...', with the other rows judged. The fix dropped _needs_tree's catch on the premise that the frame reports a crashing due. But work() calls _needs_tree before treejob.run_checks, so when the due of a tree row raises (audit, bench, fidelity, or any row outside NO_TREE), the exception escapes work(). The job layer then answers H, 'the job crashed: RuntimeError: ...': no row is judged and nothing is recorded. Measured in clones, with a fixture row named audit whose due raises RuntimeError('due broke'), beside debt. At f33c77ba, gs.work answered ok true, passed false, failures ['check audit crashed: RuntimeError: due broke']. At the mark (144ad17b), gs.work raises RuntimeError: due broke. No test reaches the case.",
+    "proposed_resolution": "In _needs_tree, catch Exception from check.due and answer True: the row needs the tree, and the frame then evaluates the due again and reports 'check <name> crashed'. The comment names 5.1 f as the plan's row for this, so the catch is one the plan lists. Add a test in test_gate_sweep_job.py: a fixture tree row whose due raises, beside debt, answers G with failures ['check audit crashed: RuntimeError: ...'], debt measured and the record written. Break: drop the catch, and the test sees the exception.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C1-2",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_fit_failed)",
+    "problem": "Caused by the fix of WR-gate-sweep-3. _fit_failed counts the lines it pops, but the list it fits is already capped: it ends in gatelib.capped_failures' 'and <m> more' line, which _fit_failed pops first and counts as one line. Measured with 25 failure lines of 400 non-ASCII characters: the record keeps 16 lines and ends 'and 4 more', while 9 lines are not shown. The branch 'if not mark' is also dead: dropped is at least 1 whenever that line is reached.",
+    "proposed_resolution": "Count from the uncapped total: hidden = len(measured.failures) minus the lines kept. Either pass that total to _fit_failed, or fit before capping. Remove the dead branch. Test: 25 long failure lines; in the record's failed, the lines shown plus n of the final 'and <n> more' equal 25. Break: count the popped lines.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C1-3",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_measured, result)",
+    "problem": "Not caused by this round's fix: the code is the same at f33c77ba. _measured caps the failures with gatelib.capped_failures, and result() caps them again. capped_failures is not idempotent: a 20-line list (19 lines and 'and 6 more') becomes 19 lines and 'and 1 more'. So a sweep with 25 failure lines answers 'and 1 more' where 6 lines were cut. Measured: the reply held 20 failure lines, the last 'and 1 more'.",
+    "proposed_resolution": "Hand result() the uncapped measured.failures, so it caps them once, and keep the capped list for the record only. Test: 25 failure lines give a reply whose failures[-1] is 'and 6 more'. Break: cap twice.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C1-4",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_cut_reply)",
+    "problem": "Not caused by the fix: it is what remains of WR-gate-sweep-2's class. _cut_reply cuts only findings. The failure lines (up to 20 of 400 characters), and 'error', a copy of the first, are printed with every non-ASCII character escaped to 6 bytes, so they alone can pass RESULT_MAX. Measured with 25 failure lines of 400 'ü' and 5 findings: the findings are cut to 1 and the printed reply is 50,930 bytes against 48,000. Platform item 82 proved 48,500 bytes of plain ASCII only.",
+    "proposed_resolution": "When the findings are down to the first and the reply as printed is still over RESULT_MAX, shorten the reply's failure lines from the end, keeping one 'and <n> more' line and leaving the record as it is, until the reply fits. Test: 25 failure lines of 400 non-ASCII characters; assert the printed size is at most RESULT_MAX. Break: cut findings only.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C1-5",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_sweep_rows.py (test_debt_figure_reads_the_register)",
+    "problem": "Caused by the fix of WR-gate-sweep-11. The test's first assertion pins the whole figure over the shipped registers.DEBT_ROWS ({units_read, waivers, advisories, flaky, baselines}), while its report carries a 'flags' row. If the flags build adds a 'flags' row to DEBT_ROWS, the case WR-gate-sweep-11 itself names, the figure gains 'flags': 2 and the test fails although the code is right. The launch notes forbid a test that pins a table a later unit adds to.",
+    "proposed_resolution": "Assert the four sentence-4 values by key (waivers 1, advisories 0, flaky 2, baselines 1, units_read 2), and assert 'flags' absent only while no row of registers.DEBT_ROWS is named flags. Keep the monkeypatched half as it is. Break: the fixed four keys, which the monkeypatched half already catches.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-sweep-C1-6",
+    "origin": "widening gate-sweep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_printed_length)",
+    "problem": "Caused by the fix of WR-gate-sweep-2. _printed_length imports cli.dispatch._json_line, a name outside dispatch's __all__. The sweep is the first reader of that underscore name outside dispatch.py (checklist step 10, one home; the same class as the release gate's underscore reads, WR-gate-release-F1-1).",
+    "proposed_resolution": "Weigh the reply locally as len(json.dumps(answer).encode('utf-8')) + 1. Add a test that pins this weight equal to the bytes dispatch.main prints for the same reply through the real command, so a change of the dispatcher's printer fails the test. Break: weigh with ensure_ascii=False.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-gate-sweep-1",
+    "outcome": "fixed",
+    "what_was_done": "work() sets scope.sweep_run = run in _scope_of, and the spec row's judge passes getattr(scope, 'sweep_run', '') to gate_spec.measure, which now always receives the sweep's run; planlib.cycle_of resolves the run's cycle and never falls back to the open cycles. No interface changed: sweep_run is a new scope attribute read only by the sweep's own row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_scope_of); next/tests/unit/test_gate_sweep_job.py::test_spec_measures_this_run (the sample's cycle closed, and a second cycle open beside it: spec measured and passed; both cases fail with the assignment dropped)"
+  },
+  {
+    "id": "WR-gate-sweep-2",
+    "outcome": "fixed",
+    "what_was_done": "_cut_findings replaced by _cut_reply: the answer's findings are cut from the end until the reply, weighed as cli.dispatch._json_line prints it (json.dumps with default ensure_ascii, so every non-ASCII character costs six bytes, failures and metrics aboard), is within RESULT_MAX; the first finding always stays. RESULT_MAX's meaning on the value is unchanged (48,000); callers of the removed private name: none outside the module.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_cut_reply, _printed_length); next/tests/unit/test_gate_sweep_job.py::test_size_caps_printed_reply (non-ASCII findings and 25 failure lines of 400 characters, asserting on the printed size; fails weighing findings alone)"
+  },
+  {
+    "id": "WR-gate-sweep-3",
+    "outcome": "fixed",
+    "what_was_done": "_fit_failed fits the record's failed lines to EVIDENCE_CAP less 256 bytes of stamp room before evidence_write, on the model of the wave gate's _trim_rounds: lines cut from the end, then the last shortened, one final 'and <n> more' counting what the cut dropped. The record the sweep writes and the record the result carries now fit the cap with 20 capped lines of 400 characters.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_fit_failed, _record_weight, _STAMP_ROOM); next/tests/unit/test_gate_sweep_job.py::test_long_failures_fit_the_record (25 non-ASCII lines of 400 characters answer path G with a record written; without the fit the write is refused)"
+  },
+  {
+    "id": "WR-gate-sweep-4",
+    "outcome": "fixed",
+    "what_was_done": "The due rule of the sweep's audit and bench rows takes a [[component]] that sets the key: _due answers '' (due) when component_sets(config, key) is true, so the judge fails naming the component, matching command_row's own rule and checks/fidelity.py's due.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/commands.py (_due); next/tests/unit/test_gate_sweep_rows.py::test_component_sets_key_alone (component-only audit and bench through the worker, each failing with the component line; fails with the clause dropped)"
+  },
+  {
+    "id": "WR-gate-sweep-5",
+    "outcome": "fixed",
+    "what_was_done": "test_measures_again and test_another_run now go through the real dispatcher (run_vsdd), so breaks in measure's JobSpec (subject=GATE), in serving a stored record, and in the W0 unlinks fail them; test_another_run sweeps the other run through the dispatcher and compares the first run's data files byte for byte (other_run_kept in the data file, likewise strengthened). test_bench_report_placed runs the bench row as the sweep runs it and proves the report is written at the placed path and no '{report}' file is left in IT. test_not_ours gained the plan 5.3 branch-worktree case: a branch worktree with an untracked file fails the sweep and the file survives. The JobSpec.subject break was verified by reading: with subject=GATE both runs share one job key and the second dispatcher call answers the first run's metrics.",
+    "where": "next/tests/unit/test_gate_sweep_cli.py (test_measures_again, test_another_run); next/tests/unit/test_gate_sweep_data.py (test_other_run_kept, test_bench_report_placed); next/tests/unit/test_gate_sweep_job.py (test_not_ours, test_not_ours_branch_worktree)"
+  },
+  {
+    "id": "WR-gate-sweep-6",
+    "outcome": "fixed",
+    "what_was_done": "The spec row judges by identity: ok is not True is the could-not-measure branch, and passed is not True fails the row with the answer's lines or, when it names none, 'spec: the spec gate did not pass'. The collect row judges ok is not True the same way.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/spec.py and sweeps/collect.py (_judge); next/tests/unit/test_gate_sweep_rows.py::test_spec_and_collect_judge_by_identity ({ok: true, passed: false}, {passed: 'no'}, {ok: 'yes'} for spec; {ok: 'yes'} for collect; fails on truthiness)"
+  },
+  {
+    "id": "WR-gate-sweep-7",
+    "outcome": "fixed",
+    "what_was_done": "Added test_fidelity_when_set: commands.fidelity set is measured by the sweep in IT at H ('pwd -P && git rev-parse HEAD' command, its kept output checked), and 'exit 1' fails it; unset, the not-configured skip stands as test_worked_examples already had it. The outcome of WB-wave-checks-2 now cites this test as the where.",
+    "where": "next/tests/unit/test_gate_sweep_job.py::test_fidelity_when_set; rewrite/findings/outcomes/widen-gate-sweep.json (where corrected)"
+  },
+  {
+    "id": "WR-gate-sweep-8",
+    "outcome": "fixed",
+    "what_was_done": "G7's parts. (1) integration_under_lock catches WorktreeError around set_integration and yields its text as the refusal, so the docstring is true. (2) The equivalence with the wave gate's sequence is held by the existing wording and by a new pin of REPORT_PLACEHOLDER; the parametrized shape comparison and the move's statement-by-statement list are the round fix-gate-release's (G6b), recorded here as handed on: it must replace in gate_wave.work and gate_release's work the lock entry (locked(LOCK) with the StoreBusy catch), the integration_is_ours proof, _drop_stale_trees between proof and set_integration, and set_integration's WorktreeError branch, then point reports.py and mutation.py at gatelib.REPORT_PLACEHOLDER, taking the _drop_stale_trees step through a hook this context manager does not carry yet. (5) REPORT_PLACEHOLDER is pinned equal to checks.mutation.PLACEHOLDER by test_report_placeholder_home.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (the WorktreeError catch); next/tests/unit/test_gate_sweep_rows.py::test_report_placeholder_home"
+  },
+  {
+    "id": "WR-gate-sweep-9",
+    "outcome": "fixed",
+    "what_was_done": "(1) An OSError at W0 (_unlink_data) is answered 'the sweep could not be recorded: ...' at H, and the unlink no longer swallows; (2) an OSError at W4 (_keep_output) is collected by the wrapper into a loss and answered the same way, so metrics.output cannot go missing quietly; (3) evidence_write's catch widened to (StoreRefused, StoreBusy); (4) the broad except in _needs_tree is dropped — a crashing due is the frame's loud crash. One test covers the three seams with patched Path.unlink, gs.write_via_tmp and gs.evidence_write.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (work, _unlink_data, _keep_output, _measured, _wrapped); next/tests/unit/test_gate_sweep_job.py::test_recording_errors_are_loud"
+  },
+  {
+    "id": "WR-gate-sweep-10",
+    "outcome": "fixed",
+    "what_was_done": "_keep_output writes under evidence_dir(root, subject) for the call's own subject, so an --only call's output lies beside its sweep.<check> record and cannot overwrite the full sweep's sweep.<sha12>.<check>.out at that head.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (_keep_output); next/tests/unit/test_gate_sweep_data.py::test_only_replaces_one (the --only call's output in sweep.audit/, the full sweep's kept outputs byte for byte unchanged)"
+  },
+  {
+    "id": "WR-gate-sweep-11",
+    "outcome": "fixed",
+    "what_was_done": "figure reads registers.DEBT_ROWS: waivers and advisories as the sums of their rows' counts, flaky as the distinct tests, every other row of the register as its number of rows; units_read as before. A row the flags build adds survives into the figure.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/debt.py (figure); next/tests/unit/test_gate_sweep_rows.py::test_debt_figure_reads_the_register (DEBT_ROWS extended by monkeypatch; fails on the fixed four keys)"
+  },
+  {
+    "id": "WR-gate-sweep-12",
+    "outcome": "fixed",
+    "what_was_done": "WB-gate-sweep-2 and WB-gate-sweep-5 withdrawn in rewrite/findings/sources/extra-widen-gate-sweep.json, each naming the sentence its base already holds (maintain.md's measured-sweeps section; records/evidence.md). The outcome of WB-wave-checks-2 now cites the fidelity test that sets the key. The breaks are stated as measured in this file's entries and in the finding resolutions.",
+    "where": "rewrite/findings/sources/extra-widen-gate-sweep.json; rewrite/findings/outcomes/widen-gate-sweep.json"
+  },
+  {
+    "id": "WR-gate-sweep-13",
+    "outcome": "fixed",
+    "what_was_done": "Two entries appended to the corpus, both with '-C {root}' and caller vsdd-factory:clerk, where root: gate-sweep-3 (the full sweep) and gate-sweep-4 (--only audit). The runner accepts them; test_ordinary_commands passes.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (gate-sweep-3, gate-sweep-4); tests/hooks/test_ordinary_commands.py"
+  },
+  {
+    "id": "WR-gate-sweep-14",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_differential loops {unset, exit 0, 1, 2, 127} x {audit, bench} x {'', --only} over one sample, every key written every round. (2) test_relayed_only ends with a passing full sweep, and both subjects unblock. (3) test_source_timeout (a sleeping source against a budget of 1 s) and test_output_kept_as_bytes (printf of 0xFF 0xFE 0xFD kept as bytes) added. (4) The remedies are run: the not-due reason's remedy in test_only_not_due (the key set, the check measured), the not-ours remedy in test_not_ours (the directory moved out of .worktrees/, the sweep answers).",
+    "where": "next/tests/unit/test_gate_sweep_job.py (test_differential, test_source_timeout, test_output_kept_as_bytes); next/tests/unit/test_gate_sweep_cli.py (test_relayed_only, test_only_not_due, test_not_ours)"
+  }
+]

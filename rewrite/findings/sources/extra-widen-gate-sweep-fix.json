@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-gate-sweep-F1-1",
+    "origin": "widening gate-sweep, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (command_row's judge, the shell branch) with next/plugins/vsdd-factory/py/vsdd/gates/checks/reports.py (placed's drop=True)",
+    "problem": "For a row built with shell=reports.shell(...), command_row's judge calls shell(scope) a second time after the lanes have run, and placed() unlinks the report at path_of(scope, row, ext) before it answers: the report the row's own command just wrote is deleted while the judge is deciding. No check built on command_row(shell=...) can therefore read its report in its judge, and the report does not survive into the evidence directory unless the check copies it aside first (the sweep's bench keeps only the command's .out text). Measured on the sweep sample: wave0000testing00.bench.json exists when the judge starts and is gone after it returns.",
+    "proposed_resolution": "Give command_row's judge the command text without re-placing: derive it once when the lanes are planned and hand it to the judge (or add a drop=False derivation for the judge), so the report a command wrote survives its own judge and the row's evidence copy.",
+    "packages": [
+      "G6b"
+    ],
+    "on_slice_path": false
+  }
+]

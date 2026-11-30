@@ -1333,3 +1333,66 @@ file_of = _file_of
 retain_old_base_reports = _retain_old_base_reports
 
 __all__ += ["base_cases", "coded_command", "file_of", "retain_old_base_reports"]
+
+
+# ---------------------------------------------------------------------------
+# The shared homes of the story gates (GR-5, the wave-3 launch notes): the
+# gate-sweep unit adds these; the wave gate and the release gate move onto
+# them in the round fix-gate-release. Additions only: no statement above
+# changes.
+
+from contextlib import contextmanager  # noqa: E402 - the additions' own import
+
+#: The placeholder a report-writing command names where the gate puts the
+#: quoted path of its report: the one home outside the wave-checks module.
+#: ``checks.mutation.PLACEHOLDER`` keeps spelling it until the round
+#: fix-gate-release moves the public names (WR-gate-release-F1-1, -F1-2).
+REPORT_PLACEHOLDER = "{report}"
+
+
+@contextmanager
+def integration_under_lock(root, head: str, *, wait: float):
+    """The integration worktree under the delivery lock (GR-5): the one home
+    of the wave gate's prepare sequence. Takes
+    :data:`vsdd.delivery.local.LOCK` — waiting ``wait`` seconds, a busy lock
+    answered, never raised — proves ``.worktrees/_integration`` is the tool's
+    with :func:`vsdd.gates.gate_wave.integration_is_ours` (the same proof, so
+    the same refusals on the same projects), forces it to ``head`` with
+    :func:`vsdd.state.worktrees.set_integration`, and yields ``(tree,
+    refused)``: ``refused`` ``""`` when the tree stands at ``head``, else the
+    line the gate answers — the busy-delivery line, the not-our-worktree line,
+    or the worktree error's text. The lock is released when the body leaves,
+    whatever it does with the refusal."""
+    from ..delivery.local import LOCK
+    from ..state.store import StoreBusy
+    from . import gate_wave
+
+    path = _worktrees.integration_path(root)
+    lock = locked(root, LOCK, wait=max(float(wait), 0.0))
+    try:
+        lock.__enter__()
+    except StoreBusy as exc:
+        yield path, (
+            "a delivery holds .worktrees/_integration; "
+            f"run the same command again ({exc})"
+        )
+        return
+    try:
+        own, what = gate_wave.integration_is_ours(root)
+        if not own:
+            yield path, f".worktrees/_integration is not the tool's worktree ({what})"
+            return
+        try:
+            _worktrees.set_integration(root, head)
+        except WorktreeError as exc:
+            # the proof stood and git still refused the preparation (5.1 d):
+            # the refusal carries the worktree error's text, as the wave
+            # gate's answer does (WR-gate-sweep-8)
+            yield path, str(exc)
+            return
+        yield path, ""
+    finally:
+        lock.__exit__(None, None, None)
+
+
+__all__ += ["REPORT_PLACEHOLDER", "integration_under_lock"]
