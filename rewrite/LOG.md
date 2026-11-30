@@ -3972,3 +3972,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   at 21:58.
 - **The real story run from `gate-release`'s worktree passed** (21:58 to 22:01, 13 of 13 checks; sixteen unlanded
   levels; `results/widen-gate-release-r4-story.json`). Its set on the stack is still running.
+- **The fourth round of `origin-manifest` reported at 22:45** (two passes, nothing open; tests only): the manifest's
+  expectations come from the tree's own shipped scripts; a test adds a second script to a copy and runs the real
+  build; a case that used the name of a script wave 4 ships is renamed. Sealed (`22681788`); it waits for the
+  stack's replay. The first plans of wave 4 are on disk, uncommitted, in review.
