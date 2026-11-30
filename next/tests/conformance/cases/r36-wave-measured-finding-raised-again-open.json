@@ -1,0 +1,194 @@
+{
+  "name": "r36-wave-measured-finding-raised-again-open",
+  "about": "Round 1 failed with a measured finding, round 2's review raises the key again: the claim is not resolved, the finding stays open and the loop ends failed, no_result (R7).",
+  "kind": "records",
+  "input": {
+    "subject": "W-01",
+    "cap": 3,
+    "perimeter": "wave",
+    "workflow": "wave",
+    "rounds": [
+      {
+        "run": "r1",
+        "round": 1,
+        "sha": "aaa000000011",
+        "passed": false,
+        "findings": [
+          {
+            "key": "wave:integration:failed",
+            "title": "t",
+            "severity": "high",
+            "category": "code",
+            "scope": "unit",
+            "owner": "implementer",
+            "location": {
+              "path": "x.py",
+              "line_start": 1,
+              "line_end": 2
+            },
+            "spec_ref": "BC-1",
+            "repro": "",
+            "observed": "o",
+            "expected": "e"
+          }
+        ],
+        "needs": {
+          "security": false,
+          "ui": false
+        },
+        "batches": 0,
+        "holdout": {
+          "seed": "",
+          "contracts": {}
+        }
+      },
+      {
+        "run": "r1",
+        "round": 2,
+        "sha": "bbb000000022",
+        "passed": true,
+        "findings": [],
+        "needs": {
+          "security": false,
+          "ui": false
+        },
+        "batches": 0,
+        "holdout": {
+          "seed": "",
+          "contracts": {}
+        }
+      }
+    ],
+    "records": [
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "wave",
+          "name": "review-a-l1-p1",
+          "subject": "W-01",
+          "attempt": 1,
+          "method": "review-wave",
+          "loop": 1,
+          "pass": 1
+        },
+        "status": "done",
+        "summary": "",
+        "head": "aaa000000011",
+        "data": {
+          "reviewed_sha": "aaa000000011",
+          "findings": [],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      },
+      {
+        "step": {
+          "run": "r1",
+          "workflow": "wave",
+          "name": "review-a-l1-p2",
+          "subject": "W-01",
+          "attempt": 1,
+          "method": "review-wave",
+          "loop": 1,
+          "pass": 2
+        },
+        "status": "done",
+        "summary": "",
+        "head": "bbb000000022",
+        "data": {
+          "reviewed_sha": "bbb000000022",
+          "findings": [
+            {
+              "key": "wave:integration:failed",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": {
+                "path": "x.py",
+                "line_start": 1,
+                "line_end": 2
+              },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage": [
+            {
+              "item": "i-1",
+              "state": "checked",
+              "note": ""
+            }
+          ]
+        },
+        "agent_type": "vsdd-factory:adversary"
+      }
+    ],
+    "holdout": {
+      "mean_min": 0.85,
+      "must_pass_min": 0.6,
+      "stddev_max": 0.15
+    }
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "wave",
+      "subject": "W-01",
+      "head": "bbb000000022",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "failed",
+      "reason": "no_result",
+      "blocking": [
+        {
+          "key": "wave:integration:failed",
+          "title": "t",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "x.py",
+            "line_start": 1,
+            "line_end": 2
+          },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "loops": [
+      {
+        "run": "r1",
+        "loop": 1,
+        "outcome": "failed",
+        "reason": "no_result"
+      }
+    ],
+    "skipped": [
+      {
+        "step": "review-a-l1-p1.1",
+        "why": "round_failed"
+      }
+    ],
+    "chain": false,
+    "passes_used": 2
+  }
+}

@@ -46,6 +46,7 @@ package G3 writes them before it ports the code. A port of an older reading fail
 | The specification perimeter's row, no arbiter | Findings still open at the cap leave the loop `blocked`, `cap` (Python only) |
 | The plan perimeter's row | The `review-stories` method and the arbiter at the cap of 2 (Python only) |
 | Records of other workflows or subjects | They never enter a loop: a loop is read by workflow and subject (Python only) |
+| A failed round's measured finding the next passed round does not raise | The measurement resolves the claim and the loop converges clean; raised again by the round's review, the finding stays open (Python only) |
 
 ## Scenario tests
 

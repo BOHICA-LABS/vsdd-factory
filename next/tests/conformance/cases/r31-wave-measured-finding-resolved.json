@@ -1,6 +1,6 @@
 {
-  "name": "r31-wave-failed-then-passed-open",
-  "about": "Round 1 failed with a finding, round 2 passed and checks no claim: the round's finding stays open and the loop ends failed, no_result (R7).",
+  "name": "r31-wave-measured-finding-resolved",
+  "about": "Round 1 failed with a measured finding, round 2 passed and does not raise the key: the measurement resolves the claim (ORCH-39) and the loop converges clean.",
   "kind": "records",
   "input": {
     "subject": "W-01",
@@ -130,27 +130,9 @@
       "head": "bbb000000022",
       "passes": 2,
       "rounds_used": 2,
-      "outcome": "failed",
-      "reason": "no_result",
-      "blocking": [
-        {
-          "key": "wave:integration:failed",
-          "title": "t",
-          "severity": "high",
-          "category": "code",
-          "scope": "unit",
-          "owner": "implementer",
-          "location": {
-            "path": "x.py",
-            "line_start": 1,
-            "line_end": 2
-          },
-          "spec_ref": "BC-1",
-          "repro": "",
-          "observed": "o",
-          "expected": "e"
-        }
-      ],
+      "outcome": "converged",
+      "reason": "clean",
+      "blocking": [],
       "advisory": [],
       "deferred": [],
       "dismissed": [],
@@ -160,8 +142,8 @@
       {
         "run": "r1",
         "loop": 1,
-        "outcome": "failed",
-        "reason": "no_result"
+        "outcome": "converged",
+        "reason": "clean"
       }
     ],
     "skipped": [
@@ -170,7 +152,7 @@
         "why": "round_failed"
       }
     ],
-    "chain": false,
+    "chain": true,
     "passes_used": 2
   }
 }

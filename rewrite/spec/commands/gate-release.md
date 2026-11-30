@@ -57,7 +57,11 @@ and records under `<subject>.<check>` and merges into the record the full call r
 raises; a required check with no entry at the head is `due`, so `complete` waits for every required
 check's measurement; `review_rounds` answers the release perimeter's measured rounds, which the command writes into
 the cycle's `verify` closure when it answers a measured or served call and a required check is failed or
-`standing` is complete (RG3 Q1); the round's own entry carries `proven` as a list of ids, and freezes nothing — the closure's frozen `proven` key is survey-build's to write (plan 1.3).
+`standing` is complete (RG3 Q1). A failed round stores its findings cut — key, severity, category, scope,
+owner, the location path, 80 characters of title and, that the verdict's judge rates a stored finding as
+the gate raised it, the spec_ref and the repro kept to 512 characters, and grounded where the finding
+carries one. The round's own entry carries
+`proven` as a list of ids, and freezes nothing — the closure's frozen `proven` key is survey-build's to write (plan 1.3).
 
 Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it
 (decision D10, D40 answer 5). A scan result is severe when its SARIF level is `error`; the baseline's

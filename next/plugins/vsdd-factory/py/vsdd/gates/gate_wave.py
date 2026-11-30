@@ -1140,28 +1140,54 @@ def _round_of(root, cycle: str, wave: str, run: str, head: str) -> int:
     return 0
 
 
+#: Characters of a cut finding's repro a stored round keeps (P7, ORCH-38):
+#: what the judge reads must survive the cut, or a failed round replays as a
+#: pass. Measured at the worst case — one round entry of eight findings, each
+#: field at its cap — an entry of 13,636 bytes (wave) or 13,828 (release)
+#: stands against the trim's budget of 15,488 (the closure cap minus its
+#: margin), and 800 characters does not.
+REPRO_KEPT = 512
+
+#: The mark a kept repro ends in when the cut shortened it, so a reader knows
+#: it was cut (the same habit as ``treejob.finding``'s).
+_REPRO_CUT = f" [cut: stored at {REPRO_KEPT} characters]"
+
+
+def _kept_repro(repro) -> str:
+    """The repro a stored round keeps: the whole of it to
+    :data:`REPRO_KEPT` characters, the mark of the cut past that."""
+    text = str(repro)
+    if len(text) > REPRO_KEPT:
+        text = text[: REPRO_KEPT - len(_REPRO_CUT)] + _REPRO_CUT
+    return text
+
+
 def _cut_findings(findings: list[dict], count: int = ROUND_FINDINGS) -> list[dict]:
     """P7's cut of a stored finding: key, severity, category, scope, owner,
-    location path and 80 characters of title; the other required strings
-    are empty."""
+    location path and 80 characters of title; and, that the verdict's judge
+    rates a stored finding as the gate raised it, what the judge reads — the
+    ``spec_ref``, the repro kept to :data:`REPRO_KEPT` characters, and a
+    ``grounded`` mark the finding carries (ORCH-38). The strings the judge
+    does not read are empty."""
     cut = []
     for one in findings[:count]:
         location = one.get("location") or {}
-        cut.append(
-            {
-                "key": str(one.get("key", "")),
-                "title": str(one.get("title", ""))[:80],
-                "severity": str(one.get("severity", "")),
-                "category": str(one.get("category", "")),
-                "scope": str(one.get("scope", "")),
-                "owner": str(one.get("owner", "")),
-                "location": {"path": str(location.get("path", "")) if isinstance(location, dict) else ""},
-                "spec_ref": "",
-                "repro": "",
-                "observed": "",
-                "expected": "",
-            }
-        )
+        kept = {
+            "key": str(one.get("key", "")),
+            "title": str(one.get("title", ""))[:80],
+            "severity": str(one.get("severity", "")),
+            "category": str(one.get("category", "")),
+            "scope": str(one.get("scope", "")),
+            "owner": str(one.get("owner", "")),
+            "location": {"path": str(location.get("path", "")) if isinstance(location, dict) else ""},
+            "spec_ref": str(one.get("spec_ref", "")),
+            "repro": _kept_repro(one.get("repro", "")),
+            "observed": "",
+            "expected": "",
+        }
+        if "grounded" in one:
+            kept["grounded"] = one["grounded"]
+        cut.append(kept)
     return cut
 
 

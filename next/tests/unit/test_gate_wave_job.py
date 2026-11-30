@@ -194,7 +194,10 @@ def test_review_rounds_cuts_findings(tmp_path):
     assert 0 < len(stored) <= gate_wave.ROUND_FINDINGS
     for one in stored:
         assert len(one["title"]) <= 80
-        assert one["repro"] == "" and one["observed"] == ""
+        # ORCH-38: the cut keeps what the judge reads — the repro, to 512
+        # characters — and empties only what it does not read (observed).
+        assert 0 < len(one["repro"]) <= gate_wave.REPRO_KEPT
+        assert one["observed"] == ""
         assert "path" in one["location"]
 
 

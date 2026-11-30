@@ -648,6 +648,7 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                     items,
                     subject,
                     holdout or {},
+                    rounds_here or {},
                 )
             elif measured:
                 # R7: a pass takes the round with its run and number; none
@@ -740,10 +741,12 @@ def _fix_of(classified, row, run, loop_no, pass_no, last_pass: int = 1):
 _ROUND_KEYS = ("run", "round", "sha", "passed", "findings", "needs", "batches", "holdout")
 
 
-def _measured_review(classified, row, score_keys, pass_key, round_entry, winners, items, subject, holdout_cfg):
+def _measured_review(classified, row, score_keys, pass_key, round_entry, winners, items, subject, holdout_cfg, rounds=None):
     """R7: the review of one measured pass, from its round and its stored
     records. ``score_keys`` are the pass's scores-record keys, run and loop
-    already filtered."""
+    already filtered. ``rounds`` is the run's round-entry map, number to
+    entry: the earlier rounds of the loop, whose stored findings name the keys
+    the measurement can resolve (ORCH-39)."""
     run, loop_no, pass_no = pass_key
     sha = str(round_entry.get("sha", "") or "")
     if not round_entry.get("passed"):
@@ -801,13 +804,62 @@ def _measured_review(classified, row, score_keys, pass_key, round_entry, winners
                 findings.extend(winner["data"].get("findings") or [])
                 checks.extend(winner["data"].get("claim_checks") or [])
     findings.extend(holdout_findings(subject, scores_values, opts))
+    # ORCH-39: the measurement is the confirmation of a claim on a finding a
+    # measured check or a scenario score raised. A key the loop's earlier
+    # rounds raised from measurement — claimed by the pass before, whose
+    # implicit fix claims every open finding — and not raised again by this
+    # round is resolved here, before the reviewers' own checks, whose word on
+    # a key keeps theirs.
+    raised = {str(one.get("key", "")) for one in findings}
+    resolved: list = []
+    for key in _measured_keys_before(classified, row, score_keys, pass_no, rounds or {}, subject, holdout_cfg):
+        if key not in raised and not any(one["key"] == key for one in resolved):
+            resolved.append({"key": key, "outcome": "resolved"})
     return {
         "ok": True,
         "head": sha,
         "findings": findings,
-        "claim_checks": checks,
+        "claim_checks": resolved + checks,
         "coverage_missing": [],
     }
+
+
+def _measured_keys_before(classified, row, score_keys, pass_no, rounds, subject, holdout_cfg):
+    """The keys of the loop's earlier rounds that measurement raised
+    (ORCH-39): the findings a failed round stored — a gate's own findings,
+    never a reviewer's — and the holdout findings a passed round's scores
+    built. Only these the measurement of a later passed round may resolve; a
+    reviewer's finding is resolved by a reviewer alone. In the records the
+    tool reads, these two channels are the whole of a measured raise."""
+    from .convergence import holdout_findings
+
+    keys: list = []
+    for number, entry in sorted((rounds or {}).items()):
+        if number >= pass_no:
+            continue
+        keys.extend(
+            str(one.get("key", ""))
+            for one in entry.get("findings") or []
+            if isinstance(one, dict)
+        )
+        if not entry.get("passed"):
+            continue  # a failed round's raise is its stored findings alone
+        entries = [
+            classified["scores"][key]
+            for key in score_keys
+            if key[2] == number and classified["scores"][key]["state"] == "ok"
+        ]
+        scores_values: list = []
+        symptoms: list = []
+        for data in (one["data"] for one in entries):
+            scores_values.extend(data.get("scores") or [])
+            symptoms.extend(data.get("symptoms") or [])
+        opts = dict(holdout_cfg)
+        opts.update(entry.get("holdout") or {})
+        opts["scope"] = row.scope
+        opts["symptoms"] = symptoms
+        keys.extend(str(one["key"]) for one in holdout_findings(subject, scores_values, opts))
+    return keys
 
 
 def _chain(loops) -> bool:

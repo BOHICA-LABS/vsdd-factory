@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-measured-verdicts-C1-1",
+    "origin": "fix-measured-verdicts, confirmation",
+    "severity": "major",
+    "where": "next/tests/conformance/cases/r31-wave-failed-then-passed-open.json (run by next/tests/conformance/test_conformance.py::test_records_case)",
+    "problem": "The ORCH-39 fix turns one test of the round's pytest line red, as intended. test_records_case[r31-wave-failed-then-passed-open] fails, both in the round's line and alone: the tool now rebuilds that case as loops [converged, clean], chain true and blocking [], while the case expects failed/no_result with 'wave:integration:failed' blocking and chain false. The case was written for the old reading ('round 2 passed and checks no claim: the round's finding stays open'), which is the bug ORCH-39 removes. The fixer named the file as a hunk left for its owner and did not change it. The cases are verdicts-rest's (G3), and prelude holds hunks there; neither is on this unit's lines in wave-3/paths.txt. The fixer's account says everything passes in the round's line; it does not. Until the case changes, the full check of the commit that lands fails.",
+    "proposed_resolution": "The orchestrating session sanctions a hunk for this unit, or for G3, in next/tests/conformance/cases/r31-wave-failed-then-passed-open.json. In it: the expectation becomes the verdict converged/clean at head bbb000000022 with blocking [], passes 2, rounds_used 2, loops [{run r1, loop 1, converged, clean}] and chain true, with skipped unchanged; the name and 'about' say the finding is resolved by the measurement. Add the other half of the pair as a new case: the same rounds with round 2's review raising 'wave:integration:failed' again, so the finding stays open (failed/no_result, blocking the key). Add the pair's row to rewrite/spec/packaging/tests-conformance.md, so that test_spec_rows_have_cases holds both: 'A measured finding claimed fixed and not raised by the next passed round: resolved; raised again: open (Python only)'. Break: remove the ORCH-39 lines in verdicts._measured_review, and the resolved case fails.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-measured-verdicts-C1-2",
+    "origin": "fix-measured-verdicts, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_measured_verdicts_cut.py",
+    "problem": "The default ruff rule set reports two findings in the round's new test file (checklist step 3: a finding in a new file is a finding). `uv run --no-sync ruff check --no-cache` prints F401 at line 30:24 (`tests.unit.wave_project` imported but unused) and F811 at line 393:28 (the local `from tests.unit import wave_project` in test_claim_raised_again_stays_open_to_the_cap redefines it). The four edited product and test files are clean under both ruff lines.",
+    "proposed_resolution": "Delete the module-level `from tests.unit import wave_project` at line 30, or the local import at line 393, and keep one. Check: `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_measured_verdicts_cut.py` prints 'All checks passed!'.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-measured-verdicts-C1-3",
+    "origin": "fix-measured-verdicts, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_REPRO_CUT, the comment on REPRO_KEPT); rewrite/spec/commands/gate-wave.md; rewrite/spec/commands/gate-release.md",
+    "problem": "Three places state the cut's form differently from the code. (1) `_REPRO_CUT = \" [cut: stored at 512 characters]\"` writes the kept length out a second time, beside `REPRO_KEPT = 512`. If REPRO_KEPT changes, the mark is wrong, and test_the_cut_shortens_only_long_repros still passes, because it checks only endswith('characters]'). (2) gate-wave.md and gate-release.md list what a stored finding keeps without `grounded`, which both _cut_findings keep where the finding carries it. (3) The comment on REPRO_KEPT says the worst-case entry is 13,379 bytes. The test's own entry shape (test_one_fat_round_entry_fits_the_budget) measures 13,636 bytes through the wave cut and 13,828 through the release cut, both under the 15,488 budget; at 800 characters it is 15,940 and 16,132.",
+    "proposed_resolution": "Build the mark from the constant: `_REPRO_CUT = f\" [cut: stored at {REPRO_KEPT} characters]\"`, and have test_the_cut_shortens_only_long_repros assert that the mark names gate_wave.REPRO_KEPT (break: write a different number into the mark). Add 'and `grounded` where the finding carries one' to both spec sentences. Correct the comment's figure to the measured 13,636 (wave) and 13,828 (release), or let the test print what it measured.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-measured-verdicts-C1-4",
+    "origin": "fix-measured-verdicts, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_measured_keys_before",
+    "problem": "Two branches of the helper the fix added are reached by no test (checklist confirmer step 3). (1) `if len(entries) != int(entry.get(\"batches\", 0)): continue`. Replacing it with `if False:` in a clone of the mark fails no test of test_measured_verdicts_cut.py, test_verdicts_rest_{eval,perim,review}.py or tests/conformance, apart from r31, which already fails at the mark. It changes no verdict either: a round with an incomplete set of scores already had its own review not ok, so its holdout keys were never open, and resolving a key that is not claimed is ignored by the replay. (2) The type guard `not isinstance(number, int) or isinstance(number, bool)`. _rebuild builds the round map with int(...) keys, so the guard can never be true; removing it also fails no test.",
+    "proposed_resolution": "Remove both guards. A key that was never open needs no resolution, and the round numbers are ints by construction. Alternatively, test (1) with a passed round whose scores are incomplete and show the verdict it guards. Keep `number >= pass_no`, which the tests do reach.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

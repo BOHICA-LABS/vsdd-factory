@@ -68,6 +68,10 @@ SPEC_ROWS = {
     "The specification perimeter's row, no arbiter": ["r28-spec-row"],
     "The plan perimeter's row": ["r29-plan-row"],
     "Records of other workflows or subjects": ["r30-workflow-and-subject-apart"],
+    "A failed round's measured finding the next passed round does not raise": [
+        "r31-wave-measured-finding-resolved",
+        "r36-wave-measured-finding-raised-again-open",
+    ],
 }
 
 

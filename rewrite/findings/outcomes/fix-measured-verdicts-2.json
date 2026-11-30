@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-38",
+    "outcome": "fixed",
+    "what_was_done": "The release result now gives the default finding to every failing row that carries none of its own, as gate_wave._findings_of does for the wave (D7, ORCH-38): gate_release.py gains _default_findings beside _collect, called once per measured phase after _collect; it reads the row's failure lines through gate_wave._observed_lines, places the finding through gate_wave._place_of_failure, builds it with treejob.finding and gives the repro 'the check's command in the integration tree; run: vsdd gate release --run <run>'. A row that raises a finding of its own (a scan, the mutation judge) is skipped through the answers' check_of maps, merged across the phases. The result's findings and the stored round then both carry the default finding cut by _cut_findings, so the judge reads a repro at the release perimeter. Rewritten test_release_failed_round_blocks_and_serves_new_fix takes its finding from the real job only: release_project.make with commands.test='false', rel_rounds._work(ns, only='baseline'), and no hand-written record_round; it asserts the stored round holds the finding ('suite failed on the integration head'), that verdicts.rebuilt(root, '', workflow='verify') names it blocking and is not converged, and that newfix._sources serves it. Measured break (applied and reverted): with the two _default_findings calls dropped, the real job stores the failed round with findings [], and verdicts.rebuilt answers converged/clean with blocking [] — the ORCH-38 problem statement reproduced. The wave consequence and the generated acceptance test test_check_row_cut_keeps_the_bucket are unchanged and pass. planlib.note: no reader judges the plan and spec gates' findings with convergence.judge — the spec and plan perimeters are unmeasured rows, judged only from their review methods' step records, and ROUND_SOURCES holds wave and release alone; so no finding is written and planlib is untouched, as the notes direct.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_default_findings beside _collect, the two phase calls in _measured); next/tests/unit/test_measured_verdicts_cut.py::test_release_failed_round_blocks_and_serves_new_fix"
+  },
+  {
+    "id": "fix-measured-verdicts-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The hunk for r31 is sanctioned by the finding and taken: the case is renamed to r31-wave-measured-finding-resolved, its 'about' reworded to the ORCH-39 reading, and its expectation is now converged/clean at head bbb000000022 with blocking [], chain true and loops [converged, clean], with skipped unchanged and passes 2, rounds_used 2 — the exact verdict the tool gives (probed). The other half of the pair is added as cases/r36-wave-measured-finding-raised-again-open.json: round 2's review raises the key again, the claim is not resolved, and the loop ends failed/no_result with the finding blocking. The pair's row 'A failed round's measured finding the next passed round does not raise' is added to rewrite/spec/packaging/tests-conformance.md and to SPEC_ROWS in tests/conformance/test_conformance.py. Break measured at runtime: with the ORCH-39 resolution lines removed (_measured_keys_before returning nothing), the renamed case gives failed/no_result where its expect says converged/clean — it fails without the fix.",
+    "where": "next/tests/conformance/cases/r31-wave-measured-finding-resolved.json (renamed from r31-wave-failed-then-passed-open.json); next/tests/conformance/cases/r36-wave-measured-finding-raised-again-open.json (new); next/tests/conformance/test_conformance.py::test_spec_rows_have_cases; rewrite/spec/packaging/tests-conformance.md"
+  },
+  {
+    "id": "fix-measured-verdicts-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The module-level 'from tests.unit import wave_project' is kept (it is the one used, at wave_project.set_keys in test_claim_raised_again_stays_open_to_the_cap) and the local re-import inside that test is removed — one import, no F401, no F811. Check: 'uv run --no-sync ruff check --no-cache tests/unit/test_measured_verdicts_cut.py' prints 'All checks passed!'.",
+    "where": "next/tests/unit/test_measured_verdicts_cut.py (test_claim_raised_again_stays_open_to_the_cap)"
+  },
+  {
+    "id": "fix-measured-verdicts-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "(1) gate_wave._REPRO_CUT is now f\" [cut: stored at {REPRO_KEPT} characters]\", so a change of REPRO_KEPT moves the mark with it; the test's assertion is strengthened from endswith(\"characters]\") to endswith(f\"stored at {gate_wave.REPRO_KEPT} characters]\"), so a hard-coded stale number fails it. (2) Both spec sentences — gate-wave.md and gate-release.md, 'A failed round stores its findings cut ...' — gained ', and grounded where the finding carries one', matching both _cut_findings, which keep grounded where carried (covered by test_the_cut_keeps_grounded_where_carried). (3) The comment on REPRO_KEPT now reports the measured figures: an entry of 13,636 bytes (wave) or 13,828 (release) against the 15,488 budget, replacing the stale 13,379.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (REPRO_KEPT comment, _REPRO_CUT); next/tests/unit/test_measured_verdicts_cut.py::test_the_cut_shortens_only_long_repros; rewrite/spec/commands/gate-wave.md; rewrite/spec/commands/gate-release.md"
+  },
+  {
+    "id": "fix-measured-verdicts-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Both unreachable branches in verdicts.py::_measured_keys_before are removed, per the finding's first option. (1) The 'if len(entries) != batches: continue' guard is gone — a passed earlier round whose scores are incomplete contributes what its records hold. (2) The isinstance/is-bool guard on the round number is gone — _rebuild's rounds_by_run keys are ints by construction (int(entry round), kept only when >= 1) — leaving 'number >= pass_no' as the sole skip. No behaviour change is observable in the verdicts (the removed guards' keys were never open), and the whole measured-verdicts, verdicts, gate-wave, gate-release and conformance lines pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_measured_keys_before)"
+  }
+]

@@ -41,7 +41,10 @@ answered as a line, never as a rewritten source.
 
 A round is one head measured by one run: the result is cached per wave and head — a passing record whose
 check table is today's is served without measuring again — and each measurement writes one gate round,
-`gate-r<k>`, into the wave's closure, with the round counting per run. Past rounds shrink oldest-first so
+`gate-r<k>`, into the wave's closure, with the round counting per run. A failed round stores its findings
+cut — key, severity, category, scope, owner, the location path, 80 characters of title and, that the
+verdict's judge rates a stored finding as the gate raised it, the spec_ref and the repro kept to 512
+characters, and grounded where the finding carries one. Past rounds shrink oldest-first so
 the closure stays under its cap; about 36 rounds fit, and a round the store refuses even trimmed is
 answered as a failed gate (`the wave round was refused: <code>`), never a crash. The rotation seed is drawn from the
 wave and the head, so one seed and one sample belong to both; must-pass scenarios are never rotated out,

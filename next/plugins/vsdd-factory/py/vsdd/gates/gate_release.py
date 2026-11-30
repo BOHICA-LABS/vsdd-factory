@@ -750,6 +750,7 @@ def _measured(ctx) -> dict:
     failures: list = []
     flaky: list = []
     rows: dict = {}
+    check_of: dict = {}  # a finding's key -> the row that raised it (D7)
     skipped: dict = {check: "not built yet" for check in DESIGN_CHECKS
                      if check not in CHECKS_TABLE}
     # a check the route keeps no row of (D8): skipped naming the route, its
@@ -773,6 +774,7 @@ def _measured(ctx) -> dict:
     if "baseline" in to_measure:
         answer = _phase(ctx, scope, table, "baseline", None)
         _collect(answer, findings, failures, flaky, rows)
+        findings.extend(_default_findings(scope, answer, run, findings, check_of))
         measured.append("baseline")
         _merge(ctx, cycle, run, head, base, route, "baseline", answer, dues, scope)
         baseline_failed = not answer.passed
@@ -794,6 +796,7 @@ def _measured(ctx) -> dict:
                 scope.bench_reference = perf.Reference(error=str(exc))
         answer = _phase(ctx, scope, table, None, to_measure)
         _collect(answer, findings, failures, flaky, rows)
+        findings.extend(_default_findings(scope, answer, run, findings, check_of))
         measured.extend(to_measure)
         for index, check in enumerate(to_measure):
             # the phase's log is appended once, with its first merge: the
@@ -878,6 +881,37 @@ def _collect(answer, findings, failures, flaky, rows) -> None:
         rows[name] = "passed" if row.get("passed") else "failed"
     for name, reason in (answer.metrics or {}).get("skipped", {}).items():
         rows[name] = reason
+
+
+def _default_findings(scope, answer, run: str, findings: list, check_of: dict) -> list:
+    """The default finding of every failing row of one phase that carries
+    none of its own, as ``gate_wave._findings_of`` gives the wave's (D7,
+    ORCH-38): the row's failure lines as observed, a repro naming the run.
+    A failing suite, build or lint at the release perimeter then rides the
+    result and the stored round as a finding the judge rates blocking, so a
+    failed round never replays as a pass."""
+    from .gate_wave import _observed_lines, _place_of_failure
+
+    check_of.update(answer.check_of)
+    own = {str(one.get("key", "")) for one in findings}
+    named = {name for key, name in check_of.items() if key in own}
+    out = []
+    for name, row in (answer.metrics or {}).get("checks", {}).items():
+        if row.get("passed") or name in named:
+            continue
+        lines = _observed_lines(name, answer.failures)
+        made = treejob.finding(
+            scope,
+            name,
+            title=f"{name} failed on the integration head",
+            observed="; ".join(lines)[:600] or "the check failed",
+            repro=f"the check's command in the integration tree; "
+            f"run: vsdd {COMMAND_WORDS} --run {run}",
+            path=_place_of_failure(scope, name),
+        )
+        check_of[made["key"]] = name
+        out.append(made)
+    return out
 
 
 def _merge(ctx, cycle, run, head, base, route, check, answer, dues, scope,
@@ -1215,12 +1249,17 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
 
 def _cut_findings(findings: list, count: int = 8) -> list:
     """P7's cut of a stored finding: key, severity, category, scope, owner,
-    location path and 80 characters of title; the other required strings
-    empty."""
+    location path and 80 characters of title; and, that the verdict's judge
+    rates a stored finding as the gate raised it, what the judge reads — the
+    ``spec_ref``, the repro kept to ``gate_wave.REPRO_KEPT`` characters, and
+    a ``grounded`` mark the finding carries (ORCH-38). The strings the judge
+    does not read are empty."""
+    from .gate_wave import _kept_repro
+
     cut = []
     for one in findings[:count]:
         location = one.get("location") or {}
-        cut.append({
+        kept = {
             "key": str(one.get("key", "")),
             "title": str(one.get("title", ""))[:80],
             "severity": str(one.get("severity", "")),
@@ -1229,12 +1268,15 @@ def _cut_findings(findings: list, count: int = 8) -> list:
             "owner": str(one.get("owner", "")),
             "location": {"path": str(location.get("path", ""))
                          if isinstance(location, dict) else ""},
-            "spec_ref": "",
-            "repro": "",
+            "spec_ref": str(one.get("spec_ref", "")),
+            "repro": _kept_repro(one.get("repro", "")),
             "observed": "",
             "expected": "",
             "suggestion": "",
-        })
+        }
+        if "grounded" in one:
+            kept["grounded"] = one["grounded"]
+        cut.append(kept)
     return cut
 
 

@@ -98,9 +98,11 @@ every dismissal is listed in the release packet.
 
 At the wave and release perimeters a round also contains measured checks (suite, mutation score,
 scans, proofs, scenario scores). A failing check produces findings in the same shape, so one loop
-handles both. The hidden-scenario thresholds and the mutation thresholds by module criticality are
-configuration keys: `holdout.*` and `mutation.kill_rate` in [[table:config-keys]], which holds each
-default.
+handles both. A claim on a finding that a measured check or a scenario score raised is resolved by the
+measurement itself: the next passed round of the loop that does not raise the key again checks the
+claim resolved, while a reviewer's finding is resolved only by a reviewer. The hidden-scenario
+thresholds and the mutation thresholds by module criticality are configuration keys: `holdout.*` and
+`mutation.kill_rate` in [[table:config-keys]], which holds each default.
 
 ## Walled findings
 
