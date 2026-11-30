@@ -4542,7 +4542,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   twenty-four entries in four groups, breaks as data.
 
 - **`ORCH-54` found and measured (17:49)**: the rule spike-bounds reads the step journal with a pattern that does
-  not match the label the prelude writes since its fourth round (the run id stands in it), so no step admission
+  not match the label the prelude writes since one of its rounds put the run id in it, so no step admission
   is recorded and the check of a spike runner's step is off for every spike a workflow starts. Ruled: the rule
   reads the label as written, compares the run too, and one test ties the two sides. **`fix-spike-label` cut on
   the top and launched at 17:50** (`w86nq2ytq`).
