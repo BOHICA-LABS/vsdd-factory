@@ -4520,3 +4520,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from the chain's top `spike-walled` passed** (16:51 to 16:56, 13 of 13 checks, one attempt,
   $0.50; `results/widen-spike-walled-r4-story.json`).
+
+- **The set over `wf-spec` and `story-rest` on the replayed chain ended at 16:57**: node 272 of 272, 2,032 passed
+  and the size cap failed; the verdict tool's count by reviewer and `fix-measured-verdicts` hold together in the
+  gates' tests.
