@@ -4171,3 +4171,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `prelude` at `14a76f0c`: fourteen closed levels on the new trunk, `rules-order`'s sixth round among them;
   `results/widen-rules-order-r6-story.json`). It took ten minutes under the load; one step result was refused for
   a missing field and given again.
+
+- **The real story run from `origin-verdict`'s replayed tree passed** (03:15 to 03:21, 13 of 13 checks, one
+  attempt, $0.43; `results/widen-origin-verdict-story.json`): the unit's recorder wrote the launch of the story
+  workflow on the real platform, and the run was delivered with the rule on the tree. The throwaway worktree is
+  discarded.
+
+- **`ORCH-44` written** (03:22): in eight of the last twelve real story runs a step's first result was refused
+  for a limit its own schema states (the summary's cap, `data` absent) and given again; the brief names neither.
+  For a short round on the prelude, measured over runs before and after.
