@@ -4342,3 +4342,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   path holds a space fails at its first relay after the survey. Ruled: one helper `shellWord` in the prelude,
   used in the three places, with a universal test over every shipped script. **`widen-prelude-r5` launched at
   10:00** (`wqadym7ok`), with `ORCH-44`'s sentence. The wide set on `prelude` was stopped at 09:58, unfinished.
+
+- **The real story run from `origin-verdict`'s worktree passed** (09:55 to 10:02, 13 of 13 checks, one attempt, $0.50;
+  `results/widen-origin-verdict-r3-story.json`). `origin-verdict` is closed on the stack.
