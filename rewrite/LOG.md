@@ -4498,3 +4498,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the universal test of dictated lines holds a script's own task text too. Sealed, folded and chained onto
   `wf-spec` (`11891e7d`): **the chain is twenty-four closed levels.** A real story run from it passed (14:49 to
   14:56, 13 of 13, $0.47).
+
+- **The chain of twenty-four closed levels was replayed onto the record's tip at 15:05** (`fbdf07b0`; no
+  conflict): a worktree cut from it for wave 4 did not hold the unit's plan, because the chain stood on a trunk
+  commit older than the wave's planning. Every level is byte-identical before and after in `next/`,
+  `rewrite/spec` and its own record files; the top is `story-rest` `f9eb7493`. Two sets in chain
+  worktrees were stopped for it and one set was started on the new top.
+- **`e2e-story`, the first unit of wave 4, was cut from the top and its build launched at 15:07**
+  (`w2a4p6rt7`). Every real run of its tier is the orchestrating session's, after the build. Twelve workflows
+  are in flight. `skills-control`'s set on its replayed tree ended at 15:04: 1,092 passed and the size cap failed.
