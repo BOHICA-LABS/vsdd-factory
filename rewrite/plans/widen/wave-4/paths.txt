@@ -57,6 +57,10 @@ origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
 origin-refusals  hunk next/tests/hooks/cases/step-results.toml
 origin-refusals  hunk next/tests/hooks/test_step_results.py
 origin-refusals  hunk rewrite/spec/topics/script-origin-routes.md
+# OR-1, sanctioned by the orchestrating session after the close (2026-11-30) in place of a spec round before the
+# cut: the one row `"origin.refused"` of the event types table, word for word as the unit's plan, section 6, gives it
+# (the landed test tests/unit/test_observe_event_types.py reads the table in the unit's own tree).
+origin-refusals  hunk rewrite/spec/tables/event-types.toml
 # THE FENCE, three grants (wave-4/ORDER.md 1.2; WG4-state-11). The test project builders are closed
 # to every other unit.
 # Grant Q1, as planned: write_caller, _write_caller and caller_marker become one call of

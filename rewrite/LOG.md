@@ -4155,3 +4155,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`STACK-spike-bounds-3`). **`widen-spike-bounds-r5` launched at 03:08** (`w1xr4ybv2`; the landed body stands and
   the unit's one change is made in it). `gate-release` and what stands on it wait for it. A real story run from
   the joined part's top started at 03:08.
+
+- **`origin-verdict` reported at 03:13** (built, reviewed, two fix passes; one major and three minors left in its
+  own files, none on the path of ordinary use). Five changes outside its lines were read and sanctioned as hunks.
+  Slip and scope clean; sealed; **replayed onto the joined top at 03:14** (`baa7ec96` on `prelude` `14a76f0c`). A
+  real story run from a throwaway worktree at that commit was started (the unit's rule judges every workflow a
+  session launches). **`widen-origin-verdict-r3` launched at 03:16** (`wc4hp03um`; four entries; the judge reads
+  the saved copy before it compares).
+
+- **Wave 4's launch tooling is written**: `rewrite/tools/make_unit_args_w4.py` (tried in a dry run) and
+  `wave-4/LAUNCH-NOTES.md`. `OR-1` (one row of the event types table) is given to `origin-refusals` as a
+  sanctioned hunk in place of a spec round before its cut.

@@ -540,6 +540,15 @@ origin-verdict  hunk rewrite/spec/records/workflow-launch.md
 origin-verdict  hunk rewrite/spec/schemas/workflow-launch.schema.json
 origin-verdict  hunk rewrite/spec/tables/script-origin-checks.toml
 origin-verdict  hunk rewrite/spec/tables/script-origin-codes.toml
+# Sanctioned at the unit's report (2026-11-30; WR-origin-verdict-13): with the PostToolUse wire shipped, the doctor
+# row of origin-manifest and its test no longer say that every install shows the wire warning (WR-origin-manifest-13
+# gave that sentence to this unit); the doctor page says the same; two module lines of the hook runner's page; one
+# field added to the row "session.end" of the event types table.
+origin-verdict  hunk next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py
+origin-verdict  hunk next/tests/unit/test_origin_manifest_install.py
+origin-verdict  hunk rewrite/spec/commands/doctor.md
+origin-verdict  hunk rewrite/spec/topics/hook-runner.md
+origin-verdict  hunk rewrite/spec/tables/event-types.toml
 
 # After spike-bounds, registers-spikes, catalogue, walls-read, flags-core.
 spike-walled  own  next/tests/unit/test_spike_walled_*.py

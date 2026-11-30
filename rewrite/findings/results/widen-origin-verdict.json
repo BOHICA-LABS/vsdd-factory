@@ -1,0 +1,449 @@
+{
+ "logs": [
+  "Review of origin-verdict: Not done: six majors stay open (WR-origin-verdict-1 to -6) and eight minors are listed. No blocker.\n\nEvery row of 1.4 holds when run through a scratch clone's real launch.sh, with a project path holding a space and '\u00e9'. U1: one line with workflow 'story', workflow.launched logged, nothing printed. U2: an inline workflow gets workflow '' and exit 0. U3: 'vsdd survey story --subject S-1 --json' and 'vsdd gate red S-1 --run r-1 --json' as the clerk each write a marker whose origin.state is shipped. U5: 'vsdd status' gets a marker with no origin, and 'git status' from the main session gets no marker. U6: a 40-day-old dead record goes, while a live record and the session's own stay; launches_pruned is 1. No rule.error was logged. Every command the shipped story.js gives the clerk (survey, -C checkpoint/gate red|green|demo/story deliver/spike open with --run) is judged.\n\nThe work is the mark 4862a98e, and the worktree equals it. The only file added is the review file.\n\nThe one finding on the path of ordinary use is WR-1, and it gets another round. judge promises the run id once one tie is found, but rows 7, 8 and 9 (no_launch_record, and the unread-line and began-line answers) return run \"\". Measured on fixture leg A. The builder did not report this departure.\n\nOff the path:\n- WR-2: D36-3, D36-7, D36-21 and D36-6 are marked fixed, but the remainders plan section 6 gives other packages are not built (P2's three; C2's OV-3; S1's OV-2). OV-1 to OV-6 are not entered, although ORDER.md section 5 requires it.\n- WR-3: the codes table's session_cleared and platform_unrecognised texts disagree with the code and with the table's own order rule. PR7-3 is about this wording. Other parts: a wrong module named in O-RUN, plan decision numbers cited as spec decisions, and two lines missing from hook-runner.md.\n- WR-4: DF is not a differential. The seed is unused, the sessions are 15 fixed shapes, the expected value is taken from the judge itself, and its own break (row 11 before row 10) passes every test.\n- WR-5: eight guards or rows whose tests pass on their break: the config proof of the prune, WAIT_SECONDS=0, the silent write fault, the launch_line rows of 5.1 and the D6 caps, the F2 exists check, CS::states missing session_cleared, the cost test and the R4 path.\n- WR-6: test_record_guarded fails when TMPDIR holds a space.\n\nDepartures that are right:\n- The lint asks each parser whether --run is an option.\n- The not-judged forms (sh -c, pipes) were moved to the no-marker group.\n- The 4096-byte check at serialize time (but see WR-11).\n- lstat plus S_ISREG in the prune.\n- A root \"type\": \"object\" in both workflow-launch schema copies.\n\nLaunch note [1]'s break: with the registry row removed, TestDoctorRow still passes, because it reads the shipped hooks.json. test_wire and build --check catch that break, and with the hooks.json wire changed TestDoctorRow fails.\n\nThe latency gap the builder reported is load noise. The rule costs 2.9 ms to import and about 0 ms per call on 'echo hi'.\n\nRuff (F821,F822 and the default set) is clean on the new files and on the edited files, as it was at the base.\n\nLeftovers I did not remove, because my own mktemp did not make them: the origin-corpus-* directories and tmp*.py files that test_corpus and test_no_configuration leave in the system TMPDIR on every run (WR-7). Every scratch directory I made is removed. The scratchpad file brk.py was rewritten mid-task by another session and is left as it is.\n\nFiles:\n- /Users/jmagady/dev2/vsdd-factory-units/origin-verdict/rewrite/findings/sources/extra-widen-origin-verdict-review.json. 14 findings, 6 blocker or major.",
+  "Round 1 for origin-verdict: 8 of 14 fixes confirmed, 9 still open.",
+  "Round 2 for origin-verdict: 6 of 9 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "unit": "widen-origin-verdict",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/origin-verdict",
+  "base": "21bd119ed4f497cf9c56f5e281519999353fc6c8",
+  "marks": {
+   "built": "4862a98e7c283c09fe09edfa2aa529c526c2e755",
+   "fix-1": "1e04ff91d34132947ba2ade49684282a56111f45",
+   "fix-2": "8a28179af90bcbdf50140f2af854ad1b14f7767b"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-origin-verdict.json",
+    "widen-origin-verdict-fix.json",
+    "widen-origin-verdict-confirm.json",
+    "widen-origin-verdict-fix-2.json",
+    "widen-origin-verdict-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-origin-verdict.json",
+    "rewrite/findings/sources/extra-widen-origin-verdict-review.json",
+    "rewrite/findings/sources/extra-widen-origin-verdict-confirm.json",
+    "rewrite/findings/sources/extra-widen-origin-verdict-fix-2.json",
+    "rewrite/findings/sources/extra-widen-origin-verdict-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built P4: hooks/launches.py (the launch record: append/read/refresh/prune), hooks/origin.py (the verdict, one loop over CHECKS; RUN_COMMANDS; launch_line with three shapes incl. D5's began line), rules/script_origin.py (PostToolUse recorder, SessionStart clear note, PreToolUse judge), the PostToolUse^Workflow$ wire, Ctx.origin, marker writer/reader origin, loader D7 lock, lifecycle_log launches_pruned, shipped workflow-launch schema (three shapes, typed root) and caller-marker origin enum, fixtures from probe legs A/B/C/E2/E3b, nine test files plus cross test and case tables, spec hunks, and both findings files. Nine ledger findings closed (8 fixed, P9A-3b left-for-builder). All checks pass except the sanctioned L-SIZE (plugin 3,777,358 bytes over its 3,145,728 cap, the user's open question). Latency median with row 1164 ms, without 446 ms under machine load.",
+   "mark": "4862a98e7c283c09fe09edfa2aa529c526c2e755",
+   "files_changed": 35,
+   "tests": [
+    {
+     "test": "J::path_table (tests/hooks/test_origin_verdict_judge.py::test_path_table)",
+     "state": "passed"
+    },
+    {
+     "test": "J::worked_examples",
+     "state": "passed"
+    },
+    {
+     "test": "J::payload_rows",
+     "state": "passed"
+    },
+    {
+     "test": "J::unreadable",
+     "state": "passed"
+    },
+    {
+     "test": "J::names",
+     "state": "passed"
+    },
+    {
+     "test": "J::wait",
+     "state": "passed"
+    },
+    {
+     "test": "J::refresh",
+     "state": "passed"
+    },
+    {
+     "test": "J::cost",
+     "state": "passed"
+    },
+    {
+     "test": "J::cleared",
+     "state": "passed"
+    },
+    {
+     "test": "J::tamper",
+     "state": "passed"
+    },
+    {
+     "test": "RC::fixture_lines (test_origin_verdict_recorder.py)",
+     "state": "passed"
+    },
+    {
+     "test": "RC::unread_rows",
+     "state": "passed"
+    },
+    {
+     "test": "RC::write_fault",
+     "state": "passed"
+    },
+    {
+     "test": "RC::launcher_named",
+     "state": "passed"
+    },
+    {
+     "test": "RN::marker_origin (test_origin_verdict_runner.py)",
+     "state": "passed"
+    },
+    {
+     "test": "RN::order",
+     "state": "passed"
+    },
+    {
+     "test": "RN::no_verdict",
+     "state": "passed"
+    },
+    {
+     "test": "RN::not_judged",
+     "state": "passed"
+    },
+    {
+     "test": "RN::lazy",
+     "state": "passed"
+    },
+    {
+     "test": "RN::acceptance_forms (D4 yes/no forms, plan RN::not_judged third column)",
+     "state": "passed"
+    },
+    {
+     "test": "RN::judged_forms (--run spellings through run_hook)",
+     "state": "passed"
+    },
+    {
+     "test": "RN::corpus",
+     "state": "passed"
+    },
+    {
+     "test": "RN::clear_note",
+     "state": "passed"
+    },
+    {
+     "test": "RN::record_guarded",
+     "state": "passed"
+    },
+    {
+     "test": "RN::identity_tie",
+     "state": "passed"
+    },
+    {
+     "test": "CS::states (test_origin_verdict_cases.py::test_every_state_has_a_case)",
+     "state": "passed"
+    },
+    {
+     "test": "CS::routes (test_verdict[*] on cases/script-origin.toml, one case per state incl. shipped and unreadable)",
+     "state": "passed"
+    },
+    {
+     "test": "CS::launch (test_launch[*] through the real runner)",
+     "state": "passed"
+    },
+    {
+     "test": "DF::differential (1,500 generated sessions, seed 36)",
+     "state": "passed"
+    },
+    {
+     "test": "LA::store_rows (test_origin_verdict_launches.py)",
+     "state": "passed"
+    },
+    {
+     "test": "LA::concurrent",
+     "state": "passed"
+    },
+    {
+     "test": "LA::prune_proofs",
+     "state": "passed"
+    },
+    {
+     "test": "LA::life",
+     "state": "passed"
+    },
+    {
+     "test": "CA::reader (test_origin_verdict_callers.py)",
+     "state": "passed"
+    },
+    {
+     "test": "CA::schema_tie",
+     "state": "passed"
+    },
+    {
+     "test": "CA::stand_in",
+     "state": "passed"
+    },
+    {
+     "test": "LW::wire (test_origin_verdict_wire.py)",
+     "state": "passed"
+    },
+    {
+     "test": "LW::row",
+     "state": "passed"
+    },
+    {
+     "test": "LW::loader",
+     "state": "passed"
+    },
+    {
+     "test": "LW::no_configuration",
+     "state": "passed"
+    },
+    {
+     "test": "LR::groups (test_origin_verdict_run_commands.py)",
+     "state": "passed"
+    },
+    {
+     "test": "LR::examples",
+     "state": "passed"
+    },
+    {
+     "test": "X::config_set_refuses_the_locked_rule (tests/cross/test_config_set__origin_verdict.py)",
+     "state": "passed"
+    },
+    {
+     "test": "Held tests named by the plan: TH/test_{caller,ctx,runner}.py, test_hooks_wiring.py, U/test_state_callers.py, U/test_schema_fixtures.py, U/test_origin_manifest_install.py (incl. TestDoctorRow, like_sound replaced per WR-origin-manifest-13)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "Unchecked session id joined (dropped the safe_segment proof of row 2)",
+     "test_that_failed": "tests/hooks/test_origin_verdict_judge.py::test_path_table"
+    },
+    {
+     "applied": "Verdict takes the newest entry instead of the first",
+     "test_that_failed": "tests/hooks/test_origin_verdict_judge.py::test_tamper"
+    },
+    {
+     "applied": "No wait before the no-entry answer",
+     "test_that_failed": "tests/hooks/test_origin_verdict_judge.py::test_wait"
+    },
+    {
+     "applied": "read() skips a line that fails the schema",
+     "test_that_failed": "tests/unit/test_origin_verdict_launches.py::test_store_rows"
+    },
+    {
+     "applied": "Prune follows the link (entry.stat() instead of lstat())",
+     "test_that_failed": "tests/unit/test_origin_verdict_launches.py::test_prune_proofs"
+    },
+    {
+     "applied": "Digest taken over another field (name+script)",
+     "test_that_failed": "tests/hooks/test_origin_verdict_recorder.py::test_fixture_lines"
+    },
+    {
+     "applied": "script-origin row moved below step-results/compaction",
+     "test_that_failed": "tests/hooks/test_origin_verdict_runner.py::test_order"
+    },
+    {
+     "applied": "Ctx.origin defaults to {} instead of None",
+     "test_that_failed": "tests/hooks/test_origin_verdict_runner.py::test_no_verdict and tests/hooks/test_caller.py"
+    },
+    {
+     "applied": "Reader returns the marker's origin raw, no shape check",
+     "test_that_failed": "tests/unit/test_origin_verdict_callers.py"
+    },
+    {
+     "applied": "Matcher widened to ^Workflow$|^Bash$",
+     "test_that_failed": "tests/lint/test_origin_verdict_wire.py::test_wire"
+    },
+    {
+     "applied": "Row unlocked (locked=False)",
+     "test_that_failed": "tests/lint/test_origin_verdict_wire.py::test_row"
+    },
+    {
+     "applied": "Loader's D7 branch removed",
+     "test_that_failed": "tests/lint/test_origin_verdict_wire.py::test_loader and tests/cross/test_config_set__origin_verdict.py"
+    },
+    {
+     "applied": "discover collect dropped from RUN_COMMANDS",
+     "test_that_failed": "tests/lint/test_origin_verdict_run_commands.py::test_groups"
+    },
+    {
+     "applied": "Longer [callers] entry ignored in is_run_command",
+     "test_that_failed": "tests/lint/test_origin_verdict_run_commands.py::test_examples"
+    },
+    {
+     "applied": "Two rows of CHECKS swapped (no_saved_copy before not_shipped)",
+     "test_that_failed": "tests/hooks/test_origin_verdict_cases.py"
+    },
+    {
+     "applied": "step_identity accepts an empty run",
+     "test_that_failed": "tests/hooks/test_origin_verdict_runner.py::test_identity_tie"
+    },
+    {
+     "applied": "ctx.env read added to script_origin.check",
+     "test_that_failed": "tests/lint/test_origin_verdict_wire.py::test_no_configuration"
+    }
+   ],
+   "spec_readback": "Search of rewrite/spec/ (history excluded): \"seven events\" and \"seven wired\" \u2014 no hits (overview.md and topics/hook-runner.md read \"18 rules\", topics/hook-wiring.md \"an eighth event: PostToolUse\", tables/rules.toml holds [rules.script-origin] directly above [rules.step-results], tables/events.toml holds the PostToolUse row). \"17 rules\" \u2014 one hit, rewrite/spec/conflicts/rules.md:181, quoting the old conflict's resolution (\"the new-layout statement (17 rules, one program) is kept\"), a historical record, not a current count. \"selftest\" \u2014 no hits in rules/script-origin.md (the \"or through vsdd hooks selftest\" clause is gone; the Cases section now names the [[verdict]]/[[launch]] tables). script-origin-codes.toml gained [state.session_cleared] after [state.direct_dispatch] with [code.session_cleared] of RES D5's text. spec_lint.py: 0 problems. The replacements in the fixtures: recorded session ids became 00000000-0000-4000-8000-00000000000<n>, p6: read vsdd-factory:, all recorded paths became {folder}/{project} templates, and the probe's plugin-directory argument was folded into {project}.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static: every tier PASS except \"FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - A...\", tail \"FAIL pytest: the test run failed / SKIP gen_reference: tools/gen_reference.py is not built (package D2) / check: static failed\" \u2014 the sanctioned L-SIZE. pytest line: \"1 failed, 2663 passed, 5 skipped, 1 deselected, 1 xfailed in 2587.64s (0:43:07)\". node --test: \"pass 144, fail 0\". spec_lint.py: \"0 problem(s)\". Latency of ORDER.md 7 (TH/test_latency.py's measurement, run by hand with and without the row): median 1164.3 ms with script-origin, 446.2 ms without, over 20 real launches each, at this machine's load (the 120 ms limit is met on a quiet machine by the test, which this line deselects; the delta of the row itself is within the noise of the load). Plugin size with my files: 3,777,358 bytes (cap 3,145,728).",
+   "tests_passed": 2663,
+   "tests_failed": 1,
+   "findings_fixed": 8,
+   "findings_left": [],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "The plan's LR::groups read membership from dispatch.commands()' words; the built lint also asks each command's parser whether --run is an option (argparse actions), because checkpoint/gate wave/story deliver match pipeline or measure by prefix yet take --run only as an option \u2014 same rule, read at the parser",
+    "The plan's RN::not_judged listed 'sh -c' and pipe forms as unjudged vsdd calls; the shipped gate-guard refuses wrappers and pipes for a clerk outright, so those forms moved to the no-marker group and the planned RN::not_judged's function-level yes/no forms became a separate test_acceptance_columns over is_acceptance_call",
+    "launch_line's line-cap cut is enforced at serialize time (4096-byte check on the JSON bytes) rather than by name/key caps alone; the caps of D6 (name 200, keys 32, key 64) are also applied",
+    "The 5.3 prune proof 'the entry is a regular file, no link' is enforced per-entry by lstat + S_ISREG; a symlink is judged by its own time and its target is never followed, which the strengthened test pins by ordering link-before-target",
+    "schemas/workflow-launch.schema.json needed a root \"type\": \"object\" (shipped and spec copies) for check.py's schemas_are_the_single_source tier; the spec copy lacked it"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/rules/script-origin.md",
+    "rewrite/spec/records/workflow-launch.md",
+    "rewrite/spec/schemas/workflow-launch.schema.json",
+    "rewrite/spec/tables/script-origin-checks.toml",
+    "rewrite/spec/tables/script-origin-codes.toml",
+    "rewrite/spec/commands/doctor.md"
+   ],
+   "deferred": [
+    "The refusals, origin.refused, the message builder and the state-to-code map: origin-refusals (4)",
+    "O-REPORT (vsdd status/doctor/briefing reads of the record) and the probe round: origin-report (4); LN.read is its reader",
+    "Linux leg and TESTED_THROUGH: origin-proof (5)",
+    "The dispatcher's use of is_run_command for O-RUN and origin.refused: P2",
+    "step-results reading ctx.origin through to the store: P2 (the seam is built and tied by test_identity_tie)"
+   ],
+   "needs": [
+    {
+     "from_unit": "rewrite/plans/widen/wave-3/ORDER.md",
+     "what": "No unplanned need: everything the plan's section 4 names existed at the cut (origin-manifest's WM reader, rules-order's row placement, config-set's loader, hook-core's caller), and no additional promise had to be recorded",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_config_set__origin_verdict.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: six majors stay open (WR-origin-verdict-1 to -6) and eight minors are listed. No blocker.\n\nEvery row of 1.4 holds when run through a scratch clone's real launch.sh, with a project path holding a space and '\u00e9'. U1: one line with workflow 'story', workflow.launched logged, nothing printed. U2: an inline workflow gets workflow '' and exit 0. U3: 'vsdd survey story --subject S-1 --json' and 'vsdd gate red S-1 --run r-1 --json' as the clerk each write a marker whose origin.state is shipped. U5: 'vsdd status' gets a marker with no origin, and 'git status' from the main session gets no marker. U6: a 40-day-old dead record goes, while a live record and the session's own stay; launches_pruned is 1. No rule.error was logged. Every command the shipped story.js gives the clerk (survey, -C checkpoint/gate red|green|demo/story deliver/spike open with --run) is judged.\n\nThe work is the mark 4862a98e, and the worktree equals it. The only file added is the review file.\n\nThe one finding on the path of ordinary use is WR-1, and it gets another round. judge promises the run id once one tie is found, but rows 7, 8 and 9 (no_launch_record, and the unread-line and began-line answers) return run \"\". Measured on fixture leg A. The builder did not report this departure.\n\nOff the path:\n- WR-2: D36-3, D36-7, D36-21 and D36-6 are marked fixed, but the remainders plan section 6 gives other packages are not built (P2's three; C2's OV-3; S1's OV-2). OV-1 to OV-6 are not entered, although ORDER.md section 5 requires it.\n- WR-3: the codes table's session_cleared and platform_unrecognised texts disagree with the code and with the table's own order rule. PR7-3 is about this wording. Other parts: a wrong module named in O-RUN, plan decision numbers cited as spec decisions, and two lines missing from hook-runner.md.\n- WR-4: DF is not a differential. The seed is unused, the sessions are 15 fixed shapes, the expected value is taken from the judge itself, and its own break (row 11 before row 10) passes every test.\n- WR-5: eight guards or rows whose tests pass on their break: the config proof of the prune, WAIT_SECONDS=0, the silent write fault, the launch_line rows of 5.1 and the D6 caps, the F2 exists check, CS::states missing session_cleared, the cost test and the R4 path.\n- WR-6: test_record_guarded fails when TMPDIR holds a space.\n\nDepartures that are right:\n- The lint asks each parser whether --run is an option.\n- The not-judged forms (sh -c, pipes) were moved to the no-marker group.\n- The 4096-byte check at serialize time (but see WR-11).\n- lstat plus S_ISREG in the prune.\n- A root \"type\": \"object\" in both workflow-launch schema copies.\n\nLaunch note [1]'s break: with the registry row removed, TestDoctorRow still passes, because it reads the shipped hooks.json. test_wire and build --check catch that break, and with the hooks.json wire changed TestDoctorRow fails.\n\nThe latency gap the builder reported is load noise. The rule costs 2.9 ms to import and about 0 ms per call on 'echo hi'.\n\nRuff (F821,F822 and the default set) is clean on the new files and on the edited files, as it was at the base.\n\nLeftovers I did not remove, because my own mktemp did not make them: the origin-corpus-* directories and tmp*.py files that test_corpus and test_no_configuration leave in the system TMPDIR on every run (WR-7). Every scratch directory I made is removed. The scratchpad file brk.py was rewritten mid-task by another session and is left as it is.\n\nFiles:\n- /Users/jmagady/dev2/vsdd-factory-units/origin-verdict/rewrite/findings/sources/extra-widen-origin-verdict-review.json",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current'.\n\ncheck.py static: every check passed ('30/30 checks passed'). The pytest tier failed only on L-SIZE: 'FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree' ('the plugin is 3777358 bytes in all, over the 3145728-byte cap'). The rest of that tier: '1 failed, 652 passed, 2 skipped, 1 deselected, 1 xfailed', 'SKIP gen_reference', 'check: static failed'. L-SIZE is sanctioned; the plugin is 3,777,358 bytes.\n\nThe pytest line, run once in one process as given: '1 failed, 2663 passed, 5 skipped, 1 deselected, 1 xfailed in 5052.25s (1:24:12)'. The one failure is the same L-SIZE test, and the counts equal the builder's. Every target named a file, so none was dropped. tests/cross ran inside the line because the given command names it, although the task text and ORDER.md 7.2 keep it out.\n\nnode --test: 'pass 144, fail 0'. spec_lint.py: '0 problem(s)'. ruff --select F821,F822 and ruff default: 'All checks passed!' on new and edited files, and the same at the base.\n\nEnvironment step 12, on the nine unit files (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): '1 failed, 59 passed'. The failure is test_record_guarded (WR-6).\n\nBreaks: 35 applied in clones of the mark. 23 were caught. 12 passed: wire_row_doctor (caught by other tests), cfg_proof, wait_zero, no_write_event, name_cap, exists, swap_10_11, cs_drop_cleared_case, hash_every_copy, record_outside, dead_fallthrough and acceptance_fn_only.",
+   "interfaces_checked": 31,
+   "interfaces_as_promised": 30,
+   "outcomes_checked": 9,
+   "outcomes_confirmed": 4,
+   "findings": 14,
+   "blockers": 0,
+   "majors": 6
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round 1 of widen/origin-verdict: all 14 review findings resolved (13 fixed, 1 not-fixed by its own terms), outcomes and extras written, checks run. Product changes: (1) origin.py rows 7-9 return the tie's run, so the plan 3.2 promise holds and the marker/caller carry it; (2) judge's fall-through with no first entry answers unreadable, never a shipped with empty fields; (3) is_run_command answers False when the policy tables cannot be read (in doubt it does not judge) instead of swallowing every fault; (4) launch_line drops empty key names and cuts the line by bytes (new _fit_line), and the recorder writes the unread line with reason \"line\" plus its own event when a line is refused even cut \u2014 the workflow-launch schema's second shape gained \"line\" in both copies; (5) script_origin._judge now calls _origin.is_acceptance_call (the function plan 3.3 names) instead of re-implementing it; (6) launches.read opens with O_NOFOLLOW|O_NONBLOCK, checks S_ISREG by fstat and reads at most MAX_BYTES+1 (no hang on a FIFO-linked record), _safe catches StoreRefused, _prune requires launches/ strictly inside .factory/local; (7) lifecycle_log reports launches_prune_skipped beside launches_pruned. Spec: codes table's platform_unrecognised/session_cleared whens now match the code's rows, O-RUN names hooks/origin.py and gate_guard.HUMAN_ONLY, plan decision numbers (D5-D9) replaced by what they name, hook-runner layout gained the origin.py/launches.py lines (hunk), records/rules texts aligned. Outcomes rewritten: D36-3/-7/-21/-6 as left-for-builder with built/remainder halves; OV-1..OV-6 entered in extras (OV-1 recorded as applied by widen-spec-round-2), WB-origin-verdict-4 folded into OV-5. Tests: the differential rewritten as a true seeded (random.Random(36)) differential over independent dimensions whose reference walks the codes table in order and compares all six keys (verified it fails on the reviewer's row-swap break and passes unswapped); one new test per uncovered guard/row of WR-5 (config-error prune proof, default-wait budget, late-line run_hook shipped case, write-fault events, the 5.1 launch_line rows and caps, case-shifted agent file, OR.STATES tie, shipped-size cost copies, quoted LN.path target plus a Write case); runner gains test_tables_fault_is_not_judged, test_late_line_shipped, test_no_rows_is_unreadable and the path_table no-entry rows; lint gains test_loader_start_notice and test_groups_fixture_table; corpus/launches/cross files cleaned (tmp_path, unlink in finally, monkeypatch.syspath_prepend). No foreign defects found; extra-widen-origin-verdict-fix.json is an empty array. Changes outside my paths.txt lines, named as hunks: rewrite/spec/topics/hook-runner.md (WR-3's two layout lines, the finding mandates them); the builder's earlier note-[1] files (doctor/checks_origin.py, tests/unit/test_origin_manifest_install.py, rewrite/spec/commands/doctor.md) stand as WR-origin-manifest-13's sanctioned edits. The one failing check is L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree), not this unit's: the shipped plugin is 3,781,233 bytes (base 3,733,043) over the 3,145,728 cap, a question with the user; every other check and test passes. No test failed under load in a way that a solo rerun did not confirm. Mark: 1e04ff91d34132947ba2ade49684282a56111f45.",
+     "mark": "1e04ff91d34132947ba2ade49684282a56111f45",
+     "tests_passed": 2672,
+     "tests_failed": 1,
+     "checks": "build.py --check: clean ('all generated copies are current'), run after the schema change. check.py static: 654 passed, 2 skipped, FAIL only in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree \u2014 the L-SIZE cap, not this unit's: the shipped plugin is 3,781,233 bytes with this unit's files (base at the cut 3,733,043) over the 3,145,728-byte cap; reported by name and not worked around. Pytest line (one process, the task's set, 1 h 15 m at this machine's load): 1 failed (the same L-SIZE), 2672 passed, 5 skipped, 1 deselected, 1 xfailed \u2014 every hooks, unit, cross and lint test of the line green beside it. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 144 pass, 0 fail. rewrite/tools/spec_lint.py: 0 problems. Outcomes files parse as arrays (the task's python3 -B assert over widen-origin-verdict-fix.json, extra-widen-origin-verdict-fix.json, widen-origin-verdict.json, extra-widen-origin-verdict.json). Mark: 1e04ff91d34132947ba2ade49684282a56111f45. No target of the line was dropped: every named path exists in the worktree. Hygiene: no __pycache__ under next/plugins, no /Users/, .claude/projects or .factory/ spellings in the fixture fixtures, no sys.modules module stand-ins of this unit's modules (grep over tests), scratch directories removed by their own mktemp-printed paths. Hunks outside my own paths.txt lines, for the orchestrating session: rewrite/spec/topics/hook-runner.md (the two layout lines WR-3 mandates); the builder's note-[1] edits in next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py, next/tests/unit/test_origin_manifest_install.py and rewrite/spec/commands/doctor.md (WR-origin-manifest-13); the generated next/plugins/vsdd-factory/hooks/hooks.json is the '*' line. Interface note: no plan section 3 promise changed shape \u2014 judge still answers the six keys with run '' only before the first tie, LN's signatures stand, and the one addition is the schema's fourth unread reason 'line' (a widening of the closed second shape, recorded in the record text).",
+     "foreign_defects": [],
+     "rejected": [
+      {
+       "id": "WR-origin-verdict-13",
+       "outcome": "not-fixed",
+       "what_was_done": "No code change, as the finding's own proposed fix directs: the three files stand changed as launch note [1] (WR-origin-manifest-13) demands (verified by diff: the known-wire sentence is gone from doctor.md and the checks_origin.py docstring, and the TestDoctorRow assertions hold the sound copy shows no origin.install.wire line), paths.txt is never edited in the unit's worktree, and the orchestrating session adds the three hunk lines. Named here so the seal sees them.",
+       "test": "next/tests/unit/test_origin_manifest_install.py and next/tests/unit/test_origin_manifest_*.py pass in the check line; the sound-copy assertion is in TestDoctorRow"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The worktree's tree is the same as the last mark's (refs/widen/origin-verdict/last = 1e04ff91, compared file by file), so the mark's tree is the one judged. The breaks ran in a clone of that mark, made as ORCHESTRATION.md section 3 gives it, each break applied alone and run with next/.venv/bin/python -B -m pytest.\n\n(1) build.py --check: \"build --check: all generated copies are current\", exit 0.\n(2) check.py static: \"30/30 checks passed\". The lint tier then failed for one reason only: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE), \"the plugin is 3781231 bytes in all, over the 3145728-byte cap\". The tier printed 1 failed, 654 passed, 2 skipped, 1 deselected, 1 xfailed; gen_reference was skipped (D2 not built); exit 1. This is the known failure the launch notes describe, not this unit's. With this unit's files the plugin is 3,781,231 bytes.\n(3) The pytest line, run as written in one process: 2 failed, 2672 passed, 5 skipped, 1 deselected, 1 xfailed in 4677.41 s. No target was dropped. The line includes tests/cross, which passed in it; the task also says tests/cross stays out, so no cross result is counted. The two failures:\n- L-SIZE, as above.\n- tests/hooks/test_rules_fail_closed.py::test_invalid_config_relaxes_nothing printed \"[tests-first/runner_timeout] the tests-first rule was still running when its 4 s deadline passed\". Run again alone in the clone, its file passed (11 passed in 93 s), so it failed under load. It is not this unit's; named here and left.\n(4) node --test: tests 144, pass 144, fail 0.\n(5) spec_lint: 0 problems, exit 0.\n(6) ruff: --select F821,F822 over the unit's 14 files is clean. The default rule set finds 2 F401 that the fix round added (new finding WR-origin-verdict-C1-2). The hunk files are clean.\n(7) Step 12's environment: TMPDIR a symlink to a directory with a space, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed. The nine unit test files passed (70 passed). In that TMPDIR they left only pytest-of-<user> and uv's own lock file, so WR-7 holds.\n\nBreaks, each failing its test unless said otherwise:\n- WR-1: rows 7 to 9 returning {} again fails J::test_path_table.\n- WR-4: row 11 before row 10 fails DF.\n- WR-5 parts 1, 2, 3, 5, 6, 8 fail their tests. Part 2 also fails RN::test_late_line_shipped. For part 8, the record moved to the project root fails RN::test_record_guarded.\n- WR-6: the quoting removed under a TMPDIR with a space fails test_record_guarded at line 478.\n- WR-8 (1): is_acceptance_call answering True fails test_not_judged. WR-8 (2): reordering _ORIGIN_FIELDS fails test_schema_tie.\n- WR-9: the fall-through admitting again fails test_no_rows_is_unreadable.\n- WR-10 (1): the skip field removed fails test_prune_proof_configuration_loaded. WR-10 (2): the catch restored in _matching_callers fails test_tables_fault_is_not_judged.\n- WR-11: no byte cut, no unread line, and empty key names kept each fail the recorder tests.\n- WR-12 (1): S_ISREG removed fails test_read_of_what_is_no_regular_file. WR-12 (2): the equality escape restored fails test_prune_never_from_the_local_directory_itself.\n- WR-14: the D7 branch removed fails test_loader_start_notice; the collector ignoring its groups fails test_groups_fixture_table; two writes per line fails test_concurrent; MIN_KEEP_DAYS 0 fails test_prune_proofs.\n\nBreaks that pass:\n- WR-5 (4): the cut of each key to 64 characters removed: 237 passed.\n- WR-5 (7): every saved copy hashed: J::test_cost passes.\n- Row 15 removed, or its size test removed: DF passes (only J::test_worked_examples fails).\n- Over seed 36 the generator reaches sources_differ 0 times, shipped 2 times and no_saved_copy once.\n\nMeasured: launch_line raises UnicodeEncodeError for a lone surrogate in the name or in a key (WR-11, class not closed).\n\nAccepted: WR-14 part 7. RC::fixture_lines builds the manifest that holds the text directly, not through WM.render, and its comment says otherwise. The row's break, a digest of another field, is still caught.\n\nAll scratch directories made here (the clone, the log, two work directories) are removed by their exact paths.\n\nWritten:\n- rewrite/findings/outcomes/widen-origin-verdict-confirm.json: 6 entries.\n- rewrite/findings/sources/extra-widen-origin-verdict-confirm.json: WR-origin-verdict-C1-1 to C1-3.\nBoth parse as arrays.",
+     "checked": 14,
+     "confirmed": 8,
+     "still_open": 9
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All nine findings of fix round 2 closed in the worktree /Users/jmagady/dev2/vsdd-factory-units/origin-verdict (branch widen/origin-verdict), mark 8a28179af90bcbdf50140f2af854ad1b14f7767b. WR-4: the differential's generator is weighted (sound payloads 6/10; a first entry that is in most draws a non-resume launch with manifest read and a named workflow; later entries resumes of one digest; the single saved copy of the entry's size with other bytes, the entry coherent with it 6/10) and test_differential now asserts the coverage floor COVER=10 computed from the reference; measured counts over seed 36: platform_unrecognised 510, several_ties 177, main_session 154, resumed_elsewhere 119, launch_conflict 91, no_saved_copy 81, direct_dispatch 73, sources_differ 61, no_launch_record 58, no_reference 46, session_cleared 41, not_shipped 33, shipped 29, unreadable 27 \u2014 every break measured to fail (row 15 removed, key cut dropped, every copy hashed, surrogate handling dropped, each applied alone and then restored). WR-11 closed with the one public serializer launches.serialize (with LINE_CAP in __all__) used by append and by the cut, lone surrogates in keys/name/the line's session_id replaced before the cut, and launch_line answering the unread 'line' line itself, so it never raises and never returns a line append refuses; interface note: launch_line's second return value gains the reason 'line' (the plan's 3 said '' | run | script | both; the shipped schema already carries it), serialize is a new public name \u2014 other units consume none of the three. WR-3 and C1-3 closed in the spec (three illegitimate D36 citations dropped; launches_prune_skipped added to session.end's extras and one sentence in records/workflow-launch.md's 'Its life', matching lifecycle_log._prune_launches); WR-2 and C1-1 in the findings source (OV-4 packages [B6], OV-5 [close-out]; WB-1..3 restored with mark 4862a98e's texts; WB-4 stays folded into OV-5); C1-2's two unused imports removed. WR-13 not-fixed by design: the four missing hunk lines in the MAIN CHECKOUT's rewrite/plans/widen/wave-3/paths.txt (doctor/checks_origin.py, test_origin_manifest_install.py, commands/doctor.md, topics/hook-runner.md) are the orchestrating session's edit; a fixer writes nothing there. No load-flakes: every test of the line passed in the one full run except the pre-existing L-SIZE. Files touched: next/plugins/vsdd-factory/py/vsdd/hooks/origin.py, next/plugins/vsdd-factory/py/vsdd/hooks/launches.py, next/tests/hooks/test_origin_verdict_{differential,judge,recorder,runner}.py, rewrite/spec/tables/script-origin-checks.toml, rewrite/spec/tables/event-types.toml, rewrite/spec/records/workflow-launch.md, rewrite/findings/sources/extra-widen-origin-verdict.json, rewrite/findings/sources/extra-widen-origin-verdict-fix-2.json (empty array), rewrite/findings/outcomes/widen-origin-verdict-fix-2.json. Plugin size with the unit's files: 3,782,823 bytes against the 3,145,728 cap (the user's open question). Scratch directories of this session removed by exact path; nothing under a person's Claude configuration touched.",
+     "mark": "8a28179af90bcbdf50140f2af854ad1b14f7767b",
+     "tests_passed": 2674,
+     "tests_failed": 1,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: 30/30 checks passed, then the pytest tier FAILs on the one known failure \u2014 tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 3782823 bytes in all, over the 3145728-byte cap (icon included)' \u2014 the pre-existing L-SIZE (not this unit's, cap question with the user), plus 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)'. Pytest line (one process, 1:13:01): 1 failed (that L-SIZE only), 2674 passed, 5 skipped, 1 deselected, 1 xfailed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 144 pass, 0 fail. spec_lint: 0 problem(s). ruff --no-cache over the unit's files: exit 0. Targets of the line all named existing files; none dropped. The four measured breaks each failed alone and the tree was restored to the passing state afterwards (verified by re-run and checksum).",
+     "foreign_defects": [
+      {
+       "id": "WR-origin-verdict-13",
+       "file": "rewrite/plans/widen/wave-3/paths.txt",
+       "package": "P4",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-origin-verdict-13",
+       "outcome": "not-fixed",
+       "what_was_done": "Nothing, by design: the four hunk lines in the main checkout's rewrite/plans/widen/wave-3/paths.txt are the orchestrating session's to add, and a fixer writes nothing in the main checkout and never edits paths.txt. Verified still missing: next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py, next/tests/unit/test_origin_manifest_install.py, rewrite/spec/commands/doctor.md, rewrite/spec/topics/hook-runner.md.",
+       "test": "grep of the main checkout's paths.txt (the four paths absent)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree is the last mark 8a28179a: every file the unit changed matches the mark, and nothing else is in the tree. I judged that tree. Breaks were made in a clone of refs/widen/origin-verdict/last, made exactly as ORCHESTRATION.md section 3 gives it, and run with the worktree's .venv/bin/python -B. The clone and my other two scratch directories are removed.\n\nThe checks, each as one Bash call:\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: 30/30 checks passed. Its pytest tier shows 1 failed, 654 passed, 2 skipped, 1 deselected, 1 xfailed; gen_reference is SKIP; exit 1. The one failure is the known L-SIZE test, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 3782823 bytes in all, over the 3145728-byte cap (icon included)'. It is not this unit's and no finding is written for it.\n(3) The pytest line, in one process: 1 failed (the same L-SIZE test), 2541 passed, 2 skipped, 1 deselected, 1 xfailed in 46:27. I left tests/cross out, as the task and the checklist say. Every other target names files that exist, so none was dropped.\n(4) node --test: 144 pass, 0 fail.\n(5) spec_lint: 0 problems.\n(6) ruff over the unit's 24 Python files: both the F821,F822 run and the default rule set say 'All checks passed!'.\n\nThe breaks:\n- WR-4: removing row 15 fails test_differential at session 10 (shipped vs sources_differ). Each of the 15 CHECKS rows removed one at a time fails it too. Over seed 36 the reference reaches every state at least 27 times, with no disagreement. But with the size test of _row_sources_differ removed, the differential passes.\n- WR-5: dropping [:_KEY_MAX] fails test_launch_line_rows. Hashing every copy through open fails test_cost; hashing them through pathlib's read_bytes passes it.\n- WR-11: three breaks each fail test_generated_lines_are_writable: no surrogate replacement, no catch of UnicodeEncodeError, and _fit_line's old 'break'.\n\nRows of 1.4: all of their tests pass in the line. I also ran U1 by hand through the real launcher under dash: one launch line, workflow.launched, nothing printed. A Workflow payload with name 'story\\udcff' and key 'args\\udfff' now records name 'story?' and keys ['args?', 'name'], with no rule.error.\n\nOther checks of the fixes:\n- WR-2: OV-4 is routed to B6 and OV-5 to close-out, as wave-3/ORDER.md 9.6 says.\n- WR-C1-1: WB-origin-verdict-1 to -3 are byte-identical to the built mark 4862a98e.\n- WR-C1-3: lifecycle_log._prune_launches sets launches_prune_skipped and launches_pruned 0, as the new spec sentence says.\n- WR-3: the three D36 citations are gone.\n- launch_line's new return kind 'line' is a reported departure from the plan's section 3, and it is right: the schema enum and the spec already have 'line'.\n- Product code has one serializer, launches.serialize; nothing references _serialize any more.\n\nNo failure was found in another unit's files. Nothing was written to the main checkout.\n\nFiles written:\n- rewrite/findings/outcomes/widen-origin-verdict-confirm-2.json: WR-4, WR-5 and WR-13 as not-fixed.\n- rewrite/findings/sources/extra-widen-origin-verdict-confirm-2.json: WR-origin-verdict-C2-1 and C2-2, both caused by the fix of WR-11.\nBoth parse as arrays.",
+     "checked": 9,
+     "confirmed": 6,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-origin-verdict-4",
+    "severity": "major",
+    "file": "next/tests/hooks/test_origin_verdict_differential.py",
+    "problem": "The state floor holds: every state is reached at least 27 times, and each of the 15 CHECKS rows removed fails the differential. But the second break the finding names still passes: with the size test of _row_sources_differ removed (`if status.st_size != first.get(\"bytes\"): return ...`), test_differential passes (1 passed). Measured cause: the generator never draws a saved copy that cannot be read, and in that world the two judges disagree. The reference opens the copy before it compares, so an OSError gives unreadable. hooks/origin.py answers on the size without opening the copy. Sessions 10, 21 and 25 of seed 36, with their one copy set to mode 000: reference unreadable, judge sources_differ. O-VERDICT reads 'the bytes of the run's saved copy', and state.sources_differ is about the digest; no size shortcut is written. So the differential still passes in a world it cannot measure. Not on the path of ordinary use: both answers refuse.",
+    "proposed_fix": "Settle row 15's order in one place.\n(a) Preferred, as the spec reads: _row_sources_differ reads the copy before it compares, with the size test after the read or dropped. Break: put the size test back before the read, and the differential fails.\n(b) Or write the shortcut into O-VERDICT ('a copy whose size is not the entry's bytes is sources_differ without being read') and make the reference compare the size before it opens. Break: remove the size test, and the differential fails.\nEither way, add a dimension to build_session: in some draws the single saved copy cannot be read (mode 0o000, put back afterwards; skip as root). Assert a floor of at least 10 such sessions whose entry is otherwise coherent.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "WR-origin-verdict-5",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_origin_verdict_judge.py",
+    "problem": "Part 4 is fixed: dropping [:_KEY_MAX] fails test_launch_line_rows. Part 7 is fixed for one way of reading only. test_cost's guard records builtins.open alone. A break that hashes every saved copy through open fails it (23 scripts opened). The same break written with pathlib.Path(...).read_bytes() goes through io.open, which the wrapper does not see, and test_cost passes (1 passed); os.open would pass too.",
+    "proposed_fix": "Make the guard independent of how the file is read. In test_cost, set the twenty strangers' copies to mode 0o000 (put back afterwards; skip as root). Any read of them then faults, the judgement is unreadable, and the assertion state == 'shipped' fails. Alternatively wrap io.open and os.open as well. Break: hash every copy through Path.read_bytes, and test_cost fails.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "WR-origin-verdict-13",
+    "severity": "minor",
+    "file": "rewrite/plans/widen/wave-3/paths.txt",
+    "problem": "The main checkout's paths.txt still has no origin-verdict line for these files:\n- next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py\n- next/tests/unit/test_origin_manifest_install.py\n- rewrite/spec/commands/doctor.md\n- rewrite/spec/topics/hook-runner.md\n- rewrite/spec/tables/event-types.toml, added by this round for WR-origin-verdict-C1-3, which sanctions it.\nThat this is the orchestrating session's to do, not a fixer's, holds.",
+    "proposed_fix": "The orchestrating session adds five 'origin-verdict  hunk' lines for these files to rewrite/plans/widen/wave-3/paths.txt. No code change.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "WR-origin-verdict-C2-1",
+    "severity": "minor",
+    "file": "rewrite/spec/records/workflow-launch.md",
+    "problem": "Caused by the fix of WR-11. launch_line (hooks/origin.py, _clean) now replaces a lone surrogate in the name, in each key name and in the line's session_id with '?' before the cut. Through the real launcher, name 'story\\udcff' is recorded as 'story?' and key 'args\\udfff' as 'args?'. A run id that has no UTF-8 form gives the unread line 'line'. No spec text says this: the record's 'name' item still reads 'the name the caller passed'.",
+    "proposed_fix": "Add one sentence to the caps parenthesis of records/workflow-launch.md: a lone surrogate in name or in a key name is replaced by '?' before the cut, and a run id with no UTF-8 form is recorded as the unread line with reason line. The test already exists: test_generated_lines_are_writable, which fails when the replacement is dropped. spec_lint must stay at 0 problems.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "WR-origin-verdict-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "problem": "Caused by the fix of WR-11. Since launch_line returns only lines the writer accepts, the fallback in _record is a branch no test reaches. That fallback is the second append of the unread 'line' line under 'except LaunchesUnreadable', and its log with reason 'line'. The one LaunchesUnreadable left is unsafe_id, and ctx.session_id is the payload's own, so the second append fails the same way and logs 'write'. Measured: with the success path replaced by a raise, the recorder, runner, cases and launches tests pass (48 passed). The comment over 'except OSError' also names an unsafe session id, which arrives as LaunchesUnreadable, not as OSError.",
+    "proposed_fix": "Remove the second append from _record. One 'except (LaunchesUnreadable, OSError)' then logs workflow.launch_unread with reason 'write' and returns; test_write_fault and test_unread_line_when_refused keep holding both outcomes. If the fallback is kept as a defence instead, add a test that patches launch_line on the real module (never a sys.modules stand-in) to return a 4096-byte line, and asserts the unread 'line' line and its event. Break: drop the second append, and that test fails.",
+    "packages": [
+     "P4"
+    ]
+   }
+  ]
+ }
+}

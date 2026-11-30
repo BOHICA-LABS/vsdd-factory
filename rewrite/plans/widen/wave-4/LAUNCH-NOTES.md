@@ -1,0 +1,112 @@
+# Wave 4: what each unit's launch notes carry
+
+Kept by the orchestrating session, as `../wave-3/LAUNCH-NOTES.md` is for wave 3. A unit's plan was closed
+before these were known; the plan in a unit's worktree is the one its base commit holds, so a later
+correction reaches the unit through its launch file (`rewrite/plans/widen/launch/widen-<key>.json`, field
+`notes`, committed before the worktree is cut). Where a note and the plan differ, the note holds.
+
+A bullet reaches a unit when its head (the text before the first colon) names the unit's key, as in waves 2
+and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
+
+## Every unit
+
+- The wave's planning was closed on 2026-11-30 (`rewrite/plans/widen/wave-4/RESOLUTIONS.md`). Twelve questions
+  went to the user, each built at the default its section 5 names; until an answer is recorded in
+  `rewrite/spec/decisions-later-2.md`, the default is what you build.
+- `rewrite/plans/widen/wave-4/ORDER.md` holds over your plan where the two differ: its section 6 gives each need
+  inside the wave as the exact promise you code against, with its cross test; its section 9 holds the texts the
+  plans cite and what the close decided. A plan's base line reads the commit the unit is cut from.
+- A wave 4 plan was written against the trunk and the stack of closed units as they stood on 2026-11-29 and 30
+  and, for every unit that was then on neither, against the promise of its plan. What such a unit built in place
+  of its promise is in the lines below that name your unit; the orchestrating session adds them as those units
+  close.
+- Run your own test files while you work, and the pytest line of your checks once before you report, in one
+  process, inside your turn: it is the set your unit is measured on, and you never run the whole suite (the
+  orchestrating session runs the full check of the commit that lands). A file you changed outside your lines of
+  `rewrite/plans/widen/wave-4/paths.txt` is named in your return as a hunk with its reason and left alone unless
+  that file names it for you; the check command is `tools/check.py static`.
+- One check fails on every tree cut from the stack and is not yours: the lint check L-SIZE holds the shipped
+  plugin under 3,145,728 bytes and the stack is over it; the cap is the user's decision. Report that one failure
+  by name with the plugin's size and the bytes your unit adds, never shorten, split or leave out a file to fit,
+  never change the cap or its test, and write no finding for it.
+- Never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your
+  own `mktemp -d` call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or
+  a search. Stop a process only by the PID your own command printed (`kill <pid>`, `pkill -P <pid>` for its
+  children), never by a name or a pattern. No builder, fixer or reviewer starts a real `claude` session or the
+  Workflow tool, and none copies, changes or writes under a person's Claude Code configuration.
+- The real story run that rule 3 of `../ORDER.md` section 1 asks before a unit lands, and a real run of a script
+  or a typed skill your unit ships, is made by the orchestrating session from the unit's worktree, not by the
+  unit.
+- What the building of waves 2 and 3 taught, each of which cost a fix round: a test never pins a count or a
+  listing of a shipped directory or table that a later unit adds to (the shipped workflow scripts, the rows of a
+  table, the names a package exports): it names the files and rows it means, or reads the tree it judges. A test
+  that needs a stand-in in a registry (gates, hooks, checks) installs it with monkeypatch and pops nothing. A test
+  never replaces a whole module in `sys.modules`; a cross test whose other unit is absent skips with a reason
+  that names the unit and the promise, and never rests on that unit's absence. A test that reads a file a child
+  process writes waits on the event, not on a sleep: this machine runs under a load average of two to four
+  hundred. A pytest line never names a folder together with a file inside it. Every refusal a command prints
+  names a remedy, and a test runs that remedy as a person would type it. Leave no `__pycache__` under
+  `next/plugins` (python `-B`; `PYTHONDONTWRITEBYTECODE=1` for a shell probe). A structured return holds every
+  field its schema names, an empty list where there is nothing.
+- Once `origin-refusals` is on your base, the four rules of `rewrite/plans/widen/wave-4/ORDER.md` 1.2 hold your
+  tests: caller markers only through the marker helper and the builders that call it; no module-level import of
+  `vsdd.rules` in a status section, a store hook or a dispatcher path; an option added to a run command does
+  nothing when it is parsed; a hook-runner test that sends a step identity adds the stand-in verdict row and the
+  session keys. A test written on a base without that unit is brought to those forms, and no other, at its
+  replay.
+- A unit that ships a workflow script: the universal tests run over it by the `UNIVERSAL` export of its own
+  scenario module. Universal test 10 holds its marker and claim assertions for a script whose run under the
+  universal stubs reaches a review, and exempts one that reaches none only when its own test file
+  `tests/workflows/<script>.test.mjs` names a top-level `test(` call whose literal name begins `walls`; that test
+  holds for your script what test 10 holds for one it can reach. You add no line to `workflow-lib/prelude.js` and
+  edit no file of the prelude's.
+
+## From the planning close of wave 4
+
+- `origin-refusals` (P2): OR-1 of your plan's section 6 is yours to make, as a sanctioned hunk, in place of a spec
+  round before your cut: the one row `"origin.refused"` of `rewrite/spec/tables/event-types.toml`, word for word
+  as that section gives it (the landed test `tests/unit/test_observe_event_types.py` reads the table in your own
+  tree). The fence is opened to you in three grants, as `rewrite/plans/widen/wave-4/ORDER.md` 1.2 words them: Q1
+  as planned; Q2 as a class by form (F1, F3, F4 and no other) for the tests of other units that your first full
+  run shows refused: apply only those forms and return the list of files, each of which the orchestrating session
+  reads and sanctions at your report; Q3 on its condition (`lk::store_calls` reads the plugin's source and holds
+  that every product call of `store_step` passes `origin=`).
+- `hub-state` (S1, S2a, S3): your second stage is cut as a unit of its own, `hub-gates`, the first of wave 5; your
+  plan as the close left it holds stage 1 alone, with `f::ingest`, `f::cross_hold` and `SH.baselined`. You wait
+  for `origin-refusals` and `team-claims`, and for neither `release` nor `flags-jobs`.
+- `team-claims` (M2): N1 and N2 of your section 4 are asked of `team-sync`; the orchestrating session reads that
+  unit's tree for both before your cut and writes here what it built. Until that line stands, a name of N1 or N2
+  you do not find is a hunk in its file, one assignment a name, named in your return.
+- `flags-jobs` (F6): the five names you code against (`SCK.Item`, `SCK.Entry`, `SCK.normal`, `PC.remove_when`,
+  `flags_story_project.product`) are given to `flags-story` and `flags-plan` in their launch notes
+  (`../wave-3/LAUNCH-NOTES.md`); the orchestrating session writes here what each built before your cut.
+- `wf-wave` (W3), `wf-verify` (W7): you are After the round `fix-measured-verdicts` (`ORCH-38`, `ORCH-39`;
+  `rewrite/plans/widen/wave-4/ORDER.md` 9.6): a gate's stored finding of a failed round is judged as the gate
+  raised it, and for a passed round the tool resolves each claim on a measured or holdout finding that the round
+  does not raise again. Your script adds the same lines, and your rebuild test holds its verdict to the tool's.
+  The orchestrating session writes here what that round built before your cut.
+- `wf-verify` (W7), `wf-maintain` (W11): the limit of `rewrite/plans/widen/wave-4/ORDER.md` 9.5 (a stale
+  integration worktree is read as current, WM-4) has no owner yet: build what your plan states of it and write
+  the limit into your spec page as planned; the orchestrating session rules on it and writes the ruling here.
+- `e2e-smoke` (E1): from three real typed runs of the authoring skills on 2026-11-30 (`ORCH-42`): for the main
+  session in a mode that prompts, a skill line that writes (`vsdd review prepare`, `vsdd new brief`, `vsdd defer
+  add`, `vsdd retire`) is answered `ask` by the hook; a headless session at the default permission mode is
+  denied it. A smoke probe that types a skill either runs in a permission mode that grants the line or holds the
+  denial as the expected end, and in both cases holds that the main session ran the line once and in no other
+  form. The driver's check `session_ended` counts every permission denial, an agent's refused search among them:
+  a probe of a typed skill does not use it as its criterion.
+
+## For the orchestrating session at a cut
+
+1. `origin-refusals`: After `origin-verdict`, `survey-build` and `rules-order`. The hunk for OR-1 stands in
+   `wave-4/paths.txt`. At its report: read each file of Q2's class and add its line to `paths.txt`; a change of
+   another form is refused.
+2. `team-claims`: read `team-sync`'s tree for N1 (the members of `Plan` a `local` row reads and calls) and N2
+   (`commits.state_message(root, reason, *, run="")`), and write what was built as a line above.
+3. `flags-jobs`: read `flags-story` and `flags-plan` for the five names, and write what was built as a line above.
+4. `wf-wave`, `wf-verify`: cut only when `fix-measured-verdicts` is closed on the stack below them; write what it
+   built as a line above.
+5. `wf-maintain`, `wf-verify`: rule on WM-4 first (`wave-4/RESOLUTIONS.md` 7).
+6. `e2e-smoke`: After `e2e-story`; `rules-bash` and `wf-spike-discover` of wave 3 below it.
+7. Every unit: `survey-build`'s correction (`launch/owed-survey-build.json`) is in before a unit that reads a
+   frame is cut, and the plan is read against what that unit built.
