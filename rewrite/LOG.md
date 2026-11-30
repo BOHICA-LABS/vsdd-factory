@@ -4190,3 +4190,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   **Ruled, a change of shape**: when a command holds a stream name, every path a redirect of the command opens is
   a read target; no descriptor is followed. **`widen-agents-reviewers-r6` launched at 05:19** (`w1lvbgnxp`).
   `ORCH-45` written for `fix-spike-walls` from two observations of the round.
+
+- **The third round of `wf-ingest` reported at 05:21** (two passes): one table of stop causes, held by a generated
+  test at every place the script can stop; one major and one minor of its own tests and code are left, off the
+  path, and go to the close-out by the rule of two passes. Slip and scope clean; sealed and folded (`c5938b9f` on
+  the old top). Its set: node 194 of 194; 1,587 passed, 2 failed: the size cap, and the manifest test that waits
+  for the replay onto the joined top. The owner record is written (21 outcomes, 15 triage, pending; a launch note
+  for `survey-upkeep`). A real story run from its worktree started at 05:22.

@@ -499,3 +499,9 @@ the units (its section 6), unit by unit.
   `("date", "<yyyy-mm-dd>")` or `("after", "<id>")` by your D7's grammar; any other text raises
   `ArtifactError`; whether the id names a story or an epic is the caller's question. A name you cannot give
   in that form is a finding with the reason, not a different name.
+- `survey-upkeep` (S3): from the unit wf-ingest (W9), `WI-1`: the packet rows of an ingest close are yours, in
+  `row_ingest_packet.py` as your plan's 3.8 has them (`RW` S1f): the `Low confidence:` line of the synthesis
+  record, the critical findings of the security step's record, and the baseline's parts (`baseline_parts`). The
+  cross test `tests/cross/test_survey_upkeep__wf_ingest.py` of wf-ingest holds the three lines and skips, naming
+  your unit and the promise, until you stand on one tree with it: make it run, and do not weaken it; where it and
+  your plan differ, say which holds and why in your return.

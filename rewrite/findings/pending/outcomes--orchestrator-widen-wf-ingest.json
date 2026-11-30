@@ -1,0 +1,128 @@
+[
+ {
+  "id": "widen-wf-ingest-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W9, in the close-out: the code is right in every part; two parts have no test that fails without them. tests/workflows/ingest.test.mjs gains a cell that reads detailOf out of ingest.js and holds typed literals ('' , blanks, null and undefined give 'no summary'; a trailing dot is cut), the 'silent' cells assert the literal end ': no summary.', and the absent-row test holds that both call sites of chainStop pass the job ids. Breaks: the fallback dropped from detailOf; the ids dropped at one call site.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-wf-ingest-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W9, in the close-out, with widen-wf-ingest-r3-C1-1: three stops take their status or wording outside the cause table and agree with it today (chainStop's absent result; the outcome beside 'threw' in inWidth's catch; a fallback of runReview that no path reaches), and one comment line stands twice. chainStop classifies by the table's row, the catch reads the table's word, the fallback goes or throws, and the absent-row test holds the word to the table.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-wf-ingest-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-20, measured on this unit's tree by its confirmer: with the closed units below it the plugin is over the cap of the lint check L-SIZE (3,145,728 bytes), and the unit adds 158,695 bytes (ingest.js and its manifest row). The cap is the user's decision (decision D40, answer 21): rewrite/STATE.md, Waiting on the user, item 27. The unit lands after the answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-wf-ingest-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Corrected by the fourth round of origin-manifest (the manifest test renders its expectation from the tree's own shipped scripts). That round stands in the joined chain of the stack and this unit's base, the old top, does not hold it: tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write fails on this unit's tree until it is replayed onto the joined top. Read at that replay that it passes with ingest.js shipped. The round's notes said the failure was gone on its base; that was wrong, and the fixer and the confirmer each reported it by name.",
+  "where": "rewrite/STATE.md (the join of the two chains of the stack)"
+ },
+ {
+  "id": "WB-wf-ingest-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same test as widen-wf-ingest-r3-C1-2, written by the unit's builder: closed by the fourth round of origin-manifest, read at the unit's replay onto the joined top.",
+  "where": "rewrite/STATE.md (the join of the two chains of the stack)"
+ },
+ {
+  "id": "WR-wf-ingest-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same test as widen-wf-ingest-r3-C1-2, written by the unit's first fixer: closed by the fourth round of origin-manifest, read at the unit's replay onto the joined top.",
+  "where": "rewrite/STATE.md (the join of the two chains of the stack)"
+ },
+ {
+  "id": "WB-wf-ingest-1",
+  "outcome": "fixed",
+  "what_was_done": "Closed by the fourth round of prelude: universal test 10 holds its claim assertion for a script whose run under the universal stubs reaches a review and exempts one that reaches none when its own test file names a test that begins `walls`; this unit's `walls::summaries` is that test, and the node suites pass on its tree (194 of 194, the third round's fixer and confirmer, each).",
+  "where": "next/tests/workflows/universal.test.mjs (prelude's file); next/tests/workflows/ingest.test.mjs"
+ },
+ {
+  "id": "WB-wf-ingest-2",
+  "outcome": "fixed",
+  "what_was_done": "Closed by the third round of prelude (the conformance driver's survey answers carry the holdout thresholds), below this unit since its replay: the conformance cases pass on its tree in both suites.",
+  "where": "next/tests/conformance/ (prelude's files)"
+ },
+ {
+  "id": "WR-wf-ingest-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build's next round (an entry of the owed file, with its text): a gated stage is done when its gate, measured now, passes, with or without a step record (state/surveys/done.py::stages skips a stage no record holds, so the ingest's coverage stage is never done and a finished project ingest never closes), and the review stage's verdict is read at the subject the ingest's records carry.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WR-wf-ingest-C1-F1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-wf-ingest-C2-3, measured one pass earlier; one entry for survey-build's next round.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WI-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build: its promises for the ingest frame (unit_tree for ingest, the review stage done by the tool's verdict at the spec perimeter, config.frame.items), read at its report with WR-wf-ingest-C2-3; this unit's cross test tests/cross/test_survey_build__wf_ingest.py holds the stage-done part and skips until both stand on one tree.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WR-wf-ingest-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build's next round (an entry of the owed file; the file is survey-plan's, landed, and a hunk is to sanction): the close rule of a reference ingest asks for both `port-analysis` and `disposition` in done. This unit's seam test test_reference_close_with_disposition_owed is a strict expected failure until then and says so the day the rule is corrected below it.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WR-wf-ingest-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-wf-ingest-C1-1, forwarded by the unit's second fixer.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WR-wf-ingest-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-wf-ingest-C1-1, written by the unit's first fixer.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WB-wf-ingest-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build's next round (an entry of the owed file): the ingest frame's `source` is the reference's absolute root when the clone is there, or the frame's page says it is the reference's name; the script codes to the frame as built (its D2).",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json (survey-build's next round)"
+ },
+ {
+  "id": "WR-wf-ingest-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the table's row is the prelude unit's hunk): the row of rewrite/spec/tables/step-methods.toml for the reference stages reads stage = \"port-analysis; disposition\", methods in that order, as the script and the spec run them.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WR-wf-ingest-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same row as WR-wf-ingest-C1-5, forwarded by the unit's second fixer.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WR-wf-ingest-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings: rewrite/spec/tables/step-methods.toml holds two rows for the workflow ingest, stage synthesize; the older one (without ingest-synthesis) goes, and spec_lint may refuse two rows of one workflow and stage.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WR-wf-ingest-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same two rows as WR-wf-ingest-15, written by the unit's first fixer.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WI-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-upkeep (wave 3, not cut), by a launch note written with this record: the packet rows of an ingest close (the `Low confidence:` line of the synthesis record, the critical findings of the security step's record, the baseline's parts), in row_ingest_packet.py; this unit's cross test tests/cross/test_survey_upkeep__wf_ingest.py holds the three lines and first runs when survey-upkeep stands below it.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-upkeep)"
+ },
+ {
+  "id": "WI-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out (no plan builds it): nothing brings a URL or an outside path under `.reference/`; the source of a reference ingest is a clone a person made, and an unsafe name is refused at the door. A command that fetches a reference would be a new capability and is put to the user before it is designed.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
