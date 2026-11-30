@@ -3957,3 +3957,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   is held until `prelude`'s third round is sealed and replayed. `D33-4`'s part on the claim commands goes to
   `team-claims` by name in `read_first`, not in the triage file (a later triage file would take the entry from
   `team-sync`, which is building it).
+- **`skills-authoring` reported at 21:44** (built, reviewed, two fix rounds; two minors of its own test left). What
+  it wrote about other units' files is major: read alone, almost every method the author and review skills dispatch
+  stops a typed run (a required input neither given by the on-demand prompt nor declared absent); two commands read
+  a printed path only from the project root; the brief template names no heading. Slip and scope clean; sealed
+  (`6d546407`). **Ruled: one round in the unit's own worktree, `widen-skills-authoring-r3`, launched at 21:49**
+  (`wxamso6x8`; eighteen entries; five hunks sanctioned): one added sentence in `## Inputs` of each dispatched
+  method, nothing reworded; the confirmer reads every method alone beside the prompt block. A typed run of the
+  skills in a real session is owed by the orchestrating session after the round.

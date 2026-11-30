@@ -1,0 +1,392 @@
+{
+ "logs": [
+  "Review of skills-authoring: Not done: three majors stay open and two of them are on the path of ordinary use. All 15 changed files are inside the unit's lines of paths.txt, the two record files under rewrite/findings included. Nothing was read or written under the main checkout. The checks agree with what the builder reported, apart from the count of check.py static's checks.\n\nWhat holds:\n- Every interface of plan section 3 that another unit is built on is as promised: the four frames, the block lines, the lens table (it matches cmd_review.LENSES), the type table and the promise to skills-tools (the cross test runs and passes), the three prompt blocks, C1/C4/C5, and M1 to M6.\n- Both departures the builder reported are right. Quoting '<lens>' is allowed by F-e, but the builder's reason is true only of the unfilled line, where a bare `<lens>` reads as a redirect. The brief skill has no M6 because its argument is free text.\n- Rows of 1.4 I ran myself, through sh with P/bin on PATH in a scratch project whose path holds a space and an \u00e9: W1 (the odd title is stored as typed; exists; slug), W2 (list, empty list, retire, not_found), W3 (status, new brief both ways, validate, checkpoint brief twice) and W7 (all eight lenses give the row's agent, method and report). Through the hook as main, the lines the files actually hold pass with a caller marker, and so does `mkdir -p 'docs/diagrams'`. Each owner's write passes write-scopes, and main's writes are refused.\n- The unit's tests also pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR set to a symlink to a directory whose name has a space (25 passed).\n\nWhat is open:\n- WR-1 (major, on path): SA-4 covers only the reviewer methods. The author skill's methods were not checked against its prompt. story needs 'the epic's outline entry' and spec-delta needs 'the change request path', yet the on-demand sentence says no outline and no change request is given, so both agents must answer blocked. Nine more methods need inputs that the prompt neither gives nor declares absent.\n- WR-2 (major, on path): step 1 of the review skill says which line runs only when there is no second word. Reading it alongside the diff case leads to line 2, and review prepare then refuses: 'specs takes no target' and 'ui takes no target', both exit 2.\n- WR-3 (major): WB-export-1 is marked fixed, but no test fails on its break. Moving step 6's default target under .factory/ in a clone fails nothing, because c6 never reads the author file.\n- WR-4 (major): the launch notes asked for a break on every line of 3.2 to 3.5. Prompt lines, unpinned steps and the conform mapping can each be dropped without any test failing: 14 breaks applied together gave 198 passed. CONFORM_ROWS is defined but nothing reads it.\n- WR-5 (major): several tests cannot fail on their break.\n  - c2's break passes even with --json, because vsdd is not on its PATH and it runs outside the template's environment.\n  - c7's break compares two literals.\n  - c4 never runs `new brief` a second time, so `created` false is untested.\n  - The l1 guards for the line cap, the folder name, links, skills/ paths and one file per folder can be disabled with no test failing.\n  - The F-f cut fails l1, not l5 as the builder's table says.\n- Minors: WR-6 to WR-11 cover the corpus and h1 being typed by hand rather than read from the files, exit codes not named beside the answers F-f stops on, text that departs from plan 3.1/3.4/3.5 without being reported (no ## Rules or ## Steps headings, conform written as prose, two hard-coded techniques and none of the stage-3 questions, `PD` never defined), paths relative to the project root failing from a subdirectory, SA-1's resolution departing from the plan, and dead code.\n\nBuilder's records:\n- WB-skills-authoring-2, -3 and -5 are right. WB-5's stale `[base]` is confirmed at rewrite/spec/commands/review-prepare.md line 23.\n- WB-1 (SA-1) and WB-4 (SA-4) are corrected by WR-10 and WR-1.\n- \"K2 part built: h4\" for WB-walls-write-4 is as the plan reads it: the holdout route is asserted and its break is in place.\n\nCounts:\n- Interfaces: 20 checked, 17 as promised. The three that differ are the minor text departures of WR-8.\n- Outcomes: 1 checked (WB-export-1), 0 confirmed.\n- Departures: 2 reported, both right.\n\nFindings are in rewrite/findings/sources/extra-widen-skills-authoring-review.json, which parses as an array. Every scratch directory I made has been removed; the test __pycache__ folders under next/tests date from 17:11, before this review started.. 11 findings, 5 blocker or major.",
+  "Round 1 for skills-authoring: 8 of 11 fixes confirmed, 5 still open.",
+  "Round 2 for skills-authoring: 5 of 5 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-skills-authoring",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/skills-authoring",
+  "base": "e810dabd5965f0bda430add497a69704f7146358",
+  "marks": {
+   "built": "7c23e383e4c6d113207e1500c293863a962342fe",
+   "fix-1": "892721cdaaaf4187905e9ea9fe483a5ad7dd79d4",
+   "fix-2": "3b0353d65ff6e560f835c686e6099bd40e537f2a"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-skills-authoring.json",
+    "widen-skills-authoring-fix.json",
+    "widen-skills-authoring-confirm.json",
+    "widen-skills-authoring-fix-2.json",
+    "widen-skills-authoring-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-skills-authoring.json",
+    "rewrite/findings/sources/extra-widen-skills-authoring-review.json",
+    "rewrite/findings/sources/extra-widen-skills-authoring-fix.json",
+    "rewrite/findings/sources/extra-widen-skills-authoring-confirm.json",
+    "rewrite/findings/sources/extra-widen-skills-authoring-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built K2: the four skills (brief, author, review, defer) in one SKILL.md each, on the built stack as the launch notes require; the unit's own reader and constants (S), lint l1-l6 with a loudness break for every sentence and block line of plan 3.2-3.5, unit tests c1-c7, hook tests h1-h5, fourteen corpus entries, and the four spec-file hunks. Ran each vsdd command the skills name in scratch projects first. Interfaces held; verdicts-rest/status/export promises read as built. Checks: the pytest line gives 902 passed, 8 skipped, 1 xfailed, with one failure, the foretold L-SIZE (plugin 3,910,519 bytes over the 3,145,728 cap, not mine, reported by name); build --check clean; check.py static fails only L-SIZE; node 144/144; spec_lint 0 problems; ruff clean. Findings: WB-export-1 fixed; SA-1 to SA-4 and one spec drift written. K2 part built: h4. Blocked: false.",
+   "mark": "7c23e383e4c6d113207e1500c293863a962342fe",
+   "files_changed": 15,
+   "tests": [
+    {
+     "test": "l1 frame (tests/lint/test_skills_authoring_files.py::test_frame)",
+     "state": "passed"
+    },
+    {
+     "test": "l2 commands (::test_commands)",
+     "state": "passed"
+    },
+    {
+     "test": "l3 tables (::test_tables)",
+     "state": "passed"
+    },
+    {
+     "test": "l4 words (::test_words)",
+     "state": "passed"
+    },
+    {
+     "test": "l5 sentences (::test_texts)",
+     "state": "passed"
+    },
+    {
+     "test": "l6 corpus (::test_corpus)",
+     "state": "passed"
+    },
+    {
+     "test": "checks are loud (::test_checks_are_loud; a break per line of 3.2 to 3.5)",
+     "state": "passed"
+    },
+    {
+     "test": "c1 defer_add (tests/unit/test_skills_authoring_commands.py::test_c1_defer_add)",
+     "state": "passed"
+    },
+    {
+     "test": "c2 defer_list (::test_c2_defer_list)",
+     "state": "passed"
+    },
+    {
+     "test": "c3 resolve (::test_c3_resolve)",
+     "state": "passed"
+    },
+    {
+     "test": "c4 brief (::test_c4_brief)",
+     "state": "passed"
+    },
+    {
+     "test": "c5 conform (::test_c5_conform)",
+     "state": "passed"
+    },
+    {
+     "test": "c6 diagram (::test_c6_diagram)",
+     "state": "passed"
+    },
+    {
+     "test": "c7 review (::test_c7_review)",
+     "state": "passed"
+    },
+    {
+     "test": "h1 bash lines as main (tests/hooks/test_skills_authoring_calls.py::test_h1_bash_lines_as_main)",
+     "state": "passed"
+    },
+    {
+     "test": "h1 break unquoted $HOME (::test_h1_bash_break_unquoted_home)",
+     "state": "passed"
+    },
+    {
+     "test": "h2 main_writes (::test_h2_main_writes)",
+     "state": "passed"
+    },
+    {
+     "test": "h3 dispatches (::test_h3_dispatches)",
+     "state": "passed"
+    },
+    {
+     "test": "h3 break narrowed dispatch (::test_h3_dispatch_break)",
+     "state": "passed"
+    },
+    {
+     "test": "h4 owner writes (::test_h4_owner_writes)",
+     "state": "passed"
+    },
+    {
+     "test": "h4 holdout route (::test_h4_holdout_block_prints_route)",
+     "state": "passed"
+    },
+    {
+     "test": "h4 existing report create_only (::test_h4_existing_report_create_only)",
+     "state": "passed"
+    },
+    {
+     "test": "h4 break holdout to architect (::test_h4_break_holdout_to_architect)",
+     "state": "passed"
+    },
+    {
+     "test": "h5 doc (::test_h5_doc)",
+     "state": "passed"
+    },
+    {
+     "test": "h5 break story_only dropped (::test_h5_break_story_only)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "allowed-tools key added to defer frontmatter (scratch copy)",
+     "test_that_failed": "l1 frame"
+    },
+    {
+     "applied": "sh fence left untagged in review (scratch copy)",
+     "test_that_failed": "l1 frame"
+    },
+    {
+     "applied": "${CLAUDE_PLUGIN_ROOT} in braced, defaulted (${CLAUDE_PLUGIN_ROOT:-.}) and bare $CLAUDE_PLUGIN_ROOT spellings (scratch copies)",
+     "test_that_failed": "l1 frame"
+    },
+    {
+     "applied": "each sentence of plan 3.2 to 3.5 dropped from its file, one break per line (24 drops)",
+     "test_that_failed": "l5 texts"
+    },
+    {
+     "applied": "each sh block line dropped from its file, one break per line (14 drops)",
+     "test_that_failed": "l2 commands and l6 corpus"
+    },
+    {
+     "applied": "double quotes round a defer add value; a vsdd -C line; `vsdd defer nosuch` in backticks after the block (scratch copies)",
+     "test_that_failed": "l2 commands"
+    },
+    {
+     "applied": "method file renamed in a review Method cell (scratch copy)",
+     "test_that_failed": "l3 tables"
+    },
+    {
+     "applied": "`vsdd survey story` added to defer; /vsdd-factory:feature misspelt in author (scratch copies)",
+     "test_that_failed": "l4 words"
+    },
+    {
+     "applied": "extra block line with no corpus entry (scratch copy)",
+     "test_that_failed": "l6 corpus"
+    },
+    {
+     "applied": "l5's named break: F-f's sentence cut from review (scratch copy)",
+     "test_that_failed": "l5 texts"
+    },
+    {
+     "applied": "line composed with an unquoted $HOME (through the real runner)",
+     "test_that_failed": "h1 break (no marker rewrite where the passing lines carry one)"
+    },
+    {
+     "applied": "[main].dispatch narrowed in a launch copy of walls.toml",
+     "test_that_failed": "h3 break (dispatch_denied)"
+    },
+    {
+     "applied": "holdout granted to the architect in a launch copy",
+     "test_that_failed": "h4 break (the refusal is gone, so it leaned on the row)"
+    },
+    {
+     "applied": "story_only dropped from the technical-writer row in a launch copy",
+     "test_that_failed": "h5 break"
+    }
+   ],
+   "spec_readback": "Section 2's spec files are written as the plan gives: author.md's table is 3.4 as settled (D5 to D7, one row per method, the flag row named as refused), gained \"A render is made by the main session, outside the state directory (D39, answer 13).\" and \"The prompt names the method alone and carries no closing command.\", and \"and the hook's block message says so\" became \"the agent returns `blocked` and the skill names `/vsdd-factory:feature`\"; brief.md gained \"`vsdd new brief` stamps the skeleton; the sections are the seven headings of the skill file. With a cycle open the skill goes on only on the person's word. It has no supporting file.\"; defer.md gained \"The body is added by Edit. `resolve` lists first and gives `vsdd retire` only a listed path. Free text is percent-escaped on `defer add` alone; a path holding a single quote is not run.\"; review.md gained \"The prompt is the labelled lines of the skill file.\" with `[base]` become `[target]`. spec_lint: 0 problem(s). The return's search of rewrite/spec/ for `review prepare <lens> [base]`: one stale quotation remains at rewrite/spec/commands/review-prepare.md line 23, in the file this unit does not own -- finding WB-skills-authoring-5.",
+   "check_output": "build.py --check: \"build --check: all generated copies are current\". check.py static: \"28/30 checks passed (2 failed)\"; its pytest tier: \"FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - A...\", \"'the plugin is 3910519 bytes in all, over the 3145728-byte cap (icon included)'\", \"1 failed, 653 passed, 2 skipped, 1 deselected, 1 xfailed\", \"FAIL pytest: the test run failed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\". Pytest line (final run, one process): \"1 failed, 902 passed, 8 skipped, 1 xfailed in 842.82s (0:14:02)\", the one failure \"FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - A...\" (L-SIZE; the plugin is 3,910,519 bytes over the 3,145,728-byte cap, the question with the user; my four skills add 14,648 bytes to the foretold 3,895,871). An earlier line run also named \"FAILED tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check\"; alone it printed \"vsdd_check.CheckError: generated directory under the plugin: plugins/vsdd-factory/py/vsdd/__pycache__\" -- a __pycache__ my own sh -c probe runs had written; I removed the seven directories it printed and the test passes alone and in the final line (the _sh helper now sets PYTHONDONTWRITEBYTECODE=1). node: \"tests 144, pass 144, fail 0\". spec_lint: \"0 problem(s)\". Records: both files parse as arrays and every path they name exists.",
+   "tests_passed": 902,
+   "tests_failed": 1,
+   "findings_fixed": 1,
+   "findings_left": [],
+   "new_findings": 5,
+   "departures_from_plan": [
+    "Plan 3.3's sh block writes `vsdd review prepare <lens> --json` with bare placeholders; the bare form is outside caller.is_vsdd_call (F-d allows bare words of safe characters and single-quoted strings; verified False on the built code), so the shipped review block quotes them -- `vsdd review prepare '<lens>' --json` -- as every shipped skills-tools line does. F-d and F-e hold over the plan's literal block; the corpus entry for the filled line is unchanged.",
+    "Plan 3.1 pins M6 for the files; brief's argument is free text, not a verb, so brief/SKILL.md carries no unknown-verb message and l5 pins no M6 for it -- the plan's own 3.5 gives no refusal path for a first word (its step 2 continues at the first missing heading). Recorded here; the other three files hold M6."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/skills/author.md",
+    "rewrite/spec/skills/brief.md",
+    "rewrite/spec/skills/defer.md",
+    "rewrite/spec/skills/review.md"
+   ],
+   "deferred": [
+    "The type `flag` is refused in words (M3: 'author has no type flag in this version.'); the row belongs to flags-duties (6)",
+    "`author doc` outside a story worktree is refused (M2); the pass side works only inside one, until the user answers Q2 (SA-2)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-skills-authoring-4 (SA-4)",
+     "file": "next/plugins/vsdd-factory/methods/{review-specs,review-stories,review-story-diff,review-system,review-extraction,review-diff,security-review,ui-review}.md",
+     "package": "A6a",
+     "blocking": false
+    },
+    {
+     "id": "WB-skills-authoring-5",
+     "file": "rewrite/spec/commands/review-prepare.md",
+     "package": "G3",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: three majors stay open and two of them are on the path of ordinary use. All 15 changed files are inside the unit's lines of paths.txt, the two record files under rewrite/findings included. Nothing was read or written under the main checkout. The checks agree with what the builder reported, apart from the count of check.py static's checks.\n\nWhat holds:\n- Every interface of plan section 3 that another unit is built on is as promised: the four frames, the block lines, the lens table (it matches cmd_review.LENSES), the type table and the promise to skills-tools (the cross test runs and passes), the three prompt blocks, C1/C4/C5, and M1 to M6.\n- Both departures the builder reported are right. Quoting '<lens>' is allowed by F-e, but the builder's reason is true only of the unfilled line, where a bare `<lens>` reads as a redirect. The brief skill has no M6 because its argument is free text.\n- Rows of 1.4 I ran myself, through sh with P/bin on PATH in a scratch project whose path holds a space and an \u00e9: W1 (the odd title is stored as typed; exists; slug), W2 (list, empty list, retire, not_found), W3 (status, new brief both ways, validate, checkpoint brief twice) and W7 (all eight lenses give the row's agent, method and report). Through the hook as main, the lines the files actually hold pass with a caller marker, and so does `mkdir -p 'docs/diagrams'`. Each owner's write passes write-scopes, and main's writes are refused.\n- The unit's tests also pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR set to a symlink to a directory whose name has a space (25 passed).\n\nWhat is open:\n- WR-1 (major, on path): SA-4 covers only the reviewer methods. The author skill's methods were not checked against its prompt. story needs 'the epic's outline entry' and spec-delta needs 'the change request path', yet the on-demand sentence says no outline and no change request is given, so both agents must answer blocked. Nine more methods need inputs that the prompt neither gives nor declares absent.\n- WR-2 (major, on path): step 1 of the review skill says which line runs only when there is no second word. Reading it alongside the diff case leads to line 2, and review prepare then refuses: 'specs takes no target' and 'ui takes no target', both exit 2.\n- WR-3 (major): WB-export-1 is marked fixed, but no test fails on its break. Moving step 6's default target under .factory/ in a clone fails nothing, because c6 never reads the author file.\n- WR-4 (major): the launch notes asked for a break on every line of 3.2 to 3.5. Prompt lines, unpinned steps and the conform mapping can each be dropped without any test failing: 14 breaks applied together gave 198 passed. CONFORM_ROWS is defined but nothing reads it.\n- WR-5 (major): several tests cannot fail on their break.\n  - c2's break passes even with --json, because vsdd is not on its PATH and it runs outside the template's environment.\n  - c7's break compares two literals.\n  - c4 never runs `new brief` a second time, so `created` false is untested.\n  - The l1 guards for the line cap, the folder name, links, skills/ paths and one file per folder can be disabled with no test failing.\n  - The F-f cut fails l1, not l5 as the builder's table says.\n- Minors: WR-6 to WR-11 cover the corpus and h1 being typed by hand rather than read from the files, exit codes not named beside the answers F-f stops on, text that departs from plan 3.1/3.4/3.5 without being reported (no ## Rules or ## Steps headings, conform written as prose, two hard-coded techniques and none of the stage-3 questions, `PD` never defined), paths relative to the project root failing from a subdirectory, SA-1's resolution departing from the plan, and dead code.\n\nBuilder's records:\n- WB-skills-authoring-2, -3 and -5 are right. WB-5's stale `[base]` is confirmed at rewrite/spec/commands/review-prepare.md line 23.\n- WB-1 (SA-1) and WB-4 (SA-4) are corrected by WR-10 and WR-1.\n- \"K2 part built: h4\" for WB-walls-write-4 is as the plan reads it: the holdout route is asserted and its break is in place.\n\nCounts:\n- Interfaces: 20 checked, 17 as promised. The three that differ are the minor text departures of WR-8.\n- Outcomes: 1 checked (WB-export-1), 0 confirmed.\n- Departures: 2 reported, both right.\n\nFindings are in rewrite/findings/sources/extra-widen-skills-authoring-review.json, which parses as an array. Every scratch directory I made has been removed; the test __pycache__ folders under next/tests date from 17:11, before this review started.",
+   "tests_rerun": "build.py --check: \"build --check: all generated copies are current\".\n\ncheck.py static: \"30/30 checks passed\". Its pytest tier gave \"1 failed, 653 passed, 2 skipped, 1 deselected, 1 xfailed\". The one failure is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, \"the plugin is 3910519 bytes in all, over the 3145728-byte cap\", foretold and not this unit's). gen_reference was skipped (D2). The builder reported 28/30 checks.\n\nThe pytest line, run as given in one process, tests/cross included, with no target dropped (every named path exists): \"1 failed, 902 passed, 8 skipped, 1 xfailed in 620.86s\". The one failure is the same L-SIZE test. The cross test tests/cross/test_skills_authoring__skills_tools.py runs and passes, 5 tests.\n\nnode --test over the workflow and conformance suites: tests 144, pass 144, fail 0.\n\nspec_lint: \"0 problem(s)\".\n\nruff over the four test files, both with --select F821,F822 and with the default rule set: \"All checks passed!\".\n\nEnvironment rerun of the unit's four files with git config disabled, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: 25 passed.\n\nBreaks, each in a clone of refs/widen/skills-authoring/last made by the task's commands:\n- The default target, 4 prompt-line drops, 8 step drops and a conform row change, applied together: 198 passed, 1 skipped, 1 xfailed (none caught).\n- c2's break reversed to --json: c2 still passes.\n- Five frame guards disabled: 7 passed (none caught).\n- F-f cut from review: test_frame fails, test_texts passes.",
+   "interfaces_checked": 20,
+   "interfaces_as_promised": 17,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 0,
+   "findings": 11,
+   "blockers": 0,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All eleven review findings are fixed, minors included, in the worktree /Users/jmagady/dev2/vsdd-factory-units/skills-authoring (branch widen/skills-authoring). The four skill files were rewritten to the plan's 3.1 layout (intro paragraph, ## Rules, ## Steps) with: the six-lens sentence of WR-2; exit codes named beside every ordinary exit-1 answer (WR-7); the conform table (Path, Agent, Method, 14 rows) replacing the prose (WR-8); the six brainstorming techniques and the stage-3 questions in brief (WR-8); PD replaced by <project dir>; the <directory line> prompt placeholder; the mkdir -p 'docs/diagrams' directory call in author step 6 (WR-3); and the printed-paths-are-relative-to-the-root sentence in defer, author and brief (WR-9's unit part). The test files now fail on every break the launch notes require: l5 compares each prompt block line for line, SENTENCES covers the listed step sentences with a loudness break each, l3 ties the conform table to a completed CONFORM_ROWS, h4 marches every conform row's sample path through write-scopes, c6 reads the diagram default from the shipped file, c1 reaches busy against a held lock and fills line 1 from the block constant, c7's break is a real swapped-constant check, c2/c5's no-json breaks run through the skill's own environment, l1 has synthetic 150/151-line, wrong-name, Markdown-link, skills/-path and second-file cases, and corpus_lines derives from the shipped files (WR-3 to WR-6). The reader is vsdd.frontmatter.split and the dead code is gone (WR-11). Findings about files this unit does not own were not edited: the twelve method inputs (F1-F12, packages A2a/A2b/A5/A3), the validate/retire relative-path reading (F13, S1/S6) and the brief template (F14, C2) are recorded in rewrite/findings/sources/extra-widen-skills-authoring-fix.json, the SA-4 record is extended with the eleven parts, and each carries a strict=False expected failure in this unit's own files naming the finding id, so the owners' fixes turn them green. One empirical correction, recorded in the outcome: a --json-less vsdd call still prints a JSON object (indented, per dispatch.py's default), so the c2/c5 breaks hold the compact-versus-indented distinction the flag actually pins. The full line's single failure is the pre-existing L-SIZE size-cap test, reported by name and left, with the plugin at 3,913,471 bytes. The mark command printed 892721cdaaaf4187905e9ea9fe483a5ad7dd79d4.",
+     "mark": "892721cdaaaf4187905e9ea9fe483a5ad7dd79d4",
+     "tests_passed": 904,
+     "tests_failed": 1,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current' (and the pre-check build.py run: 0 file(s) regenerated). uv run --no-sync python tools/check.py static: every tier line PASS through '30/30 checks passed', then its inner test run prints 1 failed, 654 passed, 2 skipped, 1 deselected, 3 xfailed \u2014 the one failure is L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 3913471 bytes in all, over the 3145728-byte cap'), the failure the launch notes name as not this unit's; the cap question is the user's and nothing was shrunk, split or capped to meet it. Pytest line (one process, backgrounded, waited on inside the turn): 1 failed, 904 passed, 8 skipped, 4 xfailed in 1122s \u2014 the single failure is that same L-SIZE test; every target of the line exists in the worktree, so none was dropped, and tests/cross (test_skills_authoring__skills_tools among them) ran in it. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 144 pass, 0 fail. python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'. ruff over the unit's four test files: all checks passed. Both JSON records parse as arrays with the task's check command. Scratch directories of this round removed by their exact paths; no process of this round left running; no git write performed except the sanctioned mark, which printed 892721cdaaaf4187905e9ea9fe483a5ad7dd79d4. Plugin size with this unit's files on the tree, as L-SIZE reports it: 3,913,471 bytes (3,895,871 at the cut).",
+     "foreign_defects": [
+      {
+       "id": "WR-skills-authoring-F1",
+       "file": "next/plugins/vsdd-factory/methods/story.md",
+       "package": "A2b",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F2",
+       "file": "next/plugins/vsdd-factory/methods/spec-delta.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F3",
+       "file": "next/plugins/vsdd-factory/methods/requirements.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F4",
+       "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F5",
+       "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F6",
+       "file": "next/plugins/vsdd-factory/methods/ux-spec.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F7",
+       "file": "next/plugins/vsdd-factory/methods/design-system.md",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F8",
+       "file": "next/plugins/vsdd-factory/methods/architecture.md",
+       "package": "A2b",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F9",
+       "file": "next/plugins/vsdd-factory/methods/data-model.md",
+       "package": "A2b",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F10",
+       "file": "next/plugins/vsdd-factory/methods/docs.md",
+       "package": "A5",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F11",
+       "file": "next/plugins/vsdd-factory/methods/research.md",
+       "package": "A3",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F12",
+       "file": "next/plugins/vsdd-factory/methods/ingest-deepen.md",
+       "package": "A3",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F13",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py and next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py",
+       "package": "S1, S6",
+       "blocking": false
+      },
+      {
+       "id": "WR-skills-authoring-F14",
+       "file": "next/plugins/vsdd-factory/templates/brief.md",
+       "package": "C2",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree = mark refs/widen/skills-authoring/last (892721cd), checked file by file; breaks made in a clone of that mark (ORCHESTRATION.md section 3), from its next/ with the worktree's .venv python -B. (1) build.py --check: 'build --check: all generated copies are current', exit 0. (2) check.py static: 30/30 checks passed; its pytest tier '1 failed, 654 passed, 2 skipped, 1 deselected, 3 xfailed'; the one failure is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, L-SIZE: 'the plugin is 3913471 bytes in all, over the 3145728-byte cap (icon included)' (the known failure of the notes, not this unit's; plugin with the unit's files: 3,913,471 bytes); SKIP gen_reference (D2); exit 1 for that reason alone. (3) The pytest line as the task gives it (every target exists, none dropped; the task both names tests/cross in the command and says it stays out: I ran the command as written): '1 failed, 904 passed, 8 skipped, 4 xfailed in 1192.41s', the failure the same L-SIZE test. xfails: the unit's three (test_method_inputs_on_demand WR-1, test_template_brief_headings WR-10, test_wr9_paths_from_a_subdirectory WR-9) and tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders (WR-gate-guard-F2-1, not this unit's). Skips: cross tests waiting on gate-sweep, importer, spike-bounds, survey-build; two lint skips. tests/cross/test_skills_authoring__skills_tools.py runs and passes (5 passed alone). (4) node --test: tests 144, pass 144, fail 0. (5) spec_lint.py: '0 problem(s)', exit 0. ruff --select F821,F822 and default ruff over the unit's four test files: 'All checks passed!'. tools/build.py not run: no source changed. Rows of 1.4 run by sh, plugin bin first, in a scratch project 'pro j\u00e9t': review prepare 'specs' and 'ui' exit 0 (the old form with a second word exits 2 'specs takes no target'); render to docs/diagrams/picture.svg exit 2 before the mkdir, exit 0 rendered false after mkdir -p 'docs/diagrams'; defer list empty exit 1; add exits 0, again exit 1 exists, --slug exit 0; validate 0; retire 0 then exit 1 not_found; new brief 0 then exit 1 created false; from 'sub dir' validate exit 2 and retire exit 1 not_deletable (WR-9's code side, S1/S6, recorded as F13). Breaks that failed a test as they should: WR-2 sentence dropped or reverted (l5); WR-3 default under .factory/, default only, and mkdir dropped (c6); WR-7 each exit code dropped (l5); WR-4 prompt lines review Patch/Scope, author <directory line>, brief Draft (l5); defer step 4, review step 2, author step 7, brief steps 3 and 8 (l5); conform prefix to the story-writer and two rows swapped (l3); CONFORM_ROWS design-system/ to the story-writer (h4 conform); WR-5 c2 and c5 flagless runs given --json (c2, c5); defer line 3 without --json (l2); TABLE_REVIEW rows swapped (c7); busy without the held lock (c1); each l1 guard off (line cap, name, link, skills/ path, one file a folder: test_frame_is_loud); F-f cut from review (l1, test_frame); WR-6 retire line without --json and the review line with a bare lens (l6). Breaks that failed nothing: conform ' but `evaluations/`' or ' but `inputs/`' dropped (27 passed, 3 xfailed over the four files); defer paragraph, defer '## Rules', review '## Steps' dropped, author '## Steps' renamed (6 passed over l1 to l6); three _conform_problems branches off (8 passed, 2 xfailed). Probe: the row's agent at holdout/evaluations/ and research/inputs/ is write-scopes/class_code_only. Outside this unit, not listed as open: the plan's section 7 still says F-f's cut fails l5 while it fails l1 (rewrite/plans is the orchestrating session's, so I wrote no finding); WR-1's twelve method defects (F1 to F12: A2a, A2b, A5, A3), WR-9's code (F13: S1, S6) and WR-10's template (F14: C2) stand in the fixer's sources file, their owners checked against the registry. Scratch directories removed by their exact paths; no process left running.",
+     "checked": 11,
+     "confirmed": 8,
+     "still_open": 5
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of skills-authoring (K2), all five findings fixed in the unit's own test files. WR-4: the loudness rule is now one generated loop (every non-blank line of each shipped file dropped in turn, every backticked span of every table cell dropped in turn, some check of l1 to l6 must name each; 180 line breaks and 142 span breaks, scratch trees now carry agents/ and methods/), l3 parses each conform path cell into prefix and `but` exclusion and compares cell for cell with the widened S.CONFORM_ROWS, and h4 holds each exclusion to the walls (the row's agent at .factory/holdout/evaluations/ and .factory/research/inputs/ is refused write-scopes/class_code_only). WR-8 part 1: frame_problems holds plan 3.1's layout in order (Arguments line, a paragraph, ## Rules, ## Steps, ## If something fails), break-named by the generated loop. WR-11: the dead SAMPLE['title_plain'] removed. C1-1: _child/_sh take cwd distinct from the environment root, the wr9 expected failure runs the subdirectory calls with the project's environment and with --runxfail fails on the real defect (retire not_deletable 'unclassified, project'), a plain test holds defer list from below the root (exit 0) with the environment-from-sub break (exit 2), F13's sentence corrected. C1-2: the three formerly unreachable branches of _conform_problems each have their named break (fourth cell, path cell without backticks, dropped route). Three classes the honest generated loop exposed are pinned: FrontmatterError caught in S.frontmatter_of, the three dispatch intro lines added to S.SENTENCES, and the lens table's scope/items cells held to the new S.TABLE_REVIEW_CELLS. Interface note: S.CONFORM_ROWS changed shape from a 3-tuple to a 4-tuple (prefix, exclusion, agent, method) and S gained TABLE_REVIEW_CELLS and the three DISPATCH_* constants; all consumers are the unit's own files (lint, hooks tests), no interface outside the unit changed. Foreign L-SIZE failure reported by name, not written up: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (plugin 3,913,471 bytes over the 3,145,728 cap). Mark: 3b0353d65ff6e560f835c686e6099bd40e537f2a. Files: /Users/jmagady/dev2/vsdd-factory-units/skills-authoring/next/tests/lint/test_skills_authoring_files.py, next/tests/unit/test_skills_authoring_support.py, next/tests/unit/test_skills_authoring_commands.py, next/tests/hooks/test_skills_authoring_calls.py, rewrite/findings/outcomes/widen-skills-authoring-fix-2.json, rewrite/findings/sources/extra-widen-skills-authoring-fix-2.json, rewrite/findings/sources/extra-widen-skills-authoring-fix.json (F13 sentence corrected).",
+     "mark": "3b0353d65ff6e560f835c686e6099bd40e537f2a",
+     "tests_passed": 906,
+     "tests_failed": 1,
+     "checks": "build.py --check: clean ('all generated copies are current'). check.py static: 30/30 of its own checks PASS; its embedded pytest 654 passed, 1 failed, 2 skipped, 3 xfailed. The unit's pytest line in one process: 906 passed, 8 skipped, 4 xfailed, 1 failed \u2014 the one failure is the foreign, known tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE: the plugin is 3,913,471 bytes in all, over the 3,145,728-byte cap; the cap is the user's question, reported by name per the launch notes, no finding written). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 144 pass, 0 fail. rewrite/tools/spec_lint.py: 0 problems. ruff over the four changed test files: clean. No target of the pytest line named a file missing from the worktree, so nothing was dropped from it. The two record files parse as arrays. Mark printed: 3b0353d65ff6e560f835c686e6099bd40e537f2a.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree: the working tree equals the last mark refs/widen/skills-authoring/last (3b0353d6, = fix-2). I hashed all 22 changed paths and none differs, and no file is outside the mark. Judged on that tree. I read the whole diff 892721cd..3b0353d6: only the four test files and the findings files changed, and no shipped file. Of the 311 changed lines in rewrite/findings/sources/extra-widen-skills-authoring-fix.json, only F13's proposed_resolution changed in content; the rest is reformatting.\n\nChecks, each run once in the worktree:\n(1) build.py --check: 'build --check: all generated copies are current', exit 0.\n(2) check.py static: 30/30 checks passed. Its pytest tier gives '1 failed, 654 passed, 2 skipped, 1 deselected, 3 xfailed'. The one failure is L-SIZE, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 3913471 bytes in all, over the 3145728-byte cap'. That is the one failure the notes name; it is not this unit's and no finding is written. gen_reference SKIP (D2). Exit 1 for that reason alone. The plugin is 3,913,471 bytes with this unit's files.\n(3) The pytest line, run as given, tests/cross included: '1 failed, 906 passed, 8 skipped, 4 xfailed in 630.37s'. The one failure is L-SIZE again. No target was missing, so none was dropped. The task's text says both to run that exact line and that tests/cross stays out of the line. I ran it with tests/cross, as listed and as the launch notes' second correction gives it. Run with -rsx, the cross test tests/cross/test_skills_authoring__skills_tools.py runs and passes (the unit's four files plus it: 34 passed, 3 xfailed).\n(4) node --test: tests 144, pass 144, fail 0.\n(5) spec_lint.py: '0 problem(s)', exit 0.\nAlso: ruff --select F821,F822 and default ruff over the four test files, 'All checks passed!' both. build.py was not rerun, since I changed no source.\n\nBreaks, each applied alone in a clone of the mark and run from the clone's next/ with the worktree's .venv python -B; every one failed its named test:\n- WR-4: ' but `evaluations/`' dropped from author SKILL.md, and ' but `inputs/`' dropped, are each named by test_tables (the conform table is not the constant). l3's comparison made blind to the exclusion fails test_checks_are_loud. [holdout-evaluations] set to write = \"tools\" in classes.toml, and the constant's exclusion moved to 'scenarios/', each fail test_h4_conform_exclusions_to_the_walls.\n- WR-8: the paragraph check off and the headings check off each fail test_checks_are_loud (('brief', 9, ...) and ('brief', 11, '## Rules')). Each of the finding's four cases fails test_frame with its own message: defer's paragraph dropped, defer's ## Rules dropped, review's ## Steps dropped, author's ## Steps renamed to ## How.\n- WR-11: SAMPLE['title_plain'] is gone. Only c1's local variable carries the name, and every remaining SAMPLE key is read.\n- C1-1: _child with env=_env(cwd or root) fails test_wr9_defer_list_from_a_subdirectory, exit 2 'not an initialised'. With --runxfail, test_wr9_paths_from_a_subdirectory fails on the real defect: retire exit 1, not_deletable, 'unclassified, project'.\n- C1-2: each of the three branches set to `if False:` fails test_checks_are_loud.\n- Beside the fix: the separator check off, the lens-cells comparison off, and the FrontmatterError catch removed each fail test_checks_are_loud.\nMeasured directly: an unbroken scratch tree gives {}. All 180 line drops are named (the listed sentence and prompt lines by l5, the block lines by l2), and all 142 span drops are named by l3.\n\nRows of 1.4: I reran them through sh with bin/ on PATH, in my own project whose path is 'pro j\u00e9t'. W1 holds: the odd title is stored as typed and validates. W2 holds: retire removes the listed path, and the empty register exits 1 as step 2 names. W3 holds: status, new brief, then created false on the second run. W5 holds: validate gives its problems list. W7 holds for seven lenses: the table's agent and method, and a report path. 'code' is c7's and passed in the line. R4 holds: a contract is not_deletable and still there. R6 holds: an unknown lens and a surplus target exit 2. The hook-side rows (h1 to h5) and the corpus test passed in the line.\n\nNothing from another unit failed. Every scratch directory I made is removed, and no process I started is still running.",
+     "checked": 5,
+     "confirmed": 5,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-skills-authoring-C2-1",
+    "severity": "minor",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "problem": "New, caused by the fix of WR-skills-authoring-4. It is not on the path of ordinary use, and the loop measures today. The generated loop of test_checks_are_loud checks only that _named_by(plugin) is non-empty after each break. Nothing checks that an unbroken scratch tree is silent, so the 322 generated breaks pass on any scratch tree that some check already faults. Measured in a clone of the mark: with _scratch's new agents/ and methods/ copy removed and S.frame_problems' paragraph check set to `if False:`, test_checks_are_loud still gives '1 passed in 7.48s'. Every break is then 'named' by l3's 'agents/<agent>.md is absent'. With the copy kept, the same break fails at ('brief', 9, ...).",
+    "proposed_fix": "In test_checks_are_loud, before the targeted breaks and the generated loop: assert _named_by(_scratch(tmp_path / 'baseline')) == {}, with the problems in the message. Break: drop the agents/ copytree line from _scratch; the baseline assertion fails and names 'agents/... is absent'.",
+    "packages": [
+     "K2"
+    ]
+   },
+   {
+    "id": "WR-skills-authoring-C2-2",
+    "severity": "minor",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "problem": "New, caused by the fix of WR-skills-authoring-4 (not on the path of ordinary use). test_checks_are_loud makes a fresh scratch tree for every break, each now copying agents/ and methods/ (about 508 KB and 101 files), and none is removed. Measured with --basetemp in a scratch directory: one run leaves 341 trees, 35,123 files and 173,200 KB, in 20.4 s. pytest keeps the last three temporary roots, and tests/lint is in every unit's measured line, on a disk the launch notes call short.",
+    "proposed_fix": "Reuse one scratch tree for the generated loop: write the broken text, take _named_by, then write the shipped text back before the next break. Test: after the loop, tmp_path holds one scratch tree for it (count the plugins/ trees), and the loop's assertions are unchanged. Break: go back to a fresh tree per break; the count assertion fails.",
+    "packages": [
+     "K2"
+    ]
+   }
+  ]
+ }
+}

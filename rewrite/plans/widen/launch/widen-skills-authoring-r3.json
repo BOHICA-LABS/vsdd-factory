@@ -1,0 +1,193 @@
+{
+ "name": "widen-skills-authoring-r3",
+ "key": "skills-authoring",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/skills-authoring",
+ "base": "e810dabd5965f0bda430add497a69704f7146358",
+ "plan": "rewrite/plans/widen/wave-3/skills-authoring.md",
+ "about": "The third round on the unit skills-authoring of wave 3 (package K2: the four skills brief, author, review and defer, one SKILL.md each, with their lint, command and hook tests). The unit is built, reviewed and fixed in two rounds; its HEAD 6d546407 holds it as one commit on the commit e810dabd of delivery-governed, in a stack of closed units that wait to land. Its own files are confirmed but for two minors of one test. What is left is about files of OTHER units, which the unit's builder and fixers were not allowed to edit and wrote down: read alone, as the dispatched agent reads it, almost every method the author and review skills dispatch stops a typed run, because the method lists a required input that the skill's on-demand prompt neither gives nor declares absent, and the method's own rule answers blocked for a missing input; two commands the skills' lines run read a printed path only from the project root; the brief template names none of the headings the brief skill settles. THIS ROUND MAKES THE FOUR SKILLS WORK WHEN A PERSON TYPES THEM, by sanctioned hunks in those files.",
+ "findings": [
+  {
+   "id": "WB-skills-authoring-4",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/review-specs.md, methods/review-stories.md, methods/review-story-diff.md, methods/review-system.md, methods/review-extraction.md, methods/review-diff.md, methods/security-review.md, methods/ui-review.md (SA-4)",
+   "packages": [
+    "A6a"
+   ],
+   "problem": "SA-4 (package A6a, the agents-reviewers unit): a method's Inputs clause that, read alone by the agent the review skill dispatches, would stop a typed run -- an input neither given by the skill's prompt block nor declared absent in the method, where 'A required input that is missing means blocked, not a substitute', and the dispatched reviewer has no shell to derive it. Every reviewer method lists 'the claims to verify' with no 'or none' form, while the review skill's prompt ends 'This is an on-demand review: no earlier review, no builder's summary and no claim is given.'; read alone the agent must answer blocked for want of claims. Beside that: review-specs requires 'the brief' (the prompt names only the scope directory); review-stories requires 'the module map'; review-story-diff requires 'the changed files', 'the story path' and 'the items not yet covered' (the patch and the tree root are given, the id is the target, but those three are not); ui-review requires 'the UX spec and design system paths' (the prompt gives only the address or path and the UI lens). The builders of the review skill did not edit the methods: this finding is the method text's, as the launch notes require.",
+   "proposed_fix": "agents-reviewers adds the on-demand absent form to each listed input, the way review-diff already declares 'the conventions and review rules, or none': 'the claims to verify, or none' everywhere, 'the brief' resolvable by the declared Glob or 'or none', 'the module map, or none', 'the changed files, from the patch' or 'or none', 'the story path, or none', 'the items not yet covered, empty on a first run', 'the UX spec and design system paths, or none'. Until then the review skill's own sentence 'no claim is given' is the dispatch's declared-absent form, which is why the typed run is not blocked in practice -- but the method files should say so themselves."
+  },
+  {
+   "id": "WR-skills-authoring-F1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/story.md (## Inputs)",
+   "packages": [
+    "A2b"
+   ],
+   "problem": "The required input 'The epic's outline entry' is neither given by the author skill's on-demand prompt (Method, Project directory, Stories directory, Task, the on-demand sentence) nor declared absent, and the method's own rule reads 'A required input that is missing means blocked, not a substitute': read alone, the dispatched story-writer answers blocked, although the method's When names 'the story task of the author skill'. `author story` cannot run.",
+   "proposed_fix": "Give the listed inputs an on-demand form, as the review methods do: on an on-demand task the input is the epic and contracts the task's words name, found by Glob under the Stories directory line, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/spec-delta.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required inputs 'The change request path; the delta it carries' are neither given by the author skill's on-demand prompt nor declared absent ('This is an on-demand task: no change request, delta record, ... is given.'), so the contract row's change of an existing contract is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the task's words are the change request and name the contract that is the delta; say so in ## Inputs."
+  },
+  {
+   "id": "WR-skills-authoring-F3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/requirements.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required inputs 'The brief path; the domain paths' are neither given by the author skill's on-demand prompt nor declared absent, so `author requirements` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the brief sits at the product directory line's brief.md when Glob finds it, else none; the domain paths are what Glob finds under the product directory's domain/, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F4",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/domain-spec.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required inputs 'The brief path; research paths' are neither given by the author skill's on-demand prompt nor declared absent, so `author domain` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the brief is the product directory line's brief.md when Glob finds it, else none; the research paths are what Glob finds under .factory/research, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F5",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required input 'The contract paths' is neither given by the author skill's on-demand prompt nor declared absent, so `author holdout` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the contract paths are what Glob finds under the product spec directory line, else none; the scenario loop's findings and claims stay the loop's own."
+  },
+  {
+   "id": "WR-skills-authoring-F6",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/ux-spec.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required inputs 'The product spec paths; the design system path' are neither given by the author skill's on-demand prompt nor declared absent, so `author ux` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the product spec paths are what Glob finds under the product directory line and the design system path what Glob finds under the UX directory line's design-system/, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F7",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/design-system.md (## Inputs)",
+   "packages": [
+    "A2a"
+   ],
+   "problem": "The required inputs 'The product spec paths; the design system path, under the project' are neither given by the author skill's on-demand prompt nor declared absent, so `author design-system` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the product spec paths are what Glob finds under the product directory line and the design system path is under the UX directory line, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F8",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/architecture.md (## Inputs)",
+   "packages": [
+    "A2b"
+   ],
+   "problem": "The required inputs 'The product spec paths; the scope: full, delta or recovered' are neither given by the author skill's on-demand prompt nor declared absent (the prompt declares no delta record given), so `author architecture` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the scope is delta, the product spec paths are what Glob finds under the architecture directory line, and the analysis directory, delta record and merge dependencies are absent; say so."
+  },
+  {
+   "id": "WR-skills-authoring-F9",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/data-model.md (## Inputs)",
+   "packages": [
+    "A2b"
+   ],
+   "problem": "The required inputs 'The domain spec and the contracts that name entities' are neither given by the author skill's on-demand prompt nor declared absent, so `author data-model` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the domain spec and contracts are what Glob finds under the prompt's directory lines, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F10",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/docs.md (## Inputs)",
+   "packages": [
+    "A5"
+   ],
+   "problem": "Of the required inputs, only the worktree path is given by the author skill's on-demand prompt; 'The story path', 'the documentation paths of the story's unit', 'the scope' and 'the conventions file' are neither given nor declared absent, so `author doc <story id>` is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the story file comes from `vsdd path <story id>` with the task's story id, the scope covers the code the task names, and the documentation paths and conventions file are what the project's config and Glob find, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F11",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/research.md (## Inputs)",
+   "packages": [
+    "A3"
+   ],
+   "problem": "The required input 'the report kind (domain, or technical when the skill says general)' is not decided by the author skill's on-demand prompt, which names no kind, so conform's researcher row is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the report kind is the kind of the conformed file's own frontmatter, or the task's words, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F12",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/methods/ingest-deepen.md (## Inputs)",
+   "packages": [
+    "A3"
+   ],
+   "problem": "The required inputs 'The codebase path; the scope; the module or the targets, verbatim from the workflow' are not given by the author skill's on-demand prompt, which carries no workflow, so conform's codebase-analyzer row is blocked by the method's own rule.",
+   "proposed_fix": "On an on-demand task the codebase is the project directory line, the scope is the conformed file the task names, and the module or targets are the task's words, else none."
+  },
+  {
+   "id": "WR-skills-authoring-F13",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py",
+   "packages": [
+    "S1",
+    "S6"
+   ],
+   "problem": "Both commands resolve a relative path against inv.start alone (the directory the call runs in), while the state paths the commands print -- and the skills' lines carry -- are relative to the project root. From a session started below the project root (measured): retire of a listed path answers exit 1 not_deletable ('unclassified, project') against <root>/sub dir/.factory/..., and validate answers exit 2 'is not a file in the project', where F-f stops the skill.",
+   "proposed_fix": "When the call's directory holds no such file, read a relative path whose first component is .factory against the project root the launcher found. The unit's test_wr9_paths_from_a_subdirectory (expected failure, naming WR-skills-authoring-9) runs `retire` and `validate` from a subdirectory with the project's environment (env=_env(project), cwd=sub) and holds the fix; its measurement needs that composition, corrected in fix round 2 after WR-skills-authoring-C1-1: the environment built from the subdirectory itself stops the launcher's root walk below HOME and answers exit 2 before the defect is reached, and test_wr9_defer_list_from_a_subdirectory holds the composition (defer list exits 0 from below the root with the project's environment; the environment from the subdirectory answers exit 2). Until then the skill files say the printed paths are relative to the root."
+  },
+  {
+   "id": "WR-skills-authoring-F14",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/templates/brief.md",
+   "packages": [
+    "C2"
+   ],
+   "problem": "The plan's SA-1 resolution is that the template's body becomes the seven headings of skills/brief/SKILL.md step 5 (with In:/Out: under Scope and ## Notes); as built, the template is frontmatter plus one paragraph and names no heading, so `new brief` stamps none of the sections the person settled and methods/brief.md step 1's 'every heading of its kind's skeleton' holds nothing. validate checks no heading either.",
+   "proposed_fix": "C2 gives the template the seven headings, with In:/Out: under Scope and ## Notes, and its own test names each heading (break: one dropped). The unit's test_template_brief_headings (expected failure, naming WR-skills-authoring-10) holds the fix meanwhile."
+  },
+  {
+   "id": "WB-skills-authoring-5",
+   "severity": "minor",
+   "file": "rewrite/spec/commands/review-prepare.md line 23",
+   "packages": [
+    "G3"
+   ],
+   "problem": "The sentence quoting the review skill still reads: the `review` skill \"first runs `vsdd review prepare <lens> [base]`, one command that writes the\" patch. The review skill's invocation is now `vsdd review prepare <lens> [target]` (this wave's skills-authoring corrected [base] to [target] in rewrite/spec/skills/review.md, the parameter verdicts-rest built). The stale quotation is in the commands file, which this unit does not own.",
+   "proposed_fix": "verdicts-rest (the file's owner) updates the quoted invocation to `vsdd review prepare <lens> [target]` so the two spec files quote the same command."
+  },
+  {
+   "id": "WR-skills-authoring-C2-1",
+   "severity": "minor",
+   "file": "next/tests/lint/test_skills_authoring_files.py",
+   "packages": [
+    "K2"
+   ],
+   "problem": "New, caused by the fix of WR-skills-authoring-4. It is not on the path of ordinary use, and the loop measures today. The generated loop of test_checks_are_loud checks only that _named_by(plugin) is non-empty after each break. Nothing checks that an unbroken scratch tree is silent, so the 322 generated breaks pass on any scratch tree that some check already faults. Measured in a clone of the mark: with _scratch's new agents/ and methods/ copy removed and S.frame_problems' paragraph check set to `if False:`, test_checks_are_loud still gives '1 passed in 7.48s'. Every break is then 'named' by l3's 'agents/<agent>.md is absent'. With the copy kept, the same break fails at ('brief', 9, ...).",
+   "proposed_fix": "In test_checks_are_loud, before the targeted breaks and the generated loop: assert _named_by(_scratch(tmp_path / 'baseline')) == {}, with the problems in the message. Break: drop the agents/ copytree line from _scratch; the baseline assertion fails and names 'agents/... is absent'."
+  },
+  {
+   "id": "WR-skills-authoring-C2-2",
+   "severity": "minor",
+   "file": "next/tests/lint/test_skills_authoring_files.py",
+   "packages": [
+    "K2"
+   ],
+   "problem": "New, caused by the fix of WR-skills-authoring-4 (not on the path of ordinary use). test_checks_are_loud makes a fresh scratch tree for every break, each now copying agents/ and methods/ (about 508 KB and 101 files), and none is removed. Measured with --basetemp in a scratch directory: one run leaves 341 trees, 35,123 files and 173,200 KB, in 20.4 s. pytest keeps the last three temporary roots, and tests/lint is in every unit's measured line, on a disk the launch notes call short.",
+   "proposed_fix": "Reuse one scratch tree for the generated loop: write the broken text, take _named_by, then write the shipped text back before the next break. Test: after the loop, tmp_path holds one scratch tree for it (count the plugins/ trees), and the loop's assertions are unchanged. Break: go back to a fresh tree per break; the count assertion fails."
+  }
+ ],
+ "notes": "WHAT THIS ROUND IS HELD TO. Eighteen entries, in four groups, and nothing beyond them; if you see another problem, write it as a finding and leave the code. GROUP 1, THE METHODS (WB-skills-authoring-4 and WR-skills-authoring-F1 to -F12). THE RULING, which holds over each entry's proposal where the two differ: every method file that a table of skills/author/SKILL.md (the type table and the conform table) or of skills/review/SKILL.md names gains ONE sentence, added at the end of its section `## Inputs`, that begins 'On an on-demand task' for a method the author skill dispatches and 'On an on-demand review' for one the review skill dispatches (the words the skills' prompt blocks end with), and that says, for each required input of that section which the skill's prompt block does not carry, either where the agent finds it (by Glob under a directory line the prompt carries; by a read command its row may run, named; from the task's words; from the patch the prompt names) or that it is absent ('none', 'empty on a first run'), so that no required input is left neither given, nor found, nor declared absent. ADD, NEVER REWORD: no sentence that stands in a method file today is changed, moved or removed (the lint tests of the units that own those files hold their sentences, and a unit below you in the stack holds a hunk in one of those tests), and the added sentence widens nothing: it names no path outside the directory lines the prompt carries and no command the agent's row of policy/walls.toml does not allow (read the row; a reviewer has no shell). A method of the tables whose inputs the prompt already gives in full gets no sentence, and you say so by name in your return. Each entry's proposal says what the sentence holds for its method; where a proposal names a place the prompt does not carry (a research directory, a conventions file), keep to what the agent's row may read and say what you chose. THE TEST is the unit's own, in tests/lint/test_skills_authoring_files.py, generated from the two skill files' own tables and never from a list typed into the test: for every method file a table names, the section `## Inputs` holds exactly one such sentence with the right opening, or the method is in a small table of the test that names it with the reason it needs none (each row of that table checked: the method's required inputs are all carried by the prompt block, by name); the break, in a scratch copy, one a method: the sentence dropped, after which the test names that method. Run the lint tests of the owners (tests/lint/test_agents_*_files.py, test_agent_files.py, test_roster_lint.py) after your change: they pass unchanged; if one fails because of an added sentence (a size bound of a method file, a pinned section), do not edit it: name it in your return as a hunk with what it printed, and choose the shorter sentence if a bound is the cause. GROUP 2, THE TWO COMMANDS (WR-skills-authoring-F13): state/cmd_validate.py and state/cmd_retire*.py read a relative path whose first component is .factory against the project root the launcher found when the call's directory holds no such file. The change adds that reading and changes no answer for a path that resolves today: list each statement you changed, and hold with a test that from the project root, and with a path that exists below the call's directory, both commands answer as before. The unit's two expected-failure tests that name this (test_wr9_paths_from_a_subdirectory and its companion) lose their expected-failure mark and pass. GROUP 3, THE TEMPLATE AND THE SPEC SENTENCE (WR-skills-authoring-F14, WB-skills-authoring-5): templates/brief.md gains the seven headings the brief skill's step 5 names, with In: and Out: under Scope, and ## Notes, as the unit's plan section 6 (SA-1) settled; the unit's expected-failure test test_template_brief_headings loses its mark and passes; run the tests that stamp or validate a brief (tests/unit/test_catalogue_*.py, tests/unit/test_artifacts*.py and what `git grep -l 'brief' -- tests` names) and say what each answered; if a landed test pins the template's text, name it as a hunk and leave it. The one stale quotation in rewrite/spec/commands/review-prepare.md (line 23: `[base]`) becomes `[target]`. GROUP 4, THE UNIT'S OWN TEST (WR-skills-authoring-C2-1, -C2-2), as each entry says: the baseline assertion that an unbroken scratch tree is silent, and one scratch tree reused for the generated loop, with the count held. YOUR FILES: the unit's own lines and its hunks in rewrite/plans/widen/wave-3/paths.txt of the main checkout (read it there, never edit it in your worktree); for this round they hold, as sanctioned hunks, next/plugins/vsdd-factory/methods/*.md (the one added sentence), state/cmd_validate.py, state/cmd_retire*.py, templates/brief.md and rewrite/spec/commands/review-prepare.md. A file you must change beyond them is named in your return as a hunk with its reason, and left alone. You do not edit a skill file's prompt block to make a method pass: the skills are confirmed as they stand; if a method cannot be satisfied without a new line of the prompt, say which and why, as a finding. Nobody types a skill and nobody starts a real claude session: the orchestrating session makes the typed run after this round. ONE CHECK FAILS ON THIS STACK AND IT IS NOT YOURS: the lint check L-SIZE holds the shipped plugin under 3,145,728 bytes, and with the closed units below you the plugin is over it, so tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree fails and tools/check.py static exits non-zero for that one reason. The cap is the user's decision and the question is with them. Report that one failure by name with the plugin's size before and after your change, and go on: every other check and test of your line must pass; never shorten or leave out a file to fit, never change the cap or the test, and write no finding for it. tests/unit/test_delivery_pr_host.py::test_tool_named_once fails on your base for a reason a unit below you has since corrected; it is not in your line. If another test that is not yours fails in your line and your change cannot have caused it, run it once by itself; if it fails alone too, name it in your return with what it printed and go on; do not edit it. The machine is under heavy load (a load average over 200): a hook test that fails by a runner timeout is run once by itself before it is called a failure. Leave no __pycache__ under next/plugins (python -B, PYTHONDONTWRITEBYTECODE=1 for a shell probe). Scratch files live under a directory your own mktemp -d call printed and nowhere else. TO THE CONFIRMER, beyond the entries: for EVERY method a table of the two skills names, read the method file alone, as the dispatched agent reads it, beside the skill's prompt block as the skill fills it, and say for each required input of `## Inputs` whether it is given by the prompt, found as the added sentence says by something the agent's row may do (read the row in policy/walls.toml), or declared absent; list every method and input for which none of the three holds: that list is the round's result and must be empty. Say whether any standing sentence of a method file changed (the diff of each file is additions only). Run the break of the generated test for three methods of your choosing. For the two commands, run each from a subdirectory of a scratch project with the project's environment and from its root, before and after. Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Four tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/hooks/test_skills_authoring_*.py tests/unit/test_skills_authoring_*.py tests/hooks/test_skills_tools_*.py tests/unit/test_skills_tools_*.py tests/hooks/test_ordinary_commands.py tests/hooks/test_step_results.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/cross tests/lint tests/unit/test_catalogue_*.py tests/unit/test_artifacts*.py tests/unit/test_registers_ideas_*.py"
+}

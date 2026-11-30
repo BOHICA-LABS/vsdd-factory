@@ -614,6 +614,17 @@ skills-authoring  hunk rewrite/spec/skills/author.md
 skills-authoring  hunk rewrite/spec/skills/brief.md
 skills-authoring  hunk rewrite/spec/skills/defer.md
 skills-authoring  hunk rewrite/spec/skills/review.md
+# Sanctioned by the orchestrating session for the unit's third round (2026-11-29), which makes the four skills work
+# when typed: one added sentence at the end of `## Inputs` of each method the tables of the author and review skills
+# name (what an on-demand task gives, finds or lacks; no standing sentence changes; WB-skills-authoring-4,
+# WR-skills-authoring-F1 to -F12); a relative path under .factory read against the project root in `validate` and
+# `retire` when the call's directory holds no such file (-F13); the seven headings of the brief template (-F14);
+# the one quotation `[base]` of commands/review-prepare.md (WB-skills-authoring-5).
+skills-authoring  hunk next/plugins/vsdd-factory/methods/*.md
+skills-authoring  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+skills-authoring  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_retire*.py
+skills-authoring  hunk next/plugins/vsdd-factory/templates/brief.md
+skills-authoring  hunk rewrite/spec/commands/review-prepare.md
 
 # After agents-analysis, observe, export, lint.
 skills-tools  own  next/plugins/vsdd-factory/skills/research/SKILL.md
