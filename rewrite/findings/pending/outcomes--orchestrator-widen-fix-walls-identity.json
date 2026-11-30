@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-walls-identity-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls (rewrite/workflows/widen-fix-open.js), which is cut above the unit spike-bounds once this round has landed and the waiting stack is replayed onto it. The leak the entry reported is closed and confirmed (24 of 24 rows refused on the real hook; the orchestrating session's own 117 rows give 0 allowed while ripgrep prints, 28 before the round). Two parts are left, test and text only: the placement 'cwd-nfd-above' of test_differential_on_variant_spellings searches from a directory below the component it is meant to weigh, so it weighs nothing of the class (give it a search root above that component, list the over-refusals measured there; break: the form fold out, and the soundness assertion fails at that placement); and the spec page and the docstring of _gitignore_match name three readings where the code makes four (the NFC form is also read without case). Not on the path of ordinary use.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls)"
+ },
+ {
+  "id": "fix-walls-identity-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round fix-spike-walls (as above). Caused by this round's second pass, which gave _product_ancestry a lookup of worktrees from a spelled root: the behaviour is right and confirmed on the real hook (the holdout-evaluator's Grep at a spelled worktree root and at <root>/.worktrees is refused), and some of its branches have no test that fails on their break: the two fail-closed refusals of an unlistable .worktrees or _integration holder; the located step and the _integration member dig, which hold the same rows; and the docstring of test_product_ancestry_reads_spelled_worktrees names a break that does not fail. The round adds the rows the entry gives (an _integration member typed in the case and NFD spellings; .worktrees and an _integration holder at mode 0o311, restored in a finally), and either drops the dig, which changes no outcome while the located step stands, or keeps both and states the break as both out. Not on the path of ordinary use.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls)"
+ }
+]

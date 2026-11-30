@@ -3845,3 +3845,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `F_GETPATH`, and the round gives it one home.
 - **The real story run from `spike-bounds` at the top of the stack passed** (17:59 to 18:05, 13 of 13 checks;
   `results/widen-spike-bounds-r4-story.json`): fifteen unlanded levels on the trunk run a story end to end.
+- **`fix-walls-identity` reported at 18:19** (two passes): its six entries are fixed and confirmed. The first
+  confirmation had found a regression of the first pass (the holdout-evaluator's Grep at a spelled worktree root
+  passed) and a further leak (a working directory typed NFD); the second pass closed both. Two entries are left,
+  test and text only, for `fix-spike-walls`. **The orchestrating session's 117 rows on its tree: 76 refused, 0
+  allowed while ripgrep prints (28 before), 16 refused while it is silent, no timeout.** The plugin is 3,144,417
+  bytes with it, 1,311 under the cap.
+- Sealed; the two trunk rounds replayed onto the tip as a stack of two (`fix-walls-identity`, then
+  `fix-driver-attribution`); the record committed before their full check starts. No record commit until they land.
