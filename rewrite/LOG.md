@@ -4122,3 +4122,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   passed, 2 failed: the size cap, and the manifest test that pins one shipped script, whose correction stands in
   the lower chain of the stack and reaches the top at the join. The owner record is written (7 outcomes, 4
   triage, pending). A real story run from its worktree started at 02:27.
+
+- **The real story run from `wf-plan`'s worktree passed** (02:27 to 02:32, 13 of 13 checks, one attempt, $0.51;
+  `results/widen-wf-plan-r3-story.json`). `wf-plan` is closed on the stack.
