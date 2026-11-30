@@ -1,0 +1,100 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-review-20261130-081618-7f2e",
+ "launched_with": "cd U/sa-check/next && uv run --no-sync python -B U/.orch/typed_skill.py review '/vsdd-factory:review specs' --budget 3 --timeout 20, at 7b97864b (skills-authoring replayed onto the top), the fixture story-ready, started 02:16 on 2026-11-30",
+ "run": {
+  "probe": "typed-review",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 20.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "de3de745-5466-4f3e-a7da-6181766108cb",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 236.9,
+    "cost_usd": 0.7182,
+    "agent_starts": 1,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 0.7182,
+  "warnings": [],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-review",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "de3de745-5466-4f3e-a7da-6181766108cb",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 5,
+    "cost_usd": 0.7182,
+    "seconds": 236.9,
+    "cause": "no_workflow",
+    "agent_starts": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: 3 permission denial(s)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 2,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-review-20261130-081618-7f2e-project (1 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.7182,
+   "agent_starts": 1
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-review-20261130-081618-7f2e/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}

@@ -4102,3 +4102,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   wrong verdict would then close verify and open the release decision with the failed checks in its packet. The
   wave close keeps its guard. Ruled: the plan's rule stands and the verdict is made right by
   `fix-measured-verdicts`. The entry, the close's note and the list owed to `survey-build` are corrected.
+
+- **Three real typed runs of the authoring skills (02:13 to 02:20)**, one headless session each from the unit's
+  replayed tree: `author decision` in the locked sample project (refused by the write gate and relayed with the
+  amendment route), `author decision` in a fresh project (`ADR-001` written, validated and relayed) and `review
+  specs` (seven findings relayed, the report at the tool's path). Each dispatched the right agent with the prompt
+  as written; no agent stopped for a missing input. **Two findings**: a command line that was not approved was run
+  in another form, unmarked (`ORCH-42`, major; the hook's answers measured: `ask` for `review prepare`, `allow` for
+  `validate` and `path`); two runs ended by naming commands that do not exist (`ORCH-41`, minor).
+  **`widen-skills-authoring-r4` launched at 02:25** (`w2ibei9gw`; six entries). The throwaway worktree is discarded.
