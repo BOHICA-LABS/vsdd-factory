@@ -1,16 +1,18 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 05:55: fifty-five levels of the widening are on
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 09:51: fifty-five levels of the widening are on
 the trunk (the plugin there is 3,144,417 bytes, 1,311 under its cap). **One question blocks landings: the plugin's
-3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one chain, joined through
-`prelude` at 03:06; `spike-bounds` stopped in its replay onto it and is in a short round; the old top
-(`gate-release` `1cd90256`) still stands for the units cut from it, which are replayed onto the new top when that
-round closes. With the stack the plugin is over 4.0 MB.** Fourteen workflows run: eight rounds (`rules-order` r7,
-`spike-bounds` r5, `agents-reviewers` r6, `spike-walled` r3, `skills-authoring` r4, `importer` r5, `origin-verdict`
-r3, `wf-spec` r3), the round `fix-measured-verdicts`, and five unit builds of wave 3 (`team-sync`, `survey-build`,
-`gate-sweep`, `story-rest`, `skills-control`). `wf-plan` and `wf-ingest` are closed on the old top. The planning of
-wave 4 is closed; its twelve questions are item 31 and block nothing. Items 28, 29 and 30 wait and do not block.
+3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one chain; it was replayed
+at 09:45 onto two rounds that closed below it and stands clean through `prelude` (fourteen levels); `spike-bounds`
+stopped in that replay and is in a short sixth round; `gate-release`, `wf-plan`, `wf-ingest` and
+`fix-measured-verdicts` wait above it on their earlier commits. With the stack the plugin is over 4.0 MB.**
+Eleven workflows run: six rounds (`spike-bounds` r6, `skills-authoring` r5, `importer` r5, `origin-verdict` r3,
+`wf-spec` r4, `fix-index-wall`) and five unit builds of wave 3 (`team-sync`, `survey-build`, `gate-sweep`,
+`story-rest`, `skills-control`). Closed since the morning: `rules-order`, `agents-reviewers`, `spike-walled` (its
+replay is owed), `wf-plan`, `wf-ingest`, `fix-measured-verdicts`. A hole in the read walls was found and is being
+closed (`ORCH-47`: the catalogue's index cache). The planning of wave 4 is closed; its twelve questions are item
+31 and block nothing. Items 28, 29 and 30 wait and do not block.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -30,13 +32,13 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
 2. Read, for the work now running:
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (the trunk, the stack, a landing and its record),
      7 and 8, and rewrite/plans/widen/HELPER.md;
-   - the entries of rewrite/LOG.md from the line that begins "- **The two chains of the stack joined at
-     03:06**" to its end;
+   - the entries of rewrite/LOG.md from the line that begins "- **The fifth round of `spike-bounds`
+     reported at 08:55 with nothing open**" to its end;
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT;
    - the launch files of four rounds in flight, their fields about and notes only:
-     rewrite/plans/widen/launch/widen-rules-order-r7.json, widen-agents-reviewers-r6.json,
-     widen-importer-r5.json, widen-spike-bounds-r5.json (each holds a ruling of the orchestrating
-     session on a class that reopened: the change of shape);
+     rewrite/plans/widen/launch/widen-spike-bounds-r6.json, widen-importer-r5.json,
+     widen-skills-authoring-r5.json, fix-index-wall.json (each holds a ruling of the orchestrating
+     session: a stopped replay resolved, or a class that reopened and changes shape);
    - rewrite/plans/widen/wave-4/ORDER.md (sections 4, 6 and 8), RESOLUTIONS.md (sections 3 and 5) and
      LAUNCH-NOTES.md beside it: the wave's first units are cut with rewrite/tools/make_unit_args_w4.py
      once survey-build, story-rest and origin-verdict are closed (origin-refusals first).
