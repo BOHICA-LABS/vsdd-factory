@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WS-2",
+    "outcome": "fixed",
+    "what_was_done": "H1 in gate_spec.py: measure builds the metrics dict, then a statement of its own sets metrics[items] - for each part in scope the list gate_spec.items(project, spec, part); scenarios only for a caller that reads holdout; a part whose list cannot be read is left out. flags-plan adds metrics[flags] in the same file as another statement. Tested by tests/lint/test_spec_workflow.py::test_seam_commands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; next/tests/lint/test_spec_workflow.py::test_seam_commands"
+  },
+  {
+    "id": "AU-S2-01 part 5",
+    "outcome": "fixed",
+    "what_was_done": "Part 5 for spec.md is made: the page's intake section names what vsdd gate spec checks and when by [[command:gate-spec]], a draft is not held to the check, and the intake step names and the covers scope are stated on the page; the checks and review sections state the items the review works from and the ends. Founding record: story-rest's AU-S2-01, part 5 assigned to this unit by the plan's section 6. spec_lint passes with the page.",
+    "where": "rewrite/spec/workflows/spec.md"
+  }
+]

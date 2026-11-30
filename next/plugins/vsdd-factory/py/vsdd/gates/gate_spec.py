@@ -189,12 +189,13 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
     if existing:
         sha = digests.digest(existing, root=root)
     if not files:
+        metrics = _metrics(scope, only, 0, 0, 0)
         return PL.gate_result(
             _GATE, _GATE, sha,
             passed=False,
             failures=[f"nothing to check: no file in the {scope} scope"
                       + (f" of {only}" if only else "")],
-            metrics=_metrics(scope, only, 0, 0, 0),
+            metrics=metrics,
         )
     check_scope = {"root": root, "files": files, "config": config, "cycle": cycle_id}
     findings: list[dict] = []
@@ -216,12 +217,21 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
     evidence_path = ""
     if sha:
         evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=sha, passed=passed)
+    metrics = _metrics(scope, only, len(files), warnings, walled)
+    # S5 (wf-spec H1): the review's items, by part in scope. With ``--only <part>`` that
+    # part alone; ``scenarios`` only for a caller the wall admits; a part whose list
+    # cannot be read is left out. The workflow's scripts read ``metrics.items``.
+    metrics["items"] = {
+        part: one for part in (list(PARTS) if not only else [only])
+        for one in [items(str(root), _GATE, part)]
+        if one is not None and (part != "scenarios" or holdout)
+    }
     return PL.gate_result(
         _GATE, _GATE, sha,
         passed=passed,
         failures=failures,
         findings=shown,
-        metrics=_metrics(scope, only, len(files), warnings, walled),
+        metrics=metrics,
         evidence=evidence_path,
     )
 

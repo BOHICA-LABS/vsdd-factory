@@ -1,0 +1,110 @@
+[
+  {
+    "id": "WR-wf-spec-1",
+    "outcome": "fixed",
+    "what_was_done": "The scenario loop's review records the raiser as the step name it dispatched: `review-scenarios-l1-p${pass}` (the unbound `name` is gone; the template literal is written at the call, as the step-name lint requires). Added the scenario-loop loop::fixed test: a holdout finding raised on pass 1, fixed and resolved on pass 2; the loop converges with passes 2 and the close carries no --outcome failed.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the scenario loop's review); next/tests/workflows/spec.test.mjs loop::scenario_fixed with SCENARIOS.scenReplace"
+  },
+  {
+    "id": "WR-wf-spec-2",
+    "outcome": "fixed",
+    "what_was_done": "One desk of [step, part, agent] rows now covers every review job; the results, the claims and the coverage are indexed by it, so the ui-reviewer's result can no longer run past the list. Coverage is counted from the adversaries' rows only (an item is missing unless the adversary of its part marked it checked or not_checkable; the ui-reviewer's rows account for nothing). Added the ui tests: a UI product with ux items dispatches review-ui-l1-p1 with the heuristics lens and converges; an item the ui-reviewer marks skipped is not missing (uncovered 0).",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the specification loop's review); next/tests/workflows/spec.test.mjs loop::ui_reviewer with SCENARIOS.uiItems and SCENARIOS.uiSkipped"
+  },
+  {
+    "id": "WR-wf-spec-3",
+    "outcome": "fixed",
+    "what_was_done": "The checks stage reads metrics.walled: when the walled count is over 0 it appends the FIXES[0] group - the product-owner's checks-fix-holdout-scenarios-r<n> step, closing with gate(scenarios), told the count and the gate's wall line instead of findings - inside the same two-round bound. The fixture is reshaped to what _split_walled prints to a holdout-blind clerk: findings [], the wall line in failures, metrics.walled 1. The test runs checks-fix-holdout-scenarios-r1, the clerk measuring again, and the run closing.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the checks stage); next/tests/workflows/spec.test.mjs checks::walled with SCENARIOS.checksWalled; the shared fixture WALL_LINE in next/tests/workflows/spec_scenario.mjs"
+  },
+  {
+    "id": "WR-wf-spec-4",
+    "outcome": "fixed",
+    "what_was_done": "normItems no longer cuts '.factory/': the reviewers are given metrics.items unchanged and a coverage row accounts for its item by the same string, so the tool's rebuild reads items, rows and coverage_missing on one spelling. The fixtures' checkResult now spells every item as the gate prints it (under .factory/). The dump's reviewer regex is fixed (it matched review-specs/review-ui/review-scenarios, so the specification loop's items came out empty); it now matches the dispatched review-<part>-l<k>-p<k> labels. seam::rebuild runs freshSinglePart and freshCoverage strictly (single review record a pass) and fresh, loopRegate, loopAtCap as xfail strict until verdicts-rest lands, all with the tool's items; the xfail failures are WB-wf-spec-1's exact symptom ('attempt' skips of the review-architecture records). Plan 3.5's 'relative to .factory' wording is departed from and the departure is stated on the spec page.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (normItems and the review); next/tests/workflows/spec_scenario.mjs (checkResult, the dump); next/tests/lint/test_spec_workflow.py (SINGLE_PART/MULTI_PART of test_seam_rebuild); rewrite/spec/workflows/spec.md (the review section)"
+  },
+  {
+    "id": "WR-wf-spec-5",
+    "outcome": "fixed",
+    "what_was_done": "The feasibility condition is `feas ? !feas.ok : (archRan || namedFeas)`: a fresh run whose architecture returned no judgement - or a wrongly typed one - asks the architect, then R6; only=feasibility alone sends the architect first. D8's sentence is restored on the spec page (settled in the run that wrote the architecture, unless a person names it). The default step stub now returns data.feasibility for the architecture step, as its method names it. Tests: feas::absent_is_not_ok runs a fresh run with data {} to the architect's judgement and R6, only=feasibility with no architecture step, and a wrong-typed judgement read as none.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the feasibility stage); next/tests/workflows/spec.test.mjs feas::absent_is_not_ok with SCENARIOS.feasFreshNone, onlyFeas, feasWrongType; rewrite/spec/workflows/spec.md (the feasibility paragraph)"
+  },
+  {
+    "id": "WR-wf-spec-6",
+    "outcome": "fixed",
+    "what_was_done": "A specification loop stopped at its cap goes on to the scenario loop, and the run's ends are read after both (a cap closes like a convergence, R10); any other non-converged outcome of either loop ends the run - failed for no_result, blocked otherwise (a blocked reviewer, a spec gap), the scenario loop's in the script's own words. A null result of the parallel three - the stage job threw - is end('failed'), never skipped. One test per end: loopAtCap asserts the scenario loop ran and the run closed; loop::scenario_reviewer_blocked asserts blocked with the summary; end::parallel_throw asserts failed with the close's --outcome failed.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the loop ends and the parallel loop); next/tests/workflows/spec.test.mjs (loop::clean ... ::cap, loop::scenario_reviewer_blocked with SCENARIOS.scenarioReviewerBlocked, end::parallel_throw with SCENARIOS.parallelThrow)"
+  },
+  {
+    "id": "WR-wf-spec-7",
+    "outcome": "fixed",
+    "what_was_done": "blockedFixer and failedFixer now override the dispatched name fix-requirements-l1-p1, and the asserts bite on the script's own summary and close form, not the stub checkpoint's word (the fixer-stopped summary 'no writer for the store' is asserted, and assertCloseForm holds the close command of every end path). The loop's failing re-check has its own scenario (loopCheckFails: a pass, a review finding, the loop's re-check failing) asserting checks-l1-p1 ran and the run blocked on loop-f1. scenario_rounds_used is asserted (loop::scenario_used: rounds_used 3 with the frame's 2 and one pass). The wrong-typed judgement is asserted. R4 stays a documented defence-in-depth branch: the typed survey validates tier_override before the script reads it, so no harness answer reaches the branch - the test says so and proves the adoption instead.",
+    "where": "next/tests/workflows/spec.test.mjs (loop::units, ::regate, ::stops; loop::scenario_used; end::* with assertCloseForm); next/tests/workflows/spec_scenario.mjs (SCENARIOS.loopCheckFails, scenarioUsed2)"
+  },
+  {
+    "id": "WR-wf-spec-8",
+    "outcome": "fixed",
+    "what_was_done": "spec.js keeps one table block (between tables:spec markers): PARTS, FIXES, STAGES, with PART_OWNERS and partDirs derived and the routing functions (placeOf, shown, partOfPrefix, rowOf, groupsOf) living beside them - the owners and directories are stated once. spec_scenario.mjs evaluates that block from the script's own text and serves tables (and PARTS/FIXES/STAGES) from it; the module's typed copies are gone. wall::differential runs the script's own shown() through the new `node spec_scenario.mjs wall <path>...` form over the generated paths against the tool's readings: the specification classes' globs, gate_spec.part_of over a real project whose specification files exist on disk (every shown file classified in its part; scenario files never shown), path_class for the project paths, under_holdout for the holdout ones. tie::tables therefore ties the script's real tables.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the tables:spec block); next/tests/workflows/spec_scenario.mjs (the TABLES evaluation, the wall form); next/tests/lint/test_spec_workflow.py (test_tie_tables, test_wall_differential)"
+  },
+  {
+    "id": "WR-wf-spec-9",
+    "outcome": "fixed",
+    "what_was_done": "W takes the directories to name: the default opener lists the three specification directories from PARTS, and the scenario-reviewer's call passes ['product'], so its opener names the product directory and the brief only, the holdout line riding the task body. contract's opener check is per row: each row carries its opener (the scenario-reviewer row the product-only one), and the test asserts no scenario-reviewer prompt names the architecture or ux directory while the holdout is named. The scenario-check step's subject is aligned to the row ('scenarios').",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (W and the scenario-reviewer call); next/tests/workflows/spec_scenario.mjs (OPENER, OPENER_PRODUCT, the row's opener, contract); next/tests/workflows/spec.test.mjs (end::*, contract over every scenario)"
+  },
+  {
+    "id": "WR-wf-spec-10",
+    "outcome": "fixed",
+    "what_was_done": "properties runs on todo('properties') alone (no longer nested in todo('architecture')), and every step of the ux job (ux-spec, ux-design-system, ux) and of the assessments job (assessments-clones, the port step) asks its own todo(); the last of either stage that runs keeps its closing name. resume::pairs covers the pairs: architecture done and properties not (properties runs), assessments-clones done (the port assessment runs named assessments), ux-spec done (design-system and ux run, ux-spec not).",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the architecture/properties split, the assessments and ux jobs); next/tests/workflows/spec.test.mjs resume::pairs with SCENARIOS.resumeProps, resumeAssessments, resumeUx"
+  },
+  {
+    "id": "WR-wf-spec-11",
+    "outcome": "fixed",
+    "what_was_done": "The printed-nothing adoption is gone. A not-passed check that names no finding, no failure and no walled count is R8 at once (M1), and after a fix round any not-passed re-check stops the loop (R9, the failures' text or M1); a review whose item lists are all empty sets M1 and yields no reviewer; the adoption of the reviewers' own reviewed_sha is dropped. The empty-item-list reviewer fall-through ([PARTS[0]] without items) is untouched. WB-wf-spec-2 is thereby withdrawn from the sources file: the printed-nothing-gate reading it asked to record is the reverse of what the script now does. Tests: checks::names_nothing (R8, one clerk, no reviewer), the loop's re-check case, and the M1 paths.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the checks stage, the review's no-reviewer guard, the fix's re-check); next/tests/workflows/spec.test.mjs checks::names_nothing, loop::units (loopCheckFails), checks::examples; next/tests/workflows/spec_scenario.mjs SCENARIOS.checksPrintsNothing"
+  },
+  {
+    "id": "WR-wf-spec-12",
+    "outcome": "fixed",
+    "what_was_done": "The records are reshaped. WS-1, WS-3, WS-4 and WS-5 moved out of the outcomes file into rewrite/findings/sources/extra-widen-wf-spec.json with their packages (prelude; survey-build twice; schemas), stated as the findings the plan section 6 assigns, with the consumer side's built state described - so no outcome of this unit closes a need survey-build still owes. The outcomes file holds WS-2 (H1, built) and AU-S2-01 part 5 (the spec.md part, applied, with its founding record named). WB-wf-spec-1's step names are corrected to the dispatched forms (review-architecture-l1-p1, review-<part>-l1-p<k>) and its resolution now names the xfail parametrization that stands in until verdicts-rest lands. WB-wf-spec-2 is withdrawn (finding 11 reversed the reading it recorded); WB-wf-spec-3 is withdrawn - the review section of rewrite/spec/workflows/spec.md now states the two loops' subjects and order, the ui-reviewer's heuristics lens, and the items-and-commit source. WB-wf-spec-4 stands with the j-case and l-case escalation named.",
+    "where": "rewrite/findings/sources/extra-widen-wf-spec.json; rewrite/findings/outcomes/widen-wf-spec.json"
+  },
+  {
+    "id": "WR-wf-spec-13",
+    "outcome": "fixed",
+    "what_was_done": "The cross test skips on survey-build's own code, never a symptom: the fixture asserts the survey itself, and the shared predicate skips naming survey-build (S3) and the promise when the frame lacks config.frame.ui or config.frame.scenario_rounds_used (RW S1c/S1d) or when unit_tree(root, 'spec', '') refuses the workflow (N7, survey-build 3.5). Inside, the test asserts the located finding is stored (no conditional skip), that unit_tree is the project root, and - storing the dumped fresh records - that the close answers needs_human with the spec decision opened and the next survey's done lists checks and review. The stored record uses the dispatched name review-product-l1-p1 and the item spelling .factory/specs/product/BC-1.md.",
+    "where": "next/tests/cross/test_survey_build__wf_spec.py"
+  },
+  {
+    "id": "WR-wf-spec-14",
+    "outcome": "fixed",
+    "what_was_done": "The assessments sentence is kept under assessments alone and removed from intake, domain, scenarios and ux (intake's Done when keeps its own covers sentences). The review section names the dispatched steps: review-<part>-l1-p<k>, review-ui-l1-p<k>, fix-<method>-l1-p<k>, checks-l1-p<k>, review-scenarios-l1-p<k>, fix-scenarios-l1-p<k>. The held-claim rule is stated as built (a held finding's claim rides its raiser's prompt alone) and named a departure against plan 3.5, beside the items-spelling departure and the -l1- step-name middle (against the plan's review-specs-<part>-p<k>) - both departures are recorded here and against the plan in this entry: plan 3.3's step names carry no -l1-, and plan 3.5's 'its claim to no reviewer of the specification loop' and 'paths relative to <dir>/.factory' are superseded by the page.",
+    "where": "rewrite/spec/workflows/spec.md (intake, feasibility, checks, review); this record for the departures"
+  },
+  {
+    "id": "WR-wf-spec-15",
+    "outcome": "fixed",
+    "what_was_done": "Each departure fixed as the plan words it, each with a test in spec.test.mjs: the domain and contracts tasks carry 'Research directory: .factory/research.' (path::fresh's prompts); the ux step is told the paths ux-spec wrote - read from the step's artifacts, typed - else 'every screen under .factory/specs/ux.' (ux::paths, both halves); a reviewer's 'Not yet covered' lists the gaps of its part (loop::gaps: the architecture adversary of pass 2 hears nothing of the product gap); the loop's fix folds converge's advisory list into the routing (loop::regate asserts the advisory key reaches the fixer's prompt); the passing gate entry of a scenario fix replaces scen.items whatever it printed (loop::scenario_fixed's second pass hears HS-002); M4 rewrites the summary only on the done path (end::* asserts a blocked run keeps its own summary); sources [] is R1 (args::refused gained the empty array), with absent sources still meaning no intake.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js; next/tests/workflows/spec.test.mjs (path::fresh, ux::paths, loop::gaps, loop::regate, loop::scenario_fixed, end::*, args::refused); next/tests/workflows/spec_scenario.mjs"
+  },
+  {
+    "id": "WR-wf-spec-16",
+    "outcome": "fixed",
+    "what_was_done": "contract() holds the identity and the tier: the result's step subject against the row's (rows name 'scenarios' where the script dispatches it, '' elsewhere), loop 1 and an integer pass for loop steps with the pass matching the name's -p<k>, no loop/pass keys on a non-loop step, and every call's model and effort against the roster tier of its agent (planner fable/xhigh, reviewer opus/xhigh, clerk sonnet/low) or against the run's adopted tier_override - except the survey's relay, which runs before the adoption. It caught and drove out real mismatches this round (the scenarios-check subject, the scenario-loop's unbound name, the row order that hid fix-scenarios).",
+    "where": "next/tests/workflows/spec_scenario.mjs (contract, tierOf, the rows); next/tests/workflows/spec.test.mjs (contract over every scenario)"
+  },
+  {
+    "id": "WR-wf-spec-17",
+    "outcome": "fixed",
+    "what_was_done": "Entries wf-spec-1 to -8 are written in the dictated form, each starting vsdd -C {root}, and the missing close is added as wf-spec-9: vsdd -C {root} checkpoint spec --run r1 --outcome failed --json, as the clerk. The corpus test runs all nine through the real hook runner.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (wf-spec-1 to -9); next/tests/hooks/test_ordinary_commands.py (the runner)"
+  },
+  {
+    "id": "WR-wf-spec-18",
+    "outcome": "fixed",
+    "what_was_done": "next/tests/lint/test_origin_manifest_build.py is reverted to the base commit 9c35d0a44 with the one git command the launch notes sanction (its remaining failure, test_problem_differs_then_write, is the known one origin-manifest's own round repairs). The two bytecode directories the builder left are removed by their exact paths (next/tests/__pycache__, next/tests/lint/__pycache__), and the new lint file carries no unused import (the transcription import re of the old differential is gone with the transcription).",
+    "where": "next/tests/lint/test_origin_manifest_build.py (reverted); next/tests/__pycache__ and next/tests/lint/__pycache__ (removed); next/tests/lint/test_spec_workflow.py"
+  }
+]

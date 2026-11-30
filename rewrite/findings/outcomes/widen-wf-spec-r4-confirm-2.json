@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-wf-spec-r4-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Still two homes for the prelude's retry grammar: next/plugins/vsdd-factory/py/vsdd/state/verdicts.py:55 _RETRY_SUFFIX = re.compile(r\"-retry[0-9]+$\") (read by _reviewer_of and the new _retry_rank) and next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py:143 re.sub(r\"-retry\\d+$\", \"\", name). Measured: they disagree on a non-ASCII digit; verdicts keeps review-product-l1-p1-retry١ as a reviewer of its own (two winners, nothing skipped), done.py strips it to review-product-l1-p1. The fixer only rewrote the comment on _RETRY_SUFFIX, so it no longer claims 'typed once' and names the older copy. Its reason for leaving the code holds: the shared helper's home state/steps.py (records-locks, wave-1 paths.txt line 37; verdicts-rest, wave-2 line 965; package G3) and done.py (survey-plan, wave-2 line 243; package S3) are on no wf-spec line of wave-3 paths.txt. Minor, not on the path of ordinary use: the prelude writes ASCII digits only. Owners' resolution: add a public first_name(name) to vsdd.state.steps, built on -retry[0-9]+$; verdicts._reviewer_of and _retry_rank read that one pattern, and surveys/done.py:143 calls first_name. Test: over drawn names, a non-ASCII digit among them, the two readers agree. Break: retype either pattern with \\d, and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py"
+  }
+]

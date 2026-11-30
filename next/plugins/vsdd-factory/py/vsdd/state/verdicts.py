@@ -46,6 +46,28 @@ FIX_FIRST = "test-fixes"
 #: (ORCH-31); no set of its names is typed twice.
 FIX_DATA = "fix-data"
 
+#: The retry suffix of the prelude's gated loop: attempt ``i`` above the first
+#: is named ``<name>-retry<i - 1>`` (workflow-lib/prelude.js). ASCII digits on
+#: purpose — ``\d`` in a str pattern would match other Unicode digits too, and
+#: the grammar must read exactly what the prelude wrote. It stands here and in
+#: ``state/surveys/done.py`` (``-retry\d+$``) until one helper of
+#: ``vsdd.state.steps`` carries it for both (widen-wf-spec-r4-C1-4).
+_RETRY_SUFFIX = re.compile(r"-retry[0-9]+$")
+
+
+def _reviewer_of(name: str) -> str:
+    """The reviewer of a review record: the step's name as the workflow first
+    gave it — the prelude names a retry ``<name>-retry<n>``."""
+    return _RETRY_SUFFIX.sub("", name)
+
+
+def _retry_rank(name: str) -> int:
+    """The ``n`` of a ``<name>-retry<n>`` step name, 0 for the bare name: the
+    first half of a review record's rank, the attempt the second — the prelude
+    restarts the attempt at 1 under each retry name."""
+    matched = _RETRY_SUFFIX.search(name)
+    return int(matched.group().removeprefix("-retry")) if matched else 0
+
 
 # ------------------------------------------------------------ the perimeters --
 
@@ -260,11 +282,17 @@ def _classify(
     arbiter: tuple[str, str] | None = ARBITER,
 ) -> dict:
     """Rules 2 to 5 of the plan's rebuild: which records count, and why the
-    rest do not. The winner of one ``(run, loop, pass, method)`` is its
-    highest attempt; the loser is skipped with ``attempt``. ``workflows``
-    carries the perimeter's workflows (records of other workflows are
-    unread); ``fix_mode`` is the row's fix kind; ``scores``, when given,
-    collects the measured row's holdout score records."""
+    rest do not. The winner of one ``(run, loop, pass, method, reviewer)`` —
+    the reviewer being the step's name as the workflow first gave it, a retry
+    ``<name>-retry<n>`` the same reviewer — is ranked by the retry first and
+    the attempt second: a retry outranks the bare name, the highest attempt
+    outranks the lower ones of one name (the prelude restarts the attempt at 1
+    under each retry name); the loser is skipped with ``attempt``. A pass's
+    review records are counted by reviewer, not by method: a spec pass
+    dispatches one adversary a part under the one method (WB-wf-spec-1).
+    ``workflows`` carries the perimeter's workflows (records of other
+    workflows are unread); ``fix_mode`` is the row's fix kind; ``scores``,
+    when given, collects the measured row's holdout score records."""
     reviews: dict = {}
     arbitrations: dict = {}
     fixes: dict = {}
@@ -302,9 +330,12 @@ def _classify(
                 state = "ok" if _valid(record.get("data"), "review-data") else "invalid"
             else:
                 continue  # any other status is ignored
-            key = (run, loop_no, pass_no, method)
+            name = str(step.get("name", "") or "")
+            key = (run, loop_no, pass_no, method, _reviewer_of(name))
+            retry = _retry_rank(name)
             candidate = {
                 "attempt": attempt,
+                "retry": retry,
                 "index": index,
                 "step": step_key,
                 "state": state,
@@ -312,7 +343,7 @@ def _classify(
                 "method": method,
             }
             prior = reviews.get(key)
-            if prior is None or attempt > prior["attempt"]:
+            if prior is None or (retry, attempt) > (prior["retry"], prior["attempt"]):
                 if prior is not None:
                     skipped.append(
                         {"index": prior["index"], "run": run, "step": prior["step"], "why": "attempt"}
@@ -617,7 +648,8 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                 used = len(
                     {
                         (pair_run, pass_no)
-                        for (pair_run, pair_loop, pass_no, _method) in classified["reviews"]
+                        for (pair_run, pair_loop, pass_no, _method, _reviewer) in
+                        classified["reviews"]
                         if pair_loop == 1
                         and first_of_run.get(pair_run, 0) < first_of_run.get(run, 0)
                     }
@@ -713,9 +745,10 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         "chain": _chain(loops),
         "passes_used": len(
             {
-                (run, pass_no)
-                for (run, loop_no, pass_no, _method) in classified["reviews"]
-                if loop_no == 1
+                (pair_run, pass_no)
+                for (pair_run, pair_loop, pass_no, _method, _reviewer) in
+                classified["reviews"]
+                if pair_loop == 1
             }
         ),
         "walled": classified["walled"],
@@ -1104,9 +1137,9 @@ def passes_used(project, subject: str, *, workflow: str = "story") -> int:
     )
     return len(
         {
-            (run, pass_no)
-            for (run, loop_no, pass_no, _method) in classified["reviews"]
-            if loop_no == 1
+            (pair_run, pass_no)
+            for (pair_run, pair_loop, pass_no, _method, _reviewer) in classified["reviews"]
+            if pair_loop == 1
         }
     )
 

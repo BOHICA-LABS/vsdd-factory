@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-wf-spec-C1-1",
+    "origin": "widening wf-spec, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the specification loop's review: claimRoute(claim, reviewerNames))",
+    "problem": "Plan 3.5 gives each reviewer of a pass, the ui-reviewer included, the claims of findings it raised. The review routes every claim that is not held through claimRoute(claim, reviewerNames), and reviewerNames holds the adversaries alone, so a claim on a finding the ui-reviewer raised goes to the first adversary and never to the ui-reviewer. Measured in the harness: SCENARIOS.uiItems with a ui-reviewer finding (code:specs:ui1 at .factory/specs/ux/U-1.md) on pass 1 - pass 2's review-product-l1-p2 prompt carries [{\"key\":\"code:specs:ui1\",...,\"resolution\":\"fixed\"}], review-ux-l1-p2 and review-ui-l1-p2 carry []. Before the fix the ui path crashed before pass 2, so the fix of WR-wf-spec-2 exposed this rather than caused it; its desk indexes the claims map but not the routing.",
+    "proposed_resolution": "Route by the whole desk: claimRoute(claim, desk.map((d) => [d.name, d.part])), keeping the coverage-claim rule on the part's adversary (adversaries come first in the desk) and the fallback on the first adversary. Test in spec.test.mjs: the uiItems scenario with a ui-reviewer finding on pass 1 - the claim is in review-ui-l1-p2's prompt and in no adversary's; break: route by the adversaries only.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-C1-2",
+    "origin": "widening wf-spec, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the checks stage: the walled group pushed beside groupsOf)",
+    "problem": "The walled group is pushed as a second FIXES[0] group even when groupsOf already made one for a held finding, so one round dispatches two steps of the same name. Measured: a failing check with a finding at location.path '' (held) and metrics.walled 1 dispatches checks-fix-holdout-scenarios-r1 twice in round 1. Caused by the fix of WR-wf-spec-3. The gate prints shown findings only inside the specification classes, so the case needs a finding the real gate does not make today.",
+    "proposed_resolution": "When a FIXES[0] group exists, add the walled count and the wall line to it, and tell its one step both the held findings and the count. Test: the case above dispatches one checks-fix-holdout-scenarios-r1 whose prompt carries the held finding and the wall line.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-C1-3",
+    "origin": "widening wf-spec, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_spec_workflow.py (run_rebuild); next/tests/workflows/spec_scenario.mjs (TABLE_ROW_PART, TIERS, ROLE_OF)",
+    "problem": "Test code the fix wrote, with duplicates. (1) run_rebuild's body is written twice in a row, so each seam::rebuild case dumps and rebuilds twice; the second copy is dead weight. (2) spec_scenario.mjs retypes the script's partOfPrefix as TABLE_ROW_PART, though it evaluates the tables:spec block that holds partOfPrefix. (3) contract's TIERS and ROLE_OF retype the roster; the comment says check.py holds them to the script, and nothing does.",
+    "proposed_resolution": "Delete the second body of run_rebuild; return partOfPrefix from the evaluated tables:spec block and use it; read the tiers and roles from tests/lint/roster.toml (not from the script's own generated tables, which would make the tier check circular).",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

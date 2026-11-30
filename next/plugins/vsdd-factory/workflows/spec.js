@@ -1,0 +1,5008 @@
+export const meta = {
+  name: 'spec',
+  description: 'Turn an approved brief into the specification set and review it to convergence',
+  whenToUse: 'Run when a brief is approved and the specification set is to be written and reviewed.',
+  phases: [
+    { title: 'Survey' }, { title: 'Intake' }, { title: 'Domain' }, { title: 'Contracts' },
+    { title: 'Architecture' }, { title: 'Feasibility' }, { title: 'Assessments' }, { title: 'Scenarios' },
+    { title: 'UX' }, { title: 'Checks' }, { title: 'Review' }, { title: 'Close' },
+  ],
+}
+
+// >>> stamped:prelude
+// workflow-lib/prelude.js — the shared code stamped into every workflow script.
+// tools/build.py regenerates the two marked sub-blocks below (generated:tables, generated:schemas)
+// from tests/lint/roster.toml and <plugin>/schemas/*.json, then copies this whole file between the
+// ">>> stamped:prelude" markers of every workflow. The 400-line cap excludes the generated sub-blocks.
+//
+// Top-level names introduced (everything else a script sees is a platform global):
+//   RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe, shellWord, enc, parseArgs, stepSchema, made, brief,
+//   runSpike, step, gated, relay, emptyOf, runStories, HARD, REACH, judge, walled, converge,
+//   holdoutFindings, JOB_COMMANDS, notOnPath, NOT_ON_PATH_SUMMARY
+// plus the generated constants (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal).
+// Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
+
+// >>> generated:tables
+const TIER = {
+  "planner": {
+    "model": "fable",
+    "effort": "xhigh"
+  },
+  "builder": {
+    "model": "sonnet",
+    "effort": "xhigh"
+  },
+  "reviewer": {
+    "model": "opus",
+    "effort": "xhigh"
+  },
+  "clerk": {
+    "model": "sonnet",
+    "effort": "low"
+  }
+};
+const ROLE = {
+  "product-owner": "planner",
+  "architect": "planner",
+  "ux-designer": "planner",
+  "story-writer": "planner",
+  "codebase-analyzer": "planner",
+  "researcher": "planner",
+  "spike-runner": "planner",
+  "test-writer": "builder",
+  "implementer": "builder",
+  "verifier": "builder",
+  "demo-recorder": "builder",
+  "technical-writer": "builder",
+  "devops": "builder",
+  "adversary": "reviewer",
+  "code-reviewer": "reviewer",
+  "security-reviewer": "reviewer",
+  "holdout-evaluator": "reviewer",
+  "ui-reviewer": "reviewer",
+  "scenario-reviewer": "reviewer",
+  "clerk": "clerk"
+};
+// The only steps that run off their agent's tier (decision D5). step() consults it by "<workflow>/<stage>";
+// a script cannot mark one of its own, and lint rejects any override the roster does not list.
+const OVERRIDE = {
+  "ingest/map": "builder",
+  "ingest/analyze": "builder"
+};
+// The agent budget a run's close is held against, from V/config.py (D33-32).
+const CLOSE_RESERVE = 30;
+// <<< generated:tables
+
+// >>> generated:schemas
+const S_FINDING = {
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "spec-fidelity",
+        "test",
+        "code",
+        "security",
+        "integration",
+        "performance",
+        "accessibility",
+        "ux",
+        "docs",
+        "spec",
+        "traceability",
+        "holdout",
+        "formal",
+        "coverage"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "unit",
+        "integration",
+        "system",
+        "spec"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "enum": [
+        "product-owner",
+        "architect",
+        "ux-designer",
+        "story-writer",
+        "test-writer",
+        "implementer",
+        "verifier",
+        "technical-writer",
+        "devops",
+        "codebase-analyzer",
+        "demo-recorder"
+      ],
+      "description": "The roster agent that should fix it. Fixes are routed on this field."
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+        },
+        "line_start": {
+          "type": "integer"
+        },
+        "line_end": {
+          "type": "integer"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "spec_ref": {
+      "type": "string",
+      "description": "Contract clause or acceptance criterion violated; empty if none."
+    },
+    "repro": {
+      "type": "string",
+      "maxLength": 800,
+      "description": "Command or scenario that shows the defect; empty if none."
+    },
+    "observed": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "expected": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "suggestion": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "severity",
+    "category",
+    "scope",
+    "owner",
+    "location",
+    "spec_ref",
+    "repro",
+    "observed",
+    "expected"
+  ]
+};
+const S_GATE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False when the command itself could not run."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "Green and wave gates: path of the patch the gate wrote for the commit it measured. Given to the next reviewer."
+    },
+    "gate": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "sha": {
+      "type": "string",
+      "description": "Commit the gate measured."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Path of the evidence record."
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "maxItems": 20
+    },
+    "flaky": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identities of inherited tests that failed and then passed when the gate ran the suite once more (the flaky rule of record:baseline). Copied into the unit's closure record."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "unit": {
+      "type": "object",
+      "description": "Only from vsdd gate plan --story, and always when it passes: the admitted story unit (section 2.10.8)."
+    },
+    "error": {
+      "type": "string"
+    },
+    "test_output": {
+      "type": "string",
+      "description": "Green gate: path of the log holding every configured command's output (green.<sha12>.log). Empty when the gate wrote none."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Green gate with --since: the files the range changed (vsdd.state.verdicts.changed_files, --no-renames); [] without --since."
+    }
+  },
+  "required": [
+    "ok",
+    "gate",
+    "subject",
+    "passed",
+    "sha",
+    "evidence",
+    "failures"
+  ]
+};
+const S_PENDING_OUTPUT = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "true while the job runs."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending"
+      ]
+    },
+    "retry": {
+      "type": "string",
+      "description": "The same command to run again."
+    }
+  },
+  "required": [
+    "ok",
+    "state",
+    "retry"
+  ]
+};
+const S_REVIEW_DATA = {
+  "type": "object",
+  "properties": {
+    "reviewed_sha": {
+      "type": "string",
+      "description": "The commit the pass reviewed."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "claim_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "not_resolved",
+              "withdrawn"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "outcome"
+        ]
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "description": "One entry per review item. state is checked, not_checkable (the note is the reason) or skipped.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "checked",
+              "not_checkable",
+              "skipped"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Required: the reason for the state, so a not_checkable item never stands unexplained."
+          }
+        },
+        "required": [
+          "item",
+          "state",
+          "note"
+        ]
+      }
+    }
+  },
+  "required": [
+    "reviewed_sha",
+    "findings",
+    "claim_checks",
+    "coverage"
+  ]
+};
+const S_CLAIM = {
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string",
+      "description": "The location's path, for a claim that is not about a holdout finding."
+    },
+    "line_start": {
+      "type": "integer"
+    },
+    "line_end": {
+      "type": "integer"
+    },
+    "resolution": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "disputed"
+      ]
+    },
+    "commit": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "resolution",
+    "commit"
+  ]
+};
+const S_FIX_DATA = {
+  "type": "object",
+  "properties": {
+    "resolutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "disputed"
+            ]
+          },
+          "commit": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "description": "Kept in the step record for the arbiter only; it never reaches the next reviewer."
+          }
+        },
+        "required": [
+          "key",
+          "resolution"
+        ]
+      }
+    }
+  },
+  "required": [
+    "resolutions"
+  ]
+};
+const S_RULING_DATA = {
+  "type": "object",
+  "properties": {
+    "rulings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "ruling": {
+            "type": "string",
+            "enum": [
+              "defect",
+              "not_defect",
+              "spec_gap"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "ruling",
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "rulings"
+  ]
+};
+const S_HOLDOUT_DATA = {
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string"
+          },
+          "satisfaction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "must_pass": {
+            "type": "boolean"
+          },
+          "ran": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scenario",
+          "satisfaction",
+          "must_pass",
+          "ran"
+        ]
+      }
+    },
+    "symptoms": {
+      "type": "array",
+      "description": "Observed and expected behaviour; no location and no scenario text.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "observed",
+          "expected"
+        ]
+      }
+    }
+  },
+  "required": [
+    "scores",
+    "symptoms"
+  ]
+};
+const S_INTAKE_DATA = {
+  "type": "object",
+  "properties": {
+    "covers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "covers"
+  ]
+};
+const S_IMPLEMENT_DATA = {
+  "type": "object",
+  "properties": {
+    "test_defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The test file, relative to the worktree."
+          },
+          "test": {
+            "type": "string",
+            "description": "The test's identity or name."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "path",
+          "test",
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "test_defects"
+  ]
+};
+const S_STORY_UNIT = {
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "position": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "red",
+        "green",
+        "reviewed",
+        "evidenced",
+        "delivered"
+      ],
+      "description": "See topic:story-life."
+    },
+    "worktree": {
+      "type": "string",
+      "description": "Absolute path of the story's worktree."
+    },
+    "tree": {
+      "type": "string",
+      "description": "The root that finding paths are relative to."
+    },
+    "branch": {
+      "type": "string"
+    },
+    "base": {
+      "type": "string",
+      "description": "The recorded commit the branch was cut from (topic:worktrees)."
+    },
+    "head": {
+      "type": "string"
+    },
+    "story_path": {
+      "type": "string"
+    },
+    "bcs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Contract ids."
+    },
+    "bc_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
+    },
+    "acs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Acceptance criteria."
+    },
+    "conventions": {
+      "type": "string",
+      "description": "Absolute path of the project's conventions.md; empty when the project has none."
+    },
+    "demo_dir": {
+      "type": "string",
+      "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+    },
+    "criticality": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "feature",
+        "fix",
+        "port",
+        "facade",
+        "docs",
+        "chore",
+        "harness"
+      ]
+    },
+    "tests_agent": {
+      "type": "string",
+      "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+    },
+    "tests_method": {
+      "type": "string",
+      "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+    },
+    "impl_agent": {
+      "type": "string",
+      "description": "The agent of the story's implement stage, from its kind."
+    },
+    "impl_method": {
+      "type": "string",
+      "description": "The story's resolved implement-stage method; empty when it has none."
+    },
+    "red_gate": {
+      "type": "boolean",
+      "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+    },
+    "repo": {
+      "type": "string"
+    },
+    "security": {
+      "type": "boolean"
+    },
+    "ui": {
+      "type": "boolean"
+    },
+    "demo_required": {
+      "type": "boolean"
+    },
+    "waived": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "guidance": {
+      "type": "string"
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "Path of the latest diff patch; empty before the first green gate."
+    },
+    "test_output": {
+      "type": "string"
+    },
+    "review_rules": {
+      "type": "string",
+      "description": "Path of review-rules.md; empty when the project has none."
+    },
+    "dirty": {
+      "type": "boolean"
+    },
+    "open_pr": {
+      "type": "string"
+    },
+    "rounds_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "blocked": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "open": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "For a fix story: the keys of the findings it answers."
+    }
+  },
+  "required": [
+    "id",
+    "position",
+    "worktree",
+    "tree",
+    "branch",
+    "base",
+    "head",
+    "story_path",
+    "bcs",
+    "bc_paths",
+    "acs",
+    "conventions",
+    "demo_dir",
+    "criticality",
+    "kind",
+    "tests_agent",
+    "tests_method",
+    "impl_agent",
+    "impl_method",
+    "red_gate",
+    "repo",
+    "security",
+    "ui",
+    "demo_required",
+    "waived",
+    "guidance",
+    "deferred",
+    "diff_patch",
+    "test_output",
+    "review_rules",
+    "dirty",
+    "open_pr",
+    "rounds_used",
+    "blocked",
+    "fixes"
+  ]
+};
+const S_STORY_DRAFT_DATA = {
+  "type": "object",
+  "properties": {
+    "units": {
+      "type": "array",
+      "description": "Story units in the shape section 2.10.8 fixes; the script passes each to runStories().",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "units"
+  ]
+};
+const S_SPIKE_REQUEST = {
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "One question an experiment can answer."
+    },
+    "why_blocking": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "experiment",
+        "research"
+      ],
+      "description": "experiment runs code; research reads documentation and sources. Both run in an isolated worktree, so every runner has its own working directory."
+    },
+    "method_hint": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "ref": {
+      "type": "string",
+      "description": "Branch or commit to start from; empty means the commit the asking step left."
+    },
+    "done_when": {
+      "type": "string",
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "question",
+    "why_blocking",
+    "kind"
+  ]
+};
+const S_SPIKE_FINDING = {
+  "type": "object",
+  "properties": {
+    "ledger_id": {
+      "type": "string",
+      "description": "Id returned by vsdd spike open; empty only when the runner returned nothing."
+    },
+    "question": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "refuted",
+        "answered",
+        "inconclusive",
+        "refused"
+      ],
+      "description": "The spike ledger in the state design uses this same list."
+    },
+    "answer": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "method": {
+      "type": "string",
+      "maxLength": 800
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "maxItems": 10
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "cached": {
+      "type": "boolean",
+      "description": "True when the ledger already held this answer and no experiment ran."
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths in the kept worktree, for reference only."
+    },
+    "follow_up": {
+      "type": "string",
+      "maxLength": 400
+    }
+  },
+  "required": [
+    "ledger_id",
+    "question",
+    "verdict",
+    "answer",
+    "method",
+    "evidence",
+    "confidence",
+    "cached"
+  ]
+};
+const S_STEP_RESULT = {
+  "type": "object",
+  "properties": {
+    "step": {
+      "type": "object",
+      "description": "Identity given in the prompt, returned unchanged. The step record is stored under it.",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "method": {
+          "type": "string",
+          "description": "The method the step was given."
+        },
+        "loop": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Review, fix and arbitrate steps only: the review loop of the unit within this run."
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Review, fix and arbitrate steps only: the pass or round within the loop."
+        }
+      },
+      "required": [
+        "run",
+        "workflow",
+        "name",
+        "subject",
+        "attempt",
+        "method"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "done",
+        "needs_spike",
+        "blocked",
+        "failed"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "head": {
+      "type": "string",
+      "description": "The commit the step's worktree is at when it returns. A step that ends with a gate returns that gate's sha, also when it committed nothing: gated() passes a gate only when its sha equals head. Empty when the step has no worktree, or no shell to read it."
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "False when the command itself could not run."
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Green and wave gates: path of the patch the gate wrote for the commit it measured. Given to the next reviewer."
+          },
+          "gate": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "sha": {
+            "type": "string",
+            "description": "Commit the gate measured."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Path of the evidence record."
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "maxItems": 20
+          },
+          "flaky": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Identities of inherited tests that failed and then passed when the gate ran the suite once more (the flaky rule of record:baseline). Copied into the unit's closure record."
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "spec-fidelity",
+                    "test",
+                    "code",
+                    "security",
+                    "integration",
+                    "performance",
+                    "accessibility",
+                    "ux",
+                    "docs",
+                    "spec",
+                    "traceability",
+                    "holdout",
+                    "formal",
+                    "coverage"
+                  ]
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "unit",
+                    "integration",
+                    "system",
+                    "spec"
+                  ]
+                },
+                "owner": {
+                  "type": "string",
+                  "enum": [
+                    "product-owner",
+                    "architect",
+                    "ux-designer",
+                    "story-writer",
+                    "test-writer",
+                    "implementer",
+                    "verifier",
+                    "technical-writer",
+                    "devops",
+                    "codebase-analyzer",
+                    "demo-recorder"
+                  ],
+                  "description": "The roster agent that should fix it. Fixes are routed on this field."
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+                    },
+                    "line_start": {
+                      "type": "integer"
+                    },
+                    "line_end": {
+                      "type": "integer"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "maxLength": 400
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                },
+                "spec_ref": {
+                  "type": "string",
+                  "description": "Contract clause or acceptance criterion violated; empty if none."
+                },
+                "repro": {
+                  "type": "string",
+                  "maxLength": 800,
+                  "description": "Command or scenario that shows the defect; empty if none."
+                },
+                "observed": {
+                  "type": "string",
+                  "maxLength": 600
+                },
+                "expected": {
+                  "type": "string",
+                  "maxLength": 600
+                },
+                "suggestion": {
+                  "type": "string",
+                  "maxLength": 600
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "severity",
+                "category",
+                "scope",
+                "owner",
+                "location",
+                "spec_ref",
+                "repro",
+                "observed",
+                "expected"
+              ]
+            }
+          },
+          "unit": {
+            "type": "object",
+            "description": "Only from vsdd gate plan --story, and always when it passes: the admitted story unit (section 2.10.8)."
+          },
+          "error": {
+            "type": "string"
+          },
+          "test_output": {
+            "type": "string",
+            "description": "Green gate: path of the log holding every configured command's output (green.<sha12>.log). Empty when the gate wrote none."
+          },
+          "changed_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Green gate with --since: the files the range changed (vsdd.state.verdicts.changed_files, --no-renames); [] without --since."
+          }
+        },
+        "required": [
+          "ok",
+          "gate",
+          "subject",
+          "passed",
+          "sha",
+          "evidence",
+          "failures"
+        ]
+      }
+    },
+    "blocked": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "spec_gap",
+            "environment",
+            "spike_limit",
+            "gate",
+            "agent_budget",
+            "conflict",
+            "reviewer_blocked",
+            "other"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "kind",
+        "reason"
+      ]
+    },
+    "spike_request": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "One question an experiment can answer."
+        },
+        "why_blocking": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "experiment",
+            "research"
+          ],
+          "description": "experiment runs code; research reads documentation and sources. Both run in an isolated worktree, so every runner has its own working directory."
+        },
+        "method_hint": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "ref": {
+          "type": "string",
+          "description": "Branch or commit to start from; empty means the commit the asking step left."
+        },
+        "done_when": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "question",
+        "why_blocking",
+        "kind"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "description": "Step-specific payload; shapes in section 2.10.8. Required; it may be empty. Every field a script reads is required by that step's data schema."
+    }
+  },
+  "required": [
+    "step",
+    "status",
+    "summary",
+    "head",
+    "data"
+  ]
+};
+const S_VERDICT = {
+  "type": "object",
+  "properties": {
+    "perimeter": {
+      "type": "string",
+      "enum": [
+        "spec",
+        "plan",
+        "story",
+        "wave",
+        "release"
+      ]
+    },
+    "subject": {
+      "type": "string"
+    },
+    "head": {
+      "type": "string",
+      "description": "Commit the last pass reviewed."
+    },
+    "passes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "converged",
+        "blocked",
+        "failed"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "cap",
+        "spec_gap",
+        "no_result",
+        "reviewer_blocked"
+      ]
+    },
+    "rounds_used": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Passes or rounds used across every run for this unit."
+    },
+    "blocking": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "advisory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "dismissed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "reviewer",
+              "arbiter",
+              "human"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "by",
+          "reason"
+        ]
+      }
+    },
+    "coverage_missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "perimeter",
+    "subject",
+    "head",
+    "passes",
+    "outcome",
+    "reason",
+    "blocking",
+    "advisory",
+    "deferred",
+    "dismissed",
+    "coverage_missing"
+  ]
+};
+const S_WORKFLOW_RESULT = {
+  "type": "object",
+  "properties": {
+    "workflow": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "",
+        "done",
+        "partial",
+        "needs_human",
+        "blocked",
+        "failed"
+      ],
+      "description": "Empty when the command itself could not run."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "progress": {
+      "type": "boolean",
+      "description": "False when the run changed nothing on disk."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "summary"
+        ]
+      }
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "agents": {
+          "type": "integer"
+        },
+        "spikes": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "required": [
+    "workflow",
+    "subject",
+    "status",
+    "summary"
+  ]
+};
+const S_SURVEY = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "workflow": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "cycle": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "",
+        "full",
+        "delta"
+      ]
+    },
+    "project_dir": {
+      "type": "string"
+    },
+    "plugin_root": {
+      "type": "string"
+    },
+    "head": {
+      "type": "string"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "met": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "met",
+          "detail"
+        ]
+      }
+    },
+    "done": {
+      "type": "array",
+      "description": "The stage names recorded as done.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "units": {
+      "type": "array",
+      "description": "The units and their positions; story units carry the fields of story-unit.schema.json.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "red",
+              "green",
+              "reviewed",
+              "evidenced",
+              "delivered"
+            ],
+            "description": "See topic:story-life."
+          },
+          "worktree": {
+            "type": "string",
+            "description": "Absolute path of the story's worktree."
+          },
+          "tree": {
+            "type": "string",
+            "description": "The root that finding paths are relative to."
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "The recorded commit the branch was cut from (topic:worktrees)."
+          },
+          "head": {
+            "type": "string"
+          },
+          "story_path": {
+            "type": "string"
+          },
+          "bcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contract ids."
+          },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "fix",
+              "port",
+              "facade",
+              "docs",
+              "chore",
+              "harness"
+            ]
+          },
+          "tests_agent": {
+            "type": "string",
+            "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+          },
+          "tests_method": {
+            "type": "string",
+            "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+          },
+          "impl_agent": {
+            "type": "string",
+            "description": "The agent of the story's implement stage, from its kind."
+          },
+          "impl_method": {
+            "type": "string",
+            "description": "The story's resolved implement-stage method; empty when it has none."
+          },
+          "red_gate": {
+            "type": "boolean",
+            "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+          },
+          "repo": {
+            "type": "string"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "ui": {
+            "type": "boolean"
+          },
+          "demo_required": {
+            "type": "boolean"
+          },
+          "waived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Path of the latest diff patch; empty before the first green gate."
+          },
+          "test_output": {
+            "type": "string"
+          },
+          "review_rules": {
+            "type": "string",
+            "description": "Path of review-rules.md; empty when the project has none."
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "open_pr": {
+            "type": "string"
+          },
+          "rounds_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            }
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a fix story: the keys of the findings it answers."
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "worktree",
+          "tree",
+          "branch",
+          "base",
+          "head",
+          "story_path",
+          "bcs",
+          "bc_paths",
+          "acs",
+          "conventions",
+          "demo_dir",
+          "criticality",
+          "kind",
+          "tests_agent",
+          "tests_method",
+          "impl_agent",
+          "impl_method",
+          "red_gate",
+          "repo",
+          "security",
+          "ui",
+          "demo_required",
+          "waived",
+          "guidance",
+          "deferred",
+          "diff_patch",
+          "test_output",
+          "review_rules",
+          "dirty",
+          "open_pr",
+          "rounds_used",
+          "blocked",
+          "fixes"
+        ]
+      }
+    },
+    "config": {
+      "type": "object",
+      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
+      "properties": {
+        "tier_override": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "effort": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model",
+                "effort"
+              ]
+            }
+          ],
+          "description": "The tier every step after the survey takes; null is the roster's own tiers. The three members are required: a refusal prints their empty values (null, empty string, three zero thresholds)."
+        },
+        "review_rules": {
+          "type": "string",
+          "description": "The path of review-rules.md; empty when the project has none."
+        },
+        "holdout": {
+          "type": "object",
+          "description": "The thresholds holdoutFindings() needs, each a ratio from 0 to 1.",
+          "properties": {
+            "mean_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "must_pass_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stddev_max": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "mean_min",
+            "must_pass_min",
+            "stddev_max"
+          ]
+        }
+      },
+      "required": [
+        "tier_override",
+        "review_rules",
+        "holdout"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "description": "Under the prelude's names (see tables/limits.toml); an unknown key fails the run."
+    },
+    "spikes_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rounds_used": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Wave and verify: rounds this unit used in earlier runs."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the open and settled decisions."
+    },
+    "waived": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "run_id",
+    "workflow",
+    "subject",
+    "cycle",
+    "scope",
+    "project_dir",
+    "plugin_root",
+    "head",
+    "preconditions",
+    "done",
+    "units",
+    "config",
+    "limits",
+    "spikes_used",
+    "rounds_used",
+    "decisions",
+    "waived",
+    "next"
+  ]
+};
+const S_CLOSE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "",
+        "done",
+        "partial",
+        "needs_human",
+        "blocked",
+        "failed"
+      ],
+      "description": "Empty when the command itself could not run."
+    },
+    "progress": {
+      "type": "boolean",
+      "description": "False when the run changed nothing on disk."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "summary"
+        ]
+      }
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "status",
+    "progress",
+    "decisions",
+    "next"
+  ]
+};
+const S_DELIVERY = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False only when the command did not reach an actionable state. The per-state ok list is defined once in the story-deliver command spec (rewrite/spec/commands/story-deliver.md)."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line a person can act on; empty when ok."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "",
+        "merged",
+        "awaiting_merge",
+        "ci_failed",
+        "conflict",
+        "review_stale",
+        "refused",
+        "checkout_dirty"
+      ],
+      "description": "Empty only when the command itself could not run."
+    },
+    "pr": {
+      "type": "string",
+      "description": "The pull request link; empty in local mode."
+    },
+    "merged_sha": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string",
+      "description": "What failed, for the repair step."
+    },
+    "reviewed_sha": {
+      "type": "string",
+      "description": "The commit the converged verdict covers."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The files changed from reviewed_sha to the delivered head; after a repair, the list the scoped review is accountable for."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "The patch from reviewed_sha to the head, for the scoped review after a repair."
+    },
+    "needs_person": {
+      "type": "string",
+      "enum": [
+        "",
+        "protected_path",
+        "dependency",
+        "configured"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "state",
+    "pr",
+    "merged_sha",
+    "detail",
+    "reviewed_sha",
+    "changed_files",
+    "diff_patch",
+    "needs_person"
+  ]
+};
+const S_WAVE_GATE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False when the command itself could not run."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "Path of the patch the wave gate measured, for the next reviewer."
+    },
+    "gate": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "sha": {
+      "type": "string",
+      "description": "Commit the gate measured."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Path of the evidence record."
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "maxItems": 20
+    },
+    "flaky": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identities of inherited tests that failed and then passed when the gate ran the suite once more (the flaky rule of record:baseline). Copied into the unit's closure record."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "unit": {
+      "type": "object",
+      "description": "Only from vsdd gate plan --story, and always when it passes: the admitted story unit (section 2.10.8)."
+    },
+    "error": {
+      "type": "string"
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the stories that still block the gate; empty when none does."
+    },
+    "worktree": {
+      "type": "string",
+      "description": "The integration worktree the wave was measured in."
+    },
+    "base": {
+      "type": "string",
+      "description": "The commit the wave started from."
+    },
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "red",
+              "green",
+              "reviewed",
+              "evidenced",
+              "delivered"
+            ],
+            "description": "See topic:story-life."
+          },
+          "worktree": {
+            "type": "string",
+            "description": "Absolute path of the story's worktree."
+          },
+          "tree": {
+            "type": "string",
+            "description": "The root that finding paths are relative to."
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "The recorded commit the branch was cut from (topic:worktrees)."
+          },
+          "head": {
+            "type": "string"
+          },
+          "story_path": {
+            "type": "string"
+          },
+          "bcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contract ids."
+          },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "fix",
+              "port",
+              "facade",
+              "docs",
+              "chore",
+              "harness"
+            ]
+          },
+          "tests_agent": {
+            "type": "string",
+            "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+          },
+          "tests_method": {
+            "type": "string",
+            "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+          },
+          "impl_agent": {
+            "type": "string",
+            "description": "The agent of the story's implement stage, from its kind."
+          },
+          "impl_method": {
+            "type": "string",
+            "description": "The story's resolved implement-stage method; empty when it has none."
+          },
+          "red_gate": {
+            "type": "boolean",
+            "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+          },
+          "repo": {
+            "type": "string"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "ui": {
+            "type": "boolean"
+          },
+          "demo_required": {
+            "type": "boolean"
+          },
+          "waived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Path of the latest diff patch; empty before the first green gate."
+          },
+          "test_output": {
+            "type": "string"
+          },
+          "review_rules": {
+            "type": "string",
+            "description": "Path of review-rules.md; empty when the project has none."
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "open_pr": {
+            "type": "string"
+          },
+          "rounds_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            }
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a fix story: the keys of the findings it answers."
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "worktree",
+          "tree",
+          "branch",
+          "base",
+          "head",
+          "story_path",
+          "bcs",
+          "bc_paths",
+          "acs",
+          "conventions",
+          "demo_dir",
+          "criticality",
+          "kind",
+          "tests_agent",
+          "tests_method",
+          "impl_agent",
+          "impl_method",
+          "red_gate",
+          "repo",
+          "security",
+          "ui",
+          "demo_required",
+          "waived",
+          "guidance",
+          "deferred",
+          "diff_patch",
+          "test_output",
+          "review_rules",
+          "dirty",
+          "open_pr",
+          "rounds_used",
+          "blocked",
+          "fixes"
+        ]
+      }
+    },
+    "needs": {
+      "type": "object",
+      "properties": {
+        "security": {
+          "type": "boolean"
+        },
+        "ui": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "security",
+        "ui"
+      ],
+      "description": "The capability flags any story in the wave set."
+    },
+    "holdout_batches": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The scenario ids of one holdout batch; the script joins each batch with ids.join(', ')."
+      },
+      "description": "The holdout scenarios grouped into batches; each inner list is joined into one scenario list."
+    },
+    "fix_units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "red",
+              "green",
+              "reviewed",
+              "evidenced",
+              "delivered"
+            ],
+            "description": "See topic:story-life."
+          },
+          "worktree": {
+            "type": "string",
+            "description": "Absolute path of the story's worktree."
+          },
+          "tree": {
+            "type": "string",
+            "description": "The root that finding paths are relative to."
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "The recorded commit the branch was cut from (topic:worktrees)."
+          },
+          "head": {
+            "type": "string"
+          },
+          "story_path": {
+            "type": "string"
+          },
+          "bcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contract ids."
+          },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "fix",
+              "port",
+              "facade",
+              "docs",
+              "chore",
+              "harness"
+            ]
+          },
+          "tests_agent": {
+            "type": "string",
+            "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+          },
+          "tests_method": {
+            "type": "string",
+            "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+          },
+          "impl_agent": {
+            "type": "string",
+            "description": "The agent of the story's implement stage, from its kind."
+          },
+          "impl_method": {
+            "type": "string",
+            "description": "The story's resolved implement-stage method; empty when it has none."
+          },
+          "red_gate": {
+            "type": "boolean",
+            "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+          },
+          "repo": {
+            "type": "string"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "ui": {
+            "type": "boolean"
+          },
+          "demo_required": {
+            "type": "boolean"
+          },
+          "waived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Path of the latest diff patch; empty before the first green gate."
+          },
+          "test_output": {
+            "type": "string"
+          },
+          "review_rules": {
+            "type": "string",
+            "description": "Path of review-rules.md; empty when the project has none."
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "open_pr": {
+            "type": "string"
+          },
+          "rounds_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            }
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a fix story: the keys of the findings it answers."
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "worktree",
+          "tree",
+          "branch",
+          "base",
+          "head",
+          "story_path",
+          "bcs",
+          "bc_paths",
+          "acs",
+          "conventions",
+          "demo_dir",
+          "criticality",
+          "kind",
+          "tests_agent",
+          "tests_method",
+          "impl_agent",
+          "impl_method",
+          "red_gate",
+          "repo",
+          "security",
+          "ui",
+          "demo_required",
+          "waived",
+          "guidance",
+          "deferred",
+          "diff_patch",
+          "test_output",
+          "review_rules",
+          "dirty",
+          "open_pr",
+          "rounds_used",
+          "blocked",
+          "fixes"
+        ]
+      },
+      "description": "Admitted story units, given when the measured gate failed: the fix stories to start."
+    },
+    "holdout": {
+      "type": "object",
+      "description": "What holdoutFindings() needs besides the scores (topic:holdout-findings).",
+      "properties": {
+        "seed": {
+          "type": "string",
+          "description": "The rotation seed."
+        },
+        "contracts": {
+          "type": "object",
+          "description": "Scenario id to the contract ids it cites.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "test_output": {
+      "type": "string",
+      "description": "Green gate: path of the log holding every configured command's output (green.<sha12>.log). Empty when the gate wrote none."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Green gate with --since: the files the range changed (vsdd.state.verdicts.changed_files, --no-renames); [] without --since."
+    }
+  },
+  "required": [
+    "ok",
+    "diff_patch",
+    "gate",
+    "subject",
+    "passed",
+    "sha",
+    "evidence",
+    "metrics",
+    "failures",
+    "flaky",
+    "findings",
+    "unit",
+    "error",
+    "pending",
+    "worktree",
+    "base",
+    "stories",
+    "needs",
+    "holdout_batches",
+    "fix_units",
+    "holdout",
+    "test_output",
+    "changed_files"
+  ]
+};
+const S_DELTA_DATA = {
+  "type": "object",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "feature",
+        "enhancement",
+        "bug-fix",
+        "deprecation",
+        "port"
+      ],
+      "description": "The change the delta makes: feature, enhancement, bug-fix, deprecation or port."
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "",
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "description": "Of a bug fix; empty for any other intent."
+    },
+    "contracts_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The contract ids the delta changes."
+    },
+    "contracts_added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The contract ids the delta adds."
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The module names the delta touches."
+    },
+    "critical_modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Those of modules that are critical; empty when none."
+    },
+    "cross_repo": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The repositories touched."
+    },
+    "ui": {
+      "type": "boolean",
+      "description": "Whether the change has a user-visible surface."
+    },
+    "files_estimate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The estimated count of files the change touches."
+    }
+  },
+  "required": [
+    "intent",
+    "severity",
+    "contracts_changed",
+    "contracts_added",
+    "modules",
+    "critical_modules",
+    "cross_repo",
+    "ui",
+    "files_estimate"
+  ]
+};
+const S_OUTLINE_DATA = {
+  "type": "object",
+  "properties": {
+    "epics": {
+      "type": "array",
+      "description": "The epics of the plan.",
+      "items": {
+        "type": "object",
+        "description": "One epic and the stories that realise it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The epic id."
+          },
+          "title": {
+            "type": "string",
+            "description": "The epic's title."
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contract ids the epic realises."
+          },
+          "stories": {
+            "type": "array",
+            "description": "The epic's stories.",
+            "items": {
+              "type": "object",
+              "description": "One story of the epic.",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The story id."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "The story's title."
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The story ids this story depends on."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "depends_on"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "contracts",
+          "stories"
+        ]
+      }
+    }
+  },
+  "required": [
+    "epics"
+  ]
+};
+const S_MODULE_MAP_DATA = {
+  "type": "object",
+  "properties": {
+    "modules": {
+      "type": "array",
+      "description": "The modules of the codebase.",
+      "items": {
+        "type": "object",
+        "description": "One module of the map.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The module's name."
+          },
+          "language": {
+            "type": "string",
+            "description": "The module's implementation language."
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The path globs the module covers."
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of source files in the module."
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "paths",
+          "files"
+        ]
+      }
+    }
+  },
+  "required": [
+    "modules"
+  ]
+};
+const S_SCORE_DATA = {
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "description": "The scores the scorers gave.",
+      "items": {
+        "type": "object",
+        "description": "One scorer's score of one idea.",
+        "properties": {
+          "idea": {
+            "type": "string",
+            "description": "The idea scored."
+          },
+          "dimension": {
+            "type": "string",
+            "description": "The scoring dimension."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "What the score rests on."
+          },
+          "value": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "From 1 to 10."
+          }
+        },
+        "required": [
+          "idea",
+          "dimension",
+          "evidence",
+          "value"
+        ]
+      }
+    }
+  },
+  "required": [
+    "scores"
+  ]
+};
+const S_SWEEP_DATA = {
+  "type": "object",
+  "properties": {
+    "sweep": {
+      "type": "string",
+      "description": "The sweep's name."
+    },
+    "findings": {
+      "type": "array",
+      "description": "The findings the sweep made.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "fixable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Keys of the findings that can be fixed mechanically."
+    }
+  },
+  "required": [
+    "sweep",
+    "findings",
+    "fixable"
+  ]
+};
+const S_RELEASE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the run did the next missing part of the release; false with error set."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "state": {
+      "type": "string",
+      "description": "The part of the release the command reached; empty when it could not run."
+    },
+    "version": {
+      "type": "string",
+      "description": "The version the release prepares or published; empty when the command could not run."
+    },
+    "tag": {
+      "type": "string",
+      "description": "The release tag; empty until the publish part makes it."
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "state",
+    "version",
+    "tag"
+  ]
+};
+const S_REPOS_SPLIT = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the member repositories were split; false with error set."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "repos": {
+      "type": "array",
+      "description": "The member repositories.",
+      "items": {
+        "type": "object",
+        "description": "One [[repo]] entry: the keys every entry carries.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The repository's name."
+          },
+          "path": {
+            "type": "string",
+            "description": "The repository's path."
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "repos"
+  ]
+};
+// <<< generated:schemas
+const RUN = {
+  id: '', dir: '', root: '', wf: '', tier: null, agents: 0, spikes: 0,
+  limits: {
+    agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3, delivery_rounds: 3,
+    gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20,
+  },
+}
+const TOKEN_FLOOR = 20000 // the smallest token budget a step may start with
+// The survey returns limits under these names (blueprint 4.12); an unknown key fails the run.
+const LIMIT_KEYS = [
+  'agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes', 'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes',
+]
+function applyLimits(from) {
+  for (const k of Object.keys(from || {})) {
+    if (!LIMIT_KEYS.includes(k)) throw new Error(`Unknown limit key "${k}" from the survey.`)
+    RUN.limits[k] = from[k]
+  }
+}
+const safe = (s) => (/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(String(s || '')) ? String(s) : '') // identifiers only; never an option (-C...)
+const shellWord = (w) => { const s = String(w); return /^[A-Za-z0-9._\/-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'" } // one POSIX shell word: quoted (each ' as '\'') unless every character is in safe()'s set
+const enc = (s) => encodeURIComponent(String(s || '')).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) // free text on a command line; even the RFC 3986 extras; the tool decodes it
+// A person's typed text, or an object, becomes the argument object; a key=value word is a named
+// argument only when key is in names.
+function parseArgs(raw, main, names = []) {
+  if (raw && typeof raw === 'object') return raw
+  const out = {}, rest = []
+  for (const w of String(raw || '').trim().split(/\s+/).filter(Boolean)) {
+    const m = /^([a-z_-]+)=(.+)$/.exec(w)
+    if (m && names.includes(m[1])) out[m[1]] = m[2]
+    else rest.push(w)
+  }
+  if (rest.length) out[main] = rest.join(' ')
+  return out
+}
+const stepSchema = (data) => ({
+  type: 'object',
+  properties: {
+    ...S_STEP_RESULT.properties,
+    spike_request: S_SPIKE_REQUEST,
+    data: data || { type: 'object', properties: {} },
+  },
+  required: S_STEP_RESULT.required,
+})
+const made = (id, status, kind, reason) => ({ step: { ...id, attempt: 0 }, status, summary: reason, head: '', blocked: { kind, reason }, data: {} })
+// What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
+// holds <id> and is run once per item, and gated() requires every entry to pass.
+function brief(id, n, task, spikes, o) {
+  return [
+    `Method: ${o.method}. Read ${RUN.root}/methods/${o.method}.md first.`,
+    task,
+    `Project directory: ${RUN.dir}.`,
+    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status ' +
+      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
+    spikes.length ? `Spike findings already obtained for this step: ${JSON.stringify(spikes)}` : '',
+    n > 1 || o.dirty ? 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' : '',
+    `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged. The store holds the result to these limits: the summary is at most ${S_STEP_RESULT.properties.summary.maxLength} characters, data is present (an empty object where the method names none), and every gate entry is the gate's output whole.`,
+    o.closing
+      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
+        'If it prints state "pending", run the same command again. Put its final output in gates.'
+      : '',
+  ].filter(Boolean).join('\n')
+}
+// One research spike. Nothing about the asker is on the command line: vsdd spike open reads it from
+// the needs_spike step record, stepKey; the label and the named form are prelude-run-spike.md's (RW P2).
+async function runSpike(req, stepKey, phaseTitle, named) {
+  const mode = named ? named.mode : 'open'
+  if (named && mode !== 'open' && mode !== 'close') throw new Error('runSpike() mode is open or close.')
+  if (named && !safe(named.name)) throw new Error('runSpike() was given no usable spike name.')
+  RUN.spikes++
+  RUN.agents++
+  const tier = RUN.tier || TIER[ROLE['spike-runner']] // the spike runner's own tier, for every kind of spike
+  const cmd = `vsdd -C ${shellWord(RUN.dir)} spike`
+  const ref = safe(req.ref) ? ` --ref ${safe(req.ref)}` : '', name = named ? safe(named.name) : ''
+  let prompt, label
+  if (named) {
+    prompt = [
+      `Method: spike. Read ${RUN.root}/methods/spike.md first.`,
+      mode === 'open' ? `Named spike ${name}. Mission, or what to do in this session: ${req.question}` : `Close the named spike ${name}.`,
+      `First run: ${cmd} open --name ${name} --run ${RUN.id}${ref} --json`,
+      'If it refuses, return its finding (verdict "refused") and do nothing else.',
+      mode === 'open'
+        ? `Make one bounded increment in the worktree the reply names, keep its .spike/STATE.md and .spike/TASKS.md current, and write the ledger's state as answer and the next action as follow_up into a JSON file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file> --increment`
+        : `If its state is "opened", no spike of that name was open and this call opened an empty one: close it with the command below and a "refused" finding whose answer is "no named spike ${name} was open; this call's empty one is closed". Otherwise take the final finding from the reply's entry and its worktree's two ledger files, then run: ${cmd} close --name ${name} --json-file <that file>`,
+    ].join('\n')
+    label = `spike ${mode} ${name}`
+  } else {
+    prompt =
+      `Method: spike. Read ${RUN.root}/methods/spike.md first.\n` +
+      `Question: ${req.question}\nWhy it blocks: ${req.why_blocking}\n` +
+      `Suggested method: ${req.method_hint || 'your choice'}\nDone when: ${req.done_when || 'the question has an answer with evidence'}\n` +
+      `First run: ${cmd} open --run ${RUN.id}${stepKey ? ` --step ${stepKey}` : ''} --ref ${safe(req.ref) || 'integration'} --json\n` +
+      'If it returns an existing finding, return that finding with cached = true and do nothing else. If it refuses, return ' +
+      'a finding with verdict "refused" and its reason. Otherwise run the experiment inside your own worktree only. Write the ' +
+      `finding as JSON to a file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file>  and return the same finding.`
+    // The label carries the run id (WR-prelude-11) for the spike-bounds rule's round to parse back.
+    label = `spike ${RUN.spikes} ${RUN.id}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`
+  }
+  const f = await agent(prompt, {
+    agentType: 'vsdd-factory:spike-runner', model: tier.model, effort: tier.effort,
+    schema: named && mode === 'open' ? { ...S_SPIKE_FINDING, required: ['answer'] } : S_SPIKE_FINDING,
+    phase: phaseTitle, label,
+    isolation: 'worktree', // always, research included: a step does not inherit the agent file's isolation
+  })
+  return f || (named ? null : { ledger_id: '', question: req.question, verdict: 'inconclusive', answer: 'The spike agent returned nothing.', method: '', evidence: [], confidence: 0, cached: false })
+}
+// Run one step. o.method is required; retries an unusable result; serves spike requests within the limits.
+// The identity carries the method and, on review, fix and arbitrate steps, the loop and pass
+// (topics/verdicts.md), so a re-run of one pass writes new records instead of overwriting old ones.
+async function step(type, name, subject, task, o = {}) {
+  if (!o.method) throw new Error(`Step ${name} names no method.`)
+  const tier = RUN.tier || TIER[OVERRIDE[`${RUN.wf}/${o.stage || name}`] || ROLE[type]]
+  if (!tier) throw new Error(`Agent "${type}" is not in the roster, and no tier override covers ${RUN.wf}/${o.stage || name}.`)
+  const id = { run: RUN.id, workflow: RUN.wf, name, subject, method: o.method, ...(o.pass ? { loop: o.loop || 1, pass: o.pass } : {}) }
+  const spikes = o.spikes || []
+  let bad = 0
+  for (let n = 1; ; n++) {
+    if (RUN.agents >= RUN.limits.agents)
+      return made(id, 'blocked', 'agent_budget', 'The agent budget for this run is spent.')
+    if (typeof budget !== 'undefined' && budget.total && budget.remaining() < TOKEN_FLOOR)
+      return made(id, 'blocked', 'agent_budget', 'The token budget for this run is nearly spent.')
+    RUN.agents++
+    const r = await agent(brief(id, n, task, spikes, o), {
+      agentType: 'vsdd-factory:' + type, model: tier.model, effort: tier.effort, schema: stepSchema(o.data),
+      phase: o.phase, label: `${subject} · ${name} #${n}`,
+    })
+    if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: a review, fix or arbitrate result names the loop and pass its brief gave it
+      if (++bad >= RUN.limits.attempts) return made(id, 'failed', 'other', 'The step returned no usable result.')
+      continue
+    }
+    if (r.status !== 'needs_spike') return r
+    const q = r.spike_request
+    if (!q || !q.question) return made(id, 'failed', 'other', 'The step asked for a spike without a question.')
+    const over = spikes.length >= RUN.limits.spikes_per_step || RUN.spikes >= RUN.limits.spikes_per_run
+    if (over) return { ...r, status: 'blocked', blocked: { kind: 'spike_limit', reason: 'The spike limit for this step or run is reached.', question: q.question } }
+    // The tool also counts per run id: parent and children share the limit.
+    const f = await runSpike({ ...q, ref: q.ref || r.head || '' }, `${RUN.wf}/${subject}/${name}.${n}`, o.phase)
+    if (f.verdict === 'refused') return { ...r, status: 'blocked', blocked: { kind: 'spike_limit', reason: f.answer, question: q.question } }
+    spikes.push(f)
+  }
+}
+// Run a step until its gate passes on the commit it left behind; spike findings carry across attempts. With o.each
+// (CL-R3; E1 to E4 in topics/prelude-steps.md): the last entry of a subject counts, its sha is not held to head,
+// subjects already answered are answered again, needs are empty.
+async function gated(type, name, subject, task, gate, o = {}) {
+  let note = '', seen = new Set()
+  const spikes = []
+  for (let i = 1; i <= RUN.limits.attempts; i++) {
+    // Keep o.stage for every attempt, so the OVERRIDE lookup resolves the retry's tier.
+    const r = await step(type, i === 1 ? name : `${name}-retry${i - 1}`, subject, task + note, { ...o, stage: o.stage || name, spikes })
+    if (r.status !== 'done') return r
+    const all = (r.gates || []).filter((x) => x.gate === gate)
+    const units = (r.data && r.data.units) || []
+    let gs = all.slice(0, 1), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []
+    if (o.each) { // E1 the last entry of a subject; E2 a story's sha is gate plan's, not this step's head
+      const last = new Map(); for (const g of all) last.set(g.subject, g)
+      gs = [...last.values()]; ok = (g) => g.passed && units.some((u) => u.id === g.subject)
+      for (const s of seen) if (!last.has(s)) why.push(`${s}: no gate result this time`) // E3
+      for (const g of gs) seen.add(g.subject)
+      for (const g of (bad = gs.filter((g) => !ok(g)))) why.push(`${g.subject}: ` + (g.passed ? 'passed, but its unit is not in data.units' : (g.failures || []).join('; ')))
+      const keyOf = (n) => (typeof n === 'string' ? n : JSON.stringify(n))
+      // E4 over every entry of this attempt (prelude-steps.md), not the last entry of each subject
+      const lists = all.filter((g) => Array.isArray(g.metrics && g.metrics.missing)).map((g) => g.metrics.missing.map(keyOf))
+      const needs = lists.length ? lists.reduce((a, s) => a.filter((n) => s.includes(n))) : null // E4
+      if (gs.length && (needs === null || needs.length)) why.push(`the route still needs: ${needs === null ? 'unknown (no result listed metrics.missing)' : needs.join(', ')}`)
+    }
+    if (gs.length && !bad.length && !why.length) return r
+    const failures = o.each ? why : bad.map((g) => (g.failures || []).join('; '))
+    note = `\nThe ${gate} gate did not pass last time: ${gs.length || failures.length ? failures.join(' | ').slice(0, 1500) : 'no gate result was returned'}. Deal with that first.` +
+      (o.each ? ` Then run the closing command again for every ${o.each}, and return every unit.` : '')
+  }
+  return made({ run: RUN.id, workflow: RUN.wf, name, subject, method: o.method }, 'blocked', 'gate', `The ${gate} gate still fails after ${RUN.limits.attempts} attempts.`)
+}
+function emptyOf(schema) {
+  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
+  const out = {}
+  for (const key of s.required || []) {
+    const p = (s.properties || {})[key] || {}
+    const t = p.type
+    out[key] = (Array.isArray(p.oneOf) && p.oneOf.some((b) => b && b.type === 'null')) ? null : t === 'integer' || t === 'number' ? 0 : t === 'boolean' ? false : t === 'array' ? [] : t === 'object' ? emptyOf(p) : ''
+  }
+  return out
+}
+// The vsdd commands whose call survives being moved to the background (topics/long-commands.md); the relay names a job to the clerk by its own list, so no script can forget (D4).
+const JOB_COMMANDS = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
+// Run one vsdd command through the clerk and return its JSON output. One retry on nothing.
+async function relay(name, subject, command, schema, phaseTitle) {
+  const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `) : command
+  const rest = command.startsWith('vsdd ') ? command.slice(5) : null
+  const job = rest && JOB_COMMANDS.some((j) => rest === j || rest.startsWith(j + ' ')) ? ' This command is a job.' : ''
+  for (let n = 1; n <= 2; n++) {
+    // No agent-limit check: the checkpoint releases the lock and must always
+    // be attempted; runStories reserves the close (the child deliver relay too).
+    RUN.agents++
+    const r = await agent(
+      'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
+        'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
+        'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
+        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
+        'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. Otherwise wait for it, as the notice says.' + job + '\n' + full,
+      {
+        agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
+        schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
+      },
+    )
+    if (r) return r
+  }
+  // The clerk invented nothing twice: the schema's own empty object, with the failure said.
+  return { ...emptyOf(schema), ok: false, error: 'The clerk step returned nothing, twice.' }
+}
+// Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits beside
+// the close reserve; a child that throws or returns nothing is charged its full budget. A child's
+// spike share is 0 when the run's spikes_per_run is 0; a child is charged r.counts, else r.agents.
+async function runStories(units, extra = {}) {
+  const per = RUN.limits.story_agents
+  const fit = Math.max(0, Math.floor((RUN.limits.agents - RUN.agents - CLOSE_RESERVE) / per))
+  const batch = units.slice(0, Math.min(fit, RUN.limits.stories_per_run))
+  const share = RUN.limits.spikes_per_run ? Math.max(1, Math.floor((RUN.limits.spikes_per_run - RUN.spikes) / Math.max(1, batch.length))) : 0
+  const lost = (u, why) => ({ subject: u.id, status: 'failed', summary: why, deferred: [], agents: per, spikes: 0 })
+  const rs = await parallel(batch.map((u) => async () => {
+    try {
+      return await workflow('vsdd-factory:story', {
+        ...extra, story: u.id, position: u, run_id: RUN.id, project_dir: RUN.dir, plugin_root: RUN.root, tier: RUN.tier,
+        limits: { ...RUN.limits, agents: per, spikes_per_run: share },
+      })
+    } catch (e) {
+      return lost(u, String(e).slice(0, 300))
+    }
+  }))
+  const results = rs.map((r, i) => r || lost(batch[i], 'The story run returned nothing.'))
+  results.forEach((r) => { RUN.agents += (r.counts && r.counts.agents) ?? r.agents ?? per; RUN.spikes += (r.counts && r.counts.spikes) ?? r.spikes ?? 0 })
+  return { results, skipped: units.slice(batch.length) }
+}
+const HARD = ['critical', 'high']
+// True for a finding a caller denied `holdout` may not see (topics/walled-findings.md): the category, or a location under a
+// `.factory/holdout/` tree, the path read as text — backslashes are slashes, `..` collapses, absolute paths too. Never throws.
+function walled(f) {
+  if (!f || typeof f !== 'object') return false
+  if (f.category === 'holdout') return true
+  const segs = []
+  for (const seg of String((f.location || {}).path || '').split('\\').join('/').split('/')) {
+    if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()
+    else if (seg && seg !== '.') segs.push(seg)
+  }
+  let p = segs.join('/'), at = p.lastIndexOf('/.factory/')
+  if (at >= 0) p = p.slice(at + '/.factory/'.length)
+  else if (p.startsWith('.factory/')) p = p.slice('.factory/'.length)
+  return p === 'holdout' || p.startsWith('holdout/')
+}
+// The one answer a missing tool gets (E2RUN-3): the cause named, the remedy given, the error's bare name matched as a word.
+const notOnPath = (r) => !!r && /\bvsdd_not_on_path\b/.test(String(r.error || ''))
+const NOT_ON_PATH_SUMMARY =
+  'vsdd_not_on_path: the session\'s shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin\'s bin directory nowhere on its path, and the vsdd call ended 127. ' +
+  'Start a new session and run the command again; if it happens again, the machine is too loaded or the shell\'s start-up too slow for the snapshot\'s ten seconds.'
+const REACH = {
+  spec: ['unit', 'integration', 'system', 'spec'], plan: ['unit', 'integration', 'system', 'spec'],
+  story: ['unit'], wave: ['unit', 'integration'], release: ['unit', 'integration', 'system'],
+}
+function judge(findings, perimeter, waived) {
+  const v = { blocking: [], advisory: [], deferred: [], spec_gaps: [] }
+  for (const f of findings || []) {
+    // Holdout is exempt from the location and grounding conditions (blueprint 4.10).
+    const placed = f.category === 'holdout' || Boolean(f.location && f.location.path)
+    // grounded === false is the tool's own mark that a finding is not grounded (topics/verdicts.md):
+    // not hard, whatever its severity. An absent mark leaves the judgement to the other conditions.
+    const hard = HARD.includes(f.severity) && (f.category === 'holdout' || Boolean(f.spec_ref || f.repro)) && placed && f.grounded !== false
+    if ((waived || []).includes(f.key)) v.advisory.push(f)
+    else if (REACH[perimeter].includes(f.scope)) (hard ? v.blocking : v.advisory).push(f)
+    else if (f.scope === 'spec') (hard ? v.spec_gaps : v.advisory).push(f)
+    else v.deferred.push(f)
+  }
+  return v
+}
+async function converge(c) {
+  const raised = new Map()
+  const waived = (c.waived || []).slice()
+  const dismissed = []
+  const disputed = new Set()
+  const notes = new Map() // the fixer's dispute notes, by key: the arbiter sees them, no one else does
+  const used = c.used || 0
+  let claims = [], open = [], advisory = [], deferred = [], gaps = [], head = '', pass = 0, extra = 0
+  const verdict = (outcome, reason) => ({ perimeter: c.perimeter, subject: c.subject, head, passes: pass, rounds_used: used + pass, outcome, reason, blocking: open, advisory, deferred, dismissed, coverage_missing: gaps })
+  // An item that no reviewer marked checked is itself a finding, so the fixer is called and the loop can end.
+  const uncovered = (item) => ({
+    key: `coverage:${c.subject}:${item}`, title: `Not accounted for: ${item}`, severity: 'high', category: 'coverage',
+    scope: REACH[c.perimeter][0], owner: 'test-writer', location: { path: '' }, spec_ref: item, repro: '',
+    observed: 'No reviewer marked this item checked.', expected: 'A test or another evidence route covers it.',
+  })
+  while (used + pass < c.cap + extra) { // the cap counts across runs
+    pass++
+    const r = await c.review(pass, claims, gaps)
+    if (r && r.blocked) return verdict('blocked', 'reviewer_blocked') // a decision opens at once; not a failed run
+    if (!r || !r.ok) return verdict('failed', 'no_result')
+    head = r.head
+    const j = judge(r.findings, c.perimeter, waived)
+    j.blocking.forEach((f) => raised.set(f.key, f))
+    const checked = new Map((r.claim_checks || []).map((k) => [k.key, k.outcome]))
+    for (const k of claims) if (checked.get(k.key) === 'withdrawn') dismissed.push({ key: k.key, by: 'reviewer', reason: 'Withdrawn on re-review.' })
+    const still = claims.filter((k) => !['resolved', 'withdrawn'].includes(checked.get(k.key))).map((k) => raised.get(k.key))
+    gaps = (r.coverage_missing || []).filter((item) => !waived.includes(`coverage:${c.subject}:${item}`))
+    const cov = gaps.map(uncovered)
+    cov.forEach((f) => raised.set(f.key, f))
+    open = j.blocking.concat(still.filter((f) => f && f.category !== 'coverage' && !j.blocking.some((b) => b.key === f.key)), cov)
+    advisory = j.advisory
+    deferred = deferred.concat(j.deferred)
+    if (j.spec_gaps.length) { open = j.spec_gaps; return verdict('blocked', 'spec_gap') }
+    if (!open.length) return verdict('converged', 'clean')
+    const shownOpen = c.holder ? open : open.filter((f) => !walled(f))
+    if (used + pass >= c.cap + extra) {
+      if (c.direct && !extra) extra = 1 // the arbiter is skipped; the extra round is the person's
+      else if (extra || !c.arbitrate) break
+      else if (!shownOpen.length) extra = 1 // nothing the arbiter may see: the walled findings hold, one more pass runs
+      else {
+        const a = await c.arbitrate(shownOpen, pass, notes)
+        const ruled = new Map(((a && a.rulings) || []).map((x) => [x.key, x]))
+        const upheld = []
+        for (const f of shownOpen) {
+          const x = ruled.get(f.key)
+          if (x && x.ruling === 'spec_gap') { open = [f]; return verdict('blocked', 'spec_gap') }
+          // Only a finding the builder disputed can be dismissed, and never a critical or security finding.
+          if (x && x.ruling === 'not_defect' && disputed.has(f.key) && f.severity !== 'critical' && f.category !== 'security') {
+            dismissed.push({ key: f.key, by: 'arbiter', reason: x.reason })
+            waived.push(f.key)
+          } else upheld.push(f)
+        }
+        open = c.holder ? upheld : upheld.concat(open.filter((f) => walled(f))) // the rulings left it; a walled finding stays open, never dismissed (and never left the holder's list)
+        if (!open.length) return verdict('converged', 'clean')
+        extra = 1
+      }
+    }
+    const fixOpen = c.holder ? open : open.filter((f) => !walled(f)) // open as the rulings left it now, not the list before them
+    const fx = fixOpen.length ? await c.fix(fixOpen, c.holder ? advisory : advisory.filter((f) => !walled(f)), pass) : { ok: true, resolutions: [] }
+    if (!fx || !fx.ok) return verdict('failed', 'no_result')
+    const how = new Map((fx.resolutions || []).map((x) => [x.key, x]))
+    // A claim is structured data: no title, quote or fixer text; a holdout claim is the key alone.
+    // The disputed note travels only to the arbiter (P3SEAM-14): through c.arbitrate's notes map.
+    claims = open.map((f) => {
+      const h = how.get(f.key) || {}
+      if (!c.holder && walled(f)) return { key: f.key, resolution: 'held', commit: '' } // held before any dispute: a walled key never enters disputed or notes (WR-prelude-C2-3)
+      if (h.resolution === 'disputed') { disputed.add(f.key); notes.set(f.key, h.note || '') }
+      if (f.category === 'holdout') return { key: f.key, resolution: h.resolution || 'fixed', commit: h.commit || '' }
+      const where = f.location ? { path: f.location.path, line_start: f.location.line_start, line_end: f.location.line_end } : {}
+      return { key: f.key, ...where, resolution: h.resolution || 'fixed', commit: h.commit || '' }
+    })
+  }
+  return verdict('blocked', 'cap')
+}
+function holdoutFindings(unit, scores, opts = {}) {
+  for (const key of ['mean_min', 'stddev_max', 'must_pass_min']) // no silent default (L2-catchup-fix-1)
+    if (typeof opts[key] !== 'number' || Number.isNaN(opts[key])) throw new Error(`holdoutFindings() was given no ${key}: pass the survey's config.holdout.`)
+  const MEAN = opts.mean_min, SPREAD = opts.stddev_max, FLOOR = opts.must_pass_min
+  const cite = opts.seed ? ` rotation seed ${opts.seed}` : ''
+  const symptom = (scenario, fallback) =>
+    (opts.symptoms || []).find((x) => x.scenario === scenario) || fallback
+  const build = (key, title, how, repro, scenario) => ({
+    key, title, severity: 'high', category: 'holdout', scope: opts.scope || 'integration',
+    owner: 'product-owner', location: { path: '' }, spec_ref: ((opts.contracts || {})[scenario] || []).join(', '),
+    repro, observed: how.observed, expected: how.expected,
+  })
+  const out = []
+  for (const s of scores || []) {
+    if (!s.must_pass) continue
+    const score = s.ran ? s.satisfaction : 0
+    if (score < FLOOR) {
+      out.push(build(`holdout:${s.scenario}`,
+        `Hidden scenario ${s.scenario} scored ${score.toFixed(2)}, under its floor of ${FLOOR.toFixed(2)}`,
+        symptom(s.scenario, { observed: `Must-pass scenario scored ${score.toFixed(2)}.`, expected: `At least ${FLOOR.toFixed(2)}.` }),
+        `${s.scenario}${cite}`, s.scenario))
+    }
+  }
+  const ran = (scores || []).filter((s) => s.ran)
+  if (ran.length) {
+    const mean = ran.reduce((acc, s) => acc + s.satisfaction, 0) / ran.length
+    const spread = Math.sqrt(ran.reduce((acc, s) => acc + (s.satisfaction - mean) ** 2, 0) / ran.length)
+    if (mean < MEAN) {
+      out.push(build(`holdout:${unit}:mean`,
+        `Mean hidden-scenario satisfaction ${mean.toFixed(2)}, under the threshold of ${MEAN.toFixed(2)}`,
+        symptom('mean', { observed: `Mean satisfaction ${mean.toFixed(2)}.`, expected: `At least ${MEAN.toFixed(2)}.` }),
+        `${ran.length} scenarios${cite}`, 'mean'))
+    }
+    if (spread >= SPREAD) {
+      out.push(build(`holdout:${unit}:spread`,
+        `Hidden-scenario spread ${spread.toFixed(2)}, over the threshold of ${SPREAD.toFixed(2)}`,
+        symptom('spread', { observed: `Standard deviation ${spread.toFixed(2)}.`, expected: `Below ${SPREAD.toFixed(2)}.` }),
+        `${ran.length} scenarios${cite}`, 'spread'))
+    }
+  }
+  return out
+}
+// <<< stamped:prelude // generated from workflow-lib/prelude.js by tools/build.py; do not edit between the markers
+
+// The spec workflow (workflows/spec.md): turns an approved brief into the specification
+// set and reviews it to convergence. Step names and tables are one home here (RW P7).
+
+// >>> tables:spec — the three tables and the routing they decide, read from this text by
+// tests/workflows/spec_scenario.mjs (plan wf-spec.md 3.5: one home, not a transcription).
+const STAGES = ['intake', 'domain', 'contracts', 'architecture', 'feasibility', 'assessments', 'scenarios', 'ux', 'checks', 'review']
+// [part, directory under .factory, owner]; the review units of the cross-set check (D3).
+const PARTS = [
+  ['product', 'specs/product', 'product-owner'],
+  ['architecture', 'specs/architecture', 'architect'],
+  ['ux', 'specs/ux', 'ux-designer'],
+  ['scenarios', 'holdout', 'product-owner'],
+]
+const PART_OWNERS = Object.fromEntries(PARTS.map(([part, , owner]) => [part, owner]))
+const partDirs = Object.fromEntries(PARTS.map(([part, dir]) => [part, dir]))
+// [prefix under .factory/, method, class], first match wins; the planner is the part's
+// owner, the method the one that wrote the artifact (D6).
+const FIXES = [
+  ['holdout/', 'holdout-scenarios', 'holdout'],
+  ['specs/product/domain/', 'domain-spec', 'spec-product'],
+  ['specs/product/', 'requirements', 'spec-product'],
+  ['specs/architecture/properties/', 'verification-properties', 'spec-arch'],
+  ['specs/architecture/assessments/port-', 'port-assessment', 'spec-arch'],
+  ['specs/architecture/assessments/', 'clone-assessment', 'spec-arch'],
+  ['specs/architecture/', 'architecture', 'spec-arch'],
+  ['specs/ux/design-system/', 'design-system', 'spec-ux'],
+  ['specs/ux/', 'ux-spec', 'spec-ux'],
+]
+const partOfPrefix = (prefix) => (prefix.startsWith('specs/product/')
+  ? 'product' : prefix.startsWith('specs/architecture/') ? 'architecture' : prefix.startsWith('specs/ux/') ? 'ux' : 'scenarios')
+// placeOf: location.path, or the spec_ref of a coverage finding; backslashes are slashes; an
+// absolute path is cut at its last /.factory/, a leading .factory/ is cut; . and empty
+// segments dropped, .. resolved; a path that leaves the root has no place (3.5).
+const placeOf = (f) => {
+  const raw = f && typeof f === 'object' && f.category === 'coverage' && typeof f.spec_ref === 'string' && f.spec_ref
+    ? f.spec_ref
+    : String(((f || {}).location || {}).path || '')
+  const segs = []
+  for (const seg of raw.split('\\').join('/').split('/')) {
+    if (seg === '..') {
+      if (!segs.length || segs[segs.length - 1] === '..') return '' // leaves the root
+      segs.pop()
+    } else if (seg && seg !== '.') segs.push(seg)
+  }
+  let p = segs.join('/')
+  const at = p.lastIndexOf('/.factory/')
+  if (at >= 0) p = p.slice(at + '/.factory/'.length)
+  else if (p.startsWith('.factory/')) p = p.slice('.factory/'.length)
+  return p
+}
+// shown: the place lies under the directory of product, architecture or ux. Any other
+// finding is held: its text goes to the product-owner alone, its claim to no reviewer of
+// the specification loop but its raiser (a stated departure from plan 3.5's wording).
+const shown = (f) => {
+  const p = placeOf(f)
+  return p === partDirs.product || p.startsWith(`${partDirs.product}/`)
+    || p === partDirs.architecture || p.startsWith(`${partDirs.architecture}/`)
+    || p === partDirs.ux || p.startsWith(`${partDirs.ux}/`)
+}
+const rowOf = (f) => {
+  if (!shown(f)) return FIXES[0] // held: the first row (the product-owner's)
+  const place = placeOf(f)
+  const matching = FIXES.filter(([prefix]) => place.startsWith(prefix))
+  const owner = f && typeof f.owner === 'string' ? f.owner : ''
+  const owned = matching.filter((row) => PART_OWNERS[partOfPrefix(row[0])] === owner)
+  if (owned.length) return owned[0]
+  const byOwner = FIXES.filter((row) => PART_OWNERS[partOfPrefix(row[0])] === owner)
+  if (byOwner.length) return byOwner[byOwner.length - 1]
+  return matching.length ? matching[0] : FIXES[0]
+}
+const groupsOf = (findings) => {
+  const groups = [], byRow = new Map()
+  for (const f of findings || []) {
+    const row = rowOf(f)
+    if (!byRow.has(row[0])) {
+      byRow.set(row[0], { row, part: partOfPrefix(row[0]), owner: PART_OWNERS[partOfPrefix(row[0])], method: row[1], blocking: [], advisory: [] })
+      groups.push(byRow.get(row[0]))
+    }
+    const g = byRow.get(row[0])
+    if (f.severity === 'critical' || f.severity === 'high') g.blocking.push(f)
+    else g.advisory.push(f)
+  }
+  for (const g of groups) g.advisory = g.advisory.slice(0, 10)
+  return groups
+}
+const itemsOf = (g) => {
+  const m = g && g.metrics
+  return m && typeof m === 'object' && m.items && typeof m.items === 'object' && !Array.isArray(m.items) ? m.items : null
+}
+// The review items as the tool printed them: strings pass through unchanged, so a coverage
+// row's item is the very string the tool's rebuild compares against (metrics.items keeps
+// its .factory/ prefix; the plan's "relative to .factory" is a recorded departure).
+const normItems = (list) => (Array.isArray(list) ? list.map((one) => String(one)) : [])
+// <<< tables:spec
+
+RUN.wf = 'spec'
+const a = parseArgs(args, 'guidance', ['sources', 'variant', 'only', 'repo'])
+
+// One literal builds the result on every path (workflows/spec.md 3.2); R2 adds next alone.
+const out = {
+  workflow: 'spec', subject: '', status: '', summary: '', verdicts: [],
+  counts: { agents: RUN.agents, spikes: RUN.spikes },
+}
+const COUNTS = () => ({ agents: RUN.agents, spikes: RUN.spikes })
+
+// R1: a bad argument fails the run before any agent runs.
+const srcGiven = a.sources !== undefined && a.sources !== null
+const srcRaw = srcGiven ? a.sources : []
+const srcList = Array.isArray(srcRaw) ? srcRaw : (typeof srcRaw === 'string' ? srcRaw.split(',') : null)
+if (srcList === null) {
+  out.status = 'failed'
+  out.summary = 'Bad argument sources: an array of paths, or a comma-separated word of paths.'
+  return out
+}
+if (srcList.some((one) => typeof one !== 'string')) {
+  out.status = 'failed'
+  out.summary = 'Bad argument sources: every source is a path, as text.'
+  return out
+}
+const sources = srcList.map((one) => String(one))
+if ((srcGiven && sources.length === 0) || sources.length > 20 || sources.some((one) => one.length < 1 || one.length > 400)) {
+  out.status = 'failed'
+  out.summary = 'Bad argument sources: 1 to 20 paths of 1 to 400 characters each.'
+  return out
+}
+const only = a.only === undefined || a.only === null || a.only === '' ? []
+  : (Array.isArray(a.only) ? a.only : String(a.only).split(',')).map((one) => String(one).trim()).filter(Boolean)
+if (only.some((one) => !STAGES.includes(one))) {
+  out.status = 'failed'
+  out.summary = `Bad argument only: unknown stage ${only.find((one) => !STAGES.includes(one))}; the stages are ${STAGES.join(', ')}.`
+  return out
+}
+for (const key of ['variant', 'repo']) {
+  if (a[key] !== undefined && !safe(a[key])) {
+    out.status = 'failed'
+    out.summary = `Bad argument ${key}: identifiers and path segments only.`
+    return out
+  }
+}
+
+// The survey: asked twice when its first answer carries no workflow name (D3 of the shape),
+// except when the tool itself was missing (E2RUN-3).
+phase('Survey')
+const UNIT = ''
+const variant = safe(a.variant)
+const askSurvey = () => relay(
+  'survey', UNIT,
+  `vsdd survey spec${a.repo ? ` --repo ${safe(a.repo)}` : ''}${a.guidance ? ` --guidance-uri ${enc(a.guidance)}` : ''} --wait 540 --json`,
+  S_SURVEY, 'Survey',
+)
+let s = await askSurvey()
+if (!s.workflow && !notOnPath(s)) s = await askSurvey()
+
+// end(word, why) is the one way out once a run id is known: it runs the checkpoint (D1).
+const end = async (word, why) => {
+  out.status = word
+  out.summary = String(why || '').slice(0, 600)
+  out.counts = COUNTS()
+  const cmd = `vsdd checkpoint spec --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`
+  let c = await relay('close', UNIT, cmd, S_CLOSE, 'Close')
+  if (!c.ok && !c.status) { // a close that printed nothing is asked once more (D3)
+    c = await relay('close-2', UNIT, cmd, S_CLOSE, 'Close')
+    if (!c.ok && !c.status) {
+      out.status = 'failed'
+      out.summary = notOnPath(c)
+        ? NOT_ON_PATH_SUMMARY
+        : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
+      return out
+    }
+  }
+  out.status = c.status // the checkpoint's word is the run's (D1)
+  out.progress = c.progress
+  out.decisions = c.decisions
+  out.next = c.next
+  // M4 is the done path's word (R10): a run that stopped for another reason keeps its own
+  // summary, whatever the checkpoint answered.
+  if (word === 'done' && c.status === 'partial' && !(c.decisions || []).length) {
+    const words = out.verdicts.map((v) => v.outcome).join(', ')
+    out.summary = `The review ended (${words}), but the checkpoint answered partial and opened no decision.`
+  }
+  return out
+}
+
+let set = null // {sha, items} — the passing cross-set check the review works from (D4)
+let fixerStopped = '', checkStopped = ''
+const raisedBy = new Map() // finding key -> the step name of the reviewer that raised it
+const heldKeys = new Set() // findings whose claim reaches no reviewer of the specification loop
+const M1 = 'vsdd gate spec printed no review items (metrics.items).'
+const M2 = 'The architect returned no feasibility judgement (data.feasibility).'
+const M3 = 'The survey did not say whether the product has a UI (config.frame.ui).'
+
+try {
+  const unmet = s.ok ? (s.preconditions || []).filter((p) => !p.met) : []
+  if ((!s.ok || unmet.length) && !s.run_id) {
+    // Nothing opened: the reason is the survey's, and no lock is held (R2).
+    const why = notOnPath(s) ? NOT_ON_PATH_SUMMARY : String(s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
+    return { ...out, status: 'blocked', summary: why.slice(0, 600), next: s.next, counts: COUNTS() }
+  }
+  RUN.id = s.run_id; RUN.dir = s.project_dir; RUN.root = s.plugin_root
+  if (!s.ok || unmet.length) {
+    // A refusal that still holds a run id: close the run as failed (R3).
+    return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
+  }
+  // tier_override arrives typed: S_SURVEY's own schema (config required; tier_override null
+  // or {model, effort}, both strings) refuses a bad answer at the agent call, and a clerk
+  // that returns nothing usable twice leaves the relay's empty object (ok false, no
+  // run_id), which ends on R2 - not the step-results rule, which passes a result with no
+  // step identity unstored. The plan's R4 branch is therefore unreachable through the
+  // typed survey and is not coded (WR-wf-spec-7).
+  RUN.tier = s.config.tier_override || null
+  applyLimits(s.limits) // an unknown key fails the run through the close (R3)
+
+  const config = s.config || {}
+  const frame = config.frame && typeof config.frame === 'object' ? config.frame : null
+  const revise = config.revise && typeof config.revise === 'object' ? config.revise : {}
+  const guidanceText = typeof config.guidance === 'string' ? config.guidance : ''
+  const surveyDone = Array.isArray(s.done) ? s.done : []
+  const covered = new Set()
+  const cyc = safe(s.cycle) ? ` --cycle ${safe(s.cycle)}` : ''
+  const gatePart = (part) => `gate spec --only ${part}${cyc}`
+  // What every non-clerk task opens with (3.3): the directories, the review rules, the
+  // amendment mark, and the person's word. dirs names the parts whose directories the
+  // opener lists; the scenario-reviewer is told no other directory but the product's (3.3).
+  const W = (extra, dirs) => [
+    `Specification directories: ${(dirs && dirs.length ? dirs : PARTS.filter(([p]) => p !== 'scenarios').map(([p]) => p))
+      .map((p) => `${p} .factory/${partDirs[p]}`).join(', ')}; the brief at .factory/specs/product/brief.md.`,
+    typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
+    frame && frame.amendment === true
+      ? 'This run amends an approved specification: change what the brief and the direction ask; retire, never delete.'
+      : '',
+    guidanceText ? `Direction from the person: ${guidanceText}.` : '',
+    revise && typeof revise.note === 'string' && revise.note ? `Direction from the person: ${revise.note}.` : '',
+    extra || '',
+  ].filter(Boolean).join(' ')
+
+  // todo(name): with only, the name's stage is in it; else the name is not done and no
+  // intake of this run covered it (3.4).
+  const STAGE_OF = {
+    'intake-retry1': 'intake', properties: 'architecture', 'ux-spec': 'ux', 'ux-design-system': 'ux',
+    'assessments-clones': 'assessments',
+  }
+  const todo = (name) => (only.length
+    ? only.includes(STAGE_OF[name] || name)
+    : !(surveyDone.includes(name) || covered.has(STAGE_OF[name] || name)))
+
+  // ---- intake (only with sources) ---------------------------------------------
+  if (sources.length && todo('intake')) {
+    phase('Intake')
+    const CLAIMABLE = { 'product-owner': ['domain', 'contracts', 'scenarios'], architect: ['architecture', 'assessments'] }
+    const readCovers = (who, data) => {
+      const named = data && Array.isArray(data.covers) ? data.covers : []
+      const kept = []
+      for (const one of named) {
+        if (typeof one === 'string' && CLAIMABLE[who].includes(one)) kept.push(one)
+        else log(`spec intake: ${who} claimed ${JSON.stringify(one)} outside its scope; ignored`)
+      }
+      return kept
+    }
+    const ask = (who, name, mine) => step(who, name, UNIT,
+      W(`Take in the existing documents ${JSON.stringify(sources)}: convert each of your scope into registry artifacts, validating them where they sit. `
+        + (mine === 'architecture' ? 'Your scope is the architecture: its documents cover the architecture stage and the verification properties with it. ' : '')
+        + 'With nothing of your scope among them, write nothing and return no stage.'),
+      { phase: 'Intake', method: 'intake', data: S_INTAKE_DATA })
+    const i1 = await ask('product-owner', 'intake', 'product')
+    if (i1.status !== 'done') return end(i1.status === 'failed' ? 'failed' : 'blocked', i1.summary)
+    for (const one of readCovers('product-owner', i1.data)) covered.add(one)
+    const i2 = await ask('architect', 'intake-retry1', 'architecture')
+    if (i2.status !== 'done') return end(i2.status === 'failed' ? 'failed' : 'blocked', i2.summary)
+    for (const one of readCovers('architect', i2.data)) {
+      covered.add(one)
+      if (one === 'architecture') covered.add('properties') // the architect's intake skips both
+    }
+  }
+
+  // ---- domain; contracts -------------------------------------------------------
+  if (todo('domain')) {
+    phase('Domain')
+    const r = await step('product-owner', 'domain', UNIT,
+      W('Write the domain specification: capabilities, entities, invariants, edge cases, assumptions, risks and failure modes. Research directory: .factory/research.'),
+      { phase: 'Domain', method: 'domain-spec' })
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+  }
+  if (todo('contracts')) {
+    phase('Contracts')
+    const r = await step('product-owner', 'contracts', UNIT,
+      W('Write the requirements document and behavioural contracts, the non-functional requirements and the error taxonomy. Research directory: .factory/research.'),
+      { phase: 'Contracts', method: 'requirements' })
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+  }
+
+  // ---- architecture, properties; the data this run reads (3.4) -----------------
+  // Two steps, each on its own todo(): a kill between them resumes at the second (D2).
+  let archData = {}
+  let archRan = false
+  if (todo('architecture')) {
+    phase('Architecture')
+    const r = await step('architect', 'architecture', UNIT,
+      W('Write the architecture, the decision records, the dependency list, the toolchain file specs/architecture/toolchain.toml, the purity boundary map, the criticality of each part, the verification tooling and the deployment topology. '
+        + 'Scope: full. Judge feasibility of the contracts and return data.feasibility with ok and issues; return data.clones_required and data.port_candidates when the product has external services or a reference implementation.'),
+      { phase: 'Architecture', method: 'architecture' })
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+    archData = r.data || {}
+    archRan = true
+  }
+  if (todo('properties')) {
+    phase('Architecture')
+    const p = await step('architect', 'properties', UNIT,
+      W('Write the verification properties the architecture and the contracts imply.'),
+      { phase: 'Architecture', method: 'verification-properties' })
+    if (p.status !== 'done') return end(p.status === 'failed' ? 'failed' : 'blocked', p.summary)
+  }
+
+  // ---- feasibility (3.4; D8) ----------------------------------------------------
+  const judged = (d) => (d && typeof d === 'object' && typeof d.ok === 'boolean' && Array.isArray(d.issues) ? d : null)
+  let feas = judged(archData.feasibility)
+  const namedFeas = only.includes('feasibility') || (typeof revise.stage === 'string' && revise.stage === 'feasibility')
+  // Feasibility is settled in the run that wrote the architecture, unless a person names it
+  // (D8): a judgement in hand that is not ok opens the rounds; none in hand - a fresh run,
+  // a wrongly typed one, or a person naming the stage - sends the architect to judge first.
+  if (feas ? !feas.ok : (archRan || namedFeas)) {
+    phase('Feasibility')
+    let judgings = 0
+    const archJudge = async () => {
+      judgings++
+      const r = await step('architect', judgings === 1 ? 'feasibility' : `feasibility-retry${judgings - 1}`, UNIT,
+        W('Judge the feasibility of the requirements and behavioural contracts against the architecture. Return data.feasibility with ok and issues.'),
+        { phase: 'Feasibility', method: 'feasibility' })
+      if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+      feas = judged((r.data || {}).feasibility)
+      return null
+    }
+    if (!feas) {
+      const stop = await archJudge()
+      if (stop) return stop
+      if (!feas) return end('blocked', M2)
+    }
+    for (let round = 1; feas && !feas.ok && round <= 2; round++) {
+      const r = await step('product-owner', `feasibility-contracts-r${round}`, UNIT,
+        W(`The architecture judged the contracts infeasible: ${JSON.stringify(feas.issues)}. Revise the requirements and behavioural contracts.`),
+        { phase: 'Feasibility', method: 'requirements' })
+      if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+      const stop = await archJudge()
+      if (stop) return stop
+      if (!feas) return end('blocked', M2)
+    }
+    // Still not feasible: the run goes on, with the issues for the packet (3.4).
+  }
+
+  // ---- assessments; scenarios; ux (one parallel; 3.4) ---------------------------
+  // (the routing tables of 3.5 live above, between the tables:spec markers)
+  const clonesSkip = Array.isArray(archData.clones_required) && archData.clones_required.length === 0
+  const portSkip = Array.isArray(archData.port_candidates) && archData.port_candidates.length === 0
+  const uxRuns = todo('ux')
+  if (uxRuns && (!frame || typeof frame.ui !== 'boolean')) return end('blocked', M3) // R7, before the parallel three
+  const runUx = uxRuns && frame.ui === true
+  const jobs = []
+  if (todo('assessments')) {
+    jobs.push(async () => {
+      phase('Assessments')
+      const list = Array.isArray(archData.clones_required) ? JSON.stringify(archData.clones_required) : 'not in hand'
+      const ports = Array.isArray(archData.port_candidates) ? JSON.stringify(archData.port_candidates) : 'not in hand'
+      // Each step asks its own todo(), so a kill between two resumes at the second (D2);
+      // the last that runs is named assessments, closing the stage under its own name.
+      const stepsAsked = []
+      if (!clonesSkip && todo('assessments-clones')) stepsAsked.push(['assessments-clones', 'clone-assessment', `Assess the service clones to write: ${list}. Research directory: .factory/research. Analysis directory: .factory/analysis.`])
+      if (!portSkip && todo('assessments')) stepsAsked.push(['assessments-port', 'port-assessment', `Assess the reference implementations to port from: ${ports}. Analysis directory: .factory/analysis.`])
+      for (let i = 0; i < stepsAsked.length; i++) {
+        const last = i === stepsAsked.length - 1
+        const r = await step('architect', last ? 'assessments' : stepsAsked[i][0], UNIT, W(stepsAsked[i][2]),
+          { phase: 'Assessments', method: stepsAsked[i][1] })
+        if (r.status !== 'done') return r
+      }
+      return { status: 'done', summary: '' }
+    })
+  }
+  let scenariosEntry = null
+  if (todo('scenarios')) {
+    jobs.push(async () => {
+      phase('Scenarios')
+      const r = await gated('product-owner', 'scenarios', UNIT,
+        W('Write the hidden scenarios, each citing the contracts it exercises, under .factory/holdout. Holdout directory: .factory/holdout.'),
+        'spec', { phase: 'Scenarios', method: 'holdout-scenarios', closing: gatePart('scenarios') })
+      if (r.status === 'done') {
+        const g = (r.gates || []).find((x) => x.gate === 'spec' && x.passed && x.sha === r.head)
+        if (g) scenariosEntry = g
+      }
+      return r
+    })
+  }
+  if (runUx) {
+    jobs.push(async () => {
+      phase('UX')
+      // Every step asks its own todo() (D2). The ux step is told the paths ux-spec wrote
+      // (its artifacts), else every screen under the ux directory (3.3).
+      let paths = null
+      const stepsAsked = [
+        ['ux-spec', 'ux-spec', () => 'Write the UX specification for the product.'],
+        ['ux-design-system', 'design-system', () => 'Write the design system: bootstrapped, or extracted after an intake.'],
+        ['ux', 'design-variants', () => 'Write two or three variants for the complex screens the ux specification names, with a scored recommendation; when none names complex screens, '
+          + (paths && paths.length ? `the paths the ux specification wrote: ${paths.join(', ')}.` : 'every screen under .factory/specs/ux.')
+          + (variant ? ` The person already prefers the variant ${variant}.` : '')],
+      ]
+      for (const [name, method, task] of stepsAsked) {
+        if (!todo(name)) continue
+        const r = await step('ux-designer', name, UNIT, W(task()), { phase: 'UX', method })
+        if (r.status !== 'done') return r
+        if (name === 'ux-spec') paths = Array.isArray(r.artifacts) ? r.artifacts.filter((one) => typeof one === 'string') : []
+      }
+      return { status: 'done', summary: '' }
+    })
+  }
+  if (jobs.length) {
+    const rs = await parallel(jobs)
+    for (const r of rs) { // R5: the first producing step in stage order that is not done
+      // A thrown job answers null (R3): the stage is measured as failed, never as done.
+      if (!r) return end('failed', 'A stage of the run ended in an error.')
+      if (r.status && r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+    }
+  }
+
+  // ---- checks (3.4) --------------------------------------------------------------
+  const failuresOf = (g) => (g.failures || []).join('; ').slice(0, 600)
+  if (todo('checks') || todo('review')) {
+    phase('Checks')
+    let rounds = 0
+    for (let clerks = 1; clerks <= 3; clerks++) {
+      const g = await relay(clerks === 1 ? 'checks' : `checks-${clerks}`, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Checks')
+      if (!g.ok) return end('blocked', String(g.error || 'the cross-set check could not run').slice(0, 600))
+      const items = itemsOf(g)
+      if (g.passed) {
+        if (!items) return end('blocked', M1)
+        set = { sha: String(g.sha || ''), items }
+        break
+      }
+      const groups = groupsOf(g.findings || [])
+      // Walled findings are no findings to the clerk, who may not see them: the gate prints
+      // their count as metrics.walled and one failure line. Their fix is the first row's
+      // (the product-owner's holdout-scenarios step), inside the same two-round bound (3.4);
+      // when the gate's own findings already made that group, the count and the wall line
+      // join it, so one round dispatches the step once (C1-2).
+      const walledCount = g.metrics && typeof g.metrics.walled === 'number' ? g.metrics.walled : 0
+      if (walledCount > 0) {
+        const wallLine = (g.failures || []).find((one) => /holdout wall/.test(String(one))) || ''
+        const held = groups.find((grp) => grp.row[0] === FIXES[0][0])
+        if (held) {
+          held.walled = walledCount
+          held.wallLine = wallLine
+        } else {
+          groups.push({
+            row: FIXES[0], part: partOfPrefix(FIXES[0][0]), owner: PART_OWNERS[partOfPrefix(FIXES[0][0])],
+            method: FIXES[0][1], blocking: [], advisory: [], walled: walledCount, wallLine,
+          })
+        }
+      }
+      if (groups.length) {
+        if (rounds >= 2) return end('blocked', failuresOf(g)) // failing after two fix rounds: R8
+        rounds++
+        for (const grp of groups) {
+          const wallTell = grp.walled
+            ? `The cross-set check holds ${grp.walled} findings inside the holdout wall; it printed no finding for them. ${grp.wallLine} Fix the holdout scenarios they measure, or dispute with evidence.`
+            : ''
+          const findTell = (grp.blocking.length || grp.advisory.length)
+            ? `The cross-set check reports these findings of the ${grp.part} part: ${JSON.stringify(grp.blocking)}. `
+              + `Fix each, or dispute it with evidence. Cheaper improvements of the same part: ${JSON.stringify(grp.advisory)}.`
+            : ''
+          const tell = [wallTell, findTell].filter(Boolean).join(' ')
+          const r = await gated(grp.owner, `checks-fix-${grp.method}-r${rounds}`, UNIT,
+            W(tell),
+            'spec', { phase: 'Checks', method: grp.method, closing: gatePart(grp.part), data: S_FIX_DATA })
+          if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+        }
+        continue // the clerk measures again
+      }
+      // A failure that routes nothing, or a check that names nothing at all — no shape the
+      // real gate makes — is R8 either way: the run never adopts an unnamed check (3.4).
+      if ((g.failures || []).length) return end('blocked', failuresOf(g))
+      return end('blocked', M1)
+    }
+  }
+
+  // ---- the review loops (3.5) -----------------------------------------------------
+  // claimRoute: the reviewer of a pass that hears one claim — the whole desk routes (C1-1:
+  // the ui-reviewer is a reviewer of the pass, so a finding it raised is claimed back by
+  // it), the desk's adversaries first, so a coverage claim keeps the part's adversary and
+  // the fallback stays the first adversary.
+  const claimRoute = (claim, pass, routes) => {
+    const key = claim.key
+    if (key.startsWith('coverage:')) {
+      const item = key.slice(('coverage:' + UNIT + ':').length)
+      const row = rowOf({ category: 'coverage', spec_ref: item, location: { path: item } })
+      const part = partOfPrefix(row[0])
+      const hit = routes.find(([, p]) => p === part)
+      if (hit) return hit[0]
+    }
+    // raisedBy holds the raiser's name at its own pass; the claim is heard this pass.
+    const raiser = (raisedBy.get(key) || '').replace(/-p\d+$/, `-p${pass}`)
+    if (routes.some(([name]) => name === raiser)) return raiser
+    return routes.length ? routes[0][0] : ''
+  }
+
+  if (todo('review')) {
+    // The specification loop: one adversary per part with items, the ui-reviewer for ux (D9).
+    phase('Review')
+    const v = await converge({
+      perimeter: 'spec', subject: UNIT, cap: RUN.limits.passes, used: typeof s.rounds_used === 'number' ? s.rounds_used : 0,
+      waived: Array.isArray(s.waived) ? s.waived : [], holder: true,
+      review: async (pass, claims, gaps) => {
+        const itemsGiven = !!set.items
+        // With items the review runs one adversary per part whose items are not empty;
+        // without them (the check gave none), the first adversary reviews the whole set.
+        const wanted = itemsGiven
+          ? PARTS.filter(([p]) => p !== 'scenarios').filter(([p]) => (set.items[p] || []).length > 0)
+          : [PARTS[0]]
+        if (itemsGiven && !wanted.length) {
+          checkStopped = M1 // an item list with nothing on it dispatches no reviewer: R8
+          return { ok: false }
+        }
+        // One desk of [step, part, agent] rows indexes the results, the claims and the
+        // coverage alike; the coverage is counted from the adversaries' rows only (3.5).
+        const desk = wanted.map(([p]) => ({ name: `review-${p}-l1-p${pass}`, part: p, ui: false }))
+        if (itemsGiven && (set.items.ux || []).length) desk.push({ name: `review-ui-l1-p${pass}`, part: 'ux', ui: true })
+        // Each reviewer hears only the claims of findings it raised (a coverage claim: the
+        // adversary of the item's part; a raiser that does not run: the first adversary).
+        // The routing runs over the whole desk, the ui-reviewer included (C1-1).
+        // A held finding's claim rides its raiser's prompt alone - the claim is a key and a
+        // resolution, and the raiser already saw the finding - and reaches no other reviewer.
+        const claimsByName = new Map(desk.map(({ name }) => [name, []]))
+        for (const claim of claims) {
+          const raiser = (raisedBy.get(claim.key) || '').replace(/-p\d+$/, `-p${pass}`)
+          if (heldKeys.has(claim.key)) {
+            if (claimsByName.has(raiser)) claimsByName.get(raiser).push(claim)
+            continue
+          }
+          const who = claimRoute(claim, pass, desk.map((d) => [d.name, d.part]))
+          if (claimsByName.has(who)) claimsByName.get(who).push(claim)
+        }
+        const itemsOfPart = (p) => (itemsGiven ? normItems(set.items[p]) : [])
+        const gapsOf = (p) => gaps.filter((item) => itemsOfPart(p).includes(item))
+        const jobsHere = []
+        for (const { name, part, ui } of desk) {
+          const task = W(ui
+            ? `Review the UX specification under .factory/specs/ux with the heuristics lens. Review items: ${itemsOfPart('ux').join(', ') || 'nothing'}. `
+              + `The commit under review: ${set.sha}. Name the owner of each finding as your method directs. `
+              + `Claims to verify from the last pass: ${JSON.stringify(claimsByName.get(name))}. Not yet covered: ${gapsOf('ux').join(', ') || 'nothing'}.`
+            : `Review the ${part} specifications under .factory/${partDirs[part]} as they stand at the commit under review. `
+              + `Review items: ${itemsOfPart(part).join(', ') || 'nothing'}. The commit under review: ${set.sha}. `
+              + 'Name the owner of each finding as your method directs. '
+              + `Claims to verify from the last pass: ${JSON.stringify(claimsByName.get(name))}. `
+              + `Not yet covered: ${gapsOf(part).join(', ') || 'nothing'}.`)
+          if (ui) {
+            jobsHere.push(() => step('ui-reviewer', `review-ui-l1-p${pass}`, UNIT, task,
+              { phase: 'Review', method: 'ui-review', loop: 1, pass }))
+          } else {
+            jobsHere.push(() => step('adversary', `review-${part}-l1-p${pass}`, UNIT, task,
+              { phase: 'Review', method: 'review-specs', loop: 1, pass }))
+          }
+        }
+        const rs = await parallel(jobsHere)
+        if (rs.some((r) => r && r.status === 'blocked')) return { ok: false, blocked: true } // a reviewer refused
+        if (rs.some((r) => !r || r.status !== 'done')) return { ok: false }
+        if (rs.some((r) => (r.data || {}).reviewed_sha !== set.sha)) return { ok: false } // another commit: R9
+        const seen = new Map()
+        rs.forEach((r, i) => {
+          const d = desk[i]
+          if (!d) return
+          for (const f of (r.data && r.data.findings) || []) raisedBy.set(f.key, d.name)
+          // An adversary's row accounts for an item; the ui-reviewer's does not (3.5).
+          if (!d.ui) seen.set(d.part, (r.data && r.data.coverage) || [])
+        })
+        const coverageMissing = []
+        for (const [p] of wanted) {
+          const rows = seen.get(p) || []
+          for (const item of itemsOfPart(p)) {
+            if (!rows.some((c) => c.item === item && (c.state === 'checked' || c.state === 'not_checkable'))) coverageMissing.push(item)
+          }
+        }
+        return {
+          ok: true, head: set.sha,
+          findings: rs.flatMap((r) => (r.data && r.data.findings) || []),
+          claim_checks: rs.flatMap((r) => (r.data && r.data.claim_checks) || []),
+          coverage_missing: coverageMissing,
+        }
+      },
+      fix: async (open0, advisory, pass) => {
+        const resolutions = []
+        // converge's advisory list rides the routing: a row's fixer sees its blocking
+        // findings and at most ten advisory ones of the row (3.5).
+        for (const grp of groupsOf([...(open0 || []), ...(advisory || [])])) {
+          for (const f of grp.blocking) if (!shown(f)) heldKeys.add(f.key)
+          for (const f of grp.advisory) if (!shown(f)) heldKeys.add(f.key)
+          const r = await gated(grp.owner, `fix-${grp.method}-l1-p${pass}`, UNIT,
+            W(`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(grp.blocking)}. `
+              + `Cheaper improvements: ${JSON.stringify(grp.advisory)}.`),
+            'spec', { phase: 'Review', method: grp.method, closing: gatePart(grp.part), data: S_FIX_DATA, loop: 1, pass })
+          if (r.status !== 'done') {
+            if (r.status === 'blocked') fixerStopped = r.summary // a decision opens at the checkpoint
+            return { ok: false }
+          }
+          resolutions.push(...(((r.data || {}).resolutions) || []))
+        }
+        const g = await relay(`checks-l1-p${pass}`, UNIT, `vsdd gate spec${cyc} --wait 540 --json`, S_GATE, 'Review')
+        if (!g.ok) {
+          checkStopped = String(g.error || 'the cross-set check could not run')
+          return { ok: false }
+        }
+        // The check after a fix round must pass (R9); a check that passes nothing and prints
+        // nothing at all — no shape the real gate makes — leaves the fixer's own gate(part)
+        // as the evidence, and the set stands.
+        if (!g.passed) {
+          // The check after a fix round must pass (R9): a failing one stops the loop,
+          // whatever it named; a check that names nothing at all is no evidence either.
+          checkStopped = failuresOf(g) || M1
+          return { ok: false }
+        }
+        const items = itemsOf(g)
+        if (!items) {
+          checkStopped = M1
+          return { ok: false }
+        }
+        set = { sha: String(g.sha || ''), items } // a passing check replaces the set (D4)
+        return { ok: true, resolutions }
+      },
+    })
+    out.verdicts.push({
+      loop: 'specification', outcome: v.outcome, reason: v.reason, passes: v.passes, rounds_used: v.rounds_used,
+      open: v.blocking.length, uncovered: v.coverage_missing.length,
+    })
+    if (fixerStopped) return end('blocked', fixerStopped)
+    if (checkStopped) return end('blocked', checkStopped)
+    // A specification loop stopped at its cap goes on to the scenario loop: the run's ends
+    // are read after both loops (R10). Any other non-converged outcome ends here (R9).
+    if (v.outcome !== 'converged' && !(v.outcome === 'blocked' && v.reason === 'cap')) {
+      return end(v.outcome === 'failed' ? 'failed' : 'blocked', `The specification review did not converge (${v.reason}).`)
+    }
+
+    // The scenario loop, run second (D5): the hidden scenarios, walled by who reviews them.
+    phase('Review')
+    if (!scenariosEntry) {
+      const r = await gated('product-owner', 'scenarios-check', 'scenarios',
+        W('Run the closing command; fix what it names.'),
+        'spec', { phase: 'Review', method: 'holdout-scenarios', closing: gatePart('scenarios'), data: S_FIX_DATA })
+      if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+      scenariosEntry = (r.gates || []).find((x) => x.gate === 'spec' && x.passed && x.sha === r.head) || null
+    }
+    const scenRaw = scenariosEntry ? (((scenariosEntry.metrics || {}).items || {})).scenarios : undefined
+    const scenItems = Array.isArray(scenRaw) ? normItems(scenRaw) : null
+    if (!scenariosEntry || !Array.isArray(scenItems)) return end('blocked', M1)
+    const scen = { sha: scenariosEntry.sha, items: scenItems }
+    const sv = await converge({
+      perimeter: 'spec', subject: 'scenarios', cap: RUN.limits.passes,
+      used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0,
+      waived: Array.isArray(s.waived) ? s.waived : [], holder: true,
+      review: async (pass, claims, gaps) => {
+        const r = await step('scenario-reviewer', `review-scenarios-l1-p${pass}`, 'scenarios',
+          W(`Review the hidden scenarios under .factory/holdout against the product specifications under .factory/specs/product. `
+            + `Holdout directory: .factory/holdout. Review items: ${scen.items.join(', ') || 'nothing'}. The commit under review: ${scen.sha}. `
+            + `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`, ['product']),
+          { phase: 'Review', method: 'review-scenarios', loop: 1, pass })
+        if (r && r.status === 'blocked') return { ok: false, blocked: true }
+        if (!r || r.status !== 'done' || ((r.data || {}).reviewed_sha) !== scen.sha) return { ok: false }
+        for (const f of (r.data || {}).findings || []) raisedBy.set(f.key, `review-scenarios-l1-p${pass}`)
+        const rows = (r.data || {}).coverage || []
+        return {
+          ok: true, head: scen.sha,
+          findings: (r.data || {}).findings || [],
+          claim_checks: (r.data || {}).claim_checks || [],
+          coverage_missing: scen.items.filter((item) => !rows.some((c) => c.item === item && (c.state === 'checked' || c.state === 'not_checkable'))),
+        }
+      },
+      fix: async (open0, advisory, pass) => {
+        const resolutions = []
+        const r = await gated('product-owner', `fix-scenarios-l1-p${pass}`, 'scenarios',
+          W(`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(open0)}. Cheaper improvements: ${JSON.stringify(advisory.slice(0, 10))}.`),
+          'spec', { phase: 'Review', method: 'holdout-scenarios', closing: gatePart('scenarios'), data: S_FIX_DATA, loop: 1, pass })
+        if (r.status !== 'done') {
+          if (r.status === 'blocked') fixerStopped = r.summary
+          return { ok: false }
+        }
+        resolutions.push(...(((r.data || {}).resolutions) || []))
+        const g = (r.gates || []).find((x) => x.gate === 'spec' && x.passed && x.sha === r.head)
+        if (!g) return { ok: true, resolutions } // the gate entry stands as the closing evidence
+        const printed = ((g.metrics || {}).items || {}).scenarios
+        if (!Array.isArray(printed)) {
+          checkStopped = M1 // an entry that measured nothing would review nothing: R8 (3.5)
+          return { ok: false }
+        }
+        scen.sha = String(g.sha || '')
+        // The passing entry replaces scen, its item list included (D4).
+        scen.items = normItems(printed)
+        return { ok: true, resolutions }
+      },
+    })
+    out.verdicts.push({
+      loop: 'scenarios', outcome: sv.outcome, reason: sv.reason, passes: sv.passes, rounds_used: sv.rounds_used,
+      open: sv.blocking.length, uncovered: sv.coverage_missing.length,
+    })
+    if (fixerStopped) return end('blocked', fixerStopped)
+    if (checkStopped) return end('blocked', checkStopped)
+    // A scenario loop stopped at its cap closes the run as R10 reads it; any other
+    // non-converged outcome ends the run in the script's own words (R9).
+    if (sv.outcome !== 'converged' && !(sv.outcome === 'blocked' && sv.reason === 'cap')) {
+      return end(sv.outcome === 'failed' ? 'failed' : 'blocked', `The scenario review did not converge (${sv.reason}).`)
+    }
+  }
+
+  return end('done', 'The specification is reviewed; the checkpoint opens the decision.')
+
+} catch (e) {
+  return end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)
+}

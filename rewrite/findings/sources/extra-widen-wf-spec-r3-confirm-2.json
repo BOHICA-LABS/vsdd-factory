@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-wf-spec-r3-C2-2",
+    "origin": "widen-wf-spec-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-wf-spec-r3-2.json (the second entry)",
+    "problem": "Caused by this round's fixer, in its record file. The fix itself holds. The outcome of finding widen-wf-spec-r3-C1-2 (the stale 'wall::prompts' comment in next/tests/workflows/spec_scenario.mjs) is filed under the id 'widen-wf-spec-r3-C2-1', and no source defines that id. rewrite/tools/findings.py keys outcomes by id (outcomes[entry['id']], then outcomes.get(f['id'])). So once the ledger is built, widen-wf-spec-r3-C1-2 stays 'open' with no outcome, even though its fix is in the tree: grep -rn 'wall::prompts' next/plugins next/tests next/tools prints nothing (exit 1), and line 574 of spec_scenario.mjs now reads '(walls::prompts)'. The stray entry would also close, as 'fixed', any later finding given the id widen-wf-spec-r3-C2-1. That is the first id the confirmation scheme hands out, so this confirmation leaves C2-1 unused.",
+    "proposed_resolution": "Before the next ledger build, the orchestrating session (or the unit's next fixer, the file being its own record) changes the 'id' of the second entry of rewrite/findings/outcomes/widen-wf-spec-r3-2.json from 'widen-wf-spec-r3-C2-1' to 'widen-wf-spec-r3-C1-2' and changes nothing else. Check: after findings.py build, ledger.json shows widen-wf-spec-r3-C1-2 with status 'fixed', recorded_in widen-wf-spec-r3-2.json, and no outcome file holds an id that no source defines (python3 -B -c over sources/*.json and outcomes/*.json, comparing the id sets).",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r3-C2-3",
+    "origin": "widen-wf-spec-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_origin_manifest_build.py (TestPipelineInCopy::test_problem_differs_then_write, line 607: entries, _ = wm.entries_for({\"story\": story.read_bytes()}))",
+    "problem": "This failure was not caused by this round, and it is in origin-manifest's file (P1; wave-2/paths.txt: 'origin-manifest own next/tests/lint/test_origin_manifest_*.py'). The unit wf-spec made it red by adding a second shipped script, workflows/spec.js, with its manifest line. The test copies the real tree, edits story.js, runs tools/build.py, and then expects a manifest built from story alone. The real build writes every script in workflows/, and spec is now among them. At the base 1cd90256, workflows/ holds story.js only, and the test passes there. Measured at the mark 9c39e9a3, inside tools/check.py static ('2 failed, 663 passed') and again by itself: 'assert manifest.read_bytes().decode() == wm.render(entries)' fails, and the diff shows '+ spec = { sha256 = \"02e8b4e7...\", bytes = 165414 }'. It has been known since WR-wf-spec-18, whose fix reverted the builder's edit of this file and called this failure 'the known one origin-manifest's own round repairs'. No record in rewrite/findings/ gives it an owner. It keeps check.py static red on this tree, and on every tree above it.",
+    "proposed_resolution": "In test_problem_differs_then_write, build the expected manifest from every script the copy holds instead of from story alone: entries, _ = wm.entries_for({p.stem: p.read_bytes() for p in sorted((copy_root / 'plugins' / 'vsdd-factory' / 'workflows').glob('*.js'))}). Make the same audit of any other assertion in the file that renders the real tree's manifest from {'story': ...}. Break: drop spec from that mapping, and the test fails on the '+ spec' line. P1 owns the file. If no unit of P1 is still to be built, close-out takes it. The unit wf-spec must not change the file (WR-wf-spec-18).",
+    "packages": ["P1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r3-C2-4",
+    "origin": "widen-wf-spec-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems, total_max=3 * 1024 * 1024)",
+    "problem": "This is ORCH-20 (L-SIZE; ledger: open, major, B6; waiting on the user), measured again on this tree. It is not in this unit's files. The cap was already exceeded at the unit's base. tools/check.py static, and the measured pytest set, fail in test_the_real_tree: 'the plugin is 4239958 bytes in all, over the 3145728-byte cap (icon included)'. The git blob sizes under next/plugins/vsdd-factory sum to 4,073,924 bytes at the base 1cd90256 and to 4,239,958 at the mark 9c39e9a3. The unit adds 166,034 bytes, nearly all of it spec.js (165,414 bytes). No __pycache__ lies under next/plugins.",
+    "proposed_resolution": "As ORCH-20: the user rules on the cap, and the cap stands as written until then. If the cap is raised, the new figure goes into the default total_max of shipped_lint.size_problems, the [L-SIZE] row of rewrite/spec/tables/lint-checks.toml and rewrite/spec/packaging/repo-layout.md in one change by B6. Break: set total_max below the measured total, and test_the_real_tree fails. Merge this entry into ORCH-20 when triaging.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

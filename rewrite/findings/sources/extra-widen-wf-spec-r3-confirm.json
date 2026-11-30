@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-wf-spec-r3-C1-1",
+    "origin": "widen-wf-spec-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_spec_workflow.py (test_seam_stages: the subject-equality assertion added for WR-wf-spec-13)",
+    "problem": "Caused by the fix of WR-wf-spec-13. The new subject-equality assertion cannot fail on the break it is said to guard. _records builds each record with dict(result), a shallow copy, so record['step'] is the dumped step dict itself. The store loop writes into that dict, and dumped_subjects is built from records after the loop, so it reads whatever the loop wrote. With the '_' overwrite put back, the stored subjects and the 'dumped' subjects are both {'_', 'scenarios'}, and the assertion passes. Measured in a clone of refs/widen/wf-spec/last, with the overwrite put back and the verdict assertion turned off ('assert True or rebuilt[\"passes\"] >= 1'): 1 passed, while the printed verdict was outcome 'failed', reason 'no_result', passes 0. Only the verdict assertion holds the break: with it in place the test fails with \"the run's verdict read no stored record: outcome 'failed', passes 0\". So the finding's demand is met, but the comment above the assertion ('Read back, each stored record's subject is the dumped one') and the fixer's account (that both assertions fail on the overwrite) claim more than the test measures.",
+    "proposed_resolution": "In test_seam_stages, take the emitted subjects before the store loop writes anything. Either build emitted = {(name, attempt): subject} from _records(dumped) before the for loop, or copy.deepcopy each record in _records. Then compare the steps_list read-back with that mapping. Break: put the '_' overwrite back with the verdict assertion turned off; the subject assertion must fail.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r3-C1-2",
+    "origin": "widen-wf-spec-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/spec_scenario.mjs (line 574, the comment above SCENARIOS.walled)",
+    "problem": "Caused by the fix of STACK-wf-spec-1. The wall test was renamed to walls::prompts, but the scenario module's comment 'The walled marker, held findings and the prompts they reach (wall::prompts).' still names the old test. grep -rn 'wall::prompts' over next/plugins, next/tests and next/tools finds only this comment. The plan (rewrite/plans/widen/wave-3/wf-spec.md 1.4 row 9 and section 7) also names wall::prompts. The unit may not edit the plan, so that mismatch is a departure to pass on and is not part of this finding.",
+    "proposed_resolution": "Change the comment in spec_scenario.mjs so that it names walls::prompts. It is a comment and has no test. Check: grep -rn 'wall::prompts' next/plugins next/tests prints nothing.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

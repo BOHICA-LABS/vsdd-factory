@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-wf-spec-2",
+    "outcome": "fixed",
+    "what_was_done": "loop::ui_reviewer now asserts that SCENARIOS.uiSkipped converges on pass 1: verdict passes === 1 and no step whose name ends -p2 runs. Verified on its break: with the ui-reviewer's rows counted into the coverage (seen.set without the !d.ui guard) the test fails with 'the skipped ui row forced a second pass'.",
+    "where": "next/tests/workflows/spec.test.mjs (loop::ui_reviewer)"
+  },
+  {
+    "id": "WR-wf-spec-4",
+    "outcome": "fixed",
+    "what_was_done": "spec_scenario.mjs dump now takes each loop's items from the tool's own printing, never from the prompts: the specification loop's set is the last passing clerk check's metrics.items, the scenario loop's the last passing scenarios entry's metrics.items.scenarios, both spelled as the gate prints them. run_rebuild compares the rebuild's coverage_missing against the dumped verdict's uncovered count (a key the dumped verdict actually carries). The duplicated second body of run_rebuild is deleted (C1-3). Verified on its break: with normItems cutting the .factory/ prefix, test_seam_rebuild[freshSinglePart] and [freshCoverage] both fail; unbroken both pass.",
+    "where": "next/tests/workflows/spec_scenario.mjs (dump); next/tests/lint/test_spec_workflow.py (run_rebuild)"
+  },
+  {
+    "id": "WR-wf-spec-5",
+    "outcome": "fixed",
+    "what_was_done": "feas::absent_is_not_ok now loops over three wrongly typed judgements — 'nope', {ok:'yes',issues:[]}, {ok:false,issues:'x'} — and asserts for each: exactly one architect feasibility step, no feasibility-contracts-r1, no feasibility-retry1, and R6 (blocked, M2 in the summary). Verified on its break: with judged = (d) => (d || null) the test fails with 'a word: a revise round opened before a judgement was in hand'. The SCENARIOS.feasWrongType entry is folded into the test's shapes.",
+    "where": "next/tests/workflows/spec.test.mjs (feas::absent_is_not_ok)"
+  },
+  {
+    "id": "WR-wf-spec-7",
+    "outcome": "fixed",
+    "what_was_done": "R4 is removed: the tier_override branch in spec.js is gone and RUN.tier adopts (s.config && s.config.tier_override) || null, with a comment recording that the survey's schema types tier_override (null, or an object with model and effort, both strings, both required) so a result outside that shape is refused by the step-results rule and ends on R5 — never here. This departs from the plan's 3.2 table row R4, as the finding sanctions. B7 is tested as WR-wf-spec-5 says (the three wrong shapes, each failing on judged without its type tests).",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the survey's tier adoption); next/tests/workflows/spec.test.mjs (feas::absent_is_not_ok; the R4 comment in the ends test)"
+  },
+  {
+    "id": "WR-wf-spec-11",
+    "outcome": "fixed",
+    "what_was_done": "Two scenarios added. recheckNamesNothing: a fix round whose re-check is passed:false with no finding, no failure and no walled count — the test asserts blocked with M1, the re-check ran, no step of a second pass, and a non-converged verdict. reviewNoParts: a passing check whose items leave every specification part empty — blocked with M1, no review-* call, the specification verdict not converged, no scenario loop. Verified on their breaks: letting a not-passed re-check that names nothing fall through to the item adoption fails the first; disabling the no-reviewer guard fails the second.",
+    "where": "next/tests/workflows/spec.test.mjs (checks::recheck_and_parts); next/tests/workflows/spec_scenario.mjs (SCENARIOS.recheckNamesNothing, SCENARIOS.reviewNoParts)"
+  },
+  {
+    "id": "WR-wf-spec-13",
+    "outcome": "fixed",
+    "what_was_done": "The skip predicate skips on survey-build's own absent code alone — the frame keys (config.frame.ui a boolean and scenario_rounds_used in the frame) and the absence of worktrees.unit_tree; a WorktreeError from unit_tree now fails the test instead of skipping. test_stage_done_reading keeps the scenario loop's records under their own subject 'scenarios' and spells the run's subject '_' (as the tool stores it); the hook payload's step subject is '' as the script emits. test_seam_stages of this unit's lint file applies the same subject rule. Verified: both tests skip on this tree with the reason naming survey-build and the frame keys, from the frame-key predicate's line.",
+    "where": "next/tests/cross/test_survey_build__wf_spec.py; next/tests/lint/test_spec_workflow.py (test_seam_stages)"
+  },
+  {
+    "id": "WR-wf-spec-15",
+    "outcome": "fixed",
+    "what_was_done": "path::fresh asserts 'Research directory: .factory/research.' in the domain and contracts prompts. The scenario fix's passing entry now ends the loop with M1 (R8) when its metrics.items.scenarios is not an array — no silent adoption of an empty item list — and checkStopped is consulted after the scenario loop as it is after the specification loop. Verified on their breaks: dropping the research sentence fails path::fresh with 'domain lost the research directory'; disabling the array test fails the loop::units case with the M1 mismatch.",
+    "where": "next/tests/workflows/spec.test.mjs (path::fresh; loop::units); next/plugins/vsdd-factory/workflows/spec.js (the scenario loop's fix)"
+  },
+  {
+    "id": "WR-wf-spec-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "claimRoute is called with the whole desk — claimRoute(claim, pass, desk.map((d) => [d.name, d.part])) — and normalises the raiser's name to the hearing pass inside itself (raisedBy holds the raiser's name at its own pass; the first fix attempt missed that and still fell back to the first adversary). Coverage claims keep the part's adversary, which comes first in the desk; the fallback stays the first adversary. loop::ui_reviewer asserts on the uiItems run with a ui-reviewer finding on pass 1: the claim rides review-ui-l1-p2's prompt and no adversary's. Verified on its break: routing by the adversaries only fails with 'the ui-reviewer did not hear its own claim'.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (claimRoute); next/tests/workflows/spec.test.mjs (loop::ui_reviewer)"
+  },
+  {
+    "id": "WR-wf-spec-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "When the check's own findings already made the first row's group (a held finding), the walled count and the wall line join that group instead of pushing a second one, and the step's prompt carries both the held findings and the wall sentences. checks::walled_and_held runs a failing check with a held finding (path '') and metrics.walled 1 and asserts exactly one checks-fix-holdout-scenarios-r1 whose prompt carries the count, the wall line and the held finding. Verified on its break: a separate pushed group gives 'the walled count split the round into 2 steps of one name'.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the checks stage); next/tests/workflows/spec.test.mjs (checks::walled_and_held); next/tests/workflows/spec_scenario.mjs (SCENARIOS.checksWalledAndHeld)"
+  },
+  {
+    "id": "WR-wf-spec-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The duplicated second body of run_rebuild is deleted (each seam::rebuild case dumps and rebuilds once). spec_scenario.mjs returns partOfPrefix from the evaluated tables:spec block and rowFor uses it; the TABLE_ROW_PART transcription is gone. contract's TIERS and ROLE_OF are parsed from tests/lint/roster.toml itself ([tiers] rows' model and effort, [agents]'s role words), so the tier check is held to the roster and not to a transcription of the script's generated tables.",
+    "where": "next/tests/lint/test_spec_workflow.py (run_rebuild); next/tests/workflows/spec_scenario.mjs (rowFor, ROSTER)"
+  }
+]

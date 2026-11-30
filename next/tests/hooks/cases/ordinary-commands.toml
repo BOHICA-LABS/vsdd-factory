@@ -1478,3 +1478,59 @@ name = "skills-authoring-15"
 command = "mkdir -p 'docs/diagrams'"
 where = "root"
 caller = ""
+
+# --- the spec workflow's corpus entries (wf-spec, wave-3 ORDER.md 6.2) --------
+
+[[entry]]
+name = "wf-spec-1"
+command = "vsdd -C {root} survey spec --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spec-2"
+command = "vsdd -C {root} survey spec --guidance-uri tighten%20the%20%2A%20contracts --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spec-3"
+command = "vsdd -C {root} gate spec --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spec-4"
+command = "vsdd -C {root} checkpoint spec --run r1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spec-5"
+command = "vsdd -C {root} gate spec --only product --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:product-owner"
+
+[[entry]]
+name = "wf-spec-6"
+command = "vsdd -C {root} gate spec --only scenarios --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:product-owner"
+
+[[entry]]
+name = "wf-spec-7"
+command = "vsdd -C {root} gate spec --only architecture --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "wf-spec-8"
+command = "vsdd -C {root} gate spec --only ux --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:ux-designer"
+
+[[entry]]
+name = "wf-spec-9"
+command = "vsdd -C {root} checkpoint spec --run r1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"

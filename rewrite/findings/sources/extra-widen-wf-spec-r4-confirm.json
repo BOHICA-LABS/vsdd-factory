@@ -1,0 +1,52 @@
+[
+  {
+    "id": "widen-wf-spec-r4-C1-1",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_verdicts_rest_reviewers.py (test_pass_reviews_are_counted_by_reviewer, lines 133 and 136)",
+    "problem": "Caused by this round's fix. The file is new, and ruff's default rule set finds two errors in it (wave-2 ORDER.md 7, rule 4: a finding in a new file is a finding). Running `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_verdicts_rest_reviewers.py` prints `F541 [*] f-string without any placeholders` at 133:25 `assert (f\"r1\", 1, pass_no, METHOD, base) in winners` and at 136:35 `winner = winners[(f\"r1\", 1, pass_no, METHOD, base)]`, then `Found 2 errors.` With F821/F822 selected, the same file and verdicts.py and test_spec_workflow.py all pass.",
+    "proposed_resolution": "In test_pass_reviews_are_counted_by_reviewer, write the run as the plain string \"r1\" in both places, or better as one module constant RUN = \"r1\" that _record also uses. Check: the ruff line above prints `All checks passed!`. The property still passes, and it still fails under each of the three ruled breaks (the key back to the method alone; the retry suffix not stripped; coverage taken from the first winner only).",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-2",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_classify: the review record's key and its attempt comparison); next/tests/unit/test_verdicts_rest_reviewers.py (_draw_pass)",
+    "problem": "Found beside the fix. The fix's retry arm counts a reviewer that the prelude retried only once, but the record it keeps is the first one, not the retry. Why: in the prelude, gated() names attempt i as `${name}-retry${i - 1}` and calls step() again from scratch (workflow-lib/prelude.js 4045). step()'s attempt counter starts at 1 on every call (4012 `for (let n = 1; ; n++)`; 3952 `attempt: n`). So a gated retry's record carries attempt 1 under its new name. The rule keeps the highest attempt, all the attempts tie at 1, and the first record stands; the retry that the script actually used is skipped as 'attempt'. Reproduction (the confirmer's pass b2, verdicts.rebuild with perimeter spec), four records: review-product-l1-p1.1 (finding code:old, covers BC-1 only); review-product-l1-p1-retry1.1 (finding code:mid); review-product-l1-p1-retry2.1 (clean, covers BC-1 and U-1); review-architecture-l1-p1.1 (clean, covers A-1). Winners: review-product-l1-p1.1 and review-architecture-l1-p1.1. Skipped: review-product-l1-p1-retry1.1 and review-product-l1-p1-retry2.1, both 'attempt'. Verdict: failed, no_result, with code:old and coverage::.factory/specs/ux/U-1.md blocking, although the last retry is clean and covers everything. The property gives a retry attempt n+1 (`name = base if attempt == 1 else f\"{base}-retry{attempt - 1}\"`), a numbering the prelude never writes, so it cannot see this case. With that numbering (pass b1) the tool keeps review-product-l1-p1-retry2.3 and converges, as the rule says. Not on the path of ordinary use today: spec.js (4849, 4852, 4952) and story.js (4487) start every reviewer with step(), never gated(), so no review record carries the suffix. Not a regression either: the old key by method also kept the first of the tie.",
+    "proposed_resolution": "In verdicts.py, rank a reviewer's records by the pair (n of a `-retry<n>` suffix, 0 for the bare name; then the attempt) and keep the highest. Use one helper beside _reviewer_of that returns both parts of the name, and keep the existing tie rule (the first stands) only for records equal on both. The review-record sentence of rewrite/spec/topics/verdicts.md says the retry ranks above the attempt. In the property, give retries the prelude's numbering: attempt 1 under each `-retry<n>` name, and a rising attempt only within one name (step()'s own retries after an unusable result or a spike). Break: rank by the attempt alone. The draw numbered as the prelude numbers keeps the first attempt, and the property fails.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-3",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/verdicts.md (\"Which records are passes\", first paragraph)",
+    "problem": "Caused by this round's fix. The neighbouring sentence it rewrote now says what the code does not do: \"The tool reads those fields, and a step name only for a review record's reviewer, the prelude naming a retry `<name>-retry<n>`.\" But the tool also reads the step name as part of the scores record's key: verdicts.py::_classify, `key = (run, loop_no, pass_no, step.get(\"name\", \"\"))`. The same page's scores bullet says so too: \"per run, loop, pass and step name the highest attempt counts\". The sentence it replaced, \"never parses a step name\", was true of the scores key, which keeps the name whole. The review-record bullet the finding asked for is right: it states the key (run, loop, pass, method, reviewer) as _classify builds it.",
+    "proposed_resolution": "Rewrite the sentence as: \"The tool reads those fields. It parses a step name only to take a review record's reviewer from it, the prelude naming a retry `<name>-retry<n>`; a scores record's key holds the name whole.\" Then run `python3 -B rewrite/tools/spec_lint.py`.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-4",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_RETRY_SUFFIX, _reviewer_of); next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (line 143)",
+    "problem": "Caused by this round's fix: one home is broken. The package now types the prelude's retry grammar twice. One copy is new: `verdicts._RETRY_SUFFIX = re.compile(r\"-retry[0-9]+$\")`, whose comment says \"Typed once, here\". The other was already there, in survey-plan's done reader: `stage = re.sub(r\"-retry\\d+$\", \"\", name)` at state/surveys/done.py:143. They agree today on ASCII digits. They differ on other digits, because `\\d` in a str pattern matches any Unicode digit: `review-x-retry\\u0663` loses its suffix in the survey and keeps it in the verdict tool.",
+    "proposed_resolution": "Put one public helper in the module that owns step identities, for example `vsdd.state.steps.first_name(name)` with `[0-9]` as the prelude writes it. Have verdicts._reviewer_of and state/surveys/done.py both call it, and remove both retyped patterns. Test: the two readers give the same answer over drawn names, a non-ASCII digit suffix among them. Break: retype the pattern with `\\d` in one of them, and the test fails.",
+    "packages": ["G3", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-5",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_spec_workflow.py (UNREBUILDABLE, the entry scenNoItems)",
+    "problem": "Caused by this round's fix: the reason the new table gives for scenNoItems names the wrong loop. The table says \"the scenario stage closed with no items: no scenario reviewer ran\". But the scenario's check prints no items for any part: spec_scenario.mjs:726 gives product, architecture, ux and scenarios all []. So the loop the tool cannot rebuild is the specification loop: no adversary is dispatched and no review record exists. `node tests/workflows/spec_scenario.mjs dump scenNoItems` shows one loop, specification, with outcome failed, reason no_result, passes 1, and 0 review records; the scenario loop never runs. The other four reasons hold as written. They were measured over all 74 scenarios (52 of which run a loop): 96 loops compared, and the only 5 differences are exactly the 5 table entries.",
+    "proposed_resolution": "Change the reason to: \"no part has items: the specification loop dispatches no reviewer, so no review record exists; the scenario loop never runs\". No other change. The test keeps skipping the same five scenarios.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

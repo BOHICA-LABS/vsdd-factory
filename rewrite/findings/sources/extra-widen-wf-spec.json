@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WS-1",
+    "origin": "widening wf-spec, plan section 6 (B4a); recorded as a source finding by the fixer round",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js (the head every script copies)",
+    "problem": "A workflow script's head is still written per script: the survey asked twice, the classified adoption, the tier check, the close asked twice (spec.js mirrors story.js; the missing-tool declarations have their home in the prelude, and spec.js declares neither). One prelude helper each for the survey and the close would remove the last copy. The prelude is at its 400-line cap by check.py's measure, so the helpers wait for a round that also spends lines.",
+    "proposed_resolution": "Two prelude helpers (survey-asked-twice, close-with-the-checkpoint) adopted by story.js and spec.js in a round that has headroom on the cap.",
+    "packages": [
+      "prelude"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WS-2",
+    "origin": "widening wf-spec, builder (H1)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "problem": "The gate printed no review items: the review had no acceptance list and no commit to hold the reviewers to. Built in this unit's round as H1: measure builds metrics, then a statement of its own sets metrics[items] - for each part in scope the list gate_spec.items(project, spec, part); scenarios only for a caller that reads holdout; a part whose list cannot be read is left out.",
+    "proposed_resolution": "Built (RW S5). flags-plan adds metrics[flags] in the same file as another statement; the dict literal is not edited.",
+    "packages": [
+      "W4"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WS-3",
+    "origin": "widening wf-spec, plan section 6 (S3: N2, N4, N5); recorded as a source finding by the fixer round",
+    "severity": "major",
+    "where": "the survey's spec frame (the provider side is survey-build 3.5)",
+    "problem": "The consumer side is built (spec.js reads config.frame.ui with a type test and answers R7 when it is no boolean; config.frame.scenario_rounds_used with a type test driving the scenario loop's used; the intake covers read from both intake records, expanded only over the names the agent may claim). The provider side is owed: config.frame.ui is the boolean project.ui, config.frame.scenario_rounds_used is an integer from 0, and covers is read from both intake records, all from survey-build 3.5 (RW S1c/S1d).",
+    "proposed_resolution": "survey-build 3.5 builds the frame's ui and scenario_rounds_used and the both-intake covers reading; the cross test tests/cross/test_survey_build__wf_spec.py holds the two together and skips naming survey-build until then.",
+    "packages": [
+      "survey-build"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WS-4",
+    "origin": "widening wf-spec, plan section 6 (S3: N3); recorded as a source finding by the fixer round",
+    "severity": "major",
+    "where": "the survey's done reading for the spec frame (the provider side is survey-build, RS P9)",
+    "problem": "The consumer side is built: the checks stage and the review loops run whenever todo('checks') or todo('review') names them, reading the survey's done names, and until the provider lands the checks and review names leave no step record, so a resume re-runs them - the honest loud shape, never a silent done. The provider side is owed: checks and review judged with no step record (checks done when the spec gate passed, review done when the verdicts converge), so a resume does not re-run a settled review.",
+    "proposed_resolution": "survey-build's staged-done reading (RW S1c) judges checks and review from the gate evidence and the verdicts; the cross test's stage-done case holds it.",
+    "packages": [
+      "survey-build"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WS-5",
+    "origin": "widening wf-spec, plan section 6 (S5P-N2: D13); recorded as a source finding by the fixer round",
+    "severity": "minor",
+    "where": "the step schemas of the spec workflow's producing steps",
+    "problem": "D13 asked whether data.feasibility, data.clones_required and data.port_candidates need typed schemas in the registry or stay untyped and read with type tests. Probe P10-6 answered yes - a real step whose schema leaves data an open object returns the keys its method names - so no schema joins the registry; spec.js reads all three with type tests (judged() for the feasibility shape, Array.isArray length tests for the two lists). Recorded so the schemas package sees the decision and no round adds the schemas by surprise.",
+    "proposed_resolution": "None: the question is closed by the probe (D13, decision D40 answer 23 stays closed). If a later round types the fields, it edits the schemas and the reads together.",
+    "packages": [
+      "schemas"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-spec-1",
+    "origin": "widening wf-spec, builder; names corrected by the fixer round",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (the spec perimeter row of PERIMETERS and the rebuild loop assembly)",
+    "problem": "verdicts.rebuild for the spec perimeter keys a pass's review records by method, so of the review records one pass carries (one adversary per part with items: the shipped script dispatches review-product-l1-p<k>, review-architecture-l1-p<k> and review-ux-l1-p<k> with method review-specs, plus review-ui-l1-p<k>) it keeps the first and skips the rest as attempt duplicates ('why': attempt). A multi-part pass then rebuilds as failed/no_result with coverage findings for the parts whose reviewers were skipped, while the script's verdict is converged. Seen with the dumped fresh scenario: the tool skipped review-architecture-l1-p1 and review-architecture-l1-p2 and rebuilt failed where the script converged. The record store is right; the loop assembly must key spec review records by the part in their step name.",
+    "proposed_resolution": "In the rebuild's loop assembly, key a spec pass's review records by the step name's part (review-<part>-l1-p<k>) rather than by method alone, and union the coverage rows of the pass's records. Owned by verdicts.py (G3). Until it lands, wf-spec's seam::rebuild runs the single-part scenarios freshSinglePart and freshCoverage strictly and the multi-part fresh, loopRegate and loopAtCap as xfail strict (tests/lint/test_spec_workflow.py).",
+    "packages": [
+      "verdicts-rest"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-spec-4",
+    "origin": "widening wf-spec, builder",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/h01..h12 (*.json, the prelude's hunk) against next/workflow-lib/prelude.js holdoutFindings",
+    "problem": "The holdout conformance cases' opts carry mean_min and stddev_max but no must_pass_min, while the prelude's holdoutFindings (p9's no-silent-defaults round) refuses a call without all three thresholds. Every h-case (holdout), j-case and l-case (loop, through converge's holdout scoring) of the NODE conformance suite fails with 'holdoutFindings() was given no must_pass_min'; the pytest side passes, because vsdd.state.convergence.holdout_findings defaults must_pass_min to 0.6 - so the two copies diverge. Both the cases and the prelude are unmodified from the base commit 9c35d0a4; no file of the set is wf-spec's.",
+    "proposed_resolution": "Either add must_pass_min to every case's opts (the value each case's expect implies, 0.6 on the observed ones) or give the prelude the same 0.6 default the Python copy has; owned by the prelude.",
+    "packages": [
+      "prelude"
+    ],
+    "on_slice_path": false
+  }
+]

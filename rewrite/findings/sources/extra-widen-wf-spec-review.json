@@ -1,0 +1,182 @@
+[
+  {
+    "id": "WR-wf-spec-1",
+    "origin": "widening wf-spec, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the scenario loop's review, line 4886)",
+    "problem": "Rule broken: a name the script reads must be bound in its scope (row 6 of 1.4: 'a finding in each loop: fixed, converged'). In the scenario loop's review, `for (const f of (r.data || {}).findings || []) raisedBy.set(f.key, name)` reads `name`, which nothing in the body or the stamped prelude declares (the only `name` binding, line 4791, is local to the specification loop's forEach). The first finding a scenario-reviewer returns throws ReferenceError; the outer catch closes the run with --outcome failed. Reproduction (node, the shipped scenario module): runSpec({findings: {'review-scenarios-l1-p1': [finding({key: 'code:spec:s1', location: {path: '.factory/holdout/HS-001.md'}})]}}) gives summary 'The script stopped on an error: name is not defined' and the close line 'vsdd -C /proj checkpoint spec --run r1 --outcome failed --json'. No scenario of spec_scenario.mjs gives the scenario-reviewer a finding, so no test reaches the line; universal test 10 plants its marker but its stub returns no scenario-loop finding either.",
+    "proposed_resolution": "In spec.js's scenario-loop review, record the raiser as the step's own name (`review-scenarios-l1-p${pass}`), or drop the line: the loop has one reviewer and claims go to it whole. Add a scenario to spec_scenario.mjs whose scenario-reviewer raises a finding on pass 1, the product-owner's fix-scenarios-l1-p1 resolves it and the reviewer's claim_checks mark it resolved on pass 2, and a test in spec.test.mjs (loop::fixed for the scenario loop) asserting run.error is null, the close line has no --outcome failed and the scenario verdict is converged. Break: restore `name`; the test fails.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-2",
+    "origin": "widening wf-spec, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the specification loop's review, lines 4752, 4775-4782, 4789-4808)",
+    "problem": "Rule broken: row 1 of 1.4, a UI product, runs every step of 3.3, the ui-reviewer included. Two parts. (1) `reviewerNames` holds one entry per adversary of `wanted`, but `jobsHere` gets one more job, the ui-reviewer's, when set.items.ux is not empty; `rs.forEach((r, i) => { const name = reviewerNames[i][0] ...` then reads reviewerNames[i] undefined and throws TypeError. Every UI product whose ux stage wrote files has ux items, so its first review pass ends the run. Reproduction: runSpec({config: (c) => ({...c, frame: {ui: true}}), checks: [checkResult({metrics: {scope: 'full', part: '', files: 3, warnings: 0, walled: 0, items: {product: ['specs/product/BC-1.md'], architecture: ['specs/architecture/A-1.md'], ux: ['specs/ux/U-1.md'], scenarios: []}}})]}) gives 'The script stopped on an error: Cannot read properties of undefined (reading '0')' and a close with --outcome failed, after review-ui-l1-p1 was dispatched. path::fresh runs the ui scenario with the default check, whose ux list is empty, and asserts that no ui-reviewer runs, so no test ever dispatches it. (2) Once (1) is fixed, the coverage rule differs from plan 3.5 ('An item is missing unless an adversary's row marks it checked or not_checkable') and from the tool (verdicts.PERIMETERS['spec'].methods: 'ui-review' accounts False, S5P-N9): lines 4803-4808 also require the ui-reviewer's row for every ux item, so a ui-reviewer that marks an item skipped (it may need a running product) leaves it missing on every pass and the loop runs to the cap while the tool's verdict converges.",
+    "proposed_resolution": "spec.js: build one list of [stepName, part, agent] for every job of the pass, the ui-reviewer included, and index results by it; count coverage from the adversaries' rows only (drop lines 4803-4808). spec_scenario.mjs: a uiReview scenario with ux items, and spec.test.mjs tests that the ui-reviewer is dispatched with method ui-review and the heuristics lens, that the run converges, and that an item the ui-reviewer marks skipped but the ux adversary checks is not missing. Breaks: restore the unindexed forEach (the test fails with the TypeError); count the ui-reviewer's rows (the skipped-item test fails).",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-3",
+    "origin": "widening wf-spec, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the checks stage, lines 4700-4713); next/tests/workflows/spec_scenario.mjs (scenario walled, lines 446-458)",
+    "problem": "Rule broken: row 5 of 1.4, 'a failing check, two owners' findings and two walled: each owner fixes its own, the product-owner the walled', and 3.3's checks row, 'the row's findings, of held ones the count'. The clerk is denied holdout (policy/walls.toml, the clerk row's read_deny), so `vsdd gate spec` (gate_spec._split_walled) prints a walled finding only as metrics.walled and one failure line, 'N findings are inside the holdout wall; the product-owner runs: vsdd gate spec --only scenarios', with findings []. The script routes only g.findings: with walled findings alone the groups are empty and line 4713 ends the run R8 at once; with shown and walled findings the owners fix theirs in round 1 and the next clerk's walled line ends the run R8. Measured with the gate's own shape: checks [walled-only, passing] runs 'checks close' and ends blocked with the wall line as summary; checks [mixed, walled, walled] runs 'checks checks-fix-requirements-r1 checks-2 close'. The product-owner is never given the count. The test scenario walled puts the holdout finding inside findings, a shape the gate never prints to the clerk, so wall::prompts and route::owner pass.",
+    "proposed_resolution": "spec.js checks stage: when the gate answers metrics.walled > 0, add the group of FIXES[0] (product-owner, method holdout-scenarios, closing gate(scenarios)), told the count and the gate's wall line, not finding text, inside the same two-round bound; R8 only when no group and no walled count remain. spec_scenario.mjs: the walled scenario's check answers as _split_walled prints it (findings without the holdout one, metrics.walled, the wall line) and a test asserts checks-fix-holdout-scenarios-r1 runs with the count, then the next clerk passes. Break: drop the walled group; the test fails with the run blocked at checks.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-4",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (normItems, line 4623, and the review prompts); next/tests/workflows/spec_scenario.mjs (dump, line 568); next/tests/lint/test_spec_workflow.py (test_seam_rebuild, line 322)",
+    "problem": "Rule broken: the tool's verdict of a spec loop must agree with the script's (plan 7 seam::rebuild for fresh, fixed, cap and coverage). Three parts. (1) Item spelling: normItems cuts '.factory/' off metrics.items and the reviewers are told, and copy into coverage, 'specs/product/BC-1.md'; the tool's items for the spec perimeter (verdicts.ITEM_SOURCES -> gate_spec.items) are '.factory/specs/product/BC-1.md' (measured on a survey_plan_project), and verdicts._coverage_missing matches item strings exactly. Rebuilding the freshSinglePart dump with the tool's spelling gives failed/no_result with every item missing for both loops, where the script says converged/clean. Plan 3.5's '(paths relative to <dir>/.factory)' is the source of the cut; it conflicts with the verdict rule. (2) WB-wf-spec-1 is real: rebuilding the fresh dump with the real items gives failed/no_result with the two architecture items missing, the architecture reviewer's record skipped as 'attempt'; its proposed resolution names step names (review-specs-<part>-p<k>) the script no longer dispatches. (3) seam::rebuild cannot see either: the dump's item regex /review-(specs|ui|scenarios)/ does not match review-<part>-l1-p<k>, so acs is [] for the specification loop; the parametrisation is freshSinglePart and checksFailsThree, whose dump has no loop, so its body runs zero times. Answer to the notes' question: this unit's tests hold without verdicts-rest's change only because of (3). Until both are fixed a real spec run's tool verdict is failed for every loop: today the spec frame's checkpoint does not read it (needs_human, decision spec), but state/packets.py does, and survey-build's S1c ('review done when the verdicts converge') would never mark review done.",
+    "proposed_resolution": "W4: give reviewers the items exactly as metrics.items prints them (drop normItems from the prompts and the coverage comparison) and amend plan 3.5's sentence; dump's items from the prompts of every review step (match 'review-'); seam::rebuild compares with the tool's items (verdicts.items over a survey_plan_project carrying the dumped files, or the prompt items unchanged) and runs fresh, loopRegate, loopAtCap and a coverage scenario, the multi-part ones marked xfail(strict) naming WB-wf-spec-1 until verdicts-rest lands. G3 (verdicts-rest): WB-wf-spec-1 with its names corrected (key a pass's review-specs records by step name, union their coverage rows). Break: restore normItems; seam::rebuild fails on coverage_missing.",
+    "packages": ["W4", "G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-5",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (line 4537); rewrite/spec/workflows/spec.md (feasibility, lines 87-90); next/tests/workflows/spec_scenario.mjs (feasNamed, feasNone)",
+    "problem": "Rule broken: D8, 'Feasibility is settled in the run that wrote the architecture, unless a person names it', and 5.1, 'No data.feasibility, or a wrong type: the architect is asked, then R6'. The code runs the stage without a judgement in hand only when `archRan && namedFeas`. (1) A fresh run whose architecture step returns no data.feasibility (D13 keeps it untyped, so a method may omit it) never asks the architect and never reaches R6: measured, steps architecture: data {} gives no feasibility step and the close 'The specification is reviewed'. (2) only=feasibility alone runs nothing: the architecture step does not run, so only the close is dispatched. (3) spec.md was rewritten to state the code's condition. feasNamed and feasNone name the stage by revise.stage and run the architecture too, so the plan's break 'absent read as ok' fails no test, and B7 (judged() without its type tests) fails no test either.",
+    "proposed_resolution": "spec.js: `if (feas ? !feas.ok : (archRan || namedFeas))`. spec.md: the D8 sentence (settled in the run that wrote the architecture, or when a person names the stage). spec.test.mjs feas::examples: a fresh run with architecture data {} dispatches feasibility then ends R6 with M2; only=feasibility with none in hand dispatches the architect's feasibility first; architecture data {feasibility: {ok: 'no', issues: 'x'}} is read as no judgement. Breaks: the && condition (the fresh case fails); judged() without type tests (the wrong-type case fails).",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-6",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (lines 4681-4683, 4859, 4918)",
+    "problem": "Rule broken: the ends R3, R5, R9 and R10 of 3.2. (1) R10, 'Both loops ended converged, or blocked with cap: end(done)': line 4859 ends the run 'blocked' for any outcome but converged, so a specification loop at its cap never runs the scenario loop (measured: loopAtCap gives one verdict and the summary 'The specification review did not converge (cap).'). (2) R9, 'a reviewer blocked: end(blocked)': line 4918 treats every 'blocked' of the scenario loop as done, so a scenario-reviewer that refuses ends the run 'done', 'The specification is reviewed; the checkpoint opens the decision.' (measured with review-scenarios-l1-p1 blocked). (3) R3/R5: parallel() turns a throwing job into null and the R5 loop skips a null result, so an agent that throws inside the assessments, scenarios or ux job is read as done: measured, ux-spec throwing leaves ux-design-system and ux undispatched and the run closes 'The specification is reviewed'. A throw outside the parallel (domain) closes --outcome failed, as R3 says. loop::cap accepts any checkpoint word, and no test reaches (2) or (3).",
+    "proposed_resolution": "spec.js: after the specification loop, end only for failed or for blocked with a reason other than cap, else run the scenario loop; after the scenario loop, end('failed') for failed and end('blocked') for blocked with a reason other than cap; in the R5 loop, a null or status-less result is end('failed', 'A step of the <stage> stage stopped on an error.'). Tests: loop::cap asserts the scenario loop ran and the end summary; a scenario-reviewer blocked ends blocked; a throwing ux-spec ends with --outcome failed. Break each condition back; its test fails.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-7",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/tests/workflows/spec_scenario.mjs (blockedFixer, failedFixer, checkAfterFixFails lines 481-499; tierUnusable lines 532-535; loopRegate lines 500-507); next/tests/workflows/spec.test.mjs",
+    "problem": "Rule broken: every guard, refusal and path needs a test that fails without it. Parts. (1) blockedFixer and failedFixer override 'fix-requirements-p1', a name the script never dispatches (it dispatches fix-requirements-l1-p1), so the fixer never stops: both runs reach the cap and the asserted status is the stub checkpoint's word (close blocked / failed); break B5 (drop `fixerStopped = r.summary`) fails no test, nor would the plan's break 'failed for a blocked fixer'. (2) checkAfterFixFails' one failing check repeats, so the checks stage ends R8 and the loop is never reached: R9's 'the check fails after a fix round' has no test. (3) R4: tierUnusable gives a usable override {model, effort}; no scenario reaches R4. (4) loop::fixed: loopRegate never converges (no claim check resolves its claim; measured blocked/cap at 3 passes), so no test proves row 6's 'fixed, converged'. (5) WS-3's scenario_rounds_used (break B6) and WS-5's feasibility type test (break B7) fail no test. (6) The end:: tests and the loop stops assert run.result.status, which is the stub checkpoint's word, never the word the script passed (the close line's --outcome failed) or its summary.",
+    "proposed_resolution": "spec_scenario.mjs: overrides by the dispatched names; checkAfterFixFails with checks [pass, fail] and a pass-1 finding; a scenario whose fix resolves and whose next reviewer's claim_checks mark it resolved; a scenario with scenario_rounds_used 2 and limits.passes 3 (one scenario pass). R4 either reached by a relay-valid shape the script still refuses, or removed as unreachable. spec.test.mjs: every R-path test asserts the close command line (with or without --outcome failed) and the summary, with a checkpoint stub whose word differs from the expected one. Break each guard; its test fails.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-8",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_spec_workflow.py (_TABLES lines 28-36, test_tie_tables, test_wall_differential lines 128-201); next/tests/workflows/spec_scenario.mjs (lines 33-58); next/plugins/vsdd-factory/workflows/spec.js (PARTS, PART_OWNERS, partDirs, W)",
+    "problem": "Rule broken: plan 3.5, 'Two tables in SJ, JSON literals that SC reads from the text', and 5.4 item 1, the path grant's second checker over generated paths. Parts. (1) _TABLES comes from `node spec_scenario.mjs tables`, which prints the scenario module's own retyped PARTS, FIXES and STAGES, not the script's; the comment 'one home: the script' is false. Break B1 (spec.js PARTS: product owner retyped architect) and B1b (a FIXES prefix typo) pass test_tie_tables and spec.test.mjs. spec.js also states the owners and directories four times (PARTS, PART_OWNERS, partDirs, the W opener), and only PART_OWNERS and partDirs are read. (2) test_wall_differential never runs the script's shown(): it transcribes placeOf into Python (with a '/../' -> '/x/../' rewrite the JS lacks), compares it with a Python _cut that resolves no '..', checks five source substrings, and asks path_class only of paths that do not start with '.factory/' (every answer 'outside'). Break B2b (shown true for any raw path under '.factory/specs/', so '.factory/specs/../holdout/HS.md' is shown and an architect-owned one would route its text to the architect) passes test_wall_differential, spec.test.mjs and universal.test.mjs. B2 (no '..' resolution) is caught only because the substring 'segs.pop()' vanished.",
+    "proposed_resolution": "spec_scenario.mjs reads PARTS, FIXES and STAGES from spec.js's text (the literal after `const PARTS =` etc., parsed as JSON once the script writes them in JSON form) and exports those; spec.js keeps one table and derives owners and directories from PARTS. The differential runs the script's own placeOf/shown (a `node spec_scenario.mjs shown <path>...` form that evaluates the body's functions) over the generated paths, and compares with path_class over a real project in which '.factory/specs/...' paths classify spec-product, spec-arch and spec-ux. Breaks: B1 fails test_tie_tables; B2b fails the differential.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-9",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (W lines 4447-4456; the scenario-reviewer's step lines 4879-4883); next/tests/workflows/spec_scenario.mjs (contract, line 218)",
+    "problem": "Rule broken: plan 3.3, 'the scenario-reviewer is told no other directory but PD' (and HD). W opens every non-clerk task with 'Specification directories: product .factory/specs/product, architecture .factory/specs/architecture, ux .factory/specs/ux; ...', and the scenario-reviewer's task is built with W, so it is pointed at spec-arch and spec-ux, which its wall row denies (policy/walls.toml: scenario-reviewer read_deny spec-arch, spec-ux). Measured: the dispatched review-scenarios-l1-p1 prompt names all three directories. contract() requires that opener in every non-clerk prompt, so the test holds the defect in place.",
+    "proposed_resolution": "spec.js: W takes the directories to name; the scenario-reviewer's task names the product directory, the brief and the holdout directory only. contract(): the opener per row (the scenario-reviewer's row: product and holdout only). Test: no scenario-reviewer prompt contains '.factory/specs/architecture' or '.factory/specs/ux'. Break: build its task with the full W; the test fails.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-10",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (architecture block lines 4516-4531; the assessments and ux jobs lines 4632-4677)",
+    "problem": "Rule broken: D2, 'a stage of several steps reports each, so a kill between two resumes at the second', and 5.2's todo table. (1) `if (todo('properties'))` sits inside `if (todo('architecture'))`: a kill after the architecture step and before properties leaves 'architecture' done, so the resume skips the whole block and the verification properties are never written, silently. Measured: done [domain, contracts, architecture] dispatches no properties step. (2) The parallel jobs never ask todo() of their own steps: done [..., ux-spec] re-runs ux-spec, done [..., assessments-clones] re-runs assessments-clones. resume::done tests only whole stages.",
+    "proposed_resolution": "spec.js: run properties when todo('properties') whether or not the architecture step ran; inside the assessments and ux jobs, skip a step whose name is done (no only) or run it when its stage is in only (STAGE_OF). spec.test.mjs resume::done: one case per pair (architecture/properties, ux-spec/ux-design-system/ux, assessments-clones/assessments) asserting the second runs and the first does not. Break: nest properties again; the test fails.",
+    "packages": ["W4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spec-11",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (checks stage lines 4714-4720; review line 4787 and lines 4749-4751; loop fix lines 4836-4843)",
+    "problem": "Rule broken: a check that cannot measure must not let the run on (R8: 'failing ... with nothing to route; no items: blocked, M1'; R9). (1) A gate answer ok true, passed false, with no findings and no failures is asked again, and after the third clerk the run goes on with set = {sha: '', items} (items may be null): the first adversary reviews 'the whole set' and line 4787 adopts the reviewers' own reviewed_sha as the commit under review. Measured: checks [ok, not passed, nothing printed] runs checks checks-2 checks-3 and both loops converge; the run closes 'The specification is reviewed'. (2) The same shape after a fix round counts as passing (line 4843). (3) A passing check whose items are all empty dispatches no reviewer and the loop converges clean (measured: items {}). The branch exists for universal test 10's okStub: break B4 (R8 in its place) fails only universal test 10, 'spec: no claim was ever passed', which the notes name as the prelude's known failure. WB-wf-spec-2 asks the prelude to record this reading as the shape scripts must serve; it should be rejected.",
+    "proposed_resolution": "spec.js: R8 for a check that is not passed and names nothing (end('blocked', the gate's error or 'vsdd gate spec failed and named no finding.')), R9 for the same after a fix round, and R8 (M1) for a review with no reviewer; delete the reviewed_sha adoption. Leave universal test 10's failure as the known one until the prelude's round. Tests: each of the three shapes ends blocked. Break each; its test fails.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-12",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-wf-spec.json; rewrite/findings/sources/extra-widen-wf-spec.json",
+    "problem": "Rule broken: plan 6 and RW 'Findings for the ledger': the builder writes WS-1, WS-3, WS-4 and WS-5 as findings for their packages (B4a; S3 for N2, N4, N5; S3 for N3; the schemas need S5P-N2 for D13). They are recorded instead as outcomes, WS-3, WS-4 and WS-5 'fixed', which would close needs survey-build still owes (its own text says 'The promises themselves stay with survey-build'). AU-S2-01 part 5, which the unit applied to spec.md verbatim (RW section 7), has no outcome entry. WB-wf-spec-3 asks W4 for review sentences this same unit then wrote into spec.md; WB-wf-spec-1's resolution names step names the script no longer dispatches.",
+    "proposed_resolution": "Move WS-1, WS-3, WS-4 and WS-5 into extra-widen-wf-spec.json as findings with the plan's texts and packages (B4a, S3, S3, the schemas package) and on_slice_path; outcomes file: WS-2 taken by H1, and AU-S2-01 with what_was_done naming the spec.md sentence (part 5); withdraw WB-wf-spec-3 or reduce it to what spec.md still lacks; correct WB-wf-spec-1's names (review-<part>-l1-p<k>).",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-13",
+    "origin": "widening wf-spec, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_build__wf_spec.py (lines 77-80, 93-108)",
+    "problem": "Rule broken: a cross test skips only while the other unit is absent, naming it, and otherwise asserts the promise. (1) test_unit_tree_stores_a_located_finding skips when the record was not stored, which is the failure of N7 itself, so once survey-build lands with N7 broken the test still skips. (2) test_stage_done_reading asserts only that the checkpoint does not exit 2: it stores no records of dump fresh and checks neither needs_human, decision spec, nor that the next survey's done lists checks and review (plan 4: 'a real survey, dump fresh's records and a real checkpoint (needs_human, decision spec): S1c is listed'). (3) Its record uses the step name review-specs-product-p1 and the item '.factory/specs/product/BC-1.md', neither of which the script dispatches.",
+    "proposed_resolution": "Skip only on `not hasattr(vsdd.state.worktrees, 'unit_tree')` or the frame's missing S1c keys, naming survey-build and the promise; then assert the record is stored and unit_tree(root, 'spec', '') == root. test_stage_done_reading: store dump fresh's records (as seam::stages does), run the checkpoint, assert status needs_human with a spec decision, and a second survey whose done holds checks and review. Use the dispatched step names and the item spelling of WR-wf-spec-4.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-14",
+    "origin": "widening wf-spec, review",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/spec.md (lines 32-34, 59-61, 96-98, 104-106, 114-116, 87-90, 137-152)",
+    "problem": "Rule broken: the unit's spec file says what the code does, once. (1) The sentence 'The steps run when the architecture's data.clones_required resp. data.port_candidates is not an empty array; the last step that runs is named assessments, so the stage closes under its own name.' is pasted into the Done when of intake, domain, scenarios and ux as well as assessments: four wrong places. (2) The review section names steps review-specs-<part>-p<k>, review-ui-p<k>, fix-<method>-p<k>, checks-p<k>, fix-scenarios-p<k>, review-scenarios-p<k>; the script dispatches review-<part>-l1-p<k>, review-ui-l1-p<k>, fix-<method>-l1-p<k>, checks-l1-p<k>, fix-scenarios-l1-p<k>, review-scenarios-l1-p<k>. The -l1- form follows story.js and harms nothing (verdicts key records by method), but plan 3.3 names the other form and the builder's account claims spec.md says -l<k>-p<n>. (3) 'a held finding's claim rides its raiser alone' departs from plan 3.5 ('its claim to no reviewer of the specification loop'); the departure lets a held claim be resolved and is reasonable, but it is not reported.",
+    "proposed_resolution": "spec.md: keep the assessments sentence under assessments only; name the dispatched step names; state the held-claim rule as built. The orchestrating session records the -l1- names and the held-claim departure against plan 3.3/3.5 for the units built on them.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-15",
+    "origin": "widening wf-spec, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (domain, contracts, ux, review and fix prompts; end(), lines 4403-4406; R1 for sources)",
+    "problem": "Departures from plan 3.1 to 3.5 in what a step is told, each small. (1) domain and contracts are not given the research directory (3.3). (2) The ux step is given a fixed sentence, not the paths ux-spec wrote (3.3). (3) Every reviewer gets every uncovered item of the loop, not its own (3.5). (4) The specification loop's fix ignores converge's advisory argument; groupsOf(open0) sees only open, hard findings, so no fixer gets 'at most 10 advisory ones of the row' (3.5). (5) The scenario fixer keeps the old items when a passing entry prints none (line 4909). (6) M4 replaces the summary on any end when the checkpoint answers partial with no decision, giving 'The review ended ()' on paths where no loop ran. (7) sources: [] in the object form passes as no sources, where 5.1 lists 'sources empty' under R1.",
+    "proposed_resolution": "spec.js: name .factory/research in the domain and contracts tasks; pass ux-spec's result paths (data or summary) to the ux task; give each reviewer the gaps of its part; group converge's advisory list by row (at most 10); replace scen.items with the entry's items, empty included; apply M4 only on end('done'); refuse an explicit empty sources list. A test for each in spec.test.mjs.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-16",
+    "origin": "widening wf-spec, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/spec_scenario.mjs (contract, lines 148-221)",
+    "problem": "contract() does not hold a call's identity to its row: stepRows carries subject and loopStep, but contract never reads them, so the subject ('' or scenarios), loop and pass of each step are unchecked (the notes' ORCH-31 line (a) asks it), nor the roster tier plan 7 names. Breaks B3 (drop loop and pass from the adversary's options) and B3b (the scenario-reviewer under subject '') fail no node test; test_spec_workflow.py catches both only indirectly, through the rebuild.",
+    "proposed_resolution": "contract(): parse the 'Return step = {...} unchanged.' identity and compare subject, loop and pass with the row (loop 1 and pass k for a loop step, none otherwise; subject scenarios for the scenario loop's rows, '' for the rest), and the call's model and effort with the agent's roster tier unless a tier override is set. Breaks B3, B3b fail contract.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-17",
+    "origin": "widening wf-spec, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (entries wf-spec-1 to -8)",
+    "problem": "Plan section 2 asks each entry to start 'vsdd -C {root}'; the script dictates the -C forms (the relay prefixes 'vsdd -C <dir> ' once the run is open; every closing line is 'vsdd -C <dir> gate spec --only <part> ...'), but entries 3 to 8 are written without -C, and the close's --outcome failed form is absent. Measured through the real hook runner as their callers (the corpus test's own helpers, a rule_projects story project): the eight -C forms and 'vsdd -C {root} checkpoint spec --run r1 --outcome failed --json' as the clerk all exit 0, so nothing is blocked today.",
+    "proposed_resolution": "Write entries wf-spec-3 to -8 as 'vsdd -C {root} ...' and add the --outcome failed close as the clerk; test_ordinary_commands holds them.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spec-18",
+    "origin": "widening wf-spec, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_origin_manifest_build.py; next/tests/lint/__pycache__/test_spec_workflow.cpython-311.pyc; next/tests/__pycache__/__init__.cpython-311.pyc; next/tests/lint/test_spec_workflow.py (line 138)",
+    "problem": "(1) next/tests/lint/test_origin_manifest_build.py is changed and is outside the unit's lines of wave-3/paths.txt (origin-manifest's test; the account names it). (2) Bytecode from a python run without -B, ignored by git (!! lines), dated 19:14 and 19:15 before this review: next/tests/__pycache__/__init__.cpython-311.pyc and next/tests/lint/__pycache__/test_spec_workflow.cpython-311.pyc. (3) ruff (default rules) on the new file: F401, `import re` unused at tests/lint/test_spec_workflow.py:138.",
+    "proposed_resolution": "(1) As the notes say: git -C <worktree> checkout 9c35d0a44 -- next/tests/lint/test_origin_manifest_build.py; its failure is then the known one. (2) Remove the two files and their two __pycache__ directories by exact path. (3) Remove the import.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

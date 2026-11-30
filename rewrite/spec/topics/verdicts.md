@@ -19,9 +19,11 @@ first. The schema is [[schema:verdict]].
 ## Which records are passes
 
 Every step record carries the identity its step was given ([[schema:step-result]]): the `method`, and for a
-review, fix or arbitrate step the `loop` and the `pass`. The tool reads those fields and never parses a step
-name. Which records are passes is one table of five **perimeters**, each with its workflows, its review
-methods and owners, its arbiter, its cap and its fix kind:
+review, fix or arbitrate step the `loop` and the `pass`. The tool reads those fields. It parses a step name
+only to take a review record's reviewer from it, the prelude naming a retry `<name>-retry<n>`; a scores
+record's key holds the name whole. Which records are passes is one
+table of five **perimeters**, each with its workflows, its review methods and owners, its arbiter, its cap and
+its fix kind:
 
 | Perimeter | Workflows | Review methods (owner; `*` accounts for items) | Arbiter | Cap | Fix |
 |---|---|---|---|---|---|
@@ -39,7 +41,10 @@ claims carry different subjects.
 
 - A **review record** is a `done` record that carries a `pass`, whose `method` is a review method of the
   row and whose stored `agent_type` is that owner. A record that fails either is not a review record, so a
-  builder that returns a clean review, under its own method or a reviewer's, changes nothing. The hook
+  builder that returns a clean review, under its own method or a reviewer's, changes nothing. Per run, loop,
+  pass, method and reviewer — the reviewer being the step's name as the workflow first gave it, the prelude
+  naming a retry `<name>-retry<n>` — a reviewer's records rank by the retry first and the attempt second: a
+  retry ranks above the bare name, and the highest attempt of one name above its lower ones. The hook
   runner stores the calling agent's type with every record ([[record:step]]); the stored type is also what
   `vsdd spike open` reads as the asker of a `needs_spike` result.
 - A **fix record** is a `done` record that carries a `pass`, is not a review record and holds fix data

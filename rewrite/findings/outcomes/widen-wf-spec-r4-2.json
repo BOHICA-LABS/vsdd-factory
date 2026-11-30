@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-wf-spec-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The two placeholder f-strings are gone: a module constant RUN = \"r1\" stands beside SUBJECT, and _record's step.run and both winner assertions read it. `uv run --no-sync ruff check --no-cache tests/unit/test_verdicts_rest_reviewers.py` prints 'All checks passed!' (verdicts.py and test_spec_workflow.py were run through the same line). The property still fails under every ruled break, demonstrated by a scratch monkeypatch run, each at seed 0: the key back to the method alone ('the reviewer review-part0-l1-p1 stands in no winner'), the retry suffix not stripped ('review-part0-l1-p1 won at review-part0-l1-p1.1, drew review-part0-l1-p1-retry2.2'), coverage rows of the first winner only ('the coverage is not the winners' rows united'), and rank by the attempt alone ('won at review-part0-l1-p1-retry1.2, drew review-part0-l1-p1-retry2.2').",
+    "where": "next/tests/unit/test_verdicts_rest_reviewers.py (RUN constant; _record; test_pass_reviews_are_counted_by_reviewer)"
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "state/verdicts.py ranks a reviewer's records by (retry, attempt), not by the attempt alone. Functions of verdicts.py changed, each with its change: _retry_rank — new helper beside _reviewer_of, the n of a <name>-retry<n> name, 0 for the bare name (search on the one _RETRY_SUFFIX pattern); _classify — the review branch binds the step name once, carries 'retry' on the candidate, and the winner of one (run, loop, pass, method, reviewer) is the greatest (retry, attempt) pair, so of the prelude's attempt-1 ties under <name>-retry<n> the last retry the script used wins instead of the first record of the tie; _classify's docstring — states the ranking, retry first and attempt second, the attempt restarting at 1 under each retry name. No other function moved, none renamed; the scores, arbitration and fix branches are untouched; the measured row reads only where the keying forces it (nothing: _measured_review reads winners). rewrite/spec/topics/verdicts.md's review-record bullet now says a reviewer's records rank by the retry first and the attempt second: a retry ranks above the bare name, and the highest attempt of one name above its lower ones. The property draws the prelude's numbering — attempt 1 under each -retry<n> name, re-runs of one name climbing from 1 — and its k = 1 equivalence case pins one link, where the old keying and the rule agree. Break demonstrated: with _retry_rank forced to 0 the property fails at seed 0 (retry1.2 won where retry2.2 drew).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_retry_rank new; _classify review branch and docstring); next/tests/unit/test_verdicts_rest_reviewers.py; rewrite/spec/topics/verdicts.md"
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The false sentence is rewritten to the proposed text: 'The tool reads those fields. It parses a step name only to take a review record's reviewer from it, the prelude naming a retry <name>-retry<n>; a scores record's key holds the name whole.' The review-record bullet a page below keeps the key sentence (and now the ranking, C1-2). spec_lint: 0 problem(s).",
+    "where": "rewrite/spec/topics/verdicts.md (Which records are passes, opening paragraph)"
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The fix spans two files wf-spec may not change: the helper's home next/plugins/vsdd-factory/py/vsdd/state/steps.py is owned by the unit records-locks (wave-1 paths.txt line 37; origin-refusals holds a hunk on it in wave-4), and the second caller next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py is on no wf-spec line of any wave's paths.txt (its neighbour surveys/*.py files belong to survey-build). Both are other units' code, not tests, so nothing in them was changed. WHAT THE OWNERS MUST DO: add one public helper to vsdd.state.steps — first_name(name), the name with one -retry[0-9]+ suffix taken off, ASCII [0-9] because \\d in a str pattern matches other Unicode digits and the prelude writes ASCII — and call it from verdicts._reviewer_of (retiring the _RETRY_SUFFIX pattern and _retry_rank's use of it) and from surveys/done.py line 143, stage = re.sub(r\"-retry\\d+$\", \"\", name). The test to add beside the helper: the two readers agree over drawn names, a non-ASCII digit among them; break: retype either pattern with \\d. Meanwhile the verdicts half stands ready on this worktree: the pattern is ASCII and its comment no longer claims 'typed once, here' but names done.py's older copy and the owed helper (widen-wf-spec-r4-C1-4). Today the two readers agree on every name the prelude writes and differ only on a non-ASCII digit (verdicts leaves name-retry<Sdigit> unstripped where done.py strips it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (comment only — the code change belongs to records-locks and survey-build)"
+  },
+  {
+    "id": "widen-wf-spec-r4-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "UNREBUILDABLE['scenNoItems'] now reads 'no part has items: the specification loop dispatches no reviewer, so no review record exists; the scenario loop never runs'. Nothing else of the table moved, and the same five scenarios stay skipped: tests/lint/test_spec_workflow.py answers 74 passed, 5 skipped alone, and the full pytest line of the round agrees.",
+    "where": "next/tests/lint/test_spec_workflow.py (UNREBUILDABLE)"
+  }
+]

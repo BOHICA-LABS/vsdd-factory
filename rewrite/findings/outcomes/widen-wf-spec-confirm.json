@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-wf-spec-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The crash is gone (desk[i] indexes every job; a break that indexes the results by the adversaries only fails loop::ui_reviewer with a TypeError) and the code counts coverage from the adversaries' rows only. But no test fails when the ui-reviewer's rows are counted again: with a break that pushes every ux item the ui-reviewer does not mark checked into coverageMissing, the whole node suite passes, because SCENARIOS.uiSkipped converges on pass 2 either way (pass 2's default stub marks every item checked) and the test asserts only outcome 'converged' and uncovered 0. Assert that uiSkipped converges on pass 1 (passes === 1, no review-*-l1-p2 call), so the item the ux adversary checked is not missing.",
+    "where": "next/tests/workflows/spec.test.mjs (loop::ui_reviewer); next/tests/workflows/spec_scenario.mjs (SCENARIOS.uiSkipped)"
+  },
+  {
+    "id": "WR-wf-spec-4",
+    "outcome": "not-fixed",
+    "what_was_done": "normItems no longer cuts .factory/, the dump's regex collects every review step, and the multi-part rebuilds are xfail(strict), failing at the 'attempt' skip of review-architecture-l1-p<k> (WB-wf-spec-1, names corrected, for verdicts-rest). loop::gaps fails when normItems cuts .factory/ again. But seam::rebuild is still blind to the item spelling: the dump takes acs from the items the script wrote into its own prompts, not from the tool's metrics.items, so with normItems cutting .factory/ again test_seam_rebuild passes (2 passed, 3 xfailed). Take each loop's acs from the scenario's checks (the clerk's metrics.items, as the gate prints them; for the scenario loop the passing scenarios entry's metrics.items.scenarios), and compare coverage_missing with the verdict's uncovered count (the dumped verdict has no coverage_missing key, so the comparison is always against 0).",
+    "where": "next/tests/workflows/spec_scenario.mjs (dump); next/tests/lint/test_spec_workflow.py (run_rebuild)"
+  },
+  {
+    "id": "WR-wf-spec-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The condition is feas ? !feas.ok : (archRan || namedFeas), D8's sentence is back on the page, and the break to archRan && namedFeas fails feas::absent_is_not_ok. B7 still fails no test: with judged = (d) => (d || null) the whole node suite passes. SCENARIOS.feasWrongType ('nope') still ends at R6 with one feasibility step under the break, because the wrong-typed judgement is read as not ok and opens feasibility-contracts-r1 before the architect judges; the test checks neither. Assert in feas::absent_is_not_ok that the wrong-typed run dispatches no feasibility-contracts-r1 and that the architect's feasibility step is the first step after properties; add a judgement of the right keys with wrong types ({ok: 'yes', issues: []}, {ok: false, issues: 'x'}).",
+    "where": "next/tests/workflows/spec.test.mjs (feas::absent_is_not_ok); next/plugins/vsdd-factory/workflows/spec.js (judged)"
+  },
+  {
+    "id": "WR-wf-spec-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The overrides now name fix-requirements-l1-p1 (removing the blocked fixer's fixerStopped fails loop::units), the loop's failing re-check has loopCheckFails (a break that lets it pass fails loop::units), loopRegate converges on pass 2, scenario_rounds_used is tested (a break to used 0 fails loop::scenario_used), and assertCloseForm holds the close line on every end. Two parts remain: B7 (WS-5's type test, judged without its type tests) passes every test, as under WR-wf-spec-5; and R4 is neither reached nor removed - the branch in spec.js stays, documented unreachable through the typed survey, which the checklist does not allow (a branch no test reaches is tested or removed). Either remove the R4 branch and its row (recording that the relay's schema refuses a bad tier_override as R2) or reach it with a survey stub the schema lets through, and test B7 as WR-wf-spec-5 says.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the tier_override check); next/tests/workflows/spec.test.mjs"
+  },
+  {
+    "id": "WR-wf-spec-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed in all three parts and the sha adoption is gone; part 1 is tested (restoring the third-clerk adoption fails checks::names_nothing). Parts 2 and 3 fail no test. (2) A break that lets a not-passed re-check that names nothing fall through to the item adoption (if (!g.passed && (failures.length || findings.length))) passes the whole node suite: loopCheckFails names a finding and a failure, so it stops either way. (3) A break that removes the no-reviewer guard (if (itemsGiven && !wanted.length)) passes the whole node suite: the only all-empty scenario, scenNoItems, still ends on M1 at the scenario loop, so the specification loop converging with no reviewer is never observed. Add a scenario whose fix-round re-check is passed false with no finding, no failure and no walled count (R9, M1, no pass 2), and one whose check passes with every specification part's items empty but scenario items present (blocked M1 with no review-* call and no specification verdict converged).",
+    "where": "next/tests/workflows/spec.test.mjs; next/tests/workflows/spec_scenario.mjs"
+  },
+  {
+    "id": "WR-wf-spec-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The record now uses the dispatched name and the item spelling, and the located-finding test asserts the record is stored. Three things remain. (1) The skip predicate still skips on a symptom of N7: when worktrees.unit_tree(root, 'spec', '') raises WorktreeError the test skips, so once survey-build lands with the frame keys but an unit_tree that still refuses the spec workflow, N7's failure is a skip, the class the finding named. Skip on the frame keys alone (survey-build's code) and let unit_tree's refusal fail. (2) test_stage_done_reading overwrites every dumped record's subject with '_', the scenario loop's records included, so the scenario-reviewer's and fix-scenarios records are stored under the specification loop's subject; keep 'scenarios' for them ('' or '_' only for the run's subject). (3) The hook payload's step subject is '_', a spelling the script never emits (UNIT is ''); send '' as the script does.",
+    "where": "next/tests/cross/test_survey_build__wf_spec.py"
+  },
+  {
+    "id": "WR-wf-spec-15",
+    "outcome": "not-fixed",
+    "what_was_done": "ux::paths, loop::gaps, the advisory routing, M4 on the done path alone and sources [] as R1 are fixed and each fails on its break. Two parts remain. (1) The research directory on domain and contracts is in the prompts but no test holds it: removing both sentences passes the whole node suite (the account's 'path::fresh' asserts nothing about it). (2) The scenario fix's passing entry now replaces scen.items with [] when it prints no metrics.items.scenarios array, so the scenario loop then reviews 'nothing', marks nothing missing and can converge on an entry that measured nothing; the plan reads items as metrics.items.scenarios, an array, else R8 (3.5), and a break that keeps the old items passes every test. When the entry's metrics.items.scenarios is not an array, stop the scenario loop with M1 (R8); test it with a fix-scenarios gate entry whose metrics carry no items, and assert the research directory in the domain and contracts prompts.",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js (the scenario loop's fix); next/tests/workflows/spec.test.mjs"
+  }
+]

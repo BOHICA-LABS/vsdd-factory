@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-wf-spec-r4-C2-1",
+    "origin": "widen-wf-spec-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/verdicts.md",
+    "problem": "Caused by the fixes of widen-wf-spec-r4-C1-2 and C1-3. After them, two sentences of 'Which records are passes' no longer say what _classify does. (1) The review-record bullet lost its rule. Before C1-2 it ended 'the highest attempt counts'. Now it says only that 'a reviewer's records rank by the retry first and the attempt second: a retry ranks above the bare name, and the highest attempt of one name above its lower ones'. It never says that the highest-ranked record counts and that the others are skipped with `attempt`. The code says both: verdicts.py:346-353 keeps the greatest (retry, attempt) and appends the loser to skipped with why 'attempt'. The scores bullet, whose wording the review bullet was meant to follow (WB-wf-spec-1, part 3), still ends 'the highest attempt counts'. (2) The opening paragraph says the tool 'parses a step name only to take a review record's reviewer from it'. Since C1-2, _classify also takes the retry's n from the same name for the rank (verdicts.py:335, _retry_rank), so 'only ... the reviewer' is no longer the whole of what is read.",
+    "proposed_resolution": "In rewrite/spec/topics/verdicts.md, write (1) as: 'Per run, loop, pass, method and reviewer — the reviewer being the step's name as the workflow first gave it, the prelude naming a retry `<name>-retry<n>` and starting its attempts again at 1 — the record of the highest rank counts and the others are skipped with `attempt`: the retry ranks first and the attempt second, so a retry ranks above the bare name, and of one name the highest attempt.' Write (2) as: 'It parses a step name only for a review record, to take its reviewer and its retry's n, the prelude naming a retry `<name>-retry<n>`; a scores record's key holds the name whole.' Then run python3 -B rewrite/tools/spec_lint.py, which must report 0 problems. No code change and no test change.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

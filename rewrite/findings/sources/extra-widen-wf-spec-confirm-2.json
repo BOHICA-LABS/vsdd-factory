@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-spec-C2-1",
+    "origin": "widening wf-spec, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js",
+    "problem": "Caused by the fix of WR-wf-spec-7. The fix records the removal of the plan's 3.2 row R4 in a comment (spec.js, the five lines above `RUN.tier = s.config.tier_override || null`) and in the comment of the end:: test in next/tests/workflows/spec.test.mjs. Both comments say a survey result outside the typed shape 'is refused by the step-results rule, and the run ends on R5's producing-step-not-done path'. Both claims are wrong. (1) rules/step_results.py check() returns None for a result with no step identity ('no step identity: the call passes unstored'), so the step-results rule does not judge the clerk's relayed survey; the agent call's own schema (S_SURVEY) does. (2) A clerk that returns nothing usable twice makes relay() return emptyOf(S_SURVEY) with ok false and no run_id. The script ends that on R2 (spec.js, the `(!s.ok || unmet.length) && !s.run_id` branch: blocked, the survey's error). It is not R5, which is a producing step that is not done. So the departure from R4 is right but is recorded with the wrong mechanism and the wrong path. This is the opposite of what WR-wf-spec-7's proposed fix asked to record ('the relay's schema turns a bad tier_override into R2').",
+    "proposed_resolution": "In spec.js and in the spec.test.mjs end:: test comment, say that S_SURVEY's own schema (config required, tier_override null or {model, effort} as strings) refuses a bad answer at the agent call, and that a clerk which returns nothing usable twice leaves relay()'s empty object (ok false, no run_id), which ends on R2. Name the departure from plan 3.2 row R4 in the unit's return so it is passed on. No code change. No test is needed for a comment, but the R2 path for an empty survey is already covered by the end:: test's SCENARIOS.surveySilent case.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

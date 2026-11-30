@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-wf-spec-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Completed the WR-wf-spec-13 fix in test_seam_stages so the subject-equality assertion can fail on the '_' overwrite by itself. The emitted subjects are now read off the fresh dump BEFORE the store loop writes anything: emitted_subjects = {(name, attempt): subject} is built from _records(dumped) immediately after the dump, with a comment recording why it must precede the loop (record['step'] is the dumped step dict itself, _records copies shallowly). The read-back from steps_list is compared with that mapping, so a re-introduced overwrite makes the assertion fail with stored {'_': ...} != emitted {'': ...}. The comment above the assertions now claims only what is measured: the read-back equals the emitted subjects captured above the loop, and verdicts.verdict(root, '', workflow='spec') answers at least one pass over the run's own subject (''). Break measured as the confirmation prescribed, with the '_' overwrite put back and the verdict assertion not reached: 1 failed - AssertionError 'a stored record's subject differs from what the script emitted: {('architecture', 1): '_', ...} != {('domain', 1): '', ...}' - the subject assertion alone holding the break ( previously only the verdict assertion did ). verdicts.verdict measured for the run's subject, both sides, by a probe print inside the test: with the old overwrite - outcome 'failed', passes 0, reason 'no_result'; with the subjects as emitted (final state of the test) - outcome 'converged', passes 1, reason 'clean'. Final state passes: 1 passed in 2.7 s, run alone and later inside the full pytest line.",
+    "where": "next/tests/lint/test_spec_workflow.py::test_seam_stages"
+  },
+  {
+    "id": "widen-wf-spec-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Changed the comment above SCENARIOS.walled in the scenario module so it names the renamed wall test: 'The walled marker, held findings and the prompts they reach (walls::prompts).' Check as prescribed: grep -rn 'wall::prompts' next/plugins next/tests prints nothing (exit 1). The remaining hits of the old name are outside the unit's files: the unit's plan, rewrite/plans/widen/wave-3/wf-spec.md 1.4 row 9, the section 7 table and the row for the wall test itself, still say wall::prompts - this unit may not edit rewrite/plans/, so that mismatch is passed on as a departure for the orchestrating session along with the departure from plan 3.2 row R4 already recorded in widen-wf-spec-r3.json (the R4 branch unreachable through the typed survey and not coded; the run ends on R2, covered by the end:: test's SCENARIOS.surveySilent case). No test attaches to a comment; the node suites pass whole around it: tests 199, pass 199, fail 0.",
+    "where": "next/tests/workflows/spec_scenario.mjs (the comment above SCENARIOS.walled)"
+  }
+]

@@ -33,13 +33,20 @@ run in parallel once the architecture is settled.
   stage in `covers` as done once its artifacts validate, so those stages are skipped and nothing that
   was converted is regenerated.
 
+- Step names: the product-owner's step is `intake` and the architect's `intake-retry1`; both read
+  as the stage, so a resume restarts the stage whole. `covers` is accepted only over the claiming
+  agent's scope - from the product-owner `domain`, `contracts` and `scenarios`; from the architect
+  `architecture` (which covers the verification properties with it) and `assessments`; any other
+  name, or a value that is not a string, is logged and ignored. With `only`, the named stages run
+  done or not; naming `review` runs `checks` first.
+
 Intake of existing documents. A person who has a requirements document or an architecture document
 elsewhere passes its path in the `sources` argument, and the `intake` stage converts it into registry
 artifacts and reports which later stages it covered. Documents a person has placed by hand in the 1.0
 layout are not picked up silently: nothing records them as done, so they are passed through `sources`
-like any other document, and `intake` validates them where they sit. References between artifacts are
-checked for existence by `vsdd gate spec` and at approval, not when a draft is written, so contracts
-may name subsystems that the architecture stage has yet to write. CI setup, toolchain preflight and
+like any other document, and `intake` validates them where they sit. What `vsdd gate spec`
+checks, and when, is [[command:gate-spec]]; a draft is not held to it, so contracts may name
+subsystems that the architecture stage has yet to write. CI setup, toolchain preflight and
 service-clone creation move to `plan` and to ordinary stories.
 
 ### domain
@@ -73,11 +80,20 @@ service-clone creation move to `plan` and to ordinary stories.
 - Produces: revised contracts.
 - Done when: `feasibility.ok`, or the open issues are recorded for the packet.
 
+- The architect's judging steps are named `feasibility` and then `feasibility-retry<k>`; the
+  product-owner's revisions `feasibility-contracts-r<n>`. Feasibility is settled in the run that
+  wrote the architecture, unless a person names the stage by `only` or by `revise stage=` (D8): a
+  judgement in hand that is not ok opens the rounds; none in hand - a fresh run, a wrongly typed
+  one, or a person naming the stage - sends the architect to judge first, and no judgement after
+  that stops the run (`blocked`). A judgement in hand that is ok, and no naming, skips the stage.
+
 ### assessments
 
 - Step and agent: architect (planner).
 - Produces: service-clone assessment, reference-implementation assessment.
-- Done when: artifacts valid.
+- Done when: artifacts valid. The steps run when the architecture's `data.clones_required`
+  resp. `data.port_candidates` is not an empty array; the last step that runs is named
+  `assessments`, so the stage closes under its own name.
 
 ### scenarios
 
@@ -99,7 +115,14 @@ service-clone creation move to `plan` and to ordinary stories.
   the owning planner, at most 2 rounds; each fix step ends with `vsdd gate spec --only <part>`, run
   by the planner itself, so a failed check is another turn of the agent that has the context.
 - Produces: gate result whose findings carry the owning role.
-- Done when: `gate.passed`.
+- Done when: `gate.passed`. The clerk runs at most three times; between them the findings are
+  routed to the owning planner (the method that wrote the file), at most two rounds, and each fix
+  step closes with its own `vsdd gate spec --only <part>`. The result's `metrics.items` is the
+  review's item list. A check that neither passes nor names a finding, a failure or a walled count
+  is refused (`blocked`), never adopted. The walled findings the clerk may not see reach it as
+  `metrics.walled` and one failure line; their fix is the first routing row's - the
+  product-owner's `holdout-scenarios` step, told the count and the wall line, inside the same
+  two-round bound.
 
 ### review
 
@@ -111,6 +134,28 @@ service-clone creation move to `plan` and to ordinary stories.
 - Done when: `converge()` at the `spec` perimeter, cap 3, once for each loop
   ([[topic:convergence]]). At the cap, open findings go to the packet; a walled finding appears there
   as its walled key and severity ([[topic:walled-findings]]).
+
+- The specification loop runs under the run's subject, the scenario loop second under the subject
+  `scenarios`, never beside it. A specification loop stopped at its cap goes on to the scenario
+  loop; the run's ends are read after both, so a cap closes the run like a convergence (R10).
+  A pass's review is one `parallel()`: an adversary for each part whose items the passing check
+  printed (steps `review-<part>-l1-p<k>`, method `review-specs`), and the ui-reviewer with the
+  `heuristics` lens (`review-ui-l1-p<k>`) when the ux items are not empty. The review items travel
+  as the gate's `metrics.items` prints them, under `.factory/` - a coverage row accounts for its
+  item by the same string, and the tool's rebuild reads the two together (a departure from the
+  plan's "paths relative to `<dir>/.factory`", plan 3.5). An item is missing unless an adversary's
+  row marks it `checked` or `not_checkable`; the ui-reviewer's rows account for nothing. Each
+  reviewer hears only the claims of findings it raised; a held finding's claim rides its raiser's
+  prompt alone - the raiser already saw the finding - and no other reviewer's (a departure from
+  the plan's "its claim to no reviewer of the specification loop", plan 3.5). The fixes are routed
+  by the finding's place and `owner` under the method that wrote the file
+  (`fix-<method>-l1-p<k>`, the method's part closing `vsdd gate spec --only <part>`), followed by
+  the whole-set check `checks-l1-p<k>`; a passing check replaces the review's commit and items.
+  The scenario loop's fixer is the product-owner (`fix-scenarios-l1-p<k>`, method
+  `holdout-scenarios`), its reviewer the scenario-reviewer (`review-scenarios-l1-p<k>`), and its
+  items and commit come from the passing `vsdd gate spec --only scenarios` of the scenarios step -
+  only such a caller reads `holdout`; the passing entry of a fix round replaces both. The result's
+  verdicts carry counts, never finding text, so the result reaches a session denied `holdout`.
 
 ### close
 
