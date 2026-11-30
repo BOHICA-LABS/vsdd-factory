@@ -4253,3 +4253,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The shared scratchpad named in the common notes of rounds and builds** (`fix_round.py`, `make_unit_args_w2.py`):
   two confirmers wrote `pytest.out` straight into the session's scratchpad and each got the other's output.
+
+- **The third round of `spike-walled` reported at 06:43** (two passes): the bound of the kept worktree is rebuilt
+  to the amendment's shape and confirmed (the kept worktree read as the class holdout by the one reading; the
+  differential of places over 65 forms). One major of its own test is left, off the path: to `fix-spike-walls`.
+  Two failures named by its fixers are of its old base only (measured at 06:45 on the joined top: 60 passed).
+  Slip and scope clean; sealed and folded (`fd6c3a23` on the old `spike-bounds`); the owner record is written
+  (9 outcomes, 5 triage, pending). Its replay waits for `spike-bounds`' fifth round. A real story run from its
+  worktree started at 06:48.
+
+- **`ORCH-47` measured at 06:46 and ruled** (major; from the builder's `WB-spike-walled-1`): the catalogue's index
+  cache holds every artifact's frontmatter and title and is readable by every row but one, so a hidden
+  scenario's title reaches the implementer, the adversary and the main session (measured through the real hook
+  entry on the joined top). Ruled: the cache gets a class of its own that every row denies; acceptance is a
+  marker differential over the state directory. **`fix-index-wall` cut from the joined top at 06:49 and launched
+  at 06:50** (`wflv8l77r`). Fourteen workflows in flight.

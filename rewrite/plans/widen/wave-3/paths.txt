@@ -687,3 +687,19 @@ fix-measured-verdicts  hunk next/tests/unit/test_verdict*.py
 fix-measured-verdicts  hunk rewrite/spec/topics/convergence.md
 fix-measured-verdicts  hunk rewrite/spec/commands/gate-wave.md
 fix-measured-verdicts  hunk rewrite/spec/commands/gate-release.md
+
+# The round fix-index-wall (2026-11-30, on the stack, cut from the joined top, prelude): ORCH-47 (the catalogue's
+# index cache, .factory/local/index.json, holds the frontmatter of every artifact of every class and is readable by
+# every row but one). Ruled: the cache gets a class of its own, contained in local, that every row denies; the
+# acceptance is a marker differential over the state directory. The two policy tables, the tests that pin their
+# rows and the nesting of local, and the spec sentences where the walls and the classes are said.
+fix-index-wall  own  rewrite/findings/outcomes/fix-index-wall*.json
+fix-index-wall  own  next/tests/hooks/test_index_wall_*.py
+fix-index-wall  own  next/tests/unit/test_index_wall_*.py
+fix-index-wall  hunk next/plugins/vsdd-factory/py/vsdd/policy/classes.toml
+fix-index-wall  hunk next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
+fix-index-wall  hunk next/tests/unit/test_policy.py
+fix-index-wall  hunk next/tests/hooks/test_walls_read_*.py
+fix-index-wall  hunk rewrite/spec/topics/information-walls.md
+fix-index-wall  hunk rewrite/spec/topics/state-directory.md
+fix-index-wall  hunk rewrite/spec/rules/read-walls.md

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "widen-spike-walled-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Every part but one is fixed and fails under its named break (the third round's second confirmation). Part (5a) is left, in the unit's own test and off the path of ordinary use: tests/hooks/test_spike_walled_corpus.py::test_walled_present makes the implementer's direct `ls <root>/.claude` call after the entry has moved to the public place, so it does not fail when _walled_prefix of rules/read_walls.py is cut to its first component; only d::places does. For the round fix-spike-walls, which works in that function's file: make the call with ROWS while the entry is walled (after `walled = run()`, before the move), assert exit 0 and no block; break: the prefix cut to .claude, and the test fails.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "widen-spike-walled-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not a defect of this unit and not open on the stack: the 39 conformance cases fail on this unit's base (the old spike-bounds, on a prelude before its third round) because the prelude's holdoutFindings refuses a call without all three thresholds. Prelude's third round corrected the driver's answers; on the joined top the node suites pass (168 of 168, the set of 00:47 to 01:12 on 2026-11-30). Read at this unit's replay that they pass on its tree.",
+  "where": "rewrite/STATE.md (the replay of spike-walled onto the joined chain, after spike-bounds' fifth round)"
+ },
+ {
+  "id": "widen-spike-walled-r3-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not open on the stack: tests/hooks/test_paths_unlistable.py::test_measurement_passes fails for six implementer rows on this unit's base (an older commit of rules-secrets below it refuses the rows' curl upload). Measured by the orchestrating session at 06:45 on 2026-11-30 on the joined top (the commit of prelude, with rules-secrets after its eighth round below): the file gives 60 passed. Read again at this unit's replay.",
+  "where": "rewrite/STATE.md (the replay of spike-walled onto the joined chain, after spike-bounds' fifth round)"
+ },
+ {
+  "id": "WR-spike-walled-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in lint-close: ruff's default rule set reports an unused import (dataclasses.field, line 31) and an unused local (registry_, line 1445) in state/artifacts.py, on the trunk since the catalogue's build; check.py static does not run that rule set. Drop both in the lint package's sweep of the default rules over next/plugins; ruff over the file then reports nothing.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WB-spike-walled-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Measured by the orchestrating session at 06:46 on 2026-11-30 and found wider than written: the cache .factory/local/index.json holds the frontmatter, title, criteria and items of every artifact of every class, and every row but the code-reviewer's may read it, so a hidden scenario's title reaches the implementer, the adversary and the main session, and stories and architecture records reach the holdout-evaluator. Written as ORCH-47 (major) and given to the round fix-index-wall, launched at 06:50 on the joined top: the cache gets a class of its own that every row denies, held by a marker differential over the state directory.",
+  "where": "rewrite/plans/widen/launch/fix-index-wall.json (ORCH-47)"
+ },
+ {
+  "id": "WB-spike-walled-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings: rewrite/spec/topics/spikes.md, walled-findings.md and information-walls.md and the row [rules.spike-bounds] of rewrite/spec/tables/rules.toml still describe the walled spike as unbuilt and the rule without its walled-worktree row. They take the sentences of rewrite/plans/widen/wave-3/spike-walled-amendment.md (the kept worktree is read as the class holdout by the one reading; read-walls judges it; spike-bounds keeps the write check) and of the unit's rule page, which carries them.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WB-spike-walled-3",
+  "outcome": "fixed",
+  "what_was_done": "The open list of the plan's 5.4 is closed by the change of shape of the third round: the bound's own grammar is gone, a path at or below the kept worktree is read as the class holdout, and each call form answers there as it answers at .factory/holdout (the differential d::places: 65 hand forms, 50 refused and 15 passing at both places, with the corpus and the read-walls table's twins). What read-walls itself lets pass at .factory/holdout it lets pass here: the word with '..' after a symbolic link (ORCH-34), the cd spelled with a tilde (ORCH-35) and the verdict by an exclude line its reader never reads (ORCH-36) are entries of the round fix-spike-walls.",
+  "where": "next/tests/hooks/test_spike_walled_differential.py; rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
+ },
+ {
+  "id": "WB-spike-walled-4",
+  "outcome": "fixed",
+  "what_was_done": "Built as a sanctioned hunk of this unit: state/mount.py::ensure_excludes writes .claude/worktrees/ beside .factory/ and .worktrees/, held by tests/unit/test_mount.py::test_ensure_excludes_starts_where_there_is_no_exclude and, on the bound's side, by w::above of tests/hooks/test_spike_walled_worktree.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py"
+ },
+ {
+  "id": "WB-spike-walled-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out: the stand-in promised_registry of tests/unit/test_registers_spikes_support.py is removed with its fixture and import lines in the five registers-spikes test files and the spike-bounds seam file, so each tests the real _check_identity for spike-ledger-entry; no assertion changes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
