@@ -1,0 +1,218 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "4",
+  "group": "gates",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "release",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/release.md",
+    "summary": "Plan for `vsdd release --run <id>` (G7), 27,957 bytes, eight sections. The command is a job keyed by the cycle that runs one table of eight measured parts: the release commit on the tool's branch `release-<V>`, the release branch, the tag, the publish commands, the standing `release` baseline, a hotfix's merge back, the target branch, then the closure's `version` and `tag`. Local mode moves branches through `local.move_branch`; `pr` mode uses pull requests of the host module (D33-27).\n\nPlanned against code for `D/`, `G/{jobs,baseline,gate_wave}.py`, `S/` and the dispatcher (trunk 5f43473b, stack top plan-base 5e0cf9a3). Planned against promises for survey-build (3.1, 3.2, 3.5) and survey-upkeep (3.1, D3); nothing of gate-release is called. Git behaviour the design rests on was run in a scratch directory and is cited as F1 to F5.\n\nFour things the close should know:\n- **Default `pr` configuration is refused.** `release.github_release` defaults to true, `D/host.py` is closed this wave and has no release-page call, so a `pr`-mode release answers M-HOST before writing anything until a person sets the key false or a hunk is sanctioned.\n- **A survey after the target moved reads the decision as stale.** The release's own commit moves the ref the `release` decision binds, so the target moves last. A run killed between that move and the checkpoint is sent to `verify` by the route; the next approval finds the release published and the cycle closes. This is finding REL-1 for S3, with the replacement rule.\n- **`baseline_of` writes a version where the cycle record says a tag.** The new `SOURCES` row accepts both, so the gates stop being strict after a release; REL-2 carries the correction for S3.\n- **Three statements of `G/baseline.py` change**, which is story-path code that hub-state also writes this wave; the close must order the two.\n\nFindings: D33-27 planned in five parts (1 to 4 built, 5 to M4). CL-R4's version part and D33-18's G7 calls are recorded as second builder. Six findings are written for other packages (REL-1 to REL-6). About 70 KB is added to the shipped plugin.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+     "next/tests/unit/release_cmd_project.py",
+     "next/tests/unit/release_oracle.py",
+     "next/tests/unit/test_release_work.py",
+     "next/tests/unit/test_release_files.py",
+     "next/tests/unit/test_release_land.py",
+     "next/tests/unit/test_release_cmd.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "User: the version rule (D4). `standard` raises the second number, every other route and a maintenance cycle raise the last, a first release takes the version file as it stands or 0.1.0, there is never a major release and no version a person names. A different rule changes release.version_of alone. This is CL-R4's default.",
+     "User: what `approve` and `reject` of `merge.back` mean (D7). Planned: approve is try the merge back again (a hand merge then counts), reject completes the release without carrying the fix into the integration branch. Another reading changes that one part.",
+     "Probe (beside P-GH of delivery-pr, not run for these): the host's release-page call, a `merge`-strategy merge on a repository that allows only squash, and a second pull request from one head branch to another base. A yes on the first adds finding REL-5's part and removes M-HOST; a difference in the others changes the gh double and the pr lines of release_land.py."
+    ]
+   },
+   {
+    "unit": "flags-jobs",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/flags-jobs.md",
+    "summary": "Plan for F6 written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/flags-jobs.md (27,976 bytes, the template's eight sections). The unit builds one module, next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py: the whole-tree forms of F-REGISTERED, F-INTERFACE, F-USED, F-DEFINITION and F-DEFAULT with F-RUNBOOK and F-REMOVE as one treejob.Check named `flags`, added as a row line to gate wave, gate release and gate sweep, plus F-RUNBOOK as the row `runbook` of the release gate's baseline check. It also builds the computed `on` and \"removal condition met\" readers, and the flags key in a started product's job record (the F6 part of D31-9). About 29 KB is added to the shipped plugin (estimated against gates/checks/mutation.py at 21,455 bytes and flags/settings.py at 19,895); the plan assumes no answer on the size cap.\n\nPlanned against code for gate-wave, treejob, fixstories, cycles, decisions and store (trunk 5f43473b) and for flags-core, jobs-rest's env.py, delivery-governed's newfix and catalogue (plan-base 5e0cf9a3). Planned against promises for flags-story, flags-plan and gate-sweep (not cut), with eight names marked \u2020 to be read in the built units at the cut. gate-release is closed but not on plan-base: I planned against its plan and read its worktree for ROWS and _collect; that worktree showed an unmerged file (mid-replay), so those names need confirming at the cut.\n\nThings the close should know:\n- **Release counts.** The closed gate-release keeps only a word per row, so a release measurement's flag counts reach neither its result nor its record. The plan carries the evidence in a new local file, .factory/local/flags-checks.json, with a reader `last()`, instead of editing any gate statement.\n- **Changed promise.** `gate_release.required()` and `standing()` gain `flags` for every route but trivial, hotfix and bugfix. Any test at the cut's base that pins `required` or `out_of_date`, or writes a release record by hand, will need a hunk; eleven landed or planned tests are already named.\n- **Removal is not fixable yet.** A due flag's finding is returned but kept out of `fixable` until flags-lifecycle (wave 5) ships `lifecycle.cleanup_ready`; otherwise the built `story new-fix --maintain` would write a fix story the green gate must refuse.\n- **Hub.** The per-repository form is not built; the check fails loudly in a hub. This is returned as a need of hub-state, which ORDER.md section 6 does not list.\n- **Story-path code.** One statement is added to `G/env.py::_launch_locked` (none changed), so the unit owes a real story run before landing.\n- **Spec.** The unit edits only rewrite/spec/tables/flag-release-checks.toml; seven findings (FJ-1 to FJ-7) carry replacement text for other packages' files.\n\nFindings count: 3 planned (D31-9 parts 4 and 5; FC-2's readers; GS-4/WC3-15) and 1 deferred (FC-2's home in the state API stays close-out's).",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+     "next/tests/unit/flags_jobs_project.py",
+     "next/tests/unit/test_flags_jobs_r.py",
+     "next/tests/unit/test_flags_jobs_b.py",
+     "next/tests/unit/test_flags_jobs_m.py",
+     "next/tests/unit/test_flags_jobs_e.py",
+     "next/tests/unit/test_flags_jobs_g.py",
+     "next/tests/unit/test_flags_jobs_v.py",
+     "next/tests/unit/fixtures/schemas/job-record/valid_product-flags.json",
+     "next/tests/unit/fixtures/schemas/job-record/invalid_product-flags-on.json",
+     "next/tests/unit/fixtures/schemas/job-record/invalid_product-flags-on.expect.txt"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+     "next/plugins/vsdd-factory/schemas/job-record.schema.json",
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 1,
+    "open_questions": [
+     "F-CHOICE in the sweep: the F6 brief says its refusals are advisory, but as wave 3 closed it (WC3-15) a refusal fails the sweep's spec check like any finding of the locked set. Should advisory mean 'fails nothing'? A yes is one function in tree_checks.py and one statement in gates/sweeps/spec.py (gate-sweep's file); a no leaves the plan as written and corrects the sentence in flag-checks.toml.",
+     "A definition entry that no code reads (as an ingest may leave) fails every wave gate under F-DEFINITION, and the fix story the wave gate writes cannot remove it, because the green gate refuses an entry change in a story without flag_change. The plan builds the table as written, with a message naming the withdrawal. Should such an entry instead be counted as debt in the three jobs and returned as a sweep finding? A yes turns that row from a refusal into a count."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/REVIEW-gates.md",
+   "verdict": "The group's two units fit together and there is no blocker. release and flags-jobs share only the additive corpus file and need nothing of each other. Four majors must be settled by the close before either unit is cut. (1) The flags check at a hub: hub-state's member view reads layout \"single\", so flags-jobs' loud hub refusal would be bypassed and the check would measure one member against the hub's whole record store. (2) release's single standing 'release' baseline is replaced by every release, including a hotfix on an older line. That gives concurrent cycles inherited lists from the wrong line, and a reintroduced failure can pass as inherited. (3) flags-jobs depends on seven names flags-story and flags-plan do not promise. (4) Story-path rule 2 requires an order between hub-state and release in G/baseline.py and between hub-state and flags-jobs in G/env.py::_launch_locked. The fifteen minors are fixes to plan text, paths, test hunks and probe cases.",
+   "findings": 19,
+   "blockers": 0,
+   "majors": 4
+  },
+  "integrated": {
+   "summary": "All 19 findings decided: 18 fixed in the two plans (eight with a remainder carried to the close or hub-state), one sub-point rejected (2c: contracts are on the state branch, not in the tree at R), one limit put to a person. Both plans are under 28,000 bytes (release.md 27,964; flags-jobs.md 27,974), eight sections; text that no longer fit moved unchanged into /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/RESOLUTIONS-gates.md (RG4), which the plans cite and a builder reads with them. Departure from the review: BL.load tests only hotfix cycles against the record's release tag; a name test for every cycle would make the open main cycle strict after each ordinary hotfix.",
+   "units": [
+    {
+     "unit": "release",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+      "next/tests/unit/release_cmd_project.py",
+      "next/tests/unit/release_oracle.py",
+      "next/tests/unit/test_release_work.py",
+      "next/tests/unit/test_release_files.py",
+      "next/tests/unit/test_release_land.py",
+      "next/tests/unit/test_release_cmd.py",
+      "rewrite/findings/sources/extra-widen-release.json (its record file: REL-1 to REL-7)"
+     ],
+     "findings_claimed": [
+      "D33-27 (parts 1 to 4; part 5 and the release page, REL-5, stay M4's)",
+      "CL-R4 (as second builder: the version rule)",
+      "D33-18 (as second builder: G7's calls of the host module)",
+      "WR-gate-release-C1-3 (held item, built in records/baseline.md)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (registry, no edit): command `release`, --run required, discovered from gates/cmd_release.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: NAMES gains \"release\"",
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: SOURCES third row (lambda value: bool(value), \"release\")",
+      "next/tests/hooks/cases/ordinary-commands.toml: entry release-1",
+      "closure record closure(C, \"release\") (open schema, no edit): keys release.{approved, version, tag, commit, branch, landed, published, merge_back, notes} and top-level version, tag",
+      "state store cycles/_standing/units/release.json: the standing baseline record `release`",
+      "decision store: merge.back@<cycle>, kind merge, unit back, opened through surveys.packet.open_unit_decision"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: NAMES gains \"release\"; SOURCES third row; in create `if name != \"release\": _refuse_approved(root)`; in load one statement added before `return record` (`if name == \"release\" and _other_line(root, cycle, named, record): raise BaselineError(\"no_record\", ...)`) with the new helper _other_line",
+      "next/tests/hooks/cases/ordinary-commands.toml: entry release-1",
+      "rewrite/spec/commands/release.md: the parts table, D2 to D11, the states, the messages, Team use with M-HOST's limit and D8's limits",
+      "rewrite/spec/records/baseline.md: the name release; D8 under Written by; mutation among today's parts and the sentence on a summary older than a part (WR-gate-release-C1-3)"
+     ]
+    },
+    {
+     "unit": "flags-jobs",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+      "next/tests/unit/flags_jobs_project.py",
+      "next/tests/unit/test_flags_jobs_r.py",
+      "next/tests/unit/test_flags_jobs_b.py",
+      "next/tests/unit/test_flags_jobs_m.py",
+      "next/tests/unit/test_flags_jobs_e.py",
+      "next/tests/unit/test_flags_jobs_g.py",
+      "next/tests/unit/test_flags_jobs_v.py",
+      "next/tests/unit/fixtures/schemas/job-record/valid_product-flags.json",
+      "next/tests/unit/fixtures/schemas/job-record/invalid_product-flags-on.json",
+      "next/tests/unit/fixtures/schemas/job-record/invalid_product-flags-on.expect.txt",
+      "rewrite/findings/sources/extra-widen-flags-jobs.json (its record file: FJ-1 to FJ-7)"
+     ],
+     "findings_claimed": [
+      "D31-9 (parts 4 and 5; held by flags-story until it closes)",
+      "FC-2 (on and story_released built here; the state-API home stays close-out's)",
+      "GS-4 (the flags row of gate sweep)",
+      "WC3-15 (F-CHOICE reaches the sweep through gate spec --full: g::choice_in_spec)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py CHECKS: (\"flags\", \"vsdd.flags.tree_checks:CHECK\") above # <<< wave checks",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py ROWS: (\"baseline\", \"runbook\", \"vsdd.flags.tree_checks:RUNBOOK\") after the docs row",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py ROWS: (\"flags\", \"flags\", \"vsdd.flags.tree_checks:CHECK\") above # <<< release checks",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py CHECKS: (\"flags\", \"vsdd.flags.tree_checks:CHECK\") above # <<< sweep checks",
+      "next/plugins/vsdd-factory/schemas/job-record.schema.json: product branch property flags {on, on_n}, not required",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries flags-jobs-1, flags-jobs-2",
+      "state store .factory/local/flags-checks.json (MEM) with flags-checks.lock: new local file",
+      "generated files of tools/build.py after the schema edit"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py: one row line",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py: two row lines",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py: one row line",
+      "next/plugins/vsdd-factory/py/vsdd/gates/env.py: new _flag_record; one statement added in _launch_locked directly after `record = _product_record(...)`",
+      "next/plugins/vsdd-factory/schemas/job-record.schema.json: the flags property",
+      "generated files: regenerated by tools/build.py after the schema edit",
+      "next/tests/hooks/cases/ordinary-commands.toml: two entries",
+      "next/tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons: pinned \"flags\": \"not built yet\" becomes TC.NOT_ON[\"off\"]",
+      "next/tests/unit/test_gate_wave_job.py::test_pass_records_everything: the same; pinned record[\"table\"] reads GW.CHECKS",
+      "next/tests/unit/test_wave_checks_gate.py::test_through_the_command: the same",
+      "next/tests/unit/test_wave_checks_rows.py::test_rows: reads names[-3:] from names.index(\"mutation\")",
+      "next/tests/unit/test_gate_release_rows.py::test_table, ::test_route_examples: its rows, the counts 8, 11, 13, required",
+      "next/tests/unit/test_gate_release_cli.py::test_usage: the three lines of --only flags (no longer exit 2)",
+      "next/tests/unit/test_gate_release_job.py: line 52, skipped.flags",
+      "next/tests/unit/test_gate_release_serve.py: lines 53, 54",
+      "next/tests/unit/test_gate_sweep_rows.py::table: the flags row (gate-sweep's, by its plan)",
+      "next/tests/unit/test_gate_sweep_cli.py::only: --only flags (gate-sweep's, by its plan)",
+      "next/tests/unit/test_gate_sweep_job.py::worked_examples: skipped.flags and fixable (gate-sweep's, by its plan)",
+      "rewrite/spec/tables/flag-release-checks.toml: header, F-RUNBOOK, F-REMOVE",
+      "only if a provider is cut without RG4 Q3's names and the close sanctions it: one public alias a name in next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py, flags/plan_checks.py, next/tests/unit/flags_story_project.py"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "release: `vsdd release --run <id>` -> {ok, error, state ''|awaiting_merge|published, version, tag} (wf-release, hub-run, hand-commits)",
+    "release: closure(C,'release') top-level version, tag (survey-build's release checkpoint); RL.PARTS rows (team-delivery); RF.SECTIONS rows (flags-lifecycle)",
+    "flags-jobs: check `flags` in gate wave/release/sweep, row `runbook` in release's baseline; GR.required(route) and standing gain flags except trivial, hotfix, bugfix (wf-wave, wf-verify, wf-maintain)",
+    "flags-jobs: TC.last(project, gate=''), story_released(project, story) -> bool, on, removal (flags-lifecycle)"
+   ],
+   "needs_other_groups": [
+    "flags-jobs <- hub-state: treejob.Scope.repo: str = '' set to the member's name on each member's gate run; hub-state second in G/env.py::_launch_locked and the three test files of RG4 Q4; it writes X/test_flags_jobs__hub_state.py",
+    "release <- hub-state: second in G/baseline.py, keeping load's added statement `if name == 'release' and _other_line(root, cycle, named, record): raise BaselineError('no_record', ...)`",
+    "both <- origin-refusals: story_ready.write_caller, gate_project._write_caller, state_fixtures.caller_marker keep their signatures and write through CM.write",
+    "flags-jobs <- wave 3 via the close: SCK.Item(path, line, key, fallback), SCK.Entry(path, line, key, value), SCK.normal(value) -> str, PC.remove_when(text) -> tuple[str, str], flags_story_project.product"
+   ],
+   "new_shared_names": [
+    "RL.{PARTS, released, approval, version_of, result}: gates/release.py",
+    "RF.{SECTIONS, release_files, read_version, write_version, changelog, ReleaseError, ReleaseFileError}: gates/release_files.py",
+    "RD.land, Landing: gates/release_land.py",
+    "baseline name `release`, BL._other_line: gates/baseline.py",
+    "decision merge.back@<cycle>: opened by gates/release.py",
+    "TC.{CHECK, RUNBOOK, NOT_ON, FORMS, measure, last, story_released, on, removal, product_record, headed}: flags/tree_checks.py",
+    "MEM .factory/local/flags-checks.json, flags-checks.lock: flags/tree_checks.py",
+    "job-record property flags {on, on_n}: schemas/job-record.schema.json"
+   ],
+   "needs_inside_wave": [
+    "flags-jobs of hub-state: RG4 Q1 (Scope.repo; the flags row refuses at a hub; hub-state's cross test)",
+    "release of hub-state: order only, hub-state After release (G/baseline.py)",
+    "release and flags-jobs of each other: nothing; only the additive corpus file is shared, so they build at the same time",
+    "both of origin-refusals: RG4 Q7 (caller markers only through the closed builders)"
+   ],
+   "open_findings": [
+    "WG4-gates-1: hub-state's half and ORDER.md 6; FJ-7 needs a taker",
+    "WG4-gates-2: one limit for a person (older-line hotfix strict)",
+    "WG4-gates-3: five names into flags-story 3.1 and flags-plan 3.1 before their cut",
+    "WG4-gates-4: ORDER.md 6 After rows, 1.1 statements, hub-state's plan",
+    "WG4-gates-5: hunks of RG4 Q4 into paths.txt",
+    "WG4-gates-9: REL-5 to team-delivery, gated on the probe",
+    "WG4-gates-12: measured set rerun by whichever lands after origin-refusals",
+    "WG4-gates-16: paths.txt; ../ORDER.md 4 rows of release and team-delivery"
+   ],
+   "open_questions": [
+    "Person: keep a release baseline per release line? Today a hotfix on an older line than the newest release is strict until it closes (RG4 Q2, section 7)",
+    "Person (release): D4's version rule; what approve and reject of merge.back mean",
+    "Person (flags-jobs): F-CHOICE in the sweep, advisory or failing; a definition entry no code reads",
+    "Probe (with P-GH of delivery-pr): host release call; merge by `merge` under squash-only; second pull request of one head; head branch deleted on merge"
+   ]
+  }
+ }
+}

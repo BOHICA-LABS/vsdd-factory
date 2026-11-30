@@ -3992,3 +3992,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The real story run from the top of the stack passed** (23:15 to 23:22, 13 of 13 checks; `gate-release` at
   `bed6f074`, sixteen unlanded levels, the hook's and the script's side of `ORCH-31` both on the tree;
   `results/widen-prelude-r3-story.json`).
+- **The planning group Gates of wave 4 reported at 23:23** (`release`, `flags-jobs`): no blocker; 19 review findings,
+  18 fixed in the plans; what no longer fit moved into `wave-4/RESOLUTIONS-gates.md`. Five questions for the user and
+  one probe are held for the wave's close, each planned at a default. Its plans are committed.
