@@ -717,3 +717,37 @@ fix-index-wall  hunk next/tests/hooks/test_walls_read_*.py
 fix-index-wall  hunk rewrite/spec/topics/information-walls.md
 fix-index-wall  hunk rewrite/spec/topics/state-directory.md
 fix-index-wall  hunk rewrite/spec/rules/read-walls.md
+
+# The round fix-hook-caller (2026-11-30, on the stack, cut from the top when the chain is whole): widen-prelude-r5-C1-1
+# (the hook's caller grammar admits no form of a word that holds an apostrophe, so a project at such a path is
+# blocked at the clerk's first relayed line) and ORCH-46 (the reason shown with the hook's question for a main
+# session's vsdd call is the caller marker's key). The grammar and its reader, the reason, the refusal of a
+# control character in a project path by init and the survey, the tests that pin the published pattern, and the
+# two spec pages that state the grammar and the question.
+fix-hook-caller  own  rewrite/findings/outcomes/fix-hook-caller*.json
+fix-hook-caller  own  next/tests/hooks/test_hook_caller_*.py
+fix-hook-caller  hunk next/plugins/vsdd-factory/py/vsdd/hooks/caller.py
+fix-hook-caller  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+fix-hook-caller  hunk next/plugins/vsdd-factory/py/vsdd/hooks/emit.py
+fix-hook-caller  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+fix-hook-caller  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+fix-hook-caller  hunk next/tests/hooks/test_caller.py
+fix-hook-caller  hunk next/tests/hooks/test_emit.py
+fix-hook-caller  hunk next/tests/hooks/test_shell.py
+fix-hook-caller  hunk next/tests/hooks/test_hook_core_*.py
+fix-hook-caller  hunk next/tests/hooks/test_gate_guard_*.py
+fix-hook-caller  hunk next/tests/hooks/test_auto_allow_*.py
+fix-hook-caller  hunk rewrite/spec/topics/caller-identity.md
+fix-hook-caller  hunk rewrite/spec/topics/tool-call-approval.md
+
+# The round fix-git-forms (2026-11-30, on the stack, cut from the top when the chain is whole): what the seventh round
+# of rules-order left (widen-rules-order-r5-C1-1, three parts; widen-rules-order-r7-C1-2, ruled). The rule of the
+# name of HEAD carried to the next files the hook reads in a git directory: a commondir or a line of packed-refs
+# that is not in the form git writes is unreadable. The reader, merge-guard's tests and the rule page's sentence.
+fix-git-forms  own  rewrite/findings/outcomes/fix-git-forms*.json
+fix-git-forms  own  next/tests/hooks/test_git_forms_*.py
+fix-git-forms  own  next/tests/hooks/git_forms_breaks.json
+fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+fix-git-forms  hunk next/tests/hooks/test_gitfs.py
+fix-git-forms  hunk next/tests/hooks/test_merge_guard.py
+fix-git-forms  hunk rewrite/spec/rules/merge-guard.md

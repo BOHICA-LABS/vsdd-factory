@@ -4396,3 +4396,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   round): to a round `fix-hook-caller` with `ORCH-46`. Sealed and folded (`a0b37e30`); the owner record is
   extended; notes for `wf-wave` and `e2e-story` written. Ten real story runs for `ORCH-44`'s measure started at
   11:28, and one real story run in a path with a space and an accented letter at 11:28.
+
+- **The launch scripts of the rounds `fix-hook-caller` and `fix-git-forms` are written** (`U/.orch/fhc.py`, `fgf.py`) and
+  their lines stand in `wave-3/paths.txt`; both are cut from the top when the chain is whole.
