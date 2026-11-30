@@ -4517,3 +4517,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   layer that reads a path; `fix-walls-rule` at 16:55, `wiueh7z34`: nine entries of the rule, the Linux test
   first, and a recursive search rooted in the state directory judged for every row). Thirteen workflows are in
   flight.
+
+- **The real story run from the chain's top `spike-walled` passed** (16:51 to 16:56, 13 of 13 checks, one attempt,
+  $0.50; `results/widen-spike-walled-r4-story.json`).
