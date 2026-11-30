@@ -95,6 +95,11 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   denial as the expected end, and in both cases holds that the main session ran the line once and in no other
   form. The driver's check `session_ended` counts every permission denial, an agent's refused search among them:
   a probe of a typed skill does not use it as its criterion.
+  Seen again at 06:08 on 2026-11-30 with the skills' rule for a refused line in place: the run ended at the
+  denied line with one Bash call. The lines asked for the main session, as the gate answers them:
+  `review prepare`, `new brief`, `checkpoint brief`, `defer add`, `defer list`, `retire`. The session took the
+  hook's reason for the command's output (`ORCH-46`), so a probe that holds the denial as its expected end
+  reads it from the run's result (the permission denials), never from the session's last text.
 
 ## For the orchestrating session at a cut
 

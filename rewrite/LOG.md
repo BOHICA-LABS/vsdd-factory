@@ -4218,3 +4218,20 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   from `widen/importer` at `2ad4b51d`: it builds skill files and tests only, so the importer's open entries do
   not hold it. Its notes carry the two sentences ruled for every skill after the typed runs, and that every
   test and probe of `setup` runs with `HOME` under a scratch directory. Fourteen workflows in flight.
+
+- **The fourth round of `skills-authoring` reported at 06:05** (two passes): five of six entries confirmed, the two
+  rules of the typed runs among them. Left: a major on the path of ordinary use made by the round's own fix
+  (`security-review`'s on-demand sentence gives the Scope, the whole tree, as the story path), the check l7 a
+  third time (clauses it cannot measure), two minors of its helpers. Slip and scope clean; sealed and folded
+  (`73dd43a8` on the old top).
+
+- **Two skills typed again from that commit (06:07 to 06:10)**, one real headless session each from a throwaway
+  worktree, since discarded: `review specs` ended at the denied line with one Bash call and no second form
+  ($0.04); `author decision` in a fresh project wrote and validated `ADR-001` and ended with what the skill
+  relays, no made-up command ($0.90). `ORCH-46` written (minor, H1): the reason shown with the hook's question
+  is the caller marker's key; the headless session took it for the command's output. `typed_skill.py` now
+  picks the run directory of its own label only (it had read an older run of the label `author-fresh`).
+
+- **Ruled, a change of shape for l7**: it reads no prose; the on-demand sentence is rendered from a typed row and
+  the check is equality plus typed rules over rows. **`widen-skills-authoring-r5` launched at 06:12**
+  (`wblzjypra`). Fourteen workflows in flight.
