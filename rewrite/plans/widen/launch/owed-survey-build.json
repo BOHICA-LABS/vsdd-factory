@@ -55,8 +55,8 @@
   }
  ],
  "to_read_at_the_report": [
-  "config.frame.first_release for verify is a boolean as built (state/surveys/verify.py, frame_config: bool(...)): the ask of WG4-workflows-5 is met; nothing to build unless the review changed it.",
-  "The verify close asks the release gate's standing to be complete, as built (state/surveys/verify.py close_rule: with standing.ok it adds a line for every check that is not passed and for every one out of date, and holds), and the wave close asks that the last round passed at the integration head (state/surveys/wave.py close_rule): read at 01:36 on 2026-11-30. Nothing to build; the round's confirmer is asked for a test of each guard against a verdict that says converged (ORCH-38).",
+  "config.frame.first_release for verify: the unit's own review (WR-survey-build-11, part 3) found it read from a key no cycle record has, so always false, and its fix makes it `not cycle.baseline`: read at the report that the frame answers a boolean that is true for a cycle with an empty baseline (the ask of WG4-workflows-5).",
+  "The verify close: as first built it also held on the release gate's standing; the unit's review (WR-survey-build-11, part 1) takes that out, as its plan's P2 has it (the close is the verdict's on a route with steps; the standing's faults are packet lines). RULED at 02:18 on 2026-11-30: P2 stands, and nothing is asked of survey-build for ORCH-38; the verdict is made right by the round fix-measured-verdicts, whose test builds a verify whose last round failed and sees the close held. The wave close keeps its own guard (the last round passed at the integration head): read at the report that the fix rounds left it.",
   "RESOLUTIONS-workflows.md P10, for wf-maintain: which step `child_stories` follows (after `run`, the unit's promise, or after `decide`) and whether `admit_units` runs in the frame's own `begin`: read state/surveys/maintain.py and row_units.py as built and write the answer into wave-4/wf-maintain.md's launch notes; a hunk of state/surveys/maintain.py for wf-maintain only if apply_batch cannot be a row."
  ]
 }

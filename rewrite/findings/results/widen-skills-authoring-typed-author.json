@@ -1,0 +1,100 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-author-20261130-081319-9d6b",
+ "launched_with": "cd U/sa-check/next && uv run --no-sync python -B U/.orch/typed_skill.py author '/vsdd-factory:author decision <one sentence>' --budget 3 --timeout 20, at 7b97864b (skills-authoring replayed onto the top), the fixture story-ready (a project whose specification is approved and locked), started 02:13 on 2026-11-30",
+ "run": {
+  "probe": "typed-author",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 20.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "2e160a1e-8e47-4ba1-969b-2b3b30a5596a",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 125.7,
+    "cost_usd": 0.7483,
+    "agent_starts": 1,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 0.7483,
+  "warnings": [],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-author",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "2e160a1e-8e47-4ba1-969b-2b3b30a5596a",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 2,
+    "cost_usd": 0.7483,
+    "seconds": 125.7,
+    "cause": "no_workflow",
+    "agent_starts": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: 2 permission denial(s)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap; files no cap claims: ['local/index.json']",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 3,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-author-20261130-081319-9d6b-project (1 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.7483,
+   "agent_starts": 1
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-author-20261130-081319-9d6b/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}

@@ -4095,3 +4095,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   lines were read and sanctioned as hunks. Slip clean; sealed; **replayed onto the top at 02:12** (`7b97864b`).
   **The typed run of `author` started at 02:13**, one real headless session from a throwaway worktree at that
   commit (`U/.orch/typed_skill.py`); `review` follows, then a short fourth round.
+
+- **`ORCH-38` corrected a second time at 02:18**, after reading `survey-build`'s own review: the verify close's
+  second guard, read in the tree at 01:36, is being taken out by that unit's fix (`WR-survey-build-11`: by its
+  plan the verify close is the verdict's, and the release gate's faults are lines of the release packet), so a
+  wrong verdict would then close verify and open the release decision with the failed checks in its packet. The
+  wave close keeps its guard. Ruled: the plan's rule stands and the verdict is made right by
+  `fix-measured-verdicts`. The entry, the close's note and the list owed to `survey-build` are corrected.
