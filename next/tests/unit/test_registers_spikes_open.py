@@ -52,7 +52,7 @@ def test_step_entrance(tmp_path):
     assert entry["asker_type"] == "vsdd-factory:implementer"
     assert entry["question"] == "Does the fold hold?"
     # The runner's row joined with the asker's (decision D6):
-    assert entry["read_deny"] == ["holdout", "reviews", "runs", "outside"]
+    assert entry["read_deny"] == ["holdout", "reviews", "runs", "cache", "outside"]
     assert entry["agent"] == "a-runner" and entry["run"]
     assert entry["worktree"] == ""  # the payload cwd was the project root
 

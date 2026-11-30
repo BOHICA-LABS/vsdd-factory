@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-index-wall-r2-C1-1",
+    "origin": "fix-index-wall-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_index_wall_markers.py (battery, SKIPPED, record_block)",
+    "problem": "Caused by the fix of fix-index-wall-C2-1 and part 4 of STACK-fix-index-wall-1. The marker differential's lens coverage is typed, not read from the table, so the skip entry the fix added for the code lens is consulted by nothing. (1) battery() runs the typed tuple (\"diff\", \"extraction\", \"security\", \"specs\", \"stories\", \"system\", \"ui\"). The coverage assert walks dispatch.commands(), where `review prepare` is one registered command and is ruled, so skipped_reason() is never asked about a lens, and the SKIPPED key \"review prepare code\" matches no command. Measured in a clone of the last mark 565893320: with the \"review prepare code\" entry removed from SKIPPED and the security lens dropped from the loop, tests/unit/test_index_wall_markers.py gives 7 passed. So a lens added to vsdd.state.cmd_review.LENSES later is neither run nor named: it is dropped silently, which the ruling rules out for commands. No leak today: LENSES holds the same eight lenses at the old base (d388589c4) and at 8c3cb0c0; seven run, and code is skipped. (2) In the same function, by the same fix: record_block() writes as the event's `fix` the cache remedy as it was before fix-index-wall-C2-2 ('...an artifact's frontmatter is shown by vsdd list <kind>.'), not the shipped _F_CACHE. Only explain's answer reads it, and that answer is not asserted, so it misleads no one today.",
+    "proposed_resolution": "(1) In tests/unit/test_index_wall_markers.py::battery, read the lenses from vsdd.state.cmd_review.LENSES. Run `review prepare <lens>` (with the diff target for diff), pinned to 0, for every lens that has no SKIPPED entry `review prepare <lens>`. After the loop, assert that every lens of LENSES was run or is named in SKIPPED, and that every `review prepare <x>` key of SKIPPED names a lens of LENSES. Breaks: drop a lens from the loop, or add one to LENSES in a copy, and the coverage assert names it; remove the `review prepare code` entry, and the battery runs the code lens, whose pinned 0 fails on its 1. (2) Give the event the text the rule now gives (both sentences of the cache remedy), or leave `fix` out if explain answers 0 without it. Measure that explain still answers 0.",
+    "packages": ["H3", "C2"],
+    "on_slice_path": false
+  }
+]

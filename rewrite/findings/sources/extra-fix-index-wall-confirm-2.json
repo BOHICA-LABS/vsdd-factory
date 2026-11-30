@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-index-wall-C2-1",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_index_wall_markers.py (battery)",
+    "problem": "Caused by the fix. The battery treats exit 0 and exit 1 alike for every command (`assert code in (0, 1)`), so a command the fixture's arguments get refused counts as run. Measured by wrapping dispatch.main around the test's own build() and battery(): `review prepare code S-1.01` exits 1 with \"vsdd review prepare code: story S-1.01 has no worktree to review.\" and writes no patch (_prepare_code needs a story worktree and a closure record with delivery.base), so the code lens is counted among the eight lenses run while the differential measures nothing of what it writes; `explain read-walls` exits 1 (\"no block read-walls is recorded for this project\"). The seven other lenses and the other read and author commands exit 0, but validate (1, on the scratch project's frontmatter problems) and review show S-1.01 (1, verdict reason no_result). No leak follows today: the code lens writes through the same diffpatch.write_patch into evidence, the class the diff lens's patch is judged in.",
+    "proposed_resolution": "In tests/unit/test_index_wall_markers.py::battery, pin each command's exit in a table (0 unless named, with why: validate answers 1 on the scratch project's problems, review show on a unit with no result), and either give the fixture a story worktree and a closure record with delivery.base, as the story workflow makes them, so the code lens's patch joins the walked files, or move `review prepare code` to SKIPPED with its reason (it needs a story worktree and a closure's delivery base, which a scratch project does not hold) and name explain's argument as a recorded block. Break: the code lens's target changed to a story with no worktree, and the pinned exit fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C2-2",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_F_CACHE, _class_block)",
+    "problem": "Caused by the fix of fix-index-wall-C1-2. A refused read of the cache now shows every row \"The tool's index cache is no caller's to read; an artifact's frontmatter is shown by vsdd list <kind>, which the walls judge.\" in place of the lock. Five rows have no shell and cannot run vsdd list (rewrite/spec/topics/tool-sets.md: adversary, code-reviewer, security-reviewer, scenario-reviewer, researcher), and for them the lock's \"Work from what your prompt gives you, or return blocked and say what you need\" was the way that works; it is gone from the cache refusal. Measured through py/hook.py with the whole registry: the scenario-reviewer's and the code-reviewer's Read of .factory/local/index.json each answer class_denied with the vsdd list sentence alone.",
+    "proposed_resolution": "Extend the ruled sentence rather than replace it: _F_CACHE ends \"...which the walls judge; without a shell, work from what your prompt gives you, or return blocked and say what you need.\" Align rewrite/spec/rules/read-walls.md line 156. Test: tests/hooks/test_index_wall_rule.py::test_every_row_is_refused_the_cache asserts both \"vsdd list <kind>\" and \"work from what your prompt gives you\" in the block for every row; break: the added clause cut and the test fails for every row.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C2-3",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/scenario-reviewer.md (## Walls)",
+    "problem": "Caused by the fix (the fix-index-wall-C1-4 hunk of walls.toml). The scenario-reviewer's row now denies evidence, and rewrite/spec/topics/information-walls.md says so, but the agent's own spec still lists its denied classes without it: \"Read walls: `source`, `tests`, `ci`, `reviews`, `stories`, `analysis`, `spec-arch`, `spec-ux` are denied.\" The list names the row-specific classes (runs, cache and outside, which the rules every row follows cover, are left out by design); evidence is row-specific.",
+    "proposed_resolution": "In rewrite/spec/agents/scenario-reviewer.md, ## Walls: add `evidence` to the list, with the reason in a clause (the review patch of `vsdd review prepare diff` and the gate output are kept there and carry the product text the row denies). This is the spec file that owns the fact the fix changed, so this unit's next round may make it; rewrite/tools/spec_lint.py stays clean after.",
+    "packages": ["C2", "A6b"],
+    "on_slice_path": false
+  }
+]

@@ -34,14 +34,18 @@ From BLUEPRINT.md#4.3 (authoritative for the roster's walls):
 - **Runs.** No caller can read `runs` (stored step records), the main session included; what a step
   needs from an earlier step arrives in its prompt, and people read findings through `vsdd review
   show`.
+- **The tool's cache.** The index cache the catalogue keeps at `.factory/local/index.json` (the
+  `cache` class, contained in `local`) gathers every artifact's frontmatter, title, criteria and
+  items, so it holds what walled classes hold; every row denies it, the main session's included, and
+  the way to an artifact's frontmatter is `vsdd list <kind>`, which the walls judge.
 - **Code-reviewer.** Reads nothing in the state directory except `evidence` and `guidance` (the
   conventions and review rules it is given).
 - **Holdout evaluator.** Cannot read source, tests, CI, stories, or any specification except the
   brief.
-- **Scenario reviewer.** Cannot read source or tests.
+- **Scenario reviewer.** Cannot read source, tests or the gate evidence the review patch is kept in.
 - **Outside.** Agents with no shell or a `vsdd`-only shell, the clerk and the spike-runner cannot read
   outside the project, the plugin and the temporary directory.
-- **The main session** is walled like an agent (decision D6): it cannot read `holdout` or `runs`;
+- **The main session** is walled like an agent (decision D6): it cannot read `holdout`, `runs` or the `cache`;
   inside the state directory it writes only `brief` and `deferred`; and it cannot commit on the
   integration or release branch. When it dispatches an agent that can read hidden scenarios, the hook
   checks that agent's final message for scenario text before the message reaches the main session.

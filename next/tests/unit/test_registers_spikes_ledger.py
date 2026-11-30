@@ -24,7 +24,7 @@ def entry_of(root, **changes):
         "question": "Does the fold hold?",
         "asker": "story/S-9.01/implement.1",
         "asker_type": "vsdd-factory:implementer",
-        "read_deny": ["holdout", "runs", "outside"],
+        "read_deny": ["holdout", "runs", "cache", "outside"],
         "agent": "a-runner",
         "run": "r-x",
         "ref": "0123456789abcdef",

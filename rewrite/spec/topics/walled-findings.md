@@ -42,4 +42,5 @@ file a walled spike is known by its id, and a named one by its name, which is it
 directory. No reader outside the spike commands is given its question, answer, method, evidence,
 artifacts or follow-up. For a walled entry a command's reply carries the sealed entry and no finding,
 but on `cached`. A walled entry's frontmatter has no `question` and no `method` line. The index cache
-copies frontmatter into the `local` class, which is outside the wall.
+copies frontmatter into the `cache` class inside `local`, which every caller is denied; the copied
+frontmatter of a walled entry still carries no `question` and no `method` line.

@@ -39,7 +39,9 @@ fail decision.
 
 ## Walls
 
-Read walls: `source`, `tests`, `ci`, `reviews`, `stories`, `analysis`, `spec-arch`, `spec-ux` are denied. It
+Read walls: `source`, `tests`, `ci`, `evidence`, `reviews`, `stories`, `analysis`, `spec-arch`, `spec-ux`
+are denied — `evidence` because the review patch of `vsdd review prepare diff` and the gate output are kept
+there and carry product text the row denies. It
 reads `holdout` and `spec-product` to check scenarios against contracts, and nothing it could carry to a
 builder ([[table:walls]]). A walled finding — one it returned, or one located under `.factory/holdout/` — has
 its full form stored only in the `holdout-evaluations` class and is named outside it by its walled key.

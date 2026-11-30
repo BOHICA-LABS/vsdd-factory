@@ -58,7 +58,7 @@ class TestMainRow:
     def test_every_key_is_pinned(self):
         # The full row: read_deny, write, dispatch, commands, vsdd and relaxed_by.
         assert set(MAIN) == {"read_deny", "write", "dispatch", "commands", "vsdd", "relaxed_by"}
-        assert set(MAIN["read_deny"]) == {"holdout", "runs"}
+        assert set(MAIN["read_deny"]) == {"holdout", "runs", "cache"}
         assert set(MAIN["write"]) == {"brief", "deferred", "project"}
         assert MAIN["dispatch"] == ["*"]
         assert MAIN["commands"] == ["*"]
@@ -72,7 +72,7 @@ class TestOtherRow:
         # strictest treatment, pinned cell for cell (C2-R2).
         row = WALLS["other"]
         assert set(row) == {"read_deny", "write"}
-        assert set(row["read_deny"]) == {"holdout", "reviews", "runs"}
+        assert set(row["read_deny"]) == {"holdout", "reviews", "runs", "cache"}
         assert row["write"] == ["project"]
 
     def test_unlisted_dispatched_agents_read_holdout_only_through_the_other_row(self):
@@ -85,7 +85,7 @@ class TestClerkRow:
     def test_every_key_is_pinned(self):
         assert set(CLERK) == {"tool_only", "read_deny", "write", "dispatch", "vsdd"}
         assert CLERK["tool_only"] is True
-        assert set(CLERK["read_deny"]) == {"holdout", "reviews", "runs", "outside"}
+        assert set(CLERK["read_deny"]) == {"holdout", "reviews", "runs", "cache", "outside"}
         assert CLERK["write"] == []
         assert CLERK["dispatch"] == []
         assert set(CLERK["vsdd"]) == {"read", "pipeline", "measure", "route", "env"}
@@ -108,7 +108,7 @@ class TestTestWriterRow:
 
     def test_every_key_is_pinned(self):
         assert set(self.row) == {"read_deny", "write", "story_only", "dispatch", "commands", "vsdd"}
-        assert set(self.row["read_deny"]) == {"holdout", "runs"}
+        assert set(self.row["read_deny"]) == {"holdout", "runs", "cache"}
         assert set(self.row["write"]) == {"tests:frozen", "manifests", "source:before-red"}
         assert self.row["story_only"] is True
         assert self.row["dispatch"] == ["vsdd-factory:spike-runner"]
@@ -126,7 +126,7 @@ class TestImplementerRow:
 
     def test_every_key_is_pinned(self):
         assert set(self.row) == {"read_deny", "write", "story_only", "dispatch", "commands", "vsdd"}
-        assert set(self.row["read_deny"]) == {"holdout", "runs"}
+        assert set(self.row["read_deny"]) == {"holdout", "runs", "cache"}
         assert set(self.row["write"]) == {"source", "manifests"}
         assert "tests" not in granted_classes(self.row, "write")
         assert self.row["story_only"] is True
@@ -140,7 +140,7 @@ class TestAdversaryRow:
 
     def test_every_key_is_pinned(self):
         assert set(self.row) == {"read_deny", "write", "dispatch"}
-        assert set(self.row["read_deny"]) == {"holdout", "reviews", "runs", "outside"}
+        assert set(self.row["read_deny"]) == {"holdout", "reviews", "runs", "cache", "outside"}
         assert self.row["write"] == ["reviews:create"]
         assert self.row["dispatch"] == ["vsdd-factory:spike-runner"]
 
@@ -168,6 +168,12 @@ class TestWallTableInvariants:
                      "vsdd-factory:security-reviewer", "vsdd-factory:ui-reviewer",
                      "vsdd-factory:holdout-evaluator", "vsdd-factory:scenario-reviewer"):
             assert "reviews" in WALLS[name]["read_deny"], name
+
+    def test_the_scenario_reviewer_denies_the_review_evidence(self):
+        # fix-index-wall-C1-4: the review patch of ``vsdd review prepare diff`` is written to
+        # .factory/local/evidence/on-demand/ and carries the product text the row denies, so the
+        # row denies evidence, as the holdout-evaluator's row has.
+        assert "evidence" in WALLS["vsdd-factory:scenario-reviewer"]["read_deny"]
 
     def test_the_non_list_reveals_are_pinned_exactly(self):
         # The reads that are no `list <kind>`: emptied, narrowed or reordered entries (C2-R2)
@@ -498,7 +504,7 @@ class TestClassCoverage:
         assert nested_classes("spec-arch") == {"guidance"}
         assert nested_classes("research") == {"research-inputs"}
         assert nested_classes("control") == {"decisions"}
-        assert nested_classes("local") == {"runs", "evidence"}
+        assert nested_classes("local") == {"runs", "evidence", "cache"}
 
     def test_a_denied_class_covers_its_nested_classes(self):
         # Main denies holdout, so the evaluations inside holdout are denied with

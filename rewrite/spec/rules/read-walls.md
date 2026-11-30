@@ -13,7 +13,7 @@ Enforces the read half of the information walls, keyed on the calling agent's ty
 | Registration | |
 |---|---|
 | Kind | gate |
-| Runs on | `PreToolUse` for `Read`, `Grep`, `Glob`, `Bash`, `Agent`, `Task`; also the browser navigation, tab and upload tools in both spellings (they are in the matcher, [[table:events]]); and `SubagentStop` for the final-message check |
+| Runs on | `PreToolUse` for `Read`, `Grep`, `Glob`, `Bash`, `Agent`, `Task`; also the browser navigation, tab and upload tools in both spellings (matcher: [[table:events]]); and `SubagentStop` for the final-message check |
 | Result | `Block` |
 | Fails | closed — "a secret or a holdout scenario cannot be unread" |
 | Relax | locked (decision D12) |
@@ -47,10 +47,10 @@ How "the paths the call would read" is found:
   (ripgrep's `--glob`, a gitignore-style filter, no search root), so an absolute glob keeps
   `path` or `cwd` for its base, its leading `/` is dropped, and its literal prefix joins no root: the
   prefix is judged as the path it spells beside E, one spelling among those the walked paths carry — a
-  leading `./` or `~` component is
+  leading `./` or `~` is
   no mark: `./` is kept and
   resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the
-  shell reader expands a home — only
+  shell expands a home — only
   the pattern's own last component left off when the whole pattern is literal, so a pattern ending in a
   wildcard is searched from its last literal component; a trailing `.` or `..` joins the prefix
   instead, for it names the searched directory itself, and the rest is empty. The joined text is
@@ -67,7 +67,7 @@ How "the paths the call would read" is found:
   and the call is an
   `ancestor_search` ("the pattern
   climbs with .. out of a wildcard component below <E>, so where it leads cannot be read"; the fix names the
-  directory the pattern climbs to) whenever the row denies a class with shipped globs — for a spike
+  climbed directory) whenever the row denies a class with shipped globs — for a spike
   row they are `spike_walls_unbuilt`, judged before the tmp-and-plugin test. In order:
   check 5; E denied; for a row that denies a product class, E above the project, or on one line of
   ancestry with a configured glob of such a class, is an `ancestor_search` (containment read on
@@ -93,10 +93,10 @@ How "the paths the call would read" is found:
   an `ancestor_search` ("a Grep glob overrides the exclusion"; the fix narrows the path or
   names the files; measured, ripgrep 15.2.0, [[topic:hook-platform-facts]]); so is any call above a
   denied class for which the measured allowance (D6) fails. D6: `<project root>/.git/info/exclude` holds a line `.factory/`,
-  `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` therefore passes
+  `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` passes
   while its `glob`, where it carries one, cannot match the state directory at those readings —
   a glob that can,
-  `*.*` as much as `**`, is refused — and its root `Glob` only when
+  `*.*` as much as `**`, is refused — its root `Glob` only when
   the pattern can reach it.
 - **`Bash`** — the grammar and its limit: "In `Bash` the rule blocks what it can read: a word, an
   input redirect or a `file:` address that names a path in a denied class, that class's own path
@@ -133,11 +133,11 @@ How "the paths the call would read" is found:
   continuing into a prefix of an allowed nested class.
 - **Browser tools** (`browser_navigate`, `browser_navigate_back`, `browser_tabs`, `browser_file_upload`,
   in both spellings) — every string at any depth of `tool_input` is read for a `file:` address, and
-  an upload's strings are read as paths; a `file:` address is treated as a `Read` of the path it
+  an upload's strings are read as paths; a `file:` address is a `Read` of the path it
   names. An address that names a host other than `localhost`, a relative form or a bad escape is
   `address_unreadable`. The plugin's own Playwright server also refuses `file:` addresses by default,
-  and lint (L-MCP) checks that the option which loosens that is absent
-  ([[packaging:plugin-manifest]]). `browser_click` is not matched: a Chromium page loaded over
+  and lint (L-MCP) checks that the option loosening that is absent
+  ([[packaging:plugin-manifest]]). `browser_click` is not matched: a Chromium page over
   `http` cannot navigate to a `file:` address by a click, so there is nothing for the rule to see.
 - **`Agent` and `Task`** — the row's `dispatch` list (D8): absent or empty starts nothing; `*`
   starts anything; otherwise `subagent_type` must be a member, and a missing or non-string type is
@@ -148,8 +148,8 @@ How "the paths the call would read" is found:
   message is the payload's `last_assistant_message` when it is a non-empty string, else the `text`
   blocks of the transcript's `assistant` lines after the last `user` line; a message that shares
   eight consecutive words with a file under `.factory/holdout/` is refused, every time and not only
-  the first, and each refusal is logged. There is no second-attempt pass here, unlike the spike stop
-  check, because the text would then reach the main session. A stop on which the check cannot measure
+  the first, and each refusal is logged. No second-attempt pass here, unlike the spike stop check:
+  the text would then reach the main session. A stop on which the check cannot measure
   — no message, no transcript text, an unreadable holdout file — is `final_message_unreadable`, and
   an exception of the check itself is that refusal, never a stop the core only logs.
 
@@ -169,11 +169,15 @@ and the remedy is to write the call out: `vsdd <words> <id>` is judged on what i
 unread, so its refusal says that — "vsdd list names no kind" — with the same remedy. The revealed
 classes are judged
 like a path's. A kind with no entry reveals every class the caller is denied, so a misspelt or new
-kind is refused for a walled caller instead of passing.
+kind is refused for a walled caller instead of passing. Every row denies the index cache
+`local/index.json` (the `cache` class in `local`), the main session's included, refused with
+this remedy: the tool's index cache is no caller's to read; an artifact's frontmatter is shown
+by `vsdd list <kind>`, which the walls judge; without a shell, work from what your prompt gives you,
+or return blocked and say what you need.
 
 The block codes, in the order the rule answers them (3.1): `spike_walls_unbuilt` (a spike row reads
 only `tmp` and the plugin until spike-bounds builds, D11, and its climb and braces refusals are
-those sentences of the `Grep`, `Glob` bullet, judged before the tmp-and-plugin test), `config_invalid` (with an invalid
+those sentences of the `Grep`, `Glob` bullet), `config_invalid` (with an invalid
 configuration no product class can be computed: a row that denies one is blocked from every path
 outside the state directory, D12), `stray_state_path` (check 5 of [[rule:write-scopes]] — a
 `.factory` path inside a linked worktree — with the correct absolute path printed, for reads too),
@@ -192,8 +196,8 @@ allowance, the `Glob` from above, and the differential that proves the glob read
 
 ## Notes
 
-- The walls as a whole, including their limits (the shell is not sandboxed), are explained in
-  [[topic:information-walls]]. How rules are tested, including the case tables, is
+- The walls as a whole, their limits included (the shell is not sandboxed), are explained in
+  [[topic:information-walls]]. How rules are tested, the case tables included, is
   [[topic:rule-testing]].
 - The reads' one reader is `vsdd.hooks.reads`, the model of `vsdd.hooks.writes`; the scenario-text
   check is `vsdd.scenario_text`, which the tool's check before a fix story imports.

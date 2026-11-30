@@ -32,6 +32,11 @@ The rules of storage:
 Rules 3 and 4 are carried out by the artifact rules ([[topic:artifact-rules]]) and the machine records
 ([[topic:machine-records]]); rule 5 is the stored-versus-derived division ([[topic:stored-and-derived]]).
 
+One of these code-written records is the catalogue's index cache, `local/index.json`, a class of its
+own (`cache`, contained in `local`): one file holding every artifact's frontmatter, title, criteria
+and items gathered from every class, denied to every caller, the frontmatter itself read through
+`vsdd list <kind>` ([[topic:information-walls]]).
+
 ## Decision: keep the separate branch, and take every chore away from agents and people
 
 The old design kept state on an orphan branch (`factory-artifacts`) mounted as a git worktree at

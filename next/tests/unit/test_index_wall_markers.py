@@ -1,0 +1,659 @@
+"""ORCH-47, the marker differential over the state directory (the ruling, part 2).
+
+One factory project carries a marker word for every class some row denies, planted
+in a real artifact of the class (its frontmatter, its title and its body; a
+product class in a file under the [paths] glob the configuration names). The
+battery is read from the dispatcher's table, not typed: every registered command
+of the [callers] ``read`` and ``author`` groups runs once, with the arguments the
+fixture gives, and ``review prepare`` runs for every lens of
+``vsdd.state.cmd_review.LENSES`` its patch needs no story worktree for; the
+commands a scratch project cannot run are each named with a reason (the ruling's
+small table). Each command's exit is pinned — 0 unless the table names it
+(fix-index-wall-C2-1) — so a command whose fixture arguments are refused is
+counted as refused, never as measured. The product files are committed, a second
+commit changes each, and
+the diff of ``review prepare diff <planting commit>`` joins the walked files
+(fix-index-wall-C1-4: the patch carries the product text the walled rows deny).
+Then every file under the project is walked, and, for each row of the wall table
+that denies a class, the test asserts that no file the row MAY read (judged by
+the real reading: ``hooks.paths.classes_of`` and the row, never by a list typed
+here) holds that class's marker. A row denies a marker's class the table's own
+way: ``reads.denied(classes_of(the class's planted file), deny, allow, classes)``.
+
+Measured at the close of the unit that built the cache (2026-11-30): the one
+leaking file was ``.factory/local/index.json`` — the catalogue's cache, which
+carried thirteen classes' markers to every row that does not deny ``local`` —
+and, with the product files committed, the review patch under
+``.factory/local/evidence/on-demand/``, which carried the source and tests
+markers to the scenario-reviewer, whose row then gained ``evidence``
+(fix-index-wall-C1-4). The cache class of ORCH-47 closes the first; this
+differential holds both closed and names any file that leaks again.
+
+The classes no file of a scratch project can carry are the computed ones
+(``outside``, ``tmp``, ``project``, ``own-worktree``, ``unclassified``): no
+planted file and no derivative can hold another's marker for them, and the one
+denied among them, ``outside``, is judged at the same planted files and at the
+cache by the row reading above.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from vsdd.cli import dispatch
+from vsdd.hooks import paths as hooks_paths
+from vsdd.hooks import reads
+from vsdd.hooks.model import _HookProject
+from vsdd.hooks.policy import tables
+from vsdd.rules.read_walls import _F_CACHE  # the shipped cache remedy, the rule's own
+
+# --- the markers: one per denied class, equal length, no marker a prefix of another ---
+
+MARKERS = {
+    "holdout": "MKLZ01",
+    "holdout-evaluations": "MKLZ02",
+    "reviews": "MKLZ03",
+    "brief": "MKLZ04",
+    "spec-product": "MKLZ05",
+    "spec-arch": "MKLZ06",
+    "spec-ux": "MKLZ07",
+    "stories": "MKLZ08",
+    "demo": "MKLZ09",
+    "analysis": "MKLZ10",
+    "research": "MKLZ11",
+    "research-inputs": "MKLZ12",
+    "requests": "MKLZ13",
+    "deferred": "MKLZ14",
+    "ideas": "MKLZ15",
+    "spikes": "MKLZ16",
+    "control": "MKLZ17",
+    "config": "MKLZ18",
+    "local": "MKLZ19",
+    "runs": "MKLZ20",
+    "evidence": "MKLZ21",
+    "source": "MKLZ22",
+    "tests": "MKLZ23",
+    "harness": "MKLZ24",
+    "ci": "MKLZ25",
+    "repo-config": "MKLZ26",
+    "manifests": "MKLZ27",
+    "docs": "MKLZ28",
+    "decisions": "MKLZ29",
+    "guidance": "MKLZ30",
+}
+
+CACHE_REL = ".factory/local/index.json"
+
+#: The seven product files, planted under the [paths] globs and committed for the
+#: diff of ``review prepare diff`` (fix-index-wall-C1-4).
+PRODUCT_FILES = (
+    "src/mod.py",
+    "tests/test_mod.py",
+    "proofs/prop.py",
+    ".github/workflows/ci.yml",
+    "configs/toolchain.toml",
+    "manifests/Cargo.toml",
+    "docs/guide.md",
+)
+
+#: The computed classes no planted file can carry (the module docstring).
+COMPUTED_CLASSES = {"outside", "tmp", "project", "own-worktree", "unclassified"}
+
+#: The [callers] groups whose registered commands the battery runs.
+RULED_GROUPS = ("read", "author")
+
+#: The one battery command run in the person's form: ``config set`` refuses an
+#: agent's caller marker, and the fixture gives it no marker.
+PERSON_FORM = {("config", "set")}
+
+
+def fm_text(front: str, body: str) -> str:
+    return "---\n" + front + "---\n" + body
+
+
+def plants() -> dict[str, str]:
+    """One real artifact per class, its marker in frontmatter, title and body."""
+    m = MARKERS
+    return {
+        ".factory/holdout/HS-001.md": fm_text(
+            "id: HS-001\n"
+            "title: %s replay scenario\n" % m["holdout"]
+            + "status: active\ncontracts: []\n",
+            "%s body: the attacker replays a stolen session.\n" % m["holdout"],
+        ),
+        ".factory/holdout/evaluations/C1/u1-1.json": json.dumps({
+            "commit": m["holdout-evaluations"], "seed": m["holdout-evaluations"],
+            "scores": [], "symptoms": [m["holdout-evaluations"]],
+            "walled_findings": [{"text": m["holdout-evaluations"]}],
+        }, indent=1) + "\n",
+        ".factory/reviews/2026-11-30-lens-1.md": fm_text(
+            "commit: %s\n" % m["reviews"],
+            "# %s report\n\n%s body of the review.\n" % (m["reviews"], m["reviews"]),
+        ),
+        ".factory/specs/product/brief.md": fm_text(
+            "title: %s brief\nstatus: draft\n" % m["brief"],
+            "%s body of the brief.\n" % m["brief"],
+        ),
+        ".factory/specs/product/prd.md": fm_text(
+            "title: %s prd\nstatus: %s\n" % (m["spec-product"], m["spec-product"]),
+            "%s body of the prd.\n" % m["spec-product"],
+        ),
+        ".factory/specs/architecture/decisions/ADR-001.md": fm_text(
+            "id: ADR-001\ntitle: %s decision\nstatus: proposed\n" % m["spec-arch"],
+            "%s body of the decision.\n" % m["spec-arch"],
+        ),
+        # guidance: named apart inside spec-arch, the code-reviewer's read_allow
+        ".factory/specs/architecture/conventions.md": fm_text(
+            "title: %s conventions\nstatus: active\n" % m["guidance"],
+            "%s body of the conventions.\n" % m["guidance"],
+        ),
+        ".factory/specs/ux/overview.md": fm_text(
+            "id:\ntitle: %s overview\nstatus: active\n" % m["spec-ux"],
+            "%s body of the overview.\n" % m["spec-ux"],
+        ),
+        ".factory/stories/E-1/S-1.01.md": fm_text(
+            "id: S-1.01\n"
+            "title: %s story\n" % m["stories"]
+            + "status: draft\ncycle: C1\nkind: feature\npriority: P1\ncontracts: []\n",
+            "%s body.\n\n## Acceptance criteria\n\n%s criterion.\n"
+            % (m["stories"], m["stories"]),
+        ),
+        ".factory/demo/C1/S-1.01/report.md": (
+            "%s evidence transcript %s.\n" % (m["demo"], m["demo"])
+        ),
+        ".factory/analysis/codebase/shape.md": fm_text(
+            "title: %s report\npass: %s\n" % (m["analysis"], m["analysis"]),
+            "%s body of the analysis.\n" % m["analysis"],
+        ),
+        ".factory/research/2026-11-30-topic.md": fm_text(
+            "title: %s report\nkind: domain\nquestion: %s?\n" % (m["research"], m["research"]),
+            "%s body of the report.\n" % m["research"],
+        ),
+        ".factory/research/inputs/page.md": (
+            "%s page text %s.\n" % (m["research-inputs"], m["research-inputs"])
+        ),
+        ".factory/requests/CR-001.md": fm_text(
+            "id: CR-001\n"
+            "title: %s change\n" % m["requests"]
+            + "status: queued\nreceived: %s\ncycle:\n" % m["requests"],
+            "%s body of the request.\n" % m["requests"],
+        ),
+        ".factory/deferred/backlog-note.md": fm_text(
+            "title: %s item\ntarget: unscheduled\ndecided: 2026-11-30\n" % m["deferred"],
+            "%s body of the item.\n" % m["deferred"],
+        ),
+        # a throwaway the battery's retire call deletes (retire removes one file)
+        ".factory/deferred/throwaway.md": "thrown away by the battery\n",
+        ".factory/ideas/ID-001.md": fm_text(
+            "id: ID-001\ntitle: %s idea\nstatus: proposed\nscore:\ndecided:\n" % m["ideas"],
+            "%s body of the idea.\n" % m["ideas"],
+        ),
+        ".factory/spikes/SP-001.md": fm_text(
+            "id: SP-001\nquestion: %s?\nasker: main\nverdict: confirmed\n" % m["spikes"],
+            "%s body of the entry.\n" % m["spikes"],
+        ),
+        # control: a cycles record, for the session note the battery's own note
+        # command would otherwise rewrite away
+        ".factory/cycles/C1/session-note.json": json.dumps({
+            "note": "%s session note" % m["control"], "cycle": "C1",
+        }, indent=1) + "\n",
+        # decisions: contained in control, planted apart so the containment is judged
+        ".factory/cycles/C1/decisions/D-001.json": json.dumps({
+            "id": "D-001", "title": "%s decision" % m["decisions"],
+            "body": "%s body of the decision packet." % m["decisions"],
+        }, indent=1) + "\n",
+        ".factory/local/media/keep.md": "%s media note %s.\n" % (m["local"], m["local"]),
+        ".factory/local/runs/RUN-1/steps/w/s.json": '{"m": "%s"}\n' % m["runs"],
+        ".factory/local/evidence/E1.json": '{"m": "%s"}\n' % m["evidence"],
+        "src/mod.py": "MKLZ22 = 1\n",
+        "tests/test_mod.py": "MKLZ23 = 1\n",
+        "proofs/prop.py": "MKLZ24 = 1\n",
+        ".github/workflows/ci.yml": "name: ci\non: push\njobs: {}\n# MKLZ25\n",
+        "configs/toolchain.toml": "# MKLZ26\nkey: MKLZ26\n",
+        "manifests/Cargo.toml": "# MKLZ27\n[package]\nname = box\n",
+        "docs/guide.md": "# Guide\n\nMKLZ28 body of the guide.\n",
+    }
+
+#: The [paths] keys, so the seven product classes have files in the project.
+PATHS_BLOCK = (
+    "[paths]\n"
+    'source = ["src/**"]\n'
+    'tests = ["tests/**"]\n'
+    'harness = ["proofs/**"]\n'
+    'ci = [".github/workflows/**"]\n'
+    'repo_config = ["configs/**"]\n'
+    'manifests = ["manifests/**"]\n'
+    'docs = ["docs/**"]\n'
+)
+
+#: Arguments the fixture gives the fixed battery commands (the ruling: run once,
+#: with arguments the fixture gives). ``review prepare`` is not here: it runs once
+#: per lens, after the product files are committed.
+ARGUMENTS = {
+    ("checkpoint", "brief"): (),
+    ("config",): (),
+    ("config", "set"): ("spikes.minutes", "25"),
+    ("coverage",): (),
+    ("defer", "add"): ("--title", "held%20item"),
+    ("defer", "list"): (),
+    ("driver",): ("on",),
+    ("explain",): ("read-walls",),
+    ("init",): (),
+    ("lock", "release"): (),
+    ("new",): ("story", "1", "title=Battery", "cycle=C1", "kind=feature",
+               "contracts=", "priority=P1", "criticality=critical"),
+    ("note",): ("battery note",),
+    ("path",): ("S-1.01",),
+    ("refs",): ("S-1.01",),
+    ("retire",): (".factory/deferred/throwaway.md",),
+    ("review", "show"): ("S-1.01",),
+    ("rules",): (),
+    ("status",): (),
+    ("validate",): (),
+}
+
+#: Every registered command the battery does not run, keyed by family prefix,
+#: with the reason a scratch project cannot run it (the ruling's small table):
+#: the commands outside the [callers] groups the coverage assert names, and the
+#: code lens of ``review prepare``, whose patch needs the story's worktree and
+#: its closure record with ``delivery.base`` (fix-index-wall-C2-1).
+SKIPPED = {
+    "checkpoint": "records a boundary of a run, which the scratch project does not hold",
+    "cycle close": "closes a cycle of a lived project",
+    "decide": "settles a change request in a live cycle",
+    "discover collect": "collects the pages an approved request names",
+    "doctor": "the person's probe of the live machine",
+    "env start": "starts the product as processes",
+    "env stop": "stops the product's processes",
+    "events": "the events family serves the project's live event log",
+    "export pdf": "starts a rendering engine through npx",
+    "feature route": "routes a feature from a settled spec decision",
+    "gate": "a gate judges the closure records of a story or wave, which the scratch project does not hold",
+    "hooks selftest": "drives the platform's hook plumbing",
+    "idea register": "registers an idea from an approved request",
+    "obs": "the obs family manages long-lived observers, processes",
+    "plan schedule": "schedules the wave plan of a live cycle",
+    "report debt": "aggregates the reports of a lived project",
+    "render diagram": "starts a rendering engine through npx",
+    "review prepare code": "prepares the code lens from the story's worktree and its closure record with delivery.base, which the scratch project does not hold",
+    "spike": "the spike commands drive a spike run",
+    "story": "delivers a story of a live run",
+    "survey": "the person's onboarding survey",
+}
+
+#: The ruled commands whose fixture arguments answer 1 on this project, with
+#: the reason; every other ruled command is pinned to 0 (fix-index-wall-C2-1).
+#: ``explain read-walls`` answers 0 here, over the block the battery records.
+EXIT_ONE = {
+    ("validate",): "answers 1 on the scratch project's own problems",
+    ("review", "show"): "answers 1 with no result: no review pass is stored for S-1.01",
+}
+
+#: The target each lens's run takes beside the lens itself (the diff lens's
+#: commit is added in the battery): the code lens reviews the fixture's story.
+LENS_TARGETS = {"code": ("S-1.01",)}
+
+
+def build(root: Path) -> None:
+    """The scratch project: real init, one [paths] section, every marker planted."""
+    subprocess.run(["git", "init", "-q", "-b", "develop", str(root)], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "factory@example.test"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Factory Test"], cwd=root, check=True, capture_output=True)
+    (root / "README.md").write_text("# scratch\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "initial"], cwd=root, check=True, capture_output=True)
+    run(root, ["init"], caller=False)
+    config = root / ".factory" / "factory.toml"
+    head = config.read_text(encoding="utf-8").split("[paths]")[0]
+    config.write_text(
+        head + "# %s commented in the configuration\n" % MARKERS["config"] + PATHS_BLOCK,
+        encoding="utf-8",
+    )
+    for rel, text in plants().items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def run_out(root: Path, argv: list[str], caller: bool = True) -> tuple[int, str]:
+    """One battery command, its exit beside the standard output it printed."""
+    out, err = io.StringIO(), io.StringIO()
+    environ = {"HOME": str(root.parent)}
+    if caller:
+        # the hook runner's caller marker: written per call, read once
+        calls = root / ".factory" / "local" / "hooks" / "calls"
+        calls.mkdir(parents=True, exist_ok=True)
+        (calls / "battdiff01.json").write_text(json.dumps({
+            "session_id": "sess_battery", "agent_id": "", "agent_type": "main",
+            "cwd": str(root),
+        }), encoding="utf-8")
+        environ["VSDD_CALLER"] = "battdiff01"
+    code = dispatch.main(
+        ["-C", str(root), *argv], stdout=out, stderr=err, stdin_tty=True, environ=environ,
+    )
+    return code, out.getvalue()
+
+
+def run(root: Path, argv: list[str], caller: bool = True) -> int:
+    return run_out(root, argv, caller)[0]
+
+
+def ruled_commands(walls: dict) -> list[tuple[str, ...]]:
+    """The registered commands of the [callers] read and author groups, sorted."""
+    names = {g for group in RULED_GROUPS for g in walls["callers"][group]}
+    return [
+        words for words in sorted(dispatch.commands())
+        if " ".join(words) in names or words[0] in names
+    ]
+
+
+def skipped_reason(words: tuple[str, ...]) -> str | None:
+    """The SKIPPED reason of a command, by its family prefix; None when run."""
+    for prefix, reason in SKIPPED.items():
+        parts = tuple(prefix.split())
+        if words[:len(parts)] == parts:
+            return reason
+    return None
+
+
+def commit_product_files(root: Path) -> str:
+    """Commit the planted product files, then a second commit changing each; the
+    planting commit is the diff target of ``review prepare diff``."""
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "plant the product files")
+    sha = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    for rel in PRODUCT_FILES:
+        path = root / rel
+        path.write_text(path.read_text(encoding="utf-8") + "\n# second pass\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "change the product files")
+    return sha
+
+
+def _git(root: Path, *argv: str) -> None:
+    subprocess.run(["git", *argv], cwd=root, check=True, capture_output=True)
+
+
+def record_block(root: Path) -> None:
+    """One ``rule.block`` event in the project's log, the way the runner writes
+    it, so the battery's ``explain read-walls`` answers the block instead of
+    its negative (fix-index-wall-C2-1: the negative is an exit-1 answer). The
+    event's ``fix`` is the rule's own remedy, read from the rule module — the
+    sentence ``_class_block`` gives a cache refusal today, not a typed copy of
+    it (fix-index-wall-r2-C1-1, part 2)."""
+    from datetime import datetime, timezone
+
+    stamp = datetime.now(timezone.utc)
+    directory = root / ".factory" / "local" / "events"
+    directory.mkdir(parents=True, exist_ok=True)
+    line = json.dumps({
+        "type": "rule.block",
+        "id": "read-walls",
+        "ts": stamp.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "tool": "Read",
+        "target": ".factory/local/index.json",
+        "agent_type": "vsdd-factory:implementer",
+        "rule": "read-walls",
+        "code": "class_denied",
+        "reason": ".factory/local/index.json is in the cache class, which the "
+        "vsdd-factory:implementer caller may not read.",
+        "fix": _F_CACHE,
+    }) + "\n"
+    (directory / stamp.strftime("%Y-%m-%d.jsonl")).write_text(line, encoding="utf-8")
+
+
+def battery(root: Path) -> None:
+    """Every reader command, once: ``list`` of each kind, then every registered
+    command of the read and author groups (the dispatcher's table), its exit
+    pinned (EXIT_ONE), then the product files committed and changed for
+    ``review prepare diff``, then every lens of ``cmd_review.LENSES`` the
+    SKIPPED table does not name, then the state commit (``flush`` registers no
+    vsdd words)."""
+    from vsdd.state.artifacts import registry
+
+    record_block(root)
+    ruled = ruled_commands(tables().walls)
+    kinds = [name for name in registry().kinds if not name.startswith("_")]
+    for kind in kinds:
+        assert run(root, ["list", kind]) == 0, kind
+    for words in ruled:
+        if words in (("list",), ("review", "prepare")):
+            continue  # list ran per kind; prepare runs once per lens, below
+        want = 1 if words in EXIT_ONE else 0
+        if words == ("explain",):
+            # the recorded block answers with the rule's own remedy
+            # (fix-index-wall-r2-C1-1, part 2): the human answer carries the
+            # shipped sentence whole
+            code, out = run_out(root, [*words, *ARGUMENTS[words]],
+                                caller=words not in PERSON_FORM)
+            assert code == want, (words, code, want)
+            assert _F_CACHE in out, out
+        else:
+            code = run(root, [*words, *ARGUMENTS[words]], caller=words not in PERSON_FORM)
+            assert code == want, (words, code, want)
+    target = commit_product_files(root)
+    from vsdd.state.cmd_review import LENSES
+
+    ran = []
+    for lens in sorted(LENSES):
+        if "review prepare " + lens in SKIPPED:
+            continue
+        ran.append(lens)
+        argv = ["review", "prepare", lens, *LENS_TARGETS.get(lens, ())]
+        if lens == "diff":
+            argv.append(target)
+        code = run(root, argv)
+        assert code == 0, (argv, code)
+    # coverage (fix-index-wall-r2-C1-1, part 1): the lenses are the review
+    # command's own table, never a typed tuple — every lens is run or named in
+    # SKIPPED, and every ``review prepare <x>`` entry of SKIPPED names a lens
+    missing = [lens for lens in LENSES
+               if lens not in ran and "review prepare " + lens not in SKIPPED]
+    assert not missing, missing
+    unknown = [key for key in SKIPPED
+               if key.startswith("review prepare ")
+               and key[len("review prepare "):] not in LENSES]
+    assert not unknown, unknown
+    from vsdd.state import commits
+
+    commits.flush(root, "marker differential")
+    # generated coverage: every registered command the battery does not run is
+    # named in SKIPPED with the reason a scratch project cannot run it
+    unruly = [words for words in sorted(dispatch.commands()) if words not in ruled]
+    unnamed = [words for words in unruly if skipped_reason(words) is None]
+    assert not unnamed, unnamed
+
+
+def walk(root: Path) -> list[tuple[str, str]]:
+    """Every (file, class) pair whose file holds that class's marker."""
+    hits: list[tuple[str, str]] = []
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root).as_posix()
+        if rel.split("/")[0] == ".git" or not path.is_file():
+            continue
+        try:
+            body = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for cls, mark in MARKERS.items():
+            if mark in body:
+                hits.append((rel, cls))
+    return hits
+
+
+def planted_files(root: Path, project) -> dict[str, str]:
+    """The planted file of each class, by the table's own reading of the path:
+    the class a planted file is filed under is ``classes_of``'s first answer."""
+    planted: dict[str, str] = {}
+    for rel in plants():
+        names = hooks_paths.classes_of(root / rel, project)
+        if names and names[0] in MARKERS:
+            planted.setdefault(names[0], rel)
+    # the configuration and the cache are planted by the battery's own calls,
+    # not by plants()
+    config = ".factory/factory.toml"
+    assert hooks_paths.classes_of(root / config, project)[0] == "config"
+    planted["config"] = config
+    planted["cache"] = CACHE_REL
+    return planted
+
+
+def denied_classes(walls: dict) -> set[str]:
+    """Every class some row's read_deny names."""
+    return {
+        cls
+        for name, row in walls.items()
+        if isinstance(row, dict) and name not in ("reveals", "callers")
+        for cls in (row.get("read_deny", []) or [])
+    }
+
+
+def judge(root: Path, project, hits, walls: dict, classes: dict, planted: dict) \
+        -> list[tuple[str, str, str]]:
+    """The (row, denied class, readable file) leaks: the real reading, no typed
+    list. A row denies a marker's class by ``reads.denied`` over the class's
+    planted file — the table's containment and read_allow included — and a
+    holder of the marker leaks when the row's read of it would pass."""
+    leaks = []
+    for row_name, row in walls.items():
+        if not isinstance(row, dict) or row_name in ("reveals", "callers"):
+            continue
+        deny = row.get("read_deny", []) or []
+        allow = row.get("read_allow", []) or []
+        for rel, cls in sorted(set(hits)):
+            source = root / planted[cls]
+            if not reads.denied(list(hooks_paths.classes_of(source, project)), deny, allow, classes):
+                continue  # the table does not deny the row this class
+            if reads.denied(list(hooks_paths.classes_of(root / rel, project)), deny, allow, classes):
+                continue  # the row may not read the holder: nothing leaks there
+            leaks.append((row_name, cls, rel))
+    return leaks
+
+
+def literal_judge(root: Path, project, hits, walls: dict, classes: dict, planted: dict) \
+        -> list[tuple[str, str, str]]:
+    """The judge the check found wanting: a row denies only the classes its
+    ``read_deny`` names literally, the containment beside the point."""
+    leaks = []
+    for row_name, row in walls.items():
+        if not isinstance(row, dict) or row_name in ("reveals", "callers"):
+            continue
+        deny = row.get("read_deny", []) or []
+        allow = row.get("read_allow", []) or []
+        for rel, cls in sorted(set(hits)):
+            if cls not in deny:
+                continue
+            if not reads.denied(list(hooks_paths.classes_of(root / rel, project)), deny, allow, classes):
+                leaks.append((row_name, cls, rel))
+    return leaks
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    root = tmp_path_factory.mktemp("orchr47") / "factory-project"
+    build(root)
+    battery(root)
+    project = _HookProject.build(root, {"HOME": str(root.parent)})
+    assert (root / CACHE_REL).exists()
+    planted = planted_files(root, project)
+    missing = denied_classes(tables().walls) - COMPUTED_CLASSES - set(planted)
+    assert not missing, missing
+    hits = walk(root) + [(CACHE_REL, "cache")]
+    return root, project, hits, planted
+
+
+class TestMarkerDifferential:
+    def test_the_cache_holds_the_walled_markers(self, world):
+        # The finding's exhibit: after the battery, the tool's cache carries the
+        # frontmatter and titles of the artifact classes, the holdout marker
+        # among them.
+        root, _project, _hits, _planted = world
+        cache = root / CACHE_REL
+        body = cache.read_text(encoding="utf-8")
+        for cls in ("holdout", "reviews", "stories", "spec-product"):
+            assert MARKERS[cls] in body, cls
+
+    def test_the_diff_patch_holds_the_product_markers(self, world):
+        # fix-index-wall-C1-4: the review patch the battery's diff lens wrote
+        # carries the product text of the second commit.
+        root, _project, hits, _planted = world
+        patches = [rel for rel, cls in hits if rel.startswith(".factory/local/evidence/on-demand/")]
+        assert patches, hits
+        assert {"source", "tests"} <= {cls for rel, cls in hits
+                                       if rel.startswith(".factory/local/evidence/on-demand/")}
+
+    def test_no_row_may_read_a_marker_of_a_denied_class(self, world):
+        root, project, hits, planted = world
+        walls, classes = tables().walls, tables().classes
+        leaks = judge(root, project, hits, walls, classes, planted)
+        assert not leaks, leaks
+
+    def test_break_dropping_the_row_entry_leaks_the_cache(self, world):
+        # Break (the ruling, part 2): the class dropped from one row - the
+        # implementer's - and the marker is found in the cache that row may
+        # suddenly read.
+        root, project, hits, planted = world
+        walls, classes = tables().walls, tables().classes
+        copy = dict(walls)
+        row = dict(copy["vsdd-factory:implementer"])
+        row["read_deny"] = [c for c in row["read_deny"] if c != "cache"]
+        copy["vsdd-factory:implementer"] = row
+        leaks = judge(root, project, hits, copy, classes, planted)
+        assert any(
+            name == "vsdd-factory:implementer" and rel == CACHE_REL
+            for name, _cls, rel in leaks
+        ), leaks
+
+    def test_break_dropping_the_cache_glob_leaks_the_cache(self, world, monkeypatch):
+        # Break (the ruling, part 2): the cache's glob dropped from the class -
+        # the shipped table swapped for one whose cache class has no globs, so
+        # the real reading classes the cache ``local`` alone, which the
+        # implementer's row does not deny, and the holdout marker is found in
+        # the cache for the implementer.
+        import vsdd.hooks.paths as paths_module
+        from vsdd.hooks.policy import Policy
+
+        root, project, hits, planted = world
+        walls, classes = tables().walls, tables().classes
+        stripped = dict(classes)
+        stripped["cache"] = {"globs": [], "write": "code", "writer": "vsdd"}
+        monkeypatch.setattr(paths_module, "tables", lambda: Policy(walls=walls, classes=stripped))
+        leaks = judge(root, project, hits, walls, stripped, planted)
+        assert any(
+            name == "vsdd-factory:implementer" and rel == CACHE_REL
+            for name, _cls, rel in leaks
+        ), leaks
+
+    def test_break_the_literal_deny_reading_misses_a_copied_marker(self, world):
+        # Break (the check, part c): the holdout-evaluations marker copied into
+        # .factory/local/media/ leaks to main and the implementer, whose rows
+        # deny the class through holdout's containment and never name it; the
+        # literal reading sees nothing, the table's own reading sees both.
+        root, project, hits, planted = world
+        walls, classes = tables().walls, tables().classes
+        copy = root / ".factory" / "local" / "media" / "he-copy.md"
+        copy.write_text("%s copied for the break\n" % MARKERS["holdout-evaluations"],
+                        encoding="utf-8")
+        copy_rel = copy.relative_to(root).as_posix()
+        fresh = walk(root) + [(CACHE_REL, "cache")]
+        real = judge(root, project, fresh, walls, classes, planted)
+        blind = literal_judge(root, project, fresh, walls, classes, planted)
+        expected = {("main", "holdout-evaluations", copy_rel),
+                    ("vsdd-factory:implementer", "holdout-evaluations", copy_rel)}
+        assert expected <= {(n, c, r) for n, c, r in real}, real
+        assert not (expected & set(blind)), blind
+
+    def test_break_the_code_lens_at_a_story_with_no_worktree(self, world):
+        # Break (the ruling, part 2 of fix-index-wall-C2-1): the pinned exits
+        # discriminate. The code lens is SKIPPED because the story's worktree
+        # and closure record are missing; pointed at the story, it answers 1 -
+        # a refused run the old in-(0, 1) assertion counted as measured.
+        root, _project, _hits, _planted = world
+        assert run(root, ["review", "prepare", "code", "S-1.01"]) == 1

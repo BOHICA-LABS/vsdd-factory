@@ -24,7 +24,9 @@
 #   relaxed_by  on the main row only: the [hooks] key that relaxes it (decision D6); no agent row
 #               may carry it
 #
-# Rules every row follows: every row denies "runs", the main session's included; rows of agents that
+# Rules every row follows: every row denies "runs", the main session's included; every row also
+# denies "cache", the tool's own index cache, the main session and `other` included (ORCH-47); rows
+# of agents that
 # have no shell or a vsdd-only shell, the clerk and the spike runner, deny "outside"; a builder row
 # grants the read and story-gate groups; a row with tool_only = true is the clerk or one of the four
 # planners.
@@ -32,7 +34,8 @@
 # Coverage: wherever a row's read_deny or write names a class, it also covers the classes nested
 # inside it (brief inside spec-product, guidance inside spec-arch, holdout-evaluations inside
 # holdout, research-inputs inside research, decisions inside control, runs and evidence inside
-# local; the nesting is classes.toml's), except a nested class the row's read_allow names: the
+# local; the nesting is classes.toml's; the cache is inside local too and every row names it),
+# except a nested class the row's read_allow names: the
 # code-reviewer denies spec-arch yet reads guidance, and the holdout-evaluator denies spec-product
 # yet reads brief. A grant covers its nested classes the same way, so the product-owner's
 # spec-product grant covers brief. For a row that denies holdout, the worktree a walled spike's
@@ -44,7 +47,7 @@
 # ---- callers that are not factory agents -------------------------------------
 
 [main]
-read_deny = ["holdout", "runs"]                # runs is denied to every caller; findings are read with vsdd review show
+read_deny = ["holdout", "runs", "cache"]                # runs is denied to every caller; findings are read with vsdd review show
 write = ["brief", "deferred", "project"]
 dispatch = ["*"]
 commands = ["*"]                               # merge-guard still blocks whatever commits to, pushes to or moves the integration and release branches
@@ -52,53 +55,53 @@ vsdd = ["read", "author", "operator"]          # not pipeline or env: survey, ch
 relaxed_by = "hooks.main_session_wall"         # false drops holdout from read_deny and adds the spec classes to write (D6)
 
 [other]                                        # any agent type that is not listed: the strictest treatment
-read_deny = ["holdout", "reviews", "runs"]
+read_deny = ["holdout", "reviews", "runs", "cache"]
 write = ["project"]
 
 # ---- planners ----------------------------------------------------------------
 
 ["vsdd-factory:product-owner"]
 tool_only = true                               # vsdd-only shell (BLUEPRINT.md 4.3)
-read_deny = ["runs", "outside"]                # it writes the holdout scenarios, so it may read them
+read_deny = ["runs", "cache", "outside"]       # it writes the holdout scenarios, so it may read them
 write = ["spec-product", "holdout"]
 dispatch = ["vsdd-factory:spike-runner"]
 vsdd = ["read", "spec-check"]                  # gate spec --only <part>
 
 ["vsdd-factory:architect"]
 tool_only = true
-read_deny = ["holdout", "runs", "outside"]
+read_deny = ["holdout", "runs", "cache", "outside"]
 write = ["spec-arch"]
 dispatch = ["vsdd-factory:spike-runner"]
 vsdd = ["read", "spec-check", "route"]         # gate spec --only <part>; feature route
 
 ["vsdd-factory:ux-designer"]
 tool_only = true
-read_deny = ["holdout", "runs", "outside"]
+read_deny = ["holdout", "runs", "cache", "outside"]
 write = ["spec-ux"]
 dispatch = ["vsdd-factory:spike-runner"]
 vsdd = ["read", "spec-check"]
 
 ["vsdd-factory:story-writer"]
 tool_only = true
-read_deny = ["holdout", "runs", "outside"]
+read_deny = ["holdout", "runs", "cache", "outside"]
 write = ["stories"]
 dispatch = ["vsdd-factory:spike-runner"]
 vsdd = ["read", "spec-check", "admit"]         # gate plan --story, which admits the story
 
 ["vsdd-factory:codebase-analyzer"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["analysis"]
 dispatch = ["vsdd-factory:spike-runner"]
 commands = ["git-read"]                        # it reads history; it commits nothing
 
 ["vsdd-factory:researcher"]                    # reads untrusted pages; no shell at all
-read_deny = ["holdout", "runs", "outside"]
+read_deny = ["holdout", "runs", "cache", "outside"]
 write = ["research"]
 dispatch = ["vsdd-factory:spike-runner"]
 
 ["vsdd-factory:spike-runner"]
 spike = true                                   # the spike row: exemption and containment apply
-read_deny = ["holdout", "reviews", "runs", "outside"]   # plus the read_deny of the asker recorded in its ledger entry
+read_deny = ["holdout", "reviews", "runs", "cache", "outside"]   # plus the read_deny of the asker recorded in its ledger entry
 write = ["own-worktree"]                       # the ledger is written by vsdd spike open and record
 dispatch = []
 commands = ["git-commit", "git-read", "git-other"]   # inside its own worktree; no push, merge or pull request
@@ -107,7 +110,7 @@ vsdd = ["read", "spike"]
 # ---- builders ----------------------------------------------------------------
 
 ["vsdd-factory:test-writer"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["tests:frozen", "manifests", "source:before-red"]   # may change frozen tests; stubs only until red exists
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
@@ -115,7 +118,7 @@ commands = ["git-commit", "git-read"]
 vsdd = ["read", "story-gate", "refreeze"]      # vsdd gate red, and gate red --refreeze, which only this row may run
 
 ["vsdd-factory:implementer"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["source", "manifests"]                # never tests
 story_only = true                              # project code only inside a story worktree
 dispatch = ["vsdd-factory:spike-runner"]
@@ -123,7 +126,7 @@ commands = ["git-commit", "git-read"]
 vsdd = ["read", "story-gate"]                  # it finishes with vsdd gate green
 
 ["vsdd-factory:verifier"]
-read_deny = ["holdout", "reviews", "runs"]
+read_deny = ["holdout", "reviews", "runs", "cache"]
 write = ["harness", "tests"]                   # not the tests frozen at a story's red gate
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
@@ -131,7 +134,7 @@ commands = ["git-commit", "git-read"]
 vsdd = ["read", "story-gate"]
 
 ["vsdd-factory:demo-recorder"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["demo"]
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
@@ -139,7 +142,7 @@ commands = ["git-commit", "git-read"]
 vsdd = ["read", "story-gate", "env"]           # gate demo ends its story; env starts the product it records
 
 ["vsdd-factory:technical-writer"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["docs"]
 story_only = true
 dispatch = ["vsdd-factory:spike-runner"]
@@ -147,7 +150,7 @@ commands = ["git-commit", "git-read"]
 vsdd = ["read", "story-gate"]                  # gate green ends a docs story
 
 ["vsdd-factory:devops"]
-read_deny = ["holdout", "runs"]
+read_deny = ["holdout", "runs", "cache"]
 write = ["ci", "repo-config", "manifests", "source:create@repo-setup", "tests:create@repo-setup"]
                                                # @repo-setup: only in a chore story whose method is repo-setup (the scaffold)
 story_only = true
@@ -158,7 +161,7 @@ vsdd = ["read", "story-gate"]
 # ---- reviewers ---------------------------------------------------------------
 
 ["vsdd-factory:adversary"]
-read_deny = ["holdout", "reviews", "runs", "outside"]
+read_deny = ["holdout", "reviews", "runs", "cache", "outside"]
 write = ["reviews:create"]                     # may create its report in an on-demand review; may not change an existing file
 dispatch = ["vsdd-factory:spike-runner"]
 
@@ -167,18 +170,18 @@ dispatch = ["vsdd-factory:spike-runner"]
 # local (locks, jobs, caller markers, events, media) is part of the state directory and is denied
 read_deny = ["config", "control", "decisions", "brief", "spec-product", "spec-arch", "spec-ux",
              "stories", "holdout", "holdout-evaluations", "reviews", "demo", "analysis", "research",
-             "research-inputs", "requests", "deferred", "ideas", "spikes", "runs", "local", "outside"]
+             "research-inputs", "requests", "deferred", "ideas", "spikes", "runs", "cache", "local", "outside"]
 read_allow = ["evidence", "guidance"]
 write = ["reviews:create"]
 dispatch = ["vsdd-factory:spike-runner"]
 
 ["vsdd-factory:security-reviewer"]
-read_deny = ["holdout", "reviews", "runs", "outside"]   # no shell (BLUEPRINT.md 4.3)
+read_deny = ["holdout", "reviews", "runs", "cache", "outside"]   # no shell (BLUEPRINT.md 4.3)
 write = ["reviews:create", "analysis:create"]  # BLUEPRINT.md 4.3: reviews and analysis, create only
 dispatch = ["vsdd-factory:spike-runner"]
 
 ["vsdd-factory:ui-reviewer"]
-read_deny = ["holdout", "reviews", "runs"]
+read_deny = ["holdout", "reviews", "runs", "cache"]
 write = ["reviews:create"]
 dispatch = ["vsdd-factory:spike-runner"]
 vsdd = ["read", "env"]
@@ -189,7 +192,7 @@ vsdd = ["read", "env"]
 # brief; plus runs (every row) and outside. It judges the product from outside; it may read holdout,
 # brief and docs.
 read_deny  = ["spec-product", "spec-arch", "spec-ux", "source", "tests", "harness", "manifests",
-              "repo-config", "ci", "evidence", "reviews", "runs", "stories", "research", "analysis",
+              "repo-config", "ci", "evidence", "reviews", "runs", "cache", "stories", "research", "analysis",
               "spikes", "outside"]
 read_allow = ["brief"]                         # a class named here wins over a containing class that is denied
 write = []                                     # its evaluation file is written by code
@@ -198,7 +201,9 @@ dispatch = ["vsdd-factory:spike-runner"]       # the runner then inherits this r
 vsdd = ["env"]                                 # the only vsdd subcommands it may run
 
 ["vsdd-factory:scenario-reviewer"]
-read_deny = ["source", "tests", "ci", "reviews", "stories", "analysis", "spec-arch", "spec-ux", "runs", "outside"]
+# evidence too: the review patch of review prepare diff carries the product text the row denies
+# (fix-index-wall-C1-4); it reviews scenarios against spec-product and needs no gate output
+read_deny = ["source", "tests", "ci", "evidence", "reviews", "stories", "analysis", "spec-arch", "spec-ux", "runs", "cache", "outside"]
 write = []                                     # it reads holdout and spec-product and returns findings
 dispatch = ["vsdd-factory:spike-runner"]
 
@@ -206,7 +211,7 @@ dispatch = ["vsdd-factory:spike-runner"]
 
 ["vsdd-factory:clerk"]
 tool_only = true                               # every Bash command must be a call of the vsdd tool
-read_deny = ["holdout", "reviews", "runs", "outside"]
+read_deny = ["holdout", "reviews", "runs", "cache", "outside"]
 write = []
 dispatch = []
 vsdd = ["read", "pipeline", "measure", "route", "env"]

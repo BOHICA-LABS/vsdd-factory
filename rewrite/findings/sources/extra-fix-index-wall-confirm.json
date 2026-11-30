@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-index-wall-C1-1",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml (lines 12-14, 135); next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (lines 27, 32-35); rewrite/spec/topics/information-walls.md (line 48); rewrite/spec/topics/walled-findings.md (lines 44-45)",
+    "problem": "Caused by the fix: sentences beside the new class that list the nesting of local or what every row and the main session are denied still leave the cache out, or say the opposite. (1) classes.toml's head: \"Nesting (state.md 2.4): ... decisions inside control, and runs and evidence inside local\" and [local]'s comment \"apart from runs and evidence, which are their own classes\". (2) walls.toml: \"Rules every row follows: every row denies \\\"runs\\\", the main session's included\" and the Coverage comment's list \"runs and evidence inside local\". (3) information-walls.md: \"The main session ... cannot read `holdout` or `runs`\". (4) walled-findings.md: \"The index cache copies frontmatter into the `local` class, which is outside the wall.\" - the cache is now the cache class, which every caller is denied. The two tables are the single definition the spec's table pages point to, so their comments are spec text.",
+    "proposed_resolution": "Add the cache to each, by added lines where the hunk files allow no moved line: classes.toml, a head line \"# and cache inside local: the tool's index cache, which every row denies (ORCH-47)\" and one after [local]'s glob line; walls.toml, a line under the rules every row follows (every row also denies \"cache\") and one in the Coverage list; information-walls.md \"`holdout`, `runs` or `cache`\"; walled-findings.md \"The index cache copies frontmatter into the `cache` class inside `local`, which every caller is denied; a walled entry's frontmatter carries no question and no method line all the same.\" No behaviour changes; tools/check.py static (policy_tables_are_consistent) and rewrite/tools/spec_lint.py clean after. These are the spec files that own a fact the fix changed, so the next round of this unit may make them.",
+    "packages": ["C2", "H3", "S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C1-2",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_class_block); rewrite/spec/rules/read-walls.md (line 156)",
+    "problem": "A refused read of the cache shows every row the lock, the main session included. Measured through the real hook entry, main's Read of .factory/local/index.json: \"Instead: This wall is locked. Work from what your prompt gives you, or return blocked and say what you need.\"; at a run record main is shown \"No caller reads step records; findings are shown by vsdd review show <unit>.\" The ruling's notes asked for the run record's remedy where it fits, else a sentence of its own: the way to an artifact's frontmatter is `vsdd list <kind>`, which the walls judge. The fixer named this and did not make it, rules/read_walls.py being outside its lines. read-walls.md line 156 (\"the refusal is the lock: the way to an artifact's frontmatter is `vsdd list <kind>`\") reads as if the refusal said that way.",
+    "proposed_resolution": "rules/read_walls.py::_class_block: when cls == \"cache\", fix = \"The tool's index cache is no caller's to read; an artifact's frontmatter is shown by vsdd list <kind>, which the walls judge.\" Then read-walls.md line 156 says the refusal names that way. Test: tests/hooks/test_index_wall_rule.py::test_every_row_is_refused_the_cache asserts \"vsdd list <kind>\" in the message for every row; break: the branch removed and the lock shown, so the test fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C1-3",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_registers_spikes_open.py (line 54); next/tests/unit/test_registers_spikes_ledger.py (line 27)",
+    "problem": "Caused by the fix: two landed tests of registers-spikes fail every time after the change and pass at the base 14a76f0c, each run alone in both trees. test_registers_spikes_open.py::test_step_entrance: \"AssertionError: assert ['holdout', '...e', 'outside'] == ['holdout', '...s', 'outside'] ... At index 3 diff: 'cache' != 'outside'\" (line 54 pins the runner's joined read_deny [\"holdout\", \"reviews\", \"runs\", \"outside\"]). test_registers_spikes_open.py::test_cache_examples: \"assert (0 == 0 and 'opened' == 'cached'\" (the fixture entry_of of test_registers_spikes_ledger.py line 27 writes read_deny [\"holdout\", \"runs\", \"outside\"], which no longer covers the implementer's row, so the cached-answer check opens a new spike). The measured line ends 3 failed, 2537 passed: these two and L-SIZE. The fixer named both hunks; they are outside its lines, so the unit's checks cannot pass until they are sanctioned.",
+    "proposed_resolution": "The orchestrating session sanctions two one-line hunks (or rules otherwise): test_registers_spikes_open.py line 54 expects [\"holdout\", \"reviews\", \"runs\", \"cache\", \"outside\"]; test_registers_spikes_ledger.py line 27, entry_of's read_deny becomes [\"holdout\", \"runs\", \"cache\", \"outside\"]. Both tests then pass; break: either hunk reverted fails its test again.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C1-4",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml ([\"vsdd-factory:scenario-reviewer\"] read_deny); the patch vsdd review prepare diff writes under .factory/local/evidence/on-demand/",
+    "problem": "Not caused by the fix; the same at the base 14a76f0c. The rule of ORCH-47 (a file the tool keeps for itself that holds content of more than its own class) holds for a second file: `vsdd review prepare diff <commit>` writes .factory/local/evidence/on-demand/diff.<sha>.patch, the product diff, of the classes (evidence, local). The scenario-reviewer's row denies source, tests and ci but neither evidence nor local. Measured in a scratch project (product files committed, a second commit changing src/mod.py and tests/test_mod.py with markers, then review prepare diff with the first commit as target): the patch holds the source and tests markers; through the real hook entry (whole registry) the scenario-reviewer's Read of the patch and its Grep at .factory/local/evidence/on-demand exit 0, while its Read of src/mod.py is refused read-walls/class_denied. The holdout-evaluator, whose row denies evidence, is refused all three. Gate outputs kept in evidence (test logs) are of the same class and were not measured. The ruling's differential (ORCH-47 part 2) was to find this file and does not, because it commits no product file and runs no review prepare.",
+    "proposed_resolution": "walls.toml: the scenario-reviewer's read_deny gains \"evidence\", as the holdout-evaluator's has (it reviews scenarios against spec-product and needs no gate output or review patch); or the orchestrating session rules that review patches move to a class of their own. Test: the marker differential of ORCH-47 with committed product files and review prepare diff in its battery finds no leak, and a hook test refuses the scenario-reviewer's Read of .factory/local/evidence/on-demand/diff.x.patch with class_denied; break: the entry removed and both fail. tests/unit/test_policy.py and the hook tests that pin that row move with it.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-index-wall-C1-5",
+    "origin": "fix-index-wall, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, the D13 condition)",
+    "problem": "Open list for H3 (the Bash grammar, an open surface). Not caused by the fix; the stated limit of rewrite/spec/rules/read-walls.md (\"for other rows, a recursive search from above the state directory\" passes; D13 judges a recursive search only for a row that denies a product class). Cases, measured through the real hook entry in a scratch project and then run: `grep -r MKLZ .factory/local` passes for main, the implementer and the adversary (exit 0) and prints lines of .factory/local/index.json (the cache's markers), the run record .factory/local/runs/RUN-1/steps/w/s.json and evidence; `grep -r MKLZ01 .factory` and `grep -r MKLZ01 .` pass for main and the implementer and print the holdout scenario .factory/holdout/HS-001.md itself beside the cache. The holdout-evaluator and the scenario-reviewer are refused (ancestor_search). The cache adds no reach beyond the files themselves; written here because the ruling's notes make any form that returns a byte of the cache a finding with its command.",
+    "proposed_resolution": "The change of approach that would close the class: in rules/read_walls.py::_bash, judge a recursive search (reads.recursive_roots) for every row, not only for a row that denies product code, when its root is the state directory or below it and above a class the row denies that has globs, refused ancestor_search with the remedy of naming the directory below; a root at or above the project root stays the stated limit, listed among the limits shown before cutover. Test: tests/hooks/test_walls_read_rule.py, the implementer's `grep -r x .factory/local` and `grep -r x .factory` refused ancestor_search while `grep -r x .factory/stories` passes; break: the row condition restored and the two pass.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

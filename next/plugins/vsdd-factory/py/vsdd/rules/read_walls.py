@@ -44,6 +44,11 @@ CODES: tuple[str, ...] = (
 
 _F_RUNS = "No caller reads step records; findings are shown by vsdd review show <unit>."
 _F_LOCKED = "This wall is locked. Work from what your prompt gives you, or return blocked and say what you need."
+_F_CACHE = (
+    "The tool's index cache is no caller's to read; an artifact's frontmatter is shown by "
+    "vsdd list <kind>, which the walls judge; without a shell, work from what your prompt "
+    "gives you, or return blocked and say what you need."
+)
 
 #: The most brace expansions one rest is expanded into (finding
 #: WR-walls-read-C1-3): past it, or with an unbalanced brace, where the
@@ -224,7 +229,9 @@ def _judged(path):
 def _class_block(ctx, row, cls: str, shown) -> Block:
     fix = _F_LOCKED
     deny = _deny_list(ctx, row)
-    if cls == "runs" and "reviews" not in deny:
+    if cls == "cache":
+        fix = _F_CACHE
+    elif cls == "runs" and "reviews" not in deny:
         fix = _F_RUNS
     spike = _walled_spike(ctx, row, shown) if cls == "holdout" else None
     if spike is not None:

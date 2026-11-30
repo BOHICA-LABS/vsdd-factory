@@ -11,7 +11,8 @@
 # sentence a block message uses to name the correct way to change something in that class.
 # Nesting (state.md 2.4): brief lies inside spec-product, guidance inside spec-arch,
 # holdout-evaluations inside holdout, research-inputs inside research, decisions inside control, and
-# runs and evidence inside local. A contained class is matched first, so its exclusions above hold.
+# runs and evidence inside local. The cache is inside local too: the tool's index cache, which every
+# row of walls.toml denies (ORCH-47). A contained class is matched first, so its exclusions above hold.
 
 [config]
 globs = [".factory/factory.toml"]
@@ -133,8 +134,17 @@ writer = "vsdd gate and the other measuring commands"
 
 [local]
 globs = [".factory/local/**"]                  # apart from runs and evidence, which are their own classes
+# apart from the cache too: its own class inside local, which every caller is denied
 write = "code"
 writer = "vsdd, the hook runner"
+
+[cache]
+globs = [".factory/local/index.json"]
+write = "code"
+writer = """The vsdd tool. This is its one index cache, holding every artifact's frontmatter, title, criteria and
+items gathered from every class: it carries the content of classes a caller's row may deny, so no caller
+reads it, the main session included, and an artifact's frontmatter is read through vsdd list <kind>,
+which the walls judge."""
 
 [reference]
 globs = [".reference/**"]
