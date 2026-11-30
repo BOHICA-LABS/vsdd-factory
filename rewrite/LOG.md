@@ -4268,3 +4268,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   entry on the joined top). Ruled: the cache gets a class of its own that every row denies; acceptance is a
   marker differential over the state directory. **`fix-index-wall` cut from the joined top at 06:49 and launched
   at 06:50** (`wflv8l77r`). Fourteen workflows in flight.
+
+- **The real story run from `spike-walled`'s worktree passed** (06:48 to 06:53, 13 of 13 checks, one attempt;
+  `results/widen-spike-walled-r3-story.json`), on its old base; one more is owed after its replay.
