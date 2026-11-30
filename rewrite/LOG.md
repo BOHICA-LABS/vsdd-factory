@@ -3999,3 +3999,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   wanted the driver's two files), four majors, eight minors; ten fixed in the plans: `e2e-story` owns the driver and
   `e2e-smoke` is cut after it. Three questions for the user are held for the close, one of them a repository secret
   for the real-session jobs of CI. Its plans are committed.
+- **The planning group State of wave 4 reported at 23:52** (`hub-state`, `team-claims`, `origin-refusals`,
+  `origin-report`): no blocker, eleven majors, ten minors; twenty fixed in the plans; the stack order is
+  `origin-refusals`, `origin-report`, `team-claims`, `hub-state`. The orchestrating session ruled what was left: the
+  fence is opened to `origin-refusals` for the marker writers of the test builders, for a class of forms in other
+  units' tests (each member sanctioned at the report), and for one suite-wide fixture on a condition (a test holds
+  that every product call of `store_step` passes its verdict); `hub-state`'s second stage is cut as `hub-gates`.
+  Its plans are committed.
