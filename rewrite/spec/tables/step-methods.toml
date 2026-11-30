@@ -61,7 +61,7 @@ workflow = "story"
 stage = "repair after a failed delivery"
 agents = ["implementer"]
 methods = ["fix-findings"]
-note = "positional"
+note = "positional; by the kind's implement agent; repair-<n> and repair-<n>-again"
 
 [[step]]
 workflow = "wave"
@@ -300,3 +300,26 @@ stage = "every spike"
 agents = ["spike-runner"]
 methods = ["spike"]
 note = "positional"
+
+
+[[step]]
+workflow = "plan"
+stage = "review"
+agents = ["adversary", "architect"]
+methods = ["review-stories", "arbitrate"]
+note = "positional; the architect arbitrates at the cap; fixes by story-writer, method story"
+
+[[step]]
+workflow = "ingest"
+stage = "synthesize"
+agents = ["codebase-analyzer", "architect", "architect", "product-owner", "security-reviewer", "product-owner"]
+methods = ["ingest-synthesis", "architecture", "verification-assessment", "recover-contracts", "security-review", "domain-spec"]
+note = "positional"
+
+
+[[step]]
+workflow = "story"
+stage = "test-defects in a delivery round"
+agents = ["test-writer"]
+methods = ["test-fixes"]
+note = "positional; test-defects-r<n>, once in a round when the repair returns blocked with test_defects; ends with vsdd gate red --refreeze"

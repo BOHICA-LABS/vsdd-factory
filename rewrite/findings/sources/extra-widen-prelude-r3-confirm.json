@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-prelude-r3-C1-1",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (replay: the line 'fix_open = [f for f in open_ if not _walled(f)] if outcome is None else []' and the walk-on's '_claims_for(open_, holder.get(\"fix\") if fix_open else {...})')",
+    "problem": "WR-prelude-C2-2's fix caused it. The fix asked for was 'In the fix step, let fix_open be the non-walled open findings. Only when fix_open is non-empty does the trace get a fix entry and the record get read as now; otherwise the pass's fix is {ok: true, resolutions: []}'. The fix also empties fix_open whenever the pass's outcome was set before its fix step. So the walk-on after an ended pass ignores that pass's fix record even when non-walled findings were open, on loops with no walled finding at all. That breaks topics/verdicts.md ('Disputes and claims come from the `resolutions` of the fix records of the same loop and pass') and the module docstring's item 2 ('with the claims built from the open findings and the pass's fix'). It also contradicts the account's own sentence ('only a non-empty non-walled open list reaches the trace and the record'). Measured by running HEAD 9c35d0a4's convergence.py and the worktree's on one loop (story, cap 3, used 0, arbiter, rulings [code:a not_defect]). Pass 1: review ok with [code:a], fix with no resolutions. Pass 2: review {ok: false} (a pass the tool reads as not ok while the script went on, e.g. a measured row's missing round or two reviewed_sha), and a fix record that disputes code:a with the note 'n'. Pass 3: review ok with [code:a]. HEAD gives converged/clean with code:a dismissed by the arbiter, pass-3 claims code:a 'disputed' and arbitrate notes [['code:a','n']]. Now it gives failed/no_result with blocking [code:a], nothing dismissed, pass-3 claims code:a 'fixed' and notes []. No test catches it: tests/conformance with tests/unit/test_prelude_tool.py (97) pass on both. It is not on the path of ordinary use, because it needs a pass the tool reads as not ok while its fixer ran.",
+    "proposed_resolution": "In convergence.replay, compute fix_open from the open list whatever the outcome: 'fix_open = [f for f in open_ if not _walled(f)]', dropping 'if outcome is None else []'. The fix step reads fix_open only when the outcome is None, and the walk-on then reads the pass's record exactly when a non-walled finding was open. Measured in a clone of the mark: with that one line the loop above gives converged/clean with code:a dismissed again, and tests/conformance with tests/unit/test_prelude_tool.py stay green (97 passed, l17 to l20 and the walled differential among them). Test: the walk-on is replay-only, so no two-copy conformance case can hold it. A pytest in tests/unit/test_prelude_tool.py replays the loop above and expects converged/clean, dismissed [code:a] by the arbiter, pass-3 claims code:a 'disputed' and arbitrate notes [['code:a','n']]. Break: put 'if outcome is None else []' back, and the test fails.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C1-2",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/prelude-steps.md (the listing of step(), line 58); rewrite/spec/topics/prelude-converge.md (the listing of converge(), lines 103-104)",
+    "problem": "This round's fixes of ORCH-33 and WR-prelude-C2-3 caused it. At HEAD 9c35d0a4 each page's listing of the function matched the prelude byte for byte, measured from 'async function step(' or 'async function converge(' to the next line that is '}'. Each now lacks the one line this round changed. (1) prelude-steps.md still lists the usable-result test without '|| (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))'. It sits under the sentence the ORCH-33 fix added at line 12, which says the test holds the loop and pass. (2) prelude-converge.md still lists the claims map with the dispute branch ('if (h.resolution === 'disputed') { disputed.add(...); notes.set(...) }') before 'if (!c.holder && walled(f)) return ...'. That is the order WR-prelude-C2-3 removed, and it contradicts the page's own sentence that a walled finding 'never enters disputed'. The account's 'no spec edit needed' missed the listing. No check ties these listings to the prelude: tools/check.py static (30/30 checks) and spec_lint (0 problems) pass.",
+    "proposed_resolution": "Copy the prelude's line into each listing. In prelude-steps.md, use the prelude's 'if (!r || !r.step || ...' line of step(). In prelude-converge.md, put the two lines of the claims map in the prelude's order, walled check first. Test: the comparison this confirmation ran. For each listing, take the text from 'async function step(' or 'async function converge(' to the next line that is '}', in the page and in next/workflow-lib/prelude.js, and the two must be equal. Run it with spec_lint after the edit. Break: revert one listing line, and the comparison is false.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C1-3",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/result-schemas.md (the bullet 'A schema that becomes a prelude literal gives each property one `type` name', lines 49-53)",
+    "problem": "WB-prelude-2's fix left it, and this unit's earlier round made it stale when it typed survey.config. The fix appended the required sentence word for word. But the bullet's first two sentences still say 'The workflow harness refuses a `oneOf`, an `anyOf` and a list of types, and `emptyOf()` has no empty value for one; so `survey.config.tier_override` stays untyped, and `config` requires no member, until both read a union.' At HEAD and now, next/plugins/vsdd-factory/schemas/survey.schema.json types tier_override as a oneOf of null and an object {model, effort}, and config requires tier_override, review_rules and holdout. emptyOf() gives null for it (p1), and the harness's validateValue reads a oneOf (tests/workflows/harness.mjs line 119). So the bullet says the harness refuses a oneOf, and its next sentence says the harness reads one.",
+    "proposed_resolution": "Rewrite the bullet's first two sentences to state the built rule, and keep the appended sentence: 'A schema that becomes a prelude literal gives each property one `type` name, or a `oneOf` of `null` and one other type, as `survey.config.tier_override` is; `config` requires its three members. The harness and both empty builders read a `oneOf` of `null` and one other type, whose empty value is `null`; a literal holds no other union.' Test: python3 -B rewrite/tools/spec_lint.py gives 0 problems, and p1 and p11 of next/tests/workflows/prelude.test.mjs hold the behaviour the sentence states. Break: p1's own break (drop the null clause) makes tier_override empty to ''.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C1-4",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conformance/test_walled_replay_differential.py",
+    "problem": "This round caused it, through WR-prelude-C2-2's change of approach. The new test file is outside every prelude line of rewrite/plans/widen/wave-3/paths.txt. The notes sanction it as a hunk the fixer names, and the fixer named it. But its name does not follow paths.txt's rule: 'New test files are named for the unit (test_<key>_*.py), so no two units create the same one.'",
+    "proposed_resolution": "Rename it to next/tests/conformance/test_prelude_walled_replay.py with its content unchanged, and the orchestrating session adds the line 'prelude  own  next/tests/conformance/test_prelude_*.py' to wave-3/paths.txt. Test: the renamed file is collected and passes (96 composed loops, under a minute), and the unit's scope check reports no file outside its lines.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "name": "l19-only-walled-no-fix-record",
+  "about": "WR-prelude-C2-2 probe 3: below the cap with only a walled finding open and no fix record, which is what a real run leaves because no fixer ran, the pass reads as an empty fix and the loop goes on to the clean review.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "story",
+    "subject": "S-9.01",
+    "cap": 3,
+    "used": 0,
+    "waived": [],
+    "arbiter": true,
+    "arbitration": null,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [],
+          "claim_checks": [
+            { "key": "holdout:w", "outcome": "resolved" }
+          ],
+          "coverage_missing": []
+        }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "S-9.01",
+      "head": "h1",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "converged",
+      "reason": "clean",
+      "blocking": [],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "trace": [
+      {
+        "pass": 1,
+        "claims": [],
+        "gaps": []
+      },
+      {
+        "pass": 2,
+        "claims": [
+          { "key": "holdout:w", "resolution": "held", "commit": "" }
+        ],
+        "gaps": []
+      }
+    ]
+  }
+}

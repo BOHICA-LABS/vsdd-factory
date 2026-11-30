@@ -1,0 +1,52 @@
+{
+  "name": "j10-walled-waiver-expanded",
+  "about": "A waived walled finding is advisory in both copies: the waiver word handed to the script is the finding's own key, the expanded form of the tool's walled hash (WB-verdicts-rest-2; the survey expands it).",
+  "kind": "judge",
+  "input": {
+    "findings": [
+      {
+        "key": "holdout:h1",
+        "title": "t-holdout:h1",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "unit",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      }
+    ],
+    "perimeter": "story",
+    "waived": [
+      "holdout:h1"
+    ]
+  },
+  "expect": {
+    "result": {
+      "blocking": [],
+      "advisory": [
+        {
+          "key": "holdout:h1",
+          "title": "t-holdout:h1",
+          "severity": "high",
+          "category": "holdout",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ""
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "deferred": [],
+      "spec_gaps": []
+    }
+  }
+}

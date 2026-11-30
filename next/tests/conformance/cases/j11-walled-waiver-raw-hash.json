@@ -1,0 +1,52 @@
+{
+  "name": "j11-walled-waiver-raw-hash",
+  "about": "A waiver word carried as the tool's raw walled hash (walled:<12 hex>) matches no finding's key: both copies keep the walled finding blocking, so the survey must hand the script the expanded words (WB-verdicts-rest-2).",
+  "kind": "judge",
+  "input": {
+    "findings": [
+      {
+        "key": "holdout:h1",
+        "title": "t-holdout:h1",
+        "severity": "high",
+        "category": "holdout",
+        "scope": "unit",
+        "owner": "product-owner",
+        "location": {
+          "path": ""
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      }
+    ],
+    "perimeter": "story",
+    "waived": [
+      "walled:1a2b3c4d5e6f"
+    ]
+  },
+  "expect": {
+    "result": {
+      "blocking": [
+        {
+          "key": "holdout:h1",
+          "title": "t-holdout:h1",
+          "severity": "high",
+          "category": "holdout",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": {
+            "path": ""
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "spec_gaps": []
+    }
+  }
+}

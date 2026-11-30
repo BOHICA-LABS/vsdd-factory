@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-prelude-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3 to 5 hold: tests 2-3 and 7 loop every workflow by profile, test 13 loops the roster's parents of story (none ships yet), noExportMessage is test 6's message and u0 asserts it, and u0 has 5.1's no-export and throwing-module rows. Parts 1 and 2 have no test that fails when they break. The only shipped script, story, has no UNIVERSAL export, so its profile.survey is the identity and its profile.free is undefined, and u0 never runs a profile that has a survey or a free argument. Measured in a clone of refs/widen/prelude/last: shippedSeed changed to ignore profile.survey gives universal.test.mjs 29 pass, 0 fail; u11's freeArg set to undefined gives 29 pass, 0 fail. These are the reviewer's breaks 'ignore survey' and 'ignore free'. Fix: move the seed and u11's argument builder into functions that take a profile and a file. In u0, write a temporary scenario module that exports survey: (s) => ({ ...s, units: [...s.units, storyUnit('S-1.02')] }) and free: 'request'. Run a stamped temporary workflow through those functions; it returns the survey's units and echoes its request. Assert that the added unit reached the run and that the special-character text rode 'request' percent-encoded. Each of the two breaks must then fail u0.",
+    "where": "next/tests/workflows/universal.test.mjs (shippedSeed, test 11, u0)"
+  },
+  {
+    "id": "WR-prelude-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Both code changes are right: fixOpen is read from open after the rulings, and open = upheld under holder. Part 1 is held, because p14e fails when the fixer is given shownOpen again (measured). Part 2 is not held. Putting 'open = upheld.concat(open.filter(walled))' back under holder gives prelude.test.mjs 14/14 and all node suites 149/149 passing. Measured under that break, the holder run's fix calls are [[holdout:h1, code:k1], [holdout:h1, code:k1, holdout:h1]] and the third review's claims are [holdout:h1, code:k1, holdout:h1]. p14's duplicate assertion reads v.blocking, which pass 3 recomputes from the review, so it can never see the duplicate. Fix: in p14's holder run, assert seen.fix[1] equals ['holdout:h1','code:k1'] and that seen.review[2] carries each key once. Break: concat under holder.",
+    "where": "next/tests/workflows/prelude.test.mjs (p14)"
+  },
+  {
+    "id": "WR-prelude-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 5 and 6 hold. The measured breaks were: p11 with hits < 1, p8 with Math.max(1, ..) alone, p13 with the builder tier and with the old line-6 wording, and p14 with the held claim dropped and with the arbiter given open. Each fails its test. Part 3 (s4b) is not held. Dropping isinstance(branch, dict) alone passes s4b, and so does dropping isinstance(branches, list) alone; s4b fails only when both are dropped. Every oneOf list in s4b holds dicts only, and the reviewer's case of a oneOf that is a number is missing. Part 4 (p9) is not held. Its 'atFloor' case has satisfaction 0.85 against must_pass_min 0.6, so it sits at mean_min (0.85), not at the must-pass floor. 'score <= FLOOR' passes p9 14/14. Fix: give s4b one oneOf that is a number (3) and one oneOf list with a non-dict item (['x', {type: 'string'}, 3]); each guard alone then fails it. Give p9 a must-pass score of exactly must_pass_min (0.6) that makes no finding, and one of 0.59 that makes one. Break: score <= FLOOR.",
+    "where": "next/tests/unit/test_prelude_tool.py (s4b); next/tests/workflows/prelude.test.mjs (p9)"
+  },
+  {
+    "id": "WR-prelude-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Deferred on purpose, as the finding proposes. The label is still 'spike <n>: <stepKey>' (p7 is green), and no file of spike-bounds was written. Nothing in this unit settles it. Left for the rule's round after prelude and spike-bounds land: runSpike's label carries RUN.id and keeps the step group, as 'spike <n> <run>: <key>'. p7, rules/spike_bounds.py and its spec page change together, held by the three acceptance tests of WR-registers-spikes-F1-1 against the shipped label, with the journal in a platform-named run directory.",
+    "where": "next/workflow-lib/prelude.js (runSpike's label)"
+  },
+  {
+    "id": "WB-verdicts-rest-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for S3 on purpose. The conformance cases j10 (expanded word: advisory) and j11 (raw walled:<12 hex>: blocking) pass in Node and in Python. In a clone, a Node judge() that does not waive a holdout finding fails j10. Still to build in S3: the survey hands the script each walled waiver's expanded words (the findings' own keys, built from the tool's walled:<12 hex> waiver words). A survey test asserts that a waived walled finding reaches converge() as advisory. Break: hand the raw waiver words.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (the survey's waived list)"
+  }
+]

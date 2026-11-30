@@ -22,18 +22,18 @@ The survey returns limits under the prelude's names ([[table:limits]]); a test f
 limit key.
 
 ```js
-// Start child stories. Used by wave, verify, feature, maintain and multi. A batch starts only if it fits
-// beside the reserve for the close. Each child gets its own agent budget and its share of the run's spikes.
-// A child that throws or returns nothing is charged its full budget, because it may have spent it.
+// Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits beside
+// the close reserve; a child that throws or returns nothing is charged its full budget. A child's
+// spike share is 0 when the run's spikes_per_run is 0; a child is charged r.counts, else r.agents.
 async function runStories(units, extra = {}) {
   const per = RUN.limits.story_agents
   const fit = Math.max(0, Math.floor((RUN.limits.agents - RUN.agents - CLOSE_RESERVE) / per))
   const batch = units.slice(0, Math.min(fit, RUN.limits.stories_per_run))
-  const share = Math.max(1, Math.floor((RUN.limits.spikes_per_run - RUN.spikes) / Math.max(1, batch.length)))
+  const share = RUN.limits.spikes_per_run ? Math.max(1, Math.floor((RUN.limits.spikes_per_run - RUN.spikes) / Math.max(1, batch.length))) : 0
   const lost = (u, why) => ({ subject: u.id, status: 'failed', summary: why, deferred: [], agents: per, spikes: 0 })
   const rs = await parallel(batch.map((u) => async () => {
     try {
-      return await workflow(`${P}story`, {
+      return await workflow('vsdd-factory:story', {
         ...extra, story: u.id, position: u, run_id: RUN.id, project_dir: RUN.dir, plugin_root: RUN.root, tier: RUN.tier,
         limits: { ...RUN.limits, agents: per, spikes_per_run: share },
       })
@@ -42,10 +42,19 @@ async function runStories(units, extra = {}) {
     }
   }))
   const results = rs.map((r, i) => r || lost(batch[i], 'The story run returned nothing.'))
-  results.forEach((r) => { RUN.agents += r.agents || per; RUN.spikes += r.spikes || 0 })
+  results.forEach((r) => { RUN.agents += (r.counts && r.counts.agents) ?? r.agents ?? per; RUN.spikes += (r.counts && r.counts.spikes) ?? r.spikes ?? 0 })
   return { results, skipped: units.slice(batch.length) }
 }
 ```
 
 `verify`, `feature`, `maintain` and `multi` treat the `skipped` list the same way `wave` does, which
 is how the reserve check reaches every workflow that runs child stories.
+
+
+## The child's share and charge; the missing tool
+
+A child's `spikes_per_run` is 0 when the run's own is 0, else at least 1 over the batch. A child is
+charged what its result counts (`r.counts.agents`, `r.counts.spikes`), else what it returned, else
+its full budget — a child that threw or returned nothing is charged the whole `story_agents`. The
+home of `notOnPath()` and `NOT_ON_PATH_SUMMARY` is the prelude (RW P5): no script declares either,
+and a script that declares one fails universal test 1.

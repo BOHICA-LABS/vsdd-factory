@@ -28,6 +28,82 @@ export const NESTING_MESSAGE = 'Nesting is limited to one level.'
 export class DeadAgentError extends Error {}
 
 const TOYS_DIRECTORY = path.join(path.dirname(fileURLToPath(import.meta.url)), 'toys')
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..', '..')
+const PRELUDE_FILE = path.join(ROOT, 'workflow-lib', 'prelude.js')
+const WALLS_FILE = path.join(ROOT, 'plugins', 'vsdd-factory', 'py', 'vsdd', 'policy', 'walls.toml')
+const WORKFLOWS_DIRECTORY = path.join(ROOT, 'plugins', 'vsdd-factory', 'workflows')
+
+// The canned `config` of a survey a test answers with: the three required members (typed
+// survey.config), a frame or other extras merged in from `extra`.
+export const surveyConfig = (extra = {}) => ({
+  tier_override: null,
+  review_rules: '',
+  holdout: { mean_min: 0.85, must_pass_min: 0.6, stddev_max: 0.15 },
+  ...extra,
+})
+
+// The agent types whose wall row does not deny `holdout` (V/policy/walls.toml), in file order.
+// The tie test reads the same rows: an agent whose row denies holdout is out of this list.
+export const HOLDERS = (() => {
+  const text = fs.readFileSync(WALLS_FILE, 'utf8')
+  const out = []
+  for (const block of text.split(/\n(?=\[)/)) {
+    const head = /^\[([^\]]+)\]/.exec(block)
+    if (!head) continue
+    const agent = head[1].replace(/^"|"$/g, '')
+    if (!agent.startsWith('vsdd-factory:')) continue
+    const deny = /read_deny\s*=\s*\[([^\]]*)\]/.exec(block)
+    if (!deny || !/"holdout"/.test(deny[1])) out.push(agent)
+  }
+  return out
+})()
+
+// The shipped workflow scripts' names (plugins/vsdd-factory/workflows/*.js, without .js).
+export function shippedWorkflows() {
+  return fs
+    .readdirSync(WORKFLOWS_DIRECTORY)
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => f.replace(/\.js$/, ''))
+    .sort()
+}
+
+// One temporary stamped workflow: `export const meta = {...}`, the markers around the prelude's
+// text, then the body. A name outside [a-z][a-z0-9-]* throws: it is a file name segment.
+export function stampedTempWorkflow(dir, name, body, meta = { phases: [] }) {
+  if (!/^[a-z][a-z0-9-]*$/.test(name)) {
+    throw new Error(`stampedTempWorkflow() refuses the name ${name}: a lowercase letter, then letters, digits or -`)
+  }
+  const prelude = fs.readFileSync(PRELUDE_FILE, 'utf8')
+  const file = path.join(dir, `${name}.js`)
+  fs.writeFileSync(
+    file,
+    `export const meta = ${JSON.stringify({ name, ...meta })}\n` +
+      `// >>> stamped:prelude\n${prelude.endsWith('\n') ? prelude : prelude + '\n'}// <<< stamped:prelude\n${body}`,
+  )
+  return file
+}
+
+// How a shipped workflow is run by the universal tests: the UNIVERSAL export of its scenario
+// module (tests/workflows/<name>_scenario.mjs, or one beside the file), over the story's default
+// profile. No scenario module or no export takes the default; a module that throws on import
+// throws here, and the test fails naming the module. `free` (a profile that declares one) names
+// the argument the workflow's free text rides in; `survey` adds to the common answer a run receives.
+export async function universalProfile(file) {
+  const name = path.basename(file, '.js')
+  const defaults = { args: { story: 'S-1.01', request: 'r' }, text: 'S-1.01', survey: (s) => s, children: {} }
+  for (const candidate of [path.join(path.dirname(file), `${name}_scenario.mjs`), path.join(HERE, `${name}_scenario.mjs`)]) {
+    if (!fs.existsSync(candidate)) continue
+    let mod
+    try {
+      mod = await import(candidate)
+    } catch (e) {
+      throw new Error(`${candidate}: the scenario module could not be imported: ${e && e.message ? e.message : e}`)
+    }
+    if (mod.UNIVERSAL) return { ...defaults, ...mod.UNIVERSAL }
+  }
+  return defaults
+}
 
 // ----------------------------------------------------------------- schema validation
 
@@ -38,6 +114,20 @@ export function validateValue(schema, value, where) {
     // enum is type-sensitive: true never matches 1.
     const hit = schema.enum.some((option) => typeof option === typeof value && option === value)
     if (!hit) throw new Error(`${where}: ${JSON.stringify(value)} is not one of ${JSON.stringify(schema.enum)}`)
+    return
+  }
+  if (schema.oneOf) {
+    // Exactly one branch must match; a branch that throws is no match.
+    let hits = 0
+    for (const branch of schema.oneOf) {
+      try {
+        validateValue(branch, value, where)
+        hits++
+      } catch {
+        // not this branch
+      }
+    }
+    if (hits !== 1) throw new Error(`${where}: ${JSON.stringify(value)} matches ${hits} of the ${schema.oneOf.length} oneOf branches`)
     return
   }
   const type = schema.type
@@ -116,6 +206,7 @@ export function checkSchemaShape(schema, where) {
 export function minimal(schema) {
   if (!schema || typeof schema !== 'object') return undefined
   if (schema.enum) return schema.enum[0]
+  if (schema.oneOf) return minimal(schema.oneOf[0])
   switch (schema.type) {
     case 'object': {
       const out = {}
@@ -141,6 +232,7 @@ export function minimal(schema) {
 export function alternate(schema) {
   if (!schema || typeof schema !== 'object') return undefined
   if (schema.enum) return schema.enum[schema.enum.length - 1]
+  if (schema.oneOf) return alternate(schema.oneOf[schema.oneOf.length - 1])
   switch (schema.type) {
     case 'object': {
       const out = {}

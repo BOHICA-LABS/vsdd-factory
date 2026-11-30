@@ -13,7 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { runWorkflowFile, DeadAgentError } from './harness.mjs'
+import { runWorkflowFile, DeadAgentError, surveyConfig } from './harness.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '..', '..')
@@ -104,10 +104,10 @@ const rowFor = (u, name) => {
   return null
 }
 
-// D11's two background sentences, word for word; the clerk file carries them too.
+// The relay's two background sentences, word for word; the clerk file carries them too.
 export const BACKGROUND_SENTENCES =
-  'If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. ' +
-  'A moved call of any other command: wait for it, as the notice says.'
+  'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. ' +
+  'Otherwise wait for it, as the notice says.'
 
 // contract(run, unit): every call the run made must match its row of 3.4 - agent type, method,
 // tier, files, data keys, gate - and a clerk's prompt must carry the relay text. A third argument
@@ -196,7 +196,7 @@ const nextHead = () => `h${++counter}`
 const surveyResult = ({ u, config, limits }) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'story', subject: u.id, cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b000', preconditions: [], done: [],
-  units: [u], config: config || { tier_override: null }, limits: limits || {}, spikes_used: 0, rounds_used: 0,
+  units: [u], config: config || surveyConfig(), limits: limits || {}, spikes_used: 0, rounds_used: 0,
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
 })
 
@@ -573,7 +573,7 @@ export const SCENARIOS = {
   surveyOpenedRun: {
     // The failure shape survey.py itself prints: config and limits stay empty objects (D4).
     close: CLOSED('failed'),
-    survey: (s) => ({ ...s, ok: false, error: 'the checkout is dirty mid-run', config: {}, limits: {} }),
+    survey: (s) => ({ ...s, ok: false, error: 'the checkout is dirty mid-run', config: surveyConfig({ holdout: { mean_min: 0, must_pass_min: 0, stddev_max: 0 } }), limits: {} }),
   },
   surveyUnmetNoRun: {
     // Table 3.3 row 2's other case (S6R-story-workflow-10): an ok answer whose precondition is
@@ -655,7 +655,7 @@ export const SCENARIOS = {
   kindPort: { unit: unit({ kind: 'port', tests_method: 'equivalence-tests', impl_method: 'port-translation' }) },
   tierOverride: {
     override: { model: 'opus', effort: 'low' },
-    survey: (s) => ({ ...s, config: { tier_override: { model: 'opus', effort: 'low' } } }),
+    survey: (s) => ({ ...s, config: surveyConfig({ tier_override: { model: 'opus', effort: 'low' } }) }),
   },
   unknownLimit: {
     close: CLOSED('failed'),

@@ -8,23 +8,25 @@ sources: [packaging.md#2.5, BLUEPRINT.md#5.5]
 # The build step
 
 A marketplace install copies the committed tree and runs nothing. So there is no build at install time, and anything
-generated is committed (decision D4 in [[packaging:packaging-decisions]]). `tools/build.py` generates six things
+generated is committed (decision D4 in [[packaging:packaging-decisions]]). `tools/build.py` generates seven things
 inside the plugin, and `tools/gen_reference.py` generates the reference pages
 ([[packaging:reference-pages]]). `--check` on either fails on drift.
 
 | Generated | From | Where it lands |
 |---|---|---|
 | The workflow prelude | `workflow-lib/prelude.js` | The stamped region of every workflow file |
+| The workflow manifest | The shipped workflow scripts (`workflows/*.js`) | `py/vsdd/hooks/workflow-scripts.toml`, the scripts' digests, read by the hook runner |
 | Schema literals (`S_FINDING`, `S_GATE` and the rest) | `<plugin>/schemas/*.schema.json` | A marked block inside the prelude, so scripts, tool and hook runner validate the same shapes |
-| The `TIER`, `ROLE` and `OVERRIDE` tables | `tests/lint/roster.toml` (`[tiers]`, `[agents]`, `[overrides]`) | A marked block inside the prelude, so a workflow cannot use a model or an agent name the roster does not have, and the only step that runs off its agent's tier is one the roster lists |
+| The `TIER`, `ROLE`, `OVERRIDE` tables; `CLOSE_RESERVE` | `tests/lint/roster.toml`; `py/vsdd/config.py` | A marked block inside the prelude, so a workflow cannot use a model or an agent name the roster does not have; the only step off its agent's tier is one the roster lists. The close reserve is the configuration's one value, generated |
+| The `[reveals]` table of the walls | `py/vsdd/policy/walls.toml` | Hand-written, held to `py/vsdd/policy/artifacts.toml` by `tools/check.py` and the policy tests: rows no kind derives; units add policy rows by hand |
 | The agents' shared block | `workflow-lib/agent-shared.md` | A marked region of every agent file (the clerk's region is stamped from `workflow-lib/agent-shared-clerk.md`, and the spike-runner's is derived from `agent-shared.md`: the block less the first bullet of `When you cannot proceed`) |
-| The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every reviewer file |
+| The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every reviewer file and of every agent file whose hand-written text carries the `## Severity` heading |
 | `hooks/hooks.json` | `py/vsdd/hooks/registry.py` | The checked-in file, so a rule cannot be registered and left unwired. Built by package B4b, after the rule registry exists |
 
-The build generates nothing for the hook runner from the workflows: step names are built at run time, so the hook
-stores the agent type with each record and the tool checks it when a pass is counted. `[reveals]` in `walls.toml` is
-generated from the class of each artifact kind in `artifacts.toml`, by the same build, under the same `--check`
-([[topic:single-sources]]).
+From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:
+step names are built at run time, so the hook stores the agent type with each record and the tool checks it when a pass
+is counted. `[reveals]` in `walls.toml` is written by hand and held to `py/vsdd/policy/artifacts.toml` by `tools/check.py`
+and the policy tests: rows no kind derives, and units add policy rows by hand.
 
 ## 1. The workflow prelude
 

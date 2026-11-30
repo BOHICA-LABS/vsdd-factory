@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-prelude-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The prelude's side is built and confirmed. The unnamed-form label is exactly 'spike <n> <run>: <stepKey>', where <run> is RUN.id. Without a key, the question's first 48 characters take the key's place. The named form 'spike <mode> <name>' is unchanged. In a clone of refs/widen/prelude/last, putting back 'spike ${RUN.spikes}: ...' fails p7 ('did not match /^spike 1 r1: Why is the sky blue/'). The rule's side is not built and cannot be on this tree, because rules/spike_bounds.py and its spec page are spike-bounds' files. Left for builder in H8's rule round, after prelude and spike-bounds land: rules/spike_bounds.py parses the label as 'spike <n> <run>: <stepKey>', taking <run> as the token between the count and the colon and leaving the named form alone. It compares <run> with the opening's --run and refuses with asker_mismatch when they differ. The spec page states the form. Acceptance: the three tests of WR-registers-spikes-F1-1, run against the shipped label, with the journal in a platform-named run directory (wf_<8 hex>-<3 hex>). Break: compare against the platform's run directory in place of the label's run. Until that round lands, a spike-bounds rule that parses the old form 'spike <n>: <key>' reads no step key from the new label once the two units are stacked.",
+    "where": "next/workflow-lib/prelude.js (runSpike's label; done); rules/spike_bounds.py and its spec page (H8, not on this tree)"
+  },
+  {
+    "id": "WB-verdicts-rest-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for S3 on purpose. This round did not touch judge() or survey.py. The cases j10 (an expanded word gives advisory) and j11 (a raw walled:<12 hex> gives blocking) pass in both copies: test_conformance.py 52/52, and the Node conformance tests within the node suites' 149/149. In a clone, a Python judge() that does not waive a holdout or holdout-located finding fails test_case[j10-walled-waiver-expanded]. Still to build in S3 (survey-story): the story survey replaces each walled:<12 hex> waiver with the walled finding's own key before the script reads waived. Its test asserts that a waived walled finding reaches converge() as advisory. Break: hand the raw waiver words.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (the survey's waived list)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-prelude-C1-1",
+    "origin": "widening prelude, confirmation",
+    "severity": "major",
+    "where": "next/tests/conformance/cases/l09-claims-shape.json; next/plugins/vsdd-factory/py/vsdd/state/convergence.py (replay)",
+    "problem": "This unit's tree fails a test of an earlier unit. The builder changed tests/conformance/cases/l09-claims-shape.json so that it pins the prelude's holder rule: the fix list of pass 1 is ['code:a'], and the walled claim is {key, resolution: 'held', commit: ''}. Python's copy, convergence.replay, was not changed. 'pytest tests/conformance/test_conformance.py' gives 1 failed, 51 passed: test_case[l09-claims-shape], 'At index 0 diff: ... fix: [holdout:HS-1, code:a] != fix: [code:a]'. The pytest line of this step does not hold tests/conformance/, so only the full check of the landing would show it. Part 2: l09, and the two new cases j10-walled-waiver-expanded.json and j11-walled-waiver-raw-hash.json, are files of verdicts-rest's 'own next/tests/conformance/*' line (wave-3 paths.txt line 907). None of them is in the prelude's lines, and none was named as a hunk. The fixer's WR-prelude-F1-1 hands the replay to G3 but leaves the test red. The product's verdict is unaffected: the replayed verdict equals the case's, verdicts.py calls replay without a trace, and only the trace differs.",
+    "proposed_resolution": "The orchestrating session chooses one of two. (a) It sanctions a hunk of convergence.replay for this unit: where the loop does not pass holder, replay leaves walled findings out of the pass's fix list and records their claim as {key, resolution: 'held', commit: ''}, exactly as converge() does. Then test_conformance.py::test_case[l09-claims-shape] passes, and the expected failure in test_prelude_tool.py is removed. (b) It stacks verdicts-rest's change of replay below this unit before it lands. Either way it adds 'prelude hunk' lines for l09, j10 and j11. Test: the l09 case in both copies. Break: replay hands the walled finding to the fix trace.",
+    "packages": ["B4a", "G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-prelude-C1-2",
+    "origin": "widening prelude, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_prelude_tool.py (test_replay_withholds_walled_findings_from_the_fixer_like_the_prelude)",
+    "problem": "The fixer added a strict expected failure for WR-prelude-F1-1. It reads Path(__file__).parent / 'conformance' / 'cases' / 'l09-claims-shape.json', which resolves to tests/unit/conformance/cases/, and that folder does not exist. With --runxfail it fails with 'FileNotFoundError: ... next/tests/unit/conformance/cases/l09-claims-shape.json'. So it fails whatever replay does, and its strict mark can never make the fix loud, which its reason claims it will. It also stands in for nothing: the failing test is tests/conformance/test_conformance.py's, which is not marked. The launch notes also say that no expected failure is written in the place of a fix.",
+    "proposed_resolution": "Remove the test when WR-prelude-C1-1 is settled, because the l09 case is the test. Until then, if the orchestrating session keeps it, read Path(__file__).resolve().parents[1] / 'conformance' / 'cases' / 'l09-claims-shape.json'. Check with --runxfail that it fails on the trace assertion and not on the open.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-prelude-C1-3",
+    "origin": "widening prelude, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/prelude-converge.md; next/workflow-lib/prelude.js (converge, walled)",
+    "problem": "To keep the prelude at 400 lines, the fixer cut comment lines. The fixer then copied converge 'as built' into the spec. As a result, the return contracts of c.review(pass, claims, gaps), c.fix(open, advisory, pass), c.arbitrate(open, pass, notes) and c.used are now stated nowhere in rewrite/spec/: a search for 'c.fix', 'c.review', 'c.arbitrate' and 'resolutions: [' outside prelude-converge.md's code finds nothing. The base held them in the code block's comment, and the built mark pointed to them from prelude.js. Every later workflow unit that calls converge() builds against these callbacks. walled()'s new comment says the path is read by 'posixpath's normalisation'. The code also reads a backslash as a slash, and it walls an absolute path that has a .factory/holdout tree, which posixpath and the tool's _under_holdout do not.",
+    "proposed_resolution": "Under prelude-converge.md's code block, add a prose section, 'The callbacks', with the four contracts as the base's comment gave them. Prose there costs no prelude line. Correct walled()'s comment to name the reading as built (backslash as slash, '.' and empty segments dropped, an interior '..' popped and a leading one kept, the last .factory/ tree), or point it to topics/walled-findings.md. Run spec_lint. The check: a search for 'c.arbitrate(open, pass, notes)' in rewrite/spec finds the prose.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,139 @@
+{
+  "name": "l18-only-walled-at-cap",
+  "about": "WR-prelude-C2-2 probe 2: at the cap with only a walled finding open the arbiter is neither called nor spent and the pass's fix record is not read; one more pass runs and the loop is capped.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "story",
+    "subject": "S-9.01",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": true,
+    "arbitration": null,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": false, "resolutions": [] }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": false, "resolutions": [] }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": false, "resolutions": [] }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "S-9.01",
+      "head": "h1",
+      "passes": 3,
+      "rounds_used": 3,
+      "outcome": "blocked",
+      "reason": "cap",
+      "blocking": [
+        {
+          "key": "holdout:w",
+          "title": "t",
+          "severity": "high",
+          "category": "holdout",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": { "path": ".factory/holdout/S-9.01/x.md" },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "trace": [
+      {
+        "pass": 1,
+        "claims": [],
+        "gaps": []
+      },
+      {
+        "pass": 2,
+        "claims": [
+          { "key": "holdout:w", "resolution": "held", "commit": "" }
+        ],
+        "gaps": []
+      },
+      {
+        "pass": 3,
+        "claims": [
+          { "key": "holdout:w", "resolution": "held", "commit": "" }
+        ],
+        "gaps": []
+      }
+    ]
+  }
+}

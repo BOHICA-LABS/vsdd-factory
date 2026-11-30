@@ -41,7 +41,7 @@ the harness must also work for real:
 |---|---|
 | No file, shell, module or network access | The context has no `require`, `process`, `fetch` or `import()`. |
 | `Date.now()`, `Math.random()`, argument-less `new Date()` throw | They throw. |
-| `agent()` with a schema returns a validated object; without one, a string; `null` on a dead agent | The stub's return value is checked against the schema by a small built-in validator (type, properties, required, enum, items). A stub may return `null`. |
+| `agent()` with a schema returns a validated object; without one, a string; `null` on a dead agent | The stub's return value is checked against the schema by a small built-in validator (type, properties, required, enum, items, `oneOf`: exactly one branch matches, and a branch that throws is no match). A stub may return `null`. |
 | A schema needs `type: 'object'` and `properties` at the root; `required` is optional, and every name in it must be one of `properties` | Checked on every call; a bad schema throws, as it does on the platform. |
 | `parallel()` turns a throwing thunk into `null` and never rejects | Same. |
 | `pipeline(items, ...stages)` runs each item through the stages in order, each stage receiving `(prev, item, index)`, and drops an item to `null` when a stage throws | Same. |
@@ -87,10 +87,20 @@ ends at its first step and proves nothing: it returns as `step` the identity its
 7. With every agent returning `{status: 'done'}` and empty data, and again with one agent throwing, the run still
    ends by calling the checkpoint command.
 8. No prompt sent to a reviewer contains a fixer's `note` or summary text, and no claim carries a title or a quote.
+   This assertion and item 10's hold of every shipped script whose run under the stubs reaches a review; a script
+   whose run records no call of the planter agent is exempt from both and from no other, held by its own wall test
+   as item 10 says.
 9. A survey that returns a limit key the prelude does not know fails the run.
 10. No prompt sent to an agent that is denied `holdout` contains text from a walled finding: the harness plants a
     marker string in a scenario-reviewer finding and in a finding located under `.factory/holdout/`, and fails if
-    the marker appears in any prompt to another agent type.
+    the marker appears in any prompt to another agent type. A third plant rides the spike request of the first
+    step of a type in `HOLDERS`, whose question holds the marker and whose spike is served: the marker is then in
+    the prompt of the spike-runner call that question started, and in no label. A shipped script whose run under
+    the stubs records no call of the planter agent is exempt from the marker and claim assertions and from no
+    other: the test then requires its unit's own wall test, `tests/workflows/<name>.test.mjs` naming a top-level
+    `test(` call whose literal name begins `walls`, and fails naming the script and both remedies — a run that
+    reaches a review, or such a wall test — when neither holds. The exemption is measured from the recorded calls,
+    never a listed script name.
 11. Every free-text value in a clerk's command went through the percent-encoder: the harness passes a request
     containing spaces, both kinds of quote, a semicolon, parentheses, an asterisk and an exclamation mark, and
     checks that the command is one segment in which none of them appears raw.
@@ -112,3 +122,20 @@ Two universal tests are added, numbers 14 and 15. Every `workflow()` call names 
 plugin's roster by a string literal. And with the survey stub answering the precondition
 `shipped_script` unmet, the run ends `blocked` after that one step. Both are O-SCRIPT in
 [[table:script-origin-proof-checks]]; package P5 writes them ([[package:P5]]).
+
+
+## The universal profile and the test helpers (built with the widening)
+
+The universal tests run over every shipped script, steered by the `UNIVERSAL` export of the scenario
+module `tests/workflows/<name>_scenario.mjs`: the documented argument object (`args`), the documented
+argument text (`text`, which gives the same survey command), the name of the free-text argument
+(`free`), what the script's survey adds to the common answer (`survey`), and the children a run
+starts (`children`). Without the export a shipped script gets the story's: `{story: 'S-1.01',
+request: 'r'}`, the text `S-1.01`, one story unit; a run that stops at its survey fails test 6 with
+"`<file>`: export UNIVERSAL from tests/workflows/`<name>`_scenario.mjs". The helpers the harness
+exports: `surveyConfig(extra)` (the canned `config`, the three members typed), `stampedTempWorkflow(dir,
+name, body, meta)` (one temporary stamped workflow; a name outside `[a-z][a-z0-9-]*` throws),
+`shippedWorkflows()`, `universalProfile(file)`, and `HOLDERS` (the wall rows of
+`py/vsdd/policy/walls.toml` whose `read_deny` lacks `holdout`). The canned `config` of every survey
+a test answers is `surveyConfig()` or the empty config of [[topic:prelude]]'s `emptyOf`; never a
+literal.

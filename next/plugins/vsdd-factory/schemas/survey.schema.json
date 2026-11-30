@@ -32,6 +32,17 @@
       "type": "object",
       "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
       "properties": {
+        "tier_override": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {"model": {"type": "string"}, "effort": {"type": "string"}},
+              "required": ["model", "effort"]
+            }
+          ],
+          "description": "The tier every step after the survey takes; null is the roster's own tiers. The three members are required: a refusal prints their empty values (null, empty string, three zero thresholds)."
+        },
         "review_rules": {
           "type": "string",
           "description": "The path of review-rules.md; empty when the project has none."
@@ -46,7 +57,8 @@
           },
           "required": ["mean_min", "must_pass_min", "stddev_max"]
         }
-      }
+      },
+      "required": ["tier_override", "review_rules", "holdout"]
     },
     "limits": {
       "type": "object",

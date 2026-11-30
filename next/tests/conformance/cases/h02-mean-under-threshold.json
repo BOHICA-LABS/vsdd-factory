@@ -8,7 +8,7 @@
       { "scenario": "HS-001", "satisfaction": 0.8, "must_pass": true, "ran": true },
       { "scenario": "HS-002", "satisfaction": 0.8, "must_pass": false, "ran": true }
     ],
-    "opts": { "mean_min": 0.85, "stddev_max": 0.15 }
+    "opts": { "mean_min": 0.85, "stddev_max": 0.15, "must_pass_min": 0.6 }
   },
   "expect": {
     "findings": [

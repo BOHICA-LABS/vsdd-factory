@@ -1,0 +1,99 @@
+[
+  {
+    "id": "WB-prelude-1",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/story_ready.py (the story_ready fixture)",
+    "problem": "The story_ready fixture cannot answer `vsdd gate plan --story`: the command answers 'this is not an initialised vsdd-factory project', so the s6 seam test of gated(each) cannot run the real N3 result and synthesizes the promised shape (a plan-stage cycle is wanting in the fixture).",
+    "proposed_resolution": "Have gate-plan or survey-plan extend the story_ready fixture with a plan-stage cycle so a real gate plan --story result backs s6; or move s6's real-call half into the cross test of the gate-plan stack.",
+    "packages": [
+      "G5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-2",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/result-schemas.md (F1, C1) \u2014 and next/tests/unit/test_schemas_widen.py CONSTRAINTS, updated here",
+    "problem": "The bullet schemas added to result-schemas.md must end: 'The harness and both empty builders read a `oneOf` of `null` and one other type, whose empty value is `null`; a literal holds no other union.' Not edited here: the page is not in this unit's paths, and the sentence fixes the one-home rule for the union form.",
+    "proposed_resolution": "close-out or the next schemas unit adds the sentence to result-schemas.md.",
+    "packages": [
+      "C1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-3",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "the technical-writer agent file under next/plugins/vsdd-factory/agents/ (F2, A5/close-out)",
+    "problem": "The technical-writer returns findings in its docs-drift sweep and so ought to carry the stamped severity table and finding-key rule; its file has no `## Severity` heading, so the build stamps it with neither. The build's is_reviewer is ready (the heading marks a reviewer); the file needs the heading.",
+    "proposed_resolution": "close-out adds `## Severity` above the agent's severity guidance, laid out as adversary.md's; the stamps then follow the heading at the next build.",
+    "packages": [
+      "A5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-4",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml (F3, B6/lint-close)",
+    "problem": "The tier clause of the build's reviewer decision (a rostered reviewer is a reviewer by tier whatever its text) can go only when one table says which methods return findings. Until lint-close builds it, a builder file with the heading is stamped by the heading and a rostered reviewer keeps its stamps by tier (D6).",
+    "proposed_resolution": "lint-close adds the methods-return-findings column to the method table and the build drops the tier clause; the eight lint tests that read the tier clause are adjusted there.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-5",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (F4, W2/story-rest)",
+    "problem": "story.js's tier_override reading treats a value of another shape as a silent default; through the typed survey (this unit) the harness refuses such a config before the script reads it, so the block's own shape test is dead code and H2's test now reads run.error instead.",
+    "proposed_resolution": "story-rest simplifies the tier_override block to reading the typed members directly.",
+    "packages": [
+      "W2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-6",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/long-commands.md (F5, G1/jobs-rest)",
+    "problem": "The prelude's JOB_COMMANDS is a second list beside the agent files' job gates (tests/lint/test_agent_files.py's JOB_GATE_NAMES), tied by test b4 rather than generated (F5). One Python list generated into the prelude would remove the tie.",
+    "proposed_resolution": "jobs-rest moves the list of job commands into long-commands.md as generated source and build.py stamps it, as CLOSE_RESERVE is.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-7",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/prelude.md section 6 (F6, S3/G3)",
+    "problem": "The survey returns a directed unit's open findings, so the fix can come first (D1's premise for direct). Not built here: the survey shapes belong to survey-build, and the plan records it as a finding the convergence design rests on.",
+    "proposed_resolution": "survey-build's frames return the open findings of a directed unit; converge's direct then reads them without a review pass.",
+    "packages": [
+      "S3",
+      "G3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-prelude-8",
+    "origin": "widening prelude, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/spike-bounds.md (the rule's side of promise 12, held for spike-bounds)",
+    "problem": "Note [4] of the launch notes says the label carries vsdd's run id; promise 12 and ORDER 9.3 hold the label to exactly `spike <n>: <stepKey>` (matched by ^spike \\d+: (.+)$), which carries no run id. Built to promise 12: the label is exactly `spike <n>: <stepKey>` and the vsdd run id rides in the First run line's --run. The rule's round (after both units land) parses the run from the First run line, or moves the run into the label.",
+    "proposed_resolution": "The post-landing round of rules/spike_bounds.py picks the carrier: the First run line's --run, or a label form extended with the run.",
+    "packages": [
+      "H8"
+    ],
+    "on_slice_path": false
+  }
+]

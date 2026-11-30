@@ -257,10 +257,12 @@ def _differential_cases(count: int = 300) -> list[dict]:
                 }
             )
         opts: dict = {}
-        if rng.random() < 0.9:
-            opts["mean_min"] = rng.choice([0.0, 0.125, 0.625, 0.85])
-            opts["must_pass_min"] = rng.choice([0.0, 0.125, 0.625, 0.6])
-            opts["stddev_max"] = rng.choice([0.0, 0.125, 0.15, 0.625])
+        # Every drawn call carries the three thresholds (STACK-prelude-1):
+        # there is no silent default in either copy, so the differential's
+        # full-form calls always name them.
+        opts["mean_min"] = rng.choice([0.0, 0.125, 0.625, 0.85])
+        opts["must_pass_min"] = rng.choice([0.0, 0.125, 0.625, 0.6])
+        opts["stddev_max"] = rng.choice([0.0, 0.125, 0.15, 0.625])
         if rng.random() < 0.5:
             opts["seed"] = f"rotation-{index}"
         if rng.random() < 0.4:
@@ -284,18 +286,11 @@ def _differential_cases(count: int = 300) -> list[dict]:
     return cases
 
 
-def test_holdout_differential():
-    """300 generated score lists through both copies of ``holdoutFindings``:
-    the Python port and the prelude agree finding for finding, titles
-    included, ties at .125 and .625 among them."""
-    cases = _differential_cases()
-    mine = {
-        case["name"]: convergence.holdout_findings(
-            case["input"]["unit"], case["input"]["scores"], case["input"]["opts"]
-        )
-        for case in cases
-    }
-    directory = pathlib.Path(tempfile.mkdtemp(prefix="holdout-differential-"))
+def _node_batch(cases: list[dict], prefix: str = "holdout-differential-") -> dict:
+    """Run ``cases`` through the Node driver in batch mode and return its
+    results, one entry per case: ``{findings: [...]}`` for a call that
+    returned, ``{error: message}`` for one that was refused."""
+    directory = pathlib.Path(tempfile.mkdtemp(prefix=prefix))
     cases_path = directory / "cases.json"
     out_path = directory / "out.json"
     try:
@@ -310,9 +305,111 @@ def test_holdout_differential():
             env=environment,
         )
         assert proc.returncode == 0, f"the Node batch failed:\n{proc.stdout}\n{proc.stderr}"
-        theirs = json.loads(out_path.read_text(encoding="utf-8"))
+        return json.loads(out_path.read_text(encoding="utf-8"))
     finally:
         shutil.rmtree(directory, ignore_errors=True)
+
+
+def test_holdout_differential():
+    """300 generated score lists through both copies of ``holdoutFindings``:
+    the Python port and the prelude agree finding for finding, titles
+    included, ties at .125 and .625 among them."""
+    cases = _differential_cases()
+    mine = {
+        case["name"]: convergence.holdout_findings(
+            case["input"]["unit"], case["input"]["scores"], case["input"]["opts"]
+        )
+        for case in cases
+    }
+    theirs = _node_batch(cases)
     assert len(theirs) == len(cases)
     for name, findings in mine.items():
         assert theirs[name]["findings"] == findings, name
+
+
+# ---------------------------------------------------- holdout refusal pins --->
+
+#: The refusal inputs (STACK-prelude-1): each of the three keys absent in turn,
+#: two absent — the refusal names the first absent key in the prelude's order
+#: (mean_min, stddev_max, must_pass_min) — and one threshold a string. The same
+#: inputs run through the Node driver in test_holdout_refusal_differential,
+#: which compares the two refusals' texts.
+_HOLDOUT_REFUSALS = (
+    {"stddev_max": 0.15, "must_pass_min": 0.6},
+    {"mean_min": 0.85, "must_pass_min": 0.6},
+    {"mean_min": 0.85, "stddev_max": 0.15},
+    {"must_pass_min": 0.6},
+    {"mean_min": "0.85", "stddev_max": 0.15, "must_pass_min": 0.6},
+)
+
+#: Scores with one must-pass scenario under every floor, so the refusal fires
+#: before any finding is built.
+_REFUSAL_SCORES = [{"scenario": "HS-001", "satisfaction": 0.8, "must_pass": True, "ran": True}]
+
+#: The prelude's order of the keys (prelude.js holdoutFindings).
+_THRESHOLD_ORDER = ("mean_min", "stddev_max", "must_pass_min")
+
+
+def _refusal_text(opts) -> str:
+    """What the tool's copy answers a call without a threshold: the prelude's
+    sentence, naming the first absent key in the prelude's order."""
+    with pytest.raises(ValueError) as excinfo:
+        convergence.holdout_findings("W-01", _REFUSAL_SCORES, opts)
+    return str(excinfo.value)
+
+
+@pytest.mark.parametrize("opts", _HOLDOUT_REFUSALS, ids=[f"ref-{i}" for i in range(5)])
+def test_holdout_refuses_without_a_threshold(opts):
+    """The tool's copy refuses a call whose opts lack one of the three
+    thresholds, or hold one that is not a number, exactly as the prelude's
+    ``holdoutFindings()`` does (p9; STACK-prelude-1): no silent default, the
+    prelude's sentence word for word."""
+    first = next(
+        key
+        for key in _THRESHOLD_ORDER
+        if isinstance(opts.get(key), bool) or not isinstance(opts.get(key), (int, float))
+    )
+    assert _refusal_text(opts) == (
+        f"holdoutFindings() was given no {first}: pass the survey's config.holdout."
+    )
+
+
+def test_configuration_gives_every_project_the_three_thresholds(tmp_path):
+    """The loader merges ``[holdout]`` into its defaults, so a project that
+    names no threshold still carries the three numbers, and
+    ``verdicts._holdout_thresholds`` hands all three on: no caller reaches
+    ``holdout_findings`` without them (STACK-prelude-1)."""
+    from vsdd.config import load
+
+    (tmp_path / ".factory").mkdir()
+    (tmp_path / ".factory" / "factory.toml").write_text("schema = 1\n", encoding="utf-8")
+    config = load(tmp_path / ".factory" / "factory.toml")
+    data = getattr(config, "data", config)["holdout"]
+    assert {key: data[key] for key in _THRESHOLD_ORDER} == {
+        "mean_min": 0.85,
+        "must_pass_min": 0.6,
+        "stddev_max": 0.15,
+    }
+    thresholds = verdicts._holdout_thresholds(tmp_path)
+    assert set(thresholds) == set(_THRESHOLD_ORDER)
+    assert all(isinstance(value, (int, float)) for value in thresholds.values())
+
+
+def test_holdout_refusal_differential():
+    """The second, small differential (STACK-prelude-1): calls with a threshold
+    absent in turn and one non-number, through both copies — the two refusals'
+    texts agree, word for word."""
+    cases = [
+        {
+            "name": f"ref-{index:03d}",
+            "kind": "holdout",
+            "input": {"unit": "W-01", "scores": _REFUSAL_SCORES, "opts": dict(opts)},
+        }
+        for index, opts in enumerate(_HOLDOUT_REFUSALS)
+    ]
+    mine = {case["name"]: _refusal_text(case["input"]["opts"]) for case in cases}
+    theirs = _node_batch(cases)
+    assert len(theirs) == len(cases)
+    for name, message in mine.items():
+        assert theirs[name]["error"] == message, name
+        assert message.startswith("holdoutFindings() was given no "), name

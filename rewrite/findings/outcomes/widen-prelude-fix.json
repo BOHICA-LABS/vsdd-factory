@@ -1,0 +1,128 @@
+[
+  {
+    "id": "WR-prelude-1",
+    "outcome": "fixed",
+    "what_was_done": "The UNIVERSAL profile is consumed whole. shippedSeed(profile) builds the common survey answer (ok, run_id r1, /proj, /plugin, preconditions, done, the S-1.01 unit, surveyConfig, limits) and passes it through profile.survey, so a profile's additions reach the run (spec.js's frame will). Tests 2-3 now run every workflow by profile with args and a seeded state; test 7 loops every workflow by profile for both halves (the close runs; the thrown run closes with --outcome failed); test 13 loops the shipped workflows whose roster row calls story (none ships yet; D7). u11 feeds profile.free the special-character text when the profile names the argument, and asserts the percent-encoded form on the survey line; the harness surfaces a declared free and the default profile carries none (story ids pass through safe()). Test 6's promised message is built by noExportMessage(file), used by test 6 for shipped runs that stop at their survey and asserted on by u0. u0 adds 5.1's rows: a scenario module with no UNIVERSAL export takes the default, and a module that throws on import is rejected naming the module (the harness wraps the import error with the candidate path).",
+    "where": "next/tests/workflows/universal.test.mjs (shippedSeed, noExportMessage, tests 2-3, 6, 7, 10-13, u0); next/tests/workflows/harness.mjs (universalProfile)"
+  },
+  {
+    "id": "WR-prelude-2",
+    "outcome": "fixed",
+    "what_was_done": "converge() no longer reuses the pre-arbitration list: after the rulings, open is what the rulings left (upheld, plus the walled findings concatenated only when holder is false, so a walled finding is no longer added twice under the holder), and the fix call recomputes its open and advisory input from open as it stands. PT gained both parts: p14's holder case asserts the arbiter's input excludes the walled finding, that the walled claim travels as {key, resolution: 'held', commit: ''}, that the holder's blocking carries no duplicate and no held claim; a new p14 case (dispute) runs cap 2 with two plain findings, the first disputed and ruled not_defect, and asserts the second fix call sees the surviving finding alone. Measured: with the old code both new assertions fail; with the fix they pass.",
+    "where": "next/workflow-lib/prelude.js (converge); next/tests/workflows/prelude.test.mjs (p14)"
+  },
+  {
+    "id": "WR-prelude-3",
+    "outcome": "fixed",
+    "what_was_done": "CL-R3's tests bite. p2 asserts each row's own note (the rows carry their note regexes; rows 3 and 7 carry metrics.missing [] so E3 and E2 alone block them, and row 6's failure note is asserted), row 2 is an attempt with gates: [] (it had built an entry with an undefined subject), and the script runs three attempts so the last note surfaces. p3 gained the shape 'passed, unit absent' (E2's unit rule is observable across the differential). s6 opens a run through vsdd.state.runs, writes the cited contract (BC-1.00.001) and the story's points into its tmp project, approves the specification set, calls `gate plan --story S-9.01 --run <id> --json`, asserts the result passed, and drops the synthesized fallback; the gated call runs under the result's own gate name. Measured on both renames: renaming metrics.missing in gate_plan.py fails s6; renaming the consumption in gated fails s6; both restored.",
+    "where": "next/tests/workflows/prelude.test.mjs (p2, p3); next/tests/unit/test_prelude_tool.py (s6); next/workflow-lib/prelude.js (gated's o.each comment names topics/prelude-steps.md)"
+  },
+  {
+    "id": "WR-prelude-4",
+    "outcome": "fixed",
+    "what_was_done": "The tests now fail on the plan's breaks. p11 asserts a value that both oneOf branches take throws with 'matches 2 of the 2 oneOf branches' (the pass-on-any-match break). p8 reads each child's spikes_per_run through the child's own answer and asserts the shares [2,2,2] at limit 6 none used, [1,1,1] at six used, [0,0,0] when the run takes no spikes (the Math.max(1, ...) break gives 1 in the third case); the voided helper is gone. s4b calls the real empty_of through a patched schema path on a oneOf that is a string, a dict and a number, and on oneOf values that are no list, asserting '' with no raise. p9 asserts the returned list lengths at the floor (0) and under it (1) instead of a constant. p13 asserts the spike-runner tier (model and effort from the generated tables), that RUN.spikes and RUN.agents rose by one on a started spike, and prompt lines 4 to 6 for open and close. p14 asserts the held claim and the arbiter's input (see WR-prelude-2).",
+    "where": "next/tests/workflows/prelude.test.mjs (p8, p9, p11, p13, p14); next/tests/unit/test_prelude_tool.py (s4b)"
+  },
+  {
+    "id": "WR-prelude-5",
+    "outcome": "fixed",
+    "what_was_done": "L2-catchup-fix-2 is really fixed: all four hand stamps in universal.test.mjs (the identity case, safeprobe, relayprobe, gatedprobe) and the three in test_prelude_tool.py now go through stampedTempWorkflow (the python runners import the harness; the two vm runners no longer quote the markers at all). p10 asserts the marker text appears in no other test file (every .test.mjs beside prelude.test.mjs, and test_prelude_tool.py) and that the closing marker stands on its own line. Measured: p10 failed while test_prelude_tool.py still quoted the markers, and passes since.",
+    "where": "next/tests/workflows/universal.test.mjs (four stamps, p10); next/tests/unit/test_prelude_tool.py (three stamps); next/tests/workflows/prelude.test.mjs (p10)"
+  },
+  {
+    "id": "WR-prelude-6",
+    "outcome": "fixed",
+    "what_was_done": "Each prelude topic's code block is now the function as built, copied from workflow-lib/prelude.js after the build: prelude-steps.md carries brief, step, gated, JOB_COMMANDS, relay and emptyOf; prelude-converge.md carries HARD, REACH, judge and converge; prelude-run-spike.md the four-argument runSpike; prelude-run-stories.md runStories with the share and charge as built. The relay's old story-deliver sentences are gone (a grep for 'A moved call of any other command' finds nothing in rewrite/ or next/), and gated's comment points E1-E4 at topics/prelude-steps.md. The clerk spec page sentence is this unit's last part only as its owner's edit: recorded as WR-prelude-F1-2 in rewrite/findings/sources/extra-widen-prelude-fix.json (package A5).",
+    "where": "rewrite/spec/topics/prelude-steps.md, prelude-converge.md, prelude-run-spike.md, prelude-run-stories.md; next/workflow-lib/prelude.js (gated's comment)"
+  },
+  {
+    "id": "WR-prelude-7",
+    "outcome": "fixed",
+    "what_was_done": "D36-5 part 6 repaired in build-step.md: the cut clause is restored ('and no step names: step names are built at run time, so the hook stores the agent type ...'), the manifest row reads From the shipped workflow scripts (workflows/*.js), Where py/vsdd/hooks/workflow-scripts.toml, and the duplicated [reveals] row is one row again while the paragraph below now says the table is written by hand and held to artifacts.toml by tools/check.py and the policy tests (no generated claim, no dead link).",
+    "where": "rewrite/spec/packaging/build-step.md"
+  },
+  {
+    "id": "WR-prelude-8",
+    "outcome": "fixed",
+    "what_was_done": "judge() needs no change: the survey will hand the script the expanded words of each walled waiver (the findings' own keys), and judge() matches a waiver word to a finding key. Recorded WB-verdicts-rest-2 as left-for-builder for S3 (the expansion in the survey), and pinned the contract with two conformance cases: j10-walled-waiver-expanded (a waived walled finding is advisory in both copies, the waiver word expanded) and j11-walled-waiver-raw-hash (a waiver carried as the raw walled:<12 hex> word matches nothing, so the finding stays blocking and the expansion is the caller's duty). Both pass on the Node and the Python side.",
+    "where": "next/tests/conformance/cases/j10-walled-waiver-expanded.json, j11-walled-waiver-raw-hash.json"
+  },
+  {
+    "id": "WR-prelude-9",
+    "outcome": "fixed",
+    "what_was_done": "prelude-steps.md's token-floor section now says that on the platform of [[topic:platform-proven-8]] the floor never fires: on 2.1.332 budget.total is null whatever the session's caps or a +500k directive, because spent() counts output tokens. SL1-22 and PR10-steps-2 are marked fixed in this outcomes file.",
+    "where": "rewrite/spec/topics/prelude-steps.md (The token floor)"
+  },
+  {
+    "id": "WR-prelude-10",
+    "outcome": "fixed",
+    "what_was_done": "The named close prompt's conditional reads wf-spike-discover.md 3.1's words ('no spike of that name was open'); the M6 answer keeps its wording. p13 asserts the close prompt's line 6 in full and the open prompt's lines 4 and 5.",
+    "where": "next/workflow-lib/prelude.js (runSpike's named close); next/tests/workflows/prelude.test.mjs (p13)"
+  },
+  {
+    "id": "WR-prelude-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Deliberate, per the finding: the spike step's label stays 'spike <n>: <stepKey>' (WB-prelude-8's report stands against 9.3's regex group). The rule's round, after this unit and spike-bounds land, changes the label to carry vsdd's run id while keeping the step group (the form 'spike <n> <run>: <key>'), together with rules/spike_bounds.py and its spec page, against WR-registers-spikes-F1-1's three acceptance tests run against the shipped label in a platform-named run directory. No file of that unit was written.",
+    "where": "next/workflow-lib/prelude.js (runSpike's label, unchanged)"
+  },
+  {
+    "id": "WR-prelude-12",
+    "outcome": "fixed",
+    "what_was_done": "The three joined statements are split (RUN.spikes++/RUN.agents++; dismissed.push/waived.push; the emptyOf const p, t), NOT_ON_PATH_SUMMARY is two literals again (the base's byte-for-byte text), and the file ends with a newline, so stampedTempWorkflow writes the closing marker on its own line and p10 asserts it. The hand-written part is exactly 400 lines: the room came from the comment blocks P9 names, in its order (the remainders above emptyOf, above converge and above holdoutFindings) and one line of the spike comment, whose pointer now names topics/prelude-run-spike.md (RW P2). The blank separator lines stay out: the named cuts are exhausted and the cap holds. No statement is joined, dropped or moved.",
+    "where": "next/workflow-lib/prelude.js; next/tests/workflows/prelude.test.mjs (p10); next/tests/workflows/harness.mjs (the helper ends the prelude with a newline)"
+  },
+  {
+    "id": "WR-prelude-13",
+    "outcome": "fixed",
+    "what_was_done": "s7 no longer touches steps._under_holdout: it builds one review record of one finding per location path (42 paths, the two absolute ones in the list), gives it to verdicts.rebuild through the public code, and holds every key the tool lists under walled against walled() in Node, one-sided, with the absolute paths asserted on the Node side. surveys/__init__.py no longer wraps state.survey's _empty_config in a second function of the same name: _survey_empty reads empty_of('survey')['config'].",
+    "where": "next/tests/unit/test_prelude_tool.py (s7); next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py"
+  },
+  {
+    "id": "WR-prelude-14",
+    "outcome": "fixed",
+    "what_was_done": "The changed file is named as a hunk with its reason: the orchestrator adds the line 'prelude hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py' - the file changed because H6's empty config must also serve the frame surveys' refusal answer (N4), and the fixer round removed the second _empty_config wrapper there (WR-prelude-13).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py; rewrite/plans/widen/wave-3/paths.txt (the orchestrator's line)"
+  },
+  {
+    "id": "WR-prelude-15",
+    "outcome": "fixed",
+    "what_was_done": "One reading, the sentence's: a need is missing when every entry of the attempt with an array metrics.missing lists it - E4 intersects over all entries of the attempt, not the last entry of each subject, so two entries of one subject both count. Stated in the code comment at the E4 line and in prelude-steps.md's each section; the difference is measurable: S-1 failing with missing [] and then passing with missing [ci] passes the step under this reading and blocks under the other. p3's checker is written from the sentence and its differential carries attempts with two entries of one subject ('S-1 twice', ordered so the readings differ).",
+    "where": "next/workflow-lib/prelude.js (gated, E4); rewrite/spec/topics/prelude-steps.md; next/tests/workflows/prelude.test.mjs (p3)"
+  },
+  {
+    "id": "WR-prelude-16",
+    "outcome": "fixed",
+    "what_was_done": "build() calls _generate_tables() inside the try that turns a MarkerProblem into a problem line, so a bad CLOSE_RESERVE ends build.py --check with an ERROR line and exit 1 instead of a traceback. TestReserve runs build(check_only=True) with 31 (drift names workflow-lib/prelude.js, problems empty, nothing written) and with -1 (exactly one CLOSE_RESERVE problem line, no drift, nothing written).",
+    "where": "next/tools/build.py (build); next/tests/lint/test_prelude_build.py (TestReserve::test_build_check_reports_the_drift_and_the_problem_instead_of_a_traceback)"
+  },
+  {
+    "id": "CL-R3",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 3 are now held by tests that fail without them: E1 to E3 by p2's per-row notes (rows 3 and 7 pure), E2 by p3's 'passed, unit absent' shape, E4 by p3's checker written from the sentence with two-entries-of-one-subject attempts, and the seam s6 by a real gate plan --story --run result measured to pass and asserted done in gated(each). s6 was measured to fail on both renames (missing in gate_plan.py; the consumption in gated), which the plan's finding makes the condition of fixed.",
+    "where": "next/tests/workflows/prelude.test.mjs (p2, p3); next/tests/unit/test_prelude_tool.py (s6); next/workflow-lib/prelude.js"
+  },
+  {
+    "id": "L2-catchup-fix-2",
+    "outcome": "fixed",
+    "what_was_done": "The helper is the one stamping hand: every stamped test file in the suite goes through stampedTempWorkflow, and p10 asserts the markers are quoted in no other test file, so a reintroduced hand stamp fails.",
+    "where": "next/tests/workflows/universal.test.mjs; next/tests/unit/test_prelude_tool.py; next/tests/workflows/prelude.test.mjs (p10)"
+  },
+  {
+    "id": "WB-verdicts-rest-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Left-for-builder for S3 (survey-story): the survey hands the script the expanded words of each walled waiver - the findings' own keys - built from the tool's walled:<12 hex> waiver words; judge() needs none of it. The contract is pinned by the conformance cases j10-walled-waiver-expanded (expanded word: advisory in both copies) and j11-walled-waiver-raw-hash (raw hash: matches nothing, blocking in both copies).",
+    "where": "next/tests/conformance/cases/j10-walled-waiver-expanded.json, j11-walled-waiver-raw-hash.json"
+  },
+  {
+    "id": "SL1-22",
+    "outcome": "fixed",
+    "what_was_done": "Closes on prelude-steps.md's new sentence: the token floor reads the platform's budget object where a script has one, and on 2.1.332 it never fires (budget.total is always null whatever the session's caps or a +500k directive, spent() counting output tokens), citing [[topic:platform-proven-8]]. No code changes.",
+    "where": "rewrite/spec/topics/prelude-steps.md (The token floor)"
+  },
+  {
+    "id": "PR10-steps-2",
+    "outcome": "fixed",
+    "what_was_done": "The finding that probe round 10 left without an outcome is settled by the same sentence of prelude-steps.md (the floor never fires on 2.1.332; see SL1-22's outcome).",
+    "where": "rewrite/spec/topics/prelude-steps.md (The token floor)"
+  }
+]

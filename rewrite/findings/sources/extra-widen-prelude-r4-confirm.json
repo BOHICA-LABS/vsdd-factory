@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-prelude-r4-C1-1",
+    "origin": "widen-prelude-r4, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/topics/prelude-run-spike.md line 35; next/workflow-lib/prelude.js line 3979 (runSpike, the close-mode template)",
+    "problem": "Caused by the fix of widen-prelude-r3-C2-2. The unit's spec check now fails: `python3 -B rewrite/tools/spec_lint.py` prints 'topics/prelude-run-spike.md: line 35 is 429 characters (limit 400); break the table row into a list' and '1 problem(s)', exit 1. With HEAD's page put back in a clone of the mark it prints '0 problem(s)'. The fix copied the prelude's runSpike stretch into the page, as the finding required. The prelude's close-mode template (the literal that begins 'If its state is \"opened\"') is one line of 429 characters, and the page must equal it. The round froze prelude.js, so the fixer could not shorten the line; it reported this. A check that every unit runs (ORCHESTRATION.md section 3) is red in the unit's tree, and it passed at HEAD.",
+    "proposed_resolution": "In next/workflow-lib/prelude.js, function runSpike, shorten the close-mode template to at most 400 characters, without adding a counted line. The prelude stands at exactly 400 counted lines (measured the way tools/check.py::prelude_respects_platform_constraints counts), so a split over more lines needs a line won back elsewhere. Keep the opening words 'If its state is \"opened\", no spike of that name was open and this call opened an empty one:', which tests/workflows/prelude.test.mjs line 454 pins. Run tools/build.py, which moves every stamped workflow and toy and workflow-scripts.toml, then copy the stretch into rewrite/spec/topics/prelude-run-spike.md. Test: spec_lint prints '0 problem(s)'; tests/lint/test_prelude_spec_listings.py passes; check.py static keeps the prelude at 400 lines or fewer. Break: put the 429-character line back in both files, and spec_lint reports line 35. The other way, letting fenced code in a spec page pass spec_lint's MAX_LINE, would change rewrite/tools/spec_lint.py, which is the orchestrating session's to choose.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r4-C1-2",
+    "origin": "widen-prelude-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_prelude_spec_listings.py (_generated_listings, test_the_prelude_holds_the_listed_functions)",
+    "problem": "Caused by the fix of widen-prelude-r3-C2-2. _generated_listings keeps a page line only when the prelude has a line that starts with that whole line (`_listing(prelude, line)`). So the set holds 'openers whose exact text the prelude already has', not 'every line that opens a function the prelude defines', as the ruling put it. This has two effects. (1) A listing whose opener line drifts from the prelude (a parameter added or lost) drops out of the set instead of failing. Measured in a clone of the mark: I changed the page's runSpike opener to `async function runSpike(req, stepKey, phaseTitle) {`, changed its label line, and added one correct listing of applyLimits to prelude-steps.md. The result was '2 passed'. With the drift alone, only the floor catches it, and the message 'only 8 listings were compared (want at least 9)' does not name runSpike. (2) test_the_prelude_holds_the_listed_functions loops over that filtered set and asserts the filter's own condition, so it can never fail. Today all nine listings equal the prelude (my own comparison by function name: judge, converge, runSpike, runStories, brief, step, gated, relay, emptyOf).",
+    "proposed_resolution": "In next/tests/lint/test_prelude_spec_listings.py, key the set on the function's name. Every page line that matches _OPENER gives a name. The reverse test asserts that the prelude has a line matching `^(?:async )?function <name>\\(`, failing with 'the prelude lost <name>' otherwise. The comparison takes the prelude's stretch from that prelude line and the page's stretch from the page line, so a drifted opener fails as 'not the prelude's text'. Keep the floor of nine. Test: passes on today's nine. Breaks: the drift above with the tenth listing added fails the comparison and names runSpike; a page opener renamed to a name the prelude lacks fails the reverse test.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r4-C1-3",
+    "origin": "widen-prelude-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-workflows.md (universal tests 8 and 10; 'The universal profile and the test helpers')",
+    "problem": "Caused by the fix of WB-wf-ingest-1. Universal tests 8 and 10 in the spec state their assertions for every workflow. No spec sentence states the exemption the fix built. A shipped script whose run under the universal stubs records no call of the planter agent is exempt from test 10's marker and claim assertions. Instead, its tests/workflows/<name>.test.mjs must exist and must name a test whose name begins 'walls'. Every test author of a shipped script now has to meet that demand (row 6 of the plan's 1.4), and the spec page that owns the universal tests does not say it.",
+    "proposed_resolution": "Add to item 10 of rewrite/spec/packaging/tests-workflows.md one sentence giving the exemption as built: what triggers it (no call of the planter agent recorded in the run), what it demands (the file tests/workflows/<name>.test.mjs naming a test whose name begins 'walls'), and that a script with neither fails test 10 with a message naming the script and both remedies. Add the matching clause to item 8. Test: spec read-back against universal.test.mjs; no code test.",
+    "packages": ["B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r4-C1-4",
+    "origin": "widen-prelude-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/universal.test.mjs (test 10, the else branch: the wall-test matcher)",
+    "problem": "Caused by the fix of WB-wf-ingest-1. The demand's matcher, the regular expression (^|\\n)\\s*test\\(\\s*(['\"])walls, accepts only a top-level test( call whose name is in single or double quotes. A test whose name begins 'walls' but is written as a template literal is refused, and this suite itself names tests that way (universal.test.mjs, the test of the platform agent cap). The refusal message says the file must name a test whose name begins \"walls\", which misleads, though its remedy works. Measured in a clone of the mark: tests/workflows/nr-probe.test.mjs held test(`walls::probe`, () => {}); node --test on that file printed '✔ walls::probe'; test 10 still failed with 'nr-probe: no reviewer step ran under the universal stubs, ... must name a test whose name begins \"walls\"'.",
+    "proposed_resolution": "In the else branch of test 10, accept the backtick as a third quote in the character class, and say in the message which form is read: a top-level test( call whose literal name begins walls. Test: in the in-tree test of the exemption (the resolution of WB-wf-ingest-1), a walls file written with backticks passes. Break: take the backtick out of the class, and that case fails.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

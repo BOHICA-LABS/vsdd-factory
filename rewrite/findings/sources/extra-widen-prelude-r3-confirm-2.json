@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-prelude-r3-C2-1",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/paths.txt (the worktree's copy: the comment and the line 'prelude  own  next/tests/conformance/test_prelude_*.py' added after 'prelude  hunk rewrite/spec/tables/step-methods.toml')",
+    "problem": "The fix of widen-prelude-r3-C1-4 caused it. The fixer changed a file under rewrite/plans/, which the round's fixed constraints forbid ('Do not edit anything under ... rewrite/plans/') and which only the orchestrating session updates (CLAUDE.md: rewrite/ is the process record). The account reports it, as a hunk for the main checkout's copy. So the mark bcfe4478 carries a change to the process record. Measured with rewrite/tools/unit_scope.py run against the worktree's own plans (--repo and --worktree the worktree, --plans its rewrite/plans/widen): rewrite/plans/widen/wave-3/paths.txt is reported OUTSIDE. next/tests/conformance/test_prelude_walled_replay.py is inside only because of this worktree hunk. unit.sh scope reads the main checkout's paths.txt, which is not this unit's to change.",
+    "proposed_resolution": "No product change. The orchestrating session adds the comment and the line 'prelude  own  next/tests/conformance/test_prelude_*.py' to the main checkout's rewrite/plans/widen/wave-3/paths.txt. When it lands the unit, it drops the worktree's hunk of that file or takes it in as its own edit. A later fixer of this unit leaves rewrite/plans/ alone and names such a line in its account. Test: 'unit.sh scope prelude' reports neither next/tests/conformance/test_prelude_walled_replay.py nor rewrite/plans/widen/wave-3/paths.txt. Break: without the line in the main checkout's paths.txt, scope reports the test file OUTSIDE.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C2-2",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/prelude-run-spike.md (the listing of runSpike()); next/tests/lint/test_prelude_spec_listings.py (LISTINGS)",
+    "problem": "The class of widen-prelude-r3-C1-2 is not closed. The fix tied two chosen listings to the prelude, and a third listing of the same kind is not the prelude's text. Plan section 2 (Spec files) says each code block of the four prelude-* topics 'becomes the function as built, copied last'. Measured with the test's own rule (from the marker line to the next line that is '}'), applied to every line of rewrite/spec/topics/prelude*.md that opens 'function X(' or 'async function X('. That gives nine listings: judge, converge, runStories, brief, step, gated, relay and emptyOf equal the prelude, and runSpike does not. At HEAD 9c35d0a4 and at the mark, two things differ. (1) The spec splits the template that begins 'If its state is \"opened\", no spike of that name was open ...' into four concatenated literals, where the prelude has it on one line. The string is the same. (2) The spec keeps the two-line comment 'The label carries the run id (WR-prelude-11): the spike-bounds rule's round parses it back / and holds it against the opening's --run.', where the prelude has 'The label carries the run id (WR-prelude-11) for the spike-bounds rule's round to parse back.' The behaviour is the same and the text is not. test_prelude_spec_listings.py compares only step( and converge(, so it passes. This round's fix did not cause it; this unit wrote both texts in its build.",
+    "proposed_resolution": "In next/tests/lint/test_prelude_spec_listings.py, replace the two-row LISTINGS with the generated set. That set is every line of rewrite/spec/topics/prelude*.md, read through design_path, that starts with 'function <name>(' or 'async function <name>(' and names a function the prelude defines. Compare each with the prelude's same stretch, and assert that the set holds at least the nine listings counted now. Then copy the prelude's runSpike stretch into prelude-run-spike.md. Test: the extended test passes and compares nine listings. Break: put back the current listing of prelude-run-spike.md, and the test fails on runSpike(.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C2-3",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory (the whole shipped tree); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, next/tests/lint/shipped_lint.py size_problems)",
+    "problem": "This unit did not cause it, and it is not in the unit's files. It is ORCH-20 (rewrite/STATE.md, Waiting on the user, item 27) and widen-rules-order-r3-C1-4, measured again on this stack. tools/check.py static passes its 30 checks, then fails its pytest step on one test, test_the_real_tree: 'the plugin is 3907342 bytes in all, over the 3145728-byte cap (icon included)'. The sizes come from summing git ls-tree -r -l over next/plugins/vsdd-factory. The base e810dabd (delivery-governed, the top of the stack of closed units) is 3,895,871 bytes and already over the cap. HEAD 9c35d0a4 is 3,904,100 bytes and the mark bcfe4478 is 3,907,342. In all, this unit adds 11,471 bytes: 8,229 in its build and first two rounds, 3,242 in round three.",
+    "proposed_resolution": "As ORCH-20: the user decides item 27, and the cap stands until then. If the user raises it, the figure goes into one constant of shipped_lint (the default of size_problems), into the L-SIZE row of rewrite/spec/tables/lint-checks.toml and into the bullet of rewrite/spec/packaging/repo-layout.md, tied by a test, in lint-close. Otherwise the shipped tree is trimmed under 3,145,728 bytes. Test: test_the_real_tree passes. Break: add a 200 KB file under the plugin, and the test fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-prelude-r3-C2-4",
+    "origin": "widen-prelude-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded (the wait for the two lanes before the assertion at line 507)",
+    "problem": "This unit did not cause it, and it is not in the unit's files. The test fails under this machine's load and passes when the load is lower. In the measured set (1:15:25, load averages 230 to 345), it failed at line 507 with 'AssertionError: (False, False)': within its 60 polls, ps showed neither 'sleep 32' (the shared lane) nor 'sleep 33' (the mutation lane). Run once more by itself in the worktree straight after, it failed the same way (269 s). It then passed in a clone of the base e810dabd (12 s), in a clone of the mark bcfe4478 (11 s) and in the worktree again (17 s). The wait for the lanes counts polls rather than time: 60 polls of 0.5 s, each with one ps call. The commands the test writes sleep 31, 32 and 33 s, so the window depends on how long ps takes under load.",
+    "proposed_resolution": "In test_kill_mid_measure_is_bounded, wait for both lanes until a monotonic deadline (for example 120 s from the moment the worker's record says running), polling ps every 0.5 s, instead of for 60 polls. Keep the assertion. Test: the test passes inside a full run on this machine at its usual load. Break: with a mutation command that never sleeps ('true' in place of 'sleep 33; : {report}'), the assertion still fails, at the deadline.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

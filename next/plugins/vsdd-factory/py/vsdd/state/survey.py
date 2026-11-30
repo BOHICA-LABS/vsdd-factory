@@ -408,6 +408,15 @@ def _release(root, run_id: str) -> str:
     return ""
 
 
+def _empty_config() -> dict:
+    """The `config` of a refused survey: the empty object of the schema's own
+    `config` node (the prelude's ``emptyOf(S_SURVEY).config``; stage 2 of
+    L2-catchup-fix-1), one home for the fact."""
+    from ..cli.dispatch import empty_of
+
+    return empty_of("survey")["config"]
+
+
 def _empty(inv, workflow: str, subject: str, cycle_id: str) -> dict:
     """The whole survey object, empty where there is nothing to say."""
     return {
@@ -424,7 +433,7 @@ def _empty(inv, workflow: str, subject: str, cycle_id: str) -> dict:
         "preconditions": [],
         "done": [],
         "units": [],
-        "config": {},
+        "config": _empty_config(),
         "limits": {},
         "spikes_used": 0,
         "rounds_used": 0,

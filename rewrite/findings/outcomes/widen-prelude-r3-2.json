@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-prelude-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Part 4, the one part the check held open: the str guard ('path = str(raw) if raw else \"\"') now has the two tests that fail without it. (a) tests/unit/test_prelude_tool.py::test_s8_walled_reads_a_non_string_path_as_text runs convergence._walled on {'category': 'code', 'location': {'path': p}} for p in None, 0, 7 and '' and answers False, and runs the same four inputs through the prelude's walled() by the file's _run_node driver, expecting [False, False, False, False]. (b) The conformance case l21-number-path-not-walled.json (kind loop, run by both copies through test_case and the Node runner): its pass 1 holds a blocking code finding whose location.path is the number 7 beside a walled holdout finding, judge() places both in the blocking bucket in both copies, walled()/String(7) reads the number as not walled, the trace's fix lists code:n alone, its pass 2 resolves the claims, and the expected verdict is converged/clean with the pass-2 claims carrying 'path': 7 and the walled key held; test_every_case_is_well_formed passes the verdict against verdict.schema.json. Break, measured in place: with 'path = raw' in a clone of the mark, test_s8 and test_case[l21] both fail with AttributeError at convergence.py:87. Parts 1, 2, 3 and 5 stood as the check found them; each keeps its test (l17, l18, l19 and the 96-loop differential in the renamed test_prelude_walled_replay.py).",
+    "where": "next/tests/unit/test_prelude_tool.py (test_s8_walled_reads_a_non_string_path_as_text); next/tests/conformance/cases/l21-number-path-not-walled.json; break measured on next/plugins/vsdd-factory/py/vsdd/state/convergence.py _walled"
+  },
+  {
+    "id": "widen-prelude-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The conditional is gone: replay reads 'fix_open = [f for f in open_ if not _walled(f)]' whatever the pass's outcome, with a comment naming the finding, so the walk-on after an ended pass still reads that pass's fix record — its disputes and notes travel to the next pass's claims, and to the arbiter through the notes. Measured: the finding's own loop (story, cap 3, arbiter, ruling not_defect on code:a; pass 1 ok with [code:a] and no resolutions, pass 2 {ok: false} with the dispute and note 'n', pass 3 ok with [code:a]) replays converged/clean with code:a dismissed by the arbiter, pass-3 claims [code:a disputed] and notes [['code:a','n']]. Test: tests/unit/test_prelude_tool.py::test_s9_walk_on_after_an_ended_pass_still_reads_its_fix, replay-only as the fix asked, asserting the verdict, the dismissal, the pass-3 claims and the arbitrate entry with the note. Break, measured in place: with 'if outcome is None else []' put back, the test fails. tests/conformance and tests/unit/test_prelude_tool.py stayed green in the full line after the change (the fix's own measured guarantee).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (replay, the fix_open statement); next/tests/unit/test_prelude_tool.py (test_s9_walk_on_after_an_ended_pass_still_reads_its_fix)"
+  },
+  {
+    "id": "widen-prelude-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Both listings were brought back to the prelude's text, byte for byte. topics/prelude-steps.md's step() listing now carries the ORCH-33 line 'if (!r || !r.step || ... || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: ...' under the sentence the second round added at line 12; topics/prelude-converge.md's converge() listing now carries the two claims-map lines with the walled check first, in the order C2-3 left in the prelude. Tie (new, so a future drift is caught): next/tests/lint/test_prelude_spec_listings.py extracts each listing from 'async function step(' / 'async function converge(' to the next line that is '}' and compares it with the same stretch of next/workflow-lib/prelude.js, read through design_path (CI-F2's one read), plus a reverse test that the prelude still holds both stretches. Break, measured in place: reverting one line of the converge listing makes test_spec_listings_are_the_preludes_text fail; both comparisons were also verified true by direct extraction before the test was written. spec_lint: 0 problems.",
+    "where": "rewrite/spec/topics/prelude-steps.md; rewrite/spec/topics/prelude-converge.md; next/tests/lint/test_prelude_spec_listings.py (test_spec_listings_are_the_preludes_text, test_the_prelude_holds_both_listings)"
+  },
+  {
+    "id": "widen-prelude-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The bullet's first two sentences were rewritten to the built rule and the appended sentence kept: 'A schema that becomes a prelude literal gives each property one `type` name, or a `oneOf` of `null` and one other type, as `survey.config.tier_override` is; `config` requires its three members. The harness and both empty builders read a `oneOf` of `null` and one other type, whose empty value is `null`; a literal holds no other union.' The contradiction is gone: the page no longer says the harness refuses a oneOf or that tier_override stays untyped. Held by the existing behaviour tests the fix names: p1 (emptyOf gives null for tier_override; its break, dropping the null clause, empties it to '') and p11 (validateValue reads the oneOf), and survey.schema.json types tier_override as the oneOf of null and object and config requires its three members. spec_lint: 0 problems.",
+    "where": "rewrite/spec/topics/result-schemas.md (the bullet, lines 49-51); behaviour held by next/tests/workflows/prelude.test.mjs p1 and p11"
+  },
+  {
+    "id": "widen-prelude-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Renamed next/tests/conformance/test_walled_replay_differential.py to next/tests/conformance/test_prelude_walled_replay.py with its content unchanged, and added 'prelude  own  next/tests/conformance/test_prelude_*.py' to the prelude block of rewrite/plans/widen/wave-3/paths.txt in this worktree (the main checkout's copy is the orchestrating session's; the line is named here so it lands there too). Collected and green: the renamed file passes alone (96 composed loops, 0.45 s) and in the full line. Scope: 'unit.sh scope prelude' in the main checkout reads the main checkout's plans, which do not yet carry the line — the orchestrating session holds it; the worktree's paths.txt rides the mark commit.",
+    "where": "next/tests/conformance/test_prelude_walled_replay.py (renamed); rewrite/plans/widen/wave-3/paths.txt (the own line, worktree)"
+  }
+]

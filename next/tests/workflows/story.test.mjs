@@ -761,7 +761,7 @@ test('a child runs no survey and no checkpoint', async () => {
   // The child skips its survey and its checkpoint; the delivery relay is a stage of its own.
   const clerks = run.calls.filter((c) => c.agentType === 'vsdd-factory:clerk')
   assert.equal(clerks.length, 1, 'a child ran a clerk beyond the delivery relay')
-  assert.ok(clerks[0].prompt.includes('vsdd story deliver'))
+  assert.match(clerks[0].prompt, /\nvsdd -C \S+ story deliver /)
   assert.equal(run.calls.some((c) => c.prompt.includes('vsdd survey story')), false, 'a child ran a survey')
   assert.equal(run.calls.some((c) => c.prompt.includes('checkpoint')), false, 'a child ran a checkpoint')
   assert.equal(run.result.status, 'done')
@@ -816,11 +816,8 @@ test('a survey with no usable tier_override ends blocked', async () => {
   // the key, or holds a value of another shape, ends the run blocked at the close.
   for (const config of [{}, { tier_override: 'sonnet' }, { tier_override: { model: 7, effort: true } }]) {
     const run = await runStory({ ...SCENARIOS.clean, survey: (svy) => ({ ...svy, config }) })
-    assert.equal(run.error, null, String(run.error && run.error.message))
-    assert.match(run.result.summary, /tier_override/, `config ${JSON.stringify(config)} did not end blocked`)
-    assert.equal(names(run).includes('tests'), false, `config ${JSON.stringify(config)} ran steps`)
-    assert.match(first(run, 'close').prompt, /checkpoint/, 'the opened run was not closed')
-    assert.ok(!first(run, 'close').prompt.includes('--outcome failed'), 'a blocked tier answer closed as failed')
+    assert.notEqual(run.error, null, `config ${JSON.stringify(config)} did not fail the survey schema`)
+    assert.match(String(run.error && run.error.message), /config/, `config ${JSON.stringify(config)}: the error names no config`)
   }
   // A null override is the survey's own "none", and the run proceeds on the roster tiers.
   const run = await story('clean')

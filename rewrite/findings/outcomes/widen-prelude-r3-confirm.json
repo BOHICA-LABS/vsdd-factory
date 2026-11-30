@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-prelude-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3 and 5 hold and each has a test that fails on its break (in a clone of the mark: arbitrating over open_ fails l17, l18, l20 and the walled differential on its comparison; writing a fix entry for an empty fix list fails l18, l19, l20 and the differential; the differential composes 96 loops in 0.1 to 0.2 s, run three times). Part 4 does not: the str guard of _walled is in place (a null, 0 or 7 path reads as not walled), but no test fails without it. With 'path = raw' in the clone, _walled({'category': 'code', 'location': {'path': None}}) and the same with 7 raise AttributeError, yet tests/conformance with tests/unit/test_prelude_tool.py (97 passed) and tests/unit/test_verdict*.py (87 passed, the launcher test left out for the clone's missing interpreter) all pass. The account's 'drop the str guard and the differential or a hand case fails' is not so. A guard with no test is major by the checklist, but it is not on the path of ordinary use (verdicts' review-data validation rejects a null path).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (_walled); next/tests/unit/test_prelude_tool.py or next/tests/conformance/cases (the missing test)"
+  }
+]

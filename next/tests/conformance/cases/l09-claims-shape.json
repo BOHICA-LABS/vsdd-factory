@@ -110,7 +110,6 @@
         "claims": [],
         "gaps": [],
         "fix": [
-          "holdout:HS-1",
           "code:a"
         ]
       },
@@ -119,8 +118,8 @@
         "claims": [
           {
             "key": "holdout:HS-1",
-            "resolution": "fixed",
-            "commit": "c1"
+            "resolution": "held",
+            "commit": ""
           },
           {
             "key": "code:a",

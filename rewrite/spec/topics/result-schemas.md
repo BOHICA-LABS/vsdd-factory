@@ -46,9 +46,10 @@ Rules that apply across them:
   ([[schema:finding]], [[topic:verdicts]]).
 - A walled finding is carried as its walled key and severity only, except inside the holdout class
   ([[topic:walled-findings]]).
-- A schema that becomes a prelude literal gives each property one `type` name. The workflow harness refuses
-  a `oneOf`, an `anyOf` and a list of types, and `emptyOf()` has no empty value for one; so
-  `survey.config.tier_override` stays untyped, and `config` requires no member, until both read a union.
+- A schema that becomes a prelude literal gives each property one `type` name, or a `oneOf` of `null` and
+  one other type, as `survey.config.tier_override` is; `config` requires its three members. The harness and
+  both empty builders read a `oneOf` of `null` and one other type, whose empty value is `null`; a literal
+  holds no other union.
 - The hook runner re-validates nothing the platform has already validated: the `step-results` rule reads only
   the fields it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
   `finding.schema.json`.

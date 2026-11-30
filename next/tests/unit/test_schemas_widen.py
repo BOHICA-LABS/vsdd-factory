@@ -179,10 +179,20 @@ CONSTRAINTS = {
     "survey": {
         "config": {
             "properties": {
+                "tier_override": {
+                    "oneOf": [
+                        {"type": "null"},
+                        {
+                            "type": "object",
+                            "properties": {"model": {"type": "string"}, "effort": {"type": "string"}},
+                            "required": ["model", "effort"],
+                        },
+                    ],
+                },
                 "review_rules": {"type": "string"},
                 "holdout": {"type": "object"},
             },
-            "required": [],
+            "required": ["tier_override", "review_rules", "holdout"],
         },
         "config.holdout": {
             "properties": {"mean_min": _TH, "must_pass_min": _TH, "stddev_max": _TH},
@@ -638,7 +648,7 @@ def test_refused_survey_passes_the_edited_schema(tmp_path):
     survey = json.loads(done.stdout)
     errors = validate(survey, schema_of("survey"), REGISTRY)
     assert not errors, "; ".join(str(e) for e in errors)
-    assert survey["config"] == {}
+    assert survey["config"] == {"tier_override": None, "review_rules": "", "holdout": {"mean_min": 0, "must_pass_min": 0, "stddev_max": 0}}
 
 
 def test_descriptions_say_what_the_code_does():

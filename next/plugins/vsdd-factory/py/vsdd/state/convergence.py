@@ -71,11 +71,40 @@ def judge(findings, perimeter, waived) -> dict:
     return v
 
 
+def _walled(finding: dict) -> bool:
+    """The prelude's ``walled()`` (topics/walled-findings.md): the category
+    ``holdout``, or a location under a ``.factory/holdout/`` tree, the path
+    read as text — backslashes are slashes and ``..`` collapses, so an
+    absolute path is walled too. Never raises."""
+    if not isinstance(finding, dict):
+        return False
+    if finding.get("category") == "holdout":
+        return True
+    location = finding.get("location")
+    raw = location.get("path", "") if isinstance(location, dict) else ""
+    path = str(raw) if raw else ""  # String(x || ''): a null or numeric path reads as ''
+    segments: list = []
+    for seg in path.replace("\\", "/").split("/"):
+        if seg == ".." and segments and segments[-1] != "..":
+            segments.pop()
+        elif seg and seg != ".":
+            segments.append(seg)
+    joined = "/".join(segments)
+    at = joined.rfind("/.factory/")
+    if at >= 0:
+        joined = joined[at + len("/.factory/") :]
+    elif joined.startswith(".factory/"):
+        joined = joined[len(".factory/") :]
+    return joined == "holdout" or joined.startswith("holdout/")
+
+
 def _claims_for(open_, fix, disputed, notes):
     """The claims the script builds after a fix: structured data only, no
     title, no quote, none of the fixer's text; a holdout claim is the key
     alone, and a location member is claimed only where it exists (the
-    script's undefined members vanish in JSON)."""
+    script's undefined members vanish in JSON). Like the script's ``converge()``
+    without a holder (RW P3), a walled finding never reaches the fixer, and
+    its claim travels as ``{key, resolution: 'held', commit: ''}``."""
     resolutions = (fix or {}).get("resolutions") or []
     how: dict = {}
     for x in resolutions:  # the last entry for a key wins (decision D6)
@@ -83,6 +112,11 @@ def _claims_for(open_, fix, disputed, notes):
     claims = []
     for f in open_:
         h = how.get(f.get("key")) or {}
+        # The held claim comes before any dispute (WR-prelude-C2-3): a walled
+        # finding never enters ``disputed`` or the notes, as the spec says.
+        if _walled(f):
+            claims.append({"key": f.get("key"), "resolution": "held", "commit": ""})
+            continue
         if h.get("resolution") == "disputed":
             disputed.add(f.get("key"))
             notes[f.get("key")] = h.get("note") or ""
@@ -217,69 +251,101 @@ def replay(loop, trace=None) -> dict:
                 if extra or not arbiter:
                     outcome = ("blocked", "cap")  # the script breaks here
                 elif not arbitrated:
-                    # Applied once, at the first pass at the cap with findings open.
-                    arbitrated = True
-                    if trace is not None and entry is not None:
-                        entry["arbitrate"] = {
-                            "keys": [f.get("key") for f in open_],
-                            "notes": [[k, n] for k, n in notes.items()],
-                        }
-                    ruled = {x["key"]: x for x in (arbitration or {}).get("rulings") or []}
-                    upheld = []
-                    for f in open_:
-                        x = ruled.get(f.get("key"))
-                        if x and x.get("ruling") == "spec_gap":
-                            open_ = [f]
-                            outcome = ("blocked", "spec_gap")
-                            break
-                        # Only a finding the builder disputed can be dismissed,
-                        # and never a critical or security finding.
-                        if (
-                            x
-                            and x.get("ruling") == "not_defect"
-                            and f.get("key") in disputed
-                            and f.get("severity") != "critical"
-                            and f.get("category") != "security"
-                        ):
-                            dismissed.append(
-                                {
-                                    "key": f.get("key"),
-                                    "by": "arbiter",
-                                    "reason": x.get("reason") or "",
-                                }
-                            )
-                            waived.append(f.get("key"))
-                        else:
-                            upheld.append(f)
-                    if outcome is None:
-                        open_ = upheld
-                        if not open_:
-                            outcome = ("converged", "clean")
-                        else:
-                            extra = 1
+                    # Applied once, at the first pass at the cap with findings
+                    # open that the arbiter may see (WR-prelude-C2-2): the
+                    # walled findings are held out of the ruling and out of the
+                    # trace's keys, and stay open whatever it rules.
+                    shown = [f for f in open_ if not _walled(f)]
+                    if not shown:
+                        # Nothing the arbiter may see: the walled findings
+                        # hold; one more pass runs, and the arbitration is
+                        # spent on nothing.
+                        extra = 1
+                    else:
+                        arbitrated = True
+                        if trace is not None and entry is not None:
+                            entry["arbitrate"] = {
+                                "keys": [f.get("key") for f in shown],
+                                "notes": [[k, n] for k, n in notes.items()],
+                            }
+                        ruled = {x["key"]: x for x in (arbitration or {}).get("rulings") or []}
+                        upheld = []
+                        for f in shown:
+                            x = ruled.get(f.get("key"))
+                            if x and x.get("ruling") == "spec_gap":
+                                open_ = [f]
+                                outcome = ("blocked", "spec_gap")
+                                break
+                            # Only a finding the builder disputed can be dismissed,
+                            # and never a critical or security finding.
+                            if (
+                                x
+                                and x.get("ruling") == "not_defect"
+                                and f.get("key") in disputed
+                                and f.get("severity") != "critical"
+                                and f.get("category") != "security"
+                            ):
+                                dismissed.append(
+                                    {
+                                        "key": f.get("key"),
+                                        "by": "arbiter",
+                                        "reason": x.get("reason") or "",
+                                    }
+                                )
+                                waived.append(f.get("key"))
+                            else:
+                                upheld.append(f)
+                        if outcome is None:
+                            # The rulings left these open; the walled findings the
+                            # arbiter never saw join them, in the order they were
+                            # open (WR-prelude-C2-2, the order the script keeps).
+                            open_ = upheld + [f for f in open_ if _walled(f)]
+                            if not open_:
+                                outcome = ("converged", "clean")
+                            else:
+                                extra = 1
                 else:
                     # The arbitration is spent and findings are still open:
                     # the loop is capped, however many passes follow
                     # (S4R-verdicts-12) — replay never ends failed/no_result
                     # where the script answered blocked, cap.
                     outcome = ("blocked", "cap")
+        # The fixer sees the non-walled open findings whether or not the pass
+        # has already ended (widen-prelude-r3-C1-1): the walk-on after an ended
+        # pass reads this pass's fix record through it, so the record's
+        # disputes and notes still reach the next pass's claims and the arbiter.
+        fix_open = [f for f in open_ if not _walled(f)]
         if outcome is None:
-            if trace is not None and entry is not None:
-                entry["fix"] = [f.get("key") for f in open_]
-            fix = holder.get("fix")
-            if not fix or not fix.get("ok"):
-                outcome = ("failed", "no_result")
+            # Like the script's converge() without a holder (RW P3), the walled
+            # findings are withheld from the fixer; the trace lists what it is
+            # handed. When nothing is left to show the fixer, the pass's fix
+            # reads as {ok: true, resolutions: []} whatever the record holds
+            # (WR-prelude-C2-2): the script calls no fixer and goes on.
+            if fix_open:
+                if trace is not None and entry is not None:
+                    entry["fix"] = [f.get("key") for f in fix_open]
+                fix = holder.get("fix")
+                if not fix or not fix.get("ok"):
+                    outcome = ("failed", "no_result")
             else:
-                claims = _claims_for(open_, fix, disputed, notes)
+                fix = {"ok": True, "resolutions": []}
+        if outcome is None:
+            claims = _claims_for(open_, fix, disputed, notes)
         if outcome is not None and pass_no < len(passes):
             # The script returned here, but the records go on: the next pass
             # is reviewed with no claims after a pass that left nothing open,
             # else with the claims from the open findings and this pass's fix
-            # (a missing fix reads as no resolutions).
+            # (a missing fix reads as no resolutions; a pass with nothing to
+            # show the fixer reads as the empty one, WR-prelude-C2-2).
             if outcome == ("converged", "clean"):
                 claims = []
             else:
-                claims = _claims_for(open_, holder.get("fix"), disputed, notes)
+                claims = _claims_for(
+                    open_,
+                    holder.get("fix") if fix_open else {"ok": True, "resolutions": []},
+                    disputed,
+                    notes,
+                )
 
     if outcome is None:
         if not passes:
@@ -316,11 +382,29 @@ def holdout_findings(unit, scores, opts=None) -> list[dict]:
     the ``scope`` the findings take and the evaluator's ``symptoms``. A
     must-pass scenario that never ran scores 0: it has not demonstrated its
     behaviour, which is a failure of the scenario, not a pass. Pure.
+
+    There is no silent default (L2-catchup-fix-1, STACK-prelude-1): a call
+    whose ``opts`` lacks one of the three thresholds, or holds one that is not
+    a number, raises ``ValueError`` with the prelude's sentence, naming the
+    first absent key in the prelude's order. The configuration's loader merges
+    ``[holdout]`` into its defaults, so every project's table carries the
+    three ([[config:holdout]]); ``vsdd.state.verdicts._holdout_thresholds``
+    hands them on.
     """
     opts = opts or {}
-    mean_min = opts.get("mean_min", 0.85)
-    spread_max = opts.get("stddev_max", 0.15)
-    floor = opts.get("must_pass_min", 0.6)
+    for key in ("mean_min", "stddev_max", "must_pass_min"):
+        value = opts.get(key)
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or math.isnan(value)
+        ):
+            raise ValueError(
+                f"holdoutFindings() was given no {key}: pass the survey's config.holdout."
+            )
+    mean_min = opts["mean_min"]
+    spread_max = opts["stddev_max"]
+    floor = opts["must_pass_min"]
     cite = f" rotation seed {opts['seed']}" if opts.get("seed") else ""
     symptoms = opts.get("symptoms") or []
 

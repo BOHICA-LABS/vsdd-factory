@@ -10,11 +10,10 @@ export const meta = {
 // ">>> stamped:prelude" markers of every workflow. The 400-line cap excludes the generated sub-blocks.
 //
 // Top-level names introduced (everything else a script sees is a platform global):
-//   RUN, CLOSE_RESERVE, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe, enc, parseArgs,
-//   stepSchema, made, brief, runSpike, step, gated, relay, emptyOf, runStories,
-//   HARD, REACH, judge, converge, holdoutFindings
-// plus the generated constants (TIER, ROLE, OVERRIDE and every S_* schema literal, generated
-// from <plugin>/schemas/*.schema.json — no S_* literal is written by hand).
+//   RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe, shellWord, enc, parseArgs, stepSchema, made, brief,
+//   runSpike, step, gated, relay, emptyOf, runStories, HARD, REACH, judge, walled, converge,
+//   holdoutFindings, JOB_COMMANDS, notOnPath, NOT_ON_PATH_SUMMARY
+// plus the generated constants (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal).
 // Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
@@ -64,6 +63,8 @@ const OVERRIDE = {
   "ingest/map": "builder",
   "ingest/analyze": "builder"
 };
+// The agent budget a run's close is held against, from V/config.py (D33-32).
+const CLOSE_RESERVE = 30;
 // <<< generated:tables
 
 // >>> generated:schemas
@@ -2421,6 +2422,29 @@ const S_SURVEY = {
       "type": "object",
       "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
       "properties": {
+        "tier_override": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "effort": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model",
+                "effort"
+              ]
+            }
+          ],
+          "description": "The tier every step after the survey takes; null is the roster's own tiers. The three members are required: a refusal prints their empty values (null, empty string, three zero thresholds)."
+        },
         "review_rules": {
           "type": "string",
           "description": "The path of review-rules.md; empty when the project has none."
@@ -2451,7 +2475,12 @@ const S_SURVEY = {
             "stddev_max"
           ]
         }
-      }
+      },
+      "required": [
+        "tier_override",
+        "review_rules",
+        "holdout"
+      ]
     },
     "limits": {
       "type": "object",
@@ -3871,20 +3900,17 @@ const S_REPOS_SPLIT = {
   ]
 };
 // <<< generated:schemas
-
 const RUN = {
   id: '', dir: '', root: '', wf: '', tier: null, agents: 0, spikes: 0,
   limits: {
-    agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3,
-    delivery_rounds: 3, gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20,
+    agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3, delivery_rounds: 3,
+    gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20,
   },
 }
-const CLOSE_RESERVE = 30, TOKEN_FLOOR = 20000 // the close reserve; the smallest token budget a step may start with
-
+const TOKEN_FLOOR = 20000 // the smallest token budget a step may start with
 // The survey returns limits under these names (blueprint 4.12); an unknown key fails the run.
 const LIMIT_KEYS = [
-  'agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes',
-  'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes',
+  'agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes', 'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes',
 ]
 function applyLimits(from) {
   for (const k of Object.keys(from || {})) {
@@ -3892,10 +3918,9 @@ function applyLimits(from) {
     RUN.limits[k] = from[k]
   }
 }
-
 const safe = (s) => (/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(String(s || '')) ? String(s) : '') // identifiers only; never an option (-C...)
+const shellWord = (w) => { const s = String(w); return /^[A-Za-z0-9._\/-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'" } // one POSIX shell word: quoted (each ' as '\'') unless every character is in safe()'s set
 const enc = (s) => encodeURIComponent(String(s || '')).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) // free text on a command line; even the RFC 3986 extras; the tool decodes it
-
 // A person's typed text, or an object, becomes the argument object; a key=value word is a named
 // argument only when key is in names.
 function parseArgs(raw, main, names = []) {
@@ -3909,7 +3934,6 @@ function parseArgs(raw, main, names = []) {
   if (rest.length) out[main] = rest.join(' ')
   return out
 }
-
 const stepSchema = (data) => ({
   type: 'object',
   properties: {
@@ -3919,9 +3943,7 @@ const stepSchema = (data) => ({
   },
   required: S_STEP_RESULT.required,
 })
-
 const made = (id, status, kind, reason) => ({ step: { ...id, attempt: 0 }, status, summary: reason, head: '', blocked: { kind, reason }, data: {} })
-
 // What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
 // holds <id> and is run once per item, and gated() requires every entry to pass.
 function brief(id, n, task, spikes, o) {
@@ -3930,42 +3952,59 @@ function brief(id, n, task, spikes, o) {
     task,
     `Project directory: ${RUN.dir}.`,
     'You are running as a workflow step. If you cannot finish without an experiment, stop, return status ' +
-      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and ' +
-      'this step will be started again with the finding.',
+      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
     spikes.length ? `Spike findings already obtained for this step: ${JSON.stringify(spikes)}` : '',
     n > 1 || o.dirty ? 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' : '',
-    `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged.`,
+    `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged. The store holds the result to these limits: the summary is at most ${S_STEP_RESULT.properties.summary.maxLength} characters, data is present (an empty object where the method names none), and every gate entry is the gate's output whole.`,
     o.closing
-      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${RUN.dir} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
+      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
         'If it prints state "pending", run the same command again. Put its final output in gates.'
       : '',
   ].filter(Boolean).join('\n')
 }
-
-// One research spike. Nothing about the asker is on the command line: vsdd spike open reads it
-// from the needs_spike step record, stepKey.
-async function runSpike(req, stepKey, phaseTitle) {
+// One research spike. Nothing about the asker is on the command line: vsdd spike open reads it from
+// the needs_spike step record, stepKey; the label and the named form are prelude-run-spike.md's (RW P2).
+async function runSpike(req, stepKey, phaseTitle, named) {
+  const mode = named ? named.mode : 'open'
+  if (named && mode !== 'open' && mode !== 'close') throw new Error('runSpike() mode is open or close.')
+  if (named && !safe(named.name)) throw new Error('runSpike() was given no usable spike name.')
   RUN.spikes++
   RUN.agents++
   const tier = RUN.tier || TIER[ROLE['spike-runner']] // the spike runner's own tier, for every kind of spike
-  const cmd = `vsdd -C ${RUN.dir} spike`
-  const f = await agent(
-    `Method: spike. Read ${RUN.root}/methods/spike.md first.\n` +
+  const cmd = `vsdd -C ${shellWord(RUN.dir)} spike`
+  const ref = safe(req.ref) ? ` --ref ${safe(req.ref)}` : '', name = named ? safe(named.name) : ''
+  let prompt, label
+  if (named) {
+    prompt = [
+      `Method: spike. Read ${RUN.root}/methods/spike.md first.`,
+      mode === 'open' ? `Named spike ${name}. Mission, or what to do in this session: ${req.question}` : `Close the named spike ${name}.`,
+      `First run: ${cmd} open --name ${name} --run ${RUN.id}${ref} --json`,
+      'If it refuses, return its finding (verdict "refused") and do nothing else.',
+      mode === 'open'
+        ? `Make one bounded increment in the worktree the reply names, keep its .spike/STATE.md and .spike/TASKS.md current, and write the ledger's state as answer and the next action as follow_up into a JSON file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file> --increment`
+        : `If its state is "opened", no spike of that name was open and this call opened an empty one: close it with the command below and a "refused" finding whose answer is "no named spike ${name} was open; this call's empty one is closed". Otherwise take the final finding from the reply's entry and its worktree's two ledger files, then run: ${cmd} close --name ${name} --json-file <that file>`,
+    ].join('\n')
+    label = `spike ${mode} ${name}`
+  } else {
+    prompt =
+      `Method: spike. Read ${RUN.root}/methods/spike.md first.\n` +
       `Question: ${req.question}\nWhy it blocks: ${req.why_blocking}\n` +
       `Suggested method: ${req.method_hint || 'your choice'}\nDone when: ${req.done_when || 'the question has an answer with evidence'}\n` +
-      `First run: ${cmd} open --run ${RUN.id} --step ${stepKey} --ref ${safe(req.ref) || 'integration'} --json\n` +
+      `First run: ${cmd} open --run ${RUN.id}${stepKey ? ` --step ${stepKey}` : ''} --ref ${safe(req.ref) || 'integration'} --json\n` +
       'If it returns an existing finding, return that finding with cached = true and do nothing else. If it refuses, return ' +
       'a finding with verdict "refused" and its reason. Otherwise run the experiment inside your own worktree only. Write the ' +
-      `finding as JSON to a file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file>  and return the same finding.`,
-    {
-      agentType: 'vsdd-factory:spike-runner', model: tier.model, effort: tier.effort, schema: S_SPIKE_FINDING,
-      phase: phaseTitle, label: `spike ${RUN.spikes}: ${String(req.question || '').slice(0, 48)}`,
-      isolation: 'worktree', // always, research included: a step does not inherit the agent file's isolation
-    },
-  )
-  return f || { ledger_id: '', question: req.question, verdict: 'inconclusive', answer: 'The spike agent returned nothing.', method: '', evidence: [], confidence: 0, cached: false }
+      `finding as JSON to a file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file>  and return the same finding.`
+    // The label carries the run id (WR-prelude-11) for the spike-bounds rule's round to parse back.
+    label = `spike ${RUN.spikes} ${RUN.id}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`
+  }
+  const f = await agent(prompt, {
+    agentType: 'vsdd-factory:spike-runner', model: tier.model, effort: tier.effort,
+    schema: named && mode === 'open' ? { ...S_SPIKE_FINDING, required: ['answer'] } : S_SPIKE_FINDING,
+    phase: phaseTitle, label,
+    isolation: 'worktree', // always, research included: a step does not inherit the agent file's isolation
+  })
+  return f || (named ? null : { ledger_id: '', question: req.question, verdict: 'inconclusive', answer: 'The spike agent returned nothing.', method: '', evidence: [], confidence: 0, cached: false })
 }
-
 // Run one step. o.method is required; retries an unusable result; serves spike requests within the limits.
 // The identity carries the method and, on review, fix and arbitrate steps, the loop and pass
 // (topics/verdicts.md), so a re-run of one pass writes new records instead of overwriting old ones.
@@ -3986,7 +4025,7 @@ async function step(type, name, subject, task, o = {}) {
       agentType: 'vsdd-factory:' + type, model: tier.model, effort: tier.effort, schema: stepSchema(o.data),
       phase: o.phase, label: `${subject} · ${name} #${n}`,
     })
-    if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method) {
+    if (!r || !r.step || r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method || (o.pass && (r.step.loop !== (o.loop || 1) || r.step.pass !== o.pass))) { // ORCH-33: a review, fix or arbitrate result names the loop and pass its brief gave it
       if (++bad >= RUN.limits.attempts) return made(id, 'failed', 'other', 'The step returned no usable result.')
       continue
     }
@@ -4001,48 +4040,55 @@ async function step(type, name, subject, task, o = {}) {
     spikes.push(f)
   }
 }
-
-// Run a step until its gate passes on the commit it left behind; spike findings carry across
-// attempts. With o.each every entry must pass and have its unit in data.units.
+// Run a step until its gate passes on the commit it left behind; spike findings carry across attempts. With o.each
+// (CL-R3; E1 to E4 in topics/prelude-steps.md): the last entry of a subject counts, its sha is not held to head,
+// subjects already answered are answered again, needs are empty.
 async function gated(type, name, subject, task, gate, o = {}) {
-  let note = ''
+  let note = '', seen = new Set()
   const spikes = []
   for (let i = 1; i <= RUN.limits.attempts; i++) {
     // Keep o.stage for every attempt, so the OVERRIDE lookup resolves the retry's tier.
     const r = await step(type, i === 1 ? name : `${name}-retry${i - 1}`, subject, task + note, { ...o, stage: o.stage || name, spikes })
     if (r.status !== 'done') return r
     const all = (r.gates || []).filter((x) => x.gate === gate)
-    const gs = o.each ? all : all.slice(0, 1)
     const units = (r.data && r.data.units) || []
-    const ok = (g) => g.passed && g.sha === r.head
-    const bad = gs.filter((g) => !ok(g) || (o.each && !units.some((u) => u.id === g.subject)))
-    if (gs.length && !bad.length) return r
-    const why = bad.map((g) => (o.each ? `${g.subject}: ` : '') + (ok(g) ? 'passed, but its unit is not in data.units' : (g.failures || []).join('; ')))
-    note = `\nThe ${gate} gate did not pass last time: ${gs.length ? why.join(' | ').slice(0, 1500) : 'no gate result was returned'}. Deal with that first.` +
+    let gs = all.slice(0, 1), ok = (g) => g.passed && g.sha === r.head, bad = gs.filter((g) => !ok(g)), why = []
+    if (o.each) { // E1 the last entry of a subject; E2 a story's sha is gate plan's, not this step's head
+      const last = new Map(); for (const g of all) last.set(g.subject, g)
+      gs = [...last.values()]; ok = (g) => g.passed && units.some((u) => u.id === g.subject)
+      for (const s of seen) if (!last.has(s)) why.push(`${s}: no gate result this time`) // E3
+      for (const g of gs) seen.add(g.subject)
+      for (const g of (bad = gs.filter((g) => !ok(g)))) why.push(`${g.subject}: ` + (g.passed ? 'passed, but its unit is not in data.units' : (g.failures || []).join('; ')))
+      const keyOf = (n) => (typeof n === 'string' ? n : JSON.stringify(n))
+      // E4 over every entry of this attempt (prelude-steps.md), not the last entry of each subject
+      const lists = all.filter((g) => Array.isArray(g.metrics && g.metrics.missing)).map((g) => g.metrics.missing.map(keyOf))
+      const needs = lists.length ? lists.reduce((a, s) => a.filter((n) => s.includes(n))) : null // E4
+      if (gs.length && (needs === null || needs.length)) why.push(`the route still needs: ${needs === null ? 'unknown (no result listed metrics.missing)' : needs.join(', ')}`)
+    }
+    if (gs.length && !bad.length && !why.length) return r
+    const failures = o.each ? why : bad.map((g) => (g.failures || []).join('; '))
+    note = `\nThe ${gate} gate did not pass last time: ${gs.length || failures.length ? failures.join(' | ').slice(0, 1500) : 'no gate result was returned'}. Deal with that first.` +
       (o.each ? ` Then run the closing command again for every ${o.each}, and return every unit.` : '')
   }
   return made({ run: RUN.id, workflow: RUN.wf, name, subject, method: o.method }, 'blocked', 'gate', `The ${gate} gate still fails after ${RUN.limits.attempts} attempts.`)
 }
-
-// The empty object of a relayed output schema: every required field present, empty by type
-// (topics/result-schemas.md: a relayed command prints every field on every exit), and valid
-// against the schema it is returned for (CATCHUP-R5): an object fills its own required members
-// the same way, and the relayed-output enums admit '' so the empty string is one of their
-// options. For a schema whose root is a union, the first branch is used.
 function emptyOf(schema) {
   const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
   const out = {}
   for (const key of s.required || []) {
     const p = (s.properties || {})[key] || {}
     const t = p.type
-    out[key] = t === 'integer' || t === 'number' ? 0 : t === 'boolean' ? false : t === 'array' ? [] : t === 'object' ? emptyOf(p) : ''
+    out[key] = (Array.isArray(p.oneOf) && p.oneOf.some((b) => b && b.type === 'null')) ? null : t === 'integer' || t === 'number' ? 0 : t === 'boolean' ? false : t === 'array' ? [] : t === 'object' ? emptyOf(p) : ''
   }
   return out
 }
-
+// The vsdd commands whose call survives being moved to the background (topics/long-commands.md); the relay names a job to the clerk by its own list, so no script can forget (D4).
+const JOB_COMMANDS = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
 // Run one vsdd command through the clerk and return its JSON output. One retry on nothing.
 async function relay(name, subject, command, schema, phaseTitle) {
-  const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${RUN.dir} `) : command
+  const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `) : command
+  const rest = command.startsWith('vsdd ') ? command.slice(5) : null
+  const job = rest && JOB_COMMANDS.some((j) => rest === j || rest.startsWith(j + ' ')) ? ' This command is a job.' : ''
   for (let n = 1; n <= 2; n++) {
     // No agent-limit check: the checkpoint releases the lock and must always
     // be attempted; runStories reserves the close (the child deliver relay too).
@@ -4051,7 +4097,8 @@ async function relay(name, subject, command, schema, phaseTitle) {
       'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
         'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
         'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
+        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
+        'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. Otherwise wait for it, as the notice says.' + job + '\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
@@ -4062,14 +4109,14 @@ async function relay(name, subject, command, schema, phaseTitle) {
   // The clerk invented nothing twice: the schema's own empty object, with the failure said.
   return { ...emptyOf(schema), ok: false, error: 'The clerk step returned nothing, twice.' }
 }
-
-// Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits
-// beside the close reserve; a child that throws or returns nothing is charged its full budget.
+// Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits beside
+// the close reserve; a child that throws or returns nothing is charged its full budget. A child's
+// spike share is 0 when the run's spikes_per_run is 0; a child is charged r.counts, else r.agents.
 async function runStories(units, extra = {}) {
   const per = RUN.limits.story_agents
   const fit = Math.max(0, Math.floor((RUN.limits.agents - RUN.agents - CLOSE_RESERVE) / per))
   const batch = units.slice(0, Math.min(fit, RUN.limits.stories_per_run))
-  const share = Math.max(1, Math.floor((RUN.limits.spikes_per_run - RUN.spikes) / Math.max(1, batch.length)))
+  const share = RUN.limits.spikes_per_run ? Math.max(1, Math.floor((RUN.limits.spikes_per_run - RUN.spikes) / Math.max(1, batch.length))) : 0
   const lost = (u, why) => ({ subject: u.id, status: 'failed', summary: why, deferred: [], agents: per, spikes: 0 })
   const rs = await parallel(batch.map((u) => async () => {
     try {
@@ -4082,11 +4129,30 @@ async function runStories(units, extra = {}) {
     }
   }))
   const results = rs.map((r, i) => r || lost(batch[i], 'The story run returned nothing.'))
-  results.forEach((r) => { RUN.agents += r.agents || per; RUN.spikes += r.spikes || 0 })
+  results.forEach((r) => { RUN.agents += (r.counts && r.counts.agents) ?? r.agents ?? per; RUN.spikes += (r.counts && r.counts.spikes) ?? r.spikes ?? 0 })
   return { results, skipped: units.slice(batch.length) }
 }
-
 const HARD = ['critical', 'high']
+// True for a finding a caller denied `holdout` may not see (topics/walled-findings.md): the category, or a location under a
+// `.factory/holdout/` tree, the path read as text — backslashes are slashes, `..` collapses, absolute paths too. Never throws.
+function walled(f) {
+  if (!f || typeof f !== 'object') return false
+  if (f.category === 'holdout') return true
+  const segs = []
+  for (const seg of String((f.location || {}).path || '').split('\\').join('/').split('/')) {
+    if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()
+    else if (seg && seg !== '.') segs.push(seg)
+  }
+  let p = segs.join('/'), at = p.lastIndexOf('/.factory/')
+  if (at >= 0) p = p.slice(at + '/.factory/'.length)
+  else if (p.startsWith('.factory/')) p = p.slice('.factory/'.length)
+  return p === 'holdout' || p.startsWith('holdout/')
+}
+// The one answer a missing tool gets (E2RUN-3): the cause named, the remedy given, the error's bare name matched as a word.
+const notOnPath = (r) => !!r && /\bvsdd_not_on_path\b/.test(String(r.error || ''))
+const NOT_ON_PATH_SUMMARY =
+  'vsdd_not_on_path: the session\'s shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin\'s bin directory nowhere on its path, and the vsdd call ended 127. ' +
+  'Start a new session and run the command again; if it happens again, the machine is too loaded or the shell\'s start-up too slow for the snapshot\'s ten seconds.'
 const REACH = {
   spec: ['unit', 'integration', 'system', 'spec'], plan: ['unit', 'integration', 'system', 'spec'],
   story: ['unit'], wave: ['unit', 'integration'], release: ['unit', 'integration', 'system'],
@@ -4106,13 +4172,6 @@ function judge(findings, perimeter, waived) {
   }
   return v
 }
-
-// c.review(pass, claims, gaps) -> { ok, head, findings, claim_checks, coverage_missing },
-//                                 or { ok: false, blocked: true } when a reviewer returned blocked
-// c.fix(open, advisory, pass)  -> { ok, resolutions: [{ key, resolution: 'fixed' | 'disputed', commit, note }] }
-// c.arbitrate(open, pass, notes) -> { rulings: [{ key, ruling: 'defect' | 'not_defect' | 'spec_gap', reason }] }
-//                 notes: Map key -> the disputing builder's note, for the arbitration prompt only
-// c.used -> passes or rounds this unit already used in earlier runs (from the survey)
 async function converge(c) {
   const raised = new Map()
   const waived = (c.waived || []).slice()
@@ -4147,31 +4206,38 @@ async function converge(c) {
     deferred = deferred.concat(j.deferred)
     if (j.spec_gaps.length) { open = j.spec_gaps; return verdict('blocked', 'spec_gap') }
     if (!open.length) return verdict('converged', 'clean')
+    const shownOpen = c.holder ? open : open.filter((f) => !walled(f))
     if (used + pass >= c.cap + extra) {
-      if (extra || !c.arbitrate) break
-      const a = await c.arbitrate(open, pass, notes)
-      const ruled = new Map(((a && a.rulings) || []).map((x) => [x.key, x]))
-      const upheld = []
-      for (const f of open) {
-        const x = ruled.get(f.key)
-        if (x && x.ruling === 'spec_gap') { open = [f]; return verdict('blocked', 'spec_gap') }
-        // Only a finding the builder disputed can be dismissed, and never a critical or security finding.
-        if (x && x.ruling === 'not_defect' && disputed.has(f.key) && f.severity !== 'critical' && f.category !== 'security') {
-          dismissed.push({ key: f.key, by: 'arbiter', reason: x.reason })
-          waived.push(f.key)
-        } else upheld.push(f)
+      if (c.direct && !extra) extra = 1 // the arbiter is skipped; the extra round is the person's
+      else if (extra || !c.arbitrate) break
+      else if (!shownOpen.length) extra = 1 // nothing the arbiter may see: the walled findings hold, one more pass runs
+      else {
+        const a = await c.arbitrate(shownOpen, pass, notes)
+        const ruled = new Map(((a && a.rulings) || []).map((x) => [x.key, x]))
+        const upheld = []
+        for (const f of shownOpen) {
+          const x = ruled.get(f.key)
+          if (x && x.ruling === 'spec_gap') { open = [f]; return verdict('blocked', 'spec_gap') }
+          // Only a finding the builder disputed can be dismissed, and never a critical or security finding.
+          if (x && x.ruling === 'not_defect' && disputed.has(f.key) && f.severity !== 'critical' && f.category !== 'security') {
+            dismissed.push({ key: f.key, by: 'arbiter', reason: x.reason })
+            waived.push(f.key)
+          } else upheld.push(f)
+        }
+        open = c.holder ? upheld : upheld.concat(open.filter((f) => walled(f))) // the rulings left it; a walled finding stays open, never dismissed (and never left the holder's list)
+        if (!open.length) return verdict('converged', 'clean')
+        extra = 1
       }
-      open = upheld
-      if (!open.length) return verdict('converged', 'clean')
-      extra = 1
     }
-    const fx = await c.fix(open, advisory, pass)
+    const fixOpen = c.holder ? open : open.filter((f) => !walled(f)) // open as the rulings left it now, not the list before them
+    const fx = fixOpen.length ? await c.fix(fixOpen, c.holder ? advisory : advisory.filter((f) => !walled(f)), pass) : { ok: true, resolutions: [] }
     if (!fx || !fx.ok) return verdict('failed', 'no_result')
     const how = new Map((fx.resolutions || []).map((x) => [x.key, x]))
     // A claim is structured data: no title, quote or fixer text; a holdout claim is the key alone.
     // The disputed note travels only to the arbiter (P3SEAM-14): through c.arbitrate's notes map.
     claims = open.map((f) => {
       const h = how.get(f.key) || {}
+      if (!c.holder && walled(f)) return { key: f.key, resolution: 'held', commit: '' } // held before any dispute: a walled key never enters disputed or notes (WR-prelude-C2-3)
       if (h.resolution === 'disputed') { disputed.add(f.key); notes.set(f.key, h.note || '') }
       if (f.category === 'holdout') return { key: f.key, resolution: h.resolution || 'fixed', commit: h.commit || '' }
       const where = f.location ? { path: f.location.path, line_start: f.location.line_start, line_end: f.location.line_end } : {}
@@ -4180,13 +4246,10 @@ async function converge(c) {
   }
   return verdict('blocked', 'cap')
 }
-
-// Turn holdout scores into findings, in the shape pipeline.md 2.7 fixes. Thresholds come from
-// project configuration via the survey (opts: mean_min, must_pass_min, stddev_max); the evaluator's
-// symptoms are the observed and expected texts. A must-pass scenario that never ran scores 0: it
-// has not demonstrated its behaviour, which is a failure of the scenario, not a pass.
 function holdoutFindings(unit, scores, opts = {}) {
-  const MEAN = opts.mean_min ?? 0.85, SPREAD = opts.stddev_max ?? 0.15, FLOOR = opts.must_pass_min ?? 0.6
+  for (const key of ['mean_min', 'stddev_max', 'must_pass_min']) // no silent default (L2-catchup-fix-1)
+    if (typeof opts[key] !== 'number' || Number.isNaN(opts[key])) throw new Error(`holdoutFindings() was given no ${key}: pass the survey's config.holdout.`)
+  const MEAN = opts.mean_min, SPREAD = opts.stddev_max, FLOOR = opts.must_pass_min
   const cite = opts.seed ? ` rotation seed ${opts.seed}` : ''
   const symptom = (scenario, fallback) =>
     (opts.symptoms || []).find((x) => x.scenario === scenario) || fallback
@@ -4280,7 +4343,7 @@ try {
   // resolutions are recorded without a builder, because a scenario reviewer's findings route to the
   // product-owner and the scenario text must not reach one.
   const scenarioVerdict = await converge({
-    perimeter: 'story', subject: 'S-1.01 · scenarios', cap: 2, used: 0, waived: [],
+    perimeter: 'story', subject: 'S-1.01 · scenarios', cap: 2, used: 0, waived: [], holder: true,
     review: async (pass, claims) => {
       const r = await step('scenario-reviewer', `review-scenario-l1-p${pass}`, 'S-1.01',
         `Review the hidden scenarios against the contracts. Claims to verify from the last pass: ${JSON.stringify(claims)}.`,
@@ -4296,7 +4359,7 @@ try {
   const evaluator = await step('holdout-evaluator', 'holdout', 'S-1.01',
     'Exercise the product against the scenarios you were given and return scores and symptoms.',
     { phase: 'Scenarios', method: 'holdout-eval', data: S_HOLDOUT_DATA })
-  const holdout = evaluator.status === 'done' ? holdoutFindings('S-1.01', evaluator.data.scores || [], { scope: 'integration' }) : []
+  const holdout = evaluator.status === 'done' ? holdoutFindings('S-1.01', evaluator.data.scores || [], { ...survey.config.holdout, scope: 'integration' }) : []
 
   outcome = {
     workflow: 'toy-build', subject: 'S-1.01',

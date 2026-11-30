@@ -1,0 +1,164 @@
+{
+  "name": "l17-walled-at-cap-arbitration-failed-review",
+  "about": "WR-prelude-C2-2 probe 1: at the cap the arbiter rules over the non-walled findings alone and the walled finding joins the upheld ones in order; the failed review after the rulings reports the open list as the script keeps it.",
+  "kind": "loop",
+  "input": {
+    "perimeter": "story",
+    "subject": "S-9.01",
+    "cap": 2,
+    "used": 0,
+    "waived": [],
+    "arbiter": true,
+    "arbitration": {
+      "rulings": [
+        { "key": "code:a", "ruling": "defect", "reason": "the plain defect stands" }
+      ]
+    },
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            },
+            {
+              "key": "code:a",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": { "path": "x.py" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": true, "resolutions": [] }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            },
+            {
+              "key": "code:a",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": { "path": "x.py" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": true, "resolutions": [] }
+      },
+      { "review": { "ok": false } }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "S-9.01",
+      "head": "h1",
+      "passes": 3,
+      "rounds_used": 3,
+      "outcome": "failed",
+      "reason": "no_result",
+      "blocking": [
+        {
+          "key": "code:a",
+          "title": "t",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": { "path": "x.py" },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        },
+        {
+          "key": "holdout:w",
+          "title": "t",
+          "severity": "high",
+          "category": "holdout",
+          "scope": "unit",
+          "owner": "product-owner",
+          "location": { "path": ".factory/holdout/S-9.01/x.md" },
+          "spec_ref": "BC-1",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "trace": [
+      {
+        "pass": 1,
+        "claims": [],
+        "gaps": [],
+        "fix": ["code:a"]
+      },
+      {
+        "pass": 2,
+        "claims": [
+          { "key": "holdout:w", "resolution": "held", "commit": "" },
+          { "key": "code:a", "path": "x.py", "resolution": "fixed", "commit": "" }
+        ],
+        "gaps": [],
+        "arbitrate": { "keys": ["code:a"], "notes": [] },
+        "fix": ["code:a"]
+      },
+      {
+        "pass": 3,
+        "claims": [
+          { "key": "code:a", "path": "x.py", "resolution": "fixed", "commit": "" },
+          { "key": "holdout:w", "resolution": "held", "commit": "" }
+        ],
+        "gaps": []
+      }
+    ]
+  }
+}

@@ -40,55 +40,62 @@ const batchCases = BATCH
 const roundTrip = (value) => JSON.parse(JSON.stringify(value))
 
 // The driver body: one result per case, computed inside the harness's VM
-// with the prelude's own judge(), converge() and holdoutFindings().
+// with the prelude's own judge(), converge() and holdoutFindings(). A case
+// whose computation throws is reported for that case alone (STACK-prelude-1):
+// the error's text travels as the case's result, so one refused call cannot
+// fail the whole run of cases.
 const DRIVER = `
 const copy = (value) => JSON.parse(JSON.stringify(value))
 const results = {}
 for (const c of args.cases) {
-  if (c.kind === 'judge') {
-    results[c.name] = { result: judge(c.input.findings, c.input.perimeter, c.input.waived) }
-  } else if (c.kind === 'holdout') {
-    results[c.name] = { findings: holdoutFindings(c.input.unit, c.input.scores, c.input.opts || {}) }
-  } else if (c.kind === 'loop') {
-    const passes = c.input.passes || []
-    const trace = []
-    const each = { entry: null }
-    const ctx = {
-      perimeter: c.input.perimeter,
-      subject: c.input.subject,
-      cap: c.input.cap,
-      used: c.input.used || 0,
-      waived: (c.input.waived || []).slice(),
-    }
-    if (c.input.arbiter) {
-      ctx.arbitrate = (open, pass, notes) => {
-        if (each.entry) {
-          each.entry.arbitrate = {
-            keys: (open || []).map((f) => f.key),
-            notes: Array.from(notes || [], (pair) => [pair[0], pair[1]]),
-          }
-        }
-        return copy(c.input.arbitration || null)
+  try {
+    if (c.kind === 'judge') {
+      results[c.name] = { result: judge(c.input.findings, c.input.perimeter, c.input.waived) }
+    } else if (c.kind === 'holdout') {
+      results[c.name] = { findings: holdoutFindings(c.input.unit, c.input.scores, c.input.opts || {}) }
+    } else if (c.kind === 'loop') {
+      const passes = c.input.passes || []
+      const trace = []
+      const each = { entry: null }
+      const ctx = {
+        perimeter: c.input.perimeter,
+        subject: c.input.subject,
+        cap: c.input.cap,
+        used: c.input.used || 0,
+        waived: (c.input.waived || []).slice(),
       }
+      if (c.input.arbiter) {
+        ctx.arbitrate = (open, pass, notes) => {
+          if (each.entry) {
+            each.entry.arbitrate = {
+              keys: (open || []).map((f) => f.key),
+              notes: Array.from(notes || [], (pair) => [pair[0], pair[1]]),
+            }
+          }
+          return copy(c.input.arbitration || null)
+        }
+      }
+      ctx.review = (p, claims, gaps) => {
+        const holder = passes[p - 1]
+        if (!holder) throw new Error('the case runs out of passes: ' + p)
+        const entry = { pass: p, claims: copy(claims), gaps: copy(gaps) }
+        trace.push(entry)
+        each.entry = entry
+        return copy(holder.review)
+      }
+      ctx.fix = (open, advisory, p) => {
+        if (each.entry) each.entry.fix = (open || []).map((f) => f.key)
+        const holder = passes[p - 1]
+        return copy(holder ? holder.fix : null)
+      }
+      const verdict = await converge(ctx)
+      results[c.name] = { verdict }
+      if (c.expect.trace !== undefined) results[c.name].trace = trace
+    } else {
+      throw new Error('unknown case kind ' + c.kind)
     }
-    ctx.review = (p, claims, gaps) => {
-      const holder = passes[p - 1]
-      if (!holder) throw new Error('the case runs out of passes: ' + p)
-      const entry = { pass: p, claims: copy(claims), gaps: copy(gaps) }
-      trace.push(entry)
-      each.entry = entry
-      return copy(holder.review)
-    }
-    ctx.fix = (open, advisory, p) => {
-      if (each.entry) each.entry.fix = (open || []).map((f) => f.key)
-      const holder = passes[p - 1]
-      return copy(holder ? holder.fix : null)
-    }
-    const verdict = await converge(ctx)
-    results[c.name] = { verdict }
-    if (c.expect.trace !== undefined) results[c.name].trace = trace
-  } else {
-    throw new Error('unknown case kind ' + c.kind)
+  } catch (e) {
+    results[c.name] = { error: String((e && e.message) || e) }
   }
 }
 return results
@@ -143,6 +150,7 @@ if (BATCH) {
       const results = await resultsOnce()
       const got = results[c.name]
       assert.ok(got, `case ${c.name} produced no result`)
+      if (got.error) assert.fail(`case ${c.name} threw: ${got.error}`)
       const want = c.kind === 'holdout' ? { findings: c.expect.findings } : c.expect
       assert.deepEqual(
         roundTrip(got.findings ?? got.verdict ?? got.result),
@@ -171,5 +179,9 @@ test('a case that runs out of passes fails', async () => {
     },
     expect: {},
   }
-  await assert.rejects(() => runCases([stretched]), /runs out of passes/)
+  // The driver reports one case's throw for that case alone (STACK-prelude-1):
+  // the probe case's error carries the message, and every other case of the
+  // run stands.
+  const results = await runCases([stretched])
+  assert.match(results['zz-runs-out'].error, /runs out of passes/)
 })

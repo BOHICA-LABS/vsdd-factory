@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-prelude-r4-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in part. Items 8 and 10 of the spec now state the exemption: what it demands (tests/workflows/<name>.test.mjs naming a top-level test( call whose literal name begins walls), that it fails naming the script and both remedies, and that it is measured from the recorded calls and never from a listed name. All of that matches holdWalls in universal.test.mjs. What is still wrong is the trigger. Both new sentences key it on 'the planter agent', and the spec names that agent nowhere. Item 10's own first sentence says the harness plants the marker 'in a scenario-reviewer finding', so a reader takes the planter to be the scenario-reviewer. The code differs for shipped scripts. Test 10 builds its runs as runs.push([shipped, ..., 'vsdd-factory:adversary']), and runWalled gives the planted findings to that agent alone ([planterAgent]: scenarioReviewer). holdWalls then exempts a run that records no vsdd-factory:adversary call. Only toy-build's planter is the scenario-reviewer. So for a shipped script, the very author row 6 of 1.4 addresses, the spec read back against the code names no agent at all, or the wrong one.",
+    "where": "rewrite/spec/packaging/tests-workflows.md, universal tests 8 and 10"
+  }
+]

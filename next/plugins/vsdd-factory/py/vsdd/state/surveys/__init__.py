@@ -299,6 +299,8 @@ def _checked_subject(value: str) -> str:
 def _survey_empty(inv, frame: Frame, subject: str) -> dict:
     """The 20 keys of ``survey.schema.json``, empty where there is nothing
     to say (plan 3.1: one function builds the object)."""
+    from ...cli.dispatch import empty_of
+
     root = root_of(inv.root)
     return {
         "ok": False,
@@ -314,7 +316,7 @@ def _survey_empty(inv, frame: Frame, subject: str) -> dict:
         "preconditions": [],
         "done": [],
         "units": [],
-        "config": {},
+        "config": empty_of("survey")["config"],
         "limits": {},
         "spikes_used": 0,
         "rounds_used": 0,

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-prelude-F1-1",
+    "origin": "widening prelude, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (replay)",
+    "problem": "The prelude's converge() withholds walled findings from the fixer of every loop that does not pass holder (RW P3), and this unit's fixer round updated the conformance case l09-claims-shape.json to pin that rule. The case passes in Node and fails on the tool's copy: convergence.replay hands the pass's fix resolutions through unfiltered, so its trace fix list is ['holdout:HS-1', 'code:a'] where the prelude's rule and the case expect ['code:a']. tests/conformance/test_conformance.py::test_case[l09-claims-shape] fails on this tree. Until it is settled, an expected failure naming this id stands in tests/unit/test_prelude_tool.py::test_replay_withholds_walled_findings_from_the_fixer_like_the_prelude (strict, so it turns loud once fixed).",
+    "proposed_resolution": "In convergence.replay, hold a walled finding out of the fix input of a pass whose loop did not pass holder, exactly as converge() does, and carry the held claim {key, resolution: 'held', commit: ''}; then drop the expected failure from tests/unit/test_prelude_tool.py.",
+    "packages": ["G3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-prelude-F1-2",
+    "origin": "widening prelude, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/clerk.md (lines 10-13)",
+    "problem": "The clerk spec page still words the old relay rule: 'If a `vsdd story deliver` call is moved to the background it runs the same command again, which re-attaches to its job; a moved call of any other command it waits for, as the platform's notice says.' The built rule (next/plugins/vsdd-factory/agents/clerk.md, H3, and the relay as built in workflow-lib/prelude.js) names a job by the command list: 'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. Otherwise wait for it, as the notice says.' The page's prose must become the bullet's sentences (the file is this unit's hunk only in next/plugins, so the spec page is its owner's edit).",
+    "proposed_resolution": "Replace the third and fourth sentences of the clerk page's opening paragraph with the two sentences of the Rules bullet of next/plugins/vsdd-factory/agents/clerk.md.",
+    "packages": ["A5"],
+    "on_slice_path": true
+  }
+]

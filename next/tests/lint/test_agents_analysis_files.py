@@ -364,7 +364,7 @@ def method_problems(methods: dict) -> list[str]:
 STEP_WORKFLOWS: dict[str, tuple[str, ...]] = {
     "ingest-broad": ("ingest",),
     "ingest-deepen": ("ingest",),
-    "ingest-synthesis": (),
+    "ingest-synthesis": ("ingest",),
     "port-analysis": ("ingest",),
     "disposition": ("ingest",),
     "research": (),

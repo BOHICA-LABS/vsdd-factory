@@ -142,12 +142,23 @@ def _generate_tables() -> str:
     tiers = {name: {"model": tier["model"], "effort": tier["effort"]} for name, tier in roster["tiers"].items()}
     roles = dict(roster["agents"])
     overrides = dict(roster.get("overrides", {}))
+    # D33-32 part 1, D5: one home for the close reserve, V/config.py; the
+    # prelude declares it nowhere else. A value that is no non-negative int
+    # is a build problem, nothing written.
+    from vsdd.config import CLOSE_RESERVE as reserve
+
+    if not isinstance(reserve, int) or isinstance(reserve, bool) or reserve < 0:
+        raise MarkerProblem(
+            f"py/vsdd/config.py: CLOSE_RESERVE is not a non-negative int: {reserve!r}"
+        )
     out = (
         f"const TIER = {_lines('TIER', tiers)};\n"
         f"const ROLE = {_lines('ROLE', roles)};\n"
         "// The only steps that run off their agent's tier (decision D5). step() consults it by \"<workflow>/<stage>\";\n"
         "// a script cannot mark one of its own, and lint rejects any override the roster does not list.\n"
-        f"const OVERRIDE = {_lines('OVERRIDE', overrides)};"
+        f"const OVERRIDE = {_lines('OVERRIDE', overrides)};\n"
+        "// The agent budget a run's close is held against, from V/config.py (D33-32).\n"
+        f"const CLOSE_RESERVE = {reserve};"
     )
     return out
 
@@ -410,14 +421,26 @@ def _reviewer_variant(name: str) -> str:
     return shared.rstrip("\n")
 
 
+def _has_severity_heading(text: str) -> bool:
+    """Whether the text carries a line that is exactly the severity heading
+    (AS-2): the mark of an agent whose result carries findings."""
+    return any(line.rstrip("\n") == "## Severity" for line in text.splitlines())
+
+
 def is_reviewer(name: str, roster: dict, text: str = "") -> bool:
     """Whether an agent file takes the reviewer stamps (severity table, key rule).
 
-    The one decision the build and the roster lint both call. A rostered agent
-    is a reviewer when its tier is, which the model comparison cannot express
-    ('reviewer' is a tier name, not a model); the model is the fallback only
-    for an agent no roster row lists.
+    The one decision the build and the roster lint both call. A file whose
+    text carries a line that is exactly ``## Severity`` is a reviewer by the
+    heading (AS-2, WB-agents-support-2): the stamps follow the heading. A
+    rostered agent without the heading is a reviewer when its tier is, which
+    the model comparison cannot express ('reviewer' is a tier name, not a
+    model); the model is the fallback only for an agent no roster row lists.
+    The tier clause stays until one table says which methods return findings
+    (D6 of the prelude's plan).
     """
+    if _has_severity_heading(text):
+        return True
     tier = roster.get("agents", {}).get(name)
     if tier is not None:
         return tier == "reviewer"
@@ -433,6 +456,25 @@ def _display(path: Path) -> str:
         return str(path)
 
 
+def _severity_block(severity: str, keyrule: str) -> str:
+    """The two reviewer regions as they lie under a `## Severity` heading,
+    laid out as agents/adversary.md carries them (AS-2)."""
+    return (
+        f"{SEVERITY_MARKERS[0]}\n{severity.rstrip(chr(10))}\n{SEVERITY_MARKERS[1]}\n\n"
+        f"{KEYRULE_MARKERS[0]}\n{keyrule.rstrip(chr(10))}\n{KEYRULE_MARKERS[1]}\n\n"
+    )
+
+
+def _stamp_under_heading(text: str, severity: str, keyrule: str) -> str:
+    """The two regions inserted directly under the `## Severity` heading of a
+    file that carries no markers yet (AS-2); a later build replaces in place."""
+    lines = text.split("\n")
+    index = next(i for i, line in enumerate(lines) if line.rstrip("\n") == "## Severity")
+    rest = "\n".join(lines[index + 1:]).lstrip("\n")
+    head = "\n".join(lines[: index + 1])
+    return head + "\n" + _severity_block(severity, keyrule) + rest
+
+
 def _stamp_agents(problems: list[str], drifted: list[str], check_only: bool) -> None:
     roster = tomllib.loads(ROSTER.read_text())
     severity = (NEXT / "workflow-lib" / "severity.md").read_text()
@@ -445,8 +487,11 @@ def _stamp_agents(problems: list[str], drifted: list[str], check_only: bool) -> 
         wanted = _stamp_shared(text, _reviewer_variant(name))
         if reviewer:
             try:
-                wanted = _stamp_region(wanted, SEVERITY_MARKERS, severity)
-                wanted = _stamp_region(wanted, KEYRULE_MARKERS, keyrule)
+                if SEVERITY_MARKERS[0] not in wanted and _has_severity_heading(wanted):
+                    wanted = _stamp_under_heading(wanted, severity, keyrule)
+                else:
+                    wanted = _stamp_region(wanted, SEVERITY_MARKERS, severity)
+                    wanted = _stamp_region(wanted, KEYRULE_MARKERS, keyrule)
             except MarkerProblem as exc:
                 problems.append(f"{path}: {exc}")
                 continue
@@ -757,11 +802,14 @@ def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
     problems: list[str] = []
 
     prelude_src = PRELUDE_SRC.read_text()
-    wanted_tables = _generate_tables()
     problems.extend(_mapping_problems())
     wanted_schemas = _generate_schemas()
     problems.extend(_hand_literal_problems(PRELUDE_SRC, prelude_src, [TABLE_MARKERS, SCHEMA_MARKERS]))
     try:
+        # The tables' own generation can raise (a bad CLOSE_RESERVE in the
+        # configuration): inside the try, so --check reports a problem line
+        # and exits 1 instead of a traceback.
+        wanted_tables = _generate_tables()
         assembled = _replace_between(
             _replace_between(prelude_src, TABLE_MARKERS, wanted_tables),
             SCHEMA_MARKERS,
@@ -827,7 +875,10 @@ def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
     allowed |= {
         NEXT / "tests" / "workflows" / "harness.mjs",
         NEXT / "tests" / "workflows" / "universal.test.mjs",
+        NEXT / "tests" / "workflows" / "prelude.test.mjs",
         NEXT / "tests" / "lint" / "test_build.py",
+        NEXT / "tests" / "lint" / "test_prelude_build.py",
+        NEXT / "tests" / "unit" / "test_prelude_tool.py",
     }
     for path in sorted(NEXT.rglob("*")):
         if not path.is_file() or path.suffix not in (".js", ".mjs", ".md", ".json", ".py", ".toml", ".sh", ".yml", ".yaml"):

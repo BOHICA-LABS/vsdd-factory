@@ -5,7 +5,7 @@
   "input": {
     "unit": "W-01",
     "scores": [],
-    "opts": {}
+    "opts": { "mean_min": 0.85, "stddev_max": 0.15, "must_pass_min": 0.6 }
   },
   "expect": { "findings": [] }
 }

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-prelude-1",
+    "outcome": "fixed",
+    "what_was_done": "The seed and u11's argument builder are now functions of the profile and its file: seedFor(file, profile) passes the common answer through the profile's survey, argsFor(file, profile, text) rides the run's free text on the profile's free argument (next/tests/workflows/universal.test.mjs; every former shippedSeed call site goes through seedFor, tests 4 and 5 now pass the profile they already computed). u0 gains a temporary profile (prof-steer_scenario.mjs) whose survey adds a unit S-STEERED to the common answer and whose free is 'request', and a stamped temporary workflow that relays a survey and returns the units it saw: it asserts the added unit reached the run (seedFor) and that the special-character text rode --request percent-encoded, byte for byte (argsFor). Breaks proven: seedFor rewritten to ignore profile.survey fails u0; argsFor rewritten to ignore profile.free fails u0; each restored afterwards.",
+    "where": "next/tests/workflows/universal.test.mjs, test 'u0. the universal profile...' (helpers seedFor/argsFor at the top of the file)"
+  },
+  {
+    "id": "WR-prelude-2",
+    "outcome": "fixed",
+    "what_was_done": "p14's holder run (p14d) now asserts the second fix call saw exactly ['holdout:h1','code:k1'] (seen.fix[1]) and that the claims the third review read carry each key exactly once in order (seen.review[2]); compared in JSON form, since the run's objects answer in the harness's own realm and a deepStrictEqual of their arrays against a local array fails on the realm alone. The old assertion on v.blocking stands; the pass-3 verdict recomputes blocking, so it never saw the duplicate. Break proven: with 'open = upheld.concat(open.filter(walled))' reinstated under the holder, p14 fails on seen.fix[1]; restored afterwards.",
+    "where": "next/tests/workflows/prelude.test.mjs, test p14 (holder run assertions)"
+  },
+  {
+    "id": "WR-prelude-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 3: s4b's schema gains u4, whose oneOf is the bare number 3 (the isinstance(branches, list) guard's case) and u5, whose oneOf list is ['x', {type: 'string'}, 3] (the isinstance(branch, dict) guard's case); both empty to ''. Part 4: p9's floor row is now a real boundary row — a must-pass score of exactly must_pass_min (0.6, mean_min 0.5 so the mean check stays out) makes no finding, a score of 0.59 makes one; the old 0.85 case stays as atMean. Breaks proven: dropping isinstance(branch, dict) alone fails s4b; dropping isinstance(branches, list) alone fails s4b; score < FLOOR read as score <= FLOOR fails p9; each restored afterwards.",
+    "where": "next/tests/unit/test_prelude_tool.py::test_s4b_empty_of_never_raises_on_a_union; next/tests/workflows/prelude.test.mjs test p9"
+  },
+  {
+    "id": "WR-prelude-11",
+    "outcome": "fixed",
+    "what_was_done": "This unit's side is built, per the launch notes' seventh correction: runSpike's unnamed spike step label carries the run id and keeps the step group, exactly 'spike <n> <run>: <stepKey>' with <run> = RUN.id (the r-YYYYMMDD-HHMM-xx form); without a step key the question's first 48 characters follow, as before. p7 asserts both labels ('spike 1 r1: ...') and the spike-wrapper test of the universal suite matches /^spike 1 r1:/; rewrite/spec/topics/prelude-run-spike.md carries the form in its copied code block and its prose. Left for the rule's round, after prelude and spike-bounds land (not built here; no file of that unit written): in rules/spike_bounds.py and its spec page, parse the run from the label ('spike <n> <run>: <key>') and compare it with the opening's --run (the code asker_mismatch); its acceptance tests are the three of WR-registers-spikes-F1-1, run against the shipped label with the journal in a platform-named run directory.",
+    "where": "next/workflow-lib/prelude.js (runSpike's label), next/tests/workflows/prelude.test.mjs test p7, next/tests/workflows/universal.test.mjs spike-wrapper test, rewrite/spec/topics/prelude-run-spike.md"
+  },
+  {
+    "id": "WB-verdicts-rest-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for its builder, as the finding itself proposes. judge() still matches the waiver's words to the findings' keys, and the story survey does not yet hand the script the expanded words; the story survey replaces each walled:<12 hex> waiver with the walled finding's own key before the script reads waived, in S3 (survey-story), whose test asserts a waived walled finding reaches converge() as advisory; the break is handing the raw waiver words. This unit's copies keep the contract pinned: j10 (an expanded word gives advisory) and j11 (a raw walled:<12 hex> gives blocking) are in next/tests/conformance/cases/ and pass in both copies (52 conformance tests green). survey.py is untouched by this round.",
+    "where": "next/tests/conformance/cases/j10-walled-waiver-expanded.json, j11-walled-waiver-raw-hash.json (pins only); the fix belongs to S3"
+  },
+  {
+    "id": "WR-prelude-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Option (a), as the finding proposes: this round's sanctioned hunk of next/plugins/vsdd-factory/py/vsdd/state/convergence.py (named for paths.txt: 'prelude hunk' lines for l09, j10 and j11 remain to be added before the seal — the finding names l09, j10 and j11 as verdicts-rest's 'own next/tests/conformance/*' line). convergence.replay now withholds walled findings from the fixer like the script's converge() without a holder: the trace's fix list carries the non-walled keys alone, and a walled finding's claim is {key, resolution: 'held', commit: ''}; a private _walled mirrors the prelude's reading (the category, or a location under a .factory/holdout/ tree, backslashes as slashes, .. collapsed, absolute paths included). The product's verdict is unaffected; only the trace differs. Break proven: with the trace filter dropped, tests/conformance/test_conformance.py::test_case[l09-claims-shape] fails on the trace assertion; restored afterwards.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (_walled, _claims_for, replay's fix trace); next/tests/conformance/cases/l09-claims-shape.json"
+  },
+  {
+    "id": "WR-prelude-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Removed, as the finding directs once WR-prelude-C1-1 is settled: test_replay_withholds_walled_findings_from_the_fixer_like_the_prelude stood in for nothing (its Path read a file that does not exist under tests/unit/conformance/, so with --runxfail it failed with FileNotFoundError whatever replay did), and the l09 case is the test now that it is green. test_prelude_tool.py keeps no replay test of its own; the conformance suite carries the contract in both copies.",
+    "where": "next/tests/unit/test_prelude_tool.py (test removed); next/tests/conformance/test_conformance.py::test_case[l09-claims-shape] is the standing test"
+  },
+  {
+    "id": "WR-prelude-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/topics/prelude-converge.md gains the prose section 'The callbacks' under the code block, with the base's four return contracts as they hold after this unit's changes: c.review(pass, claims, gaps) -> {ok, head, findings, claim_checks, coverage_missing} or {ok, blocked: true}; c.fix(open, advisory, pass) -> {ok, resolutions: [{key, resolution: 'fixed' | 'disputed', commit, note}]}, the disputed note travelling to the arbiter through notes only; c.arbitrate(open, pass, notes) -> {rulings: [{key, ruling, reason}]} (optional); c.used the rounds already used in earlier runs. The litmus search for 'c.arbitrate(open, pass, notes)' in rewrite/spec finds it. walled()'s comment in the prelude now states the reading as built (backslashes are slashes, .. collapses, an absolute path under a .factory/holdout tree is walled too — wider than the tool's _under_holdout, the tie one-sided) and points to topics/walled-findings.md; its copied block in prelude-run-spike.md follows. spec_lint: 0 problems.",
+    "where": "rewrite/spec/topics/prelude-converge.md ('The callbacks'), next/workflow-lib/prelude.js (walled() comment), rewrite/spec/topics/prelude-run-spike.md"
+  }
+]

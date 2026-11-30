@@ -159,7 +159,14 @@ def empty_of(name: str) -> dict:
         for key in required:
             spec = properties.get(key) or {}
             kind = spec.get("type")
-            if kind in ("integer", "number"):
+            branches = spec.get("oneOf")
+            if isinstance(branches, list) and any(
+                isinstance(branch, dict) and branch.get("type") == "null" for branch in branches
+            ):
+                # A union of null and one other shape empties to null (the
+                # prelude's emptyOf, stage 2 of L2-catchup-fix-1).
+                target[key] = None
+            elif kind in ("integer", "number"):
                 target[key] = 0
             elif kind == "boolean":
                 target[key] = False

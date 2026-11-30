@@ -19,8 +19,8 @@ and this page is a pointer at it. `tools/build.py` copies that file between the 
 `tools/build.py --check` fails the build when any generated copy differs.
 
 Inside the source, two marked sub-blocks are generated, never written by hand: the `TIER`, `ROLE`
-and `OVERRIDE` tables from the roster ([[table:roster]], [[topic:model-tiers]]), and every `S_*`
-schema literal from the files of [[topic:result-schemas]]. The provenance comment rides on the
+and `OVERRIDE` tables and the close reserve `CLOSE_RESERVE` (one value, from `V/config.py`), and
+every `S_*` schema literal from the files of [[topic:result-schemas]]. The provenance comment rides on the
 closing marker, and nothing may follow the opening marker on its line ([[packaging:build-step]]).
 
 The constraints on the prelude (declarations only; no clocks; the 400-line cap measured with the

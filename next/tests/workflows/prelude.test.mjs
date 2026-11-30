@@ -1,0 +1,681 @@
+// The prelude's own tests (prelude.md section 7): p1 to p15, each break beside its test.
+// Run: node --test tests/workflows/prelude.test.mjs
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { runWorkflowFile, stampedTempWorkflow, minimal, surveyConfig } from './harness.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..', '..')
+
+// A stamped workflow in a fresh temporary directory; `body` runs with the prelude on its scope.
+const stamped = (t, name, body) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-pt-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  return stampedTempWorkflow(dir, name, body)
+}
+const run = async (t, name, body, options = {}) => runWorkflowFile(await stamped(t, name, body), options)
+
+// A blocking finding, every required key of schemas/finding.schema.json carried.
+const finding = (extra = {}) => ({
+  key: 'code:k1', title: 'A defect', severity: 'high', category: 'code', scope: 'unit',
+  owner: 'implementer', location: { path: 'x.py' }, spec_ref: 'BC-1', repro: 'r', observed: 'o', expected: 'e',
+  ...extra,
+})
+const walledFinding = () => finding({ key: 'holdout:h1', category: 'holdout', owner: 'product-owner', location: { path: '' } })
+
+// A done step answer whose gates carry one entry per [subject, sha, extra]; data.units lists them.
+const stepWithGates = (entries, units, head = 'h1') => (prompt, opts = {}) => {
+  const v = minimal(opts.schema)
+  v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+  v.status = 'done'
+  v.summary = ''
+  v.head = head
+  v.gates = entries.map(([subject, sha, extra]) => gateEntry(subject, sha, { metrics: { missing: [] }, ...(extra || {}) }))
+  v.data = { units }
+  return v
+}
+
+function gateEntry(subject, sha, extra = {}) {
+  return { ok: true, gate: 'green', subject, passed: true, sha, evidence: 'e', failures: [], ...extra }
+}
+
+// p1: emptyOf — the schema's empty object, null for a oneOf with a null branch.
+test('p1. emptyOf: the survey config empties to null, empty string and three zeros; no schema, no throw', async (t) => {
+  const res = await run(t, 'p1',
+    `return { config: emptyOf(S_SURVEY).config, plain: emptyOf({ type: 'object', properties: { a: { type: 'string' } }, required: ['a'] }), none: emptyOf(undefined) }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(
+    JSON.stringify({ config: res.result.config, plain: res.result.plain, none: res.result.none }),
+    JSON.stringify({
+      config: { tier_override: null, review_rules: '', holdout: { mean_min: 0, must_pass_min: 0, stddev_max: 0 } },
+      plain: { a: '' },
+      none: {},
+    }),
+  )
+  // The break: drop the null clause and tier_override empties to ''.
+  const broken = await run(t, 'p1b',
+    `const s = JSON.parse(JSON.stringify(S_SURVEY))\ndelete s.properties.config.properties.tier_override.oneOf\nreturn emptyOf(s).config.tier_override\n`)
+  assert.equal(broken.result, '')
+})
+
+// p2: gated() with each — the worked rows of RW section 6.
+test('p2. gated with each: the worked rows (RW section 6)', async (t) => {
+  const rows = [
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }], ['S-2', 'd2', { metrics: { missing: [] } }]]], status: 'done' },
+    { a: [[]], status: 'blocked', note: /no gate result was returned/ },
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }], ['S-2', 'd9', { passed: false, metrics: { missing: [] } }]], [['S-2', 'd2', { metrics: { missing: [] } }]]], status: 'blocked', note: /S-1: no gate result this time/ },
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }], ['S-2', 'd9', { passed: false, metrics: { missing: [] } }]], [['S-1', 'd1x', { metrics: { missing: [] } }], ['S-2', 'd2', { metrics: { missing: [] } }]]], status: 'done' },
+    { a: [[['S-1', 'd9', { passed: false, metrics: { missing: [] } }], ['S-1', 'd1', { metrics: { missing: [] } }]]], status: 'done' },
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }], ['S-1', 'd9', { passed: false, metrics: { missing: [] } }]]], status: 'blocked', note: /S-1: / },
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }]]], noUnits: true, status: 'blocked', note: /S-1: passed, but its unit is not in data\.units/ },
+    { a: [[['S-1', 'd1', { metrics: { missing: [{ need: 'ci' }] } }], ['S-2', 'd2', { metrics: { missing: [] } }]]], status: 'done' },
+    { a: [[['S-1', 'd1', { metrics: { missing: [] } }]]], noMetrics: true, status: 'blocked', note: /the route still needs: unknown \(no result listed metrics\.missing\)/ },
+    { a: [[['S-1', 'd1', { metrics: { missing: ['harness'] } }]]], status: 'blocked', note: /the route still needs: harness/ },
+    { a: [[['S 1é', 'd1', { metrics: { missing: [] } }], ['../x', 'd2', { metrics: { missing: [] } }]]], status: 'done' },
+  ]
+  for (const [i, row] of rows.entries()) {
+    let call = 0
+    const prompts = []
+    const res = await run(t, 'p2row',
+      `RUN.wf = 'p2'\nRUN.limits.attempts = 3\n` +
+      `const r = await gated('implementer', 'work', 'S-1.01', 'Do it.', 'green', { method: 'tdd', each: 'story' })\n` +
+      `return { status: r.status, summary: r.summary }\n`,
+      {
+        agents: {
+          '*': (prompt, opts) => {
+            prompts.push(prompt)
+            const attempt = row.a[Math.min(call, row.a.length - 1)]
+            call++
+            const v = minimal(opts.schema)
+            v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+            v.status = 'done'; v.summary = ''; v.head = 'h1'
+            v.gates = attempt.map(([s, sha, extra]) => gateEntry(s, sha, extra))
+            v.data = { units: row.noUnits ? [] : attempt.map(([s]) => ({ id: s })) }
+            if (row.noMetrics) for (const g of v.gates) delete g.metrics
+            return v
+          },
+        },
+      },
+    )
+    assert.equal(res.error, null, `row ${i + 1}: ${res.error}`)
+    assert.equal(res.result.status, row.status, `row ${i + 1}: ${JSON.stringify(res.result)}`)
+    // The row's own note travels to a retry's prompt (never another row's phrase).
+    if (row.note) {
+      const noted = prompts.filter((p) => p.includes('did not pass last time'))
+      assert.ok(noted.length >= 1, `row ${i + 1}: no retry prompt carried a note`)
+      assert.ok(
+        noted.some((p) => row.note.test(p)),
+        `row ${i + 1}: the note did not travel; got: ${noted.map((p) => p.split('\n')[2]).join(' | ').slice(-300)}`,
+      )
+    }
+  }
+})
+
+// p3: the differential — gated(each) agrees with a second checker over every combination.
+test('p3. gated with each: the differential over two subjects and a need, two attempts', async (t) => {
+  // The checker is written from the sentence of prelude-steps.md: E1 the last entry of a subject
+  // counts; E2 an entry passes when it passed and its unit is in data.units; E3 every subject any
+  // attempt answered is answered again; E4 a need is missing when EVERY entry of this attempt with
+  // an array metrics.missing lists it — two entries of one subject both count.
+  const checker = (attempts) => {
+    const seen = new Set()
+    for (const entries of attempts) {
+      const units = [...new Set(entries.filter((g) => !g.noUnit).map((g) => g.subject))]
+      const last = new Map()
+      for (const g of entries) last.set(g.subject, g)
+      const bad = [...last.values()].filter((g) => !(g.passed && units.includes(g.subject)))
+      const lists = entries.filter((g) => Array.isArray(g.metrics && g.metrics.missing)).map((g) => g.metrics.missing)
+      const needs = lists.length ? lists.reduce((a, s) => a.filter((n) => s.includes(n))) : null
+      const answeredAgain = [...seen].every((s) => last.has(s))
+      for (const s of last.keys()) seen.add(s)
+      // An attempt that measures and passes ends the run, as gated() returns at it.
+      if (!last.size || bad.length || !answeredAgain || needs === null || needs.length) continue
+      return true
+    }
+    return false
+  }
+  const shape = (kind) => ({
+    'S-1 pass': { ok: true, gate: 'green', subject: 'S-1', passed: true, sha: 'd1', evidence: 'e', failures: [], metrics: { missing: ['n1'] } },
+    'S-2 pass empty': { ok: true, gate: 'green', subject: 'S-2', passed: true, sha: 'd2', evidence: 'e', failures: [], metrics: { missing: [] } },
+    'S-2 fail': { ok: true, gate: 'green', subject: 'S-2', passed: false, sha: 'd2', evidence: 'e', failures: ['f'], metrics: { missing: ['n1'] } },
+    'S-2 pass no list': { ok: true, gate: 'green', subject: 'S-2', passed: true, sha: 'd3', evidence: 'e', failures: [], metrics: {} },
+    'S-2 pass, unit absent': { ok: true, gate: 'green', subject: 'S-2', passed: true, sha: 'd4', evidence: 'e', failures: [], metrics: { missing: [] }, noUnit: true },
+    'S-1 twice': [
+      { ok: true, gate: 'green', subject: 'S-1', passed: true, sha: 'd1', evidence: 'e', failures: [], metrics: { missing: [] } },
+      { ok: true, gate: 'green', subject: 'S-1', passed: true, sha: 'd5', evidence: 'e', failures: [], metrics: { missing: ['n1'] } },
+    ],
+  }[kind])
+  for (const a1 of ['S-1 pass', 'S-1 twice', 'S-2 pass empty', 'S-2 fail', 'S-2 pass no list', 'S-2 pass, unit absent', 'none']) {
+    for (const a2 of ['S-1 pass', 'S-1 twice', 'S-2 pass empty', 'S-2 fail', 'S-2 pass no list', 'S-2 pass, unit absent', 'none']) {
+      const built = [a1, a2].map((k) => {
+        if (k === 'none') return []
+        const one = shape(k)
+        return (Array.isArray(one) ? one : [one]).map((g) => JSON.parse(JSON.stringify(g)))
+      })
+      let call = 0
+      const res = await run(t, 'p3row',
+        `RUN.wf = 'p3'\n` +
+        `const r = await gated('implementer', 'work', 'S-1.01', 'Do it.', 'green', { method: 'tdd', each: 'story' })\n` +
+        `return { status: r.status }\n`,
+        {
+          agents: {
+            '*': (prompt, opts) => {
+              const attempt = built[Math.min(call, built.length - 1)]
+              call++
+              const v = minimal(opts.schema)
+              v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+              v.status = 'done'; v.summary = ''; v.head = 'h1'
+              v.gates = attempt.map((g) => JSON.parse(JSON.stringify(g)))
+              v.data = { units: attempt.filter((g) => !g.noUnit).map((g) => ({ id: g.subject })) }
+              return v
+            },
+          },
+        },
+      )
+      assert.equal(res.error, null, String(res.error))
+      assert.equal(res.result.status, checker(built) ? 'done' : 'blocked', `attempts ${JSON.stringify([a1, a2])}`)
+    }
+  }
+})
+
+// p4: without each, the first entry counts and its sha must equal head.
+test('p4. gated single: the first entry counts and its sha is held to head', async (t) => {
+  const stale = [['S-1.01', 'stale']]
+  const runAt = (mode) => run(t, 'p4row',
+    `RUN.wf = 'p4'\n` +
+    `const r = await gated('implementer', 'work', 'S-1.01', 'Do it.', 'green', { method: 'tdd'${mode} })\n` +
+    `return { status: r.status }\n`,
+    { agents: { '*': stepWithGates(stale, [{ id: 'S-1.01' }]) } },
+  )
+  assert.equal((await runAt('')).result.status, 'blocked', 'a stale sha fails in single mode')
+  assert.equal((await runAt(", each: 'story'")).result.status, 'done', 'with each the sha is not held to head')
+})
+
+// p5: direct — at the cap the arbiter is not called; one more fix and one more pass run.
+test('p5. direct: exactly one more round, no arbiter', async (t) => {
+  const script = (extra) =>
+    `RUN.wf = 'p5'\n` +
+    `const seen = { review: 0, fix: 0, arbitrate: 0 }\n` +
+    `const finding = ${JSON.stringify(finding())}\n` +
+    `const v = await converge({\n` +
+    `  perimeter: 'story', subject: 'S-1.01', cap: 3, used: ${extra.used}, waived: [],${extra.direct ? ' direct: true,' : ''}\n` +
+    `  review: async () => { seen.review++; return { ok: true, head: 'h1', findings: ${extra.clean ? 'seen.review > 1 ? [] : [finding]' : '[finding]'}, claim_checks: ${extra.clean ? 'seen.review > 1 ? [{ key: \'code:k1\', outcome: \'resolved\' }] : []' : '[]'}, coverage_missing: [] } },\n` +
+    `  fix: async () => { seen.fix++; return { ok: true, resolutions: [] } },\n` +
+    `  arbitrate: async () => { seen.arbitrate++; return { rulings: [] } },\n` +
+    `})\n` +
+    `return { outcome: v.outcome, reason: v.reason, rounds_used: v.rounds_used, seen }\n`
+  const runCase = (extra) => run(t, 'p5row', script(extra))
+  const blocked = await runCase({ used: 2, direct: true })
+  assert.equal(blocked.result.outcome, 'blocked')
+  assert.equal(blocked.result.reason, 'cap')
+  assert.equal(JSON.stringify(blocked.result.seen), JSON.stringify({ review: 2, fix: 1, arbitrate: 0 }))
+  const clean = await runCase({ used: 2, direct: true, clean: true })
+  assert.equal(clean.result.outcome, 'converged')
+  assert.equal(clean.result.rounds_used, 4)
+  const arbitrated = await runCase({ used: 2 })
+  assert.equal(arbitrated.result.seen.arbitrate, 1, 'the arbiter is asked without direct')
+  const spent = await runCase({ used: 3, direct: true })
+  assert.equal(JSON.stringify(spent.result.seen), JSON.stringify({ review: 0, fix: 0, arbitrate: 0 }))
+  assert.equal(spent.result.outcome, 'blocked')
+  const four = await runCase({ used: 0, direct: true })
+  assert.equal(JSON.stringify(four.result.seen), JSON.stringify({ review: 4, fix: 3, arbitrate: 0 }))
+})
+
+// p6: the job line — JOB_COMMANDS and nothing else.
+test('p6. the relay names a job by the command; other commands wait', async (t) => {
+  const check = async (command) => {
+    let mark = ''
+    const res = await run(t, 'p6row',
+      `await relay('x', 'S-1.01', ${JSON.stringify('vsdd ' + command)}, S_CLOSE, 'P')\nreturn 'ok'\n`,
+      { agents: { '*': (prompt, opts) => { mark = prompt; return minimal(opts.schema) } } },
+    )
+    assert.equal(res.error, null, String(res.error))
+    return mark.includes(' This command is a job.')
+  }
+  const jobs = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
+  for (const job of jobs) assert.equal(await check(job), true, `vsdd ${job} is a job`)
+  for (const other of ['survey', 'checkpoint', 'gate demo', 'gate plan', 'releasex']) {
+    assert.equal(await check(other), false, `vsdd ${other} is not a job`)
+  }
+  // The breaks: drop the line, or drop the space that separates it from the command.
+  const text = fs.readFileSync(path.join(ROOT, 'workflow-lib', 'prelude.js'), 'utf8')
+  assert.ok(text.includes(" This command is a job."), 'the job line is in the prelude')
+  assert.ok(JOB_COMMANDS_IN(text), 'the line rides on JOB_COMMANDS')
+  function JOB_COMMANDS_IN(source) {
+    return source.includes('JOB_COMMANDS.some')
+  }
+})
+
+// p7: runSpike's step key and label.
+test('p7. runSpike: an empty key leaves --step out; a key labels the step, never the question', async (t) => {
+  const calls = []
+  const head = `RUN.id = 'r1'; RUN.dir = '/proj'; RUN.root = '/plugin'\n`
+  const noKey = await run(t, 'p7a',
+    head +
+    `return await runSpike({ question: 'Why is the sky blue, in detail?', why_blocking: 'b', ref: '' }, '', 'S')\n`,
+    { agents: { 'vsdd-factory:spike-runner': (prompt, opts) => { calls.push({ prompt, opts }); return null } } },
+  )
+  assert.equal(noKey.error, null, String(noKey.error))
+  assert.equal(noKey.result.verdict, 'inconclusive', 'the quick spike keeps its inconclusive finding')
+  assert.equal(calls.length, 1)
+  assert.ok(calls[0].prompt.includes('First run: vsdd -C /proj spike open --run r1 --ref integration --json'), calls[0].prompt)
+  assert.doesNotMatch(calls[0].prompt, /--step /, 'an empty step key must leave --step out')
+  // The label carries the run id, which the spike-bounds rule's round parses back (WR-prelude-11).
+  assert.match(calls[0].opts.label, /^spike 1 r1: Why is the sky blue/)
+  // With a key: --step on the First run line; the label holds no word of the question.
+  const keyed = await run(t, 'p7b',
+    head +
+    `return (await runSpike({ question: 'Why is the sky blue, in detail?', why_blocking: 'b', ref: 'main' }, 'wf/S-1.01/work.1', 'S')).question\n`,
+    { agents: { 'vsdd-factory:spike-runner': (prompt, opts) => { calls.push({ prompt, opts }); return { ledger_id: 'SP-1', question: 'q', verdict: 'confirmed', answer: 'a', method: 'm', evidence: [], confidence: 0.9, cached: false } } } },
+  )
+  assert.equal(keyed.result, 'q')
+  const keyedCall = calls[calls.length - 1]
+  assert.ok(keyedCall.prompt.includes('First run: vsdd -C /proj spike open --run r1 --step wf/S-1.01/work.1 --ref main --json'), keyedCall.prompt)
+  assert.equal(keyedCall.opts.label, 'spike 1 r1: wf/S-1.01/work.1')
+})
+
+// p8: runStories' share and charge.
+test('p8. runStories: share 0 when the run takes no spikes; the charge reads counts, then the result', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-p8-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const child = path.join(dir, 'kid.js')
+  fs.writeFileSync(child, "export const meta = {\n  name: 'kid',\n  phases: [],\n}\nreturn { agents: 5, spikes: 0, share: args.limits ? args.limits.spikes_per_run : -1 }\n")
+  const counter = path.join(dir, 'counter.js')
+  fs.writeFileSync(counter, "export const meta = {\n  name: 'counter',\n  phases: [],\n}\nreturn { counts: { agents: 7, spikes: 1 } }\n")
+  const throwing = path.join(dir, 'p8boom.js')
+  fs.writeFileSync(throwing, "export const meta = {\n  name: 'p8boom',\n  phases: [],\n}\nthrow new Error('child boom')\n")
+  const parent = async (childFile, body) => runWorkflowFile(await stamped(t, 'p8row', body), {
+    agents: { '*': 'ok' },
+    workflows: { 'vsdd-factory:story': childFile },
+  })
+  const counted = await parent(counter, `RUN.limits.spikes_per_run = 6\nawait runStories([{ id: 'S-1' }], {})\nreturn { agents: RUN.agents, spikes: RUN.spikes }\n`)
+  assert.equal(counted.error, null, String(counted.error))
+  assert.equal(counted.result.agents, 7, 'the child is charged counts.agents')
+  assert.equal(counted.result.spikes, 1, 'the child is charged counts.spikes')
+  const plain = await parent(child, `RUN.limits.spikes_per_run = 6\nawait runStories([{ id: 'S-1' }], {})\nreturn { agents: RUN.agents, spikes: RUN.spikes }\n`)
+  assert.equal(plain.result.agents, 5, 'without counts the charge is r.agents')
+  const thrown = await parent(throwing, `RUN.limits.spikes_per_run = 6\nawait runStories([{ id: 'S-1' }], {})\nreturn { agents: RUN.agents, spikes: RUN.spikes }\n`)
+  assert.equal(thrown.result.agents, 40, 'a throwing child is charged the story budget')
+  assert.equal(thrown.result.spikes, 0)
+  // The share each child was given: limit 6, none used, three children: 2 each; six used: 1 each
+  // (never 0 while the run takes spikes); the run takes no spikes: 0 (the break: Math.max(1, ..) alone).
+  const share = async (limit, used) => {
+    const run = await parent(child,
+      `RUN.limits.spikes_per_run = ${limit}\nRUN.spikes = ${used}\n` +
+      `const out = await runStories([{ id: 'S-1' }, { id: 'S-2' }, { id: 'S-3' }], {})\n` +
+      `return { shares: out.results.map((r) => r.share) }\n`)
+    assert.equal(run.error, null, String(run.error))
+    return run.result.shares
+  }
+  assert.deepEqual(await share(6, 0), [2, 2, 2])
+  assert.deepEqual(await share(6, 6), [1, 1, 1])
+  assert.deepEqual(await share(0, 3), [0, 0, 0])
+})
+
+// p9: holdoutFindings without a threshold throws, naming it.
+test('p9. holdoutFindings: no silent thresholds', async (t) => {
+  const scores = [{ scenario: 's1', must_pass: true, ran: true, satisfaction: 0.5 }]
+  const res = await run(t, 'p9',
+    `const scores = JSON.parse(JSON.stringify(${JSON.stringify(scores)}))\n` +
+    `const out = {}\n` +
+    `out.full = holdoutFindings('S-1.01', scores, { mean_min: 0.5, must_pass_min: 0.6, stddev_max: 0.15 }).length\n` +
+    `for (const key of ['mean_min', 'stddev_max', 'must_pass_min']) {\n` +
+    `  const opts = { mean_min: 0.85, must_pass_min: 0.6, stddev_max: 0.15 }\n` +
+    `  delete opts[key]\n` +
+    `  try { holdoutFindings('S-1.01', scores, opts); out[key] = 'no throw' } catch (e) { out[key] = String(e.message) }\n` +
+    `}\n` +
+    `try { holdoutFindings('S-1.01', scores, { mean_min: '0.6', must_pass_min: 0.6, stddev_max: 0.15 }); out.text = 'no throw' } catch (e) { out.text = String(e.message) }\n` +
+    `try { holdoutFindings('S-1.01', scores, { mean_min: NaN, must_pass_min: 0.6, stddev_max: 0.15 }); out.nan = 'no throw' } catch (e) { out.nan = String(e.message) }\n` +
+    `out.atMean = holdoutFindings('S-1.01', [{ scenario: 's1', must_pass: true, ran: true, satisfaction: 0.85 }], { mean_min: 0.85, must_pass_min: 0.6, stddev_max: 0.15 }).length\n` +
+    `out.atFloor = holdoutFindings('S-1.01', [{ scenario: 's1', must_pass: true, ran: true, satisfaction: 0.6 }], { mean_min: 0.5, must_pass_min: 0.6, stddev_max: 0.15 }).length\n` +
+    `out.underFloor = holdoutFindings('S-1.01', [{ scenario: 's1', must_pass: true, ran: true, satisfaction: 0.59 }], { mean_min: 0.5, must_pass_min: 0.6, stddev_max: 0.15 }).length\n` +
+    `return out\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result.full, 1, 'a score under its floor makes one finding')
+  for (const key of ['mean_min', 'stddev_max', 'must_pass_min']) {
+    assert.match(res.result[key], new RegExp(`holdoutFindings\\(\\) was given no ${key}: pass the survey's config\\.holdout\\.`))
+  }
+  assert.match(res.result.text, /was given no mean_min/)
+  assert.match(res.result.nan, /was given no mean_min/)
+  assert.equal(res.result.atMean, 0, 'a score at mean_min makes no mean finding')
+  assert.equal(res.result.atFloor, 0, 'a score exactly at must_pass_min makes no finding (WR-prelude-4)')
+  assert.equal(res.result.underFloor, 1, 'a score just under the floor makes one finding')
+})
+
+// p10: the stampedTempWorkflow helper (L2-catchup-fix-2).
+test('p10. stampedTempWorkflow: the body alone runs and sees the prelude; a bad name throws', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-p10-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = stampedTempWorkflow(dir, 'p10-helper', `return { reserve: CLOSE_RESERVE, ok: typeof step === 'function' && typeof gated === 'function' }\n`)
+  const out = await runWorkflowFile(file, {})
+  assert.equal(out.error, null, String(out.error))
+  assert.equal(out.result.reserve, 30)
+  assert.equal(out.result.ok, true)
+  assert.throws(() => stampedTempWorkflow(dir, '../escape', ''), /refuses the name/)
+  const text = fs.readFileSync(file, 'utf8')
+  assert.equal((text.match(/^\/\/ >>> stamped:prelude$/gm) || []).length, 1)
+  // The closing marker stands on its own line: the prelude ends with a newline (WR-prelude-12).
+  assert.equal((text.match(/^\/\/ <<< stamped:prelude$/gm) || []).length, 1)
+  // The universal tests quote the markers nowhere else: the helper is their only stamping hand
+  // (L2-catchup-fix-2). The harness holds the markers; no other test file may.
+  for (const other of fs.readdirSync(HERE).filter((f) => f.endsWith('.test.mjs') && f !== 'prelude.test.mjs')) {
+    const source = fs.readFileSync(path.join(HERE, other), 'utf8')
+    assert.ok(!source.includes('// >>> stamped:prelude') && !source.includes('// <<< stamped:prelude'), `${other} quotes the stamped markers by hand`)
+  }
+  const pyTool = fs.readFileSync(path.join(ROOT, 'tests', 'unit', 'test_prelude_tool.py'), 'utf8')
+  assert.ok(!pyTool.includes('// >>> stamped:prelude') && !pyTool.includes('// <<< stamped:prelude'), 'test_prelude_tool.py quotes the stamped markers by hand')
+  void surveyConfig
+})
+
+// p11: the oneOf reading of the harness and both empty builders.
+test('p11. the oneOf: exactly one branch; minimal first, alternate last; anyOf still throws', async (t) => {
+  const { validateValue, minimal: mn, alternate: al } = await import('./harness.mjs')
+  const tierOverride = {
+    oneOf: [{ type: 'null' }, { type: 'object', properties: { model: { type: 'string' }, effort: { type: 'string' } }, required: ['model', 'effort'] }],
+  }
+  assert.doesNotThrow(() => validateValue(tierOverride, null, 'x'))
+  assert.doesNotThrow(() => validateValue(tierOverride, { model: 'opus', effort: 'low' }, 'x'))
+  assert.throws(() => validateValue(tierOverride, 'none', 'x'), /matches 0 of the 2 oneOf branches/)
+  assert.throws(() => validateValue(tierOverride, { model: 7 }, 'x'), /matches 0 of the 2 oneOf branches/)
+  // A value both branches take matches 2 of the 2 (the break: pass on any match).
+  const doubled = { oneOf: [{ type: 'string' }, { type: 'string', enum: ['a'] }] }
+  assert.throws(() => validateValue(doubled, 'a', 'x'), /matches 2 of the 2 oneOf branches/)
+  assert.equal(mn(tierOverride), null)
+  assert.equal(JSON.stringify(al(tierOverride)), JSON.stringify({ model: 'x', effort: 'x' }))
+  // anyOf and a list of types still throw (5.1).
+  assert.throws(() => validateValue({ anyOf: [{ type: 'string' }] }, 'x', 'y'), /unsupported schema type/)
+  assert.throws(() => validateValue({ type: ['string', 'number'] }, 'x', 'y'), /unsupported schema type/)
+})
+
+// p12: the relay's prompt holds the two sentences of the clerk's Rules bullet.
+test('p12. the clerk rule and the relay text agree, word for word', async (t) => {
+  const clerk = fs.readFileSync(path.join(ROOT, 'plugins', 'vsdd-factory', 'agents', 'clerk.md'), 'utf8')
+  const bullet = clerk.split('\n').find((l) => l.startsWith('- If the call is moved to the background'))
+  assert.ok(bullet, 'clerk.md carries the background bullet')
+  const two = bullet.replace(/^- /, '')
+  let mark = ''
+  const res = await run(t, 'p12row',
+    `await relay('x', 'S-1.01', 'vsdd sync --json', S_CLOSE, 'P')\nreturn 'ok'\n`,
+    { agents: { '*': (prompt, opts) => { mark = prompt; return minimal(opts.schema) } } },
+  )
+  assert.equal(res.error, null, String(res.error))
+  assert.ok(mark.includes('If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches.'), 'the first sentence')
+  assert.ok(mark.includes('Otherwise wait for it, as the notice says.'), 'the second sentence')
+  // The bullet's sentences are the relay's, word for word: both halves of the bullet appear.
+  for (const sentence of two.split('. ').filter(Boolean)) {
+    assert.ok(mark.includes(sentence.replace(/\.$/, '')) || mark.includes(sentence), `the relay carries: ${sentence}`)
+  }
+})
+
+// p13: the named spike (RW P2's worked cases).
+test('p13. the named spike: open and close, prompts, schema, label, refusals', async (t) => {
+  const calls = []
+  const head = `RUN.id = 'r1'; RUN.dir = '/proj'; RUN.root = '/plugin'\n`
+  const runOpen = await run(t, 'p13o',
+    head +
+    `const f = await runSpike({ question: 'the mission', ref: 'main' }, '', 'S', { name: 'n1', mode: 'open' })\n` +
+    `return { f, spikes: RUN.spikes, agents: RUN.agents, tier: TIER[ROLE['spike-runner']] }\n`,
+    { agents: { 'vsdd-factory:spike-runner': (prompt, opts) => { calls.push({ prompt, opts }); return { ledger_id: 'SP-1', question: 'q', verdict: 'confirmed', answer: 'the answer', method: 'm', evidence: [], confidence: 0.9, cached: false } } } },
+  )
+  assert.equal(runOpen.error, null, String(runOpen.error))
+  assert.equal(runOpen.result.f.answer, 'the answer')
+  assert.equal(runOpen.result.spikes, 1, 'the named spike counts in RUN.spikes')
+  assert.equal(runOpen.result.agents, 1, 'the named spike counts in RUN.agents')
+  const [openCall] = calls
+  const lines = openCall.prompt.split('\n')
+  assert.equal(lines[0], 'Method: spike. Read /plugin/methods/spike.md first.')
+  assert.equal(lines[1], 'Named spike n1. Mission, or what to do in this session: the mission')
+  assert.equal(lines[2], 'First run: vsdd -C /proj spike open --name n1 --run r1 --ref main --json')
+  assert.equal(lines[3], 'If it refuses, return its finding (verdict "refused") and do nothing else.')
+  assert.match(lines[4], /^Make one bounded increment in the worktree the reply names,/)
+  assert.equal(openCall.opts.label, 'spike open n1')
+  assert.equal(openCall.opts.isolation, 'worktree')
+  assert.equal(openCall.opts.model, runOpen.result.tier.model, 'the named spike runs on the spike-runner tier')
+  assert.equal(openCall.opts.effort, runOpen.result.tier.effort)
+  assert.equal(JSON.stringify(openCall.opts.schema.required), JSON.stringify(['answer']))
+  calls.length = 0
+  const runClose = await run(t, 'p13c',
+    head +
+    `return await runSpike({ ref: '' }, '', 'S', { name: 'n1', mode: 'close' })\n`,
+    { agents: { 'vsdd-factory:spike-runner': (prompt, opts) => { calls.push({ prompt, opts }); return null } } },
+  )
+  assert.equal(runClose.result, null, 'a dead runner of a named spike answers null')
+  const closeCall = calls[calls.length - 1]
+  const closeLines = closeCall.prompt.split('\n')
+  assert.equal(closeLines[1], 'Close the named spike n1.')
+  assert.equal(closeLines[3], 'If it refuses, return its finding (verdict "refused") and do nothing else.')
+  // Line 6 (wf-spike-discover.md 3.1's words): no spike of that name was open.
+  assert.match(closeLines[4], /^If its state is "opened", no spike of that name was open and this call opened an empty one:/)
+  assert.ok(closeCall.prompt.includes('First run: vsdd -C /proj spike open --name n1 --run r1 --json'), closeCall.prompt)
+  assert.equal(closeCall.opts.label, 'spike close n1')
+  assert.equal(JSON.stringify(closeCall.opts.schema.required), JSON.stringify(['ledger_id', 'question', 'verdict', 'answer', 'method', 'evidence', 'confidence', 'cached']))
+  const bad = await run(t, 'p13b',
+    head +
+    `const out = {}\n` +
+    `try { await runSpike({}, '', 'S', { name: '../x', mode: 'open' }); out.name = 'started' } catch (e) { out.name = String(e.message) }\n` +
+    `try { await runSpike({}, '', 'S', { name: 'n1', mode: 'attach' }); out.mode = 'started' } catch (e) { out.mode = String(e.message) }\n` +
+    `return { spikes: RUN.spikes, agents: RUN.agents, out }\n`)
+  assert.match(bad.result.out.name, /runSpike\(\) was given no usable spike name\./)
+  assert.match(bad.result.out.mode, /runSpike\(\) mode is open or close\./)
+  assert.equal(bad.result.spikes, 0, 'no counter moved before the refusals')
+  assert.equal(bad.result.agents, 0)
+})
+
+// p14: walled() and converge's holder (RW P3's worked cases).
+test('p14. walled and the holder rule', async (t) => {
+  const cases = [
+    { w: true, f: { category: 'holdout' } },
+    { w: true, f: { location: { path: '.factory/holdout/a' } } },
+    { w: true, f: { location: { path: 'holdout/a' } } },
+    { w: true, f: { location: { path: 'holdout' } } },
+    { w: true, f: { location: { path: '/p/.factory/holdout/a' } } },
+    { w: true, f: { location: { path: 'C:\\p\\.factory\\holdout\\x' } } },
+    { w: true, f: { location: { path: 'specs/../holdout/a' } } },
+    { w: true, f: { location: { path: '.factory/../holdout/x' } } },
+    { w: false, f: { location: { path: '.factory/holdoutx/a' } } },
+    { w: false, f: { location: { path: '../holdout/a' } } },
+    { w: false, f: { location: { path: '' } } },
+    { w: false, f: null },
+    { w: false, f: 'a string' },
+    { w: false, f: {} },
+  ]
+  const walledRun = await run(t, 'p14a',
+    `const cases = ${JSON.stringify(cases)}\n` +
+    `const out = []\n` +
+    `for (const c of cases) { let w = false\n  try { w = walled(c.f) } catch (e) { out.push('threw'); continue }\n  out.push(w === c.w ? 'ok' : 'wrong ' + JSON.stringify(c.f)) }\n` +
+    `return out\n`)
+  assert.equal(walledRun.error, null, String(walledRun.error))
+  assert.equal(JSON.stringify(walledRun.result), JSON.stringify(cases.map(() => 'ok')))
+
+  const script = (holder, plantExpr) =>
+    `RUN.wf = 'p14'\n` +
+    `const wl = ${JSON.stringify(walledFinding())}\n` +
+    `const plain = ${JSON.stringify(finding())}\n` +
+    `const seen = { fix: [], arbitrate: [], review: [] }\n` +
+    `const v = await converge({\n` +
+    `  perimeter: 'story', subject: 'S-1.01', cap: 2, used: 0, waived: [],${holder ? ' holder: true,' : ''}\n` +
+    `  review: async (pass, claims) => { seen.review.push(JSON.parse(JSON.stringify(claims))); return { ok: true, head: 'h1', findings: ${plantExpr}, claim_checks: [], coverage_missing: [] } },\n` +
+    `  fix: async (open) => { seen.fix.push(open.map((f) => f.key)); return { ok: true, resolutions: [] } },\n` +
+    `  arbitrate: async (open) => { seen.arbitrate.push(open.map((f) => f.key)); return { rulings: [] } },\n` +
+    `})\n` +
+    `return { outcome: v.outcome, reason: v.reason, blocking: v.blocking.map((f) => f.key), seen, claims: v.blocking.filter((f) => f.category === 'holdout').length }\n`
+  const pass1 = await run(t, 'p14b', script(false, 'JSON.parse(JSON.stringify([wl, plain]))'))
+  assert.equal(pass1.error, null, String(pass1.error))
+  assert.equal(JSON.stringify(pass1.result.seen.fix[0]), JSON.stringify(['code:k1']), 'the fixer saw the plain finding alone')
+  // The arbiter's input hides the walled finding, and the walled claim travels as held (RW P3).
+  assert.equal(JSON.stringify(pass1.result.seen.arbitrate), JSON.stringify([['code:k1']]), 'the arbiter saw the plain finding alone')
+  const heldClaim = pass1.result.seen.review[1].find((c) => c.key === 'holdout:h1')
+  assert.deepEqual({ ...heldClaim }, { key: 'holdout:h1', resolution: 'held', commit: '' }, 'the walled finding’s claim is held')
+  const pass2 = await run(t, 'p14c', script(false, 'JSON.parse(JSON.stringify([wl]))'))
+  assert.equal(pass2.error, null, String(pass2.error))
+  assert.equal(pass2.result.outcome, 'blocked')
+  assert.equal(pass2.result.reason, 'cap')
+  assert.equal(JSON.stringify(pass2.result.seen.fix), JSON.stringify([]))
+  assert.equal(JSON.stringify(pass2.result.seen.arbitrate), JSON.stringify([]))
+  assert.ok(pass2.result.blocking.includes('holdout:h1'), 'the walled finding stays open')
+  const holderRun = await run(t, 'p14d', script(true, 'JSON.parse(JSON.stringify([wl, plain]))'))
+  assert.equal(JSON.stringify(holderRun.result.seen.fix[0]), JSON.stringify(['holdout:h1', 'code:k1']))
+  // The holder's arbiter sees everything, and no claim is held.
+  assert.equal(JSON.stringify(holderRun.result.seen.arbitrate), JSON.stringify([['holdout:h1', 'code:k1']]))
+  assert.ok(!JSON.stringify(holderRun.result.seen.review).includes('"held"'), 'the holder claims no finding as held')
+  // The rulings leave each key exactly once (WR-prelude-2's second part): the second fix call sees
+  // the two keys alone, and the claims the third review reads carry each key once. v.blocking cannot
+  // see a duplicate — pass 3 recomputes it from the review findings — so the break (a concat of the
+  // walled findings under the holder) is caught here or not at all.
+  assert.equal(JSON.stringify(holderRun.result.seen.fix[1]), JSON.stringify(['holdout:h1', 'code:k1']), 'the holder fixed a walled finding twice')
+  const claimedKeys = holderRun.result.seen.review[2].map((c) => c.key)
+  // JSON forms, not assert.deepEqual: the run's objects answer in the harness's own realm, and a
+  // deepStrictEqual of their arrays against a local array fails on the realm alone.
+  assert.equal(JSON.stringify(claimedKeys), JSON.stringify(['holdout:h1', 'code:k1']), 'the third review read a duplicated claim')
+  // The holder's open list carries no duplicate after the rulings (WR-prelude-2's second part).
+  assert.equal(holderRun.result.blocking.filter((k) => k === 'holdout:h1').length, 1, 'the holder duplicates a walled finding')
+
+  // The fixer reads open as the rulings left it: a finding the arbiter dismissed is not fixed
+  // again (WR-prelude-2's first part). Cap 2, two plain findings, the first disputed and ruled
+  // not_defect at the cap: the second fix call sees the surviving finding alone.
+  const disputeScript =
+    `RUN.wf = 'p14'\n` +
+    `const a = ${JSON.stringify(finding({ key: 'code:k1' }))}\n` +
+    `const b = ${JSON.stringify(finding({ key: 'code:b2' }))}\n` +
+    `const seen = { fix: [] }\n` +
+    `const v = await converge({\n` +
+    `  perimeter: 'story', subject: 'S-1.01', cap: 2, used: 0, waived: [],\n` +
+    `  review: async () => ({ ok: true, head: 'h1', findings: [JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))], claim_checks: [], coverage_missing: [] }),\n` +
+    `  fix: async (open) => { seen.fix.push(open.map((f) => f.key)); return { ok: true, resolutions: [{ key: 'code:k1', resolution: 'disputed', commit: '', note: 'checked; not a defect' }] } },\n` +
+    `  arbitrate: async (open) => ({ rulings: open.map((f) => ({ key: f.key, ruling: f.key === 'code:k1' ? 'not_defect' : 'defect', reason: 'the dispute stands' })) }),\n` +
+    `})\n` +
+    `return { outcome: v.outcome, reason: v.reason, blocking: v.blocking.map((f) => f.key), seen }\n`
+  const drop = await run(t, 'p14e', disputeScript)
+  assert.equal(drop.error, null, String(drop.error))
+  assert.equal(JSON.stringify(drop.result.seen.fix), JSON.stringify([['code:k1', 'code:b2'], ['code:b2']]), 'the fixer fixed the dismissed finding again')
+  assert.equal(drop.result.outcome, 'blocked')
+  assert.equal(JSON.stringify(drop.result.blocking), JSON.stringify(['code:b2']))
+
+  // The held claim comes before any dispute (WR-prelude-C2-3): a fixer that
+  // disputes the walled key it was never shown leaves no note for the arbiter,
+  // and the walled finding is never dismissed, whatever its ruling.
+  const notNoteScript =
+    `RUN.wf = 'p14'\n` +
+    `const wl = ${JSON.stringify(walledFinding())}\n` +
+    `const plain = ${JSON.stringify(finding())}\n` +
+    `const seen = { notes: [] }\n` +
+    `const v = await converge({\n` +
+    `  perimeter: 'story', subject: 'S-1.01', cap: 2, used: 0, waived: [],\n` +
+    `  review: async () => ({ ok: true, head: 'h1', findings: [JSON.parse(JSON.stringify(wl)), JSON.parse(JSON.stringify(plain))], claim_checks: [], coverage_missing: [] }),\n` +
+    `  fix: async () => ({ ok: true, resolutions: [` +
+    `    { key: 'holdout:h1', resolution: 'disputed', commit: '', note: 'scenario text' },` +
+    `    { key: 'code:k1', resolution: 'disputed', commit: '', note: 'n' }] }),\n` +
+    `  arbitrate: async (open, pass, notes) => { seen.notes.push(Array.from(notes || [], (p) => [p[0], p[1]])); return { rulings: [` +
+    `    { key: 'holdout:h1', ruling: 'not_defect', reason: 'r' },` +
+    `    { key: 'code:k1', ruling: 'not_defect', reason: 'r' }] } },\n` +
+    `})\n` +
+    `return { outcome: v.outcome, reason: v.reason, blocking: v.blocking.map((f) => f.key), dismissed: v.dismissed, seen }\n`
+  const notNote = await run(t, 'p14f', notNoteScript)
+  assert.equal(notNote.error, null, String(notNote.error))
+  assert.equal(
+    JSON.stringify(notNote.result.seen.notes),
+    JSON.stringify([[['code:k1', 'n']]]),
+    'the arbiter read the plain key’s note alone, no walled key',
+  )
+  assert.equal(
+    JSON.stringify(notNote.result.dismissed.map((d) => d.key)),
+    JSON.stringify(['code:k1']),
+    'the walled finding was never dismissed',
+  )
+  assert.ok(notNote.result.blocking.includes('holdout:h1'), 'the walled finding stays open')
+})
+
+// p15: step() refuses a review, fix or arbitrate result whose identity lacks
+// the loop and pass it was given (ORCH-33).
+test('p15. step: a result with a pass echoes the loop and pass its brief gave it', async (t) => {
+  const echo = (mutate) => (prompt, opts) => {
+    const v = minimal(opts.schema)
+    v.step = JSON.parse(/Return step = ({.*?}) unchanged\./.exec(prompt)[1])
+    if (mutate) mutate(v.step)
+    v.status = 'done'
+    v.summary = ''
+    return v
+  }
+  const body = (pass) =>
+    `RUN.wf = 'p15'\n` +
+    `const r = await step('code-reviewer', 'review-1', 'S-1.01', 'Do it.', { method: 'tdd'${pass ? ', pass: 1' : ''} })\n` +
+    `return { status: r.status, summary: r.summary, step: r.step, agents: RUN.agents }\n`
+  // (a) the first result carries no loop and pass: not used, the step started
+  // again; the second echoes them and is used. RUN.agents is 2.
+  let calls = 0
+  const first = await run(t, 'p15a', body(true), {
+    agents: { '*': echo((s) => { if (++calls === 1) { delete s.loop; delete s.pass } }) },
+  })
+  assert.equal(first.error, null, String(first.error))
+  assert.equal(first.result.status, 'done')
+  assert.equal(first.result.step.loop, 1)
+  assert.equal(first.result.step.pass, 1)
+  assert.equal(first.result.agents, 2, `the refused result counts against the attempts (${first.result.agents})`)
+  // (b) the same with a pass of another number on the first call.
+  calls = 0
+  const other = await run(t, 'p15b', body(true), {
+    agents: { '*': echo((s) => { if (++calls === 1) s.pass = 2 }) },
+  })
+  assert.equal(other.error, null, String(other.error))
+  assert.equal(other.result.status, 'done')
+  assert.equal(other.result.step.pass, 1)
+  assert.equal(other.result.agents, 2)
+  // (c) every call wrong: the step ends failed with that sentence after
+  // RUN.limits.attempts calls.
+  const bad = await run(t, 'p15c', body(true), {
+    agents: { '*': echo((s) => { delete s.loop; delete s.pass }) },
+  })
+  assert.equal(bad.error, null, String(bad.error))
+  assert.equal(bad.result.status, 'failed')
+  assert.equal(bad.result.summary, 'The step returned no usable result.')
+  assert.equal(bad.result.agents, 2, 'RUN.limits.attempts is 2')
+  // (d) a plain step (no pass) is judged as now: a result without loop and
+  // pass is used at once, and so is one that carries them unasked.
+  const plain = await run(t, 'p15d', body(false), {
+    agents: { '*': echo((s) => { delete s.loop; delete s.pass }) },
+  })
+  assert.equal(plain.error, null, String(plain.error))
+  assert.equal(plain.result.status, 'done')
+  assert.equal(plain.result.agents, 1, 'a plain step takes the first result')
+  const unasked = await run(t, 'p15e', body(false), {
+    agents: { '*': echo((s) => { s.loop = 1; s.pass = 1 }) },
+  })
+  assert.equal(unasked.error, null, String(unasked.error))
+  assert.equal(unasked.result.status, 'done')
+  assert.equal(unasked.result.agents, 1, 'loop and pass carried unasked are not refused')
+})
+
+// p16: brief names the limits the store holds, with the summary cap stamped from the step-record
+// schema (ORCH-44). The number is read back from the brief and held to the schema's own, so a cap
+// typed as another (instead of the stamped literal) fails here.
+test('p16. brief states the limits the store holds, its summary cap the schema cap', async (t) => {
+  const schema = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'plugins', 'vsdd-factory', 'schemas', 'step-result.schema.json'), 'utf8'),
+  )
+  const cap = schema.properties.summary.maxLength
+  assert.equal(cap, 600, 'the step-result schema lost its summary cap')
+  const res = await run(t, 'p16',
+    `return brief({ run: 'r1', workflow: 'w', name: 'n', subject: 's' }, 1, 'Do it.', [], ` +
+      `{ method: 'tdd', closing: 'gate green --json' })\n`)
+  assert.equal(res.error, null, String(res.error))
+  const text = res.result
+  const stated = /summary is at most (\d+) characters/.exec(text)
+  assert.ok(stated, `the brief states no summary cap:\n${text}`)
+  assert.equal(
+    Number(stated[1]),
+    cap,
+    `the brief's summary cap (${stated[1]}) is not the step-result schema's (${cap})`,
+  )
+  assert.match(text, /data is present \(an empty object where the method names none\)/)
+  assert.match(text, /every gate entry is the gate's output whole/)
+  // The sentence joins the Return-step line, one line of the brief, for every step.
+  const returnLine = text.split('\n').find((l) => l.startsWith('Return step = '))
+  assert.ok(returnLine, `no Return-step line in the brief:\n${text}`)
+  assert.match(returnLine, /at most \d+ characters/, 'the limits sentence does not ride the Return-step line')
+})

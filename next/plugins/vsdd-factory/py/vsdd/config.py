@@ -828,6 +828,13 @@ def _check_placeholders(data: dict) -> None:
             )
 
 
+#: The agent budget a run's close is held against (blueprint 4.12): the
+#: generated `CLOSE_RESERVE` of the workflow prelude reads this one value
+#: (D33-32 part 1, D5 of the prelude's plan), so `tools/build.py` is run
+#: after it changes.
+CLOSE_RESERVE = 30
+
+
 class Config:
     """A validated project configuration; ``data`` is the merged dictionary."""
 

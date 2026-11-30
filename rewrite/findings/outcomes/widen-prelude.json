@@ -1,0 +1,62 @@
+[
+  {
+    "id": "SL1-22",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2 \u2014 step() reads the platform's budget object for its token floor and no tokens_left key is returned (the survey returns no token key). Remainder for e2e-smoke (wave 4): question 1's probe, whether a script sees budget.total in a real run.",
+    "where": "next/workflow-lib/prelude.js (step(), applyLimits()); next/tests/workflows/universal.test.mjs (the budget probes)"
+  },
+  {
+    "id": "L2-catchup-fix-2",
+    "outcome": "fixed",
+    "what_was_done": "The stamped-temporary-workflow helper all five stamping tests use: HM.stampedTempWorkflow(dir, name, body, meta), refusing a name outside [a-z][a-z0-9-]*, and PT p10 exercises it.",
+    "where": "next/tests/workflows/harness.mjs (stampedTempWorkflow); next/tests/workflows/prelude.test.mjs (p10)"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 3 and 4 (tier_override a oneOf of null and {model, effort}, all three members required, in the shipped survey schema and its CONSTRAINTS rows) and the prelude's half of part 5 (holdoutFindings() throws for every threshold that is no number, naming it). Remainder for wf-wave (wave 4, W3): wave.js passes s.config.holdout to holdoutFindings.",
+    "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/workflow-lib/prelude.js (holdoutFindings); next/tests/unit/test_prelude_tool.py (s1 to s3); next/tests/workflows/prelude.test.mjs (p9)"
+  },
+  {
+    "id": "S6B-story-workflow-2",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: tier_override typed and required in the survey schema. Part 2: the story scenarios run again (H1 builds every canned config with surveyConfig(); the refusal scenario carries the empty config), 78 story tests green.",
+    "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/tests/workflows/story_scenario.mjs; next/tests/workflows/story.test.mjs"
+  },
+  {
+    "id": "probes-4-apply-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 4 were agents-support's. Part 5 built: the relay's job line (' This command is a job.') rides on the prelude's JOB_COMMANDS, and the clerk's Rules bullet carries the relay's two background sentences (H3, H4), tested by p6 and p12 against clerk.md.",
+    "where": "next/workflow-lib/prelude.js (JOB_COMMANDS, relay); next/plugins/vsdd-factory/agents/clerk.md; next/tests/workflows/prelude.test.mjs (p6, p12)"
+  },
+  {
+    "id": "CL-R3",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 and 2 (E1 to E3 with the differential) and part 3 (E4, the route's needs over metrics.missing) built in gated(each), with the worked rows of RW section 6 and the differential as tests. Part 4 (the wording in gate-plan's spec) stays gate-plan's. Held on N3: a real gate plan --story result could not be produced from the story_ready fixture (see WB-prelude-1); s6 runs the N3 shape and falls back to it.",
+    "where": "next/workflow-lib/prelude.js (gated); next/tests/workflows/prelude.test.mjs (p2, p3); next/tests/unit/test_prelude_tool.py (s6)"
+  },
+  {
+    "id": "P3REQ-09",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 5, the marker in a spike question \u2014 u10 plants the marker in a HOLDERS step's spike question and the spike-runner prompt that question started, and in no other prompt or label. Parts 2 to 4 are spike-walled's; the runner's own prompt exemption rests on spike-walled D2 and D3.",
+    "where": "next/tests/workflows/universal.test.mjs (u10); next/workflow-lib/prelude.js (walled, converge's holder rule)"
+  },
+  {
+    "id": "P3REQ-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 \u2014 an empty step key leaves --step off the First run line, and a key gives the label `spike <n>: <stepKey>` with no word of the question (SW-1). The workflow's call (part 2) is wf-spike-discover's; the who-asked row (part 3) is the schema edit H8 shared with it.",
+    "where": "next/workflow-lib/prelude.js (runSpike); next/tests/workflows/prelude.test.mjs (p7)"
+  },
+  {
+    "id": "D33-32",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 \u2014 the close reserve is generated into the prelude from V/config.py's CLOSE_RESERVE (D5), held by b1. Part 2 (the survey's batch function reading it) is team-claims' (wave 4, M2).",
+    "where": "next/tools/build.py (_generate_tables); next/workflow-lib/prelude.js; next/tests/lint/test_prelude_build.py (b1)"
+  },
+  {
+    "id": "D36-5",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 5 were origin-manifest's. Part 6 built: build-step.md says seven things, names the workflow manifest beside the hook-runner sentence, and the generated-files table gains the workflow-scripts.toml row (WB-origin-manifest-1's three edits).",
+    "where": "rewrite/spec/packaging/build-step.md"
+  }
+]

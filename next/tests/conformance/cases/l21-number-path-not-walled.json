@@ -1,0 +1,97 @@
+{
+  "name": "l21-number-path-not-walled",
+  "about": "WR-prelude-C2-2, the str guard: a blocking code finding whose location.path is the number 7 sits beside a walled finding. judge() places it in both copies, walled() reads String(7) as not walled, and the trace's fix lists it; the second pass resolves the claims and the loop converges clean. The tool's _walled must read the number as text without raising (it raises AttributeError on 'path = raw').",
+  "kind": "loop",
+  "input": {
+    "perimeter": "story",
+    "subject": "S-9.01",
+    "cap": 3,
+    "used": 0,
+    "waived": [],
+    "arbiter": false,
+    "passes": [
+      {
+        "review": {
+          "ok": true,
+          "head": "h1",
+          "findings": [
+            {
+              "key": "code:n",
+              "title": "t",
+              "severity": "high",
+              "category": "code",
+              "scope": "unit",
+              "owner": "implementer",
+              "location": { "path": 7 },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            },
+            {
+              "key": "holdout:w",
+              "title": "t",
+              "severity": "high",
+              "category": "holdout",
+              "scope": "unit",
+              "owner": "product-owner",
+              "location": { "path": ".factory/holdout/S-9.01/x.md" },
+              "spec_ref": "BC-1",
+              "repro": "",
+              "observed": "o",
+              "expected": "e"
+            }
+          ],
+          "claim_checks": [],
+          "coverage_missing": []
+        },
+        "fix": { "ok": true, "resolutions": [ { "key": "code:n", "resolution": "fixed", "commit": "h2" } ] }
+      },
+      {
+        "review": {
+          "ok": true,
+          "head": "h2",
+          "findings": [],
+          "claim_checks": [
+            { "key": "code:n", "outcome": "resolved" },
+            { "key": "holdout:w", "outcome": "resolved" }
+          ],
+          "coverage_missing": []
+        },
+        "fix": { "ok": true, "resolutions": [] }
+      }
+    ]
+  },
+  "expect": {
+    "verdict": {
+      "perimeter": "story",
+      "subject": "S-9.01",
+      "head": "h2",
+      "passes": 2,
+      "rounds_used": 2,
+      "outcome": "converged",
+      "reason": "clean",
+      "blocking": [],
+      "advisory": [],
+      "deferred": [],
+      "dismissed": [],
+      "coverage_missing": []
+    },
+    "trace": [
+      {
+        "pass": 1,
+        "claims": [],
+        "gaps": [],
+        "fix": ["code:n"]
+      },
+      {
+        "pass": 2,
+        "claims": [
+          { "key": "code:n", "path": 7, "resolution": "fixed", "commit": "h2" },
+          { "key": "holdout:w", "resolution": "held", "commit": "" }
+        ],
+        "gaps": []
+      }
+    ]
+  }
+}

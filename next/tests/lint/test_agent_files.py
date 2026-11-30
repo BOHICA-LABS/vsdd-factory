@@ -242,8 +242,8 @@ L_DEAD_WORDS = _shipped_lint.dead_words()["phrases"]
 HOOK_BLOCK_STRINGS = ["vsdd-factory blocked", "hook error"]
 
 CLERK_BACKGROUND_SENTENCES = (
-    "If a `vsdd story deliver` call is moved to the background, run the same command again: "
-    "it re-attaches to its job. A moved call of any other command: wait for it, as the notice says."
+    "If the call is moved to the background and your task says the command is a job, run the same "
+    "command again: it re-attaches. Otherwise wait for it, as the notice says."
 )
 FINISH_BACKGROUND_SENTENCE = (
     "If the call is moved to the background, run the same command again: it re-attaches to the job "
