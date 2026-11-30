@@ -18,5 +18,9 @@
  {
   "id": "WB-spike-walled-5",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-spike-walled-r4-C2-1",
+  "unit": "fix-walls-rule"
  }
 ]

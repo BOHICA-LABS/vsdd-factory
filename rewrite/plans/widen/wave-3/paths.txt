@@ -614,6 +614,11 @@ spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
 spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
 spike-walled  hunk rewrite/spec/rules/read-walls.md
 spike-walled  hunk rewrite/spec/topics/rule-model.md
+# Sanctioned at its fourth round's report (2026-11-30), each diff read: the page of the read walls passed its 16 KB
+# limit when the unit's paragraph met the base's longer page at the replay; one section moved whole into a topic
+# of its own, registered once.
+spike-walled  own  rewrite/spec/topics/ancestor-searches.md
+spike-walled  hunk rewrite/spec/registry.toml
 
 # ---------------------------------------------------------------- skills group
 
@@ -804,3 +809,40 @@ fix-gate-release  hunk next/tests/unit/test_gate_release_*.py
 fix-gate-release  hunk next/tests/unit/test_wave_checks_*.py
 fix-gate-release  hunk next/tests/unit/test_baseline_*.py
 fix-gate-release  hunk next/tests/unit/test_measured_verdicts_*.py
+
+# The round fix-walls-paths (2026-11-30, on the stack, cut from spike-walled's chained commit; the first half of what
+# was called fix-spike-walls): the layer that reads a path before any wall judges it. A word resolved only as far as
+# it exists (ORCH-27), the on-disk spelling of a path that has one (ORCH-30), a '..' after a symbolic link
+# (ORCH-34), a cd whose target begins with a tilde (ORCH-35), the open list of the Bash word lookup (three of its
+# four changes), a reader that does not answer 'no targets' when it faults, one case of a temporary directory
+# reached through a link, and the granted rule of an unclassified Bash target in write-scopes. Breaks as data.
+fix-walls-paths  own  rewrite/findings/outcomes/fix-walls-paths*.json
+fix-walls-paths  own  next/tests/hooks/test_walls_paths_*.py
+fix-walls-paths  own  next/tests/hooks/walls_paths_breaks.json
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+fix-walls-paths  hunk next/tests/hooks/test_walls_read_reads.py
+fix-walls-paths  hunk next/tests/hooks/test_walls_read_rule.py
+fix-walls-paths  hunk rewrite/spec/rules/write-scopes.md
+
+# The round fix-walls-rule (2026-11-30, on the stack, cut from spike-walled's chained commit, beside fix-walls-paths;
+# the second half of what was called fix-spike-walls): the rule read-walls itself. A recursive search rooted in the
+# state directory judged for every row (ORCH-52, part 1), a call no project stands under and a shell string the
+# reader cannot enter (ORCH-45), the allowance by an ignore line that the reading program does not read (ORCH-36),
+# what the landed round of file identity left (fix-walls-identity-C1-1, -C2-1), the tests of the walled spike
+# (one of which crashes where the file system does not fold case), and three texts. Breaks as data.
+fix-walls-rule  own  rewrite/findings/outcomes/fix-walls-rule*.json
+fix-walls-rule  own  next/tests/hooks/test_walls_rule_*.py
+fix-walls-rule  own  next/tests/hooks/walls_rule_breaks.json
+fix-walls-rule  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-rule  hunk next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
+fix-walls-rule  hunk next/tests/hooks/test_spike_walled_worktree.py
+fix-walls-rule  hunk next/tests/hooks/test_spike_walled_differential.py
+fix-walls-rule  hunk next/tests/hooks/test_spike_walled_corpus.py
+fix-walls-rule  hunk next/tests/unit/test_spike_walled_policy.py
+fix-walls-rule  hunk next/tests/hooks/test_walls_read_rule.py
+fix-walls-rule  hunk rewrite/spec/rules/read-walls.md
+fix-walls-rule  hunk rewrite/spec/topics/information-walls.md
+fix-walls-rule  hunk rewrite/spec/topics/ancestor-searches.md

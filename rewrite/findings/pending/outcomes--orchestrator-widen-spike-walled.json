@@ -2,7 +2,7 @@
  {
   "id": "widen-spike-walled-r3-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "Every part but one is fixed and fails under its named break (the third round's second confirmation). Part (5a) is left, in the unit's own test and off the path of ordinary use: tests/hooks/test_spike_walled_corpus.py::test_walled_present makes the implementer's direct `ls <root>/.claude` call after the entry has moved to the public place, so it does not fail when _walled_prefix of rules/read_walls.py is cut to its first component; only d::places does. For the round fix-spike-walls, which works in that function's file: make the call with ROWS while the entry is walled (after `walled = run()`, before the move), assert exit 0 and no block; break: the prefix cut to .claude, and the test fails.",
+  "what_was_done": "Every part but one is fixed and fails under its named break (the third round's second confirmation). Part (5a) is left, in the unit's own test and off the path of ordinary use: tests/hooks/test_spike_walled_corpus.py::test_walled_present makes the implementer's direct `ls <root>/.claude` call after the entry has moved to the public place, so it does not fail when _walled_prefix of rules/read_walls.py is cut to its first component; only d::places does. For the round fix-spike-walls, which works in that function's file: make the call with ROWS while the entry is walled (after `walled = run()`, before the move), assert exit 0 and no block; break: the prefix cut to .claude, and the test fails. The round fix-spike-walls was cut as two on 2026-11-30: this entry is in fix-walls-rule.",
   "where": "rewrite/STATE.md (the round fix-spike-walls, cut above spike-walled after its replay)"
  },
  {
@@ -52,5 +52,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For the close-out: the stand-in promised_registry of tests/unit/test_registers_spikes_support.py is removed with its fixture and import lines in the five registers-spikes test files and the spike-bounds seam file, so each tests the real _check_identity for spike-ledger-entry; no assertion changes.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-spike-walled-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ON THE PATH OF EVERY LINUX MACHINE (a test that crashes where the file system does not fold case). For the round fix-walls-rule, cut on the unit's chained commit and launched at 16:55 on 2026-11-30, as its first entry: the probe is guarded, the in-loop skip becomes a continue, and the row is skipped by name after its direct calls where the file system does not fold case; its confirmer runs it on a case-sensitive volume.",
+  "where": "rewrite/plans/widen/launch/fix-walls-rule.json"
  }
 ]

@@ -4507,3 +4507,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`e2e-story`, the first unit of wave 4, was cut from the top and its build launched at 15:07**
   (`w2a4p6rt7`). Every real run of its tier is the orchestrating session's, after the build. Twelve workflows
   are in flight. `skills-control`'s set on its replayed tree ended at 15:04: 1,092 passed and the size cap failed.
+
+- **The fourth round of `spike-walled` reported at 16:49**: the three regions of its stopped replay are
+  resolved as ruled and confirmed; a spec page over its size limit was split, two changes sanctioned. One entry
+  left: a test that crashes on a case-sensitive file system. The replay was finished and the unit chained onto
+  the top at 16:51 (`a790372c`): **twenty-five closed levels.** A story run and the wide set on the top are
+  running.
+- **The walls round is cut as two and launched** (`fix-walls-paths` at 16:55, `wbvflx5y9`: nine entries of the
+  layer that reads a path; `fix-walls-rule` at 16:55, `wiueh7z34`: nine entries of the rule, the Linux test
+  first, and a recursive search rooted in the state directory judged for every row). Thirteen workflows are in
+  flight.
