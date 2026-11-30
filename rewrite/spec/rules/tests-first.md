@@ -67,7 +67,10 @@ another way.
   (`no_red_evidence`). A caller whose grant is `source:before-red` (the test writer, for stubs) is
   blocked once that record exists (`red_already_recorded`).
 - For a test file that the red record lists as frozen: only a caller whose grant is `tests:frozen` (the
-  test writer) may change it (`red_test_frozen`). Other builders that may write tests, such as the
+  test writer) may change it (`red_test_frozen`). A grant with an `@<method>` restriction
+  (`tests:frozen@regression-test`) holds only when the stage the story's kind gives the caller is that
+  method — the story's own `impl_method`/`tests_method` key first, else the kind row's
+  (`story_unit.stage_method`). Other builders that may write tests, such as the
   verifier in its harness directories, cannot touch the tests that defined the story.
 - The implementer cannot weaken any test, because its row does not grant `tests` at all. That is
   `write-scopes`, not this rule.
@@ -101,8 +104,9 @@ and blocks ordinary work, while the guarantee here is measured, not parsed. What
 whose target it sees — a redirect (also after a here-document opener), `tee`, `sed -i`, `perl -pi`,
 `cp`, `mv`, `rm`, `touch`, `dd`'s `of=`, `git checkout` or `git restore` of a path, and `git rm`/`git
 mv` by their operands — held as a frozen test after red or as product source before red, through a
-wrapper the parser's wrapper table knows, after a `cd` its parse threads, and inside the command string
-of `sh -c`/`bash -c` when that string is itself a plain readable command. The guarantee is the gates:
+wrapper the parser's wrapper table knows, after a `cd` its parse threads, and inside whatever a
+segment runs within itself, where the parser reads it — a subshell, a `$(…)` or backtick span, and
+the command string of `sh -c`/`bash -c`. The guarantee is the gates:
 the green gate fails on any frozen test whose content changed since the latest red or re-freeze record,
 by file hash ([[command:gate-green]]), and the red gate fails when the new tests do not fail
 ([[command:gate-red]]), so an edit by any route is caught before delivery.

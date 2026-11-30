@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-rules-order-r7-C2-1",
+    "origin": "widen-rules-order-r7, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py",
+    "problem": "This unit's change did not cause it, and it is not in this unit's files. It is the L-SIZE matter already on record (widen-rules-order-r3-C1-4, fix-gate-registry-C2-2, widen-agents-reviewers-r4-C2-2, waiting on the user), measured again on this tree. tools/check.py static fails in exactly one test: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, with 'the plugin is 3766575 bytes in all, over the 3145728-byte cap (icon included)'. The registry passes 30/30, and the pytest tier ends 1 failed, 647 passed, 2 skipped, 1 deselected, 1 xfailed. Summed with git ls-tree over next/plugins/vsdd-factory: 3,674,515 bytes at the cut ec2a61ca, which was already 528,787 over; 3,754,826 at 1ba2a708 (this unit); 3,762,587 at the mark 3f499be4; 3,766,575 at the mark 989a5047. This round added 3,988 bytes, all of them to hooks/gitfs.py.",
+    "proposed_resolution": "As the earlier entries say. The orchestrating session keeps the L-SIZE cap under 'Waiting on the user' in rewrite/STATE.md, with the figure measured here (3,766,575 of 3,145,728 bytes at this unit's mark). Either (a) the total in [L-SIZE] of rewrite/spec/tables/lint-checks.toml and the default total_max of size_problems in next/tests/lint/shipped_lint.py move together to the figure the user sets, in lint-close (B6), or (b) the cap stands and the shipped plugin is cut below 3,145,728 bytes. Test: test_the_real_tree passes on the stack's top. Break: a 1-byte cap below the tree's total, after which it fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-rules-order-C2-1",
+    "origin": "widening rules-order, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_option_pairs)",
+    "problem": "Ordinary commands blocked by an endless loop. In writes._option_pairs, an attached value (`--long=value`, `-ovalue`) sets hit = True but never advances index, so the while loop appends the same pair forever. The 4 s runner deadline then blocks the call for every caller, after the full 4 s (tests-first/runner_timeout through the full registry; write-scopes/runner_timeout with write-scopes alone). Measured at the mark 9c51b174 through the full registry. Each exits 0 at the cut 0c227315 and exits 10 at the mark. Main session at the root: `wget -O- https://example.invalid/x | head -5`, `curl --output=/tmp/x.json https://example.invalid/x`, `tar -xzf /tmp/a.tgz --directory=/tmp/x`. Implementer at the worktree: `curl -sS --output=/tmp/x.json https://example.invalid/x`, `wget -O- https://example.invalid/x | head -5`. In process, write_targets on `curl -o/tmp/x URL`, `tar -C/tmp/x -xf a.tar`, `tar -xf a.tar --directory=/tmp/x` and `wget -O- URL` gives no answer before the alarm. The bug came in with the unit's build (bfacd69), not with this round's fix. This round's old-style bundle reading adds `tar xvzf a.tgz --directory=...` to it. Because of it, test_state_writers' row `tar --extract --file=... --directory=.factory` passes on write-scopes/runner_timeout (WR-rules-order-6).",
+    "proposed_resolution": "In writes._option_pairs, advance index by one after an attached hit (both the `--name=` branch and the `-Xvalue` branch). Tested in a scratch clone: the attached tar row then blocks write-scopes/stray_state_path in 0.0 s, and the five commands pass. Add the five commands to the corpus of ordinary commands (rules-order-<n>, where and caller as measured). In test_state_writers, assert the block code of each row, not only 'write-scopes/'. Add blocking rows `curl --output=.factory/demo/a.txt URL`, `tar -xf a.tar --directory=.factory` and `tar -C.factory -xf a.tar`. Break: the attached branches without the advance.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-C2-2",
+    "origin": "widening rules-order, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (VERB_OPTIONS['rebase']); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_harmless_or_block)",
+    "problem": "A rebase the guard lets start cannot be finished or abandoned. From the story worktree, as the implementer, through the full registry, `git rebase origin/develop` and `git rebase develop` exit 0. But `git rebase --continue`, `git rebase --abort` and `git rebase --skip` exit 10 merge-guard/opaque_git ('the command runs git where the parse cannot see'), at the cut 0c227315 and at the mark alike. The control options are not in VERB_OPTIONS['rebase'], so the call is not plain, and rebase is a far verb in the position scan. An agent whose rebase of its own story branch stops on a conflict is left with the worktree mid-rebase. `git merge --abort` and `git cherry-pick --continue` pass. This was there before the unit (blocked at the cut) and no fix of this unit caused it. It lives in this unit's files, and it was met while measuring the rows of 1.4.",
+    "proposed_resolution": "In gitcmd, read rebase's control options (--continue, --abort, --skip, --quit, --edit-todo, --show-current-patch) as plain. Judge them on the branch being rebased, read from the place's gitdir as rebase-merge/head-name or rebase-apply/head-name, like the disk branch: an unknown or absent name is judged as a guarded one. Rows: from the worktree with head-name refs/heads/story/S-9.01, `git rebase --continue` and `--abort` pass and join the corpus; with refs/heads/develop, or at the root on develop, they block. Break: the options left out of the table.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  }
+]

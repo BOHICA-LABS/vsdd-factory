@@ -38,7 +38,7 @@ launcher = true
 name = "the main session's shell write into the state directory is refused"
 project = "develop-checkout"
 payload = "PreToolUse/bash-main.json"
-set = { "tool_input.command" = "echo x > {root}/.factory/demo/a.txt" }
+set = { "tool_input.command" = "echo x > '{root}'/.factory/demo/a.txt" }
 expect = { outcome = "block", rule = "write-scopes", code = "shell_state_write" }
 launcher = true
 
@@ -475,24 +475,24 @@ expect = { outcome = "block", code = "class_not_granted" }
 
 [[scope_case]]
 name = "m1-devops-creates-source-in-a-repo-setup-story"
-project = "plain"
+project = "repo-setup-story"
 payload = "PreToolUse/walls-write-write.json"
 set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/main.rs" }
-expect = { outcome = "block", code = "method_grant_unread" }
+expect = { outcome = "allow" }
 
 [[scope_case]]
 name = "m2-devops-creates-source-in-a-chore-story-of-another-method"
-project = "plain"
+project = "ci-story"
 payload = "PreToolUse/walls-write-write.json"
 set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/other.rs" }
-expect = { outcome = "block", code = "method_grant_unread" }
+expect = { outcome = "block", code = "class_not_granted" }
 
 [[scope_case]]
 name = "m3-devops-creates-tests-in-a-repo-setup-story"
-project = "plain"
+project = "repo-setup-story"
 payload = "PreToolUse/walls-write-write.json"
 set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tests/e2e/smoke.sh" }
-expect = { outcome = "block", code = "method_grant_unread" }
+expect = { outcome = "allow" }
 
 [[scope_case]]
 name = "notebook-and-multiedit-follow-the-same-walls"

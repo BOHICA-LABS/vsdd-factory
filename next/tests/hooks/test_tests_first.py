@@ -261,10 +261,10 @@ def test_unreadable_write_is_the_edit_it_could_be(tmp_path):
 
 
 def test_an_opaque_command_string_passes_before_red(tmp_path):
-    """A command string the rule cannot read passes, silently:
-    ``sh -c 'echo $(date) > src/x.py'`` is the case the ``if inner.opaque``
-    branch of shell_command_targets decides (decision ORCH-8,
-    step4-rules-fix-4-C1-2)."""
+    """A command string is read to the end since decision D2: what a
+    segment runs inside itself is read at parse time, so the writes the
+    once-opaque string held are held like plain ones (plan rules-order 2,
+    the corrected expectation)."""
     p = rule_projects.story_project(tmp_path)
     implementer = "vsdd-factory:implementer"
     for command in (
@@ -272,7 +272,8 @@ def test_an_opaque_command_string_passes_before_red(tmp_path):
         'sh -c "sh -c \'echo x > src/x.py\'"',
     ):
         code, err = call(p, implementer, command=command)
-        assert code == 0, (command, err)
+        assert code == 10, (command, err)
+        assert "no_red_evidence" in err, (command, err)
 
 
 def test_not_applied(tmp_path):    # A story whose kind has no red gate, a write outside any story worktree,
@@ -362,11 +363,23 @@ def test_read_only_mentions_of_writers_pass(tmp_path):
     assert code == 0, (message, err)
 
 
-def test_heredoc_opener_line_keeps_its_tail(tmp_path):
+def test_heredoc_opener_line_keeps_its_tail(tmp_path, monkeypatch):
     """A redirect, a pipe or a joiner after a here-document opener runs
     there (step4-rules-fix-3-C2-1): a frozen test overwritten through it is
     held after red, a source write before red is held, and after red the
-    implementer's ``cat <<'EOF' > src`` is the ordinary write it is."""
+    implementer's ``cat <<'EOF' > src`` is the ordinary write it is. The
+    runner's 4 s deadline is taken out of what the test measures (the
+    finding widen-gate-guard-r4-C2-3): the event's deadline is widened for
+    these calls, and the runner's own tests keep measuring it."""
+    import dataclasses
+
+    from vsdd.hooks import registry
+
+    widened = tuple(
+        dataclasses.replace(spec, deadline=120.0) if spec.name == "PreToolUse" else spec
+        for spec in registry.EVENTS
+    )
+    monkeypatch.setattr(registry, "EVENTS", widened)
     p = rule_projects.story_project(tmp_path)
     implementer = "vsdd-factory:implementer"
     onto_frozen = "cat <<'EOF' > tests/test_sample.py\nx\nEOF"
@@ -404,8 +417,17 @@ def test_a_write_behind_a_cd_passes_unread(tmp_path):
     rule_projects.freeze(p.root, ["tests/test_sample.py"])
     rule_projects.red(p, frozen=["tests/test_sample.py"])
 
+    # The subshell's write is read since decision D2 (inner_targets): the
+    # frozen test behind the cd is held, where it once passed unread.
+    code, err = call(
+        p, implementer,
+        command=f"(cd {p.worktree} && sed -i 's/a/b/' tests/test_sample.py)",
+        cwd=p.root,
+    )
+    assert code == 10, err
+    assert "red_test_frozen" in err, err
+
     for command in (
-        f"(cd {p.worktree} && sed -i 's/a/b/' tests/test_sample.py)",
         f"(cd {p.root.parent / 'untouched'} && sed -i 's/a/b/' notes.txt)",
         "for f in tests/*.py; do sed -i 's/a/b/' \"$f\"; done",
         "find tests -exec sed -i 's/a/b/' {} +",

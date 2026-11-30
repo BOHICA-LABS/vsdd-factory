@@ -22,7 +22,7 @@ launcher = true
 name = "the implementer's shell read of a scenario is refused"
 project = "story-after-red"
 payload = "PreToolUse/bash-agent.json"
-set = { "cwd" = "{worktree}", "tool_input.command" = "cat {root}/.factory/holdout/HS-001.md" }
+set = { "cwd" = "{worktree}", "tool_input.command" = "cat '{root}'/.factory/holdout/HS-001.md" }
 expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
 
 [[case]]

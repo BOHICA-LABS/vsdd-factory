@@ -288,6 +288,17 @@ def hooks_json(entries: tuple[RuleEntry, ...] | None = None) -> str:
 RULES: tuple[RuleEntry, ...] = (
     # >>> rules
     RuleEntry(
+        id="decisions",
+        on=(("UserPromptExpansion", ()),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "Nothing to refuse except a malformed or stale decision; records "
+            "the decision a person typed"
+        ),
+    ),
+    RuleEntry(
         id="tests-first",
         on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
         kind="gate",
@@ -452,7 +463,13 @@ SELFTEST: tuple[SelfCase, ...] = (
             "session_id": "selftest",
             "cwd": "{root}",
         },
-        files={".git/HEAD": "ref: refs/heads/develop\n"},
+        files={
+            ".git/HEAD": "ref: refs/heads/develop\n",
+            # a git directory as git's own discovery accepts one — objects/
+            # and refs/ beside the HEAD (the finding widen-rules-order-r4-C2-3)
+            ".git/objects/pack/.keep": "",
+            ".git/refs/heads/.keep": "",
+        },
     ),
     SelfCase(
         rule="tests-first",
@@ -473,7 +490,14 @@ SELFTEST: tuple[SelfCase, ...] = (
         files={
             ".git/HEAD": "ref: refs/heads/develop\n",
             ".factory/factory.toml": 'schema = 1\n[paths]\nsource = ["src/**"]\n',
+            # the main and linked git directories are git directories as git's
+            # own discovery accepts one — objects/ and refs/ in the main one,
+            # the common directory named in the linked one's commondir (the
+            # finding widen-rules-order-r4-C2-3)
+            ".git/objects/pack/.keep": "",
+            ".git/refs/heads/.keep": "",
             ".git/worktrees/S-0.01/HEAD": "ref: refs/heads/story/S-0.01\n",
+            ".git/worktrees/S-0.01/commondir": "{root}/.git",
             ".worktrees/S-0.01/.git": "gitdir: {root}/.git/worktrees/S-0.01\n",
             ".worktrees/S-0.01/src/lib.rs": "fn main() {}\n",
         },

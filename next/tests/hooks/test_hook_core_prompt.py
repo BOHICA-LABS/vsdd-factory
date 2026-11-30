@@ -137,10 +137,17 @@ def test_tp_wiring():
 
 def test_tp_launcher(tmp_path):
     """Through the real launcher a fixture gate row exits 2 with the head, a
-    context row 0 with the JSON."""
+    context row 0 with the JSON. The typed command is a fixture one, so the
+    shipped ``decisions`` rule — which the wave adds to this event — steps
+    aside and the fixture answers (the finding WR-rules-order-8)."""
     project = helpers.make_project(tmp_path)
     launch_sh, plugin = helpers.launch_copy(tmp_path / "copy")
-    payload = json.dumps(dict(helpers.payload(DECIDE), cwd=str(project)))
+    payload = json.dumps(dict(
+        helpers.payload(DECIDE),
+        cwd=str(project),
+        command_name="vsdd-factory:fixture-choose",
+        prompt="/vsdd-factory:fixture-choose spec approve variant=B",
+    ))
 
     blocking = (
         "from vsdd.hooks.model import Block\n"
@@ -162,7 +169,7 @@ def test_tp_launcher(tmp_path):
     result = helpers.launch("sh", launch, ["hook", "gate"], project, stdin_text=payload)
     assert result.returncode == 2, result.stderr
     assert result.stderr.splitlines()[0].startswith(
-        "vsdd-factory blocked this /vsdd-factory:decide call. [fixture-decide/no_decision b-"
+        "vsdd-factory blocked this /vsdd-factory:fixture-choose call. [fixture-decide/no_decision b-"
     )
 
     contextual = (
@@ -200,7 +207,7 @@ def test_tp_selftest(tmp_path):
         "    'code': 'no_decision',\n"
         "    'payload': {\n"
         "        'hook_event_name': 'UserPromptExpansion',\n"
-        "        'command_name': 'vsdd-factory:decide',\n"
+        "        'command_name': 'vsdd-factory:fixture-choose',\n"
         "        'command_args': 'spec approve variant=B',\n"
         "        'session_id': 'selftest',\n"
         "        'cwd': '{root}',\n"

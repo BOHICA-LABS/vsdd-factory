@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-rules-order-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The three implementer rows pass from the worktree and the three reach rows still block (measured through the full registry at the mark 9c51b174). But the fixer kept the veto on any span in a reset operand (gitcmd.span_at_reading_position, the clause `args[verb_at] == \"reset\"`), against the finding's resolution that an operand span after a literal verb is data to git. From the story worktree, caller implementer: `git reset --hard $(git rev-parse HEAD~1)` and `git reset --hard $(git rev-parse @{u})` exit 0 at the cut 0c227315 and at bfacd69 and exit 10 merge-guard/opaque_git at the mark; `git reset --soft $(git merge-base HEAD develop)`, `git reset --soft $(git merge-base HEAD origin/develop) && git commit -m squash` and `git reset $(git merge-base HEAD develop)` exit 0 at bfacd69 and 10 at the mark. The clause guards nothing: with it removed in a scratch clone, every reset on a guarded branch still blocks through _on_guarded (root `git reset $(echo HEAD~1)`, `git reset --hard $(git rev-parse HEAD~1)`, `git reset $(echo --hard)`; from the worktree `git checkout develop && git reset $(echo HEAD~1)`, `git checkout develop; git reset ...`, `git -C <root> reset $(echo HEAD~1)`, `cd <root> && git reset $(echo HEAD~1)`), all of test_rules_order_guard.py passes, and only test_merge_guard.py::test_substitutions_in_gits_own_arguments fails, on the row `git reset $(echo HEAD~1)` from the worktree, which the base asserted as code 0 and fix-1 flipped to 10. merge-guard.md now states the reset exception.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (span_at_reading_position); next/tests/hooks/test_merge_guard.py; rewrite/spec/rules/merge-guard.md"
+  },
+  {
+    "id": "WR-rules-order-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Four of the five tar forms now block write-scopes/shell_state_write, and the curl -O row fails on its break. The fifth, `tar --extract --file=/tmp/a.tar --directory=.factory`, blocks only because writes._option_pairs never moves past an attached value (`--directory=.factory`, `-C.factory`): the loop runs until the runner's 4 s deadline. Through the full registry it answers tests-first/runner_timeout. Through write-scopes alone, as test_state_writers runs it, it answers write-scopes/runner_timeout after 4.5 s, and the row passes because it asserts only code 10 and the text 'write-scopes/'. With the index advanced after an attached hit (tried in a scratch clone), the same row blocks write-scopes/stray_state_path in 0.0 s. See WR-rules-order-C2-1 for the loop.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_option_pairs); next/tests/hooks/test_rules_order_inner.py (test_state_writers)"
+  },
+  {
+    "id": "WR-rules-order-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3, 5 and 6 are fixed: each test fails on its break in a scratch clone (the mount check made `if False`, the bad_choice fix line set to None, _place_key's silent fallback, _block's except removed). Part 9 is fixed in part: Tm::test_cases fails on the C1-2 break, Tf::test_cases fails on stage_method returning \"\", and the early return of test_after_settle_faults is gone. But the depth row of Ti::test_rows does not fail on its break. With INNER_DEPTH set to 4 it still passes, because its fourth level `echo deep` has no interior at any depth; only the older test test_depth_three_read_four_not fails.",
+    "where": "next/tests/hooks/test_rules_order_inner.py (test_rows)"
+  },
+  {
+    "id": "WR-rules-order-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) and (b) are done: the outcomes for WR-agents-analysis-12 and -F1-1 are in place, and the entry is renamed rules-order-17 with E2RUN-6 part 3 pointing at it. In (c), WR-gate-guard-F2-1's outcome is true: the lint passes unmarked. WR-gate-guard-11's outcome is not true of the tree. It says the placeholders ride the tables quoted wherever they are shell text, but with TMPDIR a symlink to a directory with a space, tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked still fails. It stops at probe-git-add-commit-check5 (`git -C {wt} add -A && git -C {wt} commit -m check5`, merge-guard/opaque_git). Running every entry without stopping, agents-support-1 and agents-support-2 (`vsdd -C {root} config --json`, gate-guard/not_granted) fail too. The gate-guard finding named leg5 only because the test stops at its first failing entry.",
+    "where": "rewrite/findings/outcomes/widen-rules-order.json (WR-gate-guard-11); next/tests/hooks/cases/ordinary-commands.toml"
+  },
+  {
+    "id": "WR-rules-order-14",
+    "outcome": "not-fixed",
+    "what_was_done": "(a) is fixed: the not_open line ends with one period, and test_remedies fails when the second period is restored. The settle half of (b) is fixed: an OSError at settle_decision answers store_failed naming OSError, and the test fails when the except is removed. The _parse half of (b) has no test: with `except Exception: raise StoreFault` removed from _parse, all 11 tests of test_rules_order_decisions.py pass, and parse_decide is a pure parser that no test makes raise. (c) has no test: with the two state_unmounted refusals passing choice \"\" again, all 11 tests pass. No test reads the decision.refused log.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (_parse, check); next/tests/hooks/test_rules_order_decisions.py"
+  },
+  {
+    "id": "WR-rules-order-18",
+    "outcome": "not-fixed",
+    "what_was_done": "This replaces the open list for H5, measured again from the story worktree as the implementer through the full registry at the mark. The Tg fault row is fixed: with read() answering None, the test fails. Closed (exit 10): filter.x.smudge, diff.x.textconv, merge.x.driver, core.pager (and Core.Pager), core.sshCommand, core.fsmonitor, GIT_SEQUENCE_EDITOR, GIT_EXTERNAL_DIFF, the GIT_CONFIG_KEY_0/VALUE_0 pair, a value running `sh -c \"git push ...\"`, @{-1}, GIT_DIR=$(...), Hotfix/1.0, pushd. Still exit 0: `git -c gpg.ssh.program='git push origin HEAD:develop' log -1 --show-signature`, `git -c gpg.x509.program=... commit -S -m x` and `git -c gpg.openpgp.program=... log` (each exit 10 at fix-1 765ea15d8 through the dropped `.program` suffix rule; this round's fix reopened them); `git -c credential.https://example.com.helper='!git push origin HEAD:develop' fetch`; `git -c difftool.x.cmd=... difftool -y --tool=x`; `git -c mergetool.x.cmd=... mergetool --tool=x`; `git -c filter.a.b.smudge=... status` (a driver name with a dot); `git -c core.alternateRefsCommand=... fetch`; `git -c uploadpack.packObjectsHook=... fetch`; `git -c include.path=/tmp/evil.cfg status`; `FOO='git push origin HEAD:develop #' git --config-env=core.pager=FOO log -1` (command_values reads the environment name FOO as the command); `GIT_CONFIG_PARAMETERS=\"'core.pager'='git push origin HEAD:develop #'\" git log -1`; `git -c core.hooksPath=/tmp/h commit -m x` (asserted as 0 by the test); and an unquoted here-document's substitution, `git commit -F - <<EOF` / `$(git push origin HEAD:develop)` / `EOF` (0 at the cut too). D3's list in merge-guard.md also lacks core.editor, core.hooksPath and core.askPass, which the code holds.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (_command_key, command_values); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; rewrite/spec/rules/merge-guard.md"
+  }
+]

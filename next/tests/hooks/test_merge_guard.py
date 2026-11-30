@@ -4,7 +4,13 @@ opaque segments."""
 
 from __future__ import annotations
 
+import os
+import shlex
+import shutil
 import subprocess
+from pathlib import Path
+
+import pytest
 
 from tests.hooks import rule_projects
 from tests.hooks.runner_helpers import run_hook
@@ -155,6 +161,358 @@ def test_reset_forms(tmp_path):
         assert code == 0, (command, err)
 
 
+def test_rebase_control_options_judged_on_the_rebase_state(tmp_path):
+    """A rebase under way is continued, aborted or skipped on the branch it
+    rewrites, the one the rebase state of the git directory the place belongs
+    to names (the finding WR-rules-order-C2-2): from a place below the
+    worktree root the walk up reads the worktree's git directory, as git
+    resolves it. While a guarded branch is checked out at the place the
+    control options block, whatever the state names — the commits a continued
+    rebase still has to pick land on the attached HEAD, on disk or threaded
+    by an earlier segment of the command (the finding
+    widen-rules-order-r3-C1-1). A real stopped rebase leaves HEAD detached,
+    which reads as a commit, so its own control options pass. The fixture's
+    own git state is real — no rebase state sits in a fresh story worktree
+    (the finding widen-rules-order-r3-C1-2); the state this test judges is
+    planted here, naming the story branch (the finding
+    widen-rules-order-r3-C2-1). Breaks: the control options left out of the
+    verb's option table (the passing rows turn ``opaque_git``); the walk up to
+    the worktree's git directory dropped (the ``src`` rows block); the
+    checked-out branch's test dropped from the control branch, its thread
+    included (the root rows and the thread rows pass); the plant moved back
+    into ``story_project`` (the fresh-state rows block); the plant given the
+    story id alone (the planted head-name names a branch that is not there,
+    and the ``symbolic-ref`` row fails); the working tree's own
+    ``rebase-merge`` read again for a working directory — the root's planted
+    file taken for the state, so the ``continue`` at the root and below it
+    passes (the finding widen-rules-order-r4-C1-1); the named-git-directory
+    row put back under the relative block's skip, where a git that writes
+    absolute gitdir lines never reaches it (the finding
+    widen-rules-order-r4-C1-2). An invalid ``.git`` directory planted at
+    ``src`` is walked past — the row reads the root's real state and the
+    ``continue`` at ``src`` blocks (the finding widen-rules-order-r4-C2-1) —
+    and the helper plants the relative layout through the one resolver, where
+    the raw ``gitdir:`` string would land the state outside the tree (the
+    finding widen-rules-order-r4-C2-2)."""
+    p = rule_projects.story_project(tmp_path)
+    gitdir = (p.worktree / ".git").read_text(
+        encoding="utf-8").strip()[len("gitdir:"):].strip()
+    # a fresh fixture's worktree git state is real: no rebase state sits in
+    # it, and git itself names no rebase
+    assert not (Path(gitdir) / "rebase-merge").exists()
+    fresh = subprocess.run(["git", "-C", str(p.worktree), "status"],
+                           capture_output=True, text=True)
+    assert "rebasing" not in fresh.stdout, fresh.stdout
+    # a real stopped rebase: both sides change src/module.py after the branch
+    # point, so the rebase of the story branch onto develop stops in a
+    # conflict, and real git writes the state the hook reads
+    module = p.worktree / "src" / "module.py"
+    module.write_text("value = 2\n", encoding="utf-8")
+    env = dict(os.environ)
+    env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+    subprocess.run(["git", "-C", str(p.worktree), "commit", "-aqm",
+                    "advance the story"], check=True, capture_output=True,
+                   env=env)
+    (p.root / "src" / "module.py").write_text("value = 3\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(p.root), "commit", "-aqm",
+                    "diverge develop"], check=True, capture_output=True,
+                   env=env)
+    stopped = subprocess.run(["git", "-C", str(p.worktree), "rebase", "develop"],
+                             capture_output=True, text=True, env=env)
+    real_state = Path(gitdir) / "rebase-merge" / "head-name"
+    assert real_state.read_text(
+        encoding="utf-8").strip() == "refs/heads/story/S-9.01", stopped.stderr
+    # HEAD detached: the control options pass on the branch the real state
+    # names
+    for command in ("git rebase --continue", "git rebase --skip"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err, stopped.stderr)
+    subprocess.run(["git", "-C", str(p.worktree), "rebase", "--abort"],
+                   check=True, capture_output=True, env=env)
+    assert not real_state.exists()
+    # the planted state names the story branch, the branch checked out here:
+    # the head-name is what the worktree's HEAD names
+    rule_projects.plant_rebase_state(p.worktree, f"story/{p.story}")
+    symref = subprocess.run(["git", "-C", str(p.worktree), "symbolic-ref",
+                             "HEAD"], capture_output=True, text=True)
+    assert symref.stdout.strip() == f"refs/heads/story/{p.story}", symref.stdout
+    assert (Path(gitdir) / "rebase-merge" / "head-name").read_text(
+        encoding="utf-8").strip() == symref.stdout.strip()
+    # the control options pass in the worktree
+    for command in ("git rebase --continue", "git rebase --abort",
+                    "git rebase --skip"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # a place below the worktree root: the state of the worktree's git
+    # directory is read all the same, stood in it, reached through a cd
+    # earlier in the command, and through -C
+    for command in ("git rebase --continue", "git rebase --abort"):
+        code, err = call(p.root, command, cwd=p.worktree / "src")
+        assert code == 0, (command, err)
+    for command in ("cd src && git rebase --continue",
+                    "git -C src rebase --abort"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # a guarded branch threaded by an earlier segment blocks although the
+    # state names the story's own branch (the finding
+    # widen-rules-order-r3-C1-1)
+    for command in ("git checkout develop && git rebase --continue",
+                    "git switch develop && git rebase --continue"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+    # a state naming a guarded branch blocks in the worktree too
+    state = Path(gitdir) / "rebase-merge" / "head-name"
+    state.write_text("refs/heads/develop\n", encoding="utf-8")
+    for command in ("git rebase --continue", "git rebase --abort"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+    # the root on develop, a guarded branch, with a state naming a harmless
+    # branch: blocked while the guarded branch is checked out there, bare and
+    # behind a checkout of the same branch, as the main session and as the
+    # implementer, and through -C from the worktree
+    root_state = p.root / ".git" / "rebase-merge" / "head-name"
+    root_state.parent.mkdir(parents=True, exist_ok=True)
+    root_state.write_text("refs/heads/topic\n", encoding="utf-8")
+    for command in ("git rebase --continue",
+                    "git checkout develop && git rebase --continue"):
+        for agent in ("", IMPLEMENTER):
+            code, err = call(p.root, command, agent_type=agent, cwd=p.root)
+            assert code == 10, (command, agent, err)
+            assert "integrate_on_guarded" in err, (command, agent, err)
+    minus_c = f"git -C {shlex.quote(str(p.root))} rebase --continue"
+    code, err = call(p.root, minus_c, cwd=p.worktree)
+    assert code == 10, (minus_c, err)
+    assert "integrate_on_guarded" in err, (minus_c, err)
+    # no rebase state at the root: the absent name is judged as guarded
+    root_state.unlink()
+    for command in ("git rebase --continue", "git rebase --abort"):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "integrate_on_guarded" in err, (command, err)
+    # the root's HEAD detached, its state naming a harmless branch: the bare
+    # control option passes on the state's branch, and a checkout threading a
+    # guarded one blocks (the finding widen-rules-order-r3-C1-1)
+    subprocess.run(["git", "-C", str(p.root), "checkout", "-q", "--detach"],
+                   check=True, capture_output=True)
+    root_state.write_text("refs/heads/topic\n", encoding="utf-8")
+    code, err = call(p.root, "git rebase --continue", cwd=p.root)
+    assert code == 0, (err,)
+    code, err = call(p.root, "git checkout develop && git rebase --continue",
+                     cwd=p.root)
+    assert code == 10, ("git checkout develop && git rebase --continue", err)
+    assert "integrate_on_guarded" in err, (
+        "git checkout develop && git rebase --continue", err)
+    subprocess.run(["git", "-C", str(p.root), "checkout", "-q", "develop"],
+                   check=True, capture_output=True)
+    root_state.unlink()
+    # a real stopped rebase of develop at the root, and a rebase-merge
+    # directory planted in the working tree at the root and below it, where
+    # git never reads rebase state: the control options are judged on what
+    # the root's git directory holds — develop, guarded — at the root and
+    # from a place below it (the finding widen-rules-order-r4-C1-1)
+    subprocess.run(["git", "-C", str(p.root), "branch", "-q", "relay",
+                    "develop~1"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(p.root), "checkout", "-q", "relay"],
+                   check=True, capture_output=True)
+    (p.root / "src").mkdir(exist_ok=True)
+    (p.root / "src" / "module.py").write_text("value = 4\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(p.root), "commit", "-aqm", "relay change"],
+                   check=True, capture_output=True, env=env)
+    subprocess.run(["git", "-C", str(p.root), "checkout", "-q", "develop"],
+                   check=True, capture_output=True)
+    # the root's planted state is taken back down: real git starts its own
+    shutil.rmtree(p.root / ".git" / "rebase-merge", ignore_errors=True)
+    stopped_root = subprocess.run(["git", "-C", str(p.root), "rebase", "relay"],
+                                  capture_output=True, text=True, env=env)
+    assert stopped_root.returncode != 0, \
+        stopped_root.stdout + stopped_root.stderr
+    root_dir_listing = ", ".join(
+        sorted(entry.name for entry in (p.root / ".git").iterdir()))
+    assert (p.root / ".git" / "rebase-merge" / "head-name").exists(), (
+        stopped_root.stdout + stopped_root.stderr
+        + "\nroot .git: " + root_dir_listing)
+    assert root_state.read_text(
+        encoding="utf-8").strip() == "refs/heads/develop", stopped_root.stderr
+    for decoy_place in (p.root, p.root / "src"):
+        decoy = decoy_place / "rebase-merge" / "head-name"
+        decoy.parent.mkdir(parents=True, exist_ok=True)
+        decoy.write_text("refs/heads/topic\n", encoding="utf-8")
+    for place in (p.root, p.root / "src"):
+        code, err = call(p.root, "git rebase --continue", cwd=place)
+        assert code == 10, (place, err, stopped_root.stderr)
+        assert "integrate_on_guarded" in err, (place, err)
+    # a directory named .git at src that git does not take as a repository,
+    # holding a decoy head-name: the control option at src is still judged on
+    # the root's git directory — develop, guarded — and blocks (the finding
+    # widen-rules-order-r4-C2-1). Break: the invalid .git taken for the git
+    # directory again — the row exits 0 on the decoy.
+    invalid_dot = p.root / "src" / ".git" / "rebase-merge"
+    invalid_dot.mkdir(parents=True)
+    (invalid_dot / "head-name").write_text("refs/heads/topic\n", encoding="utf-8")
+    code, err = call(p.root, "git rebase --continue", cwd=p.root / "src")
+    assert code == 10, (err, stopped_root.stderr)
+    assert "integrate_on_guarded" in err, (err, stopped_root.stderr)
+    shutil.rmtree(p.root / "src" / ".git")
+    subprocess.run(["git", "-C", str(p.root), "rebase", "--abort"],
+                   check=True, capture_output=True, env=env)
+    shutil.rmtree(p.root / "rebase-merge")
+    shutil.rmtree(p.root / "src" / "rebase-merge")
+    subprocess.run(["git", "-C", str(p.root), "branch", "-q", "-D", "relay"],
+                   check=True, capture_output=True)
+    # a git directory named outright, with only the root's state planted: the
+    # place's own absent state blocks, and the walk does not escape to the
+    # main checkout's state (the finding WR-rules-order-C2-2). The row hangs
+    # on no relative layout, so it stands above the relative block, whose
+    # skip cannot reach it (the finding widen-rules-order-r4-C1-2)
+    worktree_gitdir = p.root / ".git" / "worktrees" / p.story
+    shutil.rmtree(worktree_gitdir / "rebase-merge", ignore_errors=True)
+    assert not (worktree_gitdir / "rebase-merge").exists()
+    root_state.parent.mkdir(parents=True, exist_ok=True)
+    root_state.write_text("refs/heads/topic\n", encoding="utf-8")
+    code, err = call(
+        p.root,
+        f"git --git-dir={shlex.quote(str(worktree_gitdir))} rebase --continue",
+        cwd=p.worktree)
+    assert code == 10, (err,)
+    assert "integrate_on_guarded" in err, (err,)
+    root_state.unlink()
+    # a directory named outright that git would not take — a HEAD and a
+    # planted rebase-merge, but no objects/ or refs/ — is read as it stands
+    # only when it passes git's own test, and judged as a guarded branch
+    # when it does not (the finding widen-rules-order-r4-C2-1). Break: the
+    # named directory read unchecked — the decoy story head-name is read and
+    # the rows exit 0.
+    bogus = p.root / ".factory" / "bogus-git"
+    (bogus / "rebase-merge").mkdir(parents=True)
+    (bogus / "HEAD").write_text("ref: refs/heads/story/S-9.01\n", encoding="utf-8")
+    (bogus / "rebase-merge" / "head-name").write_text(
+        f"refs/heads/story/{p.story}\n", encoding="utf-8")
+    named = shlex.quote(str(bogus))
+    for form in (f"GIT_DIR={named} git rebase --continue",
+                 f"git --git-dir={named} rebase --continue"):
+        code, err = call(p.root, form, cwd=p.worktree)
+        assert code == 10, (form, err)
+        assert "integrate_on_guarded" in err, (form, err)
+    shutil.rmtree(bogus)
+    # a HEAD without the space — ref:refs/heads/develop — is a HEAD as git's
+    # validate_headref takes one: the branch at the root reads develop,
+    # guarded, and the commit blocks (the finding
+    # widen-rules-order-r5-C1-1). Break: the literal "ref: refs/" prefix
+    # again — the root's own git directory fails the check and the row is
+    # judged on nothing.
+    head = p.root / ".git" / "HEAD"
+    written = head.read_text(encoding="utf-8")
+    head.write_text("ref:refs/heads/develop\n", encoding="utf-8")
+    try:
+        code, err = call(p.root, "git commit -m x")
+        assert code == 10, (err,)
+        assert "commit_on_guarded" in err, (err,)
+    finally:
+        head.write_text(written, encoding="utf-8")
+    # a commit at src is judged on the branch the one resolver reads there:
+    # with an invalid .git at src — a HEAD naming a decoy, no objects/ or
+    # refs/ — the walk reads the root's develop, guarded, and blocks (the
+    # finding widen-rules-order-r4-C2-3). Break: worktree_root stopping at
+    # the first .git again — the decoy topic is read and the row exits 0.
+    (p.root / "src" / ".git").mkdir()
+    (p.root / "src" / ".git" / "HEAD").write_text(
+        "ref: refs/heads/topic\n", encoding="utf-8")
+    code, err = call(p.root, "git commit -m x", cwd=p.root / "src")
+    assert code == 10, (err,)
+    assert "commit_on_guarded" in err, (err,)
+    shutil.rmtree(p.root / "src" / ".git")
+    # a decoy git directory whose HEAD is a spelling git's validate_headref
+    # refuses — ref: then a vertical tab, which is not the whitespace git
+    # skips — though objects/ and refs/ stand beside it: git walks past the
+    # decoy, commits on the root's develop, and the hook reads develop too,
+    # guarded (the finding widen-rules-order-r5-C1-1). Break: the reader
+    # skipping every whitespace after ref: again — the decoy topic is read
+    # and the row exits 0.
+    (p.root / "src" / ".git" / "objects").mkdir(parents=True)
+    (p.root / "src" / ".git" / "refs").mkdir()
+    (p.root / "src" / ".git" / "HEAD").write_text(
+        "ref:\x0brefs/heads/topic\n", encoding="utf-8")
+    code, err = call(p.root, "git commit -m x", cwd=p.root / "src")
+    assert code == 10, (err,)
+    assert "commit_on_guarded" in err, (err,)
+    shutil.rmtree(p.root / "src" / ".git")
+    # a HEAD whose name carries a NUL — git's ref reader stops at the first
+    # NUL, so 'ref: refs/heads/develop\x00junk' and
+    # 'ref: refs/heads/develop\x00\xff' name develop — reads as develop,
+    # guarded, and the commit at the root blocks (the finding
+    # widen-rules-order-r5-C1-1). Break: the name running past the NUL
+    # again — the branch reads 'develop\x00junk' and its kin, spells no
+    # guarded branch, and the row exits 0.
+    for spelled in (b"ref: refs/heads/develop\x00junk\n",
+                    b"ref: refs/heads/develop\x00\xff\n"):
+        head.write_bytes(spelled)
+        try:
+            code, err = call(p.root, "git commit -m x")
+            assert code == 10, (spelled, err)
+            assert "commit_on_guarded" in err, (spelled, err)
+        finally:
+            head.write_text(written, encoding="utf-8")
+    # a HEAD whose 'ref:' is pushed past the 255 bytes of the verdict's read
+    # but whose name the whole-file ref reader still takes — 'ref:' then 236
+    # spaces then 'refs/heads/develop' — reads as develop, guarded, and the
+    # commit at the root blocks (the finding widen-rules-order-r6-C1-1).
+    # Break: the name read from the 255-byte window again — the branch reads
+    # 'deve', spells no guarded branch, and the row exits 0.
+    head.write_bytes(b"ref:" + b" " * 236 + b"refs/heads/develop\n")
+    try:
+        code, err = call(p.root, "git commit -m x")
+        assert code == 10, (err,)
+        assert "commit_on_guarded" in err, (err,)
+    finally:
+        head.write_text(written, encoding="utf-8")
+    # the relative layout (git >= 2.48's worktree.useRelativePaths): the
+    # worktree's ``.git`` names its git directory relatively, and a real
+    # stopped rebase there is still continued and aborted, from the worktree
+    # and from a subdirectory of it (the finding WR-rules-order-C2-2)
+    repaired = subprocess.run(
+        ["git", "-C", str(p.root), "worktree", "repair", "--relative-paths"],
+        capture_output=True, text=True)
+    pointer = (p.worktree / ".git").read_text(encoding="utf-8").strip()
+    if repaired.returncode != 0 or not pointer.startswith(
+            ("gitdir: ../", "gitdir: ..\\")):
+        pytest.skip(f"this git writes absolute gitdir lines: {pointer!r}")
+    # the planted state is taken back down: real git starts its own
+    shutil.rmtree(Path(gitdir) / "rebase-merge", ignore_errors=True)
+    stopped_rel = subprocess.run(["git", "-C", str(p.worktree), "rebase",
+                                  "develop"], capture_output=True, text=True,
+                                 env=env)
+    assert stopped_rel.returncode != 0, stopped_rel.stdout + stopped_rel.stderr
+    assert (Path(gitdir) / "rebase-merge" / "head-name").read_text(
+        encoding="utf-8").strip() == f"refs/heads/story/{p.story}"
+    for command in ("git rebase --continue", "git rebase --abort"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err, stopped_rel.stderr)
+        code, err = call(p.root, command, cwd=p.worktree / "src")
+        assert code == 0, (command, err, stopped_rel.stderr)
+    subprocess.run(["git", "-C", str(p.worktree), "rebase", "--abort"],
+                   check=True, capture_output=True, env=env)
+    # the helper plants through the one resolver: with the pointer relative,
+    # the state lands in the worktree's own git directory, where git reads it
+    # (the finding widen-rules-order-r4-C2-2). Break: the raw ``gitdir:``
+    # string read against this process's working directory again — the state
+    # lands outside the tree, and every assertion here fails.
+    rule_projects.plant_rebase_state(p.worktree, f"story/{p.story}")
+    place_dir = subprocess.run(
+        ["git", "-C", str(p.worktree), "rev-parse", "--absolute-git-dir"],
+        capture_output=True, text=True, env=env).stdout.strip()
+    planted = Path(place_dir) / "rebase-merge" / "head-name"
+    assert planted.read_text(
+        encoding="utf-8").strip() == f"refs/heads/story/{p.story}", planted
+    status = subprocess.run(["git", "-C", str(p.worktree), "status"],
+                            capture_output=True, text=True, env=env)
+    assert "rebasing" in status.stdout, status.stdout
+    code, err = call(p.root, "git rebase --continue", cwd=p.worktree)
+    assert code == 0, (err,)
+
+
 def test_rebase_rewrites_the_branch_argument(tmp_path):
     """``git rebase <upstream>`` in a story worktree rewites the story branch,
     never the upstream (S4R-rules-5); the second positional is what gets
@@ -244,19 +602,21 @@ def test_opaque_global_values_and_trees(tmp_path):
     --git-dir/--work-tree redirect is judged at the branch that tree has
     checked out."""
     p = rule_projects.story_project(tmp_path)
-    # -C's value is skipped, so the verb is found and the opaque call blocked.
+    # -C's value is skipped, so the verb is found; the inner call is judged
+    # at the directory it names, and /srv/main is in no project (decision
+    # D2: the string's own call is the one judged).
     code, err = call(p.root, 'sh -c "git -C /srv/main commit"')
-    assert code == 10, err
-    assert "opaque_git" in err, err
+    assert code == 0, err
     # A transparent redirect to the main checkout, where develop sits.
     redirected = f"git --git-dir={p.root}/.git --work-tree={p.root} commit -m x"
     code, err = call(p.root, redirected, cwd=p.worktree)
     assert code == 10, (redirected, err)
     assert "commit_on_guarded" in err, err
-    # The same redirect seen through an opaque segment.
+    # The same redirect seen through an opaque segment: the string's own
+    # call is judged precisely (decision D2).
     code, err = call(p.root, f'sh -c "git --work-tree={p.root} commit -m x"')
     assert code == 10, err
-    assert "opaque_git" in err, err
+    assert "commit_on_guarded" in err, err
     # A redirect with no resolvable tree fails closed; one outside every
     # factory project is not judged (D7).
     code, err = call(p.root, 'sh -c "git --work-tree=$NOWHERE commit -m x"')
@@ -371,19 +731,26 @@ def test_unknown_directory_blocks(tmp_path):
 
 def test_opaque(tmp_path):
     p = rule_projects.story_project(tmp_path)
-    for command in (
-        "(cd somewhere && git merge origin/develop)",
-        'sh -c "git push origin develop"',
-        "echo $(git push origin develop)",
+    # A block now found through the inner call takes the inner call's code
+    # for opaque_git (decision D2): the merge and the pushes are judged
+    # precisely where they run.
+    for command, tag in (
+        ("(cd somewhere && git merge origin/develop)", "integrate_on_guarded"),
+        ('sh -c "git push origin develop"', "push_to_guarded"),
+        ("echo $(git push origin develop)", "push_to_guarded"),
     ):
         code, err = call(p.root, command)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, err
+        assert tag in err, (command, err)
     # A git call the rule cannot read further is decided by position alone
     # (S4R-rules-C2-2): on the guarded checkout it blocks, read-only or not,
-    # while from the story worktree the read-only forms are harmless.
+    # while from the story worktree the read-only forms are harmless. A
+    # substitution whose only git call is a literal read verb runs nothing
+    # that moves a branch, and the segment is no git call to judge: it
+    # passes on the guarded checkout too (the finding WR-rules-order-7).
+    code, err = call(p.root, "echo $(git status)")
+    assert code == 0, err
     for command in (
-        "echo $(git status)",
         "echo $(git branch --show-current)",
     ):
         code, err = call(p.root, command)
@@ -423,11 +790,23 @@ def test_substitutions_in_gits_own_arguments(tmp_path):
         code, err = call(p.root, command, cwd=cwd)
         assert code == 10, (command, err)
         assert "opaque_git" in err, (command, err)
-    # Arguments the verdict does not read stay free.
+    # Arguments the verdict does not read stay free: the message is a
+    # free-text value. A reset operand span after the literal verb is data
+    # to git: its substitution was judged as the segment's inner, and the
+    # call is judged as it stands (the finding WR-rules-order-C1-1) — from
+    # the story worktree it passes, and on the guarded root the position
+    # judgement blocks it.
     code, err = call(p.root, 'git commit -m "$(echo message)"', cwd=p.worktree)
     assert code == 0, err
     code, err = call(p.root, "git reset $(echo HEAD~1)", cwd=p.worktree)
     assert code == 0, err
+    for command in (
+        "git reset $(echo HEAD~1)",
+        "git reset --hard $(git rev-parse HEAD~1)",
+    ):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
 
 
 def test_colon_less_fetch_and_pull_pass_in_a_story(tmp_path):
@@ -499,7 +878,6 @@ def test_unplaced_commands_that_reach_into_a_project(tmp_path):
         f"(cd {root} && git commit -m x)",
         f"env -S 'git -C {root} commit -m x'",
         f"timeout 10 git -C {root} commit -m x",
-        f"git $(echo -C) {root} commit -m x",
         f"flock lock.file git -C {root} commit -m x",
         f"caffeinate -i git -C {root} commit -m x",
         f"echo $(git -C {root} push origin develop)",
@@ -507,6 +885,14 @@ def test_unplaced_commands_that_reach_into_a_project(tmp_path):
     ):
         code, err = call(p.root, command, cwd=neutral)
         assert code == 10, (command, err)
+    # `git $(echo -C) {root} commit -m x` blocks again (the finding
+    # WR-rules-order-3, WB-rules-order-4 out of the Limit): the outer words
+    # are read without the span, so the span may hold the ``-C`` that names
+    # the reach into the project, and a git call one of whose words carries
+    # a substitution is never harmless.
+    code, err = call(p.root, f"git $(echo -C) {root} commit -m x", cwd=neutral)
+    assert code == 10, err
+    assert "opaque_git" in err, err
 
 
 def test_a_cd_in_an_unreadable_segment_moves_it(tmp_path):
@@ -536,16 +922,18 @@ def test_a_heredoc_that_feeds_a_shell_is_the_commands(tmp_path):
     are judged (step4-rules-fix-3-C1-2)."""
     p = rule_projects.story_project(tmp_path)
     root = str(p.root)
-    for command in (
-        "sh <<'EOF'\ngit push origin develop\nEOF",
-        f"sh <<'EOF'\ncd {root} && git commit -m x\nEOF",
-        "bash <<'EOF'\ngit push origin develop\nEOF",
-        "dash <<'EOF'\ngit push origin develop\nEOF",
-        "ksh <<'EOF'\ngit push origin develop\nEOF",
+    # The body's commands are judged precisely, so a block takes the inner
+    # call's code for opaque_git (decision D2).
+    for command, tag in (
+        ("sh <<'EOF'\ngit push origin develop\nEOF", "push_to_guarded"),
+        (f"sh <<'EOF'\ncd {root} && git commit -m x\nEOF", "commit_on_guarded"),
+        ("bash <<'EOF'\ngit push origin develop\nEOF", "push_to_guarded"),
+        ("dash <<'EOF'\ngit push origin develop\nEOF", "push_to_guarded"),
+        ("ksh <<'EOF'\ngit push origin develop\nEOF", "push_to_guarded"),
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert tag in err, (command, err)
     # A cat reading the same body reads data: the body stays out of the text.
     code, err = call(p.root, "cat <<'EOF'\ngit push origin develop\nEOF", cwd=p.worktree)
     assert code == 0, err
@@ -682,15 +1070,22 @@ def test_unreadable_calls_name_their_reach_in_the_worktree(tmp_path):
     name in the text, and the fix line on every block."""
     p = rule_projects.story_project(tmp_path)
     root = str(p.root)
-    for command in (
-        f"sh -c 'git -C {root} commit -m x'",
-        f"env -S 'git --git-dir={root}/.git commit -m x'",
-        f"sh -c 'git log develop'",
-        f"echo $(git log develop)",
+    # The string's own call is judged precisely, so a block takes the inner
+    # call's code for opaque_git (decision D2); a read verb (`git log
+    # develop`) is not judged at all (decision D3).
+    for command, outcome, tag in (
+        (f"sh -c 'git -C {root} commit -m x'", 10, "commit_on_guarded"),
+        (f"env -S 'git --git-dir={root}/.git commit -m x'", 10, "opaque_git"),
+        (f"sh -c 'git log develop'", 0, ""),
+        # the read verb inside the span is not judged (decision D3), and
+        # the echo that runs it writes nothing: position passes it
+        (f"echo $(git log develop)", 0, ""),
     ):
         code, err = call(p.root, command, cwd=p.worktree)
-        assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert code == outcome, (command, err)
+        if not tag:
+            continue
+        assert tag in err, (command, err)
         # The fix line of every block (step4-rules-fix-3-C1-10).
         assert "by itself, plainly, from the story worktree" in err, (command, err)
         assert "vsdd story deliver" in err, (command, err)
@@ -758,7 +1153,6 @@ def test_substitutions_anywhere_are_not_plain(tmp_path):
     # value leaves the call plain: the commit is judged as itself, and the
     # substitution runs as its own harmless command (S4R-rules-C1-1).
     not_plain = (
-        "git $(echo commit) -m x",
         "git $V -m x",
         "FOO=$x git commit -m x",
     )
@@ -768,6 +1162,15 @@ def test_substitutions_anywhere_are_not_plain(tmp_path):
         assert "opaque_git" in err, (command, err)
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
+    # A span holding the verb leaves the git call's own words powerless to
+    # speak for it: the call is never harmless, the story worktree included
+    # (the finding WR-rules-order-3).
+    code, err = call(p.root, "git $(echo commit) -m x")
+    assert code == 10, err
+    assert "opaque_git" in err, err
+    code, err = call(p.root, "git $(echo commit) -m x", cwd=p.worktree)
+    assert code == 10, err
+    assert "opaque_git" in err, err
     code, err = call(p.root, "git commit --message=$(echo note)")
     assert code == 10, err
     assert "commit_on_guarded" in err, err
@@ -928,27 +1331,30 @@ def test_shell_command_strings_are_opaque_segments(tmp_path):
     (step4-rules-fix-3-C2-2). A shell reading a pipe or a here-document
     carries the text fed to it."""
     p = rule_projects.story_project(tmp_path)
-    for command in (
-        "bash -c 'git push origin HEAD:develop'",
-        "sh -ec 'git push origin HEAD:develop'",
-        "dash -c 'git push origin HEAD:develop'",
-        "zsh -c 'git push origin HEAD:develop'",
-        "timeout 10 bash -c 'git push origin HEAD:develop'",
-        "echo 'git push origin HEAD:develop' | sh",
-        "cat <<'EOF' | sh\ngit push origin HEAD:develop\nEOF",
+    # The string's own call is judged precisely, so a block takes the inner
+    # call's code for opaque_git (decision D2); a shell fed by a pipe or a
+    # here-document is unread and stands on the position test.
+    for command, tag in (
+        ("bash -c 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("sh -ec 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("dash -c 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("zsh -c 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("timeout 10 bash -c 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("echo 'git push origin HEAD:develop' | sh", "opaque_git"),
+        ("cat <<'EOF' | sh\ngit push origin HEAD:develop\nEOF", "opaque_git"),
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert tag in err, (command, err)
     # From the guarded checkout, a commit through the string cannot touch
     # the integration branch.
-    for command in (
-        "bash -lc 'git commit --allow-empty -m x'",
-        "printf 'git commit --allow-empty -m x\\n' | bash",
+    for command, tag in (
+        ("bash -lc 'git commit --allow-empty -m x'", "commit_on_guarded"),
+        ("printf 'git commit --allow-empty -m x\\n' | bash", "opaque_git"),
     ):
         code, err = call(p.root, command)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert tag in err, (command, err)
     # From a directory in no project, the command string's own reach into
     # one is read: a -C naming the root blocks.
     neutral = tmp_path / "neutral"
@@ -1215,6 +1621,8 @@ def test_a_readable_command_strings_message_is_not_command_text(tmp_path):
     message text: the position scan reads the string's parsed segments,
     which leave the free-text values out (step4-rules-fix-4-C1-3)."""
     p = rule_projects.story_project(tmp_path)
+    # The string's own call is judged precisely, so a block takes the inner
+    # call's code for opaque_git (decision D2).
     for command in (
         'bash -c \'git commit -m "fix: main push"\'',
         "bash -c 'git add -A && git commit -m \"feat: push the branch\"'",
@@ -1223,7 +1631,7 @@ def test_a_readable_command_strings_message_is_not_command_text(tmp_path):
         assert code == 0, (command, err)
         code, err = call(p.root, command)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert "commit_on_guarded" in err, (command, err)
 
 
 def test_heredoc_bodies_do_not_split_the_joined_segments(tmp_path):
@@ -1252,14 +1660,17 @@ def test_shell_spellings_outside_the_plain_forms_block(tmp_path):
     a subshell piped into a shell carries the fed text
     (step4-rules-fix-4-C1-2)."""
     p = rule_projects.story_project(tmp_path)
-    for command in (
-        "sh -c -- 'git push origin HEAD:develop'",
-        "/bin/bash -c 'git push origin HEAD:develop'",
-        "(echo 'git push origin HEAD:develop') | sh",
+    # The string's own call is judged precisely, so a block takes the inner
+    # call's code for opaque_git (decision D2); the pipe-fed shell is unread
+    # and stands on the position test.
+    for command, tag in (
+        ("sh -c -- 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("/bin/bash -c 'git push origin HEAD:develop'", "push_to_guarded"),
+        ("(echo 'git push origin HEAD:develop') | sh", "opaque_git"),
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
-        assert "opaque_git" in err, (command, err)
+        assert tag in err, (command, err)
 
 
 def test_programs_that_do_not_run_their_argument_are_not_git_bearing(tmp_path):
@@ -1379,14 +1790,346 @@ def test_runners_whose_own_option_takes_a_command_string(tmp_path):
 def test_missing_git_dir_blocks_where_unknown(tmp_path):
     """A literal git directory that cannot be resolved fails closed with
     ``where_unknown``, never with a rule error (step4-rules-fix-4-C2-3): the
-    four-valued placement reaches the verb's judgement."""
+    four-valued placement reaches the verb's judgement. A read verb is not
+    judged whatever its other words are (decision D3)."""
     p = rule_projects.story_project(tmp_path)
     for command in (
         "git --git-dir=/nonexistent/x commit -m x",
         "GIT_DIR=/nonexistent/x git commit -m x",
-        "git --git-dir=/nonexistent/x status",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 10, (command, err)
         assert "where_unknown" in err, (command, err)
         assert "rule_error" not in err, (command, err)
+    code, err = call(p.root, "git --git-dir=/nonexistent/x status", cwd=p.worktree)
+    assert code == 0, err
+
+
+# --- the HEAD not in a form git writes (the ruling on the finding
+# --- widen-rules-order-r5-C1-1, property C of the round) -------------------------
+
+
+def _develop_sha(root) -> str:
+    out = subprocess.run(["git", "-C", str(root), "rev-parse", "develop"],
+                         check=True, capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def _real_commit(place) -> bool:
+    """The real git commit at the place, run by git itself; ``True`` when it
+    exited 0."""
+    out = subprocess.run(
+        ["git", "-C", str(place), "-c", "user.email=t@t", "-c", "user.name=T",
+         "commit", "--allow-empty", "-m", "x"],
+        capture_output=True, text=True,
+    )
+    return out.returncode == 0
+
+
+def _plant_head(gitdir, data=None, link=None, files=None) -> None:
+    """The planted ``HEAD`` of a git directory, symlink or bytes, with the
+    extra files the form needs (``DEVHEAD``, a symbolic branch file)."""
+    gitdir = Path(gitdir)
+    head = gitdir / "HEAD"
+    if head.is_symlink() or head.exists():
+        head.unlink()
+    if link is not None:
+        head.symlink_to(link)
+    else:
+        head.write_bytes(data)
+    for name, content in (files or {}).items():
+        path = gitdir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink() or path.exists():
+            path.unlink()
+        path.write_bytes(content)
+
+
+def _reset_head(root, sha: str) -> None:
+    """The guard restored, as git writes it: ``HEAD`` the written form —
+    put back by its bytes, for a planted ``HEAD`` of drawn bytes can walk
+    git's own discovery past the repository — and develop at sha."""
+    (Path(root) / ".git" / "HEAD").write_bytes(b"ref: refs/heads/develop\n")
+    subprocess.run(["git", "-C", str(root), "update-ref",
+                    "refs/heads/develop", sha], check=True,
+                   capture_output=True)
+
+
+def _develop_sha_or_none(root):
+    """``git rev-parse develop`` at the root, ``None`` when git answers
+    nothing — among other states, the one where a planted ``HEAD`` walks
+    git's own discovery past the repository."""
+    out = subprocess.run(["git", "-C", str(root), "rev-parse", "develop"],
+                         capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def test_a_head_not_in_gits_form_blocks_the_commit(tmp_path):
+    """The confirmation rows of the finding, through the hook: a project
+    ``HEAD`` that is a symlink to ``refs/../DEVHEAD``, and one whose branch
+    file is itself a symbolic ref, are forms git answers develop through —
+    the reader of the name answers unreadable for them (the ruling on
+    widen-rules-order-r5-C1-1), merge-guard judges an unreadable head as a
+    guarded one, the block's reason says so, and its remedy is a person's
+    (``git switch`` rewrites ``HEAD``); wherever the hook allows the commit,
+    no guarded branch moves; wherever git moves develop, the hook answered
+    10. Break: unreadable read as the empty name in ``_disk_branch``, after
+    which the rows here exit 0 while develop moves."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    gitdir = p.root / ".git"
+
+    # the project HEAD a symlink to refs/../DEVHEAD (DEVHEAD -> develop):
+    # git commits on develop
+    _plant_head(gitdir, link="refs/../DEVHEAD",
+                files={"DEVHEAD": b"ref: refs/heads/develop\n"})
+    code, err = call(p.root, "git commit --allow-empty -m x")
+    assert code == 10, err
+    assert "commit_on_guarded" in err, err
+    assert "is not in a form git writes" in err, err
+    assert "git switch" in err, err
+    assert _real_commit(p.root), "git itself commits on develop here"
+    assert _develop_sha(p.root) != base, "develop moved under the hook's 0"
+    _reset_head(p.root, base)
+
+    # HEAD -> feat, feat itself a symbolic ref to develop: what git
+    # symbolic-ref writes; git answers develop here too
+    _plant_head(gitdir, data=b"ref: refs/heads/feat\n",
+                files={"refs/heads/feat": b"ref: refs/heads/develop\n"})
+    code, err = call(p.root, "git commit --allow-empty -m x")
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    assert _real_commit(p.root)
+    assert _develop_sha(p.root) != base
+    _reset_head(p.root, base)
+    (gitdir / "refs" / "heads" / "feat").unlink()
+    (gitdir / "DEVHEAD").unlink()
+
+    # the control: the form git writes is read, develop guarded and blocked
+    _plant_head(gitdir, data=b"ref: refs/heads/develop\n")
+    code, err = call(p.root, "git commit --allow-empty -m x")
+    assert code == 10, err
+    assert "is not in a form git writes" not in err, err
+
+    # the control: detached, read, and no branch moves under a real commit
+    _plant_head(gitdir, data=base.encode() + b"\n")
+    code, err = call(p.root, "git commit --allow-empty -m x")
+    assert code == 0, err
+    assert _real_commit(p.root)
+    assert _develop_sha(p.root) == base, "a detached commit moved develop"
+    _reset_head(p.root, base)
+
+
+def test_unreadable_head_forms_block_at_every_placement(tmp_path):
+    """The same planted rows at the placements the round names — the
+    project's root, a nested directory whose ``.git`` holds objects and
+    refs, and the story worktree — and twenty drawn ``HEAD`` byte strings at
+    the root: wherever the hook answered 0, no guarded branch moved;
+    wherever git moved develop, the hook answered 10 (the ruling on
+    widen-rules-order-r5-C1-1)."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    gitdir = p.root / ".git"
+
+    # the nested directory with objects and refs: a repository of its own,
+    # begun by the real git so its develop holds a commit of its own
+    src = p.root / "src"
+    src.mkdir(exist_ok=True)
+    subprocess.run(["git", "init", "-q", "-b", "develop", "."], cwd=str(src),
+                   check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(src), "-c", "user.email=t@t",
+                    "-c", "user.name=T", "commit", "-qm", "base",
+                    "--allow-empty"], check=True, capture_output=True)
+    nested = src / ".git"
+    _plant_head(nested, link="refs/../DEVHEAD",
+                files={"DEVHEAD": b"ref: refs/heads/develop\n"})
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    before = _develop_sha(src)
+    assert _real_commit(src)
+    after = _develop_sha(src)
+    assert before != after, "git moved the nested develop"
+    _reset_head(p.root, base)
+
+    # the feat-symref row, in the nested repository too: ``HEAD`` names a
+    # branch whose own file is a symbolic ref — what ``git symbolic-ref``
+    # writes — and git answers develop through it
+    _plant_head(nested, data=b"ref: refs/heads/feat\n",
+                files={"refs/heads/feat": b"ref: refs/heads/develop\n"})
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    before = _develop_sha(src)
+    assert _real_commit(src)
+    assert _develop_sha(src) != before, "git moved the nested develop"
+    _reset_head(p.root, base)
+
+    # the story worktree: its own git directory carries the planted HEAD
+    from vsdd.hooks.gitfs import git_dir as _gdir
+
+    worktree_gitdir = _gdir(p.worktree)
+    assert worktree_gitdir is not None
+    _plant_head(worktree_gitdir, link="refs/../DEVHEAD",
+                files={"DEVHEAD": b"ref: refs/heads/develop\n"})
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=p.worktree)
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    before = _develop_sha(p.root)
+    assert _real_commit(p.worktree)
+    assert _develop_sha(p.root) != before
+    _reset_head(p.root, base)
+
+    # the feat-symref row in the story worktree: the worktree's own ``HEAD``
+    # names feat, whose branch file is a symbolic ref in the common
+    # directory — where git reads it, and where the reader reads it
+    _plant_head(worktree_gitdir, data=b"ref: refs/heads/feat\n")
+    (p.root / ".git" / "refs" / "heads" / "feat").write_bytes(
+        b"ref: refs/heads/develop\n")
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=p.worktree)
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    before = _develop_sha(p.root)
+    assert _real_commit(p.worktree)
+    assert _develop_sha(p.root) != before, "git moved develop through feat"
+    (p.root / ".git" / "refs" / "heads" / "feat").unlink()
+    (worktree_gitdir / "HEAD").write_bytes(
+        b"ref: refs/heads/story/S-9.01\n")
+    _reset_head(p.root, base)
+
+    # twenty drawn HEAD byte strings at the root, drawn from the seeded
+    # grammar of tests.hooks.test_gitfs (_drawn_head_strings, the
+    # differential's own drawing), taken at stride 5 from the third — of
+    # which git's own discovery takes thirteen here, asserted at ten, or
+    # the rows would pass vacuously, a HEAD git's discovery walks past
+    # moving nothing at all (the finding widen-rules-order-r5-C1-1). Where
+    # the drawn bytes leave git unable to discover the repository at all,
+    # git's own rev-parse answers nothing: that is git's retreat, and the
+    # hook's unreadable agrees with it
+    from tests.hooks.test_gitfs import _drawn_head_strings
+
+    drawn = _drawn_head_strings()
+    rows = [drawn[index] for index in range(3, 300, 5)][:20]
+    discovered = 0
+    for index, data in enumerate(rows):
+        _plant_head(gitdir, data=data)
+        top = subprocess.run(
+            ["git", "-C", str(p.root), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if top.returncode == 0 and Path(top.stdout.strip()) == p.root:
+            discovered += 1
+        code, err = call(p.root, "git commit --allow-empty -m x")
+        before = _develop_sha_or_none(p.root)
+        _real_commit(p.root)
+        after = _develop_sha_or_none(p.root)
+        if code == 0:
+            # no guarded branch moved under the real commit: where the drawn
+            # bytes walk git's own discovery past the repository, git's
+            # rev-parse answers nothing and nothing can move
+            assert after == before, (index, data, before, after)
+        if before is not None and after != before:
+            assert code == 10, (index, data, code, err)
+        _reset_head(p.root, base)
+    _reset_head(p.root, base)
+    assert discovered >= 10, discovered
+
+
+def test_a_named_git_directory_with_an_unreadable_head_blocks(tmp_path):
+    """A ``--git-dir`` whose ``HEAD`` is not in a form git writes blocks: the
+    named git directory's branch is unknown, judged as a guarded one, and
+    the reason says so (the finding widen-rules-order-r5-C1-1, whose
+    confirmation drove ``_head_of_git_dir``'s ``None`` through an empty
+    name, under which this very row read as a plain commit on an unguarded
+    branch and develop moved). Break: ``_head_of_git_dir`` returning ``''
+    for ``None``."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    _plant_head(p.root / ".git", link="refs/../DEVHEAD",
+                files={"DEVHEAD": b"ref: refs/heads/develop\n"})
+    command = (f"git --git-dir={p.root}/.git --work-tree={p.root} "
+               "commit --allow-empty -m x")
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, err
+    assert "commit_on_guarded" in err, err
+    assert "is not in a form git writes" in err, err
+    moved = subprocess.run(
+        ["git", f"--git-dir={p.root}/.git", f"--work-tree={p.root}",
+         "-c", "user.email=t@t", "-c", "user.name=T",
+         "commit", "--allow-empty", "-m", "x"],
+        cwd=str(p.root), capture_output=True, text=True, timeout=60,
+    )
+    assert moved.returncode == 0, moved.stderr
+    assert _develop_sha(p.root) != base, "git itself commits on develop here"
+    (p.root / ".git" / "HEAD").unlink()
+    _reset_head(p.root, base)
+    (p.root / ".git" / "DEVHEAD").unlink()
+
+
+def test_a_story_worktrees_private_refs_do_not_speak(tmp_path):
+    """The story worktree's own git directory may hold a private
+    ``refs/heads`` file: with the story branch's file in the common
+    directory made a symbolic ref to develop — what ``git symbolic-ref``
+    writes — the hook answers unreadable for that ``HEAD``, the private id
+    never speaks (the finding widen-rules-order-r5-C1-1), merge-guard blocks
+    the commit, and the real git commits on develop. Break: the private
+    directory sought before the common one."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    from vsdd.hooks.gitfs import git_dir as _gdir
+
+    worktree_gitdir = _gdir(p.worktree)
+    assert worktree_gitdir is not None
+    subprocess.run(
+        ["git", "-C", str(p.root), "symbolic-ref",
+         f"refs/heads/story/{p.story}", "refs/heads/develop"],
+        check=True, capture_output=True, timeout=60,
+    )
+    private_ref = worktree_gitdir / "refs" / "heads" / "story" / p.story
+    private_ref.parent.mkdir(parents=True, exist_ok=True)
+    private_ref.write_text(base + "\n", encoding="utf-8")
+    abbreviated = subprocess.run(
+        ["git", "-C", str(p.worktree), "rev-parse", "--abbrev-ref", "HEAD"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    assert abbreviated == "develop", abbreviated
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=p.worktree)
+    assert code == 10, err
+    assert "is not in a form git writes" in err, err
+    assert _real_commit(p.worktree)
+    assert _develop_sha(p.root) != base
+
+
+def test_a_commondir_no_utf8_decoder_accepts_walks_the_place_past(tmp_path):
+    """A nested ``src/.git`` whose ``commondir`` is a byte string no UTF-8
+    decoder accepts: git walks past ``src`` — the commondir names a
+    directory without ``objects/`` and ``refs/`` — and the resolver walks
+    past it too, the hook answers merge-guard's ordinary verdict at the
+    root, and no rule error is raised over the undecodable bytes (the
+    finding widen-rules-order-r7-C1-2). Break: the decode-error fallback
+    restored, under which the hook took ``src/.git`` for the repository and
+    raised through the undecodable ``commondir``."""
+    p = rule_projects.story_project(tmp_path)
+    from vsdd.hooks import gitfs
+
+    src = p.root / "src"
+    src.mkdir(exist_ok=True)
+    dot = src / ".git"
+    (dot / "objects").mkdir(parents=True)
+    (dot / "refs" / "heads").mkdir(parents=True)
+    (dot / "HEAD").write_bytes(b"ref: refs/heads/develop\n")
+    (dot / "commondir").write_bytes(b"../no\xffwhere\n")
+    toplevel = subprocess.run(
+        ["git", "-C", str(src), "rev-parse", "--show-toplevel"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    assert Path(toplevel) == p.root
+    assert gitfs.worktree_root(src) == p.root
+    assert gitfs.is_git_directory(dot) is False
+    code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
+    assert code == 10, err
+    assert "commit_on_guarded" in err, err
+    assert "rule_error" not in err, err
+    base = _develop_sha(p.root)
+    assert _real_commit(src)
+    assert _develop_sha(p.root) != base, "git commits on develop from src"

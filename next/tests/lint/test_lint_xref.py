@@ -453,11 +453,17 @@ class TestCasePlaceholderFixture(unittest.TestCase):
 
 def test_the_case_tables_quote_their_placeholders():
     """WR-gate-guard-F2-1, live: an unquoted {root}/{wt}/{worktree}/{tmp} in the
-    shell text of a hook case file is refused. The shipped tables still hold
-    unquoted rows until rules-order's hunk lands, so this is an expected
-    failure naming the finding; it turns into a pass when they are quoted."""
+    shell text of a hook case file is refused, and so — with the corpus's own
+    [[entry]] commands joined in (WR-rules-order-12) — is an unquoted
+    placeholder in the corpus of ordinary commands. The shipped tables held
+    unquoted rows until rules-order's hunk landed, so this was an expected
+    failure naming the finding; it passes once they are quoted."""
     cases = sorted((NEXT / "tests" / "hooks" / "cases").glob("*.toml"))
     problems = SL.case_placeholder_problems(cases)
+    corpus = NEXT / "tests" / "hooks" / "cases" / "ordinary-commands.toml"
+    for entry in tomllib.loads(corpus.read_text(encoding="utf-8")).get("entry", []):
+        problems.extend(SL._unquoted(
+            entry["command"], f"ordinary-commands.toml:{entry.get('name', '?')} command"))
     if problems:
         import pytest
 

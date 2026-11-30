@@ -275,8 +275,10 @@ _CHECKS = (
 
 def _grants_verdict(ctx, form: paths.Form, grants):
     """Checks 2 and 3 over one form's classes: any matched class grants
-    (P3SEAM-23), ``:create`` holds only for a new file, and a grant whose
-    ``@<method>`` this build cannot read never counts on its own."""
+    (P3SEAM-23), ``:create`` holds only for a new file, and an ``@<method>``
+    grant holds only when the stage the caller's story kind gives the agent
+    is that method (decision D5, finding WB-walls-write-2); when no covering
+    grant holds, the class is not granted."""
     p = form.path
     covering = [grant for grant in grants if grant.cls in form.classes]
     if covering:
@@ -288,12 +290,17 @@ def _grants_verdict(ctx, form: paths.Form, grants):
                 cls=covering[0].cls,
             )
         if all(grant.method for grant in covering):
+            wanted = _stage_method(ctx, form)
+            for grant in covering:
+                if grant.method == wanted:
+                    return None
             first = covering[0]
             return _block(
-                "method_grant_unread",
-                row=ctx.row.name,
+                "class_not_granted",
+                p=str(p),
                 cls=first.cls,
-                method=first.method,
+                row=ctx.row.name,
+                fix=_route(form),
             )
         return None
     if form.classes:
@@ -311,6 +318,17 @@ def _grants_verdict(ctx, form: paths.Form, grants):
         row=ctx.row.name,
         fix="The state directory holds only the factory's own files.",
     )
+
+
+def _stage_method(ctx, form: paths.Form) -> str:
+    """The method of the stage the path's story kind gives this caller;
+    ``""`` for the main session, an unknown agent or no story (decision D5)."""
+    story = ctx.story_at(str(form.path.parent))
+    if not story:
+        return ""
+    from ..state import story_unit
+
+    return story_unit.stage_method(ctx.project.root, story, ctx.agent_type)
 
 
 # --- the classes, the mount and the routes -----------------------------------
@@ -609,11 +627,9 @@ _BLOCK_TEXT = {
         f"{p} exists; {row} may only create files in the {cls} class.",
         "Write a new file.",
     ),
-    "method_grant_unread": lambda row, cls, method: (
-        f"{row} writes the {cls} class only in a {method} story, "
-        "which this build cannot yet tell.",
-        "Return blocked, kind environment.",
-    ),
+    # `method_grant_unread` is gone: the stage method is read from the story
+    # (state/story_unit.stage_method), and an unmet grant answers
+    # `class_not_granted` (the finding WR-rules-order-13, D5).
     "class_not_granted": lambda p, cls, row, fix: (
         f"{p} is in the {cls} class, which {row} may not write."
         if cls

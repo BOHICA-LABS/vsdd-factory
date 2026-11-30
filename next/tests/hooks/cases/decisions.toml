@@ -1,0 +1,19 @@
+# The decisions case table (rules/decisions.md): the typed command is a
+# person's, so the cases ride the UserPromptExpansion payload and assert by
+# the rule's tag. bad_grammar blocks; another command name passes untouched.
+
+[[case]]
+name = "a malformed decide is refused through the launcher"
+project = "develop-checkout"
+payload = "UserPromptExpansion/decide.json"
+set = { "command_args" = "a b=, an argument the grammar refuses" }
+expect = { outcome = "block", rule = "decisions", code = "bad_grammar" }
+launcher = true
+
+[[case]]
+name = "another command name is not the rule's business"
+project = "develop-checkout"
+payload = "UserPromptExpansion/decide.json"
+set = { "command_name" = "vsdd-factory:status", "command_args" = "", "prompt" = "/vsdd-factory:status" }
+expect = { outcome = "allow", rule = "decisions" }
+launcher = true

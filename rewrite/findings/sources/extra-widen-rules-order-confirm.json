@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-rules-order-C1-1",
+    "origin": "widening rules-order, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "problem": "Caused by WR-rules-order-3's fix: the span veto in _harmless_or_block (`os.path.basename(seg.program) == 'git' and _spanned(seg)`) refuses every git call that has a substitution in any word, read or not, before the position test runs. Ordinary staging from the caller's own worktree now blocks. As the implementer from {wt}, through the full registry: git add $(git ls-files -m), git rm $(git ls-files --deleted) and git add $(git diff --name-only) && git commit -m \"fix\" exit 0 at the cut 0c227315 and at the round base bfacd69, and exit 10 with merge-guard/opaque_git at the mark. merge-guard.md still says such a segment is judged by position.",
+    "proposed_resolution": "In merge_guard._harmless_or_block, apply the veto only where a span can carry what the position scan reads: the program word, a global before the verb, or the verb word. A span after a literal verb is an operand whose output git takes as data; it cannot change the verb, the place or the globals, and what it runs is judged by the inner walk (or by WR-rules-order-3's rule when it was not read). Tests in test_rules_order_guard.py from {wt}: the three commands pass and join the corpus (caller vsdd-factory:implementer, where worktree); git $(echo push) --all, git $(echo -C) {root} commit -m x and git -C $(echo {root}) commit -m x still block. Break: the veto on every span. Say it in merge-guard.md.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-C1-2",
+    "origin": "widening rules-order, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+    "problem": "Caused by WR-rules-order-18's fix: gitcmd._read makes a read verb not plain for any assignment named in _ENV_RUNNERS ('expansion') and for any key that _command_key matches, pager.* included ('config_redirect'), whatever the value. merge_guard then judges by position, which blocks on the integration checkout. A read-only look at the project root now blocks. At {root}, through the full registry: GIT_PAGER=cat git log --oneline -5 (main session and codebase-analyzer), GIT_EDITOR=true git log -1 and git -c pager.log=false log --oneline -5 (main session) exit 0 at the cut and at the round base, and exit 10 with merge-guard/opaque_git at the mark. D3's sentence in merge-guard.md ('moves no branch whatever its other words are ... it is not judged') no longer says what the code does.",
+    "proposed_resolution": "Read the value of a command-running key or environment name as a command (decision D2): parse it at the segment's where. A value that is no git-bearing command (cat, less -R, true, a boolean for pager.<cmd>) leaves the call plain; a git-bearing value is judged as the segment's inner, or makes the call not plain. Tests in test_rules_order_guard.py at {root}: the three commands pass and join the corpus (where root, caller \"\"); GIT_PAGER='git push origin HEAD:develop #' git log -1 and git -c core.fsmonitor='git push origin HEAD:develop' status block. Break: any runner name makes the call not plain. Add the exception to D3's sentence in merge-guard.md.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-C1-3",
+    "origin": "widening rules-order, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "problem": "What the fix round left behind. (1) Dead helpers: merge_guard._git_words, whose last use in _plain this round removed, and hooks/writes._resolve_dir, whose only caller, the git -C loop, this round removed. (2) merge-guard.md does not say what the fixes built: the D10 sentence names only `cd` (the code also has pushd and popd); the unknown-branch list lacks @{-N}; the hotfix sentence lacks the macOS letter-case fold. (3) Four of the five WR-2 rows in test_thread_examples are not valid shell: git checkout topic; ; git add -A && git commit -m x, and the same with `; ||`, `; &` and `; |` (sh: syntax error near unexpected token `;'). They hold only because the parser folds two joiners into the last. (4) tests_first.check adds inner_targets(segment) + shell_command_targets(segment), which are now one function, so each inner target is read twice.",
+    "proposed_resolution": "Delete merge_guard._git_words and writes._resolve_dir. Add the three sentences to rewrite/spec/rules/merge-guard.md. Write the rows as f\"git checkout topic{joiner} git add -A && git commit -m x\" for ;, newline, ||, & and |. Call one of the two names in tests_first.check.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-C1-4",
+    "origin": "widening rules-order, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_rules_fail_closed.py",
+    "problem": "Not caused by this unit: it fails the same way at the cut 0c227315. Under TMPDIR set to a symlink to a directory with a space (with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed), test_advise_is_announced fails ('AssertionError: []') and so does test_block_texts_survive_the_wrapper ('tests-first/no_red_evidence' not in 'PreToolUse:Bash hook error: [<spaced path>/plugin plugin.'). With a spaced project path, both the in-process rule and the real launcher from a spaced plugin copy answer tests-first/no_red_evidence for the Edit before red. So the fault is in the test file's own build harness, not in the rule or the launcher.",
+    "proposed_resolution": "In test_rules_fail_closed.py's build(), quote or keep as one argument the plugin and project paths it puts into shell or command lines. Test: the file passes under the spaced TMPDIR. Break: the paths unquoted.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  }
+]

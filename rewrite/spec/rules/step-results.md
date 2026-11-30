@@ -24,23 +24,42 @@ hook does it (`pipeline.md` needs H1 and H2).
 2. **Sender.** A record is accepted only when `step.run` names a live run ([[topic:run-lock]]). The
    rule stores the payload's `agent_type`, and the worktree head (`worktree_head`, the commit the
    worktree's head was at when the result was stored, distinct from the result's `head`), with every
-   record. It does not refuse by step name or method; the check sits where the record is used: the
-   tool counts a review pass only when the stored agent type owns the method in the record's identity
-   ([[topic:verdicts]]).
-3. **Gate results.** For each entry of `gates` with `passed: true`, the rule looks the evidence record
+   record. It does not refuse by the step name or the method's owner; that check sits where the
+   record is used: the tool counts a review pass only when the stored agent type owns the method in
+   the record's identity ([[topic:verdicts]]).
+3. **Pass identity.** A result whose step's method is one the verdict reader counts by pass — the
+   review methods of the workflow's perimeter row, the row's arbiter, its scorer, and a done result
+   of no owned method whose data validates against the fix schema while the step took part in a
+   pass: its name spells the loop and the pass (`fix-<who>-l<loop>-p<pass>`, a retry adding
+   `-retry<n>`) or the step itself carries either field; the reader's own sets, read from the state
+   design's verdicts module and typed nowhere else (ORCH-31) — must carry `step.loop` and
+   `step.pass`, each an integer of at least 1 and not a boolean; and where the step's name spells the
+   numbers (`...-l<loop>-p<pass>`, and `arbitrate-l<loop>` for the loop), the numbers agree with the
+   name. Anything else of a counted method is refused with the code `pass_identity_incomplete`,
+   before the sender, gate-result and grounding checks — the refusal is answered where the agent can
+   still return again, and its remedy is `Return the step object exactly as your brief gives it.` A
+   result stored without the two fields would be counted by nothing (the reader skips a record whose
+   `step.pass` is not such an integer), and the run would end partial under a clean review. Every
+   other step — survey, tests, implement, deliver, close, the `repair-<n>` step of a failed delivery
+   and the `test-defects` step of the implement stage, which carry data of that shape and are named
+   without the numbers by design,
+   and any method the reader does not count by pass — is accepted with or without the two fields.
+4. **Gate results.** For each entry of `gates` with `passed: true`, the rule looks the evidence record
    up in the evidence store by the entry's subject, gate and commit — never by the path the entry
    carries, which an agent could forge — and blocks (`gate_result_mismatch`) unless the record exists
    and its gate, subject, commit and `passed` equal the entry's. The fix line says to run the step's
    closing command and return its output unchanged. A gate result an agent wrote itself is therefore
    never stored.
-4. **Grounding.** For each finding in a review result, the rule checks `location`. The path is relative
+5. **Grounding.** For each finding in a review result, the rule checks `location`. The path is relative
    to the root of the reviewed tree, which the rule gets from the state design's
    `unit_tree(project, workflow, subject)` ([[topic:state-api]]): the story's worktree, the
    integration worktree, or the project root for specification files. The path must exist; `line_start` and `line_end` must lie
    inside the file, and a finding that gives only one of the two is read as that one line; and the `quote`, if given, must occur within three lines of that range, comparing
    with whitespace normalised. Holdout symptoms have no location and are not checked, and neither is a
    finding of category `holdout`, which the tool builds from scenario scores with no location
-   (`pipeline.md` 2.7). If any finding fails, the rule blocks the call once per step, with one line per
+   (`pipeline.md` 2.7). A fault while the cited file is read is answered — never `""`, which would
+   ground the finding by accident — with `location cannot be checked: <exception type>`.
+   If any finding fails, the rule blocks the call once per step, with one line per
    finding (`finding <key>: quote not found in <path>`), so the reviewer can correct it. On the next
    return it does not block again: it stores the result with each still-ungrounded finding marked
    `grounded: false`, which makes it advisory. One bad citation therefore cannot use up the platform's
@@ -56,19 +75,21 @@ hook does it (`pipeline.md` needs H1 and H2).
    the runner's own fields (`agent_type`, `worktree_head`, `agent_id`) beside what the agent sent — and
    the rule returns it whenever it differs from the input, so an agent cannot declare its own finding
    grounded.
-5. **Storing.** The rule writes the step record through the state design's store function
+6. **Storing.** The rule writes the step record through the state design's store function
    ([[topic:state-api]]), keyed by run, workflow, subject, name and attempt, before the call
    completes. It logs `step.recorded`. The store validates the record against the step-result schema
    before it is written, and the tool honours the record's stored `grounded` mark when it counts the
    record toward a verdict — it does not ground the findings again ([[topic:verdicts]]).
-6. **Walled findings.** A finding in a result from the `scenario-reviewer`, and any finding whose
+7. **Walled findings.** A finding in a result from the `scenario-reviewer`, and any finding whose
    `location.path` lies under `.factory/holdout/`, quotes or names a hidden scenario. The store
    function writes its full form to the evaluation file in the `holdout-evaluations` class. The step
    record keeps it too, in `runs`, which no caller can read. Everything derived later (a decision
    packet, a closure record, a claim, the output of `vsdd review show`) carries its walled key (a hash
-   of the key, `pipeline.md` 2.7) and severity only, unless the reader may read `holdout`. See
+   of the key, `pipeline.md` 2.7) and severity only, unless the reader may read `holdout`. The rule
+   refuses nothing here; in its own block lines and events a walled finding is named by its walled
+   key, with no path and no quote. See
    [[topic:walled-findings]].
-7. **Spike runners.** When the caller is a spike runner and the result is its spike finding,
+8. **Spike runners.** When the caller is a spike runner and the result is its spike finding,
    [[rule:spike-bounds]] runs on this same call.
 
 Cases in `tests/hooks/cases/step-results.toml` hold the gate check: a passing entry that names no
@@ -82,8 +103,9 @@ it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
 `finding.schema.json`.
 
 The two platform facts under this rule were proven by the probe of 2026-11-23: the payload carries the
-whole result as `tool_input`, and a block makes the agent correct the result and return again. Nine of
-the twenty agents have no shell, every pipeline reviewer among them, so no fallback that needs a tool
+whole result as `tool_input`, and a block makes the agent correct the result and return again. There is
+no `vsdd step record` command: nine of the twenty agents have no shell, every pipeline reviewer among
+them, so no fallback that needs a tool
 in the agent can stand in. If a later platform release changes the behaviour, the fallback is one that
 needs no tool in the agent: the runner stores the result at `SubagentStop` from the subagent's
 transcript (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool

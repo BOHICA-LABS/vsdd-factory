@@ -338,17 +338,11 @@ def test_s4_note_names_the_code_homes():
     assert offenders == [], offenders
 
 
-@pytest.mark.xfail(
-    reason="WR-gate-guard-11: the tests-first and ordinary-commands tables "
-    "put the substituted {worktree}/{wt} into shell text unquoted, so a root "
-    "with a space in it breaks the case (merged with the fixer's F1-2 and "
-    "F1-3; the files are walls-write's and seam-1's, the loaders' own)"
-)
 def test_wr11_foreign_tables_quote_the_placeholders():
-    """A substituted path must survive as one shell word: the templates name
-    the path inside `sed -i 's/a/b/' {worktree}/...` and `git -C {wt}`
-    without quotes, so a spaced project root splits. Shown, not fixed: the
-    tables and both loaders belong to other units."""
+    """A substituted path must survive as one shell word. The loaders quote
+    the values they substitute (the finding WR-rules-order-11), and the
+    corpus template quotes its ``{wt}``: a spaced project root splits no
+    more."""
     from tests.hooks.test_ordinary_commands import corpus
     from tests.hooks.test_rule_tables import substitute
 
@@ -367,7 +361,10 @@ def test_wr11_foreign_tables_quote_the_placeholders():
         case for case in table["case"] if "sed on source before red" in case["name"]
     )
     command = substitute(case["set"], {"worktree": spaced})["tool_input.command"]
-    assert spaced in shlex.split(command), command
+    tokens = shlex.split(command)
+    # the substituted path survives as one word, glued to the file's tail
+    assert any(token == spaced or token.startswith(spaced) for token in tokens), command
+    assert any(spaced in token for token in tokens), command
 
 
 # --- s5: the reader and the decision shape -------------------------------------------

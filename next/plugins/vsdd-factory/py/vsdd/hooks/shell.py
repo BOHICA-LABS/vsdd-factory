@@ -38,7 +38,8 @@ from dataclasses import dataclass
 
 __all__ = ["Redirect", "Segment", "Command", "parse", "GIT_GLOBAL_VALUE_OPTIONS",
            "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS",
-           "shell_command_string", "cut_heredocs"]
+           "shell_command_string", "cut_heredocs", "INNER_DEPTH", "spans",
+           "without_spans", "data_heredoc_only"]
 
 # No "\r": a carriage return is an ordinary word character in sh, bash, dash
 # and zsh, so it cannot end a word or start a comment
@@ -76,7 +77,7 @@ _OPAQUE_PROGRAMS = ("eval", "xargs")
 #: (S4R-rules-C2-2).
 _WRAPPER_PROGRAMS = frozenset(
     {"command", "env", "exec", "nohup", "time", "nice",
-     "timeout", "stdbuf", "setsid", "ionice", "sudo"}
+     "timeout", "stdbuf", "setsid", "ionice", "sudo", "builtin"}
 )
 
 #: The options of the wrappers that stand alone (S4R-rules-7). Another
@@ -138,6 +139,63 @@ HEREDOC_SHELL_READERS = frozenset({"sh", "bash", "dash", "zsh", "ksh"})
 #: (S4R-rules-C2-2).
 _WRAPPER_LEADING_OPERANDS = {"timeout": 1}
 
+#: How deep what a segment runs inside itself is read (decision D2): the
+#: command itself, then three levels of inner text. A segment nested deeper
+#: carries ``inner = None``.
+INNER_DEPTH = 3
+
+
+def spans(word: str) -> tuple[str, ...]:
+    """The inner texts of the ``$(...)`` and backtick spans of one word, the
+    here-document bodies cut out first, so a message's own punctuation is
+    never read as span syntax (step4-rules-fix-4-C1-3)."""
+    if "$" not in word and "`" not in word:
+        return ()
+    word, _bodies = _cut_heredocs(word)
+    found: list[str] = []
+    index = 0
+    size = len(word)
+    while index < size:
+        if word.startswith("$(", index):
+            end = _span_substitution(word, index)
+            found.append(word[index + 2 : end - 1] if end > index + 2 else "")
+            index = end
+            continue
+        if word[index] == "`":
+            close = word.find("`", index + 1)
+            if close < 0:
+                found.append(word[index + 1:])
+                break
+            found.append(word[index + 1 : close])
+            index = close + 1
+            continue
+        index += 1
+    return tuple(found)
+
+
+def without_spans(word: str) -> str:
+    """The word with its ``$(...)`` and backtick spans removed: the words the
+    segment's own program runs, its substitutions judged as commands of
+    their own (decision D2)."""
+    if "$" not in word and "`" not in word:
+        return word
+    cleaned, _bodies = _cut_heredocs(word)
+    pieces: list[str] = []
+    index = 0
+    size = len(cleaned)
+    while index < size:
+        if cleaned.startswith("$(", index):
+            end = _span_substitution(cleaned, index)
+            index = end
+            continue
+        if cleaned[index] == "`":
+            close = cleaned.find("`", index + 1)
+            index = size if close < 0 else close + 1
+            continue
+        pieces.append(cleaned[index])
+        index += 1
+    return "".join(pieces)
+
 
 @dataclass(frozen=True)
 class Redirect:
@@ -150,7 +208,19 @@ class Redirect:
 @dataclass(frozen=True)
 class Segment:
     """One simple command of the parse; ``joiner`` is the operator before it
-    (``""`` for the first, a newline for a newline-separated one)."""
+    (``""`` for the first, a newline for a newline-separated one).
+
+    ``inner`` holds what the segment runs inside itself (decision D2): the
+    segments of its subshell's interior, of every ``$(...)`` or backtick span
+    of its words, assignment values and redirect targets, and of a shell
+    interpreter's command string, each parsed at the segment's own ``where``,
+    in order. ``None`` when it runs nothing inside itself, or when something
+    inside was not read: an inner segment opaque with no ``inner`` of its own
+    (its only opacity a here-document read by a program that is no shell —
+    data — excepted), a depth over :data:`INNER_DEPTH`, or another opacity of
+    its own (``eval``, ``xargs``, a here-document, a header, a function body,
+    ``<(…)``, a pipe-fed shell, an unparsed wrapper option). Every other
+    field keeps its value, ``opaque`` too."""
 
     text: str
     joiner: str
@@ -160,6 +230,7 @@ class Segment:
     redirects: tuple[Redirect, ...]
     where: str
     opaque: bool
+    inner: tuple["Segment", ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -791,11 +862,11 @@ def _heredoc_end(text: str, after: int, delimiter: str) -> int:
 # --- assembly ------------------------------------------------------------------
 
 
-def parse(text: str, cwd: str) -> Command:
+def parse(text: str, cwd: str, _depth: int = 0) -> Command:
     """Split one command; never raises. An internal fault degrades to one
     opaque segment carrying the whole text."""
     try:
-        return _parse(text, cwd)
+        return _parse(text, cwd, _depth)
     except Exception:
         inert = Segment(
             text=text, joiner="", assignments=(), program="", args=(),
@@ -804,7 +875,7 @@ def parse(text: str, cwd: str) -> Command:
         return Command(text=text, segments=(inert,), opaque=True)
 
 
-def _parse(text: str, cwd: str) -> Command:
+def _parse(text: str, cwd: str, _depth: int = 0) -> Command:
     cleaned, bodies = _cut_heredocs(text)
     tokens = _lex(cleaned)
     pending = list(bodies)
@@ -851,7 +922,8 @@ def _parse(text: str, cwd: str) -> Command:
     where_now = os.path.abspath(cwd) if cwd else ""
     segments: list[Segment] = []
     fed = ""
-    for joiner, group, subshell in groups:
+    for position, (joiner, group, subshell) in enumerate(groups):
+        last = position == len(groups) - 1
         if subshell:
             # The segment carries the text the subshell stands for — its own
             # words and operators — so a rule judges what it holds and never
@@ -859,7 +931,7 @@ def _parse(text: str, cwd: str) -> Command:
             # stands for nothing: its text is "". A subshell whose text holds
             # a cd runs somewhere its own text does not resolve: its `where`
             # is "" rather than a wrong fact (S4B-rules-2).
-            inner = " ".join(
+            inner_text = " ".join(
                 value.text if kind == "word" else value for kind, value in group
             )
             taken = _consume_bodies(group, pending)
@@ -867,18 +939,32 @@ def _parse(text: str, cwd: str) -> Command:
             # subshell runs: it rides the segment's text like the rest.
             held = " ".join(body for _name, body in taken if body)
             if held:
-                inner = f"{inner} {held}" if inner else held
+                inner_text = f"{inner_text} {held}" if inner_text else held
             moves = any(
                 kind == "word" and value.text in ("cd", "pushd", "popd")
                 for kind, value in group
             )
+            # What the subshell runs is read as commands of its own, threaded
+            # from the directory before it (decision D2).
             segments.append(
-                Segment(inner, joiner, (), "", (), (),
-                        "" if moves else where_now, True)
+                Segment(inner_text, joiner, (), "", (), (),
+                        "" if moves else where_now, True,
+                        _inner_command(inner_text, where_now, _depth))
             )
-            fed = inner
+            fed = inner_text
             continue
-        segment, hop, held = _build_segment(joiner, group, where_now, pending, fed)
+        segment, hop, held = _build_segment(joiner, group, where_now, pending, fed,
+                                            _depth)
+        # D10: a `cd` — and the directory-stack builtins with it — that is an
+        # element of a pipeline moves no later segment when another element
+        # follows it, and leaves the directory unknown when it is the last
+        # (measured M5; the finding WR-rules-order-18).
+        if hop is not None and segment.program in ("cd", "pushd", "popd") and not last:
+            following = groups[position + 1][0]
+            if following == "|":
+                hop = None  # another pipeline element follows the cd
+            elif joiner == "|":
+                hop = ""  # the pipeline's last element: the directory is unknown
         segments.append(segment)
         if hop is not None:
             where_now = hop
@@ -887,6 +973,37 @@ def _parse(text: str, cwd: str) -> Command:
             fed = f"{fed} {held}".strip()
     opaque = any(segment.opaque for segment in segments)
     return Command(text=text, segments=tuple(segments), opaque=opaque)
+
+
+def _inner_command(text: str, where: str, depth: int) -> tuple[Segment, ...] | None:
+    """The segments ``text`` runs, read as commands of their own at ``where``,
+    or ``None`` when the depth is spent or something inside was not read
+    (decision D2). An inner segment opaque with no ``inner`` of its own — its
+    only opacity a here-document read by a program that is no shell
+    excepted — leaves the whole unread."""
+    if depth + 1 > INNER_DEPTH:
+        return None
+    command = parse(text, where, depth + 1)
+    for sub in command.segments:
+        if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
+                and depth + 1 < INNER_DEPTH:
+            return None
+    return command.segments
+
+
+def _data_heredoc_only(seg: Segment) -> bool:
+    """Whether the segment's only opacity is a here-document whose reader is
+    no shell: the body is data, and an unread interior is no blind spot
+    (decision D2)."""
+    if not any(red.op.lstrip("0123456789").startswith("<<") for red in seg.redirects):
+        return False
+    reader = os.path.basename(seg.program) if seg.program else ""
+    return reader not in HEREDOC_SHELL_READERS
+
+
+#: The public name the rules read the predicate by (the finding
+#: WR-rules-order-3's value walk).
+data_heredoc_only = _data_heredoc_only
 
 
 def _consume_bodies(group: list[object], pending: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -922,6 +1039,7 @@ _RESERVED_WORDS = frozenset(
 
 def _build_segment(joiner: str, tokens: list[object], where: str,
                    pending: list[tuple[str, str]], fed: str = "",
+                   depth: int = 0,
                    ) -> tuple[Segment, str | None, str]:
     """Assignments, program, arguments and redirects of one simple command.
     Leading reserved words (``then``, ``!``) are stripped, so a compound
@@ -950,6 +1068,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 
     index = 0
     count = len(tokens)
+    wrapper_unread = False
     while index < count:
         kind, value = tokens[index]
         if kind == "op" and _is_redirect(value):
@@ -996,9 +1115,15 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             continue
         if at_program:
             wrapper = _wrapper_name(word.text)  # type: ignore[attr-defined]
+            if wrapper is None and word.text.startswith("(("):
+                # An arithmetic command, not a subshell of parens: its extent
+                # is its own, and what its shifts fold is no command of the
+                # segment's (decision D5.2 b, ORCH-10).
+                opaque = True
             if wrapper is not None:
                 skip, hidden, pieces, chdir = _wrapper_options(wrapper, tokens, index + 1)
                 text_parts.extend(pieces)
+                wrapper_unread = skip is None
                 if skip is None or hidden:
                     # A wrapper option that cannot be parsed, or one the
                     # parser does not enter (env's split string): the wrapped
@@ -1062,10 +1187,56 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             redirects=tuple(redirects),
             where=where,
             opaque=opaque,
+            inner=_own_inner(program, args, assignments, redirects, held,
+                             where, depth, joiner, header, body_group,
+                             wrapper_unread),
         ),
         move,
         held,
     )
+
+
+def _own_inner(program, args, assignments, redirects, held, where, depth,
+               joiner, header, body_group, wrapper_unread):
+    """What the segment runs inside itself (decision D2), or ``None``: the
+    ``$(...)`` and backtick spans of its words, assignment values and
+    redirect targets, and a shell interpreter's command string or
+    here-document body, each parsed at the segment's own ``where``. A
+    ``for`` or ``case`` header is no command, but the substitutions in its
+    words run as commands of the segment's own and are read
+    (WR-rules-order-7). The opacities the parse does not enter — ``eval``,
+    ``xargs``, a function body, ``<(…)``, a pipe-fed shell, an unparsed
+    wrapper option, the depth spent — leave it unread."""
+    if depth + 1 > INNER_DEPTH or wrapper_unread or body_group:
+        return None
+    if program in _OPAQUE_PROGRAMS or "<(" in program:
+        return None
+    reader = os.path.basename(program) in HEREDOC_SHELL_READERS
+    if joiner == "|" and reader and _reads_stdin(args):
+        return None  # a pipe-fed shell runs the text fed to it
+    texts: list[str] = []
+    for word in args:
+        texts.extend(span for span in spans(word) if span.strip())
+    for _name, value in assignments:
+        texts.extend(span for span in spans(value) if span.strip())
+    for redirect in redirects:
+        texts.extend(span for span in spans(redirect.target) if span.strip())
+    string = shell_command_string(args) if reader else None
+    if string:
+        texts.append(string)
+    elif reader and held:
+        texts.append(held)
+    if not texts:
+        return None
+    collected: list[Segment] = []
+    for text in texts:
+        command = parse(text, where, depth + 1)
+        for sub in command.segments:
+            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
+                    and depth + 1 < INNER_DEPTH:
+                return None
+        collected.extend(command.segments)
+    return tuple(collected)
 
 
 def _chdir_target(pair: tuple[str, str], where: str) -> str:

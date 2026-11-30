@@ -1,0 +1,13 @@
+{
+  "hook_event_name": "UserPromptExpansion",
+  "session_id": "sess-rules",
+  "transcript_path": "{root}/transcript.jsonl",
+  "cwd": "{root}",
+  "prompt_id": "b41c0a91-7d2e-4f66-9a41-2a6f22c9b301",
+  "permission_mode": "default",
+  "expansion_type": "slash_command",
+  "command_name": "vsdd-factory:decide",
+  "command_args": "spec approve variant=B",
+  "command_source": "plugin",
+  "prompt": "/vsdd-factory:decide spec approve variant=B"
+}

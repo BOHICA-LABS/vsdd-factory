@@ -102,6 +102,27 @@ def kind_has_red_gate(kind: str) -> bool:
     return bool(_kind_row(kind).get("red_gate", False))
 
 
+def stage_method(root, story: str, agent: str) -> str:
+    """The method of the stage the story's kind gives ``agent`` — an
+    ``agent_type``, its ``vsdd-factory:`` prefix dropped: the kind row's
+    ``implement_method`` (the story's ``impl_method`` key first) for its
+    ``implement_agent``, the ``tests_method`` pair for its ``tests_agent``.
+    ``""`` for another agent, a story with no file, or a kind with no row
+    (plan rules-order 3.4). Raises what the policy load raises."""
+    meta, _rel = _story_meta(Path(root_of(root)), story)
+    if not meta:
+        return ""
+    row = _kind_row(str(meta.get("kind", "") or ""))
+    if not row:
+        return ""
+    bare = agent.rpartition("vsdd-factory:")[2] if agent else ""
+    if bare and bare == str(row.get("implement_agent", "") or ""):
+        return str(meta.get("impl_method") or row.get("implement_method", "") or "")
+    if bare and bare == str(row.get("tests_agent", "") or ""):
+        return str(meta.get("tests_method") or row.get("tests_method", "") or "")
+    return ""
+
+
 # ---------------------------------------------------------------- the ladder ---
 
 

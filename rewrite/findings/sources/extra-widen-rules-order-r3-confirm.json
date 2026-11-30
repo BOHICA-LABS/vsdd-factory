@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-rules-order-r3-C1-1",
+    "origin": "widen-rules-order-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git, the rebase control branch)",
+    "problem": "Caused by WR-rules-order-C2-2's fix. The control branch returns before the place's checked-out branch is looked at: it reads only the rebase state's head-name, so a rebase continued while a guarded branch is checked out passes. In git, the commits a continued rebase still has to pick land on whatever HEAD is attached to. Measured in a scratch repository: a rebase of topic stopped at an `edit`, then `git checkout develop` (allowed mid-rebase), then `git rebase --continue` moved develop from D to the rebased B. Measured through the full registry at the mark a2d965b2, at a root whose HEAD is `ref: refs/heads/develop`, with rebase-merge/head-name = refs/heads/topic: the main session's `git rebase --continue` and `git checkout develop && git rebase --continue` exit 0, while `git commit -m x` at the same place exits 10 commit_on_guarded. From the story worktree, `git -C {root} rebase --continue` and `cd {root} && git rebase --continue` also exit 0. Each control call exited 10 opaque_git at the cut 0c227315. This goes against the resolution's own row ('at the root on develop, they block'): the test checks the root only with no rebase state there. It is not on the path of ordinary use, because it needs a guarded branch checked out in the middle of a rebase.",
+    "proposed_resolution": "In merge_guard._git's control branch, first block integrate_on_guarded when _on_guarded(candidates, names) holds, which means a guarded branch, or an unknown one, is checked out at the place, on disk or by an earlier segment's thread. Read the head-name only after that. During a real rebase HEAD is detached and reads as a commit, so the worktree rows still pass. Add rows to test_rebase_control_options_judged_on_the_rebase_state: the root on develop with head-name refs/heads/topic planted, `git rebase --continue` and `git checkout develop && git rebase --continue` block; from {wt}, `git -C {root} rebase --continue` blocks; a real stopped rebase in the worktree still passes. Break: drop the on_guarded test from the control branch. In rewrite/spec/rules/merge-guard.md, the integrate bullet gains 'and blocked while a guarded branch is checked out at the place'.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r3-C1-2",
+    "origin": "widen-rules-order-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/rule_projects.py (story_project, _plant_rebase_state)",
+    "problem": "Caused by WR-rules-order-C2-2's fix. The shared fixture story_project now plants rebase-merge/head-name in the git directory of every story worktree it builds. Real git reads that as a rebase under way. In a scratch linked worktree with the same plant, `git status` says \"You are currently rebasing branch 'story/S-9.01' on '(null)'\", `git switch -c other` fails with 'fatal: cannot switch branch while rebasing', and `git rebase develop` fails with 'It seems that there is already a rebase-merge directory'. Test files of several units build their projects through story_project, among them six cross tests and tests/unit/test_gate_plan_cli.py. None fails today: the measured set and test_gate_plan_cli.py pass. But any test that runs a real switch or rebase in that worktree will now fail, and every merge-guard verdict in those tests is taken in a state no real worktree is in.",
+    "proposed_resolution": "Leave story_project's git state real. Move the plant into a public helper, rule_projects.plant_rebase_state(worktree, branch). Call it from test_merge_guard.py::test_rebase_control_options_judged_on_the_rebase_state, and from the corpus's `surveyed` fixture in tests/hooks/test_ordinary_commands.py, a one-line hunk in seam-1's file that needs the orchestrating session's sanction. If that hunk is not sanctioned, move rules-order-26 and -27 out of the corpus into a Tm test. Test: a fresh story_project's worktree git directory holds no rebase-merge, and `git status` there names no rebase. Break: plant in story_project again.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r3-C1-3",
+    "origin": "widen-rules-order-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md (D3's list of command-valued keys)",
+    "problem": "D3's list still does not say what gitcmd._command_key holds. This round put back the rule that any key ending in `.program` names a command (gpg.ssh.program, gpg.x509.program, gpg.openpgp.program), but the list names only `gpg.program`. It also gives `diff.*.textconv` but not `diff.*.command`, which _COMMAND_KEY_FAMILIES['diff'] holds. The fix added core.editor, core.hooksPath and core.askPass to the sentence, but not the rule it restored itself.",
+    "proposed_resolution": "In merge-guard.md's D3 sentence, write 'a key ending in `.program` (`gpg.program`, `gpg.<format>.program`)' in place of `gpg.program`, and 'a `diff.*.textconv`/`command`' in place of `diff.*.textconv`. Read the list back against gitcmd._COMMAND_KEYS, _COMMAND_KEY_FAMILIES, _command_key and _ENV_RUNNERS.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r3-C1-4",
+    "origin": "widen-rules-order-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory (the whole shipped tree); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, shipped_lint.size_problems)",
+    "problem": "Not caused by this unit, and not in its files. tools/check.py static fails, and so does the measured pytest set, in one test: test_the_real_tree, with 'the plugin is 3377912 bytes in all, over the 3145728-byte cap (icon included)'. In a clone of the cut 0c227315 the same test fails with 3,317,933 bytes. Summed with git ls-tree over the stack, the plugin first passes the cap at d336def89 (A2a, product-owner and ux-designer: 3,147,096 bytes). It then grows at e494317da (S2c and the other status packages: 3,266,260) and at 0c227315 (G3: 3,317,933). rules-order adds 56,871 bytes in its build and about 3,100 in this round. decisions-later-2.md row 21 says the cap stands and 'the unit that crosses it reports'. No record in rewrite/findings names this.",
+    "proposed_resolution": "The orchestrating session reports it to the user under decisions-later-2 row 21, as the unit that crossed it (A2a's level) should have. Until the user rules, the cap stands. If the user raises it, the new figure goes into rewrite/spec/tables/lint-checks.toml [L-SIZE] and shipped_lint.size_problems' total_max, in lint-close. Otherwise the shipped tree is trimmed under 3,145,728 bytes. Test: test_the_real_tree passes. Break: a 200 KB file added under the plugin.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-rules-order-r6-C1-1",
+  "origin": "widen-rules-order-r6, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+  "problem": "Caused by this round's fix of widen-rules-order-r5-C1-1; not on the path of ordinary use (git never writes such a HEAD). read_head takes the ref name from validate_headref's 255-byte window (_HEAD_READ_LIMIT), and head_sha and project.read_branch take the name from read_head. Git reads the name with its ref reader (refs/files-backend.c read_ref_internal: strbuf_read of the whole file, then strbuf_rtrim and parse_loose_ref_contents), which has no such window. Measured with git 2.50.1 at the mark b92dd444, HEAD of a nested repository src/.git: 'ref:' + 236 spaces + 'refs/heads/topic\\n' -> git takes src, branch topic, rev-parse HEAD the commit; the hook takes src, branch 'topi', head_sha None. 240 spaces -> hook branch None; 246 spaces ('refs/' ends at byte 255) -> hook branch 'refs/'; 247 spaces -> both walk past (agree). Effect through merge-guard: the project's own HEAD written 'ref:' + 236 spaces + 'refs/heads/develop\\n', 'git commit --allow-empty -m x' as the implementer at {root}: merge-guard exits 0 (branch 'deve') and git commits on develop (refs/heads/develop moved). At a2f6000d, the fifth round's code, the same row exits 10 commit_on_guarded with branch develop: a regression. A decoy {root}/src/.git with that HEAD, objects/ and refs/: exit 0, and git commits on the decoy's develop. The differential cannot see it: no drawn string is longer than 62 bytes and the fixed row gap_of_260_spaces holds only the walked-past side.",
+  "proposed_resolution": "In hooks/gitfs.py keep the 255-byte window for the verdict only (validate_headref) and take the name as git's ref reader does: the whole file read, trailing space, tab, newline and carriage return trimmed, the same four skipped after 'ref:', the referent cut at the first NUL, decoded with os.fsdecode; head_sha and project.read_branch take the name from that reading (one resolution with widen-rules-order-r5-C1-1). In tests/hooks/test_gitfs.py add the fixed rows gap236, gap240, gap246 and gap247 ('ref:' + n spaces + 'refs/heads/topic\\n') with branch and head_sha held to git's answers, and in tests/hooks/test_merge_guard.py the row: the project's HEAD 'ref:' + 236 spaces + 'refs/heads/develop\\n', 'git commit -m x' at {root} exits 10 commit_on_guarded, the HEAD put back after. Break: the name read from the 255-byte window again; the gap rows and the merge-guard row then fail.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-rules-order-r6-C1-2",
+  "origin": "widen-rules-order-r6, confirmation",
+  "severity": "major",
+  "where": "rewrite/spec/rules/merge-guard.md",
+  "problem": "Made stale by this round's fix of widen-rules-order-r5-C1-1, which is marked fixed and is about this fact. The sentence of the rebase row (line 155) still says a HEAD is accepted as validate_headref takes one by '`ref:` then any whitespace then `refs/`, a symlink to `refs/`, a leading hex id'. The reader now skips only space, tab, newline and carriage return after 'ref:' (any other whitespace, \\x0b, \\x1c and U+00A0 among them, is refused, which was the finding), looks for 'refs/' within the first 255 bytes only, and takes an id when the first 64 or the first 40 bytes are hexadecimal digits, from the file's first byte, whatever follows. The fixer changed no spec sentence for the reader.",
+  "proposed_resolution": "In rewrite/spec/rules/merge-guard.md, in the parenthesis after 'a `HEAD` as git's `validate_headref` takes one', write: '`ref:`, then only spaces, tabs, newlines or carriage returns, then `refs/` within the first 255 bytes; a symlink whose target starts with `refs/`; or a file whose first 64, or first 40, bytes are hexadecimal digits, whatever follows them'. No test; python3 -B rewrite/tools/spec_lint.py passes either way.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

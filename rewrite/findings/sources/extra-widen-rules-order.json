@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-rules-order-1",
+    "origin": "widening rules-order, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_segment_chunks); next/tests/hooks/cases/ordinary-commands.toml (rules-order-10)",
+    "problem": "A substitution inside a for/case header is not read (a header is no command, so its inner is None), and the position scan of the whole text still sees the git words inside it: `for f in $(git ls-files src); do wc -l \"$f\"; done` is blocked as merge-guard/opaque_git at the project root, where the integration branch is checked out (measured through the full registry). The corpus entry therefore carries where = \"worktree\"; the pipe form of WR-agents-analysis-12 and the wc form at the root pass.",
+    "proposed_resolution": "Give a for/case header its own inner reading, or teach the corpus loader a second `where`; measured, minor, not on the ordinary-use path.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-order-2",
+    "origin": "widening rules-order, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_heredoc_end)",
+    "problem": "A here-document body as carried on a shell-reader segment keeps the delimiter's own line (`_heredoc_end` returns the index past the delimiter's newline, so the body text ends '...\\n<delimiter>'), and the inner parse of that held text yields a phantom segment whose program is the delimiter word. Harmless for both rules \u2014 the delimiter is not a git word and writes nothing \u2014 but it is one more segment than the text runs.",
+    "proposed_resolution": "Cut the body at the delimiter line's start in a later round of shell.py, with the existing heredoc tests as the guard.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-order-3",
+    "origin": "widening rules-order, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_prompt.py (test_tp_launcher, test_tp_selftest)",
+    "problem": "The hook-core prompt tests inject a fixture rule (fixture-decide) on UserPromptExpansion and expect its code to name the block first. The wave's decisions row (registry.RULES, R1) now sits in the same selection, and its refusal (not_typed, state_unmounted) fires before the fixture's: through the launcher the first stderr line carries decisions/... and the selftest reports 'blocked as decisions/not_typed instead of fixture-decide/no_decision'. Measured on this tree.",
+    "proposed_resolution": "hook-core re-points the two tests at the row (assert the decisions tag, or register the fixture with a distinct command_name the decisions rule passes through).",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-order-4",
+    "origin": "widening rules-order, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; rewrite/spec/rules/merge-guard.md (Limit)",
+    "problem": "Under decision D2 the command `git $(echo -C) <guarded-root> commit -m x` from a directory outside the project passes: the span's words are judged as the commands they run (echo -C runs nothing) and the outer words are read without the span, so the -C reunion the shell performs is unseen. Measured (test_merge_guard.py::test_unplaced_commands_that_reach_into_a_project, flipped row). Before D2 the raw text's -C blocked it.",
+    "proposed_resolution": "Accepted as a limit and named in merge-guard's Limit section; a later round may unite a substitution's literal output with the outer option words.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-rules-order-5",
+    "origin": "widening rules-order, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_rules_fail_closed.py (test_invalid_config_relaxes_nothing)",
+    "problem": "The fail-closed model test expects merge-guard/commit_on_guarded under an invalid factory.toml; decision D6 (RO-1) deliberately answers config_invalid there ('the guarded names are not known'), with the remedy line. Measured on this tree.",
+    "proposed_resolution": "The file's owner re-points the assertion at decisions... at merge-guard/config_invalid (the same fix round as WB-rules-order-3).",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

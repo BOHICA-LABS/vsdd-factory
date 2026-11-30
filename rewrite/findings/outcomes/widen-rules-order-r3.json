@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-rules-order-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "writes._option_pairs advances the index by one after every attached hit (``--long=value``, ``-Xvalue``); the separate form still consumes two words, and a trailing value-less option name falls through as before. Measured through the full registry with a timer, before the fix: ``wget -O- https://example.invalid/x | head -5`` (root, main session) 4.29 s, ``curl --output=/tmp/x.json https://example.invalid/x`` (root) 4.51 s, ``tar -xzf /tmp/a.tgz --directory=/tmp/x`` (root) 4.43 s, ``curl -sS --output=/tmp/x.json ...`` (worktree, implementer) 4.46 s, ``wget -O- ... | head -5`` (worktree) 4.30 s — each exit 10, blocked tests-first/runner_timeout. After the fix the same five run 0.05 s, 0.01 s, 0.01 s, 0.01 s, 0.02 s, exit 0. The five commands are corpus entries rules-order-c2-1-wget-root, -curl-output-root, -tar-directory-root, -curl-output-wt, -wget-wt.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_option_pairs; next/tests/hooks/cases/ordinary-commands.toml (five [[entry]] rows); break tried: the attached advance reverted turns tests/hooks/test_rules_order_inner.py::test_state_writers red"
+  },
+  {
+    "id": "WR-rules-order-6",
+    "outcome": "fixed",
+    "what_was_done": "test_state_writers asserts each blocked row's own code — write-scopes/stray_state_path, the code every row of the table gives, measured row by row — not only the rule's name; and the three attached blocking rows of C2-1's fix are in: ``curl --output=.factory/demo/a.txt URL``, ``tar -xf a.tar --directory=.factory`` and ``tar -C.factory -xf a.tar``. Sixteen blocked rows and eight passing controls, every one under 0.05 s.",
+    "where": "next/tests/hooks/test_rules_order_inner.py::test_state_writers; break tried: the attached advance of _option_pairs reverted turns the tar -C.factory and curl --output= rows red (hang to the 4 s deadline)"
+  },
+  {
+    "id": "WR-rules-order-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The reset clause is out of gitcmd.span_at_reading_position: an operand span after a literal verb is data to git, so ``git reset $(...)`` from the story worktree is no longer vetoed opaque_git. The words 'or the revision operand of a `reset`' are out of the position-scan sentence in rewrite/spec/rules/merge-guard.md, and the matching comment in rules/merge_guard.py::_harmless_or_block is corrected. The base row of test_merge_guard.py::test_substitutions_in_gits_own_arguments — ``git reset $(echo HEAD~1)`` from the worktree, code 0 — is restored, and two rows that block at the root are added beside it: ``git reset $(echo HEAD~1)`` and ``git reset --hard $(git rev-parse HEAD~1)`` (opaque_git on the guarded disk branch). Corpus rows rules-order-24 (``git reset --soft $(git merge-base HEAD develop)``) and rules-order-25 (``git reset --hard $(git rev-parse HEAD~1)``) from the worktree as the implementer pass. Every reset on a guarded branch still blocks through _on_guarded, exactly as the entry's scratch-clone survey gave.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py::span_at_reading_position; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (comment); rewrite/spec/rules/merge-guard.md; next/tests/hooks/test_merge_guard.py::test_substitutions_in_gits_own_arguments; next/tests/hooks/cases/ordinary-commands.toml (rules-order-24, -25); break tried: the clause restored turns the corpus rows and the restored base row red"
+  },
+  {
+    "id": "WR-rules-order-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "rebase's control options --continue, --abort, --skip and --quit joined VERB_OPTIONS['rebase'] (--edit-todo and --show-current-patch were already there), so a control call reads plain. The rule judges it on the branch being rebased: the new gitcmd.rebase_head_name reads the place's rebase state — ``rebase-merge/head-name`` then ``rebase-apply/head-name``, the worktree's ``.git`` file resolved to its git directory — and an absent or unreadable name is judged as a guarded branch, blocking integrate_on_guarded. Measured through the full registry: ``git rebase --continue``/``--abort``/``--skip`` from the story worktree (head-name refs/heads/story/S-9.01) 0.01-0.05 s, exit 0; at the root (no rebase state) 0.01 s, exit 10 merge-guard/integrate_on_guarded; with head-name refs/heads/develop planted at the worktree 0.01 s, exit 10 integrate_on_guarded. rule_projects.story_project plants the worktree's rebase-merge/head-name = refs/heads/story/S-9.01, so the corpus rows run; the root's git directory is left alone. Tm row: test_merge_guard.py::test_rebase_control_options_judged_on_the_rebase_state. Corpus rows rules-order-26 (--continue) and rules-order-27 (--abort). The spec's integrate bullet now says the judgement.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (VERB_OPTIONS['rebase'], rebase_head_name); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_git; next/tests/hooks/rule_projects.py (sanctioned hunk: the rebase state of the fixture); next/tests/hooks/test_merge_guard.py; next/tests/hooks/cases/ordinary-commands.toml (rules-order-26, -27); rewrite/spec/rules/merge-guard.md; break tried: the options left out of the table turn the passing rows opaque_git"
+  },
+  {
+    "id": "WR-rules-order-18",
+    "outcome": "fixed",
+    "what_was_done": "Only its regression, as the round's notes rule: the rule that a configuration key ending in ``.program`` names a command is put back in gitcmd._command_key, so ``git -c gpg.ssh.program='git push origin HEAD:develop' log -1 --show-signature`` and the same with gpg.x509.program and gpg.openpgp.program block again at the root and from the story worktree (three rows added to test_command_values_are_read_as_commands, both places asserted; the dropped suffix is the rows' break, tried). The closed grammar in place of the deny list, the other keys the entry lists, GIT_CONFIG_PARAMETERS, --config-env through its environment name, core.hooksPath and the unquoted here-document stand for the unit rules-bash of wave 3, which holds merge-guard's hunks next; nothing of them was built here and none was refused at any earlier mark. The three keys the code already holds and the spec's D3 sentence lacked — core.editor, core.hooksPath, core.askPass — are added to that sentence in rewrite/spec/rules/merge-guard.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py::_command_key; next/tests/hooks/test_rules_order_guard.py::test_command_values_are_read_as_commands; rewrite/spec/rules/merge-guard.md (D3 sentence)"
+  },
+  {
+    "id": "WR-rules-order-9",
+    "outcome": "fixed",
+    "what_was_done": "The depth row of Ti::test_rows now reads a fourth level that is itself a readable ``sh -c \"git status\"`` and asserts its inner is None, as test_depth_three_read_four_not does. Tried on its break: with INNER_DEPTH = 4 the row is red; with 3 the whole file passes (20 tests).",
+    "where": "next/tests/hooks/test_rules_order_inner.py::test_rows; break tried: INNER_DEPTH = 4"
+  },
+  {
+    "id": "WR-rules-order-12",
+    "outcome": "fixed",
+    "what_was_done": "'{wt}' and '{root}' are quoted in the three entries the finding names — probe-git-add-commit-check5, agents-support-1, agents-support-2 (hunks of ordinary-commands.toml sanctioned by the round's notes; touched there and nowhere else of entries not mine) — and '{plugin}' in the unit's own rules-order-15 and -16. test_the_case_tables_quote_their_placeholders is extended to the corpus's command fields, through the shipped checker's own _unquoted. test_ordinary_commands was rerun under a TMPDIR that is a symlink to a directory with a space: of all 129 rows run non-stopping, only seam-2-4 fails, its {tmp} standing unquoted — a row of another unit (the seam era), named for its owner. Nine unquoted rows remain for their owners: probe-marker-by-plugin-path, probe-sh-script-run3a, probe-sh-script-run3ctrl, obs-register-root, obs-unregister-root, preview-start, preview-stop, preview-status, seam-2-4; until they are requoted, the lint test xfails naming the first, and WR-gate-guard-11's 'quoted wherever they ride shell text' holds for these three entries only.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (five command fields); next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders"
+  },
+  {
+    "id": "WR-rules-order-14",
+    "outcome": "fixed",
+    "what_was_done": "Two Td rows added. test_parse_fault_is_store_failed patches vsdd.state.decisions.parse_decide to raise OSError and asserts decisions/store_failed naming OSError. test_refused_event_names_the_choice reads the decision.refused event of a state_unmounted refusal from the project's event log and asserts its choice field — 'approve', with decision 'spec' and code 'state_unmounted'. Both tried on their breaks: the except that raises StoreFault removed (both tests red), and the choice logged as '' on the two state_unmounted refusals (the event row red). With the rule as it stands all 13 tests of the file pass.",
+    "where": "next/tests/hooks/test_rules_order_decisions.py::test_parse_fault_is_store_failed, ::test_refused_event_names_the_choice"
+  }
+]

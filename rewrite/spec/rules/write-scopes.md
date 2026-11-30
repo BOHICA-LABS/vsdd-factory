@@ -70,7 +70,8 @@ path inside a linked worktree and prints the correct path, so an agent cannot re
 ## What the rule reads in a Bash call
 
 A shell write is blocked only when its target is read (the forms of
-[[rule:tests-first]] and `vsdd.hooks.writes`) and a check reaches it: the state directory, a stray
+[[rule:tests-first]] and `vsdd.hooks.writes`), also inside what a segment runs within itself, where
+the parser reads it, and a check reaches it: the state directory, a stray
 state path (check 5), a class no tool may write, or a product class the caller's row does not
 grant. A shell write to a path no class matches passes (D4), and so does every target outside the
 project of a caller other than the main session. The main session's shell write outside the project
@@ -92,8 +93,9 @@ follow the call's). Or under `<config>/plans/`. Any other shell
 target outside the project is refused with the `outside_project` block. Nothing else measures a
 shell write: read a story's diff for files outside `[paths]`. The checks a shell write can still
 meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
-`class_code_only`, `create_only`, `method_grant_unread`, `outside_project`, `config_invalid`,
-`story_only` and `class_not_granted`.
+`class_code_only`, `create_only`, `outside_project`, `config_invalid`,
+`story_only` and `class_not_granted` (an `@<method>` grant that does not hold answers
+`class_not_granted` too).
 
 ## Grant suffixes
 
@@ -110,16 +112,13 @@ Cases in `tests/hooks/cases/write-scopes.toml`, because the first wave of every 
 depends on them. Every case's expected block carries the code of the rule's block table
 (`stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`, `class_code_only`,
 `outside_project`, `config_invalid`, `story_only`, `unclassified`, `create_only`,
-`method_grant_unread`, `class_not_granted`):
+`class_not_granted`):
 
 - `devops` creates `Cargo.toml` and `src/main.rs` in a chore story with method `repo-setup` (allowed).
 - `devops` creates `src/main.rs` in a chore story with method `ci` (blocked).
 - `devops` creates `tests/e2e/smoke.sh` in the chore story with method `repo-setup` (allowed:
   `tests:create@repo-setup` matches the story's resolved implement method, which is the caller's own
   stage, although a chore has no tests stage of its own).
-- the three `@repo-setup` cases wait for the build of the `@<method>` grants (rules-order, wave 2):
-  until then the grant never counts, and where only it could grant, the rule answers
-  `method_grant_unread`.
 - the spike runner writes any file into a story worktree (blocked: the story worktree is neither the
   worktree that holds its working directory nor one its ledger entry records — the `own-worktree`
   definition in [[table:path-classes]]).

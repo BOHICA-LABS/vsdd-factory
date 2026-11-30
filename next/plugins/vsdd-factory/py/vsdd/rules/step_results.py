@@ -17,6 +17,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 
 __all__: list[str] = []
 
@@ -40,25 +41,37 @@ def check(ctx, cfg):
     if not isinstance(run, str) or not run:
         return None
 
+    # The pass identity comes first of all (ORCH-31): the verdict reader
+    # counts a review, fix, arbitration or score record only when ``step.pass``
+    # is an integer of at least 1, so a result stored without the two fields
+    # is counted by nothing, and the run ends partial under a clean review.
+    # The refusal is answered here, where the agent can still return again.
+    blocks = _pass_identity_blocks(step, result)
+    if blocks:
+        ctx.log(_REJECTED, "warn", code=blocks[0].code, **_identity(step))
+        return blocks
+
     project = ctx.project
     blocks = []
 
-    # Walled findings refuse out loud, every time (decision D15): the
+    # Walled findings: the store decides who is walled (decision D8). Until
+    # the verdicts module stands, the rule refuses out loud, every time: the
     # scenario-reviewer's findings quote hidden scenarios.
     findings = _findings(result)
-    if (ctx.agent_type == "vsdd-factory:scenario-reviewer" and findings) or _holdout(findings):
-        blocks.append(
-            _block(
-                "walled_not_built",
-                "the result carries findings of the holdout wall; the holdout "
-                "evaluation file is not built yet, and no walled text is stored "
-                "before the wall exists.",
+    if not _walled_pred():
+        if (ctx.agent_type == "vsdd-factory:scenario-reviewer" and findings) or _holdout(findings):
+            blocks.append(
+                _block(
+                    "walled_not_built",
+                    "the result carries findings of the holdout wall; the holdout "
+                    "evaluation file is not built yet, and no walled text is stored "
+                    "before the wall exists.",
+                )
             )
-        )
 
     blocks.extend(_gate_blocks(project, result))
 
-    failing = _grounding(project, result, step, blocks)
+    failing = _grounding(project, result, step, blocks, ctx.agent_type)
     marker = _marker_path(ctx, step)
     if failing:
         if marker.exists():
@@ -198,12 +211,13 @@ def _mismatch(gate, subject, sha):
     )
 
 
-def _grounding(project, result, step, blocks):
+def _grounding(project, result, step, blocks, agent_type):
     """Ground every finding with a place to check; ``tree_unknown`` when the
     reviewed tree cannot be found and a finding needed it. Returns the failing
     findings as ``(position, key, reason)`` triples, the position naming the
     node in the findings list — the mark is by position, and the key only
-    dresses the block text (S4R-rules-8)."""
+    dresses the block text (S4R-rules-8). A walled finding is dressed by its
+    walled key, its path cut from the reason (decision D8)."""
     from .. import grounding
     from ..state import worktrees
     from pathlib import Path
@@ -229,6 +243,7 @@ def _grounding(project, result, step, blocks):
             )
         )
         return failing
+    walled = _walled_pred()
     for position, node in enumerate(nodes):
         if not isinstance(node, dict):
             continue
@@ -236,12 +251,145 @@ def _grounding(project, result, step, blocks):
             continue
         why = grounding.ground(node, tree=tree, project_root=Path(project.root))
         if why:
-            failing.append((position, str(node.get("key", "?")), why))
+            key = str(node.get("key", "?"))
+            if walled is not None and walled(agent_type, node):
+                key = _walled_key(key)
+                why = why.replace(str(_path_of(node)), "").strip()
+            failing.append((position, key, why))
     return failing
+
+
+def _walled_pred():
+    """The verdicts module's walled predicate, or ``None`` while it is not
+    built (decision D8: the rule reaches it through ``getattr``)."""
+    from ..state import verdicts
+
+    return getattr(verdicts, "is_walled", None)
+
+
+def _walled_key(key: str) -> str:
+    """The walled key of a finding key: the store's one dressing (decision
+    D8)."""
+    from ..state import verdicts
+
+    return verdicts.walled_key(key)
 
 
 def _ungrounded_lines(failing) -> str:
     return "\n".join(f"finding {key}: {why}" for _position, key, why in failing)
+
+
+# --- the pass identity (ORCH-31) -----------------------------------------------------
+
+#: How a step's name spells its loop and pass: the workflows name every loop
+#: fix step ``fix-<who>-l<loop>-p<pass>``, and a retry adds ``-retry<n>``.
+_LOOP_PASS_NAME_RE = r"(?:^|-)l(\d+)-p(\d+)(?:$|-)"
+
+_PASS_IDENTITY_CODE = "pass_identity_incomplete"
+
+_PASS_IDENTITY_FIX = "Return the step object exactly as your brief gives it."
+
+
+def _positive(value) -> bool:
+    """An integer of at least 1, and not a boolean — the reader's own test of
+    a record's ``pass`` (state/verdicts.py, ``_classify``)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+def _fix_shaped(data) -> bool:
+    """Whether the result's data is what the reader's fall-through reads as a
+    fix: valid against the fix schema, the same test ``_classify`` makes."""
+    from ..schema import is_valid
+    from ..state.store import _registry, schema_of
+    from ..state import verdicts
+
+    return isinstance(data, dict) and is_valid(
+        data, schema_of(verdicts.FIX_DATA), _registry()
+    )
+
+
+def _name_disagreements(step) -> list[str]:
+    """Where the step's name spells the numbers — ``...-l<loop>-p<pass>``,
+    ``arbitrate-l<loop>`` for the loop — the words the identity disagrees
+    with; empty when they agree or the identity names no number to compare."""
+    name = str(step.get("name", "") or "")
+    loop, pass_no = step.get("loop"), step.get("pass")
+    out: list[str] = []
+    both = re.search(_LOOP_PASS_NAME_RE, name)
+    if both:
+        if _positive(loop) and str(loop) != both.group(1):
+            out.append(f"its name spells loop {both.group(1)} and the step says {loop}")
+        if _positive(pass_no) and str(pass_no) != both.group(2):
+            out.append(f"its name spells pass {both.group(2)} and the step says {pass_no}")
+    arbitrate = re.search(r"(?:^|-)arbitrate-l(\d+)(?:$|-)", name)
+    if arbitrate and _positive(loop) and str(loop) != arbitrate.group(1):
+        out.append(f"its name spells loop {arbitrate.group(1)} and the step says {loop}")
+    return out
+
+
+def _name_spells_loop_pass(step) -> bool:
+    """Whether the step's name spells both numbers the way the workflows name
+    a loop fix step — ``fix-<who>-l<loop>-p<pass>``, a retry adding
+    ``-retry<n>``; the shape the workflows give a step that took part in a
+    pass."""
+    return re.search(_LOOP_PASS_NAME_RE, str(step.get("name", "") or "")) is not None
+
+
+def _carries_loop_or_pass(step) -> bool:
+    """Whether the step itself carries a ``loop`` or a ``pass`` field."""
+    return "loop" in step or "pass" in step
+
+
+def _pass_identity_blocks(step, result) -> list:
+    """The refusal of a result whose step's identity lacks the fields the
+    verdict reader counts by pass, or whose numbers disagree with the step's
+    name. The counted kinds are the reader's own (state/verdicts.py), typed
+    nowhere else: a review method of the workflow's perimeter, its arbiter,
+    and its scorer — and, the fall-through ``_classify`` reads as the fix, a
+    done record of no owned method whose data validates against the fix
+    schema and whose step took part in a pass: the step's name spells the
+    loop and the pass (``fix-<who>-l<loop>-p<pass>``, a retry adding
+    ``-retry<n>``), or the step itself carries either field. Every other step
+    passes with or without the two fields — a ``repair-<n>`` or
+    ``test-defects`` result, data of the same shape named without the numbers
+    by design, among them (ORCH-31)."""
+    from ..state import verdicts
+
+    row = verdicts.PERIMETERS.get(verdicts.WORKFLOW_PERIMETER.get(step.get("workflow"), ""))
+    if row is None:
+        return []
+    method = str(step.get("method", "") or "")
+    counted = method in row.methods
+    if not counted and row.arbiter is not None:
+        counted = method == row.arbiter[0]
+    if not counted and row.scores:
+        counted = method == row.scores[0]
+    if (
+        not counted
+        and str(result.get("status", "")) == "done"
+        and _fix_shaped(result.get("data"))
+    ):
+        counted = _name_spells_loop_pass(step) or _carries_loop_or_pass(step)
+    if not counted:
+        return []
+
+    reasons: list[str] = []
+    for field, value in (("pass", step.get("pass")), ("loop", step.get("loop"))):
+        if _positive(value):
+            continue
+        if value is None or field not in step:
+            reasons.append(f"names no {field}")
+        else:
+            reasons.append(f"names {field} {value!r}, which is not an integer of at least 1")
+    reasons.extend(_name_disagreements(step))
+    if not reasons:
+        return []
+    reason = (
+        f"the result's step {'; '.join(reasons)}; the {row.name} reader counts "
+        f"a {method} result by pass, and a record without both fields is "
+        "counted by nothing."
+    )
+    return [_block(_PASS_IDENTITY_CODE, reason, _PASS_IDENTITY_FIX)]
 
 
 # --- the once-per-step marker (decision D12) ----------------------------------------

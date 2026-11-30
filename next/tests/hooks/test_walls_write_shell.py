@@ -94,6 +94,19 @@ def test_state_writes_block_agents(story, command):
     _blocked(story.root, command, agent_type="vsdd-factory:implementer", cwd=story.root)
 
 
+@pytest.mark.parametrize("command", (
+    "(echo x > .factory/demo/a.txt)",
+    "echo $(echo x > .factory/demo/a.txt)",
+    "echo `echo x > .factory/demo/a.txt`",
+))
+def test_inner_writes_block_main(story, command):
+    """The writes of what a segment runs inside itself — a subshell, a
+    substitution, a backtick span — are read (plan rules-order 3.3, RO-6;
+    the finding WR-rules-order-5): the state wall holds for them, the
+    main session included."""
+    _blocked(story.root, command, cwd=story.root)
+
+
 @pytest.mark.parametrize("command", ("echo x > /tmp/vsdd-shell-x.txt", "tee /tmp/vsdd-shell-x.txt", "rm /tmp/vsdd-shell-x.txt"))
 def test_the_same_commands_pass_on_tmp(story, command):
     """Aimed at the temporary directory, the same programs pass — for the
@@ -111,7 +124,9 @@ def test_git_restore_without_the_separator(story):
 
 def test_unread_commands_pass(story):
     """The forms the reader does not read — a ``$`` word, a program that is
-    not a writer, a subshell, an opaque command — pass silently (F5)."""
+    not a writer, an opaque command — pass silently (F5). A subshell's own
+    writes are read since decision D2 (``inner_targets``), so a subshell is
+    no longer among them."""
     for command in (
         "echo x > $OUT",
         "echo x > $(mktemp)",

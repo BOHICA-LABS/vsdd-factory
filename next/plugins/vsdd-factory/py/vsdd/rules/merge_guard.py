@@ -32,10 +32,12 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
+from ..hooks import gitcmd
+from ..hooks import shell
 from ..hooks.shell import (
-    GIT_GLOBAL_VALUE_OPTIONS, HEREDOC_SHELL_READERS, cut_heredocs,
-    free_text_value_words, parse, shell_command_string,
+    HEREDOC_SHELL_READERS, free_text_value_words, shell_command_string,
 )
 
 __all__: list[str] = []
@@ -44,7 +46,13 @@ __all__: list[str] = []
 #: lands: decision D8).
 GOVERNED = ("story deliver", "release")
 
-_INTEGRATORS = ("merge", "rebase", "cherry-pick", "revert", "am")
+#: A branch named ``hotfix/<anything>`` is guarded like the integration and
+#: release branches in every project (decision D4): one predicate for every
+#: name test below. One home in :mod:`vsdd.hooks.gitcmd`
+#: (WR-rules-order-13); the name stays the rule's shared one (plan 3).
+HOTFIX_PREFIX = gitcmd.HOTFIX_PREFIX
+
+_INTEGRATORS = gitcmd.INTEGRATORS
 _RESET_MODES = ("--soft", "--mixed", "--hard", "--merge", "--keep")
 _BRANCH_MUTATORS = ("-f", "-m", "-M", "-c", "-C", "-d", "-D",
                     "--force", "--move", "--copy", "--delete")
@@ -55,16 +63,23 @@ _VERBS = _INTEGRATORS + ("commit", "reset", "push", "update-ref", "symbolic-ref"
 
 #: The verbs that reach another branch from wherever they run, so an opaque
 #: git-bearing segment that names one is never harmless (S4R-rules-C2-2).
-#: ``send-pack`` pushes packed refs, ``fast-import`` rewrites refs from its
-#: standard input, and ``filter-branch`` rewrites history in place
-#: (step4-rules-fix-3-C1-4).
-_FAR_VERBS = ("push", "fetch", "pull", "update-ref", "symbolic-ref", "branch",
-              "switch", "checkout", "rebase", "worktree", "send-pack",
-              "fast-import", "filter-branch")
+_FAR_VERBS = gitcmd.FAR_VERBS
 
 #: fast-import takes its ref writes from the standard input, where the parse
 #: cannot follow: the verb is never plain (step4-rules-fix-3-C1-4).
-_UNREADABLE_VERBS = ("fast-import",)
+_UNREADABLE_VERBS = gitcmd.UNREADABLE_VERBS
+
+#: The control options of a rebase under way: a call carrying one is judged
+#: on the branch the rebase state names, not on the checked-out branch (the
+#: finding WR-rules-order-C2-2).
+_REBASE_CONTROL_OPTIONS = ("--continue", "--abort", "--skip", "--quit",
+                           "--edit-todo", "--show-current-patch")
+
+#: git's option tables: one home, in :mod:`vsdd.hooks.gitcmd` (decision D1).
+_GIT_COMMANDS = gitcmd.GIT_COMMANDS
+_VERB_OPTIONS = gitcmd.VERB_OPTIONS
+_GOVERNED_LETTERS = gitcmd.GOVERNED_LETTERS
+_NO_ATTACHED_VALUE = gitcmd.NO_ATTACHED_VALUE
 
 #: The words of a redirect that hides where git would run: an export or a
 #: bare assignment of either in an earlier segment makes every later
@@ -81,220 +96,28 @@ _MOVE_WORDS = ("cd", "pushd", "popd")
 #: (step4-rules-fix-3-C1-7).
 _CASE_FOLD = sys.platform == "darwin"
 
-#: git's own commands (step4-rules-fix-3-C1-4). A verb outside the list is an
-#: alias or a spelling the parse cannot read — ``ci`` for ``commit`` — and
-#: what the alias expands to is not the parse's to see, so the segment is not
-#: plain.
-GIT_COMMANDS = frozenset({
-    "add", "am", "annotate", "apply", "archive", "bisect", "blame", "branch",
-    "bugreport", "bundle", "cat-file", "check-attr", "check-ignore",
-    "check-mailmap", "check-ref-format", "checkout", "checkout-index",
-    "cherry", "cherry-pick", "citool", "clean", "clone", "column", "commit",
-    "commit-graph", "commit-tree", "config", "count-objects", "credential",
-    "credential-cache", "credential-store", "cvsexportcommit", "daemon",
-    "describe", "diff", "difftool", "fast-export", "fast-import",
-    "fetch", "fetch-pack", "filter-branch", "fmt-merge-msg", "for-each-ref",
-    "for-each-repo", "format-patch", "fsck", "fsmonitor--daemon", "gc",
-    "get-tar-commit-id", "grep", "gui", "hash-object", "http-backend",
-    "http-fetch", "http-push", "imap-send", "index-pack", "init",
-    "init-db", "interpret-trailers", "log", "ls-files", "ls-remote",
-    "ls-tree", "mailinfo", "mailsplit", "maintenance", "merge",
-    "merge-base", "merge-file", "merge-index", "merge-one-file", "merge-tree",
-    "mergetool", "mktag", "mktree", "multi-pack-index", "mv", "name-rev",
-    "notes", "pack-objects", "pack-redundant", "pack-refs", "patch-id",
-    "prune", "prune-packed", "pull", "push", "quiltimport", "range-diff",
-    "read-tree", "rebase", "receive-pack", "reflog", "remote", "repack",
-    "replace", "request-pull", "rerere", "reset", "restore", "rev-list",
-    "rev-parse", "revert", "rm", "send-email", "send-pack",
-    "sh-i18n", "sh-setup", "shell", "shortlog", "show", "show-branch",
-    "show-index", "show-ref", "sparse-checkout", "stash", "status",
-    "stripspace", "submodule", "subtree", "switch", "symbolic-ref", "tag",
-    "unpack-file", "unpack-objects", "update-alternatives", "update-index",
-    "update-ref", "update-server-info", "upload-archive", "upload-pack",
-    "var", "verify-commit", "verify-pack", "verify-tag", "whatchanged",
-    "worktree", "write-tree",
-})
-
-#: The options each governed verb takes, spelled out in full: an option not
-#: in the table — abbreviated (``--forc``), bundled with a governed letter
-#: (``-qf``), or carrying a value attached to a branch-resetting letter
-#: (``-Cmain``, ``-Bmain``, ``--force-create=main``) — makes the call not
-#: plain, and the verdict goes to position. ``update-ref --stdin`` is out on
-#: purpose: the ref writes ride the standard input, where the parse cannot
-#: follow (step4-rules-fix-3-C1-3).
-_VERB_OPTIONS = {
-    "merge": frozenset({
-        "-m", "--message", "-F", "--file", "--log", "--no-log", "--stat",
-        "--no-stat", "-n", "--no-commit", "--commit", "-e", "--no-edit",
-        "--edit", "--ff", "--no-ff", "--ff-only", "--squash", "--no-squash",
-        "--abort", "--continue", "--quit", "-q", "--quiet", "-v", "--verbose",
-        "--progress", "--no-progress", "-S", "--gpg-sign", "--no-gpg-sign",
-        "--allow-unrelated-histories", "--autostash", "--no-autostash",
-        "-X", "--strategy-option", "-s", "--strategy", "--into-name",
-        "--overwrite-ignore", "--no-overwrite-ignore", "--verify",
-        "--no-verify", "--cleanup", "--rerere-autoupdate",
-        "--no-rerere-autoupdate", "--signoff", "--no-signoff",
-    }),
-    "rebase": frozenset({
-        "-i", "--interactive", "-m", "--merge", "-s", "--strategy",
-        "-X", "--strategy-option", "-q", "--quiet", "-v", "--verbose",
-        "--stat", "--no-stat", "--autosquash", "--no-autosquash", "--onto",
-        "--keep-base", "--fork-point", "--no-fork-point", "--exec", "-x",
-        "--root", "--rebase-merges", "--no-rebase-merges", "--no-verify",
-        "--verify", "-f", "--force", "--no-force", "-C", "--committer-date-is-author-date",
-        "--ignore-date", "--ignore-whitespace", "--whitespace", "--signoff",
-        "--autostash", "--no-autostash", "--empty", "--keep-empty",
-        "--no-keep-empty", "--reapply-cherry-picks", "--no-reapply-cherry-picks",
-        "--update-refs", "--no-update-refs", "--no-gpg-sign", "--edit-todo",
-        "--show-current-patch", "-n", "--no-stat", "--no-ff",
-    }),
-    "cherry-pick": frozenset({
-        "-e", "--edit", "--no-edit", "-x", "-m", "--mainline", "-n",
-        "--no-commit", "-s", "--signoff", "-S", "--gpg-sign", "--no-gpg-sign",
-        "--ff", "--allow-empty", "--allow-empty-message", "--keep-redundant-commits",
-        "--strategy", "--strategy-option", "-q", "--quiet", "--cleanup",
-        "--continue", "--skip", "--quit", "--abort", "--empty",
-    }),
-    "revert": frozenset({
-        "-e", "--edit", "--no-edit", "-n", "--no-commit", "-x", "-m",
-        "--mainline", "-s", "--signoff", "-S", "--gpg-sign", "--no-gpg-sign",
-        "--strategy", "--strategy-option", "-q", "--quiet", "--continue",
-        "--skip", "--quit", "--abort", "--cleanup", "--empty", "--ff",
-    }),
-    "am": frozenset({
-        "-s", "--signoff", "-k", "-3", "--3way", "--no-3way", "-q", "--quiet",
-        "-m", "--message-id", "-u", "--utf8", "--no-utf8", "-i",
-        "--interactive", "--keep", "--keep-cr", "--no-keep-cr", "--scissors",
-        "--no-scissors", "--whitespace", "--directory", "--exclude",
-        "--patch-format", "--continue", "--quit", "--abort", "--retry",
-        "--show-current-patch", "--empty",
-    }),
-    "commit": frozenset({
-        "-m", "--message", "-F", "--file", "-a", "--all", "-p", "--patch",
-        "-C", "--reuse-message", "-c", "--reedit-message", "--amend",
-        "--no-edit", "--allow-empty", "--allow-empty-message", "--dry-run",
-        "-q", "--quiet", "-v", "--verbose", "-s", "--signoff", "-e", "--edit",
-        "-o", "--only", "--include", "-i", "--interactive", "-S", "--gpg-sign",
-        "--no-gpg-sign", "--date", "--author", "--cleanup", "-t", "--template",
-        "--status", "--no-status", "--no-post-rewrite", "-n", "--no-verify",
-        "--verify", "--fixup", "--squash", "-u", "--untracked-files",
-        "--pathspec-from-file", "--pathspec-file-nul", "-z", "--null",
-        "--short", "--porcelain", "--long", "--ahead-behind",
-        "--no-ahead-behind", "-r",
-    }),
-    "reset": frozenset({
-        "--soft", "--mixed", "--hard", "--merge", "--keep", "-q", "--quiet",
-        "-p", "--patch", "--recurse-submodules", "--no-recurse-submodules",
-        "-N", "--intent-to-add", "--pathspec-from-file", "--pathspec-file-nul",
-        "--refresh", "--no-refresh",
-    }),
-    "push": frozenset({
-        "-f", "--force", "-u", "--set-upstream", "-q", "--quiet", "-v",
-        "--verbose", "--all", "--mirror", "--tags", "--follow-tags", "-d",
-        "--delete", "--prune", "--atomic", "--signed", "--no-signed",
-        "--dry-run", "-n", "--receive-pack", "--repo", "--force-with-lease",
-        "--force-if-includes", "--no-force-if-includes",
-        "--recurse-submodules", "--thin", "--no-thin", "-o", "--push-option",
-        "--progress", "--no-progress", "--verify", "--no-verify", "-4",
-        "--ipv4", "-6", "--ipv6", "--exec", "--porcelain",
-    }),
-    "update-ref": frozenset({
-        "-d", "--delete", "-n", "--no-deref", "-z", "--create-reflog",
-        "--no-create-reflog", "-q", "--quiet",
-        # --stdin is out on purpose: the ref writes ride the standard input.
-    }),
-    "symbolic-ref": frozenset({
-        "-d", "--delete", "-q", "--quiet", "--short", "-m", "--reason",
-        "--no-reason",
-    }),
-    "branch": frozenset({
-        "-f", "--force", "-m", "--move", "-M", "-c", "--copy", "-C", "-d",
-        "--delete", "-D", "--list", "-v", "--verbose", "-q", "--quiet", "-a",
-        "--all", "-r", "--remotes", "-t", "--track", "--no-track",
-        "--set-upstream-to", "-u", "--set-upstream", "--edit-description",
-        "--contains", "--no-contains", "--merged", "--no-merged", "--sort",
-        "--format", "--color", "--no-color", "-i", "--ignore-case", "--column",
-        "--no-column", "--recurse-submodules", "--show-current",
-        "--create-reflog", "-l", "--omit-empty", "--points-at",
-    }),
-    "switch": frozenset({
-        "-c", "--create", "-C", "--force-create", "-d", "--detach", "--guess",
-        "--no-guess", "-f", "--force", "--discard-changes", "-m", "--merge",
-        "--orphan", "--overwrite-ignore", "--no-overwrite-ignore", "-t",
-        "--track", "--no-track", "-q", "--quiet", "--progress",
-        "--no-progress",
-    }),
-    "checkout": frozenset({
-        "-q", "--quiet", "-f", "--force", "-m", "--merge", "--ours",
-        "--theirs", "-p", "--patch", "--ignore-other-worktrees",
-        "--ignore-skip-worktree-bits", "--overlay", "--no-overlay", "-b", "-B",
-        "-t", "--track", "--no-track", "--orphan", "-2", "-3", "--detach",
-        "--guess", "--no-guess", "-l", "--recurse-submodules",
-        "--no-recurse-submodules", "--pathspec-from-file", "--pathspec-file-nul",
-        "--conflict", "-d",
-    }),
-    "fetch": frozenset({
-        "--all", "--append", "--atomic", "-f", "--force", "--multiple",
-        "--dry-run", "--write-commit-graph", "-v", "--verbose", "-q", "--quiet",
-        "--tags", "-t", "-p", "--prune", "-P", "--prune-tags", "-n", "--no-tags",
-        "--depth", "--deepen", "--shallow-since", "--shallow-exclude",
-        "--unshallow", "--update-shallow", "--refmap", "-j", "--jobs", "-u",
-        "--update-head-ok", "--set-upstream", "--recurse-submodules",
-        "--negotiation-tip", "--negotiate-only", "-4", "--ipv4", "-6", "--ipv6",
-        "--porcelain", "--stdin", "-m",
-    }),
-    "pull": frozenset({
-        "-v", "--verbose", "-q", "--quiet", "--ff", "--no-ff", "--ff-only",
-        "-r", "--rebase", "--no-rebase", "--autostash", "--no-autostash",
-        "-n", "--no-stat", "--stat", "--no-commit", "--commit", "-e", "--edit",
-        "--no-edit", "--squash", "--allow-unrelated-histories", "-s",
-        "--strategy", "-X", "--strategy-option", "--verify-signatures",
-        "--no-verify-signatures", "-S", "--gpg-sign", "--no-gpg-sign",
-        "--log", "--no-log", "--all", "--tags", "--prune", "--no-tags",
-        "--dry-run", "--unshallow", "--set-upstream",
-    }),
-    "send-pack": frozenset({
-        "--all", "--force", "-f", "--dry-run", "-n", "-q", "--quiet", "-v",
-        "--verbose", "--receive-pack", "--exec", "--ipv4", "--ipv6",
-        "--stateless-rpc", "--helper-status", "--thin", "--atomic",
-    }),
-    "filter-branch": frozenset({
-        "--env-filter", "--tree-filter", "--index-filter", "--parent-filter",
-        "--msg-filter", "--commit-filter", "--tag-name-filter",
-        "--subdirectory-filter", "--original", "-d", "--prune-empty", "-f",
-        "--force", "--use-current-ref",
-    }),
-}
-
-#: The short letters of a governed verb that change, create, reset or delete
-#: a branch: a bundle holding one — ``-qf`` for branch — is not read
-#: letter by letter, and the call is not plain (step4-rules-fix-3-C1-3).
-_GOVERNED_LETTERS = {
-    "branch": frozenset("fmMcCdD"),
-    "checkout": frozenset("B"),
-    "switch": frozenset("C"),
-    "filter-branch": frozenset("f"),
-}
-
-#: The options a value may not ride attached: ``-Cmain`` for switch,
-#: ``-Bmain`` for checkout and ``--force-create=main`` reset the named branch
-#: without a plain operand for the rule to read (step4-rules-fix-3-C1-3).
-_NO_ATTACHED_VALUE = {
-    "switch": frozenset({"-C", "--force-create"}),
-    "checkout": frozenset({"-B"}),
-}
-
 _MAIN_FIX = "Start a story instead: /vsdd-factory:feature."
+
+#: The remedy of a verdict taken over a ``HEAD`` not in a form git writes:
+#: the branch is set again by a person — ``git switch <branch>`` rewrites
+#: ``HEAD`` — since an agent has no business in a repository whose ``HEAD``
+#: was written by hand (the ruling on the finding widen-rules-order-r5-C1-1).
+_PERSON_FIX = (
+    "Set the branch again with `git switch <branch>`, which rewrites HEAD; "
+    "that is a person's work: an agent has no business in a repository whose "
+    "HEAD was written by hand."
+)
 
 
 def check(ctx, cfg):
     """Every shell segment held to the guarded branches of its project. The
-    branch each segment acts on is threaded through the command: a checkout
-    or switch in an earlier segment sets what the later ones are judged on
-    at the same place (step4-rules-fix-3-C2-4) — carried only across an
-    unbroken run of ``&&``, for a checkout that fails leaves HEAD where it
-    was, and a segment reached across a weaker joiner may run on either
-    branch (step4-rules-fix-4-C1-1)."""
+    branch each segment acts on is threaded through the command per place
+    (step4-rules-fix-3-C2-4): a checkout or switch in an earlier segment sets
+    what the later ones are judged on at the same place, certainly across an
+    unbroken run of ``&&``; a segment reached across a weaker joiner — a
+    ``;``, a newline, ``||``, ``&``, a ``|`` — runs on either branch, so
+    crossing one leaves every place uncertain until a new checkout there
+    (step4-rules-fix-4-C1-1)."""
     if ctx.tool != "Bash":
         return None
     command = ctx.command
@@ -302,10 +125,11 @@ def check(ctx, cfg):
         return None
     blocks = []
     poisoned = False
-    heads: dict[str, frozenset] = {}
+    heads: dict[str, tuple] = {}
     for segment in command.segments:
-        chain = segment.joiner in ("", "&&")
-        block = _segment(ctx, segment, poisoned, heads, chain)
+        if segment.joiner not in ("", "&&"):
+            _weaken(heads)
+        block = _segment(ctx, segment, poisoned, heads)
         if block is not None and not any(
             existing.code == block.code and existing.reason == block.reason
             for existing in blocks
@@ -318,11 +142,37 @@ def check(ctx, cfg):
     return blocks or None
 
 
+def _weaken(heads: dict) -> None:
+    """A weaker joiner is crossed: every threaded place is uncertain, for any
+    earlier segment of it may have failed without stopping the command
+    (step4-rules-fix-4-C1-1)."""
+    for key, (found, _certain, before) in list(heads.items()):
+        heads[key] = (found, False, before)
+
+
 # --- one segment ---------------------------------------------------------------
 
 
-def _segment(ctx, seg, poisoned, heads, chain):
+def _segment(ctx, seg, poisoned, heads):
     program = os.path.basename(seg.program) if seg.program else ""
+    # The values of the command-running configuration keys and environment
+    # names are commands of the call's own (the finding
+    # WR-rules-order-C1-2): parsed at the segment's place and judged with
+    # the interior.
+    extras, values_unread = _command_value_segments(seg)
+    # What the segment runs inside itself is judged first, each inner
+    # segment at its own place, the thread and the poison carried in
+    # (decision D2).
+    if seg.inner is not None or extras:
+        block = _walk_inner(ctx, seg, poisoned, heads, extras)
+        if block is not None:
+            return block
+        # A subshell, and a shell interpreter running a command string, are
+        # judged not at all beyond their interior (decision D2).
+        if not program:
+            return None
+        if program in HEREDOC_SHELL_READERS and shell_command_string(list(seg.args)):
+            return None
     if program == "gh":
         if len(seg.args) >= 2 and seg.args[0] == "pr" and seg.args[1] == "merge":
             if not seg.where:
@@ -333,6 +183,23 @@ def _segment(ctx, seg, poisoned, heads, chain):
         return None
     if not _git_bearing(seg, program):
         return None
+    if values_unread:
+        # A command value that cannot be read is judged by position, like
+        # any unread interior (the finding WR-rules-order-C1-2): the read
+        # verb's shortcut must not drop the words that run unseen.
+        return _not_plain(ctx, seg, heads)
+    if program == "git":
+        call = gitcmd.read(seg)
+        if call is not None and call.why == "" and call.verb \
+                and _literal(call.verb) and call.verb in gitcmd.READ_VERBS \
+                and (seg.inner is not None or _unspanned(seg)):
+            # A read verb moves no branch whatever its other words are and
+            # wherever it runs: not judged; its substitutions were judged by
+            # the inner walk and its command values above (decision D3).
+            # Where a substitution was not read inside, the shortcut
+            # would drop the very words that run (finding WR-rules-order-3):
+            # it falls through to the judgement.
+            return None
     if poisoned:
         return _block(
             ctx, "where_unknown",
@@ -340,175 +207,188 @@ def _segment(ctx, seg, poisoned, heads, chain):
             "would run; the guarded branches are not put at risk.",
         )
     if seg.opaque:
-        if program == "git" and _plain_readable(seg):
-            # The only hidden text rides a free-text value: the words git
-            # runs are all parsed, so the plain judgement reads them
-            # (S4R-rules-C1-1).
-            return _plain(ctx, seg, poisoned, heads, chain)
-        return _not_plain(ctx, seg, poisoned, heads, chain)
+        if program == "git" and gitcmd.not_plain_readable(seg):
+            # The only hidden text rides a free-text value whose own spans
+            # were read: the words git runs are all parsed, so the plain
+            # judgement reads them (S4R-rules-C1-1).
+            return _plain(ctx, seg, heads)
+        return _not_plain(ctx, seg, heads)
     if program != "git":
         # Not read further (S4R-rules-C2-2): the wrapper's own grammar, an
         # unknown wrapper — position decides, not the text.
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    return _plain(ctx, seg, poisoned, heads, chain)
+        return _not_plain(ctx, seg, heads)
+    return _plain(ctx, seg, heads)
 
 
-def _plain_readable(seg) -> bool:
-    """Whether an opaque git segment's hiding places all sit in free-text
-    values: no substitution, no expansion outside one — in the arguments, a
-    redirect target or an assignment — and the plain judgement can read the
-    words git runs (S4R-rules-C1-1)."""
-    args = list(seg.args)
-    values = free_text_value_words(args)
-    for index, word in enumerate(args):
+def _command_value_segments(seg):
+    """The segments of the command-running configuration keys' and
+    environment names' values, each parsed at the segment's own place (the
+    finding WR-rules-order-C1-2, decision D2); the flag says a value that
+    cannot be read, which leaves the whole to the position judgement."""
+    commands = gitcmd.command_values(seg)
+    if not commands:
+        return (), False
+    collected = []
+    for text in commands:
+        parsed = shell.parse(text, seg.where)
+        for sub in parsed.segments:
+            if sub.opaque and sub.inner is None and not shell.data_heredoc_only(sub):
+                return (), True
+        collected.extend(parsed.segments)
+    return tuple(collected), False
+
+
+def _walk_inner(ctx, seg, poisoned, heads, extras=()):
+    """The verdict of the segments ``seg`` runs inside itself, in order
+    (decision D2): the thread and the poison the outer command carries stand
+    for what an inner segment meets; what an inner segment leaves threaded
+    stays threaded for the ones after it. The command values parsed from the
+    call's own keys and environment names follow the interior (the finding
+    WR-rules-order-C1-2)."""
+    state = poisoned
+    for sub in tuple(seg.inner or ()) + tuple(extras):
+        if sub.joiner not in ("", "&&"):
+            _weaken(heads)
+        block = _segment(ctx, sub, state, heads)
+        if block is not None:
+            return block
+        if _exports_git_environment(sub):
+            state = True
+    return None
+
+
+def _unspanned(seg) -> bool:
+    """Whether no word of the segment holds a command substitution — a
+    ``$(…)`` or a backtick span — read or not (the free-text values excepted,
+    whose substitutions ride the value they belong to)."""
+    return not _spanned(seg)
+
+
+def _spanned(seg) -> bool:
+    if "$(" in (seg.program or "") or "`" in (seg.program or ""):
+        return True
+    values = free_text_value_words(list(seg.args))
+    for index, word in enumerate(seg.args):
         if index in values:
             continue
-        if "$" in word or "`" in word:
-            return False
-    for redirect in seg.redirects:
-        if "$" in redirect.target or "`" in redirect.target:
-            return False
-    for _name, value in seg.assignments:
-        if "$" in value or "`" in value:
-            return False
-    return True
-
-
-#: The data programs: their arguments are output and operands, never commands
-#: run (decision ORCH-8). No command string is read and no git word counted
-#: among the arguments of one — a search for, a print of or a document naming
-#: git commands is ordinary work (step4-rules-fix-5-C1-1).
-_DATA_PROGRAMS = frozenset(
-    {"echo", "printf", "grep", "egrep", "fgrep", "rg", "cat", "ls", "wc",
-     "head", "tail", "which"}
-)
-
-#: The runners whose own option takes the command string: ``su``, ``flock``
-#: and util-linux ``script`` each read one behind ``-c``, and ``watch`` runs
-#: its first non-option operand (step4-rules-fix-5-C1-2).
-_COMMAND_OPTION_RUNNERS = frozenset({"su", "flock", "script"})
-
-
-def _git_bearing(seg, program) -> bool:
-    """Whether the segment could be running git: one of its words — after
-    quote removal — is ``git`` or ends in ``/git`` (S4R-rules-C1-1). A parsed
-    segment is tested on its program and its arguments as whole words —
-    ``grep -rn "git push" .`` is no git call — and on the words of a command
-    string its program runs, which are the words run as typed
-    (step4-rules-fix-3-C1-8, step4-rules-fix-4-C2-4). The arguments of a data
-    program are read for neither (step4-rules-fix-5-C1-1). An opaque segment
-    is tested on its text, for it is all the parse has."""
-    if program == "git":
-        return True
-    if seg.opaque:
-        return any(word == "git" or word.endswith("/git") for word in _chunks(seg.text))
-    if program in _DATA_PROGRAMS:
-        return False
-    for word in (seg.program, *seg.args):
-        if word == "git" or word.endswith("/git") or os.path.basename(word) == "git":
+        if "$(" in word or "`" in word:
             return True
-    for string in _command_strings(seg):
-        if any(part == "git" or part.endswith("/git") for part in string.split()):
+    for _name, value in seg.assignments:
+        if "$(" in value or "`" in value:
+            return True
+    for redirect in seg.redirects:
+        if "$(" in redirect.target or "`" in redirect.target:
             return True
     return False
 
 
-def _command_strings(seg) -> list[str]:
-    """The command strings the segment's program runs, when it runs one: the
-    ``-c`` operand of a runner that takes one there (``su``, ``flock``,
-    util-linux ``script``), ``watch``'s command operand, and the operand of a
-    shell word — ``sh``, ``bash``, ``dash``, ``zsh``, ``ksh`` — followed by a
-    c-carrying option among the arguments (``sh -c '…'``,
-    ``script -q /dev/null sh -c '…'``, ``caffeinate -i sh -c '…'``,
-    ``find … -exec sh -c '…' …``). An ``xargs`` runs its words too, but an
-    ``xargs`` segment is opaque and its text carries them. A data program's
-    arguments are read for no string at all, and the argument of any other
-    program that does not run it — the code of ``python3 -c`` — is that
-    program's own data, never read for the commands it merely names, whatever
-    joiners it holds (decision ORCH-8, step4-rules-fix-4-C2-4,
-    step4-rules-fix-5-C1-1)."""
-    program = os.path.basename(seg.program) if seg.program else ""
-    if program in _DATA_PROGRAMS:
-        return []
-    found: list[str] = []
-    runner = _runner_command_string(program, seg.args)
-    if runner:
-        found.append(runner)
-    words = [seg.program, *seg.args] if seg.program else list(seg.args)
-    for index, word in enumerate(words):
-        if not word or os.path.basename(word) not in HEREDOC_SHELL_READERS:
-            continue
-        string = shell_command_string(words[index + 1 :])
-        if string:
-            found.append(string)
-    return found
 
-
-def _runner_command_string(program: str, args) -> str | None:
-    """The command string a runner runs by its own option: the word after
-    ``-c`` for ``su``, ``flock`` and util-linux ``script``; ``watch``'s first
-    operand that is not an option nor an option's value (``-n 5``), which it
-    runs through the shell (step4-rules-fix-5-C1-2)."""
-    if program in _COMMAND_OPTION_RUNNERS:
-        for index, word in enumerate(args):
-            if word == "-c" and index + 1 < len(args):
-                return args[index + 1]
-        return None
-    if program == "watch":
-        value_pending = False
-        for word in args:
-            if value_pending:
-                value_pending = False
-                continue
-            if word in ("-n", "--interval"):
-                value_pending = True
-                continue
-            if word.startswith("-") and len(word) > 1:
-                continue
-            return word
-    return None
-
-
-def _plain(ctx, seg, poisoned, heads, chain):
+def _plain(ctx, seg, heads):
     """The plain path: git itself, literal words, judged at the place git
-    would act (S4R-rules-C1-2)."""
-    if _impure(seg):
-        # The words git runs are not all literal. An unresolvable redirect
-        # still gets the more precise verdict; every other impure call is
-        # decided by position alone (S4R-rules-C1-1).
-        if _git_dir_of(seg) == "" or not seg.where:
-            return _unresolved(ctx)
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    words = _git_words(seg.args)
-    if not words:
+    would act (S4R-rules-C1-2). The one reader's ``why`` says what the call
+    is not plain for; the judgement here is only the verb's, at the place
+    (decision D1)."""
+    call = gitcmd.read(seg)
+    if call is None:
         return None
-    verb, rest = words[0], words[1:]
-    if verb not in GIT_COMMANDS:
-        # An aliased or foreign verb: what it expands to is not the parse's
-        # to see (step4-rules-fix-3-C1-4).
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    if verb in _UNREADABLE_VERBS:
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    if not _options_plain(verb, rest):
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    if _config_directed(seg.args, seg.assignments):
-        # A -c or GIT_CONFIG_* key that redirects what a verb means — an
-        # alias, a push.default, a remote's push refspec — is not plain
-        # either (step4-rules-fix-3-C1-4).
-        return _not_plain(ctx, seg, poisoned, heads, chain)
-    if verb == "config" and _config_write_redirects(rest):
-        return _not_plain(ctx, seg, poisoned, heads, chain)
+    verb, rest = call.verb, call.rest
+    if _literal(verb) and verb in gitcmd.READ_VERBS and call.why == "":
+        # A read verb moves no branch whatever its other words are and
+        # wherever it runs: it is not judged; what its substitutions run was
+        # judged by the inner walk (decision D3). Reached from the opaque
+        # readable path, where the walk read every span. A call whose words
+        # carried an unread span falls to the position judgement (the
+        # finding WR-rules-order-3).
+        if seg.inner is not None or _unspanned(seg):
+            return None
+        return _not_plain(ctx, seg, heads)
+    if call.why:
+        # Not plain, for the reason the reader gave — an expansion outside a
+        # free-text value, a foreign or unreadable verb, an unknown option,
+        # a redirected configuration key (S4R-rules-C1-1).
+        if call.git_dir == "" or not seg.where:
+            return _unresolved(ctx)
+        return _not_plain(ctx, seg, heads)
     placement = _placement(ctx, seg)
     if placement is None:
         return None  # a segment in no factory project is not judged (D7)
-    block = _git(ctx, seg, verb, rest, placement, heads, chain)
+    if verb not in _VERB_OPTIONS:
+        # An ungoverned verb is not a judged call: no place is read for it,
+        # and a hub or an invalid configuration is beside the point
+        # (decision D6, RO-1).
+        return None
+    place_block = _unreadable_place(ctx, verb, placement)
+    if place_block is not None:
+        return place_block
+    candidates, note = _candidates(ctx, seg, placement[1], placement[3], heads)
+    block = _git(ctx, verb, rest, placement, candidates, call.operands,
+                 call.values, named_git_dir=_git_dir_of(seg) is not None,
+                 note=note)
     # This verb's own effect on its place's HEAD is threaded to the later
     # segments; an unresolved place carries no key, and _thread_heads
-    # threads nothing there (step4-rules-fix-3-C2-4).
-    _thread_heads(heads, placement[3], placement[1], verb, rest)
-    if block is not None:
-        return block
-    return _value_substitutions(ctx, seg, poisoned, heads)
+    # threads nothing there (step4-rules-fix-3-C2-4). The candidates stand
+    # as they were before the verb: a checkout's ``before`` is the state it
+    # replaced (step4-rules-fix-4-C1-1).
+    _thread_heads(heads, placement[3], placement[1], verb, rest, call.operands,
+                  call.values, candidates)
+    return block
+
+
+def _literal(verb: str) -> bool:
+    """Whether the verb word is a literal one: no expansion sits in it."""
+    return bool(verb) and not verb.startswith("-") \
+        and "$" not in verb and "`" not in verb
+
+
+def _unreadable_place(ctx, verb, placement):
+    """The verdict a place the rule cannot read gives a judged call (decision
+    D6): a hub's repositories' guarded names are not read by this build, and
+    under an invalid ``factory.toml`` the names the fallback would give are
+    not known either."""
+    _names, _at, given, _key = placement
+    if given:
+        return None  # the unresolvable place blocks as where_unknown in _git
+    project = ctx.project_at(placement[1])
+    if project is None:
+        return None
+    data = getattr(project.config, "data", project.config)
+    if isinstance(data, dict) and isinstance(data.get("project"), dict) \
+            and data["project"].get("layout") == "hub":
+        return _block(
+            ctx, "hub_not_built",
+            f"git {verb} is judged, and this project is a hub, and this build "
+            "does not read its repositories' guarded branches.",
+        )
+    error = getattr(project, "config_error", None)
+    if error is not None:
+        return _block(
+            ctx, "config_invalid",
+            f"git {verb} cannot be judged: .factory/factory.toml is invalid "
+            f"({error}), so the guarded names are not known.",
+            "Fix .factory/factory.toml; the rule blocks until the file parses.",
+        )
+    return None
+
+
+
+
+def _git_bearing(seg, program) -> bool:
+    """Whether the segment could be running git (decision D1: one reader,
+    :mod:`vsdd.hooks.gitcmd`)."""
+    return gitcmd.bearing(seg, program)
+
+
+def _git_dir_of(seg):
+    """The git directory the segment's git call reads HEAD from: ``None``
+    when none is named, ``""`` when named but not resolvable."""
+    call = gitcmd.read(seg)
+    return call.git_dir if call is not None else None
+
+
+def _names_path(word: str, where: str) -> bool:
+    """Whether ``word`` names a file or directory on disk at ``where``
+    (decision D1: one reader)."""
+    return gitcmd.names_path(word, where)
 
 
 def _unresolved(ctx):
@@ -517,180 +397,6 @@ def _unresolved(ctx):
         "git runs where the parse cannot resolve the repository or the "
         "directory; the guarded branches are not put at risk.",
     )
-
-
-def _impure(seg) -> bool:
-    """Whether a word of the call holds an expansion outside a free-text
-    option's value: what it expands to is part of what git runs, so the
-    verdict cannot be read from the text (S4R-rules-C1-1). The free-text
-    values are the one table's — separate (``-m x``), attached (``-mx``,
-    ``--message=x``) and the bundle whose first ``m`` or ``F`` letter takes
-    the next word (``-am``, ``-sm``, ``-qam``; step4-rules-fix-3-C1-1)."""
-    args = list(seg.args)
-    values = free_text_value_words(args)
-    if "$" in seg.program or "`" in seg.program:
-        return True
-    for index, word in enumerate(args):
-        if index in values:
-            continue
-        if "$" in word or "`" in word:
-            return True
-    for _name, value in seg.assignments:
-        if "$" in value or "`" in value:
-            return True
-    return False
-
-
-def _free_value_words(args) -> set[int]:
-    """The indexes of ``args`` whose word is a free-text option's value: the
-    one table in :mod:`~vsdd.hooks.shell` (S4R-rules-C1-1)."""
-    return free_text_value_words(args)
-
-
-def _value_substitutions(ctx, seg, poisoned, heads):
-    """The substitutions inside a free-text value's word run as their own
-    commands when the segment is judged: ``$(cat <<'EOF'..EOF)`` is harmless
-    and ``$(git push origin develop)`` blocks like the push it is
-    (S4R-rules-C1-1). The value's here-document bodies are cut before the
-    substitution spans are matched, so the message's own punctuation — an
-    unbalanced parenthesis, a backticked note — stays text
-    (step4-rules-fix-4-C1-3)."""
-    values = _free_value_words(seg.args)
-    for index, word in enumerate(seg.args):
-        if index not in values:
-            continue
-        for inner in _substitution_spans(cut_heredocs(word)):
-            if not inner.strip():
-                continue
-            try:
-                command = parse(inner, seg.where)
-            except Exception:
-                continue
-            for sub_segment in command.segments:
-                chain = sub_segment.joiner in ("", "&&")
-                block = _segment(ctx, sub_segment, poisoned, heads, chain)
-                if block is not None:
-                    return block
-    return None
-
-
-def _substitution_spans(word: str) -> list[str]:
-    """The inner texts of the ``$(...)`` and backtick spans of one word."""
-    found: list[str] = []
-    index = 0
-    while index < len(word):
-        if word.startswith("$(", index):
-            end = _span_end(word, index + 1)
-            found.append(word[index + 2 : end - 1] if end > index + 2 else "")
-            index = end
-            continue
-        if word[index] == "`":
-            close = word.find("`", index + 1)
-            if close < 0:
-                found.append(word[index + 1:])
-                break
-            found.append(word[index + 1 : close])
-            index = close + 1
-            continue
-        index += 1
-    return found
-
-
-def _span_end(text: str, start: int) -> int:
-    """The index past the ``(...)`` of a ``$(`` that opens just before
-    ``start``, quotes honoured."""
-    depth = 1
-    index, size = start, len(text)
-    while index < size:
-        char = text[index]
-        if char == "'":
-            close = text.find("'", index + 1)
-            index = size if close < 0 else close + 1
-            continue
-        if char == "(":
-            depth += 1
-        elif char == ")":
-            depth -= 1
-            if depth == 0:
-                return index + 1
-        index += 1
-    return size
-
-
-# --- the option tables ------------------------------------------------------------
-
-
-def _options_plain(verb, rest) -> bool:
-    """Whether every option word of a governed verb's call is one the verb's
-    table knows, spelled out in full (step4-rules-fix-3-C1-3)."""
-    table = _VERB_OPTIONS.get(verb)
-    if table is None:
-        return True  # an ungoverned verb: its options move no branch
-    governed = _GOVERNED_LETTERS.get(verb, ())
-    forbidden = _NO_ATTACHED_VALUE.get(verb, ())
-    for word in rest:
-        if word == "--":
-            break  # operands follow; the options are done
-        if not word.startswith("-") or len(word) == 1:
-            continue  # an operand
-        if word.startswith("--"):
-            name = word.split("=", 1)[0]
-            if name not in table:
-                return False  # abbreviated, or unknown outright
-            if "=" in word and name in forbidden:
-                return False  # --force-create=main
-            continue
-        if len(word) > 2 and word[1] in governed:
-            return False  # a value attached to -C/-B: -Cmain
-        if word[1] in governed:
-            continue  # the plain -C, -B letter
-        for letter in word[1:]:
-            if not letter.isalpha():
-                return False
-            if letter in governed:
-                return False  # a bundle holding a governed letter: -qf
-            if f"-{letter}" not in table:
-                return False
-    return True
-
-
-def _config_directed(args, assignments) -> bool:
-    """Whether a ``-c``/``--config-env`` pair or a ``GIT_CONFIG_KEY_*``
-    assignment sets a key that redirects what a verb does: ``alias.*``,
-    ``push.*`` or ``remote.<name>.push`` (step4-rules-fix-3-C1-4)."""
-    previous = ""
-    for word in args:
-        if previous in ("-c", "--config-env"):
-            if _redirecting_key(word.partition("=")[0]):
-                return True
-            previous = ""
-            continue
-        if word.startswith("--config-env="):
-            if _redirecting_key(word[len("--config-env="):].partition("=")[0]):
-                return True
-        previous = word
-    for name, value in assignments:
-        if name.startswith("GIT_CONFIG_KEY") and _redirecting_key(value.partition("=")[0]):
-            return True
-    return False
-
-
-def _redirecting_key(key: str) -> bool:
-    if not key:
-        return False
-    return key.startswith("alias.") or key.startswith("push.") or (
-        key.endswith(".push") or key.endswith(".pushdefault")
-    )
-
-
-def _config_write_redirects(rest) -> bool:
-    """Whether ``git config`` writes a key of the same family: the write
-    plants a spelling a later call would run unseen
-    (step4-rules-fix-3-C1-4)."""
-    operands = [word for word in rest if not (word.startswith("-") and len(word) > 1)]
-    if not operands:
-        return False
-    return _redirecting_key(operands[0])
 
 
 # --- where git would act ---------------------------------------------------------
@@ -729,46 +435,81 @@ def _place_key(where: str) -> str:
         return where
     from ..hooks import gitfs
 
-    try:
-        root = gitfs.worktree_root(where)
-    except Exception:
-        return where
+    root = gitfs.worktree_root(where)
     return str(root) if root else where
 
 
-def _candidates(ctx, seg, at, key, heads, chain):
-    """The branches the segment may be acting on at its place: across an
-    unbroken run of ``&&`` from the checkout that set the threaded branch,
-    that branch alone, for the segment runs only if the checkout succeeded;
-    across a weaker joiner — a ``;``, a newline, ``||``, ``|``, ``&`` — the
-    disk branch beside it, for a failed checkout leaves HEAD where it was
-    (step4-rules-fix-4-C1-1). A ``None`` member is an unknown branch, judged
-    as a guarded one (step4-rules-fix-3-C2-4)."""
-    threaded = heads.get(key) if heads else None
-    disk = _disk_branch(ctx, seg, at)
-    if threaded is None:
-        return frozenset({disk})
-    if chain:
-        return threaded
-    return threaded | {disk}
+def _candidates(ctx, seg, at, key, heads):
+    """The branches the segment may be acting on at its place: the disk
+    branch with no thread; the threaded set when the place is certain, which
+    an unbroken run of ``&&`` from the checkout that set it keeps; the set
+    and its ``before`` when a weaker joiner was crossed after the checkout,
+    for the segment may run on either branch
+    (step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). A ``None`` member is an
+    unknown branch, judged as a guarded one (step4-rules-fix-3-C2-4). The
+    second member is the note on the place's own ``HEAD``: the sentence that
+    says the head is not in a form git writes, empty when the head was
+    read."""
+    disk, note = _disk_branch(ctx, seg, at)
+    state = heads.get(key) if heads else None
+    if state is None:
+        return frozenset({disk}), note
+    found, certain, before = state
+    if certain:
+        return found, note
+    return found | before, note
 
 
 def _disk_branch(ctx, seg, at):
     """The branch the place itself has checked out, read from disk
-    (S4R-rules-C1-2)."""
+    (S4R-rules-C1-2) by the one reader of the name, which answers only the
+    forms git itself writes (the ruling on the finding
+    widen-rules-order-r5-C1-1). The pair of the branch's name; the empty
+    name for a detached head, which is no guarded branch's name; and
+    ``None`` — an unknown branch, judged as a guarded one by
+    ``_on_guarded`` — for a ``HEAD`` not in a form git writes, which
+    merge-guard never guesses at. The second member is the reason-sentence
+    for such a ``HEAD``, naming the git directory it was read at, empty when
+    the head was read; there is no repository at the place, git itself runs
+    nowhere there, and the empty name stands."""
     if _git_dir_of(seg) is not None:
-        return _head_of_git_dir(at) or ""
-    return ctx.branch_at(at) or ""
+        read = _head_of_git_dir(at)
+        return read, _unreadable_note(read, at)
+    from ..hooks import gitfs
+
+    root = gitfs.worktree_root(at) if at else None
+    directory = gitfs.git_dir(root) if root is not None else None
+    if directory is None:
+        return "", ""
+    answer = gitfs.head_name(directory)
+    if answer is None:
+        return None, _unreadable_note(None, str(directory))
+    kind, value = answer
+    return (value if kind == "branch" else ""), ""
 
 
 def _on_guarded(candidates, names) -> bool:
     """Whether any branch the segment may be acting on is a guarded one —
-    an unknown one counted as guarded (step4-rules-fix-3-C2-4)."""
+    an unknown one counted as guarded (step4-rules-fix-3-C2-4), and a
+    ``hotfix/<anything>`` branch guarded like them in every project
+    (decision D4)."""
     return any(
         candidate is None
+        or _is_hotfix(candidate)
         or any(_same_branch(candidate, name) for name in names)
         for candidate in candidates
     )
+
+
+def _is_hotfix(name: str) -> bool:
+    """Whether the branch name is a hotfix one: ``hotfix/<anything>`` (decision
+    D4), bare or under ``refs/heads/`` — by letter-case too on macOS, whose
+    file system answers ``Hotfix/1.2.1`` for ``hotfix/1.2.1``
+    (WR-rules-order-18)."""
+    name = _name(name)
+    if _CASE_FOLD:
+        name = name.casefold()
+    return name.startswith(HOTFIX_PREFIX) and len(name) > len(HOTFIX_PREFIX)
 
 
 def _label(candidates) -> str:
@@ -779,7 +520,8 @@ def _label(candidates) -> str:
     return " or ".join(found) if found else "an unknown branch"
 
 
-def _git(ctx, seg, verb, rest, placement, heads, chain):
+def _git(ctx, verb, rest, placement, candidates, operands, values,
+         named_git_dir=False, note=""):
     names, at, given, key = placement
     if given:
         # Fail closed: the git directory or the working directory is named so
@@ -793,15 +535,51 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
     # or a GIT_DIR assignment, never --work-tree (S4R-rules-C1-2). Earlier
     # segments of the same command may have checked another branch out at
     # this place: the threaded candidates stand for what disk would say
-    # (step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1).
-    candidates = _candidates(ctx, seg, at, key, heads, chain)
+    # (step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). The operands are the
+    # one reader's: an option of the verb that takes a separate value
+    # consumes its word (WR-rules-order-1).
     label = _label(candidates)
-    positionals = _positionals(rest)
     on_guarded = _on_guarded(candidates, names)
 
     if verb in _INTEGRATORS:
+        if verb == "rebase" and any(
+            option in rest for option in _REBASE_CONTROL_OPTIONS
+        ):
+            # A rebase under way is continued, aborted, skipped or quit on
+            # the branch it rewrites, the one the rebase state of the git
+            # directory the place belongs to names (the finding
+            # WR-rules-order-C2-2) — the checked-out branch is detached while
+            # a real rebase runs, so its HEAD reads as a commit. The
+            # checked-out branch is judged first all the same: the commits a
+            # continued rebase still has to pick land on whatever HEAD is
+            # attached to, so a guarded branch checked out in the middle of a
+            # rebase is moved by the continue (the finding
+            # widen-rules-order-r3-C1-1). A head-name absent or unreadable is
+            # judged as a guarded one. The place is read as a git directory
+            # only where the command named it one — a working directory's own
+            # rebase-merge is a working-tree file git never reads (the
+            # finding widen-rules-order-r4-C1-1).
+            if on_guarded:
+                return _noted(ctx, note, "integrate_on_guarded",
+                              _on(verb, label, names))
+            being = _name(gitcmd.rebase_head_name(
+                placement[1], named_git_dir=named_git_dir))
+            if not being:
+                return _block(
+                    ctx, "integrate_on_guarded",
+                    "git rebase under way rewrites a branch the place's "
+                    f"rebase state does not name ({_of(names)}).",
+                )
+            if _is_ref(being, names):
+                return _block(
+                    ctx, "integrate_on_guarded",
+                    f"git rebase under way rewrites {being}, a guarded "
+                    f"branch ({_of(names)}).",
+                )
+            return None
         if on_guarded:
-            return _block(ctx, "integrate_on_guarded", _on(verb, label, names))
+            return _noted(ctx, note, "integrate_on_guarded",
+                          _on(verb, label, names))
         if verb == "rebase":
             # The last positional names the branch that gets rewritten; the
             # first is only the upstream (S4R-rules-5).
@@ -818,27 +596,29 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
         return None
     if verb == "commit":
         if on_guarded:
-            return _block(ctx, "commit_on_guarded", _on(verb, label, names))
+            return _noted(ctx, note, "commit_on_guarded",
+                          _on(verb, label, names))
         return None
     if verb == "reset":
         if not on_guarded:
             return None
         why = _reset_moves(rest)
         if why:
-            return _block(ctx, "commit_on_guarded", why)
+            return _noted(ctx, note, "commit_on_guarded", why)
         return None
     if verb == "push":
-        return _push(ctx, names, candidates, positionals, rest)
+        return _push(ctx, names, candidates, operands, rest, note)
     if verb == "send-pack":
         # A packed push: the refspec writes what a push writes
         # (step4-rules-fix-3-C1-4).
-        return _push(ctx, names, candidates, positionals, rest)
+        return _push(ctx, names, candidates, operands, rest, note)
     if verb == "filter-branch":
         # A rewrite in place of the branches its revision arguments name, and
         # of the checked-out branch first of all.
         if on_guarded:
-            return _block(ctx, "integrate_on_guarded", _on(verb, label, names))
-        for value in positionals:
+            return _noted(ctx, note, "integrate_on_guarded",
+                          _on(verb, label, names))
+        for value in operands:
             if _expanded(value):
                 return _ambiguous(ctx, verb, names)
             if _is_ref(value, names):
@@ -849,7 +629,7 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
                 )
         return None
     if verb in ("update-ref", "symbolic-ref"):
-        for value in positionals:
+        for value in operands:
             if _expanded(value):
                 return _ambiguous(ctx, verb, names)
             if _is_ref(value, names):
@@ -860,12 +640,13 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
                 )
         return None
     if verb == "branch":
-        return _branch(ctx, names, on_guarded, label, positionals, rest)
+        return _branch(ctx, names, on_guarded, label, operands, rest, note)
     if verb == "switch":
-        return _switch(ctx, names, rest, positionals)
+        return _switch(ctx, names, rest, operands, values)
     if verb == "checkout":
-        return _checkout(ctx, names, rest, positionals)
+        return _checkout(ctx, names, rest, operands, values)
     if verb in ("fetch", "pull"):
+        positionals = operands
         for value in positionals[1:]:
             if ":" not in value:
                 # A colon-less fetch/pull refspec writes no local branch; it
@@ -885,8 +666,8 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
         if verb == "pull" and on_guarded and len(positionals) >= 2:
             # A pull with a refspec merges what it names into the checked-out
             # branch; a bare pull passes (decision D6, S4R-rules-6).
-            return _block(
-                ctx, "integrate_on_guarded",
+            return _noted(
+                ctx, note, "integrate_on_guarded",
                 f"git pull merges {positionals[1]} into {label}, a guarded "
                 f"branch ({_of(names)}).",
             )
@@ -897,8 +678,11 @@ def _git(ctx, seg, verb, rest, placement, heads, chain):
 # --- the verbs, in detail --------------------------------------------------------
 
 
-def _push(ctx, names, candidates, positionals, rest):
-    refspecs = positionals[1:]
+def _push(ctx, names, candidates, operands, rest, note=""):
+    # The remote is the first operand; a separate-value option's word (`-o
+    # ci.skip`) is no refspec: the one reader's operands carry the reading
+    # (WR-rules-order-1).
+    refspecs = operands[1:]
     for value in refspecs:
         destination = _refspec_destination(value)
         if not destination:
@@ -908,12 +692,14 @@ def _push(ctx, names, candidates, positionals, rest):
         if destination == "@" or destination.upper() == "HEAD":
             # @ is HEAD (step4-rules-fix-3-C1-3)
             if _on_guarded(candidates, names):
-                return _block(ctx, "push_to_guarded", _pushed(_label(candidates), names))
+                return _noted(ctx, note, "push_to_guarded",
+                              _pushed(_label(candidates), names))
             continue
         if _is_ref(destination, names):
             return _block(ctx, "push_to_guarded", _pushed(_name(destination), names))
     if not refspecs and _on_guarded(candidates, names):
-        return _block(ctx, "push_to_guarded", _pushed(_label(candidates), names))
+        return _noted(ctx, note, "push_to_guarded",
+                      _pushed(_label(candidates), names))
     if any(option in rest for option in ("--all", "--mirror")):
         return _block(
             ctx, "push_to_guarded",
@@ -923,10 +709,10 @@ def _push(ctx, names, candidates, positionals, rest):
     return None
 
 
-def _branch(ctx, names, on_guarded, label, positionals, rest):
+def _branch(ctx, names, on_guarded, label, operands, rest, note=""):
     if not any(flag in rest for flag in _BRANCH_MUTATORS):
         return None
-    for value in positionals:
+    for value in operands:
         if _expanded(value):
             return _ambiguous(ctx, "branch", names)
         if _is_ref(value, names):
@@ -935,43 +721,57 @@ def _branch(ctx, names, on_guarded, label, positionals, rest):
                 f"git branch changes {_name(value)}, a guarded branch "
                 f"({_of(names)}).",
             )
-    if any(flag in rest for flag in _BRANCH_RENAMERS) and on_guarded and len(positionals) <= 1:
-        return _block(
-            ctx, "moves_guarded_branch",
+    if any(flag in rest for flag in _BRANCH_RENAMERS) and on_guarded and len(operands) <= 1:
+        return _noted(
+            ctx, note, "moves_guarded_branch",
             f"git branch renames the current branch {label}, a guarded branch "
             f"({_of(names)}).",
         )
     return None
 
 
-def _switch(ctx, names, rest, positionals):
+def _switch(ctx, names, rest, operands, values):
     if not any(flag in rest for flag in ("-C", "--force-create")):
         return None
-    if positionals:
-        if _expanded(positionals[0]):
+    # The branch the verb resets is the first operand or, consumed by the
+    # creator option, its value (WR-rules-order-1: the reader's operands).
+    branch = _creator_operand(values, operands)
+    if branch:
+        if _expanded(branch):
             return _ambiguous(ctx, "switch", names)
-        if any(_same_branch(positionals[0], name) for name in names):
+        if any(_same_branch(branch, name) for name in names):
             return _block(
                 ctx, "moves_guarded_branch",
-                f"git switch -C resets {positionals[0]}, a guarded branch "
+                f"git switch -C resets {branch}, a guarded branch "
                 f"({_of(names)}).",
             )
     return None
 
 
-def _checkout(ctx, names, rest, positionals):
+def _checkout(ctx, names, rest, operands, values):
     if "-B" not in rest:
         return None
-    if positionals:
-        if _expanded(positionals[0]):
+    branch = _creator_operand(values, operands)
+    if branch:
+        if _expanded(branch):
             return _ambiguous(ctx, "checkout", names)
-        if any(_same_branch(positionals[0], name) for name in names):
+        if any(_same_branch(branch, name) for name in names):
             return _block(
                 ctx, "moves_guarded_branch",
-                f"git checkout -B resets {positionals[0]}, a guarded branch "
+                f"git checkout -B resets {branch}, a guarded branch "
                 f"({_of(names)}).",
             )
     return None
+
+
+def _creator_operand(values, operands) -> str:
+    """The branch a branch-creating option names: its own value when the
+    reader consumed it, else the first operand."""
+    for option, value in values:
+        if option in ("-b", "-B", "-c", "-C", "--orphan", "--create",
+                      "--force-create") and value:
+            return value
+    return operands[0] if operands else ""
 
 
 def _reset_moves(rest):
@@ -995,46 +795,52 @@ def _reset_moves(rest):
     return None
 
 
-def _thread_heads(heads, key, at, verb, rest):
+def _thread_heads(heads, key, at, verb, rest, operands, values, before=frozenset()):
     """The branches HEAD may name at ``key`` after this verb ran there
-    (step4-rules-fix-3-C2-4): a checkout or switch that names a branch sets
-    it; a name that is not literal — and a detached checkout, or a
-    ``symbolic-ref`` of HEAD — leaves it unknown, and an unknown branch is
-    judged as a guarded one. A checkout after ``--`` is a pathspec checkout:
-    HEAD keeps its branch. The branch is threaded to the later segments,
-    carried across an unbroken run of ``&&`` alone
-    (step4-rules-fix-4-C1-1)."""
-    if not key:
-        return
+    (step4-rules-fix-3-C2-4): a checkout or switch that names a branch — an
+    operand that is no path, or the value of the option that creates one —
+    sets it certainly, and the candidates it replaced ride along as its
+    ``before``; a name that is not literal — and a detached checkout
+    (``--detach``, the ``-d`` of either verb), the previous-branch spellings
+    ``-`` and ``@{-N}``, or a ``symbolic-ref`` of ``HEAD`` — leaves it
+    unknown, and an unknown branch is judged as a guarded one. A checkout
+    after ``--`` is a pathspec checkout: HEAD keeps its branch.
+    (step4-rules-fix-4-C1-1, WR-rules-order-1, WR-rules-order-18)."""
+    if key == "" or heads is None:
+        return  # an unresolved place carries no key: nothing threads
     if verb == "checkout" and "--" in rest:
         return  # a pathspec checkout: HEAD keeps its branch
-    operands = _positionals(rest)
     if verb in ("checkout", "switch"):
-        if "--detach" in rest or (verb == "checkout" and "-d" in rest):
-            heads[key] = frozenset({None})
+        if "--detach" in rest or "-d" in rest:
+            heads[key] = (frozenset({None}), True, before)
             return
-        if operands and not _names_path(operands[0], at):
-            # The operand is a literal branch name: a plain segment's words
-            # carry no expansion, for an impure one is not plain.
-            heads[key] = frozenset({operands[0]})
+        creators = (("-b", "-B", "--orphan") if verb == "checkout"
+                    else ("-c", "-C", "--orphan", "--create", "--force-create"))
+        named = next((value for option, value in values
+                      if option in creators and value), None)
+        unknown = False
+        if named is None and operands:
+            head = operands[0]
+            if head == "-" or head.startswith("@{"):
+                # the previous branch of either kind is not the parse's to
+                # name: unknown (WR-rules-order-1)
+                unknown = True
+            elif not _names_path(head, at):
+                # The operand is a literal branch name: a plain segment's
+                # words carry no expansion, for an impure one is not plain.
+                # A word whose substitution was read inside (an empty
+                # leftover) names no branch the parse saw: unknown
+                # (decision D2).
+                named = head
+        if unknown:
+            heads[key] = (frozenset({None}), True, before)
+        elif named:
+            heads[key] = (frozenset({named}), True, before)
+        elif operands and not operands[0]:
+            heads[key] = (frozenset({None}), True, before)
         return
     if verb == "symbolic-ref" and operands and operands[0].upper() == "HEAD":
-        heads[key] = frozenset({None})
-
-
-def _names_path(word: str, where: str) -> bool:
-    """Whether ``word`` names a file or directory on disk at ``where``, so a
-    ``git checkout`` of it is a pathspec checkout, not a branch's
-    (step4-rules-fix-3-C2-4)."""
-    if not word or word.startswith("-"):
-        return False
-    text = word if word.startswith("/") else (
-        os.path.join(where, word) if where else ""
-    )
-    try:
-        return bool(text) and os.path.exists(text)
-    except OSError:
-        return False
+        heads[key] = (frozenset({None}), True, before)
 
 
 def _rebase_branch_args(rest):
@@ -1062,40 +868,6 @@ def _rebase_branch_args(rest):
     return found
 
 
-def _git_dir_of(seg):
-    """The git directory this segment's git call reads HEAD from: the last
-    ``--git-dir`` option before any ``--`` — git takes the last one — or a
-    ``GIT_DIR`` assignment — bare, or riding a wrapper's assignments (``env
-    GIT_DIR=… git …``). ``None`` when none is given, so the repository is the
-    one at ``seg.where``; ``""`` when one is given but cannot be resolved,
-    which blocks (S4R-rules-C1-2). A ``--work-tree`` names no repository and
-    is never read here."""
-    value = _git_dir_option(seg.args)
-    if value is None:
-        for name, assigned in seg.assignments:
-            if name == "GIT_DIR":
-                value = assigned
-                break
-    if value is None:
-        return None
-    return _resolve_dir(value, seg.where) or ""
-
-
-def _git_dir_option(args):
-    """The value of git's ``--git-dir`` option — separate or attached — or
-    ``None`` when the arguments name none before any ``--``. The last one
-    wins, as git's own (step4-rules-fix-3-C1-5)."""
-    found = None
-    previous = ""
-    for arg in args:
-        if previous == "--git-dir":
-            found = arg
-        if arg == "--":
-            return found
-        if arg.startswith("--git-dir="):
-            found = arg[len("--git-dir="):]
-        previous = arg
-    return found
 
 
 def _exports_git_environment(seg) -> bool:
@@ -1105,7 +877,7 @@ def _exports_git_environment(seg) -> bool:
     ``export``, ``set``, ``readonly``, ``declare``, ``typeset`` or ``local``
     naming either, or an opaque segment whose text names either
     (step4-rules-fix-3-C1-6). A ``GIT_DIR=… git …`` in one segment is that
-    call's own redirection, read by :func:`_git_dir_of`, not an export."""
+    call's own redirection, read by the gitcmd reader, not an export."""
     program = os.path.basename(seg.program) if seg.program else ""
     if _names_git_environment(seg.assignments):
         return program != "git"  # the assignment rides into this git call only
@@ -1113,7 +885,7 @@ def _exports_git_environment(seg) -> bool:
         if _names_git_environment([(arg, "") for arg in seg.args if "=" in arg]):
             return True
     if seg.opaque:
-        chunks = _chunks(seg.text)
+        chunks = gitcmd.chunks(seg.text)
         return any(
             chunk.split("=", 1)[0].upper() in _GIT_ENV_NAMES for chunk in chunks
         )
@@ -1127,122 +899,99 @@ def _names_git_environment(assignments) -> bool:
 
 
 def _head_of_git_dir(git_dir: str) -> str | None:
-    """The branch a git directory itself has checked out: its own ``HEAD``,
-    read from that directory, for a ``--git-dir`` of the main checkout or of
-    a linked worktree alike (S4R-rules-C1-2). A detached HEAD yields the
-    commit, which is no guarded branch's name."""
-    try:
-        head = (open(os.path.join(git_dir, "HEAD"), encoding="utf-8")
-                .read().strip())
-    except OSError:
+    """The branch a git directory itself has checked out: its ``HEAD`` read
+    by the one reader of the name (:func:`vsdd.hooks.gitfs.head_name`), for
+    a ``--git-dir`` of the main checkout or of a linked worktree alike
+    (S4R-rules-C1-2). The empty name for a detached head, which is no
+    guarded branch's name, and ``None`` — an unknown branch, judged as a
+    guarded one — for a ``HEAD`` not in a form git writes (the ruling on
+    the finding widen-rules-order-r5-C1-1)."""
+    from ..hooks import gitfs
+
+    answer = gitfs.head_name(Path(git_dir))
+    if answer is None:
         return None
-    if not head.startswith("ref: "):
-        return head or None
-    ref = head[len("ref: "):]
-    prefix = "refs/heads/"
-    return ref[len(prefix):] if ref.startswith(prefix) else ref
+    kind, value = answer
+    return value if kind == "branch" else ""
 
 
-def _expanded(value: str) -> bool:
-    """Whether a verdict-bearing argument holds an expansion: its value at run
-    time is not the parse's to know, so the verdict cannot be read from it
-    (S4R-rules-C1-1)."""
-    return "$" in value or "`" in value
-
-
-def _ambiguous(ctx, verb, names):
-    return _block(
-        ctx, "opaque_git",
-        f"git {verb} names an argument the parse cannot resolve, which may "
-        f"be a guarded branch ({_of(names)}).",
+def _unreadable_note(read: str | None, directory: str) -> str:
+    """The sentence a verdict carries when the place's own ``HEAD`` is not in
+    a form git writes, so the branch cannot be read and the guarded side
+    takes it (the ruling on the finding widen-rules-order-r5-C1-1)."""
+    if read is not None:
+        return ""
+    return (
+        f" HEAD at {directory} is not in a form git writes, so the branch "
+        "cannot be read."
     )
 
 
-def _resolve_dir(value: str, where: str) -> str | None:
-    """``value`` resolved against ``where``, symlinks followed so a link to a
-    repository's git directory resolves to the repository
-    (step4-rules-fix-3-C1-5); ``None`` when it names no guessable directory,
-    and ``None`` again — the caller's fail-closed "" — when the name exists
-    nowhere yet, for a git directory not on disk is one no branch can be
-    read from."""
-    if not value or value.startswith("~") or value == "-" or "$" in value or "`" in value:
-        return None
-    if not value.startswith("/"):
-        if not where:
-            return None
-        value = os.path.join(where, value)
-    resolved = os.path.realpath(os.path.normpath(value))
-    if not os.path.exists(resolved):
-        return None
-    return resolved
+def _noted(ctx, note: str, code: str, reason: str):
+    """The block of a verdict the place's own unreadable ``HEAD`` took part
+    in: the reason says so, and the remedy is a person's (the ruling on the
+    finding widen-rules-order-r5-C1-1)."""
+    return _block(ctx, code, reason + note, _PERSON_FIX if note else None)
 
 
 # --- not-plain segments -------------------------------------------------------------
-
-
-def _chunks(text: str) -> list[str]:
-    """The words of one segment's text, quote and wrapper punctuation
-    stripped, for the scans below."""
-    return [word.strip("\"'`$(){};,") for word in text.split()]
 
 
 def _segment_chunks(seg) -> list[str]:
     """The words a not-plain segment is scanned on. A segment whose program
     is git is scanned on its program and arguments, the free-text values
     left out — a heredoc message is message text, not command text
-    (S4R-rules-C1-1); a shell interpreter's command string is scanned on the
+    (S4R-rules-C1-1) — a shell interpreter's command string is scanned on the
     segments of its own parse, when that parse is plain and readable, so the
     message of a commit inside it is text too (step4-rules-fix-4-C1-3);
     every other segment on its whole text; the assignment values join either
-    way (step4-rules-fix-3-C1-8)."""
+    way (step4-rules-fix-3-C1-8). One rule for every substitution span (the
+    finding WR-rules-order-3): a span that was read ran as commands of its
+    own and its word is scanned without it, while an unread span — ``inner``
+    ``None`` — keeps its raw text in the scan, free-text values included,
+    wherever the span rides. The words are the one reader's
+    (:func:`vsdd.hooks.gitcmd.chunks`, WR-rules-order-13)."""
     if seg.program == "git":
         args = list(seg.args)
-        values = _free_value_words(args)
+        values = free_text_value_words(args)
         words = ["git"]
         for index, word in enumerate(args):
+            if seg.inner is None and _spanned_word(word):
+                # an unread span: its raw text joins the scan, whatever word
+                # carries it
+                words.extend(gitcmd.chunks(word))
+                continue
             if index not in values:
-                words.extend(_chunks(word))
+                # what the segment runs inside itself was judged as commands
+                # of its own (decision D2): the words scanned here carry no
+                # substitution span
+                words.extend(gitcmd.chunks(shell.without_spans(word)))
+        if seg.inner is None:
+            for redirect in seg.redirects:
+                for span in shell.spans(redirect.target):
+                    words.extend(gitcmd.chunks(span))
     else:
-        inner = _readable_string_chunks(seg)
-        words = inner if inner is not None else _chunks(seg.text or "")
+        # a segment whose interior was read is scanned without its spans
+        # (decision D2); an unread one keeps its whole text
+        raw = seg.text or ""
+        words = gitcmd.chunks(
+            shell.without_spans(raw) if seg.inner is not None else raw)
     for _name, value in seg.assignments:
-        words.extend(_chunks(value))
+        words.extend(gitcmd.chunks(value))
     return words
 
 
-def _readable_string_chunks(seg) -> list[str] | None:
-    """The chunked segments of a shell interpreter's command string, when the
-    string is itself a plainly readable command; ``None`` when it is not, or
-    when the segment runs no command string (step4-rules-fix-4-C1-3)."""
-    program = os.path.basename(seg.program) if seg.program else ""
-    if program not in HEREDOC_SHELL_READERS:
-        return None
-    command_string = shell_command_string(list(seg.args))
-    if not command_string:
-        return None
-    inner = parse(command_string, seg.where)
-    if inner.opaque:
-        return None
-    words: list[str] = []
-    for sub in inner.segments:
-        if sub.program == "git":
-            args = list(sub.args)
-            values = _free_value_words(args)
-            words.append("git")
-            for index, word in enumerate(args):
-                if index not in values:
-                    words.extend(_chunks(word))
-        else:
-            words.extend(_chunks(sub.text or ""))
-        for _name, value in sub.assignments:
-            words.extend(_chunks(value))
-    return words
+def _spanned_word(word: str) -> bool:
+    """Whether one argument word holds a ``$(...)`` or backtick span."""
+    return "$(" in word or "`" in word
 
 
-def _not_plain(ctx, seg, poisoned, heads, chain):
+def _not_plain(ctx, seg, heads):
     """A git-bearing segment the rule cannot read further (S4R-rules-C2-2):
     it blocks ``opaque_git`` unless position alone shows it harmless
-    (S4R-rules-C1-1)."""
+    (S4R-rules-C1-1). An unreadable place refuses the call first when the
+    verb may be a judged one (decision D6, RO-1: an alias or a spanned verb
+    may expand to one)."""
     chunks = _segment_chunks(seg)
     if _is_gh_pr_merge(chunks):
         return _block(
@@ -1250,44 +999,69 @@ def _not_plain(ctx, seg, poisoned, heads, chain):
             "the command runs gh pr merge where the parse cannot see ("
             + _of(_guarded_known(ctx)) + ").",
         )
-    block = _harmless_or_block(ctx, seg, chunks, heads, chain)
-    if block is not None:
-        return block
-    return _value_substitutions(ctx, seg, poisoned, heads)
+    placement = _placement(ctx, seg)
+    if placement is not None:
+        call = gitcmd.read(seg)
+        verb = call.verb if call is not None else ""
+        if not (_literal(verb) and verb in gitcmd.READ_VERBS):
+            place_block = _unreadable_place(ctx, verb, placement)
+            if place_block is not None:
+                return place_block
+    return _harmless_or_block(ctx, seg, chunks, heads, placement)
 
 
-def _harmless_or_block(ctx, seg, chunks=None, heads=None, chain=True):
+def _harmless_or_block(ctx, seg, chunks=None, heads=None, placement=None):
     """Position alone: a not-plain git call in a known directory inside a
     factory project, on a branch that is not guarded, whose text names no
     guarded branch, no redirection, no ``cd`` and no far-reaching verb, and
     whose substitutions run nothing that reaches one, cannot touch one
-    (S4R-rules-C2-2). The branch is the threaded one when an earlier segment
-    of the command set it, and both branches where a weaker joiner than
-    ``&&`` carries the segment, for the checkout may have failed
+    (S4R-rules-C2-2). The branch is the threaded one, and the place's
+    ``before`` with it where a weaker joiner was crossed
     (step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). A segment in no
     factory project blocks when its text itself names a way to reach one: a
     ``-C``, a ``--git-dir``, a ``--work-tree``, a GIT_DIR/GIT_WORK_TREE
     spelling, a ``cd`` or a far verb (S4R-rules-C1-2). Every other not-plain
-    git call blocks."""
+    git call blocks. A call one of whose words carries a substitution is
+    never harmless: the scan reads the words without their spans, so a span
+    may hold the verb or the reach (finding WR-rules-order-3)."""
     if not seg.where:
         return _block(ctx, "opaque_git", _unplacable())
     if chunks is None:
         chunks = _segment_chunks(seg)
+    # The scan reads a git call's words without their spans, so the veto
+    # holds only where a span can carry what the scan reads: the program
+    # word, a global before the verb, or the verb word (the finding
+    # WR-rules-order-C1-1). An operand span after a literal verb is data to
+    # git: its commands were judged by the inner walk, or the scan reads its
+    # raw text below when unread. A segment of another program met its spans
+    # as commands of their own in the inner walk, and is scanned as its text
+    # stands.
+    veto = os.path.basename(seg.program or "") == "git" \
+        and gitcmd.span_at_reading_position(seg)
     root = _project_root(ctx, seg.where)
     if root is None:
         # Not this project's business — unless the text itself carries the
         # reach into one (S4R-rules-C1-2).
-        if any(_redirects(chunk) or chunk in _MOVE_WORDS
-               or chunk.lower() in _FAR_VERBS for chunk in chunks):
+        if veto or any(
+            _redirects(chunk) or chunk in _MOVE_WORDS
+            or chunk.lower() in _FAR_VERBS for chunk in chunks
+        ):
             return _block(ctx, "opaque_git", _unplacable())
         return None  # a segment in no factory project is not judged (D7)
     names = _branch_names(ctx.project_at(root))
+    if placement is None:
+        placement = _placement(ctx, seg)
+        if placement is None:
+            return None
+    if veto:
+        return _block(ctx, "opaque_git", _unseen(names))
     key = _place_key(seg.where)
-    candidates = _candidates(ctx, seg, seg.where, key, heads or {}, chain)
+    candidates, note = _candidates(ctx, seg, seg.where, key, heads or {})
     if _on_guarded(candidates, names):
         # An unknown threaded branch is judged as a guarded one
-        # (step4-rules-fix-3-C2-4).
-        return _block(ctx, "opaque_git", _unseen(names))
+        # (step4-rules-fix-3-C2-4); the place's own unreadable HEAD says so
+        # in the reason (the ruling on widen-rules-order-r5-C1-1).
+        return _noted(ctx, note, "opaque_git", _unseen(names))
     for chunk in chunks:
         if chunk.lower() in _FAR_VERBS:
             return _block(ctx, "opaque_git", _unseen(names))
@@ -1306,16 +1080,35 @@ def _harmless_or_block(ctx, seg, chunks=None, heads=None, chain=True):
 def _chunk_names(chunk: str, name: str) -> bool:
     """Whether one scanned word names a guarded branch — by letter-case too
     on macOS, whose file system answers ``Main`` for ``main``
-    (step4-rules-fix-3-C1-7)."""
+    (step4-rules-fix-3-C1-7); a ``hotfix/<anything>`` name matches in every
+    project (decision D4); a ``src:dst`` refspec names it as its source or
+    its destination — the destination after the last colon, a leading ``+``
+    dropped (step4-rules-fix-3-C1-4, WR-rules-order-10)."""
+    if _is_hotfix(chunk):
+        return True
     if _same_branch(chunk, name):
         return True
-    if chunk.endswith(f"/{name}") or f"{name}:" in chunk:
+    if chunk.endswith(f"/{name}"):
+        return True
+    if _colon_form_names(chunk, name):
         return True
     if _CASE_FOLD:
         lowered = chunk.lower()
         tail = f"/{name.lower()}"
-        return lowered.endswith(tail) or f"{name.lower()}:" in lowered
+        if lowered.endswith(tail):
+            return True
+        return _colon_form_names(lowered, name.lower())
     return False
+
+
+def _colon_form_names(chunk: str, name: str) -> bool:
+    if ":" not in chunk:
+        return False
+    source, _sep, destination = chunk.rpartition(":")
+    destination = destination[1:] if destination.startswith("+") else destination
+    if destination and (_same_branch(destination, name) or _is_hotfix(destination)):
+        return True
+    return bool(source) and (source == name or source.endswith(f"/{name}"))
 
 
 def _redirects(chunk: str) -> bool:
@@ -1329,6 +1122,21 @@ def _redirects(chunk: str) -> bool:
         return True
     return chunk.startswith(("-C/", "--git-dir=", "--work-tree=")) or (
         chunk.startswith("-C") and len(chunk) > 2
+    )
+
+
+def _expanded(value: str) -> bool:
+    """Whether a verdict-bearing argument holds an expansion: its value at run
+    time is not the parse's to know, so the verdict cannot be read from it
+    (S4R-rules-C1-1)."""
+    return "$" in value or "`" in value
+
+
+def _ambiguous(ctx, verb, names):
+    return _block(
+        ctx, "opaque_git",
+        f"git {verb} names an argument the parse cannot resolve, which may "
+        f"be a guarded branch ({_of(names)}).",
     )
 
 
@@ -1392,10 +1200,7 @@ def _project_root(ctx, where):
         return None
     from ..project import find_project_root
 
-    try:
-        return find_project_root(where, home=ctx.env.get("HOME") or None)
-    except Exception:
-        return None
+    return find_project_root(where, home=ctx.env.get("HOME") or None)
 
 
 def _guarded(ctx, seg):
@@ -1420,41 +1225,6 @@ def _branch_names(project):
     return (integration, release)
 
 
-def _git_words(args):
-    """The verb and its arguments, git's global options skipped: those that
-    take a separate value consume it (the one table, S4R-rules-C2-1)."""
-    index = 0
-    count = len(args)
-    while index < count:
-        arg = args[index]
-        if arg in GIT_GLOBAL_VALUE_OPTIONS and index + 1 < count:
-            index += 2  # the option and its separate value
-            continue
-        if arg.startswith("-") and len(arg) > 1:
-            index += 1  # a bare global, or one with its value attached
-            continue
-        return args[index:]
-    return []
-
-
-def _positionals(rest):
-    """The non-option arguments; operands after a ``--`` are operands still,
-    for ``git branch -f -- main HEAD`` moves ``main`` as surely
-    (step4-rules-fix-3-C1-3)."""
-    found = []
-    end_of_options = False
-    for arg in rest:
-        if not end_of_options and arg == "--":
-            end_of_options = True
-            continue
-        if not end_of_options and arg.startswith("-") and len(arg) > 1:
-            continue
-        if not end_of_options and arg == "-":
-            continue
-        found.append(arg)
-    return found
-
-
 def _refspec_destination(value: str) -> str | None:
     """The destination of one push/fetch refspec: ``b``, ``src:b``,
     ``+src:b``, ``:b``, ``refs/heads/b``, ``HEAD``."""
@@ -1470,7 +1240,7 @@ def _refspec_destination(value: str) -> str | None:
 
 
 def _is_ref(value: str, names) -> bool:
-    return any(
+    return _is_hotfix(value) or any(
         _same_branch(value, name) or value == f"refs/heads/{name}"
         or (_CASE_FOLD and value.casefold() == f"refs/heads/{name}".casefold())
         for name in names
@@ -1504,7 +1274,7 @@ def _of(names) -> str:
     return "guarded: " + ", ".join(names)
 
 
-def _block(ctx, code: str, reason: str):
+def _block(ctx, code: str, reason: str, fix_override: str | None = None):
     from ..hooks.model import Block
 
     fix = (
@@ -1516,4 +1286,4 @@ def _block(ctx, code: str, reason: str):
             fix = f"{fix} {_MAIN_FIX}"
     except Exception:
         pass  # an unreadable wall row is not the fix line's business
-    return Block(code, reason, fix)
+    return Block(code, reason, fix_override or fix)

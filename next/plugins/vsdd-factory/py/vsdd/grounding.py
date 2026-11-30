@@ -27,11 +27,14 @@ _QUOTE_WINDOW = 3  # lines of slack each way, per rules/step-results.md
 
 
 def ground(finding: object, *, tree: Path, project_root: Path) -> str:
-    """``""`` when the finding is grounded or exempt, else why it is not."""
+    """``""`` when the finding is grounded or exempt, else why it is not. A
+    fault while the cited file is read is never ``""`` — that would ground
+    the finding by accident: it names the fault instead (plan rules-order
+    3.6)."""
     try:
         return _ground(finding, tree=Path(tree), project_root=Path(project_root))
-    except Exception:  # never: a malformed finding is not a rule crash
-        return ""
+    except Exception as exc:  # never: a malformed finding is not a rule crash
+        return f"location cannot be checked: {type(exc).__name__}"
 
 
 def _ground(finding, *, tree: Path, project_root: Path) -> str:

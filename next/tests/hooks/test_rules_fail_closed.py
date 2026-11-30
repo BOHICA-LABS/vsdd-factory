@@ -195,18 +195,19 @@ def _launch_sh_of(plugin: Path) -> Path:
 
 
 def test_invalid_config_relaxes_nothing(tmp_path):
-    """An invalid ``factory.toml``: the defaults hold the gates at full
-    strength, with ``develop`` and ``main`` guarded — and tests-first, whose
-    path classes fell back to empty, blocks inside the story worktree instead
-    of passing unjudged (S4R-rules-10)."""
+    """An invalid ``factory.toml``: nothing is relaxed — merge-guard refuses
+    a judged call out loud while the file does not parse, the guarded names
+    not known (decision D6, RO-1) — and tests-first, whose path classes fell
+    back to empty, blocks inside the story worktree instead of passing
+    unjudged (S4R-rules-10)."""
     p, run, stored, _plugin = build(
         tmp_path, toml_extra="\n[branches]\nintegration = 7\n"
     )
-    # The integration branch fell back to develop: still guarded, still full.
-    # The commit is judged at the main checkout, which sits on it.
+    # The file does not parse: the guarded names are not known, and the
+    # judged commit is refused with the repair, not waved through.
     result = run(COMMIT_CALL[1], cwd=p.root)
     assert result.returncode == 2, result.stderr
-    assert "merge-guard/commit_on_guarded" in result.stderr, result.stderr
+    assert "merge-guard/config_invalid" in result.stderr, result.stderr
     # A story-worktree write is judged loudly, not waved through with the
     # empty class table.
     result = run("", tool="Edit", agent_type="vsdd-factory:implementer",

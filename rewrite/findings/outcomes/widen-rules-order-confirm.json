@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-rules-order-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The read-verb shortcut is fixed (git log $(eval \"git push origin HEAD:develop\"), git status $(xargs ...), git diff $(for ...), git show $(f() {...}; f) block from {wt}; the shortcut restored fails test_blocked_forms), and the span veto blocks git $(echo push) --all / --mirror origin / origin HEAD:develop, the backtick form and git $(echo -C) <root> commit (veto removed fails three test_merge_guard.py tests and test_open_list). The Limit entry is gone. But the same class, an unread substitution dropped, holds on a free-text value: from {wt}, git commit -m \"$(eval 'git push origin HEAD:develop')\", git commit -m \"$(xargs git push origin HEAD:develop < /dev/null)\" and git commit -m \"$(f() { git push origin HEAD:develop; }; f)\" exit 0 at the mark and at the round base bfacd69; at the cut 0c227315 each blocked (opaque_git, where_unknown). Cause: gitcmd.not_plain_readable counts a free-text value's span as message text even when seg.inner is None, so the call reaches _plain, and _value_substitutions, which judged those spans at the cut, is deleted (WR-13). Change of approach: one rule for every substitution span, whatever word carries it: read into inner and judged as commands of its own, or else the call is not plain and the span's raw text is scanned by the position test, free-text values included; a differential test over span constructs (eval, xargs, a function, a for loop, <(...), a nested shell) x word positions (free-text value, operand, global, verb) x verbs (read, judged, other), from {wt} and {root}.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py"
+  },
+  {
+    "id": "WR-rules-order-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The rsync, install and tar -C read-only rows pass and their breaks fail test_state_writers; the git -C relocation fails its test with shell._minus_c broken. Still wrong: (1) a regression the fix caused, in writes._targets' tar reading: longs.add(arg.split('=', 1)[0]) keeps the leading dashes, so 'extract' in longs and longs & {'create', ...} never hold, and a dashless first argument (tar's old-style letters) adds no letters. Main session at {root}: tar xzf /tmp/rules-order-a.tgz -C .factory, tar --extract -f /tmp/rules-order-a.tar -C .factory and tar --extract --file=/tmp/rules-order-a.tar --directory=.factory blocked write-scopes/shell_state_write at the round base (the third timed out there under load) and exit 0 at the mark; tar --create --file .factory/b.tar src and tar cf .factory/b.tar src exit 0. (2) The curl -O part has no test that fails on its break: with -O/--remote-name back among the value options, test_state_writers passes (its row curl -O https://example.invalid/x passes either way). Fix: compare long names without dashes, read a dashless first argument of tar letters as bundled options; blocking rows for the five tar forms and curl -O -o .factory/demo/a.txt https://example.invalid/x.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+  },
+  {
+    "id": "WR-rules-order-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and failing on their breaks: depth 4 (INNER_DEPTH = 4 fails test_depth_three_read_four_not), second_reader called, the success path (Context replaced by None fails four tests), the thread rows from {wt}, builtin and (( (both breaks fail test_builtin_cd_and_arithmetic_command), the second tuple, test_deadline_after_settle, the cross events directory. Still open: (3) the mount check and the choices fix line: with `if mounted != \"ready\"` made `if False`, and with the choices fix set to None, every test of test_rules_order_decisions.py, the three cross tests and the decision cases of test_rule_tables.py pass (19 passed both times); both paths work when measured. (5) test_unplaceable passes with _place_key's try/except restored. (6) test_message_faults injects its fault into a rule entry, but _block reads ctx.row, the caller's wall row: with _block's except removed the test passes. (9) Ti::test_rows, Tm::test_cases and Tf::test_cases (section 6's per-finding rows) do not exist; test_after_settle_faults keeps `if code == 10: return`.",
+    "where": "next/tests/hooks/test_rules_order_decisions.py"
+  },
+  {
+    "id": "WR-rules-order-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: git p origin HEAD:develop, git -c alias.p=push p origin HEAD:develop and git p origin +HEAD:refs/heads/develop block opaque_git from {wt}. But no test fails on the break: with _chunk_names back to the `name:` scan, all 66 tests of test_rules_order_guard.py and test_merge_guard.py pass, and the two commands from {wt} exit 0. The alias rows of test_blocked_forms run at {root} on develop, where position alone blocks. Fix: run those rows with cwd=p.worktree.",
+    "where": "next/tests/hooks/test_rules_order_guard.py"
+  },
+  {
+    "id": "WR-rules-order-11",
+    "outcome": "not-fixed",
+    "what_was_done": "test_read_forms and test_state_writers pass under TMPDIR set to a symlink to a directory with a space, and test_wr11_foreign_tables_quote_the_placeholders passes unmarked. Still wrong: (1) test_rule_tables.substitute shell-quotes every string of the payload, not only shell text. Under that TMPDIR (with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed), 14 cases of test_case_table_both_ways fail at the mark, e.g. 'the story-writer's valid story passes': write-scopes/stray_state_path for <next>/'<root>'/'<root>'/.factory/stories/E-9/S-9.02.md. The round base failed 5 other cases there (the unquoted shell rows). (2) The corpus loader substitutes raw values, and the unit's own entries rules-order-3, -4, -6 and -11 to -14 hold {wt} unquoted, so 'the corpus template quotes its {wt}' is true only of the older probe-git-add-commit-leg5. (3) WR-gate-guard-F2-1's live lint, tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders, still xfails with 6 unquoted placeholders (read-walls.toml 1, tests-first.toml 4, write-scopes.toml 1), while its outcome reads fixed. Fix: revert the quoting in substitute, and quote the placeholders where they ride shell text (the six case rows and the unit's corpus entries, '{wt}'), so the lint passes.",
+    "where": "next/tests/hooks/test_rule_tables.py"
+  },
+  {
+    "id": "WR-rules-order-12",
+    "outcome": "not-fixed",
+    "what_was_done": "RB-1's sentence is changed, the r4-C2-3 deadline is patched out (the runner reads registry.EVENTS per call), and 14 outcomes are written. Still open: (a) WR-agents-analysis-12 with -F1-1 (launch note 7) has no outcome, though WR-7's change resolves it (corpus rules-order-9 and -10 pass at the root). (b) The corpus entry first-run-read-only-look (E2RUN-6 part 3) is not named rules-order-<n>, and E2RUN-6 part 3's outcome names rules-order-1 to -10 instead. (c) WR-gate-guard-11 and WR-gate-guard-F2-1 read fixed while their lint still xfails (WR-rules-order-11).",
+    "where": "rewrite/findings/outcomes/widen-rules-order.json"
+  },
+  {
+    "id": "WR-rules-order-14",
+    "outcome": "not-fixed",
+    "what_was_done": "next: is always carried, the resume sentence is spaced, the choices ride the fix line ('Instead: Type it again with one of: waive, waive-coverage, direct, descope.'), decision.refused logs the choice on the settle paths, and the dead split/try is gone. Still wrong: (a) a new defect from the fix: the not_open line ends with two periods, 'It was settled waive at 2026-11-29T14:56:50Z..', because _settle ends the sentence with '.' and then passes reason + '.'; test_remedies does not check the end. (b) A fault of no Store type leaves check: an OSError from settle_decision answers 'decisions/rule_error ... the decisions rule crashed: OSError: disk gone', and _parse catches only Grammar. The plan lets only the runner's deadline leave check. (c) The state_unmounted refusals log choice \"\" though the choice was parsed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py"
+  },
+  {
+    "id": "WR-rules-order-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The F821 line is gone (ruff F821,F822 clean), and inner_targets now has a direct test. The default ruff set still reports 8 errors in the unit's new files: tests/cross/test_status__rules_order.py:51 F401 tests.unit.story_ready; tests/hooks/test_rules_order_decisions.py:14 F401 StoreRefused, :95 F401 decision_open, :245 F811 StoreRefused; tests/hooks/test_rules_order_gitcmd.py:7 F401 pytest; tests/hooks/test_rules_order_inner.py:210 F541; tests/hooks/test_rules_order_results.py:7 F401 pytest, :178 F401 os. The edited files hold the same 6 as at the cut.",
+    "where": "next/tests/hooks/test_rules_order_decisions.py"
+  },
+  {
+    "id": "WR-rules-order-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for H5, measured again from {wt} with the merge-guard row. These close as meant: core.fsmonitor status, GIT_EXTERNAL_DIFF diff, GIT_CONFIG_KEY_0=core.fsmonitor, checkout @{-1} and @{-2}, GIT_DIR=$(echo <root>/.git) commit, branch -f Hotfix/1.2.1, pushd and popd | cat. The breaks of the keys, the names, pushd and the case fold each fail test_open_list. Class not closed (the keys are a list), exit 0: git -c filter.x.smudge='git push origin HEAD:develop' status; git -c diff.x.textconv='git push origin HEAD:develop' diff; git -c core.hooksPath=/tmp/rules-order-hooks commit -m x; GIT_SEQUENCE_EDITOR='git push origin HEAD:develop #' git status; git -c core.pager='git push origin HEAD:develop #' log -1. The same list blocks harmless values at the root (WR-rules-order-C1-2). gitcmd.read's fault answer has no test: with `return None` restored, 39 tests pass. Change of approach: one gitcmd table of git's command-valued key families and environment names, each value read as a command (D2), and a Tg row with a fault injected into _read.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py"
+  }
+]

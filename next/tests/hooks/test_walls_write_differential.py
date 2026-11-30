@@ -148,7 +148,7 @@ def _one_form(row_name, row_data, form, project, env, bash=False, target=None):
     if any(mode == "code" for _cls, mode in modes):
         return "class_code_only"
     if form.region == "state":
-        return _grants_verdict(row_data, form, p)
+        return _grants_verdict(row_data, form, p, row_name)
     if form.region == "tmp":
         return None
     if form.region in ("plugin", "outside"):
@@ -185,21 +185,37 @@ def _one_form(row_name, row_data, form, project, env, bash=False, target=None):
     return _grants_verdict(row_data, form, p)
 
 
-def _grants_verdict(row_data, form, p):
+def _grants_verdict(row_data, form, p, row_name=""):
     covering = _covering(row_data, form.classes)
     if covering:
         if os.path.exists(p) and all(suffix == "create" for _cls, suffix, _m in covering):
             return "create_only"
         if all(method for _cls, _suffix, method in covering):
-            return "method_grant_unread"
+            # decision D5: an @<method> grant holds only when the stage the
+            # story's kind gives the caller is that method; where only
+            # methoded grants cover and none holds, the class is not granted
+            from vsdd.state import story_unit
+
+            agent = row_name if row_name.startswith("vsdd-factory:") \
+                else f"vsdd-factory:{row_name}"
+            wanted = story_unit.stage_method(WORLD.root, WORLD.story, agent)
+            for _cls, _suffix, method in covering:
+                if method == wanted:
+                    return None
+            return "class_not_granted"
         return None
     return "class_not_granted"
 
 
+WORLD = None
+
+
 @pytest.fixture(scope="module")
 def world(tmp_path_factory):
+    global WORLD
     p = rule_projects.story_project(tmp_path_factory.mktemp("walls-diff"))
     rule_projects.red(p)
+    WORLD = p
     return p
 
 

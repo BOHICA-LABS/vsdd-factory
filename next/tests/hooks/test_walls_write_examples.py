@@ -63,6 +63,21 @@ def plain_story(tmp_path):
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
 
 
+def repo_setup_story(tmp_path):
+    """A chore story whose method is the kind's own ``repo-setup``: the
+    devops ``@repo-setup`` grants hold (cases m1, m3; decision D5)."""
+    p = _plain(tmp_path, kind="chore")
+    return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
+
+
+def ci_story(tmp_path):
+    """A chore story whose own ``impl_method`` key is ``ci``: the devops
+    ``@repo-setup`` grants do not hold (case m2; decision D5)."""
+    p = _plain(tmp_path, kind="chore")
+    rule_projects.set_front(p.root, p.story, "impl_method", "ci")
+    return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
+
+
 def plain_before_red(tmp_path):
     p = rule_projects.story_project(tmp_path)
     return p.root, p.worktree, {"root": str(p.root), "worktree": str(p.worktree)}
@@ -96,6 +111,8 @@ def unmounted(tmp_path):
 FIXTURES = {
     "plain": plain_story,
     "plain-before-red": plain_before_red,
+    "repo-setup-story": repo_setup_story,
+    "ci-story": ci_story,
     "full": full_story,
     "linked-brief": linked_brief,
     "unmounted": unmounted,

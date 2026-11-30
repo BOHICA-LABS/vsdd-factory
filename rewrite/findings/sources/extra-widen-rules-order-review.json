@@ -1,0 +1,182 @@
+[
+  {
+    "id": "WR-rules-order-1",
+    "origin": "widening rules-order, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git, _push, _thread_heads, _positionals defined twice at 296 and 1094)",
+    "problem": "Rule broken: an option of a governed verb that takes a separate value consumes the next word (plan 3.1, 5.2; fix-3-C2-6), and the operand `-` leaves the branch unknown (5.2; fix-4-C2-5 (c)). gitcmd builds VALUE_OPTIONS and GitCall.operands, but merge_guard never uses them: `_git` and `_thread_heads` call mg's own `_positionals` (the second definition, line 1094, wins), which keeps an option's value as an operand and skips `-`. Measured through run_hook with the merge-guard row on the mark bfacd69d, root on develop: (1) plan 1.4 row 8 `git push -o ci.skip origin` at {root} exits 0, and so does `git push --push-option ci.skip origin` (`git push origin` blocks push_to_guarded), because `ci.skip` is taken as the remote and `origin` as a refspec; (2) `git checkout --conflict merge develop && git commit -m x` from {wt} exits 0: the thread sets the branch to `merge`, the commit lands on develop; (3) `git checkout - && git commit -m x` and `git switch - && git commit -m x` from {wt} exit 0: the thread is not set to unknown. The spec now says both things (merge-guard.md: 'consumes the next word'; '`switch -`, `checkout -` ... leave the branch unknown'), and the outcomes mark fix-3-C2-6 and fix-4-C2-5 fixed. No rule-level test holds any of them (`ci.skip` appears only in the gitcmd unit test). The base behaved the same for (1) to (3), so this is no regression, but row 8 of 1.4 does not hold.",
+    "proposed_resolution": "In merge_guard, read the call once with gitcmd.read(seg) in _plain and pass call.operands (values consumed) to _git, _push, _branch, _switch, _checkout and _thread_heads; delete both mg `_positionals` definitions; in _thread_heads an operand `-` (and `@{-N}`) sets frozenset({None}). Tests: Tm::test_blocked rows at {root} for `git push -o ci.skip origin` and `git push --push-option ci.skip origin` (exit 10 push_to_guarded); Tm::test_thread_examples rows from {wt} for `git checkout --conflict merge develop && git commit -m x`, `git checkout - && git commit -m x`, `git switch - && git commit -m x` (exit 10). Break: restore mg's own positionals; each row passes.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-2",
+    "origin": "widening rules-order, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (check, _candidates)",
+    "problem": "Plan 5.2's last row, 'Any segment reached by a joiner other than && makes every thread uncertain', is not built: `chain` is computed per segment from that segment's own joiner (the plan's own break, 'keep chain per segment'), so a `&&` after a `;` restores certainty. Measured on the mark through run_hook, root on develop: plan 1.4 row 8 `git checkout topic; git add -A && git commit -m x` at {root} exits 0 (a failed checkout leaves HEAD on develop and the commit lands there); `git checkout story/S-9.01 && true; true && git commit -m x` at {root} exits 0. fix-4-C1-1 ('two && after a ;', the seven cases) is marked fixed; test_thread_examples has only `checkout X; git commit` directly. Same at the base: not a regression, but a 1.4 row that does not hold.",
+    "proposed_resolution": "In merge_guard.check keep, per place key, the state of 5.2 ({B}, certain, before): crossing a joiner other than `&&` (and the first segment's \"\") marks every threaded place uncertain, and an uncertain place's candidates are the set and `before` (with the disk branch) for every later segment until a new checkout at that place; _candidates reads that state instead of the segment's joiner. Tests: Tm::test_thread_examples rows at {root} for `git checkout topic; git add -A && git commit -m x`, the same with a newline, `||`, `&` and `|` before `git add`, and `git checkout story/S-9.01 && true; true && git commit -m x` (each exit 10); `git checkout -b topic && git commit -m x` still 0. Break: chain per segment; the rows pass.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-3",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_segment, _plain, _segment_chunks, _harmless_or_block); next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (_read)",
+    "problem": "Regression: forms the base blocked as merge-guard/opaque_git now pass (measured on base 0c227315 and on the mark, same probe, from the story worktree unless named). Rule broken: D2 'where it cannot be read the segment is judged by position', and the position test's own rule that a text that can reach a guarded branch is never harmless. Part 1, the read-verb shortcut of D3 is taken even when the segment's substitution was not read (inner is None): `git log $(eval \"git push origin HEAD:develop\")` (exit 0 from {wt} and from {root}), `git status $(xargs git push origin HEAD:develop < /dev/null)`, `git diff $(for b in develop; do git push origin HEAD:$b; done)`, `git show $(f() { git push origin HEAD:develop; }; f)`. Part 2, the position scan of a not-plain git call drops the span text, so what a span prints into the outer words is never seen: `git $(echo push) --all`, `git $(echo push) --mirror origin`, `git $(echo push) origin HEAD:develop`, and the backtick form, all exit 0; and `git $(echo -C) <root> commit -m x` from outside the project, which the builder flipped in a base test and moved into the spec's Limit (WB-rules-order-4). None of these needed a Limit entry before this unit.",
+    "proposed_resolution": "Part 1: in merge_guard._segment and _plain (and gitcmd._read's READ_VERBS return), take the read-verb path only when the segment holds no `$(`/backtick span or seg.inner is not None; otherwise fall through to _not_plain (position). Part 2: in _harmless_or_block, a not-plain git call whose verb word is not literal, or any of whose argument words held a span, is never harmless (treated like a far verb); remove the `git $(echo -C)` Limit entry and restore the base row of test_merge_guard.py::test_unplaced_commands_that_reach_into_a_project. Tests: Tm::test_cases rows with each command above (exit 10), beside `git diff $(git merge-base HEAD develop)` (exit 0). Breaks: drop the inner check; drop the non-literal-verb rule.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-4",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_unreadable_place, _plain, _not_plain); next/tests/hooks/test_rules_order_guard.py (test_hub, test_config_invalid)",
+    "problem": "RO-1 is marked fixed, but D6's judged call ('a git-bearing segment but a plain call of a read verb or of a verb VERB_OPTIONS lacks') is applied wrongly in both directions. Measured from {wt} on the mark, layout = \"hub\" and then an unparsable factory.toml: (1) calls D6 does not judge are blocked: `git add -A`, `git stash` (hub_not_built and config_invalid), `git config user.name x` (config_invalid), because _unreadable_place runs for every plain verb; (2) judged calls that are not plain pass by position on the fallback names: `git ci -m x` and `git $(echo commit) -m x` exit 0 in the hub and under the invalid configuration, because _not_plain never checks the place. The spec now says 'In a hub every judged call is blocked'. The tests cannot see either: test_hub and test_config_invalid run the commit at {root} on develop, where the fallback blocks it anyway, and the repair leg of test_config_invalid runs `git status` (a read verb that passes regardless) instead of the same call, so the remedy is never measured.",
+    "proposed_resolution": "Call _unreadable_place only for verbs in gitcmd.VERB_OPTIONS; call it also at the head of _not_plain (before position) for every git-bearing segment that is not a plain read-verb call. Tests from {wt}: in a hub and under an invalid factory.toml `git commit -m x` and `git ci -m x` block with hub_not_built / config_invalid, `git add -A` and `git stash` pass; the repair leg rewrites the file and reruns `git commit -m x` from {wt} (exit 0). Breaks: drop the VERB_OPTIONS condition; drop the call in _not_plain.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-5",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (shell_command_targets); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py:122-125; rewrite/spec/rules/write-scopes.md; next/tests/hooks/test_walls_write_shell.py (test_unread_commands_pass docstring)",
+    "problem": "Promise 3.3 and RO-6 (marked fixed) are not built: 'shell_command_targets is the same object [as inner_targets]: its callers (tf, write_scopes) also get a subshell's and a substitution's writes'. shell_command_targets stays the old function, and write_scopes reads write_targets + shell_command_targets only, so write-scopes never sees an inner write. Measured as the main session at the project root with the write-scopes row: `echo x > .factory/demo/a.txt` blocks shell_state_write, but `(echo x > .factory/demo/a.txt)`, `echo $(echo x > .factory/demo/a.txt)` and `true `echo x > .factory/demo/a.txt`` exit 0 (as at the base). The spec sentence the unit added ('also inside what a segment runs within itself, where the parser reads it') and the docstring of test_unread_commands_pass ('A subshell's own writes are read since decision D2') say the opposite of the code.",
+    "proposed_resolution": "In writes.py make shell_command_targets return the targets of inner_targets (the inner tuple already holds a shell interpreter's command string), keeping the name for its callers (write_scopes, gate_guard, the differential's second reader); check gate_guard's verdicts with the wider set. Test in test_walls_write_shell.py: the three forms above block shell_state_write for the main session and for an implementer; break: shell_command_targets without the inner walk.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-6",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_WHOLE_ARG_WRITERS, _targets for curl and tar, _git_targets); next/tests/hooks/test_rules_order_inner.py (test_state_writers)",
+    "problem": "The WW-6 forms of WR-walls-write-F2-2 (marked fixed) are read with the wrong grammar, so read-only commands are now blocked and one listed form still passes. Measured on the mark (base: exit 0 for the first three): (1) rsync and install are whole-argument writers, so their sources count as written: the main session's `rsync -a .factory/ /tmp/ro-backup/` and `install -m 644 .factory/factory.toml /tmp/ro-x.toml` block write-scopes/shell_state_write, and the implementer's `install -m 644 src/lib.rs /tmp/ro-lib.rs` before red blocks tests-first/no_red_evidence; (2) `tar -C` is a target in every mode: `tar -czf /tmp/ro-backup.tgz -C .factory .` (a read of the state directory) blocks shell_state_write; (3) curl's `-O`/`--remote-name` are read as taking a value, so `curl -O <url>` names the URL as a target and `curl -sO <url>` is missed; (4) `git -C .factory commit -am x`, WW-6's own example, still exits 0 (the -C relocation applies to rm/mv/checkout only) and the relocation has no test: test_state_writers asserts `found == [] or ...` over `git -C <dir> demo add x`, and removing the relocation passes it. ORDER.md 9 also asked test_state_writers to run each form through run_hook with the write-scopes row and to show the same form outside the state directory passing; it does neither.",
+    "proposed_resolution": "rsync and install copy-like (the last operand the destination; `-t DIR`/`--target-directory`; `install -d` all operands); tar's `-C` a target only with -x/--extract/--get, and `-f`'s file the target with -c/--create; curl `-O`/`--remote-name`/`-J` take no value (their target unread, or the URL's basename at `where`); state the git -C forms the reader covers in the spec. test_state_writers: each form through run_hook with the write-scopes row (blocks inside the state directory, passes outside), plus the four read-only forms above passing; a real `git -C <dir> rm x` relocation assertion. Breaks: rsync back to whole-argument; drop the relocation.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-7",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (bearing); next/tests/hooks/cases/ordinary-commands.toml (rules-order-9, rules-order-10)",
+    "problem": "Launch note 7 (WR-agents-analysis-12 with -F1-1) is not resolved: the codebase-analyzer's file counters still block at the project root, where it runs. Measured on the mark through the full registry, caller vsdd-factory:codebase-analyzer, cwd {root}: `wc -l $(git ls-files src)` and `for f in $(git ls-files src); do wc -l \"$f\"; done` both exit 10 merge-guard/opaque_git. The note offered two outcomes, a `[[corpus_block]]` naming merge-guard/opaque_git or a plain reading; the unit took neither and put both corpus entries at where = \"worktree\", so the corpus passes while the measured use blocks. The builder's WB-rules-order-1 says 'the wc form at the root pass', which the measurement contradicts. Cause: the inner walk already judged `git ls-files src` (a read verb), but gitcmd.bearing tests an opaque segment's whole text, spans included, so the outer `wc` is git-bearing and goes to position, which blocks at the root on develop.",
+    "proposed_resolution": "In gitcmd.bearing, test an opaque segment on without_spans(seg.text) when seg.inner is not None (the spans were judged as commands of their own); read a for/case header's word list as inner (or record the for form as a `[[corpus_block]]` with its reason). Put both corpus entries at where = \"root\" with caller vsdd-factory:codebase-analyzer. Break: bearing on the raw text; the root entries block.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-8",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_hook_core_prompt.py (test_tp_launcher, test_tp_selftest); next/tests/hooks/test_rules_fail_closed.py (test_invalid_config_relaxes_nothing); next/tests/hooks/test_rules_order_guard.py and test_rules_order_decisions.py (the two xfail reproductions)",
+    "problem": "Three tests of an earlier unit fail on this tree because of this unit's changes, deterministically: run alone, all three fail again (test_tp_selftest: 'blocked as decisions/not_typed instead of fixture-decide/no_decision'; test_invalid_config_relaxes_nothing: got merge-guard/config_invalid, expected commit_on_guarded). Under the checklist a broken test of an earlier unit is the unit's. The builder filed them minor for H1 (WB-rules-order-3, -5), but hook-core has landed, so no H1 round will re-point them, and the landing commit's full check stays red. The two 'reproductions' the builder added are xfail(strict=False) tests that cannot fail.",
+    "proposed_resolution": "Re-point the three assertions in named hunks of those two files (paths.txt lines added by the orchestrating session): register fixture-decide under a command_name the decisions row passes untouched, or assert the decisions tag; assert merge-guard/config_invalid under the invalid configuration. Delete the two non-strict xfail tests from the unit's files.",
+    "packages": ["H5", "H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-rules-order-9",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_rules_order_inner.py, test_rules_order_decisions.py, test_rules_order_guard.py, test_rules_order_first.py; next/tests/cross/test_verdicts_rest__rules_order.py",
+    "problem": "Guards, paths and parts of findings have no test that fails on their break [K1], measured in a clone of the mark (each break below passed its named tests): (1) reading depth 4 (`depth + 1 > INNER_DEPTH + 1` in both places): test_depth_three_read_four_not checks an `echo deep` that runs nothing inside; (2) Td::test_differential calls parse_decide twice and never second_reader: parse_decide returning a constant passes; (3) the decide success path is never reached: the tests settle with `item=AC-3`, which the store refuses (bad_key, measured), so test_settled_and_context returns early, test_after_settle_faults returns at `if code == 10`, test_remedies skips; the breaks 'return None instead of the Context', 'the route fault leaves check', 'not_open wording dropped', 'choices not appended' and 'no mount check' all pass test_rules_order_decisions.py; (4) test_thread_examples runs every unknown-branch row at {root} on develop, where the disk branch blocks anyway ('switch -d' not detaching passes); (5) test_unplaceable passes with the except restored in _place_key; (6) test_message_faults injects no fault (both excepts removed: passes); (7) fix-3-C2-7 (`builtin` a wrapper) and fix-5-C2-1 (`((` opaque) have no test (removing either passes the inner, guard, shell and merge-guard arithmetic tests); (8) test_file_tools passes with a second tuple in tests_first; (9) Td::test_deadline_after_settle and the section-6 row tests (Ti::test_rows, Tm::test_cases, Tf::test_cases) do not exist; (10) the cross test's events leg reads <root>/.factory/local/events while base_env writes events to <root>/events, so it reads nothing. Outcomes fix-3-C2-4, fix-3-C2-7, fix-3-C1-5 and fix-5-C2-1 are therefore marked fixed with no failing test.",
+    "proposed_resolution": "Write each test as plan section 7 gives it: a 4-level nest holding `git push origin develop` (level 4 unread, the segment judged by position); test_differential compares second_reader with parse_decide over the 500 seeded strings; settle with a key the finding kind takes (`key=code:x:1`, as test_status__rules_order.py does) and assert exit 0, the record and decision.recorded, then the fault, not_open, choice and unmounted rows; thread rows from {wt}; inject an OSError for _place_key and _project_root, an unreadable row and config for the message faults; builtin and `((` rows; a test_file_tools that fails on a second tuple (or drop the claim); test_deadline_after_settle; one parametrised row per section-6 finding id; the events leg reads base_env's VSDD_EVENTS_DIR. Each with the break named here.",
+    "packages": ["H5", "H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-10",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_chunk_names)",
+    "problem": "fix-3-C1-4 is marked fixed ('_chunk_names matches <src>:<name> and <src>:refs/heads/<name>: the alias push blocks'), but the code tests `f\"{name}:\" in chunk` (the name followed by a colon), not `:<name>`. Measured from {wt} on the mark: `git p origin HEAD:develop` and `git -c alias.p=push p origin HEAD:develop` exit 0 (only `HEAD:refs/heads/develop` blocks, through endswith('/develop')). Same at the base.",
+    "proposed_resolution": "In _chunk_names take the destination after the last colon (`chunk.rsplit(':', 1)[-1]`, a leading `+` dropped) and compare it with the name and refs/heads/<name> through _same_branch (case-folded on macOS), plus _is_hotfix. Tests: Tm::test_push_forms rows `git p origin HEAD:develop`, `git p origin +HEAD:develop` from {wt} (exit 10). Break: the old test.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-11",
+    "origin": "widening rules-order, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_rules_order_inner.py (test_state_writers); next/tests/hooks/test_rules_order_guard.py (test_read_forms); next/tests/hooks/cases/ordinary-commands.toml (rules-order-3, -4, -6, auto-allow-filter-*); next/tests/hooks/test_rule_tables.py (substitute)",
+    "problem": "Substituted paths go into shell text unquoted, so the unit's own tests pass only where the temporary root has no space. Run with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: 2 failed, 56 passed — test_state_writers (`install -m 644 x <path with a space>` splits) and test_read_forms (`git -C <wt> log ...` splits and blocks). WR-gate-guard-11 / -F2-1, handed to this unit by launch note 2 ('the four case commands quote their placeholders, or both loaders substitute quoted values; test_wr11_foreign_tables_quote_the_placeholders then passes'), is not done and has no outcome; the test is still xfail, and the unit added more unquoted `{wt}` rows.",
+    "proposed_resolution": "Both loaders (test_rule_tables.substitute and the corpus loader) substitute shlex.quote(value) into shell-command fields; the unit's f-strings use shlex.quote; test_wr11_foreign_tables_quote_the_placeholders loses its xfail (strict). Break: substitute unquoted; the spaced-TMPDIR run fails.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-12",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-rules-order.json; rewrite/spec/rules/merge-guard.md:124; next/tests/hooks/test_tests_first.py (test_heredoc_opener_line_keeps_its_tail)",
+    "problem": "The launch notes' handed findings have no outcome entries, and three are undone: (1) RB-1 (note 5): merge-guard.md line 124 still says 'runs `gh pr merge`', not 'the host tool's merge command (`host.MERGE_ARGV`)'; (2) widen-gate-guard-r4-C2-3 (note 4): test_heredoc_opener_line_keeps_its_tail still runs through the runner's 4 s deadline; (3) WR-gate-guard-F2-1 (WR-rules-order-11). Done but unrecorded: WR-hook-core-F1-2 (the import dropped), WB-auto-allow-2 (D10, recorded only as F1), WR-auto-allow-F1-3 (the CDPATH limit), WR-auto-allow-F1-1 and WR-gate-guard-F1-1 (corpus entries, named auto-allow-filter-* and gate-guard-uv-* where R4 requires `rules-order-<n>`), E2RUN-6 part 3 (first-run-read-only-look), WR-agents-analysis-12 (WR-rules-order-7).",
+    "proposed_resolution": "One outcome entry per handed id with what was done and where; the RB-1 sentence in merge-guard.md; patch the row's deadline in that test (or assert through vsdd.rules.tests_first.check in process); rename the corpus entries rules-order-11 onward.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-13",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py:630",
+    "problem": "One home [K8] after D1: merge_guard keeps copies of gitcmd's predicates (_options_plain, _config_directed, _redirecting_key, _config_write_redirects, _chunks, _impure) and two definitions of _positionals (lines 296 and 1094; the second wins and differs from gitcmd.operands, the cause of WR-rules-order-1); HOTFIX_PREFIX is defined in both gitcmd.py and merge_guard.py; writes.py adds a third directory resolver (_resolve_dir). `_value_substitutions` and its `except Exception: continue` are still in merge_guard although plan section 2 says it goes and the builder's spec read-back says 'the function is gone'. The `method_grant_unread` message in write_scopes.py:630 is dead. Plan 3.1 names the public `NOT_PLAIN`; gitcmd has `_NOT_PLAIN`. Tg::test_tables checks only table identity, so it passes with every copy.",
+    "proposed_resolution": "Delete mg's copies and call gitcmd's; mg imports HOTFIX_PREFIX from gitcmd; writes.py uses one resolver; delete _value_substitutions (D2's walk reads the spans); drop the dead message; export NOT_PLAIN. Extend Tg::test_tables: merge_guard defines none of those names.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-14",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (_context, _settle, _refuse, check)",
+    "problem": "Measured through run_hook with the decisions row: (1) when driver_read faults the context drops the computed `next:` ('... is recorded: waive key=code:x:1. The driver flag could not be read (RuntimeError: driver down).'), and when next_step faults the paused sentence is not tried; the spec says the context 'ends' with the fault sentence; (2) the resume sentence is appended to the JSON with no space; (3) the store's message and the added sentence run together ('... is approved, not open It was settled waive at ...', \"'frobnicate' is not a choice of finding Type it again with one of: ...\"); (4) for ambiguous and bad_choice the plan's fix line goes into the reason and the fix line is the generic one; (5) decision.refused always logs choice \"\"; (6) a dead `tokens = ctx.prompt_args.split()` before a try/except around the same split, and any exception from parse_decide other than StoreRefused (an import or type fault) is reported as the person's bad_grammar; mount.detect and non-store faults of the settle leave check, though plan 3.5 says only the deadline does.",
+    "proposed_resolution": "Build the text as the recorded clause, then `next: <json>` or the route fault sentence, then the paused sentence or the driver fault sentence, joined by single spaces; end the store's reason with a period before adding; put 'Type it again with one of: <choices>.' in the fix line; log the choice when parsed; drop the dead line; map a non-grammar fault to store_failed. Td rows for each.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-15",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_status__rules_order.py:25; next/tests/hooks/test_rules_order_*.py; next/tests/cross/test_hook_core__rules_order.py",
+    "problem": "ruff over the unit's files: the F821 line gives one undefined name, `runner_helpers_root` at tests/cross/test_status__rules_order.py:25 (in a dead `PY = Path(runner_helpers_root()) if False else None`). The default rule set adds 12 findings in new files: F401/F841 in test_rules_order_decisions.py (5), test_rules_order_gitcmd.py (1), test_rules_order_guard.py (1), test_rules_order_inner.py (1: `inner_targets` imported and never used, so promise 3.3 has no direct test), test_rules_order_results.py (2), the two cross files (2). The edited files add none against the base.",
+    "proposed_resolution": "Remove the dead line and the unused names; add a direct inner_targets test: () for None, the depth-first order, never raises on a seeded segment.",
+    "packages": ["H5", "H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-16",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hook_core__rules_order.py (test_hooks_selftest_reports_the_case, test_typed_decide_blocks_through_the_launcher)",
+    "problem": "The cross test pins a count of a shipped table: it asserts '8 of 8 gates confirmed', and artifacts-rule, spike-bounds and rules-secrets each add a gate row before # <<< rules (R1), so it fails when they stack (launch notes, fifth correction). The launcher test runs under sh only and only the blocked leg; the plan's X test names a typed decide that settles (recorded, settled_by session) and blocks, under sh, bash and dash.",
+    "proposed_resolution": "Assert 'decisions: PASS' and that the confirmed count equals the total, read from the same line, with no literal number; parametrise the launcher test over the three interpreters and add the settle leg against an open decision.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-17",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_step_results.py (test_walled_refused)",
+    "problem": "A changed file outside the unit's lines in wave-2/paths.txt: test_step_results.py gains monkeypatch.delattr(verdicts, 'is_walled') to keep the absent leg of D8 (Ts::test_walled_absent lives there). The account lists the file in files_changed but does not name it as a hunk outside the unit's paths.",
+    "proposed_resolution": "The orchestrating session adds `rules-order hunk next/tests/hooks/test_step_results.py` to paths.txt, or the absent test moves into test_rules_order_results.py as Ts::test_walled_absent and the hunk is reverted.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-rules-order-18",
+    "origin": "widening rules-order, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+    "problem": "Open list for H5 (merge-guard's Bash surface, plan 5.4), measured on the mark from {wt}, each exit 0 unless said: (1) `git -c core.fsmonitor='git push origin HEAD:develop' status` and `GIT_EXTERNAL_DIFF='git push origin HEAD:develop #' git diff --ext-diff`: a read verb whose configuration runs a command, so D3's 'moves no branch whatever its other words are' does not hold; (2) `git checkout @{-1} && git commit -m x`: the previous branch as a ref, not unknown; (3) `GIT_DIR=$(echo <root>/.git) git commit -m x` (also at the base); (4) `git branch -f Hotfix/1.2.1 HEAD` on macOS: the hotfix prefix is not case-folded, though _same_branch folds; (5) `pushd <root> | cat; git commit -m x` blocks where_unknown (D10 names cd only: fails closed). Also gitcmd.read answers None on an internal fault, which _git_dir_of reads as 'no git directory named'.",
+    "proposed_resolution": "Change of approach: for every verb, a -c key or environment variable that names a command (core.fsmonitor, core.pager, core.sshCommand, diff.external, GIT_EXTERNAL_DIFF, GIT_PAGER, GIT_SSH_COMMAND) makes the call not plain; `@{-N}` threads unknown like `-`; _is_hotfix compares through the macOS fold; D10 covers pushd and popd; gitcmd.read answers a GitCall with why 'hidden' on a fault of a git program instead of None.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  }
+]

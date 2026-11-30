@@ -20,19 +20,20 @@ from __future__ import annotations
 import glob as _glob
 import os
 
+from . import gitcmd
 from .shell import (
-    GIT_GLOBAL_VALUE_OPTIONS, HEREDOC_SHELL_READERS, Segment,
-    free_text_value_words, parse, shell_command_string,
+    HEREDOC_SHELL_READERS, Segment, parse, shell_command_string,
 )
 
-__all__ = ["write_targets", "shell_command_targets"]
+__all__ = ["write_targets", "shell_command_targets", "inner_targets"]
 
 _GLOB_MARKS = ("*", "?", "[")
 _MAX_EXPANDED = 200
 
 #: Programs whose non-option arguments the call writes into (or, for ``rm``,
-#: destroys): the write-scope rule's check 4 list at slice depth.
-_WHOLE_ARG_WRITERS = ("tee", "rm", "touch", "truncate")
+#: destroys): the write-scope rule's check 4 list at slice depth (finding
+#: WR-walls-write-F2-2 adds the installer and archiver forms).
+_WHOLE_ARG_WRITERS = ("tee", "rm", "touch", "truncate", "patch")
 
 #: Options of the argument writers that take a separate value; the value is
 #: never a path (``truncate -s 0``, ``sed -e 's,x,y,'``, ``touch -r ref``),
@@ -64,16 +65,33 @@ def write_targets(seg: Segment) -> tuple[str, ...]:
 
 
 def shell_command_targets(seg: Segment) -> tuple[str, ...]:
-    """The write targets inside the command string of a shell call that runs
-    one — ``sh -c 'cmd'``, ``bash -ec 'cmd'`` — read as the command it runs
-    when that string is itself a plain readable command, and nothing when it
-    is not (decision ORCH-8, step4-rules-fix-3-C2-2). A nested command
-    string never reaches here: the inner parse is opaque then, and the
-    function returns before it would recurse."""
+    """The write targets of everything ``seg`` runs inside itself: the same
+    reading :func:`inner_targets` gives, one object under two names (plan
+    rules-order 3.3; the findings RO-6, WR-rules-order-5) — a subshell's, a
+    substitution's and a command string's writes reach every rule that reads
+    this. Never raises."""
+    return inner_targets(seg)
+
+
+def inner_targets(seg: Segment) -> tuple[str, ...]:
+    """The write targets of every segment ``seg`` runs inside itself
+    (plan rules-order 3.3; decision D2), depth first, ``()`` when it runs
+    nothing inside or the interior was not read. Never raises."""
     try:
-        return tuple(_shell_command_targets(seg))
+        return tuple(_inner_targets(seg))
     except Exception:
         return ()
+
+
+def _inner_targets(seg: Segment) -> list[str]:
+    if seg.inner is None:
+        return []
+    found: list[str] = []
+    for sub in seg.inner:
+        found.extend(_targets(sub))
+        found.extend(_inner_targets(sub))
+        found.extend(_shell_command_targets(sub))
+    return found
 
 
 def _shell_command_targets(seg: Segment) -> list[str]:
@@ -107,10 +125,56 @@ def _targets(seg: Segment) -> list[str]:
             if arg.startswith("of="):
                 _add(found, arg[3:], where)
         return _clean(found)
-    if program == "git":
-        _git_targets(found, args, where)
+    if program == "curl":
+        # ``-O``/``--remote-name`` are flags, not value-taking options: the
+        # file they write is named after the URL and is no path the parse
+        # guesses (the finding WR-rules-order-6).
+        for name, value in _option_pairs(args, ("-o", "--output")):
+            if value:
+                _add(found, value, where)
         return _clean(found)
-    if program in ("cp", "mv", "ln"):
+    if program == "wget":
+        for name, value in _option_pairs(args, ("-O", "--output-document")):
+            if value:
+                _add(found, value, where)
+        return _clean(found)
+    if program == "tar":
+        # Extraction writes into the ``-C`` directories; creation writes the
+        # archive ``-f`` names; a listing writes nothing (the finding
+        # WR-rules-order-6: tar -C counted in every mode at the base). The
+        # long names compare without their dashes, and a dashless first
+        # argument made of letters is an old-style bundle of the same
+        # options, whose trailing ``f`` takes the next word (the finding
+        # WR-rules-order-6).
+        if args and args[0] and args[0].isalpha() and not args[0].startswith("-"):
+            args = [f"-{args[0]}", *args[1:]]
+        letters = set()
+        longs = set()
+        for arg in args:
+            if arg.startswith("-") and not arg.startswith("--") and len(arg) > 1:
+                letters.update(arg[1:])
+            elif arg.startswith("--"):
+                longs.add(arg.split("=", 1)[0].lstrip("-"))
+        if letters & {"x", "X"} or "extract" in longs:
+            for _name, value in _option_pairs(args, ("-C", "--directory")):
+                if value:
+                    _add(found, value, where)
+        if letters & {"c", "r", "u", "A"} or longs & {"create", "append",
+                                                      "update", "concatenate"}:
+            _tar_archive(found, args, where)
+        return _clean(found)
+    if program == "git":
+        _git_targets(found, gitcmd.read(seg), where)
+        return _clean(found)
+    if program in ("cp", "mv", "ln", "rsync", "install"):
+        # rsync and install read like cp: the destination is ``-t``'s
+        # directory or the last operand, the sources are read, not written
+        # (the finding WR-rules-order-6); ``install -d`` creates every
+        # operand as a directory.
+        if program == "install" and "-d" in args:
+            for operand in _operands(args):
+                _add(found, operand, where)
+            return _clean(found)
         _copy_like(found, program, args, where)
         return _clean(found)
     # The script test reads the original arguments: the ``-e <script>`` pairs
@@ -144,34 +208,91 @@ def _targets(seg: Segment) -> list[str]:
     return _clean(found)
 
 
-def _git_targets(found: list[str], args: list[str], where: str) -> None:
+def _git_targets(found: list[str], call, where: str) -> None:
     """The paths a git call writes: ``git rm`` and ``git mv`` by their
     operands, and a ``git checkout`` or ``git restore`` of a path
     (decision ORCH-8). A branch checkout, ``git add``, ``git commit`` and
-    the free-text values of a message write nothing the rule reads."""
+    the free-text values of a message write nothing the rule reads. A
+    ``-C <dir>`` global moves the place the paths resolve against: the parse
+    threaded it into the segment's ``where`` already, once, so the words
+    resolve at ``where`` as they stand (the finding WR-walls-write-F2-2, the
+    double resolution gone with WR-rules-order-6's reading); the git words
+    are the one reader's, :mod:`vsdd.hooks.gitcmd`."""
+    if call is None:
+        return
+    at = where
+    tail = list(call.rest)
+    verb = call.verb
+    if verb == "rm":
+        for operand in _operands(_without_option_value(tail, _VALUE_OPTIONS["git"])):
+            _add(found, operand, at)
+        return
+    if verb == "mv":
+        _copy_like(found, "mv", _without_option_value(tail, ()), at)
+        return
+    if verb in ("checkout", "restore"):
+        _checkout_targets(found, verb, tail, at)
+
+
+def _tar_archive(found: list[str], args: list[str], where: str) -> None:
+    """The archive a ``tar -c`` writes: the value of ``-f``/``--file``,
+    separate, ``--file=`` attached, or bundled last (``-czf out.tar``);
+    ``-`` — the standard stream — writes nothing."""
     index = 0
     while index < len(args):
         arg = args[index]
-        if arg in GIT_GLOBAL_VALUE_OPTIONS and index + 1 < len(args):
-            index += 2  # a global option and its separate value
+        if arg in ("-f", "--file"):
+            if index + 1 < len(args) and args[index + 1] != "-":
+                _add(found, args[index + 1], where)
+            index += 2
             continue
-        if arg.startswith("-") and len(arg) > 1:
+        if arg.startswith("--file="):
+            value = arg[len("--file="):]
+            if value:
+                _add(found, value, where)
             index += 1
             continue
-        break
-    rest = args[index:]
-    if not rest:
-        return
-    verb, tail = rest[0], rest[1:]
-    if verb == "rm":
-        for operand in _operands(_without_option_value(tail, _VALUE_OPTIONS["git"])):
-            _add(found, operand, where)
-        return
-    if verb == "mv":
-        _copy_like(found, "mv", _without_option_value(tail, ()), where)
-        return
-    if verb in ("checkout", "restore"):
-        _checkout_targets(found, verb, tail, where)
+        if (arg.startswith("-") and not arg.startswith("--") and len(arg) >= 3
+                and arg.endswith("f") and index + 1 < len(args)
+                and args[index + 1] != "-"):
+            _add(found, args[index + 1], where)
+            index += 2
+            continue
+        index += 1
+
+
+def _option_pairs(args: list[str], names: tuple[str, ...]) -> list[tuple[str, str]]:
+    """The ``(name, value)`` pairs of ``-o <file>``-style options: separate,
+    attached (``-ofile``) and ``--long=file``. An attached hit is one word
+    consumed, a separate one two; the index moves past what was read, or the
+    same word pairs forever and the call hangs to the runner's deadline (the
+    finding WR-rules-order-C2-1)."""
+    found: list[tuple[str, str]] = []
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        hit = False
+        for name in names:
+            if arg == name:
+                if index + 1 < len(args):
+                    found.append((name, args[index + 1]))
+                    index += 2
+                    hit = True
+                break
+            if name.startswith("--") and arg.startswith(name + "="):
+                found.append((name, arg[len(name) + 1:]))
+                index += 1  # the attached form is one word: read on (C2-1)
+                hit = True
+                break
+            if not name.startswith("--") and arg.startswith(name) and len(arg) > len(name) \
+                    and not arg.startswith("--"):
+                found.append((name, arg[len(name):]))
+                index += 1  # the attached form is one word: read on (C2-1)
+                hit = True
+                break
+        if not hit:
+            index += 1
+    return found
 
 
 def _checkout_targets(found: list[str], verb: str, tail: list[str], where: str) -> None:

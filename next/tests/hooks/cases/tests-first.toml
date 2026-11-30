@@ -22,28 +22,28 @@ launcher = true
 name = "a sed on source before red is the edit it stands for"
 project = "story-before-red"
 payload = "PreToolUse/bash-main.json"
-set = { "tool_input.command" = "sed -i 's/a/b/' {worktree}/src/lib.rs" }
+set = { "tool_input.command" = "sed -i 's/a/b/' '{worktree}'/src/lib.rs" }
 expect = { outcome = "block", rule = "tests-first", code = "no_red_evidence" }
 
 [[case]]
 name = "a sed -i -e on source before red is the edit it stands for"
 project = "story-before-red"
 payload = "PreToolUse/bash-main.json"
-set = { "tool_input.command" = "sed -i -e 's/a/b/' {worktree}/src/lib.rs" }
+set = { "tool_input.command" = "sed -i -e 's/a/b/' '{worktree}'/src/lib.rs" }
 expect = { outcome = "block", rule = "tests-first", code = "no_red_evidence" }
 
 [[case]]
 name = "the same sed -i after red passes"
 project = "story-after-red"
 payload = "PreToolUse/bash-main.json"
-set = { "tool_input.command" = "sed -i 's/a/b/' {worktree}/src/lib.rs" }
+set = { "tool_input.command" = "sed -i 's/a/b/' '{worktree}'/src/lib.rs" }
 expect = { outcome = "allow", rule = "tests-first" }
 
 [[case]]
 name = "a redirect into a frozen test is blocked after red"
 project = "story-after-red"
 payload = "PreToolUse/bash-main.json"
-set = { "tool_input.command" = "echo x > {worktree}/tests/test_sample.py" }
+set = { "tool_input.command" = "echo x > '{worktree}'/tests/test_sample.py" }
 expect = { outcome = "block", rule = "tests-first", code = "red_test_frozen" }
 
 [[case]]

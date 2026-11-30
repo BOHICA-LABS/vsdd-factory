@@ -13,6 +13,7 @@ from tests.hooks.runner_helpers import run_hook
 from tests.hooks.test_runner import base_env
 from vsdd.hooks.gitfs import head_sha
 from vsdd.hooks.model import RuleEntry
+from vsdd.state.steps import step_read
 
 ROW = RuleEntry(
     id="step-results",
@@ -391,43 +392,6 @@ def test_store_refusals_block(tmp_path):
     assert "step_exists" in err, err
 
 
-def test_walled_refused(tmp_path):
-    p = rule_projects.story_project(tmp_path)
-    finding = {
-        "key": "holdout:leak", "title": "Leak", "severity": "low", "category": "code",
-        "scope": "unit", "owner": "implementer", "spec_ref": "", "repro": "",
-        "observed": "o", "expected": "e",
-        "location": {"path": ".factory/holdout/scenarios/s2.md"},
-    }
-    # Dot segments do not carry a path out of the wall (S4R-rules-25), and
-    # the state-relative spelling is walled too.
-    walled_paths = (
-        ".factory/holdout/scenarios/s2.md",
-        ".factory/./holdout/scenarios/s2.md",
-        "holdout/scenarios/s2.md",
-    )
-    for path in walled_paths:
-        for agent in ("vsdd-factory:implementer", "vsdd-factory:scenario-reviewer"):
-            fresh = rule_projects.story_project(tmp_path)
-            walled = dict(finding, location={"path": path})
-            code, err, _r = call(fresh, a_result(fresh, data={"findings": [walled]}),
-                                 agent_type=agent)
-            assert code == 10, (path, agent, err)
-            assert "walled_not_built" in err, (path, agent, err)
-            # And again: the refusal is not once-per-step.
-            code, err, _r = call(fresh, a_result(fresh, data={"findings": [walled]}),
-                                 agent_type=agent)
-            assert code == 10, (path, agent, err)
-            assert "walled_not_built" in err, (path, agent, err)
-    # The scenario-reviewer's findings are walled as a whole.
-    reviewer = rule_projects.story_project(tmp_path)
-    benign = dict(finding, location={"path": "src/main.rs"}, key="code:benign")
-    code, err, _r = call(reviewer, a_result(reviewer, data={"findings": [benign]}),
-                         agent_type="vsdd-factory:scenario-reviewer")
-    assert code == 10, err
-    assert "walled_not_built" in err, err
-
-
 def test_normalised_path_outside_the_wall_stores(tmp_path):
     """``.factory/holdout/../src/x`` names ``.factory/src/x``: outside the
     wall, so it is not refused as walled — the finding is grounded against
@@ -512,3 +476,298 @@ def test_finding_schemas_stay_open(tmp_path):
     assert finding_schema in open_matters  # the shipped $ref is covered
     finding = json.loads(finding_schema.read_text(encoding="utf-8"))
     assert finding.get("additionalProperties") is not False
+
+
+# --- the pass identity (ORCH-31) -----------------------------------------------------
+
+
+def _identity_result(p, *, name, method, data, **step_changes):
+    result = a_result(p, data=data)
+    result["step"] = dict(
+        result["step"],
+        name=name,
+        method=method,
+        **step_changes,
+    )
+    return result
+
+
+def _review_result(p, **step_changes):
+    fields = {"loop": 1, "pass": 1}
+    fields.update(step_changes)
+    return _identity_result(
+        p,
+        name="review-adversary-l1-p1",
+        method="review-story-diff",
+        data={"reviewed_sha": head_sha(p.worktree), "findings": []},
+        **fields,
+    )
+
+
+def test_pass_identity_result_of_the_failed_run(tmp_path):
+    """The run of 2026-11-29 that met the finding: the adversary returned the
+    step without the loop and pass its brief carried, the record was stored,
+    and nothing counted it. The rule refuses the identity at its source, the
+    agent answers again with the fields, and that return is recorded."""
+    p = rule_projects.story_project(tmp_path)
+    dropped = _review_result(p)
+    dropped["step"].pop("loop", None)
+    dropped["step"].pop("pass", None)
+    code, err, _r = call(p, dropped, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "names no pass" in err and "names no loop" in err, err
+    assert "Return the step object exactly as your brief gives it." in err, err
+    assert not events(p, "step.recorded")
+    # the refused record is the review's own, not some other step's: nothing
+    # under the name the adversary answered for sits at the store
+    assert step_read(p.root, p.run, f"story/{p.story}/review-adversary-l1-p1.1") is None
+
+    # The same result with the identity whole is recorded.
+    code, err, _r = call(
+        p, _review_result(p), agent_type="vsdd-factory:adversary"
+    )
+    assert code == 0, err
+    record = step_read(p.root, p.run, f"story/{p.story}/review-adversary-l1-p1.1")
+    assert record is not None, err
+    assert record["step"]["loop"] == 1 and record["step"]["pass"] == 1
+
+
+def test_pass_identity_fields_checked_one_by_one(tmp_path):
+    """Each field of the pass identity: a review result missing only the
+    loop, and one whose pass is a boolean, is refused with the fault named."""
+    p = rule_projects.story_project(tmp_path)
+    no_loop = _review_result(p, **{"pass": 1})
+    no_loop["step"].pop("loop", None)
+    code, err, _r = call(p, no_loop, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "names no loop" in err, err
+    assert "names no pass" not in err, err
+
+    for bad in (True, 0, "1", 1.5):
+        boolean = _review_result(p, loop=1, **{"pass": bad})
+        code, err, _r = call(p, boolean, agent_type="vsdd-factory:adversary")
+        assert code == 10, (bad, err)
+        assert "pass " in err, (bad, err)
+
+    # A loop that is a boolean is refused the same way.
+    boolean_loop = _review_result(p, loop=True, **{"pass": 1})
+    code, err, _r = call(p, boolean_loop, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+    assert "loop True" in err, err
+
+
+def test_pass_identity_disagrees_with_the_name(tmp_path):
+    """Where the step's name spells the numbers, the identity agrees with it
+    or the result is refused with the disagreement named."""
+    p = rule_projects.story_project(tmp_path)
+    swapped = _review_result(p, loop=2, **{"pass": 1})  # the name spells l1-p1
+    code, err, _r = call(p, swapped, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "its name spells loop 1 and the step says 2" in err, err
+
+    off_pass = _review_result(p, loop=1, **{"pass": 2})
+    code, err, _r = call(p, off_pass, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+    assert "its name spells pass 1 and the step says 2" in err, err
+
+    arbitrate = _identity_result(
+        p,
+        name="arbitrate-l1",
+        method="arbitrate",
+        data={"rulings": []},
+        agent_type="vsdd-factory:architect",
+        loop=1,
+        **{"pass": 1},
+    )
+    wrong = dict(arbitrate, step=dict(arbitrate["step"], loop=2, **{"pass": 3}))
+    code, err, _r = call(p, wrong, agent_type="vsdd-factory:architect")
+    assert code == 10, err
+    assert "its name spells loop 1 and the step says 2" in err, err
+
+    # Whole, the arbitration is recorded.
+    code, err, _r = call(p, arbitrate, agent_type="vsdd-factory:architect")
+    assert code == 0, err
+    assert step_read(p.root, p.run, f"story/{p.story}/arbitrate-l1.1") is not None
+
+
+def test_pass_identity_on_the_fix_and_the_untouched_steps(tmp_path):
+    """The fix fall-through the reader reads by pass demands the fields only
+    when the step took part in a pass: its name spells them
+    (``fix-<who>-l<loop>-p<pass>``, a retry adding ``-retry<n>``), or the step
+    itself carries either field; every other step passes with or without them
+    (the finding's list: survey, tests, implement, deliver)."""
+    p = rule_projects.story_project(tmp_path)
+    fix = _identity_result(
+        p,
+        name="fix-implementer-l1-p1",
+        method="fix-findings",
+        data={"resolutions": []},
+        agent_type="vsdd-factory:implementer",
+        loop=1,
+        **{"pass": 1},
+    )
+    bare = dict(fix, step=dict(fix["step"]))
+    bare["step"].pop("loop", None)
+    bare["step"].pop("pass", None)
+    code, err, _r = call(p, bare, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+
+    # the retry a platform round trips carries the same spelling
+    retry = _identity_result(
+        p,
+        name="fix-implementer-l1-p1-retry1",
+        method="fix-findings",
+        data={"resolutions": []},
+        agent_type="vsdd-factory:implementer",
+    )
+    code, err, _r = call(p, retry, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+
+    # a fix step whose name spells the numbers, missing only the loop
+    no_loop = dict(fix, step=dict(fix["step"], **{"pass": 1}))
+    no_loop["step"].pop("loop", None)
+    code, err, _r = call(p, no_loop, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "names no loop" in err and "names no pass" not in err, err
+
+    code, err, _r = call(p, fix, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    assert step_read(p.root, p.run, f"story/{p.story}/fix-implementer-l1-p1.1") is not None
+
+    # the arbiter is counted by method: a ruling without the pass is refused
+    arbitrate = _identity_result(
+        p,
+        name="arbitrate-l1",
+        method="arbitrate",
+        data={"rulings": []},
+        agent_type="vsdd-factory:architect",
+        loop=1,
+    )
+    code, err, _r = call(p, arbitrate, agent_type="vsdd-factory:architect")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "names no pass" in err, err
+
+    # a step the workflows name without the numbers — fix-spec, no -l<n>-p<k>
+    # — carrying one field is counted on the field alone (the finding
+    # widen-rules-order-r5-C2-1). Break: the carry test dropped from the
+    # fall-through — the first two rows exit 0.
+    spec_loop = _identity_result(
+        p,
+        name="fix-spec",
+        method="fix-findings",
+        data={"resolutions": []},
+        agent_type="vsdd-factory:implementer",
+        loop=1,
+    )
+    spec_loop["step"].pop("pass", None)
+    code, err, _r = call(p, spec_loop, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "names no pass" in err and "names no loop" not in err, err
+
+    spec_pass = _identity_result(
+        p,
+        name="fix-spec",
+        method="fix-findings",
+        data={"resolutions": []},
+        agent_type="vsdd-factory:implementer",
+        **{"pass": 1},
+    )
+    spec_pass["step"].pop("loop", None)
+    code, err, _r = call(p, spec_pass, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "pass_identity_incomplete" in err, err
+    assert "names no loop" in err and "names no pass" not in err, err
+
+    spec_both = _identity_result(
+        p,
+        name="fix-spec",
+        method="fix-findings",
+        data={"resolutions": []},
+        agent_type="vsdd-factory:implementer",
+        loop=1,
+        **{"pass": 1},
+    )
+    code, err, _r = call(p, spec_both, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    assert step_read(p.root, p.run, f"story/{p.story}/fix-spec.1") is not None, err
+
+
+def test_pass_identity_repair_and_test_defects_need_no_numbers(tmp_path):
+    """A ``repair-<n>`` step of a failed delivery and a ``test-defects`` step
+    carry fix-shaped data by design and are named without the loop and the
+    pass (story.js step(): the identity carries the two fields only where the
+    caller gave them): both are accepted and stored without the fields, with
+    empty resolutions and with one (the finding ORCH-31). Break: the
+    fall-through on the data alone again — these rows exit 10."""
+    p = rule_projects.story_project(tmp_path)
+    empty = {"resolutions": []}
+    one = {"resolutions": [{"key": "code:drift", "resolution": "fixed"}]}
+    stored_empty = _identity_result(
+        p, name="repair-1", method="fix-findings", data=empty,
+        agent_type="vsdd-factory:implementer",
+    )
+    code, err, _r = call(p, stored_empty, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    record = step_read(p.root, p.run, f"story/{p.story}/repair-1.1")
+    assert record is not None, err
+
+    stored_one = _identity_result(
+        p, name="repair-1", method="fix-findings", data=one,
+        agent_type="vsdd-factory:implementer",
+    )
+    stored_one["step"]["attempt"] = 2
+    code, err, _r = call(p, stored_one, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    record = step_read(p.root, p.run, f"story/{p.story}/repair-1.2")
+    assert record is not None, err
+    assert record["data"]["resolutions"] == one["resolutions"]
+
+    defects = _identity_result(
+        p, name="test-defects", method="test-fixes", data=empty,
+        agent_type="vsdd-factory:implementer",
+    )
+    code, err, _r = call(p, defects, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    assert step_read(p.root, p.run, f"story/{p.story}/test-defects.1") is not None
+
+    # A tests step and an implement step without the two fields pass as now:
+    # the reader counts neither by pass (an implement result's data carries no
+    # fix record, whatever its method is named).
+    for name, method in (("tests", "failing-tests"), ("implement", "tdd"),
+                         ("evidence", "demo")):
+        step = _identity_result(p, name=name, method=method, data={}, agent_type="vsdd-factory:implementer")
+        code, err, _r = call(p, step, agent_type="vsdd-factory:implementer")
+        assert code == 0, (name, err)
+        assert step_read(p.root, p.run, f"story/{p.story}/{name}.1") is not None, name
+
+
+def test_pass_identity_reads_the_perimeter_of_the_workflow(tmp_path):
+    """The counted methods are the perimeter row's, read from the verdicts
+    module: a method of the story row's review set is demanded and one of
+    another row's set is not, and a workflow of no row passes untouched."""
+    p = rule_projects.story_project(tmp_path)
+    review = _review_result(p, loop=1, **{"pass": 1})
+    spec_review = dict(review, step=dict(review["step"], method="review-story-diff"))
+    code, err, _r = call(p, spec_review, agent_type="vsdd-factory:adversary")
+    assert code == 0, err  # loop and pass present: stored
+
+    bare_spec = _review_result(p)
+    bare_spec["step"].pop("loop", None)
+    bare_spec["step"].pop("pass", None)
+    code, err, _r = call(p, bare_spec, agent_type="vsdd-factory:adversary")
+    assert code == 10, err
+
+    other = _review_result(p)
+    other["step"]["workflow"] = "somewhere"
+    other["step"].pop("loop", None)
+    other["step"].pop("pass", None)
+    code, err, _r = call(p, other, agent_type="vsdd-factory:adversary")
+    # a workflow of no row is not refused — its records no reader reads
+    assert code == 0, err

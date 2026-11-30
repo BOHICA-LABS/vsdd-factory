@@ -38,6 +38,14 @@ ARBITER = ("arbitrate", "architect")
 #: The fix method whose resolutions join first (decision D6).
 FIX_FIRST = "test-fixes"
 
+#: The data schema of the fix records: ``_classify``'s fall-through counts a
+#: done record of no owned method by pass when its data validates against
+#: this schema, under every row's ``fix`` mode (decision D6). The
+#: step-results rule reads the name here, beside the review methods and the
+#: arbiters of :data:`PERIMETERS`, when it demands the pass identity
+#: (ORCH-31); no set of its names is typed twice.
+FIX_DATA = "fix-data"
+
 
 # ------------------------------------------------------------ the perimeters --
 

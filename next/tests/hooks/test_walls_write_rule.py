@@ -148,14 +148,16 @@ def test_path_table(story, tmp_path_factory):
         },
         "create_only",
     )
-    # method_grant_unread: only a @<method> grant names the class
+    # a @<method> grant whose method the caller's stage does not carry is
+    # class_not_granted (decision D5: the grants are read; rules-order's
+    # flip, reported)
     _assert_blocked(
         p.root,
         {
             "agent_type": "vsdd-factory:devops",
             "tool_input": {"file_path": f"{p.worktree}/src/main.rs"},
         },
-        "method_grant_unread",
+        "class_not_granted",
     )
     # class_not_granted: the implementer never writes tests
     _assert_blocked(

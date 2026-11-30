@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-rules-order-r3-C2-1",
+    "origin": "widen-rules-order-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_merge_guard.py (test_rebase_control_options_judged_on_the_rebase_state)",
+    "problem": "Caused by widen-rules-order-r3-C1-2's fix. The test calls rule_projects.plant_rebase_state(p.worktree, p.story), and the helper writes refs/heads/<branch>, so the planted head-name is refs/heads/S-9.01. That branch does not exist. It is not the story branch refs/heads/story/S-9.01, which the old plant named and which the test's comment says it names ('the planted state names the story branch'). Measured: after the call the worktree's rebase-merge/head-name reads refs/heads/S-9.01. The rows pass on any unguarded name, so no verdict changes. But every planted pass row (the worktree rows, the src rows, `cd src && ...`, `git -C src ...`) is judged on a state that names no branch. Beside it, the -C row of the root block interpolates the project path unquoted (f\"git -C {p.root} rebase --continue\"). Under a TMPDIR with a space the path splits, and the row would block for another reason (the class of WR-gate-guard-11).",
+    "proposed_resolution": "In test_rebase_control_options_judged_on_the_rebase_state, call plant_rebase_state(p.worktree, f\"story/{p.story}\") and assert that the planted head-name equals the worktree's checked-out ref (`git -C {wt} symbolic-ref HEAD`). Quote the -C path with shlex.quote, as test_read_forms does. Test: the planted head-name reads refs/heads/story/S-9.01. Break: pass p.story again.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  }
+]

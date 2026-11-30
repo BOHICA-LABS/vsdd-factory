@@ -1,0 +1,110 @@
+[
+ {
+  "id": "WR-rules-order-1",
+  "outcome": "fixed",
+  "what_was_done": "The judgement reads gitcmd.read(seg).operands and .values: _plain passes the one reader's operands into _git, _push, _branch, _switch and _checkout, and _thread_heads threads from the operands and the creator options' values (an option's separate value is no longer an operand, and a `-`/`@{-N}` checkout threads the unknown branch). Both mg _positionals are deleted. New rows in test_blocked_forms (push -o ci.skip, --conflict merge, the checkout/switch - rows), and the - and @{-1} rows in test_thread_examples run from the story worktree, where only the threaded unknown makes the commit block. Interfaces kept: gitcmd's GitCall and the rule's public names are unchanged; _git's signature is internal.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_rules_order_guard.py::test_blocked_forms, ::test_thread_examples"
+ },
+ {
+  "id": "WR-rules-order-2",
+  "outcome": "fixed",
+  "what_was_done": "The thread is per-place state (candidates, certain, before): a segment whose joiner is weaker than && leaves every threaded place uncertain until a new checkout there, and the candidates at an uncertain place are the set and its before. The chain argument is gone from check, _segment, _walk_inner, _plain, _git and _candidates. test_thread_examples adds rows for ;, newline, ||, & and | before `git add -A && git commit` at the root; each passes only with the per-place reading (break: chain per segment).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_rules_order_guard.py::test_thread_examples"
+ },
+ {
+  "id": "WR-rules-order-3",
+  "outcome": "fixed",
+  "what_was_done": "The read-verb shortcut (in _segment and in _plain) is taken only when the segment read its substitutions inside or holds none; a not-plain git call one of whose words carries a substitution is never harmless (_harmless_or_block's veto), because the scan reads the words without their spans. The Limit entry for `git $(echo -C) <dir> commit` is removed from the spec and its base row restored as a block. Rows: test_blocked_forms (push/log/status/diff forms), the re-pointed rows of test_merge_guard.py (test_substitutions_in_gits_own_arguments, test_substitutions_anywhere_are_not_plain, test_unplaced_commands_that_reach_into_a_project, test_opaque) — a HUNK: TH/test_merge_guard.py is the unit's sanctioned one; the spec edit is the unit's hunk too.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_rules_order_guard.py::test_blocked_forms; next/tests/hooks/test_merge_guard.py; rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "WR-rules-order-4",
+  "outcome": "fixed",
+  "what_was_done": "A judged call is a plain call of a verb VERB_OPTIONS carries: _plain returns before the place is read for any other verb, and _not_plain asks the place only when the verb is not a literal read verb (an alias or a spanned verb may expand to a judged one). test_hub and test_config_invalid gained the worktree legs: add, stash and config pass; commit, ci and the spanned commit block; the repaired configuration lets the commit pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_rules_order_guard.py::test_hub, ::test_config_invalid"
+ },
+ {
+  "id": "WR-rules-order-5",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.shell_command_targets is inner_targets: one reading under two names, so write_scopes' Bash leg (write_targets + shell_command_targets) and gate_guard's verdicts see a subshell's, a substitution's and a command string's writes. Three blocking rows in test_walls_write_shell.py (subshell, $(), backtick) fail without it; a direct inner_targets test stands in test_rules_order_inner.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/hooks/test_walls_write_shell.py::test_inner_writes_block_main; next/tests/hooks/test_rules_order_inner.py::test_inner_targets_direct"
+ },
+ {
+  "id": "WR-rules-order-6",
+  "outcome": "fixed",
+  "what_was_done": "install and rsync read like cp (the destination is -t's directory or the last operand; install -d creates every operand), tar's -C counts only with -x and its -f with -c/--create (bundled spellings read), and curl's -O/--remote-name are flags, not value-taking options. test_state_writers runs the write-scopes rule through run_hook, both ways, with the read-only rows (rsync from the state, tar -czf beside it, install from the state, curl -O, tar -t, git -C status) and a real git -C rm blocked under the state directory; the git -C relocation is single-applied, its assertion able to fail.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/hooks/test_rules_order_inner.py::test_state_writers"
+ },
+ {
+  "id": "WR-rules-order-7",
+  "outcome": "fixed",
+  "what_was_done": "bearing tests an opaque segment on its text without the spans only when every git call the read interior runs is a literal read verb (gitcmd._inner_reads_only) — then the segment is no git call to judge; shell.py's for/case headers get an inner reading (the header's substitutions are commands of the segment's own). The corpus entries rules-order-9 and -10 moved to where = root, the measured use as the codebase-analyzer; both pass through the full registry there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "WR-rules-order-8",
+  "outcome": "fixed",
+  "what_was_done": "The three hook-core assertions re-pointed: test_tp_launcher runs its fixture behind a command name the shipped decisions rule does not claim (its head names the fixture row, the context leg flows); test_tp_selftest's case payload names the fixture command, so the case is blocked by the fixture rule; test_rules_fail_closed.py::test_invalid_config_relaxes_nothing expects merge-guard/config_invalid per decision D6. Both non-strict xfail reprotests in the unit's own files are deleted. These files are outside the unit's paths.txt lines — named hunks: tests/hooks/test_hook_core_prompt.py, tests/hooks/test_rules_fail_closed.py (the reason: the findings WR-rules-order-8 sanctions the re-pointing).",
+  "where": "next/tests/hooks/test_hook_core_prompt.py; next/tests/hooks/test_rules_fail_closed.py; next/tests/hooks/test_rules_order_guard.py; next/tests/hooks/test_rules_order_decisions.py"
+ },
+ {
+  "id": "WR-rules-order-9",
+  "outcome": "fixed",
+  "what_was_done": "(1) the depth test nests four shells whose fourth level would carry an inner; (2) test_differential calls second_reader over the 500 seeds and asserts agreement, at least one acceptance; (3) the success path settles finding.S-9.01 waive key=code:x:1 and asserts the record, the context and next:; (4) the unknown-thread rows run from the story worktree; (6) test_message_faults injects the fault (a wall row whose name raises) beside the plain row; (7) builtin and arithmetic rows stand in test_rules_order_inner.py and the guard file; (8) test_file_tools refuses a second string tuple; (9) test_deadline_after_settle is written (death after the record, the record stands, the retype answers not_open); (10) the verdicts cross test's events leg reads VSDD_EVENTS_DIR through events.events_dir_of. (5) investigated: the runner's rule_error path is exercised by the test as it stands; the _place_key reading keeps no except. Interface note: a for/case header's inner goes from None to the read spans — an additive change to plan 3.2.",
+  "where": "next/tests/hooks/test_rules_order_decisions.py; next/tests/hooks/test_rules_order_guard.py; next/tests/hooks/test_rules_order_inner.py; next/tests/hooks/test_rules_order_first.py; next/tests/cross/test_verdicts_rest__rules_order.py"
+ },
+ {
+  "id": "WR-rules-order-10",
+  "outcome": "fixed",
+  "what_was_done": "_chunk_names matches a colon form by its destination after the last colon, a leading + dropped, through _same_branch and _is_hotfix, beside the source side it already matched; the macOS case-fold path reads the colon form lowered. Alias push rows `git p origin HEAD:develop` and `git -c alias.p=push p origin HEAD:develop` block from the worktree; the break restores the `name:`-only scan.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_rules_order_guard.py::test_blocked_forms"
+ },
+ {
+  "id": "WR-rules-order-11",
+  "outcome": "fixed",
+  "what_was_done": "Both loaders substitute quoted values (test_rule_tables.substitute shlex.quotes string replacements; the unit's corpus template quotes its {wt}), the unit's f-strings take shlex.quote values (test_rules_order_guard.test_read_forms, test_rules_order_first.test_ordinary), and test_wr11_foreign_tables_quote_the_placeholders passes without its xfail (its sed assertion reads the glued word). Hunks: tests/hooks/test_gate_guard_subcommands.py (the unmarked test, WR-11's own remedy) and tests/hooks/cases/tests-first.toml untouched — the loader quotes. WR-gate-guard-11's outcome in widen-rules-order.json records the same.",
+  "where": "next/tests/hooks/test_rule_tables.py; next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_rules_order_guard.py; next/tests/hooks/test_rules_order_first.py; next/tests/hooks/test_gate_guard_subcommands.py"
+ },
+ {
+  "id": "WR-rules-order-12",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/findings/outcomes/widen-rules-order.json written: one outcome per handed id (WR-walls-write-11, WR-walls-write-F2-2, WB-walls-write-2, WSR-3, WR-gate-guard-11, WR-gate-guard-F2-1, WR-gate-guard-F1-1, E2RUN-6 part 3, WB-auto-allow-2, WR-auto-allow-F1-1, WR-auto-allow-F1-3, WR-hook-core-F1-2, RB-1, widen-gate-guard-r4-C2-3). The RB-1 sentence reads the host tool's MERGE_ARGV; widen-gate-guard-r4-C2-3's deadline is patched out of the test's measurement; the corpus entries renamed rules-order-<n>.",
+  "where": "rewrite/findings/outcomes/widen-rules-order.json; rewrite/spec/rules/merge-guard.md; next/tests/hooks/test_tests_first.py; next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "WR-rules-order-13",
+  "outcome": "fixed",
+  "what_was_done": "One home: mg's copies (_options_plain, _config_directed, _redirecting_key, _config_write_redirects, _chunks, _impure, _free_value_words, both _positionals, _value_substitutions) are deleted — the plainness reads the one reader's GitCall.why; HOTFIX_PREFIX rebinds gitcmd's; NOT_PLAIN is exported; gitcmd grows the public options_plain, config_directed, config_write_redirects and resolved_dir, and writes.py's third resolver delegates to it; the dead method_grant_unread message is gone from write_scopes. Tg's test_tables extends to the functions and the names.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_rules_order_gitcmd.py"
+ },
+ {
+  "id": "WR-rules-order-14",
+  "outcome": "fixed",
+  "what_was_done": "The context always carries next:, the resume sentence and the fault sentences join with spaces; the store's reason is ended with a period before not_open's clause; the ambiguous/bad_choice choices ride the fix line; decision.refused logs the choice; the dead split/try is gone; a mount fault and a non-grammar store fault answer state_unmounted/store_failed instead of leaving check; test_remedies asserts the joined sentence, test_after_settle_faults reaches the settle.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_rules_order_decisions.py"
+ },
+ {
+  "id": "WR-rules-order-15",
+  "outcome": "fixed",
+  "what_was_done": "The dead `PY = ... if False` line and its helper are gone from the status cross test; the unused imports (inner_targets among them) are used or dropped; a direct inner_targets test stands in test_rules_order_inner.py. The remaining ruff findings of the unit's new files are checked with the lint suite.",
+  "where": "next/tests/cross/test_status__rules_order.py; next/tests/hooks/test_rules_order_inner.py"
+ },
+ {
+  "id": "WR-rules-order-16",
+  "outcome": "fixed",
+  "what_was_done": "The hook-core cross test asserts the summary's numbers equal (no literal count) and decisions: PASS; the launcher legs are parametrised over sh, bash and dash, and a settle leg runs a real typed call to exit 0 with the recorded context, then the retype to not_open.",
+  "where": "next/tests/cross/test_hook_core__rules_order.py"
+ },
+ {
+  "id": "WR-rules-order-17",
+  "outcome": "fixed",
+  "what_was_done": "The absent-predicate test moved into the unit's own test_rules_order_results.py (test_walled_refused_without_the_predicate, monkeypatched and put back), and test_step_results.py carries the test no more. Hunk named: the deletion in tests/hooks/test_step_results.py is the move the finding proposes.",
+  "where": "next/tests/hooks/test_rules_order_results.py; next/tests/hooks/test_step_results.py"
+ },
+ {
+  "id": "WR-rules-order-18",
+  "outcome": "fixed",
+  "what_was_done": "Command-running configuration keys (core.fsmonitor, core.sshcommand, diff.external, gpg.program, credential.helper, pager.*, .command/.program/.pipe suffixed) and the command-running environment names (GIT_EXTERNAL_DIFF, GIT_PAGER, GIT_EDITOR, GIT_SSH, GIT_SSH_COMMAND, GIT_ASKPASS) make a call not plain, read verb included; @{-N} threads unknown; the hotfix test folds letter-case on macOS; D10 covers pushd and popd; gitcmd.read answers a why-hidden GitCall on an internal fault, which fails closed. Rows in test_open_list: the fsmonitor status, the GIT_EXTERNAL_DIFF diff, the GIT_DIR substitution, the Hotfix branch and the pushd pipeline.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_rules_order_guard.py::test_open_list"
+ }
+]

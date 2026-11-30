@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-walls-write-11",
+  "outcome": "fixed",
+  "what_was_done": "The tests-first tool test is paths.FILE_TOOLS, one tuple; the rule defines none of its own. Tg/Tf's test_rules_order_first.py::test_file_tools also refuses any stray string tuple in the rule module's namespace, so a second tuple cannot pass unnoticed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py; next/tests/hooks/test_rules_order_first.py"
+ },
+ {
+  "id": "WR-walls-write-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "WW-6's inner reading: hooks/writes.shell_command_targets is inner_targets (one object under two names), so a subshell's, a substitution's and a command string's writes reach tests-first, write-scopes and gate-guard. The -C relocation of the git words is applied once, by the parse that threads the segment's where; the second, existence-checked resolution was removed with the WR-rules-order-6 reading.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/hooks/test_walls_write_shell.py::test_inner_writes_block_main"
+ },
+ {
+  "id": "WB-walls-write-2",
+  "outcome": "fixed",
+  "what_was_done": "tests-first's grants are paths.write_grants(ctx.row); a grant carrying a method holds only when story_unit.stage_method(root, story, agent) is that method, the story's own key first.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py; next/tests/hooks/test_rules_order_first.py::test_grants, ::test_stage_method"
+ },
+ {
+  "id": "WSR-3",
+  "outcome": "fixed",
+  "what_was_done": "tests/hooks/test_rule_tables.py grew case_mode(payload), the launch mode of the payload's event read from registry.EVENTS, and the case runner and the launcher take it.",
+  "where": "next/tests/hooks/test_rule_tables.py; next/tests/hooks/test_rules_order_decisions.py::test_case_mode_payloads"
+ },
+ {
+  "id": "WR-gate-guard-11",
+  "outcome": "fixed",
+  "what_was_done": "Amended by the fix-2 round, which measured it again: the loaders substitute raw values, and the placeholders ride the tables already quoted where they are shell text (test_rule_tables.substitute replaces verbatim after the fix-2 round reverted its shlex.quotes, which reached payload fields no shell reads, file_path among them; the unit's corpus rows and the six case rows of tests-first, read-walls and write-scopes carry quoted placeholders). test_wr11_foreign_tables_quote_the_placeholders passes without its xfail over all shipped case files.",
+  "where": "next/tests/hooks/test_rule_tables.py; next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/cases/tests-first.toml; next/tests/hooks/cases/read-walls.toml; next/tests/hooks/cases/write-scopes.toml; next/tests/hooks/test_gate_guard_subcommands.py"
+ },
+ {
+  "id": "WR-gate-guard-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Amended by the fix-2 round: the six case rows the shipped-lint named quote their placeholders, and the live test test_the_case_tables_quote_their_placeholders passes with no expected-failure mark.",
+  "where": "next/tests/hooks/test_rule_tables.py; next/tests/hooks/test_gate_guard_subcommands.py"
+ },
+ {
+  "id": "WR-gate-guard-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The two uv-run corpus rows whose arguments are ancestors of the plugin are corpus entries rules-order-15 and rules-order-16 (renamed from the gate-guard-uv-* spellings, which broke the corpus naming rule).",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "E2RUN-6 part 3",
+  "outcome": "fixed",
+  "what_was_done": "The read-only look the first real run blocked is corpus entry rules-order-17 (renamed from first-run-read-only-look, whose name broke the corpus's rules-order-<n> naming); the M2 read-only forms sit as rules-order-1 to rules-order-8, the codebase-analyzer's counters at their measured place (where = root) as rules-order-9 and rules-order-10.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "WB-auto-allow-2",
+  "outcome": "fixed",
+  "what_was_done": "A cd that is an element of a pipeline moves no later segment when another element follows it and leaves the directory unknown when it is the last (D10, measured M5); extended to pushd and popd.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_rules_order_inner.py::test_pipeline_cd_moves_nothing_and_unknown_at_the_end"
+ },
+ {
+  "id": "WR-auto-allow-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The four value-taking filter spellings of the ordinary test and log commands are corpus rows rules-order-11 to rules-order-14 (renamed from the auto-allow-filter-* spellings).",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "WR-auto-allow-F1-3",
+  "outcome": "rejected",
+  "what_was_done": "The CDPATH limit of a bare relative cd stays a limit: it is recorded where the plan puts forms of this kind (merge-guard's Limit and the plan's D9), with no reading built; nothing that moves a guarded branch passes unseen because of it.",
+  "where": "rewrite/plans/widen/wave-2/rules-order.md (D9); rewrite/spec/rules/merge-guard.md (Limit)"
+ },
+ {
+  "id": "WR-hook-core-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "hooks/writes.py's from-import of shell no longer carries free_text_value_words; the file ruffs clean under the default rule set.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "RB-1",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/rules/merge-guard.md's plain judgement now reads 'a tool call that runs the host tool's merge command (host.MERGE_ARGV)' instead of naming gh pr merge.",
+  "where": "rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "widen-gate-guard-r4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail widens the PreToolUse event's deadline for its own calls (dataclasses.replace over registry.EVENTS), so the 4 s alarm is out of what the test measures; the runner's own tests keep measuring the deadline.",
+  "where": "next/tests/hooks/test_tests_first.py"
+ },
+ {
+  "id": "WR-agents-analysis-12",
+  "outcome": "fixed",
+  "what_was_done": "With WR-agents-analysis-F1-1, resolved by the round's span reading (WR-rules-order-7): the substitution's only git segment is the read verb ls-files, judged as a command of the segment's own, so the two improvised counters pass at the project root. Both join the corpus of ordinary commands as rules-order-9 and rules-order-10 (where = root, caller vsdd-factory:codebase-analyzer), each run through the real hook runner with the full registry; the pipe form stays named in methods/ingest-broad.md.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml (rules-order-9, rules-order-10)"
+ },
+ {
+  "id": "WR-agents-analysis-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Carried with WR-agents-analysis-12: the two `wc -l $(git ls-files src)` forms are corpus entries rules-order-9 and rules-order-10 and pass as their own caller through the full registry.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml (rules-order-9, rules-order-10)"
+ }
+]

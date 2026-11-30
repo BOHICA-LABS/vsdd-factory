@@ -38,7 +38,10 @@ class StoryProject:
 
 def story_project(tmp, kind: str = "feature", story: str = STORY, **make_kwargs) -> StoryProject:
     """A surveyed story: root, worktree at ``.worktrees/<story>``, live run;
-    ``[paths]`` set so the source and tests classes exist."""
+    ``[paths]`` set so the source and tests classes exist. The worktree's git
+    state is real — no rebase state sits in it; the merge-guard tests that
+    judge a rebase's control options plant one with
+    :func:`plant_rebase_state` (the finding widen-rules-order-r3-C1-2)."""
     work = Path(tmp) / f"sp-{secrets.token_hex(4)}"
     root = make_project(work, story=story, **make_kwargs)
     set_kind(root, story, kind)
@@ -53,17 +56,50 @@ def story_project(tmp, kind: str = "feature", story: str = STORY, **make_kwargs)
     )
 
 
+def plant_rebase_state(worktree, branch: str) -> None:
+    """The rebase state of a rebase under way in ``worktree``, planted: the
+    worktree's git directory, resolved by the one resolver
+    (``gitfs.git_dir`` — a raw ``gitdir:`` line would be read against this
+    process's working directory when the pointer is relative, as after
+    ``git worktree repair --relative-paths``, and the state would land
+    outside the worktree's git directory, the finding
+    widen-rules-order-r4-C2-2), gains ``rebase-merge/head-name`` naming
+    ``branch``. The caller's doing, not ``story_project``'s — real git reads
+    a planted rebase state as a rebase under way, and a shared fixture whose
+    worktree sits mid-rebase is a state no real worktree is in (the finding
+    widen-rules-order-r3-C1-2)."""
+    from vsdd.hooks.gitfs import git_dir
+
+    worktree = Path(worktree)
+    base = git_dir(worktree)
+    assert base is not None and base.is_dir(), f"no git directory at {worktree}"
+    state = base / "rebase-merge"
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "head-name").write_text(f"refs/heads/{branch}\n", encoding="utf-8")
+
+
 def set_kind(root: Path, story: str, kind: str) -> None:
     """The story file's ``kind`` — before the survey, which admits the story."""
+    set_front(root, story, "kind", kind)
+
+
+def set_front(root, story: str, key: str, value: str) -> None:
+    """One story frontmatter key, set or replaced — before the survey."""
+    from pathlib import Path
+
     epic = f"E-{story[2:].split('.', 1)[0]}"
-    path = root / ".factory" / "stories" / epic / f"{story}.md"
+    path = Path(root) / ".factory" / "stories" / epic / f"{story}.md"
     text = path.read_text(encoding="utf-8")
     lines = []
+    seen = False
     for line in text.splitlines():
-        if line.startswith("kind:"):
-            lines.append(f"kind: {kind}")
+        if line.startswith(f"{key}:"):
+            lines.append(f"{key}: {value}")
+            seen = True
         else:
             lines.append(line)
+    if not seen:
+        lines.insert(1, f"{key}: {value}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -199,6 +235,16 @@ def story_before_red(tmp_path):
     return p.root, str(p.worktree), _values(p)
 
 
+def open_decision(tmp_path):
+    """A surveyed story with one open ``finding`` decision: the settle paths
+    of the decisions rule run against the store (plan rules-order 2)."""
+    from tests.unit import story_progress
+
+    p = story_project(tmp_path)
+    story_progress.decision_open(p.root, "finding")
+    return p.root, str(p.worktree), _values(p)
+
+
 def story_after_red(tmp_path):
     p = _story_fixture(tmp_path)
     red(p)
@@ -238,6 +284,7 @@ CASE_PROJECTS = {
     "story-after-red": story_after_red,
     "story-committed": story_committed,
     "live-run": live_run,
+    "open-decision": open_decision,
 }
 
 

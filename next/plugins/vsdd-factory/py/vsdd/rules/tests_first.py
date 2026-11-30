@@ -13,11 +13,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from ..hooks import paths
 from ..hooks.writes import shell_command_targets, write_targets
 
 __all__: list[str] = []
-
-_FILE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 
 
 def check(ctx, cfg):
@@ -38,8 +37,9 @@ def check(ctx, cfg):
 
 def _targets(ctx):
     """The absolute paths this call writes: the file tool's target, or every
-    shell write of every segment — each read target, and the readable
-    command string of a ``sh -c``/``bash -c`` (decision D5, ORCH-8)."""
+    shell write of every segment — each read target, what the segment runs
+    inside itself, and the readable command string of a ``sh -c``/``bash
+    -c`` (decision D5, ORCH-8)."""
     if ctx.tool != "Bash":
         target = ctx.target
         return (target,) if target is not None else ()
@@ -48,6 +48,9 @@ def _targets(ctx):
         return ()
     found: list[Path] = []
     for segment in command.segments:
+        # shell_command_targets is inner_targets, one object under two
+        # names: the inner targets are gathered once (the finding
+        # WR-rules-order-C1-3).
         for path in write_targets(segment) + shell_command_targets(segment):
             found.append(Path(path))
     return found
@@ -82,7 +85,7 @@ def _one_path(ctx, path: Path, facts: dict | None = None):
         return None
 
     if "source" in classes:
-        before_red = "source:before-red" in _grants(ctx)
+        before_red = _holds(ctx, story, "source", "before-red")
         if record is None:
             if not before_red:
                 return _block(
@@ -117,8 +120,10 @@ def _config_invalid(ctx) -> bool:
 
 
 def _frozen_block(ctx, path: Path, story: str, record):
-    """A frozen test stays frozen for every caller without ``tests:frozen``."""
-    if record is None or "tests:frozen" in _grants(ctx):
+    """A frozen test stays frozen for every caller without ``tests:frozen``
+    (an ``@<method>`` grant only when the caller's stage method is the
+    grant's; decision D5)."""
+    if record is None or _holds(ctx, story, "tests", "frozen"):
         return None
     if not _is_frozen(path, record):
         return None
@@ -158,12 +163,31 @@ def _is_frozen(path: Path, record) -> bool:
     return any(relative in frozen for relative in relatives)
 
 
-def _grants(ctx) -> tuple[str, ...]:
-    """The caller's write grants: what the wall table allows this row."""
-    write = ctx.row.get("write", [])
-    if isinstance(write, str):
-        return (write,)
-    return tuple(write)
+def _grants(ctx) -> tuple:
+    """The caller's write grants, parsed (finding WR-walls-write-11: one
+    table, :mod:`vsdd.hooks.paths`)."""
+    return paths.write_grants(ctx.row)
+
+
+def _holds(ctx, story: str, cls: str, marker: str) -> bool:
+    """Whether the caller's row grants ``<cls>:<marker>`` — a grant with an
+    ``@<method>`` restriction only when the stage the story's kind gives the
+    caller is that method (decision D5, finding WB-walls-write-2)."""
+    try:
+        grants = _grants(ctx)
+    except Exception:
+        return False  # a row outside the grant grammar grants nothing here
+    for grant in grants:
+        if grant.cls != cls or grant.marker != marker:
+            continue
+        if grant.method:
+            from ..state import story_unit
+
+            if story_unit.stage_method(ctx.project.root, story,
+                                       ctx.agent_type) != grant.method:
+                continue
+        return True
+    return False
 
 
 def _has_red_gate(ctx, story: str) -> bool:

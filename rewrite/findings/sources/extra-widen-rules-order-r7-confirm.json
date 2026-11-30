@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-rules-order-r7-C1-1",
+    "origin": "widen-rules-order-r7, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "problem": "Caused by this round's fix. The port of git's check of a ref name refuses ']', which git accepts, so a form git writes is called unreadable. _BAD_COMPONENT_BYTES = frozenset(b\"~^:?*[]\\\\\") holds ']'; git 2.50.1's refname_disposition gives 0x5d the value 0, and the docstrings of _refname_ok and _BAD_COMPONENT_BYTES list the refused bytes without it. Measured: `git checkout -b 'a]b'` (`git check-ref-format --branch 'a]b'` exits 0) writes `ref: refs/heads/a]b` and one newline. head_name answers None. In a story project at {root} on a]b, `git commit --allow-empty -m x` exits 10 merge-guard/commit_on_guarded, and its reason says HEAD 'is not in a form git writes', which is false; git commits on a]b and develop does not move. Differential of _refname_ok against `git check-ref-format refs/heads/<name>`: 1 of 255 single bytes in 'a?b' differs (']'), and 1,345 of 7,380 names over {a . / @ { ] - .lock x} up to four units differ, every one holding ']'. No other difference. Of the 61 printable-ASCII names 'x<c>y' that git checks out, only x]y is unreadable. Property (A) draws only letters, digits, - . _ / and UTF-8 letters, so it cannot see this. The check fails closed, so no guarded branch moves.",
+    "proposed_resolution": "In hooks/gitfs.py remove ']' from _BAD_COMPONENT_BYTES. In tests/hooks/test_gitfs.py, draw property (A)'s names from all printable ASCII plus UTF-8 letters and keep what `git check-ref-format --branch` accepts. Add test_refname_check_against_git: _refname_ok equals `git check-ref-format refs/heads/<name>` for every byte 1..255 in 'a<b>b' and for every name of the grammar above up to four units. Break: ']' put back, after which the new test and property (A) fail.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r7-C1-2",
+    "origin": "widen-rules-order-r7, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "problem": "A commondir that is not UTF-8 makes head_name raise. _ref_dirs reads commondir with read_text(encoding='utf-8') and catches only OSError. This round's _loose_ref_is_id calls it, so project.read_branch and merge-guard now raise there. Measured: story project with a nested src/.git (on topic, with its own objects and refs) whose commondir is b'../no\\xffwhere\\n'. git's discovery walks past src: `git rev-parse --show-toplevel --abbrev-ref HEAD` at src prints {root} and develop. The hook's is_git_directory still takes src/.git, because _common_dir returns None on the decode error and the directory's own objects/ and refs/ are used. `git commit --allow-empty -m x` at src then exits 10 merge-guard/rule_error ('UnicodeDecodeError'), with the remedy 'Code with VSDD_FACTORY_HOOKS_QUARANTINE=merge-guard set': following it lets through a commit that git makes on develop. ls, git status and git log there exit 0. At the base, the same commit exited 0 (the old reader read topic at src) while git committed on develop. This round turned that into a crash that fails closed. Not on the path of ordinary use: the commondir is written by hand.",
+    "proposed_resolution": "In hooks/gitfs.py, one helper reads commondir as bytes (os.fsdecode, no text decode) for both _common_dir and _ref_dirs. A commondir naming a directory without objects/ and refs/ then fails is_git_directory as it does in git, and a failure to read commondir makes head_name answer None, never raise. Test in tests/hooks/test_gitfs.py: the nested src/.git above, where gitfs.worktree_root(src) equals git's toplevel; and in tests/hooks/test_merge_guard.py the commit at src exits 10 commit_on_guarded, not rule_error. Break: the decode-error fallback to the directory itself restored, after which worktree_root differs from git's.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r7-C1-3",
+    "origin": "widen-rules-order-r7, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md",
+    "problem": "Caused by this round's spec edit. To make room for the sentence on the name of HEAD, the rebase item lost its list of control options. It now says a rebase under way 'is continued, aborted, skipped or quit by its control options'. The code judges six, merge_guard._REBASE_CONTROL_OPTIONS = (--continue, --abort, --skip, --quit, --edit-todo, --show-current-patch), and two of them neither continue, abort, skip nor quit. The page is now 16,266 bytes, 118 under the 16,384 cap, which is room for the list (about 85 bytes).",
+    "proposed_resolution": "Put the six options back in the rebase item of rewrite/spec/rules/merge-guard.md: '(`--continue`, `--abort`, `--skip`, `--quit`, `--edit-todo`, `--show-current-patch`)'. Then run python3 -B rewrite/tools/spec_lint.py and keep the page under 16,384 bytes.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r7-C1-4",
+    "origin": "widen-rules-order-r7, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+    "problem": "Met while reading the callers of project.read_branch; not this unit's file. worktrees._checked_branch turns read_branch's None into None, and both of its callers' refusals then say '.worktrees/<story> is on a detached head, not <branch>'. Since this round, an unreadable HEAD (a link, another spacing, the reftable stub, a branch whose loose file is a symbolic ref) also reads None, so the refusal names a detached head for a worktree that is not detached. The refusal itself holds, and no worktree acts on a wrong branch.",
+    "proposed_resolution": "In state/worktrees.py, _checked_branch keeps detached and unreadable apart (gitfs.head_name gives both). The refusal says 'is on a HEAD that is not in a form git writes; set it again with git switch <branch>' for unreadable, and keeps 'a detached head' for detached. Test: a story worktree whose HEAD is a link to its branch is refused branch_mismatch with the unreadable sentence. Break: the two answers merged again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

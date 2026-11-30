@@ -60,7 +60,6 @@ CONFIG_NAME = "factory.toml"
 
 _INTEGRATION = "_integration"
 _SPIKE_PREFIX = "spike-"
-_BRANCH_REF_RE = re.compile(r"ref: (refs/heads/(.+))")
 
 # blueprint 4.8 story grammar: S-<major>.<two digits>
 STORY_GRAMMAR = re.compile(r"S-\d+\.\d{2}")
@@ -260,8 +259,17 @@ def read_branch(repo: Path | str) -> str | None:
     """The checked-out branch of a checkout or linked worktree, or None.
 
     Reads ``HEAD`` through the ``.git`` pointer file of a linked worktree
-    (``gitdir: <path>``) or the ``.git`` directory itself. Detached state
-    returns the commit SHA, matching git's own resolution.
+    (``gitdir: <path>``) or the ``.git`` directory itself, by the one reader
+    of the name a ``HEAD`` carries (``hooks/gitfs.py``,
+    :func:`~hooks.gitfs.head_name`), which answers only the forms git
+    itself writes (the ruling on the finding widen-rules-order-r5-C1-1):
+    the branch is the name of a ``HEAD`` of exactly ``ref:
+    refs/heads/<name>`` and one newline, git's own refname check and
+    loose-ref reading passed; a detached state is the commit SHA the reader
+    read; every other state of ``HEAD`` — a link, another spacing, a name
+    git refuses, a branch whose loose file is a symbolic ref — is
+    unreadable and reads ``None``, so a caller acts on a branch name or on
+    nothing, never on another name than git's own.
     """
     base = Path(repo)
     git_path = base / ".git"
@@ -277,13 +285,16 @@ def read_branch(repo: Path | str) -> str | None:
             gitdir = git_path
         else:
             return None
-        head = (gitdir / "HEAD").read_text(encoding="utf-8").strip()
     except OSError:
         return None
-    match = _BRANCH_REF_RE.fullmatch(head)
-    if match:
-        return match.group(2)
-    return head or None
+    # The import is delayed because hooks.gitfs imports this module.
+    from .hooks.gitfs import head_name
+
+    answer = head_name(gitdir)
+    if answer is None:
+        return None
+    _kind, value = answer
+    return value
 
 
 def main_checkout(worktree: Path | str) -> Path | None:

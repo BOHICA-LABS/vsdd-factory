@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-rules-order-r5-C2-1",
+    "origin": "widen-rules-order-r5, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (_pass_identity_blocks, _carries_loop_or_pass); next/tests/hooks/test_step_results.py",
+    "problem": "Caused by this round's fix of ORCH-31. Not on the path of ordinary use. The branch `_carries_loop_or_pass(step)` of `_pass_identity_blocks` is part of ORCH-31's resolution: it counts the fix-data fall-through for a step that carries loop or pass while its name spells neither. No test fails when it is broken. Measured in a clone of the mark 3b1a7e59: with `counted = _name_spells_loop_pass(step)` alone, tests/hooks/test_step_results.py and tests/hooks/test_rules_order_results.py still pass (26 passed). Every row of the round's tests that carries a field also has a name spelling -l<n>-p<k>, so the name alone already counts it. Measured through `sh py/launch.sh hook gate` with the full registry at the mark: a done StructuredOutput result named fix-spec, method fix-findings, data {\"resolutions\": []}, loop 1 and no pass, exits 2 with [step-results/pass_identity_incomplete]. Under the break that result would be stored without a pass, and nothing would count it.",
+    "proposed_resolution": "In tests/hooks/test_step_results.py::test_pass_identity_on_the_fix_and_the_untouched_steps, add three rows for a step named fix-spec (no -l<n>-p<k>), method fix-findings, data {\"resolutions\": []}. With loop 1 and no pass it exits 10 and the message says 'names no pass'. With pass 1 and no loop it exits 10 and says 'names no loop'. With both it exits 0 and is stored. Break: drop `or _carries_loop_or_pass(step)` in _pass_identity_blocks; the first two rows then exit 0.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r5-C2-2",
+    "origin": "widen-rules-order-r5, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md (item 3); next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (_name_spells_loop_pass)",
+    "problem": "Caused by this round's fix of ORCH-31. Two sentences it wrote misstate what they describe. (1) Item 3 of rewrite/spec/rules/step-results.md names 'the repair-<n> and test-defects steps of a failed delivery'. Only repair-<n> belongs to a failed delivery (next/plugins/vsdd-factory/workflows/story.js line 4551, phase 'Deliver'). test-defects is a step of the implement stage, run when the implementer reports frozen tests as wrong (story.js line 4410, phase 'Implement'). (2) The docstring of step_results._name_spells_loop_pass calls the name 'the shape _classify's fall-through counts'. The reader (state/verdicts.py, _classify) never reads the name: it counts a record by step.pass and skips a record without one.",
+    "proposed_resolution": "In rewrite/spec/rules/step-results.md item 3, write 'the repair-<n> step of a failed delivery and the test-defects step of the implement stage'. In the docstring of step_results._name_spells_loop_pass, write 'the shape the workflows give a step that took part in a pass' and drop the reference to _classify. No test is needed; the spec lint passes before and after.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  }
+]

@@ -215,7 +215,7 @@ caller = "vsdd-factory:implementer"
 
 [[entry]]
 name = "probe-git-add-commit-leg5"
-command = "git -C {wt} add -A && git -C {wt} commit -m leg5"
+command = "git -C '{wt}' add -A && git -C '{wt}' commit -m leg5"
 where = "root"
 caller = "vsdd-factory:implementer"
 
@@ -233,7 +233,7 @@ caller = "vsdd-factory:implementer"
 
 [[entry]]
 name = "probe-git-add-commit-check5"
-command = "git -C {wt} add -A && git -C {wt} commit -m check5"
+command = "git -C '{wt}' add -A && git -C '{wt}' commit -m check5"
 where = "root"
 caller = "vsdd-factory:implementer"
 
@@ -624,13 +624,13 @@ caller = "vsdd-factory:codebase-analyzer"
 
 [[entry]]
 name = "agents-support-1"
-command = "vsdd -C {root} config --json"
+command = "vsdd -C '{root}' config --json"
 where = "root"
 caller = "vsdd-factory:technical-writer"
 
 [[entry]]
 name = "agents-support-2"
-command = "vsdd -C {root} config --json"
+command = "vsdd -C '{root}' config --json"
 where = "worktree"
 caller = "vsdd-factory:devops"
 
@@ -962,3 +962,215 @@ name = "agents-architect-9"
 command = "vsdd -C {root} gate plan --story S-1.01 --run r1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:story-writer"
+
+# --- the rules-order rows: the read-only forms the widening reads plainly -----
+
+# (M2 of the plan; decision D3: a read verb is not judged). Where "worktree",
+# from the story worktree; the same forms from the integration checkout now
+# pass by the read verbs alone, whatever their other words are.
+[[entry]]
+name = "rules-order-1"
+command = "git diff $(git merge-base HEAD develop)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-2"
+command = "git diff $(git merge-base HEAD develop) | tail -5"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-3"
+command = "(cd '{wt}' && git status)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-4"
+command = "sh -c 'cd \"{wt}\" && git status --short'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-5"
+command = "echo \"branch: $(git branch --show-current)\""
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-6"
+command = "git -C '{wt}' log --oneline $(git -C '{wt}' merge-base HEAD develop)..HEAD"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-7"
+command = "git -C \"$WT\" status"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-8"
+command = "cd \"$WT\" && git log --oneline -3"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# WR-agents-analysis-12 with -F1-1: the file counters a codebase-analyzer
+# improvises; the substitution's only git segment is a read verb.
+[[entry]]
+name = "rules-order-9"
+command = "wc -l $(git ls-files src)"
+where = "root"
+caller = "vsdd-factory:codebase-analyzer"
+
+[[entry]]
+name = "rules-order-10"
+command = "for f in $(git ls-files src); do wc -l \"$f\"; done"
+where = "root"
+caller = "vsdd-factory:codebase-analyzer"
+
+# WR-auto-allow-F1-1: the four value-taking filter spellings of the ordinary
+# test and log commands, exercised as their own rows.
+[[entry]]
+name = "rules-order-11"
+command = "cd '{wt}' && pytest -q tests/test_x.py 2>&1 | tail -n 20"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-12"
+command = "cd '{wt}' && pytest -q tests/test_x.py 2>&1 | head -n 50"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-13"
+command = "cd '{wt}' && pytest -q tests/test_x.py 2>&1 | grep -A 5 FAILED"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-14"
+command = "git -C '{wt}' log --oneline -5 | head -n 3"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# WR-gate-guard-F1-1: the two uv invocations of a real test session run from
+# a project inside the repository, whose arguments are ancestors of the
+# installed plugin.
+[[entry]]
+name = "rules-order-15"
+command = "uv run --directory '{plugin}/../..' --no-sync python -m pytest -q tests/unit"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-order-16"
+command = "uv run --project '{plugin}/../..' pytest -q"
+where = "root"
+caller = ""
+
+# E2RUN-6 part 3: the blocked read-only command of the first real run, a
+# main session's after-the-fact look, read plainly since decision D3.
+[[entry]]
+name = "rules-order-17"
+command = "P='{root}'; cd $P && git log --oneline -3 && git status --short"
+where = "root"
+caller = ""
+
+# WR-rules-order-C1-1: an operand span after a literal verb is data to git;
+# the substitutions' only git calls are read verbs, judged as commands of
+# the segment's own.
+[[entry]]
+name = "rules-order-18"
+command = "git add $(git ls-files -m)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-19"
+command = "git rm $(git ls-files --deleted)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-20"
+command = "git add $(git diff --name-only) && git commit -m \"fix\""
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# WR-rules-order-C1-2: a command-running configuration key or environment
+# name whose value runs no git — a pager boolean, cat, true — leaves the
+# call plain.
+[[entry]]
+name = "rules-order-21"
+command = "GIT_PAGER=cat git log --oneline -5"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-22"
+command = "GIT_EDITOR=true git log -1"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-23"
+command = "git -c pager.log=false log --oneline -5"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+# WR-rules-order-C2-1: an option value attached to its word (--output=…,
+# -Ovalue, --directory=…) is one word; the readers move on and the call is
+# judged in well under a second.
+[[entry]]
+name = "rules-order-c2-1-wget-root"
+command = "wget -O- https://example.invalid/x | head -5"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-order-c2-1-curl-output-root"
+command = "curl --output=/tmp/x.json https://example.invalid/x"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-order-c2-1-tar-directory-root"
+command = "tar -xzf /tmp/a.tgz --directory=/tmp/x"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-order-c2-1-curl-output-wt"
+command = "curl -sS --output=/tmp/x.json https://example.invalid/x"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-c2-1-wget-wt"
+command = "wget -O- https://example.invalid/x | head -5"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# WR-rules-order-C1-1: a reset operand span after the literal verb is data to
+# git; the call is judged as it stands, and from the story worktree it passes.
+[[entry]]
+name = "rules-order-24"
+command = "git reset --soft $(git merge-base HEAD develop)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-order-25"
+command = "git reset --hard $(git rev-parse HEAD~1)"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# WR-rules-order-C2-2: a rebase under way is continued or aborted on the
+# branch the rebase state of the git directory the place belongs to names.
+# The control-option rows live in test_merge_guard.py
+# (test_rebase_control_options_judged_on_the_rebase_state), which plants the
+# state it judges (the finding widen-rules-order-r3-C1-2: the shared
+# fixture's git state stays real, so the corpus carries no planted rows).

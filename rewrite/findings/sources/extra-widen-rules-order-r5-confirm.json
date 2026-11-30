@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-rules-order-r5-C1-1",
+    "origin": "widen-rules-order-r5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (is_git_directory; project.read_branch's _BRANCH_REF_RE beside it)",
+    "problem": "Caused by this round's fix of widen-rules-order-r4-C2-3. The hand copy of git's test of a git directory is narrower than git's own (setup.c: validate_headref and get_common_dir), so the resolver walks past layouts git accepts. Measured with git 2.50.1 in a scratch repository on develop. In each case `git -C <place> rev-parse --show-toplevel --absolute-git-dir --abbrev-ref HEAD` gives one answer and gitfs.worktree_root/git_dir/branch another. (1) HEAD `ref:refs/heads/develop`, with no space: git prints <main> <main>/.git develop; the hook gives None None None. (2) HEAD `ref:<tab>refs/heads/develop`: the same. (3) HEAD a symlink to refs/heads/develop on an unborn branch (`git -c core.preferSymlinkRefs=true init`): git prints the git directory; the hook gives None None None. (4) HEAD `<40-hex id> trailing`: git reads it as detached (HEAD); the hook gives None. (5) Read from setup.c, not measured: git checks objects/ and refs/ only under the common directory when a commondir file exists, and the resolver also takes the candidate's own. At HEAD 21bd119 the hook read root <main> and git directory <main>/.git for (1), so the root and git directory changed for a layout git accepts. The notes forbid that. The merge-guard effect predates the round. Through the full registry, `git commit -m x` as the main session at the root of a story project on develop, with HEAD rewritten as in (1), exits 0 both at the mark and at HEAD. At HEAD the branch read as the raw text 'ref:refs/heads/develop'. Git never writes these spellings itself, and (3) needs a deprecated setting. Not on the path of ordinary use.",
+    "proposed_resolution": "In gitfs.is_git_directory, mirror validate_headref. lstat HEAD: a symlink is valid when its target starts with `refs/`, without following it. A regular file is read for at most 255 bytes, and is valid when it holds `ref:`, any whitespace, then `refs/`, or a leading 40- or 64-digit hex id, whatever follows it. Then check objects/ and refs/ under the common directory: the one commondir names when that file exists, else the candidate. In project.read_branch, let _BRANCH_REF_RE read `ref:\\s*(refs/heads/(.+))` so the branch reads develop. Test: tests/hooks/test_gitfs.py::test_resolver_agrees_with_git_over_every_layout gains rows with HEAD rewritten at the main checkout to each spelling (1), (2) and (4), and a symlink HEAD on an unborn repository; the resolver agrees with git on each. tests/hooks/test_merge_guard.py gains a row: HEAD `ref:refs/heads/develop` at {root}, `git commit -m x` as the main session exits 10. Break: the literal `ref: refs/` prefix test again; the rows disagree with git and the commit row exits 0.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r5-C1-2",
+    "origin": "widen-rules-order-r5, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_step_results.py",
+    "problem": "Caused by this round's fix of ORCH-31. The round adds `from vsdd.state.steps import step_read` at module level, mid-file (line 482), which is a new finding of the default ruff rule set: E402 'Module level import not at top of file'. Over the round's ten changed Python files, `ruff check --no-cache` counts 5 findings at HEAD 21bd119 and 6 at the mark c6b0fd6d, the one added being this E402. wave-2/ORDER.md 7 rule 4 forbids adding a ruff finding to a file a unit edits.",
+    "proposed_resolution": "Move the import into the import block at the top of tests/hooks/test_step_results.py, or import it inside the helpers as stored() does. Check: `cd next && uv run --no-sync ruff check --no-cache tests/hooks/test_step_results.py` reports no E402.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-rules-order-r5-C1-3",
+    "origin": "widen-rules-order-r5, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (branch, head_sha) through next/plugins/vsdd-factory/py/vsdd/project.py (read_branch)",
+    "problem": "Not caused by rules-order: measured the same at HEAD 21bd119 and at the mark c6b0fd6d; the reading dates from the branch reader of hook-core. In a repository of the reftable format, HEAD holds the placeholder `ref: refs/heads/.invalid`, and the real HEAD and refs live in reftable/. Git 2.50.1 makes one with `git init --ref-format=reftable`, `init.defaultRefFormat=reftable` or `git refs migrate --ref-format=reftable`. gitfs.branch, through project.read_branch, reads `.invalid` where git says develop; head_sha reads loose and packed refs only and finds none. Measured through the full registry (run_hook, entries=None) on the root of a factory project on develop, migrated to reftable with `git refs migrate`, as the main session: `git commit -m x`, `git reset --hard HEAD~0`, `git merge topic` and `git push origin develop` each exit 0. In the same project in the files format they exit 10 (commit_on_guarded, integrate_on_guarded, push_to_guarded). The guard allows on a branch it cannot read. Not on the path of ordinary use: reftable is not git 2.50's default and needs the user to choose it.",
+    "proposed_resolution": "In hooks/gitfs.py, recognise the reftable format: the config of the git directory or of its common directory holds `[extensions] refStorage = reftable`, or HEAD is `ref: refs/heads/.invalid` beside a reftable/ directory. branch() and head_sha() then cannot read the branch from files. Either answer through the rule's one git subprocess (`git -C <root> symbolic-ref -q HEAD`, `git -C <root> rev-parse -q --verify HEAD`), or return an unknown branch that merge-guard judges as a guarded one, failing closed as where_unknown does. Test: tests/hooks/test_gitfs.py, a reftable repository joins the differential (branch as git says, or unknown); tests/hooks/test_merge_guard.py, a reftable project on develop: `git commit -m x` as the main session exits 10. Break: read HEAD raw again; the branch is '.invalid' and the commit exits 0.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

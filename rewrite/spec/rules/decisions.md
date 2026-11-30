@@ -42,6 +42,20 @@ only by the tool's checkpoint and settled only by a person.
    start the command in `next` with the Workflow tool and continue." That is what lets a person approve
    and walk away without typing `/vsdd-factory:drive` again. It logs `decision.recorded`.
 
+The refusals are in this order, each logged `decision.refused` with the decision, the choice and the
+code. A call of another event or another command name is nothing to the rule: it passes untouched. A
+call that carries an `agent_id` or an `agent_type`, whose `expansion_type` is not `slash_command`, or
+that has no session id, is `not_typed` ("A person types this command; in a terminal: `vsdd decide <id>
+<choice>`."). Arguments outside the one grammar are `bad_grammar` ("Type
+`/vsdd-factory:decide <id> <choice> [key=value ...] [-- note].`"). A project whose state directory is
+not `ready` is `state_unmounted` ("Run `/vsdd-factory:status --fix`."). The store's refusals pass
+through with their code and message; `ambiguous` and `bad_choice` add the choices ("Type it again with
+one of: …"), `not_open` adds the choice and moment of the earlier settlement. `StoreBusy` is `busy`
+("Type the command again."), `StoreCorrupt` is `store_corrupt`, another store failure
+`store_failed`. After the record nothing refuses: a fault in the next command or the driver flag
+leaves the exit at 0 and the context ends "The next command could not be computed (…)." or "The driver
+flag could not be read (…)." — the decision stands, and the person is told what could not be computed.
+
 ## Why an agent cannot do any of this
 
 The decision store is a code-only path class. [[rule:gate-guard]] refuses every tool call that runs a
