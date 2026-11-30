@@ -104,7 +104,7 @@
  {
   "id": "widen-prelude-r5-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "Two owners. W3, in the unit wf-wave of wave 4 (a launch note is written): the two lines of rewrite/spec/topics/wave-script.md that dictate `vsdd -C ${RUN.dir} env start`, and wave.js built from them, use the prelude's shellWord. B5, at the replay of story-rest onto this round: story.js's green command uses the prelude's shellWord and the unit's own copy goes, and the universal test 'the dictated vsdd lines' drops its 'prose' exemption, so every `vsdd -C` line of every recorded prompt is held; break: a toy's task text given an unquoted line.",
+  "what_was_done": "Two owners. W3, in the unit wf-wave of wave 4 (a launch note is written): the two lines of rewrite/spec/topics/wave-script.md that dictate `vsdd -C ${RUN.dir} env start`, and wave.js built from them, use the prelude's shellWord. B5, at the replay of story-rest onto this round: story.js's green command uses the prelude's shellWord and the unit's own copy goes, and the universal test 'the dictated vsdd lines' drops its 'prose' exemption, so every `vsdd -C` line of every recorded prompt is held; break: a toy's task text given an unquoted line. B5 IS DONE: the round widen-story-rest-r2 (reported 14:48 on 2026-11-30, both entries confirmed, nothing open) removed story.js's own helper, so its green command uses the prelude's shellWord, and took the 'prose' exemption out of the universal test: every `vsdd -C` line of every recorded prompt is held, with a counter for a script's own task text that the story script's runs must reach. W3 stays with wf-wave.",
   "where": "rewrite/plans/widen/wave-4/LAUNCH-NOTES.md (wf-wave); rewrite/STATE.md (the replay of story-rest)"
  },
  {

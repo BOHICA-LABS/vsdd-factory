@@ -4493,3 +4493,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`ORCH-52` measured by the orchestrating session (14:45, on the chain's top)**: the implementer's `grep -rn
   refresh_session .` passes the hook and prints the line of a hidden scenario that holds the name; its `cat` of the
   scenario is refused. The probe is `U/.orch/probe_recursive.py`.
+
+- **The second round of `story-rest` reported at 14:48 with nothing open**: its own `shellWord` is gone and
+  the universal test of dictated lines holds a script's own task text too. Sealed, folded and chained onto
+  `wf-spec` (`11891e7d`): **the chain is twenty-four closed levels.** A real story run from it passed (14:49 to
+  14:56, 13 of 13, $0.47).
