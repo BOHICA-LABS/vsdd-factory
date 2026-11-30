@@ -1,0 +1,284 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "4",
+  "group": "workflows",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "wf-wave",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-wave.md",
+    "summary": "Plan for wave.js (package W3), 27,905 bytes, eight sections. The script: survey, the wave's open stories through runStories, the gate loop through converge with holder: true, fix stories from the gate's own fix units or story new-fix, close through the checkpoint, whose word is the run's.\n\nPlanned against code at the stack top (bed6f074) for the prelude, harness, universal tests, story.js, gate wave, story new-fix, verdicts and the lint. Planned against promises for survey-build's wave frame, story-rest's awaiting_merge return and the prelude's fourth round.\n\nWhat reading the code changed against the spec skeleton:\n- **SB-F3:** the `!u.deferred` filter is struck; `deferred` is an array, so it was false for every unit.\n- **Step names:** the landed lint holds every step inside converge( to three name forms, so the spec's `integration-review-r<k>`, `security-r<k>`, `ux-review-r<k>`, `holdout-r<k>-b<i>` and `arbitrate` are renamed. Four method files then name stale step names (finding WW-3).\n- **A fix round that delivers nothing ends the run partial:** gate wave keeps a round's number while the head stands, so the tool's replay cannot count a further pass.\n- **P3OPS-22 stays left-for-builder:** story.js is fenced, and the tool reads a wave's fix as always fixed, so a dispute held only in the script is a verdict the tool cannot rebuild. The plan builds `claimOf` as the one place for the later row and hands the rest on as WW-2.\n- **Holdout findings never clear (WW-1):** no reviewer record confirms a claim on a measured or holdout finding, in the script or in the tool. A wave that raised a holdout finding ends at its cap with a person's decision; this is tested as a declared limit.\n- **Universal tests:** the harness mixes a child's phase titles into the parent's, and under the universal stubs the gate never passes. So the profile names a stamped, phase-free temporary child, and the script plans the test named `walls\u2026` that the prelude's fourth round asks for.\n- **L2-catchup-fix-1 becomes fixed:** wave.js hands the survey's three thresholds by name.\n\nAlso edited by the unit, outside next/: rewrite/spec/workflows/wave.md and rewrite/spec/topics/wave-script.md. Bytes shipped: about 139,000 for wave.js and about 110 for its manifest row. No story-path statement changes. There is no paths.txt for wave 4 yet, so the paths below are asked for.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/workflows/wave.js",
+     "next/tests/workflows/wave_scenario.mjs",
+     "next/tests/workflows/wave.test.mjs",
+     "next/tests/lint/test_wave_workflow.py",
+     "next/tests/unit/test_wf_wave_seam.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"
+    ],
+    "findings_planned": 5,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the user: until WW-1 is built (the tool and the script confirm a claim on a measured or holdout finding from the next round's measurement), a wave in which a must-pass scenario fails once ends at its cap with a person's decision even after the fix. Is that accepted as a declared limit, or is WW-1 cut before this unit lands?",
+     "For the orchestrating session: which unit takes WW-2, the remainder of P3OPS-22? It needs next/plugins/vsdd-factory/workflows/story.js (fenced in wave 4), state/verdicts.py (_fix_of for the implicit fix) and gates/gate_wave.py (a round a pass) changed together, with one row in wave.js's claimOf."
+    ]
+   },
+   {
+    "unit": "wf-verify",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-verify.md",
+    "summary": "Plan for `verify.js` (package W7, the verify half; `release.js` stays with wf-release), 27,946 bytes, all eight sections. The script: survey; the cycle's open fix stories first; then rounds at the `release` perimeter (baseline relay, then the measured relay beside the reviews in one `parallel()`, fix stories through `story new-fix --verify`, arbitration at the cap); an `only` form that measures and reports; close as story.js does. It ships about 140,000 bytes (124,337 of stamped prelude, about 15,000 of its own, measured on story.js at 144,580). Spec edits go to rewrite/spec/workflows/verify.md (step names, the maintenance entry of CL-R4, the home of AU-P2-05, AU-S2-01 part 5).\n\nPlanned against code at the stack top (prelude r3, gate-release, delivery-governed, verdicts-rest, lint) and against promises for survey-build's `verify` frame, story-rest's child result and prelude's fourth round.\n\nFour things the orchestrating session should know before the unit is cut:\n1. **The delta review has no patch.** The release gate's result carries no `diff_patch` and no base, and the adversary has no shell. I ask for hunk H1 in gates/gate_release.py; without it every delta-scope verify ends `blocked` with a message.\n2. **A failed gate round cannot be fixed on the stack as built.** I ran the stack's own code read-only: `gate_release._cut_findings` empties `repro`, so `convergence.judge` rates a failed round's findings advisory and `replay` of that round answers `converged, clean`. `story new-fix --verify` therefore writes no fix story for a failing check, and a failed last round may close verify (finding WV-1).\n3. **Nothing resolves a claim about a measured finding** (a gate row or a hidden-scenario score), in the script skeleton or in the tool's verdict. The plan resolves it by the next passed round (D9) and writes WV-2 for `verdicts._measured_review`; until then such a run converges in the script, the checkpoint keeps verify open, and the run says so.\n4. **The step-name lint refuses verify.md's step names** inside `converge(`, so the review steps take the lint's forms (`review-<lens>-l1-p<k>`, `arbitrate-l1`); wf-wave meets the same lint.\n\nSix findings are written for other owners (WV-1 to WV-6). The script cannot reach a review under the universal stubs, so its test file names a `walls` test, as prelude's fourth round requires.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/workflows/verify.js",
+     "next/tests/workflows/verify_scenario.mjs",
+     "next/tests/workflows/verify.test.mjs",
+     "next/tests/lint/test_verify_workflow.py",
+     "next/tests/unit/test_wf_verify_seam.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Who makes hunk H1 in gates/gate_release.py (`diff_patch` and `metrics.base` in the release gate's result): this unit as a sanctioned hunk, or the round fix-gate-release cut before it? Without it every delta-scope verify ends `blocked` (M5), and delta is the scope of every cycle after a first release.",
+     "Measured findings in the tool's verdict (WV-1, WV-2), a ruling for the owners of gate-release, gate-wave, verdicts-rest and survey-build. Shown by running the stack's code: a failed round's stored findings lose `repro`, so they are judged advisory; `story new-fix --verify` then writes no fix story for a failing check, and a run whose last round failed replays as `converged, clean`. Separately, nothing in the tool resolves a claim about a gate row's or a scenario score's finding, in wave or release. Is the rule 'resolved by the next passed round' (the plan's D9) to be built in `verdicts._measured_review`, with `_cut_findings` keeping a cut `repro` and the verify close also asking `standing().complete`? Yes: the first real verify with a failing check or scenario can converge and close. No: such runs end at the script's messages M6 or M2 and need a person.",
+     "For the user (scope): verify.md asks one adversary a subsystem in full scope. The survey's frame names no subsystem and the verdict counts one record per method per pass, so the plan builds one whole-tree review and writes the limit into verify.md. Accept that for 1.0, or have survey-build and verdicts-rest add a subsystem list and per-step counting?",
+     "For the user (capability): verify.md lists the argument `only` (check names) and says nothing of what it does. The plan makes it measure-only through the gate's `--only`. A gate round recorded by such a run has no review, so the next full run reviews again. Confirm this meaning, or drop the argument?"
+    ]
+   },
+   {
+    "unit": "wf-maintain",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-maintain.md",
+    "summary": "Plan for package W11 written to rewrite/plans/widen/wave-4/wf-maintain.md (27,953 bytes, eight sections). The unit builds the `maintain` workflow script and one new row module of the survey frame package, `row_maintain.py`, with three rows: (1) the survey's answer gains `config.frame.{tree, sweeps, skipped}`, so the tool and not the script decides which of the nine sweeps are due and with which paths; (2) and (3) the one batched `merge.maintain` decision of a run (G4B-7), opened at the checkpoint and applied to each story's own `merge.<S>` at the next survey under the run's lock, bound by a digest over the stories' patch ids. No file of survey-build is edited (rows, not a hunk; the sanctioned hunk in `FR/maintain.py` is the stated fallback if row order proves wrong at the cut). Planned against code at the stack's top (prelude round 3, harness, universal tests, frame machinery, decisions, `story new-fix`) and against promises for survey-build, gate-sweep, story-rest, prelude's fourth round, team-claims 3.3 and origin-report 3.5; each promise is named for correction at the cut. The script reaches no review under the universal stubs, so it plans the wall test whose name begins `walls`. Shipped bytes: about 153,000 (stamped prelude 124,337, body about 17,000, row module about 11,000, one manifest line); nothing is shortened for the size cap. The unit adds a workflow script and rows that run in every frame, so the real story run is owed before landing. Six findings for other packages are written (WM-1 to WM-6). Two things the close must settle: whether `row_maintain.py` (S3's ground) is this unit's in paths.txt, and who makes the integration worktree for a maintain run's product sweeps.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/workflows/maintain.js",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+     "next/tests/workflows/maintain_scenario.mjs",
+     "next/tests/workflows/maintain.test.mjs",
+     "next/tests/lint/test_maintain_workflow.py",
+     "next/tests/unit/wf_maintain_project.py",
+     "next/tests/unit/test_wf_maintain_rows.py",
+     "next/tests/unit/test_wf_maintain_batch.py",
+     "next/tests/unit/test_wf_maintain_seam.py",
+     "next/tests/cross/test_team_claims__wf_maintain.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: scenario freshness re-runs every active hidden scenario in each maintain run, one Opus evaluator step for each holdout.batch (12) of them, as the spec's \"re-runs the scenarios\" reads; a rotation sample as in wave and verify would be one more key. Built at the default unless told otherwise",
+     "For the planning close: row_maintain.py's frame keys (which sweeps are due, with their inputs) are package S3's ground and are built here because no unit of wave 4 holds the maintain frame and the script cannot run without them; paths.txt must give the module to this unit, or name another taker, in which case the script's refusal R3 stands until that unit lands",
+     "For the planning close (finding WM-4): nothing makes the integration worktree for a maintain run, so the holdout evaluator and the two UI sweeps, which start the product with `env start --subject maintain`, end blocked on a project where no gate has made it; which unit (G1 or S3) takes it"
+    ]
+   },
+   {
+    "unit": "wf-feature",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-feature.md",
+    "summary": "Plan for wf-feature (W6, and S5's fixture \"import, then one fast-route feature\") is written: 27,900 bytes, eight sections. It was planned against code at the stack top (plan-base-2, bed6f074) for the prelude, `vsdd feature route`, `gate plan --story`, the `feature` survey frame, the methods and the universal tests; and against promises for wf-spec, story-rest, survey-build and importer, none of which is on the trunk or the stack. Nothing was run in the repository; only the plan file was written.\n\nWhat the unit builds: `feature.js` whole, its scenario module and tests, a lint test, the import fixture test, one cross test, five corpus entries, and the edits to `rewrite/spec/workflows/feature.md`. No story-path statement changes. It ships about 165,000 bytes (124,337 of them the stamped prelude) plus about 110 in the manifest.\n\nThree things in the built tool shaped the design and differ from the spec text:\n- **Readiness passes.** `gate plan --story` refuses a `ci` chore and any change story until the scaffold and harness chores are delivered, and `gated()` with `each` would hold a first pass for needs that later passes answer. So the fast route drafts and delivers one chore per readiness need, in the tool's order, then the change's stories.\n- **Route read by a clerk.** The survey gives no `readiness`, and `route-data` is not a prelude literal, so the script relays `vsdd feature route --run <id>` under a typed view once `delta` is done. This replaces the spec's \"No clerk step\".\n- **Evolve steps without a closing gate.** In delta scope `gate spec --only <part>` fails for a part the change does not touch, so evolve steps close with no gate and the scenario loop runs only when the delta holds a scenario file.\n\nRequests for the planning close:\n- Cut wf-feature After survey-build as well. Until survey-build lands, a finished standard-route run ends `partial` and a located review finding is refused; the cross test `X/test_survey_build__wf_feature.py` is planned either way.\n- Five findings (WF-1 to WF-5) are written for files closed to this unit. The two that matter most: a standard route that changes no specification file cannot close (WF-2), and the `feature` close reads no verdict for the scenario loop (WF-5).\n\nUnder the universal stubs `feature.js` reaches no review, so the plan names its wall test `walls::prompts`, as the prelude's fourth round requires.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/workflows/feature.js",
+     "next/tests/workflows/feature_scenario.mjs",
+     "next/tests/workflows/feature.test.mjs",
+     "next/tests/lint/test_feature_workflow.py",
+     "next/tests/unit/test_wf_feature_import.py",
+     "next/tests/cross/test_survey_build__wf_feature.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml (on the additive list)",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated text; every unit runs tools/build.py)"
+    ],
+    "findings_planned": 7,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user (WF-4): should a feature review account for the whole specification, as the tool's item source has it today, or only for the delta's files? The second changes gate_spec.items and the verdict's source and nothing in feature.js",
+     "A probe, shared with wave 3's scripts: does a clerk's relay return config.frame, which survey.schema.json does not name? Yes: as planned. No: the schema must name it; until then a run outside amend ends blocked for lack of config.frame.request and the route relay decides the route"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/REVIEW-workflows.md",
+   "verdict": "The four plans do not fit together or with the code yet. They are the first parent scripts ever shipped, and universal tests 2, 7 and 13 have never run on a real parent. Checked by hand against the stack's universal.test.mjs, harness.mjs and prelude.js, three of the four plans fail those tests as written; wf-wave alone planned for them. wf-feature cannot pass universal tests 6, 7, 10 or 13 under its profile (blocker). Beyond the tests: wf-verify reads a survey `scope` that no unit promises. wf-wave and wf-verify take opposite rules for a claim on a measured finding and for `direct` after a cap. Three seams with the State group are unplanned: verify at a hub, `repo` in feature and verify, and team-claims' batch in feature.js. verify and maintain run a gate job that resets .worktrees/_integration beside the steps that run the product there. The maintain batch's checkpoint row depends on a row order that survey-build's promise and its unfinished code disagree on. No two plans write the same non-additive file, so all four can be built at the same time once the shared rulings are written into each plan.",
+   "findings": 22,
+   "blockers": 1,
+   "majors": 11
+  },
+  "integrated": {
+   "summary": "All 22 findings of REVIEW-workflows.md are decided and written into the four plans, each under 28,000 bytes with its eight sections; RESOLUTIONS-workflows.md is written and the plans cite it as RX (P1-P10 shared readings; section 3 for paths.txt and the order; section 4 for the close). 20 fixed; WG4-workflows-18 needs the orchestrating session (paths.txt rows); WG4-workflows-8 is fixed on this side only (hub-state's P3REQ-05 part 7 wording is the close's). No After edge inside the group; wf-feature gains After survey-build. Files: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/{wf-wave,wf-verify,wf-maintain,wf-feature,RESOLUTIONS-workflows}.md",
+   "units": [
+    {
+     "unit": "wf-wave",
+     "files": [
+      "next/plugins/vsdd-factory/workflows/wave.js",
+      "next/tests/workflows/wave_scenario.mjs",
+      "next/tests/workflows/wave.test.mjs",
+      "next/tests/lint/test_wave_workflow.py",
+      "next/tests/unit/test_wf_wave_seam.py",
+      "next/tests/cross/test_team_claims__wf_wave.py"
+     ],
+     "findings_claimed": [
+      "L2-catchup-fix-1",
+      "P3OPS-22 (left-for-builder: claimOf and part 3; remainder WW-2)",
+      "P3OPS-07 (part 4, harness half; recorded in outcome file)",
+      "AU-S2-01 (part 5 for workflows/wave.md; recorded in outcome file)",
+      "SB-F3 (no ledger entry)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-wave-1 to wf-wave-6 (clerk: survey wave, gate wave with and without --settle, story new-fix --wave, checkpoint wave with and without --outcome failed)",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-wave-7, wf-wave-8 (env start --subject W-1 --json as holdout-evaluator and ui-reviewer)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row wave"
+     ],
+     "edits": [
+      "rewrite/spec/topics/wave-script.md: code block becomes wave.js's hand-written part; the deferred sentence (SB-F3); sentences of D2, D4, D8",
+      "rewrite/spec/workflows/wave.md: stories sentence; step names of 3.4; Details bullets 1 and 3 (AU-S2-01 part 5); new section Starting again and limits"
+     ]
+    },
+    {
+     "unit": "wf-verify",
+     "files": [
+      "next/plugins/vsdd-factory/workflows/verify.js",
+      "next/tests/workflows/verify_scenario.mjs",
+      "next/tests/workflows/verify.test.mjs",
+      "next/tests/lint/test_verify_workflow.py",
+      "next/tests/unit/test_wf_verify_seam.py",
+      "next/tests/cross/test_team_claims__wf_verify.py"
+     ],
+     "findings_claimed": [
+      "CL-R4 (left-for-builder: part 1; part 2 is release's)",
+      "AU-P2-05",
+      "AU-S2-01 (part 5 for workflows/verify.md; recorded in outcome file)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-verify-1 to wf-verify-6 (clerk: survey verify, gate release whole and --only baseline, story new-fix --verify --round 1, checkpoint verify with and without --outcome failed)",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-verify-7, wf-verify-8 (env start --subject c-1 --json as holdout-evaluator and ui-reviewer)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row verify"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py: H1, sanctioned hunk: in _finish after metrics[\"proven\"], output[\"metrics\"][\"base\"] = base and output[\"diff_patch\"] = _review_patch(root, cycle, base, head); new _review_patch",
+      "rewrite/spec/workflows/verify.md: (a) step names and an arbitration part; (b) one review a round; (c) Arguments: only, any other word refused, repo refused by the survey; (d) D8, D4, direct, measured beside adversary and security with UI review and scenarios after it; (e) fix rounds; (f) required checks for a maintenance cycle (CL-R4, AU-P2-05); (g) Blocking when as command:gate-release; (h) Ends: M2"
+     ]
+    },
+    {
+     "unit": "wf-maintain",
+     "files": [
+      "next/plugins/vsdd-factory/workflows/maintain.js",
+      "next/tests/workflows/maintain_scenario.mjs",
+      "next/tests/workflows/maintain.test.mjs",
+      "next/tests/lint/test_maintain_workflow.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+      "next/tests/unit/wf_maintain_project.py",
+      "next/tests/unit/test_wf_maintain_rows.py",
+      "next/tests/unit/test_wf_maintain_batch.py",
+      "next/tests/unit/test_wf_maintain_seam.py",
+      "next/tests/cross/test_team_claims__wf_maintain.py"
+     ],
+     "findings_claimed": [
+      "G4B-7 (no ledger entry; recorded in extra-widen-wf-maintain.json)",
+      "GS-3 (no ledger entry)",
+      "WB-agents-reviewers-1 (no ledger entry)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-maintain-1 to wf-maintain-5 (clerk: survey maintain, survey maintain --report-only, story new-fix --maintain, checkpoint maintain with and without --outcome failed)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row maintain",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (rows found by module, in row_maintain.py): Row(\"survey\", \"answer\", \"maintain_frame\", frame_row)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (row_maintain.py): Row(\"checkpoint\", \"decide\", \"maintain_batch\", open_batch), registered after \"closure\" instead if child_stories runs after decide",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (row_maintain.py): Row(\"survey\", \"begin\", \"maintain_batch\", apply_batch)"
+     ],
+     "edits": [
+      "rewrite/spec/workflows/maintain.md: (1) Arguments: sweeps as main argument, report_only; (2) the survey names due sweeps, what each returns; (3) followers of the measured job, the three product sweeps among them, earlier stories first, an unfinished sweep; (4) sections The merge batch and Step names"
+     ]
+    },
+    {
+     "unit": "wf-feature",
+     "files": [
+      "next/plugins/vsdd-factory/workflows/feature.js",
+      "next/tests/workflows/feature_scenario.mjs",
+      "next/tests/workflows/feature.test.mjs",
+      "next/tests/lint/test_feature_workflow.py",
+      "next/tests/unit/test_wf_feature_import.py",
+      "next/tests/unit/test_wf_feature_close.py",
+      "next/tests/cross/test_team_claims__wf_feature.py"
+     ],
+     "findings_claimed": [
+      "P3SEAM-01 (left-for-builder: part 3's story-writer input, part 4)",
+      "P3REQ-02 (left-for-builder: part 2)",
+      "P3REQ-03 (left-for-builder: workflows/feature.md)",
+      "CL-R1 (left-for-builder: workflows/feature.md)",
+      "P3OPS-07 (part 3; recorded when its holder closes)",
+      "P3REQ-07 (parts 3 and 5; recorded when its holder closes)",
+      "AU-S2-01 (part 5 for workflows/feature.md)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-feature-1 to wf-feature-5 (clerk: survey feature --request-uri, survey feature --amend, feature route --run, checkpoint feature with and without --outcome failed)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row feature"
+     ],
+     "edits": [
+      "rewrite/spec/workflows/feature.md: (a) D1 to D9 with D3 widened, step names, 3.4; (b) P3SEAM-01 sentence on the change analysis; (c) CL-R1 sentence on amend and route; (d) route rule and readiness list become command:feature-route, gate sentences become command:gate-plan"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "hub-run / hub-state: verify.js on a gate release answer holding metrics.repos ends status 'blocked', summary M11; WV-7 lists what GH.joined must give (union of required; needs; one rotation's holdout and holdout_batches; base; a patch a member or none)",
+    "hub-state / hub-run: FR/row_maintain.py::frame_row(ctx) reads ctx.root, not ctx.site; config.frame gains {tree, sweeps: [{name, inputs}], skipped: {name: reason}}",
+    "origin-report (u14, u15): none of the four scripts holds workflow(; a survey with ok false and no run_id ends 'blocked' with the survey's error (600 chars) and its next",
+    "Gates: a release result gains metrics.base and diff_patch (H1 in gate_release._finish, wf-verify)",
+    "merge readers (survey-build, delivery-governed, status): decision merge.maintain, kind merge, names no story; accepted = story decision ids, digest = batch_digest(records)"
+   ],
+   "needs_other_groups": [
+    "team-claims 3.3: \"the first runStories() call of wave.js, verify.js, feature.js and maintain.js gets s.units.filter(starts) in the survey's order, with RUN.limits.stories_per_run as returned\"; fixture U/fixtures/team_claims/batch.json; feature.js also reads elsewhere: [{story, holder, at}], absent with team use off",
+    "hub-state 3.6: --repo required for wave and maintain (M3), refused for verify and feature (M9), refused in a single project (M1)",
+    "origin-refusals (RESOLUTIONS-state P5): caller markers only through story_ready.write_caller or survey_plan_project.caller_key",
+    "origin-report (RESOLUTIONS-state P4): u14, u15 as stated there",
+    "flags-jobs: the flags check reaches verify.js as a name in metrics.required",
+    "survey-build (wave 3, at its correction): WW-4 (rounds_used <= cap - 1 and config.revise = {stage, note} while a direct on finding.<W> or finding.verify stands); child_stories after run; admit_units after the rows that follow begin; config.frame.first_release boolean",
+    "G3 / G6b: WW-1 with WV-1 (verdicts._measured_review resolves a measured claim; _cut_findings keeps repro)",
+    "the fence: prelude round 4 and origin-manifest-r4 in the base"
+   ],
+   "new_shared_names": [
+    "UNIVERSAL profiles and the universal child: RESOLUTIONS-workflows.md P1 (each <name>_scenario.mjs)",
+    "result keys agents, spent: RESOLUTIONS-workflows.md P2",
+    "step names review-<lens>-l1-p<k>, arbitrate-l1, integration-r<k>, baseline-r<k>, measured-r<k>, new-fix-r<k>, only-<name>: wave.js, verify.js",
+    "sweep and step names of maintain; config.frame.{tree, sweeps, skipped}; merge.maintain: maintain.js, FR/row_maintain.py",
+    "READY, ROUTE, readiness-<need>, evolve-*, scenarios-check: feature.js",
+    "diff_patch, metrics.base of a release result: G/gate_release.py (H1)",
+    "scenario-module form batch <file> and X/test_team_claims__wf_<name>.py: RESOLUTIONS-workflows.md P7",
+    "starts(u): each parent script (WM-6: belongs in the prelude)",
+    "finding ids WW-1 to WW-5, WV-1, WV-3, WV-4, WV-6, WV-7, WM-1 to WM-6, WF-1 to WF-5: the plans' section 6",
+    "messages M11 (verify), M7 (feature): their scripts"
+   ],
+   "needs_inside_wave": [
+    "all four <- team-claims 3.3: the promise quoted above; cross tests X/test_team_claims__wf_{wave,verify,maintain,feature}.py, skipped until both are on one tree",
+    "wf-feature <- team-claims: survey key elsewhere [{story, holder, at}]",
+    "wf-wave, wf-maintain <- hub-state 3.6: survey <frame> --repo <name> accepted (required at a hub)",
+    "wf-verify, wf-feature <- hub-state 3.6: --repo refused (M9; M1 in a single project); scripts only relay it",
+    "wf-verify <- hub-state 3.8: joined release answer carries metrics.repos (M11 until hub-run gives WV-7's keys)",
+    "wf-maintain <-> hub-state: FR/maintain.py stays hub-state's; hub-state is cut After wf-maintain only if apply_batch needs a hunk there",
+    "all four <- origin-report u14/u15 and origin-refusals marker rule (RESOLUTIONS-state P4, P5)",
+    "wf-verify <- flags-jobs: flags as a name in metrics.required",
+    "wf-verify <- paths.txt: H1 as a sanctioned hunk of gate_release.py; wf-maintain <- paths.txt: FR/row_maintain.py and its tests",
+    "inside the group: no After edge; RESOLUTIONS-workflows.md P1 to P10 are the shared readings"
+   ],
+   "open_findings": [
+    "WG4-workflows-18",
+    "WG4-workflows-8"
+   ],
+   "open_questions": [
+    "User: until WW-1 (with WV-1) is built, a wave or verify in which a must-pass scenario or measured check fails once ends at a person's decision even after the fix; declared limit of both scripts, or cut WW-1 first and correct both plans?",
+    "Orchestrating session: paths.txt rows for H1 (gate_release.py, wf-verify) and for FR/row_maintain.py with its tests (wf-maintain); ../ORDER.md 4 row adding survey-build to wf-feature's After units",
+    "Close, State group: hub-state's P3REQ-05 part 7 (verify once at the hub) to be recorded as the gate's alone; survey maintain --repo at a hub against frame_row reading ctx.root",
+    "At survey-build's correction: which step child_stories follows and where admit_units runs (RESOLUTIONS-workflows.md P10); WW-4",
+    "User (wf-maintain): scenario freshness re-runs every active hidden scenario each run; a rotation sample would be one more key",
+    "User (wf-feature, WF-4): a feature review accounts for the whole specification or the delta's files",
+    "No probe is needed"
+   ]
+  }
+ }
+}
