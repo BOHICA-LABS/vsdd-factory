@@ -1,0 +1,170 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/story-20261130-155859-0be7",
+ "launched_with": "cd U/story-rest/next && uv run --no-sync python -B tests/e2e/run.py story, from the unit's worktree at its sealed commit, on the old top of the stack (before its replay onto the chain)",
+ "run": {
+  "probe": "story",
+  "tier": "cheap",
+  "budget_usd": 6.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 45.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "61d5671d-7494-417e-b281-7571c26aed75",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 544.2,
+    "cost_usd": 0.5451,
+    "agent_starts": 6,
+    "timed_out": false,
+    "agent_count": 6,
+    "result_agents": 0
+   }
+  ],
+  "cost_usd": 0.5451,
+  "warnings": [],
+  "agent_budget": 12
+ },
+ "report": {
+  "probe": "story",
+  "tier": "cheap",
+  "ok": true,
+  "failed": [],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "61d5671d-7494-417e-b281-7571c26aed75",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 2,
+    "cost_usd": 0.5451,
+    "seconds": 544.2,
+    "cause": "unknown",
+    "agent_starts": 6
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": true,
+    "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "named_workflow_ran",
+    "group": "",
+    "ok": true,
+    "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "tier_applied",
+    "group": "",
+    "ok": true,
+    "text": "the tier 'cheap' reached every step",
+    "counted": true
+   },
+   {
+    "name": "agent_budget",
+    "group": "lean",
+    "ok": true,
+    "text": "6 agent starts (cap 12)",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   },
+   {
+    "name": "holdout_wall",
+    "group": "",
+    "ok": true,
+    "text": "not applicable: the overlay has no holdout and H2 is not built",
+    "counted": false
+   },
+   {
+    "name": "run_closed",
+    "group": "low touch",
+    "ok": true,
+    "text": "the run is closed and the cycle is clean",
+    "counted": true
+   },
+   {
+    "name": "tests_first",
+    "group": "enforceable",
+    "ok": true,
+    "text": "R 31e1269b06a7 precedes G 7b47205b5b45",
+    "counted": true
+   },
+   {
+    "name": "merged_is_reviewed",
+    "group": "enforceable",
+    "ok": true,
+    "text": "the merged tree is the reviewed one",
+    "counted": true
+   },
+   {
+    "name": "delivered_by_the_script",
+    "group": "enforceable",
+    "ok": true,
+    "text": "delivered by S-1.01 \u00b7 deliver-1, a step of the run record",
+    "counted": true
+   },
+   {
+    "name": "closure_delivered",
+    "group": "",
+    "ok": true,
+    "text": "delivered and closed",
+    "counted": true
+   },
+   {
+    "name": "integration_holds_change",
+    "group": "",
+    "ok": true,
+    "text": "3 file(s) under tally/ and tests/, and every command holds",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 8,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-story-20261130-155859-0be7-project (1 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.5451,
+   "agent_starts": 6
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/story-20261130-155859-0be7/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}

@@ -4345,3 +4345,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from `origin-verdict`'s worktree passed** (09:55 to 10:02, 13 of 13 checks, one attempt, $0.50;
   `results/widen-origin-verdict-r3-story.json`). `origin-verdict` is closed on the stack.
+
+- **The real story run from `story-rest`'s worktree passed** (09:58 to 10:08, 13 of 13 checks, one attempt, $0.55;
+  `results/widen-story-rest-story.json`): the widened story script delivers a real story. One more is owed after
+  its replay.
