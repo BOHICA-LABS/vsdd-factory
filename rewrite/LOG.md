@@ -4331,3 +4331,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   clean; sealed, folded and replayed onto the replayed `prelude` with no conflict (`37a42f7f`). The owner record
   is written (10 outcomes, 7 triage, pending). A real story run from its worktree started at 09:56. Ten workflows
   in flight.
+
+- **`story-rest` reported at 09:57 and is closed in its worktree** (built, reviewed with ten findings, two fix
+  passes): the story script's rest is built. One minor left in another unit's method file (close-out). Slip and
+  scope clean; sealed (`573878c2` on the old top). The owner record is written (5 outcomes, 5 triage). A real story
+  run from its worktree started at 09:59. Its replay waits for `spike-bounds` and the prelude's round.
+
+- **`WR-story-rest-F1-1` read in the prelude on the chain and ruled** (major, on the path of ordinary use, every
+  workflow's): the project directory goes unquoted into every vsdd command a script dictates, so a project whose
+  path holds a space fails at its first relay after the survey. Ruled: one helper `shellWord` in the prelude,
+  used in the three places, with a universal test over every shipped script. **`widen-prelude-r5` launched at
+  10:00** (`wqadym7ok`), with `ORCH-44`'s sentence. The wide set on `prelude` was stopped at 09:58, unfinished.

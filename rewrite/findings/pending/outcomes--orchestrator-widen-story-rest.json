@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-story-rest-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ON THE PATH OF ORDINARY USE, and every workflow's: the prelude writes the project directory unquoted into each vsdd command a script dictates (brief()'s closing line, relay()'s -C prefix, runSpike()'s command), so a project whose path holds a space fails at its first relay after the survey. Read by the orchestrating session in workflow-lib/prelude.js on the chain. The unit fixed its own command (story.js's greenCmd, by a helper shellWord). For B4a, in the round widen-prelude-r5, launched at 10:00 on 2026-11-30: one helper of that name in the prelude, used in the three places, held by a universal test that runs every shipped script with a directory holding a space, a quote and an accented letter; at story-rest's replay onto that round its own copy of the helper is removed.",
+  "where": "rewrite/plans/widen/launch/widen-prelude-r5.json"
+ },
+ {
+  "id": "WB-story-rest-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A4, through the close-out (the agents' units are landed): methods/fix-findings.md and methods/test-fixes.md say what the widened repair does: in fix-findings.md the Do-not bullet reads 'in the implement stage and in a repair' and step 5 gains the frozen test that must change (resolve and stage what is yours, then blocked, listing it in test_defects); in test-fixes.md the When names the delivery round's step test-defects-r<n> beside the two it names. Off the path of ordinary use: a repair that must change a frozen test.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-story-rest-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A4, through the close-out, with WB-story-rest-1 (the same file): step 4 of methods/test-fixes.md says to run a commanded green gate again while it prints state `pending` and to return its final output, as the script's also-run sentence says since this unit; a check holds that the step names `pending`. Reached only when a green run takes longer than 540 seconds, and the run still converges.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-story-rest-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out, as the wave's close struck it (wave-3 ORDER.md 9.5): the story unit's spike_findings and the script's reading of it, with a table of the agent rows a story dispatches; until then the limit sentence stands in rewrite/spec/workflows/story.md.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-story-rest-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out: the needs_person side of the !d.ok branch of story.js's delivery loop, with its scenario deliveryNeedsPerson and its test, is removed once the delivery-data schema's enum refuses the key (no answer carries it since delivery-governed).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

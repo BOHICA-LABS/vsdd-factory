@@ -1,0 +1,395 @@
+{
+ "logs": [
+  "Review of story-rest: Not done: another fix round is needed. The code does what plan sections 3.1 to 3.4 say, the checks match the builder's numbers, and 24 of the 25 interfaces I checked are as promised. Ten findings stand: five major and five minor.\n\nMajor, on the path of ordinary use (WR-story-rest-1, owned mostly by B4a, pre-existing): the project directory goes unquoted into every vsdd command the scripts dictate. That covers brief(), relay(), runSpike() and story.js's greenCmd. A project path with a space breaks every relay after the survey, the close included. This unit's seam test documents the gap but no finding was written.\n\nMajor, off the path (W2):\n- WR-2: tests assert status 'blocked', which standalone is the canned checkpoint's answer. Breaks that turn the blocked ends of rows 7 and 8 and of 5.1 into 'failed' pass all 189 node tests.\n- WR-3: three behaviours fail no test when broken: a flag item checked by any lens (RW S4's own named break), the repair's data: S_IMPLEMENT_DATA, and a spike finding carried to a gate retry.\n- WR-4: contract() does not hold 3.2's promise for the spike opening line (the run id, and the asking step's name and attempt). A spike opened with attempt '.1' every time passes all tests.\n- WR-5: se::spike_open fails when TMPDIR holds a space (checklist step 12). It fails alone too.\n\nMinor (W2):\n- WR-6: fix-story-methods-C1-1 is not closed for a single-quoted TOML key; the spaced header and the double-quoted key do fail as they should.\n- WR-7: no outcome entries for C1-1, WB-agents-builders-3 and WB-prelude-5; WB-story-rest-1 names 'agents-builders' instead of A4; the return has no STORY PATH list.\n- WR-8: two spec sentences say what the code does not ('keeps to ids'; Feature flags 'no prompt changes').\n- WR-9: askOnce uses up the spike scenarios on their first run in a process.\n- WR-10: test hygiene: an unused import (F401), underscore imports from delivery-pr's test module, a node wrapper that leaves standard input open, a fragile _records, and a narrower sr::own method than the plan's.\n\nWhat holds:\n- Every changed file is within the unit's lines of paths.txt.\n- Nothing points at or writes under the main checkout, and no test replaces a module in sys.modules.\n- The story path changes are only S1, S2, S4, S5 and S6, the listed additions, and the WB-prelude-5 removal the notes sanction.\n- The builder's four reported departures are right.\n- Row 6 of 1.4 has a test, and so do the other rows.\n- The four left-for-builder outcomes are right.\n- The C1-1 changes hold for the header and the double-quoted key.\n\nOn the copy and the run line:\n- I made the break copy as section 3 of ORCHESTRATION.md gives it, a clone of refs/widen/story-rest/last. The tree equals that mark.\n- I ran the pytest line exactly as the task gives it, so tests/cross was in it, which also matches the launch notes. The task also says tests/cross stays out of the line; the two sentences contradict each other. No target of the line was missing.\n- The checklist's step 6 could not be run through a real session, since none may be started. The harness on the shipped story.js stood in for it.. 10 findings, 5 blocker or major.",
+  "Round 1 for story-rest: 8 of 10 fixes confirmed, 3 still open.",
+  "Round 2 for story-rest: 3 of 3 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-story-rest",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/story-rest",
+  "base": "1cd9025663ab0383f67a92cc84bea2a3fccddf1a",
+  "marks": {
+   "built": "10cfbc4e4aefd8a7f8fcbc5e262192b16a6b8e24",
+   "fix-1": "f72012b5a21741e0336312cc5c14dcd40dc29e07",
+   "fix-2": "6731c4c06b43ef7ee18afc18d4bbe5bc31ac5839"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-story-rest.json",
+    "widen-story-rest-fix.json",
+    "widen-story-rest-confirm.json",
+    "widen-story-rest-fix-2.json",
+    "widen-story-rest-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-story-rest.json",
+    "rewrite/findings/sources/extra-widen-story-rest-review.json",
+    "rewrite/findings/sources/extra-widen-story-rest-fix.json",
+    "rewrite/findings/sources/extra-widen-story-rest-confirm.json",
+    "rewrite/findings/sources/extra-widen-story-rest-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the widened story unit on the stack base 1cd90256: ci_failed repair with the link in the result; awaiting_merge through waits(d) with kind and link each when present; the re-freeze after a repair (repair-<r> with frozen and S_IMPLEMENT_DATA, test-defects-r<r>, repair-<r>-again); a step's spike served at every stage within the survey's limits; direct (RW P4); flagItems (RW S4); the reviewed_sha guard; out.pr after the relay; the WB-prelude-5 dead shape test replaced by the typed read. Scenario, seam and cross tests written; D9 plus fix-story-methods-C1-1 applied; SR-1, SR-3, SR-4 recorded. Checks: build clean; node 189/189; pytest line 1,441 passed, 10 skipped, 1 xfailed, one failure (L-SIZE, not mine); spec_lint 0 problems. Mark recorded. WB-agents-builders-3 decided: ids only; no screen or property path added. agents/spike-runner.md and every builders' method file were on disk at the cut.",
+   "mark": "10cfbc4e4aefd8a7f8fcbc5e262192b16a6b8e24",
+   "files_changed": 12,
+   "tests": [
+    {
+     "test": "sr::every end carries the result keys (story_rest.test.mjs)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::ci failed (ci failed repairs and delivers with the link in the result)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::waits (waits names the kind and the link, each when the answer carries it)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::odd state (odd state is blocked with the state named)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::no reviewed sha (a repairable state with no usable reviewed_sha fails naming the field)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::refreeze (refreeze routes the repair through the test-writer and back)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::refreeze twice (a second report of frozen tests in one round ends the run)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::bare (a bare blocked repair keeps its own summary)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::writer stops (a stopping test-writer ends the round as its own word)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::round names (two rounds of reports repeat no step name)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::spike each stage (a spike is served at each stage, opened with the step key)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::spike limits (spike limits hold per step and per run)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::spike refused (a refused runner ends blocked, a silent one inconclusive and again)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::child spikes (a child counts its spikes)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::spike contract (the spike contract holds tier, isolation and the step key)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::own method (each kind method is one its agent file lists, whose Finish names the stage gate)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::direct (a person's direct gives one more round and no arbiter)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::flag items (flag items are named and only checked covers one)",
+     "state": "passed"
+    },
+    {
+     "test": "sr::walled (a walled finding reaches no fixer and no arbiter, walledLoop1 and walledLoop2)",
+     "state": "passed"
+    },
+    {
+     "test": "st::every method is dispatched by some scenario (changed, D9 + fix-story-methods-C1-1)",
+     "state": "passed"
+    },
+    {
+     "test": "st::awaiting merge ends needs_human (held, unchanged)",
+     "state": "passed"
+    },
+    {
+     "test": "st::a conflict is repaired, reviewed and delivered / a repair of a non-implementer kind goes to the kind builder / a repair that touches a frozen test ends the run (held, unchanged)",
+     "state": "passed"
+    },
+    {
+     "test": "st::a disputed finding is arbitrated and dismissed / a finding is fixed and the next pass converges / a security check does not cover an adversary skip (held, unchanged)",
+     "state": "passed"
+    },
+    {
+     "test": "st::each position starts at its stage / st::dirty work is announced (held, unchanged)",
+     "state": "passed"
+    },
+    {
+     "test": "st::a spike request ends blocked at the survey limit of 0 (held, unchanged)",
+     "state": "passed"
+    },
+    {
+     "test": "sw::test_script_records_rebuild_to_the_script_verdict[refreezeAfterRepair]",
+     "state": "passed"
+    },
+    {
+     "test": "se::ci_failed (test_story_rest_seams.py::test_se_ci_failed)",
+     "state": "passed"
+    },
+    {
+     "test": "se::refreeze (test_story_rest_seams.py::test_se_refreeze)",
+     "state": "passed"
+    },
+    {
+     "test": "se::spike_open (test_story_rest_seams.py::test_se_spike_open)",
+     "state": "passed"
+    },
+    {
+     "test": "the cross test X/test_delivery_governed__story_rest.py::test_the_governed_wait_ends_needs_human_with_the_summary_of_3_3 (runs in the line: delivery-governed is below on the stack)",
+     "state": "passed"
+    },
+    {
+     "test": "story.test.mjs, all 78 tests of the base plus the seeded spike scenarios' coverage of the shared paths",
+     "state": "passed"
+    },
+    {
+     "test": "story_rest.test.mjs whole file: 21 tests",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_story_workflow.py: 10 tests incl. the two node wrappers and the tomllib kind-enum check",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1: dropped verdicts from the bad-id return",
+     "test_that_failed": "sr::every end carries the result keys"
+    },
+    {
+     "applied": "B2: took ci_failed out of the deliveries array",
+     "test_that_failed": "sr::ci failed"
+    },
+    {
+     "applied": "B3: restored the base's awaiting_merge sentence in place of waits(d)",
+     "test_that_failed": "sr::waits"
+    },
+    {
+     "applied": "B3b: dropped if (d.pr) out.pr = d.pr",
+     "test_that_failed": "sr::waits (pr in the result)"
+    },
+    {
+     "applied": "B4: dropped the reviewed_sha guard",
+     "test_that_failed": "sr::no reviewed sha"
+    },
+    {
+     "applied": "B5: dropped the unknown-state branch",
+     "test_that_failed": "sr::odd state"
+    },
+    {
+     "applied": "B6: disabled the delivery branch's test-writer condition (if false && ...)",
+     "test_that_failed": "sr::refreeze"
+    },
+    {
+     "applied": "B6b: said frozen always (dropped the u.red_gate test on the word)",
+     "test_that_failed": "sr::refreeze (the no-red-gate assertion)"
+    },
+    {
+     "applied": "B7: while for if on the delivery branch",
+     "test_that_failed": "sr::refreeze twice"
+    },
+    {
+     "applied": "B8: dropped defects.length from the delivery branch",
+     "test_that_failed": "sr::bare"
+    },
+    {
+     "applied": "B9: dropped u.red_gate from the delivery branch",
+     "test_that_failed": "sr::docs (a report from a kind without a red gate)"
+    },
+    {
+     "applied": "B10: one word (blocked) for both ends of the test-writer stop",
+     "test_that_failed": "sr::writer stops"
+    },
+    {
+     "applied": "B11: named the step test-defects (no round)",
+     "test_that_failed": "sr::round names"
+    },
+    {
+     "applied": "B12: made step() return the needs_spike result unconditionally",
+     "test_that_failed": "sr::spike each stage"
+    },
+    {
+     "applied": "B13: >= to > in the spike-limit test",
+     "test_that_failed": "sr::spike limits"
+    },
+    {
+     "applied": "B14: a refused spike ends failed",
+     "test_that_failed": "sr::spike refused"
+    },
+    {
+     "applied": "B15: dropped the spikes refresh from end()",
+     "test_that_failed": "sr::child spikes"
+    },
+    {
+     "applied": "B16: skipped the SPIKE_ROW fallback in contract()",
+     "test_that_failed": "sr::spike contract"
+    },
+    {
+     "applied": "B17: literal failing-tests for u.tests_method",
+     "test_that_failed": "sr::own method"
+    },
+    {
+     "applied": "B18: direct in every loop",
+     "test_that_failed": "sr::direct"
+    },
+    {
+     "applied": "B19: covered flag items by any state but skipped (count not_checkable)",
+     "test_that_failed": "sr::flag items"
+    },
+    {
+     "applied": "B20: passed holder: true beside direct",
+     "test_that_failed": "sr::walled (walledLoop1)"
+    },
+    {
+     "applied": "B21: askOnce never asks (dropped the spike-serving scenarios)",
+     "test_that_failed": "st::every method is dispatched by some scenario (no scenario dispatches the method spike)"
+    },
+    {
+     "applied": "B22: dropped must from repair-1 (changed_files lost)",
+     "test_that_failed": "sw::test_script_records_rebuild_to_the_script_verdict[refreezeAfterRepair]"
+    },
+    {
+     "applied": "B23: dropped --refreeze from the re-freeze closing",
+     "test_that_failed": "se::refreeze"
+    },
+    {
+     "applied": "B24: RUN.wf = 'stories'",
+     "test_that_failed": "se::spike_open"
+    },
+    {
+     "applied": "B25: replaced the delivery detail with constant text",
+     "test_that_failed": "se::ci_failed"
+    }
+   ],
+   "spec_readback": "SP/workflows/story.md as built: the four AU-S2-01 replacements (red gate -> What the red gate requires and freezes is [[command:gate-red]]; green gate -> What the green gate requires is [[command:gate-green]], the script reads diff_patch, test_output and, with --since, changed_files; fixing a frozen test -> Its fix step ends with the re-freeze ([[command:gate-red]], Re-freezing); Details 1 and 4 -> The verdict's binding after a rebase or a repair, and what delivery never does, are [[command:story-deliver]], with the cap-2 loop over the new commits). Deliver stage: the re-freeze-in-a-round sentences (test-defects-r<n>, repair-<n>-again, a second report ends the run blocked). Review: the two new sentences, A person's direct gives the first loop exactly one more round: the arbiter is not asked, and While flags are on each pass also accounts for the flag items the unit and the green result name, and only checked covers one. A section Spikes with the within-the-limits sentence and the named-spike cache sentence. Where it stops for a person: In local mode there is no link; the summary names the kind. SP/topics/story-script.md: the skeleton's delivery loop rebuilt as built (waits, the frozen word, the guard, repair/repair-again, out.pr after the relay), where with bc_paths and conventions, review() with direct, the flagItems items concat and the checked-only coverage_missing, and the pointer that the where text keeps to ids (WB-agents-builders-3, decided: the record gains no screen or property path). spec_lint: 0 problems.",
+   "check_output": "build --check: all generated copies are current | check.py static: PASS ... 30/30 checks passed, then pytest: 1 failed, 660 passed, 2 skipped, 1 deselected, 1 xfailed - FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - AssertionError: 'the plugin is 4077058 bytes in all, over the 3145728-byte cap (icon included)'; FAIL pytest: the test run failed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static failed | pytest line: 1 failed, 1441 passed, 10 skipped, 1 xfailed in 2838.01s - the same single L-SIZE failure | node --test: exit 0, tests 189, pass 189, fail 0 | spec_lint: 0 problem(s), registry line as copied above | sizes: story.js 147684 bytes (cap 262144, held); plugin tree 4,077,058 bytes against the 3,145,728 cap (L-SIZE, the user's question, not shrunk) | mark: 10cfbc4e4aefd8a7f8fcbc5e262192b16a6b8e24",
+   "tests_passed": 1441,
+   "tests_failed": 1,
+   "findings_fixed": 0,
+   "findings_left": [
+    "P3OPS-14: left-for-builder - part 5 (a person's named spike reaching the asking step of a later run) goes to close-out (SR-3); the step asks again and the ledger's cache answers",
+    "S5P-N7: left-for-builder - part 4's spike scenarios built here; remainder for E2 (e2e-story, wave 4): the story tier's spike probe with limits above 0",
+    "AU-S2-01: parts 1-4 built here; part 5's spec.md and plan.md halves are wf-spec's and wf-plan's, and wave.md, verify.md, feature.md go to their wave-4 units (W3, W7, W6)",
+    "AU-P2-03: parts 1 and 4 built here; remainder, a link in place of each copy: S4 (parts 2, 3), G3 (5), B4a (6), H9 (7)"
+   ],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "The dump form of story_scenario.mjs now lays {unit, deliveries, run_id, project_dir, plugin_root} over the scenario, records label and prompt on every dumped call (the base dumped step calls only and stripped labels), and adds a spikes list; the plan's section 2 names the file shape but not these members, which the seam and cross tests need. Read by the reviewer against the dump's consumers (tests/lint/test_story_workflow.py, the seams, the cross test).",
+    "In refreezeAfterRepair the delivery's reviewed_sha is the stub's loop-1 verdict head (h2), not a literal rv1: the tool's verdicts.rebuild chains loop 2's changed(since, head) from it, so the dumped scenario rebuilds to the script's verdicts (the plan's sw row).",
+    "sr::direct gained a third worked case, a repair's loop 2 under the same unit asserting arbitrate-l2 runs (the plan's RW P4 worked text lists it; the test asserts it).",
+    "The plan's sr::docs break ('drop u.red_gate') is aimed at the implement-stage twin by section 7's text; both twins exist as built (the delivery branch is the plan's S2/branch, the implement stage predates it), and the break was run against the delivery branch's own text."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/workflows/story.md",
+    "rewrite/spec/topics/story-script.md"
+   ],
+   "deferred": [
+    "The story unit's spike_findings and the script's reading of it (SR-3, close-out, package 6)",
+    "The retirement of the !d.ok branch's needs_person wording with its scenario and test (SR-4, close-out, package 6)",
+    "The story tier's spike probe with limits above 0 (e2e-story, wave 4)",
+    "SR-1's two method sentences (P/methods/fix-findings.md, test-fixes.md) are agents-builders' files, recorded as a finding, not edited"
+   ],
+   "needs": [
+    {
+     "from_unit": "flags-story",
+     "what": "RW S4 (promise 9, this unit is the provider): when flags-story lands, u.review_items and a passing green entry's metrics.flags.review_items become real on real units; until then the scenarios supply them and a story behind a flag does not converge - no hunk and no After asked",
+     "blocking": false
+    },
+    {
+     "from_unit": "delivery-governed",
+     "what": "RW S8 is code below me and was read as built (governed.waiting); the cross test runs in my line and passed - nothing owed",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_delivery_governed__story_rest.py (provider below me on the stack, so it runs in my line and passed)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: another fix round is needed. The code does what plan sections 3.1 to 3.4 say, the checks match the builder's numbers, and 24 of the 25 interfaces I checked are as promised. Ten findings stand: five major and five minor.\n\nMajor, on the path of ordinary use (WR-story-rest-1, owned mostly by B4a, pre-existing): the project directory goes unquoted into every vsdd command the scripts dictate. That covers brief(), relay(), runSpike() and story.js's greenCmd. A project path with a space breaks every relay after the survey, the close included. This unit's seam test documents the gap but no finding was written.\n\nMajor, off the path (W2):\n- WR-2: tests assert status 'blocked', which standalone is the canned checkpoint's answer. Breaks that turn the blocked ends of rows 7 and 8 and of 5.1 into 'failed' pass all 189 node tests.\n- WR-3: three behaviours fail no test when broken: a flag item checked by any lens (RW S4's own named break), the repair's data: S_IMPLEMENT_DATA, and a spike finding carried to a gate retry.\n- WR-4: contract() does not hold 3.2's promise for the spike opening line (the run id, and the asking step's name and attempt). A spike opened with attempt '.1' every time passes all tests.\n- WR-5: se::spike_open fails when TMPDIR holds a space (checklist step 12). It fails alone too.\n\nMinor (W2):\n- WR-6: fix-story-methods-C1-1 is not closed for a single-quoted TOML key; the spaced header and the double-quoted key do fail as they should.\n- WR-7: no outcome entries for C1-1, WB-agents-builders-3 and WB-prelude-5; WB-story-rest-1 names 'agents-builders' instead of A4; the return has no STORY PATH list.\n- WR-8: two spec sentences say what the code does not ('keeps to ids'; Feature flags 'no prompt changes').\n- WR-9: askOnce uses up the spike scenarios on their first run in a process.\n- WR-10: test hygiene: an unused import (F401), underscore imports from delivery-pr's test module, a node wrapper that leaves standard input open, a fragile _records, and a narrower sr::own method than the plan's.\n\nWhat holds:\n- Every changed file is within the unit's lines of paths.txt.\n- Nothing points at or writes under the main checkout, and no test replaces a module in sys.modules.\n- The story path changes are only S1, S2, S4, S5 and S6, the listed additions, and the WB-prelude-5 removal the notes sanction.\n- The builder's four reported departures are right.\n- Row 6 of 1.4 has a test, and so do the other rows.\n- The four left-for-builder outcomes are right.\n- The C1-1 changes hold for the header and the double-quoted key.\n\nOn the copy and the run line:\n- I made the break copy as section 3 of ORCHESTRATION.md gives it, a clone of refs/widen/story-rest/last. The tree equals that mark.\n- I ran the pytest line exactly as the task gives it, so tests/cross was in it, which also matches the launch notes. The task also says tests/cross stays out of the line; the two sentences contradict each other. No target of the line was missing.\n- The checklist's step 6 could not be run through a real session, since none may be started. The harness on the shipped story.js stood in for it.",
+   "tests_rerun": "- build.py --check: all generated copies are current, exit 0.\n- check.py static: 30/30 checks passed. Its pytest tier gave 1 failed (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, L-SIZE: the plugin is 4077058 bytes against the 3145728 cap; not this unit's), 660 passed, 2 skipped, 1 deselected, 1 xfailed. gen_reference was skipped (D2). It ended 'check: static failed', exit 1.\n- The unit's pytest line, as the task gives it, tests/cross included, one process: 1 failed (the same L-SIZE test), 1441 passed, 10 skipped, 1 xfailed, in 4134.08 s (1:08:54). The cross test passed.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 189 tests, 189 pass, 0 fail, exit 0.\n- spec_lint: registry 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 108 topic, 12 workflow; 0 problems.\n- ruff F821/F822 over the three Python files: all checks passed. Ruff's default set: 1 error, F401 in tests/unit/test_story_rest_seams.py (WR-10).\n- Step 12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed, TMPDIR a symlink to a directory with a space): story_rest and story node tests passed 99/99. The pytest files gave 1 failed (test_se_spike_open, which fails alone too: WR-5) and 13 passed.\n- Breaks run in the clone of the mark. Each of these failed its test:\n  - B4 (sr::no reviewed sha), B6 (5 sr tests), B7 (refreeze twice)\n  - B13 per step and B13b per run (spike limits), B18 (direct), B20 (both walled tests)\n  - B19 (flag items), dropping the green renewal of the flag items (flag items)\n  - the frozen word always (refreeze), dropping the D5 pr line (waits)\n  - B23 (se::refreeze), B25 (se::ci_failed)\n  - for C1-1: the spaced header with kindPort dropped, and the double-quoted key\n- These breaks failed no test (they are WR-2, WR-3, WR-4 and WR-6):\n  - the flag item read from the adversary's record alone\n  - S_IMPLEMENT_DATA dropped from the repair\n  - spikes not carried across gate attempts, in story.js and in prelude.js\n  - an over-limit spike ending failed, a stopping test-writer always ending failed, a second report ending failed\n  - the spike key always naming attempt .1\n  - a single-quoted tests_method key\n- Every scratch directory I made was removed, each by the path its own mktemp -d printed. My two redundant wait loops were stopped by their task ids.",
+   "interfaces_checked": 25,
+   "interfaces_as_promised": 24,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 4,
+   "findings": 10,
+   "blockers": 0,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All ten review findings resolved (9 fixed, 0 rejected); mark f72012b5a21741e0336312cc5c14dcd40dc29e07. Checks: build.py --check clean; check.py static 30/30 with the one pre-existing L-SIZE failure; the measured pytest line 1441 passed, 10 skipped, 1 xfailed, 1 failed (L-SIZE only); node suites 193/193; spec_lint 0 problems.\n\nCHECKS, WHAT THEY PRINTED\n- build.py (sources changed: story.js): \"build: 1 file(s) regenerated\"; build --check: \"all generated copies are current\".\n- check.py static: \"30/30 checks passed\" for its tiers, then FAIL for one reason only: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree \u2014 \"the plugin is 4077329 bytes in all, over the 3145728-byte cap (icon included)\". That is the known not-this-unit failure (4,073,924 at the cut; +3,405 here). Per the notes I did not shrink, split or re-cap anything. Sizes: story.js 147,955 bytes now, 144,550 at the base (256 KB per-file cap met); plugin 4,077,329 in all.\n- Measured pytest line, one process: \"1 failed, 1441 passed, 10 skipped, 1 xfailed in 4623.61s\"; the one failure is the same L-SIZE test. No test needed more than a third of its 600-second bound.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 193, pass 193, fail 0\" (189 at the review; +4 new tests).\n- spec_lint.py: \"0 problem(s)\".\n- Every pytest target of the line names files in the worktree; none dropped.\n\nSTORY PATH (statements of story.js changed, by line as built): S1 the surveyed start \u2014 the typed tier_override read (4386-4388, the WB-prelude-5 removal, held by sr::a tier override); S2 waits(d) 4437-4438; S4 the flag-coverage member 4514 (only a checked mark in any reviewer's record covers an item); S5 takeGreen's renewal 4423-4429 and flagItems 4420; S6 the repair round 4620-4647 (the reviewed_sha guard 4620, the S6 statements 4626-4640). Additions inside try: shellWord 4406, greenCmd 4524 (WR-1), out.pr 4603, the !d.ok comment 4607-4609, the state test 4612. One dictated command form is new: the test-writer's commanded green run now quotes the directory (`vsdd -C '<dir>' gate green ...`, line 4524); every other dictated form is word-for-word the base's. tier_override removal: reason WB-prelude-5 (dead shape test; the typed survey.config refuses another shape), test sr::a tier override reaches every step after the survey.\n\nFOREIGN DEFECT: one, WR-story-rest-F1-1, prelude's own RUN.dir interpolations (brief 3954, runSpike 3968, relay 4083 of workflow-lib/prelude.js), package B4a, blocking for a path with a space; files typed in rewrite/findings/sources/extra-widen-story-rest-fix.json. The scenario-module and seam-test readers were made tolerant, but the shipped behaviour is B4a's to fix.\n\nNothing was changed in files outside this unit's lines of paths.txt; both findings record files parse as arrays.",
+     "mark": "f72012b5a21741e0336312cc5c14dcd40dc29e07",
+     "tests_passed": 1441,
+     "tests_failed": 1,
+     "checks": "build.py --check: \"all generated copies are current\". check.py static: 30/30 checks pass; the last tier prints one FAIL, the known L-SIZE (\"the plugin is 4077329 bytes in all, over the 3145728-byte cap\"), not this unit's (4,073,924 at the cut; story.js 147,955 bytes now vs 144,550 at the base, under the 256 KB per-file cap). Measured pytest line, one process: 1 failed (only L-SIZE), 1441 passed, 10 skipped, 1 xfailed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 193 pass, 0 fail. spec_lint.py: 0 problems. Both findings record files parse as arrays. Mark printed: f72012b5a21741e0336312cc5c14dcd40dc29e07.",
+     "foreign_defects": [
+      {
+       "id": "WR-story-rest-F1-1",
+       "file": "next/workflow-lib/prelude.js (brief()'s closing line 3954, runSpike()'s cmd 3968, relay()'s -C prefix 4083; stamped into every workflow script)",
+       "package": "B4a",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Judged the tree of the mark refs/widen/story-rest/last = f72012b5. The worktree equals it (tracked files have no diff; untracked files hash the same); the only files added since are the two this confirmation wrote. (1) build.py --check: 'all generated copies are current', exit 0. (2) check.py static: 30/30 checks passed. Its pytest tier: 1 failed, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE: 'the plugin is 4077329 bytes in all, over the 3145728-byte cap'; not this unit's, no finding written), 660 passed, 2 skipped, 1 deselected, 1 xfailed; gen_reference SKIP; exit 1 for L-SIZE alone. story.js is 147,955 bytes per the manifest, under 256 KB. (3) Ruff over test_story_rest_seams.py, test_story_workflow.py and test_delivery_governed__story_rest.py: --select F821,F822 'All checks passed!'; the default set 'All checks passed!'. (4) The pytest line, run as given in one process (tests/cross included, as the launch notes say the cross test runs in this line, though one sentence of the task says otherwise): 1 failed (the same L-SIZE test), 1441 passed, 10 skipped, 1 xfailed in 2654 s (44:14) at a load average of 170 to 280. Every target resolved to files; none dropped. (5) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 193/193 pass, the new tests among them. (6) spec_lint: 0 problems. build.py was not run: no source changed. (7) Checklist step 12, in a clone of the mark: tests/unit/test_story_rest_seams.py with TMPDIR a symlink to a directory named 'with space', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 and stdin closed: 3 passed. (8) Breaks, each in a clone of the mark made as ORCHESTRATION.md 3 gives it, the file restored after each, the clone clean at the end. Each named test failed: WR-1, greenCmd without shellWord fails 'quotes a project path' (and shellWord's word for /tmp/it's a dir \u00e9 splits as one word under sh, bash and dash). WR-2, six ends forced to failed: the over-limit spike in the stamped step() ('failed' !== 'plain' at closeWord), test-defects-r1's stop, the repair's second-report end, the odd state, the loop-1 review end (direct, walledLoop1) and the loop-2 review end (walledLoop2). WR-3, flag coverage over [rs[0]] fails 'security reviewer alone'; dropping data: S_IMPLEMENT_DATA from the repair fails 'refreeze routes' on the schema assertion; gated() with a fresh spikes array per attempt, in story.js's stamped region and in workflow-lib/prelude.js re-stamped by build.py in the clone, fails 'after a gate retry'. WR-4, the key forced to '.1' in step() fails 'spike limits' (spikeThreeAsks contract); --run r9 in runSpike fails 'spike is served at each stage'. WR-5, the old whole-line shlex under the spaced TMPDIR fails ('/private/var...with' != '.../p/proj'), and the fixed reading passes there. WR-6, a literal 'tests_method' key on the port row fails naming the row; the spaced header fails on the kind enum; a double-quoted key is read correctly. WR-9, the counter form of askOnce fails 'backs two runs'. (9) Beside the fixes: the hooks' shell parser reads the quoted -C directory as one word (args ['-C', '/tmp/p q \u00e9', 'gate', 'green', ...]). No other user of askOnce or contract. No sys.modules stand-ins in the unit's files. Gate-release's spec does state formal's harness discovery. The removed tier_override shape test was dead: the typed schema requires model and effort as strings. (10) Observations, no finding: shellWord uses String.prototype.replaceAll (ES2021), which the platform table does not cover; story.js already relies on ?? and flatMap, so the risk is low. contract() would flag a false problem if two parallel lenses both asked for a spike (no scenario does; it fails loudly, never silently). _records' new guard is unreached by the seven dumped scenarios. (11) Foreign: WR-story-rest-F1-1, filed by the fixer for B4a, is accurate: the prelude's brief still prints 'Finish by running: vsdd -C /tmp/p q \u00e9 gate red ...' unquoted. Nothing else foreign was met, so no foreign entry was written. (12) The fixer's STORY PATH list is said to be in its return, which this confirmation cannot read; the lines as built are given in the WR-story-rest-7 outcome. Every scratch directory this confirmation made (the break clone, the TMPDIR directory, the log directory) was removed by its exact path; no __pycache__ under next/plugins; both written files parse as arrays.",
+     "checked": 10,
+     "confirmed": 8,
+     "still_open": 3
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of unit story-rest (wave 3, W2) in /Users/jmagady/dev2/vsdd-factory-units/story-rest. All three findings fixed, each with a test that fails without the fix; no interfaces of the plan's section 3 changed; the two spec hunks updated.\n\nWR-story-rest-7: both wrong entries of widen-story-rest-fix.json corrected in place. WB-prelude-5's entry now names its holding test st::a tier override reaches every step after the survey in next/tests/workflows/story.test.mjs line 715 (was wrongly sr:: in story_rest.test.mjs); fix-story-methods-C1-1's entry now labels the unconditional expected.add('spike') as the ledger's part (2) and names the dropped '|| method === \"spike\"' excuse, beside the ledger part (1) remedies (a)-(c). The STORY PATH list of story.js's changed/added statements with their lines as built is recorded in rewrite/findings/outcomes/widen-story-rest-fix-2.json; I verified every number the checker took at f72012b5 against the tree as built and they all hold: S1 4605; S2 4626-4629 with the test-defects branch 4631-4641; S4 4497; S5 4501; S6 4514; added 4404-4406, 4418-4420, 4428, 4435-4438, 4439-4441, 4603, 4606-4610, 4612-4617, 4618-4620; changed 4524; removed the tier_override shape test formerly at 4386-4389. Round 2 additionally changed line 4537 (the also-run sentence) for C1-1; both round-2 edits are in place, so no listed line moved.\n\nWR-story-rest-10: the part-(5) block of 'each kind method is one its agent file lists, whose Finish names the stage gate' (next/tests/workflows/story_rest.test.mjs) now collects deduplicated [agent, method, gate] triples from the builder-tier agents' own files and, for every pair whose gate is red or green, runs story('ciFailed') with that pair in its gate's slot (tests_agent/tests_method for red, impl_agent/impl_method for green), asserting the contract is empty and the step's brief carries ^Method: <m>\\. and the run delivers \u2014 28 runs measured (the 29th, demo-recorder/demo at the demo gate, is excluded on a stated reason: no unit slot carries the demo gate, the evidence step dispatches it itself, and dressing a story with it draws four contract problems naming exactly that). The ten of the base stay pinned among the listed, no count pinned; the ui-tests/ui-implementation two-slot story is kept. Break-proven: with the tests step's method literalised to 'failing-tests' in story.js the test fails at the first red pair whose method differs; restored.\n\nWR-story-rest-C1-1: (1) greenCmd (story.js 4524) now reads `vsdd -C ${shellWord(RUN.dir)} ${gate('green')}${sinceCmd} --wait 540 --json`, and the also-run sentence (4537) gained ' with a Bash timeout of 600000. If it prints state \"pending\", run the same command again.', so a slow green is waited for and lands in gates as JSON instead of returning pending after DEFAULT_WAIT with the false 'Tests the test-writer strengthened and re-froze now fail on this code' premise. (2) The scenario module's extraGreen reader is bound to its own line ([^\\n]*? for [^]*?), so it no longer runs past the newline into the red closing line and masks a commanded run that lost its tail. (3) rewrite/spec/topics/story-script.md line 156 shows the quoted, since-closed, flagged command with the timeout and pending words, plus the two definition lines (sinceCmd, shellWord) the excerpt names; the page's excerpt comments were tightened, meaning kept, to hold it under spec_lint's 16 KB cap (16,362 of 16,384 bytes; the additions would have breached it). Test: the quoted-path test of story_rest.test.mjs also asserts the dictated words carry --wait, 540, --json at the end. Break-proven both ways: dropping '--wait 540 --json' from greenCmd fails it naming the lost tail, and the strengthenedTest scenario exercises the line-bound reader (193/193 node tests pass with the fix).\n\nSizes: the plugin is 4,077,436 bytes in all against its 3,145,728 cap \u2014 the one static failure, L-SIZE, which the launch notes rule not mine and never met by shrinking files or changing the cap. story.js went from 147,954 bytes before this round to 148,062 (+108), far under its 256 KB file cap. No run needed more than a third of its bound (the pytest line took 1h04m; node suites 3s; the 600 s dump bound was not approached). No test failed under load only. rewrite/findings/sources/extra-widen-story-rest-fix-2.json holds an empty array: no foreign defects. Scratch directories removed; the mark recorded.",
+     "mark": "6731c4c06b43ef7ee18afc18d4bbe5bc31ac5839",
+     "tests_passed": 1634,
+     "tests_failed": 1,
+     "checks": "(1) tools/build.py: ran after the story.js change ('1 file(s) regenerated' \u2014 workflow-scripts.toml stamp) and build.py --check clean ('all generated copies are current'). (2) tools/check.py static: 30/30 tier checks PASS; its inner pytest 660 passed, 2 skipped, 1 xfailed, 1 FAILED \u2014 tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, the L-SIZE cap the launch notes rule not this unit's (plugin 4,077,436 bytes over the 3,145,728 cap; story.js 148,062 bytes, under its 256 KB file cap); 'check: static failed' for that one reason only, before and after the spec trims. (3) The pytest measurement line, one process, 1h04m22s: 1,441 passed, 10 skipped, 1 xfailed, 1 failed \u2014 the same L-SIZE test alone. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 193 pass, 0 fail. (5) rewrite/tools/spec_lint.py: 0 problems (after trimming story-script.md to 16,362 bytes; it had been pushed to 16,792 by the C1-1 additions). Target of the line naming no file in the worktree: none \u2014 every target exists. Both JSON outcome files parse as arrays.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark refs/widen/story-rest/last = 6731c4c0. The working tree matches it: tracked files show no diff, and the 12 untracked files are byte-equal to the mark's blobs. I read the launch notes, the story-rest lines of the main checkout's paths.txt, REVIEW-CHECKLIST.md, ORCHESTRATION.md section 3 and the whole diff f72012b5..6731c4c0. Every target of the pytest line exists, so none was dropped.\n\nChecks as run:\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: 30/30 registry checks pass. Its pytest tier fails only tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE: 'the plugin is 4077436 bytes in all, over the 3145728-byte cap'). That is the known failure with the user, not this unit's. The tier printed 1 failed, 660 passed, 2 skipped, 1 deselected, 1 xfailed. gen_reference SKIP (D2). Exit 1 for that one reason.\n(3) pytest line, one process, tests/cross included as the command gives it. The notes say the cross test runs in the line; the task's sentence that tests/cross stays out contradicts the command, and I followed the command. Result: 1 failed (the same L-SIZE), 1441 passed, 10 skipped, 1 xfailed in 1:18:13 at a load of 300 to 420. A separate -rs run of the unit's own Python files (test_story_rest_seams.py, the cross test test_delivery_governed__story_rest.py, test_story_workflow.py) gave 14 passed, none skipped. So the 10 skips are outside the unit, the same count as the base reading.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 193 of 193 pass, exit 0.\n(5) spec_lint: 0 problems. story-script.md is 16,362 bytes against the 16,384 cap, 22 bytes of headroom, so the next edit of the page by anyone will breach it.\nRuff (F821,F822 and the default set) on the unit's three Python files: all checks passed.\nSizes: story.js is 144,550 bytes at the base, 147,955 at f72012b5 and 148,062 now (cap 262,144). The plugin is 4,077,436 bytes. No __pycache__ under next/plugins.\n\nBreaks, each in a clone of the mark made as ORCHESTRATION.md section 3 gives it, run with node --test from the clone's next/. The clone was restored after each break and then removed.\n\nC1-1:\n- B3: drop ' --wait 540 --json' from greenCmd. sr::'the test-writer's commanded green run quotes a project path that is not one word' fails with 'the commanded run lost its --wait 540 --json tail'. sr::'flag items are named and only checked covers one' also fails, through the line-bound reader (101 pass, 2 fail).\n- B3 plus the old [^]*? reader: only the quoted-path test fails (102 pass, 1 fail). So the reader's line bound is what lets a second test see the dropped flags; part (2) holds.\n- The fixer's account says the strengthenedTest scenario fails through the reader. Measured: st::'a strengthened test that fails puts the builder on the fixer that follows' passes under B3. The test that fails through the reader is sr::'flag items...'. The account is loose in wording only.\n\nWR-10:\n- I measured the test's own pair list: 29 pairs, of which the 28 red and green pairs each give an empty contract, status done, and a brief starting 'Method: <m>.'. demo-recorder/demo draws 1 problem in the red slot and 4 in the green slot, which is the stated reason for leaving it out.\n- B1 (the reviewer's break, a literal 'failing-tests' in the tests step) fails the test.\n- B2 sends only data-migration to 'tdd' in the implement step. It fails the new test, with the contract message 'step \"implement\" runs method tdd, not the row's data-migration', and passes the test as it stood at f72012b5. So the new block measures what the old one did not.\n\nWR-7:\n- WB-prelude-5's entry now names st::'a tier override reaches every step after the survey', which is at story.test.mjs line 715.\n- fix-story-methods-C1-1's entry follows the ledger's parts (1), with remedies (a) to (c), and (2). In the code, spike is in the expected set's initializer unconditionally, and the excuse '|| method === \"spike\"' is gone.\n- The STORY PATH list in widen-story-rest-fix-2.json matches every story.js hunk from 1cd90256 to the mark, line for line: S1 4605, S2 4626-4629 and 4631-4641, S4 4497, S5 4501, S6 4514, and the added, changed and removed lines it names, 4537 included.\n\nBeside the fix:\n- greenCmd now has the same form and flag order as the prelude's closing line.\n- No rule reads the flags of a gate command; step_results matches gate entries by subject, gate and commit.\n- The tightened comments of the story-script.md skeleton keep their meaning. The skeleton now also shows the fix closing with sinceCmd, as story.js line 4541 does.\n- One thing met on the way, outside this unit's files: methods/test-fixes.md step 4 still says 'run it once' of the green command in the task. It is recorded as WR-story-rest-C2-1, for close-out with WB-story-rest-1's edit of the same file.\n\nFiles written: rewrite/findings/outcomes/widen-story-rest-confirm-2.json (an empty array) and rewrite/findings/sources/extra-widen-story-rest-confirm-2.json (WR-story-rest-C2-1). Both parse as arrays.\n\nCleanup: both scratch directories I made with mktemp -d (the clone and the logs) were removed by their exact paths, as was my one scratchpad script. No process of mine is still running.",
+     "checked": 3,
+     "confirmed": 3,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-story-rest-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "problem": "This mismatch appeared with the C1-1 fix and lies in a file this unit does not own. The test-writer's task (story.js line 4537) now says: 'also run: vsdd -C <dir> gate green ... --wait 540 --json  with a Bash timeout of 600000. If it prints state \"pending\", run the same command again.' The method's step 4 still says: 'A green gate command in the task: run it once and return its output as it is'. That gives two rules for a pending answer. A test-writer that follows the method returns a pending answer, and the implementer is then sent to fix tests that did not fail. Since --wait 540 was added, this can only happen when the green run takes longer than 540 s, and the run still converges.",
+    "proposed_fix": "Step 4 of test-fixes.md reads: 'A green gate command in the task: run it as given, again while it prints state `pending` (it re-attaches to the same job), and return its final output as it is; a failing green sends the implementer next, so never act on it.' Make this change together with WB-story-rest-1's edit of the same file. Test: a check that step 4 of test-fixes.md names `pending`, as story.js's also-run sentence does. Break: remove the word from step 4 and the check fails.",
+    "packages": [
+     "close-out"
+    ]
+   }
+  ]
+ }
+}

@@ -505,3 +505,9 @@ the units (its section 6), unit by unit.
   cross test `tests/cross/test_survey_upkeep__wf_ingest.py` of wf-ingest holds the three lines and skips, naming
   your unit and the promise, until you stand on one tree with it: make it run, and do not weaken it; where it and
   your plan differ, say which holds and why in your return.
+- `flags-story` (F2): from the unit story-rest (W2), built on 2026-11-30, the provider of promise 9 (RW S4): the
+  story script reads `u.review_items` and a passing green entry's `metrics.flags.review_items` (its `flagItems`),
+  names each item to the reviewers and counts an item covered only when a review checked it; until your unit
+  makes both real on real units its scenarios supply them, and a story behind a flag does not converge. Read
+  `workflows/story.js` (`flagItems` and its update in `takeGreen`) and `tests/workflows/story_rest.test.mjs`
+  (`sr::flag items`) as built before you write either key.
