@@ -177,10 +177,14 @@ def test_differential(tmp_path):
 def _agrees_with_the_grammar(commands: dict, only: str, output: dict) -> None:
     """Sentences 1 to 3 of the spec's "How it measures": a check whose
     command is set is measured and passes on exit 0; a command check passes
-    on its exit status alone; an unset command is skipped with the reason."""
+    on its exit status alone; an unset command is skipped with the reason.
+    With ``--only``, exactly that check is named — measured or skipped — and
+    no other (WR-gate-sweep-14)."""
     checks = output["metrics"]["checks"]
     skipped = output["metrics"]["skipped"]
     wanted = [only] if only else ["audit", "bench"]
+    if only:
+        assert set(checks) | set(skipped) == {only}, (sorted(checks), sorted(skipped))
     for name in wanted:
         text = commands[name]
         if not text:
@@ -793,6 +797,261 @@ def test_reply_trims_its_failure_lines(tmp_path, monkeypatch):
     rmark = record["failed"][-1]
     rreal = [one for one in record["failed"] if not re.fullmatch(_MORE, one)]
     assert len(rreal) + int(rmark[4:-5]) == 25, "the record keeps its own count"
+
+
+def test_cut_weight_generated():
+    """WR-gate-sweep-C1-2, WR-gate-sweep-C2-1: one cutter serves both
+    callers — the record's ``failed`` lines through ``_fit_failed`` and the
+    reply's failure lines through ``_cut_reply`` — and a reference cutter
+    written from the ruling's sentence holds both to the letter, a
+    differential over generated sets of lines: ASCII, non-ASCII, mixed short
+    and long, one-character multi-byte lines, a real failure line that reads
+    ``and then some more``, an earlier cap's count line at the end and one
+    in the middle, totals far above the lines, limits below the floor, and
+    the shapes the two findings measured; seeded, and the case prints on
+    failure. The ruled rule: try ``k`` from the number of real lines down to
+    one, the first ``k - 1`` whole and the ``k``-th cut to every length from
+    whole to one character, a line the count-reader reads tried whole only;
+    a whole line counts its reading, a cut one counts one; the count line is
+    added only when something is hidden; the first candidate within the
+    limit wins; none fits, the ruled floor — and where even one character
+    and the count line cannot fit, the result says so."""
+    import random
+
+    rng = random.Random(20261130)
+    audit_line = "audit: commands.audit failed (exit 1)"
+
+    # -- the reference, from the ruling's sentence -------------------------
+    def ref_count(line):
+        text = str(line)
+        if text.startswith("and ") and text.endswith(" more"):
+            digits = text[4:-5]
+            if digits and not set(digits) - set("0123456789"):
+                return int(digits)  # ASCII decimal only: the reader's rule
+        return None
+
+    def ref_more(line):
+        count = ref_count(line)
+        return count if count is not None else 1
+
+    def reference_cut(lines, total, limit, weigh):
+        shown = [str(one) for one in lines]
+        if weigh(shown) <= limit:
+            return shown
+        real = shown[:-1] if shown and ref_count(shown[-1]) is not None else shown
+        for k in range(len(real), 0, -1):
+            prefix, line = real[:k - 1], real[k - 1]
+            indivisible = ref_count(line) is not None
+            kept = sum(ref_more(one) for one in prefix) + (
+                ref_more(line) if indivisible else 1)
+            tail = [f"and {total - kept} more"] if total - kept > 0 else []
+            if indivisible:  # tried whole only, never shortened
+                if weigh(prefix + [line] + tail) <= limit:
+                    return prefix + [line] + tail
+                continue
+            for cut in range(len(line), 0, -1):  # whole down to one character
+                if weigh(prefix + [line[:cut]] + tail) <= limit:
+                    return prefix + [line[:cut]] + tail
+        if not real:
+            return [f"and {total} more"]
+        floor_first = next((one for one in real if ref_count(one) is None), None)
+        if floor_first is not None:
+            candidate = [floor_first[:1]]
+            if total - 1 > 0:
+                candidate.append(f"and {total - 1} more")
+        else:
+            candidate = [f"and {total} more"]
+        if weigh(candidate) <= limit:
+            return candidate
+        return None
+
+    # -- the record caller --------------------------------------------------
+    def record_of(lines):
+        record = {"gate": "sweep", "subject": "sweep", "sha": "a" * 40,
+                  "passed": False, "run": "r-maintain-1", "table": ["audit", "debt"]}
+        record["failed"] = [str(one) for one in lines]
+        return record
+
+    def record_weight(record, lines):
+        probe = dict(record)
+        probe["failed"] = list(lines)
+        return len(json.dumps(probe, separators=(",", ":"),
+                              ensure_ascii=False).encode("utf-8"))
+
+    def record_case(name, lines, total, limit):
+        record = record_of(lines)
+        weigh = lambda ls: record_weight(record, ls)  # noqa: E731
+        ref = reference_cut(lines, total, limit, weigh)
+        shown = gs._fit_failed(record, limit, total=total)
+        assert shown == ref, (name, "the cutter left the ruling", shown, ref,
+                              lines, total, limit)
+        if shown is None:  # both say so: not a fitting case
+            return
+        told = sum(ref_more(one) for one in shown)  # a count line tells its n
+        assert told == total, (name, shown, total)
+        assert all(shown), (name, "no line shortened to nothing", shown)
+        none_left = len(lines) == 1 and ref_count(lines[0]) is not None
+        if none_left:  # nothing to show: the honest count line, over on purpose
+            assert shown == [f"and {total} more"], (name, shown, total)
+        elif ref is not None:  # None: the result says so instead of fitting
+            assert record_weight(record, shown) <= limit, \
+                (name, record_weight(record, shown), limit, shown)
+
+    def unicode_pad():
+        return "ü" * rng.randint(250, 350)
+
+    # WR-gate-sweep-C1-2 measured: eleven lines with the sixth 'y', the limit
+    # at six lines' weight — the wrong count showed ten of eleven.
+    eleven = [f"aaaaay{index:03d}" + "y" * rng.randint(20, 90) for index in range(11)]
+    record_case("eleven-y-six-lines", eleven, 11,
+                record_weight(record_of(eleven), eleven[:6]))
+    # WR-gate-sweep-C1-2 measured: twelve lines of 311 'ü' around the audit
+    # line, at the real record limit of 7,744 bytes.
+    umlaut = [audit_line] + ["ü" * 311 + str(index) for index in range(24)]
+    record_case("umlaut-311-at-7744", umlaut, 25, 7_744)
+    # short ASCII lines that fit: nothing hidden, nothing cut
+    short = [f"warn: check {index} drifted ({rng.randint(1, 99)} rows)"
+             for index in range(9)]
+    record_case("ascii-short-fits", short, 9, 7_744)
+    # an earlier cap's count line at the end, re-cut harder
+    precap = [unicode_pad() + str(index) for index in range(19)] + ["and 6 more"]
+    for tight in (900, 1_200, 2_000, 3_000):
+        record_case(f"precap-19-plus-6-at-{tight}", precap, 25, tight)
+    # a real line that reads 'and then some more', middle and last
+    record_case("reads-like-a-count-middle",
+                ["e" * 120, "and then some more", "e" * 120], 3, 500)
+    record_case("reads-like-a-count-last",
+                ["and then some more", "e" * 120, "e" * 120], 3, 500)
+    # a real line that a sloppy reader would count: superscript, circled and
+    # Arabic-Indic digits are characters, not a count (fix-gate-sweep-C1-2)
+    record_case("reads-like-count-superscript",
+                ["e" * 300, "and ² more", "e" * 300], 3, 500)
+    record_case("reads-like-count-circled",
+                ["and ③ more", "f" * 300, "g" * 300], 3, 500)
+    record_case("reads-like-count-arabic",
+                ["h" * 300, "i" * 300, "and ١ ٢ more", "j" * 300], 4, 700)
+    # an earlier cap's count line in the middle: kept whole it counts its n,
+    # the floor never shortens one (fix-gate-sweep-C1-1)
+    record_case("count-line-mid-list",
+                ["x" * 50, "and 5 more", "y" * 50], 8,
+                record_weight(record_of(["x" * 50, "and 5 more", "y" * 50]),
+                              ["x" * 50, "and 5 more", "and 2 more"]))
+    record_case("count-line-as-k-th", ["x" * 100, "and 5 more", "y" * 100,
+                                       "z" * 100], 8, 900)
+    # the none-left return: a single earlier cap's count line, nothing to show
+    single = ["and 6 more"]
+    record_case("none-left-single-count", single, 25,
+                record_weight(record_of(single), single) - 1)
+    # limits below the floor: the result says so (None), it does not lie
+    lone = ["x" * 400]
+    record_case("below-the-floor-none", lone, 7,
+                record_weight(record_of(lone), ["x", "and 6 more"]) - 1)
+    # the floor skips a first line the count-reader reads, never shortens it
+    record_case("floor-skips-count-first", ["and 0 more", "x" * 400], 1,
+                record_weight(record_of(["and 0 more", "x" * 400]), ["x"]))
+    record_case("floor-skips-count-first-two", ["and 22 more", "ü" * 400], 23,
+                record_weight(record_of(["and 22 more", "ü" * 400]),
+                              ["a", "and 22 more"]))
+    # the first line itself must be cut, and cut to more than one character
+    record_case("first-line-cut", ["x" * 1000] * 7, 7,
+                record_weight(record_of(["x" * 1000] * 7), ["x" * 400, "and 6 more"]))
+    # one-character multi-byte lines, whole or cut to themselves
+    record_case("multi-byte-one-char", ["ü", "ß", "ÿ", "œ", "🙂"], 5,
+                record_weight(record_of(["ü", "ß", "ÿ", "œ", "🙂"]),
+                              ["ü", "ß", "and 3 more"]))
+    # totals far above the lines given
+    record_case("total-far-above", ["x" * 300] * 8, 4_021,
+                record_weight(record_of(["x" * 300] * 8),
+                              ["x" * 300, "x" * 300, "and 4019 more"]))
+    # mixed short and long, ASCII and not, limits walked around the boundary
+    mixed = [unicode_pad() if index % 2 else f"drift {index}: " + "x" * rng.randint(4, 400)
+             for index in range(21)]
+    base_weight = record_weight(record_of(mixed), mixed)
+    for delta in (-40, -8, 0, 8, 40):
+        record_case(f"mixed-at-{base_weight + delta}", mixed, 21, base_weight + delta)
+    # drawn ASCII and non-ASCII sets, limits at a walking distance in
+    for draw in range(6):
+        drawn = [unicode_pad() if rng.random() < 0.5
+                 else f"warn {index}: " + "x" * rng.randint(10, 300)
+                 for index in range(rng.randint(8, 26))]
+        weight = record_weight(record_of(drawn), drawn)
+        record_case(f"drawn-{draw}-tight", drawn, len(drawn),
+                    weight - rng.randint(1, 300))
+        record_case(f"drawn-{draw}-loose", drawn, len(drawn), weight + 500)
+    # drawn sets with a count line inside, at walking distances
+    for draw in range(3):
+        drawn = [unicode_pad() if index % 3 else f"and {rng.randint(0, 9)} more"
+                 for index in range(rng.randint(5, 14))]
+        drawn[-1] = "w" * rng.randint(60, 200)  # a real line: nothing peels
+        weight = record_weight(record_of(drawn), drawn)
+        total = sum(ref_more(one) for one in drawn) + rng.choice([0, 7, 900])
+        record_case(f"drawn-counts-inside-{draw}", drawn, total,
+                    weight - rng.randint(1, 200))
+
+    # -- the reply caller ---------------------------------------------------
+    def reply_of(lines, observed, findings=1):
+        made = [{"key": f"k{index}", "title": f"t{index}", "observed": "ü" * observed}
+                for index in range(findings)]
+        return {"ok": True, "gate": "sweep", "subject": "sweep", "passed": False,
+                "sha": "a" * 40, "evidence": "evidence", "failures": list(lines),
+                "error": lines[0] if lines else "",
+                "findings": made, "metrics": {"findings_total": 26}}
+
+    def reply_case(name, lines, observed, findings=1):
+        answer = reply_of(lines, observed, findings)
+        total = sum(ref_more(one) for one in lines)
+        # the ruled weigh: the reply as it stands when the lines are cut, the
+        # findings already down to one — the pop ran before the cutter did
+        base = reply_of(lines, observed, findings)
+        base["findings"] = base["findings"][:1]
+        weigh = lambda ls: gs._printed_length(dict(base, failures=list(ls)))  # noqa
+        ref = reference_cut(lines, total, gs.RESULT_MAX, weigh)
+        gs._cut_reply(answer)
+        shown = answer["failures"]
+        if ref is None:  # the result says so: the reply keeps its lines
+            assert shown == [str(one) for one in lines], \
+                (name, "the reply keeps its lines", shown)
+            return
+        assert shown == ref, (name, "the cutter left the ruling", shown, ref,
+                              lines, observed)
+        told = sum(ref_more(one) for one in shown)  # a count line tells its n
+        assert told == total, (name, shown, total)
+        assert all(shown), (name, "no line shortened to nothing", shown)
+        none_left = len(lines) == 1 and ref_count(lines[0]) is not None
+        if not none_left:  # the none-left count line may say so over the cap
+            assert gs._printed_length(answer) <= gs.RESULT_MAX, \
+                (name, gs._printed_length(answer), gs.RESULT_MAX)
+            # the first line is whole unless it alone was cut, k = 1
+            assert shown[0] == lines[0] or len(shown) == 2, \
+                (name, "the first line stays")
+
+    def reply_case_uncut(name, lines, observed, findings=1):
+        """A reply whose failures stay untouched: the guard, or the None."""
+        answer = reply_of(lines, observed, findings)
+        before = [str(one) for one in lines]
+        gs._cut_reply(answer)
+        assert answer["failures"] == before, (name, answer["failures"])
+
+    precut_reply = ["and then some more"] + ["e" * 380 for _ in range(19)] + ["and 6 more"]
+    reply_case("reply-umlaut", ["ü" * 400 + str(index) for index in range(25)], 5_500)
+    reply_case("reply-precut-deep", precut_reply, 7_000)
+    reply_case("reply-ascii-long", [f"warn: {'x' * 400}{index}" for index in range(25)],
+               5_000)
+    # WR-gate-sweep-C2-1 measured: two findings, the first 47,100 escaped
+    # bytes; the first failure line itself must be cut, 'and 4 more' telling
+    reply_case("reply-first-line-cut",
+               ["audit: " + "x" * 393, "bench: " + "x" * 393, "and 3 more"],
+               7_850, findings=2)
+    # WR-gate-sweep-C2-1: 'and then some more' among the lines cut, one line
+    reply_case("reply-then-some-cut",
+               ["x" * 600, "y" * 600, "z" * 600, "and then some more", "w" * 600],
+               7_800)
+    # below the reply's floor: the reply keeps its lines, first line whole
+    reply_case("reply-below-the-floor", ["ü" * 100], 8_100)
+    # a single earlier cap's count line: the honest count line replaces it
+    reply_case("reply-none-left", ["and 6 more"], 8_100)
+    # a passing reply with no failure lines: the guard keeps them empty
+    reply_case_uncut("reply-no-failures-oversize", [], 8_100, findings=2)
 
 
 # --------------------------------------------------------------------------

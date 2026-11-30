@@ -1,0 +1,138 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "            if weigh(prefix + [line[:mid]] + tail) <= limit:",
+    "new": "            if weigh(prefix + [line[:mid]]) <= limit:",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "The count line is appended but not weighed, so a fitted list can weigh over its limit, which the generated test notices on the tight-limit cases."
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    total = sum(_more_of(one) for one in failures)  # the uncapped count",
+    "new": "    total = len(failures)",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "A popped count line counted as one loses the lines an earlier cap had hidden, and the reply's shown lines plus n no longer reach the uncapped total."
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        low, high, best = 1, len(line), None  # one character at least: never empty",
+    "new": "        low, high, best = 0, len(line), 0",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "A line shortened to nothing is kept, so the answer carries an empty line instead of one line fewer with an honest count."
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    rows = [(name, dotted) for name, dotted in CHECKS if not only or name == only]",
+    "new": "    rows = [(name, dotted) for name, dotted in CHECKS if not only or name == only or only == \"bench\"]",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_differential"],
+    "why": "The table keeps every row under --only bench, so the differential's strengthened oracle, which demands that only the named check is measured or skipped, must fail."
+  },
+  {
+    "id": "M1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    real = shown[:-1] if shown and _count_of(shown[-1]) is not None else shown",
+    "new": "    real = shown",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "An earlier cap's trailing count line is not peeled off, so the none-left list is re-cut through the floor and answers None where the ruling answers the honest count line."
+  },
+  {
+    "id": "M2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        kept = sum(_more_of(one) for one in prefix) + (\n            _more_of(line) if indivisible else 1)",
+    "new": "        kept = k",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "Keeping by position counts a count line in the prefix as one, so the kept sum drops under the truth and the count line understates what is hidden."
+  },
+  {
+    "id": "M3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    for k in range(len(real), 0, -1):",
+    "new": "    for k in range(1, len(real) + 1):",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "The smallest k wins instead of the largest, so the answer keeps one shortened line where the ruling keeps as many whole lines as fit."
+  },
+  {
+    "id": "M4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        tail = [f\"and {total - kept} more\"] if total - kept > 0 else []",
+    "new": "        tail = [f\"and {total - kept} more\"]",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "The count line is added even when nothing is hidden, so a full showing comes out 'and 0 more' against the ruling's silent answer."
+  },
+  {
+    "id": "M6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    if _printed_length(answer) <= RESULT_MAX or not answer[\"failures\"]:",
+    "new": "    if _printed_length(answer) <= RESULT_MAX:",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "Without the guard a passing reply with no failure lines but an over-cap finding is cut, and answers the failure line 'and 0 more'."
+  },
+  {
+    "id": "M8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    for k in range(len(real), 0, -1):",
+    "new": "    for k in range(len(real), 1, -1):",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "k never reaches 1, so the first line is never shortened and the floor's one character stands where a longer cut of the first line fits."
+  },
+  {
+    "id": "R1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    if not real:  # nothing to show: the honest count line says the whole hidden\n        return [f\"and {total} more\"]",
+    "new": "    if not real:  # nothing to show: the honest count line says the whole hidden\n        raise ValueError(\"R1: the none-left return is reached\")",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "Raises where the none-left return stands: the test must reach the none-left answer with the single earlier cap's count line."
+  },
+  {
+    "id": "R2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    return None  # even one character and the count line cannot fit",
+    "new": "    raise ValueError(\"R2: the floor's None is reached\")",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "Raises where the floor's None stands: the test must reach the result-says-so answer on limits below the floor."
+  },
+  {
+    "id": "IND1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        kept = sum(_more_of(one) for one in prefix) + (\n            _more_of(line) if indivisible else 1)",
+    "new": "        kept = sum(_more_of(one) for one in prefix) + 1",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "A whole count line kept as the k-th line counts one instead of its n, so the fresh count line overstates what is hidden."
+  },
+  {
+    "id": "ZED",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        candidate = [floor_first[:1]]\n        if total - 1 > 0:  # nothing hidden, no count line\n            candidate.append(f\"and {total - 1} more\")",
+    "new": "        candidate = [floor_first[:1]]\n        candidate.append(f\"and {total - 1} more\")",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "At the floor the count line is added even when nothing is hidden, so a one-line total answers 'and 0 more' beside its one character."
+  },
+  {
+    "id": "FLS",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    floor_first = next((one for one in real if _count_of(one) is None), None)",
+    "new": "    floor_first = real[0] if real else None",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "The floor starts at the first line whatever it reads, so a count line is shortened to one character against the ruling's indivisible reading."
+  },
+  {
+    "id": "ASC",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        if digits.isascii() and digits.isdigit():",
+    "new": "        if digits.isdigit():",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "Non-ASCII digit characters pass isdigit but not int, so lines like 'and ² more' raise out of the cut instead of counting as real lines."
+  },
+  {
+    "id": "BASE",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    fitted = _cut_to_weight(failures, total, RESULT_MAX, weigh)\n    if fitted is not None:\n        answer[\"failures\"] = fitted",
+    "new": "    hidden = 0\n    lines = answer[\"failures\"]\n    while len(lines) > 1 and _printed_length(answer) > RESULT_MAX:\n        line = lines.pop()\n        hidden += _more_of(line)\n    if hidden:\n        lines.append(f\"and {hidden} more\")\n        while len(lines) > 2 and _printed_length(answer) > RESULT_MAX:\n            lines.pop(-2)\n            hidden += 1\n            lines[-1] = f\"and {hidden} more\"",
+    "tests": ["tests/unit/test_gate_sweep_job.py::test_cut_weight_generated"],
+    "why": "The base two-loop body is put back, which stops at the first line, one finding and the count line still over RESULT_MAX, where the ruling's first-line-cut answer fits."
+  }
+]

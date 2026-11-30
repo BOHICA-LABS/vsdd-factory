@@ -374,8 +374,13 @@ def _measured(ctx, scope, checks, run: str, head: str, only: str) -> dict:
         "table": [one.name for one in checks],
         "failed": failures,
     }
-    record["failed"] = _fit_failed(record, EVIDENCE_CAP - _STAMP_ROOM,
-                                   total=len(measured.failures))  # 5.1 e
+    fitted = _fit_failed(record, EVIDENCE_CAP - _STAMP_ROOM,
+                         total=len(measured.failures))  # 5.1 e
+    if fitted is None:  # even one failure line and the count line cannot fit
+        return _not_attempted(
+            "the sweep could not be recorded: the failure lines do not fit the record",
+            sha=head)
+    record["failed"] = fitted
     try:
         _write_data_files(ctx.root, run, deposit)  # W5
     except (StoreCorrupt, StoreRefused, OSError) as exc:
@@ -497,36 +502,114 @@ def _cut_reply(answer: dict) -> None:
     with each non-ASCII character escaped, the failure lines and metrics
     aboard — is within :data:`RESULT_MAX`. The first finding always stays;
     ``metrics.findings_total`` counted them all. Findings down to one and
-    the reply still over, the failure lines are cut from the end too, one
-    ``and <n> more`` line counting what went — the record stands as the
-    sweep wrote it (WR-gate-sweep-C1-4)."""
+    the reply still over, the failure lines go through the one cutter
+    (:func:`_cut_to_weight`, WR-gate-sweep-C1-2, WR-gate-sweep-C2-1): cut
+    from the end, one ``and <n> more`` line counting what went, the record
+    standing as the sweep wrote it (WR-gate-sweep-C1-4). The uncapped count
+    is read off the lines themselves: a real line counts one, an earlier
+    cap's count line its ``n`` (:func:`_more_of`). Where even one character
+    and the count line cannot fit the limit either, the cutter answers
+    ``None`` and the reply keeps its lines, the first line whole
+    (fix-gate-sweep-C1-1)."""
     while len(answer["findings"]) > 1 and _printed_length(answer) > RESULT_MAX:
         answer["findings"].pop()
     if _printed_length(answer) <= RESULT_MAX or not answer["failures"]:
         return
-    hidden = 0
-    lines = answer["failures"]
-    while len(lines) > 1 and _printed_length(answer) > RESULT_MAX:
-        line = lines.pop()
-        hidden += _more_of(line)  # a cut ``and <n> more`` line folds its n in
-    if hidden:
-        lines.append(f"and {hidden} more")
-        while len(lines) > 2 and _printed_length(answer) > RESULT_MAX:
-            lines.pop(-2)
-            hidden += 1
-            lines[-1] = f"and {hidden} more"
+    failures = answer["failures"]
+    total = sum(_more_of(one) for one in failures)  # the uncapped count
+    probe = dict(answer)
+
+    def weigh(lines) -> int:
+        probe["failures"] = list(lines)
+        return _printed_length(probe)
+
+    fitted = _cut_to_weight(failures, total, RESULT_MAX, weigh)
+    if fitted is not None:
+        answer["failures"] = fitted
+    # None — even one character and the count line cannot fit: the reply
+    # keeps its lines, the first line whole (fix-gate-sweep-C1-1).
+
+
+def _cut_to_weight(lines: list, total: int, limit: int, weigh):
+    """The one cutter of a list of lines to a weight (WR-gate-sweep-C1-2,
+    WR-gate-sweep-C2-1): the record's ``failed`` lines and the reply's both
+    come here, and neither caller holds a cutting loop of its own. Given
+    the lines, the uncapped ``total`` they stand for, a byte ``limit`` and a
+    function that weighs a candidate list as the whole it belongs to (the
+    record, or the printed reply), it answers the largest ``k`` such that
+    the first ``k`` lines — the last possibly shortened, never to nothing —
+    followed by one ``and <total - k> more`` line, weigh at most the limit;
+    no count line when nothing is hidden, and a line that is itself ``and
+    <n> more`` from an earlier cap counts as its ``n`` when it goes
+    (:func:`_more_of`). A line :func:`_count_of` reads is indivisible
+    (fix-gate-sweep-C1-1): as the ``k``-th line it is tried whole only, it
+    counts its ``n``, and it is never shortened — not at the floor either,
+    which starts from the first line :func:`_count_of` does not read, and
+    adds the count line only when something is hidden. Where even one
+    character and the count line cannot fit the limit, it answers ``None``
+    and the caller says so: the record answers ``the sweep could not be
+    recorded: the failure lines do not fit the record``, and the reply keeps
+    its lines, the first line whole. Nothing is left to show at all, the
+    honest count line says the whole hidden."""
+    shown = [str(one) for one in lines]
+    if weigh(shown) <= limit:
+        return shown
+    # An earlier cap's count line peels off the end: its lines stay hidden,
+    # and the fresh count line says the whole hidden again — nothing could
+    # shorten it without lying.
+    real = shown[:-1] if shown and _count_of(shown[-1]) is not None else shown
+    for k in range(len(real), 0, -1):
+        prefix, line = real[:k - 1], real[k - 1]
+        indivisible = _count_of(line) is not None
+        kept = sum(_more_of(one) for one in prefix) + (
+            _more_of(line) if indivisible else 1)
+        tail = [f"and {total - kept} more"] if total - kept > 0 else []
+        if indivisible:  # tried whole only, never shortened
+            if weigh(prefix + [line] + tail) <= limit:
+                return prefix + [line] + tail
+            continue
+        low, high, best = 1, len(line), None  # one character at least: never empty
+        while low <= high:
+            mid = (low + high) // 2
+            if weigh(prefix + [line[:mid]] + tail) <= limit:
+                best, low = mid, mid + 1
+            else:
+                high = mid - 1
+        if best is not None:
+            return prefix + [line[:best]] + tail
+    if not real:  # nothing to show: the honest count line says the whole hidden
+        return [f"and {total} more"]
+    floor_first = next((one for one in real if _count_of(one) is None), None)
+    if floor_first is not None:
+        candidate = [floor_first[:1]]
+        if total - 1 > 0:  # nothing hidden, no count line
+            candidate.append(f"and {total - 1} more")
+    else:  # every line real holds is a count line: hide them all
+        candidate = [f"and {total} more"]
+    if weigh(candidate) <= limit:
+        return candidate
+    return None  # even one character and the count line cannot fit
+
+
+def _count_of(line: str) -> int | None:
+    """The ``n`` of a line that reads ``and <n> more``, else ``None`` — the
+    reading :func:`_more_of` makes, strict about the digits: ASCII decimal
+    only, the characters :func:`int` takes (fix-gate-sweep-C1-2); any other
+    line is a real line."""
+    text = str(line)
+    if text.startswith("and ") and text.endswith(" more"):
+        digits = text[4:-5]
+        if digits.isascii() and digits.isdigit():
+            return int(digits)
+    return None
 
 
 def _more_of(line: str) -> int:
     """The count a cut-counting line carries: ``and <n> more`` is ``n``, any
-    other line is one."""
-    text = str(line)
-    if text.startswith("and ") and text.endswith(" more"):
-        try:
-            return int(text[4:-5])
-        except ValueError:
-            return 1
-    return 1
+    other line is one — a real failure line may read ``and then some
+    more``, and it counts as one."""
+    count = _count_of(line)
+    return count if count is not None else 1
 
 
 def _printed_length(answer: dict) -> int:
@@ -537,31 +620,21 @@ def _printed_length(answer: dict) -> int:
     return len(json.dumps(answer).encode("utf-8")) + 1
 
 
-def _fit_failed(record: dict, limit: int, total: int | None = None) -> list:
+def _fit_failed(record: dict, limit: int, total: int | None = None):
     """The ``failed`` lines of a record that fits ``limit`` bytes (5.1 e,
-    WR-gate-sweep-3): lines cut from the end, then the last shortened, one
+    WR-gate-sweep-3), through the one cutter (:func:`_cut_to_weight`,
+    WR-gate-sweep-C1-2): lines cut from the end, the last shortened, one
     ``and <n> more`` line counting every line of the uncapped ``total`` the
-    record does not show (WR-gate-sweep-C1-2: the popped lines and the
-    lines a cap had cut before are all hidden). The weight is the record's,
-    as ``store.write_record`` encodes the compact ones."""
+    record does not show — the popped lines and the lines a cap had cut
+    before are all hidden. The weight is the record's, as
+    ``store.write_record`` encodes the compact ones. Answers ``None`` where
+    even one character and the count line cannot fit the limit; ``_measured``
+    answers the recording refusal then (fix-gate-sweep-C1-1)."""
     failed = [str(one) for one in record.get("failed") or ()]
     if total is None:
         total = len(failed)
-    if _record_weight(record, failed) <= limit:
-        return failed
-    while failed and _record_weight(record, failed) > limit:
-        failed.pop()
-    if not failed:
-        return [f"and {total} more"]
-    mark = f"and {total - len(failed)} more"
-    if _record_weight(record, failed + [mark]) <= limit:
-        return failed + [mark]
-    last = failed[-1]
-    while last and _record_weight(record, failed[:-1] + [last, mark]) > limit:
-        last = last[: max(len(last) - 64, 0)]
-    if last:
-        return failed[:-1] + [last, mark]
-    return failed[:-1] + [mark] if failed[:-1] else [mark]
+    return _cut_to_weight(failed, total, limit,
+                          lambda lines: _record_weight(record, lines))
 
 
 def _record_weight(record: dict, failed: list) -> int:

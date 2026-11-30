@@ -53,7 +53,12 @@ records under the subject `sweep` (`local/evidence/sweep/sweep.<sha12>.json`), a
 
 The result holds the checks' findings in table order, cut from the end to stay within 48,000 bytes
 (`metrics.findings_total` counts all), and `metrics.fixable`, the keys a check called mechanically
-fixable; a finding with no failure line fails nothing. Each measured check's sweep data
+fixable; a finding with no failure line fails nothing. When the first finding alone still leaves the
+result over 48,000 bytes, its failure lines are cut from the end too, one `and <n> more` line counting
+what went; the evidence record keeps its own lines. When even one failure character and the count
+line cannot fit the room, the result says so: the record answers `the sweep could not be recorded:
+the failure lines do not fit the record`, and the reply keeps its lines, the first line whole. Each
+measured check's sweep data
 ([[schema:sweep-data]], with `run`, `sha`, `truncated`) is kept as
 `local/evidence/sweep/data/<run>/<check>.json`, for `vsdd story new-fix --maintain` and the checkpoint,
 and a command's output beside the record as `sweep.<sha12>.<check>.out`
