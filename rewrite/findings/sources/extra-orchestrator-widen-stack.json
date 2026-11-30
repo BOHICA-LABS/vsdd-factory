@@ -675,5 +675,15 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (the refusal of a typed decide whose decision is not open: its remedy)",
   "problem": "The typed line /vsdd-factory:decide spec approve reached the rule decisions through the platform's UserPromptExpansion event and was refused before the model's first turn, as designed: 'decisions/not_open: 'spec' is approved, not open. It was settled approve at <time>.' The remedy shown with it is the rule's general one, 'Type the command again with the line above in mind.' For a decision that is already settled there is nothing to type again: the sentence sends the person to retype a command that will be refused again.",
   "proposed_resolution": "For H7, through the close-out: the refusal not_open carries a remedy of its own: for a settled decision, that it is settled and that `vsdd status` shows what is open; for an id that names no decision, the ids that are open (as the choices are listed for a wrong choice). Test in the rule's tests: the remedy of a settled decision does not hold 'again'. Break: the general remedy back."
+ },
+ {
+  "id": "STACK-story-rest-1",
+  "origin": "the orchestrating session, at the replay of story-rest onto the top of the stack with the fifth round of the prelude below it (11:46 on 2026-11-30; `unit.sh sync story-rest widen/origin-verdict` ran without a conflict; then node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs in the unit's worktree: 241 tests, 240 pass, 1 fail)",
+  "severity": "major",
+  "on_slice_path": "True",
+  "packages": "['W2']",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (the helper `const shellWord = (w) => ...` the unit added for its green command, beside the prelude's `shellWord` of the stamped region)",
+  "problem": "A red level of the stack. Universal test 1 ('every workflow loads in the harness: syntax, no forbidden global, no clash with a prelude name') fails on the unit's replayed tree: 'workflows/story.js: redeclares the prelude name shellWord'. The unit fixed its own half of WR-story-rest-1 with a helper of its own named shellWord, inside the function that builds the review's fix task, which quotes every word; the fifth round of the prelude, now below the unit, gives every script one helper of that name with the contract the ruling named (a word of the safe set as it is, any other single-quoted). The two meet without a textual conflict and the universal suite refuses the second declaration.",
+  "proposed_resolution": "The unit's own helper goes, and the green command uses the prelude's: `vsdd -C ${shellWord(RUN.dir)} ${gate('green')}...`, so a plain directory gives the bare line again and a directory with a space the quoted one; the scenario module's readers already take both. The spec copy of that line in rewrite/spec/topics/story-script.md says the same. Tests: universal test 1 passes; the unit's sr tests that read the green command pass with a plain and with a spaced directory. Break: the helper call dropped from the green command, after which the universal test 'the dictated vsdd lines' (with the second entry's change) names that line."
  }
 ]

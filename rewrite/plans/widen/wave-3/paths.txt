@@ -99,6 +99,9 @@ story-rest  own  next/tests/unit/test_story_rest_*.py
 story-rest  own  next/tests/cross/test_delivery_governed__story_rest*.py
 story-rest  hunk rewrite/spec/workflows/story.md
 story-rest  hunk rewrite/spec/topics/story-script.md
+# Its second round (2026-11-30): at its replay onto the prelude's fifth round the universal test of dictated lines
+# loses its exemption of a script's own task text (widen-prelude-r5-C1-2, the prelude's test, one hunk).
+story-rest  hunk next/tests/workflows/universal.test.mjs
 
 # After survey-plan, spike-bounds, the agents; After prelude and spike-walled.
 wf-spike-discover  own  next/plugins/vsdd-factory/workflows/spike.js

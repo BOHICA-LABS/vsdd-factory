@@ -4403,3 +4403,21 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **A real story run in a project whose path holds a space and an accented letter passed** (11:28 to 11:32, 13 of 13
   checks, one attempt, $0.47; `results/widen-prelude-r5-story-spaced.json`), from the prelude after its fifth round:
   the dictated commands carried the quoted directory, and no result of a step was refused.
+
+- **Ten real story runs after the prelude's fifth round (11:28 to 11:44): ten of ten passed, two held a refused
+  first step result** (a test-writer's summary over the cap; a test-writer's result without `data`), against five
+  of seven today and nine of twelve earlier before the round. `ORCH-44`'s sentence in `brief()` holds; the rest is
+  the test-writer's own method, for the close-out.
+- **`widen-spike-bounds-r6` was stopped by the orchestrating session at 11:45**, in a second pass that existed for
+  one stale docstring after the first pass's confirmation (1 of 1). The applied edit was read; the result was
+  built from the journal (`results/widen-spike-bounds-r6.json`). The stopped replay was finished and **the chain
+  was replayed at 11:46 onto the prelude's fifth round, twenty levels, no conflict**: `spike-bounds` `88cd66e9`,
+  `gate-release` `a4bf35d1`, `wf-plan` `ec0495f9`, `wf-ingest` `3bcc3346`, `fix-measured-verdicts` `84017bcd`,
+  `origin-verdict` `cfc488da`. A real story run from the top passed (11:46 to 11:49, 13 of 13, one attempt,
+  $0.44; `results/widen-chain-1147-story.json`); the wide set on the top is running.
+- **`story-rest` was replayed onto the top at 11:47 (`ea0e867b`) and is red in one node test**: its own helper
+  `shellWord` in `story.js` meets the prelude's of the same name (`STACK-story-rest-1`). **`widen-story-rest-r2`
+  launched at 11:52** (`wpu16m9c6`): the helper goes, and the universal test of dictated lines loses its exemption
+  of a script's own task text (the half of `widen-prelude-r5-C1-2` left for this replay).
+- **`team-sync`'s whole set on its replayed commit ended at 11:48**: 2,445 passed and the size cap failed, nothing
+  of the unit's; the throwaway worktree is discarded.
