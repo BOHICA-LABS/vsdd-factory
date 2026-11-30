@@ -3970,3 +3970,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   replay onto `e810dabd`; slip and scope clean; `unit.sh sync gate-release widen/spike-bounds` put it on the top of
   the closed stack (`b3ea920e` on `5e0cf9a3`). Its set on the stack and a real story run from its worktree started
   at 21:58.
+- **The real story run from `gate-release`'s worktree passed** (21:58 to 22:01, 13 of 13 checks; sixteen unlanded
+  levels; `results/widen-gate-release-r4-story.json`). Its set on the stack is still running.
