@@ -4197,3 +4197,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the old top). Its set: node 194 of 194; 1,587 passed, 2 failed: the size cap, and the manifest test that waits
   for the replay onto the joined top. The owner record is written (21 outcomes, 15 triage, pending; a launch note
   for `survey-upkeep`). A real story run from its worktree started at 05:22.
+
+- **The real story run from `wf-ingest`'s worktree passed** (05:22 to 05:26, 13 of 13 checks, one attempt, $0.56;
+  `results/widen-wf-ingest-r3-story.json`). `wf-ingest` is closed on the stack.
