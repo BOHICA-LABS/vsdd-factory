@@ -558,6 +558,15 @@ spike-walled  hunk rewrite/spec/commands/spike-open.md
 spike-walled  hunk rewrite/spec/commands/spike-record.md
 spike-walled  hunk rewrite/spec/commands/spike-close.md
 spike-walled  hunk rewrite/spec/rules/spike-bounds.md
+# Sanctioned by the orchestrating session before the seal (2026-11-29), each named in the unit's returns: SW-6, the
+# exclude line for .claude/worktrees/ in mount.ensure_excludes, which launch note [1] mandates after probe P10-8, with
+# its test and the two spec sentences that count the exclude lines; and, until the unit's third round, which changes
+# the bound's shape and is expected to drop it, the public names of the glob matcher in rules/read_walls.py.
+spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/state/mount.py
+spike-walled  hunk next/tests/unit/test_mount.py
+spike-walled  hunk rewrite/spec/commands/init.md
+spike-walled  hunk rewrite/spec/topics/state-directory.md
+spike-walled  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
 
 # ---------------------------------------------------------------- skills group
 

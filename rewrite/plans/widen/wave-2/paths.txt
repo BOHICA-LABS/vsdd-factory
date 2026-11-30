@@ -485,6 +485,10 @@ importer  hunk next/tests/unit/test_policy.py
 importer  hunk next/tests/hooks/cases/ordinary-commands.toml
 importer  hunk rewrite/spec/topics/importer.md
 importer  hunk rewrite/spec/commands/import.md
+# Sanctioned by the orchestrating session before the seal (2026-11-29), named in the build's return: one line,
+# 'aliases:' (empty), in the story template, because the importer's hunk gives the story row the key aliases and the
+# skeleton-agreement checks hold a template's keys to its row's keys in order.
+importer  hunk next/plugins/vsdd-factory/templates/story.md
 
 schemas  own  next/plugins/vsdd-factory/schemas/delta-data.schema.json
 schemas  own  next/plugins/vsdd-factory/schemas/outline-data.schema.json
@@ -829,6 +833,9 @@ rules-secrets  hunk rewrite/spec/tables/rules.toml
 # of the rows X6). Wave 3's RESOLUTIONS-rules.md 1.1 rules that the rows stay and the test exempts the file; the
 # edit was planned for rules-bash, which is cut after this unit lands. The one function, and a count beside it.
 rules-secrets  hunk next/tests/unit/test_delivery_pr_host.py
+# Sanctioned for the unit's eighth round (2026-11-29; STACK-rules-secrets-2): the landed test of fix-paths-long expects
+# an agent's upload to an outside host to pass; the rule secrets refuses it by design. The expectation of those rows.
+rules-secrets  hunk next/tests/hooks/test_paths_unlistable.py
 
 # ---------------------------------------------------------------- gates group
 
@@ -1022,6 +1029,9 @@ jobs-rest  own  next/tests/unit/fixtures/schemas/job-record/*
 jobs-rest  own  next/tests/unit/fixtures/schemas/env-result/*
 jobs-rest  own  next/tests/unit/_jobs_rest.py
 jobs-rest  own  next/tests/unit/test_jobs_rest_*.py
+# Sanctioned by the orchestrating session for the unit's third round (2026-11-29; STACK-jobs-rest-1): observe's landed
+# test names a call in gates/env.py by its line number, and this unit moved the call. The one test finds the line itself.
+jobs-rest  hunk next/tests/unit/test_observe_event_types.py
 # R-CURL (ORDER.md 6.2): the module, and one row of doctor's table.
 jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_jobs.py
 jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/doctor/table.py

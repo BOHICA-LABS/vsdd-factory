@@ -23,7 +23,7 @@
   ],
   "problem": "`vsdd feature route --run <id>` must derive the route from 'the delta record the step just wrote' or 'the stored change analysis', but no document gives that record a path, kind or class. The only candidate, an impact assessment under specs/architecture/assessments, is in spec-arch. That class is locked during the delta step: the latest spec decision is approved, and the run holds no amendment until `feature route` marks one. The route command is the step's closing command, so it runs before the step record exists. The story-writer, the spec packet and plan in delta scope also need the analysis, and the story-writer cannot read runs. Every feature run, and so every brownfield change and bug fix, has no input for its route.",
   "proposed_resolution": "Add a file input: `vsdd feature route --run <id> --delta-file <path>`. The architect writes the delta data JSON in the temporary directory. The tool validates it and copies it into the cycle's tracked record (for example cycles/<cycle>/units/feature.json), which becomes the 'stored change analysis' that the story-writer, the packet and plan read. Update pipeline.md 2.9.4, blueprint 4.9, state.md 2.8 and 2.16, agents-skills.md 2.6 and the delta-analysis method.",
-  "unit": "gate-plan",
+  "unit": "wf-feature",
   "packages": [
    "G5",
    "W6"
@@ -2188,7 +2188,7 @@
   ],
   "problem": "On a fast route the story-writer writes and admits the readiness chores and the change's own story in one step. Admission cuts every branch at once from 'the cycle's base', which is not defined anywhere. The fix story's worktree therefore lacks the test harness that the readiness chore later delivers, and it is never refreshed, because delivery rebases only on a conflict. Its red gate cannot produce a JUnit report, so the story is blocked and then stuck. On the standard route, plan schedule puts only the scaffold alone in the first wave, so a harness chore can share wave 1 with stories whose red gate needs it.",
   "proposed_resolution": "Define the cycle's base as the integration head at admission (the release tag for a hotfix). When the route lists readiness stories, the fast route runs story-draft and deliver twice: first the readiness chores alone, then the change's own stories. plan schedule puts the test-harness chore in a first wave of its own, like the scaffold. Apply this in pipeline 2.9.1, 2.9.4 and 2.9.5, state 2.12 and 2.16, and blueprint 4.6, and add an E4 assertion that the fix story's red gate reads a JUnit report.",
-  "unit": "gate-plan",
+  "unit": "wf-feature",
   "packages": [
    "G5",
    "S3",
@@ -2228,7 +2228,7 @@
   ],
   "problem": "delivery.ci = 'none' is treated as true 'until it merges', but nothing changes it when the CI chore merges: no agent may write factory.toml, code may write it only in three stated cases, and the briefing does not ask the person. Every later feature route and plan gate therefore schedules another CI chore, each a protected-path merge decision for a person. story deliver also keeps skipping the CI wait, so the CI the factory added is never waited on.",
   "proposed_resolution": "Derive the fact. Once a chore story with method ci has a delivery closure, delivery.ci = 'none' no longer counts: delivery waits for checks, readiness lists no CI chore, and the briefing names the obsolete line once. Apply this in state 2.12, pipeline 2.9.1, 2.9.4 and 2.9.5, and blueprint 4.12, and add an E4 assertion that a second cycle schedules no CI story.",
-  "unit": "delivery-pr",
+  "unit": "wf-feature",
   "packages": [
    "G4a",
    "S1",
@@ -3575,7 +3575,7 @@
   ],
   "problem": "Because of N1, vsdd feature route writes the route it derives into cycle.json with no exception. A feature run with amend runs inside a cycle someone else opened and has a delta step that ends with vsdd feature route, so it overwrites that cycle's route. Suppose a product cycle's amendment changes no contract: its route derives as trivial, verify then runs baseline only for the whole product cycle, and the release version is computed from the wrong route. state.md 2.8 says the route is written only 'when a change request opened' the cycle, which contradicts the other three places.",
   "proposed_resolution": "State that a run with amend is always on the standard route, and that vsdd feature route writes route only in the run that opened the cycle, so an amendment run leaves cycle.json unchanged. Make the change in pipeline.md 2.9.4 and 2.6, state.md 2.7 and 2.16, and blueprint 4.9. The plan row's amendment clause already re-traces an amended fast-route cycle.",
-  "unit": "gate-plan",
+  "unit": "wf-feature",
   "packages": [
    "G5",
    "S2a",
@@ -3681,6 +3681,7 @@
   ],
   "problem": "N1 defines a maintenance cycle's route as empty, but the verify check list 'by the cycle's route' has no entry for an empty route, and neither does the release version 'computed from the route'. A maintenance cycle therefore reaches verify and release with no defined checks and no version rule. This is the remaining part of N1's 'the check list reads a missing value'.",
   "proposed_resolution": "In 2.9.6 add 'a maintenance cycle (no route): all that apply, in delta scope'. In 2.9.7 state the version rule for a maintenance cycle, for example a patch release, as for bugfix.",
+  "unit": "wf-verify",
   "packages": [
    "W7"
   ],
@@ -4568,7 +4569,7 @@
   "problem": "No design text names the fresh-copy script or says where project-local tool scripts fall in the seven path classes; tools/** would be classified by no glob.",
   "proposed_resolution": "",
   "what_was_built": "Placed the script at next/tests/e2e/make_sample_repo.sh (POSIX sh, optional DEST target, -n/--no-factory, deterministic local git identity, asserts exactly one commit); in the sample's [paths], put tools/** under source.",
-  "unit": "walls-write",
+  "unit": "e2e-smoke",
   "packages": [
    "C2",
    "E1"
@@ -5923,7 +5924,7 @@
   ],
   "problem": "survey.config is typed as a bare object while every script reads into it: story.js and wave-script.md read s.config.tier_override, and wave-script.md feeds s.config.holdout (mean_min, must_pass_min, stddev_max) straight into holdoutFindings(). The relay-rule's companion promise, 'every field a script reads is required by that step's data schema' (topics/result-schemas.md), is not held for config's members, so a survey that omits holdout silently turns every threshold into the prelude's defaults.",
   "proposed_resolution": "Type config's members in survey.schema.json (tier_override: string; review_rules: string; holdout: object with the three numeric thresholds) and require them, empty-valued where the project has none, so emptyOf() and the fixtures carry them.",
-  "unit": "prelude",
+  "unit": "wf-wave",
   "packages": [
    "C1",
    "W2",
@@ -9483,6 +9484,7 @@
   ],
   "problem": "The survey object has no place for elsewhere (stories another clone holds, with their holders) or hand_commits; the checkpoint result has none for the sync's outcome, for a story branch the remote did not accept and for a story worktree that holds uncommitted changes; the status object has none for work claims and the sync. The shipped schemas are open, so the fields would validate, but the prelude carries the survey schema as a literal and an undeclared field is not part of the contract a script may read.",
   "proposed_resolution": "Add the fields, all optional with empty defaults, with fixtures, and run tools/build.py so the prelude is regenerated: elsewhere and hand_commits in the survey object; sync, not_pushed and uncommitted in the checkpoint result; work_claims and sync in the status object (named in full, because claims already means a fixer's claims in review data). There is no field for a run that started without a fetch: none does. No workflow script needs to read them: a story held elsewhere is simply not among the units.",
+  "unit": "team-claims",
   "packages": [
    "M2"
   ],
@@ -10273,7 +10275,7 @@
   ],
   "problem": "runStories() starts min(the agent fit, limits.stories_per_wave_run) stories, where the fit is floor((agents - RUN.agents - CLOSE_RESERVE) / story_agents). With team use on the survey claims the free stories of that batch and no others, so it must work out the same number, and CLOSE_RESERVE is a constant that exists only in the prelude. With the default limits the fit (about 21) is already below the story limit (24), so a survey that used the story limit alone would claim stories the run does not start.",
   "proposed_resolution": "B4a keeps the reserve where the survey can read it (one value the build writes into the prelude and Python reads, or a lint test that pins the two equal). Package M2 gives the survey one function that returns N = min(limits.stories_per_wave_run, floor((limits.agents_per_run - limits.step_attempts - reserve) / limits.agents_per_story)), claims the free stories among the first N units the script would start, and returns N to the script as the limit stories_per_run, so the script starts no story outside the batch. Test: on a table of limits and unit lists, the stories runStories() starts are the ones claimed or already held. With team use off the survey returns the configured limit as before.",
-  "unit": "prelude",
+  "unit": "team-claims",
   "packages": [
    "B4a",
    "M2"
@@ -11562,6 +11564,7 @@
   ],
   "problem": "Decision D36, clause 2: vsdd survey opens no run unless it is called from a step of a shipped script's run, its message names the right command, and nothing is recorded. The survey has two common preconditions, project_ready and hooks_alive, and reads only who called from the marker. Nothing may assume that a survey with a marker and every other row met opens a run, or that the rows may be judged in any order: a refusal must come before anything is written or fetched.",
   "proposed_resolution": "Add the common row shipped_script, judged first together with hooks_alive, before any other precondition, from the marker's origin (O-OPEN in tables/script-origin-checks.toml): met only for the state shipped. The row keeps the three fields every row has (name, met, detail), so the survey schema does not change: detail is the message built from tables/script-origin-codes.toml, which begins with the code as [origin/<code>]. A marker without origin gives the code unjudged. The route's \"could run\" form leaves the row out, as it leaves hooks_alive out. On this refusal next names the workflow the survey was asked for, and the message's start line takes its workflow and subject from the survey's own arguments, never from the verdict. Nothing is flushed, locked or written, as for any unmet row. Add the row to the table's header text. Build the one function that makes the message, with the test the head of tables/script-origin-codes.toml describes, over every state, wording and code: a message carries its code and never a state, a path, a digest or the name of a thing the check read.",
+  "unit": "origin-refusals",
   "packages": [
    "P2"
   ],
@@ -11591,6 +11594,7 @@
   ],
   "problem": "The survey is asked once per run. A step that holds the id of a live run (an improvised script that was handed it, or a run resumed from a changed script, which replays its survey step) can call a gate, the delivery or the checkpoint with --run and never meet the survey. Today those commands run with any marker and with none: a vsdd call inside a compound command gets no marker and still runs. A test for \"a person at a terminal\" (no VSDD_CALLER and standard input a terminal) is met by any step that runs the command under a pseudo-terminal wrapper: `script -q /dev/null <command>` gives the command a terminal on standard input (run on macOS 26.5), and such a call is not a plain vsdd call, so it gets no caller key. No designed flow has a person or the main session run a run command. Nothing may assume a run command was called by a step of a shipped script, or that a call with no marker is a person.",
   "proposed_resolution": "In the dispatcher, before a command's own code (O-RUN): for every run command, that is a command whose parsed arguments carry --run or one on the list of ledger entry D36-21, require the marker's origin.state to be shipped. Refuse with the dispatcher's own refusal and the message of tables/script-origin-codes.toml when the marker has no origin and when there is no marker (code unjudged, whose message says that only a step of a factory workflow runs such a command and gives the start line, and keeps the whole-command advice for a step; the case with no marker and a terminal on standard input asserts it). No caller is exempt: not a terminal, not the main session. The workflow and subject of the message's start line are those in the record of the live run --run names, and the second form is used when the call names no live run; they are never the verdict's workflow (the head of that table, part 2 of the message). Do not judge inside a job's worker. Add the switch test and the missing-verdict test of O-LOCK, and the case of a run started from a file, for all three refusals (packaging/proof-script-origin.md, layer 1). Add one test helper that writes a caller marker, with an origin judged shipped unless a test asks otherwise, and move every in-process test that calls survey or a run command onto it, those listed under \"where\" and any other the suite then shows refused as unjudged. Suites built later that drive the tool with no model, the team proof's among them, write their markers with the same helper. This is P2's work when it is built; nothing is asked of the slice's units now.",
+  "unit": "origin-refusals",
   "packages": [
    "P2"
   ],
@@ -11619,6 +11623,7 @@
   ],
   "problem": "Decision D36, clause 1: no step result counts unless it comes from a run of a shipped script. The store accepts any result whose step.run names a live run, whoever sent it; all rules of a call run even after one blocks, so a block by another rule would not stop step-results from storing. If the verdict were tested after the rule's own checks, a step of an improvised run would first be asked to correct its citations or run its gate again, and then be blocked on every retry. Nothing may assume that a stored step record came from a shipped script's step.",
   "proposed_resolution": "step-results reads the context's origin first, for a result that carries a step identity, and unless its state is shipped blocks at once with the code not_shipped_run and the message of tables/script-origin-codes.toml, before its sender, gate-result and grounding checks. The message's start line takes its workflow and subject from the record of the live run the step identity names, never from the verdict, and is the second form when it names none. store_step takes the verdict as a keyword argument and refuses with the same code unless its state is shipped, None included. Nothing is written on a refusal. A result with no step identity still passes untouched and unstored. The verdict is not stored in the record: the decision is made at the door. The two launcher cases the coverage meta-test wants for decision D36 are added to tests/hooks/cases/step-results.toml: a result from a step of an improvised run (blocked, not_shipped_run) and the same from a run judged shipped (stored). Every test that stores a step gets a shipped verdict through one fixture: the keyword argument for an in-process call; for a hook case a session folder, a launch line and a saved copy, with no manifest, because the verdict reads none.",
+  "unit": "origin-refusals",
   "packages": [
    "P2"
   ],
@@ -11649,6 +11654,7 @@
   ],
   "problem": "A run refused under decision D36 leaves no state: no run, lock or record. A person would meet it only in an agent's output. The status report and its schema have no place for refused acceptance calls, for launches that could not be read or for the session's launches, and the briefing lists repeated rule.error events and nothing of these. When a change of the platform refuses every run, the person must meet the cause without reading an agent's output.",
   "proposed_resolution": "One function reads the origin.refused and workflow.launch_unread lines of the two newest daily event files and, when the caller marker names a session, that session's launch record. vsdd status prints the refusals by code with the newest in full and the command to run instead, the launches that could not be read, and the count of launches with how many were judged shipped (O-REPORT in tables/script-origin-proof-checks.toml); every line says \"judged shipped\", and none prints a state: refusals are given by the code of the origin.refused event. The command to run instead is the message's start line for the workflow that event logged. A launch of a run whose first entry has scriptPath among its keys is never counted as judged shipped, whatever the manifest held. Package P5 builds the function and these lines, after P2, with one case for each line and one that holds the lines to be the same for a copy of a shipped script and an edited copy, both started from a file (packaging/proof-script-origin.md, layer 1). Add an optional field for them to the status schema, since --json gives the same as data. The session briefing gains one line when the two files hold three or more refusals of one code: the code, the count and what to do.",
+  "unit": "origin-report",
   "packages": [
    "P5"
   ],
@@ -11676,6 +11682,7 @@
   ],
   "problem": "A child's steps carry the verdict of the parent's run, because the platform records a child under its parent and keeps the child's script nowhere (item 59 of topics/platform-proven-4.md). That is sound only while every shipped script calls workflow() with a literal name of this plugin's roster. And a refused survey fails nothing on the platform: the run ends completed with the refusal as an ordinary result, so each script must return blocked at once. Universal test 3 checks that a workflow() target exists, not that it is a literal; no universal test gives a script an unmet precondition.",
   "proposed_resolution": "Add universal tests 14 and 15 (O-SCRIPT in tables/script-origin-proof-checks.toml): every workflow() call's first argument is a string literal naming <plugin>:<a roster workflow>; and with the survey stub answering shipped_script unmet, the run ends blocked after that one step, starts no other agent, runs no other command, and returns the row's detail in its summary and the survey's next.",
+  "unit": "origin-report",
   "packages": [
    "P5"
   ],
@@ -11729,7 +11736,7 @@
   ],
   "problem": "vsdd doctor is where a person learns why a genuine run was refused: an installed workflow script that differs from the manifest, a manifest that cannot be read, a missing PostToolUse wire, a Claude Code newer than the version the plugin was tested through, a variable that stops the session writing its records, or the refused calls themselves. T1's brief names none of these lines. The message of the state no_reference sends a person to vsdd doctor, so doctor must run when the manifest is missing.",
   "proposed_resolution": "T1 prints the lines of O-INSTALL from the function package P1 delivers and the lines of O-REPORT from the function package P5 delivers (tables/script-origin-proof-checks.toml); both are warnings that leave the exit status alone. It ships one case per line: a script that matches, one that differs, one missing, one not in the manifest; the manifest missing, with doctor still running to its end; the wire absent; the running Claude Code newer than the tested version; CLAUDE_CODE_SKIP_PROMPT_HISTORY set in doctor's environment.",
-  "unit": "origin-manifest",
+  "unit": "origin-report",
   "packages": [
    "T1"
   ],
@@ -11838,6 +11845,7 @@
   ],
   "problem": "The verdict reads the session folder and the driver's check reads the run records in it. The layer-4 command line passes --no-session-persistence, which Claude Code 2.1.332's help describes as \"Don't save sessions to disk; they can't be resumed (only works with --print)\"; the platform's documentation describes that flag, and the variable CLAUDE_CODE_SKIP_PROMPT_HISTORY in any mode, as not writing transcripts (read 2026-11-25). No probe ran with either, and the first story run does not pass the flag. Two smoke probes run factory steps: probe 7 has a builder step run its gate, a run command, and probe 10 has two sessions each run vsdd survey and take a lock. Once package P2 is built, a step of an inline or toy script is refused at each of those calls. The cheapest shipped workflow, spike, takes no lock, so it cannot serve probe 10. Nothing may assume that a probe can reach the survey, a run command or the step store from a script of its own.",
   "proposed_resolution": "When P2 is built: the layer-4 command line loses --no-session-persistence, and the driver removes a probe's session records once the probe has been judged. Every smoke probe that reaches the survey, a run command or a stored step result starts a shipped workflow by its name. Probe 7 takes its builder steps from the story workflow on the story-ready fixture, stopped by the driver once the implement step has returned, and its experiment from the spike workflow started by its command. Probe 10 starts the story workflow on that fixture in two sessions, the second once the first holds the lock; the second is refused with the first as holder, and the driver then stops the first. Probe 8 is unchanged. Whichever of P2 and the second part of E1 is built later lands this: E1 builds the probes this way when P2 exists, and otherwise P2 changes them.",
+  "unit": "origin-refusals",
   "packages": [
    "E1",
    "P2"
@@ -13223,7 +13231,7 @@
   "packages": [
    "S1"
   ],
-  "unit": "close-out",
+  "unit": "hub-state",
   "triaged": false,
   "status": "left-for-builder",
   "outcome": {
@@ -13393,13 +13401,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-anchor-r2-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). Not caused by this round: measured the same on the trunk at 9a5eec8b. Not on the path of ordinary use, and no call the trunk refuses passes with it, so the round lands. The orchestrating session measured it through the real hook entry before the next round was written: it holds, and it is wider than a case variant (ORCH-28). The next round measures containment by file identity where the resolved text fails; identity is added to the text measure, not put in its place.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "Part (3), the only open part: in test_search_roots_in_variant_spellings the two Grep rows ('*' and '**/factory-project/**') are repeated with the working directory itself set to the spelled search root (tool_payload now carries cwd, finding ORCH-29), for the case, Data-volume and NFD spellings, each refused with 'a Grep glob overrides the exclusion' for the main session under the wall switch and for the implementer, skipped when the spelling does not name the directory. Behaviour measured holding: the spelled-cwd call exits 10 for both callers. Break: the identity reading taken out of _resolved_parts, and the rows exit 0.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_search_roots_in_variant_spellings)",
+   "recorded_in": "fix-walls-identity-2.json"
   }
  },
  {
@@ -13417,13 +13425,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-anchor-r2-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). A test's weight, no verdict of the rule: the placement 'dot-mid' weighs nothing the kept readings add, and a comment and the round's account name the wrong reading.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "_walked_chains keeps the '.' components of each printed path and drops only the leading './' the in-directory spawn prints, so the chains at the dot placements carry ('.', 'factory-project') and the './'-led globs are generated there; the placement 'root-dot' (cwd the project, path '.') is added; the whole differential reweighed \u2014 soundness anomalies: none, stale entries: none \u2014 and the over-refusals listed with their true reasons: nine additions to CLOSED_AT_PLACEMENTS ('*/.factory'-class entries at 'root-dot' are refused by the kept reading, the './'-led and '.'-bearing globs at 'dot-mid' likewise, while './factory-project/**' and './**' at dot-mid are true positives rg prints), and the comment above CLOSED_AT_PLACEMENTS rewritten: '*/*' and the name-led globs at the dot placements are refused by the dropped reading ('factory-project', '.factory'), the kept reading is the reason at 'root-dot' and for the '.'-bearing globs. Break demonstrated: the kept '.' readings dropped in _byname_readings in a scratch copy and the differential's soundness assertion fails at ('dot-mid', './factory-project/**').",
+   "where": "next/tests/hooks/test_walls_read_rule.py (_walked_chains, the 'root-dot' placement, CLOSED_AT_PLACEMENTS and its comment, test_grep_glob_differential_against_rg)",
+   "recorded_in": "fix-walls-identity.json"
   }
  },
  {
@@ -13441,13 +13449,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-anchor-r2-C2-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The on-disk spelling of the working directory is read with one call to the system where the platform has it, the directory walk kept as the fallback. It is also the second half of ORCH-28: the walk keeps a working directory typed through the macOS Data volume as typed, where getcwd answers the on-disk path.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "Added test_on_disk_spelling_fallback_walk: it takes F_GETPATH away with monkeypatch.delattr(fcntl, 'F_GETPATH', raising=False) and asserts read_walls._on_disk_spelling of the case-variant cwd (<tmp>/caps/src/app/factory-project) returns the on-disk spelling ('.../Src/app/factory-project'), then that the T12 row (glob '**/src/**' of the ordinary set, cwd spelled 'src') stays refused with 'a Grep glob overrides the exclusion' for the main session and the implementer. Skipped where hooks.paths._folds is False. Break: the walk's samefile matching removed, and the spelling comes back as the typed text and the rows exit 0 (checked in a scratch clone).",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_on_disk_spelling_fallback_walk)",
+   "recorded_in": "fix-walls-identity-2.json"
   }
  },
  {
@@ -13515,13 +13523,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-anchor-r2-C1-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The measured case is fixed and confirmed (a working directory spelled in another case is refused). Its four open parts are tests and one sentence: the fail-closed branch has no test, the fold has no test and goes when identity holds what it held, 'cwd-case' becomes a placement of the differential, and the sentence of grep-glob-readings.md is made to say what the code does.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "Part (c), the last open point: the block that weighed '**/src/**' at the case-variant cwd was removed from the end of test_grep_glob_differential_against_rg together with its pytest.skip('the file system folds no case ...'), so on a case-sensitive file system the whole main differential now reports passed after every placement was weighed; the case-variant working directory is weighed by the variant differential's 'cwd-case' placement, generated and two-way, with its pin. A comment where the block stood records why it moved. No test of this file now skips on the file system's case except by a measured condition of its own.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_grep_glob_differential_against_rg, its last block)",
+   "recorded_in": "fix-walls-identity-2.json"
   }
  },
  {
@@ -13786,6 +13794,100 @@
    "what_was_done": "The one-piece guard of _confined_to_stem is kept and pinned by a unit test, test_confinement_multi_piece_guard: it calls _confined_to_stem directly with the field '*.rs,docs/**/*.md' and a non-empty stem, expecting False, and with the field 'docs/**/*.md,*.rs' whose first piece holds '/', where a dropped guard falls through the piece checks and answers True \u2014 so dropping the guard fails the test (verified in a scratch copy). The docstring says why the guard is unreachable through _search_tool: reads.glob_stem_path gives a field of several pieces no stem, so the confinement is tried only when a stem was read.",
    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem); next/tests/hooks/test_walls_read_rule.py (test_confinement_multi_piece_guard)",
    "recorded_in": "fix-walls-glob-r2-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-identity-C2-1",
+  "origin": "fix-walls-identity, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_product_ancestry: the listing of .worktrees, the _integration member dig, the located step); next/tests/hooks/test_walls_read_rule.py (test_product_ancestry_reads_spelled_worktrees)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix for C1-2 and C1-3: some branches of _product_ancestry have no test that fails on their break. (1) The listing's two fail-closed refusals have no test. They fire when os.listdir of <root>/.worktrees, or of an _integration holder, raises an OSError other than FileNotFoundError, and return True. In a clone of the mark, both were turned into 'no worktrees': all 38 tests of test_walls_read_rule.py and test_walls_read_reads.py passed, and all 50 of the six test_walls_read_* files. On the real hook, with <root>/.worktrees at mode 0o311, the holdout-evaluator's Grep 'attacker' at <root>/.factory/holdout exits 10 at the mark ('the search reaches a product class the row denies'). It exits 0 with that refusal out. (2) The located step (C1-2) and the _integration member dig (C1-3) hold the same rows, so neither has a test that fails when it alone is removed. With the located step out, test_product_ancestry_reads_spelled_worktrees passes (1 passed). With the dig out, the 38 tests pass. The row on the real hook: the holdout-evaluator's Grep at <tmp>/caps/SRC/app/factory-project/.worktrees/_integration/repo, a member with a .git pointer whose project parent is typed in another case, with cwd and VSDD_FACTORY_ROOT the root on disk. It exits 10 at the mark, 10 with the located step out, and 10 with the dig out. With both out it exits 0, while rg inside it lists src/lib.rs. No test has an _integration member. (3) The docstring of test_product_ancestry_reads_spelled_worktrees gives as its break 'the identity step, or the listing, out of _product_ancestry, and the rows exit 0'. With the identity step alone out, the test still passes. Not on the path of ordinary use.",
+  "proposed_resolution": "In test_product_ancestry_reads_spelled_worktrees: (a) Add an _integration/<repo> member with a .git pointer. Its path is typed in the case and NFD spellings, each skipped by its own measured condition. The holdout-evaluator's Grep there is refused with 'the search reaches a product class the row denies'. Then either drop the dig, which changes no outcome while the located step stands, so that this row's break is the located step out; or keep both and state the break as both out. (b) Set <root>/.worktrees to mode 0o311, restored in finally and skipped where the listing still succeeds. The holdout-evaluator's Grep at <root>/.factory/holdout is refused as ancestor_search; do the same for an unlistable _integration holder. Break: the refusal turned into 'no worktrees', and the rows exit 0. (c) Make the docstring say which break fails which row.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-spike-walls",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-identity-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-spike-walls (as above). Caused by this round's second pass, which gave _product_ancestry a lookup of worktrees from a spelled root: the behaviour is right and confirmed on the real hook (the holdout-evaluator's Grep at a spelled worktree root and at <root>/.worktrees is refused), and some of its branches have no test that fails on their break: the two fail-closed refusals of an unlistable .worktrees or _integration holder; the located step and the _integration member dig, which hold the same rows; and the docstring of test_product_ancestry_reads_spelled_worktrees names a break that does not fail. The round adds the rows the entry gives (an _integration member typed in the case and NFD spellings; .worktrees and an _integration holder at mode 0o311, restored in a finally), and either drops the dig, which changes no outcome while the located step stands, or keeps both and states the break as both out. Not on the path of ordinary use.",
+   "where": "rewrite/STATE.md (the round fix-spike-walls)",
+   "recorded_in": "orchestrator-widen-fix-walls-identity.json"
+  }
+ },
+ {
+  "id": "fix-walls-identity-C1-2",
+  "origin": "fix-walls-identity, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_product_ancestry, its call in _search_judged)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix: a call refused at the base is allowed after it, and rg reads a product class the row denies. D5's product branch now reads `_same_or_below(form, root)` by identity, so a search root inside the project typed in the Data-volume, case or NFD spelling passes the 'search starts above the project' test; but `_product_ancestry` finds the containing worktree with `project.containing_worktree`, which measures by text (abspath and relative_to against `<root>/.worktrees`), so for such a spelling of a story worktree it finds no worktree, measures the configured product globs at the project root only, and answers no ancestry. Where the project is found through the worktree's `.git` pointer, the root is the on-disk spelling and the two spellings differ. Measured through py/hook.py gate, project <tmp>/caps/Src/caf\u00e9/app/factory-project made by make() with the story worktree .worktrees/S-9.01 holding src/lib.rs, VSDD_FACTORY_ROOT and cwd the project root as on disk, caller vsdd-factory:holdout-evaluator, Grep pattern 'attacker' with path the worktree root spelled /System/Volumes/Data<root>/.worktrees/S-9.01, <tmp>/caps/SRC/caf\u00e9/app/factory-project/.worktrees/S-9.01, or typed NFD: exit 10 at the base 124a02eb ('... is above a denied class: the search starts above the project'), exit 0 after; rg inside that directory with target '.' lists ./src/lib.rs. The on-disk spelling of the worktree root exits 10 at both ('the search reaches a product class the row denies'). The project root and a directory without a product glob behave the same in every spelling at both commits.",
+  "proposed_resolution": "In rules/read_walls.py::_product_ancestry, re-root the search root onto the root's spelling before the worktree is looked up: parts = _resolved_parts(evaluate, root); located = root.joinpath(*parts) if parts is not None else evaluate; worktree = containing_worktree(located, root=root). Test in tests/hooks/test_walls_read_rule.py: the holdout-evaluator's Grep with path the worktree root in the Data-volume, case and NFD spellings, cwd the project root as on disk, refused ancestor_search with 'the search reaches a product class the row denies', each skipped by its own measured condition (the spelling exists and is os.path.samefile the worktree). Break: the re-rooting removed and the rows exit 0. Ordinary search it refuses: none; with the on-disk spelling located is evaluate.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-identity-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "In _product_ancestry the containing-worktree lookup is given the search root at the project root's own spelling first: parts = _resolved_parts(evaluate, root); located = root.joinpath(*parts) if parts is not None else evaluate; worktree = containing_worktree(located, root=root). The lookup reads by text, so a story worktree whose root is spelled in a variant of the root's spelling was read as no worktree, its product globs were measured at the project root only, and the call was allowed; measured through the gate, the holdout-evaluator's Grep with the worktree root spelled in the case or NFD variant is refused ancestor_search with 'the search reaches a product class the row denies' again, where the on-disk spelling refused all along. The Data-volume spelling of the worktree root is refused before the product branch, at the class judgment of the raw spelling (the runner re-roots a spelling only where its text reads below the root) \u2014 the test rows say so. test_product_ancestry_reads_spelled_worktrees holds all of it, each row skipped by its own measured condition, with the implementer's call still allowed; the worktree carries src/lib.rs so rg lists the leak on the break. Break: the identity step out of _product_ancestry, and the rows exit 0 (checked in a scratch clone).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_product_ancestry); next/tests/hooks/test_walls_read_rule.py (test_product_ancestry_reads_spelled_worktrees)",
+   "recorded_in": "fix-walls-identity-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-identity-C1-1",
+  "origin": "fix-walls-identity, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_resolved_parts and the readings of _state_readings that take its tail; _gitignore_match)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Class not closed: the class of ORCH-28 (a spelling the resolver does not unify), here in the spelling of the tail below the search root, which the notes of the round left to the differential (part (e)) and which no placement weighs. Not caused by this round: the same probe allows 16 such rows at the base 124a02eb and 12 after. When the project root is read in a spelling the disk does not hold (the working directory typed NFD, so the project found from it is the NFD text), the state directory's parts below a search root above that component are that text's parts \u2014 'caf\u00e9' in NFD \u2014 whatever _resolved_parts answers by, while rg's walker below the search root displays the names it reads from the directory, the on-disk 'caf\u00e9' in NFC; _gitignore_match folds case, not Unicode form, so no reading matches an NFC glob. Measured through py/hook.py gate, project <tmp>/caps/Src/caf\u00e9/app/factory-project (NFC on disk, wall on), cwd that root typed NFD, VSDD_FACTORY_ROOT in either spelling, Grep pattern 'attacker' with path <tmp>/caps/Src and glob '**/caf\u00e9/**', 'caf\u00e9/**' or 'caf\u00e9/app/factory-project/**' (NFC), and with path <tmp>/caps and glob '**/caf\u00e9/**', 'Src/caf\u00e9/**' or 'Src/caf\u00e9/app/factory-project/**': exit 0 for the main session and for vsdd-factory:implementer, 12 rows each; `rg --no-messages --hidden -n attacker -g 'caf\u00e9/**' .` run inside <tmp>/caps/Src prints './caf\u00e9/app/factory-project/.factory/holdout/HS-001.md:1:The attacker signs in with a stolen token ...' (the by-name spawn from the NFD cwd is stripped by getcwd and prints nothing). The rule's readings for the call with glob 'caf\u00e9/**': ('.factory',) and two readings ending ('caf\u00e9', 'app', 'factory-project', '.factory') whose 'caf\u00e9' is the NFD text; _glob_overrides answers False for every one. The case spellings of the same placement refuse (the case fold), the Data-volume spelling holds no tail difference, and a Glob refuses (item 75 measures depth, not names).",
+  "proposed_resolution": "Change of approach: read the tail as the walker displays it. In rules/read_walls.py, wherever _state_readings takes the state directory's parts below the search root (the ordinary reading `below`, `_state_relative`, `below_typed`, and the parts joined in _byname_readings), read beside the text tail the on-disk one: the parts of _on_disk_spelling(realpath(root/.factory)) below _on_disk_spelling(realpath(E)) (F_GETPATH both; the walk as fallback; unreadable, the text tail alone, and the readings only add). Or, as the case fold is built, add a Unicode-form fold to _gitignore_match: the pattern and the parts compared again after unicodedata.normalize('NFC') and 'NFD', either match refusing. Tests in tests/hooks/test_walls_read_rule.py: the T12 rows above (cwd the root typed NFD, path <tmp>/caps/Src, glob 'caf\u00e9/**' NFC) refused 'a Grep glob overrides the exclusion' for main and the implementer, skipped where the NFD spelling does not exist or is not the same file; a placement 'cwd-nfd-above' (cwd the root typed NFD, path the on-disk directory above caf\u00e9) in test_differential_on_variant_spellings, weighed both ways with its pin. Break: the new reading removed and the rows exit 0. Ordinary search it would refuse: none; on a spelling as on disk the two tails are one.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-spike-walls",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-identity-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round fix-spike-walls (rewrite/workflows/widen-fix-open.js), which is cut above the unit spike-bounds once this round has landed and the waiting stack is replayed onto it. The leak the entry reported is closed and confirmed (24 of 24 rows refused on the real hook; the orchestrating session's own 117 rows give 0 allowed while ripgrep prints, 28 before the round). Two parts are left, test and text only: the placement 'cwd-nfd-above' of test_differential_on_variant_spellings searches from a directory below the component it is meant to weigh, so it weighs nothing of the class (give it a search root above that component, list the over-refusals measured there; break: the form fold out, and the soundness assertion fails at that placement); and the spec page and the docstring of _gitignore_match name three readings where the code makes four (the NFC form is also read without case). Not on the path of ordinary use.",
+   "where": "rewrite/STATE.md (the round fix-spike-walls)",
+   "recorded_in": "orchestrator-widen-fix-walls-identity.json"
+  }
+ },
+ {
+  "id": "fix-walls-identity-C1-3",
+  "origin": "fix-walls-identity, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_product_ancestry)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not caused by this round (the same at the base 124a02eb); met beside the fix while measuring fix-walls-identity-C1-2. D5 refuses, for a row that denies a product class, a search root on one line of ancestry with a configured glob of such a class, and _product_ancestry measures the globs at `<worktree root>/<prefix>` of the worktree that contains the search root, else at the project root. A search root above the story worktrees but below the project root \u2014 the holder `.worktrees` itself \u2014 is contained by no worktree and is on no line with `<root>/src`, so it is not refused, while it is an ancestor of every worktree's product directories. Measured through py/hook.py gate, the layout of fix-walls-identity-C1-2, caller vsdd-factory:holdout-evaluator, cwd the project root, Grep pattern 'attacker' with path <root>/.worktrees (on disk, and through the Data volume): exit 0 at the base and after; rg inside <root>/.worktrees with target '.' lists ./S-9.01/src/lib.rs. Path <root>/.worktrees/S-9.01 exits 10 ('the search reaches a product class the row denies').",
+  "proposed_resolution": "In rules/read_walls.py::_product_ancestry, measure the configured globs also at every worktree below the search root: when no worktree contains E, list the worktree roots under `<root>/.worktrees` (and `_integration/<repo>`) that are at or below E by _same_or_below, and judge each one's `<worktree root>/<prefix>` as the base is judged now; an unreadable listing refuses, fail closed. Test in tests/hooks/test_walls_read_rule.py: the holdout-evaluator's Grep with path <root>/.worktrees refused ancestor_search with 'the search reaches a product class the row denies'; the implementer's stays allowed. Break: the listing removed and the row exits 0. Ordinary search it refuses: none for a row that may read the product.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-identity-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "In _product_ancestry, when no worktree contains the search root the configured product globs are now also judged at every worktree root under <root>/.worktrees the search reaches: the anchor is listed (a missing .worktrees listing is no worktrees, any other unreadable listing refusing, fail closed), each entry classified by project.classify_worktree, integration holders dug into <repo> members, and every base whose classes the row denies is measured beside the project root by _same_or_below \u2014 so a search root of <root>/.worktrees, in no worktree and on no line with <root>/src, is refused. Measured through the gate: the holdout-evaluator's Grep with path <root>/.worktrees, on disk and through the Data volume, exits 10 with 'the search reaches a product class the row denies', where both commits allowed it while rg inside lists ./S-9.01/src/lib.rs, and the implementer's call stays allowed. test_product_ancestry_reads_spelled_worktrees holds the rows. Break: the listing out of _product_ancestry, and the row exits 0 (checked in a scratch clone).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_product_ancestry); next/tests/hooks/test_walls_read_rule.py (test_product_ancestry_reads_spelled_worktrees)",
+   "recorded_in": "fix-walls-identity-2.json"
   }
  },
  {
@@ -16701,13 +16803,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "ORCH-28",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). The orchestrating session's measurement of the class: 117 rows through the real hook entry, 28 allowed while ripgrep prints the holdout line, in two families (a search root above the project in a spelling realpath does not unify; the working directory itself through the Data volume). The same on the trunk. Direct reads at those spellings are refused.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "The residual part: the over-refusals of the notes' table are now named in a closed list. test_differential_on_variant_spellings gained the placements 'cwd-nfd' (the working directory typed NFD), 'cwd-own-case' (the project's own name in the other case) and, for finding fix-walls-identity-C1-1, 'cwd-nfd-above' (the NFD working directory with the path above the project); the table's nine globs ('*', '**/Data/**', '**/app/**', '**/Src/**', '**/SRC/**', '**/caf\u00e9/**', 'factory-project/**', '**/factory-project/**', '*.rs') are hand globs weighed at every variant placement (TABLE_GLOBS, deduplicated against the generated set); and VARIANT_CLOSED_AT_PLACEMENTS was rebuilt from a fresh full measurement (117-plus-row matrix re-measured as 365+106 rows) so every over-refusal is listed with its true reason, stated in the comment above the table: the walked spelling's own readings (ORCH-28, fix-walls-anchor-r2-C2-1, fix-walls-anchor-r2-C1-2), the case fold of finding WR-walls-read-12 at the whole walked spelling ('**/SRC/**' at cwd-case, cwd-data, cwd-nfd, cwd-nfd-above, cwd-own-case, parent-data, parent-nfd; '**/Src/**' at cwd-case and parent-case), and the form fold of fix-walls-identity-C1-1 ('**/caf\u00e9/**' and the caf\u00e9 families at the NFD placements). Both checks run two ways: a listed entry must be generated at its placement and a real over-refusal, and every measured over-refusal must be listed. The five additions the check names (Data-volume cwd with '**/SRC/**', path above through the Data volume or typed NFD with '**/SRC/**', path above in another case with '**/Src/**') are all in, each verified by measurement. Break: an entry removed from the table fails the two-way check.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (TABLE_GLOBS, VARIANT_CLOSED_AT_PLACEMENTS, test_differential_on_variant_spellings)",
+   "recorded_in": "fix-walls-identity-2.json"
   }
  },
  {
@@ -16725,13 +16827,13 @@
   ],
   "unit": "fix-walls-identity",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "ORCH-29",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in the round fix-walls-identity (rewrite/workflows/widen-fix-open.js, launched at 14:14 on 2026-11-29 from 124a02eb, the top of the stack fix-walls-anchor and fix-trunk-smalls; its launch file is rewrite/plans/widen/launch/fix-walls-identity.json and its lines are in rewrite/plans/widen/wave-2/paths.txt). First in that round, because its new rows need a working directory that is really in the payload: the helper tool_payload writes the cwd it is given, and the six rows that name another directory are run where they say.",
-   "where": "rewrite/plans/widen/launch/fix-walls-identity.json",
-   "recorded_in": "orchestrator-widen-fix-walls-anchor.json"
+   "outcome": "fixed",
+   "what_was_done": "tool_payload writes the cwd it is given into the payload (and none when none was given); fire's default to the project then applies only to rows that name no working directory. A unit test of the helper (test_tool_payload_carries_cwd) pins both. The six rows that name another directory were run before and after the change: the nest rows (lines 727 and 731) and the stray and remedy rows (2009 to 2011, 2197) answered the same before and after \u2014 allowed, and blocked with stray_state_path \u2014 because their verdicts did not depend on the cwd they named; no verdict changed, so no row was rewritten and no product change made. Every new row of the round carries the working directory it means (the family rows, the variant placements and the chmod row pass cwd through the helper). Break demonstrated: the write removed in a scratch copy and the unit test fails.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (tool_payload, test_tool_payload_carries_cwd)",
+   "recorded_in": "fix-walls-identity.json"
   }
  },
  {
@@ -16770,6 +16872,189 @@
   "proposed_resolution": "Both behaviours are kept. The loop reads: a device target is skipped, as agents-reviewers has it, and every other target is judged by `_path_block(ctx, row, target)`, as this unit has it; no `row.spike` branch is left in the loop. Then read the whole file for what the merge left standing of the branch the unit removed: no definition and no call of `_spike_block`, and no use of the code spike_walls_unbuilt, stays unless the unit's own commit kept it (git -C <worktree> show fe325e375 -- next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py shows the unit's file before the replay); every use of `row` that agents-reviewers' and the walls rounds' lines brought and that asks for a denied class reads the joined row, as STACK-spike-bounds-1 ruled it for the search branch. After the edit no marker is left, the module imports, tools/build.py runs. Tests: tests/hooks/test_walls_read_*.py, the unit's own files and agents-reviewers' rows for device names pass; no git command that continues or ends the rebase is run: the orchestrating session finishes the replay with unit.sh continue when the round has closed.",
   "packages": [
    "['H8', 'H3']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-31",
+  "origin": "the orchestrating session, from the real story run made from the worktree of rules-order at a83812c8 (14:58 to 15:13 on 2026-11-29; ~/.cache/vsdd-factory/e2e/story-20261129-205815-01f3; tier cheap, Claude Code 2.1.332): 6 of 13 checks failed, cause workflow_partial",
+  "severity": "major",
+  "on_slice_path": "True",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (check: what a result's step must name); next/plugins/vsdd-factory/workflows/story.js (step: the usable-result test); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (the reader: 'without a pass nothing counts it')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A review step's result that lacks its loop and pass is accepted, recorded and then counted by nothing, and the story ends partial with a clean review. On the path of ordinary use, intermittent: one real run in about thirteen of 2026-11-29 met it. Not caused by the unit rules-order, whose tree the run used: its change of rules/step_results.py is the walled findings, and nothing it changes writes or checks a step's identity. What the run's own files show. The workflow gave the adversary its identity in the brief, word for word: 'Return step = {\"run\":\"r-20261129-2058-7r\",\"workflow\":\"story\",\"name\":\"review-adversary-l1-p1\",\"subject\":\"S-1.01\",\"method\":\"review-story-diff\",\"loop\":1,\"pass\":1,\"attempt\":1} unchanged.' The adversary (claude-sonnet-5-5) returned step = {run, workflow, name, subject, attempt, method}: no loop, no pass. The script's test of a usable result (workflows/story.js, step) compares name, subject and method only, so the result was taken. The step-results rule passed it and the record was stored (event step.recorded; steps/story/S-1.01/review-adversary-l1-p1.1.json holds the step without the two fields). The verdict reader (state/verdicts.py) skips a record whose step.pass is not an integer of at least 1 ('without a pass nothing counts it, and nothing lists it'), so the story had no review verdict; the delivery was refused (delivery/checks.py: 'no converged review verdict for S-1.01: , ') and the workflow returned partial, though its own list of verdicts says loop 1 converged, clean, at the reviewed head. The review records of the twelve story runs that passed on 2026-11-29 all hold loop and pass.",
+  "proposed_resolution": "The identity is refused at its source, where the agent can still answer again. In rules/step_results.py, a result whose step.method is one that the verdict reader counts by pass (the review methods, the gated fix and the arbiter: the sets of state/verdicts.py, read from there and typed nowhere else) must name step.pass and step.loop, each an integer of at least 1 and not a boolean; and where the step's name spells them (...-l<loop>-p<pass>, and arbitrate-l<loop> for the loop) the numbers agree with the name. A result that does not is refused with a code of its own and a sentence that says what is missing and what to do: return the step object exactly as the brief gives it. Every other step (survey, tests, implement, deliver, close and any method the reader does not count by pass) passes as now, with or without the two fields. The verdict reader stays as strict as it is. Tests: the rule refuses a review, a fix and an arbitrate result without pass, without loop, with a boolean, with numbers that disagree with the name, and passes each with the identity whole; a tests step without the fields passes; through the real entry the refusal's text reaches the caller as the rule's other refusals do. Break: the check taken out, after which the refusals exit 0. The script's own test of a usable result (story.js, step) is the workflow units' file and gets a launch note: a result whose loop or pass differs from the identity is unusable and the step is started again.",
+  "packages": [
+   "['H7', 'G3', 'W1']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-gate-release-1",
+  "origin": "the orchestrating session, from the replay of the unit gate-release onto the commit e810dabd of delivery-governed, the top of a stack of thirteen closed levels on the trunk commit 124a02eb (16:28 on 2026-11-29): unit.sh sync stopped on one hand-written file",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (three conflict regions: above command_row; the two repro lines of its judge); the unit's own checks that build a repro line (formal.py, perf.py, scan.py, release_rows.py, traceability.py, and line 116 of __init__.py)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The replay of the unit gate-release onto the stack stopped in next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py; every other file replayed (tests/hooks/cases/ordinary-commands.toml was resolved by the tool as an additive file). Both sides changed command_row. The round fix-wave-checks, landed on the trunk at 11:51 on 2026-11-29 (HEAD's side of the markers), gave the package one repro builder, repro(kind, *, root, where, shell, head, rng, key), which shlex-quotes every path it is given so that a repro line survives a project path with a space and runs from any directory (finding WR-wave-checks-C1-1), and made command_row's judge build its two lines through it: repro('at', where=scope.tree, shell=shell) and repro('at', where=entry.cwd, shell=shell). The unit (the other side) gave command_row three keyword parameters, category, owner and shell, where shell is a callable that gives the command text for a scope; in its judge the command text is the local name text, and its two lines are f-strings, f'cd {scope.tree} && {text}' and f'cd {entry.cwd} && {text}'. Region 1: HEAD has the whole repro function and the old signature of command_row, the unit has the new signature. Regions 2 and 3: the two repro lines. HEAD's lines taken as they are would pass the unit's callable, or None, where the command text belongs. And the class that the landed round closed for the wave checks is open in the unit's own checks, which were built before the builder existed: formal.py line 53, perf.py lines 150, 187 and 208, scan.py lines 208, 235 and 247, release_rows.py line 41, traceability.py line 74 and __init__.py line 116 build a repro as an f-string with a path that is not quoted, so a project whose path holds a space gets a repro line that does not run.",
+  "proposed_resolution": "Both behaviours are kept. Region 1: the repro function of HEAD stands whole, and command_row has the unit's signature (category, owner, shell). Regions 2 and 3: the lines go through the builder with the command text the row ran, repro('at', where=scope.tree, shell=text) and repro('at', where=entry.cwd, shell=text): read the merged judge and make sure text is bound on every path that reaches the two lines, for a row with the shell callable and for a row with commands.<key>. Then the unit's own repro lines: every line that names a path or a command to run goes through repro(...) with the kind that fits (config for 'vsdd -C <root> config --json', at for 'cd <cwd> && <command>'); a line that runs another vsdd command at the root ('vsdd -C <root> list verification-properties', 'vsdd -C <root> coverage --json') quotes the root the same way, by a kind added to the builder only if two or more lines need it, else by shlex.quote at the line; a line that is a sentence for a person and names no path to paste stays a sentence. Tests in the unit's own files: a release project made under a directory whose name holds a space; for each check of the release gate that can fail there, the finding's repro holds the path as one quoted word, and one of each kind is run by sh from another directory and exits as the check's command did; and a test that reads the unit's own modules with ast and finds no f-string given as repro= that formats a path. Break: one line put back to its f-string, after which the spaced-path test fails. No git command that continues or ends the rebase is run: the orchestrating session finishes the replay with unit.sh continue when the round has closed.",
+  "packages": [
+   "['G6b', 'G6a']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-rules-secrets-1",
+  "origin": "the orchestrating session, from the measured set of the unit delivery-governed on the stack of thirteen closed levels that stand on the trunk commit 124a02eb (16:03 to 16:38 on 2026-11-29; U/.check/delivery-governed-stack/pytest.txt): one failure that is not the size cap, run again alone at three levels",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/unit/test_delivery_pr_host.py (test_tool_named_once, delivery-pr's landed test); next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (_credential_block: the one statement that compares a program's name with the quoted word)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A landed test fails on every tree that holds the unit rules-secrets, so no full check of a stack with it can be green. tests/unit/test_delivery_pr_host.py::test_tool_named_once (the unit delivery-pr, landed at 00:13 on 2026-11-29; decision D33-18, part 2: no module but the host module spells the host tool as a command) reads every .py file under plugins/vsdd-factory/py/vsdd, skips host.py and merge_guard.py by file name, and fails when a file holds the quoted word, the pattern [\"']gh[\"']. rules/secrets.py of this unit holds it once, in _credential_block: name == \"gh\" and len(args) >= 2 and args[0] == \"auth\", the head of the rows X6 of the unit's plan (gh auth token; gh auth status with --show-token or -t). Measured at 16:50: the test run alone fails in U/rules-secrets/next (the offender list is that one file), and passes in U/rules-order/next, the commit below this unit, and in the main checkout. The unit's own set never held that test file, and the unit was built before delivery-pr landed. The plans met this case and settled it, but gave the edit to a later unit: rewrite/plans/widen/wave-3/RESOLUTIONS-rules.md 1.1 (WG3-rules-9, the second option) rules that rules/secrets.py keeps its host-tool rows and its fix line, that the test exempts that file by name, and that the move of the rows to the host module is a remainder for the close-out; the edit of the test stands in the plan of rules-bash, a unit of wave 3 that is cut after rules-secrets has landed. Between the two landings the trunk would be red.",
+  "proposed_resolution": "The ruling of WG3-rules-9 is made here, in the test, by the unit whose file it exempts; rules/secrets.py is not changed. In tests/unit/test_delivery_pr_host.py::test_tool_named_once: (1) the file rules/secrets.py is exempt by its path below the scanned root (PLUGIN_PY / 'rules' / 'secrets.py'), not by its bare file name, so that another module named secrets.py is still held; host.py and merge_guard.py stay exempt exactly as they are (merge_guard.py loses its exemption with rules-bash, not here). (2) The exemption is of one statement, not of the file: a second assertion, in the same test or in one beside it, counts the matches of the same pattern in rules/secrets.py and holds the count at exactly 1, with a message that names the statement it allows (the program-name comparison of _credential_block, the rows X6) and says that a second spelling goes through the host module. (3) The docstring says what is exempt and why in two sentences: the host-tool rows of the secrets rule are a fail-closed gate's and stay (wave 3's RESOLUTIONS-rules.md 1.1); their move to the host module is the close-out's. Breaks, each in a scratch clone: the exemption taken out, after which the test fails naming rules/secrets.py; a second quoted spelling added anywhere in rules/secrets.py, after which the count assertion fails; a new file named secrets.py holding the quoted word put elsewhere under the scanned root (state/secrets.py), after which the test fails naming it.",
+  "packages": [
+   "['H2', 'G4a']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-32",
+  "origin": "the orchestrating session, reading the conditions of the unit rules-bash against the trunk before its cut (16:57 on 2026-11-29): wave-3/ORDER.md 9.2, RESOLUTIONS.md 'For the orchestrating session' item 7, LAUNCH-NOTES.md 'at a cut' item 6",
+  "severity": "minor",
+  "on_slice_path": "True",
+  "where": "next/tests/e2e/probe.py (_command, the --settings value); next/tests/unit/test_e2e_probe.py (the test that pins the command line, the line that compares the --settings value); the story-ready fixture (next/tests/e2e/fixtures/) and its tests in next/tests/unit/test_e2e_fixture.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The driver of the real story run starts its session with --settings {\"sandbox\": {\"enabled\": false}} and nothing else (next/tests/e2e/probe.py::_command). Platform item 93 (rewrite/spec/topics/platform-proven-7.md) shows what follows: with no attribution key the model ends a commit message it writes 'as it normally would' with the platform's trailer, Co-Authored-By: Claude ...; with {\"attribution\": {\"commit\": \"\", \"pr\": \"\"}} in the project's settings file or through --settings there is no such trailer; .claude/settings.local.json outranks .claude/settings.json, and --settings outranks the project's file. The unit rules-bash of wave 3 builds the rule bash-git, which at its default refuses a commit whose message carries an attribution line. Its plan makes two things conditions met on the trunk before the unit is cut and run through the story (wave-3/ORDER.md 9.2): the builders' methods say 'with no attribution line' (RB-5, met: every method that commits holds the words), and the driver passes the two empty keys, which is not made: without it every builder commit of a real run would carry the platform's trailer and be refused once, and the run's count of blocks would measure the driver's omission. The fixture is part of the same condition: the story-ready project must write no .claude/settings.local.json with an attribution key, because that file outranks the project's.",
+  "proposed_resolution": "As RESOLUTIONS.md item 7 gives it. (1) In next/tests/e2e/probe.py::_command the --settings value becomes {\"sandbox\": {\"enabled\": false}, \"attribution\": {\"commit\": \"\", \"pr\": \"\"}}, built from one named constant of the module with a comment that cites platform items 41 and 93; nothing else of the command changes. (2) The test of the command line in next/tests/unit/test_e2e_probe.py compares the whole value with the new one (the keys and their empty strings, not only their presence). (3) The fixture: a test in next/tests/unit/test_e2e_fixture.py loads the story-ready project as the driver does and asserts that the project holds no .claude/settings.local.json, and that no file under its .claude/ folder, if there is one, names an attribution key; the fixture itself is not given a settings file (the 'may carry' of the resolution is not taken up: nothing reads it in a run made through the driver). No precondition row is added to run.py and no key of [hooks.rules.bash-git] is set anywhere. (4) One sentence in rewrite/spec/packaging/tests-e2e.md, after the paragraph that explains --setting-sources: the driver also passes --settings with the sandbox off (item 41) and the two attribution keys empty (item 93), so that a commit a step writes carries no trailer of the platform's. Breaks, each in a scratch copy: the attribution keys taken out of the value, after which the command-line test fails; one key given a non-empty string, after which it fails; a .claude/settings.local.json with an attribution key written by the fixture's loader, after which the fixture test fails.",
+  "packages": [
+   "['E2', 'E1']"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-32",
+   "outcome": "fixed",
+   "what_was_done": "next/tests/e2e/probe.py: the --settings value of _command is now built from the new module constant SESSION_SETTINGS, {\"sandbox\": {\"enabled\": false}, \"attribution\": {\"commit\": \"\", \"pr\": \"\"}}, whose comment cites platform items 41 (sandbox off: no write under .git/worktrees/, so no commit in a story worktree) and 93 (empty keys remove the platform's Co-Authored-By trailer; --settings outranks the project's file) and records that with --user-settings the order of this value against a person's own settings file is not shown (item 93, \"Not shown\"), so nothing is built for it. Nothing else of the command changed. next/tests/unit/test_e2e_probe.py::test_command_line_and_environment now compares the whole --settings value, key for key and string for string (both empty keys included). New next/tests/unit/test_e2e_fixture.py::test_loader_writes_no_attribution_settings loads the story-ready project through the loader and asserts the project holds no .claude/settings.local.json and that no file under its .claude/ folder, if there is one, names an attribution key; the fixture itself was given no settings file, no precondition row was added to run.py and no key of [hooks.rules.bash-git] is set anywhere. One sentence added to rewrite/spec/packaging/tests-e2e.md after the paragraph that explains --setting-sources, citing items 41 and 93 with their [[topic:...]] links. Search for other quoters of the value found none: test_e2e_probe.py:280 (changed), fake_claude.py parses --settings without reading its value, run.py's sandbox precondition reads the project's settings files and not the driver's value, and the platform-proven pages are history and stay. Breaks, each applied to a scratch backup and restored (verified by cmp): (1) attribution keys taken out of SESSION_SETTINGS -> test_command_line_and_environment fails; (2) the commit key given a non-empty string -> test_command_line_and_environment fails; (3) the fixture's loader made to write .claude/settings.local.json with an attribution key -> test_loader_writes_no_attribution_settings fails.",
+   "where": "next/tests/e2e/probe.py (SESSION_SETTINGS and _command); next/tests/unit/test_e2e_probe.py::test_command_line_and_environment; next/tests/unit/test_e2e_fixture.py::test_loader_writes_no_attribution_settings; rewrite/spec/packaging/tests-e2e.md (one sentence)",
+   "recorded_in": "fix-driver-attribution.json"
+  }
+ },
+ {
+  "id": "ORCH-33",
+  "origin": "the orchestrating session, reading the prelude as built while writing the launch notes of the units cut from it (17:19 on 2026-11-29): the script's side of ORCH-31, which a launch note of that morning had given to story-rest, is in the prelude",
+  "severity": "major",
+  "on_slice_path": "True",
+  "where": "next/workflow-lib/prelude.js (step(): the test of a usable result, the one statement that compares r.step.name, r.step.subject and r.step.method); the stamped copy of it in every shipped script; next/tests/workflows/prelude.test.mjs",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A reviewing, fixing or arbitrating step whose agent returns its step object without the loop and pass it was given is taken as a usable result. step() builds the identity it gives the agent as {run, workflow, name, subject, method} and, when o.pass is set, loop and pass; its brief tells the agent to return the step unchanged; and its test of what came back is 'r.step.name !== name || r.step.subject !== subject || r.step.method !== o.method' and nothing more. On 2026-11-29 a real story run (14:58 to 15:13; finding ORCH-31) ended partial with a clean review for that reason: the adversary returned its step with name, subject, method and attempt and without loop and pass, the step record was stored so, the verdict reader counts no review record without a pass (state/verdicts.py), and the delivery found no converged verdict. About one real run in thirteen met it. The fifth round of the unit rules-order makes the step-results rule refuse such a result, so that the agent answers again inside its step; that is the hook's side. The script's side is here: with the rule off, or a result that reaches the script by another road, the workflow still takes a review that nothing will count. The test is in the prelude and is stamped into every shipped script, so no workflow unit can repair it in its own file.",
+  "proposed_resolution": "In step(), the test of a usable result also holds the returned identity to the one given where the given one carries a pass: when o.pass is set, a result whose step.loop or step.pass is not the loop and pass of the identity is unusable, exactly as one with a wrong name is: it counts against RUN.limits.attempts, the step is started again, and when the attempts are spent the step is made failed with 'The step returned no usable result.' A step with no pass is judged as now: a result that carries no loop and pass, or carries them unasked, is not refused for them. The change is made on the statement that holds the test, and adds no line to the prelude: the file stands at its cap of 400 hand-written lines by tools/check.py's measure, which you give before and after. tools/build.py then stamps every shipped script; build.py --check is clean. Tests in tests/workflows/prelude.test.mjs, through the harness as p1 to p14 are: (a) a review step (pass 1 of loop 1) whose agent stub returns the step without loop and pass on its first call and as given on its second: the first result is not used, the second is, RUN.agents is 2; (b) the same with a pass of another number on the first call; (c) every call wrong: the step ends failed with that sentence after RUN.limits.attempts calls; (d) a plain step (no pass) whose stub returns its step without loop and pass is used at once, as before. Breaks, in a scratch clone: the comparison taken out, after which (a), (b) and (c) fail; the comparison made for every step, after which (d) fails. Then run every node suite: a stub of a scenario module or a toy that returns a review, fix or arbitrate step without the loop and pass it was given now fails its test, and each such stub is corrected to return the identity as given (the toys and tests/workflows/harness.mjs are yours; tests/workflows/story_scenario.mjs and story.test.mjs are story-rest's files in which you hold hunks H1 and H2: a stub you must correct there is a hunk you name in your return, with the line). The spec: one sentence in rewrite/spec/topics/prelude-steps.md where the usable result is described, and nothing in rewrite/spec/rules/step-results.md, which is the other round's.",
+  "packages": [
+   "['B4a']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-prelude-1",
+  "origin": "the orchestrating session, from the node suites of the unit prelude on the stack of waiting units (17:14 to 17:27 on 2026-11-29; U/.check/prelude-stack/own.txt: 161 node tests, 39 failed), run again by hand, with the two pytest tests that compare the copies",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/workflow-lib/prelude.js (holdoutFindings: no silent default); next/plugins/vsdd-factory/py/vsdd/state/convergence.py (holdout_findings: three defaults); next/tests/conformance/cases/h02-mean-under-threshold.json, h03-no-scores.json, h05-not-run-scores-zero.json (verdicts-rest's cases, below this unit on the stack); next/tests/conformance/test_conformance.py (test_node_agrees, test_holdout_differential)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On the stack the whole conformance suite fails. The unit made the prelude's holdoutFindings refuse a call that lacks one of its three thresholds (mean_min, stddev_max, must_pass_min): 'no silent default (L2-catchup-fix-1)', with the error 'holdoutFindings() was given no <key>: pass the survey's config.holdout.' On its own base that was green. The unit verdicts-rest, closed and now below this unit, had added twelve holdout cases to tests/conformance/cases (h01 to h12) and the tool's own copy of the judgment, convergence.holdout_findings, which reads the three thresholds with the old defaults (mean_min 0.85, stddev_max 0.15, must_pass_min 0.6). Three of its cases lean on those defaults: h02 gives mean_min and stddev_max and no must_pass_min, h03 gives no opts at all, h05 gives must_pass_min alone. The node conformance runner runs every case of the three kinds in one driver, the first such case throws, and all 39 cases (h01 to h12, j01 to j11, l01 to l16) are reported failed: 'node --test tests/conformance/*.test.mjs' on HEAD 9c35d0a4 gives 39 failures where the commit below, e810dabd, gives 38 of 38 passed; and tests/conformance/test_conformance.py::test_node_agrees and ::test_holdout_differential fail there (measured at 17:27; the three cases' own Python tests pass, since the tool's copy still has the defaults). So the two copies disagree on a call without a threshold, which the conformance suite exists to prevent, and no full check of a stack with both units can be green. The real story run from this tree passed because its project has no holdout scenario.",
+  "proposed_resolution": "The prelude's rule stands and the tool's copy takes it: there is no silent threshold in either. (1) convergence.holdout_findings refuses a call whose opts lack one of the three keys, or hold one that is not a number, as the prelude does: it raises ValueError with the prelude's sentence, word for word, naming the first absent key in the prelude's order (mean_min, stddev_max, must_pass_min); read how state/verdicts.py calls it (the reader of the configuration's holdout table hands on only the keys that are set) and what its callers do with a raise: where a project's configuration lacks a threshold the caller must answer as the spec's page of the holdout findings says (read rewrite/spec/topics/ for it and the configuration's defaults: if the configuration's loader already gives every project the three, say so and show it; if a caller can reach the function without one, that caller refuses loudly with a remedy that names the configuration key, and you name the hunk in state/verdicts.py, verdicts-rest's file, in your return before you make it). (2) The three cases h02, h03 and h05 are given the thresholds they leaned on (0.85, 0.15, 0.6 where absent), so that each case's expectation stands unchanged in both copies; say for each case what you added. (3) The refusal is pinned in both copies: p9 holds the prelude's; a pytest beside the tool's tests holds the tool's, with the same three inputs (each key absent in turn; one a string); and the differential test_holdout_differential draws only calls with all three thresholds, plus a second, small differential of calls with one absent that compares the two refusals' texts. (4) The node runner: one case that throws must not report every other case failed: read tests/conformance/conformance.test.mjs and say whether a throw inside one case can be reported for that case alone without changing what a passing run compares; if it can in a few lines, make it and name the hunk; if not, say why and leave it. Breaks: the default put back in the tool's copy, after which the new pytest and the second differential fail; a threshold taken out of h02 again, after which the node suite fails naming h02.",
+  "packages": [
+   "['B4a', 'G3']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-status-3",
+  "origin": "the orchestrating session, from the full check of the stack of thirteen closed units at the commit e810dabd (started 16:51 on 2026-11-29 in a throwaway worktree; the failing tests read from their positions at 18:44 and each run again alone at every level of the stack)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/unit/test_status_report.py (the two tests that register a stand-in plan gate, at the lines that call register_gate and _REGISTERED.pop; test_push_row_survives_a_busy_store_through_a_real_checkpoint is the one that fails)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A test of this unit leaves the gate registry changed, and a fixture that landed after the unit was built fails it. tests/unit/test_status_report.py::test_push_row_survives_a_busy_store_through_a_real_checkpoint registers a stand-in with register_gate('plan', plan_gate) and, in its finally, pops 'plan' and 'spec' from vsdd.state.gate_evidence._REGISTERED; the test before it in the file does the same. The round fix-gate-registry (landed at 10:29 on 2026-11-29; finding STACK-status-2, which was about this class in this unit's tests) gave tests/conftest.py the autouse fixture gate_registry_standing, which lends each test the registry and errors at teardown when a test left it changed: 'the test left the gate registry changed (STACK-status-2): it removed 'plan', 'spec' in vsdd.state.gate_evidence._REGISTERED. Install a stand-in with monkeypatch.setitem(gate_evidence._REGISTERED, name, fn) and pop nothing'. Measured: run alone, the test answers '1 passed, 1 error' in U/status/next and at every level of the stack above it. Other tests of the class were corrected earlier; these were left.",
+  "proposed_resolution": "In tests/unit/test_status_report.py, every test that installs a stand-in gate does it as the fixture's message says, with monkeypatch.setitem on the registry, and pops nothing: the fixture puts back what was lent. Search every test file of the unit (tests/unit/test_status_*.py, tests/hooks/test_status_*.py) for register_gate, _REGISTERED and for any other process-wide table a test changes without monkeypatch (the survey's frames and rows, the status sections, the registry of rules), correct each, and say which you found. Then run the unit's test files and tests/unit/test_gate_plan*.py in one process, in both orders (the status files first, then last): every test passes and no teardown errors. Break: one pop put back, after which the fixture errors that test at teardown.",
+  "packages": [
+   "['S2c']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-survey-story-1",
+  "origin": "the orchestrating session, from the full check of the stack of thirteen closed units at the commit e810dabd (started 16:51 on 2026-11-29 in a throwaway worktree; the failing tests read from their positions at 18:44 and each run again alone at every level of the stack)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (__all__, line 32); next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names (the slice's landed test, not changed)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A landed test fails on every tree that holds this unit. The unit's module state/status_rule_errors.py declares __all__ = [\"RULE_ERROR_REPEATS\"], a constant. tests/unit/test_state_facade.py::test_flat_names_are_state_api_names reads __all__ of every module of the state package but the private ones and the command modules, and holds each exported name to the names of the state API's spec page (API_SPEC in that test): 'AssertionError: (status_rule_errors.py, {RULE_ERROR_REPEATS}, [...])'. Measured: the test passes in U/agents-architect/next, the commit below this unit, and fails in U/survey-story/next and at every level above. The unit's set did not hold that test file. The constant is imported by name by tests/unit/test_survey_story_close.py and named in rewrite/spec/topics/status-report.md.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION RULES: the landed test stands and the module follows it. Read the test, the page it names as API_SPEC and how the sibling modules state/status_*.py of the unit status declare what they export, and do as they do: a module of the state package exports through __all__ only names that the state API page lists; the constant RULE_ERROR_REPEATS stays a module-level name with its value, imported by name where it is used, and leaves __all__ (if nothing else belongs there, the module declares no __all__, or an empty one, whichever the siblings do). If the module's function problems is a name the page lists or must list, say so and name the spec hunk; do not add a constant to the API page. No caller changes: search for a star import of the module and say what you found. Break: the constant back in __all__, after which the facade test fails naming the file.",
+  "packages": [
+   "['S3']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-jobs-rest-1",
+  "origin": "the orchestrating session, from the full check of the stack of thirteen closed units at the commit e810dabd (started 16:51 on 2026-11-29 in a throwaway worktree; the failing tests read from their positions at 18:44 and each run again alone at every level of the stack)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/unit/test_observe_event_types.py::test_cross_module_wrappers_and_callers (observe's landed test: the assertion that names line 292 of gates/env.py); next/plugins/vsdd-factory/py/vsdd/gates/env.py (the call that emits env.started, moved by this unit)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A landed test fails on every tree that holds this unit, because it pins a line number of a file this unit rewrote. tests/unit/test_observe_event_types.py::test_cross_module_wrappers_and_callers (the unit observe of wave 1; finding WR-observe-8: the scan's wrapper index spans the package, so a wrapper defined in one module and called in another is measured) asserts ('vsdd.gates.env', 292, 'env.started') in sites. This unit built env start as one loop, and the call of the wrapper _emit that names env.started now stands at line 413 of gates/env.py: the scan still finds it, at ('vsdd.gates.env', 413, 'env.started'), and the assertion fails on the number alone. Measured: the test passes in U/rules-secrets/next, the commit below this unit, and fails in U/jobs-rest/next and above. The unit's set did not hold that test file.",
+  "proposed_resolution": "In tests/unit/test_observe_event_types.py, the one test: the site is asserted without a number that the next edit of gates/env.py moves. The test finds the line itself, from the source of the module as it stands (the line of the call of the cross-module wrapper whose argument is the event type env.started, read with ast or by a search of the module's text), and asserts that the scan reports exactly that (module, line, value), so that it still proves what WR-observe-8 asked: the call is a site of env.py, measured at its own line, through a wrapper defined in another module. Read the rest of that test and of the file for other sites pinned by a line number in a module that this unit or a unit above you changes (gates/jobs.py, gates/env.py, delivery/deliver.py, delivery/pr.py), treat each the same way, and say which you changed and which you left and why. The file is observe's and landed: the orchestrating session sanctioned the hunk (the line 'jobs-rest  hunk next/tests/unit/test_observe_event_types.py' in rewrite/plans/widen/wave-2/paths.txt of the main checkout). Breaks, each in a scratch clone: the wrapper index made per module again (the scan no longer resolves a wrapper defined in another module), after which the test fails; the call in gates/env.py moved two lines down by a comment, after which the test still passes.",
+  "packages": [
+   "['G1', 'O1']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-rules-secrets-2",
+  "origin": "the orchestrating session, from the full check of the stack of thirteen closed units at the commit e810dabd (started 16:51 on 2026-11-29 in a throwaway worktree; the failing tests read from their positions at 18:44 and each run again alone at every level of the stack)",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/hooks/test_paths_unlistable.py::test_measurement_passes (the landed test of the round fix-paths-long: its rows for the implementer whose command is an upload to an outside host: rows 1, 2, 3, 5, 21 and 22 on this tree); next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (upload_blocked, not changed)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Six rows of a landed test fail on every tree that holds this unit, because the rule this unit builds refuses them by design. tests/hooks/test_paths_unlistable.py::test_measurement_passes (the trunk round fix-paths-long, landed at 13:15 on 2026-11-29; finding ORCH-25: the path helper's listing crashed a guard rule on a long word, on a word below a file and on a component longer than a name may be) runs a list of measured commands through the full registry as the main session and as the implementer and expects exit 0 of each. Six of the implementer's rows are uploads to an outside host, of the form curl -sS -d '<a body of several kilobytes>' https://example.com/api. On a tree with this unit the rule secrets answers them exit 10, 'secrets/upload_blocked: An upload is judged only for the product this run started', which is the rule's design for an agent (the unit's plan, the rows of X for uploads) and not a crash of the path helper. Measured in the set of spike-bounds on the stack (17:59 to 18:38): the six rows [vsdd-factory:implementer-1], -2, -3, -5, -21 and -22 fail with that block and every other row passes; the main session's rows pass. The landed test was written when the rule was not on the trunk, and this unit's set was last run before that test landed.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION RULES: the rule is right and the test's claim is kept. What the landed test proves is that the path helper neither crashes nor times out on such a word: so for a row whose command is an upload to an outside host by an agent, the expected answer becomes the rule's own refusal, exit 10 with the code secrets/upload_blocked and nothing else (never rule_error, never runner_timeout, never a traceback in what the hook printed), and for every other row, and for every row of the main session, exit 0 as now. The upload rows are told apart by what the command is, by one predicate the test states (the program and the option that make it an upload, as the rule's own table reads them: use the rule's reader if it has a public one, else a small predicate in the test with a comment that names the rule's rows), never by catching whichever rows fail and never by a list of indexes. Read the file's other tests and docstrings first: each break that the round fix-paths-long recorded for this test must still fail it (the crash of the listing on a long word must turn an upload row's answer into a rule error, which the new expectation refuses). The file is landed and not yours: the orchestrating session sanctioned the hunk (the line 'rules-secrets  hunk next/tests/hooks/test_paths_unlistable.py' in rewrite/plans/widen/wave-2/paths.txt of the main checkout). Then run the whole hooks suite, which is your line, and name every other landed test or corpus entry in which an agent's upload to an outside host is expected to pass: each is a finding with its row, not an edit, unless it is in a file of your own lines. Breaks, each in a scratch clone: an upload row expected exit 0 again, after which it fails; the predicate made to answer true for every row, after which a non-upload row fails; the listing's guard of ORCH-25 taken out of hooks/paths.py, after which a long-word row fails with a rule error.",
+  "packages": [
+   "['H2', 'H1']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-origin-manifest-1",
+  "origin": "the orchestrating session, from the build of the unit wf-ingest of wave 3, which ships a second workflow script (its builder's finding WB-wf-ingest-4), seen again on that unit's tree at 20:09 on 2026-11-29: tests/lint/test_origin_manifest_build.py gives 1 failed, 32 passed there",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/tests/lint/test_origin_manifest_build.py (TestPipelineInCopy::test_problem_differs_then_write, the line that renders the expected manifest from a dictionary of the one script story; the other tests of the unit's files that build an expectation from a story-only dictionary)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A test of this unit fails as soon as a second workflow script ships, and four units of wave 3 ship one. tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write runs the build in a copy of the tree and compares the regenerated manifest with wm.render(wm.entries_for({'story': story.read_bytes()})[0]): a manifest of one row. With workflows/ingest.js on the tree the copy's build writes two rows and the comparison fails, though the committed manifest is current (build --check is clean and the unit's other tests agree). Measured on the tree of wf-ingest (the commit 9c35d0a4 with its files): 1 failed, 32 passed in that file. The same file builds other expectations from a dictionary that names story alone (its lines 671 and 744 on this unit's tree), and tests/unit/test_origin_manifest_*.py may too. The unit's tests elsewhere read SCRIPTS, the dictionary of every shipped script, and do not have this fault.",
+  "proposed_resolution": "Every expectation about the manifest of a tree is rendered from that tree's own shipped scripts, never from a dictionary that names story alone. In test_problem_differs_then_write the expected bytes come from the copy's own workflows directory as the build reads it (every shipped script of the copy, with the one the test changed), by the helper the file already has for SCRIPTS if it can take a directory, else by a small helper of the test file. Read every test of tests/lint/test_origin_manifest_*.py and tests/unit/test_origin_manifest_*.py that calls wm.entries_for or wm.render with a literal dictionary and say of each whether it states a fact about the function (a made-up dictionary is right there and stays) or about a tree (it reads the tree). Then prove it with more than one script: a test that runs the pipeline in a copy to which it has added a second shipped script of its own (a minimal file that the build accepts, written by the test into the copy's workflows directory, with whatever the build asks of a shipped script) and asserts that the manifest holds both rows and that the checks of the pipeline pass; if the build cannot accept a second script without more than a file (a scenario module, a roster row), say what it asks and give the test that much. Breaks, each in a scratch clone: the story-only expectation put back, after which the two-script test fails; the helper made to skip the changed script, after which test_problem_differs_then_write fails. No product file changes, and no test pins the number of shipped scripts or lists them by name where the tree can be read.",
+  "packages": [
+   "['P1']"
   ],
   "triaged": false,
   "status": "open"
@@ -17919,7 +18204,7 @@
   ],
   "problem": "The design worded the Bash timeout as a kill ('the tool stops a foreground command', 'a call killed by a timeout'). Observed on Claude Code 2.1.331, macOS, default mode, sandbox off and on: a foreground call past its Bash timeout is not killed at the timeout. It is moved to the background (timedOutAfterMs, a backgroundTaskId, backgroundEndsWithFinalResponse true), and it is killed when the step agent gives its final response (its task output reads '[killed]'). The platform does reap it, at the step's end. The notice the agent reads at the move tells it to wait for the result before its final response and not to start a second copy while the call runs (item 43 quotes it): the opposite of what a job command needs, so an agent told only to run the command again gets two contradicting instructions. A double-forked worker in its own session (fork, setsid, fork) survived that kill and the session's exit and wrote its file about 40 s later, sandbox off and on, so a job outlives its step only because it is detached: detachment is necessary, not a precaution. Linux is untested. Evidence: rewrite/spike/probes-round-4/CHECK.md (reruns C and D); round 4's own legs did not show survival.",
   "proposed_resolution": "long-commands.md states the premise as observed: backgrounded at the timeout, killed at the step's final response, the job surviving because its worker is detached. The job record covers what outlives the step. An agent whose call is moved to the background runs the same command again, which re-attaches, and does not wait for or read the background task. Because the platform's notice says the opposite at that moment, the agent is given the rule with its reason (the re-run re-attaches to the job already running and is not a second copy) in the builder methods' common text and the clerk's rules (step 5), and a lint test checks that the sentence is there. The Linux leg stays an open probe (platform.md, open leg 43). E2's eleven-minute gate reads its transcripts: wherever a call shows the backgrounding signature (timedOutAfterMs, a backgroundTaskId), the step's next Bash call is the same command. A run in which no call was moved says that this was not measured.",
-  "unit": "jobs-rest",
+  "unit": "e2e-story",
   "packages": [
    "E2",
    "G1"
@@ -18937,6 +19222,7 @@
    "B8",
    "E2"
   ],
+  "unit": "e2e-story",
   "triaged": false,
   "status": "open"
  },
@@ -18956,6 +19242,7 @@
    "E2",
    "P3"
   ],
+  "unit": "e2e-story",
   "triaged": false,
   "status": "open"
  },
@@ -19311,6 +19598,7 @@
   "packages": [
    "E2"
   ],
+  "unit": "e2e-story",
   "triaged": true,
   "status": "open"
  },
@@ -19372,7 +19660,7 @@
   "packages": [
    "P4"
   ],
-  "unit": "origin-verdict",
+  "unit": "origin-refusals",
   "triaged": true,
   "status": "open"
  },
@@ -54878,7 +55166,7 @@
   ],
   "problem": "The whole per-mode route table was dropped as an old-system mapping. Its right-hand column is design: the greenfield and discovery sequences, and the verify scope per fast route ('suite and traceability only', bug-fix scope, the critical-bug branching). This also leaves a disagreement unrecorded: 2.4 gives the trivial route 'suite and traceability only', and 2.9.6 gives 'baseline only'.",
   "proposed_resolution": "Carry the 1.0-route column, in topic:brownfield or the routes header, and record the 2.4/2.9.6 disagreement.",
-  "unit": "survey-plan",
+  "unit": "wf-verify",
   "packages": [
    "S3"
   ],
@@ -55145,6 +55433,7 @@
   ],
   "problem": "The per-tier costs are lost: 'a few dollars', 'tens of dollars; measured in step 4 of the plan', 'about a dollar'.",
   "proposed_resolution": "Copy the Rough cost column.",
+  "unit": "e2e-smoke",
   "packages": [
    "E1"
   ],

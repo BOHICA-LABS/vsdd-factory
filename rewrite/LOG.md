@@ -3853,3 +3853,65 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   bytes with it, 1,311 under the cap.
 - Sealed; the two trunk rounds replayed onto the tip as a stack of two (`fix-walls-identity`, then
   `fix-driver-attribution`); the record committed before their full check starts. No record commit until they land.
+- **The full check of the two trunk rounds' top started at 18:22** (`fix-driver-attribution`, `31752b72`, on
+  `fix-walls-identity`, `0ec32b82`, on the tip `a880bdc1`; `U/.check/stack-30.log`). **A real story run from that
+  top passed** (18:22 to 18:26, 13 of 13 checks; `results/fix-trunk-stack-30-story.json`).
+- **`spike-walled` reported at 18:31** (S6, H8, C2; built, reviewed, two fix rounds; 8 entries left, six about the
+  bound of the kept worktree, which was built as a second reader of paths and searches). Five hunks sanctioned;
+  sealed; replayed onto `spike-bounds` at 18:34 without a conflict (`5e395e39`). **The orchestrating session ruled a
+  change of shape (18:37): the kept worktree is read as the class `holdout` and judged by the read walls; the
+  bound's own grammar goes; the acceptance is a differential.** Measured first through the real hook (18:32): at
+  `.factory/holdout` the read walls refuse every direct form and pass a recursive Bash search from above, their
+  stated limit; one form outside that limit passes (a word with `..` after a symlink), to be written as `ORCH-34`.
+  **The amendment of the unit's plan launched at 18:37** (`wa1z7lfkw`; a new script,
+  `rewrite/workflows/widen-amend-plan.js`).
+- **The preparation of wave 4's planning returned at 18:33**: `wave-4/ORDER.md` and `triage/widen-wave4.json` (31
+  entries), reviewed, 17 findings decided; four planning groups. Uncommitted until the trunk landing is recorded.
+- **The set of `spike-bounds` on the stack ended at 18:38**: 3,070 passed, 9 failed: L-SIZE, the two conformance
+  tests of `STACK-prelude-1`, and six rows of the landed `test_paths_unlistable.py::test_measurement_passes`, which
+  the rule `secrets` refuses as an agent's upload (`STACK-rules-secrets-2`, to write when the full check of the
+  stack has ended).
+- **The seventh round of `rules-secrets` reported at 18:43 with nothing open** (two passes; the exemption by path
+  and the count of one, with three breaks); sealed (`1fe8c470`).
+- **The full check of the stack read while it runs (18:44, 60 percent): four tests fail besides the known two.**
+  Each was run alone at every level: `test_status_report.py::test_push_row_survives...` errors at teardown from
+  `status` up (the unit's own test pops gate names; the landed fixture catches it); `test_state_facade.py` fails
+  from `survey-story` up (its module exports a constant); `test_observe_event_types.py` fails from `jobs-rest` up
+  (a line number of `gates/env.py` pinned by a landed test); `test_story_ready.py` passed alone (load).
+- **Four short rounds launched at 18:51**: `widen-status-r4` (`STACK-status-3`), `widen-survey-story-r3`
+  (`STACK-survey-story-1`), `widen-jobs-rest-r3` (`STACK-jobs-rest-1`), `widen-rules-secrets-r8`
+  (`STACK-rules-secrets-2`, the six upload rows). Two hunks sanctioned in `wave-2/paths.txt`.
+- **The full check of the waiting stack ended at 19:21** (16:51 to 19:21 at `e810dabd`; 5,323 passed, 15 skipped,
+  1 expected failure, 10 failed, 2 errors): every failure is a known collision with a round (`STACK-rules-secrets-1`
+  and `-2`, `STACK-jobs-rest-1`, `STACK-survey-story-1`, `STACK-status-3`) or L-SIZE. The throwaway worktree is
+  discarded; the run is kept as `U/.check/stack-check-pytest.txt`.
+- **`widen-survey-story-r3` reported at 19:39 with nothing open** (one pass; `__all__` of
+  `state/status_rule_errors.py` is empty, as its sibling's is; the facade test passes); sealed (`8c25f706`).
+- **`widen-jobs-rest-r3` reported at 19:53 with nothing open** (one pass; observe's test reads the line of the
+  `env.started` call from the source with `ast`; the old test passes at the commit below and fails on the unit's
+  tree, the corrected one passes on both); sealed.
+- **The build step of `wf-ingest` ended at 20:07 without a valid structured result** (the retry cap of five was
+  passed: the property `departures_from_plan` was missing each time). The work was done and marked (`3a82ba7c`); the
+  result the builder tried to return is saved from its transcript (`results/widen-wf-ingest-build-attempt.json`);
+  **the run was taken up again at the review at 20:09** (`w6pj9lqa4`, `start_at: "review"`), with a paragraph for the
+  reviewer at the head of the launch file's notes.
+- Its builder met two more collisions that belong to other units: universal test 10 asserts a claim for every
+  shipped script (`WB-wf-ingest-1`, for `prelude`'s next round), and `origin-manifest`'s test expects a manifest of
+  one script (`STACK-origin-manifest-1`). **`widen-origin-manifest-r4` launched at 20:11** (`w0e0jtlmc`).
+- **`importer` reported at 20:18** (S5; built, reviewed, two fix rounds; `results/widen-importer.json`): eleven
+  entries left, one on the path of ordinary use (`WR-importer-C1-3`: after a kill past the tag with the mount gone
+  the import moves the state branch, exits 2, and every later run fails). One hunk sanctioned, sealed (`7bcc2cf1`).
+  **`widen-importer-r3` launched at 20:19** (`wy7dqx21j`): the eleven, with a table of the command's refusals whose
+  remedies a test runs as a person would type them.
+- **`widen-status-r4` reported at 20:25 with nothing open** (one pass; the two tests install their stand-in with
+  `monkeypatch.setitem` and pop nothing; both orders of the unit's files with the gate-plan tests pass); sealed
+  (`f815d371`). Its confirmer met a test of `gate-plan` that needs a `.venv` in the directory pytest starts from
+  (`widen-status-r4-C1-1`, to the close-out).
+- **`fix-walls-identity` and `fix-driver-attribution` landed at 20:29** (`0ec32b82`, `31752b72`) on one green full
+  check of the top (18:22 to 20:27: build check clean, static passed, node green, spec lint clean, 4,240 passed, 13
+  skipped, 2 expected failures, in 2 hours 4 minutes, nothing rerun). The trunk holds fifty-five levels; the plugin
+  is 3,144,417 bytes, 1,311 under the cap.
+- **Record of the landing**: `land_record.py` (the owner record of `fix-walls-identity` moved into place), `unit.sh
+  order` before the ledger build (2,349 findings: 1,963 fixed, 315 left for a builder, 21 rejected, 48 open, 2 not
+  fixed), `LANDED` extended, the generators run, spec lint clean, the main checkout's build check clean and static
+  check passed. Committed with everything written during the hold since 18:22.

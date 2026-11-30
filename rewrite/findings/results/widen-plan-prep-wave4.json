@@ -1,0 +1,382 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "4",
+  "order": "rewrite/plans/widen/wave-4/ORDER.md",
+  "triage": "rewrite/findings/triage/widen-wave4.json",
+  "review": {
+   "verdict": "Both files fail review and need fixes before any planner reads them. The form is right: widen-wave4.json parses, holds only {id, unit}, has 33 unique ids, each a ledger finding that is not fixed or rejected, each with a unit of the twelve. spec_lint prints 0 problem(s), and only the two files were written. The 12 units sit in four groups (4, 2, 4, 2), each unit in one group. The order file names every wave 3 unit in the right state, points its promises at the right sections (6, 8, 9.5 to 9.7), cites D41 and platform items 100 to 109 by the right numbers, and assumes no answer to the size cap. Most triage entries have a source that hands them on, and the 16 ids held back with wave 3 holders follow the stated rule. The fixes needed are three majors and fourteen minors. (1) SL1-22 is given to e2e-smoke, but prelude's fix round marked it fixed. (2) PR3-4 is given to e2e-smoke, but its owner record gives part 2 to the orchestrating session's probe round, and the orchestrator's own triage named spike-bounds. (3) The baseline module, which hub-state (State group) and release (Gates group) both change, is not named in \"Across the groups\". The minors are wording, a few weak assignments, and owners or pointers that are missing.",
+   "findings": [
+    {
+     "id": "W4P-1",
+     "severity": "major",
+     "where": "rewrite/findings/triage/widen-wave4.json, entry {\"id\": \"SL1-22\", \"unit\": \"e2e-smoke\"}",
+     "problem": "SL1-22 is fixed, not left for e2e-smoke. Prelude's first outcome (worktree prelude, rewrite/findings/outcomes/widen-prelude.json) did leave 'question 1's probe' to e2e-smoke. Its fix round superseded that in widen-prelude-fix.json: 'SL1-22 fixed :: Closes on prelude-steps.md's new sentence: the token floor reads the platform's budget object where a script has one, and on 2.1.332 it never fires (budget.total is always null ...), citing [[topic:platform-proven-8]]. No code changes.' WR-prelude-9 in the same file says 'SL1-22 and PR10-steps-2 are marked fixed in this outcomes file'. Neither confirmation reopened it: widen-prelude-confirm*.json list only WR-prelude-1, -2, -4, -11 and WB-verdicts-rest-2 as not fixed. The deferred line 'probe for e2e-smoke (SL1-22 part 3)' in rewrite/findings/results/widen-prelude.json is older than the fix. When prelude lands the ledger will read fixed, while e2e-smoke's plan takes the id from this file and plans a probe nobody owes.",
+     "proposed_resolution": "Remove the SL1-22 entry, which leaves e2e-smoke four ids. If a standing probe of a finite budget.total is wanted, it is a new item for the probe rounds (platform item 101), not this id."
+    },
+    {
+     "id": "W4P-2",
+     "severity": "major",
+     "where": "rewrite/findings/triage/widen-wave4.json, entry PR3-4 -> e2e-smoke",
+     "problem": "No source gives PR3-4 to e2e-smoke. The ledger outcome (agents-analysis, widen-agents-analysis.json) says: 'Part 2, the wall probe that verifies the shell route, remains for the probe round (E1, the orchestrating session's probes; the spike-bounds package H8 owns the rule side the probe exercises).' The orchestrator's own triage, rewrite/findings/triage/widen-agents-analysis.json, gives PR3-4 to spike-bounds. The ledger shows agents-analysis only because rewrite/tools/findings.py applies triage files in name order, so widen-wave2.json overrides it. The wave-2 LAUNCH-NOTES (line 397) also hands the remainder to spike-bounds. Spike-bounds closed with no record of it in its own outcome files or in its pending owner record. The like case P3COV-08 part 3 was ruled to the next probe round ('a platform probe of package B8, which is the orchestrating session's'). The drafter read 'E1' in the parenthesis as the unit and raised the doubt itself.",
+     "proposed_resolution": "Take PR3-4 out of the file. Put it to the orchestrating session as an open item with no owner: the wall probe of the shell route to a local server, either in the next probe round or recorded against spike-bounds before it lands. It joins e2e-smoke only if an owner record says so."
+    },
+    {
+     "id": "W4P-3",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-4/ORDER.md section 2, the paragraph 'Across the groups' (and the State and Gates rows)",
+     "problem": "Units in different groups write one surface, and the paragraph does not name it. release (Gates) adds a row of BL.SOURCES in G/baseline.py (wave-3/gate-release.md section 1: 'A release tag as baseline | release (4): a row of BL.SOURCES'). hub-state (State) builds the hub part of G2, the baseline comparison (PACKAGES.md row G2: 'baseline (2), hub-state (4)'). It also holds P3REQ-05 in this file: a baseline object per repository 'read by the gates for stories with that repo', gate ingest over every member (today G/gate_ingest.py::_refuse_hub), and, in a hub, verify run once at the hub to open the one release decision, which meets wf-verify (Workflows). The paragraph names only 'release against the close of verify and a hub's one release decision' and '--repo in every survey, gate and script'. It does not name the baseline module, or G/gate_{release,sweep}.py, where hub-state's --repo hunks meet flags-jobs' rows in the same files.",
+     "proposed_resolution": "Add to 'Across the groups': 'the baseline, G/baseline.py: BL.SOURCES gains release's row of a release tag while hub-state makes a baseline per repository and gate ingest one run over every member (P3REQ-05); G/gate_{wave,release,sweep}.py, where hub-state replaces the --repo refusals and flags-jobs adds the flags rows; verify run once at a hub (P3REQ-05) against wf-verify's verify.js'."
+    },
+    {
+     "id": "W4P-4",
+     "severity": "minor",
+     "where": "widen-wave4.json entry D36-18 -> origin-refusals; ORDER.md section 1, the findings bullet ('D36-18 (the probes are e2e-smoke's)')",
+     "problem": "The file gives D36-18 to the unit that builds none of it. Every line D36-18 asks for is in E/: the layer-4 command line losing --no-session-persistence, the driver removing a probe's session records, and smoke probes 7 and 10. origin-refusals does not own E/. Master section 6 says 'e2e-smoke writes them as D36-18 gives them'. The order file says e2e-smoke records 'a part' but never says what part origin-refusals itself builds. The entry follows criterion (c), since the master row of origin-refusals names D36-18, so this is a weakness of the rule rather than an error.",
+     "proposed_resolution": "Either give D36-18 to e2e-smoke, with origin-refusals' plan citing master section 6 as the promise it consumes, or keep it with origin-refusals and say in ORDER.md section 1 that origin-refusals builds none of D36-18's lines and records it as built by e2e-smoke under that promise."
+    },
+    {
+     "id": "W4P-5",
+     "severity": "minor",
+     "where": "widen-wave4.json entry S5P-N12 -> e2e-story",
+     "problem": "The entry rests on the older of two conflicting records. orchestrator-probes-7.json (outcomes/ORDER line 207) gives half 2, the screenshot into demo/, to E2 ('E2 probes it with the demo overlay'). The ledger's current outcome is the later step6-first-run-fix.json (ORDER line 238): 'B8 keeps both probes because neither is reachable on the slice', where 'package B8 (the widened probes)'. As the ledger stands, the probes belong to the orchestrating session's probe rounds. The drafter raised this as an open question.",
+     "proposed_resolution": "Have the orchestrating session confirm in a one-line owner note that half 2 is E2's (e2e-story, with the demo overlay from e2e-smoke). Otherwise drop the entry and leave it with the probe rounds."
+    },
+    {
+     "id": "W4P-6",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the findings bullet (P9A-3b listed as held by origin-verdict)",
+     "problem": "P9A-3b is held back with a unit that will build nothing of it. wave-3/ORDER.md section 5 says 'P9A-3b | origin-verdict, nothing built | The remainder is P2's: origin-refusals (4)', and origin-verdict.md section 6 reads 'Nothing; the table names =1 already | P2: the assertion in its message test'. The rule the file follows (a holder that has not built keeps the id) assumes the holder will build something.",
+     "proposed_resolution": "Add {\"id\": \"P9A-3b\", \"unit\": \"origin-refusals\"} now, and take it out of the held list. If the orchestrating session wants the rule kept strict, say in the bullet that origin-verdict will record 'nothing built'."
+    },
+    {
+     "id": "W4P-7",
+     "severity": "minor",
+     "where": "widen-wave4.json entry fix-team-core-C1-3 -> hub-state",
+     "problem": "The entry overrides the round's own triage (triage/widen-fix-team-core.json: close-out) on the words of the owner record ('For S1 (the unit hub-state ... with the unit close-out as the backstop)'). The fix is in S/mount.py::state_remotes, which is team-core's file and not one of 'the hub paths of S/' that hub-state owns. ORDER.md names no hunk for it.",
+     "proposed_resolution": "Keep it with hub-state only if ORDER.md names the hunk ('hub-state: S/mount.py::state_remotes, fix-team-core-C1-3') for the close to place in paths.txt. Otherwise leave it at close-out and remove the entry."
+    },
+    {
+     "id": "W4P-8",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the findings bullet ('D33-18 (rules-bash)')",
+     "problem": "D33-18's remainder names two units of this wave, and the order file gives neither. delivery-pr's outcome reads 'remainder for H5, T1, M2, G7: their calls' of the host module. M2 is team-claims and G7 is release. Wave-3 ORDER.md 9.6 gives only release's part ('its calls of the host module (D33-18)'), and the drafter's account names only release. team-claims' calls are not mentioned.",
+     "proposed_resolution": "Write '`D33-18` (`rules-bash`; for this wave the calls of the host module by `release` and `team-claims`)'."
+    },
+    {
+     "id": "W4P-9",
+     "severity": "minor",
+     "where": "ORDER.md section 3, the row 'The row delivery.hub of doctor ...' (hub-state)",
+     "problem": "The row gives the wrong line id. Doctor, closed on the stack, built the line as delivery.branches.hub. Its fix-2 outcome for WR-doctor-14 says: 'Departure reported here for hub-state: the plan's 1.3 named the line delivery.hub; the built id is delivery.branches.hub ... hub-state's future rows slot under it.' ORDER.md takes 'delivery.hub' from wave-2/ORDER.md 6.2.",
+     "proposed_resolution": "Name the built placeholder: 'the line delivery.branches.hub of doctor (built as a placeholder by doctor; WR-doctor-14), and hub-state's lines under it'."
+    },
+    {
+     "id": "W4P-10",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the fence bullet ('E/, U/test_e2e_*.py, U/e2e_scripted.py and U/fixtures/e2e/ ... open in this wave: e2e-story takes E/ but the smoke files and e2e-smoke those')",
+     "problem": "The bullet opens four sets of files but gives only E/ an owner, in the master's words. U/test_e2e_*.py, U/e2e_scripted.py and U/fixtures/e2e/ go to neither unit. U/test_e2e_fixture.py is in every unit's measured set (SPINE). Three ids in the file already live in those files and go to e2e-story: ORCH-17 (the scripted stand-in), fix-story-methods-r2-C1-2 (test_allowed_tools_cover_story_agents) and widen-auto-allow-r4-C2-1 (U/test_e2e_probe.py with E/probe.py).",
+     "proposed_resolution": "Say that e2e-story takes the driver's tests and the stand-in (U/test_e2e_*.py, U/e2e_scripted.py, U/fixtures/e2e/), and that e2e-smoke writes the tests of its smoke files in new files of its own. Or state that the End to end group splits the U/ files by path too."
+    },
+    {
+     "id": "W4P-11",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the fence bullet ('One trunk round, fix-driver-attribution, changed the --settings value of E/probe.py::_command by leave (ORCH-32): both start from it.')",
+     "problem": "The sentence presents fix-driver-attribution as on the trunk, but it has not landed. LANDED in rewrite/tools/make_unit_args_w2.py does not name it, and its commit d5585c317 is only on widen/fix-driver-attribution. ORCH-32 is not in the ledger. The sentence is also in the past tense and tells history.",
+     "proposed_resolution": "Write it as a state, for example: 'fix-driver-attribution (ORCH-32: the driver passes the two attribution keys empty in --settings) is closed and lands on the trunk before these units are cut; both e2e plans start from its branch's E/probe.py.' Or have the launch say whether it has landed."
+    },
+    {
+     "id": "W4P-12",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the fence bullet ('the hook core and R/merge_guard.py (hub-state)'; hub-state's worktree per repository)",
+     "problem": "Two files that hub-state changes are also changed by wave 3 units that are not cut, and hub-state's master After names neither. R/merge_guard.py is rules-bash's hunk (wave-3/paths.txt line 473; six statements in wave-3/ORDER.md 1.1). S/worktrees.py is changed by survey-build and then survey-upkeep (wave-3/ORDER.md 8), and 'a worktree per repository' will change it again. Without a note, a hub-state planner plans against the trunk's statements, not against those plans.",
+     "proposed_resolution": "Add: 'R/merge_guard.py is changed by rules-bash and S/worktrees.py by survey-upkeep, neither on the trunk or the stack: hub-state plans its hunks against their plans, and the close puts hub-state After them or fixes the promise.'"
+    },
+    {
+     "id": "W4P-13",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the Promises bullet ('for what closed units handed on later, ../wave-3/LAUNCH-NOTES.md and rewrite/findings/pending/outcomes--orchestrator-widen-<key>.json')",
+     "problem": "prelude is closed and has no pending owner record. Its hand-ons to this wave (L2-catchup-fix-1 and D33-32's remainders; feature.js passing each; wave.js passing holdout and holder) are in its own outcome files, worktree prelude rewrite/findings/outcomes/widen-prelude*.json, and in rewrite/findings/results/widen-prelude.json (build.deferred). A planner who follows the bullet does not find them.",
+     "proposed_resolution": "Add 'and the unit's own outcome files and rewrite/findings/results/widen-<key>.json (build.deferred) where no pending record stands (prelude)'."
+    },
+    {
+     "id": "W4P-14",
+     "severity": "minor",
+     "where": "ORDER.md section 3, the rows 'The live probe of the rules bash-git and bash-destructive' and 'SP/workflows/verify.md ...'",
+     "problem": "Two rows leave the owner open where a source decides it. For the live probe, rules-bash.md section 1 names one unit ('The live probe: e2e-smoke (4)'), but the row says 'e2e-smoke or e2e-story'. For the verify.md sentence, the row gives it to wf-verify 'unless the spec round ... has made it'. gate-release's pending owner record and triage, the later records, give GR-1 to spec-round, while AU-P2-05 (in the file for wf-verify) is read as covering the same sentence. One sentence then has two possible editors.",
+     "proposed_resolution": "Name e2e-smoke for the live probe. For verify.md, pick one editor: the spec round, per GR-1's pending triage, with wf-verify's plan reading the page as corrected; or wf-verify, with the orchestrating session moving GR-1 in its triage."
+    },
+    {
+     "id": "W4P-15",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the findings bullet; widen-wave4.json entries P3REQ-03 and CL-R1 (wf-feature)",
+     "problem": "The other halves of two of wf-feature's findings have no named taker. P3REQ-03's remainder is 'S1, W6: the sentence in config/delivery.md, workflows/feature.md'. CL-R1's part 3 is 'records/cycle.md, workflows/feature.md: S2a, W6'. The bullet names a second unit only for CL-R4, D36-18 and S5P-N12. The account says the S1 and S2a halves 'stay elsewhere' or go to close-out, but no source says so. hub-state is the one unit of S1 and S2a still to come.",
+     "proposed_resolution": "In the findings bullet, say who takes config/delivery.md (P3REQ-03) and records/cycle.md (CL-R1): hub-state, or close-out as the backstop, recorded in that unit's outcome file. Then the wf-feature planner knows it writes workflows/feature.md alone."
+    },
+    {
+     "id": "W4P-16",
+     "severity": "minor",
+     "where": "ORDER.md section 1, the decisions and platform-facts bullet",
+     "problem": "Platform items are named by range, and three are picked out (101, 102, 107). Item 106 (/clear under a running workflow: the next call carries the new session id) is not named, though it is the fact behind OV-6, which section 3 hands to origin-refusals ('/clear as a command in the message test, session_cleared in its map').",
+     "proposed_resolution": "Add '106, after /clear a step's next call carries the new session id (OV-6, origin-refusals)'."
+    },
+    {
+     "id": "W4P-17",
+     "severity": "minor",
+     "where": "ORDER.md as a whole",
+     "problem": "The file is 13.1 KB against the specified 'about 8 KB' of the model (8e1bbf81a's wave-3 file is 8.2 KB). Most of the excess is the list of 16 held ids in section 1 and section 3 rows drawn from sources other than wave-3/ORDER.md (wave-2/ORDER.md, the prelude's results file). The abbreviations GR, BL and SR (GR.standing, BL.SOURCES, SR.SECTIONS) are defined neither here nor in ../ORDER.md. The head says 'Written on 2026-11-29 for the orchestrating session' where the model says it is written by that session. Wave 3's builds bullet loses its sentence 'A hook-runner test that is about no rule passes entries=()'.",
+     "proposed_resolution": "Define GR = G/gate_release.py, BL = G/baseline.py and SR = S/status_report.py in the head beside SP and FR. Put the held-id list in a short table, or move it to the wave's launch notes. Keep section 3 to what wave-3/ORDER.md hands on. Restore the entries=() sentence."
+    }
+   ]
+  },
+  "final": {
+   "summary": "W4P-1 fixed: SL1-22 is out of the triage file; prelude's fix round (rewrite/findings/outcomes/widen-prelude-fix.json in the worktree prelude) marks it fixed on the sentence of prelude-steps.md, and neither confirmation reopened it.\nW4P-2 fixed: PR3-4 is out; its outcome leaves part 2 to \"the probe round\", the round's own triage names spike-bounds, and spike-bounds closed without a record of it, so it goes to the orchestrating session as an item with no owner.\nW4P-3 fixed: \"Across the groups\" now names the baseline (BL.SOURCES against a baseline per repository and gate ingest over every member), G/gate_wave.py, GR and GS (hub-state's refusals against flags-jobs' rows), and verify run once at a hub against verify.js.\nW4P-4 fixed, by the second option: D36-18 stays with origin-refusals because its master row names it, and section 1 now says it builds none of its lines, which are all in E/ and written by e2e-smoke under the master's section 6.\nW4P-5 fixed: S5P-N12 is out; the ledger's later outcome (step6-first-run-fix.json) says B8 keeps both probes, and I cannot supply the owner note the other option needs.\nW4P-6 fixed: P9A-3b is added for origin-refusals and taken off the held list (wave-3/ORDER.md 5 and origin-verdict.md 6: origin-verdict builds nothing of it).\nW4P-7 fixed: fix-team-core-C1-3 stays with hub-state, as its outcome text names it, and the fence bullet names the hunk S/mount.py::state_remotes, which team-sync's hunk in that file precedes.\nW4P-8 fixed: the held list reads D33-18 as the calls of the host module by release and team-claims.\nW4P-9 fixed: the wave 2 row is gone from section 3, and the State row names the built line delivery.branches.hub with hub-state's lines under it.\nW4P-10 fixed: the fence bullet gives e2e-story the driver's tests and stand-in in U/ and has e2e-smoke write its tests in new files.\nW4P-11 fixed: the sentence now says fix-driver-attribution is closed and not on the trunk, read on its branch unless the launch says it has landed.\nW4P-12 fixed: the fence bullet names the wave 3 units that write R/merge_guard.py, S/worktrees.py, S/mount.py and WF/ingest.js before hub-state.\nW4P-13 fixed: the Promises bullet names prelude's own outcome files at the stack's top and rewrite/findings/results/widen-prelude.json (build.deferred).\nW4P-14 fixed: e2e-smoke alone has the live probe (rules-bash.md 1); the verify.md sentence has one editor, the spec round after the landings (the pending triage of gate-release), and wf-verify reads the page as corrected.\nW4P-15 fixed: the sentence of records/cycle.md (CL-R1) is named for hub-state; config/delivery.md already holds P3REQ-03's sentence (lines 14 to 18), so wf-feature writes workflows/feature.md alone.\nW4P-16 fixed: item 106 is named with OV-6 and origin-refusals.\nW4P-17 fixed in part: GR, GS, BL and SR are defined in the head, the head says \"Written by the orchestrating session\" as the model does, the entries=() sentence is back, and section 3 holds only what wave-3/ORDER.md and the pending records hand on. The length is not met: the file is 13,946 bytes against 13.1 KB before, because the other sixteen findings added about 2 KB and the cuts took about 1.2 KB. The held-id list stays in section 1, since the wave has no launch notes and I may not write them.\n\nBoth files pass the checks. /Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/widen-wave4.json parses as an array of {id, unit} with 31 entries, every unit one of the twelve, every id in the ledger and none fixed or rejected there, no id twice. `python3 -B rewrite/tools/spec_lint.py` prints 0 problem(s). /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/ORDER.md is the only other file written; nothing was committed and no other tool of rewrite/tools was run.\n\nTriage by unit: release 1, hub-state 2, wf-wave 2, wf-verify 2, wf-feature 4, team-claims 2, e2e-story 7, e2e-smoke 3, origin-refusals 5, origin-report 3; wf-maintain and flags-jobs have none in the ledger. Against the last return, SL1-22, PR3-4 and S5P-N12 are out and P9A-3b is in.\n\nThe wave is still cut into four groups: State (4), Gates (2), Workflows (4), End to end (2).\n\nThree things for the planning close:\n- status.schema.json is wanted by team-claims (D33-5) and origin-report (D36-11) in one wave; the State row says so.\n- S/survey.py is hub-state's by the master row, while origin-refusals has a hunk in the survey and team-claims a row.\n- U/test_e2e_fixture.py, which e2e-story takes over, is in every unit's measured set.\n\nWith this file, the ledger's unit for P9A-3b moves from origin-verdict to origin-refusals when findings.py next runs, while origin-verdict is still being built.",
+   "groups": [
+    {
+     "group": "State",
+     "units": [
+      "hub-state",
+      "team-claims",
+      "origin-refusals",
+      "origin-report"
+     ],
+     "why": "All four change what a survey does before a run starts (shipped_script before the opening sync, the claim after the lock, the multi frame, --repo and the run-command refusal in the dispatcher) and what status, doctor and the briefing report, so they meet in S/survey.py, the survey and checkpoint tables, C/dispatch.py, the status and doctor row tables and the survey, checkpoint-result and status schemas."
+    },
+    {
+     "group": "Gates",
+     "units": [
+      "release",
+      "flags-jobs"
+     ],
+     "why": "Both add to the gate and baseline tables that gate-wave, gate-release, gate-sweep and baseline built: release a command, the release closure and a release tag as a row of BL.SOURCES; flags-jobs a flags row in each of the three gates and F-RUNBOOK in the release baseline check."
+    },
+    {
+     "group": "Workflows",
+     "units": [
+      "wf-wave",
+      "wf-verify",
+      "wf-maintain",
+      "wf-feature"
+     ],
+     "why": "Four scripts on one prelude and one harness, each running story as a child through runStories over a frame of survey-build or survey-plan, reading gate results and opening fix stories through story new-fix."
+    },
+    {
+     "group": "End to end",
+     "units": [
+      "e2e-story",
+      "e2e-smoke"
+     ],
+     "why": "Both take over the harness of the real story run (next/tests/e2e and its tests in next/tests/unit), fenced until now, and must split one driver, one command line, the fixtures, the overlays and the CI jobs by path."
+    }
+   ],
+   "assignments": [
+    {
+     "id": "D33-27",
+     "unit": "release",
+     "why": "The ledger carries it as release's (G7): the pr form of vsdd release, with the hotfix merge-back and a release commit made as pull requests through the host module and recorded in the release closure. M4's check and scenario stay for wave 6."
+    },
+    {
+     "id": "P3REQ-05",
+     "unit": "hub-state",
+     "why": "The ledger carries it as hub-state's and it is open: ingest over every member of a hub with a baseline per repository, the route row and verify once at the hub for the one release decision. The plans of baseline, gate-sweep and wf-ingest name hub-state as its taker, with a hunk in WF/ingest.js."
+    },
+    {
+     "id": "fix-team-core-C1-3",
+     "unit": "hub-state",
+     "why": "Its outcome (orchestrator-widen-fix-team-core.json) gives it to hub-state for S1, with close-out as the backstop: mount.state_remotes reads a failure of git show-ref as 'not held'. ORDER.md names the hunk S/mount.py::state_remotes in the fence bullet, after team-sync's hunk in that file."
+    },
+    {
+     "id": "P3OPS-22",
+     "unit": "wf-wave",
+     "why": "The ledger carries it as wf-wave's (W3): a fix story's result carries the keys its fixer disputed, and wave.js's fix() maps them to disputed, with a harness scenario."
+    },
+    {
+     "id": "L2-catchup-fix-1",
+     "unit": "wf-wave",
+     "why": "prelude, closed, built parts 3 and 4 and its half of part 5 and left the remainder to wf-wave (its outcome file widen-prelude.json at the stack's top): wave.js passes s.config.holdout to holdoutFindings and holder to converge."
+    },
+    {
+     "id": "CL-R4",
+     "unit": "wf-verify",
+     "why": "Open, package W7 only, no unit. wf-verify is the earliest W7 unit and takes the part 'the verify check list for a maintenance cycle, whose route is empty'. The version rule for such a cycle is release's to build (G7), recorded in its own outcome file; the sentence of workflows/release.md is wf-release's (wave 5)."
+    },
+    {
+     "id": "AU-P2-05",
+     "unit": "wf-verify",
+     "why": "survey-plan, landed, built the routes.toml header and left 'Remainder for W7: the carried column's home in the workflows package': the verify scope per fast route in workflows/verify.md. The trivial entry is edited by the spec round (GR-1); wf-verify writes the list's other entries."
+    },
+    {
+     "id": "P3SEAM-01",
+     "unit": "wf-feature",
+     "why": "gate-plan, landed, built parts 1 and 2 and names W6 for part 4: the feature script and its page pass the architect's change analysis to feature route --delta-file."
+    },
+    {
+     "id": "P3REQ-02",
+     "unit": "wf-feature",
+     "why": "gate-plan built parts 1 and 3 and P-ORDER and left 'part 2's two-pass work is W6': the fast route drafts and delivers the readiness chores first and the change's own stories after. Part 4, the E4 assertion, stays for proof-drivers."
+    },
+    {
+     "id": "P3REQ-03",
+     "unit": "wf-feature",
+     "why": "delivery-pr, landed, built ci_required and left to W6 the sentence of workflows/feature.md (no CI chore once one is delivered). The S1 half already stands in config/delivery.md; the briefing line (close-out) and the E4 assertion stay elsewhere."
+    },
+    {
+     "id": "CL-R1",
+     "unit": "wf-feature",
+     "why": "gate-plan built parts 1 and 2 and left part 3 to S2a and W6. wf-feature takes the W6 half: workflows/feature.md says an amendment run is on the standard route and writes no route. ORDER.md names hub-state for the S2a half, the sentence of records/cycle.md."
+    },
+    {
+     "id": "D33-5",
+     "unit": "team-claims",
+     "why": "Package M2 only and no unit: the fields elsewhere and hand_commits of the survey, sync, not_pushed and uncommitted of the checkpoint result, work_claims and sync of the status object, with fixtures and the prelude rebuilt."
+    },
+    {
+     "id": "D33-32",
+     "unit": "team-claims",
+     "why": "prelude, closed, built part 1 (CLOSE_RESERVE generated into the prelude from config.py) and left part 2 to team-claims: the survey's batch function that reads config.CLOSE_RESERVE, with its test."
+    },
+    {
+     "id": "ORCH-17",
+     "unit": "e2e-story",
+     "why": "The ledger carries it as e2e-story's: the scripted stand-in of a story run (next/tests/unit/e2e_scripted.py) leaves its run directory in the temporary folder, and the file was fenced until this wave."
+    },
+    {
+     "id": "fix-story-methods-r2-C1-2",
+     "unit": "e2e-story",
+     "why": "The owner record of the seam fix-story-methods gives it to e2e-story: test_allowed_tools_cover_story_agents in next/tests/unit/test_e2e_probe.py says 'but the architect's web tools' while the code subtracts the web tools of every story agent."
+    },
+    {
+     "id": "widen-auto-allow-r4-C2-1",
+     "unit": "e2e-story",
+     "why": "The test half is fixed by seam 3. The owner record of auto-allow leaves the other half to e2e-story: run_attempt in tests/e2e/probe.py has a window between Popen and its try where an interrupt neither ends the session's group nor writes run.json."
+    },
+    {
+     "id": "PR7-1",
+     "unit": "e2e-story",
+     "why": "Open, packages B8 (run) and E2, no unit: the driver reads a killed session from the journal and the absence of a run record and resumes through claude --resume, which the three kills of E2 need."
+    },
+    {
+     "id": "PR7-2",
+     "unit": "e2e-story",
+     "why": "Open, packages E2 and P3, no unit. e2e-story takes the E2 part: the driver's diagnosis names a resumed run whose saved copy differs from the plugin's file. P3's driver check stays origin-proof's (wave 5)."
+    },
+    {
+     "id": "PR9-agents-2",
+     "unit": "e2e-story",
+     "why": "Open, package E2 only: --strict-mcp-config comes out of the driver's command line, which tests/unit/test_e2e_probe.py pins today."
+    },
+    {
+     "id": "PR4-2",
+     "unit": "e2e-story",
+     "why": "jobs-rest, closed on the stack, built parts 1 and 2 and its record leaves part 5 to E2: the eleven-minute gate reads the transcripts for the backgrounding signature and the re-run that follows. Part 4, the Linux leg, is a probe's."
+    },
+    {
+     "id": "E1-1",
+     "unit": "e2e-smoke",
+     "why": "The ledger carries it as e2e-smoke's: three packaging pages name tests/e2e/fakebin/gh as the home of a host double where the shipped double is next/tests/doubles/gh, and the scratch double moves or goes."
+    },
+    {
+     "id": "AU-P2-14",
+     "unit": "e2e-smoke",
+     "why": "Package E1 only and no unit: the widened E1 collects the booked cost figures into the per-tier cost tables of packaging/tests-e2e.md."
+    },
+    {
+     "id": "SL1-29",
+     "unit": "e2e-smoke",
+     "why": "walls-write, landed, built part 1 and left to E1 the sentence of packaging/sample-project.md that names the fresh-copy script. The sentence already stands there, so the unit confirms it and records the finding."
+    },
+    {
+     "id": "D36-8",
+     "unit": "origin-refusals",
+     "why": "Package P2 only and no unit: the precondition shipped_script, judged with hooks_alive before anything is written or fetched, and the one message function."
+    },
+    {
+     "id": "D36-9",
+     "unit": "origin-refusals",
+     "why": "Package P2 only and no unit: the dispatcher's refusal of a run command without a shipped origin, and the one marker test helper onto which the tests move."
+    },
+    {
+     "id": "D36-10",
+     "unit": "origin-refusals",
+     "why": "Package P2 only and no unit: not_shipped_run in step-results, read before its other checks, and in the step store."
+    },
+    {
+     "id": "D36-18",
+     "unit": "origin-refusals",
+     "why": "The master row of origin-refusals names it, so it stays here. origin-refusals builds none of its lines: smoke probes 7 and 10 and the layer-4 command line are in E/, and e2e-smoke writes them under the promise of the master order's section 6 and records that in its own outcome file."
+    },
+    {
+     "id": "P9A-3b",
+     "unit": "origin-refusals",
+     "why": "wave-3/ORDER.md section 5 reads 'origin-verdict, nothing built; the remainder is P2's: origin-refusals', and origin-verdict.md section 6 leaves P2 the assertion in its message test: the text holds '=1' and not 'is set'. The holder builds nothing, so it does not wait for it."
+    },
+    {
+     "id": "D36-11",
+     "unit": "origin-report",
+     "why": "Package P5 only and no unit: the one function behind the refusal and launch lines of status and the line of the briefing."
+    },
+    {
+     "id": "D36-12",
+     "unit": "origin-report",
+     "why": "Package P5 only and no unit: universal tests 14 and 15 (a literal roster name in every workflow() call; a run that ends blocked when shipped_script is unmet), a named hunk in tests/workflows/universal.test.mjs."
+    },
+    {
+     "id": "D36-14",
+     "unit": "origin-report",
+     "why": "origin-manifest, closed on the stack, built O-INSTALL's row of doctor, and its pending owner record leaves the remainder to origin-report: O-REPORT's row."
+    }
+   ],
+   "handed_without_id": [
+    "In section 3 of ORDER.md, wf-wave: rewrite/spec/topics/wave-script.md filters `!u.deferred`, which is false for every unit (SB-F3; wave-3/ORDER.md 9.6, survey-build.md section 6).",
+    "In section 3, the verify.md sentence 'trivial, baseline only' (GR-1, SB-F8): the spec round after the landings edits it, as the pending triage of gate-release gives it. wf-verify reads the page as 'the suite and traceability' (D40, answer 3), writes the list's other entries and reads GR.review_rounds and GR.standing.",
+    "In section 3, wf-maintain: the one batched merge decision of a maintain run, with a hunk in state/surveys/maintain.py (G4B-7; 9.5, 9.8); the keys of the sweep's result the script reads (GS-3); its call of story new-fix --maintain; the sentence of workflows/maintain.md on what holdout-eval returns (WB-agents-reviewers-1). G4B-7 and WB-agents-reviewers-1 are in pending records that already name wf-maintain and attach to it when delivery-governed and agents-reviewers land.",
+    "In section 3, release: closure(c, \"release\") with version and tag; a release tag as a baseline, one row of BL.SOURCES; governed.measure (9.6; section 1 of the plans of survey-build, gate-release and delivery-governed).",
+    "In section 3, hub-state: every hub and --repo refusal built so far (the surveys, gate ingest, gate wave, gate release, gate sweep, story new-fix; F-CHOICE and F-READY, FP-6) and how the confirmed list reaches init --hub (SC-3).",
+    "In section 3, team-claims: its rows of sync.ROWS and its survey row after `begin`; the rules `here` and `elsewhere` of adoption.RULES; claims_built(), which ends the refusal M-CLAIMS; the claim lines of status. Whether sync.ROWS joins the additive list is decided in this wave (SHARED-FILES.md).",
+    "In section 3, flags-jobs: the flags check of gate wave, gate release and gate sweep, a row in each gate's table (GS-4; gate-release.md 3.3, gate-sweep.md 3.4).",
+    "In section 3, origin-refusals: OV-6 of origin-verdict's plan (`/clear` as a command in the message test, session_cleared in its map; platform item 106).",
+    "In section 3, e2e-smoke: the live probe of the rules bash-git and bash-destructive (9.6; rules-bash.md section 1).",
+    "Not a row of section 3, said in the Workflows row and reached through the Promises bullet: feature.js passes `each` to gated() (wf-feature; rewrite/findings/results/widen-prelude.json, build.deferred).",
+    "Not a row of section 3, said in the State row: doctor built the hub's line as delivery.branches.hub, a placeholder, and hub-state's lines go under it (the fix-2 outcome of doctor for WR-doctor-14).",
+    "Not a row of section 3, said in the fence bullet as hub-state's named hunks: the guarded names of a hub's repositories in rules/merge_guard.py and [[repo]] in the config fingerprint (wave-2/ORDER.md 9).",
+    "Not in ORDER.md beyond the master row of origin-report: the row origin.report of doctor and its section of status (wave-2/ORDER.md 6.2, R5 and R6).",
+    "ORCH-32 (not in the ledger; rewrite/plans/widen/launch/fix-driver-attribution.json): the driver's --settings value with the two empty attribution keys. The round is closed and not landed (commit d5585c317 on widen/fix-driver-attribution); the fence bullet tells both e2e plans to read the driver there.",
+    "ORCH-31 and ORCH-33 (not in the ledger; wave-3/LAUNCH-NOTES.md, the line of story-rest): a scenario stub returns its step object as given, loop and pass included. Said in the decisions bullet for the four workflow plans."
+   ],
+   "left_with_earlier_units": [
+    "team-sync (wave 3, being built) keeps D33-4, D33-6, D33-19 and P3OPS-13: its plan builds the sync's part of each. For team-claims when team-sync closes: `claim release` in the group author and `claim take` on the person-only list (D33-4, the hunk in rules/gate_guard.py); the claim after the lock and T-RELEASE at the checkpoint (D33-6); the claim lines of status and the briefing (D33-19); the claims half (P3OPS-13).",
+    "team-sync keeps D36-17: its plan places the sync after the two marker rows and leaves to P2 its row before team_sync; for origin-refusals when team-sync closes.",
+    "origin-verdict (wave 3, being built) keeps D36-3, D36-7 and D36-21. For origin-refusals when it closes: step-results reads Ctx.origin first (D36-3); the event origin.refused (D36-7); the dispatcher's use of the run-command function (D36-21). P9A-3b is no longer held: it is in the file.",
+    "survey-build (wave 3, being built) keeps P3OPS-07 and P3REQ-07. For wf-feature: P3OPS-07 part 3 and P3REQ-07 parts 3 and 5; for wf-wave: the harness half of P3OPS-07 part 4.",
+    "story-rest (wave 3, not cut) keeps AU-S2-01 and S5P-N7. For wf-wave, wf-verify and wf-feature: AU-S2-01 part 5 for wave.md, verify.md and feature.md; for e2e-story: the story tier's spike probe, with limits above 0 (S5P-N7).",
+    "skills-control (wave 3, not cut) keeps PR3-1; for e2e-smoke: the smoke driver's project root outside Claude Code's temporary tree and the note in packaging/sample-project.md.",
+    "flags-story (wave 3, not cut) keeps D31-9; for flags-jobs: the key in the product's job record, which decides the flags an evaluation turns on.",
+    "rules-bash (wave 3, not cut) keeps D33-18; for this wave the calls of the host module by release (G7) and by team-claims (M2), as delivery-pr's outcome leaves them.",
+    "SL1-22 stays with prelude and closes at its landing: prelude's fix round marks it fixed. Not in the file.",
+    "PR3-4 part 2 (the wall probe of the shell route to a local server) is with no unit of this wave: its outcome leaves it to the probe round, and the triage of agents-analysis names spike-bounds, which closed without a record of it.",
+    "S5P-N12 is with the probe rounds (package B8), as the ledger's current outcome says. Not in the file.",
+    "P3COV-08 part 3 (probe 35's ordering case) is with the next probe round, as the pending owner record of spike-bounds rules. Not in the file.",
+    "Not this wave's, checked and left: WB-agents-analysis-4 (wf-release, wave 5); D36-13, D36-16, D36-20 (origin-proof, wave 5); D33-7, D33-8, D33-10, D33-11, D33-15, D33-16, D33-28, S4R-verdicts-15, PR7-5 (M3, team-records, wave 5); D33-23, D33-34, d33-fix-2-C2-1/-2/-4 (M4, wave 6); D33-24 (team-harness); P3REQ-04, P3REQ-12 (survey-upkeep); WB-survey-plan-1, P3REQ-14 (importer); P3OPS-11, P3OPS-12 (remainders for G5 and S2a, none for the hub or the release); PR10-steps-2 (prelude writes its sentence); ORCH-7 (skills-control); PR4C-15 and SP-F1 (not this wave's).",
+    "S6B-first-run-4 (open; one table of record caps; package S2a) stays with close-out, the ledger's unit, although the driver's check_caps path map is in tests/e2e/probe.py, which e2e-story takes.",
+    "AU-S2-08 (open; package W12, hub-run, wave 5) stays there by its package, though hub-state is the first unit to load a [[repo]] entry.",
+    "D36R-F-1 and widen-wave3-spec-pass-C1-1 are not-fixed, each a question with the user; no unit of this wave."
+   ],
+   "open_questions": [
+    "The size cap of the shipped plugin (ORCH-20): every unit of the wave ships files and the stack is already over. ORDER.md tells the planners to state their bytes and build on neither answer; the answer is the user's.",
+    "PR3-4 part 2 has no owner: the wall probe of the shell route to a local server. Either it joins the next probe round, or it is recorded against spike-bounds before that unit lands. It joins e2e-smoke only if an owner record says so.",
+    "S5P-N12: I dropped it on the ledger's later outcome ('B8 keeps both probes'). If the orchestrating session means half 2 (a browser screenshot into demo/) for e2e-story with the demo overlay from e2e-smoke, as the earlier record of probes-7 said, a one-line owner note puts it back. Either way check_holdout_wall (counted=False) is in tests/e2e/probe.py, which e2e-story takes.",
+    "The fifteen held findings (D33-4, D33-6, D33-19, P3OPS-13, D36-17; D36-3, D36-7, D36-21; P3OPS-07, P3REQ-07; AU-S2-01, S5P-N7; PR3-1; D31-9; D33-18): do they join widen-wave4.json only as each holder closes, as I read the rule, or now? D33-4 is the clearest candidate for now: the owner record of gate-guard and wave-1/ORDER.md section 5 already name team-claims.",
+    "P9A-3b: with this file the ledger's unit moves from origin-verdict to origin-refusals at the next run of findings.py, while origin-verdict is still being built. Its plan builds nothing of it, but say if its reviewers expect the id under that unit.",
+    "fix-team-core-C1-3: kept with hub-state on its outcome text, over the round's triage (close-out), with the hunk S/mount.py::state_remotes named. If the close does not place that hunk in paths.txt, it goes back to close-out.",
+    "CL-R1, the sentence of records/cycle.md: I named hub-state, the one S2a unit still to come, for a sentence about amendment runs that is not about the hub. close-out is the other choice; no source names either.",
+    "The verify.md sentence 'trivial, baseline only': I made the spec round its one editor, following the pending triage of gate-release, though wave-3/ORDER.md 9.6 hands it to wf-verify. If wf-verify should make the edit, GR-1 moves in that pending triage and the row of section 3 changes.",
+    "CL-R4, the version of a maintenance cycle's release: the finding proposes 'a patch release, as for bugfix'; D41 answer 2 decided a hotfix's version only. Is that a default the plan of release may build and list, or a question for the user?",
+    "AU-S2-08: should hub-state take it now? It is open under W12 (hub-run, wave 5), but the three statements of the hub model differ on what a [[repo]] entry may carry, and hub-state builds the loader of that entry.",
+    "The backstop of D36, clause 2 (D36R-F-1): a yes changes what origin-refusals stores with a step result and what the wave, verify and release gates count. ORDER.md lists it as open and assumed by no plan.",
+    "The split of next/tests/e2e: the master rows say 'E/ but the smoke files' and 'the smoke files', while the brief of E1 claims the probe runner, the fixtures and the sample project. The fence bullet gives e2e-story the driver and its tests in U/ as the default, and the End to end row asks the group to settle who holds probe.py, run.py, the fixtures and the sample project; PR9-agents-2, PR7-1 and PR7-2 follow probe.py.",
+    "A standing probe of a finite budget.total (platform item 101) is owed by nobody now that SL1-22 is fixed. If one is wanted, it is a new item for the probe rounds.",
+    "The length of ORDER.md: 13,946 bytes against the model's 8.2 KB. To come nearer, the held-id list of section 1 and section 3 would move to the wave's launch notes, which do not exist yet and which I may not write.",
+    "The head of ORDER.md says 'Written by the orchestrating session', as the model does and as the review asked; the text was drafted by this workflow step for that session."
+   ]
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "name": "widen-importer-r3",
+ "key": "importer",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/importer",
+ "base": "73d83ca08436eb01b0ef8926f4bbaddfd9514fa1",
+ "plan": "rewrite/plans/widen/wave-2/importer.md",
+ "about": "A third round on the unit importer of wave 2 (package S5: vsdd import, which converts the state of a project made with the old plugin and switches its state branch). The unit is built, reviewed (three blockers and eight majors among its findings) and fixed in two rounds; its HEAD holds that work as sealed, on the commit 73d83ca0 of flags-core. Its second confirmation left eleven findings. One is on the path of ordinary use: in the state that a kill after the tag leaves, with the mount gone, the import moves the state branch, exits 2, and every later run fails, with a remedy that does not work. One is a regression of the second pass (a block list item with a comment is no longer read). Three are tests that do not fail on their break. This round makes the eleven as their entries and these notes give them.",
+ "findings": [
+  {
+   "id": "WR-importer-C1-3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Class not closed. The four refusals at legacy now come before the lock, and their test fails on its break. But _prove_before_the_lock proves the mount only when no tag stands, so the lock still creates .factory/local while .factory is no worktree. Measured through bin/vsdd at tagged (tag at the tip, as a kill after the tag leaves it) with the mount removed and pruned: the dry run exits 0 planned and creates .factory/local/; the real import moves factory-artifacts to the import commit, then exits 2 'git failed: ; run again' (the reset's proof ran git diff in the parent repository); every later run exits 2 with the 'neither' message naming no path, and git -C .factory status there shows the parent repository; M3's remedy fails with \"fatal: '.factory' already exists\". On the path: 1.4's 'unmounted: exit 2, nothing changed' row, in the state a kill after the tag leaves.",
+   "proposed_fix": "Prove .factory/.git in _prove_before_the_lock whatever the tag, raising M3 before the lock; keep the 1.0 check for the no-tag case. Make _mount_index_at, _staged_paths and _reset_mount refuse when .factory is no worktree instead of running git there. Test: tagged at the tip, mount removed and pruned; the dry run and the import exit 2 with M3, no .factory is created, the branch is unmoved; then M3's remedy is run and the import answers finished. Break: prove the mount only when no tag stands."
+  },
+  {
+   "id": "WR-importer-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Class not closed, and the fix regressed it. The three named cases are fixed and caught by their breaks. But block items now go through _item, which has no comment cut. oldfm.read of 'behavioral_contracts:\\n  - BC-1.02.003   # the login contract' now gives ['BC-1.02.003   # the login contract'], where the pre-fix read (_scalar) gave ['BC-1.02.003']. Through build_plan, a story with that list is now left out reference_malformed, though it imported before this round. Not on the templates' path: their lists are inline, though L2-domain-spec-index-template.md writes block items with comments.",
+   "proposed_fix": "One scalar grammar for a key's value and for a list item of either form: cut a whitespace-then-# comment on a bare item as _scalar does, and refuse everything else as unread. R4 legs: '- BC-1.02.003  # note' reads BC-1.02.003, and '[a, b] # note' reads [a, b]. A P leg: a story with such a block list is imported. Break: drop the comment cut for items."
+  },
+  {
+   "id": "WR-importer-9",
+   "severity": "major",
+   "file": "next/tests/unit/test_importer_plan.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "The code is right for both parts, but the long-fence leg does not fail on its break. With the close rule changed to any three-character fence, test_p7_indented_code_is_no_heading_and_long_fences_hold passes (34 passed): the leg puts '## Changelog' before the inner ``` line. Measured under the break, the body ````, ```, ## Changelog, a secret line, ```` loses the heading and the line; the fixed code keeps both. Not on the templates' path.",
+   "proposed_fix": "Put the fenced '## Changelog' and a line after it below the inner three-backtick line, and assert both survive. Break: close on any three backticks."
+  },
+  {
+   "id": "WR-importer-10",
+   "severity": "major",
+   "file": "next/tests/unit/test_importer_cmd.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Part not done. C4's M1 leg still deletes dirty.md instead of committing it as the remedy says (lines 222-224). Its git add -A then commits the local/flush.lock that the blocked run created in the old mount. Measured: a blocked dry run leaves .factory/local/flush.lock, and M1's remedy as a person types it (git -C .factory add -A && commit) commits dirty.md and local/flush.lock into the pre-1.0 branch. The dry run then answers planned, so the row holds, but the import's lock file is now in the archived state.",
+   "proposed_fix": "Take the uncommitted check of legacy and tagged (git reads only) before the lock, so a blocked run leaves nothing in the old mount. The M1 leg commits the file with add -A and commit, then asserts that the dry run answers planned and that the state branch's tree holds no local/ path. Break: the check under the lock."
+  },
+  {
+   "id": "WR-importer-11",
+   "severity": "major",
+   "file": "next/tests/unit/test_importer_plan.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Break 3 still fails no test. With frontmatter_invalid added to plan.CONFORM_LATER_CODES in a clone of the mark, the rules and plan files give 34 passed, and apply, cmd and the cross test give 45 passed. The new test_p5_every_written_files_check_errors_are_conform_later is circular: it checks errors against the same CONFORM_LATER_CODES it imports. The rest of the finding is fixed, and each of its breaks fails a test.",
+   "proposed_fix": "Pin D4's set in the test as the plan writes it ({heading_missing, criterion_contract, forbidden_pattern, table_malformed, size_cap}). Add a P7 leg with an old story whose frontmatter fails the check (for example one with no behavioral_contracts), asserting it is left out frontmatter_invalid with nothing written. Break: frontmatter_invalid added to CONFORM_LATER_CODES."
+  },
+  {
+   "id": "WR-importer-C2-2",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Caused by the fix of WR-importer-11. The new except Exception wraps all of _prepare, so RulesError (plan 3.1: an internal error) and any crash of build_plan are relabelled as a refusal. Measured: rules.load raising RulesError gives exit 2 'the import could not plan the conversion: ...', where the dispatcher's label was 'internal error: RulesError: ...'.",
+   "proposed_fix": "Catch only around detection.detect_and_render and render_config. Test: RulesError keeps the 'internal error: RulesError' label, and the detection leg of A6 still refuses. Break: the catch around all of _prepare."
+  },
+  {
+   "id": "WR-importer-C2-3",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Pre-existing, not caused by the fix. _emit_one returns True after _accept has left the file out, so a left-out in-flight story is still queued in a change request. Measured: stories S-1.01 and S-1.02 with no behavioral_contracts are left out frontmatter_invalid, yet plan.requests holds 'Resume E-1: Checkout' listing both. No grant is affected.",
+   "proposed_fix": "Return _accept(...)'s result from _emit_one, keeping the epic title only when it accepts. P6 leg: a left-out in-flight story is in no request. Break: return True."
+  },
+  {
+   "id": "WR-importer-13",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Ids now render through the rows' mints, and the commits._message import is gone, with A2's byte tie holding. But plan.py:19 and rules.py:20 now import artifacts._render_mint, an underscore name of the catalogue's module (S1): the same class as the finding's last part (K8).",
+   "proposed_fix": "Either S1 exports a public render_mint(mint, group, n) beside next_id and the importer imports it, or the importer keeps a local renderer tied by a test to artifacts' own over every kind's mint, as A2 ties the message form."
+  },
+  {
+   "id": "WR-importer-14",
+   "severity": "major",
+   "file": "rewrite/spec/topics/importer.md",
+   "packages": [
+    "S5"
+   ],
+   "problem": "(1) The AU-S2-11 entries of widen-importer-fix.json and widen-importer-fix-2.json carry outcome 'not-fixed', while the finding asked for left-for-builder, and their own text says left-for-builder. findings.py sets the status to the outcome value, so the ledger would read not-fixed. (2) The rewritten resume sentence says 'every refusal is raised before the run writes anything at all'. That is false: M4, the wrong-parent refusal, the 'neither' refusal and the blocked result come after the lock, which creates .factory/local/flush.lock (measured on an M4 dry run). The late refusals of 5.1 come after the tag and W, as A6 asserts (tag=True, W left). 'The states are read from the mount's index alone' holds only between switched and at-import. Major because the finding was marked fixed; not on the path.",
+   "proposed_fix": "Set outcome 'left-for-builder' in both AU-S2-11 entries, with 'Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1'. Rewrite the sentence: the refusals of no branch, no mount, a partial mount and 1.0 precede the lock and write nothing; the other refusals come under the lock and leave at most the lock file under local/; a late refusal of 5.1 follows the tag and precedes the switch, and the next run resumes from tagged; switched and at-import are told apart by the mount's index."
+  },
+  {
+   "id": "WR-importer-C2-4",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Caused by the fix of WR-importer-C1-4. _factory_toml's docstring still says stars in a path never widen the pattern; they now ride as written and widen it. The fixer's account places the caveat in that sentence, which says the opposite, and no spec file names the limit (topics/importer.md line 104 says only 'by path').",
+   "proposed_fix": "Correct the docstring, and add to topics/importer.md beside the [caps] waived sentence: a waived path holding * or ? waives what its glob spells until globs.py has a literal escape (WR-importer-F2-1, S1)."
+  },
+  {
+   "id": "WR-importer-C2-1",
+   "severity": "minor",
+   "file": "next/tests/unit/test_importer_rules.py",
+   "packages": [
+    "S5"
+   ],
+   "problem": "Caused by the fix of WR-importer-11. The new R2 key-map test imports tomllib unused: ruff F401 at tests/unit/test_importer_rules.py:130, a default-rule finding in a new file.",
+   "proposed_fix": "Remove the unused import, so the default ruff set over the unit's files reports nothing."
+  }
+ ],
+ "notes": "This round is held to its eleven entries: make what each gives, measured, and nothing beyond; if you see another problem, write it as a finding and leave the code. YOUR COMMAND DELETES AND REWRITES A PROJECT'S STATE: it runs only in scratch repositories under a directory your own mktemp -d call printed, never with your worktree, the main checkout or any directory inside them as its project. IN THIS ORDER. (1) WR-importer-C1-3 FIRST, as its entry gives it: it is on the path of ordinary use. THE ORCHESTRATING SESSION RULES ON ITS CLASS, which WR-importer-10 belongs to as well: every refusal of the command is proved before the run writes anything it cannot take back, and every remedy the command prints is one a person can run as printed. So beside the entry's own test, the unit gains one table of the command's refusals, each with the state that raises it and the remedy text the command prints, and one test that, for each row, brings a scratch project to that state, runs the import and sees the refusal with nothing written beyond what the row says, runs the remedy text itself through sh as a person would type it, and sees the next import go on. A remedy that cannot be run so (it needs a choice only a person can make) is marked in the table with the reason, and the test asserts the text and stops there. (2) WR-importer-2: one scalar grammar, as its entry gives it; the second pass regressed a reading that held before, so run the unit's eight layouts before and after and say that no file's plan changed but for the fixed cases. (3) The tests that do not fail on their break: WR-importer-9, WR-importer-10 and WR-importer-11, each as its entry gives it; make each break in a scratch clone and see the test fail. (4) WR-importer-C2-2 and WR-importer-C2-3, as their entries give them. (5) WR-importer-13. THE ORCHESTRATING SESSION RULES: the second way of its entry: the importer keeps a renderer of its own, tied by a test to the catalogue's own rendering over every kind's mint; you do not change state/artifacts.py, in which the unit flags-core, below you, holds hunks. (6) The texts: WR-importer-14 (the outcome of AU-S2-11 is recorded as left-for-builder, with its parts, in THIS round's outcome file, which is applied after the earlier ones; you do not edit an earlier round's outcome file; and the sentence of rewrite/spec/topics/importer.md as the entry words it, checked against what the command does after your change to (1)), WR-importer-C2-4 and WR-importer-C2-1. ONE CHECK FAILS ON YOUR TREE AND IT IS NOT YOURS: the lint check L-SIZE holds the shipped plugin under 3,145,728 bytes, and with the unit below you the plugin is over it, so tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree fails and tools/check.py static exits non-zero for that one reason. The cap is the user's decision and the question is with them. Report that one failure by name with the plugin's size, and go on: every other check and test of your line must pass; never shorten or leave out a file to fit, never change the cap or the test, and write no finding for it. YOUR FILES. Your lines are those of importer in rewrite/plans/widen/wave-2/paths.txt of the main checkout (read it from there; never edit paths.txt in your worktree). You change no other file; a file you must change beyond them is named in your return as a hunk with its reason, and left alone. Scratch files live under a directory your own mktemp -d call printed and nowhere else. Run your pytest line once, in one process, after your changes, with its output in a file under your own mktemp directory, and give its last lines. TO THE CONFIRMER: run every break; for (1) take a scratch project through a kill at each state of the applier (after the tag, after the switch, between two worktree removals), with the mount removed and pruned at each, and give what the next two runs answered and whether the remedy printed could be run as printed; run the refusal table's test and then try one refusal the table does not hold; and for (2) write three old files of your own with comments, quotes and flow lists in their front matter and say how each was read.  Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Four tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your own mktemp -d call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search (on 2026-11-28 a fixer removed 288 directories of other sessions that way). The same holds for processes: stop only a process whose PID your own command printed when you started it (echo $!), by kill <that pid>, and its children by pkill -P <that pid>; never by a pattern, a search or a loop (no pkill -f, no killall, no ps | grep | kill, no kill of a PID read from a listing): on 2026-11-29 a builder stopped its own test run that way and killed every pytest process on the machine, two full checks of other units among them. A run you cannot stop by its own PID is left running and named in what you return. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_importer_*.py tests/unit/test_policy.py tests/unit/test_catalogue_*.py tests/unit/test_artifacts*.py tests/unit/test_baseline_*.py tests/unit/test_flags_core_*.py tests/unit/test_route.py tests/unit/test_init*.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/cross tests/lint"
+}

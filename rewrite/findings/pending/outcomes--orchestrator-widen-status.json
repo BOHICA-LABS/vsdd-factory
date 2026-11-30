@@ -82,5 +82,11 @@
   "outcome": "fixed",
   "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'status  hunk rewrite/spec/topics/state-api.md' stands in rewrite/plans/widen/wave-2/paths.txt with its reason; the topic names status(root) and briefing(root, session_id, source) in the call form tests/unit/test_state_facade.py reads.",
   "where": "rewrite/plans/widen/wave-2/paths.txt; rewrite/spec/topics/state-api.md"
+ },
+ {
+  "id": "widen-status-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5 (the landed unit gate-plan), through the close-out. Not this unit's file and not caused by it; met by the confirmer of the unit's fourth round in a scratch clone. tests/unit/test_gate_plan_route.py::test_t21_kill_points starts bin/vsdd with a fake HOME, PATH=/usr/bin:/bin and no working directory of its own, so uv finds a Python of 3.11 or later only through a .venv in the directory pytest was started from: the test passes in a worktree and in the main checkout, which hold one, and fails in a clone that does not ('No interpreter found for Python >=3.11'). The test gives the subprocess an environment that does not rest on the caller's directory (the directory of sys.executable and of uv first on PATH, HOME still the temporary parent, cwd the project), or reuses the helper the unit's other launcher tests use. No check of a worktree or of the trunk fails on it today.",
+  "where": "rewrite/STATE.md (the close-out list)"
  }
 ]

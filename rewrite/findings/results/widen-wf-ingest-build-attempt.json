@@ -1,0 +1,284 @@
+{
+ "note": "The build step of wf-ingest ended without a valid structured result (the retry cap of five was passed: the property departures_from_plan was missing each time). This is the last result the builder tried to return, taken from its transcript by the orchestrating session; the mark built was taken and the record files are in the worktree.",
+ "attempted_result": {
+  "blocked": false,
+  "breaks": [
+   {
+    "applied": "result::paths: dropped counts from the result on path A (scratch copy)",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::result::paths"
+   },
+   {
+    "applied": "open::usage: let REF_RE accept a slash so source=a/b reaches --subject",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::open::usage"
+   },
+   {
+    "applied": "args::forms: dropped enc() from the guidance segment",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::args::forms"
+   },
+   {
+    "applied": "path::fresh: dropped stage: 'analyze' from the chain's analyze step (tier falls back)",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::path::fresh (contract)"
+   },
+   {
+    "applied": "map::gate: accepted an empty module list",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::map::gate"
+   },
+   {
+    "applied": "val::loop: chain cap 3 → 2",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::val::loop"
+   },
+   {
+    "applied": "val::claims: gave the chain's validate step a loop and pass identity",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::val::claims"
+   },
+   {
+    "applied": "cov::rounds: gap chunks of 50 instead of GAP_FILES",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::cov::rounds"
+   },
+   {
+    "applied": "cov::paths_are_data: put an uncited path on the gate command line",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::cov::paths_are_data"
+   },
+   {
+    "applied": "syn::steps: inverted the synthesize step's done guard so it is skipped on a fresh run",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::syn::steps"
+   },
+   {
+    "applied": "rev::loop: review cap 2 → 3",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::rev::loop"
+   },
+   {
+    "applied": "rev::routing: routed analysis items to the architect",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::rev::routing"
+   },
+   {
+    "applied": "resume::table: made the pipeline row skip once coverage is done",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::resume::table"
+   },
+   {
+    "applied": "path::reference: defaulted the project src to .reference/<ref> when the frame is silent",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::path::fresh (frame-less case)"
+   },
+   {
+    "applied": "close::word: sent --outcome failed on every close, blocked included",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::close::word"
+   },
+   {
+    "applied": "limits::budget: WIDTH 8 → 100",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::limits::budget"
+   },
+   {
+    "applied": "walls::summaries: passed holder: true to the review's converge so walled findings reach the fixer",
+    "test_that_failed": "tests/workflows/ingest.test.mjs::walls::summaries"
+   },
+   {
+    "applied": "lint::ties: changed the script's ARCH constant",
+    "test_that_failed": "tests/lint/test_ingest_workflow.py::test_ties"
+   }
+  ],
+  "check_output": "build --check: \"build --check: all generated copies are current\" (exit 0). check.py static: \"30/30 checks passed\" then \"2 failed, 659 passed, 2 skipped, 1 deselected, 1 xfailed in 203.37s\", \"FAIL pytest: the test run failed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static failed\" — FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, the 3,145,728-byte cap — a question with the user, never met by shrinking a file) and FAILED tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (WB-wf-ingest-4). Full pytest line: \"4 failed, 1552 passed, 12 skipped, 1 xfailed in 2289.95s\" — the four are tests/conformance/test_conformance.py::test_node_agrees, tests/conformance/test_conformance.py::test_holdout_differential (WB-wf-ingest-2), tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (WB-wf-ingest-4). Node suites (workflows + conformance): \"tests 179, pass 139, fail 40\" — the 40 are the conformance driver's holdoutFindings cases (WB-wf-ingest-2); ingest.test.mjs alone: \"tests 18, pass 18, fail 0\"; universal.test.mjs beside it: one failure, u10 (WB-wf-ingest-1). spec_lint: \"0 problem(s)\". The shipped ingest.js is 149,581 bytes, under the 256 KB a shipped file holds.",
+  "commands_run": [
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest/next && uv run --no-sync python tools/build.py --check",
+    "result": "build --check: all generated copies are current (exit 0)"
+   },
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest/next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider <the line of the task>",
+    "result": "4 failed, 1552 passed, 12 skipped, 1 xfailed in 2289.95s — the four: tests/conformance/test_conformance.py::test_node_agrees, ::test_holdout_differential (WB-wf-ingest-2, proved failing at the base commit in a scratch copy), tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE), tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (WB-wf-ingest-4)"
+   },
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest/next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs",
+    "result": "tests 179, pass 139, fail 40 — the 40 are the conformance driver's holdoutFindings cases (WB-wf-ingest-2); ingest.test.mjs 18/18 and universal.test.mjs (u10 only, WB-wf-ingest-1) beside it"
+   },
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest/next && uv run --no-sync python -B tools/check.py static",
+    "result": "30/30 checks passed; pytest tier: 2 failed, 659 passed (L-SIZE and WB-wf-ingest-4); check: static failed for those two alone"
+   },
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest && python3 -B rewrite/tools/spec_lint.py",
+    "result": "0 problem(s)"
+   },
+   {
+    "command": "cd /Users/jmagady/dev2/vsdd-factory-units/wf-ingest && sh rewrite/tools/unit.sh mark wf-ingest built",
+    "result": "3a82ba7c23b732a4fe277f7ff2295256bb4c0cce"
+   }
+  ],
+  "cross_tests": [
+   "next/tests/cross/test_survey_build__wf_ingest.py",
+   "next/tests/cross/test_survey_upkeep__wf_ingest.py"
+  ],
+  "deferred": [
+   "A hub, repo, one run over every member (P3REQ-05): --repo passes through; a hub refusal is blocked, no step",
+   "Bringing a URL or an outside path under .reference/ (WI-4): the source is the name of a clone a person made; the run reads the frame as given",
+   "The packet's ingest rows (WI-1) and the recovered ids on disk (BL-2): survey-upkeep; unit_tree for ingest and the review's stage-done (N2): survey-build; review judged by the tool — the run's word is the checkpoint's",
+   "Flags (D31), the spec claim (D33), universal tests 14 and 15 (D36): no script change; an unmet precondition is blocked (open::survey)",
+   "The stage-done cross-test halves of S1e stay conditional until survey-build lands (written in tests/cross/test_survey_build__wf_ingest.py)"
+  ],
+  "files_changed": [
+   "next/plugins/vsdd-factory/workflows/ingest.js",
+   "next/tests/workflows/ingest_scenario.mjs",
+   "next/tests/workflows/ingest.test.mjs",
+   "next/tests/lint/test_ingest_workflow.py",
+   "next/tests/unit/test_wf_ingest_seam.py",
+   "next/tests/cross/test_survey_build__wf_ingest.py",
+   "next/tests/cross/test_survey_upkeep__wf_ingest.py",
+   "next/tests/hooks/cases/ordinary-commands.toml",
+   "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml",
+   "rewrite/spec/workflows/ingest.md",
+   "rewrite/findings/outcomes/widen-wf-ingest.json",
+   "rewrite/findings/sources/extra-widen-wf-ingest.json"
+  ],
+  "findings_fixed": 1,
+  "findings_left": [],
+  "foreign_defects": [
+   {
+    "blocking": false,
+    "file": "next/tests/conformance/cases/h02-mean-under-threshold.json, h03-no-scores.json, h05-not-run-scores-zero.json (with next/workflow-lib/prelude.js holdoutFindings, L2-catchup-fix-1)",
+    "id": "WB-wf-ingest-2",
+    "package": "B4a"
+   },
+   {
+    "blocking": false,
+    "file": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write",
+    "id": "WB-wf-ingest-4",
+    "package": "P1"
+   }
+  ],
+  "mark": "3a82ba7c23b732a4fe277f7ff2295256bb4c0cce",
+  "needs": [
+   {
+    "blocking": false,
+    "from_unit": "survey-build",
+    "what": "RS P9 / S1e: unit_tree(root,'ingest',subject)=project root, the review stage done by the spec verdict, config.frame.items; held by tests/cross/test_survey_build__wf_ingest.py (skips until stacked); meanwhile a finished run ends partial and a located finding is refused step-results/tree_unknown, loud"
+   },
+   {
+    "blocking": false,
+    "from_unit": "survey-upkeep",
+    "what": "3.8 / WI-1: the ingest close packet's low_confidence, security_critical and baseline_parts rows; held by tests/cross/test_survey_upkeep__wf_ingest.py (skips until stacked)"
+   }
+  ],
+  "new_findings": 4,
+  "spec_files_changed": [
+   "rewrite/spec/workflows/ingest.md"
+  ],
+  "spec_readback": "rewrite/spec/workflows/ingest.md now says, and spec_lint passes on it: (1) Arguments — guidance is the main argument, the text typed after the command; source is given only with as: reference and is the name of a clone under .reference/ and becomes --subject; as is project or reference, project when absent; with project a source is refused. (2) validate — the chain is one converge loop at the spec perimeter, cap 3, no arbiter; its steps carry no pass identity, so the tool's rebuild never joins them to a review's passes; validation starts at pass 1 in every run; a module still contradicted after the third pass stops the run blocked, naming the modules. (3) coverage — the relay runs at most three times a run; between two measures the first 200 uncited paths travel, as JSON in one analyzer prompt, in chunks of 40 through the chains; the share unmet after the third measure closes blocked with the share. (4) synthesize — first codebase-analyzer, method ingest-synthesis (analysis/<scope>/synthesis.md); gate: every step done, each method validates what it wrote. (5) review — one adversary a pass, cap 2 over the survey's used rounds; the fixer is the finding's owner among codebase-analyzer, product-owner and architect, asked in that order; a coverage finding is routed by its item; any other owner is disputed by the script; a walled finding reaches no fixer; at the cap the run goes on to the close. (6) New section \"Step names\" with the shipped step names and the rule that the script names no step review, analyze or validate — those reach done only from the tool.",
+  "summary": "Built wf-ingest (W9): ingest.js in both modes with the map gate, per-module chains, coverage gap rounds, the synthesis batch, the D8 review with fixer and coverage routing, and the close; scenario module, 18 node tests, lint suite (node, ties, refs, build/manifest), three seam tests through the real vsdd, two skipping cross tests, corpus entries wf-ingest-1..5; spec updated, spec_lint clean. Ledger finding WB-agents-analysis-1 closed fixed; four new findings filed (u10's unconditional claim assertion, the conformance holdout opts drift proved at the base commit, the origin-manifest single-script manifest pin, the frame.source seam). Checks: build --check clean; the pytest line 1552 passed, 4 failed (L-SIZE known, plus the filed findings); all 18 section-7 breaks bite. Mark recorded.",
+  "tests": [
+   {
+    "state": "passed",
+    "test": "result::paths"
+   },
+   {
+    "state": "passed",
+    "test": "open::usage"
+   },
+   {
+    "state": "passed",
+    "test": "open::survey"
+   },
+   {
+    "state": "passed",
+    "test": "args::forms"
+   },
+   {
+    "state": "passed",
+    "test": "path::fresh"
+   },
+   {
+    "state": "passed",
+    "test": "map::gate"
+   },
+   {
+    "state": "passed",
+    "test": "val::loop"
+   },
+   {
+    "state": "passed",
+    "test": "val::claims"
+   },
+   {
+    "state": "passed",
+    "test": "cov::rounds"
+   },
+   {
+    "state": "passed",
+    "test": "cov::paths_are_data"
+   },
+   {
+    "state": "passed",
+    "test": "syn::steps"
+   },
+   {
+    "state": "passed",
+    "test": "rev::loop"
+   },
+   {
+    "state": "passed",
+    "test": "rev::routing"
+   },
+   {
+    "state": "passed",
+    "test": "resume::table"
+   },
+   {
+    "state": "passed",
+    "test": "path::reference"
+   },
+   {
+    "state": "passed",
+    "test": "close::word"
+   },
+   {
+    "state": "passed",
+    "test": "limits::budget"
+   },
+   {
+    "state": "passed",
+    "test": "walls::summaries"
+   },
+   {
+    "state": "passed",
+    "test": "lint::node"
+   },
+   {
+    "state": "passed",
+    "test": "lint::ties"
+   },
+   {
+    "state": "passed",
+    "test": "lint::refs"
+   },
+   {
+    "state": "passed",
+    "test": "lint::build"
+   },
+   {
+    "state": "passed",
+    "test": "seam::survey"
+   },
+   {
+    "state": "passed",
+    "test": "seam::gate"
+   },
+   {
+    "state": "passed",
+    "test": "seam::agents"
+   },
+   {
+    "state": "absent — written, skips naming survey-build and promise 7 of wave-3 ORDER.md 6.1 (RS P9/S1e); first runs when stacked",
+    "test": "X/test_survey_build__wf_ingest.py (N3 through run_hook; the S1e stage-done part)"
+   },
+   {
+    "state": "absent — written, skips naming survey-upkeep and promise 8 (RW S1f/WI-1); first runs when stacked",
+    "test": "X/test_survey_upkeep__wf_ingest.py (N4: the packet's rows)"
+   },
+   {
+    "state": "passed except u10 — u10 fails as filed (WB-wf-ingest-1): its claim assertion is unconditional where RW P1 exempts a shipped script whose run reaches no review under the stubs; the wall duty is carried by walls::summaries",
+    "test": "universal tests 1 to 13 over ingest.js"
+   }
+  ],
+  "tests_failed": 4,
+  "tests_passed": 1552,
+  "unit": "widen-wf-ingest"
+ }
+}
