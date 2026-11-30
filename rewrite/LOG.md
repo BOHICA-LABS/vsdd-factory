@@ -4140,3 +4140,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `ORCH-39`; `launch/fix-measured-verdicts.json`; its path lines in `wave-3/paths.txt`). Ruled for `ORCH-38`: a
   property with a generated acceptance (a failing check's finding is judged in the same bucket before and after
   either gate's cut, over every row of both check tables), no new key in a round entry.
+
+- **The sixth round of `rules-order` reported at 03:03** (two passes): git's test of a git directory is ported at
+  the level of bytes and held by a seeded differential, confirmed; its one major is still open, the fourth time on
+  the mechanism: for forms of HEAD git does not write the hook reads another name than git. Slip and scope clean;
+  sealed. **Ruled at 03:05, a change of shape, after measuring what git 2.50.1 writes**: the hook answers the name
+  of HEAD only for the forms git itself writes; every other form is unreadable and judged as a guarded branch.
+  **`widen-rules-order-r7` launched at 03:10** (`wsynbuw1x`).
+
+- **The two chains of the stack joined at 03:06, through `prelude`**: `rules-order` `1ba2a708` on `flags-core`
+  `ec2a61ca`, then `rules-secrets` `59d08d82`, `jobs-rest` `eab59142`, `delivery-governed` `2398a561`, `prelude`
+  `14a76f0c`, each without a conflict. **`spike-bounds` stopped** on one region of `rules/read_walls.py`, where the
+  landed round `fix-walls-identity` and the unit's join of the denied classes changed one function
+  (`STACK-spike-bounds-3`). **`widen-spike-bounds-r5` launched at 03:08** (`w1xr4ybv2`; the landed body stands and
+  the unit's one change is made in it). `gate-release` and what stands on it wait for it. A real story run from
+  the joined part's top started at 03:08.
