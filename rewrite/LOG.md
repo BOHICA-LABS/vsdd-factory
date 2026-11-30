@@ -4460,3 +4460,21 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The wide set on the chain's top ended at 14:16** (11:46 to 14:16): 4,202 passed, node 216 of 216, and the one
   failure L-SIZE; the twenty levels as replayed onto the prelude's fifth round are green but for the size cap.
+
+- **The fourth round of `wf-spec` reported at 14:25 and the unit is closed**: the verdict tool counts a pass's
+  reviews by reviewer (`WB-wf-spec-1`, confirmed over 96 loops rebuilt by the confirmer); two minors left, off
+  the path. Sealed, folded and replayed onto the top without a stop (`8c3cb0c0` on `skills-authoring` `f7472700`
+  on `gate-sweep` `f51e27f1`): **the chain is twenty-three closed levels**. A real story run from it passed (14:30
+  to 14:33, 13 of 13, $0.42). Owner record written (10 outcomes).
+- **The fifth round of the importer reported at 14:29; not closed.** The closed table stands and the fresh clone
+  reaches a planned import. One new major on the path (`widen-importer-r5-C2-1`: a project with a story in
+  flight gets no command) and an unruled change of the printed command. **Ruled**: the command is the plan's
+  again and the hand-moved, pruned worktree is a declared limit; a pinned row is judged by its own facts.
+  Replayed onto the top (`ab01160c`, `skills-control` `d382d8e3` on it). **`widen-importer-r6` launched at 14:34**
+  (`wmqmwkglo`).
+- **The plan of `fix-env-head` reported at 14:32** (two blockers and eleven more found by its reviewer, all
+  corrected). Its row is in `wave-4/ORDER.md` 1.1, the line each script dictates in wave 4's notes, `WM-4`,
+  `ORCH-50` and `ORCH-51` in the findings. **`fix-env-head` launched at 14:37** (`wmopost46`), on `gate-sweep`.
+- `gate-sweep`'s set on its replayed tree ended at 14:35: 2,112 passed and the size cap failed. One slip of the
+  orchestrating session: a slicing edit cut `wave-4/ORDER.md` short in the working tree; it was restored from
+  the last commit at once and the one row added again (the diff is that one line).

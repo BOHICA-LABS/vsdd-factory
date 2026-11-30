@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WS-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WS-3",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WS-4",
+  "unit": "survey-build"
+ },
+ {
+  "id": "widen-wf-spec-r3-C2-4",
+  "unit": "fix-size-cap"
+ },
+ {
+  "id": "widen-wf-spec-r4-C1-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-wf-spec-r4-C2-1",
+  "unit": "spec-round"
+ }
+]

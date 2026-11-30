@@ -516,3 +516,18 @@ hub-gates  hunk next/tests/unit/test_hub_state_trees.py
 hub-gates  hunk rewrite/spec/commands/env-start.md
 hub-gates  hunk rewrite/spec/commands/gate-red.md
 hub-gates  hunk rewrite/spec/commands/gate-green.md
+
+# The round fix-env-head (2026-11-30, on the stack, cut from gate-sweep's replayed commit; its plan is
+# env-head-amendment.md beside this file; WM-4 as ruled): `vsdd env start` for a subject that is no story id takes
+# the commit the round's gate measured and sets the integration worktree to it through the shared home before a
+# launch. G1's two modules, the answer's schema in both copies, the command's page, four corpus entries, and the
+# round's own two test files with its table of breaks. hub-gates is second in start (ORDER.md 1.1).
+fix-env-head  own  rewrite/findings/outcomes/fix-env-head*.json
+fix-env-head  own  next/tests/unit/test_env_head_*.py
+fix-env-head  own  next/tests/unit/env_head_breaks.json
+fix-env-head  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
+fix-env-head  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py
+fix-env-head  hunk next/plugins/vsdd-factory/schemas/env-result.schema.json
+fix-env-head  hunk rewrite/spec/schemas/env-result.schema.json
+fix-env-head  hunk rewrite/spec/commands/env-start.md
+fix-env-head  hunk next/tests/hooks/cases/ordinary-commands.toml

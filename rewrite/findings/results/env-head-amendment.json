@@ -1,0 +1,309 @@
+{
+ "logs": [],
+ "result": {
+  "key": "gate-sweep",
+  "amendment": "rewrite/plans/widen/wave-4/env-head-amendment.md",
+  "review": {
+   "verdict": "Not ready for a fixer. The shape is right: `--head` required at the command line, `env start` entering `gatelib.integration_under_lock(root, H, wait=gate_wave.LOCK_WAIT)` and launching inside it, a product at another commit stopped by its nonce, and a story subject untouched. Most names check against the worktree at f51e27f18: `_launch_locked`'s signature, `_refusal`, `_load_config_or_none`, `baseline._HEAD_RE` (fullmatch), `gate_wave.LOCK_WAIT` = 120, `U/_repo.py::make_project`, `U/test_env.py::RUN`, the closed `ok` branch of env-result and its byte-identical spec copy, and the home catching `WorktreeError` itself. Nothing is removed that anything still calls. I re-ran the hook and it agrees with 7.1. Two blockers remain. (1) The answer path no longer reads the tree. As built, row 2 compares the record's commit with the tree's current head, so a moved tree restarts the product. Measured: `demo-1` started with the tree at H1, the tree then set to H2 by `set_integration`, the next start gave a new pid and recorded H2. The amendment puts H in place of that read, so row 8 would answer `ok` with `head: H1` while the product's working directory stands at H2. That breaks ruling (ii), leaves the WM-4 case open whenever a product of the subject is still running, and makes the remedy in the new limit sentence false. (2) R10 accepts only commits on `branches.integration`. Once survey-build's `target_of` lands, a hotfix cycle's release gate measures `hotfix/<v>`, and its UI reviewer's start would be refused. Measured with git: the hotfix commit prints nothing for the develop patterns. There are also majors: hub-gates must give `_head_refused` the site, which the amendment does not hand on; it gives no order for the statements it shares with hub-gates; the 120 s lock wait sits inside the 50 s settle wait; two tests have unclear oracles or breaks that cannot fail them; and wf-maintain's plan lines for reading `sha` are missing. Probes ran in a mktemp -d directory with the stated pytest command and were then removed. The worktree is clean and no file was written.",
+   "findings": [
+    {
+     "id": "AM-gate-sweep-1",
+     "severity": "blocker",
+     "where": "env-head-amendment.md section 2 'EV.start, changed' (\"`_head_refused` replaces the `is_dir()` refusal and `_head(worktree)`\"), section 3 row 8, and section 5 (the new paragraph and the limit sentence); code: gates/env.py::start, row 2 (`record.get(\"commit\") == head`, line 526)",
+     "problem": "As built, `head` in row 2 is `_head(worktree)`, the tree's head read on this call, so a running product is answered only when the tree still stands at the record's commit. The amendment puts H in that place and reads the tree nowhere on the answer path. Measured on f51e27f18 (probe under mktemp -d, the stated pytest line): product of `demo-1` started with `.worktrees/_integration` at H1, record `commit` H1. The tree was then set to H2 with `worktrees.set_integration`, which is what a delivery, a gate job or (after this round) a `--head` start for another subject does. As built, the next start replaced the product: new pid, record `commit` H2. Under the amendment, `env start --head H1` takes row 8 (record commit == H1, group alive) and answers `ok` with `head: H1` while the product's cwd stands at H2. So ruling (ii), 'never answers that a product is running when it runs another commit', is broken. WM-4's served-answer case still passes with exit 0 whenever a product of the subject survives a move of the tree. And section 5's remedy, 'the step that started it starts it again', becomes false: a second start at H is answered from the record and neither restarts nor resets the tree. The amendment's reason (the home cleans the tree at the same commit) is about entering the home, not about reading the head.",
+     "proposed_resolution": "With a head, row 2 also requires `_head(<the subject's worktree>) == head`. That is a read-only `git rev-parse HEAD` and never enters the home. On a mismatch the call falls to rows 3/4 (stop by the nonce read) and then row 1 (the home sets the tree to H and launches). Add to `f::already_running`: a product at H, the tree moved to H' by `set_integration`, `start --head H`: the first pid is gone, and the tree and record stand at H. Break: row 2 without the tree read. In section 5's paragraph write 'answered only when its record's commit is that commit and the integration worktree stands at it'. Section 6 then holds WM-4 closed by this case too."
+    },
+    {
+     "id": "AM-gate-sweep-2",
+     "severity": "blocker",
+     "where": "section 2 `_head_refused` (R10 patterns `refs/heads/<b> refs/remotes/*/<b>`, b = `config.get(\"branches\",\"integration\")`), section 3 row 5, the message R10, and verify.js's dictated line",
+     "problem": "Ruling (iii) says 'the integration target's history'. The release gate takes its head from `worktrees.target_of(root, config, cycle)` when that exists (gate_release.py `_target`, lines 316-336, with a hotfix route or kind). survey-build, being built now (wave-3/survey-build.md 3.5), builds `target_of` to return a hotfix cycle's `hotfix/<v>` branch, made at the baseline tag. A hotfix verify's `b.sha` is then a commit of `hotfix/<v>`, which is not on develop until merged back. Measured with git 2.50.1 in a scratch repo: develop, main tagged v1.0.0, `hotfix/1.0.1` cut from the tag with one commit H. `git cat-file -e H^{commit}` exits 0. `git for-each-ref --contains H --format=%(refname) refs/heads/develop 'refs/remotes/*/develop'` prints nothing and exits 0, which is R10. verify.md requires one adversarial pass for a hotfix, so `due` holds and the UI reviewer runs when `needs.ui` (wf-verify 3.4, D4). Its start is refused, the step is `blocked`, and the hotfix verify cannot converge.",
+     "proposed_resolution": "R10 checks the branch the round's gate measured. For a subject that is a cycle id whose cycle record is a hotfix (route or kind `hotfix`, as `gate_release._target` reads it), the patterns are `refs/heads/<hotfix branch>` and `refs/remotes/*/<hotfix branch>`, the name taken from survey-build's `hotfix_branch(cycle_id)` when built. Never call `target_of`, which creates the branch. For any other subject the patterns use `branches.integration`. Alternatively, R10 is skipped for a hotfix cycle and the spec says so. Add a case to `f::head_refusals` (a hotfix cycle's branch commit passes) and name the dependency on survey-build in section 2."
+    },
+    {
+     "id": "AM-gate-sweep-3",
+     "severity": "major",
+     "where": "section 2 'Plan lines that change' (\"`hub-gates.md` 2 with `paths.txt` 476 to 480 (`_launch_at` is one more user of the home): their statements ... stand\")",
+     "problem": "hub-gates (section 2, row `G/env.py::_worktree_dir`, `_launch_locked`; `G/cmd_env.py`: 'the tree and the configuration are the site's'; 1.4 row 6, `env start --subject S`; `--subject x --repo api`, test `g::env`) is told only to pass `repo` at `_launch_at`'s call of the home. After this round that is not enough. `_head_refused` runs `git -C <root>` (the hub's root, not the member's repository) and reads the hub's `branches.integration` and refs, so at a hub every member commit is R9 or R10. hub-gates' row 6 call `--subject x --repo api` is now M1 (exit 2) without `--head`. Its statement that its env lines stand becomes false.",
+     "proposed_resolution": "Hand on to hub-gates, by name: `_head_refused` (and `require_head`/`in_integration` if they read the site) take the site, meaning git at the member's directory and the member's integration branch. hub-gates' 1.4 row 6 and `g::env` carry `--head`. The comment at paths.txt 476-480 names `_head_refused` beside `_launch_at`."
+    },
+    {
+     "id": "AM-gate-sweep-4",
+     "severity": "major",
+     "where": "section 2 (\"`_worktree_dir` branches on it\"; CE `_configure_start`, `_run_start`; `SP/commands/env-start.md` syntax line); no row asked for wave-4/ORDER.md 1.1",
+     "problem": "wave-4/ORDER.md 1.1, rule 2: no statement is changed by two units. Where two units change one file, the second is cut After the first, and the change is listed by file and statement with the tests that hold it. This round changes story-path statements of `G/env.py`: `start`'s signature, the `is_dir()` refusal, `head = _head(worktree)`, row 1's return, and `_worktree_dir`'s body. It also changes `G/cmd_env.py` and the syntax line of env-start.md. hub-gates changes `_worktree_dir`, `cmd_env` (`--repo`) and that same syntax line (paths.txt 483, 484, 516); flags-jobs changes `_launch_locked`. The amendment gives no order and asks for no 1.1 row, so the fixer and the later cuts must guess which unit is first. The `_worktree_dir` change is not needed: `in_integration` can be written from `classify_worktree` alone.",
+     "proposed_resolution": "Leave `_worktree_dir` untouched; `in_integration(subject)` reads `classify_worktree` itself. State the order: fix-env-head first in `G/env.py::start`, `G/cmd_env.py::_configure_start` and `_run_start`, and env-start.md's syntax line; hub-gates second, cut After it; flags-jobs' one statement in `_launch_locked` untouched. Give the 1.1 row, held by `U/test_env.py`, `U/test_cmd_env.py` and `U/test_jobs_rest_{loop,schema,cli}.py`, unchanged."
+    },
+    {
+     "id": "AM-gate-sweep-5",
+     "severity": "major",
+     "where": "section 3 rows 6/7 and (iv); section 2 '_launch_at'; the dictated line's Bash-timeout rationale",
+     "problem": "`start` takes the subject's settle lock with wait `_START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT` = 3*15+5 = 50 s (env.py line 503; the spec's 'up to fifty seconds'). That wait is sized to one start (jobs-rest D1). The amendment enters the home inside that hold and waits up to `gate_wave.LOCK_WAIT` = 120 s for deliver.lock before launching. verify.js's second parallel() and wave.js's passed-round parallel() start the UI reviewer and one evaluator per batch at once, all for the same subject and head. When another session's gate job or delivery holds deliver.lock for more than 50 s, every start but the first is refused 'another start of this subject is still settling' (exit 1, step `blocked`), even when the lock frees before 120 s and the first start succeeds. The amendment does not decide this.",
+     "proposed_resolution": "Decide and state one rule. Either the settle wait, when a head is given, becomes `gate_wave.LOCK_WAIT + _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT` (a named statement of `start`, with the spec's fifty-seconds sentence amended), or the home's `wait` is bounded so that the whole start stays inside the settle wait. Add a test: a child holds deliver.lock past 50 s (constants patched) and two starts of one subject are made; when the lock frees, both answer the same pid. Break: the settle wait unchanged."
+    },
+    {
+     "id": "AM-gate-sweep-6",
+     "severity": "major",
+     "where": "section 4, row `c::usage` (30 cases)",
+     "problem": "6 subjects \u00d7 5 heads are said to be 'rows 1 to 4' with 'at exit 2 the store is empty'. Six of the cases are not rows 1-4. `S-1.01` with no head is row 1: in a make_project with no story worktree it exits 1 ('the worktree ... does not exist'), not 2. Each non-story subject with the valid H2 (5 cases) is row 6 (a launch of the stand-in product) or R10. The fixer must decide what those six assert, and whether a usage test launches five products. Where M2 and M3 are raised relative to `store.mkdir` and `prune` is also left open, and the empty-store assertion depends on it.",
+     "proposed_resolution": "Give the verdict per case: 24 exit-2 cases, each with no `*.json`, `*.lock` or `*.log` in the store and `--head` in the error. They are story \u00d7 {H2, HEAD, 39 digits, upper case} \u2192 M2; non-story \u00d7 no head \u2192 M1; non-story \u00d7 {HEAD, 39 digits, upper case} \u2192 M3. Drop the H2 column (row 6 is `f::stale_set`'s) and the story-without-head case (`c::story_unchanged`'s), or state their exits. Say M2 and M3 are raised directly after the grammar check, before `store.mkdir`."
+    },
+    {
+     "id": "AM-gate-sweep-7",
+     "severity": "major",
+     "where": "section 4, row `c::story_unchanged`",
+     "problem": "The test compares the command line's output with what `start(root, \"S-1.01\", who)` returns when called again on the same tree. The stated break, '`head` always added', adds `head` inside `start`, so both sides carry it and the comparison still passes. The break does not fail the test. The ruling asks for a story subject's answer unchanged, byte for byte.",
+     "proposed_resolution": "Pin the `--json` answer's keys as exactly `ok, url, port, pid, ready, log` in that order, and the product record's keys as the base writes them, so that 'head always added' (in `start` or in `cmd_env`) fails. Keep 'the home not called'."
+    },
+    {
+     "id": "AM-gate-sweep-8",
+     "severity": "major",
+     "where": "section 2, 'The scripts' line' and 'Plan lines that change' for `wf-maintain.md` (and the same gap for wave.js)",
+     "problem": "maintain.js reads no `sha` of the `measured-sweeps` result today. wf-maintain.md N2 lists `metrics.checks.<check>.{passed, output}`, `files`, `metrics.skipped`, `findings` and `metrics.fixable`, and its 5.1 row covers 'ok false; metrics.checks no object; ...'. The dictated line needs `g.sha` through `safe()`, which returns '' for a value that fails it. `--head  --json` is then argparse's exit 2, and the step is `blocked`. The amendment lists neither N2 nor the 5.1 row, and says nothing for wave.js or maintain.js when the sha is empty or fails `safe()`. verify.js already fails M4 on it.",
+     "proposed_resolution": "Add to the wf-maintain launch-note lines: N2 gains `sha`; the 5.1 row 'relay ok true with a `sha` that fails `safe()` or is empty: the three tree sweeps `unfinished` as `unmeasured`, not started'; `sweeps::gate` and `seam::run` gain the key. For wave.js: 'a passed gate whose `sha` fails `safe()`: `{ok: false}`', in 3.5's review(k)."
+    },
+    {
+     "id": "AM-gate-sweep-9",
+     "severity": "minor",
+     "where": "section 2, `TH/cases/ordinary-commands.toml`, entry `fix-env-head-3` ('`maintain` as clerk')",
+     "problem": "In maintain.js the starters are the holdout-evaluator (`scenario-freshness-b<i>`) and the ui-reviewer (`accessibility`, `design-drift`) (wf-maintain 3.3). No script dictates `env start` to the clerk, and no plan adds `maintain` for the real callers. Measured through the real hook with the full registry, `vsdd -C <root> env start --subject maintain --head <40 hex> --json`: code 0 as holdout-evaluator, ui-reviewer and clerk; code 10 as spike-runner and implementer. `-C '<root>' ... --subject W-01` as ui-reviewer and `c-1` as holdout-evaluator: code 0.",
+     "proposed_resolution": "Make entry 3 `maintain` as `vsdd-factory:ui-reviewer`, and add `maintain` as `vsdd-factory:holdout-evaluator` (or keep the clerk as a fourth entry)."
+    },
+    {
+     "id": "AM-gate-sweep-10",
+     "severity": "minor",
+     "where": "section 3 '(i) ... A named spike's product ... closed by the same rule'; message M1",
+     "problem": "With `--head` required and R10 holding H to the integration branch, a named spike's product can never run the spike's own commits. No gate measures a head for a spike, and no agent holds `env` for one (the spike-runner's walls row is `[\"read\", \"spike\"]`). M1 says 'at the commit its gate measured', which is false for a spike, for `demo-<n>` and for a person's terminal subject.",
+     "proposed_resolution": "M1: '--head <commit> is required for subject <s>: its product runs in the integration worktree, at the commit given'. In the spec, state that a named spike's product runs integration commits only, as built: a stated limit (owner G1, WB-gate-wave-5 or a new id), not 'closed'."
+    },
+    {
+     "id": "AM-gate-sweep-11",
+     "severity": "minor",
+     "where": "section 2 `require_head` ('`CE` alone calls it'; `start(..., head=None)` keeps the as-built path)",
+     "problem": "`env.start` without a head still runs a non-story subject at whatever the tree holds. Today only `gates/cmd_env.py` calls it in shipped code (grep of next/plugins), but nothing holds that, so a later in-process caller would silently get WM-4's stale path.",
+     "proposed_resolution": "Add to `test_env_head_cli.py` a test (or a lint) that no shipped module but `gates/cmd_env.py` calls `env.start`. Break: a second caller."
+    },
+    {
+     "id": "AM-gate-sweep-12",
+     "severity": "minor",
+     "where": "section 2, `P/schemas/env-result.schema.json` ('`head`, a string of 40 to 64 characters')",
+     "problem": "minLength 40 and maxLength 64 admit a 50-character or non-hex string, while the code's one pattern is `baseline._HEAD_RE` (`[0-9a-f]{40}|[0-9a-f]{64}`, fullmatch). The schema and the code can drift.",
+     "proposed_resolution": "Give the property `pattern: ^([0-9a-f]{40}|[0-9a-f]{64})$` in both copies, tied to `baseline._HEAD_RE` by a test, as `test_jobs_rest_schema.py::test_ties` ties the port range."
+    },
+    {
+     "id": "AM-gate-sweep-13",
+     "severity": "minor",
+     "where": "section 4, row `f::head_refusals` ('R10's remedy passes'; 'H only under refs/remotes/origin/develop passes')",
+     "problem": "'R10's remedy passes' has no stated action; the remedy is 'run the gate again', which a unit test does not do. The remote-tracking-only case needs a construction the fixer must invent.",
+     "proposed_resolution": "State it as: 'the integration target head passes'. Construct the remote-only case with `make_project(remote=True)`, a second clone that commits and pushes to the bare remote, then `git fetch` in the project: the fetched commit passes while `refs/heads/develop` lacks it."
+    }
+   ]
+  },
+  "final": {
+   "summary": "AM-gate-sweep-1: fixed. With a head, row 2 also requires `_head(worktree) == head`, read in that round (a read, never the home). Measured as built: a tree moved beneath a running product makes the next start replace it. In a prototype without the read, the old pid is answered while the tree stands at the other commit; with it, a new pid, tree and record at H.\nAM-gate-sweep-2: fixed, by another route than proposed. R10's patterns gain `refs/heads/<P>*` and `refs/remotes/*/<P>*`, P being `hooks.gitcmd.HOTFIX_PREFIX`, which is on the base. No cycle record is read (the start must run on a broken mount) and nothing waits on survey-build's `hotfix_branch`.\nAM-gate-sweep-3: fixed. hub-gates is handed, by name, the site's git and integration branch in `_head_refused` and in row 2's read, and `repo` at `_launch_at`'s call; its 1.4 row 6, `g::env`, section 2 row and the comment at paths.txt 476 to 480 are named as lines that change.\nAM-gate-sweep-4: fixed. `_worktree_dir` is untouched; `start`'s changes are six numbered statements; the row for ORDER.md 1.1 is given (fix-env-head first, hub-gates second, flags-jobs' statement not met). No landed test is edited: the three new spec phrases are pinned in the round's own `c::spec`.\nAM-gate-sweep-5: fixed. With a head the settle wait is `gate_wave.LOCK_WAIT + _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT` (170 s), with the test `f::settle_wait` and the spec sentence amended. In the prototype both starts answer one pid; with the base's wait the second is refused \"still settling\".\nAM-gate-sweep-6: fixed. `c::usage` is 24 exit-2 cases, each with its message; M2 and M3 are raised before `store.mkdir`; the H2 column and the story-without-head case are dropped.\nAM-gate-sweep-7: fixed. `c::story_unchanged` pins the answer's six keys in order and the record's seventeen keys as a literal.\nAM-gate-sweep-8: fixed. A `sha` that is empty or fails `safe()` starts no product, with the result per script; wf-maintain's N2, 5.1 row, `sweeps::gate` and `seam::run`, and wf-wave's 3.5 `review(k)`, are named.\nAM-gate-sweep-9: fixed. Four corpus entries: `W-01` as holdout-evaluator, `c-1` as ui-reviewer, `maintain` as each; all four measured `code=0` through the hook.\nAM-gate-sweep-10: fixed. M1 now ends \"at the commit given\"; that a named spike's product never runs in the spike's own worktree is a stated limit, EH-2 (G1), in the spec text.\nAM-gate-sweep-11: fixed. `c::one_caller` holds, by `ast`, that only `gates/cmd_env.py` calls `env.start`.\nAM-gate-sweep-12: fixed in the checker's keywords; the proposed `pattern` is rejected because `schema.check_subset` refuses it (measured: \"unsupported keyword 'pattern'\"). `head` is an `anyOf` of a string of exactly 40 and one of exactly 64 characters, tied to `baseline._HEAD_RE` by `c::schema_tie`.\nAM-gate-sweep-13: fixed. The passing cases are H2, a commit of `hotfix/1.0.1`, and one only under `refs/remotes/origin/develop`, built with `make_project(remote=True)`, a second clone that pushes, and `git fetch`; all three pass in the prototype.\n\nThe amendment is /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/env-head-amendment.md, now 16,212 bytes: about 4 KB over the 12 KB bound. The thirteen corrections added about 5 KB and I could trim only about 1 KB without dropping a rule. It is the only file written; the gate-sweep worktree is clean and the probe directory is removed.\n\nThe shape is as before, with four changes: a running product is answered only while the tree stands at H; R10 accepts the integration branch or a hotfix branch; a start with a head waits up to 170 s for its settle lock; and `_worktree_dir` is no longer touched. I also added `c::launched`, one start through `launch.sh`, as the strict reading of \"one test through the real command line\".\n\nThe line each script dictates is unchanged: \"Start the product with: `vsdd -C <dir> env start --subject <subject> --head <sha> --json`, the method's start command with the commit to run, as the whole command of its own Bash call with a Bash timeout of 600000.\" `<dir>` is `shellWord(RUN.dir)`; `<sha>` goes through `safe()`.\n- `wave.js`: UI review and holdout steps; subject `W`; `g.sha` of `integration-r<k>`; a passed gate whose `sha` is empty or fails `safe()` is `{ok: false}`.\n- `verify.js`: the same two steps; subject `E`; `b.sha` of `baseline-r<k>`; a bad `sha` is M4, as already planned.\n- `maintain.js`: `scenario-freshness-b<i>`, `accessibility`, `design-drift`; subject `maintain`; `g.sha` of `measured-sweeps`; a bad `sha` leaves the three tree sweeps `unfinished` as `unmeasured`.\n\nOne thing I did outside the plan: the first run of my prototype probe did not return, and I sent SIGABRT to its process (my own, pid 30009). It had already passed; it was in pytest's exit cleanup of old `pytest-of-jmagady` directories.",
+   "removed": [
+    "For a subject that is no story's: `env start` running the product in `.worktrees/_integration` at whatever commit the tree holds, with exit 0.",
+    "For a call with `--head`: the refusal `the worktree ... does not exist` (an absent integration tree is made by the home) and the read `head = _head(worktree)` as the source of the commit (H takes its place; the tree's head is still read in row 2).",
+    "The sentence in rewrite/spec/commands/env-start.md that begins \"A limit of the integration worktree: a wave gate's rounds and a local delivery re-set the tree ... (WB-gate-wave-5)\": replaced by a new limit sentence.",
+    "The limit sentences wf-maintain and wf-verify were to write into rewrite/spec/workflows/maintain.md and verify.md (ORDER.md 9.5, 'Until one lands'): not written.",
+    "From the first version of the amendment: the change to `_worktree_dir`'s body; the hunk in `next/tests/unit/test_cmd_env.py`; the corpus entry `maintain` as clerk; the 30-case form of `c::usage`; R10's wording 'is not on the history of the integration branch'.",
+    "No function, landed test or table row is removed. `gate sweep` is unchanged; candidate (a) of ORDER.md 9.5 is not built."
+   ],
+   "added": [
+    "env.py `in_integration(subject) -> bool`: `classify_worktree(subject)` is `None` or no `story`. `_worktree_dir` is not touched.",
+    "env.py `require_head(subject, head)`: `ValueError` (M1, names `--head`) when head is None, the subject fits `_SUBJECT_RE` and runs in the integration tree. Called only by `cmd_env._run_start`.",
+    "env.py `_head_refused(root, head) -> str`, before any lock: R9 unless `git -C <root> cat-file -e <H>^{commit}` exits 0; R10 (when the configuration loads) unless `git -C <root> for-each-ref --contains <H> --format=%(refname) refs/heads/<b> refs/remotes/*/<b> refs/heads/<P>* refs/remotes/*/<P>*` exits 0 and prints a line; `b` is `config.get(\"branches\", \"integration\")`, `P` is `hooks.gitcmd.HOTFIX_PREFIX`. Both are exit 1.",
+    "env.py `_launch_at(root, key, subject, caller, head, lock_fd, log_path)`: enters `gatelib.integration_under_lock(root, head, wait=gate_wave.LOCK_WAIT)`; a refusal of the home is `_refusal(refused, log_path)` word for word; otherwise `_launch_locked(...)` runs inside the `with`, in the tree the home yields. A `WorktreeError` leaving the home becomes a refusal with its text.",
+    "env.py `start(root, subject, caller, *, head=None)`, six statement changes that apply only with a head: (1) M2 for a story id and M3 unless it fits `baseline._HEAD_RE`, both exit 2, raised after the subject check and before `store.mkdir`; (2) `_head_refused` in place of the `is_dir()` refusal and of `head = _head(worktree)`; (3) the settle wait is `gate_wave.LOCK_WAIT + _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT` (170 s); (4) row 1 calls `_launch_at`; (5) row 2 also requires `_head(worktree) == head`, read in that round; (6) an ok answer gains `head` as its last key and is validated again.",
+    "cmd_env.py: option `--head` (default None); `_run_start` calls `env.require_head(args.subject, args.head)` then `env.start(..., head=args.head)` inside its `try`.",
+    "env-result schema (shipped and its identical spec copy): the ok branch gains an optional `head`, an `anyOf` of a string of exactly 40 characters and one of exactly 64.",
+    "Messages: M1 `--head <commit> is required for subject <s>: its product runs in the integration worktree, at the commit given`; M2 `--head is not taken for a story: <s> runs in its own worktree`; M3 `--head must be a full commit id in lower-case hexadecimal, not '<text>'`; R9 `--head <H> is not a commit of this repository`; R10 `--head <H> is on the history of neither the integration branch <b> nor a hotfix branch: run the gate again and start at the commit it answers`.",
+    "Behaviour row 10: a second start of the subject while the first waits for the delivery lock waits for it and is then answered from the record.",
+    "Tests in two new files, test_env_head_flow.py and test_env_head_cli.py: `f::stale_set`, `::absent_made`, `f::home_refusals`, `f::already_running` (now with the moved-tree case), `f::settle_wait`, `f::head_refusals` (hotfix and remote-only passing cases), `c::story_unchanged` (keys pinned as literals), `c::usage` (24 cases), `c::launched` (once through `launch.sh`), `c::one_caller`, `c::schema_tie`, `c::spec`. Each has its break. The product is the suites' `sleep`; no network.",
+    "Corpus: four appended entries `fix-env-head-1` to `-4`: `W-01` as holdout-evaluator, `c-1` as ui-reviewer, `maintain` as ui-reviewer and as holdout-evaluator.",
+    "Spec page env-start.md: syntax `[--head <commit>]`; one added paragraph (the commit, the hotfix branch, the tree-stands-at-it condition, the spike sentence); 'up to fifty seconds' gains ', with `--head` up to 170: the wait for the delivery lock is added'; the replaced limit sentence; `head` in the output; three refusal phrases; a link to gate-wave for what makes the tree the tool's.",
+    "The row for wave-4/ORDER.md 1.1: `EV.start`, `CE._configure_start`, `_run_start` and the syntax line of env-start.md; fix-env-head first, hub-gates (wave 5) second and cut After; held by test_env.py, test_cmd_env.py and test_jobs_rest_{loop,schema,cli}.py, unchanged. The round owes the real story run.",
+    "The scripts' rule for a `sha` that is empty or fails `safe()`: no product is started; `wave.js` `{ok: false}`, `verify.js` M4, `maintain.js` the three tree sweeps `unfinished` as `unmeasured`.",
+    "EH-2, a new stated limit (G1): a named spike's product runs in the integration worktree at a commit of the integration or a hotfix branch, never in the spike's own worktree."
+   ],
+   "hunks_outside_the_lines": [
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+     "reason": "G1's file (jobs-rest). Adds `in_integration`, `require_head`, `_head_refused`, `_launch_at`; changes six statements of `start`. `_worktree_dir` and `_launch_locked` are not touched, so flags-jobs' one statement after `record = _product_record(...)` is not met. hub-gates is second in `start` and must give `_head_refused` and row 2's read the site's git and integration branch, and pass `repo` at `_launch_at`'s call of the home."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
+     "reason": "G1's file. Adds `--head` to `_configure_start` and two statements in `_run_start`. hub-gates holds a hunk here for `--repo` and is cut After this round."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/plugins/vsdd-factory/schemas/env-result.schema.json",
+     "reason": "The ok branch is closed (`additionalProperties: false`), so the answer's new `head` key needs an optional property: an `anyOf` of two exact lengths, since the shipped checker refuses `pattern`. No unit of wave 4 edits this schema."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/rewrite/spec/schemas/env-result.schema.json",
+     "reason": "The spec copy, byte-identical to the shipped schema today (`cmp`); it gets the same property. The round's launch must name it, since it lies under rewrite/spec."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/rewrite/spec/commands/env-start.md",
+     "reason": "Syntax line, one added paragraph, the fifty-seconds sentence extended, the limit sentence replaced, output and refusal list. The nine phrases `test_cmd_env.py` pins must stay. hub-gates holds a hunk of this page (paths.txt line 516) and is second in the syntax line."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/tests/hooks/cases/ordinary-commands.toml",
+     "reason": "Additive: four entries appended. Many units append here; each under its own comment line."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/tests/unit/test_cmd_env.py",
+     "reason": "No hunk any more: the three new spec phrases are pinned by the round's own `c::spec`, so every landed test file stays unedited, as ORDER.md 1.1's 'held by' requires."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory-units/gate-sweep/next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+     "reason": "No hunk: `integration_under_lock` is used as it stands and `gate_sweep.work` needs nothing. fix-gate-release and hub-gates are to be told that `env._launch_at` is one more user: it reads `(tree, refused)`, passes `gate_wave.LOCK_WAIT`, and launches inside the body."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/ORDER.md",
+     "reason": "Not edited; for the orchestrating session: section 1.1 gains the row the amendment gives (fix-env-head first, hub-gates second)."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-wave.md",
+     "reason": "Not edited; for the launch notes: 1.4 row 7; section 2 'Extended' (entries -7, -8 carry `--head`); 3.4 (the UI review and holdout rows gain the dictated line); 3.5 `review(k)` (a passed gate whose `sha` is empty or fails `safe()`: `{ok: false}`)."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-verify.md",
+     "reason": "Not edited; for the launch notes: 1.3 row 4 (the WM-4 row goes); 1.4 row 9; section 2 'Extended' and (d) ('with D5's limit' goes); 3.3 (two rows); D5's last sentence; F2."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/wf-maintain.md",
+     "reason": "Not edited; for the launch notes: 1.3 row 4 (goes); section 2 'Spec file' (3); 3.3 (three rows); 3.4 stage 2; N2 gains `sha`; 5.1's gate-result row gains the bad-`sha` case, with `sweeps::gate` and `seam::run`; F5 and its copy in ORDER.md 9.9; section 6 (WM-4)."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/flags-jobs.md",
+     "reason": "Not edited: 1.4 row W4 (`env start --subject W-01`) needs `--head` when run through the command line; a direct call of `start` is unchanged. Its statement in `_launch_locked` stands."
+    },
+    {
+     "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/hub-gates.md",
+     "reason": "Not edited: 1.4 row 6 and `g::env` carry `--head`; section 2's `G/env.py` row, its list of the home's users, and the comment at paths.txt lines 476 to 480 name `start`, `_head_refused` and `_launch_at`."
+    }
+   ],
+   "findings": [
+    {
+     "id": "WM-4",
+     "becomes": "Closed by the change. Tests: `f::stale_set`, `f::absent_made`, `f::already_running` (with the moved-tree case), `c::usage`, `c::one_caller`, plus the dictated line in the three scripts. It has no ledger entry; the orchestrating session enters it as fixed."
+    },
+    {
+     "id": "WB-gate-wave-5",
+     "becomes": "Stays (G1), not widened. Once the start has returned, a gate's job, a local delivery, or a `--head` start for another subject can re-set the tree beneath a running product. The subject's next start now sees the moved tree and starts the product again; the spec's limit sentence says so."
+    },
+    {
+     "id": "WR-gate-sweep-14",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot; nothing planned in gate_sweep.py."
+    },
+    {
+     "id": "WR-gate-sweep-C1-2",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot."
+    },
+    {
+     "id": "WR-gate-sweep-C2-1",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot."
+    },
+    {
+     "id": "WR-gate-sweep-C2-2",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot."
+    },
+    {
+     "id": "WR-gate-sweep-F1-1",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot."
+    },
+    {
+     "id": "WB-gate-sweep-1",
+     "becomes": "Handed on by name to the round fix-gate-release; not moot."
+    },
+    {
+     "id": "EH-1",
+     "becomes": "New, for A6a and A6b with WW-3's round. `methods/ui-review.md` and `methods/holdout-eval.md` give the start without `--head`, pinned by `tests/lint/test_agents_reviewers_files.py::R10`. Proposed wording: '..., or the start command the task gives'. Until then the task's line and M1 lead the agent."
+    },
+    {
+     "id": "EH-2",
+     "becomes": "New, a stated limit (G1; step-3/jobs.md D17): a named spike's product runs in the integration worktree at a commit of the integration or a hotfix branch, never in the spike's own worktree. No agent holds `env` for a spike. Stated in the spec text of section 5."
+    },
+    {
+     "id": "AM-gate-sweep-1",
+     "becomes": "Fixed: row 2 reads the tree's head when a head is given; test and spec sentence added."
+    },
+    {
+     "id": "AM-gate-sweep-2",
+     "becomes": "Fixed by widening R10's patterns to hotfix branches through `hooks.gitcmd.HOTFIX_PREFIX`; no cycle record read, no dependency on survey-build."
+    },
+    {
+     "id": "AM-gate-sweep-3",
+     "becomes": "Fixed: handed on to hub-gates by name, in the 1.1 row and in the plan lines that change."
+    },
+    {
+     "id": "AM-gate-sweep-4",
+     "becomes": "Fixed: `_worktree_dir` untouched, the 1.1 row given, the order stated, no landed test edited."
+    },
+    {
+     "id": "AM-gate-sweep-5",
+     "becomes": "Fixed: the settle wait with a head is 170 s as a sum of named constants; `f::settle_wait`."
+    },
+    {
+     "id": "AM-gate-sweep-6",
+     "becomes": "Fixed: 24 cases, each with its verdict."
+    },
+    {
+     "id": "AM-gate-sweep-7",
+     "becomes": "Fixed: the answer's and the record's keys are pinned as literals."
+    },
+    {
+     "id": "AM-gate-sweep-8",
+     "becomes": "Fixed: the bad-`sha` rule per script and the wf-maintain and wf-wave plan lines."
+    },
+    {
+     "id": "AM-gate-sweep-9",
+     "becomes": "Fixed: four entries for the real callers; the clerk entry is dropped."
+    },
+    {
+     "id": "AM-gate-sweep-10",
+     "becomes": "Fixed: M1 reworded; the spike limit is EH-2."
+    },
+    {
+     "id": "AM-gate-sweep-11",
+     "becomes": "Fixed: `c::one_caller`."
+    },
+    {
+     "id": "AM-gate-sweep-12",
+     "becomes": "Fixed with the keywords the checker enforces; the proposed `pattern` is rejected because `schema.check_subset` refuses it."
+    },
+    {
+     "id": "AM-gate-sweep-13",
+     "becomes": "Fixed: the passing cases and the remote-only construction are stated."
+    }
+   ],
+   "measured": [
+    "All probes ran in the gate-sweep worktree's next/ at f51e27f18 with `PYTHONPATH=plugins/vsdd-factory/py uv run --no-sync python -B -m pytest -q -p no:cacheprovider -s <probe>`, the probe files in a `mktemp -d` directory (since removed); git 2.50.1. The facts of the first version stand and are not repeated here.",
+    "Hook, full registry, `vsdd -C <root> env start --subject <s> --head <40 hex> --json`: `code=0` for `W-01` as holdout-evaluator, `c-1` as ui-reviewer, `maintain` as ui-reviewer, as holdout-evaluator and as clerk, and `hotfix-1.0.1` as ui-reviewer; `code=10 [gate-guard/not_granted]` for `maintain` as spike-runner and as implementer.",
+    "AM-1, as built: product of `demo-1` started with the tree at H1 (record `commit` H1); after `worktrees.set_integration(root, H2)` the next start answered exit 0 with a new pid and record `commit` H2.",
+    "AM-2, git: develop, tag v1.0.0, `hotfix/1.0.1` cut from the tag with one commit H. `cat-file -e H^{commit}` exits 0. `for-each-ref --contains H --format=%(refname) refs/heads/develop 'refs/remotes/*/develop'` exits 0 and prints nothing. With `'refs/heads/hotfix/*' 'refs/remotes/*/hotfix/*'` added it prints `refs/heads/hotfix/1.0.1` and `refs/remotes/origin/hotfix/1.0.1`, and not `hotfixes/x`, `side` or `refs/remotes/origin/feature/hotfix/9`, which held the same commit.",
+    "Prototype of the amended `start`, written in the probe file and calling env's own functions, in a `make_project(remote=True)` repository under a path with a space and `\u00e9`. Absent tree: exit 0, the launcher saw (H2, H2, lock held), `head` is the answer's last key, record `commit` H2, lock free after. Stale tree at H1 with head H2: the same, tree at H2.",
+    "Prototype, already running: the same head again answers the same pid with no call of the home; another head gives a new pid, the old one gone, record at H2. After `set_integration(root, H1)` beneath a product at H2: without the tree read the old pid is answered and the tree is not at H2; with it, a new pid, the old one gone, tree and record at H2, one call of the home.",
+    "Prototype, home refusals: lock held by a child (`LOCK_WAIT` 0.3): exit 1, `a delivery holds .worktrees/_integration; run the same command again (deliver.lock is held by another process)`, no record, tree not made. Plain directory: exit 1, `.worktrees/_integration is not the tool's worktree (a directory that is not a worktree; a person moves it out of .worktrees/ and runs the gate again)`, the file left.",
+    "Prototype, head refusals: `f` x 40 is R9; a side branch's commit is R10; a commit of `hotfix/1.0.1` passes (exit 0, `head` set); a commit pushed by a second clone and fetched, held only under `refs/remotes/origin/develop` (`merge-base --is-ancestor <it> develop` not 0), passes.",
+    "Prototype, settle wait (`_STARTING_WAIT` 0.4, `LOCK_WAIT` 6, a child holding `deliver.lock` 1.5 s, two threads): with the lock wait added to the settle wait both starts exit 0 with one pid in 2.2 s; with the base's wait one exits 1 with `another start of this subject is still settling`.",
+    "Schema: `schema.check_subset` refuses a `pattern` under the `head` property (`$.anyOf[0].properties.head.pattern: unsupported keyword 'pattern'`); the `anyOf` of two exact lengths passes it, admits 40 and 64 characters and refuses 39, 50 and 65, as `baseline._HEAD_RE.fullmatch` does; an answer without `head` still validates.",
+    "Read, not run: `env.start` line 503 (settle wait 3 x 15 + 5 = 50 s) and line 526 (row 2 compares the record's commit with the tree's head); `gate_release._target` (uses `worktrees.target_of` when present; refuses a hotfix cycle otherwise); survey-build's `target_of` and `hotfix_branch` in its own worktree (not on this stack; `target_of` creates the branch); `hooks/gitcmd.py` (`HOTFIX_PREFIX = \"hotfix/\"`, re-exported by `rules/merge_guard.py`); `schema.py` (closed keyword set).",
+    "Read, not run: every landed test that starts the product through the command line uses `S-1.01` or a malformed subject, and every direct call of `start` uses `demo-<n>`, so M1 breaks none; the only shipped caller of `env.start` is `gates/cmd_env.py`; `safe()` in the stamped prelude returns '' for a value that fails it and passes a 40-digit commit id.",
+    "The first run of the prototype probe did not return within 300 s. Its tests had passed in 26 s; the process was in pytest's own exit cleanup of old `pytest-of-jmagady` directories (the temp directory holds about 58,000 entries). I sent SIGABRT to that process, my own (pid 30009). The second run exited by itself."
+   ],
+   "open_questions": [
+    "Size: the file is 16,212 bytes against the 6 to 12 KB bound. If the bound is hard, the two paragraphs written for the launch notes (the scripts' line and the plan lines that change, about 2 KB) and section 7 (about 1.4 KB) could move into wave-4/LAUNCH-NOTES.md, which only the orchestrating session writes.",
+    "R10 as now ruled accepts, for any subject that is no story, a commit on the integration branch or on any hotfix branch of the clone. A hotfix-branch commit therefore passes for a wave subject or `maintain` when a person types it. The exact per-cycle check would make `env start` read the cycle record, which it cannot do on a broken mount, and would wait on survey-build's `hotfix_branch`. Say if the exact check is wanted.",
+    "Round name for the six gate-sweep entries: this task calls it `fix-gate-release`; wave-4/LAUNCH-NOTES.md says `fix-gate-sweep` holds 'six small entries in the sweep's files', and both worktrees exist. The amendment says `fix-gate-release` and flags the mismatch in its section 8.",
+    "The round's launch must name two files under rewrite/spec (`commands/env-start.md` and `schemas/env-result.schema.json`) and the row for wave-4/ORDER.md 1.1, which only the orchestrating session can enter.",
+    "A start with a head can now wait up to 170 s for its settle lock and 120 s for the delivery lock before three launches: about 350 s at worst. The dictated line's Bash timeout of 600000 covers it; the default of 120000 would not.",
+    "At a hub, until hub-gates lands, `_head_refused` runs git at the hub's root and the home is called without `repo`. I did not measure a hub: hub-state is not on this stack. hub-gates' plan must carry the hub case.",
+    "`multi.js` (hub-run) and any later script that starts a product for a subject that is no story must dictate `--head` the same way; this wants a note for wave 5's planning.",
+    "The requirement lives at the command line, not in the handler: `env.start` called from Python without `head` keeps the as-built path, so that the landed suites stay unedited. `c::one_caller` now holds that the command module is the only shipped caller.",
+    "`start` imports the private `baseline._HEAD_RE` and `_head_refused` imports `hooks.gitcmd.HOTFIX_PREFIX`, each inside the function, to keep one home for each constant. If cross-package imports from `gates` into `hooks` are unwanted, `rules.merge_guard.HOTFIX_PREFIX` is the same value."
+   ]
+  }
+ }
+}

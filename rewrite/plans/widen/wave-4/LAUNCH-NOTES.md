@@ -118,8 +118,31 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   head and one home sets the tree: `vsdd env start` for your run's subject takes `--head <commit>`, the `sha` of
   the gate result your round holds, and makes the integration worktree stand at it before anything is launched
   (the round `fix-env-head`, below you on the stack; its plan is `wave-4/env-head-amendment.md`). You do NOT
-  write the limit sentence into your spec page: the limit is closed. THE EXACT LINE EACH SCRIPT DICTATES is
-  written here by the orchestrating session when that amendment is reviewed; you are not cut before it.
+  write the limit sentence into your spec page: the limit is closed (`ORDER.md` 9.5's sentences for
+  `SP/workflows/maintain.md` and `verify.md` are not written; P9 of `RESOLUTIONS-workflows.md` stands). THE LINE
+  EACH SCRIPT DICTATES, appended to the task of each step that runs the product (`<dir>` is
+  `shellWord(RUN.dir)`; `<sha>` is the gate result's `sha`, through `safe()`): "Start the product with: `vsdd -C
+  <dir> env start --subject <subject> --head <sha> --json`, the method's start command with the commit to run,
+  as the whole command of its own Bash call with a Bash timeout of 600000." (A start with a head can wait up to
+  170 s for its settle lock and 120 s for the delivery lock: the default Bash timeout would not cover it.)
+  `wave.js`: its UI review and holdout steps; subject `W`; `g.sha` of `integration-r<k>`; a passed gate whose
+  `sha` is empty or fails `safe()` is `{ok: false}`. `verify.js`: the same two steps; subject `E`; `b.sha` of
+  `baseline-r<k>`; a bad `sha` is M4, as planned. `maintain.js`: `scenario-freshness-b<i>`, `accessibility`,
+  `design-drift`; subject `maintain`; `g.sha` of `measured-sweeps`; a bad `sha` leaves the three tree sweeps
+  `unfinished` as `unmeasured`. PLAN LINES THIS CHANGES, which hold over your plan: `wf-wave.md` 1.4 row 7, 2
+  'Extended', 3.4, 3.5 `review(k)`; `wf-verify.md` 1.3 row 4, 1.4 row 9, 2 'Extended' and (d), 3.3, D5, F2;
+  `wf-maintain.md` 1.3 row 4, 2 'Spec file' (3), 3.3, 3.4 stage 2, N2 (`sha`), 5.1's gate-result row with
+  `sweeps::gate` and `seam::run`, F5 (and `ORDER.md` 9.9), 6. The methods `ui-review.md` and `holdout-eval.md`
+  still give the start without `--head` (`ORCH-50`, for the round of `WW-3`): the task's line and the refusal's
+  message lead the agent until then, and your scenario module holds that the task carries the line.
+- `flags-jobs` (F6), `hub-state` (S1, S2a, S3) for `hub-gates`, and wave 5's planning: `env start` for a subject
+  that is no story id requires `--head <commit>` since the round `fix-env-head` (`ORDER.md` 1.1 has its row).
+  `flags-jobs.md` 1.4 W4 carries `--head` on its command line; its one statement after `record =
+  _product_record(...)` is not met (`_worktree_dir` and `_launch_locked` are untouched). `hub-gates` is second in
+  `start`: `--repo`; `_head_refused` and row 2's read take the site's git and integration branch; `repo` at
+  `_launch_at`'s call of the home; its 1.4 row 6 and `g::env` carry `--head`; `paths.txt` 476 to 480 name
+  `start`, `_head_refused` and `_launch_at`. `multi.js` (`hub-run`) and every later script that starts a product
+  for a subject that is no story dictates the same line.
 - `e2e-smoke` (E1): from three real typed runs of the authoring skills on 2026-11-30 (`ORCH-42`): for the main
   session in a mode that prompts, a skill line that writes (`vsdd review prepare`, `vsdd new brief`, `vsdd defer
   add`, `vsdd retire`) is answered `ask` by the hook; a headless session at the default permission mode is

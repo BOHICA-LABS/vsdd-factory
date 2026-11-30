@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WS-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out (the prelude is at its line cap): one prelude helper each for the survey asked twice and for the close with the checkpoint, adopted by story.js and spec.js; no behaviour changes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WS-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (a reading for its next round is written): the provider side of the spec frame: config.frame.ui as the boolean project.ui, config.frame.scenario_rounds_used as an integer, and the covers read from both intake records; the cross test tests/cross/test_survey_build__wf_spec.py holds the two together. The consumer side is built and answers loudly until then.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json"
+ },
+ {
+  "id": "WS-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (the same reading): the staged-done reading judges the stages checks and review from the gate evidence and the verdicts, with no step record; until then a resume runs them again, loudly and never as a silent done.",
+  "where": "rewrite/plans/widen/launch/owed-survey-build.json"
+ },
+ {
+  "id": "WS-5",
+  "outcome": "rejected",
+  "what_was_done": "Closed by probe P10-6: a real step whose schema leaves data an open object returns the keys its method names, so no schema joins the registry and spec.js reads the three fields with type tests. Nothing to change.",
+  "where": "rewrite/spec/topics/platform-proven-8.md"
+ },
+ {
+  "id": "WB-wf-spec-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, by the prelude's rounds on the chain: the holdout conformance cases carry must_pass_min (tests/conformance/cases/h01*.json on the chain's top), and the node suites of the unit's replayed tree pass whole (the wide set on the top: 216 of 216).",
+  "where": "next/tests/conformance/cases/ (the prelude's hunk)"
+ },
+ {
+  "id": "widen-wf-spec-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The second entry of rewrite/findings/outcomes/widen-wf-spec-r3-2.json carries the id widen-wf-spec-r3-C1-2, as the finding asked; read by the orchestrating session in the unit's worktree before the seal.",
+  "where": "rewrite/findings/outcomes/widen-wf-spec-r3-2.json"
+ },
+ {
+  "id": "widen-wf-spec-r3-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, by origin-manifest's fourth round on the chain: the manifest test builds its expectation from every script the copy holds. On the unit's replayed tree, which ships four scripts, tests/lint/test_origin_manifest_build.py passes (run by the orchestrating session after the replay: 90 passed with the verdict tests).",
+  "where": "next/tests/lint/test_origin_manifest_build.py"
+ },
+ {
+  "id": "widen-wf-spec-r3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-wf-spec-r4-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G3 and S3, through the close-out: the prelude's retry grammar has two homes (verdicts._RETRY_SUFFIX with [0-9] and surveys/done.py with \\d), which differ only on a digit that is not ASCII, which the prelude never writes. One public helper in vsdd.state.steps (first_name), read by both, with a test over drawn names.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-wf-spec-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the topic is G3's): two sentences of rewrite/spec/topics/verdicts.md, 'Which records are passes', say what _classify does since this round: of a reviewer's records the one of the highest rank counts and the others are skipped with `attempt`, the retry ranking first and the attempt second; and the tool parses a step name only for a review record, to take its reviewer and its retry's n. The finding gives both sentences word for word. No code or test changes.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ }
+]
