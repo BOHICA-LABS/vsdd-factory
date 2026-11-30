@@ -1309,3 +1309,7 @@ agents-reviewers  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
 agents-reviewers  hunk next/tests/hooks/cases/ordinary-commands.toml
 agents-reviewers  hunk rewrite/spec/rules/read-walls.md
 agents-reviewers  hunk next/tests/hooks/test_walls_read_*.py
+# Sanctioned by the orchestrating session for the unit's fifth round (2026-11-30): the exemption of a device name is
+# decided for one exactly spelled word where the word is read (one list, one drop at each position the grammar
+# reads); the skip on a normalised target in rules/read_walls.py goes. No other statement of the reader changes.
+agents-reviewers  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py

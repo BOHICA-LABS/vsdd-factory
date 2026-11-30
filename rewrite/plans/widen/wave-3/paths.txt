@@ -417,6 +417,10 @@ gate-sweep  own  next/tests/unit/test_gate_sweep_*.py
 # Entries gate-sweep-1, gate-sweep-2. No line in walls.toml or test_policy.py: the unit edits neither.
 gate-sweep  hunk next/tests/hooks/cases/ordinary-commands.toml
 gate-sweep  hunk rewrite/spec/commands/gate-sweep.md
+# Sanctioned by the orchestrating session at the cut (2026-11-30), for gate-release's GR-5 (launch note): the one
+# shared home of 'the integration worktree under the delivery lock' and of the mutation check's placeholder, added to
+# gatelib.py; additions only. The wave gate and the release gate move onto it in the round fix-gate-release.
+gate-sweep  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 
 # After delivery-pr, gate-wave, verdicts-rest, team-core, schemas.
 delivery-governed  own  next/plugins/vsdd-factory/py/vsdd/delivery/governed.py

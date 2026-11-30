@@ -4011,3 +4011,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The set of `prelude` on the stack ended at 00:12** (23:15 to 00:12; node 167 of 167; 1,756 passed, 1 failed, the
   size cap): its third round holds on the stack and `STACK-prelude-1` is closed. The throwaway worktree is discarded.
+- **The fourth round of `agents-reviewers` reported at 00:17** (two passes): the stopped replay's region is resolved
+  and the merge proven; **`unit.sh continue` finished the replay at 00:19**, and the five quiet units above it were
+  replayed, each on the one before, without a conflict: `agents-architect` `c2069cd4`, `survey-story` `3426f723`,
+  `doctor` `c987e313`, `origin-manifest` `122808f9`, `flags-core` `ec2a61ca`. Two majors stay open on the unit's
+  skip of device names in the read walls, the third time in one class: a leak (a typed device name exempts a climb
+  that folds onto the same target) and an over-refusal the round's second pass made. **Ruled: the exemption is
+  decided for one exactly spelled word where the word is read; the acceptance is a generated property.
+  `widen-agents-reviewers-r5` launched at 00:20** (`wi21biamx`; one hunk sanctioned, `hooks/reads.py`).
+- **`wf-plan` reported at 00:17** (built, reviewed, two fix rounds; one entry left that is the read walls'). Its
+  builder's edit of another unit's test was put back; slip and scope clean; sealed (`342e97a6`). Not replayed and
+  not closed: it needs a wall test by the name `prelude`'s fourth round asks for, in a short round after that
+  round is sealed.
+- **`gate-sweep` cut from the top of the stack (`bed6f074`) and launched at 00:23** (`wraijoyfz`): the second unit
+  build has closed, so one is cut. One hunk sanctioned at the cut: the shared home in `gates/gatelib.py` that
+  `gate-release`'s `GR-5` asks for, additions only.
