@@ -1,0 +1,18 @@
+[
+ {
+  "id": "fix-git-forms-r3-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-git-forms-r2-C1-2",
+  "unit": "fix-dated-tests"
+ },
+ {
+  "id": "fix-git-forms-r3-C2-3",
+  "unit": "fix-dated-tests"
+ },
+ {
+  "id": "fix-git-forms-r3-C2-2",
+  "unit": "fix-size-cap"
+ }
+]

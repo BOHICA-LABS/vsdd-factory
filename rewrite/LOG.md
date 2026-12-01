@@ -4748,3 +4748,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   probably other sessions', against the rule every launch carries (a scratch directory is removed only by the
   exact path one's own `mktemp -d` printed). Nothing could be restored; no run in flight is known to have lost
   anything. The second time (288 on 2026-11-28). The second round's notes name the breach.
+
+- **`fix-git-forms-r3` reported at 06:22 and `fix-git-forms` is closed**: merge-guard is as strong as at its
+  base again (ten pointer forms that git follows, read in the confirmer's table; none weaker); the hooks'
+  self-test run by the orchestrating session through the real CLI, 10 of 10 gates; its table of breaks, 39 of
+  39 held; one line of the shell twin read and sanctioned. Sealed, folded and replayed onto the top at 06:27
+  without a conflict (`1cbed920`), **the thirty-fifth level**. Its set and a real story run from that tree
+  were started at 06:27.

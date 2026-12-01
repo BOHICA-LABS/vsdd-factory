@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-git-forms-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the third round's two confirmations: the finder of the project root reads at least what git reads (both twins: one line of py/find-root.sh, read and sanctioned), and the readers of a branch read only what git writes, so a worktree whose pointer git follows and does not write is inside its project and judged guarded. THE GUARD AGAINST ITS BASE, read by the orchestrating session in the confirmer's table: for ten pointer forms in an outside worktree on the guarded branch the round answers 10 for all ten, as the base does; in a story worktree it is stricter than the base for seven. `vsdd hooks selftest` through the real CLI in a scratch repository, run by the orchestrating session: 10 of 10 gates. The table of breaks, measured by the orchestrating session: 39 of 39 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py; next/plugins/vsdd-factory/py/find-root.sh"
+ },
+ {
+  "id": "fix-git-forms-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 through the close-out: three docstrings say the two finders answer one spelling; for a relative pointer the shell twin hands over the unnormalised path of the same directory. Docstrings only, as the entry gives them; no answer of a rule changes (measured by the confirmer under sh, bash and dash).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-git-forms-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-57 (the dated test of the unit status), in the round fix-dated-tests; merged into it at the ledger build.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-57)"
+ },
+ {
+  "id": "fix-git-forms-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-57 again; merged into it at the ledger build.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-57)"
+ },
+ {
+  "id": "fix-git-forms-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ }
+]

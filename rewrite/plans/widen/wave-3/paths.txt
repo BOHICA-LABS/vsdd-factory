@@ -794,6 +794,10 @@ fix-git-forms  hunk rewrite/spec/topics/hook-runner.md
 fix-git-forms  hunk next/tests/root_cases.py
 fix-git-forms  hunk next/tests/hooks/test_find_root.py
 fix-git-forms  hunk next/tests/unit/test_project.py
+# Sanctioned at its third round's report (2026-12-01), read by the orchestrating session: one line of the shell
+# twin, so that both finders take a pointer whose last line has no newline, as git does (the twins rule of
+# fix-git-forms-r2-C2-1).
+fix-git-forms  hunk next/plugins/vsdd-factory/py/find-root.sh
 
 # The round fix-gate-sweep (2026-11-30, on the stack, cut from gate-sweep's replayed commit): the four minors the
 # unit's second confirmation left in its own files (the oracle of one test under --only; the count line of a cut
