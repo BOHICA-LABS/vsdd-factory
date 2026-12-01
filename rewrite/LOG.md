@@ -4635,3 +4635,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   for byte within a minute; the set started at 22:51 was stopped and started again at 22:52 with a new file,
   `stack_set2.sh` (it refuses a target that matches nothing); `fix-spike-label`'s set was inside its pytest
   command throughout. A runner is never edited while a command runs from it.
+- **`team-sync`'s table of breaks, measured by the orchestrating session on the third round's tree: 93 of 93
+  held** (22:14 to 23:04; `U/.check/ts-r3-breaks.txt`).
