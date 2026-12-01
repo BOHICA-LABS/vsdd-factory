@@ -202,6 +202,14 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   leg, the exact command, what it should cost and how long it should take, and what a failure of each of its
   checks would mean. Your pytest line gains `tests/cross`: your tree stands on a stack.
 
+- `wf-wave` (W3), `wf-verify` (W7), `wf-maintain` (W11), `wf-feature` (W6): WHAT A CHILD STORY RUN RETURNS FOR A STORY
+  THAT IS ALREADY DELIVERED (the round `fix-story-resume`, on the stack below you since 2026-12-01; `ORCH-61`,
+  found by a real kill leg of the story tier): status `done` with `merged_sha` and `pr` as the closure's delivery
+  record holds them, read back through one delivery step that re-attaches and merges nothing; where the
+  read-back names no merge the result is `done` with both fields empty and a summary that says the merge could
+  not be read back. A script that runs stories as children reads `merged_sha` from the child's result and never
+  from a unit's `head`: the survey's row of a delivered unit does not carry the merge (`ORCH-62`, close-out).
+
 ## For the orchestrating session at a cut
 
 1. `origin-refusals`: After `origin-verdict`, `survey-build` and `rules-order`. The hunk for OR-1 stands in

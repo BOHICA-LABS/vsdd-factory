@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-61",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the round's two confirmations, in the workflow harness (local mode, pr mode with a merge commit that differs from the pull request's head, a child run) and on a scratch project taken to a real local delivery: a run that finds its story delivered runs one read-back through the delivery command, which re-attaches to the record and merges nothing, and returns the closure's merged_sha and pr; where the read-back names no merge the result claims none. The table of breaks, measured by the orchestrating session: 5 of 5 held. A resumed delivered run starts three clerks where it started two (ORCH-62 takes the third away). The real kill leg is run again when e2e-story's third round stands on this level.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js"
+ },
+ {
+  "id": "fix-story-resume-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2 through the close-out: the end word of the read-back's failure branch is held by no test; the child variant of the failure scenario the confirmer gives, the close line's assertion, and two breaks in the table.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-story-resume-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "ORCH-62",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered by the orchestrating session at the report of fix-story-resume. For S3 and S4 through the close-out.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

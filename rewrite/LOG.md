@@ -4698,3 +4698,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   $0.47; `results/widen-chain-0123-story.json`).
 - **The set from the replayed top of the chain ended at 02:00** (01:22 to 02:00): 1,689 passed and the one
   failure the size cap; the port test of `jobs-rest` passes in it.
+
+- **`fix-story-resume` reported at 03:33 and is closed**: `ORCH-61` confirmed in both passes (a story run
+  started again after its delivery has merged returns the closure's merged commit and link, read back through
+  the delivery command's re-attach, which merges nothing); its table of breaks measured by the orchestrating
+  session, 5 of 5 held; sealed and replayed onto the top at 03:34 without a conflict (`9aa3d8e1`), **the
+  thirty-fourth level**. `ORCH-62` entered (the survey's row of a delivered story names neither the merge nor
+  the link; close-out); the wave's launch notes tell the four workflow units what a child run returns. Its set
+  and a real story run from that tree were started at 03:34.
