@@ -4665,3 +4665,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   signals blocked; the holdout check reads the capture as the hook writes it, says how many calls it judged,
   and answers 'not measurable' when it judged none. **The other five legs are being run for real since 00:22**
   from a throwaway worktree at the same commit (`U/.check/e2e-legs-preview.txt`).
+- **`fix-gate-release`'s set on its replayed tree ended at 00:51** (22:52 to 00:51, load average near 500):
+  2,198 passed; three failures: the size cap, the known port test, and one test in which a `git diff` passed its
+  10 s limit, which passed alone. Nothing is owed on that level.
