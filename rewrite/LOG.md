@@ -4710,3 +4710,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   attempt, $0.53; `results/fix-story-resume-story.json`).
 - **`fix-story-resume`'s set on its replayed tree ended at 04:04**: 1,091 passed; two failures: the size cap and
   one self-test cross test that passed alone. Nothing is owed on that level but the real kill leg.
+
+- **`widen-e2e-story-r3` reported at 05:13**: the two entries on the path of the tier are fixed and
+  confirmed (the session is started with the caller's own signal mask; the holdout check reads the capture the
+  hook writes, says how many calls it judged and answers 'not measurable' when it judged none); its table of
+  breaks measured by the orchestrating session, 10 of 10 held; three entries off the path left for the
+  close-out. Sealed, folded and replayed onto the top at 05:23 (`5ef4148d`). **All six legs are running for
+  real from that tree since 05:23** (`U/.check/e2e-legs-r3.txt`).
+- **`fix-walls-rule-r2` reported at 05:23 and the round is not closed**: the one rule is built; the ten
+  ordinary commands pass again and the corpus is unchanged (233 entries compared); the stopped replay is
+  finished and the round replayed onto the top at 05:24 (`0178f594`). **One new entry is on the path of
+  ordinary use**: while a walled named spike is open, a loop over a story worktree's own path is refused; the
+  cause is the orchestrating session's own ruling ('a kept worktree's home': a named spike's home is the
+  directory of every story worktree). **Corrected: such a string is refused only when its words can reach the
+  walled worktree. A command given to `xargs` or `eval` is the stated limit. `fix-walls-rule-r3` launched at
+  05:25** (`wz711d19e`).

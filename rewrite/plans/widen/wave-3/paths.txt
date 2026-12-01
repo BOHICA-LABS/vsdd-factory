@@ -878,6 +878,10 @@ fix-walls-rule  hunk rewrite/spec/topics/ancestor-searches.md
 # Its second round (2026-11-30, a stopped replay and one rule for a segment the reader cannot place): the ten
 # ordinary commands its first round refused join the corpus (additions only).
 fix-walls-rule  hunk next/tests/hooks/cases/ordinary-commands.toml
+# Sanctioned at its second round's report (2026-12-01), read by the orchestrating session: nine lines of the
+# walls-read corpus test that name the known refusals of two corpus entries the round added
+# (fix-walls-rule-r2-C2-2).
+fix-walls-rule  hunk next/tests/hooks/test_walls_read_corpus.py
 
 # The round fix-spike-label (2026-11-30, on the stack, cut from the top): the rule spike-bounds reads the label the
 # prelude writes for a step's spike, with the run in it (ORCH-54: the two had drifted and the asker check was off;
