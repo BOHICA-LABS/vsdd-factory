@@ -1,15 +1,15 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-01 at 13:13, for a compaction (the counts in this
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-01 at 15:44 (the counts in this
 paragraph are of that time; the block it names in `rewrite/STATE.md` is kept current and wins): the closed
 units above the trunk are one chain of forty levels on the record commit `fbdf07b0`, `fix-no-abbrev` on top
 (the plugin there is 5,056,289 bytes against its cap of 3,145,728). **One question blocks every landing: the
-plugin's size cap (item 27 of "Waiting on the user").** Six workflows run: the rounds `widen-survey-build-r4`
-(most of wave 4 waits for it), `fix-walls-rule-r3`, `fix-walls-paths-r2`, `fix-battery-import`, and the unit
-builds `rules-bash` and `team-harness`; three test runs of the orchestrating session cover the whole unit, hooks,
-cross and lint suites on the top. The connection to the model failed twice on 2026-12-01 and every run was
-recovered. Item 34 is new and does not block.
+plugin's size cap (item 27 of "Waiting on the user").** A whole run of every suite on the top is complete:
+red are the size cap and two tests that each have a round (`ORCH-66`, `ORCH-69`). Eight workflows run: the
+rounds `widen-survey-build-r4` (most of wave 4 waits for it), `fix-walls-rule-r4`, `fix-walls-paths-r2`,
+`widen-rules-bash-r3`, `fix-battery-import` and `fix-count-pins`, and the unit builds `team-harness` and
+`wf-spike-discover`. The connection to the model failed twice on 2026-12-01 and every run was recovered.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -20,8 +20,8 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**RESUME HERE, AT');print(t[i:t.index('**END OF THE RESUME BLOCK.**',i)])"
    That block is the resume record and wins over anything you remember and over every sentence below it:
    (A) where things stand, (B) the chain of closed levels with their commits, (C) what stands beside it,
-   (D) the six workflows in flight with task ids, run ids, the file of each one's saved arguments and what
-   each needs when it reports, (E) three background test runs and where their output is, (F) the steps at
+   (D) the workflows in flight with task ids, run ids, the file of each one's saved arguments and what
+   each needs when it reports, (E) the whole run on the top and where its output is, (F) the steps at
    a report, in order, with their commands, (G) how a run that ended on a connection error is recovered,
    (H) the findings entered on 2026-12-01, (I) what is still to cut and in which order, (J) what waits on
    me, (K) the slips of the last session. The older block "IN SHORT, AT 18:27" right after it keeps the
@@ -35,11 +35,12 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    - the entries of rewrite/LOG.md from the line that begins "- **Between 08:43 and 08:47 a connection
      failure" to its end;
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT;
-   - the launch files of the six runs in flight, their field about and the first 2,500 characters of their
-     field notes (each holds rulings of the orchestrating session, and three begin with a paragraph for a
-     fixer that takes a round over): rewrite/plans/widen/launch/widen-survey-build-r4.json,
-     fix-walls-paths-r2.json, fix-walls-rule-r3.json, fix-battery-import.json, widen-rules-bash.json,
-     widen-team-harness.json;
+   - the launch files of the runs that part (D) of that block names, their field about and the first 2,500
+     characters of their field notes (each holds rulings of the orchestrating session, and some begin with
+     a paragraph added while the run was under way): under rewrite/plans/widen/launch/, on the afternoon of
+     2026-12-01 widen-survey-build-r4.json, fix-walls-paths-r2.json, fix-walls-rule-r4.json,
+     widen-rules-bash-r3.json, fix-battery-import.json, fix-count-pins.json, widen-team-harness.json and
+     widen-wf-spike-discover.json;
    - the docstrings of rewrite/tools/run_breaks.py and rewrite/tools/unit.sh (its verbs), and
      /Users/jmagady/dev2/vsdd-factory-units/.orch/stack_set2.sh whole;
    - rewrite/plans/widen/wave-4/ORDER.md (section 4, the table of units and what each waits for) and
@@ -50,7 +51,6 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    git rev-list --count origin/rewrite/v1..HEAD
    bash rewrite/tools/unit.sh list
    the wf_status command in the section "In flight" of rewrite/STATE.md
-   for f in top-unit-a-1152 top-unit-b-1152 top-hooks-1152; do tail -4 /Users/jmagady/dev2/vsdd-factory-units/.check/$f/own.txt; done
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.check/ | head -8
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.orch/ | head -12
    python3 rewrite/tools/spec_lint.py | tail -1
