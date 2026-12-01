@@ -4822,3 +4822,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   sanctioned; the breaks run by the orchestrating session, 7 of 7 held. Sealed, folded and replayed onto the
   top at 09:13 without a conflict (`782b17ca`), **the thirty-eighth level**; its set was started at 09:14.
   The limit is stated: the suites were not run whole under the coherent clock.
+
+- **The set of `fix-dated-tests` on its replayed tree ended at 09:27**: 1,108 passed, node 277
+  of 277, and one failure, the size cap; the dated test of `status` passes on the top.
