@@ -4916,3 +4916,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The second half of the unit suite on the top ended at 14:17**: 2,563 passed; the one failure is `ORCH-69`
   and the seven errors are `ORCH-66`, nothing else. In the first half two tests have failed so far and each
   passed alone (a flags scanner test and a gate CLI test); their text is read when the run ends.
+
+- **The first half of the unit suite on the top ended at 14:56**: 1,807 passed, 6 skipped and two failures,
+  both the machine's load and both passed alone (a scan's thread joined on a bound of 20 s; a git call of the
+  product past its limit of 60 s in a fixture): `ORCH-70`, minor, for the close-out. **The whole run on the top
+  is complete: 8,177 tests passed; red are the size cap, `ORCH-66` and `ORCH-69`, each with its round.**
