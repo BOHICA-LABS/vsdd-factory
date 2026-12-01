@@ -14,7 +14,13 @@
         "port": {"type": "integer", "minimum": 28100, "maximum": 28199},
         "pid": {"type": "integer", "minimum": 1},
         "ready": {"type": "boolean"},
-        "log": {"type": "string", "minLength": 1}
+        "log": {"type": "string", "minLength": 1},
+        "head": {
+          "anyOf": [
+            {"type": "string", "minLength": 40, "maxLength": 40},
+            {"type": "string", "minLength": 64, "maxLength": 64}
+          ]
+        }
       }
     },
     {

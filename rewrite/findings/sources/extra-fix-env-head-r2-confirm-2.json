@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-env-head-r2-C2-1",
+    "origin": "fix-env-head-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory (the whole shipped tree); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, next/tests/lint/shipped_lint.py size_problems)",
+    "problem": "This is ORCH-20 (L-SIZE; open, major, B6; waiting on the user), measured again on this tree. The unit's change did not cause it, and it is not in the unit's files. `tools/check.py static` exits 1 ('30/30 checks passed', then the pytest tier: 1 failed, 762 passed, 7 skipped, 1 deselected, 1 xfailed). The measured pytest set fails in the same single lint test: 'the plugin is 4737679 bytes in all, over the 3145728-byte cap (icon included)'. The git blob sizes under next/plugins/vsdd-factory sum to 4,729,516 bytes at the unit's base 02f52e0c, so the cap was already exceeded there. They sum to 4,736,843 at the round's commit 600b9ae3 and 4,737,679 at this round's mark 657b9994; this round adds 836 bytes. No __pycache__ lies under next/plugins.",
+    "proposed_resolution": "As ORCH-20: the user rules on the cap, and the cap stands as written until then. If the cap is raised, B6 changes three things in one change: the new figure in the default total_max of shipped_lint.size_problems, the [L-SIZE] row of rewrite/spec/tables/lint-checks.toml, and rewrite/spec/packaging/repo-layout.md. Break: total_max set below the measured total makes test_the_real_tree fail. Merge this entry into ORCH-20 when triaging.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-r2-C2-2",
+    "origin": "fix-env-head-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs_rest_cli.py::test_job_events_for_a_terminal_session (with next/plugins/vsdd-factory/py/vsdd/gates/jobs.py, the worker's end, lines 812-827)",
+    "problem": "A test of jobs-rest fails under the machine's load. The unit's change did not cause it: jobs.py and the test are untouched by fix-env-head. In the measured set (one process, 2 failed, 1505 passed, 20 skipped, 1 xfailed in 2371 s) it failed with `assert {'job.done', 'job.started'} <= {'job.started'}`. Run once more by itself it passed (1 passed in 2.19 s). The cause is an order: the worker writes the result (line 812), then the record, and only then emits job.done (line 820). attach returns as soon as it reads the result, so the test reads the event log before job.done is written whenever the worker is slow to reach its _emit.",
+    "proposed_resolution": "In test_job_events_for_a_terminal_session, read the terminal log in a loop until job.done appears or 10 s pass, and assert after the loop. The break, which drops the _emit of job.done in jobs.py's worker, must still fail the test. Or, if the event is meant to precede the result, emit job.done before _write_result in the worker and say so in the spec of the job events. G1 chooses.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

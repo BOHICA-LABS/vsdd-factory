@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-env-head-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Appended `# noqa: F811` to the two def lines that shadow the imported fixtures (test_story_unchanged, test_launched), as tests/cross/test_gate_guard__gate_plan.py does. Added test_ruff_clean, which runs `ruff check --no-cache` over the file and fails on any finding, so the test fails without the fix. Breaks EH-B26 and EH-B27 (each noqa removed) added to env_head_breaks.json; both held in the measure.",
+    "where": "next/tests/unit/test_env_head_cli.py::test_ruff_clean (and the two def-line noqa marks); `uv run --no-sync ruff check --no-cache tests/unit/test_env_head_cli.py` prints `All checks passed!`"
+  },
+  {
+    "id": "fix-env-head-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "All three numbered parts, in test_env_head_flow.py: (1) test_config_none_skips_branch_check - factory.toml unparseable, a start with `--head <side commit>` is not refused R10 but refuses on `commands.run is empty` with no record; (2) test_worktree_error_refused - gate_wave.integration_is_ours raising WorktreeError(\"git\", \"listing refused\"): exit 1, the text in the error, nothing launched, no record; (3) test_git_timeouts_refused - env.subprocess.run raising TimeoutExpired for cat-file gives R9 and for for-each-ref gives R10. Breaks EH-B19 (config is None refuses), EH-B20 (the except re-raises) and EH-B21/EH-B22 (the two handlers return \"\") added to env_head_breaks.json; all four held in the measure.",
+    "where": "next/tests/unit/test_env_head_flow.py::test_config_none_skips_branch_check, ::test_worktree_error_refused, ::test_git_timeouts_refused"
+  },
+  {
+    "id": "fix-env-head-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "test_already_running now asserts `again[\"head\"] == h2` and `list(again)[-1] == \"head\"` on the row-8 answer; test_settle_wait asserts every answer's head is h2. Break EH-B23 (the three head lines of the row-2 path removed) added to env_head_breaks.json naming both tests; held in the measure.",
+    "where": "next/tests/unit/test_env_head_flow.py::test_already_running and ::test_settle_wait, against next/tests/unit/env_head_breaks.json EH-B23"
+  },
+  {
+    "id": "fix-env-head-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "test_launched's run command now writes a lock probe (a python3 script taking flock LOCK_EX|LOCK_NB on .factory/local/deliver.lock) before it touches its up-file, writing held or free into the stub directory; the test asserts held. test_launched added to EH-B2's tests, so the plan's section 4 break `the launch outside the with` is now held through the launch.sh path too; the whole table re-measured, 27 of 27 held.",
+    "where": "next/tests/unit/test_env_head_cli.py::test_launched, against next/tests/unit/env_head_breaks.json EH-B2"
+  },
+  {
+    "id": "fix-env-head-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Line 28 now reads `a story worktree directory that does not exist is the negative answer, and an absent integration worktree is made at the `--head` commit`, and the refusal list names `the story's worktree does not exist` (with the no-head wording `the worktree for the subject does not exist` kept beside it, which the landed test_cmd_env.py::test_start_refusals_are_all_named_in_the_spec pins and may not be edited). Both phrases pinned in test_spec. Breaks EH-B24 (old sentence restored) and EH-B25 (old refusal phrase restored) added to env_head_breaks.json; both held in the measure.",
+    "where": "rewrite/spec/commands/env-start.md, pinned by next/tests/unit/test_env_head_cli.py::test_spec"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fix-env-head-C1-1",
+    "origin": "fix-env-head, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env_head_cli.py (lines 27, 61, 150)",
+    "problem": "Caused by the fix: a file the round created carries ruff findings, against wave-2/ORDER.md 7 rule 4 (no new ruff finding in a file a unit creates). `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_env_head_cli.py` prints four F811: `patches` and `finish`, imported from test_env_head_flow on line 27 to be used as fixtures, are redefined as the parameters of test_story_unchanged (line 61) and test_launched (line 150). env.py, cmd_env.py and test_env_head_flow.py are clean; F821/F822 are clean over all four files.",
+    "proposed_resolution": "In next/tests/unit/test_env_head_cli.py append `# noqa: F811` to the two `def` lines that take the imported fixtures (61 and 150), the form tests/cross/test_gate_guard__gate_plan.py already uses, or move `patches` and `finish` to a fixture both files import under names no test parameter shadows. Test: `uv run --no-sync ruff check --no-cache tests/unit/test_env_head_cli.py` prints `All checks passed!`. Break: the noqa removed gives the four F811 back.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-C1-2",
+    "origin": "fix-env-head, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_head_refused, _launch_at)",
+    "problem": "Caused by the fix: branches of the new code that no test reaches, measured by breaks in a clone of refs/widen/fix-env-head/last (7a32522dc) with both new test files run (36 tests): (1) `_head_refused`'s `if config is None: return \"\"` (R10 skipped without a configuration, as the plan's 2 asks): replaced by a refusal, 36 passed, NOT HELD; (2) `_launch_at`'s `except WorktreeError as exc: return _refusal(str(exc), log_path)`: replaced by `raise`, 36 passed, NOT HELD. The home catches set_integration's WorktreeError itself and yields its text (that is what f::home_refusals case (d) reaches), and gate_wave.integration_is_ours raises none, so only a later change of the home reaches this handler; (3) `_head_refused`'s two `except (OSError, subprocess.TimeoutExpired)` handlers: no test makes git missing or slow.",
+    "proposed_resolution": "Add to next/tests/unit/test_env_head_flow.py: (1) a test with factory.toml made unparseable, so `_load_config_or_none` is None: a start with `--head <a side branch's commit>` is not refused with R10 and goes on to the start's next refusal (`commands.run is empty: set it in factory.toml`). Break: the branch returns a refusal. (2) A test that monkeypatches `gate_wave.integration_is_ours` to raise `WorktreeError(\"git\", \"listing refused\")`: exit 1, `listing refused` in the error, `seen` empty, no record. Break: `raise` in place of the refusal. (3) A test that monkeypatches `env.subprocess.run` to raise `subprocess.TimeoutExpired` for the cat-file call, which must give R9, and for the for-each-ref call, which must give R10. Break: each handler returns \"\". The other way to close it is to remove a handler the plan does not need, but the plan gives (1) and (2) by name.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-C1-3",
+    "origin": "fix-env-head, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env_head_flow.py (test_already_running, test_settle_wait); env.py start, row 2 path",
+    "problem": "Caused by the fix: the plan's row 8 (\"answered from the record, with `head`\") has no test for its `head`. With the row-2 path's `if given: result[\"head\"] = head; _validated(result, log_path)` deleted (a break in a clone of the last mark), all 36 tests of test_env_head_flow.py and test_env_head_cli.py pass. The leg of f::already_running that answers from the record checks only the pid and the home's call count, and f::settle_wait checks only the codes and the pid. The behaviour holds today: run by hand through bin/vsdd, a second `--head H2` start answered the same pid with `\"head\": H2`.",
+    "proposed_resolution": "In test_already_running, after `again, code3 = start(root, \"W-01\", None, head=h2)`, assert `again[\"head\"] == h2` and `list(again)[-1] == \"head\"`. In test_settle_wait, assert that every answer's `head` is h2. Break: the row-2 path's three `head` lines removed (the confirmer's CF-7), to be added to next/tests/unit/env_head_breaks.json naming test_already_running and test_settle_wait.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-C1-4",
+    "origin": "fix-env-head, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env_head_cli.py (test_launched); next/tests/unit/env_head_breaks.json (EH-B2)",
+    "problem": "Caused by the fix: the plan's section 4 gives c::launched the breaks of f::stale_set (\"As f::stale_set's\"), one of which is \"the launch outside the with\". The table names test_launched for EH-B1, EH-B3 and EH-B4 but leaves it out of EH-B2. EH-B2 applied in a clone of the last mark with test_launched alone is NOT HELD (`1 passed`). The test asserts only the answer's head, the record's commit and the tree's head, so it cannot see whether the delivery lock is held while the product starts. The guard itself is held by f::stale_set and f::absent_made.",
+    "proposed_resolution": "Make c::launched's run command record whether `.factory/local/deliver.lock` is held as the product starts. Before it writes its up-file, a `python3 -c` step opens the file, tries `fcntl.flock(fd, LOCK_EX | LOCK_NB)` and writes `held` or `free` into the stub directory. The test asserts `held`. Then add `tests/unit/test_env_head_cli.py::test_launched` to EH-B2's `tests` and measure the table again.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-C1-5",
+    "origin": "fix-env-head, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/env-start.md (\"What it does\", line 28; \"Output and failure cases\", line 80)",
+    "problem": "Caused by the fix: two spec sentences are now stale. \"a worktree directory that does not exist is the negative answer\" and, in the refusal list, \"the worktree for the subject does not exist\" still say that an absent integration worktree is refused. But `--head` is now required for every subject that is no story id (M1, exit 2), and with it an absent integration worktree is made at the commit (row 6). That holds in test_absent_made and by hand through bin/vsdd: IT absent, `--head H2`, exit 0, IT made at H2. Only a story's worktree that does not exist is still the negative answer. Section 5 of the plan did not reach these two clauses.",
+    "proposed_resolution": "In env-start.md write \"a story worktree directory that does not exist is the negative answer, and an absent integration worktree is made at the `--head` commit\", and in the refusal list \"the story's worktree does not exist\". Pin the new phrase in test_env_head_cli.py::test_spec. Break: the old sentence restored.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-env-head-C1-6",
+    "origin": "fix-env-head, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_choose_port, _launch_locked); next/tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports",
+    "problem": "Not caused by this round. It is in G1's jobs-rest code below the stack, in functions this round leaves unchanged. `_choose_port` releases ports.lock in its `finally` (`os.close(ports_fd)  # the record naming the port is written`) before `_launch_locked` writes the starting record that claims the port. A concurrent start scanning under the lock in that window therefore picks the same port. The docstring's promise, \"claimed by the starting record written before the lock is released\", is false. Measured: tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports fails in this round's pytest line and alone in the worktree (`two starts shared a port: [28100, 28100, 28101, 28102]`, 1 failed in 1.34s). It also fails at the base f51e27f18, in a group run and alone (1 failed in 1.07s). A deterministic probe in a clone of the base delays `env._write_record` by 0.3 s, and two concurrent starts of demo-1 and demo-2 both answer port 28100. This contradicts WB-jobs-rest-2's \"nothing in the product is implicated\". A full check of a landing commit fails on this test on this machine.",
+    "proposed_resolution": "In gates/env.py hold ports.lock until the starting record naming the port is written. One way: `_choose_port` takes the record builder and writes the record with `_write_record` before its `finally` closes `ports_fd`. The other: `_launch_locked` keeps `ports_fd` open across `_write_record`. Either way the docstring's sentence becomes true. Test: a new test that monkeypatches `env._write_record` to sleep 0.3 s, then starts two subjects concurrently and asserts two distinct ports. Keep test_concurrent_starts_claim_distinct_ports, with WB-jobs-rest-2's barrier. Break: ports.lock released before the record is written, as now.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

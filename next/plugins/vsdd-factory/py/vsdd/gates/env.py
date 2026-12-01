@@ -130,6 +130,122 @@ def _worktree_dir(root: Path, subject: str) -> Path:
     return root / worktree.path
 
 
+def in_integration(subject: str) -> bool:
+    """Whether the subject's product runs in the integration worktree (D17).
+
+    True for every subject that is no story's - a wave or cycle id,
+    ``maintain``, a named spike, any word - and False for a story id, whose
+    product runs in its own worktree.
+    """
+    worktree = classify_worktree(subject)
+    return worktree is None or worktree.kind != "story"
+
+
+def require_head(subject: str, head: str | None) -> None:
+    """The usage error of a non-story subject started without a ``--head``.
+
+    ``CE`` alone calls it, in its ``try``: a subject outside the grammar
+    stays ``start``'s to refuse, and a story id passes untouched (a start
+    with no head evaluates every statement as at the base). Raised as
+    ``ValueError``, which the command module turns into exit 2.
+    """
+    if head is None and _SUBJECT_RE.fullmatch(subject) and in_integration(subject):
+        raise ValueError(
+            f"--head <commit> is required for subject {subject}: its product runs "
+            "in the integration worktree, at the commit given"
+        )
+
+
+def _head_refused(root: Path, head: str) -> str:
+    """The refusal line of a head this clone cannot launch at, else ``""``.
+
+    Git runs it as ``_head`` runs its git, before any lock (behaviour row 5):
+    R9 unless the commit object is here, then R10 - when the project has a
+    configuration - unless the commit is on the history of the integration
+    branch or of a hotfix branch, as ``refs/heads`` and the remote-tracking
+    refs hold them. Nothing is fetched: the start reads this clone's refs
+    only. A hotfix cycle's gate measures ``hotfix/<v>`` (``GR._target``, with
+    ``survey-build``'s ``target_of``); the start reads no cycle record and
+    never calls ``target_of``, which makes the branch.
+    """
+    try:
+        check = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "-e", f"{head}^{{commit}}"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return f"--head {head} is not a commit of this repository"
+    if check.returncode != 0:
+        return f"--head {head} is not a commit of this repository"
+    config = _load_config_or_none(root)
+    if config is None:
+        return ""
+    from ..hooks.gitcmd import HOTFIX_PREFIX
+
+    branch = config.get("branches", "integration")
+    prefix = HOTFIX_PREFIX
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "for-each-ref", "--contains", head,
+             "--format=%(refname)",
+             f"refs/heads/{branch}", f"refs/remotes/*/{branch}",
+             f"refs/heads/{prefix}*", f"refs/remotes/*/{prefix}*"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return (
+            f"--head {head} is on the history of neither the integration branch "
+            f"{branch} nor a hotfix branch: run the gate again and start at the "
+            "commit it answers"
+        )
+    if listed.returncode != 0 or not listed.stdout.strip():
+        return (
+            f"--head {head} is on the history of neither the integration branch "
+            f"{branch} nor a hotfix branch: run the gate again and start at the "
+            "commit it answers"
+        )
+    return ""
+
+
+def _launch_at(
+    root: Path,
+    key: str,
+    subject: str,
+    caller,
+    head: str,
+    lock_fd: int,
+    log_path: Path,
+) -> tuple[dict, int]:
+    """Launch the product with the integration worktree forced to ``head``.
+
+    The one caller of the home (:func:`gatelib.integration_under_lock`): it
+    takes the delivery lock - waiting ``LOCK_WAIT``, a busy lock answered -
+    proves the tree is the tool's and forces it to ``head`` before this
+    launch runs inside the ``with``, so the lock is held until
+    ``_launch_locked`` returns, as every holder of ``local.LOCK`` holds it
+    while its call uses the tree. A refusal or a worktree error is the
+    answer, exit 1: nothing launched, no record, no port.
+    """
+    from . import gate_wave, gatelib
+    from ..state.worktrees import WorktreeError
+
+    try:
+        with gatelib.integration_under_lock(
+            root, head, wait=gate_wave.LOCK_WAIT
+        ) as (tree, refused):
+            if refused:
+                return _refusal(refused, log_path)
+            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)
+    except WorktreeError as exc:
+        return _refusal(str(exc), log_path)
+
+
 def _head(worktree: Path) -> str:
     """The worktree's head commit; empty when git cannot tell (D17)."""
     try:
@@ -287,23 +403,33 @@ def _product_record(
     }
 
 
-def _choose_port(store: Path, key: str, tried: set[int], tool: str | None, log_path: Path):
+def _choose_port(
+    store: Path, key: str, tried: set[int], tool: str | None, log_path: Path
+) -> tuple[int | None, int | None, tuple[dict, int] | None]:
     """Pick this attempt's port under ``ports.lock``, passing answering ones over (D4).
 
-    The port is claimed by the starting record written before the lock is
-    released, so a concurrent start scanning under the lock cannot pick it.
-    A port that already answers is passed over and named in the log: it is
-    no attempt of the three, and a stranger's listener never reads as this
-    product's. ``None`` when the lock stayed held elsewhere.
+    The scan for a free port and the record that claims it are one critical
+    section: the lock is returned still held - ``ports_fd`` open - and the
+    caller writes the starting record naming the port and only then closes
+    the descriptor, so a concurrent start scanning under the lock cannot
+    pick it. A port that already answers is passed over and named in the
+    log: it is no attempt of the three, and a stranger's listener never
+    reads as this product's. ``(None, None, refusal)`` when the lock stayed
+    held elsewhere or no port is free: the descriptor is closed there, the
+    refusal returned. A raise under the lock closes the descriptor before
+    it propagates: every way out of the section but the answer's held
+    descriptor releases the lock (r2-C1-1).
     """
     ports_fd = os.open(store / "ports.lock", os.O_RDWR | os.O_CREAT, 0o644)
     try:
         deadline = time.monotonic() + _STARTING_WAIT
         while not _acquire(ports_fd):
             if time.monotonic() > deadline:
-                return None, _refusal(
+                refusal = _refusal(
                     "another start is choosing a port; ports.lock stayed held", log_path
                 )
+                os.close(ports_fd)
+                return None, None, refusal
             time.sleep(0.05)
         scan: set[int] = set(tried)
         while True:
@@ -313,14 +439,17 @@ def _choose_port(store: Path, key: str, tried: set[int], tool: str | None, log_p
                 # ports passed over, and is the refusal's evidence
                 # (WR-jobs-rest-12, D4).
                 _clear(store, key)
-                return None, _refusal("no port is free in 28100-28199", log_path)
+                refusal = _refusal("no port is free in 28100-28199", log_path)
+                os.close(ports_fd)
+                return None, None, refusal
             if tool is not None and _answers(tool, candidate) == 0:
                 _append_line(log_path, f"# port {candidate} was already answering; passed over")
                 scan.add(candidate)
                 continue
-            return candidate, None
-    finally:
-        os.close(ports_fd)  # the record naming the port is written
+            return candidate, ports_fd, None
+    except BaseException:
+        os.close(ports_fd)
+        raise
 
 
 def _write_product_record(store: Path, key: str, record: dict, state: str) -> None:
@@ -362,7 +491,7 @@ def _launch_locked(
     last_code = None
     _truncate(log_path)  # once for the call: every attempt's lines are kept
     for _attempt in range(_START_ATTEMPTS):
-        port, refused = _choose_port(store, key, tried, tool, log_path)
+        port, ports_fd, refused = _choose_port(store, key, tried, tool, log_path)
         if refused is not None:
             return refused
         tried.add(port)
@@ -375,6 +504,7 @@ def _launch_locked(
             # Only the record and result go, never the log: the refusal points
             # at it as the evidence (WR-jobs-rest-12).
             _clear(store, key)
+            os.close(ports_fd)  # refused: no claim was written under the lock
             return _refusal(
                 (
                     f"the product record would be {size} bytes, over the "
@@ -383,7 +513,10 @@ def _launch_locked(
                 ),
                 log_path,
             )
-        _write_record(store, key, record)
+        try:
+            _write_record(store, key, record)
+        finally:
+            os.close(ports_fd)  # the starting record naming the port is on disk
         command = run_command.replace("{port}", str(port))
         env = command_env(root, config)
         env["VSDD_PORT"] = str(port)
@@ -476,8 +609,9 @@ def _watch(process: subprocess.Popen, record: dict, tool: str | None, log_path: 
         time.sleep(_SETTLE_POLL)
 
 
-def start(root: object, subject: str, caller) -> tuple[dict, int]:
-    """Handle ``vsdd env start --subject <id>``; return ``(output, exit code)``.
+def start(root: object, subject: str, caller, head: str | None = None) -> tuple[dict, int]:
+    """Handle ``vsdd env start --subject <id> [--head <commit>]``; return
+    ``(output, exit code)``.
 
     One loop under one rule (D1): the start calls of a subject run one at a
     time under the settle lock, taken before the product lock is probed and
@@ -485,10 +619,25 @@ def start(root: object, subject: str, caller) -> tuple[dict, int]:
     reads the record - never the snapshot of an earlier round. Raises
     ``ValueError`` for a subject outside the grammar, which the command
     module turns into exit 2.
+
+    With no ``head`` every statement evaluates as the base's. With one - the
+    ``sha`` of the round's gate result, for a subject that is no story's -
+    the head is checked before any lock (behaviour row 5), the integration
+    worktree is forced to it through the home before the launch (row 6), a
+    running product is answered only while its record's commit and the
+    tree's head are that commit (row 8), and the settle wait carries the
+    home's ``LOCK_WAIT`` (row 10).
     """
     root = root_of(root)
     if not isinstance(subject, str) or not _SUBJECT_RE.fullmatch(subject):
         raise ValueError(f"subject {subject!r} must match ^[A-Za-z0-9][A-Za-z0-9._-]{{0,63}}$")
+    if head is not None:
+        if not in_integration(subject):
+            raise ValueError(f"--head is not taken for a story: {subject} runs in its own worktree")
+        from .baseline import _HEAD_RE
+
+        if not _HEAD_RE.fullmatch(head):
+            raise ValueError(f"--head must be a full commit id in lower-case hexadecimal, not {head!r}")
     store = store_of(root)
     store.mkdir(parents=True, exist_ok=True)
     prune(root)
@@ -496,11 +645,25 @@ def start(root: object, subject: str, caller) -> tuple[dict, int]:
     key = job_key("env", subject, "")
     lock_path = store / f"{key}.lock"
     log_path = store / f"{key}.log"
-    if not worktree.is_dir():
-        return _refusal(f"the worktree {worktree} does not exist", log_path)
-    head = _head(worktree)
+    given = head is not None
+    if not given:
+        if not worktree.is_dir():
+            return _refusal(f"the worktree {worktree} does not exist", log_path)
+        head = _head(worktree)
+    else:
+        # Row 5: before any lock. The tree may be absent or foreign - the
+        # home is what makes or forces it, after the head is proven.
+        line = _head_refused(root, head)
+        if line:
+            return _refusal(line, log_path)
     settle_path = store / f"{key}.settle.lock"
-    settle_fd = take_lock(settle_path, wait=_START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT)
+    if given:
+        from . import gate_wave
+
+        settle_wait = gate_wave.LOCK_WAIT + _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT
+    else:
+        settle_wait = _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT
+    settle_fd = take_lock(settle_path, wait=settle_wait)
     if settle_fd is None:
         return _refusal("another start of this subject is still settling", log_path)
     try:
@@ -512,9 +675,17 @@ def start(root: object, subject: str, caller) -> tuple[dict, int]:
                 try:
                     # Row 1: the lock is this call's. Whatever the record
                     # named is stale or superseded: cleared, and the product
-                    # launched in its place (5.2).
+                    # launched in its place (5.2). A start with a head
+                    # launches through the home, the tree forced to the head
+                    # under the delivery lock (row 6).
                     _clear(store, key)
-                    return _launch_locked(root, key, subject, caller, worktree, head, lock_fd)
+                    if not given:
+                        return _launch_locked(root, key, subject, caller, worktree, head, lock_fd)
+                    result, code = _launch_at(root, key, subject, caller, head, lock_fd, log_path)
+                    if code == 0:
+                        result["head"] = head
+                        _validated(result, log_path)
+                    return result, code
                 finally:
                     os.close(lock_fd)
             # The lock is held: decide on a record read after this probe.
@@ -523,12 +694,20 @@ def start(root: object, subject: str, caller) -> tuple[dict, int]:
                 state = record.get("state")
                 nonce = record.get("nonce")
                 alive = _group_alive(record.get("pid"))
-                if state == "running" and alive and record.get("commit") == head:
+                at_head = record.get("commit") == head and (not given or _head(worktree) == head)
+                if state == "running" and alive and at_head:
                     # Row 2: the holder's product is the answer. Readiness is
-                    # not stored - one look now (D3).
+                    # not stored - one look now (D3). With a head, the
+                    # tree's head is read in this round, never the home's;
+                    # the answer names the head it was asked at.
                     tool = probe_tool()
                     ready = tool is not None and _answers(tool, record["port"]) == 0
-                    return _answer(record, ready, log_path)
+                    result, code = _answer(record, ready, log_path)
+                    if given:
+                        result["head"] = head
+                        _validated(result, log_path)
+                    return result, code
+
                 if (
                     state in ("running", "starting")
                     and alive

@@ -1,0 +1,343 @@
+[
+  {
+    "id": "EH-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
+    "new": "        return _launch_locked(root, key, subject, caller, _worktree_dir(root, subject), head, lock_fd)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_stale_set",
+      "tests/unit/test_env_head_flow.py::test_absent_made",
+      "tests/unit/test_env_head_flow.py::test_already_running",
+      "tests/unit/test_env_head_cli.py::test_launched"
+    ],
+    "why": "The start must set the integration worktree through the home; without that call a stale tree is launched as it stands and an absent one is not made."
+  },
+  {
+    "id": "EH-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
+    "new": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n        return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_stale_set",
+      "tests/unit/test_env_head_flow.py::test_absent_made",
+      "tests/unit/test_env_head_cli.py::test_launched"
+    ],
+    "why": "The launch must run inside the home's with, so the delivery lock is held until the launch has answered; outside it the product starts against an unlocked tree."
+  },
+  {
+    "id": "EH-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
+    "old": "        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head))",
+    "new": "        return Reply.of(*env.start(inv.root, args.subject, who))",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_stale_set",
+      "tests/unit/test_env_head_cli.py::test_launched"
+    ],
+    "why": "The command module must pass --head to the handler; dropped, a start with --head behaves as one without and runs the tree's own commit."
+  },
+  {
+    "id": "EH-B4",
+    "file": "next/plugins/vsdd-factory/schemas/env-result.schema.json",
+    "old": "        \"log\": {\"type\": \"string\", \"minLength\": 1},\n        \"head\": {\n          \"anyOf\": [\n            {\"type\": \"string\", \"minLength\": 40, \"maxLength\": 40},\n            {\"type\": \"string\", \"minLength\": 64, \"maxLength\": 64}\n          ]\n        }",
+    "new": "        \"log\": {\"type\": \"string\", \"minLength\": 1}",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_stale_set",
+      "tests/unit/test_env_head_flow.py::test_absent_made",
+      "tests/unit/test_env_head_flow.py::test_already_running",
+      "tests/unit/test_env_head_cli.py::test_launched"
+    ],
+    "why": "The ok answer of a start with --head names the commit; without the schema row the answer fails its own validation and the start refuses instead."
+  },
+  {
+    "id": "EH-B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "            if refused:\n                return _refusal(refused, log_path)",
+    "new": "            if False:  # the refusal swallowed\n                return _refusal(refused, log_path)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_home_refusals"
+    ],
+    "why": "A refusal of the home - a busy delivery lock, a foreign tree, a refusing preparation - must end the start; swallowed, it launches anyway."
+  },
+  {
+    "id": "EH-B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                at_head = record.get(\"commit\") == head and (not given or _head(worktree) == head)",
+    "new": "                at_head = True  # the record's commit is whatever it is",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_already_running"
+    ],
+    "why": "Row 2 answers only a product at the asked commit; answering whatever the commit keeps a stale product running at the wrong commit."
+  },
+  {
+    "id": "EH-B7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                at_head = record.get(\"commit\") == head and (not given or _head(worktree) == head)",
+    "new": "                at_head = record.get(\"commit\") == head",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_already_running"
+    ],
+    "why": "Row 2 also reads the integration tree's head in that round; without the read a product whose tree was moved beneath it is answered stale."
+  },
+  {
+    "id": "EH-B8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    tool = probe_tool()\n                    ready = tool is not None and _answers(tool, record[\"port\"]) == 0\n                    result, code = _answer(record, ready, log_path)",
+    "new": "                    tool = probe_tool()\n                    ready = tool is not None and _answers(tool, record[\"port\"]) == 0\n                    if given:\n                        from . import gatelib as _gatelib\n                        with _gatelib.integration_under_lock(root, head, wait=0.0):\n                            pass\n                    result, code = _answer(record, ready, log_path)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_already_running"
+    ],
+    "why": "The answer path reads the tree, it never enters the home; the home on the answer path re-sets the tree and takes the delivery lock for an answer."
+  },
+  {
+    "id": "EH-B9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        settle_wait = gate_wave.LOCK_WAIT + _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT",
+    "new": "        settle_wait = _START_ATTEMPTS * READY_SECONDS + _STARTING_WAIT",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_settle_wait"
+    ],
+    "why": "A start with --head waits for the delivery lock inside its settle lock, so the settle wait carries LOCK_WAIT; at the base's wait a second start is refused still settling."
+  },
+  {
+    "id": "EH-B10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        line = _head_refused(root, head)\n        if line:\n            return _refusal(line, log_path)",
+    "new": "        line = \"\"",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_head_refusals"
+    ],
+    "why": "The head is proven before any lock; unchecked, a commit this clone does not hold or cannot launch at is handed to the home."
+  },
+  {
+    "id": "EH-B11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "             f\"refs/heads/{branch}\", f\"refs/remotes/*/{branch}\",\n             f\"refs/heads/{prefix}*\", f\"refs/remotes/*/{prefix}*\"],",
+    "new": "             f\"refs/heads/{branch}\", f\"refs/remotes/*/{branch}\"],",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_head_refusals"
+    ],
+    "why": "A hotfix branch's commit must be accepted, so the hotfix patterns must be asked of for-each-ref; dropped, a hotfix cycle's head is refused."
+  },
+  {
+    "id": "EH-B12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    if not given:\n                        return _launch_locked(root, key, subject, caller, worktree, head, lock_fd)\n                    result, code = _launch_at(root, key, subject, caller, head, lock_fd, log_path)\n                    if code == 0:\n                        result[\"head\"] = head",
+    "new": "                    result, code = (\n                        _launch_locked(root, key, subject, caller, worktree, head, lock_fd)\n                        if not given\n                        else _launch_at(root, key, subject, caller, head, lock_fd, log_path)\n                    )\n                    if code == 0:\n                        result[\"head\"] = head or _head(worktree)",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_story_unchanged"
+    ],
+    "why": "Only a start with --head gains head; added to every answer, a story subject's answer is no longer the base's bytes."
+  },
+  {
+    "id": "EH-B13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
+    "old": "        env.require_head(args.subject, args.head)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_usage[W-01-none]",
+      "tests/unit/test_env_head_cli.py::test_usage[c-1-none]",
+      "tests/unit/test_env_head_cli.py::test_usage[maintain-none]",
+      "tests/unit/test_env_head_cli.py::test_usage[spike-x-none]",
+      "tests/unit/test_env_head_cli.py::test_usage[demo-1-none]"
+    ],
+    "why": "A subject that is no story's started without --head is the M1 usage error; without the require_head call the start launches with no commit named."
+  },
+  {
+    "id": "EH-B14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        if not in_integration(subject):",
+    "new": "        if False:  # M2 not raised",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_usage[story-full]",
+      "tests/unit/test_env_head_cli.py::test_usage[story-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[story-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[story-upper]"
+    ],
+    "why": "--head for a story id is refused M2; not raised, a story start would run through the home and answer at a foreign head."
+  },
+  {
+    "id": "EH-B15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        if not _HEAD_RE.fullmatch(head):",
+    "new": "        if False:  # M3 not raised",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_usage[W-01-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[W-01-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[W-01-upper]",
+      "tests/unit/test_env_head_cli.py::test_usage[c-1-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[c-1-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[c-1-upper]",
+      "tests/unit/test_env_head_cli.py::test_usage[maintain-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[maintain-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[maintain-upper]",
+      "tests/unit/test_env_head_cli.py::test_usage[spike-x-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[spike-x-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[spike-x-upper]",
+      "tests/unit/test_env_head_cli.py::test_usage[demo-1-word]",
+      "tests/unit/test_env_head_cli.py::test_usage[demo-1-short]",
+      "tests/unit/test_env_head_cli.py::test_usage[demo-1-upper]"
+    ],
+    "why": "A head outside the commit grammar is the M3 usage error; not raised, a word or a shortened id reaches git and the home."
+  },
+  {
+    "id": "EH-B16",
+    "file": "next/plugins/vsdd-factory/schemas/env-result.schema.json",
+    "old": "        \"head\": {\n          \"anyOf\": [\n            {\"type\": \"string\", \"minLength\": 40, \"maxLength\": 40},\n            {\"type\": \"string\", \"minLength\": 64, \"maxLength\": 64}\n          ]\n        }",
+    "new": "        \"head\": {\"type\": \"string\", \"maxLength\": 64}",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_schema_tie"
+    ],
+    "why": "The schema's head must tie _HEAD_RE at forty and sixty-four; maxLength 64 alone lets a thirty-nine character string validate."
+  },
+  {
+    "id": "EH-B17",
+    "file": "rewrite/spec/commands/env-start.md",
+    "old": "the commit is not a commit of this repository,\nis on the history of neither the integration branch nor a hotfix branch,\nor the integration worktree could not be set.",
+    "new": "the commit is not a commit of this repository, or the integration worktree could not be set.",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_spec"
+    ],
+    "why": "The page names the three refusals of a start with --head; a phrase dropped, the page no longer says what the code does."
+  },
+  {
+    "id": "EH-B18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py",
+    "old": "from .shell import (",
+    "new": "from vsdd.gates.env import start  # a second caller\nfrom .shell import (",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_one_caller"
+    ],
+    "why": "No module but the two of G1 calls env.start or imports start from gates.env; a second caller hides who launches products."
+  },
+  {
+    "id": "EH-B19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "    config = _load_config_or_none(root)\n    if config is None:\n        return \"\"",
+    "new": "    config = _load_config_or_none(root)\n    if config is None:\n        return (\n            f\"--head {head} is on the history of neither the integration branch \"\n            \"develop nor a hotfix branch: run the gate again and start at the \"\n            \"commit it answers\"\n        )",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_config_none_skips_branch_check"
+    ],
+    "why": "R10 is asked only of a configuration the clone can read; with none, a start with --head goes on to the launch's own refusals instead of refusing the branch check."
+  },
+  {
+    "id": "EH-B20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "    except WorktreeError as exc:\n        return _refusal(str(exc), log_path)",
+    "new": "    except WorktreeError as exc:\n        raise",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_worktree_error_refused"
+    ],
+    "why": "A WorktreeError out of the home is the refusal answer, exit 1; raised, it crashes the start instead of answering."
+  },
+  {
+    "id": "EH-B21",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "    except (OSError, subprocess.TimeoutExpired):\n        return f\"--head {head} is not a commit of this repository\"",
+    "new": "    except (OSError, subprocess.TimeoutExpired):\n        return \"\"",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_git_timeouts_refused"
+    ],
+    "why": "A cat-file look that cannot be run is R9; swallowed, an unverifiable head is launched at."
+  },
+  {
+    "id": "EH-B22",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "    except (OSError, subprocess.TimeoutExpired):\n        return (\n            f\"--head {head} is on the history of neither the integration branch \"\n            f\"{branch} nor a hotfix branch: run the gate again and start at the \"\n            \"commit it answers\"\n        )",
+    "new": "    except (OSError, subprocess.TimeoutExpired):\n        return \"\"",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_git_timeouts_refused"
+    ],
+    "why": "A for-each-ref look that cannot be run is R10; swallowed, a head of unprovable branch history is launched at."
+  },
+  {
+    "id": "EH-B23",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                    result, code = _answer(record, ready, log_path)\n                    if given:\n                        result[\"head\"] = head\n                        _validated(result, log_path)\n                    return result, code",
+    "new": "                    result, code = _answer(record, ready, log_path)\n                    return result, code",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_already_running",
+      "tests/unit/test_env_head_flow.py::test_settle_wait"
+    ],
+    "why": "Row 8's answer names the head it was asked at, as its last key; dropped from the record-answer path, an answer from the running record comes without head."
+  },
+  {
+    "id": "EH-B24",
+    "file": "rewrite/spec/commands/env-start.md",
+    "old": "[[topic:worktrees]] lays them out, and a story worktree directory that does not exist is the negative answer, and an absent integration worktree is made at the `--head` commit.",
+    "new": "[[topic:worktrees]] lays them out, and a worktree directory that does not exist is the negative answer.",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_spec"
+    ],
+    "why": "Only a story's absent worktree is still refused; an absent integration worktree is made at the --head commit, and the page says so."
+  },
+  {
+    "id": "EH-B25",
+    "file": "rewrite/spec/commands/env-start.md",
+    "old": "the story's worktree does not exist",
+    "new": "the worktree for the subject does not exist",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_spec"
+    ],
+    "why": "The refusal list names the story's worktree, the only one whose absence refuses a start."
+  },
+  {
+    "id": "EH-B26",
+    "file": "next/tests/unit/test_env_head_cli.py",
+    "old": "def test_story_unchanged(tmp_path, patches, finish, home_calls_of):  # noqa: F811",
+    "new": "def test_story_unchanged(tmp_path, patches, finish, home_calls_of):",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_ruff_clean"
+    ],
+    "why": "The fixture parameters shadow the imported fixtures by the noqa consent alone; without it ruff raises F811 against the file."
+  },
+  {
+    "id": "EH-B27",
+    "file": "next/tests/unit/test_env_head_cli.py",
+    "old": "def test_launched(tmp_path, patches, finish):  # noqa: F811",
+    "new": "def test_launched(tmp_path, patches, finish):",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_ruff_clean"
+    ],
+    "why": "The fixture parameters shadow the imported fixtures by the noqa consent alone; without it ruff raises F811 against the file."
+  },
+  {
+    "id": "EH-B28",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        try:\n            _write_record(store, key, record)\n        finally:\n            os.close(ports_fd)  # the starting record naming the port is on disk",
+    "new": "        os.close(ports_fd)  # the starting record naming the port is on disk\n        _write_record(store, key, record)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_two_starts_claim_distinct_ports_under_a_delayed_claim_write"
+    ],
+    "why": "The scan for a free port and the record that claims it are one critical section: ports.lock is held from the scan until the starting record naming the port is on disk. Released before the write, as here, a concurrent start scanning in the window claims the same port."
+  },
+  {
+    "id": "EH-B29",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        try:\n            _write_record(store, key, record)\n        finally:\n            os.close(ports_fd)  # the starting record naming the port is on disk",
+    "new": "        _write_record(store, key, record)\n        os.close(ports_fd)  # the starting record naming the port is on disk",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_a_failed_claim_write_releases_ports_lock"
+    ],
+    "why": "Once ports.lock is taken, every way out of the section releases it: the claim write's close is a finally. Without it a claim write that raises leaves the descriptor, and its flock, held for the rest of the process (fix-env-head-r2-C1-1)."
+  },
+  {
+    "id": "EH-B30",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "                _clear(store, key)\n                refusal = _refusal(\"no port is free in 28100-28199\", log_path)\n                os.close(ports_fd)\n                return None, None, refusal",
+    "new": "                _clear(store, key)\n                refusal = _refusal(\"no port is free in 28100-28199\", log_path)\n                return None, None, refusal",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_the_no_port_refusal_releases_ports_lock"
+    ],
+    "why": "The 'no port is free' refusal closes the descriptor it returns without; dropped, a refused start keeps ports.lock held for the rest of the process (fix-env-head-r2-C1-1)."
+  },
+  {
+    "id": "EH-B31",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "            _clear(store, key)\n            os.close(ports_fd)  # refused: no claim was written under the lock",
+    "new": "            _clear(store, key)",
+    "tests": [
+      "tests/unit/test_env_head_flow.py::test_the_record_size_refusal_releases_ports_lock"
+    ],
+    "why": "The record-size refusal closes the descriptor before its return; dropped, a refused start keeps ports.lock held for the rest of the process (fix-env-head-r2-C1-1)."
+  }
+]

@@ -1534,3 +1534,35 @@ name = "wf-spec-9"
 command = "vsdd -C {root} checkpoint spec --run r1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- env-head: the starts of the wave 4 workflow steps (round fix-env-head) ----
+
+# The start command the amendment's scripts' line gives each step that runs
+# the product: `vsdd -C <dir> env start --subject <subject> --head <sha>
+# --json`, here with a literal 40-hex commit. The holdout-evaluator and the
+# ui-reviewer start the wave's subject (W-01) and the maintain run starts its
+# cycle's (c-1) and its own (`maintain`), as each of the two reviewers does.
+
+[[entry]]
+name = "fix-env-head-1"
+command = "vsdd -C {root} env start --subject W-01 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-env-head-2"
+command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:ui-reviewer"
+
+[[entry]]
+name = "fix-env-head-3"
+command = "vsdd -C {root} env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-env-head-4"
+command = "vsdd -C {root} env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:ui-reviewer"

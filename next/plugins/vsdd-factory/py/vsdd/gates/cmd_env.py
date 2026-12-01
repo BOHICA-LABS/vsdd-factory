@@ -32,6 +32,12 @@ def _configure_start(parser: argparse.ArgumentParser) -> None:
         metavar="<id>",
         help="the subject the product serves (a story id, or the integration worktree)",
     )
+    parser.add_argument(
+        "--head",
+        default=None,
+        metavar="<commit>",
+        help="the commit the product runs, for a subject that is no story id",
+    )
 
 
 def _configure_stop(parser: argparse.ArgumentParser) -> None:
@@ -54,8 +60,9 @@ def _caller_of(inv) -> dict | None:
 def _run_start(inv, args: argparse.Namespace) -> Reply:
     who = _caller_of(inv)
     try:
-        return Reply.of(*env.start(inv.root, args.subject, who))
-    except ValueError as error:  # a malformed subject: a usage error, exit 2
+        env.require_head(args.subject, args.head)
+        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head))
+    except ValueError as error:  # a malformed subject or head: a usage error, exit 2
         raise Refuse(str(error)) from error
 
 
