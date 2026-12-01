@@ -60,7 +60,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    are ordered before any ledger build (STATE.md says how). No record commit is made while a full check
    that is to land something stands on the tip. A record commit names its paths and never stages rewrite/
    whole.
-4. For each workflow that part (0) lists as in flight, work out its state: still running (wf_status names
+4. For each workflow that part (iv) of that block lists as in flight, work out its state: still running (wf_status names
    a step with a recent write), finished (its notification arrived, or its result is in
    rewrite/findings/results/), or dead and to be taken up again as the section "In flight" says (a
    resume with exactly the saved args where the script is unchanged; else a fresh launch with a note
@@ -72,7 +72,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    (item 27, the plugin's size cap, blocks every landing of the waiting stack until I answer; items 28,
    29, 30, 32 and 33 are mine too and do not block; item 31 holds the twelve questions of wave 4's planning, each
    built at its default, one of them a repository secret that I set myself in my own terminal; the disk
-   clean-up is still my question: delete nothing until I say which items). Then carry on with the next action of part (0) without waiting,
+   clean-up is still my question: delete nothing until I say which items). Then carry on with what that block names next (a report to take, a cut to make) without waiting,
    unless something there waits on me.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at
