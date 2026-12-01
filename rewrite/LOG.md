@@ -4781,3 +4781,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The set of `fix-git-forms` on its replayed tree ended at 07:03**: 1,507 passed, node 277 of
   277, and the two failures known on the chain (the dated test of `status`; the size cap, the plugin 4,913,299
   bytes there); nothing of the round's.
+
+- **The set of `e2e-story` on its replayed tree ended at 07:10**: 1,222 passed, node 277 of 277;
+  two failures, neither the unit's: the size cap, and one cross test of the hooks' self-test that failed under
+  load only (`runner_timeout`) and passed when run alone on the same tree at 07:13.
