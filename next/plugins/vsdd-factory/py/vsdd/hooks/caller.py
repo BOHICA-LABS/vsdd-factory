@@ -90,9 +90,14 @@ def forged(command_text: str) -> bool:
 # a bare word of safe characters that does not start with ``=`` (nor with a
 # tilde, which is no safe character), or a bare-word prefix that is empty or
 # ends with ``=`` followed by one single-quoted string, or one single-quoted
-# string alone. A single-quoted string holds no single quote and no character
-# below U+0020 or U+007F, and is followed by a space, a tab or the end of the
-# text. What each excluded character would otherwise smuggle past the parse:
+# string alone. A single-quoted string is one run, or several runs joined by
+# an escaped quote: ``'Bob'\''s é x'`` — the one form the prelude's shellWord
+# emits for a word holding an apostrophe, and the one POSIX spelling of such a
+# word kept whole (widen-prelude-r5-C1-1); the backslash between two runs
+# escapes only that quote. A run holds no single quote and no character
+# below U+0020 or U+007F, and the last run is followed by a space, a tab or
+# the end of the text. What each excluded character would otherwise smuggle
+# past the parse:
 #   ``"``  opens a double-quoted span this grammar does not read
 #   ``$``  parameter, arithmetic and command expansion: ``$(...)``,
 #          ``${...}``, ``$[..]``, ``$'...'`` disagree across the shells
@@ -112,12 +117,19 @@ def forged(command_text: str) -> bool:
 # hides joiners and comments (step3-hook-runner-fix-3-C1-2). Nothing below
 # U+0020 nor U+007F may sit inside a single-quoted string either.
 _SAFE = r"A-Za-z0-9_@%+=:,./-"  # the safe bare-word characters; "=" only mid-word
-_QUOTED = r"'[^'\x00-\x1f\x7f]*'"  # no quote inside, no control character, no DEL
+# One single-quoted run, or several joined by an escaped quote (the
+# prelude's shellWord form; widen-prelude-r5-C1-1): the backslash between two
+# runs escapes only that quote, no control character and no DEL rides inside
+# a run, and no join stands without a run on each of its sides.
+_QUOTED = r"'[^'\x00-\x1f\x7f]*'(?:\\''[^'\x00-\x1f\x7f]*')*"
 
 #: One argument of ORCH-2's grammar (WB-auto-allow-4): a bare word of safe
 #: characters that does not start with ``=`` (nor with a tilde, which is no
 #: safe character), or a bare-word prefix that is empty or ends with ``=``
-#: followed by one single-quoted string, or one single-quoted string alone.
+#: followed by one single-quoted string, or one single-quoted string alone —
+#: one run, or several runs joined by an escaped quote, the form the
+#: prelude's shellWord emits for a word holding an apostrophe
+#: (widen-prelude-r5-C1-1).
 #: Published so ``auto-allow`` reads the grammar instead of restating it;
 #: ``ARGUMENT_PATTERN in CALL_TEXT_RE.pattern`` is tied by test.
 ARGUMENT_PATTERN = rf"(?:(?:(?!=)[{_SAFE}]*=)?{_QUOTED}|(?!=)[{_SAFE}]+)"

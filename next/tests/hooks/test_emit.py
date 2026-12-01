@@ -185,3 +185,85 @@ def test_second_rewrite_dropped_and_logged(tmp_path):
     assert "rewrite.discarded" in types
     dropped = [event for event in events if event["type"] == "rewrite.discarded"]
     assert dropped[0]["reason"] == "the second rewrite"
+
+
+# --- ORCH-46: the reason of an ask that carries the marker rewrite -------------
+
+
+def test_ask_reason_names_the_command_and_not_the_key(tmp_path):
+    """ORCH-46: an ask that carries the caller's marker rewrite says what is
+    asked, in words a person can answer and a session cannot take for the
+    command's output: the command, named by the words the dispatcher
+    registers it under, waits for the approval when the main session runs it.
+    It does not say the command changes factory state — read-only calls the
+    rules do not grant outright are asked too (ORCH-46, second round). No run
+    of 32 hex characters — the marker's key — is shown (it stays in the
+    rewritten command the prompt carries)."""
+    import re
+
+    project = helpers.make_project(tmp_path)
+    code, out, err = helpers.run_hook(
+        bash_call(project, "vsdd review prepare 'specs' --json"), "gate",
+        entries=(), env=base_env(project))
+    assert code == 0, err
+    rendered = json.loads(out)["hookSpecificOutput"]
+    assert rendered["permissionDecision"] == "ask"
+    reason = rendered["permissionDecisionReason"]
+    assert "vsdd review prepare" in reason, reason
+    assert "waits for your approval" in reason, reason
+    assert "changes factory state" not in reason, reason
+    assert reason.startswith("vsdd-factory hook:"), reason
+    assert re.search(r"[0-9a-f]{32}", reason) is None, reason
+    # the key rides the rewritten command the prompt shows, not the reason:
+    assert re.search(r"[0-9a-f]{32}", rendered["updatedInput"]["command"]) is not None
+
+    # The name is the dispatcher's longest registered word tuple (the rule of
+    # vsdd.cli.dispatch._resolve): a one-word command keeps its argument out
+    # of the name, a three-word command keeps it in (ORCH-46, second round).
+    for command, name in (
+        ("vsdd retire STORY-7 --json", "vsdd retire"),
+        ("vsdd note 'x y' --json", "vsdd note"),
+        ("vsdd events report daily --json", "vsdd events report daily"),
+    ):
+        code, out, err = helpers.run_hook(
+            bash_call(project, command), "gate", entries=(), env=base_env(project))
+        assert code == 0, err
+        reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+        assert f"({name})" in reason, (command, reason)
+        assert "x y" not in reason, (command, reason)
+
+    # A bare `vsdd` is asked with no parenthesised name: no registered tuple
+    # matches it (fix-hook-caller-C1-2).
+    code, out, err = helpers.run_hook(
+        bash_call(project, "vsdd"), "gate", entries=(), env=base_env(project))
+    assert code == 0, err
+    reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+    assert "(vsdd" not in reason, reason
+    assert "waits for your approval" in reason, reason
+
+    # A name is taken past a -C whose word holds an apostrophe, whole:
+    word = "'" + str(project).replace("'", "'\\''") + "'"
+    code, out, err = helpers.run_hook(
+        bash_call(project, f"vsdd -C {word} story deliver --run r1 --json"), "gate",
+        entries=(), env=base_env(project))
+    reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+    assert "vsdd story deliver" in reason, reason
+    assert re.search(r"[0-9a-f]{32}", reason) is None, reason
+
+    # An ask that carries a rewrite of no other rule keeps the rewrite's own
+    # reason, and an allow keeps the marker rewrite's: nobody decides on
+    # those.
+    code, out, err = helpers.run_hook(
+        bash_call(project, "echo hi"), "gate", entries=(REWRITING,),
+        env=base_env(project))
+    rendered = json.loads(out)["hookSpecificOutput"]
+    assert rendered["permissionDecision"] == "ask"
+    assert rendered["permissionDecisionReason"] == "vsdd-factory hook: the fixture rewrite"
+
+    agent = bash_call(project, "vsdd review prepare 'specs' --json")
+    agent["agent_id"] = "agent-o"
+    agent["agent_type"] = "vsdd-factory:clerk"
+    code, out, err = helpers.run_hook(agent, "gate", entries=(), env=base_env(project))
+    rendered = json.loads(out)["hookSpecificOutput"]
+    assert rendered["permissionDecision"] == "allow"
+    assert "the caller marker " in rendered["permissionDecisionReason"]

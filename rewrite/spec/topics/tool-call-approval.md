@@ -30,6 +30,15 @@ template and asset files, and a single `vsdd` call the caller's row grants), and
 scope. What each scope approves (`off`, `core`, `extended`) is the scope table in
 [[rule:auto-allow]].
 
+A marked `vsdd` call the main session runs in a prompting mode asks the person, and the reason the
+question carries says what is asked: that this `vsdd` command — named by the words the dispatcher
+registers it under, `vsdd -C` and its like skipped — waits for the approval when the main session
+runs it. The reason does not say the command changes factory state, because read-only calls the
+rules do not grant outright are asked too (ORCH-46, second round). The caller marker's key is not
+shown there (it rides the rewritten command the prompt already carries, finding ORCH-46): a reason
+of the key's own read like the command's output, and a session that could not answer took it for
+one.
+
 ## The switch
 
 The answer is stored as `[hooks.rules.auto-allow] scope` in `factory.toml`. `setup` asks the person

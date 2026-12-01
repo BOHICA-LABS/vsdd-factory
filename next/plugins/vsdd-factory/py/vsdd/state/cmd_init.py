@@ -505,6 +505,16 @@ def _run_fresh(inv: Invocation, args, root: Path) -> Reply:
 
 def _run(inv, args) -> Reply:
     root = inv.start
+    # A project path holding a control character cannot be relayed as one
+    # shell word — the caller grammar refuses every control character, inside
+    # quotes too — so no run opens in one that cannot close
+    # (widen-prelude-r5-C1-1): the refusal names the character.
+    if bad := [c for c in str(root) if ord(c) < 0x20 or ord(c) == 0x7F]:
+        raise Refuse(
+            "the project path holds the control character "
+            + ", ".join(f"U+{ord(c):04X} {ascii(c)}" for c in dict.fromkeys(bad))
+            + "; use a project directory without control characters"
+        )
     git_path = root / ".git"
     if not git_path.exists():
         raise Refuse("not a git repository; run git init first")

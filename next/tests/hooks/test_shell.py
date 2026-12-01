@@ -612,3 +612,37 @@ def test_mid_word_hash_is_no_comment_in_the_heredoc_cut():
 
     sheltered, _bodies = _cut_heredocs("# feed it with <<X later\ngit push origin develop")
     assert sheltered == "\ngit push origin develop"
+
+
+def test_single_quoted_runs_joined_by_an_escaped_quote_read_as_one_word():
+    """The reader holds the word the grammar admits to the same reading: the
+    prelude's shellWord form for a word holding an apostrophe — single-quoted
+    runs joined by an escaped quote, `'a'\\''b'` — gives back the name,
+    whole, in the `-C` value and in a plain argument
+    (widen-prelude-r5-C1-1). The three hand rows of the prelude's own test
+    are pinned beside: a bare path, a quoted accented path with a space, and
+    the escaped-quote form."""
+    plain = parse("vsdd -C /plain/dir status --json", "/base")
+    assert plain.segments[0].args == ("-C", "/plain/dir", "status", "--json")
+    assert plain.segments[0].where == "/plain/dir"  # an absolute -C stands as typed
+
+    accented = parse("vsdd -C '/a b/caféproj' story deliver --wait 540 --json", "/base")
+    assert accented.segments[0].args[1] == "/a b/caféproj"
+
+    joined = parse("vsdd -C '/it'\\''s here' x --json", "/base")
+    assert joined.segments[0].args[1] == "/it's here"
+
+    finding = parse(
+        "vsdd -C '/tmp/Bob'\\''s é x/factory-project' status --json", "/base")
+    segment = finding.segments[0]
+    assert not segment.opaque
+    assert segment.program == "vsdd"
+    assert segment.args == ("-C", "/tmp/Bob's é x/factory-project", "status", "--json")
+    assert segment.where == "/tmp/Bob's é x/factory-project"
+
+    thrice = parse("vsdd -C '/a'\\''b'\\''c é' status --json", "/base")
+    assert thrice.segments[0].args[1] == "/a'b'c é"
+
+    # the same word as a plain argument, and the -C value still threading:
+    as_arg = parse("vsdd survey 'it'\\''s here' --json", "/base")
+    assert as_arg.segments[0].args == ("survey", "it's here", "--json")

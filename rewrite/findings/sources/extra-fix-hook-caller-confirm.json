@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-hook-caller-C1-1",
+    "origin": "fix-hook-caller, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_read_raw, _decode) and next/tests/cross/test_auto_allow__hook_core.py (test_reader_takes_what_the_pattern_takes)",
+    "problem": "Caused by this fix's widening of the published ARGUMENT_PATTERN, in a file another unit owns. auto-allow takes the published one-argument pattern as its token acceptance (_decode: `_ARGUMENT_RE.fullmatch`), under the promise WB-auto-allow-4 / STACK-hook-core-2 that the cross test states: the rule's reader accepts exactly one argument when and only when the core's pattern fullmatches the token. Its lexer _read_raw still ends a token at the first closing quote (the one-quote rule), so after the widening the two disagree on the joined form. Measured with python -B: re.fullmatch(caller.ARGUMENT_PATTERN, \"'a'\\\\''b'\") matches; auto_allow.read_command(\"ls 'a'\\\\''b'\") is None; auto_allow._decode(\"'a'\\\\''b'\") returns \"a'\\\\''b\" (only the outer pair of quotes removed, while the shell's word is a'b), and _decode(\"x='a'\\\\''b'\") returns \"x=a'\\\\''b\". The wrong decode is unreachable today, because _read_raw never hands _decode such a token, and behaviour equals the base (the command forms did not approve a joined word before either); but the promised equivalence no longer holds and nothing measures it: the cross test's draw pool holds no backslash, so it never draws the joined form. The twin test's docstring (tests/hooks/test_auto_allow_inputs.py:602: 'the token grammar's one-quote rule stays shut, so auto-allow neither permits nor speaks on the joined form') is inexact as well: on a plain vsdd call auto-allow reads is_vsdd_call and does permit the joined form (measured: the main session's `vsdd -C '<tmp>/Bob'\\''s é x/factory-project' status --json` -> allow by a Permit, one marker). The fixer's outcome says auto-allow admits the form and reports no split. Major by the checklist's rule for a promised interface that differs on a path without a reported departure; not on the path of ordinary use: no shipped file leads to a non-vsdd command holding a joined word, and nothing that ran before runs differently.",
+    "proposed_resolution": "In rules/auto_allow.py choose one and state it in rewrite/spec/rules/auto-allow.md: (a) the command forms read the joined form too: _read_raw takes a single-quoted literal as runs joined by \\' (the published form), and _decode removes each run's quotes and turns each \\' into ', so 'a'\\''b' decodes to a'b; or (b) the forms stay one-run: _decode accepts a single-quoted token only when it is one run, so the decoder never accepts what it cannot decode, and the cross test's promise is restated as the pattern's one-run subset. Either way add the backslash and the joined form to the draw pool of tests/cross/test_auto_allow__hook_core.py::test_reader_takes_what_the_pattern_takes, so the equivalence it states is measured on the widened surface, and correct the twin test's docstring. Test: read_command(\"ls 'a'\\\\''b'\") gives args (\"a'b\",) under (a), or None with _decode(\"'a'\\\\''b'\") None under (b); break: the present _read_raw and _decode, and the extended cross test goes red.",
+    "packages": [
+      "H6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hook-caller-C1-2",
+    "origin": "fix-hook-caller, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_asked_vsdd_name; the no-name branch of the ask reason in _pre_tool_use_decision)",
+    "problem": "Caused by the fix of ORCH-46. The no-name branch of the new ask reason is reached by no test, and _asked_vsdd_name holds handlers that no marked call reaches. Measured in a clone of the mark: with `named = f\" ({name})\" if name else \"\"` changed to return a marker text when there is no name, tests/hooks/test_emit.py, test_runner.py, test_caller.py, test_hook_caller_shell_word.py and every test_hook_core_*.py pass (471 passed). The branch is live: the main session's bare `vsdd` is asked with 'vsdd-factory hook: this vsdd command changes factory state when run by the main session and waits for your approval' (run_hook, whole registry, default mode). In _asked_vsdd_name, `except Exception: return \"\"`, the return on no segments and the return on an opaque or non-vsdd segment cannot be reached for a call the runner marked (is_vsdd_call already held: one non-opaque segment whose program is vsdd), so a broad handler returns a default that no test drives.",
+    "proposed_resolution": "In emit.py::_asked_vsdd_name drop the three unreachable returns and the broad except (the caller holds is_vsdd_call, and the parse of a text that passed it is total), or keep them as a 5.1 row with its test; add to tests/hooks/test_emit.py a row for the main session's bare `vsdd`, asserting the reason without a parenthesised name; break: the no-name text changed, and that row goes red.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

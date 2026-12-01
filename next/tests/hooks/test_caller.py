@@ -208,6 +208,13 @@ ALLOWED_CALLS = (
     "vsdd survey 'aé'",
     "vsdd '/path with spaces/ünïcode' survey",
     "vsdd survey a+b=c:d,e.f/g-h_i%@x",
+    # Single-quoted runs joined by an escaped quote: the one form the
+    # prelude's shellWord emits for a word holding an apostrophe, and the one
+    # POSIX spelling of such a word kept whole (widen-prelude-r5-C1-1).
+    "vsdd -C '/tmp/Bob'\\''s é x/factory-project' status --json",
+    "vsdd survey 'it'\\''s here'",
+    "vsdd survey 'a'\\''b'\\''c'",
+    "vsdd 'Bob'\\''s Corp' survey",
 )
 
 #: One case per excluded character, plus the grammar's edges.
@@ -286,6 +293,14 @@ REFUSED_CALLS = (
     "vsdd survey a$b",
     "vsdd survey a(b",
     "vsdd survey ='a'",
+    # The escaped quote of the joined form is the backslash's one office
+    # (widen-prelude-r5-C1-1): no joiner behind it, no join without a run on
+    # each of its sides, no bare backslash, no `'\''` alone as a whole word.
+    "vsdd survey 'a'\\''b'&& id",
+    "vsdd survey 'a'\\''b",
+    "vsdd survey \\'b'",
+    "vsdd survey \\'",
+    "vsdd survey '\\''",
     "vsdd survey\rx",
     "vsdd survey\nx",
     "\rvsdd survey",
@@ -475,23 +490,38 @@ def _checker_quoted_end(text, i):
     return None  # never closed
 
 
+def _checker_joined_ends(text, i):
+    """Ends of every single-quoted-run sequence starting at i: the first
+    run's end, then each later run's end once the escaped quote before it
+    closes — `'a'\\''b'\\''c'`, the form the prelude's shellWord emits for a
+    word holding an apostrophe (widen-prelude-r5-C1-1). The backslash
+    between two runs escapes only that quote, and a join without a run on
+    each of its sides contributes no end."""
+    ends = []
+    end = _checker_quoted_end(text, i)
+    while end is not None:
+        ends.append(end)
+        if end + 1 < len(text) and text[end] == "\\" and text[end + 1] == "'":
+            end = _checker_quoted_end(text, end + 2)
+        else:
+            break
+    return ends
+
+
 def _checker_argument_ends(text, i):
     """End indices of every argument form starting at i: one single-quoted
-    string alone; a bare-word prefix that is empty or ends with "=" followed
-    by one single-quoted string; or a bare word of safe characters that does
-    not start with "=" (nor with a tilde, which is no safe character)."""
+    string alone (one run, or runs joined by an escaped quote); a bare-word
+    prefix that is empty or ends with "=" followed by one single-quoted
+    string; or a bare word of safe characters that does not start with "="
+    (nor with a tilde, which is no safe character)."""
     n = len(text)
     ends = []
-    e = _checker_quoted_end(text, i)
-    if e is not None:
-        ends.append(e)
+    ends.extend(_checker_joined_ends(text, i))
     if i < n and text[i] != "=":
         k = i
         while k < n and text[k] in _CHECKER_SAFE:
             if text[k] == "=":
-                e = _checker_quoted_end(text, k + 1)
-                if e is not None:
-                    ends.append(e)
+                ends.extend(_checker_joined_ends(text, k + 1))
             k += 1
         k = i
         while k < n and text[k] in _CHECKER_SAFE:
@@ -550,14 +580,24 @@ def _plain_vsdd_call(text):
 
 def _no_excluded_outside_quotes(text):
     """Whether text holds no excluded character outside a quoted string: the
-    single quote toggles a quoted string, and the characters the spec
+    single quote toggles a quoted string, a backslash outside quotes is only
+    the escaped quote of a join between two runs, and the characters the spec
     excludes everywhere may sit inside one."""
     in_quote = False
-    for ch in text:
+    index = 0
+    while index < len(text):
+        ch = text[index]
         if ch == "'":
             in_quote = not in_quote
-        elif not in_quote and ch in _CHECKER_EXCLUDED:
-            return False
+        elif not in_quote:
+            if ch == "\\":
+                if index + 1 < len(text) and text[index + 1] == "'":
+                    index += 2  # the escaped quote of a join: consumed whole
+                    continue
+                return False  # a backslash outside quotes joins runs, nothing else
+            if ch in _CHECKER_EXCLUDED:
+                return False
+        index += 1
     return True
 
 
@@ -584,6 +624,7 @@ DIFFERENTIAL_BASES = (
     "vsdd FOO='bar baz' survey",
     "vsdd survey 'x' y='z w'",
     "vsdd survey ''",
+    "vsdd survey 'a b'\\''c d'",
 )
 
 #: every ASCII character, then a non-ASCII letter, U+0085 and U+2028

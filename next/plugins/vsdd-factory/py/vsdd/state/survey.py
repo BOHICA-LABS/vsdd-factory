@@ -34,6 +34,18 @@ def _built_workflows() -> list[str]:
 def run_survey(inv, args) -> tuple[dict, int]:
     """One whole survey; returns ``(output, exit_code)``."""
     root = root_of(inv.root)
+    # A project path holding a control character cannot be relayed as one
+    # shell word — the caller grammar refuses every control character, inside
+    # quotes too — so no run opens in one that cannot close
+    # (widen-prelude-r5-C1-1): the refusal names the character.
+    if bad := [c for c in str(root) if ord(c) < 0x20 or ord(c) == 0x7F]:
+        from ..cli.dispatch import Refuse
+
+        raise Refuse(
+            "the project path holds the control character "
+            + ", ".join(f"U+{ord(c):04X} {ascii(c)}" for c in dict.fromkeys(bad))
+            + "; use a project directory without control characters"
+        )
     workflow = str(getattr(args, "workflow", ""))
     from .surveys import FRAMES
 

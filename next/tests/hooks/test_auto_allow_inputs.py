@@ -595,3 +595,53 @@ def test_corpus(tmp_path, monkeypatch):
         ]
         assert code == 0, (entry["name"], err)
         assert not errors, (entry["name"], errors)
+
+
+# --- widen-prelude-r5-C1-1: the auto-allow twin of the gate-guard bash rows ---
+
+def test_widen_c1_1_clerk_relays_pass_and_mark_with_auto_allow_aboard(tmp_path):
+    """The auto-allow twin of test_gate_guard_bash's apostrophe rows: with the
+    shipped auto-allow row judging beside the gate-guard row, the clerk's
+    relayed lines in a project at <tmp>/Bob's é x/factory-project are still
+    allowed and marked under that project, and the closed-surface rows still
+    refuse. Auto-allow takes the published pattern as its token acceptance, so
+    it permits a plain `vsdd` call whose argument is the joined form; what it
+    does not do is decode that form itself — its reader still ends a token at
+    the first closing quote, which no call reaches today, and that departure
+    is finding fix-hook-caller-C1-1, the reader owner's (H6)
+    (widen-prelude-r5-C1-1)."""
+    from tests.hooks.test_runner import base_env, bash_call
+
+    gate_guard = next(row for row in RULES if row.id == "gate-guard")
+    project = helpers.make_project(tmp_path / "Bob's é x")
+    word = "'" + str(project).replace("'", "'\\''") + "'"
+    for template in (
+        "vsdd -C {word} status --json",
+        "vsdd -C {word} story deliver --run r1 --wait 540 --json",
+    ):
+        payload = bash_call(project, template.format(word=word))
+        payload["agent_id"] = "agent-aa"
+        payload["agent_type"] = "vsdd-factory:clerk"
+        env = base_env(project)
+        code, out, err = helpers.run_hook(
+            payload, "gate", entries=(gate_guard, ROW), env=env)
+        assert code == 0, err
+        markers = helpers.root_markers(project)
+        assert markers, template  # marked under that project
+    before = len(helpers.root_markers(project))
+    for command in (
+        "vsdd survey 'a'\\''b'&& id",
+        "vsdd survey \\",
+        "vsdd survey 'a'\\''b",
+        "vsdd survey '\\''",
+        "vsdd survey a\\b",
+    ):
+        payload = bash_call(project, command)
+        payload["agent_id"] = "agent-aa"
+        payload["agent_type"] = "vsdd-factory:clerk"
+        code, out, err = helpers.run_hook(
+            payload, "gate", entries=(gate_guard, ROW),
+            env=base_env(project))
+        assert code == 10, (command, err)
+        assert "gate-guard/tool_only" in err, (command, err)
+    assert len(helpers.root_markers(project)) == before  # no marker from a blocked call

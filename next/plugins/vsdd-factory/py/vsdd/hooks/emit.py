@@ -21,6 +21,7 @@ import re
 import secrets
 import sys
 
+from .caller import CALLER_PREFIX
 from .model import (
     Advise,
     Block,
@@ -32,6 +33,7 @@ from .model import (
     EVENT_RULE_BLOCK,
     EVENT_RULE_ERROR,
 )
+from .shell import GIT_GLOBAL_VALUE_OPTIONS, parse
 
 __all__ = ["DecisionlessRewrite", "finish", "block_lines", "new_block_id"]
 
@@ -193,6 +195,37 @@ def finish(ctx, outcomes, mode: str) -> int:
     return 0
 
 
+def _asked_vsdd_name(command_text: str) -> str:
+    """The words the vsdd dispatcher registers the call under (ORCH-46): the
+    longest registered word tuple that prefixes the call's leading non-option
+    words — the rule of ``vsdd.cli.dispatch._resolve`` — so ``vsdd retire
+    STORY-7 --json`` names ``vsdd retire`` and ``vsdd events report daily
+    --json`` names ``vsdd events report daily``. The table's keys are read on
+    this ask path only, where the person waits anyway, so the hook imports no
+    ``cmd_`` module on its every run. ``""`` when no registered tuple matches
+    (a bare ``vsdd``): the reason then says so without a name.
+
+    The call reached this function marked, and ``hooks.caller`` has already
+    parsed the same text and held it to ``is_vsdd_call``: the parse gives a
+    first segment whose program is ``vsdd``, and the segment is not opaque,
+    so no branch here re-checks what is guaranteed."""
+    command = parse(command_text, "")
+    rest = list(command.segments[0].args)
+    index = 0
+    while index + 1 < len(rest) and rest[index] in GIT_GLOBAL_VALUE_OPTIONS:
+        index += 2
+    candidates = tuple(rest[index:])
+    from ..cli.dispatch import commands  # the ask path only; see the docstring
+
+    best: tuple[str, ...] = ()
+    for words in commands():
+        if len(words) > len(best) and candidates[: len(words)] == words:
+            best = words
+    if not best:
+        return ""
+    return " ".join(["vsdd", *best])
+
+
 def _pre_tool_use_decision(ctx, advises, permits, rewrites):
     """The permission decision of a ``PreToolUse`` call (HD7, P3COV-07).
 
@@ -202,8 +235,14 @@ def _pre_tool_use_decision(ctx, advises, permits, rewrites):
     mode that prompts — because an ``ask`` paired with a rewrite never runs
     unattended and an ``allow`` for the main session would widen D4. With no
     rewrite, ``allow`` needs a ``Permit``, and never rides advice. The reason
-    is the chosen rewrite's own. A second rewrite is dropped, and logged, so
-    two rewriting rules cannot silently eat each other's replacement.
+    is the chosen rewrite's own — except on an ``ask`` that carries the
+    caller's marker rewrite, where the reason is what is asked, in words a
+    person can answer and a session cannot take for the command's output: the
+    command, named by the words the dispatcher registers it under, waits for
+    the person's approval when the main session runs it; the marker's key
+    shows in the rewritten command, never in the reason (ORCH-46). A second
+    rewrite is dropped, and logged, so two rewriting rules cannot silently eat
+    each other's replacement.
     """
     if ctx.event != "PreToolUse":
         return None
@@ -224,11 +263,17 @@ def _pre_tool_use_decision(ctx, advises, permits, rewrites):
             or ctx.tool == "StructuredOutput"
             or ctx.permission_mode in ("auto", "bypassPermissions")
         )
-        return (
-            "allow" if allowed else "ask",
-            f"{_REASON_PREFIX} {rewrite.reason}",
-            rewrite.tool_input,
-        )
+        rewritten = (rewrite.tool_input or {}).get("command", "")
+        if not allowed and isinstance(rewritten, str) and rewritten.startswith(CALLER_PREFIX):
+            name = _asked_vsdd_name(str(ctx.tool_input.get("command", "")))
+            named = f" ({name})" if name else ""
+            reason = (
+                f"{_REASON_PREFIX} this vsdd command{named} from the main "
+                "session waits for your approval"
+            )
+        else:
+            reason = f"{_REASON_PREFIX} {rewrite.reason}"
+        return ("allow" if allowed else "ask", reason, rewrite.tool_input)
     if permitted:
         reason = f"{_REASON_PREFIX} {permits[0][1].reason}"
         return ("allow", reason, None)

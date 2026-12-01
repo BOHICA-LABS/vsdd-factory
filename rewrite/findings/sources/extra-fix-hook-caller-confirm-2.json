@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hook-caller-C2-1",
+    "origin": "fix-hook-caller, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_asked_vsdd_name) and next/tests/hooks/test_emit.py (test_ask_reason_names_the_command_and_not_the_key)",
+    "problem": "Caused by the fix of ORCH-46. No test fails when the longest-match half of the new naming rule breaks. The rule is 'the longest registered word tuple that prefixes the call's leading non-option words', which is the rule of dispatch._resolve and the part the finding's resolution asked for. The dispatcher's table (vsdd.cli.dispatch.commands(), 73 keys) holds two nesting pairs: ('checkpoint',) inside ('checkpoint', 'brief'), and ('config',) inside ('config', 'set'). Each row of test_emit.py (review prepare, retire, note, events report daily, bare vsdd, -C story deliver) matches only one registered tuple, so none of them tells the longest match from any other match. Measured in a clone of the mark 53516fa0: with `len(words) > len(best)` changed to pick the shortest match, _asked_vsdd_name('vsdd checkpoint brief --json') gives 'vsdd checkpoint' and _asked_vsdd_name('vsdd config set a b') gives 'vsdd config', and the hook-core set still passes, 947 of 947 (test_emit, test_runner, test_caller, test_hook_caller_shell_word, test_hook_core_*, test_gate_guard_bash, test_auto_allow_inputs). The case is live: through the hook (run_hook, whole registry, main session, default mode), `vsdd checkpoint brief --json` is asked with '(vsdd checkpoint brief)'. The code is right today; the major is for a part of a finding that no test guards.",
+    "proposed_resolution": "Add two rows to tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key. First, through run_hook with the main session in default mode: `vsdd checkpoint brief --json` names '(vsdd checkpoint brief)', and that call is asked. Second, through _asked_vsdd_name directly: `vsdd config set a b` names 'vsdd config set'. That call needs the direct check because gate-guard blocks it as person-only before any ask. Break: a shortest match, and a first match in table order, in _asked_vsdd_name. Both rows go red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hook-caller-C2-2",
+    "origin": "fix-hook-caller, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems)",
+    "problem": "This is not this unit's problem, and this unit did not cause it. `tools/check.py static` fails at its pytest tier, and so does the measured pytest set, in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, with 'the plugin is 4464393 bytes in all, over the 3145728-byte cap (icon included)'. The 30 registry checks pass. The plugin tree's blob sizes by git ls-tree are: the base cfc488da 4,459,989 bytes; a4bf35d1 4,102,654; ec0495f9 4,245,095; 3bcc3346 4,404,281; 84017bcd 4,410,261; and this unit's mark 53516fa0 4,464,393. This unit adds 4,404 bytes; the stack below it was over the cap already. It is the same matter as ORCH-20 and fix-gate-registry-C2-2. The cap is the user's decision (rewrite/STATE.md, Waiting on the user, item 27), and the round fix-size-cap is prepared for it.",
+    "proposed_resolution": "Nothing for this unit. The user decides item 27, and the stack lands under whatever cap that decision sets, through the round fix-size-cap or a cut of what ships. The test then passes on this stack with no change here.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

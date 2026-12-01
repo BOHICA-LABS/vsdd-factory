@@ -64,14 +64,21 @@ reason to approve. The whole text must instead match, whole:
 An argument is a bare word of safe characters that does not start with `=`, or a bare-word prefix
 that is empty or ends with `=` followed by one single-quoted string, or one single-quoted string
 alone. The safe characters are ASCII letters, digits and `_ @ % + = : , . / -`; a bare word does
-not start with a tilde, which is not safe. A single-quoted string holds no single quote and no
-character below U+0020 or U+007F, and is followed by a space, a tab or the end of the text. Nothing
-else may appear anywhere: no double quote, dollar sign, backtick, backslash, semicolon, ampersand,
-pipe, angle bracket, parenthesis, brace, square bracket, star, question mark, tilde, hash,
-exclamation mark, newline or carriage return — each can start a construct (a joiner, an expansion,
-a redirect, a comment, a glob, a quoted span) whose reading differs across the shells or runs more
-than the call. A call whose text fails the grammar passes unmarked and undecided, exactly like any
-other command that runs `vsdd`; the parsed shape above stays as the second gate.
+not start with a tilde, which is not safe. A single-quoted string is one run of characters, or
+several runs joined by an escaped quote — `'Bob'\''s é x'`, the one POSIX spelling of a word
+holding an apostrophe as a single word, and the one form the workflows' `shellWord` emits for such
+a directory (finding widen-prelude-r5-C1-1); the backslash between two runs escapes only that
+quote, and a join stands only with a run on each of its sides. A run holds no single quote and no
+character below U+0020 or U+007F, and the last run is followed by a space, a tab or the end of the
+text. Nothing else may appear anywhere: no double quote, dollar sign, backtick, backslash outside
+the one escaped quote of a join, semicolon, ampersand, pipe, angle bracket, parenthesis, brace,
+square bracket, star, question mark, tilde, hash, exclamation mark, newline or carriage return —
+each can start a construct (a joiner, an expansion, a redirect, a comment, a glob, a quoted span)
+whose reading differs across the shells or runs more than the call. `vsdd init` and the survey
+refuse a project path that holds a control character, with a message naming it, so no run opens in
+a project whose every relayed line would fail this grammar. A call whose text fails the grammar
+passes unmarked and undecided, exactly like any other command that runs `vsdd`; the parsed shape
+above stays as the second gate.
 
 ## Proven, and what follows if a later release changes it
 

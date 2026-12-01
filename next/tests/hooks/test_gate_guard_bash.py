@@ -897,3 +897,61 @@ def test_b12_rows_generated_from_the_grammars(project):
                 code, err = run(project, cmd, "")
                 assert code == 10, (cmd, err)
                 assert tags_of(err) == ["gate-guard/claude_cli"], (cmd, err)
+
+
+# --- widen-prelude-r5-C1-1: a project whose path holds an apostrophe ---------
+
+_APOSTROPHE_DIR = "Bob's é x"
+
+
+@pytest.fixture(scope="module")
+def apostrophe_project(tmp_path_factory):
+    """A project at <tmp>/Bob's é x/factory-project: the finder of the
+    measured round, where every relayed line after the survey was blocked."""
+    return helpers.make_project(tmp_path_factory.mktemp("apostrophe-dir") / _APOSTROPHE_DIR)
+
+
+def _apostrophe_word(project) -> str:
+    """The one POSIX shell word of the project's path, by the prelude
+    shellWord's own rule: single-quoted runs joined by an escaped quote."""
+    here = str(project)
+    return "'" + here.replace("'", "'\\''") + "'"
+
+
+@pytest.mark.parametrize("command_template", [
+    "vsdd -C {word} status --json",
+    "vsdd -C {word} story deliver --run r1 --wait 540 --json",
+], ids=["status", "story-deliver"])
+def test_widen_c1_1_clerk_relays_pass_and_mark(apostrophe_project, command_template):
+    """The clerk's relayed lines in a project whose path holds an apostrophe
+    are allowed and marked under that project: the widened quoted
+    alternative — single-quoted runs joined by an escaped quote — admits the
+    word the prelude's shellWord emits (widen-prelude-r5-C1-1)."""
+    word = _apostrophe_word(apostrophe_project)
+    assert "Bob'\\''s" in word  # the join, as shellWord spells it
+    marked_before = len(helpers.root_markers(apostrophe_project))
+    code, err = run(apostrophe_project, command_template.format(word=word),
+                    "vsdd-factory:clerk")
+    assert code == 0, err
+    assert tags_of(err) == [], err
+    markers = helpers.root_markers(apostrophe_project)
+    assert len(markers) == marked_before + 1  # marked under that project
+
+
+def test_widen_c1_1_closed_surface_still_blocks(apostrophe_project):
+    """The surface that was closed stays closed: the widening gains exactly
+    the one form the prelude's shellWord emits and nothing else of the shell
+    — an escaped quote followed by a joiner, a join with no quoted run on
+    each of its sides, a bare backslash — and each blocked row is the
+    tool-only grammar's, alone (widen-prelude-r5-C1-1)."""
+    for command in (
+        "vsdd survey 'a'\\''b'&& id",
+        "vsdd survey \\",
+        "vsdd survey \\'b'",
+        "vsdd survey 'a'\\''b",
+        "vsdd survey '\\''",
+        "vsdd survey a\\b",
+    ):
+        code, err = run(apostrophe_project, command, "vsdd-factory:clerk")
+        assert code == 10, (command, err)
+        assert tags_of(err) == ["gate-guard/tool_only"], (command, err)
