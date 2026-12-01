@@ -325,7 +325,7 @@ class TestStoryArtifactKind:
         # key and the descriptions living in comments. Package F1 adds the
         # four flag keys (23; the importer's aliases makes it 24).
         frontmatter = self.row["frontmatter"]
-        assert len(frontmatter) == 23
+        assert len(frontmatter) == 24
         assert all(value for value in frontmatter.values()), frontmatter
         assert set(frontmatter["kind"]) == {"feature", "fix", "port", "facade", "docs", "chore", "harness"}
 
@@ -335,11 +335,12 @@ class TestStoryArtifactKind:
         assert optional == {
             "impl_method", "tests_method", "depends_on", "properties", "points",
             "security", "ui", "demo", "screens", "repo", "source",
-            "flag", "flag_exempt", "flag_irreversible",
+            "flag", "flag_exempt", "flag_irreversible", "aliases",
         }
         assert frontmatter["flag"] == "str?"
         assert frontmatter["flag_exempt"] == "str?"
         assert frontmatter["flag_irreversible"] == "str?"
+        assert frontmatter["aliases"] == "list[str]?"
         assert frontmatter["flag_change"] == ["enable", "remove", "withdraw", ""]
         assert frontmatter["id"] == "str"
         assert frontmatter["title"] == "str"

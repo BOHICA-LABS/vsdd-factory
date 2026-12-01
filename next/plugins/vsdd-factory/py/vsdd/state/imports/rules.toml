@@ -1,0 +1,329 @@
+# The conversion table of the import (plan wave-2 importer 3.3; the one home
+# of the pre-1.0 conversion rules). `[[leave]]` rows first, then `[[move]]`
+# rows; the first row whose `from` glob matches the path under the old mount
+# takes the file. `*` defaults are the plan's starred values and each one a
+# report `defaults` entry. Loaded and checked by `rules.py`; never read
+# elsewhere.
+#
+# Cells of a [[move]] row:
+#   kind      the new kind's name in the artifact registry (one home; the
+#             row's `to` path is the registry's `expected_rel`), except the
+#             path kinds (brief, prd, ...) whose fixed `to` is below.
+#   from      a glob on the path under the old mount.
+#   to        a fixed new path; identity kinds take it from the registry.
+#   id        how the identifier is derived:
+#               lead    the stem's leading registry-form id; a slug may follow
+#               key     an old frontmatter key (id_key), never a guess
+#               derive  built here (research-report's date-slug)
+#   status    key (fallback), map, and either default or a starred default;
+#               `fixed` when every converted file takes one value.
+#   side      kind-specific derivations: accept (an ADR whose old status is
+#               one of the accepted values joins the imported spec decision's
+#               `accepted`), prove (a property with `verification_lock` true
+#               joins the import closure's `proven`), close (a story whose old
+#               status is `merged` or `done` gets a delivery closure).
+# [keys] of a row: new key = old key, with an inline `map`/`default`, or the
+#   special sources `title_or_heading` (plan D5) and `alias`.
+# [sections]  level-2 headings removed, every kind and per kind (plan 3.3).
+# [rename]    level-2 headings renamed, per kind (plan D5).
+
+[[leave]]
+glob = "**/*INDEX*.md"
+
+[[leave]]
+glob = "**/.gitkeep"
+
+[[leave]]
+glob = "holdout-scenarios/evaluations/**"
+
+[[move]]
+kind = "contract"
+from = "specs/behavioral-contracts/**/BC-*.md"
+id = "lead"
+status = { key = "lifecycle_status", fallback = "status", map = { active = "draft", draft = "draft", deprecated = "retired", retired = "retired", removed = "retired" } }
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.subsystem]
+from = "subsystem"
+[move.keys.capability]
+from = "capability"
+[move.keys.origin]
+from = "origin"
+map = { greenfield = "new", brownfield = "recovered" }
+default = "new"
+[move.keys.replaced_by]
+from = "replacement"
+
+[[move]]
+kind = "subsystem"
+from = "specs/architecture/SS-*.md"
+id = "lead"
+status = { fixed = "active" }
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "adr"
+from = "specs/architecture/decisions/ADR-*.md"
+id = "lead"
+status = { key = "status", lower = true, map = { accepted = "proposed", approved = "proposed", superseded = "proposed", rejected = "rejected", withdrawn = "rejected", deprecated = "rejected" }, default = "proposed" }
+side = "accept"
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.subsystems]
+from = "subsystems_affected"
+[move.keys.supersedes]
+from = "supersedes"
+
+# The plan 3.3 glob reads "[Vv][Pp]-*.md"; the tool's one glob semantics
+# (globs.py) has no character classes, so the two case spellings are two
+# rows of one kind, sharing the cells below.
+[[move]]
+kind = "verification-property"
+from = "specs/verification-properties/VP-*.md"
+id = "lead"
+status = { key = "status", map = { withdrawn = "withdrawn", deprecated = "retired", retired = "retired", removed = "retired" }, default = "draft" }
+side = "prove"
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.contracts]
+from = "bcs"
+fallback = "source_bc"
+[move.keys.method]
+from = "proof_method"
+map = { kani = "proof", proptest = "property", "tla+" = "model-check", fuzz = "fuzz", unit = "unit" }
+default = "manual"
+[move.keys.module]
+from = "module"
+[move.keys.replaced_by]
+from = "replaced_by"
+
+[[move]]
+kind = "verification-property"
+from = "specs/verification-properties/vp-*.md"
+id = "lead"
+status = { key = "status", map = { withdrawn = "withdrawn", deprecated = "retired", retired = "retired", removed = "retired" }, default = "draft" }
+side = "prove"
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.contracts]
+from = "bcs"
+fallback = "source_bc"
+[move.keys.method]
+from = "proof_method"
+map = { kani = "proof", proptest = "property", "tla+" = "model-check", fuzz = "fuzz", unit = "unit" }
+default = "manual"
+[move.keys.module]
+from = "module"
+[move.keys.replaced_by]
+from = "replaced_by"
+
+[[move]]
+kind = "story"
+from = "stories/**/*.md"
+id = "key"
+id_key = "story_id"
+status = { key = "status", map = { merged = "draft", done = "draft", superseded = "dropped", retired = "dropped", dropped = "dropped", cancelled = "dropped", abandoned = "dropped" }, default = "draft" }
+side = "close"
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.contracts]
+from = "behavioral_contracts"
+[move.keys.depends_on]
+from = "depends_on"
+[move.keys.points]
+from = "points"
+[move.keys.priority]
+from = "priority"
+default = "P2"
+[move.keys.kind]
+from = "tdd_mode"
+single = "facade"
+default = "feature"
+[move.keys.criticality]
+from = "criticality"
+default = "medium"
+[move.keys.cycle]
+fixed = "_standing"
+[move.keys.aliases]
+from = "alias"
+
+[[move]]
+kind = "epic"
+from = "stories/**/*.md"
+id = "key"
+id_key = "epic_id"
+status = { fixed = "open" }
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.capabilities]
+from = "prd_capabilities"
+[move.keys.cycle]
+fixed = "_standing"
+
+[[move]]
+kind = "holdout-scenario"
+from = "holdout-scenarios/**/*.md"
+id = "holdout"
+status = { key = "status", map = { retired = "retired", consumed = "retired", active = "active", draft = "active" }, default = "stale" }
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.contracts]
+from = "behavioral_contracts"
+[move.keys.category]
+from = "category"
+[move.keys.must_pass]
+from = "must_pass"
+
+[[move]]
+kind = "research-report"
+from = "research/**/*.md"
+id = "derive"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.kind]
+from = "kind"
+default = "technical"
+
+[[move]]
+kind = "research-report"
+from = "specs/research/**/*.md"
+id = "derive"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+[move.keys.kind]
+from = "kind"
+default = "technical"
+
+[[move]]
+kind = "deferred-item"
+from = "**/tech-debt-register.md"
+id = "register"
+status = {}
+
+[[move]]
+kind = "brief"
+from = "specs/product-brief.md"
+to = ".factory/specs/product/brief.md"
+id = "none"
+status = { fixed = "draft" }
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "prd"
+from = "specs/prd.md"
+to = ".factory/specs/product/prd.md"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "architecture-overview"
+from = "specs/architecture.md"
+to = ".factory/specs/architecture/overview.md"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "domain-spec"
+from = "specs/domain-spec/*.md"
+to = ".factory/specs/product/domain/<name>"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "supplement"
+from = "specs/prd-supplements/nfr-catalog.md"
+to = ".factory/specs/product/supplements/nfr.md"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "supplement"
+from = "specs/prd-supplements/error-taxonomy.md"
+to = ".factory/specs/product/supplements/errors.md"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "supplement"
+from = "specs/prd-supplements/interface-definitions.md"
+to = ".factory/specs/product/supplements/interfaces.md"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "analysis"
+from = "phase-0-ingestion/**/*.md"
+to = ".factory/analysis/codebase/<name>"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "analysis"
+from = "semport/**/*.md"
+to = ".factory/analysis/<ref>/<name>"
+id = "none"
+status = {}
+
+[move.keys.title]
+from = "title_or_heading"
+
+[[move]]
+kind = "design-system"
+from = "design-system/**"
+to = ".factory/specs/ux/design-system/<rest>"
+id = "none"
+status = {}
+
+# Level-2 headings removed. `every` applies to all kinds.
+[sections.every]
+drop = ["Changelog", "Change Log", "Amendment History"]
+[sections.contract]
+drop = ["Traceability", "Related BCs", "Architecture Anchors", "Story Anchor",
+        "VP Anchors", "Verification Properties"]
+[sections.prd]
+drop = ["Behavioral Contracts Index"]
+
+# Level-2 headings renamed, per kind (plan D5: without the rename every old
+# contract and story fails the heading check).
+[rename.contract]
+Description = "Behavior"
+"Edge Cases" = "Edge cases"
+"Canonical Test Vectors" = "Test vectors"
+[rename.story]
+"Acceptance Criteria" = "Acceptance criteria"

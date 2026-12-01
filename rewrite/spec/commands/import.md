@@ -8,34 +8,33 @@ sources: [BLUEPRINT.md#4.9, state.md#2.16, state.md#2.15]
 # `vsdd import`
 
 Converts pre-1.0 state in place and writes what `feature` needs to start; the real import is person only.
+The steps, the conversion table and the caps rule live in [[topic:importer]].
 
 ## Syntax
 
 `vsdd import [--dry-run] [--auto-allow <scope>]`
 
-## What it does
+`needs="none"`; the root is the invocation's start directory, which must hold a `.git` directory.
+Without `--dry-run`, the person check comes first: `VSDD_CALLER` set or no terminal is a refusal
+([[topic:command-conventions]] exit 2). `--auto-allow` defaults to `off`, as in [[command:init]].
 
-"Section 2.15. `--dry-run` may be run by the `setup` skill; the real import is person-only, like
-`init --fresh`, because it rewrites the state tree."
+## Answers
 
-The steps, in place on the existing branch and worktree:
+Every printed object carries `state`, `root`, `tag`, `tip`, `commit`, `report`, `dry_run`, the
+`counts` of every list, the lists themselves cut to fifty (`converted`, `left_out`, `nonconforming`,
+`waived`, `renamed`, `requests`, `defaults`, `worktrees`, `uncommitted`, `not_imported`), `config`
+(the detection's answers) and `next`. The object is printed as it stands; no other rendering exists.
 
-1. "Refuses to start if the old state has uncommitted changes or a story worktree has uncommitted work."
-2. "Tags the current tip of the state branch `factory-pre-1.0`. That tag is the archive; nothing is deleted
-   from history."
-3. "Rewrites the tree mechanically and commits once as 'factory: import to the 1.0 layout'."
-4. "Writes what a 1.0 project needs in order to take a feature": `factory.toml` by the same detection as
-   [[command:init]]; `cycles/_standing/units/import.json`, a baseline closure record with the integration
-   head and the latest old release tag, whose measurements "are taken by the first survey that needs them";
-   one `spec` decision record, status `approved`, `settled_by: import`, with the digest of the imported
-   specification set — "the only approval the importer writes"; and one queued change request
-   `requests/CR-<NNN>.md` for each epic that had stories in flight, whose stories are imported as `draft`.
-5. "Writes a report: what was converted, what was left out, which files are over their cap, and the requests
-   it queued."
+| Path | `ok`, exit | `state` |
+|---|---|---|
+| Dry run | true, 0 | `planned`; `commit` and each request's `id` empty; `action` `would_remove` or `kept` |
+| Imported; the run began at `legacy` | true, 0 | `imported` |
+| A killed import finished | true, 0 | `finished` |
+| Imported earlier, nothing to do | true, 0 | `already`; the stored report's lists, or empty |
+| Uncommitted work in the old state or a story worktree | false, 1 | `blocked`; `uncommitted` set |
+| Any other refusal; git failed | exit 2 | the dispatcher's `{ok: false, error}` alone |
 
-"The import does not use a model, so it is deterministic, testable against fixtures of the eight real
-layouts, and has a `--dry-run` that writes only the report." `vsdd init` never runs the importer. A project
-that prefers a clean start runs `vsdd init --fresh` instead.
+Pending, cached: none. The report file `local/import-report.json` holds the whole lists.
 
 ## Who may call it
 
@@ -44,11 +43,15 @@ the person" — in their own terminal, through the shim.
 
 ## Writes
 
-Baseline closure record ([[record:closure]] in `cycles/_standing/units/import.json`, carrying
-[[record:baseline]]), one approved `spec` decision ([[record:decision]]), queued change requests,
-`factory.toml`.
+`factory.toml` ([[topic:project-configuration]]), the baseline closure record
+([[record:closure]] in `cycles/_standing/units/import.json`, carrying [[record:baseline]]), one approved
+`spec` decision ([[record:decision]]), queued change requests ([[artifact:change-request]]), the
+converted artifacts, and the report.
 
 ## Failure cases
 
-Uncommitted old state or story worktree (refuses); a file over its cap is imported as it is and listed
-under `[caps] waived`.
+Uncommitted old state or story worktree (exit 1, `blocked`); every other refusal with its remedy exits 2
+—the old state not pre-1.0, the state branch not mounted (a printed command only for a row of the closed
+table of [[topic:importer]], the one general refusal for every other combination of facts), no committer
+identity, the archive tag misplaced, the work directory not the import's, the flush lock held. A file
+over its cap is no refusal: [[topic:importer]] owns the caps rule.

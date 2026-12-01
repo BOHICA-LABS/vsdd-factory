@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-importer-F2-1",
+    "origin": "widening importer, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/globs.py",
+    "problem": "globs.glob_regex, the tool's one glob semantics (state-core.md 3.4), has no escape and no character classes, so a caller that must turn a literal path into a glob cannot spell a path holding '*' or '?' narrowly: writing the characters as-is yields a pattern that matches a wider set than the one path, writing them as a '[c]' class matches only the literal '[c]' text. Found from WR-importer-C1-4, where the import's [caps] waived list needs the literal; the importer now writes such a path as it is and thereby waives the wider set its glob spells.",
+    "proposed_resolution": "One public escape helper beside glob_regex (for example literal_glob(text) compiling re.escape onto the same end-anchored shape), so a consumer with a literal path asks for a literal, not a glob; the importer's waived writer adopts it and D8's caveat goes.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

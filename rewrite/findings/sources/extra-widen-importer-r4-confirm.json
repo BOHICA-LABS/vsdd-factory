@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-importer-r4-C1-1",
+    "origin": "widen-importer-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "problem": "The project-root finder raises on a state directory it may not search, on Python 3.11 to 3.13. find_project_root (line 166) calls is_initialised, and line 117, `(state_dir / CONFIG_NAME).is_file()`, raises PermissionError there when .factory is a directory without search permission; Python 3.14 returns False. The dispatcher calls find_project_root before every command (cli/dispatch.py, run), so in such a project every vsdd command exits 2 with 'internal error: PermissionError: [Errno 13] Permission denied: '<root>/.factory/factory.toml''. Measured on a scratch legacy project: `chmod 000 .factory`, then `python3.12 -B plugins/vsdd-factory/py/cli.py -C <root> import --dry-run --json` exits 2 with that message. Under 3.14, which uv picks on this machine, the same project gets the import's own move-aside refusal, and its remedy runs. This unit did not cause it, and the file is not this unit's. It is not on the path of ordinary use.",
+    "proposed_resolution": "In vsdd/project.py, turn every probe of a candidate root and its .factory (is_initialised, the is_dir/is_file/exists calls of find_project_root and its siblings) into one that never raises, for example os.path.isfile and os.path.isdir, or os.stat in a try that answers False on OSError. An unreadable state directory then reads as not initialised, and the command's own refusal speaks. Test in B3's unit tests: chmod 000 on a .factory (restored in teardown), then find_project_root answers without raising. Run it under the floor interpreter as well as the default one. Break: the Path.is_file probe put back makes the test fail on 3.11 to 3.13.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  }
+]

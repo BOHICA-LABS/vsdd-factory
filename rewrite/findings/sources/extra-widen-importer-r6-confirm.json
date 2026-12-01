@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-importer-r6-C1-1",
+  "origin": "widen-importer-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_importer_cmd.py",
+  "problem": "Caused by this round's fix of widen-importer-r5-C1-1. The docstring of `_place_moved_aside_pruned` still says 'the moved directory must not be cross-wired to the new mount'. The test body now asserts the opposite: `aside.stdout.strip() == new_mount.stdout.strip()`, the backup's git dir equal to the new mount's. The ruling asked that the place 'asserts the M3 text alone and says in a comment that the limit is declared'. The equality pins git's behaviour under the declared limit, which goes beyond that, and it contradicts the place's own docstring. Not on the path of ordinary use.",
+  "proposed_resolution": "In tests/unit/test_importer_cmd.py `_place_moved_aside_pruned`, rewrite the docstring to the declared limit in the spec's words: a worktree moved aside by hand and pruned keeps its pointer, and the next add at .factory takes that registration's name. Then either drop the equality assertion in test_c4_generated_combinations_hold_the_property, as the ruling has it (the pinned M3 text alone), or keep it and name it in the docstring as the limit's measured form. No break is needed for a docstring; if the equality stays, its break is the round-5 add-and-move restored, on which the row fails.",
+  "packages": ["S5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-importer-r6-C1-2",
+  "origin": "widen-importer-r6, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "problem": "Not caused by this round's fix; met through the confirmer's generator. `_prove_before_the_lock` calls `_check_legacy_mount` before the uncommitted check, and `_check_legacy_mount` reads the mount's files on disk. So an uncommitted deletion of `.factory/STATE.md` gets exit 2 with 'there is no pre-1.0 state here to import; a 1.0 project runs as it is (vsdd status) or starts with vsdd init --fresh'. Plan 1.4 says uncommitted old state gets exit 1, blocked, with the paths listed. Measured through bin/vsdd: legacy_project, then `rm .factory/STATE.md`, then `vsdd import --dry-run --json` exits 2 with that text. Deleting misc/notes.md instead gives exit 1 blocked. `vsdd init --fresh` then refuses on the uncommitted files, so nothing is lost. The generator hit the same text with a link at .factory to a directory whose .git pointer names the registration at .factory: git then lists that registration as live, the run reads the link as the mount, and nothing is checked out there. Not on the path of ordinary use: it needs the probe's own file deleted by hand, or a pointer written by hand.",
+  "proposed_resolution": "In apply.py `_check_legacy_mount`, judge pre-1.0 by the state branch's committed tree: `git cat-file -e <tip>:STATE.md` present and `<tip>:factory.toml` absent. Stop reading the mount's working files. That keeps the widen-importer-r3-C1-1 order, so a 1.0 project with uncommitted work is still refused as 1.0, never blocked. Test in tests/unit/test_importer_cmd.py: legacy_project, `rm .factory/STATE.md`, then the dry run exits 1 with state blocked and uncommitted ['STATE.md']. Break: read `(mount / 'STATE.md').is_file()` again; the test then gets exit 2 with the 1.0 text.",
+  "packages": ["S5"],
+  "on_slice_path": false
+ }
+]

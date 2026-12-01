@@ -1,0 +1,182 @@
+[
+  {
+    "id": "WR-importer-1",
+    "origin": "widening importer, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_old_files)",
+    "problem": "The rule broken: plan 5.1 row 1 (a file not UTF-8 is left out `unreadable`) and D2 (a dry run, an import and a restart agree with the pure plan over the same bytes). _old_files reads every old file with `run_git(root, \"cat-file\", \"blob\", sha).encode(\"utf-8\")`, that is through gitrun.git(), which decodes strictly in text mode and drops one trailing newline. Parts: (1) any tracked binary or non-UTF-8 file in the old state stops the whole command before build_plan sees it. Measured: the layout `phases` plus a committed design-system/logo.png and a Latin-1 notes file, `vsdd import --dry-run --json` -> exit 2, `internal error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x89 in position 0`. The old plugin writes PNGs into its own state (`.factory/demo-evidence/STORY-NNN/AC-<N>.png`, `.factory/diagrams/exported/screen.png`), so real pre-1.0 states hold them, and the dry run of setup step 2 fails there (1.4 row 1). (2) Every imported file loses its final newline: after importing `skeleton`, .factory/specs/architecture/SS-01.md, stories/E-2/S-2.01.md and specs/product/prd.md end without one, while build_plan over the same files ends each with one. (3) Text mode folds CRLF to LF, so a raw kind (design-system/**, 'the bytes ride unchanged') is changed. (4) A tracked symlink (mode 120000) is read as a file holding its target and a submodule entry is dropped without a list entry; 5.1 row 2 says a tracked symlink is `not_imported`. P7 tests build_plan alone, so no test reaches the applier's reader.",
+    "proposed_resolution": "In apply._old_files read raw bytes with gitrun.git_bytes (one `git cat-file --batch` over the ls-tree records, or cat-file blob per file), hand them to build_plan unchanged; list mode-120000 and commit entries in not_imported. In plan.py let the raw kind (design-system) carry its bytes without decoding, and keep `unreadable` for a text kind that does not decode. Tests: an A or C test whose old state holds a PNG, a Latin-1 file, a CRLF file and a symlink, run through the real command (exit 0; the PNG imported raw or listed, the Latin-1 file `unreadable`, the symlink `not_imported`), and a test that the import commit's blob of each converted file equals plan.writes[path] byte for byte. Break: read through git() again.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-2",
+    "origin": "widening importer, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py (_scalar); next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_mapped_front); next/tests/unit/importer_layouts.py",
+    "problem": "The rule broken: 3.3 (old keys are the old templates', `else new*`, `else manual*`) and 5.4 ('never a value read differently from how it looks'). Files in the exact shape of the old plugin's own templates (plugins/vsdd-factory/templates/behavioral-contract-template.md, adr-template.md, story-template.md, placeholders filled) are left out. Parts: (1) a bare `null` is read as the text \"null\": the contract template's `replacement: null` becomes `replaced_by: \"null\"` and the ADR template's `supersedes: null` becomes `supersedes: \"null\"`, and check_text refuses `reference_malformed`. Measured with build_plan: contract as the template -> left_out reference_malformed; the same file without that one line -> converted; ADR the same. So every template-made contract and decision record is left out: the baseline's contracts list is empty and the spec decision accepts nothing. (2) A key with a map and a starred default rides raw when the old value is outside the map: `origin: migrated` and `proof_method: tla` leave the contract and the property out `frontmatter_invalid` (plan: `else new*`, `else manual*`); defaults lists nothing. (3) Quoted items of a one-line list keep their quotes: `behavioral_contracts: [\"BC-1.02.003\"]` reads as ['\"BC-1.02.003\"'] and the story is left out `reference_malformed`. (4) A quoted scalar holding ` #` is cut at the comment and refused: `title: \"Fix bug #12\"` -> unread (open quote), file left out. (5) `[a, [b]]` splits into 'a', '[b' ... The eight layouts carry none of the templates' keys (no `null`, no `lifecycle_status`, no quoted list), so P1 passes while the real shapes fail.",
+    "proposed_resolution": "oldfm._scalar: a bare `null` or `~` reads as absent; a quoted scalar is recognised before the comment cut (the comment starts only after the closing quote); one-line list items go through the same scalar rule (quotes removed); a nested `[` inside a one-line list is unread. plan._mapped_front: a cell with a `default` and a value outside its `map` takes the default and lists it (D7). importer_layouts: one layout, or a P test, whose files are the old templates' frontmatter verbatim with the placeholders filled (contract, VP, ADR, story, epic, holdout). Tests: R4 legs for null, ~, quoted list items, a quoted ' #', a nested list; R2 legs for unmapped origin and proof_method; the template layout converts every file. Break: read null as text.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-3",
+    "origin": "widening importer, review",
+    "severity": "blocker",
+    "where": "next/tests/unit/importer_layouts.py (run_import, LAYOUTS)",
+    "problem": "The rule broken: 3.6 and ORDER.md P6 (test support for later units: `LAYOUTS` eight names to {path: text}, `run_import(root, *args, tty=True) -> tuple[int, dict]`). Parts: (1) run_import parses each stdout line that starts with `{` as a whole JSON document. Without --json the command prints the indented object, its first line is `{`, and json.loads('{') raises. The landed survey-plan cross test written on that promise, next/tests/cross/test_importer__survey_plan.py::test_after_import_baseline_of_says_import, calls run_import(root) and now runs on this tree (it no longer skips): measured, 1 failed, JSONDecodeError at importer_layouts.py:365. In the break clone, with run_import passing --json when it is not given, the same test passes (1 passed): the route-row-4 promise of launch note [1] holds, the helper alone fails it. The landing's full check will fail on it. (2) LAYOUTS is a function, not the promised mapping: `LAYOUTS[\"skeleton\"]` raises TypeError; wave-3 skills-control and ORDER.md P6 name the mapping. Neither is reported as a departure.",
+    "proposed_resolution": "run_import adds --json unless it is among args and parses stdout as one JSON document (json.loads(out.getvalue())), raising with the stderr when it is not JSON; LAYOUTS becomes a module-level mapping (a dict, or a read-only Mapping of copies), and EXPECTED stays. Tests: a unit test calls run_import(root) with no args and run_import(root, '--dry-run'), and reads LAYOUTS['skeleton']; run tests/cross/test_importer__survey_plan.py and tests/cross/test_baseline__importer.py and give the result. Break: the line parser.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-4",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_run_locked, _state_of, _finish)",
+    "problem": "The rule broken: 5.2 (each gap with a kill; the next run `finished`, the tree an unkilled run's; at-import is 'the tip is the import commit, the mount at it'). Parts: (1) _finish removes W first, then the worktrees, then the report; the builder's departure 'a run that finds a completed import with no work directory answers already' makes a kill after that first step final. Measured: `skeleton` with two clean worktrees, a kill at the second `git worktree remove`: the next run answers `already`, lists w-two `kept`, w-two stays on disk, and local/import-report.json is never written. (2) _state_of answers `at-import` whenever the mount is not the tag's tree, without checking that it is the tip's. Measured: an untracked file written into .factory between the build and the reset; the first run refuses (`untracked files outside local/ (stray.txt); move them`); run again without moving it: `finished`, exit 0, while the mount holds the old tree and an index staging the revert of the import (32 lines of `git status`: `D  .gitignore`, `A  STATE.md`, ...), mount.detect answers `legacy`, and a flush fails. Every later run then reads `switched` with no W and answers `already` (the line `if state in (\"switched\", \"at-import\") and not (root / _W).exists()`), so the reset is never made. A4 covers four of the six gaps (no 'after the commit', no 'between two worktrees') and compares tree paths, not trees.",
+    "proposed_resolution": "_finish: worktrees, excludes and the report first, W removed last (the marker of an unfinished import). _state_of: `at-import` only when the mount's HEAD, index and worktree equal the tip's tree (the two diffs against the tip and no untracked file outside local/); `switched` when they equal the tag's; anything else refuses with the stray-file remedy and never answers `finished` or `already`. The `already` shortcut applies only to `at-import` and `moved-on`. Tests: A4 gains 'after the commit' and 'between two worktrees' and compares the tree ids (fixed now); an A6 leg runs again with the stray in place and expects the refusal, then the remedy, then `finished` with the mount clean. Break: remove W first; read at-import without the tip diffs.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-5",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_worktree_records, _uncommitted_of, _worktree_actions, _planned, _already)",
+    "problem": "The rule broken: 5.4 (git's `worktree list --porcelain -z`: records split at NUL, one of another form stops the run) and 3.1 (`worktrees {path, branch, action, reason}`), P3REQ-14 part 3. Under -z each field ends with NUL and a record ends with an empty field; _worktree_records treats every field as a record and keeps only the `worktree` ones. Parts: (1) `branch` is \"\" for every worktree in the report and the dry run (measured: the real import through bin/vsdd under a pseudo-terminal lists w-clean with 'branch': ''; _worktree_records on a scratch repository returns [{'worktree': ...}] only). (2) `locked` and `prunable` are never seen. (3) A story worktree whose directory was deleted by hand (a prunable record) stops the dry run and the import: `git -C <missing>` is run for its status; measured exit 2, `git failed: git is not available: [Errno 2] No such file or directory: '.../.worktrees/w-gone'; run again`, a message whose remedy never works (git worktree prune is needed). cutover-projects.md counts 98 worktrees in one real project and 10 in another. (4) 5.3 d says 'directly under <root>/.worktrees'; the test `(root / \".worktrees\") in path.parents` accepts any depth.",
+    "proposed_resolution": "_worktree_records splits the output at \"\\0\\0\" into records and each record at \"\\0\" into fields (worktree, HEAD, branch, locked, prunable, detached), and refuses a record with no `worktree` field (exit 2, naming it). A prunable record is never entered: it is listed `kept` with the reason 'the worktree directory is gone -- git worktree prune', and it blocks nothing; a locked one is listed `kept` with its remedy; only a worktree whose parent is exactly <root>/.worktrees is a candidate. Tests: A7 asserts the `branch` of each entry; a leg with a deleted worktree directory through the dry run and the import (exit 0, kept with the prune remedy); a nested path is not removed. Break: split at single NUL.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-6",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py (build); next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_already); next/tests/unit/test_importer_cmd.py (_OBJECT_KEYS)",
+    "problem": "The rule broken: 3.1 (the printed object's lists cut to 50; the report file holds the whole lists) and commands/import.md ('the lists themselves cut to fifty'). report.build adds an undocumented key `lists` holding every list whole to the printed object, so the cut bounds nothing. Measured: an old state of 400 contracts, `import --dry-run --json`: converted shows 50, counts.converted 401, lists.converted 401, 117,565 bytes printed against 14,454 without `lists`. The main session runs exactly this command and reads its output (skills/setup.md step 2; 1.4 row 1). C1 pins `lists` in the key set, so the test holds the defect; `already` reads stored['lists'] back.",
+    "proposed_resolution": "The printed object holds the 3.1 keys only; report.file_payload builds the file's content with the whole lists (the cut lists replaced by the uncut ones), and _already reads the lists from the file's top-level keys. Tests: C1's key set without `lists`; a dry run over more than 50 files prints 50 of each list and the file holds them all. Break: put `lists` back into the object.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-7",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/rules.toml; next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py; next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_emit_one, _accept, _plan_holdout, _plan_stories, _record_default, _title_of)",
+    "problem": "The rule broken: the rows of 3.3 and the computed rules D5 to D7, against the spec's sentences (K16). Parts, each measured with build_plan: (1) the prd's `Behavioral Contracts Index` drop is written as a `[move.sections]` cell of the prd row, which nothing reads (sections_of reads the top-level [sections] only): the skeleton's prd keeps '## Behavioral Contracts Index' and its list; the topic says 'Lists of contracts stripped from the requirements document'. (2) A contract, subsystem, decision record or property whose id does not fit, and a contract whose status maps to nothing, are left out with the reason `wrong_kind` (the planner drops classify's `id_unfit`/`status_unknown` and fails kind_of('')): BC-1.02.03.md, SS-1.md, ADR-01.md, VP-01.md and a contract with `status: weird` all read `wrong_kind`; D6 and the topic say `id_unfit`. (3) Holdout ids: the stem's HS-nnn is never read, and a file without an id takes ids in sorted order before the files that hold them: HS-005.md (no id key) -> HS-001, a-first.md -> HS-002, b-second.md (`id: HS-001`) -> HS-003; 'identifiers kept' and 3.3 ('id, else the stem's HS-nnn if unique') fail. (4) D6: an unfit story with no epic_id in stories/E-1/ takes S-1.02 (the code's directory rule); the spec's sentence gives the first epic above all in use, S-2.01; the rule is in neither the plan's D6 nor topics/importer.md, nor reported. (5) D7: a facade story (`tdd_mode: facade`) is listed in `defaults` with kind facade, a conversion and not a default. (6) D5: the title falls back to the first level-2 heading when no level-1 exists (SS-02 with only '## Overview only' is imported titled 'Overview only'; D5 says level-1, else left out), and a renumbered story's heading keeps 'Story S-AUTH-9:' because the cut uses the new id. (7) The VP glob is `specs/verification-properties/*.md`, not 3.3's `[Vv][Pp]-*.md`, so any other file there is left out instead of not_imported.",
+    "proposed_resolution": "(1) Move the prd drop into [sections.prd] and test that the prd write holds no such section. (2) _emit_one leaves a file out with classify's reason when the verdict carries `id_unfit` or `status_unknown`; P7 asserts the reasons. (3) _plan_holdout in two passes: first collect the ids each file claims (the `id` key, else the stem's HS-nnn), keep each claimed id held by exactly one file outside wave-scenarios/, then give the next free id to the rest; a test with the three files above. (4) Either drop the directory rule or write it into topics/importer.md and the plan's D6 (the orchestrating session decides); a P3 leg either way. (5) _record_default does not list a `single` match. (6) _title_of reads level-1 headings only, and cuts with the old id as well as the new. (7) The VP glob as 3.3 gives it. Breaks: each part's old line.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-8",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py (read)",
+    "problem": "The rule broken: 5.4's closed grammar ('nothing followed by `- <item>` lines'; a nested map is unread) on the surface whose readings are grants (done stories, proven properties). read() checks only the line right after an empty value for a nested mapping; a comment or blank line between the parent and its child lets the child through as a top-level key, and an indented key line is never refused. Measured: `review:` / `  # the reviewer's notes` / `  status: merged` in a story with no top-level status reads {'review': '', 'status': 'merged'}, and classify gives the story the mark `done` (a delivery closure; done stories are frozen); `history:` / `  # 2026` / `  verification_lock: true` makes a property `proven`; the same with a blank line in place of the comment. Also a tab before ` #` keeps the comment in the value ('merged\\t# was merged').",
+    "proposed_resolution": "read() refuses any key line with leading indentation (a top-level key starts at column 0) and, after an empty value, refuses the first non-blank, non-comment line that is not `- item` or a column-0 key; the comment cut accepts a tab before '#'. Tests: R4 legs for the three texts above (unread, never a value) and for an indented first key. Break: check only the next line.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-9",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_rewrite_body)",
+    "problem": "The rule broken: 5.4 ('a level-1 or level-2 ATX heading outside a fence'), a silent change of an imported file. _rewrite_body matches headings on every line, fences included (oldfm.headings is fence-aware; the rewrite has its own regex). Measured: a contract whose Description holds a fenced block with a '## Changelog' line: everything from that line to the next heading is dropped, 'after the fence' is gone and the closing ``` with it (one fence left in the file). A fenced '# comment' line inside a dropped section ends the drop, and a fenced '## Description' is renamed. Nothing reports it: the file is listed converted. The line is also stripped before matching, so an indented code line '    ## x' counts as a heading.",
+    "proposed_resolution": "_rewrite_body walks the body with the same fence state as oldfm.headings (one shared helper in oldfm that yields (line, heading-or-None) outside fences, unstripped), so drops and renames apply only to real headings. Tests: R or P legs with a fenced '## Changelog' in a kept section, a fenced '# x' in a dropped one and a fenced '## Description'. Break: the old regex.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-10",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_blocked_result, _run_locked); next/tests/unit/test_importer_cmd.py (C4)",
+    "problem": "The rule broken: 3.5 (messages with a remedy; C4 runs each as the refused caller). Parts: (1) M1 ('the old state has <n> uncommitted file(s): <first 10>; commit them in .factory and run again') and M2 ('the story worktree <path> has uncommitted work; commit it there and run again') are one fixed `next` text naming neither the count, the files nor the worktree; the worktree paths are listed as '<name>/<file>', not root-relative. (2) M3 is absent: a state branch that is not mounted answers exit 2 'there is no pre-1.0 state here to import; a 1.0 project runs as it is (vsdd status) or starts with vsdd init --fresh' (measured), a remedy that leads away from the old state instead of `git worktree add .factory factory-artifacts`. (3) C4 asserts M1 with `or \"uncommitted work\"`, does not test M2 or M3, and runs none of their remedies. The builder did not report the departure.",
+    "proposed_resolution": "_blocked_result builds M1 with the count and the first ten mount paths and M2 with the first dirty worktree's path (both when both hold); uncommitted paths of a worktree are given root-relative (.worktrees/<name>/<file>); the legacy check answers M3 when refs/heads/factory-artifacts exists and <root>/.factory is not its worktree. C4: for M1, M2 and M3, the message, then the remedy run as written, then the command succeeds. Break: the generic text.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-11",
+    "origin": "widening importer, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_importer_apply.py; next/tests/unit/test_importer_cmd.py; next/tests/unit/test_importer_plan.py; next/tests/unit/test_importer_rules.py",
+    "problem": "The rule broken: section 7's breaks and K1 (every guard, refusal and path has a test that fails on its break). Applied in a clone of the mark (refs/widen/importer/last, 5e0189cc), each alone, with the worktree's interpreter: B1 the branch's update-ref without its old value (5.3 a): 20 passed; B2 the reset's two diffs skipped (5.3 b): 20 passed; B4 `worktree remove --force --force` (5.3 d, A7's own break): 14 passed; B5 waived at `>=` (P4's break): 10 passed; B6 frontmatter_invalid and reference_malformed written as conform-later (P5's break): 10 passed; B7 empty merged_sha (A1's break): 20 passed; B8 the unmounted refusal removed (C5's break): 6 passed; B9 no story closures written at all (ORDER.md P6 'a story closure a done story'): 20 passed. Only B3 (skip owner.json) failed a test. Tests that cannot fail: R1 `assert kinds[\"contract\"].status_cell() if False else True`; P1 `... == exp.get(\"nonconforming\", plan.nonconforming) or True`; P3 `\"S-2.01\" in new_text or \"depends_on\" not in new_text`; C5's `.factory-project` leg is `_ = multi`; A6 computes `before` and asserts nothing on it; R3 asserts for three of its nine kinds and has no second checker (the oracle of 5.4); test_a4_before_the_switch_the_mount_is_untouched runs no import. Missing: the late refusals of 5.1 row 4 (a record over its cap, request_new refusing, detect_and_render raising or its text not loading, a git record of another form); C2's 'its lists equal the import's'; C6's init and `list story` and what `refs` resolves; A2's tie with a real init's two files and a real flush's message (it pins literals); A7's locked leg (the locked tree is also dirty, so git's refusal is never reached); P7's tracked symlink; R2's key maps.",
+    "proposed_resolution": "For each break above, a test that fails on it: a branch moved meanwhile (update-ref refused, nothing switched); a mount changed between the build and the reset (refused, nothing reset); a dirty worktree that _dirty_paths does not see (git refuses, kept) or a check that remove is never given --force; files at the cap and one byte over; a planned file with frontmatter_invalid is left out; A1 on `in-flight` asserting story_done and merged_sha; C5 with an unmounted branch; the six vacuous assertions made real; the missing legs listed above, each with its break.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-12",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_run_locked); next/tests/unit/test_importer_cmd.py (test_c5_the_refusals)",
+    "problem": "Plan 1.3 row 2: old multi-repository state `.factory-project/` is untouched and listed `not_imported` (C5). It is untouched but never listed: measured, a skeleton import with <root>/.factory-project/notes.txt lists not_imported ['STATE.md', 'misc/notes.md', 'old-logs/2026-08.txt', 'stories/E-2/INDEX.md', 'tech-debt-register.md']. The builder's account names it as done ('untouched, listed not_imported (Q2)'); C5's leg is `_ = multi`.",
+    "proposed_resolution": "When <root>/.factory-project exists, the report's not_imported carries '.factory-project/' (one entry, the directory), in the dry run and the import; C5 asserts it and that nothing under it changed. Break: drop the entry.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-13",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; plan.py; report.py; rules.toml; __init__.py",
+    "problem": "One home (K8; plan 4: 'Read, never retyped ... STATE_BRANCH ... the id formats (mint) ... each new path (expected_rel)'). Parts: (1) apply._STATE_BRANCH retypes mount.STATE_BRANCH; (2) report.build's 'tag' retypes TAG; (3) plan._story_to, the deferred-item path f\".factory/deferred/{ident}.md\" and the epic regex type paths the registry's expected_rel gives; (4) the story id f\"S-{epic}.{n:02d}\" retypes the story row's mint; (5) _integration_head retypes 'develop' where the rendered configuration holds branches.integration (they agree today); (6) init's .gitignore and notes.json and flush's message form are literals and A2 pins literals, not a tie with a real init and a real flush; the import's Code-Head is 40 hex where flush writes --short=12; (7) rules.toml cells nothing reads: `lead_id`, `document_type`, the deferred-item `decided from = \"today\"`; (8) plan 3.1 and 4 name `imports.ImportRefused` and `imports.TAG`, which live in imports.apply (the package exports nothing).",
+    "proposed_resolution": "Import STATE_BRANCH from mount and TAG into report; take paths from registry().kinds[k].expected_rel and the story id from the row's mint (catalogue's next_id where it serves); read branches.integration from the rendered config; A2 compares with the files a real `init --fresh` writes in a scratch repository and with a real flush's subject and trailer form; drop or read the dead cells; re-export ImportRefused, TAG, IMPORT_SUBJECT and REPORT_REL from vsdd.state.imports, or say in the plan that they live in imports.apply.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-14",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/importer.md; rewrite/spec/commands/import.md; rewrite/findings/outcomes/widen-importer.json",
+    "problem": "Spec read-back (K9) and the outcome file. Parts: (1) topics/importer.md says what the code does not do: 'Lists of contracts stripped from the requirements document' (WR-importer-7 part 1); '`id_unfit` ... (left out)' (the reason is wrong_kind); 'Starred defaults ... are applied' (WR-importer-2 part 2); 'a record of another form stops the run' (WR-importer-5; a malformed ls-tree record is a ValueError, an internal error); the D6 sentence lacks the directory rule the code applies. (2) commands/import.md: 'the lists themselves cut to fifty' while `lists` prints them whole (WR-importer-6); 'Without --json: counts, lists and the report's path' while the text output is the indented JSON object (measured: `vsdd import --dry-run` without --json prints the whole object); its Failure cases repeat the caps rule ('A file over its cap is imported as it is and listed under [caps] waived') and its Writes list repeats the topic's step 4, the restatement AU-S2-07 is about. (3) The AU-S2-11 outcome names 'B6/B0/B1/B2 (unit lint, wave 2)' as the remainder, but the ledger's own entry records lint's outcome (widen-lint.json) as built and 'Remainder for H7, S1, S5'; with S5's pointer gone the remainder is H7 and S1.",
+    "proposed_resolution": "As the code fixes land, the topic's sentences follow the code (or the code the sentences); commands/import.md keeps the answer table and links [[topic:importer]] for the caps rule and the writes, and states the text output as the dispatcher prints it; the AU-S2-11 outcome's remainder becomes H7 and S1.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-15",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (run, _factory_toml, _commit_work_dir); next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (build_plan)",
+    "problem": "Refusals and writes that differ from 3.1, 3.2 and 5.1. Parts: (1) build_plan raises ConfigError on a config text that does not load (measured: config_text '[caps\\nbroken' -> ConfigError 'invalid TOML'), against 3.2 and P7 ('never raises'); apply does not catch it, so it reaches the dispatcher as an internal error after the tag was made. (2) A StoreRefused becomes 'the <code> store refused: ...', naming the code, not the record 3.1 says it names. (3) _factory_toml writes each waived path into a TOML string unescaped and the checker reads waived entries as glob patterns (artifacts._cap_problem uses glob_regex), so a waived path holding '\"' breaks factory.toml and one holding '[' or '*' (5.1 row 2's names) waives something else. (4) _commit_work_dir runs `git add -A .` under the person's core.excludesFile and the repository's info/exclude, so a planned file a global ignore names (build/, *.log ...) is missing from the import commit while the report lists it converted, silently.",
+    "proposed_resolution": "(1) apply catches ConfigError from detection and from build_plan's load and raises ImportRefused naming it, before the tag where it can (prepare before tagging, or read the config first); P7 asserts build_plan's own handling. (2) Name the record (path or kind and id) in the refusal. (3) Write waived entries with a TOML string escape and glob-escape them (or waive by exact path in the checker); a test with such a path. (4) Run the add with `-c core.excludesFile=/dev/null` and an empty GIT_DIR info/exclude view (or list the tree's paths and compare with plan.writes before the commit, refusing on a difference); a test with a global ignore that names a planned file.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-16",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_plan_requests)",
+    "problem": "A request carries sixty stories as '- <id>: <title>' lines with unbounded titles, and a change request's cap is 8,000 bytes (policy/artifacts.toml [change-request] max_bytes). An epic with sixty in-flight stories whose titles average about 125 characters passes the cap, request_new refuses over_cap, and the import exits 2 before the switch on every run: 5.1 lists the refusal, but no run of that project can ever pass it, and nothing in the plan says what the person does then.",
+    "proposed_resolution": "_plan_requests cuts each body line's title so that the request body plus its frontmatter stays within the kind's max_bytes (read from the registry), or splits a group by bytes as well as by count; a P6 leg with sixty 150-character titles asserts every planned body is within the cap. Break: no cut.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-17",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/templates/story.md",
+    "problem": "A changed file outside the unit's lines in rewrite/plans/widen/wave-2/paths.txt (K6): one line `aliases: ` after flag_irreversible. The builder reported it as a departure, and it is right: the skeleton-agreement checks (test_catalogue_templates.py::test_n38, test_flags_core_registry.py::TestG5Skeleton) require the template's keys to equal the story row's keys in order, and the row gained `aliases`. paths.txt has no importer line for the file.",
+    "proposed_resolution": "The orchestrating session adds `importer  hunk next/plugins/vsdd-factory/templates/story.md` (one line: aliases, after flags-core's keys) to wave-2/paths.txt; no code change.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-18",
+    "origin": "widening importer, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; plan.py; report.py",
+    "problem": "Dead code and a precedence slip. Parts: (1) apply._already `_ = lists.get(\"lists\", None)`; apply._finish `_ = now`; plan._plan_register `_ = fm`; report.build's `report_path` parameter, never passed; importer_layouts.legacy_project `_ = now_stamp, write_via_tmp`. (2) apply._worktree_actions `detail = exc.stderr.strip() or exc.args[0] if exc.args else \"git refused\"` parses as `(stderr or args[0]) if args else ...`. (3) plan._plan_register appends the `target` default before _accept decides, so a deferred item that is left out still has a defaults entry.",
+    "proposed_resolution": "Remove the dead lines and the parameter; parenthesise the detail as intended; append the default only when _accept returns True.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

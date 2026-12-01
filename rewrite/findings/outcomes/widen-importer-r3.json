@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-importer-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The mount is proved in _prove_before_the_lock whatever the tag stands: .factory/.git missing raises M3 before the lock, so the state a kill after the tag leaves (tag at the tip, mount removed and pruned) refuses with M3 and writes nothing, instead of a dry run answering planned and the import moving the branch to die at the reset. _mount_index_at, _staged_paths and _reset_mount refuse M3 when .factory is no worktree instead of running git there (git would read the parent repository). The 1.0 refusal stays pre-lock for the no-tag case only. The new refusal-table row 'unmounted-tagged' brings a scratch project to exactly that state: the dry run exits 2 with M3, the branch stands unmoved under the tag, no .factory is created; M3's remedy, run as printed (git worktree add .factory factory-artifacts), is followed by an import that answers finished. Break demonstrated in a scratch clone: guarding the mount proof behind the no-tag check fails that row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_prove_before_the_lock, _mount_index_at, _staged_paths, _reset_mount); test next/tests/unit/test_importer_cmd.py (the refusal table, row unmounted-tagged)"
+  },
+  {
+    "id": "WR-importer-2",
+    "outcome": "fixed",
+    "what_was_done": "One scalar grammar for a key's value and for a list item of either form: _item recognises the quoted item before the comment cut (a # inside quotes is text, a comment may follow the closing quote, escapes still refused) and cuts a whitespace-then-# comment on a bare item exactly as _scalar does; everything else -- a one-line list, a mapping, a block scalar -- stays unread. R4 legs added: '- BC-1.02.003  # the login contract' reads BC-1.02.003 (tab before # included), '[a, b] # note' reads [a, b], a quoted item keeps its hash, a bare MD5#12 keeps its hash. P leg added: a story whose behavioural contracts stand as a block list with comments is imported with contracts: [\"BC-1.02.003\"]. The second pass's regression is undone: oldfm.read of the block-list contract gives ['BC-1.02.003'] again. Before and after, the unit's eight layouts plan identically (compared from the sealed HEAD and from the fixed tree: no file's plan changed). Break demonstrated in a scratch clone: dropping the cut for items fails both new tests.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py (_item); tests next/tests/unit/test_importer_rules.py (test_r4_a_block_item_comment_is_cut_like_a_key_values) and next/tests/unit/test_importer_plan.py (test_p7_a_story_with_block_list_contracts_is_imported)"
+  },
+  {
+    "id": "WR-importer-9",
+    "outcome": "fixed",
+    "what_was_done": "The long-fence leg of test_p7_indented_code_is_no_heading_and_long_fences_hold reordered: the fenced '## Changelog' and the line after it ('kept secret line') now sit BELOW the inner three-backtick line inside the four-backtick fence, and both are asserted to survive along with 'after the fence' and '## Preconditions'. Under the old leg the '## Changelog' stood before the inner ``` line, so a walker that closes on any three backticks still read it inside a fence and the test passed on its break. Break demonstrated in a scratch clone (closing rule len >= 3): the leg loses the heading and the line and fails.",
+    "where": "next/tests/unit/test_importer_plan.py (test_p7_indented_code_is_no_heading_and_long_fences_hold)"
+  },
+  {
+    "id": "WR-importer-10",
+    "outcome": "fixed",
+    "what_was_done": "The uncommitted check of legacy and tagged (git reads only) is taken before the lock, in _prove_before_the_lock: a blocked run takes no lock and leaves nothing in the old mount, so M1's remedy as a person types it (add -A and commit in .factory) commits the dirt alone, never the run's own local/flush.lock. The C4 M1 leg rewritten to the remedy: it commits the file with add -A and commit, asserts the state branch's tree holds dirty.md and no local/ path, then asserts the dry run answers planned. The in-lock check stays as the race guard. The refusal-table row 'blocked-uncommitted' runs the remedy text through sh and sees the import answer imported with no local/ path in the archived tree. Break demonstrated in a scratch clone (the check disabled pre-lock): the M1 leg fails on the committed lock file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_prove_before_the_lock); test next/tests/unit/test_importer_cmd.py (test_c4_the_messages_carry_their_remedies, refusal-table row blocked-uncommitted)"
+  },
+  {
+    "id": "WR-importer-11",
+    "outcome": "fixed",
+    "what_was_done": "D4's set pinned in test_p5_every_written_files_check_errors_are_conform_later as the plan writes it ({heading_missing, criterion_contract, forbidden_pattern, table_malformed, size_cap}) with an equality assertion against the imported constant; the walk's per-error assertion uses the pinned local, not the constant. The new P7 leg test_p7_a_story_frontmatter_invalid_is_left_out_with_nothing_written plans an old story with no behavioral_contracts and asserts the left-out reason frontmatter_invalid with nothing written and nothing nonconforming. Break demonstrated in a scratch clone (frontmatter_invalid added to CONFORM_LATER_CODES): both the pin and the P7 leg fail.",
+    "where": "next/tests/unit/test_importer_plan.py (test_p5_every_written_files_check_errors_are_conform_later, test_p7_a_story_frontmatter_invalid_is_left_out_with_nothing_written)"
+  },
+  {
+    "id": "WR-importer-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The broad catch narrowed: it wraps only the two detection calls (detection.detect_and_render and detection.render_config) inside _prepare; a RulesError or any other crash of build_plan now keeps its class. New test test_a_ruleserror_is_an_internal_error_not_a_refusal: rules.classify patched to raise RulesError propagates out of run, and through the dispatcher the stderr reads 'internal error: RulesError' with 'could not plan the conversion' absent. The detection legs of A6 still refuse (unchanged, passing). Break demonstrated in a scratch clone: with the catch around all of _prepare the test fails on both labels.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_prepare, _run_locked); test next/tests/unit/test_importer_apply.py (test_a_ruleserror_is_an_internal_error_not_a_refusal)"
+  },
+  {
+    "id": "WR-importer-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "_emit_one returns _accept's result, and the epic title joins out.epics only when the file was accepted; a left-out in-flight story is queued in no request. P6 leg test_p6_a_left_out_in_flight_story_is_in_no_request: an epic with one healthy draft story and one left out frontmatter_invalid yields one request holding the healthy story alone, titled 'Resume E-5: Five'. Side finding fixed in passing: test_p6_sixty_long_titles_split_by_bytes had relied on the old bug -- its 600-character titles were left out frontmatter_invalid (a frontmatter line is capped at 200) yet still queued -- its stories now carry 150-character titles, so the byte-splitting it proves is real. Break demonstrated in a scratch clone (return True): the P6 leg fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_emit_one); test next/tests/unit/test_importer_plan.py (test_p6_a_left_out_in_flight_story_is_in_no_request, test_p6_sixty_long_titles_split_by_bytes)"
+  },
+  {
+    "id": "WR-importer-13",
+    "outcome": "fixed",
+    "what_was_done": "The second way, as ruled: the importer keeps a renderer of its own. rules.render_mint spells the catalogue's grammar ({group}, {n} with an optional format spec, everything else literal) and the underscore import of artifacts._render_mint is gone from plan.py and rules.py. A tie test, test_the_mint_renderer_is_tied_to_the_catalogues, holds the importer's renderer byte for byte to the catalogue's own over every kind's mint in the registry plus wider shapes, over groups and numbers (as A2 ties the flush message form). state/artifacts.py itself is untouched: the unit flags-core holds hunks there.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py (render_mint, its use at the epic id), next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (the story id renders through rules.render_mint); test next/tests/unit/test_importer_rules.py (test_the_mint_renderer_is_tied_to_the_catalogues)"
+  },
+  {
+    "id": "WR-importer-14",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. (1) The outcome of AU-S2-11 is recorded as left-for-builder, with its parts, in this round's outcome file (the entry after these eleven): you do not edit an earlier round's outcome file, and this file is applied after the earlier ones, so the ledger's last word on AU-S2-11 reads left-for-builder. (2) The rewritten resume sentence of rewrite/spec/topics/importer.md no longer says that every refusal precedes the writing: the refusals of no state branch, no mount, a partial mount and a 1.0 project precede the lock and write nothing; the other refusals come under the lock and leave at most the lock file under local/; a late refusal follows the tag and precedes the switch, and the next run resumes from tagged; switched and at-import are told apart by the mount's index. Checked against the command as changed for WR-importer-C1-3 and WR-importer-10: the four pre-lock refusals and the blocked check are proved in _prove_before_the_lock, and a scratch project in the tagged-unmounted state leaves no .factory behind a refusal. spec_lint passes (0 problems).",
+    "where": "rewrite/spec/topics/importer.md (the killed-import paragraph); this outcome file (the AU-S2-11 entry)"
+  },
+  {
+    "id": "WR-importer-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "_factory_toml's docstring corrected: brackets and backslashes read as plain characters and never widen the pattern, while a * or ? in a path rides as written and waives the wider set its glob spells, until the matcher grows a literal escape -- the caveat now sits where it is true, beside _glob_literal's own words. The spec names the limit: topics/importer.md, beside the [caps] waived sentence, now says that a waived path holding * or ? waives what its glob spells until the glob matcher has a literal escape (a limitation for S1 to lift in globs.py).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_factory_toml docstring); rewrite/spec/topics/importer.md (Files over their cap)"
+  },
+  {
+    "id": "WR-importer-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The unused 'import tomllib' removed from test_r2_the_key_maps_ride_by_the_table, so the default ruff set over the unit's files reports nothing.",
+    "where": "next/tests/unit/test_importer_rules.py"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Recorded as the finding asks: left-for-builder. Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1 -- the same words the ledger holds. Recorded here because the earlier rounds' outcome files carry the wrong outcome ('not-fixed' where their own text and the finding say left-for-builder), an earlier round's outcome file is not edited, and this file is applied after the earlier ones.",
+    "where": "this outcome file; the built part at rewrite/spec/commands/import.md"
+  }
+]

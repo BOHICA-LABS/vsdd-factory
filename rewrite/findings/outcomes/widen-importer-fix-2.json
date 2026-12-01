@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-importer-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The state discrimination reads the mount's index alone: _mount_index_at answers `git diff --cached --quiet <tree>`, so an index at the tag's tree is `switched`, one at the import's tree is `at-import`, whatever the working files hold -- ordinary uncommitted work between flushes after a finished import keeps the answer `already` (the dry run and the import), and only a staged edit whose index is neither tree refuses. The refusal names the staged paths (git diff --cached --name-only), points at `git -C .factory status`, and suggests no reset. The topic's resume sentence is rewritten accordingly. Tests: test_c1_an_unflushed_edit_after_the_import_still_answers_already (dry run and import answer `already`, the edit kept), test_a6_a_staged_edit_at_switched_refuses_without_a_reset_remedy (STATE.md named, git -C .factory status in the message, no `reset --hard` in it, the staged work kept). Break: _mount_index_at comparing the worktree again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py, rewrite/spec/topics/importer.md; next/tests/unit/test_importer_cmd.py, next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-10",
+    "outcome": "fixed",
+    "what_was_done": "One fix with WR-importer-C1-3: _prove_before_the_lock runs, before the lock is taken, the refusals that a run must raise while it has written nothing -- no state branch, and (when no tag stands) M3's unmounted mount and the no-pre-1.0-state check, factored into _check_legacy_mount and shared with _run_locked's legacy branch. A refused run no longer creates .factory/local/flush.lock, so `git worktree add .factory factory-artifacts` works as written. Tests: test_c5_the_refusals_write_nothing_and_their_remedies_work -- after each of the four refusals (no branch, unmounted, partial, 1.0) the remedy runs as written (init --fresh exits 0; the worktree add stands and the dry run answers `planned`) and no lock file is left. Break: the proof called inside the lock.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Same fix as WR-importer-10: the state branch, the tag and the mount are proved before locked(root, \"flush.lock\") creates anything, and a git failure in that proof is caught like any other (run's try now opens before the proof and before _require_identity, so a failing git names its failure instead of escaping). Test: test_c5_the_refusals_write_nothing_and_their_remedies_work asserts no .factory (and no local/) after each refusal and each remedy working. Break: the proof called inside the lock.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "rules._identifier formats the epic id through the registry row's mint: the old `E-|EPIC-<digits>` match is rendered by _render_mint(kinds[\"epic\"].mint, \"\", int(digits)), so EPIC-001 and E-1 land at the one path .factory/stories/E-1/epic.md, the directory its stories number into. The R3 oracle's epic leg pins both spellings (EPIC-007 renders E-7) against the mint. Test: test_r3_classify_equals_the_oracle (2000 seeded files, nine kinds). Break: f\"E-{match.group(1)}\" reinstated.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py; next/tests/unit/test_importer_rules.py"
+  },
+  {
+    "id": "WR-importer-11",
+    "outcome": "fixed",
+    "what_was_done": "Each missing test now stands: (1) test_a6_a_branch_moved_between_the_read_and_the_switch_is_kept -- another writer moves the state branch between the read and the switch; the run refuses `git failed` and the other commit keeps the branch; (2) test_a6_an_edit_between_the_build_and_the_reset_is_kept -- a tracked mount file edited between the build and the reset makes the reset refuse and the edit is kept; (3) test_p5_every_written_files_check_errors_are_conform_later walks every written file of all eight layouts plus a long-line case at its own waived path: every error is within CONFORM_LATER_CODES and the nonconforming file really errors; (4) A7's locked worktree is clean now (the untracked file is gone), so the lock alone keeps it through `git refused the removal`; (5) R3's oracle covers all nine kinds (contract, subsystem, adr, verification-property, story, epic, holdout-scenario, research-report, deferred-item); (6) test_r2_the_key_maps_ride_by_the_table pins origin greenfield/brownfield/unmapped and method kani/proptest/tla+/unit/unmapped through the planner's own mapping; (7) A6 legs for a record over its cap, request_new refusing, detect_and_render raising and git failing (test_a6_store_refusals_name_their_record_before_the_switch: the refusal names the record, nothing moved). Breaks: each leg named in its test; spot-checked by reintroducing the break.",
+    "where": "next/tests/unit/test_importer_apply.py, next/tests/unit/test_importer_plan.py, next/tests/unit/test_importer_rules.py; next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (the detect_and_render catch)"
+  },
+  {
+    "id": "WR-importer-9",
+    "outcome": "fixed",
+    "what_was_done": "heading_walk takes a heading only at up to three leading spaces (four spaces are indented code; the match runs on the raw line, no strip) and tracks the fence's character and length: a closing fence is the same character at least as long with nothing after it, so a four-backtick fence holds an inner three-backtick line and the indented `    ## Changelog` is code, dropping nothing. Tests: test_p7_indented_code_is_no_heading_and_long_fences_hold, both legs (the indented heading's lines survive; the fenced Changelog, the inner-fence line and the text after the fence survive). Breaks: matching on the stripped line and closing on any three backticks -- both legs fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py; next/tests/unit/test_importer_plan.py"
+  },
+  {
+    "id": "WR-importer-5",
+    "outcome": "fixed",
+    "what_was_done": "A7 asserts each row's branch value (story/w-clean, story/w-dirty, story/with-space-é), and test_a7_a_nested_worktree_is_neither_listed_nor_removed adds a worktree at .worktrees/a/b: it is absent from the report's worktrees, still present after the import, its branch kept. Breaks: _branch_of returning \"\" (the value asserts fail) and the match widened to any depth (the nested worktree is listed, and would be removed).",
+    "where": "next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-2",
+    "outcome": "fixed",
+    "what_was_done": "One item grammar for both list forms in oldfm: _item takes a bare scalar that starts with none of [ { | > ' \" - and holds no ': ', or a quoted scalar with no escapes (a quote or a backslash inside is unread); _split_inner splits a one-line list at the commas outside quotes; block list items go through _item instead of _scalar, so a block item that is a one-line list, a map or a block scalar is `unread`, never read as text or as a nested list. Tests: test_r4_list_items_are_never_something_they_do_not_look_like -- the three cases (block one-line list, block map, block scalar), the quoted comma ridden whole (\"S-1.01, S-1.02\", S-1.03), the block forms' bare and quoted items, and an escaped quoted item refused. Break: splitting at every comma (the quoted comma leg).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py; next/tests/unit/test_importer_rules.py"
+  },
+  {
+    "id": "WR-importer-15",
+    "outcome": "fixed",
+    "what_was_done": "Part 4's class closed: _commit_work_dir builds the commit's tree with `git hash-object -w --no-filters` and `update-index --cacheinfo` over the files on disk (less local/, named by the tree's own .gitignore), never `git add`, so no ignore or attributes file of the receiving repository or of the planned set can swallow a planned file or rewrite its bytes. Tests: test_a_the_commit_carries_the_planned_bytes_whatever_git_reads (*.log in .git/info/exclude, * text=auto in .git/info/attributes, a CRLF design-system file committed with its CRLF bytes, and a .gitignore among the planned files -- every planned file in the tree, the CRLF byte for byte); the StoreRefused naming its record (test_a6_store_refusals_name_their_record_before_the_switch); a waived path with [ (test_c2_a_waived_path_with_brackets_passes_the_written_config, WR-importer-C1-4's test). Break: the git add restored -- the planned-bytes test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_apply.py, next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_glob_literal writes [ ] and \\ as they are (glob_regex reads them literally), so an escaped waiver matches its own path; a path with * or ? rides as it is too -- that matcher has no escape, which waives the wider set its glob spells; recorded in D8's sentence at _factory_toml and, as a defect of globs.py, in rewrite/findings/sources/extra-widen-importer-fix-2.json (WR-importer-F2-1, S1, not blocking). Test: test_c2_a_waived_path_with_brackets_passes_the_written_config -- a design-system file big[2].json over its cap is waived, factory.toml holds the path verbatim (no [[] spelling), and check_text under the loaded factory.toml names no error. Break: the [c] escaping reinstated.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-14",
+    "outcome": "fixed",
+    "what_was_done": "The record corrected: widen-importer-fix.json's AU-S2-11 entry no longer reads `fixed` but carries the left-for-builder wording ('Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1'), as the ledger holds it; and the topic's resume sentence that described the refusal WR-importer-C1-1 showed wrong is rewritten along with that fix.",
+    "where": "rewrite/findings/outcomes/widen-importer-fix.json, rewrite/spec/topics/importer.md"
+  },
+  {
+    "id": "WR-importer-13",
+    "outcome": "fixed",
+    "what_was_done": "The story id is minted through the registry row: _plan_stories renders kinds[\"story\"].mint by _render_mint (the group the epic number, the sequence the story number), never f\"S-{epic}.{n:02d}\"; the epic side is WR-importer-C1-2's fix in rules.py. The private import is gone: apply defines its own _flush_message in flush's form, and A2 ties it byte for byte to commits' own _message output for the same words (subject, Run and Code-Head lines). Tests: test_r3's and R2's kind legs run through the mint, test_a2_ties_to_a_real_init_and_a_real_flush asserts the whole %B equals real_flush_message(...). Breaks: a typed format (untested directly; the mint renders the registry's own widths) and a differing message form (A2 fails).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py, next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py, next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-18",
+    "outcome": "fixed",
+    "what_was_done": "The dead lines are gone: importer_layouts.legacy_project's `_ = now_stamp, write_via_tmp` and its `from vsdd.state.store import` line; plan._decoded, which nothing called; and test_a4_stray_rerun's `result_state = None` and `_ = result_state`. Break: any dead line back (the layouts file fails at import with NameError once the import line goes).",
+    "where": "next/tests/unit/importer_layouts.py, next/tests/unit/test_importer_apply.py; next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded left-for-builder, as the ledger holds it: 'Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1' -- no new work on the artifact-pointer sweep. The previous round's outcome file, which wrongly marked it fixed, is corrected to the same words (WR-importer-14).",
+    "where": "rewrite/findings/ledger.json (read), rewrite/findings/outcomes/widen-importer-fix.json"
+  }
+]

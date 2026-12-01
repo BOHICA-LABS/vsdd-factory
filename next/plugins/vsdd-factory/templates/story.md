@@ -22,6 +22,7 @@ flag:
 flag_change:
 flag_exempt:
 flag_irreversible: 
+aliases: 
 ---
 ## Acceptance criteria
 One line saying what belongs under Acceptance criteria.

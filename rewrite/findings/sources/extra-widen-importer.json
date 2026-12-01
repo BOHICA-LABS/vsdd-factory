@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WB-importer-1",
+    "origin": "widening importer, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/decision.md",
+    "problem": "A spec decision record's files list cannot hold a whole imported specification set within its 4,000-byte packet cap: 278 paths overflow it, so the import's spec decision carries no files and readers must derive the set from the digest. The record page does not say that a files list of that size is outside a record's shape.",
+    "proposed_resolution": "One sentence on the decision-record page: a spec decision names at most a handful of files, and the digest's own file set is the truth for the specification set.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-importer-2",
+    "origin": "widening importer, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md",
+    "problem": "The topic calls the state flush the one writer of state commits, but its message form (subject factory: <reason> with Run and Code-Head trailers) is private to commits.py, and the import must reproduce it for its own commit to read as a state commit. The form needs a home a second writer may cite.",
+    "proposed_resolution": "One line in topics/state-commits.md: a state commit carries the Run and Code-Head trailers, the message form's home being the flush module.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-importer-3",
+    "origin": "widening importer, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/importer.md",
+    "problem": "A waived file may grow in the old world without the import noticing: the plan's D4 waives the file's own path for its check, so only the converter's own size measure bounds it, and the caps topic does not say whether an import may enlarge a waived file.",
+    "proposed_resolution": "One sentence in the caps topic: the import lists a file over its cap as waived and never enlarges a file that is already waived (the converter's own size measure is what the check tests).",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-importer-4",
+    "origin": "widening importer, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-python.md",
+    "problem": "The fixtures of the importer are synthetic, but the packaging page still says the fixtures are cut from a real project; with the decision that nothing real is committed (D40) the page and the practice disagree.",
+    "proposed_resolution": "The packaging page's fixture paragraph gains: fixtures are synthetic, written in the shapes of the real projects (directory and key names only).",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-importer-5",
+    "origin": "widening importer, builder",
+    "severity": "minor",
+    "where": "plugins/vsdd-factory/py/vsdd/state/imports/emit.py",
+    "problem": "The frontmatter writer of the import is the second writer of the strict frontmatter subset beside the shared reader; the record pages' write rules name the registry's checks but not that a second emitter exists and must keep the subset's round trip. The close-out should give the subset one home on paper.",
+    "proposed_resolution": "The close-out pass names emit.py in the frontmatter page's emitters, or folds the subset's writer duty into the shared reader's page.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "P3REQ-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 4 - clean pre-1.0 story worktrees under .worktrees/ are removed after the switch and only while the state tip is the import commit (with tests test_a7_clean_worktrees_removed_dirty_kept and test_a7_dry_run_would_remove); the branches stay; the removals and keeps are listed in the report and the dry run; the state-worktree wording of the topic is on its page. Remainder for CO1 (unit release-tools, wave 5): part 5, the cutover text rewrite/spec/packaging/cutover-projects.md still says clean story worktrees are the person's.",
+    "where": "plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_worktree_actions), tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "AU-S2-07",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 - the topic rewrite/spec/topics/importer.md owns the steps, the conversion table and the caps rule, and rewrite/spec/commands/import.md keeps the syntax, the callers and the answer table and links the topic. Remainder for S1, S3, S4, T2 and S6 (units config-set, survey-plan, survey-story, doctor, registers-*): part 2, the same topic/command separation for the other pairs (init; survey, checkpoint; explain; retire).",
+    "where": "rewrite/spec/topics/importer.md, rewrite/spec/commands/import.md"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the pointer the command page carried to the lint's exemption is gone with the page's quoted steps; the lint's own file (tests/lint) is lint's to keep. Remainder for B6/B0/B1/B2 (unit lint, wave 2): the finding's home stays on the lint side.",
+    "where": "rewrite/spec/commands/import.md"
+  }
+]

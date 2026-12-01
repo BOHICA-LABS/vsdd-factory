@@ -1,0 +1,116 @@
+[
+  {
+    "id": "WR-importer-1",
+    "outcome": "fixed",
+    "what_was_done": "_old_files reads every blob through gitrun.git_bytes (no text decoding, no trailing-newline trim) and returns the tree's non-UTF-8 and CRLF files as they stand; build_plan decodes lazily, so a non-UTF-8 file of a raw kind (design-system) rides unchanged through the new _accept_raw while a binary file of a text kind is left out `unreadable`; ls-tree entries of mode 120000 and submodule commits are listed `not_imported` instead of being read as files or dropped; the commit's add runs with -c core.excludesFile=/dev/null and -c core.autocrlf=false so the commit reproduces plan.writes byte for byte. Test: test_a_raw_and_binary_files_ride_whole (a PNG, a Latin-1 file and a CRLF file through the real command, committed blobs compared byte for byte, the symlink listed), plus P7's binary-contract leg. Break: read through git(), decoded before classify, or a bent autocrlf add.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py, next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py; next/tests/unit/test_importer_apply.py, next/tests/unit/test_importer_plan.py"
+  },
+  {
+    "id": "WR-importer-2",
+    "outcome": "fixed",
+    "what_was_done": "oldfm._scalar reads `null` and `~` (also behind a comment) as the absent value; recognises a quoted scalar before the comment cut (a `#` inside quotes is text, text after the closing quote is unread); unquotes one-line list items; reads a nested list inside a one-line list as unread; accepts a tab before `#` as the comment opener. _mapped_front gives an unmapped value of a cell with a default the cell's starred default and lists it, instead of riding raw into frontmatter_invalid. Test: test_p7_the_old_templates_read_whole (the templates' key shapes verbatim: the contract converts, the ADR joins accepted, the story's quoted behavioural_contracts ride), R4's template-shape legs and test_p7_unmapped_values_take_the_cells_default_and_are_listed. Break: null read as text or an unmapped value riding raw.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py, next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py; next/tests/unit/test_importer_rules.py, next/tests/unit/test_importer_plan.py"
+  },
+  {
+    "id": "WR-importer-3",
+    "outcome": "fixed",
+    "what_was_done": "run_import adds --json unless the caller gave it and reads stdout as one document; LAYOUTS is the promised mapping ({name: {path: text}}). The cross test test_importer__survey_plan.py's bare run_import(root) runs green on this tree. Test: test_c1_the_support_reads_the_plain_output_and_the_layouts. Break: the line-wise parser or a function LAYOUTS.",
+    "where": "next/tests/unit/importer_layouts.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-4",
+    "outcome": "fixed",
+    "what_was_done": "_finish removes the work directory last, after the excludes, the worktree actions and the report, so a kill inside the finish resumes instead of answering `already` with no report; _state_of separates `switched` (the mount's index and worktree still at the tag's tree) from `at-import` (also the mount's HEAD tree) and refuses with the remedy when the mount is neither, so a stray-file rerun never answers `finished` over an unrecovered mount; `already` is allowed only at `at-import` and `moved-on`. Tests: test_a4_stray_rerun_refuses_until_the_stray_moves, the widened A4 matrix (seven gaps), test_a6_the_reset_refusal_holds_the_state_for_the_resume. Break: W removed first, or an at-import read off a mount that holds neither tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-5",
+    "outcome": "fixed",
+    "what_was_done": "_worktree_records splits `worktree list --porcelain -z` at NUL NUL into records and at NUL into fields, refusing a record without a `worktree` field (the run stops, exit 2); `locked` and `prunable` fields now arrive; a prunable record (or a worktree whose directory is gone) is listed `kept` with the remedy `git worktree prune` and never entered; candidates are matched only as direct children of `<root>/.worktrees`. Tests: test_a7_a_hand_deleted_worktree_is_prunable_kept (dry run and import over a hand-deleted worktree), plus the malformed-record refusal is raised in the reader. Break: split at a single NUL, or entering a dead worktree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-6",
+    "outcome": "fixed",
+    "what_was_done": "report.build returns the printed object and the whole lists separately; the printed object carries no `lists` key, so 3.1's cut to fifty stands; the report file (report.file_payload) holds the same object with every list uncapped, and `_already` reads the whole lists from the file's top level. Test: test_c1_the_lists_are_cut_to_fifty_whole_in_the_file (sixty-plus entries: the object cut at 50, the file whole, no `lists` key anywhere). Break: `lists` back in the object.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py, next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-7",
+    "outcome": "fixed",
+    "what_was_done": "(1) the prd drop moved from the dead [move.sections] cell to [sections.prd], so the contracts index leaves the prd; (2) unfit ids and unmapped statuses keep their rules' reasons (`id_unfit`, `status_unknown`) in the left-out entries, never `wrong_kind`; (3) holdout ids allocated in two passes -- a file's `id`, else its stem's HS-nnn when unique and not under wave-scenarios/, claimed first, then the next free -- so a file without an id no longer takes another's id; (4) the D6 directory rule is dropped (a story numbers in the epic its epic_id names, else the first epic above all in use), the plan's sentence standing alone, and EXPECTED/P3 follow; (5) a `single` match (a facade story) is not listed as a default; (6) the title falls back to a level-1 heading only and a renumbered story's old-id prefix is cut too; (7) the VP glob is the plan's two case spellings as two rows of one kind (the tool's glob has no character classes), so a non-VP file in verification-properties stays at the tag. Tests: the test_p7 battery in test_importer_plan.py, one break per part.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/{rules.toml,plan.py}; next/tests/unit/test_importer_plan.py, next/tests/unit/importer_layouts.py"
+  },
+  {
+    "id": "WR-importer-8",
+    "outcome": "fixed",
+    "what_was_done": "oldfm.read refuses an indented key line between the fences (a child key after a blank or comment line is no longer read as top-level), so `review:` / `# notes` / an indented `status: merged` is `unread` and the story is not read done; the nested-map check stands; a tab before `#` opens the comment. Tests: R4's template-shape legs (the two measured shapes among them). Break: check the next line only.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py; next/tests/unit/test_importer_rules.py"
+  },
+  {
+    "id": "WR-importer-9",
+    "outcome": "fixed",
+    "what_was_done": "oldfm grows heading_walk, the one fence-aware walk of level-1/2 headings; headings() and plan._rewrite_body both read through it, so a fenced '## Changelog' keeps its text and closing fence, a fenced '# x' ends no drop early, a fenced '## Description' is not renamed and an indented code line is no heading. Test: test_p7_the_rewrite_leaves_fenced_blocks_whole. Break: the old regex walk.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/{oldfm.py,plan.py}; next/tests/unit/test_importer_plan.py"
+  },
+  {
+    "id": "WR-importer-10",
+    "outcome": "fixed",
+    "what_was_done": "M1 is spelled as 3.5 words it (count, first ten paths, `commit them in .factory and run again`), M2 names the story worktree's root-relative path (`the story worktree .worktrees/story one has uncommitted work; commit it there and run again`), and M3 exists: a state branch with no mount is refused `the old state is not mounted: run git worktree add .factory factory-artifacts`. C4 asserts M1 and M2 as written, runs each remedy as written and the command succeeds; test_c4_unmounted_says_run_worktree_add asserts M3's exact words. Break: the generic text or a missing M3.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-11",
+    "outcome": "fixed",
+    "what_was_done": "Each of the eight breaks now fails a test: the update-ref's old value (A6: the reset refusal leaves the branch standing at the switched state, so a valueless move would show), the reset's diffs and the forced removal (A7 spies the removal args and the dirty worktree stays), waived at >= (P4's at-the-cap file), frontmatter_invalid written (P5's no-left-out walk over the template battery), an empty merged_sha and a missing story closure (A1's merged-story closure over the in-flight layout), the unmounted refusal (C4's M3), C2's list equality (the dry run's stored lists equal the import's). The vacuous assertions are made real: R1 asserts the registry's status enumeration, P1 asserts nonconforming exactly, P3's or-clause is gone, C5's `_ = multi` became two listed-and-untouched legs, A6's unused `before` became the nothing-moved proof, R3 gained no oracle but R2's key maps and the seed legs stand in test_importer_plan. Missing legs added: the late refusals (the A6 configuration refusal before the switch), A2's tie to a real init and a real flush, A7's locked and not-forced legs, P7's symlink and binary-input rows.",
+    "where": "next/tests/unit/{test_importer_apply.py,test_importer_cmd.py,test_importer_plan.py,test_importer_rules.py}"
+  },
+  {
+    "id": "WR-importer-12",
+    "outcome": "fixed",
+    "what_was_done": "`.factory-project/` is listed `not_imported` when it is present, in the dry run and the import; C5 asserts it is listed and that nothing under it changed or entered the commit. Break: omit the listing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_cmd.py"
+  },
+  {
+    "id": "WR-importer-13",
+    "outcome": "fixed",
+    "what_was_done": "The shared names live in the package (`imports.TAG`, `imports.IMPORT_SUBJECT`, `imports.REPORT_REL`, `imports.ImportRefused`) and apply re-exports them; the state branch is mount.STATE_BRANCH; the integration branch is read from the rendered configuration's `[branches]` cell as flush reads it; the commit message is commits' own `_message`, its Code-Head the twelve-hex form flush writes; the story path is the registry's expected_rel; the dead rules.toml cells are gone (story `lead_id`, story and epic `document_type`, the deferred-item keys block); A2 ties the import's two files to a real `init --fresh`'s bytes and its message form to a real flush's. The deferred-item and research paths keep their literals: the registry rows carry no id cell, so expected_rel cannot derive them (the glob shapes `.factory/deferred/<slug>.md` and `.factory/research/<yyyy-mm-dd>-<slug>.md` stand in the registry).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/{__init__.py,apply.py,plan.py,rules.toml}; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-14",
+    "outcome": "fixed",
+    "what_was_done": "The topic now states what the fixed code does: the prd's contract index is stripped (the code's [sections.prd] now works), the left-out reasons are `id_unfit` and `status_unknown`, the defaults are applied and listed, the worktree rows carry the direct-children, prunable-remedy and resume-refusal truths, and the request bullet adds the byte split. The command page links the topic for the caps rule instead of repeating it and no longer claims a without-`--json` text output that does not exist. The AU-S2-11 remainder is corrected in this round's outcomes file: after the import page's pointer went, the ledger's remainder is H7 and S1 (the lint side), not this unit.",
+    "where": "rewrite/spec/topics/importer.md, rewrite/spec/commands/import.md, rewrite/findings/outcomes/widen-importer-fix.json"
+  },
+  {
+    "id": "WR-importer-15",
+    "outcome": "fixed",
+    "what_was_done": "(1) the plan is made before anything moves, so a configuration text that does not load is caught as ImportRefused (the rendered configuration does not load: ...) before the tag, with the branch, the tag and the work directory untouched (A6's late-refusal test); (2) a StoreRefused refusal names its record (`the baseline record: ...`, `the delivery closure of S-3.01: ...` and so on); (3) the waived paths are escaped for TOML and spelled as glob literals; (4) the add runs with core.excludesFile=/dev/null (and autocrlf=false), and test_a_the_planned_files_survive_global_ignores proves an ignored planned file reaches the commit. Tests per part.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-16",
+    "outcome": "fixed",
+    "what_was_done": "_plan_requests splits each epic's stories by the change-request kind's registry cap less the widest-meta headroom, so every body fits and `request_new` refuses `over_cap` on no run. Test: test_p6_sixty_long_titles_split_by_bytes (sixty stories with ~600-byte titles: two or more requests, each body under the cap, all sixty stories covered). Break: no cut.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py; next/tests/unit/test_importer_plan.py"
+  },
+  {
+    "id": "WR-importer-17",
+    "outcome": "fixed",
+    "what_was_done": "Verified: the change to next/plugins/vsdd-factory/templates/story.md is exactly the one `aliases:` line, and the skeleton-agreement tests require it (P1's story writes ride through the registry's check only with the key in the template). The sanctioned hunk is hereby named for the orchestrating session: `importer  hunk next/plugins/vsdd-factory/templates/story.md` -- reason: the imported story's frontmatter must carry `aliases`, which the 1.0 story template has to accept. Note: flags-core already holds a hunk for the same file at wave-2/paths.txt line 594.",
+    "where": "next/plugins/vsdd-factory/templates/story.md; the hunk line for rewrite/plans/widen/wave-2/paths.txt is the orchestrating session's"
+  },
+  {
+    "id": "WR-importer-18",
+    "outcome": "fixed",
+    "what_was_done": "The dead lines are gone (`_ = lists.get(...)` with the whole `_already` rewrite, `_ = now` with _finish's signature, `_ = fm` in the register planner, the unused report_path parameter of report.build); the `detail` conditional is parenthesised (exc.stderr or (exc.args[0] if exc.args else ...)); the deferred item's `target` default is appended only after its acceptance is decided. Break: any dead line back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/{apply.py,plan.py,report.py}; next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Corrected in fix round 2 (WR-importer-14): recorded left-for-builder, as the ledger holds it -- 'Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1'. The entry had been marked fixed here while its own text named the remainder for H7 and S1, which would have closed those parts unbuilt.",
+    "where": "rewrite/findings/outcomes/widen-importer-fix.json, rewrite/findings/outcomes/widen-importer-fix-2.json"
+  }
+]

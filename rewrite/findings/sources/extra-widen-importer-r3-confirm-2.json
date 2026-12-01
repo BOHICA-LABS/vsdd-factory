@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-importer-r3-C2-1",
+    "origin": "widen-importer-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_check_legacy_mount)",
+    "problem": "Caused by this round's fix of WR-importer-C1-3 part 2, which removed the in-lock call of _check_legacy_mount from _run_locked. Rule: a branch no test reaches is tested or removed (checklist K1). The only caller left is _prove_before_the_lock. Its line 'if not (root / \".factory\" / \".git\").exists(): _refuse_unmounted(root)' runs just before the call, so the guard on the first lines of _check_legacy_mount ('if not (mount / \".git\").exists(): _refuse_unmounted(root)  # M3') can be reached only if the mount vanishes in the microseconds between the two checks. No test reaches it. It runs no git, so it guards nothing that the caller does not already guard.",
+    "proposed_resolution": "In apply.py, take the .git check out of _check_legacy_mount, which then holds only the 1.0 refusal, and name in its docstring that the caller has proved the mount. The rows unmounted-legacy and partial-mount of test_c4_the_refusal_table_holds_and_its_remedies_run then guard the caller's check (break, after the change: drop the check in _prove_before_the_lock, and both rows fail, for they answer with the 1.0 refusal). Or keep the guard and give it a leg in test_a9 like the other three mount guards.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-importer-r3-C2-2",
+    "origin": "widen-importer-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples.test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems)",
+    "problem": "Not caused by this unit: a measurement for ORCH-20 at this level of the stack. tools/check.py static fails in the importer worktree on one test only: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 3302286 bytes in all, over the 3145728-byte cap (icon included)'. The same test is in this round's pytest set. Measured with git ls-tree -r -l as the check counts it (every shipped file, no __pycache__): the base 73d83ca0 (flags-core) is already 3,188,443 bytes, which is over the cap. The unit's sealed commit 7bcc2cf1 is 3,296,383 bytes, the second round's mark a15ddc84 is 3,300,168, and this round's mark 1cfeb412 is 3,302,286, the same as the tree on disk. This round adds 2,118 bytes; the unit as a whole adds 113,843.",
+    "proposed_resolution": "Settle it with ORCH-20 in B6 (L-SIZE's total cap in tests/lint/shipped_lint.py size_problems, and the cap's spec file). Either raise the total cap to a measured size of the 1.0 plugin, written into the spec file that owns the cap, or cut shipped bytes. Its test is test_the_real_tree, with its break at the cap one byte under the measured total.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

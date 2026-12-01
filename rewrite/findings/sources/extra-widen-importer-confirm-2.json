@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-importer-C2-1",
+    "origin": "widening importer, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_importer_rules.py (test_r2_the_key_maps_ride_by_the_table, line 130)",
+    "problem": "Caused by the fix of WR-importer-11. The new R2 key-map test imports tomllib and never uses it. `uv run --no-sync ruff check --no-cache` over the unit's files reports F401 `tomllib` imported but unused at tests/unit/test_importer_rules.py:130:12, a default-rule finding in a new file (wave-2 ORDER.md 7, rule 4).",
+    "proposed_resolution": "Remove the unused `import tomllib` from test_r2_the_key_maps_ride_by_the_table. The default ruff set over the unit's files then reports nothing.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-C2-2",
+    "origin": "widening importer, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_run_locked, the except Exception around _prepare)",
+    "problem": "Caused by the fix of WR-importer-11. The new `except Exception` wraps the whole of _prepare, not only the detection call that 5.1 names. Plan 3.1 says `rules.RulesError` (a broken table) is an internal error, and P7 says build_plan never raises. Now a broken table and any crash of the planner are relabelled as an ordinary refusal. Measured: with rules.load raising RulesError('a [[move]] row for contract has no to'), `vsdd import --dry-run` gives exit 2 with 'the import could not plan the conversion: a [[move]] row for contract has no to'. Before this round the dispatcher's label applied: 'internal error: RulesError: ...'. The exit code is the same and the label hides a defect of the shipped plugin as if it were the person's input.",
+    "proposed_resolution": "Catch only around the detection call in _prepare (detection.detect_and_render and render_config), turning their failure into the named refusal. Let RulesError, RegistryError and other crashes of build_plan reach the dispatcher's 'internal error' label. Test: with rules.load raising RulesError, the error begins 'internal error: RulesError'; the detection leg of A6 still refuses with its own text. Break: the catch around all of _prepare.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-C2-3",
+    "origin": "widening importer, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_emit_one, _plan_stories)",
+    "problem": "Not caused by this round's fix: the same code stands at 02d4aed and 0c4eb80. _emit_one returns True after _accept has left the file out, because it ignores _accept's result and returns True at its end. _plan_stories counts every story for which _emit_one returned True as in flight, so a story the check left out is still listed in a queued change request. Measured with build_plan: an epic (epic_id EPIC-001) and two stories S-1.01 and S-1.02 with no behavioral_contracts. Both stories are left out with frontmatter_invalid, and plan.requests is still [{'epic': 'E-1', 'title': 'Resume E-1: Checkout', 'body': '- S-1.01: Pay\\n- S-1.02: Ship', 'stories': ['S-1.01', 'S-1.02']}], a request that names two stories with no file in the 1.0 tree. done, accepted and proven are recorded inside _accept, so no grant is affected.",
+    "proposed_resolution": "Have _emit_one return _accept(...)'s result, keeping the epic-title side effect only when it accepts, so an in-flight story counts only once it is written. P6 leg: an in-flight story that is left out (frontmatter_invalid) is in no request and in no report row of requests. Break: return True after _accept.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-importer-C2-4",
+    "origin": "widening importer, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_factory_toml docstring); rewrite/spec/topics/importer.md (the [caps] waived sentence, line 104)",
+    "problem": "Caused by the fix of WR-importer-C1-4. _glob_literal now writes a waived path as it stands, so a path holding * or ? waives the wider set its glob spells, as its own docstring says. But _factory_toml's docstring still says each path is 'spelled as the glob literal it is, so brackets and stars in a path never widen the pattern'. The fixer's account places the caveat 'in D8's sentence at _factory_toml', which says the opposite. The limit is in no spec file: topics/importer.md says only that a file over its cap is listed under [caps] waived by path. Per the checklist, a limit the build ships with is written into the spec file that owns the fact.",
+    "proposed_resolution": "Correct _factory_toml's docstring. Add a sentence to topics/importer.md beside the [caps] waived sentence: a waived path holding * or ? waives what its glob spells until globs.py has a literal escape (WR-importer-F2-1, S1), and brackets and backslashes are matched as written.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

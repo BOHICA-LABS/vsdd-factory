@@ -116,6 +116,7 @@ flag = "str?"                          # the key of the flag the story concerns 
 flag_change = ["enable", "remove", "withdraw", ""]  # what the story does to that flag
 flag_exempt = "str?"                   # why the story is not behind a flag flags.require asks for
 flag_irreversible = "str?"             # what stays changed after the flag is off again, and what restores it
+aliases = "list[str]?"                 # the identifiers the file answered to before the import (the importer's D6)
 
 # A write under the state directory that matches no kind.
 [_unknown]

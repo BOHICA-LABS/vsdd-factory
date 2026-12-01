@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-importer-C1-1",
+    "origin": "widening importer, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_state_of, _run_locked)",
+    "problem": "Caused by the fix of WR-importer-4. After a finished import, any uncommitted edit to a tracked file under .factory (ordinary 1.0 work between flushes) makes `vsdd import` and `vsdd import --dry-run` exit 2. _state_of runs before the `already` check and reads at-import only when the mount's worktree equals the import's tree; otherwise it refuses with 'the mount .factory is neither the import's tree nor the archived state: put it back (git -C .factory reset --hard factory-pre-1.0) and run again'. Measured in a scratch repository: import -> imported; again -> already; one line appended to specs/product/prd.md -> the dry run and the import both exit 2 with that text. The remedy run as written moved factory-artifacts back to the pre-1.0 commit, dropped the import commit from the branch and lost the edit. 1.4's row 'The same again: already' fails, and the message's remedy destroys the person's work. No test reaches the refusal: replacing it with `return \"at-import\"` leaves all 34 apply/cmd tests green.",
+    "proposed_resolution": "In apply._state_of, tell switched from at-import by the mount's index alone: an index equal to the tag's tree is switched, one equal to the import's tree is at-import, whatever the worktree holds. In _run_locked, answer `already` at at-import with no W before any tree check. A mount whose index is neither refuses with a remedy that moves nothing (name the differing paths; `git -C .factory status`), never a reset to the tag. Tests: an import, an unflushed edit to a tracked file, then the dry run and the import answer `already` with the edit intact; a staged edit at switched refuses with no reset suggested. Break: compare the worktree, as now. Update topics/importer.md's sentence on the resume with it.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-C1-2",
+    "origin": "widening importer, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py (_identifier)",
+    "problem": "Not caused by the fix (rules.py is unchanged since the build); met while checking WR-importer-2 against the old templates. The epic id is not passed through the registry's mint `E-{n}`: _identifier builds f\"E-{match.group(1)}\" from the old digits, so the old epic template's own form, epic_id \"EPIC-001\", is written to .factory/stories/E-001/epic.md while its story S-1.01 (epic_id \"E-1\", as the old story template writes it) goes to .factory/stories/E-1/S-1.01.md. Measured through the real command: the tree holds stories/E-001/epic.md and stories/E-1/S-1.01.md, and `vsdd validate` reports no problem. The epic and its stories sit in two directories, and the queued request 'Resume E-1: Checkout' names an epic that has no file.",
+    "proposed_resolution": "In rules._identifier, format the epic id with the registry row's mint from int(n) (EPIC-001 -> E-1), the same home WR-importer-13 asks for the story mint. A P1 layout with epic_id \"EPIC-001\" and a story of epic E-1 expects .factory/stories/E-1/epic.md beside the story. Break: keep the old digits.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-C1-3",
+    "origin": "widening importer, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (run)",
+    "problem": "Not caused by the fix: the lock order predates this round, though M3, which it breaks, is new in it. run() takes locked(root, 'flush.lock') before any state check, and the store's lock creates <root>/.factory/local/flush.lock even where no state exists. Measured in a plain repository with no state branch: `vsdd import --dry-run` exits 2 ('there is no pre-1.0 state here ...; vsdd init --fresh starts a project without an import') and leaves .factory/local/flush.lock; `vsdd init --fresh`, that refusal's own remedy, then refuses '<root>/.factory is not this repository's state mount; move it aside and run again'. For an unmounted branch the same file makes M3's remedy fail (WR-importer-10). 1.4's row 'Must be refused, nothing changed' (none, unmounted) does not hold.",
+    "proposed_resolution": "In apply.run, prove the repository root, the state branch and the mount (the refusals of none, unmounted, partial and 1.0) before taking the lock, or take the lock only once the mount is a worktree of the state branch. C5 asserts that no .factory exists after each of those refusals and that each remedy then works as written (init --fresh; git worktree add .factory factory-artifacts). Break: take the lock first.",
+    "packages": ["S5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-importer-C1-4",
+    "origin": "widening importer, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_glob_literal, _factory_toml)",
+    "problem": "Caused by the fix of WR-importer-15 part 3. _glob_literal writes each of * ? [ ] \\ in a waived path as a [c] class, but [caps] waived is matched by globs.glob_regex (state/artifacts._cap_problem), which has no character classes and reads [ and ] literally, so an escaped waiver never matches its own path. Measured: '.factory/specs/ux/design-system/routes/[slug].svg' is written as '.../routes/[[]slug[]].svg', which glob_regex does not fullmatch to the path; unescaped it does. Such a waived file fails size_cap at its next check. No test reaches the escaping (WR-importer-15).",
+    "proposed_resolution": "Write [ ] and \\ as they are (glob_regex reads them literally); a path holding * or ? needs an escape glob_regex lacks, so ask the owner of globs.py for one and meanwhile write it as it is and say so in D8's sentence. A test that a waived over-cap file whose path holds [ passes check_text under the written factory.toml. Break: the [c] escaping.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

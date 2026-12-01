@@ -1566,3 +1566,11 @@ name = "fix-env-head-4"
 command = "vsdd -C {root} env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
+
+# --- the importer (widen wave 2, plan importer 1.4) -------------------------
+
+[[entry]]
+name = "importer-1"
+command = "vsdd import --dry-run"
+where = "root"
+caller = ""

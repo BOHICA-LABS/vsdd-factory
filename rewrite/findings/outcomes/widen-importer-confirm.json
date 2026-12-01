@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-importer-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The measured parts are fixed and tested (null and ~ absent, starred defaults for unmapped values, quoted scalars before the comment cut, a nested list in a one-line list unread); the six old templates verbatim with their placeholders filled all convert, nothing left out. The class is not closed on list items: a block item that is a one-line list (`behavioral_contracts:` / `  - [BC-1.02.003, BC-1.02.004]`) reads as a nested list and is then coerced to the text \"['BC-1.02.003', 'BC-1.02.004']\"; a quoted one-line item holding a comma (`depends_on: [\"S-1.01, S-1.02\", S-1.03]`) is split at the comma and keeps its quotes ('\"S-1.01', 'S-1.02\"'); a block item that is a map (`- id: S-1.01`) reads as the text 'id: S-1.01'. Not on the templates' path; no grant rests on list values. Resolution: one item grammar in oldfm for both list forms (a bare scalar that does not start with [ { | > quote or dash and holds no ': ', or a quoted scalar without escapes; a one-line list split outside quotes by the same tokenizer); anything else unread; R4 legs for the three cases; break: split at every comma.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py"
+  },
+  {
+    "id": "WR-importer-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right for all four parts (measured through bin/vsdd: the dry run and the report carry branch story/w-two and story/w-clean; a hand-deleted worktree is kept with the prune remedy). Two parts have no test: with _branch_of returning \"\" and the .worktrees match widened to any depth, all 34 tests of test_importer_apply.py and test_importer_cmd.py pass in a clone of the mark. Resolution: A7 asserts each row's branch; a worktree at .worktrees/a/b is neither listed nor removed; breaks as above.",
+    "where": "next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The fence part is fixed and tested; the indented-code part, reported fixed, is not: oldfm.heading_walk strips each line before matching, so `    ## Changelog` in an indented code block is a level-2 heading, and the drop silently removes it and every line up to the next heading (measured: '    ## Changelog', '    code line', 'after the code' lost from a contract). A four-backtick fence is also closed by an inner three-backtick line (the fence is its first three characters), which drops a fenced '## Changelog' and the lines after it (measured). Resolution: take an ATX heading only with at most three leading spaces; track the fence's character and length, a closing fence being the same character, at least as long, with nothing after it; P7 legs for both; breaks: strip before matching, close on any three backticks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/oldfm.py"
+  },
+  {
+    "id": "WR-importer-10",
+    "outcome": "not-fixed",
+    "what_was_done": "M1, M2 and M3 now read as 3.5 words them, and breaks of M1 and M3 fail C4. M3's remedy does not work: run() takes locked(root, 'flush.lock') before any state check, so the refused run itself creates <root>/.factory/local/flush.lock, and `git worktree add .factory factory-artifacts` then fails `fatal: '.factory' already exists` (measured in both unmounted cases, a mount deleted by hand and a worktree removed cleanly; the next run refuses M3 again). C4 never runs M3's remedy (test_c4_unmounted_says_run_worktree_add asserts the text only), and runs M1's remedy not as written (it deletes the file instead of committing it). Resolution: prove the root, the state branch and the mount before taking the lock, so a refusal writes nothing (the same cause as WR-importer-C1-3); C4 runs M3's remedy as written, then the dry run answers planned; M1's leg commits the file. Break: lock first.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py"
+  },
+  {
+    "id": "WR-importer-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured in a clone of the mark, three of the eight breaks still fail no test: the branch's update-ref without its old value (all 34 apply/cmd tests pass), the reset's two diffs removed from _reset_mount (34 pass), frontmatter_invalid added to CONFORM_LATER_CODES (all 64 importer tests pass). A7's locked leg is vacuous: the locked worktree also holds an untracked file and is kept as dirty; with the `git worktree lock` line removed the test still passes. R3 still has no oracle for six of its nine kinds (subsystem, adr, vp, epic, holdout, research only count). R2 has no key-map legs (origin greenfield/brownfield, method kani/proptest/tla+). Of 5.1's late refusals only a configuration that does not load is tested. Resolution: a test that moves the branch between the state read and the switch and asserts the run refuses, the other commit kept; a test that edits a tracked mount file between the build and the reset and asserts the reset refuses, the edit kept; P5 holds every written file's check errors within CONFORM_LATER_CODES; A7's locked worktree clean; R3 oracles for all nine kinds; R2 key-map legs; A6 legs for a record over its cap, request_new refusing, detect_and_render raising and git failing.",
+    "where": "next/tests/unit/test_importer_apply.py"
+  },
+  {
+    "id": "WR-importer-13",
+    "outcome": "not-fixed",
+    "what_was_done": "TAG, IMPORT_SUBJECT, REPORT_REL and ImportRefused live in the package; the branch is mount.STATE_BRANCH; the story path is expected_rel; A2 ties to a real init and a real flush (breaks fail it). Still retyped: the story mint, f\"S-{epic_num}.{story_num:02d}\" in plan._plan_stories, where D6 says the format is the row's mint; the epic id is not minted at all (WR-importer-C1-2 is its effect). New this round: the import imports commits._message, another module's underscore name, where plan 4 keeps flush's form private and ties it by A2. Resolution: format story and epic ids through the registry row's mint; make the message form public in commits (S2b, the plan's F2) or keep a local form held by A2, and drop the private import.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py"
+  },
+  {
+    "id": "WR-importer-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The topic's and the command page's sentences now follow the planner as fixed, and spec_lint prints 0 problems. The fix's outcome file records AU-S2-11 as `fixed` while its own text names a remainder for H7 and S1; the ledger entry (packages B1, H7, S1, S5) is left-for-builder with remainder H7, S1, S5, so `fixed` would close H7's and S1's parts unbuilt. The topic's new sentence that a mount that is neither tree 'is refused with the remedy, never guessed' is the behaviour WR-importer-C1-1 makes wrong. Resolution: AU-S2-11 `left-for-builder`, 'Built here: S5's part (the pointer of commands/import.md); remainder for H7, S1'; rewrite the topic's sentence with C1-1's fix.",
+    "where": "rewrite/findings/outcomes/widen-importer-fix.json"
+  },
+  {
+    "id": "WR-importer-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 4's example are fixed and tested (a configuration that does not load refuses before the tag; core.excludesFile silenced). Parts 2 and 3 have no test: _guarded re-raising the bare refusal and the waived entries written unescaped together fail none of the 55 apply/cmd/plan tests. Part 4's class is not closed: the commit is made by `git add` on a temporary index of <root>/.git, so the repository's own rules still act on it. Measured: a planned design-system file matched by `*.log` in .git/info/exclude is listed converted but is missing from the commit; with `* text=auto` in .git/info/attributes a CRLF design-system file is committed with LF (WR-importer-1 part 3's remaining spelling). A global core.attributesFile or a .gitignore or .gitattributes among the planned files acts the same way. Resolution: build the commit's tree from the planned bytes and the records' files with `git hash-object -w --no-filters` and `update-index --cacheinfo` (or mktree), never `git add`, and assert every blob of the commit equals plan.writes byte for byte; tests for a StoreRefused naming its record and for a waived path holding `[` (see WR-importer-C1-4).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py"
+  },
+  {
+    "id": "WR-importer-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Removed: _ = lists.get, _ = now, _ = fm, the report_path parameter; the detail expression parenthesised; the deferred default appended on acceptance. Left: legacy_project's `_ = now_stamp, write_via_tmp` line, which the finding names, and its import (tests/unit/importer_layouts.py 335 and 347). New this round: plan._decoded is defined and never called; test_a4_stray_rerun_refuses_until_the_stray_moves carries `result_state = None` and `_ = result_state`. Resolution: remove them.",
+    "where": "next/tests/unit/importer_layouts.py"
+  }
+]

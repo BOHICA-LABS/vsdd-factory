@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-importer-r5-C1-1",
+    "origin": "widen-importer-r5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "problem": "Not caused by this round's fix: row (i), pinned by the ruling and unchanged since the plan's M3. M3's `git worktree add .factory factory-artifacts` names its registration .git/worktrees/-factory, the name the old mount's registration had. An old mount a person moved aside by hand keeps a .git pointer naming that registration, and the remedy cross-wires it. Measured through bin/vsdd in a scratch legacy project: `git worktree add -q .factory factory-artifacts`; `mv .factory ../backup-factory`; `git worktree prune`; `vsdd import --dry-run` exits 2 with 'the old state is not mounted: run git worktree add .factory factory-artifacts'; after the printed command, `git -C ../backup-factory rev-parse --absolute-git-dir` and `git -C .factory rev-parse --absolute-git-dir` both answer <root>/.git/worktrees/-factory, so a commit made in the backup moves refs/heads/factory-artifacts and shares the mount's index. Neither of the two reads the refusal makes can see a directory elsewhere. Not on the path of ordinary use: it needs a git worktree moved with plain mv.",
+    "proposed_resolution": "Package S5. The orchestrating session holds the ruling that pins (i), so it chooses one of two fixes. (a) Write the limit into the mount-refusal sentence of rewrite/spec/topics/importer.md: a worktree moved by hand keeps its pointer, and the next `git worktree add` at .factory takes the registration name that pointer names. Add it to the user's list of limits before cutover. (b) Change (i)'s text in apply.py (_M3, and _M3_PRUNED the same way) so the mount gets a fresh registration name: `git worktree add .factory-mount factory-artifacts && git worktree move .factory-mount .factory`. Then add a place to the generated test in next/tests/unit/test_importer_cmd.py, 'an old mount moved elsewhere by mv and pruned', which asserts that the moved directory's `git rev-parse --absolute-git-dir` is not the new mount's. Break: put the plain add back, and that row fails cross-wired.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]
