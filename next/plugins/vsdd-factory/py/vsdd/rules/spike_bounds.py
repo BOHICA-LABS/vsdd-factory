@@ -19,11 +19,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 __all__ = [
+    "EVENT_SPIKE_LABEL_UNREAD",
     "EVENT_SPIKE_START",
     "EVENT_SPIKE_STOP_UNRECORDED",
     "EVENT_SPIKE_TIMEOUT",
     "SELFTEST_CASES",
     "check",
+    "read_label",
 ]
 
 #: A spike runner was first seen (the time box starts; tables/event-types.toml).
@@ -33,8 +35,22 @@ EVENT_SPIKE_TIMEOUT = "spike.timeout"
 #: A spike runner finished without a finding — the let-through second finish,
 #: or the stop the rule could not measure.
 EVENT_SPIKE_STOP_UNRECORDED = "spike.stop_unrecorded"
+#: A spike step's label of a form the rule does not know — neither the step
+#: form ``spike <n> <run>: <key>`` nor the named form ``spike open|close
+#: <name>`` (tables/event-types.toml). Emitted once, at the first guarded
+#: call that reads it, so a drift between the label's writer and its reader
+#: is loud on the event log instead of passing in silence.
+EVENT_SPIKE_LABEL_UNREAD = "spike.label_unread"
 
-_STEP_LABEL = re.compile(r"^spike \d+: (.+)$")
+#: The step form of the shipped label (``rewrite/spec/topics/prelude-run-spike.md``):
+#: ``spike <n> <run>: <step key or the question's first 48 characters>``.
+#: The run and the step key are the admission's facts (ORCH-54's ruling);
+#: the question label names no key and records none.
+_STEP_LABEL = re.compile(r"^spike (\d+) (\S+): (.+)$")
+
+#: The named form of the shipped label: a person's named spike opened or
+#: closed by its name. It carries neither a run nor a step key.
+_NAMED_LABEL = re.compile(r"^spike (?:open|close) (\S+)$")
 
 _METHOD_DIRS = ("methods", "templates")
 
@@ -483,22 +499,37 @@ def _read_of_method(ctx) -> bool:
     return False
 
 
-# --- the step journal (the fix of WR-registers-spikes-14) ----------------------------
+# --- the step journal (the fix of WR-registers-spikes-14; ORCH-54) -------------------
 
 #: A step key, the grammar ``spike open --step`` documents
 #: (`<workflow>/<subject>/<name>.<attempt>`). The shipped label of a spike
-#: step names the question (`spike N: <question[:48]>`, ``story.js``), not
-#: the key — until the prelude labels its steps with the key, a question
-#: label records no admission, and the opening passes.
+#: step carries the key after its run id; a question label (the question's
+#: first 48 characters) carries no key and records no admission.
 _STEP_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9_./-]+")
 
 
+def read_label(label: str) -> tuple[str, str] | None:
+    """The ``(run, step key)`` the shipped step form of a spike label names,
+    ``None`` for a label of any other shape: the named form
+    ``spike open|close <name>``, a question label (the text after the run is
+    no step key), or a form the prelude no longer writes. The one reader both
+    the rule and the tie test against the shipped prelude
+    (``tests/cross/test_prelude__spike_bounds_label.py``) go through."""
+    match = _STEP_LABEL.fullmatch(label or "")
+    if match is None:
+        return None
+    run, key = match.group(2), match.group(3)
+    if not _STEP_KEY.fullmatch(key):
+        return None
+    return run, key
+
+
 def _note_step(ctx) -> None:
-    """Record the asking step the platform's step journal names, once, at the
-    runner's first guarded call. The journal is an undocumented platform
-    file: a missing or unreadable file, a missing line or another shape is no
-    error and no block — the runner then keeps today's reading, an admission
-    with no step."""
+    """Record the asking step and the run the platform's step journal names,
+    once, at the runner's first guarded call. The journal is an undocumented
+    platform file: a missing or unreadable file, a missing line or another
+    shape is no error and no block — the runner then keeps today's reading,
+    an admission with no step."""
     try:
         transcript = ctx.raw.get("transcript_path") if isinstance(ctx.raw, dict) else None
         if not isinstance(transcript, str) or not transcript:
@@ -513,17 +544,38 @@ def _note_step(ctx) -> None:
         label = _journal_label(journal, ctx.agent_id)
         if label is None:
             return
-        match = _STEP_LABEL.fullmatch(label)
-        if match is None:
+        read = read_label(label)
+        if read is None:
+            _note_unread(ctx, label)
             return
-        step = match.group(1)
-        if not _STEP_KEY.fullmatch(step):
-            return  # a question label names no step key
+        run, step = read
         from ..hooks import admissions
 
-        admissions.step_admit(ctx.project, ctx.session_id, ctx.agent_id, step)
+        admissions.step_admit(ctx.project, ctx.session_id, ctx.agent_id, step, run=run)
     except Exception:
         pass  # the journal is a courtesy: a fault of it decides nothing
+
+
+#: The step form as the drift's judge knows it: compiled with ``re.DOTALL``,
+#: because a question label carries the question's first 48 characters, and a
+#: question may hold a newline, which ``.`` without the flag does not match
+#: (finding fix-spike-label-C1-3). :func:`read_label` keeps its own pattern:
+#: a label whose key spans a newline records no admission.
+_UNREAD_STEP = re.compile(r"^spike \d+ \S+: .+$", re.DOTALL)
+
+
+def _note_unread(ctx, label: str) -> None:
+    """A spike label of a form the rule does not know is not passed over in
+    silence: the event is the drift, loud on the event log. The opening is
+    not refused on it — the journal is a courtesy, and a legitimate runner
+    opens with the step and the run its own prompt gives. The question label
+    and the named form are known; only an unknown ``spike ``-prefixed form
+    speaks."""
+    if not label.startswith("spike "):
+        return
+    if _NAMED_LABEL.fullmatch(label) or _UNREAD_STEP.fullmatch(label):
+        return  # the named form, or the step form over a question label
+    ctx.log(EVENT_SPIKE_LABEL_UNREAD, "warn", label=label[:200])
 
 
 def _step_journal(transcript: Path, agent_id: str) -> Path | None:
@@ -535,9 +587,9 @@ def _step_journal(transcript: Path, agent_id: str) -> Path | None:
     directly in ``subagents/``, which this search does not enter). Exactly one
     directory matched for every workflow step, item 56; zero or several — a
     `/clear` cut, say — name no run directory, and nothing is read. The
-    directory's id is the platform's, never vsdd's run id, so no run is read
-    from it (finding WR-spike-bounds-2: the two ids never agree, and the
-    opening's ``--run`` is not compared yet)."""
+    directory's id is the platform's; vsdd's own run id is read from the
+    label the journal's ``started`` line carries, which the prelude writes
+    and the opening's ``--run`` names too."""
     session_folder = Path(transcript.as_posix()[: -len(".jsonl")])
     runs = session_folder / "subagents" / "workflows"
     try:
@@ -579,17 +631,19 @@ def _entry(ctx) -> dict | None:
 
 
 def _step_mismatch(ctx, entry) -> "Block | None":  # noqa: F821
-    """The step-key admission (note [3]): ``spike open --step <key>`` is
-    refused when an admission of the calling agent names another step. The
-    opening's ``--run`` is not compared: the journal's run directory names
-    the platform's run id, never vsdd's ``r-`` id the opening types, and no
-    comparison can hold until the prelude's label carries vsdd's run id
-    (finding WR-spike-bounds-2: the two ids never agreed). A fault of the
-    store here keeps today's reading — the ledger, not the journal, decides
-    whose walls the runner inherits."""
+    """The step-key admission (note [3], as ORCH-54's ruling completes it):
+    ``spike open --step <key>`` is refused when an admission of the calling
+    agent names another step, and its ``--run`` when an admission names
+    another run — whether or not the opening names a ``--step`` (the run is
+    read before the step, so a runner that opens on the run entrance with
+    another run's id is refused too). The admission records the run id the
+    label carries (``spike <n> <run>: <key>``), and the prelude puts the
+    same ``RUN.id`` in the label and in the opening's ``First run:`` line,
+    so a legitimate runner's two ids agree. A fault of the store here keeps
+    today's reading — the ledger, not the journal, decides whose walls the
+    runner inherits."""
     key = _step_argument(ctx)
-    if not key:
-        return None
+    run_arg = _flag_value(ctx, "--run")
     from ..hooks import admissions
     from ..state.store import StoreCorrupt
 
@@ -607,6 +661,20 @@ def _step_mismatch(ctx, entry) -> "Block | None":  # noqa: F821
                 fix="Run vsdd spike open with the asking step your prompt "
                 "gives, or return blocked and report the fault.",
             )
+        admitted_run = admission.get("run")
+        if (
+            run_arg
+            and isinstance(admitted_run, str)
+            and admitted_run
+            and admitted_run != run_arg
+        ):
+            return _block(
+                "asker_mismatch",
+                reason=f"the step journal says this runner was sent for the "
+                f"run {admitted_run}, not {run_arg}.",
+                fix="Run vsdd spike open with the asking run your prompt "
+                "gives, or return blocked and report the fault.",
+            )
     return None
 
 
@@ -618,7 +686,10 @@ def _step_argument(ctx) -> str:
 
 def _flag_value(ctx, flag: str) -> str:
     """The value of one ``--flag`` in the call's one segment, as typed: the
-    word after it, or the part after ``=``. Unreadable values name nothing."""
+    word after it, or the part after ``=``, the last occurrence deciding —
+    the reading the argparse parser of ``vsdd spike open`` gives the same
+    words (``state/cmd_spike.py`` keeps the last, finding
+    fix-spike-label-C1-5). Unreadable values name nothing."""
     command = ctx.command
     if command is None:
         return ""
@@ -629,16 +700,18 @@ def _flag_value(ctx, flag: str) -> str:
         return ""
     assign = flag + "="
     args = command.segments[0].args
+    value = ""
     for index, arg in enumerate(args):
-        if arg == flag:
-            if index + 1 < len(args):
-                value = args[index + 1]
-                return value if _plain(value) else ""
-            return ""
-        if arg.startswith(assign):
-            value = arg[len(assign) :]
-            return value if _plain(value) else ""
-    return ""
+        if arg == flag and index + 1 < len(args):
+            value = _plain_value(args[index + 1])
+        elif arg.startswith(assign):
+            value = _plain_value(arg[len(assign) :])
+    return value
+
+
+def _plain_value(word: str) -> str:
+    """The word when it can be the value of a flag as typed, else ``""``."""
+    return word if _plain(word) else ""
 
 
 def _plain(value: str) -> bool:

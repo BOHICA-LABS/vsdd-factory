@@ -42,7 +42,11 @@
           },
           "step": {
             "type": "string",
-            "description": "The asking step key, from the platform step journal's label (^spike \\d+: (.+)$); present only when the journal was read. Undocumented platform file, so an unreadable journal records no step and no admission. No run is recorded beside it: the journal's run directory names the platform's run id, which never equals the r- id of vsdd that --run types (finding WR-spike-bounds-2)."
+            "description": "The asking step key, from the platform step journal's label (the shipped step form spike <n> <run>: <key>, read by ^spike (\\d+) (\\S+): (.+)$); present only when the journal was read. Undocumented platform file, so an unreadable journal records no step and no admission."
+          },
+          "run": {
+            "type": "string",
+            "description": "The vsdd run id the label carries, recorded beside the step and held against the opening's --run; present only when the journal was read and its label named a run."
           }
         },
         "required": [

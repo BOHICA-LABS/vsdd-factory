@@ -1,0 +1,142 @@
+[
+  {
+    "id": "B1-pattern-legacy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "_STEP_LABEL = re.compile(r\"^spike (\\d+) (\\S+): (.+)$\")",
+    "new": "_STEP_LABEL = re.compile(r\"^spike (\\d+): (.+)$\")",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_a_reviewer_runner_naming_the_implementers_step",
+      "tests/hooks/test_spike_label_acceptance.py::test_b_another_runs_runner_naming_this_runs_step",
+      "tests/hooks/test_spike_label_acceptance.py::test_c_attempt_one_named_while_attempt_two_exists",
+      "tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch"
+    ],
+    "why": "The rule's pattern put back to the pre-round form reads no run from the shipped label, records no admission, and every asker_mismatch refusal turns back into the exit 0 the round was opened for."
+  },
+  {
+    "id": "B2-run-not-compared",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "and admitted_run != run_arg",
+    "new": "and admitted_run != run_arg and False",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_b_another_runs_runner_naming_this_runs_step",
+      "tests/hooks/test_spike_bounds_rule.py::test_run_mismatch"
+    ],
+    "why": "With the run comparison dropped, a runner of another run naming this run's step opens with exit 0 and case (b) of WR-registers-spikes-F1-1 is open again."
+  },
+  {
+    "id": "B3-step-not-compared",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "if key and isinstance(step, str) and step and step != key:",
+    "new": "if key and isinstance(step, str) and step and step == key:",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_a_reviewer_runner_naming_the_implementers_step",
+      "tests/hooks/test_spike_label_acceptance.py::test_c_attempt_one_named_while_attempt_two_exists",
+      "tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch"
+    ],
+    "why": "With the step comparison inverted, a runner naming another step's key is no longer refused and the runner sent for its own step is, so the mismatch cases fail in both directions."
+  },
+  {
+    "id": "B4-prelude-form-node",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "label = `spike ${RUN.spikes} ${RUN.id}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`",
+    "new": "label = `spike ${RUN.spikes}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`",
+    "tests": [
+      "tests/workflows/universal.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The shipped label reverted to the pre-round step form loses the run id; build.py re-stamps the toy and workflow copies of the prelude, and the node suite's pin of the real spike call's label (spike 1 r1:) no longer matches."
+  },
+  {
+    "id": "B5-prelude-form-tie",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "label = `spike ${RUN.spikes} ${RUN.id}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`",
+    "new": "label = `spike ${RUN.spikes}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}`",
+    "tests": [
+      "tests/cross/test_prelude__spike_bounds_label.py::test_the_prelude_label_is_what_the_rule_reads"
+    ],
+    "build": true,
+    "why": "The writer's side of the tie changed alone: the real label the harness captures carries no run, and the rule's reader takes a different run from it than the prompt's First run line names."
+  },
+  {
+    "id": "B6-reader-pattern-legacy-tie",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "_STEP_LABEL = re.compile(r\"^spike (\\d+) (\\S+): (.+)$\")",
+    "new": "_STEP_LABEL = re.compile(r\"^spike (\\d+): (.+)$\")",
+    "tests": [
+      "tests/cross/test_prelude__spike_bounds_label.py::test_the_prelude_label_is_what_the_rule_reads"
+    ],
+    "why": "The reader's side of the tie changed alone: the reverted pattern no longer splits the shipped label into run and step key, so the tie test's equality fails from the rule's side."
+  },
+  {
+    "id": "B7-unread-silenced",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "ctx.log(EVENT_SPIKE_LABEL_UNREAD, \"warn\", label=label[:200])",
+    "new": "pass",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_legacy_label_is_unread_but_not_refused",
+      "tests/hooks/test_spike_label_acceptance.py::test_foreign_spike_prefixed_label_is_unread_too"
+    ],
+    "why": "Silencing the unread-label event puts part 5's drift back where it shows nowhere: the tests demanding the spike.label_unread line in the event log fail."
+  },
+  {
+    "id": "B8-stepless-run-uncompared",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    key = _step_argument(ctx)\n    run_arg = _flag_value(ctx, \"--run\")",
+    "new": "    key = _step_argument(ctx)\n    if not key:\n        return None\n    run_arg = _flag_value(ctx, \"--run\")",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_d_step_runner_opening_another_run_without_step"
+    ],
+    "why": "With the run read only under a --step guard, a runner opening another run's id on the run entrance is let through with exit 0 and part 2 of ORCH-54's ruling is open again."
+  },
+  {
+    "id": "B9-store-dedupe-ignores-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py",
+    "old": "                and admission.get(\"run\", \"\") == run",
+    "new": "                and True",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_store_keeps_two_runs_of_one_step_apart"
+    ],
+    "why": "With the run folded out of the dedupe key, one runner's two admissions for one step collapse into the first run's, and the rule's run comparison has nothing to refuse."
+  },
+  {
+    "id": "B10-unread-prefix-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    if not label.startswith(\"spike \"):",
+    "new": "    if False:",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_foreign_spike_prefixed_label_is_unread_too"
+    ],
+    "why": "Without the spike prefix guard, a label the platform writes that this rule does not judge is logged as a drift, and the second runner of the test speaks where it must stay silent."
+  },
+  {
+    "id": "B11-named-form-exemption",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    if _NAMED_LABEL.fullmatch(label) or _UNREAD_STEP.fullmatch(label):",
+    "new": "    if _UNREAD_STEP.fullmatch(label):",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_named_spike_passes_without_a_step_admission"
+    ],
+    "why": "With the named-form exemption dropped, every named spike logs a false spike.label_unread, and the named spike's no-event assertion fails."
+  },
+  {
+    "id": "B12-unread-newline-drift",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "_UNREAD_STEP = re.compile(r\"^spike \\d+ \\S+: .+$\", re.DOTALL)",
+    "new": "_UNREAD_STEP = re.compile(r\"^spike \\d+ \\S+: .+$\")",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_question_label_with_newline_logs_no_event"
+    ],
+    "why": "Without DOTALL the drift judge cannot read a question label whose first 48 characters hold a newline, and a known shape is logged as a drift."
+  },
+  {
+    "id": "B13-first-flag-occurrence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    for index, arg in enumerate(args):\n        if arg == flag and index + 1 < len(args):\n            value = _plain_value(args[index + 1])\n        elif arg.startswith(assign):\n            value = _plain_value(arg[len(assign) :])",
+    "new": "    for index, arg in enumerate(args):\n        if arg == flag and index + 1 < len(args):\n            return _plain_value(args[index + 1])\n        elif arg.startswith(assign):\n            return _plain_value(arg[len(assign) :])",
+    "tests": [
+      "tests/hooks/test_spike_label_acceptance.py::test_repeated_flags_are_read_last_wins"
+    ],
+    "why": "The first-match reader back disagrees with the argparse parser vsdd runs the same words through, and both repeated-flag openings of the test pass where the CLI's reading refuses them."
+  }
+]

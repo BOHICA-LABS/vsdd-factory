@@ -68,8 +68,9 @@ ask again. The spike runner's tier is its own, for every kind of spike, and the 
 ## The step-key label and the named spike (RW P2)
 
 With a step key the spike step's label is exactly `spike <n> <run>: <stepKey>` — the run carries
-`RUN.id`, so the spike-bounds rule can hold a step journal against the opening's `--run` in a later
-round; until that round the rule reads the step key only (WR-prelude-11) — and the label holds no
+`RUN.id`, the same id the opening's `First run:` line names with `--run`, and the spike-bounds
+rule reads the run and the step key from the label and holds both against the opening
+([[rule:spike-bounds]]) — and the label holds no
 word of the question; without one it is the question's first 48 characters, and `--step` is left off
 the `First run:` line. The named form, `runSpike(req, stepKey, phaseTitle, { name, mode })` with mode
 `open` or `close`, runs a person's named spike on the runner's own tier, isolated, with the prompt

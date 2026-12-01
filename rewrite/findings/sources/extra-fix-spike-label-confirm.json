@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-spike-label-C1-1",
+    "origin": "fix-spike-label, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_prelude__spike_bounds_label.py:15",
+    "problem": "Caused by the fix. The default ruff rule set, run over the round's files (`uv run --no-sync ruff check --no-cache` on spike_bounds.py, admissions.py, test_spike_bounds_rule.py, test_spike_label_acceptance.py, test_spike_label_breaks_table.py and the tie test), reports one finding, and it is in a new file: F401 `sys` imported but unused (tests/cross/test_prelude__spike_bounds_label.py:15:8). The edited files are clean, so nothing was added to them.",
+    "proposed_resolution": "Remove `import sys` from tests/cross/test_prelude__spike_bounds_label.py; the default ruff run over the round's files then prints 'All checks passed!'.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-label-C1-2",
+    "origin": "fix-spike-label, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (step_admit's dedupe); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_note_unread); next/tests/hooks/test_spike_label_acceptance.py",
+    "problem": "Caused by the fix. The new code has three branches that no test reaches. I measured them with rewrite/tools/run_breaks.py on a copy of spike_label_breaks.json holding six breaks of my own; three were NOT HELD. (1) C1-dedupe-ignores-run, which replaces `and admission.get(\"run\", \"\") == run` with `and True` in step_admit: every test of test_spike_label_acceptance.py, test_spike_bounds_rule.py and test_spike_bounds_store.py still passes, so the run part of the new dedupe key is never measured. (2) C4-prefix-guard-dropped, which replaces `if not label.startswith(\"spike \"):` with `if False:` in _note_unread: test_foreign_spike_prefixed_label_is_unread_too still passes. Its second half claims that a label not beginning `spike ` stays silent, but it fires as the same agent `a-runner`. That is no first sight, so _note_step never reads the second label and the half is vacuous. (3) C5-named-form-not-exempt, which drops `_NAMED_LABEL.fullmatch(label) or`: every test of the acceptance file, the rule file and the tie test still passes, although with this break each named spike (`spike open <name>`) logs a false spike.label_unread warning.",
+    "proposed_resolution": "(1) In tests/hooks/test_spike_bounds_store.py, call step_admit twice for one agent and one step with two runs and assert two admissions; or, since _note_step runs once per agent, drop the run from the dedupe key and say why in step_admit's docstring. (2) In test_foreign_spike_prefixed_label_is_unread_too, fire the second call as another agent id (for example `a-other`, with its own session folder), so its first sight reads the label `story · build #1`, and keep the count of 1. (3) In test_named_spike_passes_without_a_step_admission, assert that '\"spike.label_unread\"' is not in the event log. Add C1, C4 and C5 to next/tests/hooks/spike_label_breaks.json and run the tool until all three are held.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-label-C1-3",
+    "origin": "fix-spike-label, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_note_unread, _STEP_LABEL)",
+    "problem": "Caused by the fix. When the first 48 characters of a question label hold a newline, that label of a known form is reported as a drift. _STEP_LABEL's `(.+)` does not match `\\n`, so _note_unread does not recognise the step form over a question and logs spike.label_unread. The question is the step agent's spike_request.question, and runSpike copies its first 48 characters into the label. Measured through py/hook.py gate: journal label 'spike 4 r-20261130-1015-zz: why does\\nit fail', opening `vsdd spike open --run r-20261130-1015-zz --json`, exit 0 and one spike.label_unread line in the event log. Part (5) of ORCH-54 asks for the event only for a form the rule does not know.",
+    "proposed_resolution": "In _note_unread, recognise the step form with a pattern compiled with re.DOTALL (for example `_STEP_FORM = re.compile(r\"^spike \\d+ \\S+: .+$\", re.DOTALL)`), and leave read_label's key reading as it is. Test, in test_spike_label_acceptance.py: a question label with a newline records no admission and logs no spike.label_unread. Break: re.DOTALL removed, added to spike_label_breaks.json.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-label-C1-4",
+    "origin": "fix-spike-label, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_label_acceptance.py::test_c_attempt_one_named_while_attempt_two_exists",
+    "problem": "Caused by the fix. Acceptance test (c) holds the mirror of the finding's case. WR-registers-spikes-14 case (3) is the opening that names the superseded attempt 1 ('--step story/S-9.01/implement.1') while attempt 2 exists, so the runner was sent for attempt 2. The test instead lays a journal naming implement.1 and opens with --step implement.2. The guard is symmetric: through py/hook.py both directions exit 10 with asker_mismatch (journal implement.2 with --step implement.1, and journal implement.1 with --step implement.2). The refusal therefore holds, but the test's name and docstring describe a case it does not lay out.",
+    "proposed_resolution": "In test_c_attempt_one_named_while_attempt_two_exists, use the label f\"spike 1 {RUN_ID}: story/S-1.01/implement.2\" and open with --step story/S-1.01/implement.1, keep the asker_mismatch assertion and correct the docstring. B1 and B3 of spike_label_breaks.json already name the test.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-label-C1-5",
+    "origin": "fix-spike-label, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_flag_value, used by _step_mismatch for --step and now --run)",
+    "problem": "Open list for H8 (the asker check of spike open). The rule reads the first --step and the first --run of the opening. vsdd's own parser (state/cmd_spike.py::_configure_open, argparse) keeps the last. With the admission {step story/S-1.01/review.2, run r-20261130-1015-zz} on file, through py/hook.py gate: (1) `vsdd spike open --run r-20261130-1015-zz --step story/S-1.01/review.2 --step story/S-1.01/implement.1 --json` exits 0, and vsdd then opens for implement.1; (2) `vsdd spike open --run r-20261130-1015-zz --run r-other-1 --step story/S-1.01/review.2 --json` exits 0, and vsdd then opens for r-other-1. Half (1) predates this round (the step check read --step this way); half (2) came with this round's run comparison. Both need input written to get round the rule, so neither is on the path of ordinary use.",
+    "proposed_resolution": "A change of approach, not another spelling: read the opening's arguments with the parser vsdd itself uses (build the argparse parser from state/cmd_spike.py::_configure_open and parse the segment's words, last wins), or refuse an opening that repeats --step or --run. Test: both cases above are refused asker_mismatch. Break: the first-match reader put back.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

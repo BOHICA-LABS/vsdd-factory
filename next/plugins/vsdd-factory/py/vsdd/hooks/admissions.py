@@ -228,15 +228,17 @@ def spike_admit(project, session_id: str, dispatcher_type: str, *, now: str = ""
     return _admit(project, session_id, dispatcher_type, "", now)
 
 
-def step_admit(project, session_id: str, agent_id: str, step: str, *, now: str = "") -> dict:
-    """Record the asking step of one runner, from the platform's step journal
-    (note 3 of the launch notes; the fix of ``WR-registers-spikes-14``). Born
-    claimed: ``agent_id`` the runner's own, no dispatcher. No run is recorded
-    beside the step: the journal's run directory names the platform's run id,
-    which no comparison can hold against vsdd's ``--run`` (finding
-    WR-spike-bounds-2). The check for an already-recorded pair stands inside
-    the lock (finding WR-spike-bounds-11: the read-then-write race), so two
-    hooks record the step once."""
+def step_admit(
+    project, session_id: str, agent_id: str, step: str, *, run: str = "", now: str = ""
+) -> dict:
+    """Record the asking step of one runner — and, beside it, the vsdd run
+    id the label carries (``spike <n> <run>: <key>``, ORCH-54's ruling) —
+    from the platform's step journal (note 3 of the launch notes; the fix of
+    ``WR-registers-spikes-14``). Born claimed: ``agent_id`` the runner's own,
+    no dispatcher. The run is recorded only when the label named one. The
+    check for an already-recorded triple stands inside the lock (finding
+    WR-spike-bounds-11: the read-then-write race), so two hooks record the
+    step once."""
     stamped = now or store_now()
 
     def decide(record: dict) -> tuple[dict, bool]:
@@ -244,6 +246,7 @@ def step_admit(project, session_id: str, agent_id: str, step: str, *, now: str =
             if (
                 admission.get("agent_id") == agent_id
                 and admission.get("step") == step
+                and admission.get("run", "") == run
             ):
                 return admission, False
         admission = {
@@ -253,6 +256,8 @@ def step_admit(project, session_id: str, agent_id: str, step: str, *, now: str =
             "claimed": stamped,
             "step": step,
         }
+        if run:
+            admission["run"] = run
         _append_admission(record, project, session_id, admission)
         return admission, True
 

@@ -24,9 +24,9 @@ must create the runner's record and the file holds 64 already — in ordinary us
 `note_runner` makes the record at the runner's first sight before any `spike open` pairs it.
 Inside a workflow there is no dispatch: `spike open` reads the asker
 from the stored `needs_spike` step record, and the step journal admission the rule writes at the
-runner's first guarded call names the asking step key (`step`), and no run beside it — the
-journal's run directory names the platform's run id, which never equals the `r-` id of vsdd that
-`--run` types (finding `WR-spike-bounds-2`).
+runner's first guarded call names the asking step key (`step`) and the vsdd run id the label
+carries (`run` — the prelude's `RUN.id`, the same id the opening's `--run` names, which
+`spike open` holds the opening against; [[rule:spike-bounds]]).
 
 Written by the `spike-bounds` rule ([[rule:spike-bounds]]) on `PreToolUse` for `Agent` and `Task`,
 at the reading of a step journal, and at the runner's first sight. Old session files stay: the

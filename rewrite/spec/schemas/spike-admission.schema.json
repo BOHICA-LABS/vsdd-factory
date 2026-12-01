@@ -41,7 +41,11 @@
           },
           "step": {
             "type": "string",
-            "description": "The asking step key the platform step journal's label named (^spike \\d+: (.+)$, the prelude holds the label to spike <n>: <stepKey>). Optional: only a journal the hook could read sets it (plan spike-bounds 3.3; finding WR-registers-spikes-14). No run beside it: the journal's run directory names the platform's run id, never vsdd's (finding WR-spike-bounds-2)."
+            "description": "The asking step key the platform step journal's label named (the shipped step form spike <n> <run>: <stepKey>, read by ^spike (\\d+) (\\S+): (.+)$). Optional: only a journal the hook could read sets it (plan spike-bounds 3.3; finding WR-registers-spikes-14)."
+          },
+          "run": {
+            "type": "string",
+            "description": "The vsdd run id the label carries (the prelude's RUN.id, the same id the opening's --run names), recorded beside the step. Optional, like the step: set when the journal was read and its label named a run (ORCH-54's ruling)."
           }
         },
         "required": [

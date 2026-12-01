@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-54",
+    "outcome": "fixed",
+    "what_was_done": "Part (2): _step_mismatch now reads the opening's --run before the step comparison and no longer returns at 'if not key', so an opening whose --run differs from an admission's run is refused asker_mismatch whether or not it names a --step; the step comparison stays under the key guard (measured before the fix: through py/hook.py gate with the journal label 'spike 3 r-20261130-1015-zz: story/S-1.01/review.2' reproduced as the round's fixture, 'vsdd spike open --run r-20261130-1200-cd --json' exits 0 on the round-1 tree and is refused now). Test tests/hooks/test_spike_label_acceptance.py::test_d_step_runner_opening_another_run_without_step (a journal of review.2 in run A, 'vsdd spike open --run B --json' refused asker_mismatch through the real hook entry); break B8-stepless-run-uncompared put 'if not key: return None' back above the run comparison, held. test_run_entrance_without_step_passes reworded: the run is compared without --step and agrees, which is why it passes. Part (5): the three sentences corrected — the code comment on EVENT_SPIKE_LABEL_UNREAD and the _note_unread docstring in rules/spike_bounds.py, the rule page rewrite/spec/rules/spike-bounds.md and the type row in rewrite/spec/tables/event-types.toml now say the drift is loud on the event log, not in vsdd status ('until that row lands, the three sentences name the event log'). The vsdd status row itself — a problem row for spike.label_unread events in the two newest daily files, naming the label, beside status_rule_errors.py — lives in state/status_report.py, package S2c's file, which is not on fix-spike-label's lines of paths.txt: changed nothing there, and its owner (S2c) must add and register the row, unregister it for the break, and give 'a project with one such event shows it in vsdd status --json's problems'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_step_mismatch, EVENT_SPIKE_LABEL_UNREAD comment, _note_unread docstring); rewrite/spec/rules/spike-bounds.md; rewrite/spec/tables/event-types.toml; test next/tests/hooks/test_spike_label_acceptance.py::test_d_step_runner_opening_another_run_without_step; break next/tests/hooks/spike_label_breaks.json::B8-stepless-run-uncompared"
+  },
+  {
+    "id": "fix-spike-label-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Removed the unused 'import sys' from the cross test; the default ruff run over the round's files prints 'All checks passed!'.",
+    "where": "next/tests/cross/test_prelude__spike_bounds_label.py (imports)"
+  },
+  {
+    "id": "fix-spike-label-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "All three unreachable branches reached, each by its own test and break, both measured by run_breaks.py. (1) The run part of step_admit's dedupe key: test_store_keeps_two_runs_of_one_step_apart calls step_admit three times for one agent and one step with two runs and asserts two admissions in file order; break B9-store-dedupe-ignores-run replaces the run clause with 'and True', held (the first attempt '= run and True' was a no-op and measured NOT HELD; corrected to the finding's text and held). (2) _note_unread's 'spike ' prefix guard: opening() now passes its agent id to the payload too, and the second call of test_foreign_spike_prefixed_label_is_unread_too fires as another agent id ('a-second') with its own session folder — a real first sight — and asserts no new event; break B10-unread-prefix-guard replaces the guard with 'if False:', held. (3) The named-form exemption: test_named_spike_passes_without_a_step_admission now asserts that no spike.label_unread event is logged; break B11-named-form-exemption drops the _NAMED_LABEL disjunct, held.",
+    "where": "next/tests/hooks/test_spike_label_acceptance.py (::test_store_keeps_two_runs_of_one_step_apart, ::test_foreign_spike_prefixed_label_is_unread_too, ::test_named_spike_passes_without_a_step_admission, opening()); breaks next/tests/hooks/spike_label_breaks.json::B9-store-dedupe-ignores-run, ::B10-unread-prefix-guard, ::B11-named-form-exemption against next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (step_admit) and .../rules/spike_bounds.py (_note_unread)"
+  },
+  {
+    "id": "fix-spike-label-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_note_unread judges the drift against a new pattern _UNREAD_STEP = ^spike \\d+ \\S+: .+$ compiled with re.DOTALL, so a question label whose first 48 characters hold a newline is recognised as the step form over a question and stays silent; read_label keeps its own pattern unchanged, so a label whose key spans a newline still records no admission. Test test_question_label_with_newline_logs_no_event (the measured label 'spike 4 r-...: why does\\nit fail' through the real hook entry: exit 0, no admission, no event — on the round-1 tree it logged one spike.label_unread). Break B12-unread-newline-drift removes the DOTALL flag, held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_UNREAD_STEP, _note_unread); test next/tests/hooks/test_spike_label_acceptance.py::test_question_label_with_newline_logs_no_event; break next/tests/hooks/spike_label_breaks.json::B12-unread-newline-drift"
+  },
+  {
+    "id": "fix-spike-label-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Acceptance test (c) now lays out the case WR-registers-spikes-14 case 3 describes: the runner was sent for attempt 2, the attempt that exists — its journal's label is 'spike 1 <RUN_ID>: story/S-1.01/implement.2' — and its opening names the superseded story/S-1.01/implement.1 with --step; refused asker_mismatch (both keys in the message). The docstring says the case now. Both directions stay refused through the hook, as the finding measured.",
+    "where": "next/tests/hooks/test_spike_label_acceptance.py::test_c_attempt_one_named_while_attempt_two_exists"
+  },
+  {
+    "id": "fix-spike-label-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The rule now reads a repeated flag the way vsdd's argparse parser (state/cmd_spike.py::_configure_open) reads it: _flag_value takes the last occurrence of the flag — the word after it or the part after '=' — instead of returning at the first. Test test_repeated_flags_are_read_last_wins lays both measured cases (an agreeing first --step with a disagreeing last one; an agreeing first --run with a disagreeing last one, over the admission {review.2, r-20261130-0915-ab}) and demands asker_mismatch for each; both exit 0 under the first-match reader of round 1. Break B13-first-flag-occurrence puts the early-return first-match reader back, held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_flag_value, _plain_value); test next/tests/hooks/test_spike_label_acceptance.py::test_repeated_flags_are_read_last_wins; break next/tests/hooks/spike_label_breaks.json::B13-first-flag-occurrence"
+  }
+]

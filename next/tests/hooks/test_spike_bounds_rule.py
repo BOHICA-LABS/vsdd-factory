@@ -520,7 +520,8 @@ def test_step_journal_limit(tmp_path):
     assert record["admissions"] == []
 
 
-def _session_folder(root, *, agent_id="a-runner", label="spike 2: story/S-9.01/review.2"):
+def _session_folder(root, *, agent_id="a-runner",
+                    label="spike 2 r-20261129-0800-ab: story/S-9.01/review.2"):
     """One session folder laid out as platform item 56 lays it out: the main
     session's transcript ``<folder>.jsonl``, one run directory
     ``subagents/workflows/<run id>/`` holding the step's transcript and the
@@ -543,50 +544,51 @@ def _session_folder(root, *, agent_id="a-runner", label="spike 2: story/S-9.01/r
 
 
 def test_step_key_mismatch(tmp_path):
-    """The step-key admission (note 3, ``WR-registers-spikes-14``, as probe
-    round 10 corrected it): the payload carries the MAIN session's
+    """The step-key admission (note 3, ``WR-registers-spikes-14``, as
+    ORCH-54's ruling completes it): the payload carries the MAIN session's
     transcript; the journal is found beside the step's transcript in its run
-    directory, and a step-key label recorded at the first sight refuses a
-    later ``--step`` naming another key."""
+    directory, and a label in the shipped form recorded at the first sight
+    refuses a later ``--step`` naming another key."""
     root = sup.make_project(tmp_path)
     value = sup.payload(
         root,
         "Bash",
-        {"command": "vsdd spike open --run r-1 --step story/S-9.01/implement.1 --json"},
+        {"command": "vsdd spike open --run r-20261129-0800-ab --step story/S-9.01/implement.1 --json"},
     )
     value["transcript_path"] = _session_folder(root)
     err = blocked(root, value, "asker_mismatch")
     assert "story/S-9.01/review.2" in err and "story/S-9.01/implement.1" in err
     record = read_session(root)
     assert record["admissions"][0]["step"] == "story/S-9.01/review.2"
-    # no run rides beside the step: the journal's run directory names the
-    # platform's run id, never vsdd's (finding WR-spike-bounds-2)
-    assert "run" not in record["admissions"][0]
-    # the asking step itself passes, --run vsdd's own and unequal to the
-    # platform's run directory the journal sits in
+    # the label's run is recorded beside the step (ORCH-54: the admission
+    # records both) — vsdd's own r- id, never the platform's run directory
+    # the journal sits in
+    assert record["admissions"][0]["run"] == "r-20261129-0800-ab"
+    # the asking step itself passes, with the same --run the label carries
     value["tool_input"] = {"command": "vsdd spike open --run r-20261129-0800-ab --step story/S-9.01/review.2 --json"}
     allowed(root, value)
     record = read_session(root)
     assert len(record["admissions"]) == 1  # recorded once
 
 
-def test_run_not_compared(tmp_path):
-    """The opening's ``--run`` is not compared (finding WR-spike-bounds-2):
-    the journal's run directory is the platform's ``wf_<8 hex>-<3 hex>``,
-    whose id never equals vsdd's ``r-YYYYMMDD-HHMM-xx`` an opening types, so
-    an opening with ``--run`` and the asking step passes. Break: the
-    directory-derived comparison put back, which refuses the opening
-    ``asker_mismatch`` (``wf_00fc7324-aa3`` is not ``r-20261129-0800-ab``)."""
+def test_run_mismatch(tmp_path):
+    """The opening's ``--run`` is compared with the run the label carries
+    (ORCH-54's ruling, part 2): the prelude puts the same ``RUN.id`` in the
+    label and in the opening's ``First run:`` line, so a legitimate runner's
+    two ids agree, and an opening of another run is refused
+    ``asker_mismatch``. The platform's run directory name
+    (``wf_00fc7324-aa3``) is never vsdd's and is never compared."""
     root = sup.make_project(tmp_path)
     value = sup.payload(
         root,
         "Bash",
-        {"command": "vsdd spike open --run r-20261129-0800-ab --step story/S-9.01/review.2 --json"},
+        {"command": "vsdd spike open --run r-20261130-1200-cd --step story/S-9.01/review.2 --json"},
     )
-    value["transcript_path"] = _session_folder(root)
-    allowed(root, value)
+    value["transcript_path"] = _session_folder(root)  # the label carries r-20261129-0800-ab
+    err = blocked(root, value, "asker_mismatch")
+    assert "r-20261129-0800-ab" in err and "r-20261130-1200-cd" in err
     record = read_session(root)
-    assert record["admissions"][0]["step"] == "story/S-9.01/review.2"
+    assert record["admissions"][0]["run"] == "r-20261129-0800-ab"
 
 
 def test_journal_after_first_call(tmp_path):
@@ -658,12 +660,12 @@ def test_corrupt_remedy_names_path(tmp_path):
     ), err
 
 
-def test_step_key_shipped_label_records_nothing(tmp_path):
-    """The label the shipped ``story.js`` builds is
-    ``spike N: <question[:48]>`` until the prelude's p7: a question label is
-    no step key, so the journal records nothing and the opening passes
-    (finding WR-spike-bounds-2, probe: the fixer's first shape exited 10
-    here)."""
+def test_question_label_records_nothing(tmp_path):
+    """The shipped step form without a step key labels the question
+    (`spike <n> <run>: <question[:48]>`, [[topic:prelude-run-spike]]): a
+    question label is no step key, so the journal records nothing and the
+    opening passes (finding WR-spike-bounds-2, probe: the fixer's first
+    shape exited 10 here)."""
     root = sup.make_project(tmp_path)
     value = sup.payload(
         root,
@@ -671,7 +673,7 @@ def test_step_key_shipped_label_records_nothing(tmp_path):
         {"command": "vsdd spike open --run r-1 --step story/S-9.01/implement.1 --json"},
     )
     value["transcript_path"] = _session_folder(
-        root, label="spike 3: Does the fold hold?"
+        root, label="spike 3 r-1: Does the fold hold?"
     )
     allowed(root, value)
     record = read_session(root)

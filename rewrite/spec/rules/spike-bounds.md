@@ -81,16 +81,21 @@ step journal. The payload carries the main session's transcript, and the session
 path without `.jsonl`; the journal is the `journal.jsonl` of the one `subagents/workflows/<run
 id>/` directory below it that holds the step's transcript `agent-<agent id>.jsonl` — none or
 several name no run directory, and nothing is read. The line of type `started` whose `agentId` is the
-payload's carries the label; a label matching `^spike \d+: (.+)$` whose group is a step key
+payload's carries the label, in the shipped step form `spike <n> <run>: <step key or the
+question's first 48 characters>` ([[topic:prelude-run-spike]] states the form once); read by
+`^spike (\d+) (\S+): (.+)$`, a label whose key is a step key
 (`<workflow>/<subject>/<name>.<attempt>`) records an admission of that agent with `step` set to
-the group. No run is recorded beside it: the journal's run directory names the platform's run
-id, which never equals the `r-` id of vsdd that `--run` types
-(finding `WR-spike-bounds-2`). The shipped label of a spike step names the question,
-not the key, so until the prelude
-labels its steps with the key the journal records nothing and the opening passes.
+the key and `run` set to the label's run id. A question label records no admission. A label that
+begins `spike ` and is neither the step form nor the named form `spike open|close <name>` is not
+passed over in silence: `spike.label_unread` is logged, so a drift between the label's writer
+and its reader is loud on the event log; the opening is not refused on it, because a legitimate
+runner opens with the step and the run its own prompt gives.
 `spike open --step <key>` naming another step than a recorded admission is refused
-`asker_mismatch`; the opening's `--run` is not compared yet — the comparison returns when the
-prelude's label carries vsdd's run id. The journal is an undocumented platform file: a missing or unreadable file, a
+`asker_mismatch`, and an opening whose `--run` differs from an admission's run is refused too,
+whether or not it names a `--step` — the label
+carries vsdd's own run id, the prelude puts the same id in the label and in the opening's
+`First run:` line, so a legitimate runner's two ids agree.
+The journal is an undocumented platform file: a missing or unreadable file, a
 missing line or another shape is no error and no block; the runner then keeps today's reading, an
 admission with no step.
 
@@ -116,7 +121,8 @@ or more is unreadable too; for a write into a kept worktree while the walled pla
 "the spike ledger cannot be read, so every kept worktree is walled; <path> is in one.");
 `store_unavailable` ("the spike admission store cannot be used.";
 busy: make the same call again; corrupt: a person deletes the file; full: start a new session.);
-`asker_mismatch` (the step journal names another step); `walled_worktree` ("<path> is in the kept
+`asker_mismatch` (the step journal names another step, or another run); `walled_worktree`
+("<path> is in the kept
 worktree of walled spike <id>; <row> is denied holdout.", "This wall is locked. Work from the
 finding you were given, or return blocked and say what you need.").
 A policy table that does not
