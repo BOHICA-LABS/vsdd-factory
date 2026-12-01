@@ -4,9 +4,10 @@ Paste the block below after a compaction, or as the first message of a new sessi
 needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 18:28, for a compaction: fifty-five levels of the
 widening are on the trunk (the plugin there is 3,144,417 bytes, 1,311 under its cap). **One question blocks
 landings: the plugin's 3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one
-chain of twenty-seven levels on the record commit `fbdf07b0`, `fix-index-wall` on top; with it the plugin is over
+chain of twenty-eight levels on the record commit `fbdf07b0`, `fix-env-head` on top; with it the plugin is over
 4.6 MB.** Twelve workflows run. Rounds: `survey-build` r3 (twenty-four entries; most of wave 4 waits for it),
-`importer` r6, `team-sync` r3, `fix-hook-caller`, `fix-git-forms`, `fix-env-head`, `fix-gate-release`,
+`importer` r6, `team-sync` r3, `fix-hook-caller`, `fix-git-forms` r2, `fix-env-head` r2 (a port race found below
+it), `fix-gate-release`,
 `fix-walls-paths`, `fix-walls-rule`, `fix-spike-label`. Unit builds: `rules-bash` and `e2e-story`, the first unit
 of wave 4. A real story run from the chain's top passed at 18:30; the wide set on that top is still running. Item 33 is new and does not block (a recursive shell search from the project root shows an
 implementer matching lines of a hidden scenario). Items 28 to 32 wait and do not block.
@@ -35,7 +36,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT;
    - the launch files of five rounds in flight, their fields about and notes only:
      rewrite/plans/widen/launch/widen-survey-build-r3.json, fix-walls-rule.json, fix-spike-label.json,
-     widen-importer-r6.json, fix-env-head.json (each holds a ruling of the orchestrating session: a
+     widen-importer-r6.json, fix-git-forms-r2.json (each holds a ruling of the orchestrating session: a
      stopped replay resolved, a class that reopened and changes shape, a seam that drifted, or a
      limit closed); the plan rewrite/plans/widen/wave-4/env-head-amendment.md, sections 1 and 2; and
      the docstrings of rewrite/tools/run_breaks.py and rewrite/tools/unit.sh (its verbs);

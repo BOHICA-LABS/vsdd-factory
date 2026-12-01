@@ -4561,3 +4561,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The real story run from the chain's top `fix-index-wall` passed** (18:26 to 18:30, 13 of 13 checks, one attempt,
   $0.53; `results/fix-index-wall-r2-story.json`).
+
+- **`fix-env-head` reported at 18:40 with WM-4 closed** and nothing of its own open; twenty-seven of twenty-seven
+  breaks held (measured by the orchestrating session). Sealed and chained (`600b9ae3`): twenty-eight levels.
+  **Its confirmer found a red test below it** (`fix-env-head-C1-6`): two starts of a product can claim one port,
+  because the ports lock is released before the claiming record is written; the landed test of `jobs-rest`
+  failed three times of three, alone, on the chain's top. Ruled: one critical section. **`fix-env-head-r2`
+  launched at 18:49** (`wyyod6jhp`). No set of the orchestrating session had held that test file.
+- **`fix-git-forms` reported at 18:48**: built; fifteen of fifteen breaks held; five entries left, one on the
+  path (the hooks' self-test plants a commondir without its newline and now confirms nine gates of ten). Ruled
+  for the class, found an eighth time: the reader's rule is the round trip itself. Sealed and replayed onto the
+  top (`5e4cc24a`, not closed). **`fix-git-forms-r2` launched at 18:54** (`w7e7lz0ds`).

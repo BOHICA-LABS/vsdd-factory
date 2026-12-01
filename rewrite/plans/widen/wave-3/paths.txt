@@ -781,6 +781,14 @@ fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
 fix-git-forms  hunk next/tests/hooks/test_gitfs.py
 fix-git-forms  hunk next/tests/hooks/test_merge_guard.py
 fix-git-forms  hunk rewrite/spec/rules/merge-guard.md
+# Its second round (2026-11-30): the self-test's planted commondir, which the round's own rule made unreadable (one
+# character: fix-git-forms-C1-1); the note and remedy of a pointer that is not in git's form; the pointer's second
+# readers; the page that states the rule of the forms.
+fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+fix-git-forms  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py
+fix-git-forms  hunk rewrite/spec/topics/hook-runner.md
 
 # The round fix-gate-sweep (2026-11-30, on the stack, cut from gate-sweep's replayed commit): the four minors the
 # unit's second confirmation left in its own files (the oracle of one test under --only; the count line of a cut
