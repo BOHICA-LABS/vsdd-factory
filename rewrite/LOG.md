@@ -4875,3 +4875,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `fix-walls-rule-r3` and `rules-bash` had lost only a confirmer (three of their fixers had just finished);
   the fixer of `widen-survey-build-r4` had made its edits and written its outcome file, and a second fixer
   takes the round over.
+
+- **The first real story run from `fix-no-abbrev` (11:51 to 12:20) failed for the connection failure, not for
+  the round**: the error hit the real session twice, the script's checkpoint ended the run, and the session
+  started the workflow again (16 agent starts against 12). No option of a shipped text was refused. A second
+  run was started at 12:21. `ORCH-68` entered: an agent whose run ended under it is told nothing it can act
+  on (forty calls of a refused gate, ten refused step results).
