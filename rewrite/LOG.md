@@ -4785,3 +4785,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The set of `e2e-story` on its replayed tree ended at 07:10**: 1,222 passed, node 277 of 277;
   two failures, neither the unit's: the size cap, and one cross test of the hooks' self-test that failed under
   load only (`runner_timeout`) and passed when run alone on the same tree at 07:13.
+
+- **`widen-team-sync-r4` reported at 07:46 and `team-sync` is closed by it** (two passes; 5 of 8, then 4 of 4):
+  the blocker (a clone that lost its record is remade after the remote moved), the notes cut to their cap and
+  the git form at the floor are fixed and confirmed; the plan's eight rows were run through `bin/vsdd` on two
+  clones by the confirmer, all hold. Three minor entries, off the path, go to the close-out and the spec round.
+  The list of git forms was read against git 2.34 by the orchestrating session: none younger. Sealed, folded
+  and replayed onto the top at 07:49 without a conflict (`0ee87a9e`), **the thirty-seventh level**; a real
+  story run from it passed (07:49 to 07:53, 13 of 13 checks, $0.42). Its set and the
+  orchestrating session's run of its 103 breaks are running; the owner record is written when the breaks end.
+- **The unit `team-harness` (M5) was cut from `team-sync` and launched at 07:53** (`w65mhuvl0`): the
+  two-clone harness under `next/tests/team/` and the CI job `team`; seven corrections in its launch file.
