@@ -4868,3 +4868,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **A whole run of the unit, hooks, cross and lint suites was started on that top at 11:50**, in three
   processes, each in a temp root of its own, with a real story run. The watched unit run on the older tree
   was stopped at 34 per cent with nothing failed and nothing lost.
+
+- **A second connection failure, about 11:58 to 12:00, ended the agent of five workflows** (`ERR_PROXY_TUNNEL`,
+  `502 Bad Gateway`); `team-harness` was not hit. All five were resumed between 12:05 and 12:06 with their
+  arguments unchanged, each journal read afterwards: `fix-battery-import`, `fix-walls-paths-r2`,
+  `fix-walls-rule-r3` and `rules-bash` had lost only a confirmer (three of their fixers had just finished);
+  the fixer of `widen-survey-build-r4` had made its edits and written its outcome file, and a second fixer
+  takes the round over.
