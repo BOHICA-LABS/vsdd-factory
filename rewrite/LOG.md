@@ -4648,3 +4648,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   and a real story run from the new top are running.
 - **`fix-spike-label`'s set on its replayed tree ended at 23:14**: 2,434 passed and the one failure the size
   cap; the runner ended once and in order (it was running when the runner file was edited at 22:51).
+- **A real story run from the chain's new top, `skills-control`, passed** (23:15 to 23:19, 13 of 13 checks, one
+  attempt, $0.48; `results/widen-skills-control-top-story.json`).
