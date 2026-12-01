@@ -4576,3 +4576,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **Every unit test and the conformance tests were started on the top of the closed levels at 18:58** (a throwaway
   worktree, `U/top-check`), because a red test had stood on the chain unseen by the sets of each level; with the
   wide set that runs there it is the whole suite of that commit.
+
+- **`fix-hook-caller` reported at 19:49 and is closed** (`results/fix-hook-caller.json`): both entries confirmed
+  in its second pass. Sealed and replayed onto `fix-env-head` at 19:57 without a conflict (`643ae963`), the
+  twenty-ninth level. **Two real story runs from that tree passed (19:57 to 20:01)**, each 13 of 13 checks in one
+  attempt: the plain one (`results/fix-hook-caller-story.json`) and one in a project whose path holds a space, an
+  apostrophe and an accented letter (`results/fix-hook-caller-story-apostrophe.json`; `U/.orch/story_apos.py`).
+  Three entries are left for the close-out, none on the path of ordinary use; **ruled: auto-allow's command forms
+  stay one run** (`fix-hook-caller-C1-1`, reading (b)). **`ORCH-56` entered**: to name the command in its
+  question the hook imports the whole command table on the ask path (measured: 1.7 to 2.3 s at a load of 280).
+  The owner record is `pending/outcomes--orchestrator-fix-hook-caller.json`. Its set on the replayed tree was
+  started at 19:58.
+- **The wide set on `fix-index-wall` ended at 19:58** (18:26 to 19:58): 3,320 passed, and two failures: the size
+  cap and one row of `test_walls_read_corpus.py` blocked by the runner's deadline under load, which passed alone
+  on the same commit. No red level.
+- The real runs of 19:57 were on Claude Code 2.1.333; the platform record was made on 2.1.332.

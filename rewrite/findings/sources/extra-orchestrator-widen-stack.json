@@ -785,5 +785,15 @@
   "where": "next/tests/lint/test_spec_workflow.py::test_spec_scenarios_pass_in_node",
   "problem": "A seventh test that fails only under load. In the wide set the test's child, `node --test tests/workflows/spec.test.mjs`, ended after 565 ms with the file itself reported as failed ('test failed', no test of the file named); the same set's own node run a few minutes earlier passed 272 of 272, and run alone on the same tree the file passes 31 of 31 and the pytest test passes in 4 s. The test gives the child one try and shows only the last 8,000 characters, in which the child's own error is not printed.",
   "proposed_resolution": "For the close-out, with the other load-only tests: the test prints the child's standard error whole when the file fails to run, so that the next failure names its cause; it is not given a retry before the cause is known."
+ },
+ {
+  "id": "ORCH-56",
+  "origin": "the orchestrating session, from the second confirmation of the round fix-hook-caller (which named the cost and wrote no finding, because the round's entry had allowed it) and from its own measure at 19:52 on 2026-11-30 in the unit's tree, at a load average of 280",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "packages": "['H1']",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_asked_vsdd_name)",
+  "problem": "To name the command in its question, the hook imports the dispatcher's whole table on the ask path: vsdd.cli.dispatch.commands() imports every cmd_ module of the tool (44 of them, 149 modules in all, for 73 registered word tuples). Measured three times in a fresh process: the hook's own import took 143 to 394 ms and the table 1,723 to 2,301 ms more. The person waits that much longer for every question on a main session's vsdd call, and a call over 300 ms is logged as runner.slow, so each such question is likely to write that warning into the project's event log (to be measured on a quiet machine). The alarm that bounds the rules does not cover the output step, so no deadline is at risk and nothing is blocked by it.",
+  "proposed_resolution": "For the close-out, with fix-hook-caller-C2-1 (the same function): the name comes by the rule the dispatcher itself uses to find a command (dispatch._resolve): only the modules of the first word's family are imported, through one public helper of vsdd.cli.dispatch that gives the longest registered word tuple that prefixes the words, or nothing, and never raises for a word no family holds or a module that fails to import; emit.py calls it. Test: after an ask for `vsdd retire X` the process holds no cmd_ module outside that family; the rows of tests/hooks/test_emit.py stand; break: the whole table imported again, and the module row goes red."
  }
 ]

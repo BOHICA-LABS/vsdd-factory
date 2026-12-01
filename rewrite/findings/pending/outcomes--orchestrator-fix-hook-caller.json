@@ -1,0 +1,44 @@
+[
+ {
+  "id": "widen-prelude-r5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the round's second confirmation (the grammar, the readers and the drawn differential with its four over-widenings, each red on its break) and PROVEN BY A REAL STORY RUN OF THE ORCHESTRATING SESSION from the unit replayed onto the chain's top, in a project whose path holds a space, an apostrophe and an accented letter: 13 of 13 checks, one attempt, delivered and closed, no call blocked by the caller grammar (rewrite/findings/results/fix-hook-caller-story-apostrophe.json). The limit 'a project path with an apostrophe' is no longer one; a path with a control character is refused by `vsdd init` and the survey by name.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (_QUOTED)"
+ },
+ {
+  "id": "ORCH-46",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the round's second confirmation through the real hook entry: the question on a main session's vsdd call reads 'this vsdd command (<the registered words>) from the main session waits for your approval', by the dispatcher's longest-match rule, with no key and no text of the caller. What the name costs is ORCH-56.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_asked_vsdd_name, _pre_tool_use_decision)"
+ },
+ {
+  "id": "fix-hook-caller-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED by the orchestrating session, reading (b): auto-allow's command forms stay one run. For H6, through the close-out: _decode accepts a single-quoted token only when it is one run, so the decoder never accepts a token the lexer cannot hand it and never gives a word the shell would not; the cross test's promise is restated as the pattern's one-run subset, with the backslash and the joined form in its draw pool; rewrite/spec/rules/auto-allow.md says in one sentence that a command holding an apostrophe-joined word is asked and never auto-allowed, except a plain vsdd call, which is permitted through is_vsdd_call; the twin test's docstring credits that permit to is_vsdd_call. Behaviour today equals the base and fails closed: read_command gives None for such a text (read in the code by the orchestrating session: _read_raw ends a token at its first closing quote and refuses what follows).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-hook-caller-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The code part is fixed and confirmed (no unreachable return, no broad except). The test part is for H1, through the close-out: the bare-`vsdd` row asserts the reason whole ('vsdd-factory hook: this vsdd command from the main session waits for your approval'), with its two breaks in a table of breaks beside the test.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-hook-caller-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The code is right today (measured by the confirmer through the real entry: `vsdd checkpoint brief --json` is named whole). For H1, through the close-out, with ORCH-56, which rewrites the same function: the two rows the finding names (a nested pair through the hook; `vsdd config set a b` through the function), with the shortest-match and first-match breaks in the table of breaks.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-hook-caller-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "ORCH-56",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered by the orchestrating session at the round's report. For H1, through the close-out: the name comes by the rule the dispatcher itself uses to find a command, importing only the modules of the first word's family.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
