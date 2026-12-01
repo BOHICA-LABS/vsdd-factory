@@ -4650,3 +4650,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   cap; the runner ended once and in order (it was running when the runner file was edited at 22:51).
 - **A real story run from the chain's new top, `skills-control`, passed** (23:15 to 23:19, 13 of 13 checks, one
   attempt, $0.48; `results/widen-skills-control-top-story.json`).
+
+## 2026-12-01
+
+- **`e2e-story`, the first unit of wave 4, reported at 00:10 and is not closed** (`results/widen-e2e-story.json`):
+  built, reviewed (three blockers, thirteen majors), fixed in two passes; two entries left, both on the path of
+  the tier. Sealed and replayed onto the top at 00:11 without a conflict (`205464f6`).
+- **The orchestrating session ran it for real from that tree**: the base command (00:11 to 00:15, 13 of 13
+  checks) and the leg `plain`, the first real run with a hidden scenario laid (00:15 to 00:19, every check ok).
+  **Reading the second run's evidence showed `ORCH-60`**: the leg's counted holdout check judged none of its 45
+  captured calls (the capture writes the project's root as a placeholder; the check judges only a call whose
+  working directory is a directory) and passed.
+- **`widen-e2e-story-r3` launched at 00:22** (`w5u8ehjoy`): the session is no longer started with its stop
+  signals blocked; the holdout check reads the capture as the hook writes it, says how many calls it judged,
+  and answers 'not measurable' when it judged none. **The other five legs are being run for real since 00:22**
+  from a throwaway worktree at the same commit (`U/.check/e2e-legs-preview.txt`).

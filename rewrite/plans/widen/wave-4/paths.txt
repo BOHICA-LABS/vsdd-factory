@@ -441,6 +441,8 @@ e2e-story  own  next/tests/unit/test_e2e_fixture.py
 e2e-story  own  next/tests/unit/e2e_scripted.py
 e2e-story  own  next/tests/unit/fixtures/e2e/*
 e2e-story  own  next/tests/unit/test_e2e_story_*.py
+# Its third round (2026-12-01): the table of its breaks, measured by rewrite/tools/run_breaks.py.
+e2e-story  own  next/tests/unit/e2e_story_breaks.json
 e2e-story  own  next/tests/lint/test_e2e_story_workflow.py
 # The file, with the job story (<leg>) and the marker line at its end. e2e-smoke, After, adds one
 # job below the marker; origin-proof (wave 5) the conformance job, below it too.

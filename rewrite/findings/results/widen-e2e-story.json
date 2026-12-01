@@ -1,0 +1,269 @@
+{
+ "logs": [
+  "Review of e2e-story: Not ready to land: 3 blockers, 13 majors, 8 minors (24 findings in rewrite/findings/sources/extra-widen-e2e-story-review.json, parses as an array). Blockers: (1) gate11 cannot pass a real run: load_arguments reads slow_gate from run.json before run.main writes the leg (reproduced through run.main on a fresh --dir: the loaded test command holds 'sleep 0'); _job_ran keys jobs by job_id/taskId while vsdd/gates/jobs.py::_emit writes 'id' (reproduced: a 1.2 s job reads 'no job ran'); the marker path is unquoted (environment step: fails under a TMPDIR with a space). (2) ciwait reads a stale <run>/merged cloned by the checks after the killed attempt (D6's 'present, its HEAD must be the remote's main' not built); reproduced, and seen through run.py --mode pr --kill ciwait. (3) sw pins e2e.yml's jobs to {story} and the last line to the marker, so e2e-smoke's job below the marker fails 4 of 5 sw tests (break applied). Rows of 1.4 that hold: 1, 2, 3 (absolute --dir only), 6, 8, 9; rows 4, 5, 7 (--assert-only without the leg flags refused) and 10 (the printed resume line refused) do not. Breaks: 31 applied in clones of the mark (ORCHESTRATION.md section 3; the tree equals mark 291ab0fa), 26 fail a test, 5 do not (midstep without its tests guard; saved without the verdict; marker written first; no accented letter in sg::names; ORCH-17's test with mkdtemp back passes in its file's run, fails alone). Departures judged right: tf's one assertion per launch note [1]; the leg derived from the flags while run.json holds no attempt; leg refusals before probe_for; fake_claude's per-attempt 'attempts' key (RE 4.4); sg's pr fixture arming the double through monkeypatch, though it leaves build_scripted_run(mode='pr') without a monkeypatch reaching the real gh (WR-e2e-story-23). The return does not say, as launch note [3] asks, where story-rest's code differs from the promise the plan was planned against. All changed paths are within the unit's lines of paths.txt; nothing shows a read or write in the main checkout beyond the two allowed files. No real claude session was started, every process started was stopped by its own PID, the three scratch directories were removed by their exact paths.. 24 findings, 16 blocker or major.",
+  "Round 1 for e2e-story: 13 of 24 fixes confirmed, 16 still open.",
+  "Round 2 for e2e-story: 15 of 16 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-e2e-story",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/e2e-story",
+  "base": "f9eb7493a5f5369f4721a9042bacbd53b6671673",
+  "marks": {
+   "built": "291ab0fa985c7b961fe9cab11abfdf0162f09a2b",
+   "fix-1": "f0e8f587e09385588fa435ff2bcce7224df85f9b",
+   "fix-2": "c477f2ecbb5e09677015b9929cff564baf56e8e4"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-e2e-story.json",
+    "widen-e2e-story-fix.json",
+    "widen-e2e-story-confirm.json",
+    "widen-e2e-story-fix-2.json",
+    "widen-e2e-story-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-e2e-story.json",
+    "rewrite/findings/sources/extra-widen-e2e-story-review.json",
+    "rewrite/findings/sources/extra-widen-e2e-story-confirm.json",
+    "rewrite/findings/sources/extra-widen-e2e-story-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the story tier over the one driver: three kills with kill.json and the same-command restart, the pr leg through the real gh double and the remote-form load, the eleven-minute gate reading step transcripts, tier.py with --within, e2e.yml, and the six legs' flags, checks and refusals; statements C1-C5, R1-R2, L1-L2, S1-S2 applied with their tests. All seven ledger findings closed. Measured line: 1050 passed, one failure, the pre-existing L-SIZE (plugin 4,699,249 bytes against the 3,145,728 cap; this unit ships 0 bytes in the plugin). Node 272/272; spec_lint clean. Every real run is the orchestrating session's. Departure: tf's refusal assertion brought to launch note [1]'s grammar; two breaks verified in scratch copies and reverted.",
+   "mark": "291ab0fa985c7b961fe9cab11abfdf0162f09a2b",
+   "files_changed": 21,
+   "tests": [
+    {
+     "test": "sd::plain (test_e2e_story_driver.py::test_plain_is_the_base_command_line)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::kill_leg (test_e2e_story_driver.py::test_kill_leg_restarts_by_the_same_command[boundary],[midstep])",
+     "state": "passed"
+    },
+    {
+     "test": "sd::triggers (test_e2e_story_driver.py::test_the_kill_fires_on_real_state)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::ciwait (test_e2e_story_driver.py::test_ciwait_trigger_needs_an_open_pull_request)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::never_fires (test_e2e_story_driver.py::test_the_kill_never_fires)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::lock_held (test_e2e_story_driver.py::test_the_lock_held_after_the_kill)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::window (test_e2e_story_driver.py::test_interrupt_at_the_pid_write_is_caught_and_recorded)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::resume (test_e2e_story_driver.py::test_a_resume_finishes_a_recorded_kill)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::refusals (test_e2e_story_driver.py::test_the_leg_refusals)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::diagnosis (test_e2e_story_driver.py::test_a_killed_attempt_is_read_from_the_journal, ::test_a_resumed_edited_copy_has_its_own_cause, ::test_a_spike_request_where_limits_allow_is_no_failure)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::scripted_tmp (test_e2e_story_driver.py::test_scripted_run_makes_no_temporary_folder)",
+     "state": "passed"
+    },
+    {
+     "test": "sd::smoke_needs (test_e2e_story_driver.py::test_allowed_tools_pair_follows_the_probe, ::test_workflow_file_reads_the_run_record, ::test_public_names_are_the_underscore_functions)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::restart (test_e2e_story_legs.py::test_restart_examples)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::long_call (test_e2e_story_legs.py::test_long_call_decision_table)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::pr (test_e2e_story_legs.py::test_pr_leg_delivers_through_the_double, ::test_pr_leg_fails_when_the_pull_request_is_not_merged)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::names (test_e2e_story_legs.py::test_names_with_a_space_and_an_accent_are_listed_whole)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::spikes (test_e2e_story_legs.py::test_spikes_served)",
+     "state": "passed"
+    },
+    {
+     "test": "sg::holdout (test_e2e_story_legs.py::test_holdout_wall)",
+     "state": "passed"
+    },
+    {
+     "test": "sl::remote (test_e2e_story_loader.py::test_the_remote_form_makes_and_pushes_the_bare_repository)",
+     "state": "passed"
+    },
+    {
+     "test": "sl::keys (test_e2e_story_loader.py::test_keys_apply_after_the_forms_own)",
+     "state": "passed"
+    },
+    {
+     "test": "sl::extra (test_e2e_story_loader.py::test_extra_layering_order_and_refusals, ::test_the_fragment_loads_and_the_project_stays_valid, ::test_the_last_line_of_the_fragment_is_one_fixed_word)",
+     "state": "passed"
+    },
+    {
+     "test": "sl::slow_once (test_e2e_story_loader.py::test_the_slow_gate_command_sleeps_once)",
+     "state": "passed"
+    },
+    {
+     "test": "sl::refusals (test_e2e_story_loader.py::test_the_form_refusals_and_the_remedy)",
+     "state": "passed"
+    },
+    {
+     "test": "tt::retry (test_e2e_story_tier.py::test_a_leg_that_fails_then_passes_runs_twice, ::test_a_leg_that_fails_twice_fails_the_tier, ::test_a_refused_leg_is_not_retried)",
+     "state": "passed"
+    },
+    {
+     "test": "tt::limits (test_e2e_story_tier.py::test_the_within_window_sizes_the_retry, ::test_the_default_out_lies_under_the_cache)",
+     "state": "passed"
+    },
+    {
+     "test": "tt::refusals (test_e2e_story_tier.py::test_tier_refusals, ::test_list_legs_matches_the_built_legs)",
+     "state": "passed"
+    },
+    {
+     "test": "sw::file (tests/lint/test_e2e_story_workflow.py: 5 tests)",
+     "state": "passed"
+    },
+    {
+     "test": "tp::allowed_tools_cover_story_agents (edited, in the measured line)",
+     "state": "passed"
+    },
+    {
+     "test": "held tests in the line: tp's other tests, tf (unedited but one refusal assertion per launch note [1]), U/test_story_ready.py, TH/test_step_results.py, TH/test_ordinary_commands.py, tests/cross, tests/lint",
+     "state": "passed (1050 passed overall; the single failure is L-SIZE, pre-existing)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "The wait loop's watch branch removed from tests/e2e/probe.py::run_attempt (sed in a copy, then restored byte-identically)",
+     "test_that_failed": "tests/unit/test_e2e_story_driver.py::test_kill_leg_restarts_by_the_same_command[boundary] (1 failed: attempt-2 never started)"
+    },
+    {
+     "applied": "_main_head made to read the project's local main in pr mode (tests/e2e/probes/story.py, in a copy, then restored byte-identically)",
+     "test_that_failed": "tests/unit/test_e2e_story_legs.py::test_pr_leg_delivers_through_the_double (1 failed: closure_delivered, 'M is not the head of main')"
+    },
+    {
+     "applied": "Further breaks of the plan's section 7 are realized as negative cases inside the tests themselves, so the break fails the test by construction: 'midstep without the tests line' and 'the flip at once' (sd::triggers' false-then-true cases), 'restarted passes without kill' (sd::never_fires' assertion on the unloaded run), 'gate (b) dropped' (sg::long_call's other-command row), 'the event not asked for' (sg::holdout's unblocked row), '.split() back' (sg::names proves the space-and-accent file listed whole), 'an open entry passes' (sg::spikes' open-entry case), 'a third try' and 'the second try started unasked' (tt::limits' window table), 'C1 undone' (the bare-probe case of sd::smoke_needs), 'probe_for returns a copy' (asserted 'is PROBE' in sd::plain), 'the marker written first' (sl::slow_once asserts the marker is written by the command's first run) .",
+     "test_that_failed": "encoded as the tests' own negative rows; each test fails when its named break is made"
+    }
+   ],
+   "spec_readback": "rewrite/spec/packaging/e2e-story-tier.md rewritten as RE 4.7 lists: (a) the kills \u2014 the three triggers stated (a review step recorded; a tests step recorded plus uncommitted worktree work; an OPEN pull request whose checks the run asked for), D2's wording (SIGTERM to the group and nothing else, no lock released, kill.json's keys, the journal read of a killed session), and the converged-story sentence with converged_not_reviewed_again; (b) Restartable as restart_cheaper states it (by stage: tests, implement, and converged reviews saved, the second session records none again); (c) the gate as D4, ending 'a run in which no call was moved says that this was not measured'; (d) the budget \u2014 the measured sentence ('Measured on 43 runs: 6 agent starts ... 8 with one fix loop; $0.39 to $0.69 a cheap run, $1.26 the roster run'), then the 12-start budget kept, then the cost sentence of RE 3.4; (e) a new 'The legs' section stating the six legs, tier.py with --within and the attempt sizing, and e2e.yml's jobs, secret and artifact names; (f) under Enforceable, after 'no builder-tier agent read a holdout path', the leg-plain sentence of the hidden scenario. Sample-project.md's stale sentences (E2S-1), ci.md's (E2S-3) and platform item 22 (E2S-4) are written as findings for their owning packages, not edited here.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed' then '1 failed, 767 passed, 7 skipped, 1 deselected, 1 xfailed', the failure 'FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree - ... the plugin is 4699249 bytes in all, over the 3145728-byte cap (icon included)'; then 'FAIL pytest: the test run failed' and 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)'; 'check: static failed' \u2014 L-SIZE alone, which the launch notes name as not this unit's and which no shortening answers. Pytest line: '1 failed, 1050 passed, 20 skipped, 1 xfailed in 1226.51s', the same single L-SIZE failure. Node: 'pass 272, fail 0'. spec_lint: '0 problem(s)'. Findings JSONs: parse clean, all named paths exist. Per-leg real runs (orchestrating session, from this worktree): plain 'uv run --no-sync python -B tests/e2e/run.py story --dir <run> --spikes shipped --holdout'; boundary '--kill boundary'; midstep '--kill midstep'; pr '--mode pr'; ciwait '--mode pr --kill ciwait'; gate11 '--slow-gate 660' (each leg one run.main call, two attempts a kill leg; cheap-tier cost about 0.69 dollars a session, killed attempts booked at the 6-dollar cap; 113 to 310 s a cheap attempt measured, gate11's test command sleeps 660 s once; a failure of restarted means the second attempt did not finish or the lock stayed held; of restart_cheaper, that the restart re-ran a saved step; of pr_delivered, that the pull request is not merged at the closure's sha; of long_call, that no ten-minute call was answered pending and re-run \u2014 'not measured' is a pass, counted False).",
+   "tests_passed": 1050,
+   "tests_failed": 1,
+   "findings_fixed": 7,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "tf (tests/unit/test_e2e_fixture.py) is edited despite the plan's 'not edited': launch note [1] changes the loader's refusal grammar the test matches (the stale A-Za-z0-9 character-class reason is gone; an apostrophe or control character is refused), so one assertion was brought to the new wording; the file is owned by this unit's lines of paths.txt",
+    "the leg is derived from the call's flags while run.json holds no attempt, not on 'fresh start' alone: the Run harness seeds a run.json with no attempts, so a resume over it would otherwise be mislabeled the default leg; same refusals, same leg record",
+    "the leg refusal rows run before probe_for, so an unknown kill answers exit 2 with its remedy instead of raising out of probe_for's leg lookup",
+    "fake_claude gained the per-attempt plan key 'attempts' RE 4.4 names: the overlay applies by the attempt number of VSDD_FACTORY_HOOKS_CAPTURE, so a kill leg's attempt 1 sleeps and attempt 2 answers",
+    "sg's pr fixture arms the double through monkeypatch (the delivery job's gh calls run under the runner's environment over os.environ), and the pr leg's lesson 'the double holds no pull request' reads the pull's branch field, the double's own key"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/e2e-story-tier.md"
+   ],
+   "deferred": [
+    "O-DRIVER, the nine-leg probe and the tested-through version: origin-proof (5); named_workflow_ran stands, and KJ.run_record reads false for a killed session that left no record",
+    "the weekly macOS smoke job of e2e.yml: e2e-smoke, one job below the file's marker line (sw holds the job story, not the set of jobs)",
+    "the conformance job of e2e.yml: origin-proof (5), a job below the marker line; tier.py --legs conformance exits 2 today (tt::refusals)",
+    "PR7-1 part 3, the resume by claude --resume of the launching session and a resumeFromRunId call inside it: B8's, for a driver that resumes through the platform",
+    "PR9-agents-2 part 1, the flag --strict-mcp-config out of the command line: the user's question 3; until then it stays, as tests-e2e.md has it",
+    "the Linux leg of the eleven-minute gate stays an open probe: gate11 on Ubuntu measures it first, in the e2e.yml job (PR4-2 part 3)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not ready to land: 3 blockers, 13 majors, 8 minors (24 findings in rewrite/findings/sources/extra-widen-e2e-story-review.json, parses as an array). Blockers: (1) gate11 cannot pass a real run: load_arguments reads slow_gate from run.json before run.main writes the leg (reproduced through run.main on a fresh --dir: the loaded test command holds 'sleep 0'); _job_ran keys jobs by job_id/taskId while vsdd/gates/jobs.py::_emit writes 'id' (reproduced: a 1.2 s job reads 'no job ran'); the marker path is unquoted (environment step: fails under a TMPDIR with a space). (2) ciwait reads a stale <run>/merged cloned by the checks after the killed attempt (D6's 'present, its HEAD must be the remote's main' not built); reproduced, and seen through run.py --mode pr --kill ciwait. (3) sw pins e2e.yml's jobs to {story} and the last line to the marker, so e2e-smoke's job below the marker fails 4 of 5 sw tests (break applied). Rows of 1.4 that hold: 1, 2, 3 (absolute --dir only), 6, 8, 9; rows 4, 5, 7 (--assert-only without the leg flags refused) and 10 (the printed resume line refused) do not. Breaks: 31 applied in clones of the mark (ORCHESTRATION.md section 3; the tree equals mark 291ab0fa), 26 fail a test, 5 do not (midstep without its tests guard; saved without the verdict; marker written first; no accented letter in sg::names; ORCH-17's test with mkdtemp back passes in its file's run, fails alone). Departures judged right: tf's one assertion per launch note [1]; the leg derived from the flags while run.json holds no attempt; leg refusals before probe_for; fake_claude's per-attempt 'attempts' key (RE 4.4); sg's pr fixture arming the double through monkeypatch, though it leaves build_scripted_run(mode='pr') without a monkeypatch reaching the real gh (WR-e2e-story-23). The return does not say, as launch note [3] asks, where story-rest's code differs from the promise the plan was planned against. All changed paths are within the unit's lines of paths.txt; nothing shows a read or write in the main checkout beyond the two allowed files. No real claude session was started, every process started was stopped by its own PID, the three scratch directories were removed by their exact paths.",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current' (exit 0). check.py static: 30/30 checks passed, then '1 failed, 767 passed, 7 skipped, 1 deselected, 1 xfailed in 189.17s', the failure L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 4699249 bytes in all, over the 3145728-byte cap (icon included)'; this unit adds 0 bytes under next/plugins), 'SKIP gen_reference', 'check: static failed'. Pytest line, run as listed with tests/cross (the launch notes' last line; no target dropped, every one exists): '1 failed, 1050 passed, 20 skipped, 1 xfailed in 833.89s', the same L-SIZE failure only. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 272, pass 272, fail 0'. spec_lint: '0 problem(s)'. ruff --select F821,F822 over the unit's files: exit 1, 17 F821 'Evidence' in probes/story.py (13 at the base, 4 new); default rules: +11 against the base. Environment step (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to 'dir with space') over tp, tf, sd, sg, sl, tt, sw: '1 failed, 102 passed', test_the_slow_gate_command_sleeps_once (marker never written). Window test alone in a pristine clone: 3 of 3 passed. Rows of 1.4 run through run.py, tier.py and load.py with a stand-in claude: every refusal exits 2 with its remedy and creates nothing; the remedies run as typed are accepted; the printed resume line and --assert-only alone are refused on a leg's run.",
+   "interfaces_checked": 56,
+   "interfaces_as_promised": 42,
+   "outcomes_checked": 7,
+   "outcomes_confirmed": 3,
+   "findings": 24,
+   "blockers": 3,
+   "majors": 13
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round 1 of e2e-story (wave 4, package E2): all 24 review findings fixed, blockers included, each with its break-making test re-run. Highlights: legs.load_arguments now takes the call's own leg values so a fresh gate11 run loads `sleep N` (WR-1); the eleven-minute gate is D4 as stated (exists-over-calls, every moved call, `id` event key, detail ok) with a two-agent generated differential (WR-7); check_holdout_wall judges payloads by the read-walls rule run per payload and counts blocks per agent (WR-5, WR-16); a stale <run>/merged clone is fetched/reset to the remote's main and an absent origin is a loud not-measurable (WR-2, WR-10); a bare resume takes the stored leg so the printed remedy runs as printed, and mixed flag sets are refused (WR-8, WR-12); every kills.py trigger read is inside its try, a raising watch ends and records the session, and a dead lock store becomes a held error entry (WR-4); the kill's restart runs refusal rows 4-8 and the improvised retry takes attempt-2 options (WR-11); the loader resolves a relative --remote once (WR-9); PR7-1 and PR9-agents-2 re-marked left-for-builder with the plan's remainder sentences (WR-14); E2S-5 ledger entry written (WR-22); ruff over the unit's files answers nothing (WR-17). Interface note for stacked units: legs.load_arguments gained an optional third parameter (values), and refusals' semantics narrowed to explicit-flag differences. One pre-existing failure stands in the checks, L-SIZE (test_lint_tree.py::test_the_real_tree: the plugin is 4,699,249 bytes against its 3,145,728 cap; fails alone too; per launch note E5 it is the user's decision and no file was shrunk). No defects outside the unit's paths were found, so no foreign-defect entry beyond the recorded E2S-5 spec-limit note; the sanctioned hunks are all within paths.txt (rewrite/spec/packaging/e2e-story-tier.md). Mark: sh rewrite/tools/unit.sh mark e2e-story fix-1 printed f0e8f587e09385588fa435ff2bcce7224df85f9b.",
+     "mark": "f0e8f587e09385588fa435ff2bcce7224df85f9b",
+     "tests_passed": 915,
+     "tests_failed": 1,
+     "checks": "build.py --check: clean. check.py static: 768 passed, 7 skipped, 1 xfailed, 1 failed -- L-SIZE (test_lint_tree.py::test_the_real_tree: the plugin is 4,699,249 bytes over its 3,145,728-byte cap; the pre-existing tree-wide failure of launch note E5, fails alone too, not met by shrinking). The measured pytest line in one process (test_e2e_probe, test_e2e_fixture, test_e2e_story_driver, test_e2e_story_legs, test_e2e_story_loader, test_e2e_story_tier, test_story_ready, hooks/test_step_results, hooks/test_ordinary_commands, tests/lint): 915 passed, 7 skipped, 1 xfailed, 1 failed (the same L-SIZE). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 272 pass, 0 fail. spec_lint.py: 0 problems. tests/cross kept out of the line per the task; every target of the line names a file in the worktree, none dropped. Scratch directories and marker files removed; no process left running.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Judged at the mark refs/widen/e2e-story/last = f0e8f587 (the worktree matched it file for file; the fix diff 291ab0fa..f0e8f587 read whole). (1) build.py --check: \"build --check: all generated copies are current\", exit 0. (2) check.py static: 30/30 checks passed; its pytest tier: 1 failed, 768 passed, 7 skipped, 1 deselected, 1 xfailed in 406 s. The one failure is L-SIZE (launch note E5, not this unit's, no finding written): tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 4699249 bytes in all, over the 3145728-byte cap'. This unit adds 0 bytes under next/plugins (no plugin file in its diff). gen_reference SKIP (D2 not built). (3) The pytest line, run as given with tests/cross in it. The task also says tests/cross stays out; I followed the given command and launch note [3] ('your pytest line gains tests/cross'). No target dropped: every target names files. Result: 1 failed (the same L-SIZE test), 1070 passed, 20 skipped, 1 xfailed in 1774.69 s (1,092 collected). The skips are in tests/cross and lint, none in the unit's files. No test failed only under load. (4) node --test: 272 tests, 272 pass, 0 fail. (5) spec_lint: 0 problems. (6) ruff over the unit's files, the default set and --select F821,F822: 'All checks passed!' (WR-17 holds). (7) build.py was not run: I changed no source of it. My only writes are the two files below. (8) Breaks: 38 breaks, each in a clone of the mark made as ORCHESTRATION.md section 3 gives it, run with the worktree's .venv python -B -m pytest. They failed their named tests for the break's own reason, which I read in each assertion: WR-1 (load from run.json; id unread; bare marker), WR-2, WR-4 parts 1/3/4, WR-5 parts 1/2, WR-6, WR-7 parts 1/2, WR-8, WR-9 (LoadFailed 'run/origin.git does not appear to be a git repository'), WR-10 (all three), WR-11 part 1, WR-13 a/b/g, WR-15, WR-16 (substring list), WR-21 (FLAGS row), WR-23 (with gh off PATH: 'story deliver failed ... gh is not on PATH', no TypeError). These breaks passed every test, so no test guards them: WR-3 (set(jobs)=={'story'}), WR-4 part 2 (midstep git fault), WR-5 part 3 (agentless judged as [other]), WR-7 part 3 (detail None/''), WR-11 part 2 (no test drives the retry), WR-12 (refusal removed), WR-13 c/d/e (marker written first; newline split; mkdtemp back), WR-20 (_needs_spike swallowing). Positive checks: the sw tests pass with a smoke-macos job appended below e2e.yml's marker (WR-3's code holds); tt passes with a seventh leg appended (WR-18). (9) Rows of 1.4: their stand-in tests (sd::plain, kill_leg, ciwait, resume, refusals, never_fires, lock_held; sg; sl; tt; sw) pass in the line. Row 9 through the real entry point, stand-in as claude: '--mode sideways' exits 2 and says 'pass --mode local'; '--mode local' then exits 2, 'these flags are no built leg' (WR-e2e-story-C1-2). (10) Measured for the new holdout findings. On a loaded project with a real worktree: an implementer's Glob **/*.py from the worktree is 'allow' live and 'ancestor_search' at check time once the worktree is gone. check_holdout_wall on a scripted run built in place then gives ok False (C1-1). On a copytree copy of the scripted run, every .factory read is stray_state_path. On the run built in place, the four WR-16 inputs are class_denied or ancestor_search and the evaluator's read is allowed (C1-3). (11) For the orchestrating session's real gate11 run: jobs.run_shell answers ok whatever the exit code, so D4 (c)'s 'detail ok' also holds for a red step's sleeping run. (12) Hygiene: no foreign defect met; no __pycache__ under next/plugins; every scratch clone and directory removed by its printed path; no process of mine left running. (13) Files written: rewrite/findings/outcomes/widen-e2e-story-confirm.json (11 not-fixed entries) and rewrite/findings/sources/extra-widen-e2e-story-confirm.json (5 new entries). Both parse as JSON arrays.",
+     "checked": 24,
+     "confirmed": 13,
+     "still_open": 16
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All 16 findings fixed in the e2e-story worktree (branch widen/e2e-story), each with the break verified by running the altered test or a targeted re-run; no foreign defects found (extra-widen-e2e-story-fix-2.json is an empty array). Headline changes: C1-1 \u2014 probe._walled_holdout_reads judges each payload in its own cwd and only when that directory still exists (a walled agent's story worktree is removed by the delivery; the project substitution judged calls where they never happened), and check_holdout_wall counts only rule.block events whose rule field is read-walls; TS sentence (f) rewritten accordingly. C1-3 \u2014 the sg::holdout cases run on _copy_run copies whose linked-worktree .git pointers are rewritten to the copy (measured: a plain copy judged every .factory read stray_state_path; the rewritten copy judges class_denied as the original does); RE 4.2's fifth worked example is restored (the evaluator's read, no event: passes, counted) and every hit's code is asserted a holdout class, never stray_state_path. C1-2 \u2014 legs._leg_flags_match iterates (\"\",)+LEGS, so --mode local alone matches the default leg and the unknown-mode refusal's remedy runs as printed. WR-3 \u2014 the sw lint is rebuilt around one _cores(workflow) run over a parsed doc and the text, executed against the shipped e2e.yml AND a tmp_path copy with a well-formed smoke job appended below the marker, so set(jobs)=={'story'} and any last-line pin fail. WR-13 \u2014 (c) a first slow run killed mid-sleep writes no marker and the next run still sleeps the gate; (d) the names test adds an e-acute and a NEWLINE file (5 files listed whole); (e) deliver_scripted itself is exercised over a reset _SCRIPTED_RUN (closes WR-14/ORCH-17; the outcome entry is amended); (f) run_attempt blocks SIGINT/SIGTERM with pthread_sigmask across the Popen constructor and restores the caller's mask in the finally; the test reads the mask inside the constructor because a delivered signal is not deterministic in a threaded pytest process (measured both ways; grouped-interrupt consequences stay with sd::window). WR-4 part 2, WR-5 part 3, WR-7 (detail None/''/failed rows and a fully generated 156-sequence-per-agent differential, 24,336 in-memory pairs), WR-11 part 2 (the PR7-6 retry runs unkilled via a timing-free stand-in trigger), WR-12 (four measured mixed sets plus the remedy), WR-20 (raising ledger and step store each a loud not measurable), WR-21 (story._run_record_of reads probe.run_record; tier._measures says why it reads its own way), WR-24, C1-4 (watch_error recorded on the attempt and diagnosed before timeout) and C1-5 (assertions in a try with the group kill in finally) all measured with their breaks. Interface notes for other units: run.json attempt entries gain the additive key watch_error and diagnose_attempt can answer the new cause watch_error (this unit's own records; RE 3.2's key set is extended, e2e-smoke reads RE 3.1's public names, which are unchanged); no plan-section-3 promise changed signature. One check fails on this tree by design: L-SIZE (next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree) \u2014 the shipped plugin is 4,699,249 bytes against the 3,145,728-byte cap; this unit ships 0 bytes in the plugin; no file was shortened, split or dropped and no cap touched. No test of the measured set failed under load: the whole line passed as one run apart from L-SIZE. Scratch directories removed; no process left running. Mark: c477f2ecbb5e09677015b9929cff564baf56e8e4.",
+     "mark": "c477f2ecbb5e09677015b9929cff564baf56e8e4",
+     "tests_passed": 1073,
+     "tests_failed": 1,
+     "checks": "build --check: \"all generated copies are current\". check.py static: 764 passed, 7 skipped, 1 xfailed, 1 deselected, 1 failed -- the failure is L-SIZE, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (\"the plugin is 4699249 bytes in all, over the 3145728-byte cap\"), the one check the notes hold not this unit's; the unit adds 0 bytes to the plugin. The measured pytest line (unit files, test_story_ready, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/cross, tests/lint, one process): 1073 passed, 20 skipped, 1 xfailed, 1 failed (L-SIZE again), 43:18. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 272 pass, 0 fail. spec_lint: \"0 problem(s)\". tools/build.py was not run: no source of the build changed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the worktree is uncommitted and identical to the last mark refs/widen/e2e-story/last = c477f2ec. No tracked file differs, and the 19 untracked files have the same content as in the mark. The fix diff f0e8f587..c477f2ec was read whole. Every check was run in the worktree, each as one call.\n\n(1) build.py --check: 'all generated copies are current', exit 0.\n\n(2) tools/check.py static: 30/30 registry checks passed. Its pytest tier had 1 failed, 764 passed, 7 skipped, 1 deselected, 1 xfailed in 417.73 s, and gen_reference was skipped (D2). The one failure is L-SIZE, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: the plugin is 4,699,249 bytes against the 3,145,728-byte cap. It is not this unit's, and no finding was written. The unit adds 0 bytes to the plugin: no file under next/plugins differs from f9eb7493 to c477f2ec.\n\n(3) The pytest line, as the task gives it (tests/cross included, as the launch notes say; every target names a file and none was dropped): 1 failed, 1073 passed, 20 skipped, 1 xfailed in 4091.83 s (1:08:11). The one failure is L-SIZE, as above.\n\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 272 of 272 pass.\n\n(5) spec_lint: 0 problems.\n\n(6) ruff, both the F821/F822 line and the default rule set, over the unit's 16 Python files: all checks passed.\n\nBreaks were made in a clone of the mark, made as ORCHESTRATION.md section 3 gives it, plus a second clone of the mark for measurements. Every test was run with the worktree's interpreter. The 20 targeted tests passed unbroken there first (1210 s). Each test failed on its break:\n- C1-1: the project substitution put back fails sg::test_a_walled_agent_from_a_removed_worktree_is_not_rejudged; blocks counted from any rule fail sg::test_holdout_wall_counts_blocks_per_agent.\n- C1-2: the default leg left unmatched fails sd::test_the_leg_refusals.\n- C1-3: a plain copytree, the evaluator's row denying holdout, and the codes cut to stray_state_path each fail sg::test_holdout_wall.\n- WR-3: set(jobs)=={'story'} and a last-line marker pin each fail test_the_cores_hold_with_a_well_formed_job_appended.\n- WR-4: the except narrowed to ValueError fails sd::test_a_fault_of_the_midstep_git_call_is_not_yet with OSError. The fixer's account says the test 'still passes' on that break; measured, it fails, so the fix holds and only the account is wrong.\n- WR-5: an agentless payload judged by [other] fails sg::test_holdout_wall_relaxes_the_main_session_wall.\n- WR-7: the old detail set fails test_the_job_must_end_with_detail_ok; the first-moved return fails test_backgrounded_rerun_and_the_second_checker.\n- WR-11: the retry_options.update line deleted fails sd::test_the_improvised_retry_runs_unkilled (kill 'boundary').\n- WR-12: the refusal removed (if False) fails sd::test_the_leg_refusals.\n- WR-13: (c) the marker written first, (d) the listing without -z, (e) mkdtemp back in deliver_scripted, and (f) the mask removed or leaked each fail their tests.\n- WR-14: the mkdtemp break fails ORCH-17's test, so its outcome 'fixed' is now true.\n- WR-20: a broad except in _needs_spike and a swallowed ledger fault each fail sg::test_spikes_served.\n- WR-21: swallowing JSONDecodeError fails test_a_torn_run_record_raises_through_the_story_probe.\n- C1-4: the record dropped and the cause cut to timeout each fail sd::test_a_raising_watch_ends_and_records_the_session.\n- WR-24 and C1-5 were confirmed by reading: the context goes into _assert_group_dead, and both tests put their assertions in a try with the cleanup in its finally.\n\nRow 9 of 1.4 was run through run.py with no claude reachable (--claude pointed at a missing path, PATH without claude). Each refusal exits 2 and names its remedy, and nothing is created: --mode sideways, --kill sideways, --spikes some, --kill ciwait, --holdout alone, --spikes shipped alone, --mode pr --kill boundary, and --kill boundary --slow-gate 5. The remedy --mode local passes the leg refusal; only the missing-binary refusal remains. The other rows need a real session, which is the orchestrating session's to run.\n\nOne load failure: the first break run of sg::test_holdout_wall failed in its fixture build, not on the break. The green gate's job crashed with StoreRefused: 'git diff ... timed out after 10 s' (the git helper in vsdd/state/store.py has a 10 s default) at a load average of about 400. The rerun failed on the break as intended, and the unbroken test passed in the baseline and in the line. It is named here only; I could not establish the owner, so I wrote no source entry. No fix touched a file outside the unit's lines of paths.txt.\n\nFiles written: rewrite/findings/outcomes/widen-e2e-story-confirm-2.json and rewrite/findings/sources/extra-widen-e2e-story-confirm-2.json. Both parse as arrays. Every scratch directory I made was removed by its exact path.",
+     "checked": 16,
+     "confirmed": 15,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-e2e-story-C1-1",
+    "severity": "major",
+    "file": "next/tests/e2e/probe.py",
+    "problem": "On the path: the plain leg, row 6, in every real run. Parts 1 and 2 are fixed and each fails on its break: the project substitution, and blocks counted from any rule. Not fixed: the proposed fix's 'report the rest as unjudged' and the plan's 3.4 'what does not read is not measurable'. _walled_holdout_reads drops a payload whose cwd is gone with `continue`, and check_holdout_wall then answers ok True, counted, 'no captured call is one the read-walls rule would block'. Measured on a scripted run copied as the main checkout: an implementer's Read of the absolute <project>/.factory/holdout/HS-002.md, with cwd = the removed <project>/.worktrees/S-1.01 and no block event, gives ok True, counted, with that text; three such reads give the same; with cwd = the project the same Read gives ok False. A walled agent's cwd is its story worktree, which the delivery removes (platform items 15 and 81, as the fix's docstring says). So on every real plain-leg run the test-writer's and the implementer's calls are never judged, and the counted check of 'no builder-tier agent read a holdout path' passes without measuring the builder tier. TS (f) in rewrite/spec/packaging/e2e-story-tier.md still says 'names a holdout path' and 'judged as the hook judged it', and is silent on the calls it drops.",
+    "proposed_fix": "In probe._walled_holdout_reads, stop dropping a payload whose cwd is gone. (1) Answer it with a read-walls rule.block event of the same agent_id whose cwd and target or command equal the payload's (emit.context_target_fields puts both on the event). (2) Otherwise judge it by 3.4's reading: a path of its tool input that, resolved lexically against the payload's cwd text, lies under <project>/.factory/holdout or <cwd>/.factory/holdout is a hit. (3) Name in the result how many walled payloads were judged without their directory, and never answer 'no captured call is one the read-walls rule would block' while one was skipped. Rewrite TS (f) to match. Tests in sg: the measured case (implementer Read of the absolute holdout path from the removed worktree, no event) fails; with a read-walls block of that agent and cwd it passes; the Glob **/*.py from the removed worktree with no event still passes. Break: the `continue` on a gone cwd.",
+    "packages": [
+     "E2"
+    ]
+   },
+   {
+    "id": "WR-e2e-story-C2-1",
+    "severity": "major",
+    "file": "next/tests/e2e/probe.py",
+    "problem": "New, caused by the WR-e2e-story-13 (f) fix. On the path of the kill legs (rows 2 and 4) and of every timeout, wherever the session keeps the inherited mask. run_attempt blocks SIGINT and SIGTERM across subprocess.Popen, and the child inherits the blocked mask across fork and exec. So the session and the stand-in start with SIGTERM blocked, and the spec's kill, 'SIGTERM to the session's process group and nothing else', becomes _terminate's SIGKILL 30 s later. Measured on this macOS machine: /bin/sleep and a python3 sleep started under the mask ignore a SIGTERM to their group and need SIGKILL; without the mask they die at once (exit -15); node unblocks at start. Through the driver, in a clone of the mark: the stand-in ended by a watch answering 'kill' exits -9 after 30.0 s; with the mask line removed it exits -15 after 0.2 s. Whether the real claude (a native executable) resets its mask is not measured. Part 2: nothing guards the restore right after the constructor. With it removed (the mask held through the whole wait), sd::test_the_constructor_is_signal_critical, sd::test_interrupt_at_the_pid_write_is_caught_and_recorded and tp::test_sigint_kills_and_records all pass, because they send a process-directed signal that a bystander thread takes.",
+    "proposed_fix": "In probe.run_attempt, either give the child the caller's mask before exec, or drop the block and amend statement C2 of the plan, as WR-e2e-story-13 (f) allowed. The child can get the caller's mask from a preexec_fn that calls signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask) (the driver runs no thread of its own), or from a one-line exec shim that unblocks both signals and execs the command, with the recorded argv unchanged. Tests in sd: (1) the stand-in started by run_attempt ends on the driver's SIGTERM (exit -15) well inside the 30 s grace; break: the child's mask left blocked (exit -9 after 30 s). (2) The main thread's mask, read at the wait loop's first poll(), holds neither SIGINT nor SIGTERM; break: the restore after the constructor removed.",
+    "packages": [
+     "E2"
+    ]
+   }
+  ]
+ }
+}
