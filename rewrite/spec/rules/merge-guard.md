@@ -52,15 +52,16 @@ options must each be one its own option table knows, spelled out in full: an abb
 redirects what a verb means — `alias.*`, `push.*`, `remote.<name>.push` — and a `git config` write
 of such a key are not plain either. A plain segment is judged as below, at the place git would
 act: the git directory when `--git-dir` or `GIT_DIR` names one — the last `--git-dir` given, the
-project found from that directory (symlinks resolved), the main checkout's root — else the
+project found from it (symlinks resolved), the main checkout's root — else the
 segment's own directory, which every `-C` threads in order (the last standing) and a wrapper's
-`--chdir` sets; a `--chroot` leaves the directory unknowable. The branch read for the judgement is
-the place's own `HEAD`, by `hooks.gitfs.head_name`, which answers only the forms git itself
-writes: a branch for exactly `ref: refs/heads/<name>` and one newline, `<name>` past git's check
-of a ref name, the loose branch file, where it exists, one id and no symbolic ref; detached for
-exactly one id and one newline; every other state — a link, another spacing, the reftable stub —
-is unreadable and judged as a guarded one, the reason says so, the remedy a person's: `git switch
-<branch>` rewrites `HEAD` (the ruling on widen-rules-order-r5-C1-1). A substitution inside a
+`--chdir` sets; a `--chroot` leaves the directory unknowable. The branch judged is the place's `HEAD` by `hooks.gitfs.head_name` ([[topic:hook-runner]]), only git's
+forms: a branch for exactly `ref: refs/heads/<name>` + newline, `<name>` past the
+refname check, the loose file, if it exists, an id, no symbolic ref, read in the common
+directory, `commondir` only in git's form, `../..` or an absolute path, one newline, else
+unreadable, `packed-refs` on newlines, ending with one; detached, an id + newline; every
+other state unreadable, judged guarded, the reason says so, the remedy a person's:
+`git switch <branch>` rewrites `HEAD` (the rulings on widen-rules-order-r5-C1-1 and
+-r7-C1-2). A substitution inside a
 free-text value runs as its own command and is judged under the same rules, the value's
 here-document bodies cut out before the substitution spans are matched (step4-rules-fix-4-C1-3). A
 segment whose own directory is in no factory project is still judged when one of those names a

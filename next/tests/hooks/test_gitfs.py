@@ -4,6 +4,7 @@ test_gitfs.py)."""
 from __future__ import annotations
 
 import itertools
+import os
 import random
 import shutil
 import subprocess
@@ -99,9 +100,6 @@ def test_second_git_call_in_one_rule_raises(tmp_path):
     gitfs.git(ctx, ("status",), project)
     with pytest.raises(RuntimeError):
         gitfs.git(ctx, ("log",), project)
-
-
-import os  # noqa: E402  (used by the budget test above)
 
 
 # --- the one resolver against git's own (the finding widen-rules-order-r4-C2-3) ------
@@ -578,15 +576,20 @@ def test_differential_head_bytes_against_git(repo):
           % (accepted, answered, unreadable))
 
     # the commondir row: a directory with its own objects/ and refs/ beside
-    # a commondir naming a directory without them is walked past, by git and
-    # by the resolver alike
+    # a commondir naming a directory without them is walked past by git; the
+    # resolver takes the candidate — a relative climb other than ../.. is no
+    # form git writes, the ruling judges the place's branch unreadable, a
+    # guarded one, rather than walk past and read an outer worktree's branch
+    # for it — and answers no branch and no id
     src = _nest_a_repository(
         repo, b"ref: refs/heads/topic\n", sha, commondir=True)
     toplevel, gitdir, branch, commit = _git_answer(src)
-    assert gitfs.worktree_root(src) == toplevel == repo
-    assert gitfs.git_dir(repo) == gitdir
-    assert gitfs.branch(src) == branch
-    assert gitfs.head_sha(src) == commit
+    assert toplevel == repo  # git walks past src
+    assert gitfs.worktree_root(src) == src  # the resolver stops there
+    assert gitfs.git_dir(src) == src / ".git"
+    assert gitfs.head_name(src / ".git") is None
+    assert gitfs.branch(src) is None
+    assert gitfs.head_sha(src) is None
 
     # the arms: a link as HEAD with drawn targets, and a branch that is a
     # symbolic ref, 1 to 6 levels of it (the ruling's (B) rows)
@@ -793,15 +796,42 @@ def test_names_git_refuses_are_never_answered(repo):
         assert _git_head(src) is None, (data,)
 
 
+def test_head_tail_newline_variants_answer_none(repo):
+    """A ``HEAD`` whose symref's tail is not exactly one newline is a form
+    git writes nowhere: the rows with no newline at all, a carriage return
+    and newline, and a second newline — each a tail git's own ref reader
+    reads as the same branch, so the differential is one-sided and only the
+    reader's refusals hold it — answer no name and no branch (the finding
+    fix-git-forms-C1-3). Break: the tail stripped with ``rstrip``, under
+    which every row answers ``topic``."""
+    rows = (
+        ("no-newline", b"ref: refs/heads/topic"),
+        ("crlf", b"ref: refs/heads/topic\r\n"),
+        ("two-newlines", b"ref: refs/heads/topic\n\n"),
+    )
+    sha = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    for name, data in rows:
+        src = _nest_a_repository(repo, data, sha)
+        assert gitfs.head_name(src / ".git") is None, (name, data)
+        assert gitfs.branch(src) is None, (name, data)
+        assert gitfs.head_sha(src) is None, (name, data)
+
+
 def test_a_linked_worktrees_private_refs_are_not_read(repo):
     """A linked worktree's own git directory may carry a ``refs/heads`` file
     and a ``packed-refs`` of its own; git reads a branch's ref from the
     common directory only (refs/files-backend.c ``files_ref_path``), and the
     reader answers what git answers there — nothing while the common file is
-    a symbolic ref, whatever the private files hold (the finding
+    a symbolic ref, whatever the private files hold, and the common id where
+    the common file is one. The private files are planted with a *second*
+    commit's id, one that differs from the common file's, so that an answer
+    read from the private store cannot masquerade as git's (the finding
     widen-rules-order-r5-C1-1). Break: the private directory sought before
-    the common one, after which a branch is answered where git answers
-    ``develop``."""
+    the common one, after which the private id is answered where git answers
+    the common one."""
     git("git branch develop", repo)
     git("git worktree add -q -b story/S-9.01 wt", repo)
     worktree = repo / "wt"
@@ -811,13 +841,19 @@ def test_a_linked_worktrees_private_refs_are_not_read(repo):
         ["git", "-C", str(repo), "rev-parse", "develop"],
         check=True, capture_output=True, text=True, timeout=60,
     ).stdout.strip()
+    # a second commit, on no branch: an id that differs from the common one
+    second = subprocess.run(
+        ["git", "-C", str(repo), "commit-tree", "HEAD^{tree}", "-m", "second"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    assert second != sha and len(second) == 40
     git("git symbolic-ref refs/heads/story/S-9.01 refs/heads/develop", repo)
     assert _git_abbrev(worktree) == "develop"
 
     # the private loose file, an id: never read for the answer
     private_ref = private / "refs" / "heads" / "story" / "S-9.01"
     private_ref.parent.mkdir(parents=True, exist_ok=True)
-    private_ref.write_text(sha + "\n", encoding="utf-8")
+    private_ref.write_text(second + "\n", encoding="utf-8")
     assert gitfs.head_name(private) is None
     assert gitfs.branch(worktree) is None
     assert gitfs.head_sha(worktree) is None
@@ -829,20 +865,409 @@ def test_a_linked_worktrees_private_refs_are_not_read(repo):
     private_ref.unlink()
     (private / "packed-refs").write_bytes(
         ("# pack-refs with: peeled fully-peeled sorted \n"
-         + sha + " refs/heads/story/S-9.01\n").encode("utf-8"))
+         + second + " refs/heads/story/S-9.01\n").encode("utf-8"))
     assert gitfs.head_name(private) is None
     assert gitfs.head_sha(worktree) is None
 
     # with the common file an id again — the form git writes — the answer
-    # equals git's, the private files beside it notwithstanding (written as
-    # bytes: an update-ref would dereference the symbolic ref and move
-    # develop instead)
+    # equals git's own, the common one and not the private id beside it
+    # (written as bytes: an update-ref would dereference the symbolic ref
+    # and move develop instead)
     (repo / ".git" / "refs" / "heads" / "story" / "S-9.01").write_text(
         sha + "\n", encoding="utf-8")
     assert _git_abbrev(worktree) == "story/S-9.01"
     assert gitfs.head_name(private) == ("branch", "story/S-9.01")
     assert gitfs.branch(worktree) == "story/S-9.01"
-    assert gitfs.head_sha(worktree) == sha
+    assert gitfs.head_sha(worktree) == _git_head(worktree) == sha != second
+
+
+def test_packed_refs_carriage_return_rows_answer_none(repo):
+    """A ``packed-refs`` is read on newlines only and only when it ends with
+    one: the rows a lone carriage return breaks — ``<id> refs/heads/zz\\r\\n``
+    and ``<id> refs/heads/zz\\rjunk\\n``, which git ignores the ref as
+    broken over (``git rev-parse HEAD`` answers nothing), and unterminated
+    last lines — ``<id> refs/heads/zz\\r`` and, with neither a final newline
+    nor a carriage return in the tail, ``<header>\\n<id> refs/heads/mm\\n<id>
+    refs/heads/zz`` — which git dies over ('unterminated line in
+    .git/packed-refs', asserted) — give the branch no id (the ruling on the
+    finding widen-rules-order-r5-C1-1). Breaks: ``splitlines`` restored,
+    which cuts at the carriage return too and answers the id; the
+    final-newline check dropped, under which the unterminated last line is
+    chopped or kept and its id answered."""
+    sha = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    header = b"# pack-refs with: peeled fully-peeled sorted \n"
+    rows = (
+        ("crlf", header + sha.encode() + b" refs/heads/zz\r\n"),
+        ("crjunk", header + sha.encode() + b" refs/heads/zz\rjunk\n"),
+        ("unterminated", header + sha.encode() + b" refs/heads/zz\r"),
+    )
+    for name, packed in rows:
+        src = _nest_a_repository(repo, b"ref: refs/heads/zz\n", sha)
+        (src / ".git" / "refs" / "heads" / "topic").unlink()
+        (src / ".git" / "packed-refs").write_bytes(packed)
+        assert gitfs.head_sha(src) is None, (name, packed)
+        assert _git_head(src) is None, (name, packed)
+
+    # an unterminated last line with no carriage return in it either: git
+    # dies over the file, and the reader answers no id
+    src = _nest_a_repository(repo, b"ref: refs/heads/zz\n", sha)
+    (src / ".git" / "refs" / "heads" / "topic").unlink()
+    packed = header + sha.encode() + b" refs/heads/mm\n" + sha.encode() + \
+        b" refs/heads/zz"
+    (src / ".git" / "packed-refs").write_bytes(packed)
+    assert gitfs.head_sha(src) is None, packed
+    died = subprocess.run(
+        ["git", "-C", str(src), "rev-parse", "HEAD"],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert died.returncode == 128, (died.returncode, died.stderr)
+    assert "unterminated line in .git/packed-refs" in died.stderr, died.stderr
+
+
+def test_packed_refs_whole_file_in_the_written_form(repo):
+    """A ``packed-refs`` answers an id only when the whole file is in the
+    form git writes: the header line, when one stands first, exactly git's
+    own; records of one id and one space and the full ref name, the names
+    strictly ascending — a name written twice is answered by git with
+    whichever duplicate its binary search lands on, in these rows the first
+    of the two, and the reader refuses the file rather than choose; an
+    upper-case id is not a form git writes, though git reads one
+    (measured, and asserted here for the differential). Breaks: the
+    ascending check dropped, under which a duplicate's id is
+    answered; the id lowered, under which the upper-case row answers."""
+    sha = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    second = subprocess.run(
+        ["git", "-C", str(repo), "commit-tree", "HEAD^{tree}", "-m", "second"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    assert second != sha and len(second) == 40
+    header = b"# pack-refs with: peeled fully-peeled sorted \n"
+
+    # the branch's name twice, with the header and without: no id at all
+    for name, packed in (
+        ("with-header", header + sha.encode() + b" refs/heads/mm\n"
+         + second.encode() + b" refs/heads/zz\n"
+         + sha.encode() + b" refs/heads/zz\n"),
+        ("without-header", sha.encode() + b" refs/heads/mm\n"
+         + second.encode() + b" refs/heads/zz\n"
+         + sha.encode() + b" refs/heads/zz\n"),
+    ):
+        src = _nest_a_repository(repo, b"ref: refs/heads/zz\n", sha)
+        (src / ".git" / "refs" / "heads" / "topic").unlink()
+        (src / ".git" / "packed-refs").write_bytes(packed)
+        assert gitfs.head_sha(src) is None, (name, packed)
+        # git answers whichever duplicate its binary search lands on — here
+        # the first zz record, not the file's last line
+        assert _git_head(src) == second, (name,)
+
+    # an upper-case id: git reads it and prints it lower-cased; the reader
+    # answers no id, for git writes none
+    src = _nest_a_repository(repo, b"ref: refs/heads/zz\n", sha)
+    (src / ".git" / "refs" / "heads" / "topic").unlink()
+    (src / ".git" / "packed-refs").write_bytes(
+        header + b"A" + sha.encode()[1:].upper() + b" refs/heads/zz\n")
+    assert gitfs.head_sha(src) is None
+    git_answered = subprocess.run(
+        ["git", "-C", str(src), "rev-parse", "HEAD"],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert git_answered.returncode == 0, git_answered.stderr
+    assert git_answered.stdout.strip() == \
+        ("A" + sha[1:].upper()).lower(), git_answered.stdout
+
+
+def test_peel_behind_any_record_and_only_there(repo):
+    """A peeled ``^<id>`` line is taken directly behind any record line,
+    whatever the record's ref name, and behind nothing else: git 2.50.1's
+    ``pack-refs --all`` peels every record whose object is an annotated tag
+    — with ``refs/original/refs/tags/v1`` of the tag beside it, the file git
+    itself writes carries a peel behind the ``refs/original`` record, and
+    ``head_sha`` answers git's own id over that file (the finding
+    fix-git-forms-C2-2; measured, where the base cfc488da answered the id and
+    the round's ``_packed_id`` answered none). A ``^`` line directly behind
+    the header, two ``^`` lines in a row, and a peel of no id are no form
+    git writes and answer no id, whatever a lookup over their bytes answers
+    (measured). Breaks: the ``refs/tags`` condition restored, under which
+    the measured file answers no id; the peel id unchecked in the writer,
+    under which the no-id peel answers."""
+    sha = _git_head(repo)
+    assert sha is not None
+    subprocess.run(["git", "-C", str(repo), "tag", "-a", "v1", "-m", "v1"],
+                   check=True, capture_output=True, timeout=60)
+    tag_id = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "v1"],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    subprocess.run(
+        ["git", "-C", str(repo), "update-ref",
+         "refs/original/refs/tags/v1", tag_id],
+        check=True, capture_output=True, timeout=60,
+    )
+    subprocess.run(["git", "-C", str(repo), "pack-refs", "--all"],
+                   check=True, capture_output=True, timeout=60)
+    packed = (repo / ".git" / "packed-refs").read_bytes()
+    original = tag_id.encode() + b" refs/original/refs/tags/v1\n"
+    at = packed.find(original)
+    assert at >= 0, packed  # git peeled the refs/original record too
+    assert packed[at + len(original):].startswith(b"^" + sha.encode()), packed
+
+    # git's own file, planted wholesale, answers git's own id
+    src = _nest_a_repository(repo, b"ref: refs/heads/main\n", sha)
+    shutil.rmtree(src / ".git" / "refs" / "heads")
+    (src / ".git" / "packed-refs").write_bytes(packed)
+    assert gitfs.head_sha(src) == _git_head(src) == sha, packed
+
+    # a ^ behind the header, a second ^ behind a ^, and a peel of no id:
+    # no form git writes, so the reader refuses the file whatever a lookup
+    # over its bytes would answer
+    for name, rows in (
+        ("peel-after-header",
+         b"^" + sha.encode() + b"\n"
+         + sha.encode() + b" refs/heads/zz\n"),
+        ("peel-twice",
+         sha.encode() + b" refs/heads/zz\n"
+         + b"^" + sha.encode() + b"\n^" + sha.encode() + b"\n"),
+        ("peel-not-an-id",
+         sha.encode() + b" refs/heads/zz\n^not-an-id\n"),
+    ):
+        src = _nest_a_repository(repo, b"ref: refs/heads/zz\n", sha)
+        shutil.rmtree(src / ".git" / "refs" / "heads")
+        (src / ".git" / "packed-refs").write_bytes(
+            b"# pack-refs with: peeled fully-peeled sorted \n" + rows)
+        assert gitfs.head_sha(src) is None, (name,)
+
+
+def test_branch_through_a_spaced_pointer_is_gits(repo):
+    """``project.read_branch`` resolves the ``.git`` pointer through the one
+    reader (:func:`gitfs.git_dir`), so a pointer of ``gitdir: <admin> \\n``
+    — one trailing space, the path's own — reads the spaced administrative
+    directory's branch, which is what git answers too, while a stripped
+    reading answers the unspaced original's (the finding
+    fix-git-forms-C2-4). Break: the pointer stripped with ``str.strip``
+    again, under which the original's branch is answered."""
+    from vsdd import project
+
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    git("git branch develop", repo)
+    worktree = repo / "wt"
+    admin = gitfs.git_dir(worktree)
+    assert admin is not None
+    original_pointer = (worktree / ".git").read_bytes()
+    spaced = Path(str(admin) + " ")
+    try:
+        shutil.copytree(admin, spaced, symlinks=True,
+                        ignore_dangling_symlinks=True)
+        (spaced / "HEAD").write_bytes(b"ref: refs/heads/develop\n")
+        (worktree / ".git").write_bytes(
+            ("gitdir: " + str(admin) + " \n").encode("utf-8"))
+        asked = subprocess.run(
+            ["git", "-C", str(worktree), "symbolic-ref", "-q", "--short",
+             "HEAD"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.returncode == 0 and asked.stdout.strip() == "develop", \
+            (asked.returncode, asked.stdout, asked.stderr)
+        assert gitfs.branch(worktree) == "develop"
+        assert project.read_branch(worktree) == "develop"
+    finally:
+        (worktree / ".git").write_bytes(original_pointer)
+        shutil.rmtree(spaced, ignore_errors=True)
+
+
+def test_main_checkout_through_the_pointer_half(repo):
+    """``project.main_checkout`` resolves the ``.git`` pointer through the
+    pointer half (:func:`gitfs.pointer_dir`), so a pointer not in the form
+    git writes — the no-space ``gitdir:<admin>`` among them — names no main
+    checkout, which is git's own verdict too: git refuses the file outright
+    ('invalid gitfile format', measured at 2.50.1). A pointer in the written
+    form resolves to the main checkout (the finding fix-git-forms-C2-4).
+    Break: the stripped reading restored in ``main_checkout``, under which
+    the no-space pointer answers."""
+    from vsdd import project
+
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    admin = gitfs.git_dir(worktree)
+    assert admin is not None
+    assert project.main_checkout(worktree) == repo
+    original_pointer = (worktree / ".git").read_bytes()
+    admin_ns = Path(str(admin) + "-nospace")
+    try:
+        shutil.copytree(admin, admin_ns, symlinks=True,
+                        ignore_dangling_symlinks=True)
+        (worktree / ".git").write_bytes(
+            ("gitdir:" + str(admin_ns) + "\n").encode("utf-8"))
+        asked = subprocess.run(
+            ["git", "-C", str(worktree), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.returncode != 0, (asked.stdout, asked.stderr)
+        assert "invalid gitfile format" in asked.stderr, asked.stderr
+        assert project.main_checkout(worktree) is None
+    finally:
+        (worktree / ".git").write_bytes(original_pointer)
+        shutil.rmtree(admin_ns, ignore_errors=True)
+
+
+def test_worktree_main_takes_the_spaced_pointer_and_refuses_the_no_space_one(repo):
+    """``project._worktree_main``, the finder's own reading of the pointer,
+    takes what git follows: a spaced pointer ``gitdir: <admin> \\n`` — one
+    trailing space, the path's own, with the spaced administrative directory
+    at hand — gives the main checkout git answers, while the no-space pointer
+    ``gitdir:<admin>`` is a form git refuses ('invalid gitfile format',
+    measured) and names none. The finder reads at least what git reads, and
+    the no-space pointer is not among it (the ruling on the finding
+    fix-git-forms-r2-C2-1). Break: the exact prefix loosened to
+    ``gitdir:`` with the target's leading spaces stripped, under which the
+    no-space pointer answers."""
+    from vsdd import project
+
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    admin = gitfs.git_dir(worktree)
+    assert admin is not None
+    original_pointer = (worktree / ".git").read_bytes()
+    spaced = Path(str(admin) + " ")
+    admin_ns = Path(str(admin) + "-nospace")
+    try:
+        shutil.copytree(admin, spaced, symlinks=True,
+                        ignore_dangling_symlinks=True)
+        (worktree / ".git").write_bytes(
+            ("gitdir: " + str(admin) + " \n").encode("utf-8"))
+        asked = subprocess.run(
+            ["git", "-C", str(worktree), "rev-parse", "--git-dir"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.returncode == 0, asked.stderr
+        git_main = Path(asked.stdout.strip()).parents[2]
+        answered = project._worktree_main(worktree)
+        assert answered is not None, asked.stdout
+        assert os.path.realpath(answered) == os.path.realpath(git_main)
+    finally:
+        (worktree / ".git").write_bytes(original_pointer)
+        shutil.rmtree(spaced, ignore_errors=True)
+    try:
+        shutil.copytree(admin, admin_ns, symlinks=True,
+                        ignore_dangling_symlinks=True)
+        (worktree / ".git").write_bytes(
+            ("gitdir:" + str(admin_ns) + "\n").encode("utf-8"))
+        asked = subprocess.run(
+            ["git", "-C", str(worktree), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.returncode != 0, (asked.stdout, asked.stderr)
+        assert "invalid gitfile format" in asked.stderr, asked.stderr
+        assert project._worktree_main(worktree) is None
+    finally:
+        (worktree / ".git").write_bytes(original_pointer)
+        shutil.rmtree(admin_ns, ignore_errors=True)
+
+
+def test_a_pointer_with_a_nul_is_taken_and_guarded(repo):
+    """A ``.git`` pointer whose path carries a NUL — a byte git never writes,
+    and one it reads the file cut at, refusing the cut place ('not a git
+    repository', measured) — is no form the pointer's writer gives: the
+    pointer half answers nothing, the project readers answer ``None``, and
+    ``gitfs.git_dir`` takes the place for the pointer file's own sake, the
+    guarded verdict (the finding fix-git-forms-C2-1). Break: the NUL
+    refusal dropped from the writer, under which the pointer half answers
+    the NUL path and the readers follow it."""
+    from vsdd import project
+
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    admin = gitfs.git_dir(worktree)
+    assert admin is not None
+    original_pointer = (worktree / ".git").read_bytes()
+    try:
+        (worktree / ".git").write_bytes(
+            ("gitdir: ../m/.git/wo\x00rktrees/w1\n").encode("utf-8"))
+        asked = subprocess.run(
+            ["git", "-C", str(worktree), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.returncode != 0, (asked.stdout, asked.stderr)
+        assert "not a git repository" in asked.stderr, asked.stderr
+        assert gitfs.pointer_dir(worktree) is None
+        assert gitfs.git_dir(worktree) == worktree / ".git"
+        assert project.read_branch(worktree) is None
+        assert project.main_checkout(worktree) is None
+    finally:
+        (worktree / ".git").write_bytes(original_pointer)
+
+
+def test_git_dir_survives_a_raising_candidate_test(repo, monkeypatch):
+    """A candidate whose own test raises — the ``ValueError`` of a path with
+    an embedded NUL among them, an ``OSError`` of the candidate's reading —
+    is answered by :func:`gitfs.git_dir` as the pointer file itself, the
+    guarded verdict, and the place still stops the worktree walk: the
+    exception names no git directory and never rides out to the runner (the
+    finding fix-git-forms-C2-1). Break: the catching branch removed, under
+    which the exception reaches the caller."""
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    pointer = worktree / ".git"
+    for boom in (ValueError, OSError):
+        def raising(_place, _boom=boom):
+            raise _boom("measured")
+        monkeypatch.setattr(gitfs, "is_git_directory", raising)
+        try:
+            assert gitfs.git_dir(worktree) == pointer
+            assert gitfs.worktree_root(worktree) == worktree
+        finally:
+            monkeypatch.undo()
+
+
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0,
+                    reason="root reads a file of mode 000")
+def test_an_unreadable_pointer_file_answers_none(repo):
+    """A ``.git`` pointer file that cannot be read at all (mode 000): the
+    readers of a branch and of the main checkout answer ``None`` — the
+    ``OSError`` of the pointer half is the place's own and is passed as no
+    answer, never a crash (the finding fix-git-forms-r2-C2-2). Break: the
+    try around ``pointer_dir`` removed in either reader, which raises
+    ``PermissionError``."""
+    from vsdd import project
+
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    pointer = worktree / ".git"
+    mode = pointer.stat().st_mode
+    pointer.chmod(0o000)
+    try:
+        assert project.read_branch(worktree) is None
+        assert project.main_checkout(worktree) is None
+    finally:
+        pointer.chmod(mode)
+
+
+def test_an_unreadable_common_dir_answers_none(repo):
+    """A linked worktree whose ``commondir`` exists but cannot be read (mode
+    000): the ref store is unknown, and the name ``HEAD`` carries is
+    unanswered — ``head_name`` answers ``None``, which merge-guard judges a
+    guarded branch (the finding widen-rules-order-r7-C1-2). Break: the
+    OSError read as absence, under which the worktree's own directory
+    becomes the ref store and a branch is answered where git answers
+    through the common one."""
+    git("git worktree add -q -b story/S-9.01 wt", repo)
+    worktree = repo / "wt"
+    gitdir = gitfs.git_dir(worktree)
+    assert gitdir is not None
+    commondir = gitdir / "commondir"
+    assert commondir.read_bytes() == b"../..\n"
+    commondir.chmod(0o000)
+    try:
+        assert gitfs.head_name(gitdir) is None
+    finally:
+        commondir.chmod(0o644)
+    assert gitfs.head_name(gitdir) == ("branch", "story/S-9.01")
+    assert _git_abbrev(worktree) == "story/S-9.01"
 
 
 def test_an_unreadable_ref_store_answers_none(repo):

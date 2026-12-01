@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-git-forms-r3-C1-1",
+    "origin": "fix-git-forms-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "problem": "Caused by this round's fix of fix-git-forms-r2-C2-1. That fix gave _worktree_main its own reading of the pointer again, but its new test uses absolute pointers only. At HEAD the relative join and the normalisation came from gitfs.pointer_dir, where tests hold them; this new copy has no test that holds it. Breaks over the unit's mark, run with rewrite/tools/run_breaks.py over a copy of git_forms_breaks.json: (1) K1, `candidate = gitdir if gitdir.is_absolute() else path / gitdir` cut to `candidate = gitdir`, is NOT HELD over tests/unit/test_project.py, tests/hooks/test_find_root.py, tests/hooks/test_merge_guard.py, tests/hooks/test_gitfs.py and tests/unit/test_worktrees.py, nor over test_rules_order_gitcmd.py, test_spike_bounds_worktree.py, test_git_forms_roundtrip.py, test_git_forms_r8.py and test_caller.py (59 passed). Under K1, in an outside worktree on develop whose pointer is relative, `git commit --allow-empty -m x` answers 0 through the whole registry where the round answers 10. That holds for git's own relative form, written by worktree.useRelativePaths at git 2.50.1, and for the same form with CRLF; git answers develop in both. (2) K2, `return Path(os.path.normpath(candidate))` cut to `return Path(candidate)`, is NOT HELD over test_project.py, test_find_root.py and test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project. The shared table compares resolved paths and has no relative row. (3) K5, the try around `(path / \".git\").read_bytes()` removed, is NOT HELD over the same files and test_gitfs.py: with an unreadable .git pointer, find_project_root raises PermissionError and no test fails. (4) K6, the trailing carriage-return cut removed, is NOT HELD and changes no answer: the CR stands after '/.git/worktrees/', where the reading never looks, so the line is dead in effect. Not on the path of ordinary use: today's code answers 10 for both relative forms (measured).",
+    "proposed_resolution": "In tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project, add two forms: 'gitdir: ' + os.path.relpath(admin, outside) + '\\n', and the same with '\\r\\n'. For each, assert git's develop, assert that project.find_project_root(outside, home=...) == p.root exactly (not resolved, which holds the normalisation), and assert the hook's 10. Add a row in which the outside worktree's .git is mode 000 (skipped as root): find_project_root answers None and does not raise. Remove the carriage-return cut from _worktree_main, and the words 'gives up one trailing carriage return' from its docstring and from hook-runner.md, since no pointer makes it change an answer. Enter breaks K1, K2 and K5 (texts above) in next/tests/hooks/git_forms_breaks.json against those tests; each must be held.",
+    "packages": ["H1", "H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-r3-C1-2",
+    "origin": "fix-git-forms-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_gitfs.py",
+    "problem": "Caused by this round's fix of fix-git-forms-C2-4. test_worktree_main_through_the_pointer_half kept its name and docstring, which say '``project._worktree_main`` reads the pointer through the pointer half too' and give the break as 'the stripped reading restored in ``_worktree_main``, under which the no-space pointer answers'. That break is B29, struck from the table in this round. After the round _worktree_main reads the pointer itself, not through gitfs.pointer_dir, so both the name and the docstring are false. The test's assertions still hold: the spaced pointer names git's main checkout, and the no-space pointer names none.",
+    "proposed_resolution": "Rename the test, e.g. test_worktree_main_takes_the_spaced_pointer_and_refuses_the_no_space_one. Rewrite its docstring to cite the ruling on fix-git-forms-r2-C2-1 (the finder reads at least what git reads; git refuses the no-space pointer, 'invalid gitfile format') and to name a break that stands in the code and fails it: the exact prefix loosened to b'gitdir:' with the target's leading spaces stripped. Enter that break in git_forms_breaks.json.",
+    "packages": ["H1", "H5"],
+    "on_slice_path": false
+  }
+]

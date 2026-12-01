@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-git-forms-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Second confirmation of fix-git-forms (mark 2f4b7709). Still failing, and on the path of ordinary use. The tests-first SelfCase row in registry.py:569 is unchanged: '.git/worktrees/S-0.01/commondir': '{root}/.git', with no newline. In the measured set (3 failed, 1105 passed), tests/cross/test_hook_core__rules_order.py::test_hooks_selftest_reports_the_case fails ('selftest: 9 of 10 gates confirmed': the tests-first case answers another code instead of no_red_evidence). So does tests/cross/test_session_rules__gate_guard.py::test_x3_selftest_reports_the_case_blocked (`vsdd hooks selftest --json` exits 1). Both fail again run alone in a clone of the mark. With the one newline added in that clone ('{root}/.git\\n'), both pass (2 passed in 11.99s). The reason given for leaving the file does not hold for this run. No line of rewrite/plans/widen/wave-*/paths.txt names fix-git-forms, and in that case the files the findings name may change. This finding names registry.py. TO DO: change the row to '.git/worktrees/S-0.01/commondir': '{root}/.git\\n', the form git writes. Its tests are the two cross tests; the break is the newline dropped. If the orchestrating session rules the file out of this unit, its owner hook-core (H1) lands that one hunk with this round.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the tests-first SelfCase, row '.git/worktrees/S-0.01/commondir')"
+  }
+]

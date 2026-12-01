@@ -95,6 +95,24 @@ network call. Git facts that can be read from files (`HEAD`, worktree pointers) 
 Gate calls are expected in 55 to 70 ms warm; the performance test fails if the median `gate` call
 exceeds 120 ms, stricter than the 400 ms ceiling of [[packaging:tests-python]].
 
+The readers of git's files answer only the forms git writes, and their rule is a round trip: each
+reader — `HEAD`, the `.git` pointer, `commondir`, `packed-refs` — has one writer that writes its
+answer back in the one form git writes, and the reader answers only when the bytes it read equal
+that writing; anything else is unreadable, judged fail-closed. The pointer reads `gitdir: ` + path +
+one newline; a pointer in any other form is taken for a git place whose branch is judged guarded, and
+its remedy is a person's `git worktree repair`, run from the main checkout, which rewrites the
+pointer. The pointer's reading is one half of the git directory's resolution, and the project's
+readers of the branch and the main checkout read through that half without git's
+own test of the candidate, which stays with `gitfs.git_dir`. The finder of the project root reads at
+least what git reads — the pointer's first line, a final newline not required, the exact
+`gitdir: ` prefix, `.git/worktrees/` in it — in the shell twin
+`find-root.sh` and in Python alike, so a worktree whose pointer git follows is inside its project,
+and its branch there is judged by the strict readers, guarded. `packed-refs` is read only as the file
+the writer gives back: git's header, records of one id — one width through the file, as git writes
+one object format per repository — and one space and the full ref name in ascending order, and a
+peeled `^<id>` line directly behind its record, whatever the record's ref name is — git peels any
+record whose object is an annotated tag.
+
 Time budget per call:
 
 | Path | Claude Code timeout | Runner's own deadline | Expected time |

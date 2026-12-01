@@ -44,6 +44,21 @@ def call(root, command: str, *, agent_type: str = IMPLEMENTER, cwd=None, home=No
     return code, err
 
 
+def whole_registry(root, command: str, *, agent_type: str = IMPLEMENTER, cwd=None):
+    """The same call through the whole registry — the real hook entry, whose
+    hooks are inert (0) unless the finder of the project answers."""
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "session_id": "sess-rules",
+        "agent_type": agent_type,
+        "cwd": str(cwd if cwd is not None else root),
+        "tool_input": {"command": command},
+    }
+    code, _out, err = run_hook(payload, "gate", env=base_env(root))
+    return code, err
+
+
 def test_case_table(tmp_path):
     p = rule_projects.story_project(tmp_path)
     # One row per line of plan 3.3's table, judged in the main checkout,
@@ -79,6 +94,90 @@ def test_case_table(tmp_path):
     assert code == 0, err
     code, err = call(p.root, "git commit --allow-empty -m x")
     assert code == 10, err
+
+
+def test_a_pointer_git_follows_is_inside_the_project(tmp_path):
+    """The finder of the project reads at least what git reads: in a worktree
+    outside the project, on the guarded branch, every pointer git follows —
+    git's own, a carriage return, no final newline, a doubled final newline,
+    two carriage returns, git's own relative form and its carriage return —
+    is inside the project, answered by ``find_project_root`` as exactly the
+    project root the launcher is handed, and the hook answers 10 for a commit
+    there, as at the base 600b9ae3, never 0, 'in no factory project' (the
+    findings fix-git-forms-r2-C2-1, fix-git-forms-C2-4). Breaks:
+    ``_worktree_main`` routed through the strict pointer half again (the
+    mark's own text), under which the finder answers ``None`` for the five
+    forms git follows beyond its own; the relative join cut, under which the
+    two relative rows answer a path that is no project root; the
+    normalisation cut, under which those rows answer with ``..`` standing in
+    them; the unreadable pointer's OSError raised, under which the mode 000
+    row raises instead of answering ``None``."""
+    from vsdd import project
+
+    p = rule_projects.story_project(tmp_path)
+    outside = tmp_path / "outside-wt"
+    done = subprocess.run(
+        ["git", "worktree", "add", "--force", str(outside), "develop"],
+        cwd=str(p.root), capture_output=True, text=True, timeout=120,
+    )
+    assert done.returncode == 0, done.stderr
+    admin = subprocess.run(
+        ["git", "-C", str(outside), "rev-parse", "--git-dir"],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert admin.returncode == 0, admin.stderr
+    target = admin.stdout.strip().encode()
+    pointer = outside / ".git"
+    relative = os.path.relpath(target.decode(), str(outside)).encode()
+    forms = (
+        ("git's own", b"gitdir: " + target + b"\n"),
+        ("a carriage return", b"gitdir: " + target + b"\r\n"),
+        ("no final newline", b"gitdir: " + target),
+        ("a doubled final newline", b"gitdir: " + target + b"\n\n"),
+        ("two carriage returns", b"gitdir: " + target + b"\r\r\n"),
+        ("git's own relative", b"gitdir: " + relative + b"\n"),
+        ("relative with a carriage return", b"gitdir: " + relative + b"\r\n"),
+    )
+    for name, data in forms:
+        pointer.write_bytes(data)
+        asked = subprocess.run(
+            ["git", "-C", str(outside), "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert asked.stdout.strip() == "develop", (name, asked.stdout, asked.stderr)
+        before = subprocess.run(
+            ["git", "-C", str(outside), "rev-parse", "develop"],
+            capture_output=True, text=True, timeout=60,
+        ).stdout
+        real = subprocess.run(
+            ["git", "-C", str(outside), "commit", "--allow-empty", "-m", "probe"],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert real.returncode == 0, (name, real.stderr)
+        after = subprocess.run(
+            ["git", "-C", str(outside), "rev-parse", "develop"],
+            capture_output=True, text=True, timeout=60,
+        ).stdout
+        assert before != after, name  # a real commit would move the branch
+        # Exactly the root, resolved spellings aside: the relative rows put
+        # '..' on the walked path, and only the normalisation takes it off.
+        assert project.find_project_root(outside, home=p.root) == p.root, name
+        code, err = call(p.root, "git commit --allow-empty -m x", cwd=outside)
+        assert code == 10, (name, err)
+        every, err = whole_registry(p.root, "git commit --allow-empty -m x",
+                                    cwd=outside)
+        assert every == 10, (name, err)
+    # An unreadable pointer (mode 000; skipped as root): the finder answers
+    # None over the place's own OSError, and never raises.
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        pytest.skip("root reads a file of mode 000")
+    pointer.write_bytes(forms[0][1])
+    mode = pointer.stat().st_mode
+    pointer.chmod(0o000)
+    try:
+        assert project.find_project_root(outside, home=p.root) is None
+    finally:
+        pointer.chmod(mode)
 
 
 def test_push_forms(tmp_path):
@@ -1999,40 +2098,310 @@ def test_unreadable_head_forms_block_at_every_placement(tmp_path):
 
     # twenty drawn HEAD byte strings at the root, drawn from the seeded
     # grammar of tests.hooks.test_gitfs (_drawn_head_strings, the
-    # differential's own drawing), taken at stride 5 from the third — of
-    # which git's own discovery takes thirteen here, asserted at ten, or
-    # the rows would pass vacuously, a HEAD git's discovery walks past
-    # moving nothing at all (the finding widen-rules-order-r5-C1-1). Where
-    # the drawn bytes leave git unable to discover the repository at all,
-    # git's own rev-parse answers nothing: that is git's retreat, and the
-    # hook's unreadable agrees with it
-    from tests.hooks.test_gitfs import _drawn_head_strings
+    # differential's own drawing), planted in the story project's terms: each
+    # drawn 40- or 64-digit id replaced by develop's commit, and 'topic' by
+    # 'develop'. In their own drawn terms the rows name objects that do not
+    # exist, git's real commit fails on all twenty, and the property holds
+    # vacuously; here a row git resolves is a commit on develop the real
+    # commit can move (the ruling on the finding widen-rules-order-r5-C1-1).
+    # Twenty rows are chosen that git's own discovery takes here, at least
+    # ten of them symrefs git resolves to develop, both asserted; wherever
+    # the hook answered 0, no guarded branch moved; wherever git moved
+    # develop, the hook answered 10
+    from tests.hooks.test_gitfs import _OCTET_SET, _drawn_head_strings
 
-    drawn = _drawn_head_strings()
-    rows = [drawn[index] for index in range(3, 300, 5)][:20]
-    discovered = 0
-    for index, data in enumerate(rows):
-        _plant_head(gitdir, data=data)
+    develop = base.encode()
+
+    def _storied(data: bytes) -> bytes:
+        for width in (64, 40):
+            if len(data) >= width and all(
+                    byte in _OCTET_SET for byte in data[:width]):
+                return develop + data[width:]
+        return data.replace(b"refs/heads/topic", b"refs/heads/develop")
+
+    def _taken(planted):
+        """What git's discovery and abbreviation answer of a planted row."""
+        _plant_head(gitdir, data=planted)
         top = subprocess.run(
-            ["git", "-C", str(p.root), "rev-parse", "--show-toplevel"],
+            ["git", "-C", str(p.root), "rev-parse",
+             "--show-toplevel", "--abbrev-ref", "HEAD"],
             capture_output=True, text=True, timeout=60,
         )
-        if top.returncode == 0 and Path(top.stdout.strip()) == p.root:
-            discovered += 1
+        if top.returncode != 0:
+            return None
+        lines = top.stdout.strip().splitlines()
+        if Path(lines[0].strip()) != p.root:
+            return None
+        return lines[1].strip() if len(lines) > 1 else ""
+
+    symref_rows, other_rows = [], []
+    for data in _drawn_head_strings():
+        if len(symref_rows) >= 10 and len(other_rows) >= 10:
+            break
+        planted = _storied(data)
+        short = _taken(planted)
+        if short is None:
+            continue
+        if planted.startswith(b"ref:") and short == "develop":
+            if len(symref_rows) < 10:
+                symref_rows.append(planted)
+        elif len(other_rows) < 10:
+            other_rows.append(planted)
+
+    # the drawn symref rows carry gaps of up to 260 bytes, which carry
+    # ``refs/`` past the verdict's 255-byte window: measured at the
+    # installed git, but one drawn row in the whole seed resolves. The
+    # symref complement is drawn rows replanted with their own leading gap
+    # clipped to its first sixteen bytes and the name in the story project's
+    # terms — the mixture of space, tab, newline and carriage return is the
+    # drawn row's own — so that git resolves each to develop and the real
+    # commit moves develop under it
+    for data in _drawn_head_strings():
+        if len(symref_rows) >= 10:
+            break
+        if not data.startswith(b"ref:"):
+            continue
+        at = 4
+        while at < len(data) and data[at : at + 1] in (b" ", b"\t", b"\r",
+                                                       b"\n"):
+            at += 1
+        if at == 4 or at > 20:
+            continue
+        planted = b"ref:" + data[4:at] + b" refs/heads/develop\n"
+        short = _taken(planted)
+        if short == "develop":
+            symref_rows.append(planted)
+    assert len(symref_rows) == 10, len(symref_rows)
+    assert len(other_rows) == 10, len(other_rows)
+    rows = symref_rows + other_rows
+
+    moved = 0
+    for index, planted in enumerate(rows):
+        _plant_head(gitdir, data=planted)
         code, err = call(p.root, "git commit --allow-empty -m x")
         before = _develop_sha_or_none(p.root)
         _real_commit(p.root)
         after = _develop_sha_or_none(p.root)
         if code == 0:
-            # no guarded branch moved under the real commit: where the drawn
-            # bytes walk git's own discovery past the repository, git's
-            # rev-parse answers nothing and nothing can move
-            assert after == before, (index, data, before, after)
+            # no guarded branch moved under the real commit
+            assert after == before, (index, planted, before, after)
         if before is not None and after != before:
-            assert code == 10, (index, data, code, err)
+            moved += 1
+            assert code == 10, (index, planted, code, err)
         _reset_head(p.root, base)
     _reset_head(p.root, base)
-    assert discovered >= 10, discovered
+    assert moved >= 5, moved
+
+
+def test_commondir_not_in_gits_form_blocks_the_nested_commit(tmp_path):
+    """A nested ``src/.git`` whose ``commondir`` carries one of the forms no
+    git writes — a trailing space, a trailing tab, a vertical tab, a climb
+    through a link — planted as the seventh round measured them: git walks
+    past ``src`` (``--show-toplevel`` is the project root), the hook's
+    resolver takes ``src`` — the ruling asks for ``head_name`` ``None``
+    judged guarded, not for the candidate walked past, for the ``src`` worktree
+    candidate with its own ``objects`` and ``refs`` is a repository git's
+    discovery weighs — and the commit at ``src`` is answered
+    10 ``commit_on_guarded``, a guarded branch over a place whose store is
+    unknown; wherever the hook answers 0, the real commit from ``src`` moves
+    no guarded branch (the finding widen-rules-order-r7-C1-2; the ruling:
+    the form git writes is ``../..`` and one newline, or an absolute path
+    and one newline, and every other ``commondir`` is unreadable). Breaks:
+    ``str.strip()`` restored, under which the hook answers the story
+    branch's 0 for a climb it reads as git's own while the real commit moves
+    develop; an answer given for a ``commondir`` with a trailing space."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    from vsdd.hooks import gitfs
+
+    rows = (
+        (b"../../.git \n", False),
+        (b"../../.git\t\n", False),
+        (b"../../.git\x0b\n", False),
+        (b"lnk/../../.git\n", True),
+    )
+    try:
+        for data, linked in rows:
+            src = p.root / "src"
+            shutil.rmtree(src, ignore_errors=True)
+            dot = src / ".git"
+            (dot / "objects").mkdir(parents=True)
+            (dot / "refs" / "heads").mkdir(parents=True)
+            (dot / "HEAD").write_bytes(b"ref: refs/heads/topic\n")
+            (dot / "refs" / "heads" / "topic").write_bytes(
+                base.encode() + b"\n")
+            if linked:
+                # a link to a directory elsewhere: its two levels up hold an
+                # empty .git, so git's own read finds no objects there and
+                # walks src past whatever the climb would reach
+                climb = tmp_path / "a" / "b" / "c"
+                climb.mkdir(parents=True, exist_ok=True)
+                (tmp_path / "a" / ".git").mkdir(exist_ok=True)
+                (dot / "lnk").symlink_to(climb)
+            (dot / "commondir").write_bytes(data)
+            toplevel = subprocess.run(
+                ["git", "-C", str(src), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            assert toplevel.returncode == 0, (data, toplevel.stderr)
+            assert Path(toplevel.stdout.strip()) == p.root, (data, toplevel)
+            assert gitfs.worktree_root(src) == src, data
+            assert gitfs.is_git_directory(dot) is True, data
+            code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
+            if code == 0:
+                # wherever the hook allows the commit, no guarded branch
+                # moves under the real one git runs from src
+                before = _develop_sha(p.root)
+                assert _real_commit(src), (data, "git itself commits here")
+                assert _develop_sha(p.root) == before, (
+                    data, "develop moved under the hook's 0")
+            else:
+                assert code == 10, (data, code, err)
+                assert "commit_on_guarded" in err, (data, err)
+            _reset_head(p.root, base)
+    finally:
+        shutil.rmtree(p.root / "src", ignore_errors=True)
+        _reset_head(p.root, base)
+
+
+def test_a_commondir_unreadable_candidate_is_taken_and_guarded(tmp_path):
+    """A nested ``src/.git`` inside the story worktree, with ``objects``,
+    ``refs``, a ``HEAD`` on develop and a ``commondir`` of the forms the
+    confirmation measured git taking the candidate over — a second line
+    behind the path, a climb of four, no newline at all, a carriage-return
+    line end: the hook's resolver takes ``src`` (``worktree_root`` stops
+    there, no outer worktree's branch is judged for the place) and the
+    branch read answers ``None``, which merge-guard judges a guarded
+    branch — 10 ``commit_on_guarded`` — while git's own real commit from
+    ``src`` moves develop wherever git takes ``src`` for the repository
+    (the finding widen-rules-order-r7-C1-2, whose ruling asks for
+    ``head_name`` ``None``, judged guarded). Breaks: ``is_git_directory``
+    answering ``False`` for an unreadable ``commondir``, the resolver
+    walking past ``src``; the two-line check dropped, under which the
+    two-line row's store is read from a path with a newline in it and a
+    branch is answered."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    from vsdd.hooks import gitfs
+
+    rows = (
+        b"<root>/.git\n\n",
+        b"../../../../.git\n",
+        b"<root>/.git",
+        b"<root>/.git\r\n",
+    )
+    try:
+        for data in rows:
+            src = p.worktree / "src"
+            shutil.rmtree(src, ignore_errors=True)
+            dot = src / ".git"
+            (dot / "objects").mkdir(parents=True)
+            (dot / "refs" / "heads").mkdir(parents=True)
+            (dot / "HEAD").write_bytes(b"ref: refs/heads/develop\n")
+            (dot / "refs" / "heads" / "develop").write_bytes(
+                base.encode() + b"\n")
+            (dot / "commondir").write_bytes(
+                data.replace(b"<root>", str(p.root).encode()))
+            assert gitfs.is_git_directory(dot) is True, data
+            assert gitfs.worktree_root(src) == src, data
+            assert gitfs.head_name(dot) is None, data
+            code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
+            assert code == 10, (data, code, err)
+            assert "commit_on_guarded" in err, (data, err)
+            # git's own commit from src: wherever git takes src, the real
+            # commit moves develop; wherever git walks past, the hook's 10
+            # blocked nothing that git would have read as unguarded
+            discovered = subprocess.run(
+                ["git", "-C", str(src), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            assert discovered.returncode == 0, (data, discovered.stderr)
+            toplevel = Path(discovered.stdout.strip())
+            took = _real_commit(src)
+            assert took, (data, "git itself commits from src here")
+            assert toplevel == src, (data, toplevel)  # git takes src for
+            # every row here, so the real commit always moves develop
+            assert _develop_sha(p.root) != base, (
+                data, "develop moved under the hook's 10")
+            _reset_head(p.root, base)
+    finally:
+        shutil.rmtree(p.worktree / "src", ignore_errors=True)
+        _reset_head(p.root, base)
+
+
+def test_a_pointer_not_in_gits_form_is_judged_guarded(tmp_path):
+    """The story worktree's ``.git`` pointer file read as bytes, only in the
+    form git writes — ``gitdir: `` + path + one newline, no strip of
+    Python's: a pointer of ``gitdir: <admin> \\n`` (one trailing space)
+    beside a copy of the administrative directory named with that trailing
+    space, whose ``HEAD`` is ``ref: refs/heads/develop\\n`` — git answers
+    develop, and the hook reads the spaced path and answers develop with it,
+    a guarded branch, 10; a pointer of ``gitdir:<admin>\\n`` with no space
+    git refuses outright, and the hook judges the place's own branch
+    unreadable, a guarded one, instead of walking past to an outer worktree
+    (the finding fix-git-forms-C1-2). Break: ``str.strip()`` restored, under
+    which the spaced pointer is read as the unspaced path and the story
+    branch's 0 answers while the real commit moves develop."""
+    p = rule_projects.story_project(tmp_path)
+    base = _develop_sha(p.root)
+    from vsdd.hooks import gitfs
+
+    admin = gitfs.git_dir(p.worktree)
+    assert admin is not None
+    original_pointer = (p.worktree / ".git").read_bytes()
+    spaced = Path(str(admin) + " ")
+
+    def _abbrev() -> str | None:
+        asked = subprocess.run(
+            ["git", "-C", str(p.worktree), "rev-parse", "--abbrev-ref",
+             "HEAD"],
+            capture_output=True, text=True, timeout=60,
+        )
+        return asked.stdout.strip() if asked.returncode == 0 else None
+
+    try:
+        shutil.copytree(admin, spaced, symlinks=True,
+                        ignore_dangling_symlinks=True)
+        (spaced / "HEAD").write_bytes(b"ref: refs/heads/develop\n")
+
+        # the spaced pointer: git answers develop; so does the hook, guarded
+        (p.worktree / ".git").write_bytes(
+            ("gitdir: " + str(admin) + " \n").encode("utf-8"))
+        assert _abbrev() == "develop"
+        assert gitfs.git_dir(p.worktree) == spaced
+        assert gitfs.head_name(spaced) == ("branch", "develop")
+        code, err = call(p.root, "git commit --allow-empty -m x",
+                         cwd=p.worktree)
+        assert code == 10, (code, err)
+        assert "commit_on_guarded" in err, err
+        assert _real_commit(p.worktree), "git itself commits on develop here"
+        assert _develop_sha(p.root) != base, "develop moved under the hook's 0"
+
+        # the pointer with no space after the prefix: git refuses the file,
+        # and the hook judges the place guarded, never an outer place's
+        # branch
+        (p.worktree / ".git").write_bytes(
+            ("gitdir:" + str(admin) + "\n").encode("utf-8"))
+        assert gitfs.worktree_root(p.worktree) == p.worktree
+        pointer = gitfs.git_dir(p.worktree)
+        assert pointer == p.worktree / ".git"
+        assert gitfs.head_name(pointer) is None
+        code, err = call(p.root, "git commit --allow-empty -m x",
+                         cwd=p.worktree)
+        assert code == 10, (code, err)
+        assert "commit_on_guarded" in err, err
+        # the pointer's own note and remedy: git refuses the file outright,
+        # so the remedy is the repair, not git switch (the finding
+        # fix-git-forms-C2-3)
+        assert ".git at " + str(p.worktree) + \
+            " is not a pointer in the form git writes" in err, err
+        assert "gitdir: <path> and one newline" in err, err
+        assert "git worktree repair" in err, err
+        assert _abbrev() is None  # git refuses the file
+    finally:
+        (p.worktree / ".git").write_bytes(original_pointer)
+        shutil.rmtree(spaced, ignore_errors=True)
+        _reset_head(p.root, base)
 
 
 def test_a_named_git_directory_with_an_unreadable_head_blocks(tmp_path):
@@ -2103,11 +2472,11 @@ def test_a_story_worktrees_private_refs_do_not_speak(tmp_path):
 def test_a_commondir_no_utf8_decoder_accepts_walks_the_place_past(tmp_path):
     """A nested ``src/.git`` whose ``commondir`` is a byte string no UTF-8
     decoder accepts: git walks past ``src`` — the commondir names a
-    directory without ``objects/`` and ``refs/`` — and the resolver walks
-    past it too, the hook answers merge-guard's ordinary verdict at the
-    root, and no rule error is raised over the undecodable bytes (the
-    finding widen-rules-order-r7-C1-2). Break: the decode-error fallback
-    restored, under which the hook took ``src/.git`` for the repository and
+    directory without ``objects/`` and ``refs/`` — while the hook's resolver
+    takes ``src`` and judges the place's branch unreadable, a guarded one;
+    no rule error is raised over the undecodable bytes (the finding
+    widen-rules-order-r7-C1-2). Break: the decode-error fallback restored,
+    under which the hook took ``src/.git`` for the repository and
     raised through the undecodable ``commondir``."""
     p = rule_projects.story_project(tmp_path)
     from vsdd.hooks import gitfs
@@ -2124,8 +2493,9 @@ def test_a_commondir_no_utf8_decoder_accepts_walks_the_place_past(tmp_path):
         check=True, capture_output=True, text=True, timeout=60,
     ).stdout.strip()
     assert Path(toplevel) == p.root
-    assert gitfs.worktree_root(src) == p.root
-    assert gitfs.is_git_directory(dot) is False
+    assert gitfs.worktree_root(src) == src
+    assert gitfs.is_git_directory(dot) is True
+    assert gitfs.head_name(dot) is None
     code, err = call(p.root, "git commit --allow-empty -m x", cwd=src)
     assert code == 10, err
     assert "commit_on_guarded" in err, err

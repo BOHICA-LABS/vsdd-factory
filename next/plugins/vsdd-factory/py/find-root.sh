@@ -59,7 +59,11 @@ find_root() {
     # Also test the main checkout, once, without leaving the shell.
     if [ -f "$rf_cur/.git" ]; then
       rf_gd=
-      IFS= read -r rf_gd <"$rf_cur/.git" 2>/dev/null || rf_gd=
+      # read blanks the variable at an end of file with no newline (a last
+      # line git never delimits, which git itself still follows), so the
+      # failed read keeps what it read and only an unreadable file stays
+      # empty (the finding fix-git-forms-r2-C2-1).
+      IFS= read -r rf_gd <"$rf_cur/.git" 2>/dev/null || :
       case "$rf_gd" in
         "gitdir: "*".git/worktrees/"*)
           rf_main="${rf_gd#gitdir: }"

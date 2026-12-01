@@ -108,6 +108,37 @@ _PERSON_FIX = (
     "HEAD was written by hand."
 )
 
+#: The remedy of a verdict taken over a ``.git`` pointer not in a form git
+#: writes: there git itself refuses the file outright ('invalid gitfile
+#: format', measured at 2.50.1), so ``git switch`` cannot run and the repair
+#: is the pointer's, from the main checkout (the finding fix-git-forms-C2-3).
+_POINTER_FIX = (
+    "Run `git worktree repair <worktree>` from the main checkout, which "
+    "rewrites the .git pointer; that is a person's work: an agent has no "
+    "business in a repository whose .git was written by hand."
+)
+
+
+class _PointerNote(str):
+    """The pointer note: a note on the place whose remedy is the repair, not
+    the person's ``git switch`` — the HEAD note's remedy cannot run where the
+    ``.git`` pointer itself is not in the form git writes (the finding
+    fix-git-forms-C2-3)."""
+
+    def __new__(cls, sentence: str) -> "_PointerNote":
+        return super().__new__(cls, sentence)
+
+
+def _pointer_note(root: str) -> _PointerNote:
+    """The sentence a verdict carries when the place's ``.git`` is a pointer
+    file not in the form git writes, so the branch cannot be read and the
+    guarded side takes it (the findings fix-git-forms-C1-2,
+    fix-git-forms-C2-3)."""
+    return _PointerNote(
+        f" .git at {root} is not a pointer in the form git writes "
+        "(gitdir: <path> and one newline), so the branch cannot be read."
+    )
+
 
 def check(ctx, cfg):
     """Every shell segment held to the guarded branches of its project. The
@@ -471,7 +502,10 @@ def _disk_branch(ctx, seg, at):
     merge-guard never guesses at. The second member is the reason-sentence
     for such a ``HEAD``, naming the git directory it was read at, empty when
     the head was read; there is no repository at the place, git itself runs
-    nowhere there, and the empty name stands."""
+    nowhere there, and the empty name stands. When the reader answered the
+    place's ``.git`` file itself — the pointer is not in the form git
+    writes — the sentence is the pointer's own, and its remedy is the
+    repair (the finding fix-git-forms-C2-3)."""
     if _git_dir_of(seg) is not None:
         read = _head_of_git_dir(at)
         return read, _unreadable_note(read, at)
@@ -481,6 +515,12 @@ def _disk_branch(ctx, seg, at):
     directory = gitfs.git_dir(root) if root is not None else None
     if directory is None:
         return "", ""
+    if root is not None and directory == root / ".git" and (root / ".git").is_file():
+        # gitfs.git_dir answers the .git file itself when the pointer is not
+        # in the form git writes: the pointer's own note, whose remedy is the
+        # repair, for git refuses the file outright and git switch cannot
+        # run there (the finding fix-git-forms-C2-3)
+        return None, _pointer_note(str(root))
     answer = gitfs.head_name(directory)
     if answer is None:
         return None, _unreadable_note(None, str(directory))
@@ -930,8 +970,12 @@ def _unreadable_note(read: str | None, directory: str) -> str:
 def _noted(ctx, note: str, code: str, reason: str):
     """The block of a verdict the place's own unreadable ``HEAD`` took part
     in: the reason says so, and the remedy is a person's (the ruling on the
-    finding widen-rules-order-r5-C1-1)."""
-    return _block(ctx, code, reason + note, _PERSON_FIX if note else None)
+    finding widen-rules-order-r5-C1-1) — the pointer repair when the note is
+    the pointer's, for a ``.git`` pointer not in the form git writes is a
+    file git itself refuses, where ``git switch`` cannot run (the finding
+    fix-git-forms-C2-3)."""
+    remedy = _POINTER_FIX if isinstance(note, _PointerNote) else _PERSON_FIX
+    return _block(ctx, code, reason + note, remedy if note else None)
 
 
 # --- not-plain segments -------------------------------------------------------------

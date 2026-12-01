@@ -1,0 +1,400 @@
+[
+  {
+    "id": "B1-commondir-str-strip-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    tail = data[:-1] if data.endswith(b\"\\n\") else data\n    if tail.endswith(b\"\\r\"):\n        # git trims one trailing newline and then one trailing carriage\n        # return, so a body still ending in \\r is not a form git writes\n        tail = tail[:-1]\n    written = _write_common_dir(tail)\n    if written is None or written != data:\n        return False, None\n    return True, os.fsdecode(tail)",
+    "new": "    body = os.fsdecode(data).strip()\n    return True, (body or None)",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_commondir_not_in_gits_form_blocks_the_nested_commit"
+    ],
+    "why": "Every-whitespace stripping reads the round's malformed commondir forms (trailing tab, vertical tab, the link climb) as if git wrote them: the hook then reads the story project's branch for the nested place and answers 0 where the real commit from src moves develop."
+  },
+  {
+    "id": "B2-commondir-oserror-read-as-absence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    except OSError:\n        return False, None\n    tail = data[:-1] if data.endswith(b\"\\n\") else data",
+    "new": "    except OSError:\n        return True, None\n    tail = data[:-1] if data.endswith(b\"\\n\") else data",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_an_unreadable_common_dir_answers_none"
+    ],
+    "why": "Reading an unreadable commondir (mode 000) as absence makes the worktree's own directory the ref store, and a branch is answered where the store is unknown and head_name must answer None."
+  },
+  {
+    "id": "B3-commondir-trailing-space-answered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    if body != _COMMON_RELATIVE and not body.startswith(b\"/\"):\n        return None",
+    "new": "    if not (body.startswith(b\"/\") or body.startswith(b\"..\")):\n        return None",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_commondir_not_in_gits_form_blocks_the_nested_commit"
+    ],
+    "why": "Admitting any climb that begins with '..' answers the trailing-space commondir '../../.git ' as if git wrote it, bytes verbatim: the hook reads the story project's branch for the nested place and answers 0 where the real commit from src moves develop."
+  },
+  {
+    "id": "B4-head-sha-seeks-the-private-store-first",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    store = _ref_store(Path(git_directory))",
+    "new": "    store = Path(git_directory)",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_a_linked_worktrees_private_refs_are_not_read"
+    ],
+    "why": "With the one reader of the name seeking the linked worktree's own directory before the common store, the private loose file and the private packed-refs answer their own verdict and id where git answers the common ones; the test plants the two with differing ids so the answers cannot coincide."
+  },
+  {
+    "id": "B5-packed-refs-splitlines-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    lines = packed[:-1].split(b\"\\n\")",
+    "new": "    packed = packed.replace(b\"\\r\\n\", b\"\\n\")\n    lines = packed[:-1].split(b\"\\n\")",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_carriage_return_rows_answer_none"
+    ],
+    "why": "Normalizing the carriage returns before the split makes the row '<id> refs/heads/zz\\r\\n' a written form to the reader: its id is answered where git ignores the ref as broken, for the round trip then compares against the normalized bytes and finds the file canonical."
+  },
+  {
+    "id": "B6-disk-branch-none-read-as-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "        return None, _unreadable_note(None, str(directory))",
+    "new": "        return \"\", _unreadable_note(None, str(directory))",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_unreadable_head_forms_block_at_every_placement",
+      "tests/hooks/test_merge_guard.py::test_a_head_not_in_gits_form_blocks_the_commit"
+    ],
+    "why": "With _disk_branch's None read as the empty name, an unreadable HEAD is judged a detached head, the hook answers 0, and the real commit moves develop on the rows that resolve to develop."
+  },
+  {
+    "id": "B7-commondir-unreadable-candidate-walked-past",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    ok, text = _read_common_dir(path)\n    if not ok:\n        return True  # taken; the branch read judges it guarded",
+    "new": "    ok, text = _read_common_dir(path)\n    if not ok:\n        return False",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_commondir_unreadable_candidate_is_taken_and_guarded",
+      "tests/hooks/test_merge_guard.py::test_a_commondir_no_utf8_decoder_accepts_walks_the_place_past"
+    ],
+    "why": "Answering False for a candidate whose commondir exists but is not in the form git writes walks the resolver past it, and the outer worktree's branch is judged for the place: in the story worktree's nested src the hook would answer the story branch's 0 while git's real commit from src moves develop, the very walk-past the ruling replaced with head_name None judged guarded."
+  },
+  {
+    "id": "B8-commondir-carriage-return-tail-answered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    if tail.endswith(b\"\\r\"):\n        # git trims one trailing newline and then one trailing carriage\n        # return, so a body still ending in \\r is not a form git writes\n        tail = tail[:-1]",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_git_forms_r8.py::test_commondir_forms_the_reader_refuses"
+    ],
+    "why": "git trims one trailing newline and then one carriage return; without the reader's trim of the second, the tail of '/abs\\r\\n' stays '/abs\\r' and the round trip re-writes it byte for byte, so the body ending in \\r is taken for a path and a branch is answered through a directory git does not name."
+  },
+  {
+    "id": "B9-commondir-second-line-folded-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    if not body or b\"\\n\" in body or b\"\\x00\" in body:\n        return None",
+    "new": "    if not body or b\"\\x00\" in body:\n        return None",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_commondir_unreadable_candidate_is_taken_and_guarded"
+    ],
+    "why": "Without the second-line check a commondir of '<root>/.git\\n\\n' is re-written from its two-line tail byte for byte, the ref store becomes a path with a newline in it, and head_name answers a branch where git answers develop through the real store; the test's head_name-None row fails."
+  },
+  {
+    "id": "B10-packed-refs-final-newline-unchacked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    lines = packed[:-1].split(b\"\\n\")",
+    "new": "    packed = packed if packed.endswith(b\"\\n\") else packed + b\"\\n\"\n    lines = packed[:-1].split(b\"\\n\")",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_carriage_return_rows_answer_none"
+    ],
+    "why": "Completing the unterminated file before the split makes the round trip hold over the completed bytes: the unterminated last line's id is answered, where git dies over the file ('unterminated line in .git/packed-refs')."
+  },
+  {
+    "id": "B11-packed-refs-id-lowered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        checked = _id_of_body(oid)\n        if checked is None:\n            return None\n",
+    "new": "        checked = _id_of_body(oid.lower())\n        if checked is None:\n            return None\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_whole_file_in_the_written_form"
+    ],
+    "why": "Lowering the checked id takes an upper-case line for a form git writes, though git writes only lower-case hexadecimal; the record is re-emitted with its original bytes, so the round trip holds and the upper-case row answers an id where the reader must answer None."
+  },
+  {
+    "id": "B12-packed-refs-ascending-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if not _refname_ok(name) or (seen is not None and not name > seen):\n            return None",
+    "new": "        if not _refname_ok(name):\n            return None",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_whole_file_in_the_written_form"
+    ],
+    "why": "Without the strictly-ascending check a branch named twice round trips byte for byte and a duplicate's id is answered, where git answers whichever duplicate its binary search lands on and the reader must refuse the file; the duplicate rows answer an id where the reader must answer None."
+  },
+  {
+    "id": "B13-pointer-str-strip-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    dot_git = root / \".git\"\n    try:\n        candidate = pointer_dir(root)\n    except OSError:\n        return None\n    if candidate is None:\n        return dot_git if dot_git.is_file() else None\n",
+    "new": "    dot_git = root / \".git\"\n    try:\n        if dot_git.is_file():\n            content = dot_git.read_text(encoding=\"utf-8\").strip()\n            if not content.startswith(\"gitdir:\"):\n                return None\n            candidate = Path(content[len(\"gitdir:\") :].strip())\n            if not candidate.is_absolute():\n                candidate = root / candidate\n            candidate = Path(os.path.normpath(candidate))\n        elif dot_git.is_dir():\n            candidate = dot_git\n        else:\n            return None\n    except OSError:\n        return None\n",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_not_in_gits_form_is_judged_guarded"
+    ],
+    "why": "Stripping every whitespace reads the pointer 'gitdir: <admin> \\n' as the unspaced path, the hook answers the story branch's 0 through the unspaced copy while git answers develop through the spaced one and the real commit moves develop, the case the finding measures."
+  },
+  {
+    "id": "B14-head-name-tail-rstripped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        written = _write_head_symref(refname)\n        if written is None or written != data:\n            return None",
+    "new": "        written = _write_head_symref(refname)\n        if written is None:\n            return None",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_head_tail_newline_variants_answer_none"
+    ],
+    "why": "With the writer's equality dropped, a HEAD whose symref's tail is no single newline \u2014 no newline at all, CR LF, a second newline, each of which git's own ref reader reads as the same branch \u2014 is answered with its branch, though git writes none of the rows; every row then answers topic where the reader must answer None."
+  },
+  {
+    "id": "B15-head-sha-loose-id-discarded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        return (\n            \"branch\",\n            name.decode(\"utf-8\", errors=\"surrogateescape\"),\n            oid,\n            store,\n        )",
+    "new": "        return (\n            \"branch\",\n            name.decode(\"utf-8\", errors=\"surrogateescape\"),\n            None,\n            store,\n        )",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_branch_and_head_in_a_main_checkout",
+      "tests/hooks/test_gitfs.py::test_head_sha_on_an_attached_branch_in_a_worktree"
+    ],
+    "why": "Discarding the id the single reading handed back sends head_sha to the packed file for a branch whose loose file holds the id, and the branch whose loose file alone answers it reads as None: the single reading is load-bearing, not an economy."
+  },
+  {
+    "id": "B16-head-comparison-become-a-prefix-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "            written = _write_head_oid(tail[:width])\n            if written is None or written != data:\n                return None",
+    "new": "            written = _write_head_oid(tail[:width])\n            if written is None or not data.startswith(written):\n                return None",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_head_forms_round_trip"
+    ],
+    "why": "The ruling's break: the reader's rule is the round trip itself, so a prefix test does not hold it \u2014 a detached HEAD with bytes behind the id (a drawn insertion at the end) passes the prefix and answers an id whose written form is not the bytes read, which the property asserts cannot be."
+  },
+  {
+    "id": "B17-pointer-comparison-become-a-prefix-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    written = _write_gitfile(target)\n    if written is None or written != data:\n        return None\n    return target",
+    "new": "    written = _write_gitfile(target)\n    if written is None or not written.startswith(data):\n        return None\n    return target",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_pointer_forms_round_trip"
+    ],
+    "why": "The ruling's break: with the comparison a prefix test, a pointer of 'gitdir: <admin>' with its newline drawn away is answered \u2014 git writes the newline, so the written form is longer than the bytes read and the property asserts the reader may not answer."
+  },
+  {
+    "id": "B18-commondir-comparison-become-a-prefix-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    written = _write_common_dir(tail)\n    if written is None or written != data:\n        return False, None",
+    "new": "    written = _write_common_dir(tail)\n    if written is None or not written.startswith(data):\n        return False, None",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_commondir_forms_round_trip"
+    ],
+    "why": "The ruling's break: with the comparison a prefix test, a commondir of '../..' with its newline drawn away is answered \u2014 git writes the newline, so the written form is longer than the bytes read and the property asserts the reader may not answer."
+  },
+  {
+    "id": "B19-packed-refs-comparison-become-a-prefix-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    lines = packed[:-1].split(b\"\\n\")\n    at = 0\n    if lines and lines[0].startswith(b\"#\"):\n        at = 1\n    records: list[tuple[bytes, bytes, bytes | None]] = []\n    for line in lines[at:]:\n        if line.startswith(b\"^\"):\n            if not records:\n                return None  # a peel with no record behind it: unwritable\n            records[-1] = (records[-1][0], records[-1][1], line[1:])\n            continue\n        head, _space, name = line.partition(b\" \")\n        records.append((name, head, None))\n    written = _write_packed_refs(records)\n    if written is None or written != packed:\n        return None\n    return records\n",
+    "new": "    lines = (packed + b\"\\n\")[:-1].split(b\"\\n\")\n    at = 0\n    if lines and lines[0].startswith(b\"#\"):\n        at = 1\n    records: list[tuple[bytes, bytes, bytes | None]] = []\n    for line in lines[at:]:\n        if line.startswith(b\"^\"):\n            if not records:\n                return None  # a peel with no record behind it: unwritable\n            records[-1] = (records[-1][0], records[-1][1], line[1:])\n            continue\n        head, _space, name = line.partition(b\" \")\n        records.append((name, head, None))\n    written = _write_packed_refs(records)\n    if written is None or not written.startswith(packed):\n        return None\n    return records\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_carriage_return_rows_answer_none"
+    ],
+    "why": "The ruling's break: with the comparison a prefix test over the completed bytes, an unterminated last line answers its id, where git dies over the file ('unterminated line in .git/packed-refs'); the written form is the bytes' completion and the property holds the reader to the termination."
+  },
+  {
+    "id": "B20-pointer-writer-form-carried-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    return _GITFILE_PREFIX + target + b\"\\n\"",
+    "new": "    return _GITFILE_PREFIX + target + b\"\\r\\n\"",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_git_wrote_forms_are_read"
+    ],
+    "why": "The ruling's break: the writer's form changed by one byte, after which no pointer file git itself writes round trips \u2014 every worktree of the generated corpus is unreadable, and the differential against git's own answers fails."
+  },
+  {
+    "id": "B21-pointer-note-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "        return None, _pointer_note(str(root))",
+    "new": "        return None, _unreadable_note(None, str(directory))",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_not_in_gits_form_is_judged_guarded"
+    ],
+    "why": "With the pointer's own note fallen back to the HEAD note, the no-space row's reason names a HEAD under a file again and its remedy is the person's git switch, which cannot run where the pointer itself is broken (git dies 'invalid gitfile format'); the test asserts the pointer's note and the repair, and fails."
+  },
+  {
+    "id": "B22-packed-refs-tags-only-peels-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if peel is not None:\n            out += b\"^\" + peel + b\"\\n\"",
+    "new": "        if peel is not None:\n            if not name.startswith(b\"refs/tags/\"):\n                return None\n            out += b\"^\" + peel + b\"\\n\"",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_peel_behind_any_record_and_only_there"
+    ],
+    "why": "The refs/tags condition restored refuses the peel behind the refs/original/refs/tags record of the measured file, which git's own pack-refs writes (it peels any record whose object is an annotated tag), so head_sha answers none where git answers the id."
+  },
+  {
+    "id": "B23-packed-peel-id-unchecked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if peel is not None and (\n            _id_of_body(peel) is None or len(peel) != width\n        ):\n            return None\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_peel_behind_any_record_and_only_there",
+      "tests/hooks/test_git_forms_roundtrip.py::test_packed_refs_forms_round_trip"
+    ],
+    "why": "The peel id unchecked in the writer is the last hand check of the peel's shape living in the parse instead: a '^' line of no id ('^not-an-id', a byte string git never writes) round trips byte for byte and its file answers an id, where the reader must refuse a form git does not write."
+  },
+  {
+    "id": "B24-packed-record-id-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        checked = _id_of_body(oid)\n        if checked is None:\n            return None\n",
+    "new": "        checked = oid\n        if checked is None:\n            return None\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_packed_refs_whole_file_in_the_written_form",
+      "tests/hooks/test_git_forms_roundtrip.py::test_packed_refs_forms_round_trip"
+    ],
+    "why": "Without the writer's id check an upper-case record line round trips byte for byte and answers its id, where git writes only lower-case hexadecimal and the reader must refuse the file."
+  },
+  {
+    "id": "B25-gitfile-nul-refusal-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    if not target or b\"\\n\" in target or b\"\\r\" in target or b\"\\x00\" in target:\n        return None\n",
+    "new": "    if not target or b\"\\n\" in target or b\"\\r\" in target:\n        return None\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_a_pointer_with_a_nul_is_taken_and_guarded",
+      "tests/hooks/test_git_forms_roundtrip.py::test_pointer_forms_round_trip"
+    ],
+    "why": "A NUL inside the pointer's path is a byte git never writes (it reads the file cut at the NUL and refuses the cut place): with the writer's refusal dropped the pointer half answers the NUL path, the project readers follow it, and the hook runner rides a ValueError out of the place instead of judging it guarded."
+  },
+  {
+    "id": "B26-main-checkout-strip-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    base = Path(worktree)\n    # The import is delayed because hooks.gitfs imports this module.\n    from .hooks.gitfs import pointer_dir\n\n    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n",
+    "new": "    base = Path(worktree)\n    git_path = base / \".git\"\n    if not git_path.is_file():\n        return None\n    try:\n        content = git_path.read_text(encoding=\"utf-8\").strip()\n    except OSError:\n        return None\n    if not content.startswith(\"gitdir:\"):\n        return None\n    gitdir = Path(content[len(\"gitdir:\") :].strip())\n    if not gitdir.is_absolute():\n        gitdir = base / gitdir\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_main_checkout_through_the_pointer_half"
+    ],
+    "why": "The stripped reading takes the no-space pointer 'gitdir:<admin>' for git's form, though git refuses the file outright ('invalid gitfile format', measured), and names a main checkout where the pointer half names none."
+  },
+  {
+    "id": "B27-read-branch-strip-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    base = Path(repo)\n    # The import is delayed because hooks.gitfs imports this module.\n    from .hooks.gitfs import head_name, pointer_dir\n\n    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    answer = head_name(gitdir)\n",
+    "new": "    base = Path(repo)\n    git_path = base / \".git\"\n    try:\n        if git_path.is_file():\n            content = git_path.read_text(encoding=\"utf-8\").strip()\n            if not content.startswith(\"gitdir:\"):\n                return None\n            gitdir = Path(content[len(\"gitdir:\") :].strip())\n            if not gitdir.is_absolute():\n                gitdir = base / gitdir\n        elif git_path.is_dir():\n            gitdir = git_path\n        else:\n            return None\n    except OSError:\n        return None\n    # The import is delayed because hooks.gitfs imports this module.\n    from .hooks.gitfs import head_name\n\n    answer = head_name(gitdir)\n",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_branch_through_a_spaced_pointer_is_gits"
+    ],
+    "why": "The stripped reading takes the pointer 'gitdir: <admin> \\n' for the unspaced path, and the branch is answered through the unspaced original while git answers develop through the spaced one, the case the finding measures."
+  },
+  {
+    "id": "B28-read-branch-git-test-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    answer = head_name(gitdir)\n",
+    "new": "    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    from .hooks.gitfs import is_git_directory\n\n    if not is_git_directory(gitdir):\n        return None\n    answer = head_name(gitdir)\n",
+    "tests": [
+      "tests/unit/test_project.py::TestBranchReading::test_main_checkout_head",
+      "tests/unit/test_project.py::TestMainCheckout::test_resolves_through_the_pointer",
+      "tests/unit/test_project.py::TestDetectThroughTheBranch::test_spike_branch_in_a_platform_worktree"
+    ],
+    "why": "git's own test of the candidate, applied in the project's pointer half again, sends a .git of the tests' making that plants HEAD and its refs but no objects/ to None, where the reading through the pointer half answers the branch the files carry."
+  },
+  {
+    "id": "C2-packed-record-width-rule-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if not width:\n            width = len(oid)\n        elif len(oid) != width:\n            return None",
+    "new": "        if not width:\n            width = len(oid)",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_packed_refs_forms_round_trip"
+    ],
+    "why": "Without the one-width rule a second record of the other width is written back and answered where the round trip refuses the file: the mutants of two-record forms mix the widths, the grammar refuses them, and the reader must too."
+  },
+  {
+    "id": "C3-packed-peel-width-check-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if peel is not None and (\n            _id_of_body(peel) is None or len(peel) != width\n        ):\n            return None",
+    "new": "        if peel is not None and _id_of_body(peel) is None:\n            return None",
+    "tests": [
+      "tests/hooks/test_git_forms_roundtrip.py::test_packed_refs_forms_round_trip"
+    ],
+    "why": "Cutting the peel's width check answers a file whose peel is of the other width than the records: the mutant of a peeled form mixes the widths, the grammar refuses it, and the reader must too."
+  },
+  {
+    "id": "C5-git-dir-raising-test-reraised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    try:\n        return candidate if is_git_directory(candidate) else None\n    except (OSError, ValueError):\n        return dot_git if dot_git.is_file() else None",
+    "new": "    return candidate if is_git_directory(candidate) else None",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_git_dir_survives_a_raising_candidate_test"
+    ],
+    "why": "Without the catch a candidate whose own test raises ValueError or OSError rides the exception out to the runner, where the guarded verdict is owed: the test monkeypatches the test of the candidate to raise and asks for the pointer file's own verdict."
+  },
+  {
+    "id": "r2-C2-2-pointer-oserror-uncaught-read-branch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    answer = head_name(gitdir)",
+    "new": "    gitdir = pointer_dir(base)\n    if gitdir is None:\n        return None\n    answer = head_name(gitdir)",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_an_unreadable_pointer_file_answers_none"
+    ],
+    "why": "A pointer file of mode 000 raises PermissionError out of the pointer half; the reader of a branch owes None over it, and with the try removed the exception reaches the caller and the test fails."
+  },
+  {
+    "id": "r2-C2-2-pointer-oserror-uncaught-main-checkout",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    try:\n        gitdir = pointer_dir(base)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    gitdir = Path(os.path.normpath(gitdir))",
+    "new": "    gitdir = pointer_dir(base)\n    if gitdir is None:\n        return None\n    gitdir = Path(os.path.normpath(gitdir))",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_an_unreadable_pointer_file_answers_none"
+    ],
+    "why": "A pointer file of mode 000 raises PermissionError out of the pointer half; the reader of the main checkout owes None over it, and with the try removed the exception reaches the caller and the test fails."
+  },
+  {
+    "id": "r2-C2-1-worktree-main-through-pointer-dir",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    line = data.partition(b\"\\n\")[0]\n    if not line.startswith(b\"gitdir: \"):\n        return None\n    target = line[len(b\"gitdir: \") :]\n    main, separator, _name = target.partition(b\"/.git/worktrees/\")\n    if not separator or not main:\n        return None\n    gitdir = Path(os.fsdecode(main))\n    candidate = gitdir if gitdir.is_absolute() else path / gitdir\n    return Path(os.path.normpath(candidate))",
+    "new": "    from .hooks.gitfs import pointer_dir\n\n    try:\n        gitdir = pointer_dir(path)\n    except OSError:\n        return None\n    if gitdir is None:\n        return None\n    gitdir = Path(os.path.normpath(gitdir))\n    # <main>/.git/worktrees/<name> -> <main>\n    if len(gitdir.parents) >= 3 and gitdir.parent.name == \"worktrees\":\n        return gitdir.parents[2]\n    return None",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project"
+    ],
+    "why": "Routing _worktree_main through the strict pointer half refuses every pointer form git follows but does not write, the finder answers None for the outside worktree, and the hook passes a commit on the guarded branch it refused at the base (fix-git-forms-r2-C2-1)."
+  },
+  {
+    "id": "r2-C2-1-shell-twin-last-line-blanked",
+    "file": "next/plugins/vsdd-factory/py/find-root.sh",
+    "old": "      rf_gd=\n      # read blanks the variable at an end of file with no newline (a last\n      # line git never delimits, which git itself still follows), so the\n      # failed read keeps what it read and only an unreadable file stays\n      # empty (the finding fix-git-forms-r2-C2-1).\n      IFS= read -r rf_gd <\"$rf_cur/.git\" 2>/dev/null || :",
+    "new": "      rf_gd=\n      IFS= read -r rf_gd <\"$rf_cur/.git\" 2>/dev/null || rf_gd=",
+    "tests": [
+      "tests/hooks/test_find_root.py::TestSharedFixtureTable::test_each_case_through_every_interpreter"
+    ],
+    "why": "The failed read's blanking loses a last line that has no newline — the pointer forms 'gitdir: <admin>' and 'gitdir: <admin>\\r', which git itself follows — so the shell finder answers no project where git answers the branch and the Python finder answers the project, and the twins disagree."
+  },
+  {
+    "id": "K1-worktree-main-relative-join-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    candidate = gitdir if gitdir.is_absolute() else path / gitdir",
+    "new": "    candidate = gitdir",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project"
+    ],
+    "why": "Without the join to the worktree's own directory a relative gitdir (git's worktree.useRelativePaths form) is answered as the relative path it stands at: the relative rows answer a path that is no project root, the finder adopts nothing, and the hook passes a commit on the guarded branch."
+  },
+  {
+    "id": "K2-worktree-main-normalisation-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    return Path(os.path.normpath(candidate))",
+    "new": "    return Path(candidate)",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project"
+    ],
+    "why": "Without the normalisation the relative rows answer with '..' standing in the path, which is not the project root the launcher is handed, and the exact comparison the test holds the finder to fails."
+  },
+  {
+    "id": "K5-worktree-main-unreadable-pointer-raised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    try:\n        data = (path / \".git\").read_bytes()\n    except OSError:\n        return None",
+    "new": "    data = (path / \".git\").read_bytes()",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project"
+    ],
+    "why": "The place's own OSError of an unreadable pointer (mode 000) rides out of the finder instead of answering None, and the mode 000 row raises PermissionError where the walk owes silence."
+  },
+  {
+    "id": "r3-C1-2-pointer-prefix-loosened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    line = data.partition(b\"\\n\")[0]\n    if not line.startswith(b\"gitdir: \"):\n        return None\n    target = line[len(b\"gitdir: \") :]",
+    "new": "    line = data.partition(b\"\\n\")[0]\n    if not line.startswith(b\"gitdir:\"):\n        return None\n    target = line[len(b\"gitdir:\") :].lstrip(b\" \")",
+    "tests": [
+      "tests/hooks/test_gitfs.py::test_worktree_main_takes_the_spaced_pointer_and_refuses_the_no_space_one"
+    ],
+    "why": "Loosening the exact prefix and stripping the target's spaces takes the no-space pointer 'gitdir:<admin>' — a form git refuses ('invalid gitfile format', measured) — for the finder's reading, and names a main checkout where the finder must answer none."
+  }
+]

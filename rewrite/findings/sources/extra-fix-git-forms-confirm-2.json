@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-git-forms-C2-1",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (_gitfile_target, _packed_id); next/tests/hooks/test_gitfs.py, test_merge_guard.py, test_git_forms_r8.py",
+    "problem": "Class not closed, partly caused by this round (its new guards). Rule: the readers refuse every form git does not write. The refusals are tested only by chosen rows, so each round ships refusals that no test fails. The first confirmation found this for HEAD's tail (fix-git-forms-C1-3); this round's rows close that case, since B14 fails test_head_tail_newline_variants_answer_none. The round's own new guards repeat the class. Measured in a clone of the mark 2f4b7709, each break against all 106 tests of test_gitfs.py, test_git_forms_r8.py, test_merge_guard.py and test_step_results.py: (1) N4: in _gitfile_target, the one-newline and no-CR rule replaced by body.rstrip(b'\\r\\n'). All 106 pass. It admits the pointers 'gitdir: <admin>\\r\\n', 'gitdir: <admin>' (no newline) and 'gitdir: <admin>\\n\\n'. For each, git 2.50.1 answers story/S-9.01 in the story worktree, and the unbroken hook answers 10 commit_on_guarded. (2) N1: _packed_id's header check dropped. All 106 pass. git reads '# pack-refs with: peeled \\n<id> refs/heads/main\\n' and '# pack-refs with: peeled fully-peeled \\n<id> refs/heads/main\\n' as the id; the hook answers None. (3) N3: a record not in the form skipped instead of refusing the file. All 106 pass. With '<header>\\n<id> refs/heads/main\\njunk\\n', git dies 128 ('unexpected line in .git/packed-refs: junk'); the hook answers None, and under N3 it answers the id. (4) N2: the peel-placement check dropped. All 106 pass, and that check is also wrong (fix-git-forms-C2-2). The differential is one-sided each time: git reads these tails and headers as the same answer, or dies, so no row drawn against git's answer can catch the break, and nothing moves under it.",
+    "proposed_resolution": "A change of approach, not more rows: one round-trip property per reader, in a new test file next/tests/hooks/test_git_forms_roundtrip.py. For each reader, write a re-serializer in the one form git writes. HEAD: b'ref: refs/heads/' + name + b'\\n', or id + b'\\n'. The .git pointer: b'gitdir: ' + path + b'\\n'. commondir: b'../..\\n', or an absolute path + b'\\n'. packed-refs: git's header line, then '<id> <name>\\n' records in strictly ascending order, each optionally followed by one '^<id>\\n'. Property: a reader answers only when its input bytes equal the re-serialization of its answer. Run it over a drawn corpus: single-byte mutations of each written form (insert, delete, or replace with \\n, \\r, \\t, space, \\x0b, a case flip), a line doubled, and each header variant. Add every file git itself writes for these readers (git worktree add with and without worktree.useRelativePaths; git pack-refs --all over a repository with lightweight and annotated tags and a refs/original/refs/tags/* ref); for those, assert git's own answer equals the reader's. Breaks: N1, N2, N3 and N4 above, and B8, B9 and B14 of git_forms_breaks.json, must each fail it. The rows asked for by widen-rules-order-r5-C1-1 (c) and fix-git-forms-C1-2 then come from this one property.",
+    "packages": [
+      "H1",
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C2-2",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (_packed_id: the peel check `if not tag`, and its docstring)",
+    "problem": "Caused by this round's fix of widen-rules-order-r5-C1-1 (c): _packed_id refuses a packed-refs that git itself writes. Under the 'fully-peeled' trait of its own header, git 2.50.1's `git pack-refs --all` peels every record whose object is an annotated tag, not only refs/tags records. Measured: a repository on main with an annotated tag v1, plus `git update-ref refs/original/refs/tags/v1 <tag id>` (the backup `git filter-branch --tag-name-filter` leaves), then `git pack-refs --all`. git writes '<header>\\n<id> refs/heads/main\\n<tag> refs/original/refs/tags/v1\\n^<id>\\n<tag> refs/tags/v1\\n^<id>\\n'. `git rev-parse HEAD` answers the id; gitfs.head_sha answers None, so step-results stores worktree_head ''. At the base cfc488da, the reader skipped every '^' line and answered the id. The effect is a stored field that no product code reads: state/steps.py writes worktree_head and nothing reads it. Not on the path of ordinary use: it needs a ref outside refs/tags pointing at an annotated tag, and the branch packed.",
+    "proposed_resolution": "In hooks/gitfs.py::_packed_id, take a '^<id>' line only directly after a record line, whatever the ref name. Refuse one that comes first or follows another '^' line, and drop the refs/tags condition. Correct the docstring words 'the only record git peels'. Test in test_gitfs.py: the measured file above, written by git's own pack-refs, gives head_sha equal to `git rev-parse HEAD`. A '^' line directly after the header gives None, and so do two '^' lines in a row. Breaks: the refs/tags condition restored; the after-a-record condition dropped.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C2-3",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_disk_branch, _unreadable_note); rewrite/spec/rules/merge-guard.md; rewrite/spec/topics/hook-runner.md",
+    "problem": "Caused by this round's fix of fix-git-forms-C1-2. When the story worktree's .git pointer is not in the form git writes, gitfs.git_dir returns the pointer file itself. merge-guard's reason then reads 'HEAD at <W>/.git is not in a form git writes, so the branch cannot be read', naming a HEAD under a file. The remedy the spec gives, '`git switch <branch>` rewrites `HEAD`', cannot run there. Measured for 'gitdir:<admin>\\n' and 'gitdir:\\t<admin>\\n': git dies 'fatal: invalid gitfile format'. `git worktree repair <W>`, run from the main checkout, rewrites the pointer: measured, it exits 1, the file is rewritten to 'gitdir: <admin>\\n', and git then answers the worktree's branch. The block itself (10 commit_on_guarded) is right. No spec file states the pointer's rule (only 'gitdir: ' + path + one newline is read; any other pointer is unreadable and judged guarded), nor the packed-refs rule for the whole file. merge-guard.md is 16,383 bytes, one under its cap.",
+    "proposed_resolution": "In rules/merge_guard.py::_disk_branch, when the directory gitfs.git_dir answered is the place's .git file and not a directory, give it its own note: '.git at <root> is not a pointer in the form git writes (gitdir: <path> and one newline), so the branch cannot be read', with the remedy '`git worktree repair <root>`, run from the main checkout, rewrites it'. Test in test_merge_guard.py::test_a_pointer_not_in_gits_form_is_judged_guarded: the no-space row asserts that note and that remedy in err. Break: the HEAD note restored for that row. State the pointer rule and the packed-refs whole-file rule in rewrite/spec/topics/hook-runner.md, the spec file that names gitfs, and link it from merge-guard.md's branch-read sentence within that page's cap.",
+    "packages": [
+      "H5",
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C2-4",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py (read_branch, main_checkout); next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (_git_dirs_of docstring); next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (head_sha; _packed_id docstring); next/tests/hooks/test_gitfs.py, test_merge_guard.py",
+    "problem": "Second readers and stale sentences beside this round's fix. (a) Caused by the fix's split of the readers. project.read_branch and project.main_checkout still read the .git pointer with str.strip() and accept any whitespace after 'gitdir:', while gitfs.git_dir now reads only git's form. gitfs.branch combines the two: worktree_root through git_dir, then read_branch. Measured with C1-2's spaced pointer row: git_dir answers '<admin> ' and git answers develop, while gitfs.branch answers story/S-9.01. gitfs.branch is used only by Ctx.branch_at, which nothing calls. read_branch is used by state/worktrees.py, state/status_fix.py and state/spikes.py, none of them a guard. (b) gitcmd._git_dirs_of's docstring says the pointer is 'resolved the one way every reader resolves it (gitfs.git_dir, as project.read_branch and project.main_checkout do)'. That is no longer true. (c) head_sha calls _ref_store again after _head_name_and_loose_id has read the same commondir, so its `store is None` refusal is reached only by a race. This is the shape fix-git-forms-C1-4 removed for the loose ref. (d) _packed_id's docstring and the docstring of test_packed_refs_whole_file_in_the_written_form say git answers a duplicated name with 'its last line's' id. In that test's own rows (A mm, B zz, A zz), git answers B, the first zz record (the test asserts it). With '<A> main\\n<B> main\\n', git answers B, the last. Which one git answers follows its binary search. (e) test_a_commondir_unreadable_candidate_is_taken_and_guarded has an else branch for git walking past src that no row reaches. git 2.50.1 takes src for all four rows (measured), so the develop-moved assertion is conditional where it need not be.",
+    "proposed_resolution": "(a) project.read_branch and project.main_checkout resolve the pointer through gitfs.git_dir, the one reader, and read None for a pointer not in git's form. Test in test_gitfs.py: the spaced pointer row gives gitfs.branch equal to git's develop. Break: the strip restored in read_branch. (b) Rewrite that docstring to name gitfs.git_dir as the one reader. (c) Have _head_name_and_loose_id hand back the ref store it used, and have head_sha use that store. (d) Say that git's answer over a duplicated name is whichever record its binary search lands on, and that the reader refuses the file. (e) Assert toplevel == src for every row and drop the else branch.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

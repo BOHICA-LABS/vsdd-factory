@@ -1023,9 +1023,13 @@ def resolved_dir(value: str, where: str) -> str | None:
 
 
 def _git_dirs_of(root) -> list[str]:
-    """The git directory a directory's ``.git`` names, resolved the one way
-    every reader resolves it (``gitfs.git_dir``, as ``project.read_branch`` and
-    ``project.main_checkout`` do): the file's ``gitdir:`` target joined to the
+    """The git directory a directory's ``.git`` names, resolved by the one
+    reader of the pointer, ``gitfs.git_dir`` — whose pointer half
+    ``gitfs.pointer_dir`` ``project.read_branch`` and
+    ``project.main_checkout`` resolve through as well; readers beside
+    these two and this one (``hooks.paths.linked_worktree_of``,
+    ``state.mount``) still read the file with ``str.strip`` and are no part
+    of the claim: the file's ``gitdir:`` target joined to the
     directory that holds the file when it is relative — git >= 2.48's
     ``worktree.useRelativePaths`` writes ``gitdir: ../<main>/.git/worktrees/n``,
     and the raw string would be opened against the hook process's working

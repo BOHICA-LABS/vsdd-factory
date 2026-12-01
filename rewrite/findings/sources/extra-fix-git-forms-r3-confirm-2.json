@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-git-forms-r3-C2-1",
+    "origin": "fix-git-forms-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "problem": "Caused by this round: the _worktree_main docstring written in r3-1 and kept by r3-2 says the pointer is 'read the way the shell twin py/find-root.sh reads it: ... joined to path when the line's path is relative, then normalised'. The docstring of tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project says find_project_root answers 'exactly the project root the launcher is handed'. The shell twin does not normalise. For git's own relative pointer, and for the same pointer with CRLF, find-root.sh at the mark e2735332 exports FACTORY_ROOT='<worktree>/../<main>' under sh, bash and dash. Measured in a scratch project: 'rel-lf git=side | sh=out/../proj | bash=out/../proj | dash=out/../proj | py=proj'. So the launcher hands over that spelling, not the normalised root that Python answers. The test hands p.root to the hook itself through base_env. find_project_root's own docstring ('the returned root compares equal to the string path the launcher hands over in VSDD_FACTORY_ROOT') has said the same since the base 0c0f6c89, where the shell also left the '..' standing and Python normalised. The effect was measured and nothing changes: with VSDD_FACTORY_ROOT set to the shell's spelling, the whole registry still answers 10 for `git commit --allow-empty -m x` in an outside worktree on develop. That holds for the absolute, the relative and the relative CRLF pointer under each of the three shells. Not on the path of ordinary use.",
+    "proposed_resolution": "Docstrings only. In project._worktree_main, say that the shell twin joins a relative path the same way but leaves the '..' standing, so the two name the same directory in different spellings. In find_project_root, narrow 'compares equal to the string path the launcher hands over' to pointers whose path is absolute. In test_a_pointer_git_follows_is_inside_the_project, say 'exactly p.root, the root the test hands the hook'. If the twins are instead to agree to the byte, the shell twin (B2's file) must normalise the joined path in pure shell. tests/root_cases.py would then get a relative row (git worktree add under -c worktree.useRelativePaths=true), compared unresolved in tests/hooks/test_find_root.py and tests/unit/test_project.py. Its break is the shell's normalisation cut, which must fail test_each_case_through_every_interpreter on that row. Prefer the docstrings.",
+    "packages": ["H1", "H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-r3-C2-2",
+    "origin": "fix-git-forms-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py",
+    "problem": "Not this unit's, and not caused by it. This is the L-SIZE cap already open as ORCH-20 and fix-gate-registry-C2-2 (B6), measured again. Merge this entry into those. tools/check.py static and the round's pytest line both fail in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: 'the plugin is 4912044 bytes in all, over the 3145728-byte cap (icon included)'. The tracked bytes under next/plugins/vsdd-factory are 4,892,055 at the base 0c0f6c89, already 1,746,327 over the cap. They are 4,911,078 at HEAD 4db4cd0e and 4,912,044 at the mark e2735332. The whole unit adds 19,989 bytes.",
+    "proposed_resolution": "As ORCH-20 already says: the cap goes under 'Waiting on the user' in rewrite/STATE.md with the measured total, and the default stands meanwhile. If the user raises the cap, B6 (lint-close) changes total_max in shipped_lint.size_problems, together with rewrite/spec/packaging/tests-lint.md and rewrite/spec/tables/lint-checks.toml. Test: test_the_real_tree. Break: test_the_total_at_the_cap_and_one_over.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-r3-C2-3",
+    "origin": "fix-git-forms-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_status_fix.py",
+    "problem": "Not this unit's, and not caused by it: the unit changes no file under state/ and does not change this test. This is fix-git-forms-r2-C1-2 (S2c), measured again. Merge this entry into it. tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young fails in the round's pytest line and again when run alone: 'assert 'kept' == 'nothing'' at test_status_fix.py:235. Its spike entry is fixed at 2026-11-01T00:00:00Z, and the 30-day retention window has passed on the calendar.",
+    "proposed_resolution": "As fix-git-forms-r2-C1-2 says, for S2c: write the spike's 'recorded' date relative to the current time (now minus one day) instead of a fixed calendar date, or inject the clock into repair_spike_worktrees. Break: the 'closed and young' entry dated SPIKE_RETAIN_DAYS + 1 days back must make the assertion fail.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

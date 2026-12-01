@@ -25,6 +25,7 @@ __all__ = [
     "head_sha",
     "git",
     "git_dir",
+    "pointer_dir",
     "is_git_directory",
     "read_head",
     "head_name",
@@ -35,9 +36,12 @@ GIT_TIMEOUT_SECONDS = 1.5
 
 def worktree_root(path: str | Path) -> Path | None:
     """The nearest directory (upwards) that holds a ``.git`` naming a git
-    directory — a ``.git`` that fails git's own test is walked past, as
-    git's ``setup_git_directory`` goes on upwards (the finding
-    widen-rules-order-r4-C2-3)."""
+    directory — a ``.git`` directory that fails git's own test is walked
+    past, as git's ``setup_git_directory`` goes on upwards (the finding
+    widen-rules-order-r4-C2-3), and a ``.git`` pointer file that is not in
+    the form git writes stops the walk, for the place is a git place whose
+    branch is judged guarded, never an outer worktree's branch with it (the
+    finding fix-git-forms-C1-2)."""
     current = Path(os.path.abspath(path))
     if current.is_file():
         current = current.parent
@@ -61,91 +65,224 @@ def branch(path: str | Path) -> str | None:
 
 def head_sha(path: str | Path) -> str | None:
     """The commit ``HEAD`` names, read from files through the one reader of
-    the name (:func:`head_name`, which answers only the forms git itself
-    writes): a branch resolves through its loose ref, then a packed ref, in
-    the one ref store :func:`_ref_store` names — the common directory, where
-    git reads a branch's ref, never a linked worktree's own directory, so a
-    story worktree on a branch resolves too, the case the story runner works
-    in; a detached id is returned as the reader read it; an unreadable
-    ``HEAD`` names no commit, and an unborn branch none. Only the errors of
-    absence say a ref file is not there; any other OSError answers ``None``
-    (the finding widen-rules-order-r5-C1-1). A packed line is taken only as
-    exactly 40 or 64 lower-case hexadecimal digits, one space and the full
-    ref name — anything else in the place of an id answers ``None``, never
-    the file's own text (the finding widen-rules-order-r5-C1-1)."""
+    the name (:func:`_head_name_and_loose_id`, :func:`head_name`'s law,
+    which answers only the forms git itself writes): a branch resolves
+    through its loose ref, then a packed ref, in the one ref store the
+    name's reading used and hands back with it (:func:`_ref_store` reads
+    the ``commondir`` once, so the store's refusal is reached wherever the
+    reading reached it — the finding fix-git-forms-C2-4) — the common
+    directory, where git reads a branch's ref, never a linked worktree's
+    own directory, so a story worktree on a branch resolves too, the case
+    the story runner works in;
+    the loose ref's id comes from the same single reading of the file the
+    name's verdict made, and no ref file is opened twice (the finding
+    fix-git-forms-C1-4); a detached id is returned as the reader read it; an
+    unreadable ``HEAD`` names no commit, and an unborn branch none. Only the
+    errors of absence say a ref file is not there; any other OSError answers
+    ``None`` (the finding widen-rules-order-r5-C1-1). A packed line is taken
+    only as exactly 40 or 64 lower-case hexadecimal digits, one space and
+    the full ref name, in a file wholly in the form git writes — anything
+    else in the place of an id answers ``None``, never the file's own text
+    (the finding widen-rules-order-r5-C1-1)."""
     root = worktree_root(path)
     if root is None:
         return None
     resolved = git_dir(root)
     if resolved is None:
         return None
-    answer = head_name(resolved)
-    if answer is None:
+    reading = _head_name_and_loose_id(resolved)
+    if reading is None:
         return None
-    kind, value = answer
+    kind, value, oid, store = reading
     if kind == "detached":
         return value
-    store = _ref_store(resolved)
-    if store is None:
-        return None
-    loose = store / "refs" / "heads" / value
-    try:
-        with open(loose, "rb") as handle:
-            data = handle.read()
-    except (FileNotFoundError, NotADirectoryError):
-        data = None  # not here: the packed file, or an unborn branch
-    except OSError:
-        return None  # unreadable beats a guess
-    if data is not None:
-        if not data.endswith(b"\n"):
-            return None
-        oid = _id_of_body(data[:-1])
-        if oid is None:
-            return None  # present but no id: unreadable, never garbage
-        return oid
+    if oid is not None:
+        return oid  # the loose ref's id, from the one reading
     ref = "refs/heads/" + value
     return _packed_id(store, ref.encode("utf-8", "surrogateescape"))
 
 
+#: The one header line git writes into a ``packed-refs``, measured at the
+#: installed git, 2.50.1, over ``git pack-refs --all`` — one trailing space
+#: behind ``sorted``, with the newline cut in the reader.
+_PACKED_HEADER = b"# pack-refs with: peeled fully-peeled sorted "
+
+
+def _write_packed_refs(records: list[tuple[bytes, bytes, bytes | None]]) -> bytes | None:
+    """The ``packed-refs`` the records make in the one form git writes
+    (measured at the installed git, 2.50.1, over ``git pack-refs --all`` and
+    over ``git clone``): the header :data:`_PACKED_HEADER`, then every record
+    as ``<id> <name>`` and one newline, the names in git's strictly ascending
+    order and no name twice, and, when a record carries one, a peeled line
+    ``^<id>`` directly behind it — whatever the record's ref name is, for git
+    peels any record whose object is an annotated tag, not only a
+    ``refs/tags`` record (the finding fix-git-forms-C2-2). Every rule of the
+    form is carried here, so the parsers only split and the comparison is the
+    sole refusal: a record id and a peel id are exactly 40 or 64 lower-case
+    hexadecimal digits, of one width through the whole file — one object
+    format per repository, so one per file — a name is one :func:`_refname_ok`
+    takes, and the names ascend strictly. A name :func:`_refname_ok` refuses,
+    names out of git's ascending order, an id or peel id of another shape, or
+    a width mixed with another is not writable in the one form: ``None``
+    (the finding fix-git-forms-C2-1)."""
+    out = _PACKED_HEADER + b"\n"
+    seen: bytes | None = None
+    width = 0
+    for name, oid, peel in records:
+        checked = _id_of_body(oid)
+        if checked is None:
+            return None
+        if not width:
+            width = len(oid)
+        elif len(oid) != width:
+            return None
+        if peel is not None and (
+            _id_of_body(peel) is None or len(peel) != width
+        ):
+            return None
+        if not _refname_ok(name) or (seen is not None and not name > seen):
+            return None
+        seen = name
+        out += oid + b" " + name + b"\n"
+        if peel is not None:
+            out += b"^" + peel + b"\n"
+    return out
+
+
+def _packed_refs_form(packed: bytes) -> list[tuple[bytes, bytes, bytes | None]] | None:
+    """The records ``packed`` holds when the whole file is in the form git
+    writes, read by the round trip itself (the ruling on the finding
+    fix-git-forms-C2-1): the file split on a newline only and read only when
+    it ends with one — an unterminated last line is a file git dies over
+    ('unterminated line in .git/packed-refs') and answers no id, and
+    ``bytes.splitlines`` would also break at a lone carriage return, where a
+    line's tail would ride into the ref's name; a first line that begins
+    with ``#`` is skipped as the header's, and every other line is a record
+    or the peel of the record behind it — the parse only splits, for every
+    rule of the form is carried by :func:`_write_packed_refs`: ids, one
+    width per file, refnames, the ascending order, the header exact — and
+    the whole read written back equal to the bytes it was read from is the
+    one refusal. A line behind no record cannot be written back under a
+    record, and is refused before the write; git dies 'unexpected line in
+    .git/packed-refs' over a malformed record, and the reader refuses the
+    file instead of skipping one. Any other shape answers ``None``, never
+    its first field unchecked (the finding widen-rules-order-r5-C1-1).
+    Records as ``(name, id, peel)`` triples, the peel ``None`` where the
+    record carries no peeled line."""
+    lines = packed[:-1].split(b"\n")
+    at = 0
+    if lines and lines[0].startswith(b"#"):
+        at = 1
+    records: list[tuple[bytes, bytes, bytes | None]] = []
+    for line in lines[at:]:
+        if line.startswith(b"^"):
+            if not records:
+                return None  # a peel with no record behind it: unwritable
+            records[-1] = (records[-1][0], records[-1][1], line[1:])
+            continue
+        head, _space, name = line.partition(b" ")
+        records.append((name, head, None))
+    written = _write_packed_refs(records)
+    if written is None or written != packed:
+        return None
+    return records
+
+
 def _packed_id(store: Path, ref: bytes) -> str | None:
-    """The id the ``packed-refs`` of ``store`` holds for ``ref``: the line
-    is taken only when it is one id of exactly 40 or 64 lower-case
-    hexadecimal digits, one space, then the full ref name; a line that
-    carries the ref any other way answers ``None``, never its first field
-    unchecked (the finding widen-rules-order-r5-C1-1), and so does a
-    packed file that cannot be read. ``None`` when the file is absent: an
-    unborn branch."""
+    """The id the ``packed-refs`` of ``store`` holds for ``ref``, read only
+    when the whole file is in the form git writes
+    (:func:`_packed_refs_form`, the round trip of the ruling on the finding
+    fix-git-forms-C2-1): records of one id of exactly 40 or 64 lower-case
+    hexadecimal digits, one space and the full ref name, the names strictly
+    ascending so no name is written twice — git answers a duplicated name by
+    whichever duplicate its binary search lands on, its own reading and not
+    the file's order, so the reader refuses the file instead of choosing
+    (the finding fix-git-forms-C2-4) — and a peeled ``^<id>`` line directly
+    behind the record it peels, whatever that record's ref name is. Any
+    other shape answers ``None``, never its first field unchecked (the
+    finding widen-rules-order-r5-C1-1), and so does a packed file that
+    cannot be read. ``None`` when the file is absent: an unborn branch."""
     try:
         packed = (store / "packed-refs").read_bytes()
     except (FileNotFoundError, NotADirectoryError):
         return None
     except OSError:
         return None
-    for line in packed.splitlines():
-        if line.startswith(b"^"):
-            continue  # the peeled line of the preceding annotated tag
-        head, space, tail = line.partition(b" ")
-        if space and tail == ref:
-            return _id_of_body(head)
-    return None
+    records = _packed_refs_form(packed)
+    if records is None:
+        return None
+    answer = None
+    for name, oid, _peel in records:
+        if name == ref:
+            answer = oid.decode("ascii")
+    return answer
+
+
+#: The one relative spelling git writes into a ``commondir``: a linked
+#: worktree's administrative directory sits two levels under the common one,
+#: ``.git/worktrees/<name>``, and the file reads ``../..`` and one newline —
+#: measured at the installed git, 2.50.1, over ``git worktree add`` with and
+#: without ``worktree.useRelativePaths``, over drawn worktree names, a moved
+#: worktree and a repaired one, which rewrite the ``.git`` pointer file and
+#: never this file. Beside it git writes an absolute path and one newline,
+#: and nothing else (the ruling on the finding widen-rules-order-r7-C1-2).
+_COMMON_RELATIVE = b"../.."
+
+
+def _write_common_dir(body: bytes) -> bytes | None:
+    """The one form git writes a ``commondir`` in: one line of ``../..`` or
+    of an absolute path and one terminating newline (measured at the
+    installed git, 2.50.1, over ``git worktree add`` with and without
+    ``worktree.useRelativePaths``, over drawn worktree names, a moved
+    worktree and a repaired one, which rewrite the ``.git`` pointer file and
+    never this file). An empty body, a second line, a body that is neither
+    the climb nor an absolute path, and a NUL — no pathname of a directory
+    git writes carries one — are not writable in the one form: ``None``
+    (the finding fix-git-forms-C2-1)."""
+    if not body or b"\n" in body or b"\x00" in body:
+        return None
+    if body != _COMMON_RELATIVE and not body.startswith(b"/"):
+        return None
+    return body + b"\n"
 
 
 def _read_common_dir(path: Path) -> tuple[bool, str | None]:
-    """The text a ``commondir`` file names, read once for every caller: as
-    bytes, decoded with ``os.fsdecode``, which accepts any byte string — a
-    ``commondir`` no UTF-8 decoder takes made :func:`head_name` raise
+    """The common directory a ``commondir`` file names, read by the round
+    trip itself (the ruling on the finding fix-git-forms-C2-1, over the one
+    form git writes of the finding widen-rules-order-r7-C1-2): the tail is
+    read the way git reads it — one trailing newline and then one trailing
+    carriage return trimmed — and the file is answered only when the answer
+    written back in the one form git writes (:func:`_write_common_dir`)
+    equals the bytes it was read from. A ``commondir`` in another shape —
+    empty, without the newline, of two lines, with a trailing space, a body
+    still ending in a carriage return (git trims one trailing newline and
+    then one carriage return, so git never writes one), another relative
+    climb — is not a form git writes and is *unreadable*: ``(False,
+    None)``, which every caller judges fail-closed, a guarded branch or no
+    git directory, exactly as the ruling on the finding
+    widen-rules-order-r5-C1-1 judges an unreadable ``HEAD``. ``(True,
+    text)`` — the file names ``text``; ``(True, None)`` — it is absent, this
+    git directory is its own common store; ``(False, None)`` — it exists and
+    cannot be read, or is not in the form git writes. As bytes, decoded with
+    ``os.fsdecode``, which accepts any byte string — a ``commondir`` no
+    UTF-8 decoder takes made :func:`head_name` raise
     ``UnicodeDecodeError`` through :func:`_loose_ref_is_id` before (the
-    finding widen-rules-order-r7-C1-2). ``(True, text)`` — the file names a
-    common directory; ``(True, None)`` — it is absent or blank;
-    ``(False, None)`` — it exists but cannot be read."""
+    finding widen-rules-order-r7-C1-2)."""
     try:
         data = (path / "commondir").read_bytes()
     except (FileNotFoundError, NotADirectoryError):
         return True, None
     except OSError:
         return False, None
-    text = os.fsdecode(data).strip()
-    return True, (text or None)
+    tail = data[:-1] if data.endswith(b"\n") else data
+    if tail.endswith(b"\r"):
+        # git trims one trailing newline and then one trailing carriage
+        # return, so a body still ending in \r is not a form git writes
+        tail = tail[:-1]
+    written = _write_common_dir(tail)
+    if written is None or written != data:
+        return False, None
+    return True, os.fsdecode(tail)
 
 
 def _ref_store(git_dir: Path) -> Path | None:
@@ -156,8 +293,12 @@ def _ref_store(git_dir: Path) -> Path | None:
     never a linked worktree's own directory, where a private
     ``refs/heads/<branch>`` or a private ``packed-refs`` would speak for a
     branch git does not read (the finding widen-rules-order-r5-C1-1).
-    ``None`` when the ``commondir`` exists but cannot be read: the store is
-    unknown, and the callers answer unreadable."""
+    ``None`` when the ``commondir`` exists but cannot be read, or is not in
+    the form git writes: the store is unknown, and the callers answer
+    unreadable. The joined path is never spelled over: the ``..`` of the
+    relative form is resolved by the kernel at the open, as git's own read
+    of the files is, and not collapsed lexically, which would take a path
+    through a link for the path it points at."""
     ok, text = _read_common_dir(git_dir)
     if not ok:
         return None
@@ -166,33 +307,117 @@ def _ref_store(git_dir: Path) -> Path | None:
     target = Path(text)
     if not target.is_absolute():
         target = git_dir / target
-    return Path(os.path.normpath(target))
+    return target
+
+
+#: The one spelling git writes into a ``.git`` pointer file (``setup.c``'s
+#: ``read_gitfile_gently`` measured at the installed git, 2.50.1): the exact
+#: prefix ``gitdir: `` — one space — then the path, then one newline. git
+#: trims only a trailing newline and then a trailing carriage return and
+#: takes what stands between as the path, spaces included; the ruling on the
+#: finding fix-git-forms-C1-2 reads the file at the level of bytes and only
+#: in this form.
+_GITFILE_PREFIX = b"gitdir: "
+
+
+def _write_gitfile(target: bytes) -> bytes | None:
+    """The one form git writes a ``.git`` pointer file in (``setup.c``'s
+    ``read_gitfile_gently`` measured at the installed git, 2.50.1): the exact
+    prefix ``gitdir: `` — one space — then the path, then one newline. An
+    empty path and a path carrying a newline, a carriage return or a NUL —
+    git reads the pointer cut at the NUL and refuses the cut place ('not a
+    git repository', measured), a file git never writes — are not writable
+    in the one form: ``None`` (the finding fix-git-forms-C2-1)."""
+    if not target or b"\n" in target or b"\r" in target or b"\x00" in target:
+        return None
+    return _GITFILE_PREFIX + target + b"\n"
+
+
+def _gitfile_target(data: bytes) -> bytes | None:
+    """The pointer path ``data`` carries when the file is in the one form git
+    writes, read by the round trip itself (the ruling on the finding
+    fix-git-forms-C2-1): the tail is read the way git reads it — one trailing
+    newline and then one trailing carriage return trimmed — and the file is
+    answered only when the answer written back in the one form git writes
+    (:func:`_write_gitfile`) equals the bytes it was read from. The path
+    keeps every other byte it carries — a trailing space is the path's own,
+    the case the finding fix-git-forms-C1-2 measures — and ``None`` is
+    returned for any other content: unreadable, judged fail-closed by the
+    caller. The writer's prefix is carried in no hand check of its own: a
+    file without the exact ``gitdir: `` prefix is written back from the cut
+    tail and the comparison refuses it, never a second rule."""
+    target = data[len(_GITFILE_PREFIX) :]
+    if target.endswith(b"\n"):
+        target = target[:-1]
+    if target.endswith(b"\r"):
+        target = target[:-1]
+    written = _write_gitfile(target)
+    if written is None or written != data:
+        return None
+    return target
+
+
+def pointer_dir(root: Path) -> Path | None:
+    """The pointer half of :func:`git_dir`: the ``.git`` directory itself, or
+    the ``gitdir:`` target of the ``.git`` file joined to ``root`` when it is
+    relative (git >= 2.48's ``worktree.useRelativePaths``) and normalised.
+    The pointer file is read at the level of bytes, and only in the form git
+    writes — ``gitdir: `` + path + one newline, the writer
+    (:func:`_write_gitfile`) carrying the form and the comparison of the
+    round trip (:func:`_gitfile_target`) being the one refusal (the finding
+    fix-git-forms-C2-1). A place with no ``.git``, and a pointer not in that
+    form, answer ``None``. git's own test of the candidate is *not* applied
+    here: the project readers of a branch — :func:`project.read_branch` and
+    :func:`project.main_checkout` — read through this half without it, so a
+    ``.git`` of their making whose
+    ``objects/`` or ``refs/`` git's own test would ask after is read from its
+    files still, and the test stays with :func:`git_dir` (the finding
+    fix-git-forms-r2-C1-1). An ``OSError`` of the file's own reading is
+    raised to the caller, for the readers answer ``None`` over it and
+    :func:`git_dir` walks the place past, as it does the absence."""
+    dot_git = root / ".git"
+    if dot_git.is_file():
+        target = _gitfile_target(dot_git.read_bytes())
+        if target is None:
+            return None
+        gitdir = Path(os.fsdecode(target))
+        candidate = gitdir if gitdir.is_absolute() else root / gitdir
+        return Path(os.path.normpath(candidate))
+    if dot_git.is_dir():
+        return dot_git
+    return None
 
 
 def git_dir(root: Path) -> Path | None:
     """The git directory behind a checkout or linked worktree: the ``.git``
     directory itself, or the ``gitdir:`` target of the ``.git`` file joined to
-    ``root`` when it is relative (git >= 2.48's ``worktree.useRelativePaths``).
-    The one resolver of a place's git directory; the hook reader
-    (``hooks.gitcmd``) reads it through this public name
-    (the finding WR-rules-order-C2-2). A candidate is returned only when it
-    passes :func:`is_git_directory` — git's own test of one (the finding
-    widen-rules-order-r4-C2-1) — and ``None`` otherwise."""
+    ``root`` when it is relative (git >= 2.48's ``worktree.useRelativePaths``),
+    through the one pointer reading :func:`pointer_dir`. A pointer not in the
+    form git writes is *unreadable*: the place is a git place —
+    :func:`worktree_root` stops at it, so the place's own branch is judged
+    and no outer worktree's branch with it — and the pointer file's own path
+    is returned, the one nameable directory, under which every reading of a
+    ``HEAD`` answers unreadable and merge-guard judges a guarded branch;
+    ``None`` never leaves the caller guessing an outer place's branch. A
+    candidate in the written form is returned only when it passes
+    :func:`is_git_directory` — git's own test of one (the finding
+    widen-rules-order-r4-C2-1) — and ``None`` otherwise. The same answer
+    carries a candidate whose test raises — the ``ValueError`` of a path with
+    an embedded NUL among them, which git reads cut at the NUL and refuses
+    ('not a git repository'): the exception names no git directory, and the
+    place is judged guarded rather than riding the exception out to the
+    runner (the finding fix-git-forms-C2-1)."""
     dot_git = root / ".git"
     try:
-        if dot_git.is_file():
-            content = dot_git.read_text(encoding="utf-8").strip()
-            if not content.startswith("gitdir:"):
-                return None
-            gitdir = Path(content[len("gitdir:") :].strip())
-            candidate = gitdir if gitdir.is_absolute() else root / gitdir
-            candidate = Path(os.path.normpath(candidate))
-            return candidate if is_git_directory(candidate) else None
-        if dot_git.is_dir():
-            return dot_git if is_git_directory(dot_git) else None
+        candidate = pointer_dir(root)
     except OSError:
         return None
-    return None
+    if candidate is None:
+        return dot_git if dot_git.is_file() else None
+    try:
+        return candidate if is_git_directory(candidate) else None
+    except (OSError, ValueError):
+        return dot_git if dot_git.is_file() else None
 
 
 _HEXDIGITS = frozenset(b"0123456789abcdefABCDEF")
@@ -364,6 +589,95 @@ def _refname_ok(refname: bytes) -> bool:
         start = end + 1
 
 
+def _write_head_symref(refname: bytes) -> bytes | None:
+    """The one symref form git writes to ``HEAD`` (measured at the installed
+    git, 2.50.1: ``git init -b <name>``, a checkout, a switch and a linked
+    worktree each write ``ref: refs/heads/<name>`` and one newline): the
+    exact prefix ``ref: `` — one space — then the ref name, then one newline.
+    A target outside ``refs/heads/`` and a name :func:`_refname_ok` refuses
+    are not writable in the one form: ``None``."""
+    if not refname.startswith(b"refs/heads/") or not _refname_ok(refname):
+        return None
+    return b"ref: " + refname + b"\n"
+
+
+def _write_head_oid(oid: bytes) -> bytes | None:
+    """The one detached form git writes to ``HEAD``: exactly 40 or 64
+    lower-case hexadecimal digits — git prints an id lower-cased — and one
+    newline. Anything else is not writable in the one form: ``None``."""
+    if len(oid) not in (40, 64) or not all(byte in _OCTETS for byte in oid):
+        return None
+    return oid + b"\n"
+
+
+def _head_name_and_loose_id(
+    git_directory: Path,
+) -> tuple[str, str, str | None, Path] | None:
+    """The one reading of ``HEAD`` and of the loose ref its branch names:
+    :func:`head_name`'s law, with the loose ref's id handed back from that
+    reading, so :func:`head_sha` never opens the ref a second time (the
+    finding fix-git-forms-C1-4), and with the one ref store the reading used
+    handed back with them, so :func:`head_sha` never reads the
+    ``commondir`` a second time, where its ``store is None`` refusal would
+    be reached only by a race (the finding fix-git-forms-C2-4). The bytes
+    are read by the round trip itself (the ruling on the finding
+    fix-git-forms-C2-1): the tail is read the way git reads it — one
+    trailing newline and then one trailing carriage return trimmed, and, for
+    a symref, the whitespace behind ``ref:`` skipped, git's own reading —
+    and the file is answered only when the reading written back in the one
+    form git writes (:func:`_write_head_symref`, :func:`_write_head_oid`)
+    equals the bytes it was read from; anything else is unreadable, by
+    exactly :func:`head_name`'s law. ``("branch", name, id, store)`` — the
+    branch's loose file is there and holds the id; ``("branch", name, None,
+    store)`` — the branch is packed or unborn; ``("detached", id, None,
+    store)``; ``None`` — unreadable."""
+    store = _ref_store(Path(git_directory))
+    if store is None:
+        return None  # a commondir that cannot be read: the store is unknown
+    head = Path(git_directory) / "HEAD"
+    try:
+        mode = os.lstat(head).st_mode
+    except OSError:
+        return None
+    if not stat.S_ISREG(mode):
+        return None
+    try:
+        with open(head, "rb") as handle:
+            data = handle.read()
+    except OSError:
+        return None
+    tail = data[:-1] if data.endswith(b"\n") else data
+    if tail.endswith(b"\r"):
+        # git trims one trailing newline and then one trailing carriage return
+        tail = tail[:-1]
+    if tail.startswith(b"ref:"):
+        rest = tail[4:]
+        at = 0
+        while at < len(rest) and rest[at] in _HEAD_WS:
+            at += 1
+        refname = rest[at:]
+        written = _write_head_symref(refname)
+        if written is None or written != data:
+            return None
+        name = refname[len(b"refs/heads/") :]
+        verdict, oid = _loose_ref_is_id(store, name)
+        if verdict is not True:
+            return None
+        return (
+            "branch",
+            name.decode("utf-8", errors="surrogateescape"),
+            oid,
+            store,
+        )
+    for width in (64, 40):
+        if len(tail) >= width and all(byte in _OCTETS for byte in tail[:width]):
+            written = _write_head_oid(tail[:width])
+            if written is None or written != data:
+                return None
+            return "detached", tail[:width].decode("ascii"), None, store
+    return None
+
+
 def head_name(git_directory: Path) -> tuple[str, str] | None:
     """The name ``HEAD`` of ``git_directory`` carries, in the three answers
     the ruling on the finding widen-rules-order-r5-C1-1 fixes. Four rounds
@@ -400,50 +714,29 @@ def head_name(git_directory: Path) -> tuple[str, str] | None:
     answered name carries the bytes through unchanged. The *verdict* of a
     ``HEAD`` — which directory is a repository — stays with
     :func:`read_head`, which the ruling does not touch."""
-    head = Path(git_directory) / "HEAD"
-    try:
-        mode = os.lstat(head).st_mode
-    except OSError:
+    reading = _head_name_and_loose_id(git_directory)
+    if reading is None:
         return None
-    if not stat.S_ISREG(mode):
-        return None
-    try:
-        with open(head, "rb") as handle:
-            data = handle.read()
-    except OSError:
-        return None
-    if not data.endswith(b"\n"):
-        return None
-    body = data[:-1]
-    if body.startswith(_SYMREF_FORM):
-        name = body[len(_SYMREF_FORM) :]
-        if not _refname_ok(name):
-            return None
-        if _loose_ref_is_id(git_directory, name) is not True:
-            return None
-        return "branch", name.decode("utf-8", errors="surrogateescape")
-    oid = _id_of_body(body)
-    if oid is not None:
-        return "detached", oid
-    return None
+    return reading[0], reading[1]
 
 
-def _loose_ref_is_id(git_directory: Path, name: bytes) -> bool | None:
-    """Whether the loose ref ``refs/heads/<name>`` of the one ref store —
-    the common directory a ``commondir`` file names, never a linked
-    worktree's own directory (:func:`_ref_store`) — is, where it exists, a
-    regular file and no link, of exactly 40 or 64 lower-case hexadecimal
-    digits and one newline. ``True`` when no loose ref of the name exists at
-    all: the branch is packed or unborn, and a packed ref is never symbolic
-    — but only the errors of absence, ``FileNotFoundError`` and
-    ``NotADirectoryError``, say the file is not there: any other OSError (a
-    ``refs/heads`` of mode 000, a name too long) and a ``packed-refs`` that
-    exists but cannot be read leave the answer unknown, ``None``, and
-    :func:`head_name` calls the head unreadable (the finding
-    widen-rules-order-r5-C1-1)."""
-    store = _ref_store(Path(git_directory))
-    if store is None:
-        return None  # a commondir that cannot be read
+def _loose_ref_is_id(store: Path, name: bytes) -> tuple[bool | None, str | None]:
+    """Whether the loose ref ``refs/heads/<name>`` of ``store`` — the one
+    ref store the reading of ``HEAD`` used, the common directory a
+    ``commondir`` file names, never a linked worktree's own directory
+    (:func:`_ref_store`) — is, where it exists, a regular file and no link,
+    of exactly 40 or 64 lower-case hexadecimal digits and one newline; and
+    the id it holds, handed back from the one reading of the file, so
+    :func:`head_sha` never opens it a second time (the finding
+    fix-git-forms-C1-4). The pair of the verdict and the id:
+    ``(True, id)`` — the file is there and is an id and one newline;
+    ``(True, None)`` — no loose ref of the name exists at all: the branch is
+    packed or unborn, and a packed ref is never symbolic; ``(False,
+    None)`` — the file is there and is anything but an id and one newline, a
+    symbolic ref among the others; ``(None, None)`` — unknown, unreadable:
+    any OSError other than the errors of absence (a ``refs/heads`` of mode
+    000, a name too long), and the callers call the head unreadable (the
+    finding widen-rules-order-r5-C1-1)."""
     decoded = name.decode("utf-8", errors="surrogateescape")
     loose = store / "refs" / "heads" / decoded
     try:
@@ -451,46 +744,31 @@ def _loose_ref_is_id(git_directory: Path, name: bytes) -> bool | None:
     except (FileNotFoundError, NotADirectoryError):
         pass  # absent: the packed file, or an unborn branch
     except OSError:
-        return None
+        return None, None
     else:
         if not stat.S_ISREG(mode):
-            return False  # a symbolic ref, a link, a directory
+            return False, None  # a symbolic ref, a link, a directory
         try:
             with open(loose, "rb") as handle:
                 data = handle.read()
         except (FileNotFoundError, NotADirectoryError):
             pass  # gone between the lstat and the read: packed or unborn
         except OSError:
-            return None
+            return None, None
         else:
-            if not data.endswith(b"\n") or _id_of_body(data[:-1]) is None:
-                return False  # anything but an id and one newline
-            return True
+            if not data.endswith(b"\n"):
+                return False, None  # anything but an id and one newline
+            oid = _id_of_body(data[:-1])
+            if oid is None:
+                return False, None
+            return True, oid
     try:
         (store / "packed-refs").read_bytes()
     except (FileNotFoundError, NotADirectoryError):
-        return True  # an unborn branch
+        return True, None  # an unborn branch
     except OSError:
-        return None  # a packed file that exists but cannot be read
-    return True
-
-
-def _common_dir(path: Path) -> Path | None:
-    """The common directory a ``commondir`` file names, absolute or relative
-    to ``path``, read through :func:`_read_common_dir`; ``None`` when the
-    file is absent, names nothing, or cannot be read — the named directory,
-    not the file's decodability, decides, so a ``commondir`` no UTF-8
-    decoder accepts names a directory like any other and a candidate whose
-    named directory holds no ``objects/`` and ``refs/`` fails
-    :func:`is_git_directory` as git's own does (the finding
-    widen-rules-order-r7-C1-2)."""
-    ok, text = _read_common_dir(path)
-    if not ok or text is None:
-        return None
-    target = Path(text)
-    if not target.is_absolute():
-        target = path / target
-    return Path(os.path.normpath(target))
+        return None, None  # a packed file that exists but cannot be read
+    return True, None
 
 
 def is_git_directory(path: Path) -> bool:
@@ -500,11 +778,25 @@ def is_git_directory(path: Path) -> bool:
     :func:`read_head` takes, and ``objects/`` and ``refs/`` found under
     the common directory when a ``commondir`` file names one, under the
     directory itself otherwise — never the candidate's own beside it (the
-    findings widen-rules-order-r4-C2-3, widen-rules-order-r5-C1-1)."""
+    findings widen-rules-order-r4-C2-3, widen-rules-order-r5-C1-1). A
+    ``commondir`` that exists but cannot be read, or is not in the form git
+    writes, leaves the common directory unknown and the candidate *taken*
+    (the ruling on the finding widen-rules-order-r7-C1-2, which asks for
+    ``head_name`` ``None`` judged guarded, not for the candidate walked
+    past): :func:`worktree_root` stops at such a directory instead of
+    judging an outer worktree's branch for it, :func:`_ref_store` answers
+    ``None``, and :func:`head_name` answers ``None`` — a guarded branch —
+    wherever the branch is asked."""
     if read_head(path / "HEAD") is None:
         return False
-    common = _common_dir(path)
-    base = common if common is not None else path
+    ok, text = _read_common_dir(path)
+    if not ok:
+        return True  # taken; the branch read judges it guarded
+    if text is None:
+        base = path
+    else:
+        target = Path(text)
+        base = target if target.is_absolute() else path / target
     return (base / "objects").is_dir() and (base / "refs").is_dir()
 
 

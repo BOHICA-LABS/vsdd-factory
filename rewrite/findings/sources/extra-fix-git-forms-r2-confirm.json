@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-git-forms-r2-C1-1",
+    "origin": "fix-git-forms-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "problem": "Caused by this round's fix of fix-git-forms-C2-4 (a). project.read_branch and project.main_checkout now resolve the place through gitfs.git_dir, which also applies is_git_directory. So a .git directory, or a worktree admin directory, that fails git's own test answers None, where before it answered the branch and the main checkout. Eight tests of tests/unit/test_project.py fail on the mark: TestDetectThroughTheBranch::test_spike_branch_in_a_platform_worktree, TestDetectThroughTheBranch::test_non_story_directory_with_story_branch_is_the_story, TestMainCheckoutNormalisation::test_relative_gitdir_is_normalised, TestBranchReading::test_main_checkout_head, TestBranchReading::test_linked_worktree_head_through_gitdir_pointer, TestBranchReading::test_relative_gitdir_pointer, TestBranchReading::test_detached_head_returns_the_sha and TestMainCheckout::test_resolves_through_the_pointer. Reproduction: run those four classes in a clone of the mark: 8 failed (for example 'assert None == PosixPath(.../main)' at test_project.py:312). The same four classes with HEAD's project.py over the mark: 12 passed. Their fixtures plant a .git that holds only HEAD (no objects/ or refs/) and admin directories that hold no commondir. test_project.py is outside the round's measured pytest line, which is why the account's 'pass unedited' missed it. The full check of the commit that lands fails on these 8 tests, so the unit is not Done as it stands. Repositories that git made are not affected: for git clone and git worktree add, read_branch and main_checkout give git's own answers (confirmer's probe).",
+    "proposed_resolution": "In hooks/gitfs.py, split the pointer half of git_dir into a function of its own, pointer_dir(root). It returns the .git directory itself, or the gitdir: target of a pointer in git's written form (through _gitfile_target), joined to root and normalised, and None for no .git or for a pointer not in git's form. It does not test is_git_directory. git_dir becomes pointer_dir plus is_git_directory, keeping its pointer-file answer. project.read_branch and project.main_checkout call pointer_dir. tests/unit/test_project.py then passes unedited; it is not in the unit's paths.txt lines. The spaced-pointer row of test_branch_through_a_spaced_pointer_is_gits still answers git's develop. Add a no-space row ('gitdir:<admin>\\n'), in which git dies 'invalid gitfile format', asserting main_checkout(worktree) is None. Breaks: HEAD's strip restored in read_branch (K5), and in main_checkout (K4), must each fail; is_git_directory added back into read_branch must fail TestBranchReading.",
+    "packages": ["H1", "H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-r2-C1-2",
+    "origin": "fix-git-forms-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_status_fix.py",
+    "problem": "Not this unit's, and not caused by its change. tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young fails because of the calendar. Its spike entry is recorded at the fixed date 2026-11-01T00:00:00Z, and status_fix.SPIKE_RETAIN_DAYS is 30. From 2026-12-01T00:00Z UTC the 'closed and young' spike is past the retention window, and repair_spike_worktrees answers 'kept' where the test asserts 'nothing' (test_status_fix.py:235, AssertionError: assert 'kept' == 'nothing'). The test was measured at 2026-12-01 03:58 UTC. It fails in the round's pytest line, again alone, and again with HEAD's project.py. It fails on every tree from that date on.",
+    "proposed_resolution": "In test_spike_worktrees_kept_while_open_or_young, give the young entry a 'recorded' (and 'opened') time computed from time.time(), for example one day ago, formatted as the old row already is with time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(...)), instead of the fixed 2026-11-01 date. Then 'closed and young' stays inside SPIKE_RETAIN_DAYS on any day. Check: the test passes, and with the young entry set to 31 days ago its 'nothing' assertion fails.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "fix-git-forms-C1-1",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the tests-first SelfCase, row '.git/worktrees/S-0.01/commondir')",
+    "problem": "Caused by this round's fix: the shipped self-test now fails. The tests-first SelfCase in registry.py plants '.git/worktrees/S-0.01/commondir': '{root}/.git' without the terminating newline. Under the ruling that file is unreadable, so the planted linked worktree is walked past, and `vsdd hooks selftest` prints 'selftest: 9 of 10 gates confirmed' and exits 1. The doctor's hooks.selftest row fails with it (doctor/checks_hooks.py::selftest_row). tests/cross/test_hook_core__rules_order.py::test_hooks_selftest_reports_the_case and tests/cross/test_session_rules__gate_guard.py::test_x3_selftest_reports_the_case_blocked fail in the worktree, both in the measured set and when run alone. Both pass at the base cfc488da, and both pass in a clone of the mark 07c42f566 with that one character added. The fixer reported this and left registry.py alone, since the file is outside this round's lines.",
+    "proposed_resolution": "In registry.py, write the SelfCase row in the form git writes: '.git/worktrees/S-0.01/commondir': '{root}/.git\\n'. Its tests are the two cross tests above; the break is the newline dropped. Either the orchestrating session adds this hunk to the round's lines, or the owner of registry.py (session-rules, which owns the hook core) lands it with this round.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-git-forms-C1-2",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (git_dir)",
+    "problem": "Not caused by this round: the base behaves the same, and the code is outside the round's lines. It is the same class in a third file: the `.git` pointer file is read differently from git. git_dir takes read_text().strip() and accepts any whitespace after 'gitdir:'. Git (read_gitfile_gently) requires exactly 'gitdir: ' and trims only a trailing \\n and \\r. Measured in a story project: the story worktree W's .git was rewritten to 'gitdir: <root>/.git/worktrees/S-9.01 \\n' (a trailing space), next to a copy of that administrative directory named with the trailing space whose HEAD is 'ref: refs/heads/main\\n' (main at develop's commit). `git -C W rev-parse --abbrev-ref HEAD` answers main. The hook reads the stripped path, answers story/S-9.01, and merge-guard on `git commit --allow-empty -m x` at W exits 0. `git -C W commit --allow-empty -m x` exits 0 and moves refs/heads/main. Without the spaced directory, git dies 'not a git repository' while the hook answers the story branch, and nothing moves.",
+    "proposed_resolution": "Carry the ruling to the pointer file. hooks/gitfs.py::git_dir reads .git as bytes, and only in the form git writes: b'gitdir: ' + path + b'\\n', with a non-empty path that holds no \\n or \\r. Any other content is unreadable. worktree_root then stops at that place, and merge_guard._disk_branch answers None (judged guarded) for it, instead of walking past it or reading the stripped path. Tests in test_merge_guard.py: the row above, where the hook answers 10 and git's real commit is asserted to move main, and 'gitdir:<path>\\n' with no space, which git refuses. Break: str.strip() restored.",
+    "packages": [
+      "H1",
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C1-3",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (head_name: the final-newline check of HEAD)",
+    "problem": "Not caused by this round: the code comes from the r5 ruling and is outside the round's lines. No test fails when head_name's exact-newline requirement is broken. The confirmer's break M8 (in head_name, `if not data.endswith(b\"\\n\"): return None; body = data[:-1]` replaced by `body = data.rstrip(b\"\\r\\n\")`) admits 'ref: refs/heads/<name>' with no newline, with '\\r\\n', or with two newlines. It passes all 102 tests of test_gitfs.py, test_git_forms_r8.py, test_merge_guard.py and test_step_results.py, and all 68 of test_rules_order_gitcmd.py, test_rules_order_guard.py, test_rules_order_results.py, test_rules_order_first.py and tests/unit/test_delivery_checks.py. The differential is one-sided and accepts any answer that agrees with git, and git trims these tails to the same branch, so no row of the drawing can catch the break. The refusal rows the ruling names ('a carriage return, a second line', in head_name's docstring) are planted nowhere. No guarded branch moves under the break, since git reads the same name.",
+    "proposed_resolution": "test_gitfs.py: plant the HEAD rows b'ref: refs/heads/topic' (no newline), b'ref: refs/heads/topic\\r\\n' and b'ref: refs/heads/topic\\n\\n' in a nested repository, and assert head_name None and branch None for each. Break: M8 as above.",
+    "packages": [
+      "H1",
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C1-4",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py (head_sha: its own reading of the loose ref)",
+    "problem": "Not caused by this round: head_sha's second reading of the loose ref is a branch that no test reaches. head_name, through _loose_ref_is_id (same store, same path), has already required the loose file to be absent, or to be exactly an id and one newline. So head_sha's own refusals (`if not data.endswith(b\"\\n\")`, `_id_of_body(...) is None`) are reached only by a race between the two opens. The confirmer's break M7 (the check replaced by _id_of_body(data.rstrip(b'\\n'))) passes all 102 tests of test_gitfs.py, test_git_forms_r8.py, test_merge_guard.py and test_step_results.py. It is a second reading of one file beside the one reader.",
+    "proposed_resolution": "In hooks/gitfs.py, have _loose_ref_is_id hand back the id it read (a tri-state with the id), and have head_sha take the id from that one reading, removing its second open and the unreachable refusals. The existing head_sha tests hold it, and no break is needed once the branch is gone.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C1-5",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_git_forms_r8.py (line 8; test_commondir_forms_the_reader_refuses)",
+    "problem": "Caused by this round's fix. ruff with the default rule set reports F401: `os` is imported but unused at line 8 of the new file test_git_forms_r8.py. The other four ruff findings in the round's files (E731 at test_gitfs.py:65, F541 at test_merge_guard.py:911, 1079 and 1082) stand at the base too. The account and the outcome file say the test holds 'fourteen refused' commondir forms, but it holds eleven rows.",
+    "proposed_resolution": "Remove the unused import. Either state the count as eleven, or add the three missing rows; the rows '/abs\\n/x\\n' and '/abs\\r\\n' of widen-rules-order-r7-C1-2 are two of them.",
+    "packages": [
+      "H1",
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-git-forms-C1-6",
+    "origin": "fix-git-forms, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md (the sentence on the branch read, lines 57-64)",
+    "problem": "Caused by this round's fix. When the sentence was shortened to fit the 16,384-byte cap (16,353 bytes before, 16,375 after), it lost two facts the code still has. One is 'the reason says so': the verdict's reason names the HEAD that is not in a form git writes (merge_guard._unreadable_note). The other is the remedy's object: '`git switch <branch>` rewrites `HEAD`' became '`git switch` rewrites it', where 'it' has no clear referent.",
+    "proposed_resolution": "Restore both facts in the sentence within the cap. The sentence's commondir clause then follows the code as widen-rules-order-r7-C1-2's resolution leaves it: a commondir not in git's form is unreadable and judged guarded.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  }
+]

@@ -92,6 +92,27 @@ def build_table(sandbox: Path) -> list[RootCase]:
     unrelated_wt = sandbox / "unrelated-wt"
     _git(home, unrelated_repo, "worktree", "add", "-q", str(unrelated_wt), "-b", "unrelated-wt")
 
+    # Linked worktrees whose .git pointer git follows but does not write:
+    # a carriage return, no final newline, a doubled final newline, two
+    # carriage returns, a lone carriage return. The finder must take each
+    # too, in shell and in Python alike, or an outside worktree git works in
+    # would adopt nothing (the finding fix-git-forms-r2-C2-1).
+    pointed = []
+    for name, case_name, tail in (
+        ("crlf-wt", "crlf_pointer_worktree_yields_the_main_checkout", b"\r\n"),
+        ("nonl-wt", "no_final_newline_pointer_worktree_yields_the_main_checkout", b""),
+        ("lflf-wt", "lf_lf_pointer_worktree_yields_the_main_checkout", b"\n\n"),
+        ("crcrlf-wt", "cr_cr_lf_pointer_worktree_yields_the_main_checkout", b"\r\r\n"),
+        ("cr-wt", "lone_cr_pointer_worktree_yields_the_main_checkout", b"\r"),
+    ):
+        wt = sandbox / name
+        _git(home, project, "worktree", "add", "-q", str(wt), "-b", name)
+        pointer = wt / ".git"
+        written = pointer.read_bytes()
+        assert written.endswith(b"\n")
+        pointer.write_bytes(written[:-1] + tail)
+        pointed.append(RootCase(case_name, wt, home, project))
+
     # A plain directory with nothing anywhere above it but the sandbox.
     (sandbox / "plain").mkdir(exist_ok=True)
 
@@ -100,6 +121,7 @@ def build_table(sandbox: Path) -> list[RootCase]:
         RootCase("project_below_home_is_found", under_home / "docs", home, under_home),
         RootCase("stray_home_factory_adopts_nothing", stray / "child", stray, None),
         RootCase("linked_worktree_yields_the_main_checkout", linked / "deep", home, project),
+        *pointed,
         RootCase("worktree_of_an_unrelated_repository_is_inert", unrelated_wt, home, None),
         RootCase("plain_directory_finds_nothing", sandbox / "plain", home, None),
     ]

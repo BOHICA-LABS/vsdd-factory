@@ -117,23 +117,38 @@ def is_initialised(state_dir: Path) -> bool:
 
 
 def _worktree_main(path: Path) -> Path | None:
-    """The main checkout when ``path`` carries a linked-worktree ``.git`` file."""
-    git_path = path / ".git"
-    if not git_path.is_file():
+    """The main checkout when ``path`` carries a linked-worktree ``.git``
+    file, read the way the shell twin ``py/find-root.sh`` reads it: the
+    pointer's first line — a final newline is not required — carries the
+    exact prefix ``gitdir: `` and holds ``.git/worktrees/``; the main
+    checkout is the path before its first ``/.git/worktrees/``, joined to
+    ``path`` when the line's path is relative, then normalised. Everything
+    behind ``/.git/worktrees/`` — a trailing carriage return among it — is
+    the worktree's own name and is not read. The reading takes every pointer
+    git itself follows — the carriage return, the missing and the doubled
+    final newline, and the two carriage returns, each measured at the
+    installed git — so a worktree git works in is never 'in no factory
+    project' to :func:`find_project_root` (the ruling on the finding
+    fix-git-forms-r2-C2-1). The strict reader of a branch
+    (:func:`~hooks.gitfs.pointer_dir`, which answers the target only in the
+    form git writes) stays with :func:`read_branch` and
+    :func:`main_checkout` (the finding fix-git-forms-C2-4)."""
+    if not (path / ".git").is_file():
         return None
     try:
-        content = git_path.read_text(encoding="utf-8").strip()
+        data = (path / ".git").read_bytes()
     except OSError:
         return None
-    if not content.startswith("gitdir: ") or ".git/worktrees/" not in content:
+    line = data.partition(b"\n")[0]
+    if not line.startswith(b"gitdir: "):
         return None
-    gitdir = content[len("gitdir: ") :]
-    main = Path(gitdir).parts[: -len(Path(".git/worktrees").parts) - 1]
-    if not main:
+    target = line[len(b"gitdir: ") :]
+    main, separator, _name = target.partition(b"/.git/worktrees/")
+    if not separator or not main:
         return None
-    if Path(*main).is_absolute():
-        return Path(os.path.normpath(Path(*main)))
-    return Path(os.path.normpath(path / Path(*main)))
+    gitdir = Path(os.fsdecode(main))
+    candidate = gitdir if gitdir.is_absolute() else path / gitdir
+    return Path(os.path.normpath(candidate))
 
 
 def find_project_root(start: Path | str, home: Path | str | None = None) -> Path | None:
@@ -258,38 +273,31 @@ def _nearest_worktrees_parent(current: Path) -> Path:
 def read_branch(repo: Path | str) -> str | None:
     """The checked-out branch of a checkout or linked worktree, or None.
 
-    Reads ``HEAD`` through the ``.git`` pointer file of a linked worktree
-    (``gitdir: <path>``) or the ``.git`` directory itself, by the one reader
-    of the name a ``HEAD`` carries (``hooks/gitfs.py``,
-    :func:`~hooks.gitfs.head_name`), which answers only the forms git
-    itself writes (the ruling on the finding widen-rules-order-r5-C1-1):
-    the branch is the name of a ``HEAD`` of exactly ``ref:
-    refs/heads/<name>`` and one newline, git's own refname check and
-    loose-ref reading passed; a detached state is the commit SHA the reader
-    read; every other state of ``HEAD`` — a link, another spacing, a name
-    git refuses, a branch whose loose file is a symbolic ref — is
-    unreadable and reads ``None``, so a caller acts on a branch name or on
-    nothing, never on another name than git's own.
+    Resolves the place's git directory through the one pointer half
+    (:func:`~hooks.gitfs.pointer_dir`, which reads the pointer at the level
+    of bytes and only in the form git writes, without git's own test of the
+    candidate — the findings fix-git-forms-C2-4, fix-git-forms-r2-C1-1), then
+    reads ``HEAD`` by the one reader of the name it carries
+    (``hooks/gitfs.py``, :func:`~hooks.gitfs.head_name`), which answers only
+    the forms git itself writes (the ruling on the finding
+    widen-rules-order-r5-C1-1): the branch is the name of a ``HEAD`` of
+    exactly ``ref: refs/heads/<name>`` and one newline, git's own refname
+    check and loose-ref reading passed; a detached state is the commit SHA
+    the reader read; every other state of ``HEAD`` — a link, another
+    spacing, a name git refuses, a branch whose loose file is a symbolic ref
+    — is unreadable and reads ``None``, so a caller acts on a branch name or
+    on nothing, never on another name than git's own.
     """
     base = Path(repo)
-    git_path = base / ".git"
+    # The import is delayed because hooks.gitfs imports this module.
+    from .hooks.gitfs import head_name, pointer_dir
+
     try:
-        if git_path.is_file():
-            content = git_path.read_text(encoding="utf-8").strip()
-            if not content.startswith("gitdir:"):
-                return None
-            gitdir = Path(content[len("gitdir:") :].strip())
-            if not gitdir.is_absolute():
-                gitdir = base / gitdir
-        elif git_path.is_dir():
-            gitdir = git_path
-        else:
-            return None
+        gitdir = pointer_dir(base)
     except OSError:
         return None
-    # The import is delayed because hooks.gitfs imports this module.
-    from .hooks.gitfs import head_name
-
+    if gitdir is None:
+        return None
     answer = head_name(gitdir)
     if answer is None:
         return None
@@ -300,25 +308,26 @@ def read_branch(repo: Path | str) -> str | None:
 def main_checkout(worktree: Path | str) -> Path | None:
     """The main checkout of a linked worktree, or None when ``worktree`` is one.
 
-    Reads the ``.git`` pointer file: ``gitdir: <main>/.git/worktrees/<name>``
+    Resolves the ``.git`` pointer file through the one pointer half
+    (:func:`~hooks.gitfs.pointer_dir`): ``gitdir: <main>/.git/worktrees/<name>``
     resolves to ``<main>``, normalised, so a relative gitdir from git 2.48
-    (``worktree.useRelativePaths``) compares equal to an absolute one.
+    (``worktree.useRelativePaths``) compares equal to an absolute one. A
+    pointer not in the form git writes — the no-space ``gitdir:<path>``
+    among them, which git itself refuses ('invalid gitfile format',
+    measured) — names no main checkout (the finding fix-git-forms-C2-4).
     Events and locks live with the main project, which is why worktree calls
     resolve here first (hooks.md 2.12).
     """
     base = Path(worktree)
-    git_path = base / ".git"
-    if not git_path.is_file():
-        return None
+    # The import is delayed because hooks.gitfs imports this module.
+    from .hooks.gitfs import pointer_dir
+
     try:
-        content = git_path.read_text(encoding="utf-8").strip()
+        gitdir = pointer_dir(base)
     except OSError:
         return None
-    if not content.startswith("gitdir:"):
+    if gitdir is None:
         return None
-    gitdir = Path(content[len("gitdir:") :].strip())
-    if not gitdir.is_absolute():
-        gitdir = base / gitdir
     gitdir = Path(os.path.normpath(gitdir))
     # <main>/.git/worktrees/<name> -> <main>
     if len(gitdir.parents) >= 3 and gitdir.parent.name == "worktrees":

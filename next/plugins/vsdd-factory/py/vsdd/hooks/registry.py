@@ -566,7 +566,7 @@ SELFTEST: tuple[SelfCase, ...] = (
             ".git/objects/pack/.keep": "",
             ".git/refs/heads/.keep": "",
             ".git/worktrees/S-0.01/HEAD": "ref: refs/heads/story/S-0.01\n",
-            ".git/worktrees/S-0.01/commondir": "{root}/.git",
+            ".git/worktrees/S-0.01/commondir": "{root}/.git\n",
             ".worktrees/S-0.01/.git": "gitdir: {root}/.git/worktrees/S-0.01\n",
             ".worktrees/S-0.01/src/lib.rs": "fn main() {}\n",
         },
