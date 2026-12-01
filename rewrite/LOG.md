@@ -4611,3 +4611,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   real story run from that tree were started at 22:19. **Ruled, `ORCH-59`: vsdd accepts no abbreviated
   option**, so that the tool and every rule that reads an option from a command's words read the same
   spellings (`--ste` passed the asker check of spike-bounds); for the round `fix-no-abbrev`.
+- **A real story run from `fix-spike-label` on the chain's top passed** (22:19 to 22:22, 13 of 13 checks, one
+  attempt, $0.47; `results/fix-spike-label-story.json`).
