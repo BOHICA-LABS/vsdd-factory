@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-story-resume-C1-1",
+    "origin": "fix-story-resume, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (the block `if (u.position === 'delivered')` and the last `return end('done', ...)`)",
+    "problem": "The fix kept the head guess on the read-back's failure path, and no test reaches that path. When the delivered read-back (deliver-1) answers without state 'merged' (the relay's 'The clerk step returned nothing, twice.', or a refused re-attach), the run still ends 'done' with merged_sha '' and pr '', while the summary names u.head as the merge: `Story ${sid} is merged at ${out.merged_sha || u.head}.`. That is ORCH-61's contradiction (the fields against the summary, the summary from a head) on a narrower path, against the proposed fix's 'never a guess from a head' and 'the summary and the fields come from the one value'. Measured in the workflow harness (shipped story.js, unit position delivered, head tip0001, closure merged_sha c0ffee1): read-back {ok:false, state:'refused'} -> status done, merged_sha '', summary 'Story S-1.01 is merged at tip0001.'; read-back {ok:false, state:'', error:'The clerk step returned nothing, twice.'} -> the same. Break: removing the guard `if (d.state === 'merged')` (P-state-ignored) is NOT HELD by tests/workflows/story_resume.test.mjs and story.test.mjs. Not on the path of ordinary use: a real survey that answers `delivered` reads the same closure the re-attach reads, so only a lost clerk answer (twice) reaches it.",
+    "proposed_resolution": "In story.js, build the final summary from out.merged_sha alone: drop `|| u.head`; when the run started at `delivered` and the read-back answered without 'merged', end 'done' with the summary `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).` and leave merged_sha and pr empty, so the fields and the summary agree. Test: a scenario in next/tests/workflows/story_resume.test.mjs with unit({position:'delivered', head:'bh1'}) and deliveries [{ok:false, state:'', error:'The clerk step returned nothing, twice.'}] asserting merged_sha '' and a summary that names neither bh1 nor 'is merged at'. Break, in next/tests/unit/story_resume_breaks.json: put `|| u.head` back.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-story-resume-C1-2",
+    "origin": "fix-story-resume, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_story_resume_row.py (test_the_row_after_a_real_local_delivery_carries_the_closure)",
+    "problem": "The row test pins the survey's present gap as expected behaviour: `assert \"merged_sha\" not in row`. The fixer's own account names 'both fields on the unit row' as the hunk for the survey's owner, and the survey is in a round of its own beside this one; the hunk that lands there turns this test red although the script does not depend on the field being absent (it reads the re-attach answer). Measured: the real survey for a new run after a real local delivery answers the row without merged_sha, open_pr '' and head equal to the closure's merged_sha (bd46990b... in the scratch run), and the test passes today.",
+    "proposed_resolution": "In test_story_resume_row.py replace `assert \"merged_sha\" not in row` with a conditional that holds both today and after the survey's hunk: `if \"merged_sha\" in row: assert row[\"merged_sha\"] == delivery[\"merged_sha\"]` (and the same for a link field, if the survey adds one); keep the position, head and re-attach assertions. Break: put the bare absence assertion back and add merged_sha to the row in the survey (a scratch clone) and see the test go red only with the absence assertion.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

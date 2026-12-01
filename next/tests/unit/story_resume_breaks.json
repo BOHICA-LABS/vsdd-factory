@@ -1,0 +1,47 @@
+[
+  {
+    "id": "resume-fields-left-empty",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  if (u.position === 'delivered') {\n    phase('Deliver')\n    const d = await relay('deliver-1', sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')\n    if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }\n    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)\n  }\n",
+    "new": "",
+    "tests": ["tests/workflows/story_resume.test.mjs"],
+    "runner": "node",
+    "why": "Without the read-back, a run that starts after the merge leaves merged_sha and pr empty again, and the result contradicts its own summary: the resume tests must fail."
+  },
+  {
+    "id": "resume-head-instead-of-closure",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    const d = await relay('deliver-1', sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')\n    if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }\n    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "new": "    const d = await relay('deliver-1', sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')\n    out.merged_sha = u.head",
+    "tests": ["tests/workflows/story_resume.test.mjs"],
+    "runner": "node",
+    "why": "Taking the unit head instead of the closure's record names the branch tip (the pull request's head) where the closure differs, and loses the link: the resume tests must fail."
+  },
+  {
+    "id": "resume-readback-state-ignored",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }\n    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "new": "    if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }",
+    "tests": ["tests/workflows/story_resume.test.mjs"],
+    "runner": "node",
+    "why": "Ignoring the read-back's answer for a delivered story is the confirm's measured finding: a lost clerk answer or a refused re-attach then ends done over empty fields with a summary that claims a merge. The failure scenario must notice."
+  },
+  {
+    "id": "resume-summary-names-the-head",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)",
+    "new": "  return end('done', `Story ${sid} is merged at ${u.head}.`)",
+    "tests": ["tests/workflows/story_resume.test.mjs"],
+    "runner": "node",
+    "why": "A summary from the unit head instead of the result's one value is the confirm's contradiction again: the summary names the branch tip where the closure differs. Restoring the dead `|| u.head` fallback measures nothing (the failure path returns through the else before this line), so the break takes the head outright; the resume tests must fail."
+  },
+  {
+    "id": "row-absence-pins-the-gap",
+    "file": "next/tests/unit/test_story_resume_row.py",
+    "old": "    if \"merged_sha\" in row:\n        assert row[\"merged_sha\"] == delivery[\"merged_sha\"]",
+    "new": "    row[\"merged_sha\"] = delivery[\"merged_sha\"]  # the survey owner's hunk lands: merged_sha on the row\n    assert \"merged_sha\" not in row",
+    "tests": ["tests/unit/test_story_resume_row.py"],
+    "runner": "pytest",
+    "why": "The bare absence assertion pins the survey's present gap as expected behaviour: with merged_sha on the row (its owner's named hunk, simulated here by planting the closure's value) the test is red, although the script reads the re-attach answer and needs no absence. The conditional must hold before and after the hunk."
+  }
+]

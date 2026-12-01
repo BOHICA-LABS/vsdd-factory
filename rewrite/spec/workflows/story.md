@@ -183,7 +183,12 @@ is no link; the summary names the kind. A blocked step becomes a decision at the
 A stage is `done` when the three-part done test of [[topic:workflow-shape]] holds; running the same
 command in a new session continues the work. Ends: `done` with the merged commit; `needs_human` when
 a person must merge; `blocked` with a decision opened at the checkpoint; or `failed`, which the next
-run retries. The return value is a workflow result ([[schema:workflow-result]]); standalone, the last
+run retries. A run that starts with the story already delivered ends `done` with the merged commit
+too: the result's `merged_sha` and `pr` are the closure's delivery record, read back through the
+delivery command's re-attach, whichever session delivered the story; a read-back that answers
+without `merged` ends `done` with both fields empty and a summary that says the merge could not be
+read back. The return value is a workflow
+result ([[schema:workflow-result]]); standalone, the last
 step is a clerk running `vsdd checkpoint story --run <id>`
 ([[command:checkpoint]]).
 

@@ -4659,7 +4659,22 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       }
     }
   }
-  return end('done', `Story ${sid} is merged at ${out.merged_sha || u.head}.`)
+  // A run that starts with the story already delivered (ORCH-61) names the merge too, whichever
+  // session delivered it: the fields are the closure's delivery.merged_sha and delivery.pr, read
+  // back through the delivery's own re-attach answer — the record stands, only the idempotent
+  // cleanup and event finish (path 12). Not a second delivery and not u.head: the survey's unit
+  // row carries no fields of its own (open_pr is written empty, and its head is the branch tip
+  // where the worktree survived the cleanup), so both on the row is a named hunk for the
+  // survey's owner, and this reads what the tool answers today. An answer without 'merged'
+  // (a lost clerk answer, twice, or a refused re-attach) ends done with the fields empty and a
+  // summary that says so — the head is never taken for the merge (fix-story-resume-C1-1).
+  if (u.position === 'delivered') {
+    phase('Deliver')
+    const d = await relay('deliver-1', sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')
+    if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }
+    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)
+  }
+  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)
 
 } catch (e) {
   return end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)

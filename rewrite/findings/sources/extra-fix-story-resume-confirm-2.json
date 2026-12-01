@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-story-resume-C2-1",
+    "origin": "fix-story-resume, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (the new `else return end('done', ...)` of the block `if (u.position === 'delivered')`); next/tests/workflows/story_resume.test.mjs ('a resumed delivered story whose read-back names no merge claims none')",
+    "problem": "Caused by the fix: the end word of the new failure branch is measured by no test. The scenario asserts run.result.status === 'done', but standalone the status is the checkpoint's word (end sets out.status = c.status) and the harness's checkpoint (story_scenario.mjs, the default close list) answers 'done' whatever the word; the word reaches the result only in a child run, and reaches the close only as `--outcome failed`. No child variant of the failure scenario exists, and no assertion reads the close command. Measured in a clone of the mark 3be2e28a: replacing end('done' with end('blocked' on that line, or with end('failed' (which closes the real run with --outcome failed), is NOT HELD by tests/workflows/story_resume.test.mjs and tests/workflows/story.test.mjs (83 pass, 0 fail). Not on the path of ordinary use: the branch needs a lost clerk answer, twice, or a refused re-attach for a story already delivered.",
+    "proposed_resolution": "In next/tests/workflows/story_resume.test.mjs: (a) add a child variant of the failure scenario, runStory({unit: u, args: CHILD_ARGS(u), deliveries: [{ok: false, state: '', error: 'The clerk step returned nothing, twice.'}]}) with u = unit({position: 'delivered', head: 'bh1'}), asserting names ['deliver-1'], status 'done', merged_sha '', pr '' and a summary with 'could not be read back' and without bh1; (b) in the standalone scenario assert that the close relay's prompt (first(run, 'close').prompt) does not match /--outcome failed/. Breaks in next/tests/unit/story_resume_breaks.json: the else's end('done' to end('blocked' (the child test goes red) and to end('failed' (the close-line assertion and the child test go red).",
+    "packages": ["W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-story-resume-C2-2",
+    "origin": "fix-story-resume, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py (size_problems, total_max); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree",
+    "problem": "Not this unit's, and not caused by it: L-SIZE is red on the stack as this worktree is cut. tools/check.py static and the round's pytest line both fail only in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree with 'the plugin is 4892474 bytes in all, over the 3145728-byte cap (icon included)'. The base d7c77da7 is already over: the files git tracks under next/plugins/vsdd-factory sum to 4,891,219 bytes there (git ls-tree -r -l), and this unit adds 1,255 bytes (story.js). The ledger holds the matter as ORCH-20 and fix-gate-registry-C2-2 (left-for-builder, B6), measured then at 3,317,933 bytes; the total has since grown by about 1.57 MB along the chain, so the recorded measure is stale.",
+    "proposed_resolution": "The orchestrating session updates the measure on the user's open question (rewrite/STATE.md, Waiting on the user, item 27): 4,892,474 bytes at the top of this chain against 3,145,728. If the user raises the cap, B6 (lint-close) changes total_max in next/tests/lint/shipped_lint.py size_problems together with rewrite/spec/packaging/tests-lint.md and rewrite/spec/tables/lint-checks.toml; test: test_the_real_tree passes; break: test_the_total_at_the_cap_and_one_over fails if a total one byte over the new cap is let through. If the cap stays, the units that grew next/plugins/vsdd-factory shrink it until test_the_real_tree passes.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

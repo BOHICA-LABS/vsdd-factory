@@ -69,8 +69,11 @@ test('each position starts at its stage', async () => {
 
 test('a delivered story only closes', async () => {
   const run = await story('deliveredStart')
-  assert.deepEqual(names(run), ['survey', 'close'])
+  // The read-back beside the survey and the close: the result names the merge the closure holds
+  // (ORCH-61), read back through the delivery command's re-attach.
+  assert.deepEqual(names(run), ['survey', 'deliver-1', 'close'])
   assert.equal(run.result.status, 'done')
+  assert.equal(run.result.merged_sha, 'm1')
 })
 
 test('dirty work is announced', async () => {

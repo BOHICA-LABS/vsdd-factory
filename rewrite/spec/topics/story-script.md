@@ -7,9 +7,9 @@ sources: [pipeline.md#2.11.2, pipeline.md#2.11]
 
 # story.js skeleton
 
-The story.js skeleton. The playbook it implements is [[workflow:story]]; the prelude stamped at its
-head is [[topic:prelude]]. These skeletons are illustrations of shape, not the product; a builder
-ports what is written here.
+The story.js skeleton. Its playbook is [[workflow:story]]; the prelude stamped at its head is
+[[topic:prelude]]. A skeleton illustrates shape, not the product; a builder ports what is written
+here.
 
 ```js
 export const meta = {
@@ -69,15 +69,15 @@ const pick = (r, name) => (r.gates || []).find((x) => x.gate === name) || {}
 // F-ITEMS: a passing green entry's metrics.flags.review_items renews the unit's items; only a
 // review record that marks an item checked covers one.
 let flagItems = Array.isArray(u.review_items) ? u.review_items.slice() : []
-// The survey resolves the story's kind row - the shipped story-kind rows of the policy table
-// ([[table:story-kinds]]) - into the unit: tests_agent and the resolved tests_method, impl_agent and
-// the resolved impl_method, and red_gate for whether the kind has one. A story's tests_method /
-// impl_method frontmatter has already been applied, so there is no second kind table here.
+// The survey resolves the story's kind row - the shipped rows of [[table:story-kinds]] - into the
+// unit: tests_agent and the resolved tests_method, impl_agent and the resolved impl_method, and
+// red_gate for whether the kind has one. The story's own method frontmatter is already applied:
+// there is no second kind table here.
 const K = u
 let head = u.head
 let patch = u.diff_patch // the latest diff patch; each green gate result replaces it
 
-try { // everything after a successful survey is inside try, so the checkpoint always runs (the body is not re-indented here)
+try { // everything after a successful survey is inside try, so the checkpoint always runs
 
 if (before('red') && K.tests_agent) {
   phase('Tests')
@@ -112,8 +112,8 @@ if (before('green')) {
 }
 
 // One review loop, used for the full diff (loop 1) and again for any commits added after it converged
-// (loop 2 onward, one per delivery round). The loop and pass go into every step's identity and name, so a
-// later loop never overwrites an earlier one's records and the tool finds each pass ([[topic:verdicts]]).
+// (loop 2 onward, one per delivery round). Loop and pass ride in every step's identity and name, so a
+// later loop never overwrites an earlier one's records ([[topic:verdicts]]).
 const lenses = [['adversary', 'review-story-diff']]
   .concat(['critical', 'high'].includes(u.criticality) || u.security ? [['security-reviewer', 'security-review']] : [])
 const testOwned = (f) => f.owner === 'test-writer' // findings of category test or coverage
@@ -140,10 +140,8 @@ const review = (loop, from, cap, must, used) => converge({
   fix: async (open, advisory, pass) => {
     // Routed on owner. The test-writer goes first: only it may change a frozen test, and it re-freezes
     // with the change, so the green gate that follows does not fail on "frozen tests unchanged".
-    // A strengthened test may fail on the current code. The re-freeze accepts that, and the implementer then
-    // runs even with no finding of its own, to make the re-frozen tests pass. Later greens close with
-    // --since, the test-writer's command too (D8); the run directory enters the command through the
-    // prelude's shellWord: a word of the safe set as it is, any other single-quoted (WR-story-rest-1).
+    // Later greens close with --since, the test-writer's command too (D8); the run directory enters
+    // through the prelude's shellWord: a word of the safe set as it is, any other single-quoted (WR-story-rest-1).
     const sinceCmd = loop > 1 ? ` --since ${safe(from)}` : ''
     let resolutions = [], red = false
     for (const who of ['test-writer', 'implementer']) {
@@ -238,13 +236,17 @@ if (before('delivered')) {
     if (repaired && u.demo_required) { /* evidence again as evidence-<r+1>: the head moved */ }
   }
 }
-return end('done', `Story ${sid} is merged at ${out.merged_sha || u.head}.`)
+return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)
 
 } catch (e) {
   return end('failed', `The script stopped on an error: ${String(e).slice(0, 300)}`, true)
 }
 ```
 
-A pass with both test findings and code findings runs the test-writer first and the implementer
-second, as the `fix` function shows; the implementer also runs when a re-frozen test fails on the
-current code.
+A run resumed after the merge runs one delivery relay before the close: it answers from the
+closure's delivery record, so `out.merged_sha` and `out.pr` name the merge, whichever session
+delivered it; a read-back answering without `merged` ends `done` with the fields empty and a
+summary saying the merge could not be read back — the head is taken nowhere.
+
+A pass with both test and code findings runs the test-writer first, the implementer second, as the
+`fix` function shows; the implementer also runs when a re-frozen test fails on the current code.
