@@ -4696,3 +4696,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   session gets a real SIGTERM (after `e2e-story`'s third round). The throwaway worktree is discarded.
 - **A real story run from the replayed top of the chain passed** (01:22 to 01:27, 13 of 13 checks, one attempt,
   $0.47; `results/widen-chain-0123-story.json`).
+- **The set from the replayed top of the chain ended at 02:00** (01:22 to 02:00): 1,689 passed and the one
+  failure the size cap; the port test of `jobs-rest` passes in it.
