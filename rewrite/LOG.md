@@ -4851,3 +4851,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - A private temp root goes under the session's scratchpad, never under `U/`: a stray `U/.git` folder of
   2026-11-29 makes the e2e fixture loader refuse every directory below it (found when a control of the
   orchestrating session's own breaks run failed for that reason and passed with the root moved).
+
+- **The real legs `ciwait` and `pr` passed from the tree of `fix-story-pr-note`, each in one try (10:55 to 11:08)**:
+  no session tried to move the local branch after a delivery by pull request. `ciwait` has its first real
+  pass; all six legs of the story tier have now passed for real. The round's owner record is written.

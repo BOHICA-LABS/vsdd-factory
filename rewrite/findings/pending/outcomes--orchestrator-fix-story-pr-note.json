@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-64",
+  "outcome": "fixed",
+  "what_was_done": "THE DEFAULT IS BUILT AND PROVEN BY REAL RUNS; the other two answers stay the user's (item 34 of what waits on the user). The result of a story run delivered by pull request says that the merge is on the remote's branch, that the local branch is not moved and that nothing is left to run; a local run's summary is unchanged. RUN BY THE ORCHESTRATING SESSION from the round's replayed tree: the legs `ciwait` and `pr` of the story tier, real sessions, each passed in one try with no refused call (rewrite/findings/results/fix-story-pr-note-legs.json), where `ciwait` had failed both tries of each earlier run and `pr` one try in three, each time on a session's own attempt to fast-forward the local branch. Both tables of breaks, 4 of 4 and 5 of 5 held. Two real sessions are a small sample: three of five made the call before the round.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js"
+ },
+ {
+  "id": "fix-story-pr-note-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 through the close-out, with WR-team-core-C1-2: the launcher check launcher_modes_on_a_live_project fails on the runner's deadline of 4 s under the machine's load and passes alone.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
