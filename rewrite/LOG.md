@@ -4632,6 +4632,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   file and pytest ran nothing; started again at 22:51 with targets that exist. `U/.orch/stack_set.sh` now
   refuses a target that matches nothing before anything runs.
 - A second slip at 22:51: `U/.orch/stack_set.sh` was edited while two sets were running from it. Put back byte
-  for byte within a minute; the set started at 22:51 was stopped and started again at 22:53 with a new file,
+  for byte within a minute; the set started at 22:51 was stopped and started again at 22:52 with a new file,
   `stack_set2.sh` (it refuses a target that matches nothing); `fix-spike-label`'s set was inside its pytest
   command throughout. A runner is never edited while a command runs from it.
