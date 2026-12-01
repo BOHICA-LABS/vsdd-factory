@@ -4548,3 +4548,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the top and launched at 17:50** (`w86nq2ytq`).
 - **The wide set on `spike-walled` ended at 17:46**: 3,181 passed, the size cap failed, and one lint test of
   `wf-spec` failed under load and passes alone (`ORCH-55`).
+
+- **The second round of `fix-index-wall` reported at 18:23 with nothing open** (the stop resolved as ruled, every
+  row of the grown table denies the cache, the three minors fixed). Its stopped replay was finished and it was
+  chained onto the top at 18:24 (`02f52e0c`): **twenty-seven closed levels.** The chaining stopped on one
+  region of the page `rules/read-walls.md`, a section that `spike-walled` had moved into a topic of its own and
+  this round had only shortened; the orchestrating session resolved it to the base's link after comparing the
+  two texts, and the spec lint is clean. A real story run and the wide set from the top were started.
+- **The record was made true for a compaction at the user's word (18:27)**: a block 'IN SHORT' at the head of
+  part (0) of `STATE.md` holds the chain, the twelve workflows with what each needs, the rulings, what is still
+  to cut and what waits on the user.

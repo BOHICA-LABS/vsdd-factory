@@ -1,48 +1,45 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 16:56: fifty-five levels of the widening are on
-the trunk (the plugin there is 3,144,417 bytes, 1,311 under its cap). **One question blocks landings: the plugin's
-3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one chain of twenty-five
-levels, replayed at 15:05 onto the record's tip (same code, new commit ids), `spike-walled` on top; real story
-runs from its upper levels passed. With the stack the plugin is over 4.4 MB.** Thirteen workflows run. Rounds:
-`fix-hook-caller`, `fix-git-forms`, `fix-index-wall` r2, `importer` r6, `team-sync` r3, `fix-gate-sweep`,
-`fix-gate-release`, `fix-env-head` (the ruling on WM-4: `env start` takes the commit the round's gate measured),
-and the two walls rounds `fix-walls-paths` and `fix-walls-rule`. Unit builds: `survey-build`, `rules-bash` and
-`e2e-story`, THE FIRST UNIT OF WAVE 4. Closed today: `rules-order`, `agents-reviewers`, `prelude` (fifth round),
-`origin-verdict`, `fix-measured-verdicts`, `gate-sweep`, `skills-authoring`, `wf-spec`, `story-rest`,
-`spike-walled`; `skills-control` is closed in its worktree on the importer. A tool measures a unit's breaks as
-data (`rewrite/tools/run_breaks.py`). A NEW QUESTION, ITEM 33, does not block: a recursive shell search from the
-project root shows an implementer the matching lines of a hidden scenario (measured). Items 28 to 32 wait and do
-not block.
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 18:28, for a compaction: fifty-five levels of the
+widening are on the trunk (the plugin there is 3,144,417 bytes, 1,311 under its cap). **One question blocks
+landings: the plugin's 3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one
+chain of twenty-seven levels on the record commit `fbdf07b0`, `fix-index-wall` on top; with it the plugin is over
+4.6 MB.** Twelve workflows run. Rounds: `survey-build` r3 (twenty-four entries; most of wave 4 waits for it),
+`importer` r6, `team-sync` r3, `fix-hook-caller`, `fix-git-forms`, `fix-env-head`, `fix-gate-release`,
+`fix-walls-paths`, `fix-walls-rule`, `fix-spike-label`. Unit builds: `rules-bash` and `e2e-story`, the first unit
+of wave 4. Two background commands of the orchestrating session run: a real story run and the wide set from the
+chain's top. Item 33 is new and does not block (a recursive shell search from the project root shows an
+implementer matching lines of a hidden scenario). Items 28 to 32 wait and do not block.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
 
-1. Read rewrite/STATE.md: its head (lines 1 to 70), then, in the section "In flight when this was written",
-   the paragraph that begins "At <time>" (one very long line: read it with a short script, not whole). Its
-   part "(0) THE DIGEST" is the resume record in short and wins over anything you remember: the trunk, the
-   joined chain of the waiting stack and the old top with their commits, the workflows in flight with their
-   task ids and what each needs when it reports, the rulings made on reopened classes, the cuts to make as
-   unit builds close, what wave 4's first units wait for, what waits on me, and what was learned since the
-   last compaction. Print part (0) whole, for example:
-   python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**(0) THE DIGEST.**');print(t[i:t.index('**(1) THE TRUNK**',i)])"
-   Parts (1) to (7) of that paragraph hold the detail of each unit: read the sentences on a unit when you
-   handle it (search the paragraph for its key), not all of them now. Then read the section "Next actions,
-   in order" (item 0 only), items 27 to 33 of the section "Waiting on the user" (27 has no default and
-   blocks landings) and the first nine bullets of "What has been learned that changes how to work".
+1. Read rewrite/STATE.md: its head (lines 1 to 70), then the block that begins "IN SHORT, AT 18:27 ON
+   2026-11-30" inside the paragraph "At <time>" of the section "In flight when this was written" (one
+   very long line: print the block with a short script, never the line whole):
+   python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**IN SHORT, AT 18:27');print(t[i:t.index('**(0) THE DIGEST.**',i)])"
+   That block is the resume record and wins over anything you remember and over every sentence below it:
+   (i) the trunk, (ii) the chain of twenty-seven closed levels with their commits, (iii) what stands
+   beside it and on which commit, (iv) the twelve workflows in flight with task ids, run ids and what
+   each needs when it reports, (v) the rulings made today, (vi) what is still to cut, (vii) what waits
+   on me, (viii) the slips of the last session. Part "(0) THE DIGEST" and parts (1) to (7) after it hold
+   the detail of each unit, newest first: read the sentences on a unit when you handle it (search the
+   paragraph for its key), not all of them now. Then read the section "Next actions, in order" (item 0
+   only), items 27 to 33 of the section "Waiting on the user" (27 has no default and blocks landings)
+   and the first ten bullets of "What has been learned that changes how to work".
 2. Read, for the work now running:
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (the trunk, the stack, a landing and its record),
      7 and 8, and rewrite/plans/widen/HELPER.md;
-   - the entries of rewrite/LOG.md from the line that begins "- **`gate-sweep` reported at 12:51 and is
-     closed**" to its end;
+   - the entries of rewrite/LOG.md from the line that begins "- **`survey-build` reported at 17:40 after a
+     day's build; not closed.**" to its end;
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT;
    - the launch files of five rounds in flight, their fields about and notes only:
-     rewrite/plans/widen/launch/fix-walls-rule.json, fix-walls-paths.json, widen-importer-r6.json,
-     fix-index-wall-r2.json, fix-env-head.json (each holds a ruling of the orchestrating session: a
-     stopped replay resolved, a class that reopened and changes shape, or a limit closed); the plan
-     rewrite/plans/widen/wave-4/env-head-amendment.md, sections 1 and 2; and the docstring of
-     rewrite/tools/run_breaks.py;
+     rewrite/plans/widen/launch/widen-survey-build-r3.json, fix-walls-rule.json, fix-spike-label.json,
+     widen-importer-r6.json, fix-env-head.json (each holds a ruling of the orchestrating session: a
+     stopped replay resolved, a class that reopened and changes shape, a seam that drifted, or a
+     limit closed); the plan rewrite/plans/widen/wave-4/env-head-amendment.md, sections 1 and 2; and
+     the docstrings of rewrite/tools/run_breaks.py and rewrite/tools/unit.sh (its verbs);
    - rewrite/plans/widen/wave-4/ORDER.md (sections 4, 6 and 8), RESOLUTIONS.md (sections 3 and 5) and
      LAUNCH-NOTES.md beside it: the wave's first units are cut with rewrite/tools/make_unit_args_w4.py
      once survey-build is closed (origin-refusals first); e2e-story is cut and building, and a unit of
@@ -54,6 +51,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    bash rewrite/tools/unit.sh list
    the wf_status command in the section "In flight" of rewrite/STATE.md
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.check/ | head -6
+   cat /Users/jmagady/dev2/vsdd-factory-units/.check/fiw-top-story.txt ; tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/top-1828/own.txt
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.orch/ | head -12
    python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -14 ; ls rewrite/findings/pending
