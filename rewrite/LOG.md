@@ -4825,3 +4825,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The set of `fix-dated-tests` on its replayed tree ended at 09:27**: 1,108 passed, node 277
   of 277, and one failure, the size cap; the dated test of `status` passes on the top.
+
+- **The set of `team-sync` on its replayed tree ended at 09:33 with 95 setup errors of one cause: its
+  own session temp folder (`pytest-of-<user>/pytest-46222`) was removed under it** during its lint tests;
+  nothing of the unit's is red in what ran. The whole unit run on the top lost its folder the same way and was
+  stopped at 09:36. Ruled out by measurement: an agent's `rm` (every command read), the tree's own code, the
+  second confirmer's moved clock in a direct probe. Three measurements run: the lint tests again in a temp
+  root of their own, a canary on the shared root, and the whole unit suite in a private root with a watcher.
+  Until the cause is known every set of the orchestrating session gets a temp root of its own.
