@@ -4815,3 +4815,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   owner record is written.
 - One collateral of `fix-story-pr-note` ruled: a round that moves a line another round's break anchors on
   re-anchors that break itself; the hunk is sanctioned.
+
+- **`fix-dated-tests` reported at 09:11 and is closed**: four tests take their moment from the
+  clock. The first confirmer's coherent clock found three more of the class in the files that hold a literal
+  date (they would have turned red on 2026-12-24 and 2026-12-31); two hunks of other units' tests read and
+  sanctioned; the breaks run by the orchestrating session, 7 of 7 held. Sealed, folded and replayed onto the
+  top at 09:13 without a conflict (`782b17ca`), **the thirty-eighth level**; its set was started at 09:14.
+  The limit is stated: the suites were not run whole under the coherent clock.

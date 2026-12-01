@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-57",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed twice: the young spike's record time in tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young is computed from the clock; no assertion changed, and the product's comparison broken turns the test red. The table of breaks, run by the orchestrating session: 7 of 7 held. The entries of other units that name this test (widen-team-sync-r3-C2-5, fix-git-forms-r2-C1-2, fix-git-forms-r3-C2-3) are this one.",
+  "where": "next/tests/unit/test_status_fix.py"
+ },
+ {
+  "id": "ORCH-58",
+  "outcome": "fixed",
+  "what_was_done": "THE CLASS, AS FAR AS IT WAS MEASURED: the first confirmer ran, under a clock moved 35 and 400 days forward that also moves file times and reaches the launcher's children, every test file that holds a literal date (70 files, 840 tests) and the 37 files of the hooks' clock readers (960 tests), and found three more tests of the class, which the round's first instrument had hidden under its own artifacts: test_observe_events_cli.py::test_refusals (red from 2026-12-24) and two revise tests of test_survey_plan_done.py (red from 2026-12-31). Each takes its moment from the clock now, every assertion kept; the two hunks were read and sanctioned by the orchestrating session. The second confirmer built a clock of its own and saw the three pass at +23, +30, +35 and +400 days and fail at their thresholds with the repairs reverted. THE LIMIT, STATED: tests/unit, tests/cross and tests/conformance were not run whole under the coherent clock; a test that would hand the product a moment without a literal date in its file was not looked for. The instrument was built in scratch directories and is not kept in the tree.",
+  "where": "next/tests/unit/test_observe_events_cli.py; next/tests/unit/test_survey_plan_done.py"
+ }
+]

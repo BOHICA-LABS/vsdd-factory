@@ -960,6 +960,11 @@ fix-dated-tests  own  rewrite/findings/outcomes/fix-dated-tests*.json
 fix-dated-tests  own  next/tests/unit/dated_tests_breaks.json
 fix-dated-tests  own  next/tests/unit/test_dated_tests_*.py
 fix-dated-tests  hunk next/tests/unit/test_status_fix.py
+# Sanctioned at the round's report (2026-12-01), read by the orchestrating session: three more tests held a
+# literal moment that the product compares with the clock (they would have turned red on 2026-12-24 and
+# 2026-12-31); each moment is computed from the clock, every assertion kept.
+fix-dated-tests  hunk next/tests/unit/test_observe_events_cli.py
+fix-dated-tests  hunk next/tests/unit/test_survey_plan_done.py
 
 # The round fix-story-resume (2026-12-01, on the stack, cut from the top): a story run started again after its
 # delivery has merged returns done with an empty merged_sha (ORCH-61, found by a real kill leg of the story
