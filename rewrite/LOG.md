@@ -4796,3 +4796,22 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   orchestrating session's run of its 103 breaks are running; the owner record is written when the breaks end.
 - **The unit `team-harness` (M5) was cut from `team-sync` and launched at 07:53** (`w65mhuvl0`): the
   two-clone harness under `next/tests/team/` and the CI job `team`; seven corrections in its launch file.
+
+- **Between 08:43 and 08:47 a connection failure ended the agent of every workflow in flight, eight runs**
+  (`ERR_PROXY_TUNNEL`). No work in a worktree was lost. Seven were resumed between 08:54 and 08:56 with their
+  arguments unchanged, each journal read afterwards: four lost only a confirmer (`fix-no-abbrev`,
+  `fix-story-pr-note`, `fix-dated-tests`, `fix-walls-rule-r3`), `team-harness` had written nothing, and two
+  fixers lost in mid-work (`rules-bash`' second pass, `fix-walls-paths-r2`) are taken over by a second fixer,
+  told by a paragraph at the head of the launch file's notes to read the earlier attempt's change first.
+- **`survey-build`: the third round's confirmer had written its record files before it was lost: eighteen
+  entries hold, six do not, seven are new.** `widen-survey-build-r4` launched at 09:00 (`w745r7nlg`) with those
+  thirteen. Ruled: the merge test of `delivery-governed` is arranged wrongly, not the product; a cross test
+  that skipped until both units stood on one tree is repaired in its arrangement by the unit that arrives
+  second.
+- **`ORCH-66`: the marker battery of `fix-index-wall` has errored on the chain since the importer registered
+  `import`** (seven tests; no set of the orchestrating session held the file). The round `fix-battery-import`
+  launched at 09:02 (`wkk7u3czp`), and a whole run of the unit suite on the top was started at 09:01.
+- **`team-sync`: the orchestrating session's run of its breaks ended at 08:49, 103 of 103 held**; the
+  owner record is written.
+- One collateral of `fix-story-pr-note` ruled: a round that moves a line another round's break anchors on
+  re-anchors that break itself; the hunk is sanctioned.

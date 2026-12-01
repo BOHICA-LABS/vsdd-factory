@@ -228,6 +228,29 @@ survey-build  hunk rewrite/spec/records/run.md
 survey-build  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
 survey-build  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
 survey-build  own  next/tests/unit/survey_build_breaks.json
+# The fourth round of survey-build (2026-12-01): hunks of other units' tests and of one spec page that the
+# round is ruled to make, each for the arrangement its entry names and for no assertion: the hotfix world's
+# cycle id (WR-survey-build-C1-1); where the extra commit of the merge test is made (r3-C1-5); the dumped plan
+# and the spec project of two cross tests that skipped until both units stood on one tree (r3-C1-6, r3-C1-7);
+# the pin restored and the unused imports removed in survey-plan's tests (STACK-survey-build-1, r3-C1-1); the
+# subject rule's sentence (WR-wf-ingest-C2-3).
+survey-build  hunk next/tests/unit/delivery_governed_fixtures.py
+survey-build  hunk next/tests/unit/test_delivery_governed_pr.py
+survey-build  hunk next/tests/cross/test_survey_build__delivery_governed.py
+survey-build  hunk next/tests/unit/delivery_fixtures.py
+survey-build  hunk next/tests/unit/test_wf_plan_seam.py
+survey-build  hunk next/tests/cross/test_survey_build__wf_plan.py
+survey-build  hunk next/tests/cross/test_survey_build__wf_spec.py
+survey-build  hunk next/tests/unit/test_survey_plan_frame.py
+survey-build  hunk next/tests/unit/test_survey_plan_lint.py
+survey-build  hunk next/tests/unit/test_survey_plan_close.py
+survey-build  hunk next/tests/unit/test_survey_plan_done.py
+survey-build  hunk next/tests/unit/test_survey_plan_fixture.py
+survey-build  hunk next/tests/unit/test_survey_plan_request.py
+survey-build  hunk next/tests/cross/test_baseline__survey_plan.py
+survey-build  hunk next/tests/cross/test_gate_plan__survey_plan.py
+survey-build  hunk next/tests/cross/test_team_core__survey_plan.py
+survey-build  hunk rewrite/spec/topics/verdicts.md
 
 # After baseline, delivery-pr, team-core, status; After survey-build.
 survey-upkeep  own  next/plugins/vsdd-factory/py/vsdd/state/adoption.py
@@ -965,6 +988,9 @@ fix-story-pr-note  hunk next/tests/workflows/story.test.mjs
 fix-story-pr-note  hunk next/tests/workflows/story_resume.test.mjs
 fix-story-pr-note  hunk rewrite/spec/workflows/story.md
 fix-story-pr-note  hunk rewrite/spec/topics/story-script.md
+# Sanctioned on 2026-12-01 at the fixer's report: the round rewrote the line that the entry
+# resume-summary-names-the-head of the resume round's table anchors on; the round re-anchors that one entry.
+fix-story-pr-note  hunk next/tests/unit/story_resume_breaks.json
 
 # The round fix-no-abbrev (2026-12-01, on the stack, cut from the top): vsdd reads an option by its whole name
 # only (ORCH-59), and the reader of spike-bounds is held to the tool's parser by a differential
@@ -978,3 +1004,11 @@ fix-no-abbrev  hunk next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
 fix-no-abbrev  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
 fix-no-abbrev  hunk rewrite/spec/topics/command-conventions.md
 fix-no-abbrev  hunk rewrite/spec/rules/spike-bounds.md
+
+# The round fix-battery-import (2026-12-01, on the stack, cut from the top): the marker battery of the round
+# fix-index-wall runs or names the importer's command (ORCH-66), and every other test that walks the
+# registered commands is measured on the top.
+fix-battery-import  own  rewrite/findings/outcomes/fix-battery-import*.json
+fix-battery-import  own  next/tests/unit/test_battery_import_*.py
+fix-battery-import  own  next/tests/unit/battery_import_breaks.json
+fix-battery-import  hunk next/tests/unit/test_index_wall_markers.py

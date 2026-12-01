@@ -895,5 +895,15 @@
   "where": "next/tests/e2e/kills.py (the trigger text of kill.json); next/tests/e2e/legs.py (restart_cheaper)",
   "problem": "Two texts of the tier are untrue when a kill comes late or no second session runs: kill.json's `trigger` holds the text of a later look ('not yet: the story worktree is clean' on a kill that fired), and `restart_cheaper` says 'the second session ran the saved step(s) again' of a leg in which no second session ran. Since the third round a kill comes at its trigger and both texts were true in the second real run.",
   "proposed_resolution": "For the close-out: kill.json records the trigger's text at the moment the kill fired; restart_cheaper answers 'not measurable: no second session ran' when the run holds one attempt."
+ },
+ {
+  "id": "ORCH-66",
+  "origin": "the fixer of the third round of fix-walls-rule, who met it at its base (2026-12-01); measured by the orchestrating session on the tree of e2e-story, the commit 415398b9, on 2026-12-01 after that report: `pytest tests/unit/test_index_wall_markers.py` gives 7 errors, AssertionError [('import',)]",
+  "severity": "major",
+  "on_slice_path": "False",
+  "packages": "['S5', 'H3']",
+  "where": "next/tests/unit/test_index_wall_markers.py (TestMarkerDifferential, its generated coverage and the table SKIPPED); next/plugins/vsdd-factory/py/vsdd/state/cmd_import.py (the command the importer registers)",
+  "problem": "On the chain since the importer was chained above the round fix-index-wall (2026-11-30, 23:17), the seven tests of TestMarkerDifferential error at their setup: the battery's generated coverage asks that every registered command it does not run be named in SKIPPED with the reason a scratch project cannot run it, and the importer's command `import` is neither run nor named. The differential that holds 'no row may read a marker of a denied class' therefore measures nothing on the chain, for any command. No set the orchestrating session ran on a replayed tree since then held this file: those sets are narrower than the unit suite, and the last whole run of the unit tests on the chain ended before the importer was chained.",
+  "proposed_resolution": "The unit that arrives second repairs the seam, here the importer. (1) The battery RUNS `vsdd import` if a scratch project can (the importer's own tests build old-layout sources), with markers planted in what it reads and writes, so that the differential judges what an import prints and stores for each row; only if it cannot be run there for a reason that is true of a scratch project is it named in SKIPPED with that reason, and then one test of the round's own holds what the import prints of a class a row is denied. (2) The class: every test that walks the registered commands is run on the top, and each that is red is repaired by the same rule. (3) For the orchestrating session: a whole run of the unit suite on the top after every level that registers a command (one was started at 09:01 on 2026-12-01)."
  }
 ]

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "widen-team-sync-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 through the close-out: the third refusal of the record-less path (a lost record AND a teammate's unloadable factory.toml on the remote) still names status --fix, which refuses again; the entry's one rule over that path and its differential. Off the path of ordinary use. The two cases on the path are fixed and were run through bin/vsdd on two clones by the round's confirmer.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-team-sync-r4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round: the last sentence of fact 10 in topics/team-git-facts.md, replaced by the sentence the entry gives (git's own prompt, ssh's, and a credential helper each held off by what the fact already records).",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "widen-team-sync-r4-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 through the close-out: three comments of the breaks' guard list reworded to what the lines are, as the ruling on widen-team-sync-r3-C1-1 has it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-team-sync-r3-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-57 (the dated test of the unit status), in the round fix-dated-tests; merged into it at the ledger build.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-57)"
+ },
+ {
+  "id": "WR-team-sync-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level survey-story (4ff1316c): status_rule_errors.__all__ is empty, and tests/unit/test_state_facade.py::test_flat_names_are_state_api_names passes in the fourth round's pytest line on the replayed tree (two failures in it, neither this one). Merged into the first of its four records at the ledger build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py"
+ },
+ {
+  "id": "WR-team-sync-C1-8",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level survey-story (4ff1316c): status_rule_errors.__all__ is empty, and tests/unit/test_state_facade.py::test_flat_names_are_state_api_names passes in the fourth round's pytest line on the replayed tree (two failures in it, neither this one). Merged into the first of its four records at the ledger build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py"
+ },
+ {
+  "id": "WR-team-sync-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level survey-story (4ff1316c): status_rule_errors.__all__ is empty, and tests/unit/test_state_facade.py::test_flat_names_are_state_api_names passes in the fourth round's pytest line on the replayed tree (two failures in it, neither this one). Merged into the first of its four records at the ledger build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py"
+ },
+ {
+  "id": "WB-team-sync-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level survey-story (4ff1316c): status_rule_errors.__all__ is empty, and tests/unit/test_state_facade.py::test_flat_names_are_state_api_names passes in the fourth round's pytest line on the replayed tree (two failures in it, neither this one). Merged into the first of its four records at the ledger build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py"
+ },
+ {
+  "id": "WR-team-sync-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level status (ea870727): the two real-checkpoint tests plant their gates with monkeypatch.setitem, and tests/unit/test_status_report.py passes with no teardown error in the fourth round's pytest line on the replayed tree. Merged into the first of its three records at the ledger build.",
+  "where": "next/tests/unit/test_status_report.py"
+ },
+ {
+  "id": "WR-team-sync-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level status (ea870727): the two real-checkpoint tests plant their gates with monkeypatch.setitem, and tests/unit/test_status_report.py passes with no teardown error in the fourth round's pytest line on the replayed tree. Merged into the first of its three records at the ledger build.",
+  "where": "next/tests/unit/test_status_report.py"
+ },
+ {
+  "id": "WB-team-sync-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed below the unit, in the level status (ea870727): the two real-checkpoint tests plant their gates with monkeypatch.setitem, and tests/unit/test_status_report.py passes with no teardown error in the fourth round's pytest line on the replayed tree. Merged into the first of its three records at the ledger build.",
+  "where": "next/tests/unit/test_status_report.py"
+ },
+ {
+  "id": "WB-team-sync-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 through the close-out: T-INCOMING judges the parse of each arrived record under cycles/ and reads no registry; either the judgement is widened to every record kind, or the narrower judgement is stated as a limit of 1.0 in the check's unmeasured cell.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-team-sync-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round: one sentence settles whether T-LOCAL acts for every clone or while team use is on (the exceptions list of tables/team-checks.toml, or the check's runs cell).",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "widen-team-sync-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The blocker of the third round, confirmed by the fourth round's two confirmations and run through bin/vsdd on two clones of one bare repository: a clone that lost its record after the remote moved is refused by `vsdd sync` with M-NOREC and no untrue text, and `status --fix` remakes the record. MEASURED BY THE ORCHESTRATING SESSION: the unit's table of breaks, 103 of 103 held (07:47 to 08:49 on 2026-12-01, on the tree the round left); a real story run from the replayed tree passed (13 of 13 checks, one attempt); the list of git forms the unit's product files pass was read against git 2.34 and none is younger.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+ }
+]
