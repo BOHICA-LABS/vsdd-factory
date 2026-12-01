@@ -4708,3 +4708,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   and a real story run from that tree were started at 03:34.
 - **A real story run from `fix-story-resume` on the chain's top passed** (03:34 to 03:41, 13 of 13 checks, one
   attempt, $0.53; `results/fix-story-resume-story.json`).
+- **`fix-story-resume`'s set on its replayed tree ended at 04:04**: 1,091 passed; two failures: the size cap and
+  one self-test cross test that passed alone. Nothing is owed on that level but the real kill leg.
