@@ -39,6 +39,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import signal
 import sys
 import time
 from pathlib import Path
@@ -253,6 +255,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"subtype": "error_no_plan", "is_error": True, "num_turns": 0}))
         return 1
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    # A per-attempt plan laid over the base (RE 4.4): the capture directory
+    # names the attempt, so `attempts: {"<n>": {...}}` overlays the plan's
+    # keys for that one attempt -- attempt 1 sleeps, attempt 2 answers.
+    plan = dict(plan)
+    capture_match = re.search(
+        r"attempt-(\d+)", os.environ.get("VSDD_FACTORY_HOOKS_CAPTURE", "")
+    )
+    if capture_match:
+        plan.update(dict(plan.get("attempts") or {}).get(capture_match.group(1), {}))
     if plan.get("dump_env"):
         Path(plan["dump_env"]).write_text(
             json.dumps(dict(os.environ), indent=2), encoding="utf-8"
@@ -264,6 +275,14 @@ def main(argv: list[str] | None = None) -> int:
     # seam-3-C2-1).
     if plan.get("ready_file"):
         Path(plan["ready_file"]).write_text("ready\n", encoding="utf-8")
+    # Its own signal mask at start (WR-e2e-story-C2-1): the ruled test
+    # reads the child's mask instead of racing a delivered signal -- the
+    # file holds the blocked signals' names, empty of SIGINT and SIGTERM
+    # when the child never starts with a blocked signal.
+    if plan.get("child_mask"):
+        blocked = signal.pthread_sigmask(signal.SIG_BLOCK, [])
+        names = sorted(the_signal.name for the_signal in blocked)
+        Path(plan["child_mask"]).write_text(json.dumps(names), encoding="utf-8")
     if plan.get("sleep"):
         time.sleep(float(plan["sleep"]))
     known = _parse(argv)  # the flags of 3.5 are parsed and only recorded

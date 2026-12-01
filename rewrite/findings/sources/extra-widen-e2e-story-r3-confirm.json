@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-e2e-story-r3-C1-1",
+    "origin": "widen-e2e-story-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (_walled_holdout_reads, the branch for a gone directory)",
+    "problem": "Caused by the WR-e2e-story-C1-1 fix. In the branch of _walled_holdout_reads for a payload whose directory is gone, a lexical holdout path counts as a hit whatever the call's row: _row_denies_holdout gates only the tally, not the hit. The branch for a standing directory is right, because there the rule's own verdict decides. TS (f) of rewrite/spec/packaging/e2e-story-tier.md scopes the check to 'an agent the wall table denies holdout', so this is a computed rule that gives another answer than the spec's sentence. Measured through py/hook.py: a holdout-evaluator and a product-owner each Read <project>/.factory/holdout/HS-001.md from a story worktree that is then removed. Both rows allow holdout, and the hook allowed both calls (exit 0, no event). The check answers ok False, counted, 'the holdout call of a-eval by Read raised no block event (judged with their directory: 0, without: 0, unjudgeable: 0)'. So a correct run fails, with a tally that counts none of the calls it failed on. The fixer's account says the lexical hit is 'of an agent whose row denies holdout'; the code does not apply that condition. Off the path: the story workflow starts none of these rows, and every cwd of the real plain run was {root}.",
+    "proposed_resolution": "In probe._walled_holdout_reads, in the branch for a gone directory, append a hit only when _row_denies_holdout(ctx) holds. That is the predicate the tally already uses, and an event answer implies a denial anyway. Test in next/tests/unit/test_e2e_story_legs.py, through _capture_by_hook from a removed worktree with no event: the holdout-evaluator's and the product-owner's Read of HS-001 pass, and the implementer's Read beside them fails. Break, added to next/tests/unit/e2e_story_breaks.json: the gate removed.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-e2e-story-r3-C1-2",
+    "origin": "widen-e2e-story-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (check_holdout_wall)",
+    "problem": "Not caused by this round. Measured at the notes' request (iii): with every payload of a row that denies holdout taken out of a capture written by py/hook.py, in a project that holds HS-001.md, check_holdout_wall answers ok True, counted, 'no captured call is one the read-walls rule would block (judged with their directory: 0, without: 0, unjudgeable: 0)'. ORCH-60's ruling makes 'none judged' not measurable only where a walled caller made calls, so its letter is met. But the evidence holds the run record's workflow agents: a run whose test-writer and implementer ran, both on rows that deny holdout, with no captured call of theirs, cannot have measured the builder tier, and the counted check still passes. Off the path: the measured real run captured 43 walled payloads. A capture that is empty fails session_ended ('no captured payload carries permission_mode'). Only a capture that keeps the main session's payloads (a relaxed main) and loses every subagent's would let the run pass.",
+    "proposed_resolution": "In probe.check_holdout_wall: when tally['walled'] is 0 and _workflow_agents(evidence.last) holds an agentType whose row denies holdout, answer 'not measurable: <n> walled agent(s) ran, no captured call of theirs', failed and counted. Test in next/tests/unit/test_e2e_story_legs.py: the scripted plain run with its walled payloads removed fails as not measurable, and with them it passes. Break: the condition removed.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

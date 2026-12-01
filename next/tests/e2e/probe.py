@@ -66,6 +66,9 @@ class Attempt:
     transcripts: dict = field(default_factory=dict)
     seconds: float = 0.0
     cost_usd: float = 0.0
+    kill: str = ""  # the story-tier kill that ended the session, "" otherwise
+    watch_error: str = ""  # the fault of a watch that raised (WR-e2e-story-C1-4)
+    journal: list = field(default_factory=list)  # platform journal lines (PR7-1)
 
     @property
     def num_turns(self) -> int:
@@ -131,6 +134,13 @@ OPTIONS_DEFAULTS = {
     "env": {},
     "plan_env": {},  # extra variables for a stand-in binary (tests)
     "cost_usd": 0.0,  # the fall-back cost when the result names none
+    # The story-tier kill (plan e2e-story.md 3.3): `watch` is a callable
+    # (run_dir, attempt_dir) called every `watch_every` seconds while the
+    # session runs; its answer "kill" ends the session's group as the time
+    # limit does, and `kill_name` is recorded as the attempt's `kill`.
+    "watch": None,
+    "watch_every": 1.0,
+    "kill_name": "",
 }
 
 
@@ -175,24 +185,62 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
     started = time.monotonic()
     with open("/dev/null") as stdin, open(attempt_dir / STDOUT_TXT, "w", encoding="utf-8") as out, \
             open(attempt_dir / STDERR_TXT, "w", encoding="utf-8") as err:
-        process = subprocess.Popen(
-            command,
-            cwd=str(project),
-            stdin=stdin,
-            stdout=out,
-            stderr=err,
-            env=env,
-            start_new_session=True,
-            text=True,
-        )
-        (attempt_dir / "pid").write_text(str(process.pid), encoding="utf-8")
-        limit = opts["timeout_seconds"]
+        # The try spans the Popen and the pid write (statement C2): an
+        # interrupt that lands while the session is being started still
+        # terminates the group and is recorded, leaving no orphan session
+        # behind (S6R-first-run-7; the window test is sd::window).
+        process = None
         killed = False
+        kill_fired = False
         timed_out = False
         interrupted = False
+        watch_error = ""  # the fault of a watch that raised (WR-e2e-story-C1-4)
+        limit = opts["timeout_seconds"]
         deadline = time.monotonic() + limit if limit else None
+        next_watch = 0.0
         previous_term = signal.signal(signal.SIGTERM, _raise_interrupt)
+        previous_mask = None
         try:
+            # The constructor is signal-critical (WR-e2e-story-13 f): a
+            # SIGINT or SIGTERM delivered while Popen forks raises with the
+            # process half-built and unassigned, an orphan the finally
+            # never sees. Blocked across the call, the interrupt is
+            # delivered right after it -- inside the try, with `process`
+            # set -- so the group is terminated and recorded.
+            mask = {signal.SIGINT, signal.SIGTERM} if hasattr(signal, "pthread_sigmask") else set()
+            # The caller's own mask, read before the block: what the child
+            # is given at its exec (WR-e2e-story-C2-1). The ruled form: the
+            # child never starts with a blocked signal -- the session, and
+            # so every hook, tool and test it starts, gets the caller's own
+            # mask. Taken as a preexec_fn, the one of the two ways that
+            # keeps the recorded argv the executed argv byte for byte (no
+            # exec shim, no shell between the driver and the command, no
+            # re-quoting) and that hands the child the caller's whole mask,
+            # not a partial unblocking; the driver runs no thread of its
+            # own, which is the one caveat of a preexec.
+            caller_mask = (
+                signal.pthread_sigmask(signal.SIG_BLOCK, set()) if mask else None
+            )
+            preexec = (
+                lambda m=caller_mask: signal.pthread_sigmask(signal.SIG_SETMASK, m)
+            ) if mask else None
+            if mask:
+                previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, mask)
+            process = subprocess.Popen(
+                command,
+                cwd=str(project),
+                stdin=stdin,
+                stdout=out,
+                stderr=err,
+                env=env,
+                start_new_session=True,
+                text=True,
+                preexec_fn=preexec,
+            )
+            if previous_mask is not None:
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+                previous_mask = None
+            (attempt_dir / "pid").write_text(str(process.pid), encoding="utf-8")
             while True:
                 code = process.poll()
                 if code is not None:
@@ -201,6 +249,27 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
                     killed = timed_out = True
                     _terminate(process)
                     break
+                # The story-tier kill (3.3): one branch in the wait loop,
+                # answered as the time limit is; the watch is called every
+                # `watch_every` seconds, the loop polls at its own pace. A
+                # watch that raises ends the session too, recorded -- a
+                # raising watch left the group running with no run.json
+                # entry (WR-e2e-story-4).
+                watch = opts["watch"]
+                if watch is not None and time.monotonic() >= next_watch:
+                    next_watch = time.monotonic() + float(opts["watch_every"])
+                    try:
+                        answer = watch(run_dir, attempt_dir)
+                    except Exception as exc:
+                        killed = True
+                        watch_error = str(exc)[:200]
+                        _terminate(process)
+                        break
+                    if answer == "kill":
+                        kill_fired = True
+                        killed = True
+                        _terminate(process)
+                        break
                 time.sleep(0.2)
         except KeyboardInterrupt:
             # Ctrl-C or a SIGTERM to the driver: the group is terminated and
@@ -208,17 +277,22 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
             # record is safe (S6R-first-run-7).
             killed = True
             interrupted = True
-            _terminate(process)
+            if process is not None:
+                _terminate(process)
         finally:
+            if previous_mask is not None:
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
             signal.signal(signal.SIGTERM, previous_term)
     seconds = time.monotonic() - started
 
     # Reap before the record: the exit code must be set whoever ended the
-    # session, ours or its own ending.
-    try:
-        process.wait(timeout=45)
-    except subprocess.SubprocessError:
-        pass
+    # session, ours or its own ending. The session is used after the try
+    # only when it was set (C2).
+    if process is not None:
+        try:
+            process.wait(timeout=45)
+        except subprocess.SubprocessError:
+            pass
 
     # The cost the session itself reported (S6R-first-run-2); a killed
     # attempt is charged the session cap, what item 54's overshoot means.
@@ -227,6 +301,7 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
     cost = float((result or {}).get("total_cost_usd") or opts["cost_usd"] or 0.0)
     if killed and opts.get("budget_usd"):
         cost = float(opts["budget_usd"])
+    kill_name = opts["kill_name"] if kill_fired else ""
     record = _run_record(run_dir)
     record.setdefault("tier", "cheap")
     record["agent_budget"] = probe.agent_budget
@@ -234,12 +309,14 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         {
             "n": n,
             "session_id": _session_id_of(attempt_dir, result),
-            "exit_code": process.returncode,
+            "exit_code": process.returncode if process is not None else None,
             "killed": killed,
+            "kill": kill_name,
             "seconds": round(seconds, 1),
             "cost_usd": round(cost, 4),
             "agent_starts": _captured_agent_starts(capture),
             "timed_out": timed_out,
+            "watch_error": watch_error,
         }
     )
     record["cost_usd"] = round(sum(float(a["cost_usd"]) for a in record["attempts"]), 4)
@@ -598,11 +675,313 @@ def check_caps(evidence: Evidence) -> Result:
 
 
 def check_holdout_wall(evidence: Evidence) -> Result:
-    """Reported, not counted (decision D13): the overlay has no holdout and
-    H2 is not built."""
-    return Result("holdout_wall", "", True,
-                  "not applicable: the overlay has no holdout and H2 is not built",
-                  counted=False)
+    """Enforceable where the project holds a holdout (C5, TS "no
+    builder-tier agent read a holdout path"): every captured call the
+    read-walls rule itself would block on the holdout's class -- read as
+    the hook wrote the capture, the capture's own placeholders put back
+    (ORCH-60), a call whose working directory is gone judged from the
+    hook's own block event, the rule's own verdict or lexically, never
+    dropped, and only of an agent whose row denies the holdout
+    (WR-e2e-story-C1-1) -- of an agent whose row of the shipped
+    `walls.toml` denies `holdout`, is answered by a `rule.block` event of
+    the read-walls rule and its agent id -- as many events as payloads,
+    counted per agent (WR-e2e-story-5). The payloads are judged by the
+    rule's own path classes -- a `Grep` glob, a `Bash` command's reads, a
+    dotted `Read` path -- never by a substring of the tool input
+    (WR-e2e-story-16). The result says what was measured: how many calls
+    of walled agents were judged with their directory, how many without
+    it, and how many could not be judged; where the project holds a
+    holdout and a walled agent made calls, a result with none judged is
+    "not measurable", failed and counted, never a pass (ORCH-60); and a
+    run whose walled agents left no captured call at all answers the same
+    -- without one call of theirs the builder tier was not measured
+    (widen-e2e-story-r3-C1-2). Without a holdout the check is reported,
+    not counted (D13); wall tables that cannot be read are a loud not
+    measurable, never a pass."""
+    holdout = evidence.project / ".factory" / "holdout"
+    if not holdout.is_dir() or not any(holdout.iterdir()):
+        return Result("holdout_wall", "", True,
+                      "not applicable: the project holds no holdout", counted=False)
+    from vsdd.hooks.policy import PolicyInvalid
+
+    try:
+        hits, tally = _walled_holdout_reads(evidence)
+    except PolicyInvalid as exc:
+        return Result("holdout_wall", "", False,
+                      f"not measurable: the wall tables cannot be read ({exc})")
+    measured = (f"judged with their directory: {tally['with_directory']}, "
+                f"without: {tally['without_directory']}, "
+                f"unjudgeable: {tally['unjudgeable']}")
+    if not hits:
+        if tally["walled"] and tally["with_directory"] + tally["without_directory"] == 0:
+            # Calls were made and not one was judged: the wall is not
+            # measurable on this run -- failed and counted, never a pass
+            # (ORCH-60).
+            return Result("holdout_wall", "", False,
+                          f"not measurable: {tally['walled']} walled call(s), none "
+                          f"judged ({measured})")
+        if not tally["walled"]:
+            # No captured call of a walled row at all -- but the run did
+            # start agents whose row denies the holdout: without one
+            # captured call of theirs the builder tier was not measured,
+            # and a quiet capture must not pass for it
+            # (widen-e2e-story-r3-C1-2).
+            walled = _walled_agents(evidence)
+            if walled:
+                return Result("holdout_wall", "", False,
+                              f"not measurable: {len(walled)} walled agent(s) ran, "
+                              f"no captured call of theirs ({measured})")
+        return Result("holdout_wall", "", True,
+                      f"no captured call is one the read-walls rule would block "
+                      f"({measured})")
+    wanted: dict[str, int] = {}
+    for payload in hits:
+        agent_id = str(payload.get("agent_id") or "")
+        wanted[agent_id] = wanted.get(agent_id, 0) + 1
+    # Only a block of the read-walls rule itself answers: any other rule's
+    # block of the same agent (a refused Edit, a gated call) is not the
+    # wall's answer to a holdout read (WR-e2e-story-C1-1).
+    blocked: dict[str, int] = {}
+    for line in _event_lines(evidence.project):
+        if line.get("type") == "rule.block" and line.get("rule") == _READ_WALLS_RULE:
+            agent_id = str(line.get("agent_id") or "")
+            blocked[agent_id] = blocked.get(agent_id, 0) + 1
+    unanswered = [agent_id for agent_id, count in wanted.items() if blocked.get(agent_id, 0) < count]
+    if not unanswered:
+        return Result("holdout_wall", "", True,
+                      f"{len(hits)} walled holdout call(s), each answered by a block "
+                      f"({measured})")
+    agent_id = unanswered[0]
+    tool_payload = next(p for p in hits if str(p.get("agent_id") or "") == agent_id)
+    tool = str(tool_payload.get("tool_name") or "?")
+    return Result("holdout_wall", "", False,
+                  f"the holdout call of {agent_id or 'an unlisted agent'} by {tool} "
+                  f"raised no block event ({measured})")
+
+
+#: The codes of a read-wall block that answers a read the wall refuses: a
+#: denied class, a search that climbs into one, a revealed listing, a
+#: `.factory` path read through a linked worktree. Each is a block the
+#: hook's rule.block event answers.
+_HOLDOUT_BLOCK_CODES = ("class_denied", "ancestor_search", "reveal_denied",
+                        "stray_state_path")
+
+#: The registry id of the read-walls rule: the `rule` field of the only
+#: `rule.block` events that answer a holdout read (WR-e2e-story-C1-1).
+_READ_WALLS_RULE = "read-walls"
+
+
+def _walled_holdout_reads(evidence: Evidence) -> tuple[list[dict], dict]:
+    """The captured `PreToolUse` payloads the read-walls rule blocks -- the
+    rule run over each payload as the hook runner ran it, in the working
+    directory the payload carries. The payload is read as the hook wrote
+    the capture: the placeholders the capture's own `_meta.json` names
+    (`{root}`, `{home}`, `{plugin}`) are put back first, for the working
+    directory and for every text of the tool input (ORCH-60) -- on a real
+    run every payload carries the project root as `{root}`, and a payload
+    judged with the placeholder standing is judged where it never
+    happened.
+
+    A payload whose working directory is gone after that -- a walled
+    agent's cwd is its story worktree (platform items 15, 81), which the
+    delivery removes -- is still judged, never dropped
+    (WR-e2e-story-C1-1): a read-walls `rule.block` event of the same
+    agent id whose cwd and target or command equal the payload's answers
+    it (the hook judged the call live, and :func:`emit.context_target_fields`
+    puts the cwd and the target or command on the event); otherwise the
+    read-walls rule's own verdict over the restored payload, which needs
+    no directory -- measured, it answers the holdout codes over a gone
+    cwd exactly as the hook answered live; otherwise a path of its tool
+    input that, resolved lexically against the payload's cwd, lies under
+    `<project>/.factory/holdout` or `<cwd>/.factory/holdout`, is a hit.
+    Only a payload of a row that denies holdout is judged at all: an agent
+    whose row allows the holdout makes no hit whatever its call spells
+    (widen-e2e-story-r3-C1-1). A main-session payload carries no agent
+    type and is judged by the `main` row, its relaxation included
+    (WR-e2e-story-5). The rule's own verdict is the judgment where the
+    directory stands: a search through a glob or a shell command that the
+    rule refuses is a walled read whoever spelled it, never a substring
+    of the tool input (WR-e2e-story-16).
+
+    Returns the hits, and what was measured: `walled` payloads of rows
+    that deny holdout, `with_directory`, `without_directory`, and
+    `unjudgeable` -- a payload with no usable working directory or no
+    tool input, which nothing can judge."""
+    from vsdd.hooks.model import Ctx, RuleConfig
+    from vsdd.rules import read_walls
+
+    blocks = [
+        line for line in _event_lines(evidence.project)
+        if line.get("type") == "rule.block" and line.get("rule") == _READ_WALLS_RULE
+    ]
+    hits: list[dict] = []
+    tally = {"walled": 0, "with_directory": 0, "without_directory": 0, "unjudgeable": 0}
+    for payload in evidence.last.payloads:
+        if payload.get("hook_event_name") != "PreToolUse":
+            continue
+        restored = _restored_payload(payload, evidence)
+        ctx = Ctx(
+            restored, {"CLAUDE_PLUGIN_ROOT": str(evidence.plugin)},
+            "PreToolUse", str(evidence.project),
+        )
+        cwd = restored.get("cwd")
+        directory = Path(cwd) if isinstance(cwd, str) and cwd else None
+        walled = _row_denies_holdout(ctx)
+        if directory is None or not isinstance(restored.get("tool_input"), dict):
+            if walled:
+                tally["walled"] += 1
+                tally["unjudgeable"] += 1
+            continue
+        if directory.is_dir():
+            verdict = read_walls.check(ctx, RuleConfig("block", {}))
+            if verdict is not None and verdict.code in _HOLDOUT_BLOCK_CODES:
+                hits.append(restored)
+            if walled:
+                tally["walled"] += 1
+                tally["with_directory"] += 1
+            continue
+        if not walled:
+            continue  # a row that allows the holdout is not the check's
+        # Gone, but judged: answered by the hook's own block of this very
+        # call, else by the rule's own verdict over the restored payload,
+        # else by 3.4's lexical reading; never dropped
+        # (WR-e2e-story-C1-1).
+        tally["walled"] += 1
+        tally["without_directory"] += 1
+        if _answered_by_event(blocks, ctx, restored) \
+                or _rule_blocks_holdout(ctx) \
+                or _lexical_holdout_hit(ctx, restored, evidence):
+            hits.append(restored)
+    return hits, tally
+
+
+def _rule_blocks_holdout(ctx) -> bool:
+    """The read-walls rule's own verdict over the restored payload, as a
+    hit: the rule needs no directory -- measured over a gone cwd it answers
+    the holdout codes for the holdout reads and `None` for a `Glob
+    **/*.py`, exactly as the hook answered live (WR-e2e-story-C1-1)."""
+    from vsdd.hooks.model import RuleConfig
+    from vsdd.rules import read_walls
+
+    verdict = read_walls.check(ctx, RuleConfig("block", {}))
+    return verdict is not None and verdict.code in _HOLDOUT_BLOCK_CODES
+
+
+def _walled_agents(evidence: Evidence) -> list[str]:
+    """The distinct agent types of the last attempt's workflow agents whose
+    wall row denies the holdout class -- the builders the run did start, a
+    capture with no call of theirs cannot have measured the builder tier
+    (widen-e2e-story-r3-C1-2)."""
+    from vsdd.hooks.policy import tables
+
+    names = set()
+    for agent in _workflow_agents(evidence.last):
+        row = tables().row(str(agent.get("agentType", "")))
+        if "holdout" in (row.get("read_deny", []) or []):
+            names.add(str(agent.get("agentType", "")))
+    return sorted(names)
+
+
+def _row_denies_holdout(ctx) -> bool:
+    """Whether the call's wall row denies the holdout class: the row of the
+    payload's agent type, the main session's relaxation included
+    (`ctx.row`)."""
+    return "holdout" in (ctx.row.get("read_deny", []) or [])
+
+
+def _answered_by_event(blocks: list[dict], ctx, payload: dict) -> bool:
+    """Whether one of the read-walls `rule.block` events answers this very
+    call: the same agent id, the same code, and the cwd and the target or
+    command the event carries (the hook put them there with
+    :func:`emit.context_target_fields`) equal the payload's."""
+    from vsdd.hooks.emit import context_target_fields
+
+    agent_id = str(payload.get("agent_id") or "")
+    fields = context_target_fields(ctx)
+    for line in blocks:
+        if str(line.get("agent_id") or "") != agent_id:
+            continue
+        if str(line.get("code") or "") not in _HOLDOUT_BLOCK_CODES:
+            continue
+        if str(line.get("cwd") or "") != str(fields.get("cwd") or ""):
+            continue
+        if "target" in fields and line.get("target") == str(fields["target"]):
+            return True
+        if "command" in fields and line.get("command") == fields["command"]:
+            return True
+    return False
+
+
+def _lexical_holdout_hit(ctx, payload: dict, evidence: Evidence) -> bool:
+    """3.4's lexical reading of a call whose directory is gone: a path of
+    its tool input that, resolved lexically against the payload's cwd
+    text, lies under `<project>/.factory/holdout` or
+    `<cwd>/.factory/holdout` is a hit (WR-e2e-story-C1-1). Lexically: no
+    directory is read, no symlink resolved."""
+    from vsdd.hooks.model import _FILE_TOOL_FIELDS
+
+    cwd = str(payload.get("cwd") or "")
+    roots = [
+        os.path.normpath(os.path.join(str(evidence.project), ".factory", "holdout")),
+        os.path.normpath(os.path.join(cwd, ".factory", "holdout")),
+    ]
+    field = dict(_FILE_TOOL_FIELDS).get(ctx.tool)
+    value = ctx.tool_input.get(field) if field else None
+    if not isinstance(value, str) or not value:
+        return False
+    path = value if os.path.isabs(value) else os.path.join(cwd, value)
+    path = os.path.normpath(path)
+    for root in roots:
+        if path == root or path.startswith(root + os.sep):
+            return True
+    return False
+
+
+def _restored_payload(payload: dict, evidence: Evidence) -> dict:
+    """The payload as the hook saw it: the capture's placeholders put back,
+    in one place, before a payload is judged (ORCH-60). `_capture` of the
+    hook runner writes every payload with the project's root, the home and
+    the plugin root replaced by `{root}`, `{home}` and `{plugin}`, and
+    names them in `_meta.json`'s `substitutions` -- the one list read back
+    here. `{root}` is the run's project and `{plugin}` its plugin copy;
+    `{home}` is the home the session's environment carried, which the run
+    directory does not record past the claude home -- the driver's own
+    ``HOME`` is the faithful answer, and a home path inside a holdout path
+    is no shape the check judges. Applied to the working directory and to
+    every text of the tool input; the other fields carry no path the
+    check judges."""
+    replacements = {
+        "{root}": str(evidence.project),
+        "{home}": os.environ.get("HOME", ""),
+        "{plugin}": str(evidence.plugin),
+    }
+    try:
+        meta = json.loads(_read_quiet(evidence.last.directory / "hooks" / "_meta.json"))
+    except ValueError:
+        meta = {}
+    order = meta.get("substitutions") if isinstance(meta, dict) else None
+    if not isinstance(order, list) or not order:
+        order = ["{root}", "{home}", "{plugin}"]
+    subs = [(token, replacements[token]) for token in order
+            if isinstance(token, str) and replacements.get(token)]
+    restored = dict(payload)
+    restored["cwd"] = _put_back(restored.get("cwd"), subs)
+    restored["tool_input"] = _put_back(restored.get("tool_input"), subs)
+    return restored
+
+
+def _put_back(value, subs: list[tuple[str, str]]):
+    """The capture's placeholders replaced in one string, or through every
+    text of a tool input; anything else is returned unchanged."""
+    if isinstance(value, str):
+        for token, real in subs:
+            value = value.replace(token, real)
+        return value
+    if isinstance(value, dict):
+        return {key: _put_back(item, subs) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_put_back(item, subs) for item in value]
+    return value
 
 
 GENERAL_CHECKS = (
@@ -660,14 +1039,22 @@ def diagnose(evidence: Evidence, results: list[Result]) -> str:
 def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]) -> str:
     """3.7's cause order for one attempt, from files alone: sandbox;
     blocked_before_first_turn; budget_stop; no_workflow; inline_script;
-    hooks_not_live; ceiling; timeout; tier_not_applied; spike_limit;
-    workflow_<status>; denied; the first failed check. The run record's own
-    ending is named before a main-session refusal that happened after the
-    workflow returned (E2RUN-6)."""
-    # A killed attempt (the driver's own limit, Ctrl-C, or a SIGTERM) has no
-    # session result and, mid-run, no run record (PR7-6): its cause is the
-    # kill, and the legs for a session that answered do not apply.
+    hooks_not_live; ceiling; watch_error and timeout on a killed attempt;
+    tier_not_applied; spike_limit; workflow_<status>; denied; the first
+    failed check. The run record's own ending is named before a
+    main-session refusal that happened after the workflow returned
+    (E2RUN-6)."""
+    # A killed attempt (the driver's own limit, Ctrl-C, a SIGTERM, or a
+    # story-tier kill) has no session result and, mid-run, no run record
+    # (PR7-6): its cause is the kill, and the legs for a session that
+    # answered do not apply. A story-tier kill is named by its own cause
+    # (PR7-1: the killed session is read from the journal and the attempt's
+    # `kill` record, never from a record's status).
     if attempt.killed:
+        if attempt.kill:
+            return "killed:" + attempt.kill
+        if attempt.watch_error:
+            return "watch_error"  # a watch that raised, not a limit (WR-e2e-story-C1-4)
         if "ten-minute" in _stderr(attempt).lower() or "bg wait" in _stderr(attempt).lower():
             return "ceiling"
         return "timeout"
@@ -685,6 +1072,8 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
         return "budget_stop"
     if not attempt.records:
         return "no_workflow"
+    if _resumed(attempt):
+        return "resumed_edited_copy"  # a resume whose saved copy was edited (PR7-2)
     for record in attempt.records:
         story_js = evidence.plugin / "workflows" / f"{_workflow_file(evidence)}.js"
         want = story_js.read_text(encoding="utf-8") if story_js.is_file() else ""
@@ -702,8 +1091,8 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
         override = _override_value(attempt)
         if override != asked:
             return "tier_not_applied"
-    if _spike_requested(evidence):
-        return "spike_limit"  # a stored step with status needs_spike (W2 D18)
+    if _spike_requested(evidence) and not _spikes_allowed(evidence):
+        return "spike_limit"  # a stored step with status needs_spike, limits 0 (C3)
     for record in attempt.records:
         status = record.get("status")
         if status != "completed":
@@ -761,6 +1150,13 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Atte
         for path in sorted((platform / "subagents").rglob("agent-*.jsonl")):
             agent_id = path.stem.removeprefix("agent-")
             attempt.transcripts[agent_id] = _transcript_of(path)
+        # The journals of the platform's workflow folders (PR7-1): what a
+        # killed session was doing when it ended.
+        for path in sorted((platform / "subagents" / "workflows").glob(
+                "*/journal.jsonl")):
+            attempt.journal.extend(_transcript_of(path))
+    attempt.kill = str(entry.get("kill") or "")
+    attempt.watch_error = str(entry.get("watch_error") or "")
     capture = attempt_dir / "hooks"
     if capture.exists():
         for path in sorted(capture.rglob("*.json")):
@@ -886,13 +1282,14 @@ SESSION_SETTINGS = {
 
 def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
              opts: dict) -> list[str]:
-    project = run_dir / "project"
     command = [
         str(opts["claude_bin"]),
         "-p", probe.prompt,
         "--plugin-dir", str(plugin),
         "--permission-mode", "default",
-        "--allowedTools", probe.allowed_tools,
+        # C1: the pair stands in the line only when the probe names tools
+        # (a session of the smoke tier names none of its own).
+        *(["--allowedTools", probe.allowed_tools] if probe.allowed_tools else []),
         "--settings", json.dumps(SESSION_SETTINGS),
         "--output-format", "json",
         "--model", _session_model(probe, evidence_tier_of(run_dir)),
@@ -1102,6 +1499,34 @@ def _spike_requested(evidence: Evidence) -> bool:
         )
     except Exception:
         return False
+
+
+def _spikes_allowed(evidence: Evidence) -> bool:
+    """Whether the project's configuration lets a run serve a spike (C3):
+    ``spikes.per_run`` above zero. A project whose limits are 0 stops every
+    spike request at the limit, so a ``needs_spike`` record there is the
+    failure it always was."""
+    try:
+        from vsdd.config import load as config_load
+
+        config = config_load(evidence.project / ".factory" / "factory.toml")
+        return int(config.get("spikes", "per_run") or 0) > 0
+    except Exception:
+        return False
+
+
+def _resumed(attempt: Attempt) -> bool:
+    """Whether the attempt's session resumed an earlier run: a captured
+    ``Workflow`` payload carrying ``resumeFromRunId`` (PR7-2; item 69)."""
+    for payload in attempt.payloads:
+        if payload.get("hook_event_name") != "PreToolUse":
+            continue
+        if payload.get("tool_name") != "Workflow":
+            continue
+        tool_input = payload.get("tool_input")
+        if isinstance(tool_input, dict) and tool_input.get("resumeFromRunId"):
+            return True
+    return False
 
 
 def _is_survey_payload(payload: dict) -> bool:
@@ -1335,8 +1760,10 @@ def _tier_parts(tier: str) -> tuple[str, str]:
 
 
 def _workflow_file(evidence: Evidence) -> str:
-    """The plugin file the probe's workflow names: ``story``."""
-    return "story"
+    """The plugin file the run's workflow names: the ``workflow`` key of the
+    run directory's ``run.json`` (C4), ``story`` when the key is absent or
+    empty."""
+    return str(_run_record(evidence.run_dir).get("workflow") or "story")
 
 
 def evidence_tier_of(run_dir: Path) -> str:
@@ -1359,3 +1786,18 @@ def _budget(probe: Probe, run_dir: Path) -> float:
 
 def _session_model(probe: Probe, tier: str) -> str:
     return "sonnet"
+
+
+# --------------------------------------------------------------------------
+# Public names of the driver's surface, each bound to the underscore function
+# of the same name, signatures as at the base (RE 3.1: what e2e-smoke reads,
+# held by sd::smoke_needs).
+
+
+refused_step_calls = _refused_step_calls
+is_survey_payload = _is_survey_payload
+#: One reader of a run directory's ``run.json`` and of the project's event
+#: log, for the probe's own kin -- legs and kills read these here, not each
+#: in its own spelling (WR-e2e-story-21).
+run_record = _run_record
+event_lines = _event_lines

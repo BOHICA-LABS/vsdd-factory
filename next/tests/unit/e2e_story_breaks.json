@@ -1,0 +1,103 @@
+[
+  {
+    "id": "child-mask-blocked",
+    "file": "next/tests/e2e/probe.py",
+    "old": "                start_new_session=True,\n                text=True,\n                preexec_fn=preexec,\n            )",
+    "new": "                start_new_session=True,\n                text=True,\n            )",
+    "tests": [
+      "tests/unit/test_e2e_story_driver.py::test_the_session_starts_unblocked_and_ends_on_the_drivers_sigterm"
+    ],
+    "why": "Without the preexec the child inherits the blocked mask across fork and exec, never hears the kill's SIGTERM, and leaves at _terminate's SIGKILL 30 s later with exit -9 (WR-e2e-story-C2-1)."
+  },
+  {
+    "id": "wait-mask-unrestored",
+    "file": "next/tests/e2e/probe.py",
+    "old": "            if previous_mask is not None:\n                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)\n                previous_mask = None",
+    "new": "            if previous_mask is not None:\n                previous_mask = None",
+    "tests": [
+      "tests/unit/test_e2e_story_driver.py::test_the_wait_loop_polls_unblocked"
+    ],
+    "why": "With the restore after the constructor gone the driver's own mask stays blocked through the wait loop, and the watch reads SIGINT and SIGTERM in it (WR-e2e-story-C2-1 part 2)."
+  },
+  {
+    "id": "placeholders-left",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        restored = _restored_payload(payload, evidence)",
+    "new": "        restored = dict(payload)",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_reads_the_capture_the_hook_wrote"
+    ],
+    "why": "With the capture's placeholders left standing every payload's cwd is the text {root}/.worktrees/S-1.01, the holdout read is judged nowhere, and the unblocked read passes -- the measured fault of ORCH-60."
+  },
+  {
+    "id": "gone-directory-dropped",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "new": "        continue  # unjudged: the call's own directory is gone",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_reads_the_capture_the_hook_wrote"
+    ],
+    "why": "Dropping a payload whose directory is gone (the delivery removed the story worktree) leaves the implementer's holdout read unjudged and the check passes without measuring it (WR-e2e-story-C1-1)."
+  },
+  {
+    "id": "none-judged-passes",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if tally[\"walled\"] and tally[\"with_directory\"] + tally[\"without_directory\"] == 0:\n            # Calls were made and not one was judged: the wall is not\n            # measurable on this run -- failed and counted, never a pass\n            # (ORCH-60).\n            return Result(\"holdout_wall\", \"\", False,\n                          f\"not measurable: {tally['walled']} walled call(s), none \"\n                          f\"judged ({measured})\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_says_not_measurable_when_nothing_was_judged"
+    ],
+    "why": "Taking the not-measurable answer away turns a run in which not one walled call was judged into a counted pass (ORCH-60)."
+  },
+  {
+    "id": "conf-cwd-not-restored",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    restored[\"cwd\"] = _put_back(restored.get(\"cwd\"), subs)",
+    "new": "    restored[\"cwd\"] = restored.get(\"cwd\")",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_reads_the_capture_the_hook_wrote"
+    ],
+    "why": "With the captured working directory left as the text {root} every payload is judged as a gone-directory call, the run's own coordinates say 'judged with their directory: 0, without: 2', and the wall failure of a live holdout read passes (ORCH-60)."
+  },
+  {
+    "id": "conf-event-answer-off",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "new": "        if _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_the_rules_own_verdict_judges_a_gone_directory_call"
+    ],
+    "why": "Without the event answer a call the rule's own verdict and the lexical reading both acquit is no hit at all, and the check answers the flat 'no captured call' pass where it should say the one walled call was answered by its block event (WR-e2e-story-C1-1)."
+  },
+  {
+    "id": "conf-rule-verdict-replaced",
+    "file": "next/tests/e2e/probe.py",
+    "old": "                or _rule_blocks_holdout(ctx) \\",
+    "new": "                or _lexical_holdout_hit(ctx, restored, evidence) \\",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_the_rules_own_verdict_judges_a_gone_directory_call"
+    ],
+    "why": "Replacing the rule's own verdict with the file-field reading leaves the Bash cat commands and the Grep search above the holdout unjudged, and their unblocked wall failures pass (WR-e2e-story-C1-1)."
+  },
+  {
+    "id": "conf-row-gate-gone",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if not walled:\n            continue  # a row that allows the holdout is not the check's",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_only_rows_that_deny_the_holdout"
+    ],
+    "why": "Without the row gate the holdout evaluator's and the product owner's allowed reads of the hidden scenario count as walled hits, and the check fails a run the wall table allows (widen-e2e-story-r3-C1-1)."
+  },
+  {
+    "id": "conf-walled-agents-ignored",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if not tally[\"walled\"]:\n            # No captured call of a walled row at all -- but the run did\n            # start agents whose row denies the holdout: without one\n            # captured call of theirs the builder tier was not measured,\n            # and a quiet capture must not pass for it\n            # (widen-e2e-story-r3-C1-2).\n            walled = _walled_agents(evidence)\n            if walled:\n                return Result(\"holdout_wall\", \"\", False,\n                              f\"not measurable: {len(walled)} walled agent(s) ran, \"\n                              f\"no captured call of theirs ({measured})\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_says_not_measurable_when_no_walled_call_was_captured",
+      "tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_only_rows_that_deny_the_holdout"
+    ],
+    "why": "Without the branch a run whose walled agents left no captured call answers the flat counted pass, and the builder tier was never measured (widen-e2e-story-r3-C1-2)."
+  }
+]

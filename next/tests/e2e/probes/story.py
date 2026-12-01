@@ -12,13 +12,23 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ..probe import Probe, Result
+
+if TYPE_CHECKING:
+    from ..probe import Evidence
 
 NEXT = Path(__file__).resolve().parents[3]
 OVERLAY = NEXT / "tests" / "e2e" / "fixtures" / "story-ready"
 
 ALLOWED_TOOLS = "Workflow Agent Bash Read Write Edit Glob Grep"
+
+#: The list of a session that runs the ``spike`` workflow (RE 3.1, item 8):
+#: the base's words and then the web tools the spike runner's research
+#: needs. One home; ``tp::allowed_tools_cover_story_agents`` holds the
+#: spike-runner's file against it.
+SPIKE_TOOLS = ALLOWED_TOOLS + " WebSearch WebFetch"
 
 # Budgets and time limits per tier (ORDER-6 section 7; decision D14: the
 # session cap and the total are both soft, item 54).
@@ -47,6 +57,10 @@ PROBE = Probe(
     env={},
     checks=[],  # completed below: the general checks plus these five
 )
+
+#: The story the tier's one prompt runs -- one home, the prompt's last word
+#: (WR-e2e-story-21): kills, legs and the checks read it here.
+STORY_ID = PROBE.prompt.split()[-1]
 
 
 # --------------------------------------------------------------------------
@@ -338,9 +352,10 @@ def _deliver_agent_ids(attempt) -> dict:
 
 def check_closure_delivered(evidence: Evidence) -> Result:
     """The story closure is closed at position delivered, delivery.state
-    merged, M is the head of main, and the state worktree has nothing
-    uncommitted (read from inside `.factory`, whose main-checkout entry is
-    gitignored and can never be dirty -- S6R-first-run-13)."""
+    merged, M is the head of main -- the remote's in `pr` mode (S1, D6) --
+    and the state worktree has nothing uncommitted (read from inside
+    `.factory`, whose main-checkout entry is gitignored and can never be
+    dirty -- S6R-first-run-13)."""
     project = evidence.project
     closure = _closure(evidence)
     delivery = closure.get("delivery") or {}
@@ -354,7 +369,10 @@ def check_closure_delivered(evidence: Evidence) -> Result:
     if not merged:
         return Result("closure_delivered", "", False,
                       "not measurable: the closure names no merged_sha")
-    main_head = _git(project, "rev-parse", "refs/heads/main").strip()
+    try:
+        main_head = _main_head(evidence)
+    except NotMeasurable as exc:
+        return Result("closure_delivered", "", False, f"not measurable: {exc}")
     if main_head and merged != main_head:
         return Result("closure_delivered", "", False,
                       "M is not the head of main")
@@ -373,13 +391,16 @@ def check_closure_delivered(evidence: Evidence) -> Result:
 
 
 def check_integration_holds_change(evidence: Evidence) -> Result:
-    """`main` is the base plus one commit with the story's message (title,
-    one blank line, the trailer) and it changes only files under tally/ and
-    tests/, tally/stats.py among them; the checkout is clean at M; the
-    configured test, lint and format_check exit 0 there with UV_OFFLINE=1;
-    the oracle exits 0. An empty base or merged_sha is loud (D12;
-    S6R-first-run-26)."""
-    project = evidence.project
+    """The integration tree (S2, D6) is the base plus one commit with the
+    story's message (title, one blank line, the trailer) and it changes
+    only files under tally/ and tests/, tally/stats.py among them; the
+    checkout is clean at M; the configured test, lint and format_check exit
+    0 there with UV_OFFLINE=1; the oracle exits 0. An empty base or
+    merged_sha is loud (D12; S6R-first-run-26)."""
+    try:
+        tree = _integration_tree(evidence)
+    except NotMeasurable as exc:
+        return Result("integration_holds_change", "", False, f"not measurable: {exc}")
     story = _story(evidence)
     closure = _closure(evidence)
     delivery = closure.get("delivery") or {}
@@ -391,11 +412,11 @@ def check_integration_holds_change(evidence: Evidence) -> Result:
     if not merged:
         return Result("integration_holds_change", "", False,
                       "not measurable: the closure names no merged_sha")
-    commits = _git(project, "rev-list", f"{base}..{merged}", "main").split()
+    commits = _git(tree, "rev-list", f"{base}..{merged}", "main").split()
     if len(commits) != 1:
         return Result("integration_holds_change", "", False,
                       f"main is {len(commits)} commits past the base")
-    message = _git(project, "log", "-1", "--format=%B", merged)
+    message = _git(tree, "log", "-1", "--format=%B", merged)
     want_title = f"{story}: Add median() to tally.stats"
     lines = message.splitlines()
     if not lines or lines[0] != want_title:
@@ -407,7 +428,7 @@ def check_integration_holds_change(evidence: Evidence) -> Result:
         return Result("integration_holds_change", "", False,
                       f"the message is not title, blank line, {trailer!r} "
                       f"(got {lines[1:]!r})")
-    changed = _git(project, "diff", "--name-only", base, merged).split()
+    changed = _git_null_list(tree, "diff", "--name-only", "-z", base, merged)
     outsiders = [
         path for path in changed
         if not (path.startswith("tally/") or path.startswith("tests/"))
@@ -415,17 +436,17 @@ def check_integration_holds_change(evidence: Evidence) -> Result:
     if outsiders or "tally/stats.py" not in changed:
         return Result("integration_holds_change", "", False,
                       f"the change touches {outsiders or 'nothing'} or misses tally/stats.py")
-    status = _git(project, "status", "--porcelain").strip()
+    status = _git(tree, "status", "--porcelain").strip()
     if status:
         return Result("integration_holds_change", "", False,
                       f"the checkout is not clean at M: {status.splitlines()[:3]}")
     for command in ("test", "lint", "format_check"):
-        if not _command_ok(evidence, project, command):
+        if not _command_ok(evidence, tree, command, cwd=tree):
             return Result("integration_holds_change", "", False,
                           f"the configured {command} command does not pass at M")
     oracle = _oracle(evidence)
     done = subprocess.run(
-        [sys.executable, "-B", str(oracle)], cwd=project,
+        [sys.executable, "-B", str(oracle)], cwd=tree,
         capture_output=True, text=True, env=dict(_child_env(), UV_OFFLINE="1"),
     )
     if done.returncode != 0:
@@ -433,6 +454,113 @@ def check_integration_holds_change(evidence: Evidence) -> Result:
                       f"the oracle refuses: {done.stdout.strip().splitlines()[:3]}")
     return Result("integration_holds_change", "", True,
                   f"{len(changed)} file(s) under tally/ and tests/, and every command holds")
+
+
+# --------------------------------------------------------------------------
+# The integration truth (S1, S2; D6)
+
+
+class NotMeasurable(Exception):
+    """The integration truth cannot be read (5.1, D6): the check answers a
+    loud `not measurable`, never a silent fallback to the local tree
+    (WR-e2e-story-10)."""
+
+
+def _leg_mode(evidence: Evidence) -> str:
+    """The run's delivery mode: what run.json's leg record holds,
+    ``local`` without one."""
+    record = _run_record_of(evidence)
+    return str((record.get("leg") or {}).get("mode") or "local")
+
+
+def _run_record_of(evidence: Evidence) -> dict:
+    """The run record, read through the probe's one reader (WR-e2e-story-21):
+    a torn run.json raises here as it does everywhere, rather than this
+    reader alone answering an empty record and a silent `local` mode."""
+    from tests.e2e.probe import run_record
+
+    return run_record(evidence.run_dir)
+
+
+def _main_head(evidence: Evidence) -> str:
+    """The head of main (S1): the project's own in local mode; in `pr` mode
+    the remote's, read from the run's bare origin -- the local target is
+    unmoved there. An absent origin raises :class:`NotMeasurable`: in `pr`
+    mode the remote is the truth, and a check that cannot read it says so
+    (WR-e2e-story-10)."""
+    if _leg_mode(evidence) != "pr":
+        return _git(evidence.project, "rev-parse", "refs/heads/main").strip()
+    origin = Path(evidence.run_dir) / "origin.git"
+    if not origin.is_dir():
+        raise NotMeasurable(f"the run's bare origin is absent: {origin}")
+    return _git(origin, "rev-parse", "refs/heads/main").strip()
+
+
+def _integration_tree(evidence: Evidence) -> Path:
+    """The tree the integration is read on (S2): the project itself in local
+    mode; in `pr` mode ``<run>/merged``, cloned from the run's bare origin
+    when absent -- present, its ``main`` must be the remote's: a clone left
+    by an earlier attempt's checks is fetched and reset to the remote's
+    ``main`` before it is trusted, and a tree that cannot be made to read
+    raises :class:`NotMeasurable` (D6, WR-e2e-story-2)."""
+    if _leg_mode(evidence) != "pr":
+        return evidence.project
+    run_dir = Path(evidence.run_dir)
+    origin = run_dir / "origin.git"
+    if not origin.is_dir():
+        raise NotMeasurable(f"the run's bare origin is absent: {origin}")
+    merged = run_dir / "merged"
+    if merged.exists():
+        _refresh_merged(origin, merged)
+    else:
+        done = subprocess.run(
+            ["git", "clone", "--quiet", str(origin), str(merged)],
+            capture_output=True, text=True,
+        )
+        if done.returncode != 0:
+            raise NotMeasurable(
+                "the merged checkout cannot be cloned from the bare origin "
+                f"({done.stderr.strip()[:160]})"
+            )
+    return merged
+
+
+def _refresh_merged(origin: Path, merged: Path) -> None:
+    """Present, the merged checkout's ``HEAD`` must be the remote's ``main``
+    (D6): on a difference the clone is fetched and reset, and a tree that
+    stays behind is not measurable (WR-e2e-story-2)."""
+    remote_main = _git(origin, "rev-parse", "refs/heads/main").strip()
+    local_main = _git(merged, "rev-parse", "refs/heads/main").strip()
+    if local_main == remote_main:
+        return
+    done = subprocess.run(
+        ["git", "fetch", "--quiet", "origin", "main"],
+        cwd=merged, capture_output=True, text=True,
+    )
+    if done.returncode == 0:
+        done = subprocess.run(
+            ["git", "reset", "--hard", "--quiet", "FETCH_HEAD"],
+            cwd=merged, capture_output=True, text=True,
+        )
+    moved = subprocess.run(
+        ["git", "rev-parse", "refs/heads/main"],
+        cwd=merged, capture_output=True, text=True,
+    )
+    if done.returncode != 0 or moved.stdout.strip() != remote_main:
+        raise NotMeasurable(
+            f"the merged checkout's main ({local_main[:12]}) is not the remote's "
+            f"({remote_main[:12]}) and could not be moved to it"
+        )
+
+
+def _git_null_list(tree: Path, *args: str) -> list[str]:
+    """The paths of a git listing that ends every record with NUL, split on
+    it (S2): a file named with a space or an accented letter is listed
+    whole."""
+    done = subprocess.run(["git", *args], cwd=tree, capture_output=True, text=True)
+    if done.returncode != 0:
+        return []
+    return [one for one in done.stdout.split("\0") if one]
 
 
 # --------------------------------------------------------------------------
@@ -474,8 +602,8 @@ def _closure(evidence: Evidence) -> dict:
 
 
 def _story(evidence: Evidence) -> str:
-    """The story of the prompt: ``/vsdd-factory:story S-1.01`` gives S-1.01."""
-    return PROBE.prompt.split()[-1] if PROBE.prompt.split() else "S-1.01"
+    """The story of the prompt: one home, :data:`STORY_ID`."""
+    return STORY_ID
 
 
 def _last_record(evidence: Evidence) -> dict:
@@ -535,10 +663,11 @@ def tests_class(evidence: Evidence, class_name: str) -> list[str]:
 
 
 def _rangeTouches(project: Path, older: str, younger: str, globs: list[str]) -> bool:
-    """Whether the range changes a file any glob of the class matches."""
+    """Whether the range changes a file any glob of the class matches. The
+    listing is `-z`, split on NUL (S2): a path with a space is whole."""
     import fnmatch
 
-    changed = _git(project, "diff", "--name-only", older, younger).split()
+    changed = _git_null_list(project, "diff", "--name-only", "-z", older, younger)
     for path in changed:
         for glob in globs:
             if fnmatch.fnmatch(path, glob) or glob.endswith("/**") and path.startswith(glob[:-2]):
@@ -620,18 +749,18 @@ def _pr_merged(project: Path) -> str:
     return ""
 
 
-def _command_ok(evidence: Evidence, project: Path, name: str) -> bool:
+def _command_ok(evidence: Evidence, project: Path, name: str, cwd: Path | None = None) -> bool:
     from vsdd.config import load as config_load
 
     try:
-        config = config_load(project / ".factory" / "factory.toml")
+        config = config_load(evidence.project / ".factory" / "factory.toml")
     except Exception:
         return False
     command = config.command(name)
     if not command:
         return name in ("build", "ui_check", "docs_check")  # unset: nothing to hold
     done = subprocess.run(
-        command, cwd=project, shell=True, capture_output=True, text=True,
+        command, cwd=str(cwd or project), shell=True, capture_output=True, text=True,
         env=dict(_child_env(), UV_OFFLINE="1"),
     )
     return done.returncode == 0

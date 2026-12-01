@@ -252,9 +252,13 @@ def test_loader_refuses_without_local(tmp_path):
 
 
 def test_loader_refuses_nonempty_repo_and_unsafe_directories(tmp_path):
-    unsafe = tmp_path / "unsafe dir"
+    # The refused characters are the caller grammar's -- an apostrophe, or a
+    # control character (widen-prelude-r5-C1-3): a space and accented
+    # letters are carried, quoted, and the positive case is a test of the
+    # story tier's loader file.
+    unsafe = tmp_path / "unsafe'dir"
     unsafe.mkdir()
-    with pytest.raises(LoadRefused, match="character outside"):
+    with pytest.raises(LoadRefused, match="apostrophe"):
         load(OVERLAY, unsafe, local=True)
     assert not any(unsafe.iterdir())
 

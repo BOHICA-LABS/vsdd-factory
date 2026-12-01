@@ -43,7 +43,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(_next / "plugins" / "vsdd-factory" / "py"))
     sys.path.insert(0, str(_next))
 
-from tests.e2e.fixtures.load import load
+from tests.e2e import legs  # noqa: E402
+from tests.e2e.fixtures.load import load  # noqa: E402
 from tests.e2e.probe import (  # noqa: E402
     Evidence,
     Result,
@@ -88,16 +89,35 @@ def main(argv: list[str] | None = None) -> int:
         # The tier is the run's own on a resume, `cheap` on a fresh run
         # (S6R-first-run-3); only an explicit --tier that differs is refused.
         args.tier = str(record.get("tier") or "cheap")
-    options = _options(args, run_dir)
+    # The leg (D1): the flags' own while the run holds no attempt (a fresh
+    # run, or a run directory that holds none yet), the stored one on a
+    # resume -- a resume under another leg is refused (row 9).
+    leg = (
+        legs.leg_of(**legs.values_of(args)) if not record.get("attempts")
+        else legs.stored(run_dir)
+    )
 
-    # Refusals (exit 2), in order, before every attempt. Rows 1 to 3 hold
-    # before anything is created; the fixture loads; then rows 4 to 8 are
-    # made against the loaded project before every run_attempt
-    # (S6R-first-run-4), so the sandbox and the plugin validate are never
-    # skipped by a run whose project did not exist yet.
+    # Refusals (exit 2), in order, before every attempt. Rows 1 to 3 and the
+    # leg's rows hold before anything is created; the fixture loads; then
+    # rows 4 to 8 are made against the loaded project before every
+    # run_attempt (S6R-first-run-4), so the sandbox and the plugin validate
+    # are never skipped by a run whose project did not exist yet.
     problems = _refusal_problems_early(args, run_dir, record)
+    if problems:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return 2
+    probe = legs.probe_for(leg, run_dir)
+    # The kill is armed only while the run holds no attempt (5.2). A resume
+    # that owes the leg its second attempt (RE 4.5) carries the restart
+    # watch instead, never the kill.
+    options = _options(args, run_dir)
+    if not record.get("attempts"):
+        options.update(legs.attempt_options(leg, run_dir, 1))
+    elif legs.resume_restart_due(run_dir):
+        options.update(legs.attempt_options(leg, run_dir, 2))
     if not problems and not args.assert_only and not _project_loaded(run_dir):
-        problems = _load_problems(run_dir, args)
+        problems = _load_problems(run_dir, args, leg)
     if not problems and not args.assert_only:
         _plugin_copy(run_dir, options)  # the copy row 6 validates with (D6)
         problems = _refusal_problems_late(args, run_dir, record)
@@ -111,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
     record["budget_usd"] = _session_budget(args, record)
     record["total_usd"] = _total_cap(args, record)
     record["timeout_minutes"] = _timeout_minutes(args, record)
+    if not record.get("attempts") and leg:
+        record["leg"] = legs.values_of(args)  # absent for the default leg (3.2)
     _save_run_record(run_dir, record)  # tier, budget, total, timeout, version
 
     evidence = collect(run_dir)
@@ -120,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         # the driver deletes nothing under the person's home.
         for warning in _memory_warnings(run_dir, options):
             print(warning, file=sys.stderr)
-        attempt = run_attempt(PROBE, run_dir, options)
+        attempt = run_attempt(probe, run_dir, options)
         evidence = collect(run_dir)
         print(f"attempt-{attempt.n} exited {attempt.exit_code} in {attempt.seconds:.0f}s")
 
@@ -128,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         # one fresh attempt inside the cap, then the checks speak. The retry
         # is the creating call's own (S6R-first-run-C1-3), and rows 4 to 8
         # are made again before it (S6R-first-run-4).
-        results = run_checks(evidence, PROBE.checks)
+        results = run_checks(evidence, probe.checks)
         if _improvised(evidence) and fresh_start:
             record = _run_record(run_dir, args)
             late = _refusal_problems_late(args, run_dir, record)
@@ -137,17 +159,30 @@ def main(argv: list[str] | None = None) -> int:
                     print(problem, file=sys.stderr)
             else:
                 print("the main session improvised a script; starting one more attempt")
+                # The retry is attempt 2 (5.2): the kill is not re-armed for
+                # it -- it carries the kill's restart watch or none
+                # (WR-e2e-story-11).
+                retry_options = dict(options)
+                retry_options.update(legs.attempt_options(leg, run_dir, 2))
                 # The retry is an attempt in an existing run directory, right
                 # after an improvised session -- the kind that wrote run 1's
                 # memory note: it is warned about the memory like the first
                 # attempt was (E2RUN-7).
-                for warning in _memory_warnings(run_dir, options):
+                for warning in _memory_warnings(run_dir, retry_options):
                     print(warning, file=sys.stderr)
-                run_attempt(PROBE, run_dir, options)
+                run_attempt(probe, run_dir, retry_options)
                 evidence = collect(run_dir)
+        elif attempt.kill:
+            # The kill fired (5.2): the kill.json is written -- it waits for
+            # the run lock -- and attempt 2 is started by the same call,
+            # carrying the kill's restart watch. A lock still held after the
+            # wait starts nothing: the leg fails, and the printed resume
+            # line's row 7 releases the lock on a person's terminal.
+            _after_the_kill(args, run_dir, leg, probe, attempt)
+            evidence = collect(run_dir)
 
-    results = run_checks(evidence, PROBE.checks)
-    report = _report(evidence, results)
+    results = run_checks(evidence, probe.checks)
+    report = _report(evidence, results, leg)
     report_path = evidence.last.directory / "report.json" if evidence.attempts else run_dir / "report.json"
     _atomic_json(report_path, report)
     _print_report(evidence, report)
@@ -164,6 +199,13 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--budget", type=float, default=None)
     parser.add_argument("--total", type=float, default=None)
     parser.add_argument("--timeout", type=float, default=None)
+    # The leg's flags (plan e2e-story.md 3.1): one leg is flags on this one
+    # command line (D1).
+    parser.add_argument("--mode", default="")
+    parser.add_argument("--kill", default="")
+    parser.add_argument("--slow-gate", type=float, default=0.0)
+    parser.add_argument("--spikes", default="none")
+    parser.add_argument("--holdout", action="store_true")
     parser.add_argument("--assert-only", action="store_true")
     parser.add_argument("--user-settings", action="store_true")
     parser.add_argument("--refresh-plugin", action="store_true")
@@ -307,6 +349,10 @@ def _refusal_problems_early(args, run_dir: Path, record: dict) -> list[str]:
         problem = _directory_problem(run_dir)
         if problem:
             problems.append(problem)
+
+    # Row 9's leg rows: an unknown mode, kill or spikes value; `ciwait`
+    # without `--mode pr`; a resume under another leg.
+    problems.extend(legs.refusals(args, run_dir))
     return problems
 
 
@@ -396,15 +442,27 @@ def _build_drift() -> str:
     return ""
 
 
-def _load_problems(run_dir: Path, args) -> list[str]:
+def _load_problems(run_dir: Path, args, leg: str = "") -> list[str]:
     """The fixture load, made before rows 4 to 8 (S6R-first-run-4): a load
     failure is a loud refusal naming the step, and a wall the sandbox put up
     is named as the sandbox (a PermissionError rises out of the loader's own
-    git and file steps before any refusal row runs)."""
+    git and file steps before any refusal row runs). The leg's arguments
+    (R2) shape the load -- the remote form and the keys of the `pr` legs,
+    the sample's spike limits and the holdout fragment of `plain` -- and its
+    after-load rows seed the double. The values are THIS call's
+    (``legs.values_of(args)``): a fresh run's run.json is written only after
+    the load, so the stored record cannot hold them yet
+    (WR-e2e-story-1)."""
     from tests.e2e.fixtures.load import LoadFailed, LoadRefused
 
+    record = _run_record(run_dir, args)
+    # The values the load takes: the stored leg's on a resume -- the refusals
+    # have refused any explicit difference -- else this call's, whose record
+    # is written only after the load (WR-e2e-story-1).
+    values = record.get("leg") or legs.values_of(args)
     try:
-        summary = load(PROBE.overlay, run_dir / "project", local=True)
+        summary = load(PROBE.overlay, run_dir / "project",
+                       **legs.load_arguments(leg, run_dir, values))
     except LoadRefused as exc:
         return [f"load: {exc}"]
     except LoadFailed as exc:
@@ -412,7 +470,47 @@ def _load_problems(run_dir: Path, args) -> list[str]:
     except OSError as exc:
         return [_load_problem_line(str(exc))]
     print(f"loaded {summary['story']} in {summary['directory']}")
+    legs.after_load(leg, run_dir)
     return []
+
+
+def _after_the_kill(args, run_dir: Path, leg: str, probe, attempt) -> None:
+    """The kill leg's same-call restart (5.2): the snapshot waits for the
+    run lock and writes kill.json; attempt 2, with the kill's restart
+    watch, starts only when the lock came free."""
+    from tests.e2e import kills
+
+    kill = kills.KILLS.get(attempt.kill)
+    if kill is None:
+        return
+    snapshot = kills.snapshot(run_dir, attempt, kill)
+    if snapshot["lock"]:
+        print(
+            f"the run lock is still held {kills.LOCK_WAIT} s after the kill; "
+            "the resume line below releases it on a terminal"
+        )
+        return
+    _start_attempt(args, run_dir, leg, probe, 2,
+                   f"the {attempt.kill} kill fired; starting attempt 2")
+
+
+def _start_attempt(args, run_dir: Path, leg: str, probe, n: int, message: str) -> None:
+    """One more attempt of a leg, announced, but only when the late refusal
+    rows (4 to 8) hold against the run as it now stands (S6R-first-run-4,
+    WR-e2e-story-11: a kill's restart is no licence to skip them); its
+    options carry the leg's watch for the attempt number."""
+    record = _run_record(run_dir, args)
+    problems = _refusal_problems_late(args, run_dir, record)
+    if problems:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return
+    options = _options(args, run_dir)
+    options.update(legs.attempt_options(leg, run_dir, n))
+    for warning in _memory_warnings(run_dir, options):
+        print(warning, file=sys.stderr)
+    print(message)
+    run_attempt(probe, run_dir, options)
 
 
 def _load_problem_line(reason: str) -> str:
@@ -545,7 +643,7 @@ def _improvised(evidence: Evidence) -> bool:
     return bool(evidence.attempts) and _improvised_attempt(evidence, evidence.last)
 
 
-def _report(evidence: Evidence, results: list[Result]) -> dict:
+def _report(evidence: Evidence, results: list[Result], leg: str = "") -> dict:
     counted = [r for r in results if r.counted]
     failed = [r.name for r in counted if not r.ok]
     attempts = [
@@ -554,6 +652,7 @@ def _report(evidence: Evidence, results: list[Result]) -> dict:
             "session_id": a.session_id,
             "exit_code": a.exit_code,
             "killed": a.killed,
+            "kill": a.kill,
             "num_turns": a.num_turns,
             "cost_usd": a.cost_usd,
             "seconds": round(a.seconds, 1),
@@ -570,6 +669,7 @@ def _report(evidence: Evidence, results: list[Result]) -> dict:
     return {
         "probe": PROBE.name,
         "tier": evidence.tier,
+        "leg": leg,
         "ok": not failed,
         "failed": failed,
         "improvised": improvised,
@@ -867,6 +967,18 @@ def _last_block_error_events(evidence: Evidence) -> list[dict]:
 def _git_quiet(tree: Path, *args: str) -> str:
     done = subprocess.run(["git", *args], cwd=tree, capture_output=True, text=True)
     return done.stdout if done.returncode == 0 else ""
+
+
+# Public names of the driver's surface, each bound to the underscore function
+# of the same name, signatures as at the base (RE 3.1: what e2e-smoke reads,
+# held by sd::smoke_needs).
+
+
+claude_version = _claude_version
+version_tuple = _version_tuple
+build_drift = _build_drift
+plugin_source = _plugin_source
+load_problem_line = _load_problem_line
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "E2S-5",
+    "origin": "widening e2e-story, fixer round 1 (WR-e2e-story-22)",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/e2e-story-tier.md (RE 5.4's ledger) and next/tests/e2e/legs.py (_holds_pending)",
+    "problem": "RE 5.4's ledger entry 'a pending answer on several lines' was planned but never written. The eleven-minute gate's reader holds the limit: `legs._holds_pending` reads the pending answer of a Bash call as one JSON object a line (`for line in text.splitlines(): json.loads(line)`), so a pending answer printed on several lines -- `vsdd` dispatch without the dictated `--json` prints `indent=2` -- is not recognised, and the gate then answers 'no ten-minute call answered pending'. The scripted step command dictates `--json`, which keeps the answer one line today; nothing else guarantees it.",
+    "proposed_resolution": "Recorded for E2 as the limit and its reason: the gate reads only one-line JSON because the step command the fixture dictates carries `--json`; a step whose command drops `--json` makes the gate fail loud ('no ten-minute call answered pending'), never wrong-but-quiet. A reader of indented answers would belong to the dispatch side if the platform ever prints them.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

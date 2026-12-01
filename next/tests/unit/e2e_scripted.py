@@ -15,6 +15,7 @@ result records.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -82,34 +83,51 @@ SESSION_ID = story_ready.SESSION
 RUN_RECORD_ID = "wf_scripted1"
 
 
-def deliver_scripted(tmp_path=None) -> SimpleNamespace:
+def deliver_scripted(tmp_path) -> SimpleNamespace:
     """One delivered story with a scripted session around it.
 
-    Built once per process into its own scratch directory and removed at
-    exit (S6R-first-run-23: a build per call both never hits a cache keyed
-    by the caller's tmp_path and leaks a ~3 MB tree per test). A test that
-    mutates the project takes a copy of its own.
+    Built once per process, under the caller's temporary tree -- never in
+    the per-user temporary folder, whose folders nothing removed
+    (ORCH-17; S6R-first-run-23). The path is required. A test that mutates
+    the project takes a copy of its own.
     """
+    if tmp_path is None:
+        raise TypeError("deliver_scripted() requires the caller's tmp_path")
     global _SCRIPTED_RUN
     if _SCRIPTED_RUN is None:
-        import atexit
-        import tempfile
-
-        run_dir = Path(tempfile.mkdtemp(prefix="vsdd-e2e-scripted-"))
+        run_dir = Path(tmp_path).parent / "vsdd-e2e-scripted"
         _SCRIPTED_RUN = build_scripted_run(run_dir)
-        atexit.register(shutil.rmtree, run_dir, ignore_errors=True)
     return _SCRIPTED_RUN
 
 
 _SCRIPTED_RUN: SimpleNamespace | None = None
 
 
-def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamespace:
+def build_scripted_run(
+    run_dir: Path,
+    *,
+    mode: str = "local",
+    extra_files: dict | None = None,
+    monkeypatch=None,
+    fix_loop: bool = False,
+) -> SimpleNamespace:
     """The whole scripted flow inside ``run_dir``: project, plugin copy,
     delivery, checkpoint and the fake session world. With ``fix_loop``, one
     review fix loop sits between the first green and the review: the fix's
     green is then the last passing green and the commit D35's ``implement``
-    entry is written at (S6R-first-run-C1-1)."""
+    entry is written at (S6R-first-run-C1-1). With ``mode="pr"``, the load
+    is the remote form, the `gh` double is seeded and the delivery runs
+    against it -- the double reaches the delivery job's worker only through
+    the process environment, so ``monkeypatch`` is required (pytest's, to
+    be undone at the build's end): a bare call would set up nothing and
+    the delivery's ``gh`` calls would reach whatever ``gh`` is on the
+    path (WR-e2e-story-23). ``extra_files`` are written into the story
+    worktree before the red commit."""
+    if mode == "pr" and monkeypatch is None:
+        raise TypeError(
+            "build_scripted_run(mode='pr') needs the caller's monkeypatch: "
+            "the double's environment is set on os.environ for the build"
+        )
     run_dir = Path(run_dir)
     plugin = run_dir / "plugin"
     shutil.copytree(REPO_PLUGIN, plugin, symlinks=True)
@@ -119,15 +137,41 @@ def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamesp
         story_js.write_text(_STAND_IN_STORY_JS, encoding="utf-8")
 
     project = run_dir / "project"
-    summary = load("story-ready", project, local=True)
+    double_env: dict = {}
+    if mode == "pr":
+        from tests.doubles.gh import control
+        from tests.unit.delivery_pr_fixtures import DOUBLE_DIR
+
+        bare = run_dir / "origin.git"
+        summary = load("story-ready", project, local=False, remote=bare)
+        state = run_dir / "gh-double"
+        control.seed(state, bare)
+        control.set_checks(state, {1: [{"name": "ci", "bucket": "pass", "link": ""}]})
+        double_env = {
+            "PATH": f"{DOUBLE_DIR}{os.pathsep}{os.environ.get('PATH', '')}",
+            "GH_DOUBLE_STATE": str(state),
+        }
+        if monkeypatch is not None:
+            # The delivery job's gh calls run under the runner's own
+            # environment over the ambient one: the double reaches them
+            # through the process environment, not the call's.
+            monkeypatch.setenv("GH_DOUBLE_STATE", str(state))
+            monkeypatch.setenv(
+                "PATH", f"{DOUBLE_DIR}{os.pathsep}{os.environ.get('PATH', '')}"
+            )
+    else:
+        summary = load("story-ready", project, local=True)
     base = summary["base"]
 
     run = _survey(project)
     tree = project / ".worktrees" / STORY
 
-    # The story's first commit: the stub and the reference tests, red.
+    # The story's first commit: the stub and the reference tests, red, and
+    # whatever extra files a caller plants beside them.
     _write(tree, {"tally/stats.py": MEDIAN_STUB, "tally/__init__.py": STUB_EXPORT,
                   "tests/test_median.py": REFERENCE_TESTS})
+    if extra_files:
+        _write(tree, extra_files)
     red_head = _commit(tree, "S-1.01: the tests, red first")
 
     code, result_red, err = gate_project.run_gate(
@@ -154,10 +198,14 @@ def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamesp
     _store_review_and_verdict(project, run, green_head)
 
     # Delivery and the checkpoint, as the workflow's clerk steps run them.
+    # In `pr` mode the delivery clerk runs with the double first on its
+    # PATH and the state directory set.
+    clerk_env = gate_project.env_with(project, "vsdd-factory:clerk")
+    clerk_env.update(double_env)
     code, out, err = run_vsdd(
         project, "story", "deliver", "--story", STORY, "--run", run,
         "--wait", "540", "--json",
-        environ=gate_project.env_with(project, "vsdd-factory:clerk"),
+        environ=clerk_env,
     )
     if code != 0:
         raise AssertionError(f"story deliver failed ({code}): {out} {err}")
@@ -165,7 +213,7 @@ def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamesp
 
     code, out, err = run_vsdd(
         project, "checkpoint", "story", "--run", run, "--json",
-        environ=gate_project.env_with(project, "vsdd-factory:clerk"),
+        environ=clerk_env,
     )
     if code != 0:
         raise AssertionError(f"the checkpoint failed ({code}): {out} {err}")
@@ -175,7 +223,9 @@ def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamesp
     (attempts_dir / "hooks").mkdir(parents=True, exist_ok=True)
     home = run_dir / "claude-home"
     plan = _fake_plan(plugin, delivered.get("merged_sha", ""))
-    _write_result_and_stderr(attempts_dir, plan)
+    _write_result_and_stderr(attempts_dir, plan,
+                             leg={"mode": mode, "kill": "", "slow_gate": 0.0,
+                                  "spikes": "none", "holdout": False})
     from tests.unit.fixtures.e2e import fake_claude
 
     fake_claude.write_fake_world(
@@ -402,7 +452,7 @@ def _fake_plan(plugin: Path, merged_sha: str = "") -> dict:
     }
 
 
-def _write_result_and_stderr(attempts_dir: Path, plan: dict) -> None:
+def _write_result_and_stderr(attempts_dir: Path, plan: dict, leg: dict | None = None) -> None:
     (attempts_dir / "result.json").write_text(json.dumps(plan["result"], indent=2), encoding="utf-8")
     (attempts_dir / "pid").write_text("999999999", encoding="utf-8")
     # The attempt's command, as run_attempt records it: the claude home the
@@ -426,6 +476,8 @@ def _write_result_and_stderr(attempts_dir: Path, plan: dict) -> None:
         "cost_usd": 0.42,
         "warnings": [],
     }
+    if leg is not None:
+        record["leg"] = leg
     (attempts_dir.parent / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
 
 

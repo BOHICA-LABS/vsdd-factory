@@ -1,0 +1,69 @@
+# The story tier (package E2): one job a leg, six legs over the one driver
+# (plan packaging/e2e-story-tier.md). The job's minute budget is the tier's
+# --within 50 under this job's timeout of 60 (RE 3.4). It first runs at
+# cutover; the secret ANTHROPIC_API_KEY is the owner's to set (RE 2).
+name: e2e-story
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  story:
+    name: story (${{ matrix.leg }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [plain, boundary, midstep, pr, ciwait, gate11]
+    env:
+      DISABLE_AUTOUPDATER: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config" >> "$GITHUB_ENV"
+      - name: The API key secret is set
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "The secret ANTHROPIC_API_KEY is empty: the owner sets it in the repository's settings, in their own terminal."
+            exit 1
+          fi
+      - name: Run the leg
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run --no-sync python -B tests/e2e/tier.py --legs "${{ matrix.leg }}" --within 50 --out "$HOME/vsdd-e2e"
+      - name: Upload the tier's directory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-story-${{ matrix.leg }}
+          path: ~/vsdd-e2e
+
+# Jobs added by later units go below this line, one job each.

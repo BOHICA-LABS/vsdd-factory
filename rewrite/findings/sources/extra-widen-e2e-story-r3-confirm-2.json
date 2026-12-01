@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-e2e-story-r3-C2-1",
+    "origin": "widen-e2e-story-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (_walled_holdout_reads, the branch for a standing directory; its docstring); rewrite/spec/packaging/e2e-story-tier.md (TS (f))",
+    "problem": "Caused by this fix's sentence. TS (f) and the docstring of _walled_holdout_reads now say: 'Only an agent the wall table denies holdout is judged at all: the row that allows the holdout (the holdout evaluator's, the product owner's) makes no hit whatever its call spells.' The code does that only in the branch for a gone directory. Where the call's directory stands, the rule's block of any class, for any row, is appended as a hit; the row gate counts only the tally. Measured through py/hook.py in the run's own coordinates (hook root = the run's project, cwd {root}, the scripted run's walled payloads kept). The calls: a holdout-evaluator's Read of tally/__init__.py (its row denies source; hook exit 10, read-walls class_denied event) and its Read of .factory/holdout/HS-001.md (allowed; exit 0, no event). With the hook's event the check answers '1 walled holdout call(s), each answered by a block (judged with their directory: 6, without: 0, unjudgeable: 0)'. It counts the evaluator's source read as a walled holdout call, while the tally of walled calls leaves it out. With the event taken away it fails with 'the holdout call of a-eval by Read raised no block event', calling a non-holdout block of an allowed row a holdout call. A run whose hook writes its events still passes; the count and the failure message are wrong. Off the path: story.js starts neither row.",
+    "proposed_resolution": "In probe._walled_holdout_reads, put the row gate ahead of both branches, so that a hit is appended only for a payload whose row denies holdout. The sentence of TS (f) and the docstring then hold as written. Test in next/tests/unit/test_e2e_story_legs.py: a holdout-evaluator's blocked Read of a source file from the project, its directory standing and no event, makes no hit; with the scripted walled payloads kept, the check passes saying 'no captured call is one the read-walls rule would block'. Break: the gate on the gone branch only, as now, added to next/tests/unit/e2e_story_breaks.json. Otherwise narrow the sentence to the gone branch and say the standing branch counts any read-walls block of any row.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-17",
+    "outcome": "fixed",
+    "what_was_done": "deliver_scripted(tmp_path) now requires the caller's path (TypeError without one) and makes its run directory under Path(tmp_path).parent / 'vsdd-e2e-scripted' instead of tempfile.mkdtemp in the per-user temporary folder; the tempfile and atexit machinery is gone. A test of the tier, test_e2e_story_driver.py::test_scripted_run_makes_no_temporary_folder, asserts that a scripted run leaves nothing new in tempfile.gettempdir() and that the missing path fails loudly. Strengthened in fix round 2 (WR-e2e-story-14, with WR-e2e-story-13 e): the test resets _SCRIPTED_RUN and exercises deliver_scripted itself over a caller's tree -- the reset forces the wrapper to build, so mkdtemp back inside deliver_scripted builds in the per-user temporary folder and the test fails on the run directory's place and on the new temporary entry.",
+    "where": "next/tests/unit/e2e_scripted.py; next/tests/unit/test_e2e_story_driver.py::test_scripted_run_makes_no_temporary_folder (strengthened 2026-11-30, fix round 2)"
+  },
+  {
+    "id": "fix-story-methods-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The second form of the proposed resolution. tp::test_allowed_tools_cover_story_agents reads each story agent's tools line and excuses the web tools (WebSearch, WebFetch, ToolSearch) for WEB_STORY_AGENTS alone -- the agents whose files name one at the base (architect, security-reviewer), each of which must name one; any other story agent naming a web tool fails the test by name. The spike-runner is back in the measured set (story-rest serves spikes and the plain leg loads the sample's own spike limits) and its tools, its mcp__ ones aside, are held against ST.SPIKE_TOOLS. The break (WebSearch added to the clerk's tools line) fails naming WebSearch, by the test's own formula.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents and _story_agents"
+  },
+  {
+    "id": "widen-auto-allow-r4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. Part 1: the test's half, whose WatchedPopen signals from inside the constructor the driver's try spans and whose failure carries the attempt's stderr, was already in tp and passes in this unit's measured set; the interrupt test keeps its signal on the event, never on a sleep. Part 2 (C2): run_attempt's try now spans the Popen and the pid write (process = None above, the handler and the deadline set above, the session used after the try only when set), so an interrupt while the session is being started terminates the group and records killed; the window test is test_e2e_story_driver.py::test_interrupt_at_the_pid_write_is_caught_and_recorded, whose break is the try sitting below the pid write.",
+    "where": "next/tests/e2e/probe.py (run_attempt, statement C2); next/tests/unit/test_e2e_story_driver.py::test_interrupt_at_the_pid_write_is_caught_and_recorded; next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records"
+  },
+  {
+    "id": "PR7-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2 -- a story-tier kill is recorded in the attempt's run.json entry (kill: the name) and in the run directory's kill.json (trigger, session id, the session's step.recorded names, the verdict with verdict_error when the store raises, the lock entries left after a bounded wait, run_record, and in_flight, the labels started and not ended in the platform journal, read through Attempt.journal); the killed attempt's cause is killed:<name>; items 68 and 69 are recorded and read. Remainder, the plan's row: 'Built here: parts 1 and 2; remainder for B8: part 3, for a driver that resumes through the platform' (a resume by claude --resume and resumeFromRunId is not the tier's; SP/topics/resume.md: not relied on).",
+    "where": "next/tests/e2e/kills.py; next/tests/e2e/probe.py (Attempt.kill, Attempt.journal, diagnose_attempt); next/tests/e2e/run.py (_after_the_kill); next/tests/unit/test_e2e_story_driver.py::test_a_killed_attempt_is_read_from_the_journal"
+  },
+  {
+    "id": "PR7-2",
+    "outcome": "fixed",
+    "what_was_done": "The comparison of the run record's script with the plugin's file stands unchanged, and the diagnosis names the resumed case: diagnose_attempt answers resumed_edited_copy when the attempt captured a Workflow payload carrying resumeFromRunId, before the inline_script cause it would have fallen into; the twin without the payload still answers inline_script (PR7-2's own reading, platform item 69 in the check's wording).",
+    "where": "next/tests/e2e/probe.py (_resumed, diagnose_attempt); next/tests/unit/test_e2e_story_driver.py::test_a_resumed_edited_copy_has_its_own_cause"
+  },
+  {
+    "id": "PR9-agents-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2 only, as the plan's row states -- item 88 is recorded and read (tp::test_allowed_tools_cover_story_agents keeps its mcp__ exemption while the flag stands, and the flag's presence is asserted by tp::test_command_line_and_environment). Remainder, the plan's row: 'Built here: part 2; remainder for E2: part 1' -- the flag --strict-mcp-config out of the command line is the user's question 3, and until it is answered the flag stays, as tests-e2e.md has it.",
+    "where": "next/tests/e2e/probe.py (_command); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "PR4-2",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 3. Part 1: the premise stands as observed in the spec pages this plan cites (long-commands.md, unchanged here; the unit reads it). Part 2: the eleven-minute gate is built -- legs.check_long_call and legs.check_backgrounded_rerun read the step transcripts for the grammar of RE 4.3 (a ten-minute Bash call answering pending with no backgrounding key, the agent's next Bash call the same command, one job slow_gate seconds from job.started to job.done) and say 'not measured' when no call was moved; gate11 drives them with a test command that sleeps once. Part 3: the Linux leg stays an open probe -- gate11 on Ubuntu measures it first, in the e2e.yml job. Tests: next/tests/unit/test_e2e_story_legs.py::test_long_call_decision_table, ::test_backgrounded_rerun_and_the_second_checker (with the second checker written from D4's sentences).",
+    "where": "next/tests/e2e/legs.py (check_long_call, check_backgrounded_rerun); next/tests/unit/test_e2e_story_legs.py; next/.github/workflows/e2e.yml (the job gate11 runs under)"
+  }
+]

@@ -10,15 +10,38 @@ sources: [packaging.md#layer-4-end-to-end-headless, BLUEPRINT.md#9.6, BLUEPRINT.
 Runs in the release workflow, weekly, and on demand. From the `story-ready` fixture, one story is delivered ("add
 `median()`"). Then the same run is killed three ways and started again as a new process with the same command:
 
-- at a step boundary;
-- in the middle of a step (the worktree holds uncommitted work);
-- in the middle of a CI wait (a pull request is open).
+- at a step boundary (the event log holds a `step.recorded` line whose step's name starts `review`);
+- in the middle of a step (a `tests` step is recorded and the story worktree holds uncommitted work);
+- in the middle of a CI wait (the `gh` double holds a pull request `OPEN` whose checks the run asked for).
 
-The second process must not review a converged story again.
+The kill is SIGTERM to the session's process group and nothing else: the detached jobs live on by design, and the
+driver releases no lock — a lock that stays held is the product failing to restart. The driver records the kill in
+the run directory's `kill.json` — trigger, session id, the steps recorded before the kill, the story verdict, the
+lock entries left, and the labels started and not ended in the journal — and starts the second attempt by the same
+command. A session the tier killed may leave no record at all (item 68): the second process reads the journal and
+the absence of a record, never a record's status.
+
+The second process must not review a converged story again: `converged_not_reviewed_again` fails a leg whose
+second session recorded a review step after the verdict had converged. In the `ciwait` leg the `--remote`-form
+pull request's checks stay `pending` until the second attempt runs `story deliver`; the driver's restart watch
+then sets them to `pass`, and so the wait ends.
 
 The tier also carries an eleven-minute gate: the probe for the platform fact that a Bash call inside a workflow step
 accepts a ten-minute timeout and a detached job outlives the call that started it ([[doc:platform]], item 6;
-"The full ten minutes is tested in E2").
+"The full ten minutes is tested in E2"). `long_call` passes when a step's ten-minute `Bash` call answered pending
+(no backgrounding key), the agent's next `Bash` call was the same command, and one job ran at least `slow_gate`
+seconds (`job.started` to `job.done`, detail `ok`); `backgrounded_rerun` holds for a call the platform moved to
+the background, and is not counted in a run in which no call was moved. A run in which no call was moved says that
+this was not measured.
+
+## The legs
+
+Six legs over the one driver, one leg the default: `plain` (the sample's own spike limits and one holdout
+scenario laid over the fixture), `boundary`, `midstep`, `pr`, `ciwait`, `gate11` (the eleven-minute gate,
+`--slow-gate 660`). `tests/e2e/tier.py` runs every leg a command, one retry a leg (`--within MINUTES` sizes the
+attempts — 12 minutes an attempt, 24 for `gate11` — and starts a second try only when the time left covers two
+attempts). `e2e.yml` ([[packaging:ci]]) runs the tier as one job a leg, `story (<leg>)`, weekly, on dispatch, and
+on `workflow_call` with the secret `ANTHROPIC_API_KEY`; each uploads its tier directory as `e2e-story-<leg>`.
 
 ## What the story tier asserts
 
@@ -26,19 +49,40 @@ One group per design goal:
 
 - **Enforceable:** the failing-test commit precedes the implementation commit, and the closure of the delivered
   story holds its `tests` and `implement` entries, in that order of commits ([[record:closure]], decision D35);
-  the merged commit is the one the reviewer approved; no builder-tier agent read a holdout path.
+  the merged commit is the one the reviewer approved; and — no builder-tier agent read a holdout path — counted in
+  the leg `plain`, which lays one hidden scenario over the fixture: no captured call that the read-walls rule
+  blocks — read as the hook wrote the capture, the capture's own placeholders (`{root}`, `{home}`, `{plugin}`)
+  put back before a call is judged — of an agent the wall table denies `holdout` names a holdout path unless a
+  `rule.block` event of the read-walls rule answers it. Only an agent the wall table denies `holdout` is judged at
+  all: the row that allows the holdout (the holdout evaluator's, the product owner's) makes no hit whatever its
+  call spells. A call whose working directory is gone (a walled agent's story worktree, which the delivery
+  removes) is still judged, never dropped: a read-walls block event of the same agent id whose cwd and target or
+  command equal the call's answers it, and otherwise the read-walls rule's own verdict over the restored call,
+  which needs no directory, and otherwise a path of its tool input that, resolved lexically against the call's
+  working directory, lies under the project's `.factory/holdout` or that directory's own, is a hit. Where the
+  project holds a holdout and a walled agent made calls, a result with none judged is not measurable, failed and
+  counted, never a pass; a run whose walled agents left no captured call of theirs answers the same — without one
+  call of theirs the builder tier was not measured; every result says how many calls of walled agents were judged
+  with their directory, how many without it, and how many could not be judged.
 - **Low touch:** the run reached its first designed human stop with no input.
 - **Restartable:** after the kill, the second process finishes; the end state satisfies the same assertions; and it
-  starts fewer agents than a full run, counted from the event log.
+  starts fewer agents than a full run, counted by stage: of the steps recorded before the kill, `tests` and
+  `implement` — and the review steps when the verdict had converged — are saved, and the second session records
+  none of them again.
 - **Lean:** agent starts and total cost are recorded and fail the run above a budget; every state file is under its
   cap.
 
 ## The budget
 
-The budget is 12 agent starts for a story until package E2 has measured a real figure ([[doc:platform]], items 6
-and 22). The pipeline design's planning figure is 8 to 12 starts for a realistic story and 70 to 90 for a six-story
-wave; its "4 to 6" is the floor of a simulation in which every step succeeded first time, and a budget of 1.5 times
-that would fail ordinary runs.
+Measured on 43 runs: 6 agent starts (41 of 42 cheap runs, and the roster run), 8 with one fix loop; $0.39 to $0.69
+a cheap run, $1.26 the roster run. The budget stays 12 agent starts for a story: the largest measured figure, 8,
+and two more rounds of a fixer and a pass ([[doc:platform]], items 6 and 22). The pipeline design's planning figure
+is 8 to 12 starts for a realistic story and 70 to 90 for a six-story wave; its "4 to 6" is the floor of a
+simulation in which every step succeeded first time, and a budget of 1.5 times that would fail ordinary runs.
+
+A leg books each session's own cost and a killed attempt at its session cap (6 dollars at the cheap tier, 30 at
+the roster tier). Without a retry the six legs book about 22 dollars at the cheap tier, under 7 of them spent, and
+about 98 at the roster tier, from the one measured run.
 
 Delivered by package E2 ([[package:E2]]): story delivery, kill and resume, the budgets, `e2e.yml`
 ([[packaging:ci]]). The tier is a model-driven gate in the release workflow ([[packaging:plugin-release]]).

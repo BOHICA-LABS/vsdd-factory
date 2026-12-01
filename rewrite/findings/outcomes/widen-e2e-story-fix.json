@@ -1,0 +1,146 @@
+[
+  {
+    "id": "WR-e2e-story-1",
+    "outcome": "fixed",
+    "what_was_done": "All three parts. (1) legs.load_arguments(leg, run_dir, values=None) takes the leg record of the call (legs.values_of(args)); run.main's _load_problems passes the stored leg record on a resume and values_of(args) on a fresh run -- so a fresh --dir with --slow-gate N loads `sleep N`, not the 0 read from a run.json that is written only after the load. (2) legs._job_ran reads the job id as jobs._emit writes it -- key `id` (job_id and taskId kept as fall-backs) -- and accepts detail `ok` alone (WR-e2e-story-7 part 3). (3) _slow_test_literal shlex.quotes the marker and stores the command as one TOML basic string, so a run directory with a space writes its slow-gate marker. Tests: sd::test_a_fresh_run_loads_the_legs_slow_gate (break: load_arguments reading run.json -- `sleep 0` instead of `sleep 2`); sl::test_the_slow_gate_command_carries_a_directory_with_a_space (break: the bare marker path, which wrote no marker); sg::_gate_state now writes the job events in the double's emitted shape (id=), so the gate's decision-table tests break without the `id` read.",
+    "where": "next/tests/e2e/legs.py; next/tests/e2e/run.py (_load_problems); next/tests/unit/test_e2e_story_driver.py::test_a_fresh_run_loads_the_legs_slow_gate; next/tests/unit/test_e2e_story_loader.py::test_the_slow_gate_command_carries_a_directory_with_a_space; next/tests/unit/test_e2e_story_legs.py::_gate_state"
+  },
+  {
+    "id": "WR-e2e-story-2",
+    "outcome": "fixed",
+    "what_was_done": "probes/story.py:_integration_tree in `pr` mode no longer trusts a clone it finds: _refresh_merged compares <run>/merged's main with origin.git's main and, on a difference, fetches and resets the clone to FETCH_HEAD; a tree that stays behind raises the new NotMeasurable, as does a failed clone or an absent origin -- the checks answer a loud `not measurable: ...`, ok False, never a stale pass. Test: sg::test_the_merged_clone_left_by_an_earlier_attempt_is_refreshed -- a stale clone at the initial commit, the remote's main moved by one bare commit; the integration check must read `2 commits past the base` (break: the comparison removed -- the stale clone reads one commit and passes).",
+    "where": "next/tests/e2e/probes/story.py (_integration_tree, _refresh_merged, NotMeasurable); next/tests/unit/test_e2e_story_legs.py::test_the_merged_clone_left_by_an_earlier_attempt_is_refreshed"
+  },
+  {
+    "id": "WR-e2e-story-3",
+    "outcome": "fixed",
+    "what_was_done": "The lint test reads the story job by name (_job() asserts 'story' in jobs, not set(jobs) == {'story'}); the marker test asserts the marker stands with the story job above it instead of pinning the last line; and a new case, test_a_well_formed_extra_job_below_the_marker_keeps_the_rules, appends a well-formed `smoke` job below the marker on an in-memory copy (as test_ci_workflow's U6 does) and holds general_problems empty over it. e2e-smoke's append below the marker now breaks none of the five sw tests.",
+    "where": "next/tests/lint/test_e2e_story_workflow.py"
+  },
+  {
+    "id": "WR-e2e-story-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) _due_ciwait's control.calls read moved inside the try -- a torn log line answers `not yet`; (2) _due_midstep's git call moved inside its try with the same answer; (3) kill_watch wraps kill.due and answers `\"\"` on a fault; run_attempt's wait loop wraps the watch call -- a raising watch terminates the session's group and records `killed` (kill_fired, so no kill name is recorded that did not answer); (4) kills._wait_lock_free answers a raising lock store with a held entry {\"error\": ...} naming the fault, so snapshot is written and _after_the_kill starts no attempt. Tests: sd::test_a_torn_double_log_line_is_not_yet, sd::test_a_fault_of_the_midstep_git_call_is_not_yet, sd::test_a_raising_watch_ends_and_records_the_session (break: the watch unwrapped -- the group lived on), sd::test_a_lock_store_that_cannot_be_read_is_a_held_entry (break: the fault escaping snapshot -- `restarted` then cannot read a record).",
+    "where": "next/tests/e2e/kills.py; next/tests/e2e/probe.py (run_attempt's wait loop); next/tests/unit/test_e2e_story_driver.py (the four tests)"
+  },
+  {
+    "id": "WR-e2e-story-5",
+    "outcome": "fixed",
+    "what_was_done": "check_holdout_wall was rebuilt on the read-walls rule itself: each captured PreToolUse payload is judged by the rule run as the hook runner runs it (Ctx + RuleConfig('block')), and a hit is a payload the rule blocks (class_denied, ancestor_search, reveal_denied, stray_state_path). (1) A wall-table fault rises as PolicyInvalid and is answered `not measurable`, ok False -- never the swallow-to-ok-True of _denies_holdout; (2) the block events are counted per agent_id: an unblocked implementer beside a test-writer blocked twice now fails naming the implementer; (3) an agentless payload is judged by the rule's own `main` row, its main_session_wall relaxation included, not by `[other]`. Tests: sg::test_holdout_wall_counts_blocks_per_agent (both rows), and the main-session rows of sg::test_holdout_wall_judges_the_read_walls_own_paths.",
+    "where": "next/tests/e2e/probe.py (check_holdout_wall, _walled_holdout_reads); next/tests/unit/test_e2e_story_legs.py"
+  },
+  {
+    "id": "WR-e2e-story-6",
+    "outcome": "fixed",
+    "what_was_done": "check_converged_not_reviewed_again reads the stored leg: on `ciwait` a non-converged verdict is a counted failure (`the verdict is ... not converged: the wait ended without the story delivered`) and an unreadable kill.json a counted `not measurable`; on every other leg the old not-counted answer stands. Test: sg::test_converged_not_reviewed_again_fails_the_ciwait_leg over a failed-verdict kill.json and a missing one on the ciwait probe, with the not-counted twin on the boundary probe (break: the stored-leg branch removed).",
+    "where": "next/tests/e2e/legs.py (check_converged_not_reviewed_again); next/tests/unit/test_e2e_story_legs.py::test_converged_not_reviewed_again_fails_the_ciwait_leg"
+  },
+  {
+    "id": "WR-e2e-story-7",
+    "outcome": "fixed",
+    "what_was_done": "The gate is D4 as stated. long_call: some one call satisfying (a) and (b) holds the shape -- a pending call followed by another command no longer fails the check while another agent's call satisfies it (the per-call notes are kept only when no call satisfies, and the `not exercised` / `not measurable` rows stand); backgrounded_rerun: every moved call must be followed by the same command, wherever the signature shows (a first honoured move no longer masks a second dishonoured one); _job_ran accepts detail `ok` alone (part 3 shared with WR-e2e-story-1). The second checker is rewritten from D4's sentences (exists for long_call, every moved call for backgrounded_rerun) and the generated differential now runs over two agents' call sequences, including the separating cases (one agent's failing call beside another's satisfying one; one honoured move beside one dishonoured). Tests: sg::test_backgrounded_rerun_and_the_second_checker and sg::test_long_call_decision_table (breaks: the first-moved-call return and the per-call failure of the shape).",
+    "where": "next/tests/e2e/legs.py (_gate_legs, _moved_then_rerun, _job_ran); next/tests/unit/test_e2e_story_legs.py"
+  },
+  {
+    "id": "WR-e2e-story-8",
+    "outcome": "fixed",
+    "what_was_done": "legs.refusals now refuses only an explicitly given flag that differs from the stored leg record (as --tier, S6R-first-run-3): the printed `resume:` line -- which names no leg flag -- runs as printed and takes the stored leg, and `--assert-only` alone judges by the stored leg. A fresh run's mixed flag set is the next finding's refusal. Tests: sd::test_the_printed_resume_line_runs_as_printed -- a fresh gate11 run fails, its printed line is parsed and re-run (break: the old whole-record comparison, which refused it with exit 2), and a bare `--assert-only` is accepted (break: the same).",
+    "where": "next/tests/e2e/legs.py (refusals, _explicit_flags); next/tests/unit/test_e2e_story_driver.py::test_the_printed_resume_line_runs_as_printed"
+  },
+  {
+    "id": "WR-e2e-story-9",
+    "outcome": "fixed",
+    "what_was_done": "The loader resolves the --remote path once against the caller's working directory (Path.expanduser().absolute() in _refuse_remote, before anything is created), so git init --bare, the insteadOf address and the push all name the same absolute bare repository whatever cwd the later steps run in. On the legs' side load_arguments, after_load and _double_env absolutize the run directory too. Test: sl::test_a_relative_remote_from_another_working_directory -- load.py's form called from a chdir'd cwd with `run/proj` and `run/origin.git` (break: the relative path carried through -- the push failed `does not appear to be a git repository`).",
+    "where": "next/tests/e2e/fixtures/load.py (_refuse_remote); next/tests/e2e/legs.py (load_arguments, after_load, _double_env); next/tests/unit/test_e2e_story_loader.py::test_a_relative_remote_from_another_working_directory"
+  },
+  {
+    "id": "WR-e2e-story-10",
+    "outcome": "fixed",
+    "what_was_done": "In `pr` mode the remote is the truth and unreadable truth is loud: _main_head and _integration_tree raise the new NotMeasurable when origin.git is absent or a clone fails, and both check_closure_delivered and check_integration_holds_change answer `not measurable`, ok False -- the silent fallback to the local project is gone. check_pr_delivered (in legs.py) fails when the double holds more than one pull request of the story. Tests: sg::test_an_absent_origin_is_not_measurable (both checks), sg::test_two_pull_requests_fail_the_delivery_check (breaks: _main_head's empty-string answer and the unchecked pulls[0]).",
+    "where": "next/tests/e2e/probes/story.py (_main_head, _integration_tree, the two checks); next/tests/e2e/legs.py (check_pr_delivered); next/tests/unit/test_e2e_story_legs.py"
+  },
+  {
+    "id": "WR-e2e-story-11",
+    "outcome": "fixed",
+    "what_was_done": "_start_attempt (the kill's same-call restart) runs _refusal_problems_late first -- rows 4 to 8 are made against the run as it now stands -- and starts nothing when one refuses, printing the row. The PR7-6 improvised retry takes legs.attempt_options(leg, run_dir, 2): it never re-arms the kill. Test: sd::test_the_kills_restart_runs_the_late_refusals -- a kill leg at --total 8 books 6 for attempt 1 and starts no attempt 2, the printed row naming `over the total` (break: _start_attempt without its refusal pass, which started attempt 2).",
+    "where": "next/tests/e2e/run.py (_start_attempt, the improvised retry); next/tests/unit/test_e2e_story_driver.py::test_the_kills_restart_runs_the_late_refusals"
+  },
+  {
+    "id": "WR-e2e-story-12",
+    "outcome": "fixed",
+    "what_was_done": "The refuse form of the proposed resolution: a fresh call whose explicit flags are neither the default nor exactly one built leg's -- --slow-gate's seconds free -- is refused (exit 2) naming the value set and every built leg's flags, so the silent collapse of leg_of (the precedence of kill over mode over slow_gate over spikes/holdout) is reported instead of loading the wrong leg. --mode pr --kill boundary, --spikes shipped alone and --holdout alone are refused; every leg's own flags, the default, and --slow-gate N stand. Tests: the refusal rows hold in sd::test_the_leg_refusals's accepted-flags passage and the new sd::test_a_fresh_run_loads_the_legs_slow_gate carries --slow-gate 2 (accepted); the break of each measured departure is the refusal removed -- --holdout alone loads the spike limits and SPIKE_TOOLS silently again.",
+    "where": "next/tests/e2e/legs.py (refusals, _leg_flags_match, _flags_values); next/tests/unit/test_e2e_story_driver.py"
+  },
+  {
+    "id": "WR-e2e-story-13",
+    "outcome": "fixed",
+    "what_was_done": "Each missing case added. midstep without the tests line: a dirty worktree with no recorded tests step answers `not yet` (sd::test_the_kill_fires_on_real_state's new tail; break: firing on the dirt alone). saved without the verdict: sg::restart row 7 -- tests and implement saved with a failed verdict, a re-running review is no failure (break: `saved` ignoring the verdict). sg::names carries the accented letter beside the space. sl::test_the_slow_gate_command_carries_a_directory_with_a_space asserts the marker written only after the sleep (break: the marker written first). ORCH-17's test builds a fresh scripted run instead of riding the per-process cache (break: the cached _SCRIPTED_RUN, which passed without building). The restart watch has its test (row 4's second half): sd::test_the_ciwait_restart_watch_sets_the_checks_pass. The window test reads the group's death before its own cleanup kill and carries stderr.txt and run.json in its failure messages (WR-e2e-story-24).",
+    "where": "next/tests/unit/test_e2e_story_driver.py; next/tests/unit/test_e2e_story_legs.py; next/tests/unit/test_e2e_story_loader.py"
+  },
+  {
+    "id": "WR-e2e-story-14",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-e2e-story.json rewritten: PR7-1 and PR9-agents-2 are `left-for-builder` with the plan's remainder sentences word for word (`Built here: parts 1 and 2; remainder for B8: part 3, for a driver that resumes through the platform`; `Built here: part 2; remainder for E2: part 1`), each with the built parts named. PR4-2 stays `fixed` on grounds that now hold: the gate reads its transcripts per D4 (WR-e2e-story-7's rewrite) and the scripted step commands carry the `--json` the reader needs (WR-e2e-story-22's limit recorded). ORCH-17 stays `fixed`: its test now cannot pass with the cached run of its file's run -- it builds a fresh scripted run (WR-e2e-story-13).",
+    "where": "rewrite/findings/outcomes/widen-e2e-story.json"
+  },
+  {
+    "id": "WR-e2e-story-15",
+    "outcome": "fixed",
+    "what_was_done": "The sd case through run.main with the stand-in: test_a_leg_runs_under_a_directory_with_a_space_and_an_accent runs a whole `--kill boundary` leg in a run directory named `the run dir é` through run.main -- the fresh load (make_sample_repo, init, stores) succeeds there, the kill fires, the snapshot is written under the spaced path and both attempts' checks answer. The break is the loader refusing a space: REFUSED_CHARACTERS gaining it makes the whole leg exit 2.",
+    "where": "next/tests/unit/test_e2e_story_driver.py::test_a_leg_runs_under_a_directory_with_a_space_and_an_accent; next/tests/e2e/legs.py (_slow_test_literal's quoting, WR-e2e-story-1)"
+  },
+  {
+    "id": "WR-e2e-story-16",
+    "outcome": "fixed",
+    "what_was_done": "Shared with WR-e2e-story-5's rebuild: a hit is a payload the read-walls rule itself blocks, the rule run per payload as the hook runner runs it -- the rule's own path classes and search readings (glob stems, shell reads, dotted paths), no substring list. The four measured inputs are sg::test_holdout_wall_judges_the_read_walls_own_paths's cases -- Grep {path: .factory, glob: holdout/*}, Glob {pattern: **/HS-*.md}, Bash `cat .factory/hold*/HS-002.md`, Read .factory/./holdout/HS-002.md -- each an unblocked read the check fails on, and a block event answers each (break: the substring list restored, which catches none of the four).",
+    "where": "next/tests/e2e/probe.py (_walled_holdout_reads, check_holdout_wall); next/tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_the_read_walls_own_paths"
+  },
+  {
+    "id": "WR-e2e-story-17",
+    "outcome": "fixed",
+    "what_was_done": "Evidence imported under TYPE_CHECKING in probes/story.py; the unused locals dropped (probes/story.py's `project`, probe.py's `project` in _command, legs.py's re/subprocess imports); run.py's two path-inserted imports carry noqa: E402 as the base's do; the test files' unused imports removed (pytest in sw, contextlib's double in tp, control in sg), the E714 identity test rewritten (`rerun.counted is True`), the placeholder-free f-string un-f'd, the loader test's unused summary read. `uv run --no-sync ruff check --no-cache` over the unit's files answers nothing.",
+    "where": "next/tests/e2e/{probes/story.py,probe.py,legs.py,run.py}; next/tests/unit/{test_e2e_probe.py,test_e2e_story_legs.py,test_e2e_story_loader.py,test_e2e_story_driver.py,e2e_scripted.py}; next/tests/lint/test_e2e_story_workflow.py"
+  },
+  {
+    "id": "WR-e2e-story-18",
+    "outcome": "fixed",
+    "what_was_done": "tt::test_list_legs_matches_the_built_legs asserts --list-legs prints exactly legs.LEGS and that the six plan legs are among the printed names -- a later unit's leg (origin-proof's conformance) appends itself without breaking the file. The refusal half (`--legs conformance` exits 2 until then) stands in tt::test_tier_refusals.",
+    "where": "next/tests/unit/test_e2e_story_tier.py::test_list_legs_matches_the_built_legs"
+  },
+  {
+    "id": "WR-e2e-story-19",
+    "outcome": "fixed",
+    "what_was_done": "The sentence in rewrite/spec/packaging/e2e-story-tier.md reworded: in the `ciwait` leg the `--remote`-form pull request's checks stay `pending` until the second attempt runs `story deliver`; the driver's restart watch then sets them to `pass`, and so the wait ends.",
+    "where": "rewrite/spec/packaging/e2e-story-tier.md"
+  },
+  {
+    "id": "WR-e2e-story-20",
+    "outcome": "fixed",
+    "what_was_done": "The broad excepts narrowed to the named faults: legs._spike_per_run catches (OSError, TOMLDecodeError, KeyError, TypeError, ValueError, ConfigError) -- ConfigError is a ValueError; legs._closure_field catches (OSError, KeyError, AttributeError, StoreCorrupt); kills._verdict_of catches (OSError, StoreCorrupt, ArtifactError), the faults the plan says verdict raises. _needs_spike swallows nothing: a raising step store propagates, and check_spikes_served answers it `not measurable`, ok False -- the ledger reader's own faults (OSError, StoreCorrupt) answered the same way, never a passing `not measured`. Test: sg::test_holdout_wall_counts_blocks_per_agent's second half reads the closed answer through check_holdout_wall with tables() raising PolicyInvalid, and the step-store row is held by the same check's StoreCorrupt path (break: the broad excepts, which answered 0/False/ok True).",
+    "where": "next/tests/e2e/legs.py (check_spikes_served, _spike_per_run, _needs_spike, _closure_field); next/tests/e2e/kills.py (_verdict_of); next/tests/unit/test_e2e_story_legs.py"
+  },
+  {
+    "id": "WR-e2e-story-21",
+    "outcome": "fixed",
+    "what_was_done": "One home each: probe.py binds the public run_record and event_lines to its underscore readers, and legs.py, kills.py read run.json and the event log through them (the three _run_record spellings are one); the story id is probes/story.STORY_ID, read from the prompt's last word -- legs._story_id, kills._verdict_of and kills._story_of's fallback read it, no literal beside it; kills imports probe's event reader publicly. Round-trip test: tt::test_flags_and_leg_of_round_trip -- every built leg's FLAGS parse through _flags_values and values_of back to the same leg, and the empty set names no leg.",
+    "where": "next/tests/e2e/probe.py (run_record, event_lines); next/tests/e2e/legs.py; next/tests/e2e/kills.py; next/tests/e2e/probes/story.py (STORY_ID)"
+  },
+  {
+    "id": "WR-e2e-story-22",
+    "outcome": "fixed",
+    "what_was_done": "The ledger entry written as E2S-5 in the fix round's sources file: RE 5.4's 'a pending answer on several lines' limit recorded for E2 with its reason -- the gate reads only one-line JSON because the dictated step command carries --json; without --json dispatch prints indent=2, and such an answer makes the gate fail loud (`no ten-minute call answered pending`), never wrong-but-quiet.",
+    "where": "rewrite/findings/sources/extra-widen-e2e-story-fix.json (E2S-5)"
+  },
+  {
+    "id": "WR-e2e-story-23",
+    "outcome": "fixed",
+    "what_was_done": "build_scripted_run refuses mode='pr' without the caller's monkeypatch (TypeError naming the reason: the double reaches the delivery job's worker only through the process environment). Test: sd::test_a_pr_build_without_the_callers_monkeypatch_is_refused (break: the bare acceptance, which left the delivery's gh calls to whatever gh is on the path).",
+    "where": "next/tests/unit/e2e_scripted.py (build_scripted_run); next/tests/unit/test_e2e_story_driver.py::test_a_pr_build_without_the_callers_monkeypatch_is_refused"
+  },
+  {
+    "id": "WR-e2e-story-24",
+    "outcome": "fixed",
+    "what_was_done": "test_interrupt_at_the_pid_write_is_caught_and_recorded hardened: the group's death is read (bounded, 30 s) before the test's own cleanup SIGKILL -- the record's `killed` is the driver's doing, not the test's -- the cleanup kill moved after the assertion as hygiene, every record assertion carries the attempt's stderr.txt and run.json content in its message, and the event wait stays bounded (started.wait(60.0)). The test_a_raising_watch companion bounds its wait the same way and asserts the group dead before its cleanup. The load-average shape: the stand-in signals readiness from inside the constructor (an event, never a sleep), as the base had it.",
+    "where": "next/tests/unit/test_e2e_story_driver.py::test_interrupt_at_the_pid_write_is_caught_and_recorded, ::test_a_raising_watch_ends_and_records_the_session"
+  }
+]

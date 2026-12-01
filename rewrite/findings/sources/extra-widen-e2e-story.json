@@ -1,0 +1,32 @@
+[
+  {
+    "id": "E2S-1",
+    "origin": "widening e2e-story, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/sample-project.md",
+    "problem": "The page states the loader as it was at the slice: \"`--local` is the only form built, and a call without it is refused before anything is created.\" It has two forms now, and the page also states the run-directory grammar with the stale reason (the loader's refusal of a directory outside A-Za-z0-9_@%+=:,./- names a grammar the hook no longer keeps: since widen-prelude-r5-C1-3 the hook marks the call with shlex.quote, so a space and accented letters are carried; the loader refuses an apostrophe, until fix-hook-caller closes, and a control character).",
+    "proposed_resolution": "Replace the sentence with: \"The loader has two forms, `--local` and `--remote <dir>`, and a call with neither or both is refused before anything is created. `--remote` makes a bare repository at `<dir>`, addresses it as https://github.com/acme/tally.git through url.<bare>.insteadOf, pushes `main` with its upstream, and sets `delivery.ci = \"required\"` and `state.push = false`, keeping the sample's `delivery.mode = \"pr\"`. A caller may pass `extra`, directories whose `factory/**` is laid over after the overlay's own.\" And state the run-directory grammar as it stands: the loader refuses only what the hook refuses (an apostrophe, until fix-hook-caller closes; a control character); a space and accented letters are carried, quoted. Claimed by e2e-smoke (E1), which owns the page.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "E2S-3",
+    "origin": "widening e2e-story, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md",
+    "problem": "The continuous-integration page does not mention the story tier's workflow, whose jobs run at cutover beside ci.yml's.",
+    "proposed_resolution": "Add the sentence: \"`e2e.yml` runs the story tier as one job a leg, `story (<leg>)`, with the secret `ANTHROPIC_API_KEY`; each uploads `e2e-story-<leg>`.\"",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "E2S-4",
+    "origin": "widening e2e-story, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/platform.md (item 22)",
+    "problem": "Platform item 22 carries the planning figure ('the budget is 12 agent starts for a story until package E2 has measured a real figure') as an open question; E2 has now measured one.",
+    "proposed_resolution": "Amend item 22 with the measured wording this unit put in rewrite/spec/packaging/e2e-story-tier.md: \"measured on 43 runs, 6 agent starts a story and 8 with one fix loop\".",
+    "packages": ["B8"],
+    "on_slice_path": false
+  }
+]

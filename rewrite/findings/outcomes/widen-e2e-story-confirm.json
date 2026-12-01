@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-e2e-story-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The tests themselves now hold a later job: with a well-formed smoke-macos job appended below e2e.yml's marker, all 6 sw tests pass (measured in a clone of the mark). But no test fails on the break the fix names: with `assert set(jobs) == {\"story\"}` restored in `_job` (and the file as it is), all 6 sw tests pass. The new case test_a_well_formed_extra_job_below_the_marker_keeps_the_rules runs only test_ci_workflow.general_problems over an in-memory doc; it never runs this file's own assertions over a workflow that carries the extra job, which is what test_ci_workflow's U6 (test_later_job_breaks_nothing) does: it replays each test's core over a copy with a later job. To do: give each sw test a core over a parsed doc and the file's text, and replay every core in one test over a copy of e2e.yml written to tmp_path with a well-formed job appended below the marker; breaks: `set(jobs) == {\"story\"}` in `_job`, and the last-line pin of the marker.",
+    "where": "next/tests/lint/test_e2e_story_workflow.py"
+  },
+  {
+    "id": "WR-e2e-story-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3 and 4 are fixed and each test fails on its break (control.calls outside the try: JSONDecodeError; the unwrapped watch: RuntimeError out of run_attempt; the lock store's fault out of the snapshot: StoreCorrupt). Part 2 is fixed in code (_due_midstep's git call is inside the try) but has no test that reaches it: sd::test_a_fault_of_the_midstep_git_call_is_not_yet runs on a bare tmp_path with no event log, so the trigger answers `not yet: no tests step recorded` before the git call; with the except narrowed to ValueError (the git fault uncaught) the test still passes. To do: seed a `step.recorded` line named `tests` (and the story worktree) before monkeypatching subprocess.run to raise, and assert the text is the input-fault answer (`cannot be read`), not `no tests step`; break: the except narrowed.",
+    "where": "next/tests/unit/test_e2e_story_driver.py::test_a_fault_of_the_midstep_git_call_is_not_yet"
+  },
+  {
+    "id": "WR-e2e-story-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed and guarded (the tables fault answered ok True fails test_holdout_wall_counts_blocks_per_agent; the summed count fails it too). Part 3 has no test: judging an agentless payload by an unlisted agent type (the [other] row) in place of the main row passes every test, because the only main-session case is the standing wall, where both rows deny holdout. The relaxation the fix claims to honour is never measured. To do: an sg::holdout case with `[hooks] main_session_wall = false` in the copy's factory.toml, where the main session's unblocked holdout read is no hit and the check passes; break: the agentless payload judged by [other] (which then fails it).",
+    "where": "next/tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_the_read_walls_own_paths"
+  },
+  {
+    "id": "WR-e2e-story-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed and guarded (problems.clear() removed fails the differential; the first-moved-call return fails the `twice` case). Part 3, detail == 'ok', has no test: with `detail in (\"ok\", None, \"\")` restored, test_long_call_decision_table and the differential pass, since every seeded job.done carries detail ok. Part 4 is half done: the second checker is rewritten and separates the cases, but it runs over 12 chosen transcripts, where RE 4.3's 5.4 asks for generated ones. To do: job.done rows with detail None and `failed` in sg::long_call, each failing (c); a generated differential that enumerates two agents' call sequences up to length 3 over {pending ten-minute call, short call, the same command again, another command, moved call}; breaks: the old detail set, and the first-moved-call return.",
+    "where": "next/tests/unit/test_e2e_story_legs.py (test_long_call_decision_table, test_backgrounded_rerun_and_the_second_checker); next/tests/e2e/legs.py (_job_ran)"
+  },
+  {
+    "id": "WR-e2e-story-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 is fixed and guarded: _start_attempt runs the late refusals, and with them removed test_the_kills_restart_runs_the_late_refusals fails (attempt-2 started). Part 2 is fixed in code (the PR7-6 retry takes attempt_options(leg, run_dir, 2)) but has no test: deleting the update line passes every test, since the only retry test (tp::test_the_retry_starts_one_more_attempt) is the default leg, whose attempt_options is {}. The test's docstring claims the retry case; its body does not hold it. To do: a kill-leg run.main whose attempt 1 improvises (the stand-in's script_override), with the kill's due stood in as fired; assert attempt 2 ran unkilled with `kill: \"\"` and the restart watch, not the kill, armed; break: the update line deleted.",
+    "where": "next/tests/e2e/run.py (main, the PR7-6 retry); next/tests/unit/test_e2e_story_driver.py"
+  },
+  {
+    "id": "WR-e2e-story-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The refusal is built (legs.refusals, _leg_flags_match), but no test fails without it: with the condition replaced by `if False:` sd::test_the_leg_refusals and the whole set pass. No test holds any of the mixed sets the finding measured (`--holdout` alone, `--spikes shipped` alone, `--mode pr --kill boundary`, `--kill` with `--slow-gate`), and none runs the refusal's remedy. The fix also refuses `--mode local`, the remedy of the unknown-mode refusal (new finding WR-e2e-story-C1-2). To do: rows in sd::test_the_leg_refusals for each measured mixed set (exit 2, naming the legs' flags), the remedy run as typed, and `--mode local` accepted; break: the refusal removed.",
+    "where": "next/tests/unit/test_e2e_story_driver.py::test_the_leg_refusals; next/tests/e2e/legs.py (refusals)"
+  },
+  {
+    "id": "WR-e2e-story-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and guarded: (a) midstep without the tests line (its break fails test_the_kill_fires_on_real_state), (b) saved without the verdict (fails test_restart_examples), (g) the ciwait restart watch (its break fails the new test), and the window test reads the group's death before cleanup. Still open: (c) the marker written first (`: > marker && sleep`) passes both sl slow-gate tests, since neither interrupts the first slow run; (d) sg::names still names `tally/a file with a space and accent.md`, with no accented letter, and a newline split without -z passes it; the fixer's account does not mention this part; (e) ORCH-17: the test now calls build_scripted_run with an explicit directory, so deliver_scripted's own directory is never exercised; with `tempfile.mkdtemp` back in deliver_scripted the test passes; (f) no signal mask across the Popen constructor in run_attempt, so an interrupt inside the constructor can still leave the group. To do: (c) a first slow run killed mid-sleep, then a second run that still sleeps; (d) a name with `é` in the scripted change; (e) the per-process cache reset with monkeypatch (e2e_scripted._SCRIPTED_RUN = None) and deliver_scripted(tmp_path) asserted to build under tmp_path.parent, the temporary folder unchanged; (f) signal.pthread_sigmask over the Popen call, or the plan's statement C2 amended; each with the plan's break.",
+    "where": "next/tests/unit/test_e2e_story_loader.py; next/tests/unit/test_e2e_story_legs.py::test_names_with_a_space_and_an_accent_are_listed_whole; next/tests/unit/test_e2e_story_driver.py::test_scripted_run_makes_no_temporary_folder; next/tests/e2e/probe.py (run_attempt)"
+  },
+  {
+    "id": "WR-e2e-story-14",
+    "outcome": "not-fixed",
+    "what_was_done": "PR7-1 and PR9-agents-2 now read left-for-builder with the plan's remainder sentences, and PR4-2's `fixed` holds (the D4 gate is built as stated). ORCH-17's `fixed` still does not hold in part 2 (its test): test_scripted_run_makes_no_temporary_folder passes with `tempfile.mkdtemp` back in deliver_scripted (WR-e2e-story-13 part e). To do: write ORCH-17 as fixed only once its test fails on that break.",
+    "where": "rewrite/findings/outcomes/widen-e2e-story.json (ORCH-17)"
+  },
+  {
+    "id": "WR-e2e-story-20",
+    "outcome": "not-fixed",
+    "what_was_done": "The broad excepts are narrowed, and check_spikes_served answers a raising ledger or step store `not measurable`, ok False. But neither branch has a test: with _needs_spike swallowing every fault and answering False, test_spikes_served passes. The test the fixer names belongs to holdout_wall. To do: sg::spikes rows with spikes_list and steps_list monkeypatched to raise StoreCorrupt, each `not measurable`, ok False; break: the old broad except answering False.",
+    "where": "next/tests/e2e/legs.py (check_spikes_served, _needs_spike); next/tests/unit/test_e2e_story_legs.py::test_spikes_served"
+  },
+  {
+    "id": "WR-e2e-story-21",
+    "outcome": "not-fixed",
+    "what_was_done": "legs and kills now read run.json and the event log through probe.run_record and probe.event_lines, the story id has one home (probes/story.STORY_ID), and the FLAGS/leg_of round trip is tested (its break fails). probes/story.py's _run_record_of, which this unit added and the finding names, still reads run.json itself, and it disagrees on a torn file: it answers {}, where probe.run_record raises. tier._measures reads run.json a fourth way. To do: story._leg_mode reads probe.run_record; tier._measures either reads through it or says why a finished directory is read its own way; a grep-style lint or test that names the one reader.",
+    "where": "next/tests/e2e/probes/story.py (_run_record_of); next/tests/e2e/tier.py (_measures)"
+  },
+  {
+    "id": "WR-e2e-story-24",
+    "outcome": "not-fixed",
+    "what_was_done": "The window test reads the group's death (bounded at 30 s) before its own cleanup and carries stderr.txt and run.json in the record assertions; it passed in the measured line. One assertion still carries no context: _assert_group_dead fails with the fixed text `the session's group outlived the interrupt`, without the attempt's stderr.txt or run.json, which the finding asked for in each assertion. The cleanup's move out of any finally is a new problem (WR-e2e-story-C1-5). To do: pass the _context() text into _assert_group_dead's failure.",
+    "where": "next/tests/unit/test_e2e_story_driver.py (_assert_group_dead, test_interrupt_at_the_pid_write_is_caught_and_recorded)"
+  }
+]

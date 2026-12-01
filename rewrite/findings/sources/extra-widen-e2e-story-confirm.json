@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-e2e-story-C1-1",
+    "origin": "widening e2e-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (_walled_holdout_reads, check_holdout_wall)",
+    "problem": "Caused by the fix of WR-e2e-story-5/16. holdout_wall now re-runs the read-walls rule over each captured payload when the checks run, and it replaces a cwd that is no longer a directory with the project. In the plain leg, a walled agent's payload cwd is its story worktree (platform items 15 and 81), and the delivery removes that worktree (deliver.merged_answer). So the check judges the call at another directory than the hook did, and gets a different verdict. Measured on a loaded project with a real linked worktree .worktrees/S-1.01: an implementer's Glob {pattern: \"**/*.py\"} with cwd = the worktree gets `allow` from the live rule and `ancestor_search` from the check's re-run once the worktree is removed. On a scripted run built in place, with that payload and no block event, check_holdout_wall answers ok False, `the holdout call of a-impl by Glob raised no block event`. So a correct plain run fails a counted check. In the same sample, Grep without a path, Read and Bash calls from the worktree gave the same verdict both ways. Alongside: blocks are counted from every rule's rule.block of the agent, not only the read-walls rule's. TS sentence (f) still says `names a holdout path`.",
+    "proposed_resolution": "Judge each payload as the hook judged it, never at a substituted directory. Either match each walled payload to the read-walls rule's own rule.block event (its `rule` field, by the payload's tool_use_id where one is carried), or re-judge only payloads whose cwd still exists and report the rest as unjudged, never as hits. Count only blocks whose rule is the read-walls rule. Say in TS sentence (f) how a hit is judged. Test: an sg::holdout case on a scripted run built in place: an implementer Glob **/*.py whose cwd is the removed story worktree, no event, passes; break: the project substitution restored.",
+    "packages": ["E2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-story-C1-2",
+    "origin": "widening e2e-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/legs.py (refusals, _leg_flags_match)",
+    "problem": "Caused by the fix of WR-e2e-story-12. The new refusal of a flag set that is no built leg also refuses `--mode local`, which 3.1's command line lists (`[--mode local|pr]`) and the unknown-mode refusal names as its remedy. Through the real entry point, with the stand-in as claude: `run.py story --dir <new> --mode sideways` exits 2 with `unknown mode 'sideways': pass --mode local, or --mode pr for the pull-request run`. Then `run.py story --dir <new> --mode local` exits 2 with `these flags are no built leg: mode local, kill '', slow_gate 0.0, spikes 'none', holdout False; the built legs are ...`. _leg_flags_match loops over LEGS only and never matches the default leg's own values. `--mode local --kill boundary` is accepted, since it matches boundary.",
+    "proposed_resolution": "In legs._leg_flags_match (or refusals), the default leg's values (mode local, no kill, no slow gate, spikes none, no holdout) count as a match, answered as the default leg. Test: sd::test_the_leg_refusals runs `--mode local` (accepted: the checks speak, exit 1 on the stand-in) and runs the unknown-mode refusal's remedy as printed; break: the default not matched.",
+    "packages": ["E2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-story-C1-3",
+    "origin": "widening e2e-story, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_story_legs.py (test_holdout_wall, test_holdout_wall_judges_the_read_walls_own_paths, test_holdout_wall_counts_blocks_per_agent)",
+    "problem": "Caused by the fix of WR-e2e-story-5/16. The sg::holdout cases run on shutil.copytree copies of the scripted run. In such a copy, the read-walls rule answers every `.factory` read `stray_state_path`, whatever the agent: the copy reads as a linked worktree of its source (`the state directory is at <source>/project/.factory/...`). So the cases measure the copy, not the holdout class. (1) RE 4.2's fifth worked example (the holdout evaluator's Read of a hidden file, no event: counted, passes) was changed by the fix to need a block event. Restored as the plan states it, test_holdout_wall fails: `the holdout call of a-holdout by Read raised no block event`. On a scripted run built in place, the same read is allowed. (2) On the copy, Grep {path: .factory, glob: holdout/*} and Read .factory/./holdout/HS-002.md are hits only by stray_state_path, and so is an implementer's Read .factory/specs/x.md, which is no holdout read. On the run built in place they are class_denied, class_denied and allow, and the four inputs of WR-16 are all blocked by the holdout class (class_denied or ancestor_search), so the product code is right. Its tests cannot show it.",
+    "proposed_resolution": "Run the holdout cases on a project the rule reads as the main checkout: a scripted build in place per case, or a copy whose git metadata is made its own (a clone, or `git worktree repair` after the copy). Restore RE 4.2 row 5 as the plan states it (no event, passes), and assert each WR-16 hit's block code is the holdout class's, never stray_state_path. Breaks: the evaluator's row made to deny holdout (row 5 fails); _HOLDOUT_BLOCK_CODES cut to stray_state_path (the four inputs fail).",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-story-C1-4",
+    "origin": "widening e2e-story, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (run_attempt's watch branch, diagnose_attempt)",
+    "problem": "Caused by the fix of WR-e2e-story-4 part 3. A watch that raises now ends the session and records `killed: true` with `kill: \"\"`, and drops the exception's text. diagnose_attempt then answers the cause `timeout` (killed, no kill name, no ten-minute marker), although no time limit ran out. The person reads a time-out where the driver's own watch failed.",
+    "proposed_resolution": "Record the watch's fault on the attempt entry (for example `watch_error`: the exception's text, cut to a line) and give it its own cause in diagnose_attempt (`watch_error`) before `timeout`. sd::test_a_raising_watch_ends_and_records_the_session asserts the entry and the cause; break: the record dropped (the cause reads timeout).",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-story-C1-5",
+    "origin": "widening e2e-story, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_story_driver.py (test_interrupt_at_the_pid_write_is_caught_and_recorded, test_a_raising_watch_ends_and_records_the_session)",
+    "problem": "Caused by the fix of WR-e2e-story-24. The cleanup kill of the stand-in's group (_kill_group_of) now runs after the assertions and outside any finally, where it used to be in the finally. A failing assertion, _assert_group_dead's included, leaves the stand-in's process group (a 600-second sleeper) running after the test, on a machine where tests already fail under load.",
+    "proposed_resolution": "Keep the order the fix wanted, with the group's death asserted before cleanup, but put the assertions in a try with _kill_group_of in its finally. Test: a test that fails its group assertion on purpose (a stand-in that ignores SIGTERM) leaves no live group afterwards.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

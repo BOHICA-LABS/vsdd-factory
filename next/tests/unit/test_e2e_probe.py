@@ -5,7 +5,6 @@ is tested against it)."""
 
 from __future__ import annotations
 
-import contextlib
 import io
 import json
 import os
@@ -1090,6 +1089,11 @@ def test_timeout_kills_and_resume_continues(template, tmp_path):
     assert "lock release" not in out  # no lock was held: no release is offered
     assert (run.dir / "project" / ".factory" / "cycles").is_dir()  # nothing was reloaded
 
+    # The resumed call carries a limit well above the stand-in's run time
+    # (WR-skills-control-C2-2): the stored limit is the killed attempt's
+    # 3 s, and a resumed attempt killed by THAT limit would be the
+    # driver's doing, not the test's.
+
     # The killed attempt leaves a real run lock behind (a kill mid-run
     # holds it): the resume releases it through the run's own plugin copy.
     project = run.dir / "project"
@@ -1108,7 +1112,7 @@ def test_timeout_kills_and_resume_continues(template, tmp_path):
     saved_stdin = os.dup(0)
     try:
         os.dup2(slave, 0)
-        code, out = run.run_main()
+        code, out = run.run_main(None, "--timeout", "45")
     finally:
         os.dup2(saved_stdin, 0)
         os.close(saved_stdin)
@@ -1294,10 +1298,13 @@ def test_refuses_to_start(template, tmp_path):
 
     # Row 3: --dir the loader refuses, named by the loader's own rule; the
     # claude stand-in is executable, so row 1 passes and row 3 speaks alone.
-    unsafe = tmp_path / "unsafe?dir"
+    # The refused characters are the caller grammar's: an apostrophe, or a
+    # control character (widen-prelude-r5-C1-3; a space and accented
+    # letters are carried, quoted).
+    unsafe = tmp_path / "unsafe'dir"
     unsafe.mkdir()
     code, out = _capture(main, ["story", "--dir", str(unsafe), "--claude", str(_standin(tmp_path))])
-    assert code == 2 and "character outside" in out
+    assert code == 2 and "refuses" in out and "apostrophe" in out, out
     assert not list(unsafe.iterdir())  # nothing was created in the refused directory
 
     # A refused fresh run leaves no run record behind (S6R-first-run-5): the
@@ -2150,25 +2157,30 @@ def _story_agents() -> set[str]:
     assert kinds, "artifacts.toml holds no readable [[story-kind]] row"
     for row in kinds:
         agents |= {row[key] for key in ("tests_agent", "implement_agent") if row.get(key)}
-    # The story script can start a spike runner, but the real run's spikes are
-    # pinned to none: the story-ready fixture writes spikes.per_step = 0 and
-    # spikes.per_run = 0 (tests/e2e/fixtures/load.py, decision D34), so every
-    # needs_spike is stopped at the limit and the script's runSpike never
-    # opens. Spike-runner joins this set when story-rest (wave 3) serves a
-    # spike inside the run, or the e2e-story unit (wave 4) probes one.
-    agents.discard("spike-runner")
+    # The spike runner belongs to the set since story-rest served a spike
+    # inside the run and the story tier's `plain` leg loads the sample's own
+    # spike limits (`--spikes shipped`): a step that asks for a spike runs
+    # one, and its agent file is measured beside the others.
     return agents
 
 
 def test_allowed_tools_cover_story_agents():
     """3.5's list holds every built-in tool that an agent the story run can
-    start names in its file, but the architect's web tools. The story's
-    agents are measured (see _story_agents), so an agent file shipped for
-    another workflow is not compared here. `StructuredOutput` is the step
-    result tool the platform gives a workflow step beside the list (item 38),
-    and the `mcp__` tools are kept out with their servers by
-    --strict-mcp-config."""
+    start names in its file. The web tools -- WebSearch, WebFetch and
+    ToolSearch -- are excused for the story agents whose files name them at
+    the base (WEB_STORY_AGENTS: the architect and the security-reviewer,
+    the story's lenses over web research), and each of those must name one;
+    any other story agent naming a web tool fails here by name (finding
+    fix-story-methods-r2-C1-2). The spike runner is measured against
+    SPIKE_TOOLS instead, the list of a session that runs the spike
+    workflow, its `mcp__` tools aside. The story's agents are measured (see
+    _story_agents), so an agent file shipped for another workflow is not
+    compared here. `StructuredOutput` is the step result tool the platform
+    gives a workflow step beside the list (item 38), and the `mcp__` tools
+    are kept out with their servers by --strict-mcp-config."""
     import yaml
+
+    from tests.e2e.probes.story import SPIKE_TOOLS
 
     story_agents = _story_agents()
     assert story_agents, "the story's agents measured to nothing"
@@ -2177,6 +2189,9 @@ def test_allowed_tools_cover_story_agents():
     assert not without_file, f"the story's agents have no agent file: {without_file}"
     platform_tools = {"StructuredOutput"}
     web = {"WebSearch", "WebFetch", "ToolSearch"}
+    web_agents = {"architect", "security-reviewer"}
+    allowed = set(ALLOWED_TOOLS.split())
+    spike_allowed = set(SPIKE_TOOLS.split())
     named: set[str] = set()
     for name in sorted(story_agents):
         text = (agents_dir / f"{name}.md").read_text(encoding="utf-8")
@@ -2184,8 +2199,34 @@ def test_allowed_tools_cover_story_agents():
         tools = frontmatter.get("tools") or []
         if isinstance(tools, str):
             tools = tools.split(",")
-        named |= {str(tool).strip() for tool in tools}
+        agent_tools = {str(tool).strip() for tool in tools}
+        named |= agent_tools
+        own = agent_tools - {tool for tool in agent_tools if tool.startswith("mcp__")}
+        own -= platform_tools
+        if name == "spike-runner":
+            missing = own - spike_allowed
+            assert not missing, (
+                f"the spike runner's tools lack, in SPIKE_TOOLS: {sorted(missing)}"
+            )
+            continue
+        if name in web_agents:
+            assert own & web, f"{name} is excused the web tools but names none"
+        else:
+            assert not (own & web), (
+                f"{name} names the web tools {sorted(own & web)} but is not excused "
+                "one: name it among the story's web agents or drop them"
+            )
+        missing = own - web - allowed
+        assert not missing, f"the allowed-tools list lacks, for {name}: {sorted(missing)}"
     assert named, "no agent of the story names a tool"
-    mcp = {tool for tool in named if tool.startswith("mcp__")}
-    missing = named - set(ALLOWED_TOOLS.split()) - web - platform_tools - mcp
-    assert not missing, f"the allowed-tools list lacks: {sorted(missing)}"
+    for name in web_agents:
+        assert name in story_agents, (
+            f"{name} is named a web agent of the story but the story cannot start it"
+        )
+
+
+# Aliases of the driver tests' own support, for the story tier's test files
+# (RE 4.4): the good plan, the stand-in binary maker and the output capturer.
+good_plan = _good_plan
+standin = _standin
+capture = _capture

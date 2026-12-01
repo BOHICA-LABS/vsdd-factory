@@ -13,29 +13,39 @@ never copied). The loader runs the real ``init`` and the real stores:
 
 1. ``sh tests/e2e/make_sample_repo.sh -n <directory>`` -- the sample without
    ``.factory/``, one commit on ``main``, a local identity, signing off, no
-   remote: that is what ``--local`` means.
+   remote: that is what ``--local`` means. With ``--remote <dir>`` the bare
+   repository is made at ``<dir>`` instead, addressed
+   ``https://github.com/acme/tally.git`` through ``url.<bare>.insteadOf``,
+   remote ``origin``, ``main`` pushed with its upstream; the delivery mode
+   stays the sample's ``pr``.
 2. ``vsdd init`` in process; the answer must be ``state: ready``.
-3. ``.factory/factory.toml`` becomes the sample's own, with five keys set by
-   ``set_key``. With ``--local`` (the only form built): ``delivery.mode =
-   "local"`` and ``delivery.ci = "none"`` (finding VSA-15), and
-   ``state.push = false`` -- there is no remote to push. Always:
-   ``spikes.per_step = 0`` and ``spikes.per_run = 0`` (decision D34).
+3. ``.factory/factory.toml`` becomes the sample's own, with the form's keys
+   set by ``set_key``. With ``--local``: ``delivery.mode = "local"`` and
+   ``delivery.ci = "none"`` (finding VSA-15), and ``state.push = false`` --
+   there is no remote to push. With ``--remote``: ``delivery.ci =
+   "required"`` and ``state.push = false``. Always: ``spikes.per_step = 0``
+   and ``spikes.per_run = 0`` (decision D34).
 4. The overlay's ``factory/**`` is copied onto ``.factory/``; a target that
-   exists is a failure.
+   exists is a failure. Directories passed as ``extra`` are laid over after
+   the overlay's own, each holding ``factory/**``.
 5. ``make_ready``: the cycle, the brief and spec decisions, the closed plan
    closure -- the recipe ``tests/unit/story_ready.py`` also calls (decision
    D1) -- then ``commits.flush``.
 6. Post-checks, each a failure by name: ``artifacts.check_paths`` finds
    nothing; ``spec_approved`` holds; every precondition of the story is met;
-   the checkout is on ``main`` with an empty ``git status --porcelain``.
+   the checkout is on ``main`` with an empty ``git status --porcelain``;
+   with ``--remote``, ``main``'s upstream is the remote.
 
 It prints ``{ok, directory, story, cycle, branch, base, state_commit,
-spec_digest, mode}`` and exits 0. Exit 2 means refused before anything was
-created (unknown overlay; no ``--local``; a directory that is not empty,
-lies inside a git work tree, or has a character outside
-``A-Za-z0-9_@%+=:,./-`` -- the hook approves ``vsdd -C <dir>`` only for such
-words, ORCH-2). Exit 1 means a step failed: one line ``load: <step>:
-<reason>`` on standard error, the directory left for reading.
+spec_digest, mode, remote}`` and exits 0. Exit 2 means refused before
+anything was created (unknown overlay; a call with neither or both of
+``--local`` and ``--remote``; a directory that is not empty, lies inside a
+git work tree, or holds a character the caller's grammar refuses -- an
+apostrophe, until fix-hook-caller closes, or a control character; the hook
+marks the call with ``shlex.quote`` since the prelude's fifth round
+(widen-prelude-r5-C1-3), so a space and accented letters are carried). Exit
+1 means a step failed: one line ``load: <step>: <reason>`` on standard
+error, the directory left for reading.
 
 Standard library and ``vsdd`` only. Not imported by the shipped plugin.
 """
@@ -54,7 +64,16 @@ from pathlib import Path
 FIXTURES = Path(__file__).resolve().parent
 E2E = FIXTURES.parent
 NEXT = E2E.parent.parent  # .../next: holds plugins/ and tests/e2e
-SAFE_CHARS = re.compile(r"[A-Za-z0-9_@%+=:,./\-]+\Z")
+
+#: The address the remote form is read at; held equal to
+#: ``tests/unit/delivery_pr_fixtures.ADDRESS`` by ``sl::remote``.
+REMOTE_ADDRESS = "https://github.com/acme/tally.git"
+
+#: The characters a ``vsdd -C <directory>`` call cannot carry, since the
+#: prelude's fifth round made the hook mark the call with ``shlex.quote``
+#: (widen-prelude-r5-C1-3): an apostrophe, until fix-hook-caller closes, and
+#: a control character. A space and accented letters are carried, quoted.
+REFUSED_CHARACTERS = re.compile(r"[\x00-\x1f\x7f']")
 
 # Run as a script, the shipped package is found beside the repository's next/;
 # the harness and the plugin itself each insert their own path (B2's rule).
@@ -79,19 +98,41 @@ class LoadFailed(Exception):
 # The recipe steps
 
 
-def load(overlay: str, directory: str | Path, *, local: bool) -> dict:
-    """Build one overlay project and return the summary ``main`` prints."""
+def load(
+    overlay: str,
+    directory: str | Path,
+    *,
+    local: bool,
+    remote: str | Path | None = None,
+    keys: tuple = (),
+    extra: tuple = (),
+) -> dict:
+    """Build one overlay project and return the summary ``main`` prints.
+
+    Exactly one of ``local`` and ``remote`` (L1). ``keys`` are
+    ``(section, key, literal)`` rows applied through :func:`set_key` after
+    the form's own. ``extra`` are directories whose ``factory/**`` is laid
+    over ``.factory/`` after the overlay's own, before ``make_ready``.
+    """
     overlay_dir = _resolve_overlay(overlay)
-    if not local:
-        raise LoadRefused("only the local form is built; pass --local")
+    if local == (remote is not None):
+        raise LoadRefused("pass --local, or --remote <directory>, not both")
+    for section, key, literal in tuple(keys):
+        if "\\" in str(literal):
+            raise LoadRefused(
+                f"a config literal carries a backslash ([{section}] {key} = {literal}); "
+                "write the value without one"
+            )
     target = Path(directory)
     _refuse_bad_directory(target)
+    remote_path = _refuse_remote(remote)
+    _refuse_extra(extra)
     spec = tomllib.loads((overlay_dir / "overlay.toml").read_text(encoding="utf-8"))
 
     _step_make_sample_repo(target)
     _step_init(target)
-    _step_config(target)
-    _step_overlay_copy(overlay_dir, target)
+    _step_config(target, local=local, keys=keys)
+    _step_overlay_copy(overlay_dir, target, extra)
     story, cycle = str(spec["story"]), str(spec["cycle"]["id"])
     waves = {str(k): list(v) for k, v in spec["plan"]["waves"].items()}
     make_ready(
@@ -100,8 +141,10 @@ def load(overlay: str, directory: str | Path, *, local: bool) -> dict:
         title=str(spec["cycle"]["title"]),
         waves=waves,
     )
-    _step_post_checks(target, story=story, cycle=cycle)
-    return _summary(target, story=story, cycle=cycle)
+    if remote_path is not None:
+        _step_remote(target, remote_path)
+    _step_post_checks(target, story=story, cycle=cycle, remote=remote_path)
+    return _summary(target, story=story, cycle=cycle, remote=remote_path)
 
 
 def make_ready(
@@ -231,7 +274,29 @@ def _step_init(target: Path) -> None:
         raise LoadFailed("init", f"the project is {condition!r}, not ready")
 
 
-def _step_config(target: Path) -> None:
+def _form_keys(local: bool) -> tuple:
+    """The keys of one form, applied through :func:`set_key` over the
+    sample's own file (L2). With ``--local``: local delivery, no CI to wait
+    for, no remote to push (VSA-15); the spike limits of decision D34. With
+    ``--remote``: the CI the pull request waits for; the delivery mode
+    stays the sample's ``pr``."""
+    if local:
+        return (
+            ("delivery", "mode", '"local"'),
+            ("delivery", "ci", '"none"'),
+            ("state", "push", "false"),
+            ("spikes", "per_step", "0"),
+            ("spikes", "per_run", "0"),
+        )
+    return (
+        ("delivery", "ci", '"required"'),
+        ("state", "push", "false"),
+        ("spikes", "per_step", "0"),
+        ("spikes", "per_run", "0"),
+    )
+
+
+def _step_config(target: Path, *, local: bool, keys: tuple = ()) -> None:
     from vsdd.config import load as config_load
 
     path = target / ".factory" / "factory.toml"
@@ -240,16 +305,7 @@ def _step_config(target: Path) -> None:
         raise LoadFailed("config", "init wrote no factory.toml")
     shutil.copyfile(sample, path)
     text = path.read_text(encoding="utf-8")
-    # With --local: local delivery, no CI to wait for, no remote to push
-    # (VSA-15); the spike limits of decision D34. --local is the only form
-    # built.
-    for section, key, literal in (
-        ("delivery", "mode", '"local"'),
-        ("delivery", "ci", '"none"'),
-        ("state", "push", "false"),
-        ("spikes", "per_step", "0"),
-        ("spikes", "per_run", "0"),
-    ):
+    for section, key, literal in _form_keys(local) + tuple(keys):
         text = set_key(text, section, key, literal)
     path.write_text(text, encoding="utf-8")
     try:
@@ -258,22 +314,46 @@ def _step_config(target: Path) -> None:
         raise LoadFailed("config", f"the written factory.toml does not load: {exc}") from exc
 
 
-def _step_overlay_copy(overlay_dir: Path, target: Path) -> None:
+def _step_overlay_copy(overlay_dir: Path, target: Path, extra: tuple = ()) -> None:
     source = overlay_dir / "factory"
     if not source.is_dir():
         raise LoadFailed("overlay", f"the overlay holds no factory/ directory: {overlay_dir}")
-    for path in sorted(source.rglob("*")):
-        if path.is_dir():
-            continue
-        rel = path.relative_to(source)
-        destination = target / ".factory" / rel
-        if destination.exists():
-            raise LoadFailed("overlay", f"{destination.relative_to(target)} already exists")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, destination)
+    layers = [(source, "overlay")] + [
+        (Path(directory) / "factory", f"extra:{directory}") for directory in tuple(extra)
+    ]
+    for source, name in layers:
+        for path in sorted(source.rglob("*")):
+            if path.is_dir():
+                continue
+            rel = path.relative_to(source)
+            destination = target / ".factory" / rel
+            if destination.exists():
+                raise LoadFailed(name, f"{destination.relative_to(target)} already exists")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, destination)
 
 
-def _step_post_checks(target: Path, *, story: str, cycle: str) -> None:
+def _step_remote(target: Path, remote: Path) -> None:
+    """The remote form (3.5): a bare repository made at ``remote`` -- it did
+    not exist, the load refused that -- addressed :data:`REMOTE_ADDRESS`
+    through ``url.<bare>.insteadOf``, remote ``origin``, ``main`` pushed
+    with its upstream."""
+    done = subprocess.run(
+        ["git", "init", "--bare", "-b", "main", str(remote)], capture_output=True, text=True
+    )
+    if done.returncode != 0:
+        raise LoadFailed("remote", f"git init --bare failed: {done.stderr.strip()}")
+    for argv in (
+        ("config", f"url.{remote}.insteadOf", REMOTE_ADDRESS),
+        ("remote", "add", "origin", REMOTE_ADDRESS),
+        ("push", "-u", "origin", "main"),
+    ):
+        done = subprocess.run(["git", *argv], cwd=target, capture_output=True, text=True)
+        if done.returncode != 0:
+            raise LoadFailed("remote", f"git {argv[0]} failed: {done.stderr.strip()}")
+
+
+def _step_post_checks(target: Path, *, story: str, cycle: str, remote=None) -> None:
     from vsdd.config import load as config_load
     from vsdd.state.artifacts import check_paths
     from vsdd.state.decisions import spec_approved
@@ -299,9 +379,13 @@ def _step_post_checks(target: Path, *, story: str, cycle: str) -> None:
     status = _git(target, "status", "--porcelain").strip()
     if status:
         raise LoadFailed("post", f"the checkout is not clean:\n{status}")
+    if remote is not None:
+        upstream = _git(target, "rev-parse", "--abbrev-ref", "main@{upstream}").strip()
+        if upstream != "origin/main":
+            raise LoadFailed("post", f"main's upstream is {upstream!r}, not origin/main")
 
 
-def _summary(target: Path, *, story: str, cycle: str) -> dict:
+def _summary(target: Path, *, story: str, cycle: str, remote=None) -> dict:
     from vsdd.config import load as config_load
     from vsdd.state.digests import spec_digest
 
@@ -319,6 +403,7 @@ def _summary(target: Path, *, story: str, cycle: str) -> dict:
         "state_commit": state_commit,
         "spec_digest": digest,
         "mode": config.get("delivery", "mode"),
+        "remote": str(remote) if remote is not None else "",
     }
 
 
@@ -328,12 +413,18 @@ def _summary(target: Path, *, story: str, cycle: str) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    overlay, directory, local = "", "", False
+    overlay, directory, remote = "", "", None
+    local = False
     rest = list(argv)
     while rest:
         token = rest.pop(0)
         if token == "--local":
             local = True
+        elif token == "--remote":
+            if not rest:
+                print("load: --remote names no directory", file=sys.stderr)
+                return 2
+            remote = rest.pop(0)
         elif token in ("-h", "--help"):
             print(__doc__)
             return 0
@@ -345,10 +436,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"load: unexpected argument {token!r}", file=sys.stderr)
             return 2
     if not overlay or not directory:
-        print("usage: load.py <overlay> <directory> --local", file=sys.stderr)
+        print("usage: load.py <overlay> <directory> --local | --remote <dir>", file=sys.stderr)
         return 2
     try:
-        summary = load(overlay, directory, local=local)
+        summary = load(overlay, directory, local=local, remote=remote)
     except LoadRefused as exc:
         print(f"load: {exc}", file=sys.stderr)
         return 2
@@ -373,14 +464,46 @@ def _resolve_overlay(overlay: str) -> Path:
 
 def _refuse_bad_directory(target: Path) -> None:
     text = str(target)
-    if not SAFE_CHARS.fullmatch(text):
+    found = REFUSED_CHARACTERS.search(text)
+    if found:
         raise LoadRefused(
-            f"the directory path has a character outside A-Za-z0-9_@%+=:,./-: {text}"
+            f"the directory path holds a character the caller's grammar refuses "
+            f"({found.group()!r}: an apostrophe, or a control character): {text}"
         )
     if target.exists() and any(target.iterdir()):
         raise LoadRefused(f"the directory is not empty: {text}")
     if _inside_git_work_tree(target):
         raise LoadRefused(f"the directory lies inside a git work tree: {text}")
+
+
+def _refuse_remote(remote) -> Path | None:
+    """The remote's own refusals, before anything is created: it must not
+    exist, and it is judged by the same grammar as the run directory. A
+    relative path is resolved against the caller's working directory here,
+    once: the bare repository is made, addressed and pushed at that absolute
+    path, whatever working directory the later steps run in
+    (WR-e2e-story-9)."""
+    if remote is None:
+        return None
+    path = Path(remote).expanduser().absolute()
+    if path.exists():
+        raise LoadRefused(
+            f"the remote repository exists already: {path} (pass a new --remote directory)"
+        )
+    _refuse_bad_directory(path)
+    return path
+
+
+def _refuse_extra(extra) -> None:
+    """Each ``extra`` directory holds ``factory/``; refused before anything
+    is created."""
+    for directory in tuple(extra or ()):
+        path = Path(directory)
+        if not (path / "factory").is_dir():
+            raise LoadRefused(
+                f"the extra directory holds no factory/ directory: {path} "
+                "(pass a directory whose factory/** is laid over .factory/)"
+            )
 
 
 def _inside_git_work_tree(target: Path) -> bool:
