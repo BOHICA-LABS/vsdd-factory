@@ -4948,3 +4948,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   design. The hunk read against the base; both tables of breaks run by the orchestrating session, 6 of 6 and
   6 of 6 held. Sealed and chained at 16:09 (`0e4f841a`), **the forty-first level and the new top**; its set
   was started at 16:10.
+
+- **The set of `fix-count-pins` on the chained tree ended at 16:36**: 1,023 passed, node 284 of 284, and one failure, the size cap.
+  The forty-first level is whole.
