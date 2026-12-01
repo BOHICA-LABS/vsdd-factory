@@ -4921,3 +4921,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   both the machine's load and both passed alone (a scan's thread joined on a bound of 20 s; a git call of the
   product past its limit of 60 s in a fixture): `ORCH-70`, minor, for the close-out. **The whole run on the top
   is complete: 8,177 tests passed; red are the size cap, `ORCH-66` and `ORCH-69`, each with its round.**
+
+- **The unit `rules-bash` reported at 15:30 and does not close: thirteen entries are open**, two of them
+  ordinary commands that its second pass made refusals (a command string with a downloader and an interpreter
+  that is no pipe; a copy of a clean tree deeper than two levels). Measured by the orchestrating session at
+  15:33: two of those rows and a `git config` read in a two-operand form are refused, and nine ordinary `git -c`
+  commands pass. Its eight changes outside its lines were read and sanctioned. Sealed as not closed (`c2c52685`)
+  and **replayed onto the top at 15:34: one conflict, a region of `tests/unit/test_policy.py`** (`STACK-rules-bash-1`).
+  **`widen-rules-bash-r3` launched at 15:38** (`wjfaglqcb`), in three marked parts: the region, the meeting with the
+  twenty levels the unit never stood on (its own pytest line and the corpus), and the thirteen entries as ruled.

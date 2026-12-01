@@ -554,6 +554,30 @@ rules-bash  hunk rewrite/spec/rules/secrets.md
 # change other tables of walls.toml; team-sync another test of test_policy.py.
 rules-bash  hunk next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
 rules-bash  hunk next/tests/unit/test_policy.py
+# Read and sanctioned at the unit's report (2026-12-01): what its two fix passes changed outside its lines.
+# hooks/gitcmd.py (rules-order's; fix-git-forms has a hunk): the configuration keys read by a closed inert
+# list, config_form (the one reader of `git config`'s forms), config_value_commands with its unreadable flag,
+# a short bundle's value letters, --trailer=, four more git commands (WR-rules-bash-1, -4, -5, -17).
+rules-bash  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py
+# rules/read_walls.py (H3's; fix-walls-rule works in it): five lines, the public name deny_list beside
+# _deny_list (WR-rules-bash-19).
+rules-bash  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+# tests/hooks/conftest.py: new, the one fixture bash_project that the two Bash rules' test files share
+# (WR-rules-bash-21); a later unit that needs a fixture there adds to it as a hunk.
+rules-bash  own  next/tests/hooks/conftest.py
+# test_auto_allow_rows.py::test_closed: the pinned set gains the two rows the unit adds to the table.
+rules-bash  hunk next/tests/hooks/test_auto_allow_rows.py
+# test_rules_order_inner.py: one assertion, which pinned the delimiter line of a here-document as a program
+# of its body (WB-rules-order-2); the body is cut at the delimiter line.
+rules-bash  hunk next/tests/hooks/test_rules_order_inner.py
+# The merge-guard page is at its size cap: its section Limit moved whole to a topic page of its own, which
+# is registered; the page gains the sentences on configuration keys (WR-rules-bash-5, -C1-1).
+rules-bash  hunk rewrite/spec/rules/merge-guard.md
+rules-bash  own  rewrite/spec/topics/merge-guard-limit.md
+rules-bash  hunk rewrite/spec/registry.toml
+# test_paths_unlistable.py (fix-paths-long's): the implementer's rows 7 and 18, a host-tool call, answer the
+# rule bash-git's own refusal by design, as its upload rows answer the rule secrets' (WR-rules-bash-14).
+rules-bash  hunk next/tests/hooks/test_paths_unlistable.py
 
 # After origin-manifest, hook-core, rules-order, schemas, config-set; OV-1 in the spec first.
 origin-verdict  own  next/plugins/vsdd-factory/py/vsdd/hooks/origin.py
