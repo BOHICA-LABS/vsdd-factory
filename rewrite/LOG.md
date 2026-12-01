@@ -4772,3 +4772,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The round `fix-story-pr-note` was cut from the top and launched at 06:37** (`w4bd721vd`): the result of a
   story run delivered by pull request says where the merge is, that the local branch is not moved and that
   nothing is left to run. After it the real legs `ciwait` and `pr` are run again from its tree.
+
+- **The round `fix-no-abbrev` was cut from the top and launched at 06:43** (`w7kk14fd0`; `ORCH-59`
+  with `fix-spike-label-C1-5`): vsdd reads an option by its whole name only, set in the parser's class; a test
+  over every command and option; a differential holds the reader of spike-bounds to the tool's parser. Cut now
+  because it meets `origin-refusals` in `cli/dispatch.py`, and that unit is cut when `survey-build` closes.
