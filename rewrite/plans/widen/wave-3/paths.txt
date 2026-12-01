@@ -923,6 +923,9 @@ fix-walls-paths  hunk next/tests/hooks/test_spike_bounds_worktree.py
 fix-walls-paths  hunk next/tests/hooks/test_spike_walled_differential.py
 fix-walls-paths  hunk next/tests/hooks/test_shell.py
 fix-walls-paths  hunk next/tests/hooks/test_merge_guard.py
+# rules/merge_guard.py (H5's; rules-bash has a hunk): a segment the reader places nowhere is judged by its
+# candidate places when they all lie in one checkout (fix-walls-paths-r2-C1-2, ruled on 2026-12-01).
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
 # Its second round (2026-12-01; ORCH-63): the reader's contract where it is stated.
 fix-walls-paths  hunk rewrite/spec/topics/hook-runner.md
 

@@ -34,6 +34,19 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   module you ship (`grep -rn "sys.modules" tests`), run those files in one process with your own tests, and turn any
   that breaks into a patch of the real module's attribute (a named hunk; say it in your return). Seen three times
   in wave 2: a stand-in written while a module was absent broke on the first tree that held the real one.
+- Since the round `fix-no-abbrev` (on the stack below you; `ORCH-59`) vsdd reads an option by its whole name only:
+  an unambiguous prefix of a long option is a usage error (exit 2, `unrecognized arguments:` and the prefix).
+  Every option of every vsdd command that your code, your scripts, your methods, your stubs, your corpus entries
+  and your tests write is spelled whole; a stub that answers a usage error for an abbreviated option is right.
+- A unit that registers a command (a module `cmd_*.py` with `COMMANDS`) or adds an option to one: the tests that
+  walk the registered commands are in your pytest line, and you run each alone before you report (`grep -rl
+  'dispatch.commands()' next/tests` names them: ten files on 2026-12-01, `tests/unit/test_index_wall_markers.py`
+  and `tests/unit/test_no_abbrev_cli.py` among them). Where such a test asks the unit that registers a command
+  for a decision, it says where the decision is entered (the marker battery: the command is run in its scratch
+  project, or named in `SKIPPED` with the reason it cannot be; a raw command: `RAW_WORDS`, after you have shown
+  that it reads an option by its whole name only), and you enter it: that file is then a hunk you name in your
+  return with its reason. Two levels were red on the chain for a day because a later level registered a command
+  and nobody ran those files (`ORCH-66`, `ORCH-69`).
 
 ## From decision D41 and the round that wrote it into the plans
 

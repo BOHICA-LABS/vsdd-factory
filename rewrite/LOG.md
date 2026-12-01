@@ -4930,3 +4930,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   and **replayed onto the top at 15:34: one conflict, a region of `tests/unit/test_policy.py`** (`STACK-rules-bash-1`).
   **`widen-rules-bash-r3` launched at 15:38** (`wjfaglqcb`), in three marked parts: the region, the meeting with the
   twenty levels the unit never stood on (its own pytest line and the corpus), and the thirteen entries as ruled.
+
+- **Three rounds are in a second fix pass; what each first confirmation left was read from the journals** (15:43).
+  `fix-battery-import`: the import runs in the battery, one planting is missing. `fix-count-pins`: the non-vacuity
+  check reads the walk's own output. `fix-walls-paths-r2`: twelve confirmed, four left, among them `ORCH-63` not
+  closed inside a subshell or a shell string and two ordinary commands the first pass made refusals.
+  **Ruled at 15:41, at the head of that round's notes**: each as its entry proposes; for the commit after a cd into
+  a directory the same command makes, merge-guard judges a segment with no place by its candidates when they lie
+  in one checkout, and that hunk of `rules/merge_guard.py` is sanctioned.
+- **Two bullets for every unit still to cut are in the launch notes of waves 3 and 4** (whole option names; the tests
+  that walk the registered commands), and dry runs of the six cuts that wait for `survey-build` passed.
