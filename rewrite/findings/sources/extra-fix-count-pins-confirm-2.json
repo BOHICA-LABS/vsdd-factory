@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-count-pins-C2-1",
+    "origin": "fix-count-pins, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/count_pins_breaks.json (entry CP5-gate-commands-left-out-of-walk, its \"why\")",
+    "problem": "Caused by the fix of round 2. The why of CP5 says that a product command registered with raw=True, which drops it from the walk, is something 'the differential now measures for any command, named or not'. That is not so. The differential takes `parsed` with the same `not command.raw` predicate the walk uses, so a command made raw drops out of both sides and the differential passes. Measured in a clone of the mark: with `raw=True,` added to the Command of (\"sync\",) in next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py, test_every_long_option_reads_by_whole_name and test_the_walk_carries_a_stand_in_command pass. The one test that fails is test_raw_commands_switch_row, through its exact listing ('the raw commands changed: ... [('decide',), ('new',), ('sync',)]'). This text misleads, but what it describes is held: by the exact listing for any command, and by the ABBREVIATED anchor for the three named ones.",
+    "proposed_resolution": "In next/tests/unit/count_pins_breaks.json, CP5's why: replace 'and which the differential now measures for any command, named or not' with 'and which, for any command, the exact listing of test_raw_commands_switch_row measures (the differential reads the same not-command.raw predicate, so a command made raw leaves both of its sides)'. Then hold the sentence with a break in the same table, CP7-product-command-made-raw: file next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py, old '        needs=\"mounted\",\\n    ),\\n)', new '        needs=\"mounted\",\\n        raw=True,\\n    ),\\n)', tests ['tests/unit/test_no_abbrev_cli.py::test_raw_commands_switch_row']. Done when python3 -B rewrite/tools/run_breaks.py fix-count-pins next/tests/unit/count_pins_breaks.json exits 0 with CP7 held and test_count_pins_standin.py::test_the_break_table_keeps_itself_honest passes.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

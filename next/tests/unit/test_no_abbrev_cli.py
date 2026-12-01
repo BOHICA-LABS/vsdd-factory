@@ -3,15 +3,20 @@ dispatcher builds is a ``_Parser`` with ``allow_abbrev=False``, so an
 unambiguous prefix of a long option is a usage error (exit 2) and the whole
 name is read as before. The test is built the way the dispatcher builds its
 parsers — ``_Parser`` + ``--json`` + ``--wait`` + the command's own
-``configure`` — over every registered command, no hand list. Counts asserted
-(measured 2026-12-01 on this registry): 75 commands, 73 parsed by the
+``configure`` — over every registered command, no hand list. The registry is
+read, not counted: the walk asserts no count of the commands, of the options
+or of the prefixes, so a unit that registers a command or adds a long option
+shifts what is walked without turning the test red (finding ORCH-69). What
+the walk measured over the registry of 2026-12-01, at the commit 415398b9
+(the round fix-no-abbrev's own base): 75 commands, 73 parsed by the
 dispatcher and 2 raw (``decide``, ``new``), 336 long options over the parsed
 commands' parsers (the dispatcher's ``--json`` and ``--wait`` and the
 implicit ``--help`` included), 1184 proper prefixes that name no other option
 whole, each row tried with a sample value for a valued option and the
 command's positionals filled, its refusal naming the prefix
 (``unrecognized arguments:`` and the prefix's own token, finding
-fix-no-abbrev-C1-2). The Python floor is 3.11, where ``allow_abbrev=False``
+fix-no-abbrev-C1-2). Those numbers are recorded here and asserted nowhere.
+The Python floor is 3.11, where ``allow_abbrev=False``
 does not touch grouped short options; no command has a single-letter option
 in its parser (the one short option, ``-C``, the dispatcher reads by hand
 before parsing).
@@ -29,12 +34,6 @@ from vsdd.cli import dispatch
 from vsdd.cli.dispatch import Command, _Parser, _split_raw, _wait_type
 
 from ._repo import make_project
-
-#: The counts this test measured over the registry as it stands.
-COMMANDS = 75
-PARSED_COMMANDS = 73
-LONG_OPTIONS = 336
-PREFIXES = 1184
 
 #: The three commands taken through the real CLI entry below, each with one
 #: abbreviated option of one of its long options.
@@ -79,29 +78,24 @@ def long_options(parser: _Parser) -> list[str]:
     return sorted(options)
 
 
-def test_every_long_option_reads_by_whole_name():
-    """Over every registered command: each proper prefix of each long option
-    that names no other option whole is a usage error naming the prefix —
-    ``unrecognized arguments:`` and the prefix's own token, with a sample
-    value for a valued option and the command's positionals in place — and
-    the whole name parses as before."""
-    table = dispatch.commands()
-    assert len(table) == COMMANDS, f"the registry gave {len(table)} commands, not {COMMANDS}"
-    parsed = {words: command for words, command in table.items() if not command.raw}
-    assert len(parsed) == PARSED_COMMANDS, (
-        f"{len(parsed)} parsed commands, not {PARSED_COMMANDS}; a command "
-        "joined or left the registry: re-measure this test's counts"
-    )
-    prefixes_tried = 0
-    options_total = 0
-    for words, command in sorted(parsed.items()):
+def whole_name_walk(table) -> dict[tuple[str, ...], dict]:
+    """The walk over a table of commands as ``dispatch.commands()`` gives it:
+    over every non-raw command, the parser is built as ``main`` builds it,
+    each long option's whole name is parsed as before, and each proper prefix
+    that names no option of that parser whole is refused as an unrecognized
+    argument, named in the message. Returns, command by command, what it
+    tried: the parser's long options, a whole-name row each, and, per option,
+    the prefix rows."""
+    tried: dict[tuple[str, ...], dict] = {}
+    for words, command in sorted(table.items()):
+        if command.raw:
+            continue
         parser = dispatcher_parser(command)
         options = long_options(parser)
         assert "--json" in options and "--wait" in options, (
             f"{' '.join(words)}: the dispatcher's own two options are missing "
             f"from its parser: {options}"
         )
-        options_total += len(options)
         actions = parser._actions  # noqa: SLF001 - argparse's own table
         # a sample value for every positional, so a row's failure is the
         # prefix and nothing else, and the required options filled: a
@@ -117,6 +111,7 @@ def test_every_long_option_reads_by_whole_name():
                     else [action.option_strings[0]]
                 )
                 required.extend(fill)
+        rows: dict[str, list[str]] = {}
         for action in actions:
             for option in action.option_strings:
                 if not option.startswith("--"):
@@ -127,16 +122,53 @@ def test_every_long_option_reads_by_whole_name():
                 _parse_whole_name(parser, [*required, *argv, *positionals])
                 # every proper prefix that names no option whole is refused,
                 # with the prefix named in the message
+                prefixes: list[str] = []
                 for length in range(3, len(option)):
                     prefix = option[:length]
                     if prefix in options:
                         continue  # it names another option whole: read as that one
-                    prefixes_tried += 1
+                    prefixes.append(prefix)
                     _refused_as_unrecognized(parser, action, prefix, [*required, *positionals], words)
-    assert options_total == LONG_OPTIONS, (
-        f"{options_total} long options over the parsed commands' parsers, not {LONG_OPTIONS}"
-    )
-    assert prefixes_tried == PREFIXES, f"{prefixes_tried} prefixes tried, not {PREFIXES}"
+                rows[option] = prefixes
+        tried[words] = {"options": options, "prefixes": rows}
+    return tried
+
+
+def test_every_long_option_reads_by_whole_name():
+    """Over every registered command: each proper prefix of each long option
+    that names no other option whole is a usage error naming the prefix —
+    ``unrecognized arguments:`` and the prefix's own token, with a sample
+    value for a valued option and the command's positionals in place — and
+    the whole name parses as before. The registry is read, not counted: what
+    remains is a differential against the table, so the walk is judged whole
+    (every parsed command, every option of its parser, every proper prefix),
+    never by a count."""
+    table = dispatch.commands()
+    assert table, "the registry gave no command: the walk would be vacuous"
+    tried = whole_name_walk(table)
+    # the commands the file anchors on were walked among the parsed ones
+    for words in ABBREVIATED:
+        assert words in tried, (
+            f"{' '.join(words)} is not among the parsed commands the walk tried"
+        )
+    # the differential, computed from the table and not from the walk's own
+    # output: every parsed command of the table stands in what the walk
+    # returned ...
+    parsed = sorted(words for words, command in table.items() if not command.raw)
+    missing = [" ".join(words) for words in parsed if words not in tried]
+    assert not missing, f"the walk left out parsed commands: {missing}"
+    # ... and, for every parsed command, one row for each of its parser's
+    # long options and each proper prefix of it that names no option of that
+    # parser whole: a command or an option whose rows the walk skipped fails
+    # here, by name. No count is asserted.
+    for words in parsed:
+        options = long_options(dispatcher_parser(table[words]))
+        for option in options:
+            wanted = [option[:n] for n in range(3, len(option)) if option[:n] not in options]
+            actual = tried[words]["prefixes"].get(option)
+            assert actual == wanted, (
+                f"{' '.join(words)}: {option}: tried {actual}, not {wanted}"
+            )
 
 
 def _refused_as_unrecognized(parser, action, prefix: str, others: list[str], words) -> None:
@@ -221,7 +253,11 @@ def test_raw_commands_switch_row():
     by whole name only. The registry's raw commands are listed here."""
     table = dispatch.commands()
     raw = {words for words, command in table.items() if command.raw}
-    assert raw == set(RAW_WORDS), f"the raw commands changed: {sorted(raw)}"
+    assert raw == set(RAW_WORDS), (
+        "the raw commands changed: a unit whose command joins them first shows "
+        "that the command reads an option by its whole name only, then adds its "
+        f"words to RAW_WORDS: {sorted(raw)}"
+    )
     assert _split_raw(["--json", "rest"]) == (True, None, ["rest"])
     assert _split_raw(["--jso", "rest"]) == (False, None, ["--jso", "rest"])
     assert _split_raw(["--jsonx", "rest"]) == (False, None, ["--jsonx", "rest"])
