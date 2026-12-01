@@ -4833,3 +4833,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   second confirmer's moved clock in a direct probe. Three measurements run: the lint tests again in a temp
   root of their own, a canary on the shared root, and the whole unit suite in a private root with a watcher.
   Until the cause is known every set of the orchestrating session gets a temp root of its own.
+
+- **The lint tests of `team-sync`'s set, run again in a temp root of their own, ended at 09:45**: 828 passed
+  and the size cap alone. The set is whole: nothing of the unit's is red on the replayed tree.
