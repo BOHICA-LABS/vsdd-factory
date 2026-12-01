@@ -4855,3 +4855,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The real legs `ciwait` and `pr` passed from the tree of `fix-story-pr-note`, each in one try (10:55 to 11:08)**:
   no session tried to move the local branch after a delivery by pull request. `ciwait` has its first real
   pass; all six legs of the story tier have now passed for real. The round's owner record is written.
+
+- **The set of `fix-story-pr-note` on its replayed tree ended at 11:29**: 1,166 passed, node 284 of
+  284, and one failure, the size cap. The level is whole.
