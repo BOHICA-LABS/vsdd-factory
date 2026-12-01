@@ -4836,3 +4836,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The lint tests of `team-sync`'s set, run again in a temp root of their own, ended at 09:45**: 828 passed
   and the size cap alone. The set is whole: nothing of the unit's is red on the replayed tree.
+
+- **The canary on the shared temp root ran from 09:40 to 10:20 with nothing removed.** The
+  removal of the session folders happened once, between about 09:25 and 09:30; every agent command of that
+  window was read and none removes a folder it did not make. The cause is not found: `ORCH-67`, minor. Each
+  test run of the orchestrating session keeps a temp root of its own.
