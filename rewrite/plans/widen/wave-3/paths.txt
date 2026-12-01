@@ -1009,6 +1009,13 @@ fix-no-abbrev  hunk next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
 fix-no-abbrev  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
 fix-no-abbrev  hunk rewrite/spec/topics/command-conventions.md
 fix-no-abbrev  hunk rewrite/spec/rules/spike-bounds.md
+# Sanctioned at the round's report (2026-12-01), each read by the orchestrating session: the one test that ran
+# the tool with an abbreviated option (init --fre: the prefix is refused as a usage error now, for a person
+# and for an agent alike), and two stub texts of the workflow tests that wrote --request for --request-uri,
+# with the four patterns that pin them.
+fix-no-abbrev  hunk next/tests/unit/test_init_detect_fresh.py
+fix-no-abbrev  hunk next/tests/workflows/toys/toy-build.js
+fix-no-abbrev  hunk next/tests/workflows/universal.test.mjs
 
 # The round fix-battery-import (2026-12-01, on the stack, cut from the top): the marker battery of the round
 # fix-index-wall runs or names the importer's command (ORCH-66), and every other test that walks the

@@ -4858,3 +4858,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The set of `fix-story-pr-note` on its replayed tree ended at 11:29**: 1,166 passed, node 284 of
   284, and one failure, the size cap. The level is whole.
+
+- **`fix-no-abbrev` reported at 11:46 and is closed** (two passes): vsdd reads an option by its whole
+  name only (1,184 prefixes over 336 options of 75 commands refused, counted), a differential holds the
+  reader of spike-bounds to the parser. The first confirmer found one test that ran the tool with an
+  abbreviation and two stub texts; repaired in the second pass; three hunks read and sanctioned. The breaks
+  run by the orchestrating session, 6 of 6 held. Sealed, folded and replayed onto the top at 11:50 without a
+  conflict (`a25ab4bd`), **the fortieth level**.
+- **A whole run of the unit, hooks, cross and lint suites was started on that top at 11:50**, in three
+  processes, each in a temp root of its own, with a real story run. The watched unit run on the older tree
+  was stopped at 34 per cent with nothing failed and nothing lost.

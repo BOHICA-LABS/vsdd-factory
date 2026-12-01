@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-59",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed twice. vsdd reads an option by its whole name only: the parser's class sets allow_abbrev to False for every parser it builds; over 75 registered commands and 336 long options, each of 1,184 proper prefixes that names no other option whole is a usage error, counted by the test. The one test that ran the tool with an abbreviation (init --fre) and two stub texts of the workflow tests were repaired to whole names; the three hunks were read and sanctioned by the orchestrating session. The table of breaks, run by the orchestrating session: 6 of 6 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py"
+ },
+ {
+  "id": "fix-spike-label-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed twice: the five forms the entry lists pass the hook and the tool then refuses each as a usage error, so none opens a spike for another step or run; the rule's reader is held to the tool's parser by a differential over drawn spellings (600 drawn by the fixer, 2,000 by the confirmer with another seed: no disagreement on an accepted command), and the reader skips a leading -C pair as the dispatcher does (fix-no-abbrev-C1-1, found by the first confirmer outside the draws and fixed in the second pass).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py"
+ },
+ {
+  "id": "fix-no-abbrev-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 through the close-out: hooks/liveness.py::_run_argument keeps the first of a repeated --run where the tool's parser keeps the last (measured by the confirmer: r-a against r-b). It takes a command written to repeat the option; no shipped script or method writes one. The same differential that holds spike-bounds' reader is the fix's test.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-no-abbrev-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ }
+]
