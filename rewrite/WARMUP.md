@@ -20,7 +20,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    very long line: print the block with a short script, never the line whole):
    python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**IN SHORT, AT 18:27');print(t[i:t.index('**(0) THE DIGEST.**',i)])"
    That block is the resume record and wins over anything you remember and over every sentence below it:
-   (i) the trunk, (ii) the chain of twenty-seven closed levels with their commits, (iii) what stands
+   (i) the trunk, (ii) the chain of twenty-eight levels with their commits, (iii) what stands
    beside it and on which commit, (iv) the twelve workflows in flight with task ids, run ids and what
    each needs when it reports, (v) the rulings made today, (vi) what is still to cut, (vii) what waits
    on me, (viii) the slips of the last session. Part "(0) THE DIGEST" and parts (1) to (7) after it hold
