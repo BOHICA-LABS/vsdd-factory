@@ -4628,3 +4628,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   class; the open list of shell forms (a function's body, an archiver, a stream tool) is the stated limit, not
   another reading. **`fix-walls-rule-r2` launched at 22:44** (`wd6uxm3vg`), a stopped-replay round of eight
   entries.
+- A slip: the first start of `fix-gate-release`'s set on its replayed tree (22:41) named a glob that matches no
+  file and pytest ran nothing; started again at 22:51 with targets that exist. `U/.orch/stack_set.sh` now
+  refuses a target that matches nothing before anything runs.
