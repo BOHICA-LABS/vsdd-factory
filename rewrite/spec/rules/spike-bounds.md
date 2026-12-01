@@ -94,7 +94,10 @@ runner opens with the step and the run its own prompt gives.
 `asker_mismatch`, and an opening whose `--run` differs from an admission's run is refused too,
 whether or not it names a `--step` — the label
 carries vsdd's own run id, the prelude puts the same id in the label and in the opening's
-`First run:` line, so a legitimate runner's two ids agree.
+`First run:` line, so a legitimate runner's two ids agree. The rule reads the opening's flags from
+the command's words with its own reader, held to the parser vsdd runs the same words through by a
+differential test: whenever that parser accepts an opening, the reader gives the same `run` and
+`step` (finding ORCH-59).
 The journal is an undocumented platform file: a missing or unreadable file, a
 missing line or another shape is no error and no block; the runner then keeps today's reading, an
 admission with no step.

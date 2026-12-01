@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-no-abbrev-C2-1",
+    "origin": "fix-no-abbrev, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); the shipped tree next/plugins/vsdd-factory",
+    "problem": "This unit's change did not cause it, and it is not in the unit's files. It is ORCH-20 (L-SIZE; open, major, B6; waiting on the user), measured again on this tree. tools/check.py static passes 30/30 checks and then fails in its pytest step on one test only: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 4914252 bytes in all, over the 3145728-byte cap (icon included)'. The round's pytest set fails on the same test and nothing else: 1 failed, 1823 passed, 19 skipped, 1 xfailed. Summed blob sizes under next/plugins/vsdd-factory: 4913299 bytes at the base 415398b9, 4913799 at the previous mark 13174371, and 4914252 at this mark c95015a2. So the base is already 1767571 bytes over the cap, and this unit adds 953 bytes in all (453 bytes in this round).",
+    "proposed_resolution": "No change in this unit. The user's ruling on ORCH-20 (rewrite/STATE.md, Waiting on the user) settles the cap or what ships, and B6's lint-close unit carries it out. Until then, the orchestrating session reads this test's failure on any stacked tree as ORCH-20 alone, after checking that the failure message names only the total cap.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

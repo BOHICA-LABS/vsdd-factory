@@ -777,7 +777,7 @@ test('11. free text reaches the clerk percent-encoded, one segment, shell-safe f
   assert.equal(run.error, null, String(run.error))
   const surveyCall = run.calls.find((c) => c.prompt.includes('vsdd survey'))
   assert.ok(surveyCall, 'no survey call')
-  const m = /--request (\S+)/.exec(surveyCall.prompt)
+  const m = /--request-uri (\S+)/.exec(surveyCall.prompt)
   assert.ok(m, 'the request is not one segment')
   const token = m[1]
   // Percent-encoded output is one shell word: alphanumerics and the safe
@@ -823,7 +823,7 @@ test('12. both argument forms; a key=value word the workflow does not own stays 
   assert.equal(run.error, null, String(run.error))
   const surveyCall = run.calls.find((c) => c.prompt.includes('vsdd survey'))
   // The exact token, and only the unparsed words fold into it.
-  assert.match(surveyCall.prompt, /--request CSV%20broke%20extra%3D1(?![\w%])/)
+  assert.match(surveyCall.prompt, /--request-uri CSV%20broke%20extra%3D1(?![\w%])/)
   assert.ok(!surveyCall.prompt.includes('CSV%20broke%20extra%3D1%20intent'), 'intent= was folded into the main argument')
   assert.doesNotMatch(surveyCall.prompt, /intent=/)
 
@@ -834,7 +834,7 @@ test('12. both argument forms; a key=value word the workflow does not own stays 
     workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },
   })
   const objectSurvey = objectRun.calls.find((c) => c.prompt.includes('vsdd survey'))
-  assert.match(objectSurvey.prompt, /--request plain%20object/)
+  assert.match(objectSurvey.prompt, /--request-uri plain%20object/)
 
   // u12 by profile: the documented argument text and the documented argument object give the same
   // survey command.
@@ -1448,7 +1448,7 @@ test('u0. the universal profile: an export steers its run; a run that stops at i
   const steerFile = stampedTempWorkflow(
     dir,
     'prof-steer',
-    `const s = await relay('survey', 'S-1.01', 'vsdd survey story --subject S-1.01 --request ' + enc(args.request || '') + ' --json', S_SURVEY, 'P')\n` +
+    `const s = await relay('survey', 'S-1.01', 'vsdd survey story --subject S-1.01 --request-uri ' + enc(args.request || '') + ' --json', S_SURVEY, 'P')\n` +
       `return { units: (s.units || []).map((u) => u.id) }\n`,
   )
   const steerProfile = await universalProfile(steerFile)
@@ -1466,7 +1466,7 @@ test('u0. the universal profile: an export steers its run; a run that stops at i
   )
   const steerCall = steerRun.calls.find((c) => c.agentType === 'vsdd-factory:clerk' && c.prompt.includes('vsdd survey'))
   assert.ok(steerCall, 'no survey call in the steering run')
-  const steerToken = /--request (\S+)/.exec(steerCall.prompt.split('\n').pop())
+  const steerToken = /--request-uri (\S+)/.exec(steerCall.prompt.split('\n').pop())
   assert.ok(steerToken, `the free text did not ride the request argument: ${steerCall.prompt.split('\n').pop()}`)
   assert.equal(
     decodeURIComponent(steerToken[1]),

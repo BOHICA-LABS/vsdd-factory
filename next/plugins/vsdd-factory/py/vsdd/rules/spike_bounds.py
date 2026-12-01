@@ -689,7 +689,9 @@ def _flag_value(ctx, flag: str) -> str:
     word after it, or the part after ``=``, the last occurrence deciding —
     the reading the argparse parser of ``vsdd spike open`` gives the same
     words (``state/cmd_spike.py`` keeps the last, finding
-    fix-spike-label-C1-5). Unreadable values name nothing."""
+    fix-spike-label-C1-5). A leading ``-C <dir>`` pair is skipped, the way
+    ``dispatch.main`` reads it by hand and never gives the pair to the
+    parser. Unreadable values name nothing."""
     command = ctx.command
     if command is None:
         return ""
@@ -700,6 +702,12 @@ def _flag_value(ctx, flag: str) -> str:
         return ""
     assign = flag + "="
     args = command.segments[0].args
+    if len(args) >= 2 and args[0] == "-C":
+        # The dispatcher reads a leading -C <dir> pair by hand and never
+        # gives it to the parser (finding fix-no-abbrev-C1-1): the reader
+        # skips it too, so a -C value that looks like a flag is not read
+        # as the opening's option.
+        args = args[2:]
     value = ""
     for index, arg in enumerate(args):
         if arg == flag and index + 1 < len(args):

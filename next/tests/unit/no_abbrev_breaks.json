@@ -1,0 +1,64 @@
+[
+  {
+    "id": "NA1-allow-abbrev-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "        kwargs[\"allow_abbrev\"] = False\n        super().__init__(*args, **kwargs)",
+    "new": "        super().__init__(*args, **kwargs)",
+    "tests": [
+      "tests/unit/test_no_abbrev_cli.py::test_every_long_option_reads_by_whole_name",
+      "tests/hooks/test_no_abbrev_spike_open.py::test_the_rule_reader_equals_the_parser_on_accepted_spellings",
+      "tests/unit/test_init_detect_fresh.py::test_person"
+    ],
+    "why": "Allow-abbrev put back in the one parser class: an unambiguous prefix is read again as its whole option, so the command test's prefix rows are read instead of refused, the differential's abbreviated spellings, accepted, name values the rule does not read, and init --fre parses to --fresh where the repaired test_person expects the usage error."
+  },
+  {
+    "id": "NA2-eq-branch-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "        elif arg.startswith(assign):\n            value = _plain_value(arg[len(assign) :])",
+    "new": "        elif arg.startswith(assign):\n            pass",
+    "tests": [
+      "tests/hooks/test_no_abbrev_spike_open.py::test_the_rule_reader_equals_the_parser_on_accepted_spellings"
+    ],
+    "why": "The --flag=value branch of the rule's reader replaced by pass leaves an accepted --run=<value> spelling with an empty rule reading where the parser takes the value, and the differential names the disagreeing spellings."
+  },
+  {
+    "id": "NA3-eq-branch-first-wins",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "            value = _plain_value(arg[len(assign) :])",
+    "new": "            value = value or _plain_value(arg[len(assign) :])",
+    "tests": [
+      "tests/hooks/test_no_abbrev_spike_open.py::test_the_rule_reader_equals_the_parser_on_accepted_spellings"
+    ],
+    "why": "The same branch made first-wins disagrees with the parser on a repeated opening whose = spelling comes last, where argparse keeps the last value and the reader keeps the first."
+  },
+  {
+    "id": "NA4-plain-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    return word if _plain(word) else \"\"",
+    "new": "    return word",
+    "tests": [
+      "tests/hooks/test_no_abbrev_spike_open.py::test_unreadable_value_names_nothing"
+    ],
+    "why": "With the check of an unreadable value dropped, a quoted sentence's token is read as the step key and judged against the admission, so the opening the rule must let past is refused asker_mismatch."
+  },
+  {
+    "id": "NA5-split-raw-prefix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+    "old": "        if token == \"--json\":",
+    "new": "        if token.startswith(\"--json\"):",
+    "tests": [
+      "tests/unit/test_no_abbrev_cli.py::test_raw_commands_switch_row"
+    ],
+    "why": "The raw grammar made to read a prefix of --json swallows --jsonx as the switch instead of leaving it a command word, and the whole-name row of _split_raw fails in both halves."
+  },
+  {
+    "id": "NA6-minus-c-skip-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+    "old": "    if len(args) >= 2 and args[0] == \"-C\":\n        # The dispatcher reads a leading -C <dir> pair by hand and never\n        # gives it to the parser (finding fix-no-abbrev-C1-1): the reader\n        # skips it too, so a -C value that looks like a flag is not read\n        # as the opening's option.\n        args = args[2:]",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_no_abbrev_spike_open.py::test_the_rule_reader_equals_the_parser_on_accepted_spellings"
+    ],
+    "why": "The skip of a leading -C <dir> pair removed: a -C value that looks like a flag is read as the opening's option where the parser is never given the pair, and the differential — its two explicit rows of fix-no-abbrev-C1-1 and its drawn flag-valued forms — names the disagreeing spellings."
+  }
+]

@@ -71,19 +71,23 @@ def test_legacy(tmp_path):
 
 
 def test_person(tmp_path):
-    """f:person: refused with a caller marker, with no terminal, and as the
-    --fre prefix; from a terminal it is not a person refusal."""
+    """f:person: refused with a caller marker and with no terminal; the
+    ``--fre`` prefix is a usage error, whole names only; the whole name runs
+    from a terminal."""
     root = repo(tmp_path, "person0")
     _setup(root)
     code, data, err = cli(root, "init", "--fresh", caller="vsdd-factory:implementer")
     assert code == 2 and "only a person may run it" in err
     code, data, err = cli(root, "init", "--fresh", tty=False)
     assert code == 2 and "standard input is not a terminal" in err
-    # The prefix parses to --fresh and is refused the same way (5.4).
+    # The prefix is a usage error (ORCH-59): with the caller marker and from
+    # a terminal both — the parser refuses it before any person check.
     code, data, err = cli(root, "init", "--fre", caller="vsdd-factory:implementer")
-    assert code == 2 and "only a person may run it" in err
-    # First from a terminal: no refusal.
+    assert code == 2 and "unrecognized arguments: --fre" in err, err
     code, data, err = cli(root, "init", "--fre")
+    assert code == 2 and "unrecognized arguments: --fre" in err, err
+    # The whole name from a terminal: no person refusal.
+    code, data, err = cli(root, "init", "--fresh")
     assert code == 0, err
 
 

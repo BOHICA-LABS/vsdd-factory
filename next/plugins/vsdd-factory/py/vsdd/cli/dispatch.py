@@ -361,7 +361,18 @@ def _relay_failure(command: Command | None, message: str) -> str | None:
 
 
 class _Parser(argparse.ArgumentParser):
-    """Usage errors are Refuse, so a relayed command still prints its object."""
+    """Usage errors are Refuse, so a relayed command still prints its object.
+
+    An option is read only by its whole name: every parser this class builds
+    sets ``allow_abbrev=False``, so an unambiguous prefix like ``--ste`` is a
+    usage error and not a hidden ``--step``. A rule that reads the words of a
+    command — spike-bounds' asker check — must read what the tool reads, and
+    it reads whole names only (finding ORCH-59).
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        kwargs["allow_abbrev"] = False
+        super().__init__(*args, **kwargs)
 
     def error(self, message: str):  # noqa: A003 - argparse's own name
         raise Refuse(message)

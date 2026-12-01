@@ -4298,7 +4298,7 @@ RUN.wf = 'toy-build'
 const a = parseArgs(args, 'request', ['intent'])
 
 phase('Survey')
-const survey = await relay('survey', 'toy-build', `vsdd survey toy-build --request ${enc(a.request || '')} --json`, S_SURVEY, 'Survey')
+const survey = await relay('survey', 'toy-build', `vsdd survey toy-build --request-uri ${enc(a.request || '')} --json`, S_SURVEY, 'Survey')
 if (!survey.ok) {
   return { workflow: 'toy-build', subject: '', status: 'blocked', summary: survey.error || 'The survey failed.', next: null, agents: RUN.agents, spikes: RUN.spikes }
 }

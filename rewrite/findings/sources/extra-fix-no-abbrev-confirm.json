@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-no-abbrev-C1-1",
+    "origin": "fix-no-abbrev, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/spike-bounds.md (the sentence this round added); next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_flag_value); next/tests/hooks/test_no_abbrev_spike_open.py (draw)",
+    "problem": "The fix made a claim that does not hold. The sentence it added to the rule page says 'whenever that parser accepts an opening, the reader gives the same run and step', and the differential's docstring says the same. But the reader reads the global `-C <dir>` pair as ordinary words, while cli/dispatch.main takes the word after a leading -C as the directory and never gives it to the parser. Measured, both accepted by the parser: (1) `vsdd -C --run=r-other-1 spike open --step story/S-1.01/review.2`: rule ('r-other-1', 'story/S-1.01/review.2'), parser ('', 'story/S-1.01/review.2'); (2) `vsdd -C --step spike open --run r-1`: rule ('r-1', 'spike'), parser ('r-1', ''). The reader is only ever stricter. The -C value counts only when the real flag is absent, and then the parser's value is '', which the rule never refuses. So nothing opens for another step or run; at worst an opening is refused with asker_mismatch. The generator draws `-C /tmp/proj` only, so it never draws a -C value that looks like a flag. Not on the path of ordinary use: it needs a project directory named like a flag.",
+    "proposed_resolution": "In rules/spike_bounds.py::_flag_value, skip a leading `-C <dir>` pair of the segment's args exactly as dispatch.main does (when tuple(args[:1]) == ('-C',), read from index 2). In test_no_abbrev_spike_open.py::draw, draw a -C value that looks like a flag (`-C --run=<v>`, `-C --step`) on some draws, and add the two spellings above as rows. Break: the skip removed, after which the differential names those spellings (add it to next/tests/unit/no_abbrev_breaks.json). If the skip is not built, narrow the page's sentence to openings whose -C value is not an option.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-no-abbrev-C1-2",
+    "origin": "fix-no-abbrev, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_no_abbrev_cli.py (test_every_long_option_reads_by_whole_name)",
+    "problem": "The command test counts 1184 prefix rows as measured, but most of them cannot tell 'read as the option' from 'refused'. Each row is parser.parse_args([prefix]) and it passes on any Refuse. Measured in a clone of the mark with allow_abbrev put back: 776 of the 1184 rows still pass, and 408 fail. All 605 prefixes of valued options pass because they are refused for the missing value ('expected one argument'), and 171 flag prefixes pass because a required positional is missing. The revert is still caught on all 73 parsed commands, through flag prefixes such as --jso and --hel, and abbreviation in argparse covers the whole parser, so the class is held. But the asserted count overstates what the test measures.",
+    "proposed_resolution": "In test_every_long_option_reads_by_whole_name, give each prefix row a sample value when the option takes one, plus the command's required positionals and required options, and assert that the Refuse message is 'unrecognized arguments: <prefix> ...'. Then every counted row tells the two cases apart. Break: allow_abbrev put back must make every one of the PREFIXES rows fail. Collect failures in place of the first AssertionError, and assert that the failing count equals PREFIXES under that break.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-no-abbrev-C1-3",
+    "origin": "fix-no-abbrev, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py (_run_argument, used by run_of)",
+    "problem": "Not caused by this round. It is the fixer's observation, which its account says was left as a finding; no source file in the worktree carries it. The lock-liveness reader takes the first `--run` of a vsdd segment, while vsdd's parser keeps the last. Measured: for `vsdd gate red --story S-1 --run r-a --run r-b`, _run_argument gives 'r-a' and the parser of gate red gives 'r-b'. So the refresh duty passes the wrong run to locks.lock_seen. Liveness never blocks, and the case needs a repeated flag, so it is not on the path of ordinary use.",
+    "proposed_resolution": "In hooks/liveness.py::_run_argument, read the last occurrence (a plain --run <v> or --run=<v>, the last one deciding), the reading rules/spike_bounds.py::_flag_value gives. Add a row in tests/hooks/test_liveness.py for a repeated --run in both orders. Break: first-wins put back, after which that row fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

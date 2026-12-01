@@ -24,6 +24,10 @@ Outside an initialised project. "Outside an initialised project every command ex
 Global option. "Every command also takes the global option `-C <dir>`, which names the project directory,
 so a clerk's command stays one segment with no `cd` in front."
 
+Whole names. "Every option is read by its whole name only — an unambiguous prefix (`--ste` for
+`--step`) is a usage error, exit 2 — because a rule that reads the words of a command (the asker
+check of [[rule:spike-bounds]]) must read what the tool reads." (ORCH-59)
+
 Callers. The hook runner enforces the last caller column from the `[callers]` table in `walls.toml` (which
 groups of subcommands each row may run, with `status --fix` and `doctor` granted apart from the read group)
 and treats a read command as a read of the classes `[reveals]` gives for it
