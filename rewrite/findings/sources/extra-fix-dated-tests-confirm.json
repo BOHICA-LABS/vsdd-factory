@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-dated-tests-C1-1",
+    "origin": "fix-dated-tests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_status_fix.py::test_tmp_sweep_leaves_young_files_alone",
+    "problem": "The fix added a conditional pin of time.time to a class (B) test. The pin acts only when time._dated_clock_offset is set, and only the fixer's instrument, kept outside the tree, sets that attribute: a grep of the tree finds the reader and nothing else. So the branch is dead in every run of the tree. A break that takes it out (`offset = 0.0`) is NOT HELD by rewrite/tools/run_breaks.py: the named test passes. The round's notes say a class (B) test is named with its reason and not changed. The fixer's own account lists this test in its class (B) family (2) and still calls the change a D1 repair. The test hands the product no literal moment: its file is written now and judged against the clock. Under a moved clock that moves the file times too, the test passes unchanged at +35 and +400 days, because the pin is not engaged there.",
+    "proposed_resolution": "Take the eight added lines (four of comment, four of the pin) and the monkeypatch parameter out of test_tmp_sweep_leaves_young_files_alone, so the test is back to its text at 643ae963. In the ORCH-58 outcome, name it as class (B): the file system's time stood still under the fixer's moved clock. Keep dated-break-4 as it is: its first named test is still the tmp test, which still fails when _DAYS is negated. Test: tests/unit/test_status_fix.py passes as a whole; tests/unit/test_dated_tests_table.py still passes; the table measure stays 4 of 4 held.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "dated-break-1-young-entry-forty-days-back",
+    "file": "next/tests/unit/test_status_fix.py",
+    "old": "        \"recorded\": _stamp(-1 * 86400),",
+    "new": "        \"recorded\": _stamp(-40 * 86400),",
+    "tests": [
+      "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+    ],
+    "why": "Dating the young spike entry forty days back puts it past the thirty-day retention window, so the repair answers kept and the young case's assertion of nothing fails."
+  },
+  {
+    "id": "dated-break-2-spike-comparison-turned-round",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "        if recorded <= 0 or time.time() - recorded < SPIKE_RETAIN_DAYS * _DAYS:",
+    "new": "        if recorded <= 0 or time.time() - recorded > SPIKE_RETAIN_DAYS * _DAYS:",
+    "tests": [
+      "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+    ],
+    "why": "Turning the retention comparison round makes the repair treat the young entry as past its window and the forty-day entry as inside it, so both the young case and the kept case fail."
+  },
+  {
+    "id": "dated-break-3-spike-retention-zero",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "SPIKE_RETAIN_DAYS = 30",
+    "new": "SPIKE_RETAIN_DAYS = 0",
+    "tests": [
+      "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+    ],
+    "why": "With the retention window at zero days every closed spike is past its window at once, so the young case is no longer kept with nothing done."
+  },
+  {
+    "id": "dated-break-4-day-length-negated",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "_DAYS = 24 * 60 * 60",
+    "new": "_DAYS = -(24 * 60 * 60)",
+    "tests": [
+      "tests/unit/test_status_fix.py::test_tmp_sweep_leaves_young_files_alone",
+      "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+    ],
+    "why": "A negated day length throws both horizons into the future, so the tmp repair sweeps a file written an instant ago and the spike retention keeps nothing young, and both tests fail."
+  },
+  {
+    "id": "dated-break-5-events-window-day-past",
+    "file": "next/tests/unit/test_observe_events_cli.py",
+    "old": "    bad_name = f\"{(utc_today() - timedelta(days=7)).isoformat()}.jsonl\"",
+    "new": "    bad_name = \"2026-10-01.jsonl\"",
+    "tests": [
+      "tests/unit/test_observe_events_cli.py::test_refusals"
+    ],
+    "why": "Naming the unreadable file by the already-past day 2026-10-01 puts it outside the thirty-day window that ends today, so stats exits 0 and the refusal assertion fails."
+  },
+  {
+    "id": "dated-break-6-survey-after-in-the-past",
+    "file": "next/tests/unit/test_survey_plan_done.py",
+    "old": "    after = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(\n        \"%Y-%m-%dT%H:%M:%SZ\"\n    )",
+    "new": "    after = \"2026-11-30T08:00:00Z\"",
+    "tests": [
+      "tests/unit/test_survey_plan_done.py::test_t7_revise_clears_entries_and_older_runs"
+    ],
+    "why": "Setting the after moment to a literal already in the past makes the review entry's at stand before the revise's settled stamp, so the clearance takes it and the kept assertion fails."
+  },
+  {
+    "id": "dated-break-7-survey-far-in-the-past",
+    "file": "next/tests/unit/test_survey_plan_done.py",
+    "old": "    far = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(\n        \"%Y-%m-%dT%H:%M:%SZ\"\n    )",
+    "new": "    far = \"2026-11-30T08:00:00Z\"",
+    "tests": [
+      "tests/unit/test_survey_plan_done.py::test_t7_revise_clearance_through_the_real_run"
+    ],
+    "why": "Setting the far moment to a literal already in the past makes the balance entry's at stand at or before the settled stamp, so the clearance takes it and the kept assertion fails."
+  }
+]

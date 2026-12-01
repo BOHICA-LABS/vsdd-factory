@@ -81,12 +81,16 @@ def test_refusals(project):
         code_bad_json, payload, err = run_json(root, env, *bad)
         assert code_bad_json == 2 and payload["ok"] is False and payload["error"], (bad, err)
 
-    # b: an unreadable daily file names the file, exit 2
+    # b: an unreadable daily file names the file, exit 2 — the bad file's
+    # day is measured from the clock, seven days inside the thirty-day
+    # window (ORCH-58: a literal here fell outside the window on
+    # 2026-12-24; the same form test_days_window_walks_back_from_today uses)
     directory = root / ".factory" / "local" / "events"
-    bad_file = directory / "2026-11-24.jsonl"
+    bad_name = f"{(utc_today() - timedelta(days=7)).isoformat()}.jsonl"
+    bad_file = directory / bad_name
     bad_file.write_bytes(b"\xff\xfe\n")
     code, payload, err = run_json(root, env, "events", "stats", "--days", "30")
-    assert code == 2 and "cannot read" in payload["error"] and "2026-11-24.jsonl" in payload["error"]
+    assert code == 2 and "cannot read" in payload["error"] and bad_name in payload["error"]
     code, _, err = run(root, env, "events", "stats", "--days", "30")
     assert code == 2 and "cannot read" in err
     bad_file.unlink()

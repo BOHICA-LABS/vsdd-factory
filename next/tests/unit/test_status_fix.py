@@ -214,7 +214,9 @@ def test_spike_worktrees_kept_while_open_or_young(tmp_path, monkeypatch):
         "id": "deep-clone",
         "name": "deep-clone",
         "opened": "2026-11-01T00:00:00Z",
-        "recorded": "2026-11-01T00:00:00Z",
+        # the young case's time is measured from the clock (ORCH-57): a
+        # literal here goes past the thirty-day window by 2026-12-01
+        "recorded": _stamp(-1 * 86400),
         "worktree": ".worktrees/spike-deep-clone",
         "branch": "spike/deep-clone",
     }

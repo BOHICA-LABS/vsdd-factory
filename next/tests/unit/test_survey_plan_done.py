@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 
 from . import survey_plan_project as spp
 from .state_fixtures import CYCLE
@@ -81,7 +82,11 @@ def test_t7_revise_clears_entries_and_older_runs(tmp_path):
     spp.revise_spec(root, CYCLE, stage="delta")
     settled = _settled_at(root)
     before = "2026-11-24T08:00:00Z"
-    after = "2026-12-31T08:00:00Z"
+    # after T, measured from the clock in the record's format (ORCH-58: a
+    # literal here is no longer after T from 2026-12-31T08:00Z)
+    after = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     spp.stage_entry(root, CYCLE, "spec", "", "intake", at=before)
     spp.stage_entry(root, CYCLE, "spec", "", "delta", at=before)
     spp.stage_entry(root, CYCLE, "spec", "", "review", at=after)
@@ -129,7 +134,11 @@ def test_t7_revise_clearance_through_the_real_run(tmp_path, monkeypatch):
 
     root = spp.make(tmp_path)
     key = spp.caller_key(root)
-    far = "2026-12-31T08:00:00Z"
+    # a moment after T, measured from the clock in the record's format
+    # (ORCH-58: the literal 2026-12-31T08:00:00Z stopped being far on its day)
+    far = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     from vsdd.state import gate_evidence
 
     def passing_gate(root, subject, run, wait=0, retry=""):
