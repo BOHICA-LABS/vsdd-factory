@@ -8,8 +8,7 @@ chain of twenty-seven levels on the record commit `fbdf07b0`, `fix-index-wall` o
 4.6 MB.** Twelve workflows run. Rounds: `survey-build` r3 (twenty-four entries; most of wave 4 waits for it),
 `importer` r6, `team-sync` r3, `fix-hook-caller`, `fix-git-forms`, `fix-env-head`, `fix-gate-release`,
 `fix-walls-paths`, `fix-walls-rule`, `fix-spike-label`. Unit builds: `rules-bash` and `e2e-story`, the first unit
-of wave 4. Two background commands of the orchestrating session run: a real story run and the wide set from the
-chain's top. Item 33 is new and does not block (a recursive shell search from the project root shows an
+of wave 4. A real story run from the chain's top passed at 18:30; the wide set on that top is still running. Item 33 is new and does not block (a recursive shell search from the project root shows an
 implementer matching lines of a hidden scenario). Items 28 to 32 wait and do not block.
 
 ```
@@ -51,7 +50,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    bash rewrite/tools/unit.sh list
    the wf_status command in the section "In flight" of rewrite/STATE.md
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.check/ | head -6
-   cat /Users/jmagady/dev2/vsdd-factory-units/.check/fiw-top-story.txt ; tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/top-1828/own.txt
+   tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/top-1828/own.txt
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.orch/ | head -12
    python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -14 ; ls rewrite/findings/pending

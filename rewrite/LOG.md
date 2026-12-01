@@ -4558,3 +4558,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The record was made true for a compaction at the user's word (18:27)**: a block 'IN SHORT' at the head of
   part (0) of `STATE.md` holds the chain, the twelve workflows with what each needs, the rulings, what is still
   to cut and what waits on the user.
+
+- **The real story run from the chain's top `fix-index-wall` passed** (18:26 to 18:30, 13 of 13 checks, one attempt,
+  $0.53; `results/fix-index-wall-r2-story.json`).
