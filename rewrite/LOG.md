@@ -4884,3 +4884,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The second real story run from `fix-no-abbrev` passed (12:21 to 12:27, 13 of 13 checks, one attempt, $0.40)**, with no usage error of
   the tool anywhere in its record.
+
+- **At 13:13 the resume record was written for a compaction**: the block 'RESUME HERE' in `STATE.md` (the
+  chain of forty levels verified link by link, six workflows with the files of their saved arguments, three
+  test runs on the top, the steps at a report, the recovery of a run after a connection error) and
+  `WARMUP.md` rewritten to name it.
