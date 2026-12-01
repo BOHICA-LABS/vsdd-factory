@@ -4694,3 +4694,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   pass for real; `boundary` failed twice (`ORCH-61`); `midstep` and `ciwait` failed twice each because the run
   lock stays held after a hard kill, which is the plan's own open question and is measured again once the
   session gets a real SIGTERM (after `e2e-story`'s third round). The throwaway worktree is discarded.
+- **A real story run from the replayed top of the chain passed** (01:22 to 01:27, 13 of 13 checks, one attempt,
+  $0.47; `results/widen-chain-0123-story.json`).
