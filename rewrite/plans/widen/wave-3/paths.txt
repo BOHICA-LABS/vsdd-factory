@@ -1024,3 +1024,10 @@ fix-battery-import  own  rewrite/findings/outcomes/fix-battery-import*.json
 fix-battery-import  own  next/tests/unit/test_battery_import_*.py
 fix-battery-import  own  next/tests/unit/battery_import_breaks.json
 fix-battery-import  hunk next/tests/unit/test_index_wall_markers.py
+
+# The round fix-count-pins (2026-12-01, on the stack, cut from the top): the test of the round fix-no-abbrev
+# that walks every registered command reads the registry and pins no count of it (ORCH-69).
+fix-count-pins  own  rewrite/findings/outcomes/fix-count-pins*.json
+fix-count-pins  own  next/tests/unit/test_count_pins_*.py
+fix-count-pins  own  next/tests/unit/count_pins_breaks.json
+fix-count-pins  hunk next/tests/unit/test_no_abbrev_cli.py

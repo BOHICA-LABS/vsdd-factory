@@ -4889,3 +4889,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   chain of forty levels verified link by link, six workflows with the files of their saved arguments, three
   test runs on the top, the steps at a report, the recovery of a run after a connection error) and
   `WARMUP.md` rewritten to name it.
+
+- **The hooks, cross and lint suites on the top ended at 13:19**: 3,807 passed, 20 skipped, node 284 of 284, and one failure, the size cap.
+- **`ORCH-69`: the top is red in one test of its own round.** The one unexplained failure of the unit run on the
+  top was named from the collection order and run alone at 13:22:
+  `test_no_abbrev_cli.py::test_every_long_option_reads_by_whole_name` asserts four exact counts of the command
+  registry as it stood on the base of `fix-no-abbrev` (75 commands, 73 parsed, 336 long options, 1,184
+  prefixes); on the top, where `team-sync` registers `sync`, they are 76, 74, 340 and 1,197, and the test stops
+  before any row. The product is sound: with the numbers set in memory the walk passes all 1,197 rows (13:27).
+  **The round `fix-count-pins` was cut from the top (`a25ab4bd`) and launched at 13:28** (`wqp1pttzs`): the test
+  reads the registry it judges and asserts no count; its confirmer registers a stand-in command and lists
+  every test of the tree that fails for it. The common notes of every round now refuse a pinned count.
