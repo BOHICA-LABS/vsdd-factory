@@ -4841,3 +4841,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   removal of the session folders happened once, between about 09:25 and 09:30; every agent command of that
   window was read and none removes a folder it did not make. The cause is not found: `ORCH-67`, minor. Each
   test run of the orchestrating session keeps a temp root of its own.
+
+- **`fix-story-pr-note` reported at 10:49 and is closed** (two passes, each confirmed): a run delivered
+  by pull request says where the merge is, that the local branch is not moved and that nothing is left to
+  run; the resume round's break is re-anchored as ruled. Both tables of breaks run by the orchestrating
+  session, 4 of 4 and 5 of 5 held. Sealed, folded and replayed onto the top at 10:54 without a conflict
+  (`e97e3d82`), **the thirty-ninth level**. Its set (10:55) and the real legs `ciwait` and `pr`
+  (10:55) were started from that tree.
+- A private temp root goes under the session's scratchpad, never under `U/`: a stray `U/.git` folder of
+  2026-11-29 makes the e2e fixture loader refuse every directory below it (found when a control of the
+  orchestrating session's own breaks run failed for that reason and passed with the root moved).
