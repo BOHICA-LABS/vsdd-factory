@@ -4725,3 +4725,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   directory of every story worktree). **Corrected: such a string is refused only when its words can reach the
   walled worktree. A command given to `xargs` or `eval` is the stated limit. `fix-walls-rule-r3` launched at
   05:25** (`wz711d19e`).
+
+- **The round `widen-survey-build-r3` failed as a workflow at 05:36 with its fixer's work done.** The fixer
+  had worked from 17:44 to 05:19, resolved all twenty-four entries, taken its mark (`c31a5d8d`) and written its
+  outcome file; its return was then refused five times by the workflow's schema (two required fields sent in
+  turn, never both). The orchestrating session recovered the return from the fixer's own last calls
+  (`launch/widen-survey-build-r3-first-fix.json`), gave `widen-fix-open.js` the argument `first_fix`, and
+  **the round continues at its confirmation since 05:39** (`w0ii35tt1`). The fixer's own line ended with ten
+  failures, seven of them cross tests against `delivery-governed`, `wf-plan` and `wf-spec`, which the
+  confirmer judges.

@@ -158,6 +158,19 @@ const CONFIRM_SCHEMA = {
   required: ['checks_rerun', 'checked', 'confirmed', 'still_open'],
 }
 
+// args.first_fix: a first fixer whose work stands in the worktree and whose return was lost (it finished, took its
+// mark and wrote its outcome file, and its last message did not fit FIX_SCHEMA, so the run failed at that step).
+// The orchestrating session recovers what the fixer meant to return and hands it here; round 1 then starts at its
+// confirmation and no first fixer is started. The call order of a run without the argument is unchanged.
+const FIRST_FIX = A.first_fix || null
+if (FIRST_FIX) {
+  for (const k of FIX_SCHEMA.required) {
+    if (FIRST_FIX[k] === undefined || FIRST_FIX[k] === null) throw new Error(`args.first_fix.${k} is required: it is a fixer's whole return`)
+  }
+  if (!Array.isArray(FIRST_FIX.resolutions) || !FIRST_FIX.resolutions.length) throw new Error('args.first_fix.resolutions must be a non-empty array')
+  if (!/^[0-9a-f]{40}$/.test(FIRST_FIX.mark)) throw new Error('args.first_fix.mark must be the full commit id of the mark the fixer took')
+}
+
 const marks = {}
 const record_files = { outcomes: [], sources: [] }
 const rounds = []
@@ -166,7 +179,7 @@ let open = A.findings
 for (let round = 1; round <= 2 && open.length; round++) {
   const suffix = round === 1 ? '' : `-${round}`
   phase('Fix')
-  const fixed = await agent(
+  const fixed = round === 1 && FIRST_FIX ? FIRST_FIX : await agent(
     `You are fixing problems in code already written for vsdd-factory 1.0. ${WHERE}
 
 THE WORK: ${ABOUT}
