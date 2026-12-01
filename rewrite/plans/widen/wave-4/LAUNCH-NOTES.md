@@ -71,8 +71,10 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   for a decision, it says where the decision is entered (the marker battery: the command is run in its scratch
   project, or named in `SKIPPED` with the reason it cannot be; a raw command: `RAW_WORDS`, after you have shown
   that it reads an option by its whole name only), and you enter it: that file is then a hunk you name in your
-  return with its reason. Two levels were red on the chain for a day because a later level registered a command
-  and nobody ran those files (`ORCH-66`, `ORCH-69`).
+  return with its reason. Measured on 2026-12-01 with a stand-in command registered in a scratch copy (the round
+  `fix-count-pins`): of the eleven files, ten pass unchanged and one asks for an entry, the marker battery (a row
+  of `ARGUMENTS` for a command it runs, or a line of `SKIPPED` with the reason). Two levels were red on the chain
+  for a day because a later level registered a command and nobody ran those files (`ORCH-66`, `ORCH-69`).
 
 ## From the planning close of wave 4
 

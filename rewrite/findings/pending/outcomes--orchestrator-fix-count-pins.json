@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-69",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass. The test of the round fix-no-abbrev that walks every registered command asserts no count: the walk is a function of a table that returns what it tried, and the test holds it by a differential computed from the table itself (every parsed command stands in what the walk returned, and for each long option of its parser the prefixes tried are exactly those that name no option whole), with the commands of ABBREVIATED as named anchors and an empty table refused. On the chain's top the walk tries 1,197 rows over 74 parsed commands and passes. A test of the round's own gives the walk a stand-in command and finds its rows tried. The first confirmer registered a real stand-in command in a scratch copy and ran each of the eleven test files that walk the registered commands: ten pass; the eleventh, the marker battery, asks the registering unit for an entry by design; no other pinned count or listing was found. The raw commands' listing stays exact and its message says what a unit that adds one does. The tables of breaks, run by the orchestrating session: 6 of 6 (the round fix-no-abbrev's) and 6 of 6 (the round's own) held.",
+  "where": "next/tests/unit/test_no_abbrev_cli.py"
+ },
+ {
+  "id": "fix-count-pins-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 through the close-out: the sentence `why` of the break CP5 in next/tests/unit/count_pins_breaks.json says the differential measures a product command made raw; it does not (the walk and the differential read the same predicate), and the exact listing of the raw commands is what fails, as the confirmer measured with `sync` made raw. What the sentence describes is held; its wording and one break (CP7-product-command-made-raw) are the entry's resolution.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

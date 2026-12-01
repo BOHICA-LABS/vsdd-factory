@@ -4940,3 +4940,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   in one checkout, and that hunk of `rules/merge_guard.py` is sanctioned.
 - **Two bullets for every unit still to cut are in the launch notes of waves 3 and 4** (whole option names; the tests
   that walk the registered commands), and dry runs of the six cuts that wait for `survey-build` passed.
+
+- **`fix-count-pins` reported at 16:07 and is closed** (two passes; `ORCH-69` confirmed in the second): the
+  test that walks every registered command asserts no count and is held by a differential computed from the
+  table itself; a stand-in command does not turn it red. The class, measured with a real stand-in command: of
+  the eleven files that walk the registry, only the marker battery asks the registering unit for an entry, by
+  design. The hunk read against the base; both tables of breaks run by the orchestrating session, 6 of 6 and
+  6 of 6 held. Sealed and chained at 16:09 (`0e4f841a`), **the forty-first level and the new top**; its set
+  was started at 16:10.
