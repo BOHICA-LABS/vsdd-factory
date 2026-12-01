@@ -4675,3 +4675,22 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   after its delivery has merged returns done with an empty `merged_sha` (the script fills it only from its own
   delivery call). **The round `fix-story-resume` was cut from the top and launched at 00:56**
   (`wq8wm5w67`). `midstep`, `ciwait` and `gate11` are still running.
+
+- **`fix-env-head-r2` reported at 01:19 and the level is closed again**: the port race (`fix-env-head-C1-6`)
+  is fixed and confirmed; its table of breaks measured by the orchestrating session, 31 of 31 held; the row of
+  `_launch_locked` in `wave-4/ORDER.md` 1.1 is amended; one entry left for the close-out; the owner record is
+  `pending/outcomes--orchestrator-fix-env-head.json`. Sealed and folded (`baaac231`),
+  and **the five levels above it were replayed in order at 01:21, none with a conflict**: `fix-hook-caller`
+  `cda0db5c`, `fix-spike-label` `80db044e`, `fix-gate-release` `29b1e0fd`,
+  `importer` `16f71c7c`, `skills-control` `0c0f6c89` (the top). A set and a real story run from the new
+  top were started at 01:22.
+- **`fix-git-forms-r2` reported at 01:19 and the round is not closed**: the self-test confirms ten gates of ten
+  and its table of breaks holds (29 of 29, measured by the orchestrating session), but one change made
+  merge-guard pass a commit that its base refused, in a worktree whose pointer git follows and does not write.
+  **Ruled: a round never closes with a guard weaker than at its base; the finder of the project reads at least
+  what git reads, the readers of a branch only what git writes.** Sealed, folded and replayed onto the top at
+  01:23 (`4db4cd0e`); **`fix-git-forms-r3` launched at 01:24** (`wz1sev0fs`).
+- **The real legs of the story tier ended at 01:20**: `gate11` passed (870 s), so `plain`, `pr` and `gate11`
+  pass for real; `boundary` failed twice (`ORCH-61`); `midstep` and `ciwait` failed twice each because the run
+  lock stays held after a hard kill, which is the plan's own open question and is measured again once the
+  session gets a real SIGTERM (after `e2e-story`'s third round). The throwaway worktree is discarded.

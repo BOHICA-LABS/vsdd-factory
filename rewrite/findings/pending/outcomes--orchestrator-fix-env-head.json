@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WM-4",
+  "outcome": "fixed",
+  "what_was_done": "Built and confirmed by the round's first round: `vsdd env start --head <commit>` sets the integration tree to the commit the round's gate measured, through the one shared home; the sweep is not changed. Its breaks held when the orchestrating session ran the table.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py; rewrite/plans/widen/wave-4/env-head-amendment.md"
+ },
+ {
+  "id": "fix-env-head-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second round's confirmation: the scan for a port and the record that claims it are one critical section. The landed test that failed three times of three on the chain passes twenty times of twenty alone; eight starts at once with the claim's write delayed take eight ports. The statement `record = _product_record(` stands word for word (rewrite/plans/widen/wave-4/ORDER.md 1.1 is amended: this round first, flags-jobs after it).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_choose_port, _launch_locked)"
+ },
+ {
+  "id": "fix-env-head-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED by the orchestrating session: no further round. For G1 through the close-out, after flags-jobs has added its statement: ONE release for the whole section, one try/finally from the port's return to the claim's write, in place of a close on each path; `record = _product_record(` word for word, one level in. What is open today is in-process only: an exception between the port's return and the claim's write leaves the descriptor open until the process ends, and every start is a process of its own, whose end frees the lock (measured by the confirmer for a start killed there: the next start takes the port in 0.4 s). Two tests the confirmer names go with it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-env-head-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "fix-env-head-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 through the close-out, with the other tests that fail only under load: tests/unit/test_jobs_rest_cli.py::test_job_events_for_a_terminal_session reads the event log before the worker has written job.done (the worker writes the result, then the record, then the event); the test waits for the event, bounded, and its break still fails it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]
