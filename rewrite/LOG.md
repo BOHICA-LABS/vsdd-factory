@@ -4706,3 +4706,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   thirty-fourth level**. `ORCH-62` entered (the survey's row of a delivered story names neither the merge nor
   the link; close-out); the wave's launch notes tell the four workflow units what a child run returns. Its set
   and a real story run from that tree were started at 03:34.
+- **A real story run from `fix-story-resume` on the chain's top passed** (03:34 to 03:41, 13 of 13 checks, one
+  attempt, $0.53; `results/fix-story-resume-story.json`).
