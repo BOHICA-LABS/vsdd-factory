@@ -4668,3 +4668,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`fix-gate-release`'s set on its replayed tree ended at 00:51** (22:52 to 00:51, load average near 500):
   2,198 passed; three failures: the size cap, the known port test, and one test in which a `git diff` passed its
   10 s limit, which passed alone. Nothing is owed on that level.
+- **The set of `importer` and `skills-control` on the chain's new top ended at 00:53** (23:15 to 00:53): 2,163
+  passed and the one failure the size cap. Nothing is owed on those two levels.
+- **The real legs of the story tier, read at 00:53**: `pr` passed in one try; **`boundary` failed twice on the
+  one check `delivered_by_the_script`**. The cause is in the product, `ORCH-61`: a story run started again
+  after its delivery has merged returns done with an empty `merged_sha` (the script fills it only from its own
+  delivery call). **The round `fix-story-resume` was cut from the top and launched at 00:56**
+  (`wq8wm5w67`). `midstep`, `ciwait` and `gate11` are still running.

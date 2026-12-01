@@ -907,3 +907,17 @@ fix-dated-tests  own  rewrite/findings/outcomes/fix-dated-tests*.json
 fix-dated-tests  own  next/tests/unit/dated_tests_breaks.json
 fix-dated-tests  own  next/tests/unit/test_dated_tests_*.py
 fix-dated-tests  hunk next/tests/unit/test_status_fix.py
+
+# The round fix-story-resume (2026-12-01, on the stack, cut from the top): a story run started again after its
+# delivery has merged returns done with an empty merged_sha (ORCH-61, found by a real kill leg of the story
+# tier). The story script, its scenarios and tests, and the two pages that state its result.
+fix-story-resume  own  rewrite/findings/outcomes/fix-story-resume*.json
+fix-story-resume  own  next/tests/workflows/story_resume.test.mjs
+fix-story-resume  own  next/tests/unit/test_story_resume_*.py
+fix-story-resume  own  next/tests/unit/story_resume_breaks.json
+fix-story-resume  hunk next/plugins/vsdd-factory/workflows/story.js
+fix-story-resume  hunk next/tests/workflows/story_scenario.mjs
+fix-story-resume  hunk next/tests/workflows/story.test.mjs
+fix-story-resume  hunk next/tests/workflows/story_rest.test.mjs
+fix-story-resume  hunk rewrite/spec/workflows/story.md
+fix-story-resume  hunk rewrite/spec/topics/story-script.md
