@@ -4777,3 +4777,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   with `fix-spike-label-C1-5`): vsdd reads an option by its whole name only, set in the parser's class; a test
   over every command and option; a differential holds the reader of spike-bounds to the tool's parser. Cut now
   because it meets `origin-refusals` in `cli/dispatch.py`, and that unit is cut when `survey-build` closes.
+
+- **The set of `fix-git-forms` on its replayed tree ended at 07:03**: 1,507 passed, node 277 of
+  277, and the two failures known on the chain (the dated test of `status`; the size cap, the plugin 4,913,299
+  bytes there); nothing of the round's.
