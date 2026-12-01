@@ -4591,3 +4591,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   cap and one row of `test_walls_read_corpus.py` blocked by the runner's deadline under load, which passed alone
   on the same commit. No red level.
 - The real runs of 19:57 were on Claude Code 2.1.333; the platform record was made on 2.1.332.
+- **The set of `fix-hook-caller` on its replayed tree ended at 20:44** (19:57 to 20:44): build check clean, node
+  272 of 272, 2,416 passed and the one failure the size cap. Nothing is owed on that level.
