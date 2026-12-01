@@ -4900,3 +4900,19 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   **The round `fix-count-pins` was cut from the top (`a25ab4bd`) and launched at 13:28** (`wqp1pttzs`): the test
   reads the registry it judges and asserts no count; its confirmer registers a stand-in command and lists
   every test of the tree that fails for it. The common notes of every round now refuse a pinned count.
+
+- **`fix-walls-rule-r3` reported at 13:53 and does not close.** Its second pass judges the words of an opaque
+  shell string as the shell resolves them, with a differential against sh; the four ordinary commands of the round
+  pass and the corpus keeps its verdicts. The second confirmer left three entries; one is a regression on the path
+  of ordinary use, measured by the orchestrating session at 14:11: with a walled named spike open, a loop over
+  `../../<a project file>` typed in a story worktree is refused, while the plain read passes. Sealed as not closed
+  (`ab921d84`). **`fix-walls-rule-r4` launched at 14:13** (`wt2lisyo6`). Ruled: a climb is judged by where the
+  word lands and the ordinary side of the differential is generated; the class ends at what the page states: the
+  comparison in both spellings of the working directory and brace expansion are built; a glob in or above the
+  home's components, a tilde spelling and a cd inside the string are stated limits, each with a row that passes.
+- **The unit `wf-spike-discover` (W1, W10) was cut from the top (`a25ab4bd`) and launched at 14:18** (`wbtncc3g9`).
+  It no longer waits for the walls rule: its After cell is on the chain and its corpus entries are judged again
+  where the walls rounds stand.
+- **The second half of the unit suite on the top ended at 14:17**: 2,563 passed; the one failure is `ORCH-69`
+  and the seven errors are `ORCH-66`, nothing else. In the first half two tests have failed so far and each
+  passed alone (a flags scanner test and a gate CLI test); their text is read when the run ends.

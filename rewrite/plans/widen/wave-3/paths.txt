@@ -113,6 +113,8 @@ wf-spike-discover  own  next/tests/workflows/discover.test.mjs
 wf-spike-discover  own  next/tests/lint/test_spike_workflow.py
 wf-spike-discover  own  next/tests/lint/test_discover_workflow.py
 wf-spike-discover  own  next/tests/unit/test_wf_spike_discover_*.py
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at the cut, 2026-12-01).
+wf-spike-discover  own  next/tests/unit/wf_spike_discover_breaks.json
 wf-spike-discover  own  next/tests/cross/test_survey_upkeep__wf_spike_discover*.py
 # RW S6: one sentence in the method's Result (agents-analysis' file).
 wf-spike-discover  hunk next/plugins/vsdd-factory/methods/discovery.md
