@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-48",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the round's second confirmation: a passed round resolves a claim on a scenario score only when it scored the holdout and the key's scenario is among what it scored; a whole-sample claim asks a round in which a scenario ran. Three breaks held when the orchestrating session ran the table (orch-48-batches-dropped, -ran-filter-dropped, -membership-if-false). The convergence page says it (one hunk, read and sanctioned).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; rewrite/spec/topics/convergence.md"
+ },
+ {
+  "id": "fix-measured-verdicts-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (a) and (b) are built and held: one home of a failing check's default finding, called by both gates, the observed text cut at 600. LEFT, for G6b through the close-out: the release's main phase calls the helper and no test fails when that call is removed; the test the confirmer gives (a proof row whose judge raises, the finding 'proofs failed on the integration head') with its break in the table.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-gate-release-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The blocker of the first pass is fixed and held (the derivation is kept per scope; the two earlier tests pass in both orders in one process; break c1-1-closure-derivation held). LEFT, for G6b through the close-out: the judge's fallback for a scope that was never planned has no test; the test the confirmer gives and two breaks in the table.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-gate-release-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by the round (the same at its base). For G6b through the close-out: no test fails when the release gate hands the base, not the head, to the shared home of the integration tree; a test that reads the integration tree's head after a release round, with that break in the table.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-gate-release-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by the round. For G6a through the close-out: importing vsdd.gates.checks.baseline_part first in a fresh process raises ImportError (a cycle with gates.baseline at module import). Every shipped entry imports the package or gates.baseline first, so nothing shipped meets it; the import moves into the function that needs it, with a test that imports each module of the package first in a fresh process.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-gate-release-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap), measured on this tree: the user's decision, item 27 of what waits on the user; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ }
+]

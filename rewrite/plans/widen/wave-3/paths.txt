@@ -830,6 +830,9 @@ fix-gate-release  hunk next/tests/unit/test_gate_release_*.py
 fix-gate-release  hunk next/tests/unit/test_wave_checks_*.py
 fix-gate-release  hunk next/tests/unit/test_baseline_*.py
 fix-gate-release  hunk next/tests/unit/test_measured_verdicts_*.py
+# Sanctioned at its report (2026-11-30), read by the orchestrating session: the sentence of the convergence page
+# that says which round resolves a claim on a scenario score (ORCH-48's holdout half).
+fix-gate-release  hunk rewrite/spec/topics/convergence.md
 
 # The round fix-walls-paths (2026-11-30, on the stack, cut from spike-walled's chained commit; the first half of what
 # was called fix-spike-walls): the layer that reads a path before any wall judges it. A word resolved only as far as
@@ -867,6 +870,9 @@ fix-walls-rule  hunk next/tests/hooks/test_walls_read_rule.py
 fix-walls-rule  hunk rewrite/spec/rules/read-walls.md
 fix-walls-rule  hunk rewrite/spec/topics/information-walls.md
 fix-walls-rule  hunk rewrite/spec/topics/ancestor-searches.md
+# Its second round (2026-11-30, a stopped replay and one rule for a segment the reader cannot place): the ten
+# ordinary commands its first round refused join the corpus (additions only).
+fix-walls-rule  hunk next/tests/hooks/cases/ordinary-commands.toml
 
 # The round fix-spike-label (2026-11-30, on the stack, cut from the top): the rule spike-bounds reads the label the
 # prelude writes for a step's spike, with the run in it (ORCH-54: the two had drifted and the asker check was off;

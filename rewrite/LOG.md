@@ -4613,3 +4613,18 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   spellings (`--ste` passed the asker check of spike-bounds); for the round `fix-no-abbrev`.
 - **A real story run from `fix-spike-label` on the chain's top passed** (22:19 to 22:22, 13 of 13 checks, one
   attempt, $0.47; `results/fix-spike-label-story.json`).
+
+- **`fix-gate-release` reported at 22:28 and is closed**: six of seven entries confirmed; its table of breaks
+  measured by the orchestrating session, 14 of 14 held; one hunk outside its lines read and sanctioned; sealed
+  and replayed onto the top at 22:40 without a conflict (`d31a93cd`), **the thirty-first level**. **A real
+  story run from that tree passed** (22:41 to 22:45, 13 of 13 checks, one attempt, $0.45;
+  `results/fix-gate-release-story.json`). Four entries left for the close-out; the owner record is
+  `pending/outcomes--orchestrator-fix-gate-release.json`. Its set on that tree is running.
+- **`fix-walls-rule` reported at 22:33 and is not closed**: five of nine entries hold, but its own fix refuses
+  ten ordinary read-only commands of an implementer and of the main session (`fix-walls-rule-C2-1`, on the path
+  of ordinary use). Its replay onto the top stopped at 22:41 on three texts (`STACK-fix-walls-rule-1`).
+  **Ruled, one rule for the read walls in a shell**: a segment the reader cannot place is judged at every
+  directory the command may be in and is never refused for being unplaced when the row denies no product
+  class; the open list of shell forms (a function's body, an archiver, a stream tool) is the stated limit, not
+  another reading. **`fix-walls-rule-r2` launched at 22:44** (`wd6uxm3vg`), a stopped-replay round of eight
+  entries.
