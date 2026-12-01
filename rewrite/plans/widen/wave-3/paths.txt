@@ -951,3 +951,17 @@ fix-story-resume  hunk next/tests/workflows/story.test.mjs
 fix-story-resume  hunk next/tests/workflows/story_rest.test.mjs
 fix-story-resume  hunk rewrite/spec/workflows/story.md
 fix-story-resume  hunk rewrite/spec/topics/story-script.md
+
+# The round fix-story-pr-note (2026-12-01, on the stack, cut from the top): the result of a story run delivered
+# by pull request says where the merge is and that the local branch is not moved (ORCH-64, from the real legs
+# of the story tier). The story script, its scenarios and tests, and the two pages that state its result.
+fix-story-pr-note  own  rewrite/findings/outcomes/fix-story-pr-note*.json
+fix-story-pr-note  own  next/tests/workflows/story_pr_note.test.mjs
+fix-story-pr-note  own  next/tests/unit/story_pr_note_breaks.json
+fix-story-pr-note  own  next/tests/unit/test_story_pr_note_*.py
+fix-story-pr-note  hunk next/plugins/vsdd-factory/workflows/story.js
+fix-story-pr-note  hunk next/tests/workflows/story_scenario.mjs
+fix-story-pr-note  hunk next/tests/workflows/story.test.mjs
+fix-story-pr-note  hunk next/tests/workflows/story_resume.test.mjs
+fix-story-pr-note  hunk rewrite/spec/workflows/story.md
+fix-story-pr-note  hunk rewrite/spec/topics/story-script.md

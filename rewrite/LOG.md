@@ -4755,3 +4755,20 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   39 held; one line of the shell twin read and sanctioned. Sealed, folded and replayed onto the top at 06:27
   without a conflict (`1cbed920`), **the thirty-fifth level**. Its set and a real story run from that tree
   were started at 06:27.
+
+- **The six legs of the story tier ended at 06:29, real sessions from `e2e-story` after its third round (05:23
+  to 06:29; booked $27.65, four killed first sessions at their cap): five pass, `ciwait` fails
+  on one check.** `boundary`, `midstep` and `gate11` passed in one try, `plain` and `pr` on their second;
+  `ciwait` failed twice on `session_ended` alone, its restart worked both times. With a real stop signal the run
+  lock is free after the kill: the plan's open question (1) is answered. The holdout check judged 46 calls in
+  the `plain` try that passed (`results/widen-e2e-story-legs-r3.json`).
+- **The denied calls were read: after a delivery by pull request the main session tries to fast-forward the
+  local integration branch, which that mode leaves behind the remote, and merge-guard refuses** (`ORCH-64`,
+  major; three of five real sessions; item 34 of 'Waiting on the user', built at its default). `ORCH-65`, minor:
+  two texts of the tier untrue with a late kill.
+- **`e2e-story` is closed, the thirty-sixth level**: owner record written; synced onto `fix-git-forms` at 06:32
+  without a conflict (`415398b9`); its set on that tree was started at 06:32. A real story run
+  from `fix-git-forms` passed (06:27 to 06:32, 13 of 13 checks, $0.48; `results/fix-git-forms-story.json`).
+- **The round `fix-story-pr-note` was cut from the top and launched at 06:37** (`w4bd721vd`): the result of a
+  story run delivered by pull request says where the merge is, that the local branch is not moved and that
+  nothing is left to run. After it the real legs `ciwait` and `pr` are run again from its tree.

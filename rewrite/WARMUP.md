@@ -27,7 +27,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    on me, (viii) the slips of the last session. Part "(0) THE DIGEST" and parts (1) to (7) after it hold
    the detail of each unit, newest first: read the sentences on a unit when you handle it (search the
    paragraph for its key), not all of them now. Then read the section "Next actions, in order" (item 0
-   only), items 27 to 33 of the section "Waiting on the user" (27 has no default and blocks landings)
+   only), items 27 to 34 of the section "Waiting on the user" (27 has no default and blocks landings)
    and the first ten bullets of "What has been learned that changes how to work".
 2. Read, for the work now running:
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (the trunk, the stack, a landing and its record),
@@ -71,7 +71,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    script of your own, and print the parts you need. Never send a message to an agent of a workflow.
 5. Tell me in a few lines where we are, what is running, what you will do next, and what you need from me
    (item 27, the plugin's size cap, blocks every landing of the waiting stack until I answer; items 28,
-   29, 30, 32 and 33 are mine too and do not block; item 31 holds the twelve questions of wave 4's planning, each
+   29, 30, 32, 33 and 34 are mine too and do not block; item 31 holds the twelve questions of wave 4's planning, each
    built at its default, one of them a repository secret that I set myself in my own terminal; the disk
    clean-up is still my question: delete nothing until I say which items). Then carry on with what that block names next (a report to take, a cut to make) without waiting,
    unless something there waits on me.

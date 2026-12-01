@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-60",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the third round and PROVEN BY A REAL RUN of the orchestrating session: the leg `plain`, a hidden scenario laid, answered 'no captured call is one the read-walls rule would block (judged with their directory: 46, without: 0, unjudgeable: 0)' (rewrite/findings/results/widen-e2e-story-legs-r3.json), where the same check had judged none of 45 before the round.",
+  "where": "next/tests/e2e/probe.py (check_holdout_wall)"
+ },
+ {
+  "id": "WR-e2e-story-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the third round and PROVEN BY REAL RUNS: in the legs boundary, midstep and ciwait the first session ended on the driver's SIGTERM (exit 143) at its trigger, the run lock was free after it (kill.json: no lock entry), and the second session finished the run and skipped the saved steps. THE PLAN'S OPEN QUESTION (1) IS ANSWERED BY IT: a headless session ended by SIGTERM leaves no held run lock, so no kill leg waits out the stale time.",
+  "where": "next/tests/e2e/probe.py (run_attempt)"
+ },
+ {
+  "id": "WR-e2e-story-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The parts on the path are fixed and proven (ORCH-60). For E2 through the close-out: the identity of a block event that answers a call (its target and its cwd) is held by no test; the two rows and two breaks the confirmer gives, and the lexical arm of the gone-directory branch removed or tested.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-e2e-story-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2 through the close-out: the holdout check measures by agent: every agent type of the run whose row denies holdout has a judged call of its own, else 'not measurable' naming the types. Off the path today: the real run captured the test-writer's and the implementer's calls.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-e2e-story-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2 through the close-out: the row gate stands ahead of both branches of the check, so that a blocked call of a row that allows holdout is no hit; story.js starts no such row.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "E2S-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings (E1's page): the sample-project page states the loader's two forms and the run directory's grammar as the builder gives them.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "E2S-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings (B7's page): the continuous-integration page names `e2e.yml`, its jobs, its secret and its artifacts.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "E2S-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the probe record (B8): platform item 22 takes the measured figure (6 agent starts a story, 8 with one fix loop, on 43 runs).",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "E2S-5",
+  "outcome": "rejected",
+  "what_was_done": "A recorded limit, as the builder gives it: the eleven-minute gate reads a pending answer as one JSON object a line, because the step's command carries --json; a command without it makes the gate fail loudly, never pass wrongly. PROVEN FOR REAL: the leg gate11 passed twice ('a ten-minute call answered pending and was re-run, and the job ran').",
+  "where": "rewrite/spec/packaging/e2e-story-tier.md"
+ },
+ {
+  "id": "ORCH-64",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered by the orchestrating session from the real legs. Built at its default in the round fix-story-pr-note; the other answers are the user's (item 34).",
+  "where": "rewrite/STATE.md (Waiting on the user, item 34)"
+ },
+ {
+  "id": "ORCH-65",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered by the orchestrating session from the first real run of the legs. For E2 through the close-out.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

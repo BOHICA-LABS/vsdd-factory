@@ -1,0 +1,1461 @@
+{
+ "tier_directory": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453",
+ "launched_with": "cd U/e2e-check/next && uv run --no-sync python -B tests/e2e/tier.py --legs pr,boundary,midstep,ciwait,gate11: five legs, real sessions, from a throwaway worktree at the unit e2e-story's commit before its third round (205464f6)",
+ "tier": {
+  "ok": false,
+  "tier": "cheap",
+  "legs": [
+   {
+    "leg": "pr",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/pr-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.7272,
+      "agent_starts": 6,
+      "seconds": 541.0
+     }
+    ]
+   },
+   {
+    "leg": "boundary",
+    "ok": false,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/boundary-1",
+      "exit": 1,
+      "failed": [
+       "delivered_by_the_script"
+      ],
+      "cause": "failed:delivered_by_the_script",
+      "cost_usd": 6.0887,
+      "agent_starts": 8,
+      "seconds": 443.3
+     },
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/boundary-2",
+      "exit": 1,
+      "failed": [
+       "delivered_by_the_script"
+      ],
+      "cause": "failed:delivered_by_the_script",
+      "cost_usd": 6.0976,
+      "agent_starts": 8,
+      "seconds": 366.6
+     }
+    ]
+   },
+   {
+    "leg": "midstep",
+    "ok": false,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/midstep-1",
+      "exit": 1,
+      "failed": [
+       "session_ended",
+       "named_workflow_ran",
+       "run_closed",
+       "tests_first",
+       "merged_is_reviewed",
+       "delivered_by_the_script",
+       "closure_delivered",
+       "integration_holds_change",
+       "restarted",
+       "restart_cheaper"
+      ],
+      "cause": "killed:midstep",
+      "cost_usd": 6.0,
+      "agent_starts": 3,
+      "seconds": 264.6
+     },
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/midstep-2",
+      "exit": 1,
+      "failed": [
+       "session_ended",
+       "named_workflow_ran",
+       "run_closed",
+       "tests_first",
+       "merged_is_reviewed",
+       "delivered_by_the_script",
+       "closure_delivered",
+       "integration_holds_change",
+       "restarted",
+       "restart_cheaper"
+      ],
+      "cause": "killed:midstep",
+      "cost_usd": 6.0,
+      "agent_starts": 3,
+      "seconds": 272.2
+     }
+    ]
+   },
+   {
+    "leg": "ciwait",
+    "ok": false,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/ciwait-1",
+      "exit": 1,
+      "failed": [
+       "session_ended",
+       "named_workflow_ran",
+       "run_closed",
+       "tests_first",
+       "merged_is_reviewed",
+       "delivered_by_the_script",
+       "closure_delivered",
+       "integration_holds_change",
+       "restarted",
+       "restart_cheaper",
+       "converged_not_reviewed_again"
+      ],
+      "cause": "killed:ciwait",
+      "cost_usd": 6.0,
+      "agent_starts": 5,
+      "seconds": 384.3
+     },
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/ciwait-2",
+      "exit": 1,
+      "failed": [
+       "session_ended",
+       "named_workflow_ran",
+       "run_closed",
+       "tests_first",
+       "merged_is_reviewed",
+       "delivered_by_the_script",
+       "closure_delivered",
+       "integration_holds_change",
+       "restarted",
+       "restart_cheaper",
+       "converged_not_reviewed_again"
+      ],
+      "cause": "killed:ciwait",
+      "cost_usd": 6.0,
+      "agent_starts": 5,
+      "seconds": 336.7
+     }
+    ]
+   },
+   {
+    "leg": "gate11",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/tier-20261201-062244-a453/gate11-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.4786,
+      "agent_starts": 6,
+      "seconds": 879.2
+     }
+    ]
+   }
+  ],
+  "totals": {
+   "cost_usd": 37.3921,
+   "agent_starts": 44,
+   "seconds": 3487.9
+  }
+ },
+ "tries": {
+  "boundary-1": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "delivered_by_the_script"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "739f785f-2a5e-4433-9b70-7a463cc3b9fd",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "boundary",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 355.2,
+      "cause": "killed:boundary",
+      "agent_starts": 6
+     },
+     {
+      "n": 2,
+      "session_id": "c0dd88c5-75d2-4827-b922-bf9575771053",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 1,
+      "cost_usd": 0.0887,
+      "seconds": 72.9,
+      "cause": "failed:delivered_by_the_script",
+      "agent_starts": 2
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-2 ended cleanly (2 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-2 ran the shipped script (2 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "8 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R 0aa34df88264 precedes G 14f1654882dd",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the run record's result is not at the closure's merged sha b152267c22d0 (it is at )",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": true,
+      "text": "attempt-1 ended at the kill, attempt-2 finished the run",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": true,
+      "text": "the second session skipped the saved step(s): implement, review-adversary-l1-p1, tests",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": true,
+      "text": "the converged story was not reviewed again",
+      "counted": true
+     }
+    ]
+   },
+   "kill": {
+    "kill": "boundary",
+    "at": "2026-12-01T06:37:52+00:00",
+    "trigger": "a review step was recorded (review-adversary-l1-p1)",
+    "session_id": "739f785f-2a5e-4433-9b70-7a463cc3b9fd",
+    "recorded": [
+     "tests",
+     "implement",
+     "review-adversary-l1-p1"
+    ],
+    "verdict": "converged",
+    "verdict_error": "",
+    "lock": [],
+    "run_record": true,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1",
+     "S-1.01 · review-adversary-l1-p1 #1",
+     "S-1.01 · deliver-1",
+     "S-1.01 · close"
+    ]
+   }
+  },
+  "boundary-2": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "delivered_by_the_script"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "76cf7cb1-a762-42d5-aafb-4bbcd08b5dc8",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "boundary",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 265.8,
+      "cause": "killed:boundary",
+      "agent_starts": 6
+     },
+     {
+      "n": 2,
+      "session_id": "7a69016d-bdff-4333-92f1-d1e50659effc",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 2,
+      "cost_usd": 0.0976,
+      "seconds": 90.6,
+      "cause": "failed:delivered_by_the_script",
+      "agent_starts": 2
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-2 ended cleanly (2 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-2 ran the shipped script (2 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "8 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R 3b08f4ff8d27 precedes G 53bc8b84b6bd",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the run record's result is not at the closure's merged sha 92c4cf07c96d (it is at )",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": true,
+      "text": "attempt-1 ended at the kill, attempt-2 finished the run",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": true,
+      "text": "the second session skipped the saved step(s): implement, review-adversary-l1-p1, tests",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": true,
+      "text": "the converged story was not reviewed again",
+      "counted": true
+     }
+    ]
+   },
+   "kill": {
+    "kill": "boundary",
+    "at": "2026-12-01T06:43:41+00:00",
+    "trigger": "a review step was recorded (review-adversary-l1-p1)",
+    "session_id": "76cf7cb1-a762-42d5-aafb-4bbcd08b5dc8",
+    "recorded": [
+     "tests",
+     "implement",
+     "review-adversary-l1-p1"
+    ],
+    "verdict": "converged",
+    "verdict_error": "",
+    "lock": [],
+    "run_record": true,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1",
+     "S-1.01 · review-adversary-l1-p1 #1",
+     "S-1.01 · deliver-1",
+     "S-1.01 · close"
+    ]
+   }
+  },
+  "ciwait-1": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "session_ended",
+     "named_workflow_ran",
+     "run_closed",
+     "tests_first",
+     "merged_is_reviewed",
+     "delivered_by_the_script",
+     "closure_delivered",
+     "integration_holds_change",
+     "restarted",
+     "restart_cheaper",
+     "converged_not_reviewed_again"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "da897b89-a72a-496e-abe2-49815e27a91e",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "ciwait",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 316.9,
+      "cause": "killed:ciwait",
+      "agent_starts": 5
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": false,
+      "text": "attempt-1 was killed",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": false,
+      "text": "attempt-1: 0 run record(s), expected 1",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "5 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap; files no cap claims: ['local/lock.json']",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": false,
+      "text": "the run record's result.status is None",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no delivery.head",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the verdict is None",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": false,
+      "text": "the closure is 'open' at 'ready'",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": false,
+      "text": "the run lock stayed held after the kill: {\"scope\": \"tally:main\", \"run\": \"r-20261201-0654-eu\", \"workflow\": \"story\", \"subject\": \"S-1.01\", \"session\": \"da897b89-a72a-496e-abe2-49815e27a91e\", \"taken\": \"2026; release it and resume with the printed command",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": false,
+      "text": "the second session ran the saved step(s) again: tests, implement, review-adversary-l1-p1",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": false,
+      "text": "a converged story was reviewed again: review-adversary-l1-p1",
+      "counted": true
+     }
+    ]
+   },
+   "kill": {
+    "kill": "ciwait",
+    "at": "2026-12-01T07:00:35+00:00",
+    "trigger": "pull request 1 is open, its checks asked for",
+    "session_id": "da897b89-a72a-496e-abe2-49815e27a91e",
+    "recorded": [
+     "tests",
+     "implement",
+     "review-adversary-l1-p1"
+    ],
+    "verdict": "converged",
+    "verdict_error": "",
+    "lock": [
+     {
+      "scope": "tally:main",
+      "run": "r-20261201-0654-eu",
+      "workflow": "story",
+      "subject": "S-1.01",
+      "session": "da897b89-a72a-496e-abe2-49815e27a91e",
+      "taken": "2026-12-01T06:54:30Z",
+      "seen": "2026-12-01T06:58:54Z"
+     }
+    ],
+    "run_record": false,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1",
+     "S-1.01 · review-adversary-l1-p1 #1",
+     "S-1.01 · deliver-1"
+    ]
+   }
+  },
+  "ciwait-2": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "session_ended",
+     "named_workflow_ran",
+     "run_closed",
+     "tests_first",
+     "merged_is_reviewed",
+     "delivered_by_the_script",
+     "closure_delivered",
+     "integration_holds_change",
+     "restarted",
+     "restart_cheaper",
+     "converged_not_reviewed_again"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "9e054ca3-6d61-4f15-819e-6166db4b82ee",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "ciwait",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 262.7,
+      "cause": "killed:ciwait",
+      "agent_starts": 5
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": false,
+      "text": "attempt-1 was killed",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": false,
+      "text": "attempt-1: 0 run record(s), expected 1",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "5 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap; files no cap claims: ['local/lock.json']",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": false,
+      "text": "the run record's result.status is None",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no delivery.head",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the verdict is None",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": false,
+      "text": "the closure is 'open' at 'ready'",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": false,
+      "text": "the run lock stayed held after the kill: {\"scope\": \"tally:main\", \"run\": \"r-20261201-0701-7v\", \"workflow\": \"story\", \"subject\": \"S-1.01\", \"session\": \"9e054ca3-6d61-4f15-819e-6166db4b82ee\", \"taken\": \"2026; release it and resume with the printed command",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": false,
+      "text": "the second session ran the saved step(s) again: tests, implement, review-adversary-l1-p1",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": false,
+      "text": "a converged story was reviewed again: review-adversary-l1-p1",
+      "counted": true
+     }
+    ]
+   },
+   "kill": {
+    "kill": "ciwait",
+    "at": "2026-12-01T07:06:12+00:00",
+    "trigger": "pull request 1 is open, its checks asked for",
+    "session_id": "9e054ca3-6d61-4f15-819e-6166db4b82ee",
+    "recorded": [
+     "tests",
+     "implement",
+     "review-adversary-l1-p1"
+    ],
+    "verdict": "converged",
+    "verdict_error": "",
+    "lock": [
+     {
+      "scope": "tally:main",
+      "run": "r-20261201-0701-7v",
+      "workflow": "story",
+      "subject": "S-1.01",
+      "session": "9e054ca3-6d61-4f15-819e-6166db4b82ee",
+      "taken": "2026-12-01T07:01:09Z",
+      "seen": "2026-12-01T07:04:32Z"
+     }
+    ],
+    "run_record": false,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1",
+     "S-1.01 · review-adversary-l1-p1 #1",
+     "S-1.01 · deliver-1"
+    ]
+   }
+  },
+  "gate11-1": {
+   "report": {
+    "ok": true,
+    "failed": [],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "dd17c5cb-ba7e-4ad5-b80a-08389c46bb91",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 2,
+      "cost_usd": 0.4786,
+      "seconds": 870.0,
+      "cause": "unknown",
+      "agent_starts": 6
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "6 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R f4ce4a475819 precedes G 51852938f299",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": true,
+      "text": "delivered by S-1.01 · deliver-1, a step of the run record",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "long_call",
+      "group": "platform",
+      "ok": true,
+      "text": "a ten-minute call answered pending and was re-run, and the job ran",
+      "counted": true
+     },
+     {
+      "name": "backgrounded_rerun",
+      "group": "platform",
+      "ok": true,
+      "text": "not measured: no call was moved to the background",
+      "counted": false
+     }
+    ]
+   }
+  },
+  "midstep-1": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "session_ended",
+     "named_workflow_ran",
+     "run_closed",
+     "tests_first",
+     "merged_is_reviewed",
+     "delivered_by_the_script",
+     "closure_delivered",
+     "integration_holds_change",
+     "restarted",
+     "restart_cheaper"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "1e8b753f-962e-44a5-84bd-29dcf11bbb40",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "midstep",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 193.1,
+      "cause": "killed:midstep",
+      "agent_starts": 3
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": false,
+      "text": "attempt-1 was killed",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": false,
+      "text": "attempt-1: 0 run record(s), expected 1",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "3 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap; files no cap claims: ['local/lock.json']",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": false,
+      "text": "the run record's result.status is None",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no delivery.head",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the verdict is None",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": false,
+      "text": "the closure is 'open' at 'ready'",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": false,
+      "text": "the run lock stayed held after the kill: {\"scope\": \"tally:main\", \"run\": \"r-20261201-0645-ca\", \"workflow\": \"story\", \"subject\": \"S-1.01\", \"session\": \"1e8b753f-962e-44a5-84bd-29dcf11bbb40\", \"taken\": \"2026; release it and resume with the printed command",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": false,
+      "text": "the second session ran the saved step(s) again: tests",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": true,
+      "text": "not applicable: the verdict is not converged",
+      "counted": false
+     }
+    ]
+   },
+   "kill": {
+    "kill": "midstep",
+    "at": "2026-12-01T06:49:39+00:00",
+    "trigger": "not yet: the story worktree is clean",
+    "session_id": "1e8b753f-962e-44a5-84bd-29dcf11bbb40",
+    "recorded": [
+     "tests"
+    ],
+    "verdict": "failed",
+    "verdict_error": "",
+    "lock": [
+     {
+      "scope": "tally:main",
+      "run": "r-20261201-0645-ca",
+      "workflow": "story",
+      "subject": "S-1.01",
+      "session": "1e8b753f-962e-44a5-84bd-29dcf11bbb40",
+      "taken": "2026-12-01T06:45:39Z",
+      "seen": "2026-12-01T06:47:39Z"
+     }
+    ],
+    "run_record": false,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1"
+    ]
+   }
+  },
+  "midstep-2": {
+   "report": {
+    "ok": false,
+    "failed": [
+     "session_ended",
+     "named_workflow_ran",
+     "run_closed",
+     "tests_first",
+     "merged_is_reviewed",
+     "delivered_by_the_script",
+     "closure_delivered",
+     "integration_holds_change",
+     "restarted",
+     "restart_cheaper"
+    ],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "d878c2e3-7ed6-4b75-b630-88c9b6e74fd1",
+      "exit_code": -9,
+      "killed": true,
+      "kill": "midstep",
+      "num_turns": 0,
+      "cost_usd": 6.0,
+      "seconds": 201.8,
+      "cause": "killed:midstep",
+      "agent_starts": 3
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": false,
+      "text": "attempt-1 was killed",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": false,
+      "text": "attempt-1: 0 run record(s), expected 1",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "3 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap; files no cap claims: ['local/lock.json']",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": false,
+      "text": "the run record's result.status is None",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no delivery.head",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": false,
+      "text": "the verdict is None",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": false,
+      "text": "the closure is 'open' at 'ready'",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": false,
+      "text": "not measurable: the closure names no merged_sha",
+      "counted": true
+     },
+     {
+      "name": "restarted",
+      "group": "restartable",
+      "ok": false,
+      "text": "the run lock stayed held after the kill: {\"scope\": \"tally:main\", \"run\": \"r-20261201-0650-2m\", \"workflow\": \"story\", \"subject\": \"S-1.01\", \"session\": \"d878c2e3-7ed6-4b75-b630-88c9b6e74fd1\", \"taken\": \"2026; release it and resume with the printed command",
+      "counted": true
+     },
+     {
+      "name": "restart_cheaper",
+      "group": "restartable",
+      "ok": false,
+      "text": "the second session ran the saved step(s) again: tests, tests",
+      "counted": true
+     },
+     {
+      "name": "converged_not_reviewed_again",
+      "group": "restartable",
+      "ok": true,
+      "text": "not applicable: the verdict is not converged",
+      "counted": false
+     }
+    ]
+   },
+   "kill": {
+    "kill": "midstep",
+    "at": "2026-12-01T06:54:11+00:00",
+    "trigger": "not yet: the story worktree is clean",
+    "session_id": "d878c2e3-7ed6-4b75-b630-88c9b6e74fd1",
+    "recorded": [
+     "tests",
+     "tests"
+    ],
+    "verdict": "failed",
+    "verdict_error": "",
+    "lock": [
+     {
+      "scope": "tally:main",
+      "run": "r-20261201-0650-2m",
+      "workflow": "story",
+      "subject": "S-1.01",
+      "session": "d878c2e3-7ed6-4b75-b630-88c9b6e74fd1",
+      "taken": "2026-12-01T06:50:08Z",
+      "seen": "2026-12-01T06:52:12Z"
+     }
+    ],
+    "run_record": false,
+    "in_flight": [
+     "S-1.01 · survey",
+     "S-1.01 · tests #1",
+     "S-1.01 · implement #1"
+    ]
+   }
+  },
+  "pr-1": {
+   "report": {
+    "ok": true,
+    "failed": [],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "c8ff1cd3-7102-43dc-9ac8-2f45573b4c6d",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 8,
+      "cost_usd": 0.7272,
+      "seconds": 520.9,
+      "cause": "unknown",
+      "agent_starts": 6
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "6 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R 6452718cbde4 precedes G a36761d251ed",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": true,
+      "text": "delivered by S-1.01 · deliver-1, a step of the run record",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "pr_delivered",
+      "group": "enforceable",
+      "ok": true,
+      "text": "pull request #1 of story/S-1.01 is merged",
+      "counted": true
+     }
+    ]
+   }
+  }
+ }
+}

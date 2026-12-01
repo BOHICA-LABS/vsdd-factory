@@ -1,0 +1,34 @@
+[
+ {
+  "id": "WR-e2e-story-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-e2e-story-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-e2e-story-r3-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "E2S-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "E2S-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "E2S-4",
+  "unit": "probes"
+ },
+ {
+  "id": "ORCH-64",
+  "unit": "fix-story-pr-note"
+ },
+ {
+  "id": "ORCH-65",
+  "unit": "close-out"
+ }
+]
