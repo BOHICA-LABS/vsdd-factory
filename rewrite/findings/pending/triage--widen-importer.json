@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-importer-F2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-importer-r3-C2-2",
+  "unit": "fix-size-cap"
+ },
+ {
+  "id": "widen-importer-r6-C2-4",
+  "unit": "fix-size-cap"
+ },
+ {
+  "id": "widen-importer-r4-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-importer-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-importer-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-importer-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-importer-4",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-importer-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-importer-r6-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-importer-r6-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-importer-r6-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "P3REQ-14",
+  "unit": "release-tools"
+ },
+ {
+  "id": "AU-S2-07",
+  "unit": "spec-round"
+ },
+ {
+  "id": "AU-S2-11",
+  "unit": "close-out"
+ }
+]

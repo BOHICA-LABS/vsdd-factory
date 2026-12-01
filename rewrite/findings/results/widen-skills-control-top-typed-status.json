@@ -1,0 +1,100 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/typed-sc-top-status-20261201-051555-5443",
+ "launched_with": "cd U/skills-control/next && uv run --no-sync python -B U/.orch/typed_skill.py sc-top-status \"/vsdd-factory:status\" --budget 3: one real headless session that types the skill line into the story-ready sample project, from the unit skills-control replayed onto the chain's top",
+ "run": {
+  "probe": "typed-sc-top-status",
+  "tier": "cheap",
+  "budget_usd": 3.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 45.0,
+  "claude_version": "2.1.333",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "8b6aadb2-36fd-40af-bd4f-e1ae036a9efa",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 20.1,
+    "cost_usd": 0.03,
+    "agent_starts": 0,
+    "timed_out": false
+   }
+  ],
+  "cost_usd": 0.03,
+  "warnings": [
+   "claude 2.1.333 is not the version the platform record was made on (2.1.332)"
+  ],
+  "agent_budget": 4
+ },
+ "report": {
+  "probe": "typed-sc-top-status",
+  "tier": "cheap",
+  "ok": true,
+  "failed": [],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "8b6aadb2-36fd-40af-bd4f-e1ae036a9efa",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 2,
+    "cost_usd": 0.03,
+    "seconds": 20.1,
+    "cause": "no_workflow",
+    "agent_starts": 0
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": true,
+    "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   }
+  ],
+  "slow_hook_lines": 2,
+  "left_outside": [
+   "left outside the run directory: ~/.claude/projects/-Users-<user>--cache-vsdd-factory-e2e-typed-sc-top-status-20261201-051555-5443-project (0 session folder(s), memory: none)"
+  ],
+  "totals": {
+   "cost_usd": 0.03,
+   "agent_starts": 0
+  }
+ },
+ "command": {
+  "path_entry": "~/.cache/vsdd-factory/e2e/typed-sc-top-status-20261201-051555-5443/plugin/bin",
+  "removed_env": [
+   "CLAUDECODE",
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ]
+ }
+}

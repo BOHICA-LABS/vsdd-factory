@@ -1,0 +1,80 @@
+[
+ {
+  "id": "widen-importer-r5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the sixth round: the command a refusal prints is the plan's, word for word, and the add at a second path with its move is gone from the code, the tests and the spec. THE LIMIT IS DECLARED and entered in the list of what 1.0 does not do (rewrite/STATE.md, 'Close-out list'): a state worktree that a person moved aside by hand and then pruned keeps a pointer that names its old registration, the next add at .factory takes that name, and the two directories are then one worktree to git; the import cannot see a directory elsewhere; `git worktree move` or `git worktree repair` is git's own way.",
+  "where": "rewrite/spec/topics/importer.md"
+ },
+ {
+  "id": "WR-importer-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 through the close-out: one public helper beside globs.glob_regex that turns a literal path into a pattern matching that path alone; the importer's waived writer adopts it and the caveat of its D8 goes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-importer-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again (the plugin's size cap): the user's decision, item 27; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-importer-r6-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "ORCH-20 again, measured on this tree (4,823,778 bytes): the user's decision, item 27; merged into ORCH-20 at the ledger build.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "widen-importer-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B3 through the close-out: on Python 3.11 to 3.13 the project-root finder raises PermissionError for a state directory without search permission, so every vsdd command exits 2 with an internal error there; every probe of a candidate root answers False on OSError, with a test run under the floor interpreter. Not on the path of ordinary use.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-importer-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings (S2a's page): one sentence on the decision-record page: a spec decision names at most a handful of files, and the digest's own file set is the truth for the specification set.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "WB-importer-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings (S2b's topic): one line of topics/state-commits.md: a state commit carries the Run and Code-Head trailers, the form's home being the flush module.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "WB-importer-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings: one sentence in the caps topic: the import lists a file over its cap as waived and never enlarges a file that is already waived.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "WB-importer-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after the landings (B3's page): the packaging page's fixture paragraph says the fixtures are synthetic, written in the shapes of real projects (D40).",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings)"
+ },
+ {
+  "id": "WB-importer-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the close-out: the frontmatter page names imports/emit.py among the emitters of the strict subset, or the writer's duty is folded into the shared reader's page.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-importer-r6-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S5 through the close-out: the second clause of _check_legacy_mount (a tip without STATE.md) has no test; the REFUSALS row the confirmer gives, with its break.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-importer-r6-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S5 through the close-out: a deleted STATE.md in the mount gets a remedy that restores it, in place of the remedy that commits the deletion and leaves no way forward; the test runs the printed remedy. Nothing is lost today (the old tip is the parent); not on the path of ordinary use.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "widen-importer-r6-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S5 through the close-out: three texts about the closed table say other than the table (row (iii)'s sentence of the topic, one docstring, one name): corrected as the entry gives them; the code and the pinned rows are right.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

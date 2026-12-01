@@ -4637,3 +4637,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   command throughout. A runner is never edited while a command runs from it.
 - **`team-sync`'s table of breaks, measured by the orchestrating session on the third round's tree: 93 of 93
   held** (22:14 to 23:04; `U/.check/ts-r3-breaks.txt`).
+
+- **`widen-importer-r6` reported at 23:13 and `importer` is closed**: five entries confirmed over two passes;
+  the owner record is written (`pending/outcomes--orchestrator-widen-importer.json`); the declared limit (a
+  state worktree moved aside by hand and then pruned) is in the list of what 1.0 does not do. Sealed, folded
+  and replayed onto the top at 23:14 without a conflict (`a0db469d`), **the thirty-second level**;
+  **`skills-control` replayed onto it (`d7c77da7`), the thirty-third and the top.** The skill `status` was
+  typed from the new top in one real headless session (20 s, $0.03): one call, its output shown, no command of
+  its own making. `setup` is not typed (it needs a session with a scratch Claude home). The set of both units
+  and a real story run from the new top are running.
+- **`fix-spike-label`'s set on its replayed tree ended at 23:14**: 2,434 passed and the one failure the size
+  cap; the runner ended once and in order (it was running when the runner file was edited at 22:51).
