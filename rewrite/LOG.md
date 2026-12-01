@@ -4734,3 +4734,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   **the round continues at its confirmation since 05:39** (`w0ii35tt1`). The fixer's own line ended with ten
   failures, seven of them cross tests against `delivery-governed`, `wf-plan` and `wf-spec`, which the
   confirmer judges.
+
+- **`fix-walls-paths` reported at 06:04 and the round is not closed.** It closes real holes of the path
+  reader for a word a command names, and the corpus of ordinary commands passes. Nine files outside its lines
+  were read and sanctioned. **Reading one of them, the orchestrating session measured `ORCH-63`: the round
+  makes merge-guard pass commits the chain's top refuses** (`pushd -n <dir> && git commit`: the shell does
+  not move; `export HOME=<project>; cd ~ && git commit`: the reader expands the tilde by the hook's own
+  HOME). **Ruled: the reader never names a directory the shell is not in; where it cannot promise, it answers
+  unknown; no new shell form is modelled; the property is measured by a differential against real shells.**
+  Sealed and replayed onto the top at 06:08 (`dc432dd9`); **`fix-walls-paths-r2` launched at 06:10**
+  (`wzs75shhh`), thirteen entries.
+- **A fixer of that round's first pass removed 88 directories of the temporary folder by a name prefix**, some
+  probably other sessions', against the rule every launch carries (a scratch directory is removed only by the
+  exact path one's own `mktemp -d` printed). Nothing could be restored; no run in flight is known to have lost
+  anything. The second time (288 on 2026-11-28). The second round's notes name the breach.

@@ -855,6 +855,23 @@ fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
 fix-walls-paths  hunk next/tests/hooks/test_walls_read_reads.py
 fix-walls-paths  hunk next/tests/hooks/test_walls_read_rule.py
 fix-walls-paths  hunk rewrite/spec/rules/write-scopes.md
+# Sanctioned at its report (2026-12-01), each diff read by the orchestrating session: tests of other units whose
+# expectation follows a change of the reader this round was cut for, none with an assertion dropped (the on-disk
+# form adds a class in test_classes.py and test_paths_unlistable.py; a brace word is read as its expansion in
+# test_rules_secrets_shell.py; the Write tool beside the shell in test_spike_bounds_worktree.py; the '..' after a
+# link refused in the walled spike's differential; the tilde and pushd rows of test_shell.py and of
+# test_merge_guard.py, WHICH ITS SECOND ROUND CORRECTS: ORCH-63), the corpus's substitution and one corpus entry.
+fix-walls-paths  hunk next/tests/hooks/cases/ordinary-commands.toml
+fix-walls-paths  hunk next/tests/hooks/test_ordinary_commands.py
+fix-walls-paths  hunk next/tests/hooks/test_classes.py
+fix-walls-paths  hunk next/tests/hooks/test_paths_unlistable.py
+fix-walls-paths  hunk next/tests/hooks/test_rules_secrets_shell.py
+fix-walls-paths  hunk next/tests/hooks/test_spike_bounds_worktree.py
+fix-walls-paths  hunk next/tests/hooks/test_spike_walled_differential.py
+fix-walls-paths  hunk next/tests/hooks/test_shell.py
+fix-walls-paths  hunk next/tests/hooks/test_merge_guard.py
+# Its second round (2026-12-01; ORCH-63): the reader's contract where it is stated.
+fix-walls-paths  hunk rewrite/spec/topics/hook-runner.md
 
 # The round fix-walls-rule (2026-11-30, on the stack, cut from spike-walled's chained commit, beside fix-walls-paths;
 # the second half of what was called fix-spike-walls): the rule read-walls itself. A recursive search rooted in the
