@@ -478,6 +478,35 @@ def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
             problems.append(f"{directory} is run by no job")
         elif len(jobs) > 1:
             problems.append(f"{directory} is run by {len(jobs)} jobs: {', '.join(jobs)}")
+
+    # T7's clause (team-sync): a directory of tests/ outside testpaths that
+    # holds test files is run by exactly one job, the one whose run text
+    # holds pytest and that directory.
+    problems.extend(_stranger_problems(calls, testpaths))
+    return problems
+
+
+def _stranger_problems(calls: list[dict], testpaths: list[str]) -> list[str]:
+    """T7's clause for the directories of ``tests/`` outside ``testpaths``:
+    each is run by exactly one job. Shared wording, so the two checkers
+    stay case-for-case equal."""
+    strangers: dict[str, list[str]] = {}
+    for call in calls:
+        for directory in call["dirs"]:
+            if directory in testpaths or not directory.startswith("tests/"):
+                continue
+            if any(directory == ign or directory.startswith(ign.rstrip("/") + "/")
+                   for ign in call["ignores"]):
+                continue
+            seen_before = strangers.setdefault(directory, [])
+            if call["job"] not in seen_before:
+                seen_before.append(call["job"])
+    problems: list[str] = []
+    for directory, jobs in strangers.items():
+        if not jobs:
+            problems.append(f"{directory} is run by no job")
+        elif len(jobs) > 1:
+            problems.append(f"{directory} is run by {len(jobs)} jobs: {', '.join(jobs)}")
     return problems
 
 
@@ -557,6 +586,10 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
             problems.append(f"{tp} is run by no job")
         elif len(jobs) > 1:
             problems.append(f"{tp} is run by {len(jobs)} jobs: {', '.join(order[tp])}")
+
+    # T7's clause, by the same words (team-sync); the strangers are counted
+    # in call order, as the first checker counts them.
+    problems.extend(_stranger_problems(calls, testpaths))
     return problems
 
 
@@ -990,6 +1023,19 @@ def test_coverage_loopholes(tmp_path: Path) -> None:
                                     "steps": [{"uses": "actions/checkout@v6"},
                                               {"run": "uv run --no-sync pytest -q tests/e2e"}]}
     assert coverage_problems(doc_e2e, pyproject_testpaths()) == []
+
+    # (11b', team-sync, T7's clause) a directory of tests/ outside testpaths
+    # that holds test files is run by exactly one job, the one whose run text
+    # holds pytest and that directory: tests/gitfloor is the real case, and a
+    # second job naming it is the break.
+    doc_floor_break = load_ci()
+    doc_floor_break["jobs"]["git-floor-too"] = {
+        "name": "git-floor-too", "runs-on": "ubuntu-latest", "timeout-minutes": 10,
+        "steps": [{"uses": "actions/checkout@v6"},
+                  {"run": "uv run --no-sync pytest -q tests/gitfloor"}],
+    }
+    floor_problems = coverage_problems(doc_floor_break, pyproject_testpaths())
+    assert any("tests/gitfloor is run by 2 jobs" in line for line in floor_problems), floor_problems
 
     # (11c, WR-ci-C2-2) the other half of the if-refusal: a call whose DIRECTORY
     # ARGUMENT is inside testpaths refuses a job-level if too.  hooks-later runs

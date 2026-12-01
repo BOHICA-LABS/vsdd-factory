@@ -461,7 +461,13 @@ def job_key(command: str, subject: str, commit: str) -> str:
 
 @dataclass(frozen=True)
 class JobSpec:
-    """What a job runs, and the shape its failure keeps (D7)."""
+    """What a job runs, and the shape its failure keeps (D7).
+
+    ``self_collect``: the worker itself marks the done record collected, so
+    the result is served to the call that watched the job and never to a
+    later one — a finished sync is not served again (plan team-sync 3.5;
+    D33-31 part 1). No new record key: the ``collected`` mark is the job
+    record's own (D5)."""
 
     command: str
     subject: str
@@ -471,6 +477,7 @@ class JobSpec:
     error_shape: dict
     session_id: str | None = None
     limit_seconds: int | None = None
+    self_collect: bool = False
 
 
 @dataclass(frozen=True)
@@ -573,6 +580,7 @@ def _spawn_worker(root: Path, lock_fd: int, key: str, spec: JobSpec, limit: int)
         "error_shape": spec.error_shape,
         "session_id": spec.session_id,
         "limit_seconds": limit,
+        "self_collect": bool(getattr(spec, "self_collect", False)),
         "lock_fd": lock_fd,
     }
     cmd = [sys.executable]
@@ -739,6 +747,8 @@ def worker_main(payload: dict) -> None:
             cut_log(log_path)  # the log is cut when its job ends (D5)
             current = _read_json(record_path) or {}
             current.update({"state": "done", "finished": _now(), "pid": os.getpid()})
+            if payload.get("self_collect"):
+                current["collected"] = True  # self-collecting work marks itself served (team-sync 3.5)
             try:
                 _write_record(store, key, current)
             except ValueError:
@@ -813,6 +823,8 @@ def worker_main(payload: dict) -> None:
     cut_log(log_path)  # the log is cut when its job ends (D5)
     record = _read_json(record_path) or {}
     record.update({"state": "done", "finished": _now(), "pid": os.getpid()})
+    if payload.get("self_collect"):
+        record["collected"] = True  # the result is never served to a later call (team-sync 3.5)
     try:
         _write_record(store, key, record)
     except ValueError:

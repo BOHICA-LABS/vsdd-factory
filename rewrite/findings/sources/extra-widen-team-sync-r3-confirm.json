@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-sync-r3-C1-1",
+    "origin": "widen-team-sync-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (decide, build, _merge_notes); next/plugins/vsdd-factory/py/vsdd/state/sync.py (_settle_unknown)",
+    "problem": "Class not closed: lines a person's data rests on still fail no test, because the breaks table holds only the breaks reviewers named. Not caused by this round's fix. The confirmer chose ten lines of sync.py, sync_combine.py and status_team.py that no table entry names, one per decision about what is merged, set aside, pushed or recorded (a code-class aside, a one-side deletion in decide and in build, the notes rule's base filter, a merged record's parse check, the aside file's content, team_aside's retention, the descent check before the push, R0 after an accepted push, the settlement's measure), and ran run_breaks.py on them with the tests that should hold each. Six held. Four are NOT HELD: (1) decide: 'plan.take.append(path)' in place of 'plan.remove.append(path)  # deleted here, untouched on the remote', and (2) build: '_ = path' in place of the update-index --force-remove call, both NOT HELD over test_team_sync_combine.py, test_two_clones_exchange and test_two_clones_exchange_measurements: a path this clone alone deleted while the remote moved comes back in the combined commit. A probe in a clone of the mark (B deletes x.txt while A changes y.txt, B syncs) passes on the code and fails on break (1) with x.txt in the combined tree. (3) _merge_notes: 'if marker not in theirs_keys:' in place of 'if marker not in theirs_keys and marker not in base_keys:', NOT HELD over the same tests plus test_push_answers_with_hooks and test_taking_the_fetched_head_again_builds_nothing: a note the remote trimmed (notes keep NOTES_KEEP = 5) comes back from this clone's older copy. (4) _settle_unknown: 'if True:' in place of 'if _contains(git, root, commit, listed):', NOT HELD over test_unpushed_keeps_unknown_in_the_record, test_early_rows_and_settlement_block_the_short_answer and test_a_settled_entry_names_its_carried_paths: an unknown push is recorded as settled and accepted though the fetched head does not hold it.",
+    "proposed_resolution": "Add four tests with these breaks as entries of next/tests/unit/team_sync_breaks.json: (1, 2) through sync.sync, B deletes a file while A changes another; after B's sync the combined commit has two parents and lacks the file, and A's next sync removes it (breaks 1 and 2); (3) base with four notes, A adds two (the oldest trimmed), B adds one: the merged notes are A's five then B's one, the trimmed note absent (break 3); (4) an unknown commit the remote never received stays in sync.unknown and is not in settled after the next sync (break 4). Change of approach for the class: the table's honesty test also requires an entry for every decision branch of sync_combine.decide, build and _merge_notes, every record write of sync._record_entries, _record_outcome and _settle_unknown, and every destructive action of plan 5.3, so that a line no reviewer named is still measured.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-sync-r3-C1-2",
+    "origin": "widen-team-sync-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+    "problem": "Caused by this round's fix of WR-team-sync-18: preflight.py is changed (_identity renamed identity, and run's call site), and it is not in team-sync's lines of wave-3/paths.txt. Plan section 2 lists S/preflight.py under 'Not touched', and the round's notes say a file beyond the unit's lines is named as a hunk and left alone. The account reports the public name, but does not report that the file is outside the unit's lines. No other caller reads the old name.",
+    "proposed_resolution": "Either the orchestrating session adds 'team-sync  hunk next/plugins/vsdd-factory/py/vsdd/state/preflight.py' to rewrite/plans/widen/wave-3/paths.txt, accepting the rename, or the rename is reverted and sync.stamp reads the identity line from preflight.run(root, cfg, network=False). The test is test_flush_stamp_reads_the_public_identity with break wr18-public-identity.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-sync-r3-C1-3",
+    "origin": "widen-team-sync-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_sync_breaks.py (test_every_entry_names_its_line_and_its_test)",
+    "problem": "Caused by this round's fix (a new test): the collection check runs [\"python\", \"-B\", \"-m\", \"pytest\", \"--collect-only\", ...], so it uses whatever 'python' PATH finds, not the interpreter running the test. Measured from a clone of the mark: run with next/.venv/bin/python -B -m pytest, it collected with /opt/homebrew/anaconda3/bin/python, another interpreter; with PATH=/usr/bin:/bin:/opt/homebrew/bin it fails with FileNotFoundError: 'python'. Under uv run, PATH has the venv first and the test passes.",
+    "proposed_resolution": "Use sys.executable in place of \"python\". Test: the same test run with a PATH that has no python passes.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

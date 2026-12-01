@@ -1,12 +1,11 @@
 # sources: decisions.md#D33
-# Built when the build widens past the thin slice (package M1). Not read by anything on the slice path.
-# The capability from end to end: [[topic:team-use]].
+# Built when the build widens past the thin slice (package M1); not read on the slice path.
+# End to end: [[topic:team-use]].
 #
-# The checks of the sync: which remote and ref, when a run may start, a state branch that was rewound or
-# deleted, what arrived, how two histories combine, how a push is judged, and the one clone that finds a
-# second. The rules every row follows are at the head of [[table:team-checks]]. The order in which the sync
-# runs them is in [[command:sync]]; why each is as it is, is in [[topic:team-sync]]; and the git behaviour
-# they rest on is [[topic:team-git-facts]].
+# The checks of the sync: which remote and ref, when a run may start, a state branch that was
+# rewound or deleted, what arrived, how two histories combine, how a push is judged, and the one
+# clone that finds a second. The rows' rules are at the head of [[table:team-checks]]; the order,
+# [[command:sync]]; the why, [[topic:team-sync]]; the git behaviour, [[topic:team-git-facts]].
 
 [T-REMOTE]
 form = "A part of the preflight; a step of the sync, and of every fetch or push the tool makes for a product branch"
@@ -49,7 +48,7 @@ pushed to, without any user or password part, for people to compare. Whether thi
 all: the first push shows it"""
 
 [T-FRESH]
-form = "A step of `vsdd survey`: the opening sync, before any precondition is read"
+form = "A step of `vsdd survey`: the opening sync, after the two rows that read only the caller marker and before every other precondition"
 runs = "In every survey of every workflow"
 reads = "The outcome of the sync ([[command:sync]])"
 refuses = """
@@ -78,6 +77,10 @@ combine would bring the vanished commits back unasked. Both heads and the commit
 named with their authors. A person either pushes the old head back or moves the mount onto the remote's
 history with git; after either the next sync goes on.
 A listing that fails for any other reason is `unreachable`.
+A new clone record starts with the merge base of the mount's head and the fetched head, written once
+the mount holds it: for T-JOIN the head it mounted; for T-SWITCH, T-SOLO's join and a `remade`
+record, what this clone last shared with the remote. Where `sync.remote_head` is in neither the fetched head nor the mount, a person moved the mount onto
+the remote's history, and the sync starts again from that merge base.
 `sync.remote_head` is the last head of the remote whose arrivals this clone checked and took into its
 mount. This check reads it and never writes it. It is written in two places only, each time after the
 mount holds the commit and never before: by the local step of the sync that has checked what arrived
@@ -147,7 +150,7 @@ is not enough: where the branch was moved back to an ancestor it is a fast-forwa
 puts the removed commits back unasked ([[topic:team-git-facts]], fact 16).
 Reading the reason git printed, and taking "the push failed" for "the remote did not accept it". After a
 push that did not report success the tool lists and fetches again and T-HISTORY judges the fetched head.
-That fetch changes nothing in the mount or the clone record, and one of five things is true, each
+What that fetch may write is T-HISTORY's to say; one of five things is true, each
 measured by comparing commits:
 - the pushed commit is contained in the remote's head: `accepted`, whatever the push reported;
 - T-HISTORY answers `missing`, or answers `rewritten` because the fetched head does not contain the

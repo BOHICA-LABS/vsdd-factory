@@ -76,6 +76,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("core", "vsdd.state.status_checks"),
     Section("spec-stale", "vsdd.state.status_spec_stale"),
     Section("rule-errors", "vsdd.state.status_rule_errors"),
+    Section("team", "vsdd.state.status_team"),
     # <<< sections
 )
 

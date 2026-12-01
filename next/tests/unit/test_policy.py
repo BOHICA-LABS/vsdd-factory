@@ -265,7 +265,7 @@ class TestWallTableInvariants:
             "spike": ["spike"],
             "env": ["env"],
             "author": ["new", "note", "defer", "retire", "driver", "lock release", "review prepare",
-                       "init", "import --dry-run", "checkpoint brief", "status --fix"],
+                       "init", "import --dry-run", "checkpoint brief", "status --fix", "sync"],
             "operator": ["doctor", "events", "obs", "export", "render", "hooks", "repos scan"],
         }
         assert GROUPS == expected

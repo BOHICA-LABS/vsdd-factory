@@ -133,9 +133,11 @@ def test_target_head_local_and_pr(tmp_path):
     with pytest.raises(WorktreeError) as wrong_ref:
         target_head(root, config)
     assert "develop" in wrong_ref.value.message
-    suggested = wrong_ref.value.message.split("correct it with: ", 1)[1].strip()
+    # team-sync rebuilt _remote_head on remotes.branch_remote, whose remedy
+    # reads "run <git command>": the printed command must work as printed
+    suggested = wrong_ref.value.message.split("run ", 1)[1].strip()
     correction = shlex.split(suggested)
-    assert correction[:2] == ["git", "branch"]
+    assert correction[:2] == ["git", "config"]
     run_git(root, *correction[1:])  # the printed command must work as printed
     assert target_head(root, config)[1]
 
@@ -149,7 +151,8 @@ def test_target_head_local_and_pr(tmp_path):
     with pytest.raises(WorktreeError) as no_upstream:
         target_head(root, config)
     assert "develop" in no_upstream.value.message
-    assert "--set-upstream-to" in no_upstream.value.message
+    # branch_remote's ambiguous remedy: the person names the remote
+    assert "run git config branch.develop.remote <name>" in no_upstream.value.message
 
 
 def test_verify_story_refusals(tmp_path):
@@ -263,7 +266,10 @@ def _branch_exists(root, branch: str) -> bool:
 def _run_printed_remedy(root, message: str) -> None:
     """Run the commands after ``correct it with: `` (up to ``; then admit``),
     as the person the refusal addresses would."""
-    commands = message.split("correct it with: ", 1)[1].partition("; then admit")[0]
+    # two refusal wordings meet here: the not_descendant remedy reads
+    # "correct it with: <commands>" and branch_remote's reads "run <command>"
+    marker = "run " if "run " in message else "correct it with: "
+    commands = message.split(marker, 1)[1].partition("; then admit")[0]
     for command in commands.split(";"):
         parts = shlex.split(command.strip())
         assert parts[0] == "git"

@@ -1,0 +1,134 @@
+[
+ {
+  "id": "WR-team-sync-1",
+  "outcome": "fixed",
+  "what_was_done": "the combine rebuilt: class_write_mode reads the shipped classes table through hooks.paths.classes_of (the one classifier, no .policy import); git merge-file runs with three files and check off (its exit is the conflict count, there is no --stdin form), a conflict marker is the divergence; only a record class the flush claims with parse=True must parse as JSON; equal blobs and deletions on both sides take no merge; the aside entry's kept is written relative to state_dir_of(root); the new file tests/unit/test_team_sync_combine.py holds the c tests, each with its break",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py, next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, _write_aside_files), next/tests/unit/test_team_sync_combine.py"
+ },
+ {
+  "id": "WR-team-sync-2",
+  "outcome": "fixed",
+  "what_was_done": "the local step answers by ancestry: only the remote ahead fast-forwards (pulled counted from the remote's side, no commit built, no push); only this clone ahead keeps the mount's head for the push; both sides build as before; no merge base is a refusal with the fresh-init push; the m:two_clones test exchanges both ways",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local), next/tests/unit/test_team_sync_outcomes.py (test_two_clones_exchange)"
+ },
+ {
+  "id": "WR-team-sync-3",
+  "outcome": "fixed",
+  "what_was_done": "one outcome writer through _finished, called with the root on every return: the first seven rows write state, at, remote_head, error, the remote's name and the ahead count; the aside and settled entries are written in the local step before the push, with the unknown list left at what the settlement could not measure; newer_plugin is written from T-INCOMING's report and from a fetched floor; over_cap still refuses through clone_update before the mount moves (unchanged), and the remedy reads the record's remote in status",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _record_outcome, _ahead_count, _local), next/tests/unit/test_team_sync_outcomes.py, next/tests/unit/test_team_sync_report.py"
+ },
+ {
+  "id": "WR-team-sync-4",
+  "outcome": "fixed",
+  "what_was_done": "collect and _cut_lists read unpublished and unknown under record['sync'] and aside and settled at the top level, as the clone schema puts them; a corrupt record is a sync_corrupt problem whose remedy removes the file; rp:lists runs seven entries in each list against the cut and the counts; the remote the record holds feeds the sync_<state> remedy",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py, next/tests/unit/test_team_sync_report.py (rp:lists, rp corrupt)"
+ },
+ {
+  "id": "WR-team-sync-5",
+  "outcome": "fixed",
+  "what_was_done": "the team_aside repair is driven by the record's own entries: an entry whose at is past clone.retention_days (state.retain_runs_days, one home with the record's pruning) and whose kept resolves to a regular file under .factory/local/aside/ has its file deleted and its entry dropped; entries inside retention and paths that resolve outside the aside folder are untouched; no folder-mtime walk; rp:aside holds the break (a named file was deleted before)",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py, next/plugins/vsdd-factory/py/vsdd/state/clone.py (retention_days), next/tests/unit/test_team_sync_report.py (rp:aside)"
+ },
+ {
+  "id": "WR-team-sync-6",
+  "outcome": "fixed",
+  "what_was_done": "the preflight's non-remote lines are graded first: refused or unmeasured is refused with the line's message; the remote line is graded after, refused missing and unmeasured unreachable; the three grading tests run with their breaks",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_sync_under_lock, step 1), next/tests/unit/test_team_sync_outcomes.py (test_preflight_graded_non_remote_first)"
+ },
+ {
+  "id": "WR-team-sync-7",
+  "outcome": "fixed",
+  "what_was_done": "the preflight's plugin-floor rule runs against the fetched configuration before the local step, refusing with both versions; the refusal is written to the record's newer_plugin; the test bumps the fetched minimum to 99.0.0 and asserts both versions",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_fetched_floor_refused), next/tests/unit/test_team_sync_outcomes.py (test_fetched_floor_refuses_before_the_mount_moves)"
+ },
+ {
+  "id": "WR-team-sync-8",
+  "outcome": "fixed",
+  "what_was_done": "incoming reads one record per commit (git log -z with %x02 field separators, the record split on the commit separator), takes each commit's own paths from the same --name-only listing, and classifies them with the one classifier; a commit that changes a code-class path with none of the factory trailers is outside_factory; a commit that tracks local/ is local_path; a Plugin: trailer newer than this plugin is the newer_plugin report; c:incoming holds the break",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_log_records, incoming), next/tests/unit/test_team_sync_combine.py (test_incoming_reports_by_each_commit_own_paths)"
+ },
+ {
+  "id": "WR-team-sync-9",
+  "outcome": "fixed",
+  "what_was_done": "Row is a namedtuple of kind and pointer; pointers of any module resolve through importlib at run time; an unresolvable pointer is a loud _BrokenRow whose call is the sync's failed naming the row, and a raising row's failure names it; the carried kind is consulted in the local step (a carried path is left to the fetched tree); o:rows pins failed and the naming, and a second test pins another module's pointer resolving",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (Row, _rows, _resolve, _BrokenRow, _run_*), next/tests/unit/test_team_sync_outcomes.py (test_row_can_fail_loud, test_row_pointer_of_another_module_resolves)"
+ },
+ {
+  "id": "WR-team-sync-10",
+  "outcome": "fixed",
+  "what_was_done": "every network call is bounded by min(call_seconds, remaining), budget=None reading the job's 600 s per call (a None budget no longer raises); contains(R0, commit) is checked before the push; step 6 repeats when the mount's head is not the pushed commit; a missing merge base refuses before the local step; the rewritten remedy names R0 (the record's remote head), not the mount's head; the team handoff in commits._push passes the budget it was given; the five-race test pins the rounds and busy",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py, next/plugins/vsdd-factory/py/vsdd/state/commits.py, next/tests/unit/test_team_sync_outcomes.py (test_five_lost_races_end_busy, test_budget_none_is_the_job_per_call)"
+ },
+ {
+  "id": "WR-team-sync-11",
+  "outcome": "fixed",
+  "what_was_done": "the settle job resolves the decision's record path when the spec is made (decisions.resolve_decision), carries it in the args as settle_path, and work flushes that one path; an id that does not resolve carries none; j:settle pins the spec, the carried path and the work's flush paths",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (job_spec, _decision_record_path, work), next/tests/unit/test_team_sync_job.py (test_j_settle_carries_the_record_path)"
+ },
+ {
+  "id": "WR-team-sync-12",
+  "outcome": "fixed",
+  "what_was_done": "the missing tests written: c (test_team_sync_combine.py, seven tests), m:two_clones, o:push (refused and accepted through a pre-receive hook), o:early (the unknown settlement blocks the short answer), the five-race o:push leg, rp:lists, rp:aside, rp:address, j:settle, n:limit's budget=None leg, r:remade, g:fact_17 and g:fact_18; the cross test writes its assertion against the opening sync's text; o:rows' accepting assertion is now exact",
+  "where": "next/tests/unit/test_team_sync_combine.py, next/tests/unit/test_team_sync_outcomes.py, next/tests/unit/test_team_sync_report.py, next/tests/unit/test_team_sync_job.py, next/tests/gitfloor/test_git_facts.py, next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WR-team-sync-13",
+  "outcome": "fixed",
+  "what_was_done": "the three team-core findings' tests written from their outcome entries: fix-team-core-C2-1's guard test around _git_dirs, WR-team-core-C1-1's holder-ref differential slot, fix-team-core-C2-2's unmounted-again decision, each in the unit's own test files with its break; the d2 sentence of topics/state-directory.md replaced by the rule measured from git's source (a valueless boolean config is true for the reader, so the sentence names the callbacks that read booleans); the three outcome entries added to the unit's outcomes file; the test edits are the hunks the entries name",
+  "where": "next/tests/unit/test_team_core_config.py, next/tests/unit/test_mount.py, next/tests/unit/test_init_detect_checks.py, rewrite/spec/topics/state-directory.md, rewrite/findings/outcomes/widen-team-sync.json"
+ },
+ {
+  "id": "WR-team-sync-14",
+  "outcome": "fixed",
+  "what_was_done": "the git-floor job installs git, openssh-client, openssh-server and ca-certificates before anything runs, asserts git 2.34.x, raises a throwaway sshd for fact 10's sshd leg (VSDD_SSHD_URL), and fails the job when the run reports a skip; the sshd leg test runs the fact against that sshd, under a pty for the terminal leg",
+  "where": "next/.github/workflows/ci.yml (git-floor), next/tests/gitfloor/test_git_facts.py (test_fact_10_against_sshd)"
+ },
+ {
+  "id": "WR-team-sync-15",
+  "outcome": "fixed",
+  "what_was_done": "a corrupt record answers the removal remedy (remove <path>, then run /vsdd-factory:status --fix) in the sync's preflight step and in the flush's stamp, where M-NOREC alone looped status --fix; --label reaches clone_new through the sync's label argument and the job's work, so the first team sync records the person's label instead of the host name; both tests written",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_record_text, _sync_under_lock, stamp, _give_record, label), next/tests/unit/test_team_sync_report.py, next/tests/unit/test_team_sync_job.py"
+ },
+ {
+  "id": "WR-team-sync-16",
+  "outcome": "fixed",
+  "what_was_done": "the push step refuses when the tree of the pushed commit tracks a path under local/ (T-LOCAL's other half; the flush refuses committing one, so a tracked one is a foreign arrival), tested at the unit level",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_travelled_paths), next/tests/unit/test_team_sync_combine.py"
+ },
+ {
+  "id": "WR-team-sync-17",
+  "outcome": "fixed",
+  "what_was_done": "the unasked rewordings of sync-checks.toml reverted to the base wording, T-HISTORY's added sentences copied word for word from wave-3/ORDER.md 9.1 and T-PUSH's substitution kept; D6 written into topics/team-git-facts.md; the spec's copy of the clone schema replaced with the plugin's; commands/sync.md's state table completed (off, no_remote, partial, failed, never implied by the record) with the ok line corrected and the record's remote and ahead named",
+  "where": "rewrite/spec/tables/sync-checks.toml, rewrite/spec/topics/team-git-facts.md, rewrite/spec/schemas/clone.schema.json, rewrite/spec/commands/sync.md"
+ },
+ {
+  "id": "WR-team-sync-18",
+  "outcome": "fixed",
+  "what_was_done": "commits gained the public contains, merge_base, sandbox_cause and is_commit over the privates, and the sync's and sync_push's duplicates read them; the dead _advance_remote_head duplicate and the unreferenced _merge_one_file leftovers went; the broad excepts stand only where 5.1 allows (the sync's top catch and the report guards); ruff's findings in the touched test files cleared",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py, next/plugins/vsdd-factory/py/vsdd/state/sync.py, next/plugins/vsdd-factory/py/vsdd/state/sync_push.py"
+ },
+ {
+  "id": "WR-team-sync-19",
+  "outcome": "fixed",
+  "what_was_done": "M-FRESH carries the '. ' before the remedy; the diverged message names both sides' authors (_both_authors); the address hiding cuts the user part at the last @ before the host, so a password holding @ leaks no tail, and the scp-like form is cut the same way; the address table is pinned by rp:address",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_fresh, opening, _both_authors), next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py (_hide), next/tests/unit/test_team_sync_report.py (rp:address)"
+ },
+ {
+  "id": "WR-team-sync-20",
+  "outcome": "fixed",
+  "what_was_done": "WB-team-sync-4's text corrected in the unit's sources file: the two teardown errors occur at the base commit e810dabd too, so the sync's delegation is not the cause; the registry pop remains S2c's monkeypatch fix",
+  "where": "rewrite/findings/sources/extra-widen-team-sync.json (WB-team-sync-4)"
+ },
+ {
+  "id": "WR-team-sync-21",
+  "outcome": "fixed",
+  "what_was_done": "the outcomes file corrected: D33-3 and D33-29 mark only the parts that stand, with the combine, the grading and the -c and lock tests named as this round's completions; D33-22 names the D2 grading as completed here; the five left-for-builder entries' built-here texts now name only what is built (D33-31's settle path and job_spec, D33-6's frame row and team-off push, P3OPS-13's fetch half, D33-19's sync lines, d33-fix-2-C2-3's T-HISTORY sentence and starting value), each remainder to its package; the three team-core findings gained their outcome entries",
+  "where": "rewrite/findings/outcomes/widen-team-sync.json"
+ },
+ {
+  "id": "WR-team-sync-22",
+  "outcome": "fixed",
+  "what_was_done": "core.sshCommand in n:asks is quoted with shlex.quote, and the file runs green with TMPDIR set to a path holding a space",
+  "where": "next/tests/unit/test_team_sync_net.py (test_asks_waiting_transport_is_killed)"
+ }
+]

@@ -219,11 +219,13 @@ def test_non_utf8_tracked_path_unmeasures_never_crashes(tmp_path):
     code, data, err = cli(root, "init")
     assert (code, data["state"]) == (0, "ready"), err
     got = {c["id"]: c["status"] for c in data["checks"]}
-    assert got["path-classes"] == "unmeasured", got
+    # the reading no longer raises (team-sync's surrogateescape decode), so
+    # the odd path is measured and lands in no class: `unclassed` (ORDER 9.1)
+    assert got["path-classes"] == "unclassed", got
     code, data, err = cli(root, "init")
     assert (code, data["state"]) == (0, "ready"), err  # the ready path too
     got = {c["id"]: c["status"] for c in data["checks"]}
-    assert got["path-classes"] == "unmeasured", got
+    assert got["path-classes"] == "unclassed", got
 
 
 # --- c:cap (row 8, D9): 50 files give 50; 51 give 50 and the count 51.
@@ -418,3 +420,44 @@ def subprocess_tree(root) -> list:
     status = sp.run(["git", "status", "--porcelain"], cwd=root,
                     capture_output=True, text=True, check=True)
     return out.stdout.splitlines() + status.stdout.splitlines()
+
+
+def test_files_and_git_disagree_init_goes_on(tmp_path):
+    """fix-team-core-C2-2 (brought to a test by wave-3's unit, finding
+    WR-team-sync-13): the file twin names a holder while git finds no
+    state branch — a tracking ref whose object is gone — and init goes on
+    as `none` instead of refusing. Break: the refusal restored, asking
+    detect once."""
+    import json
+    import subprocess
+
+    from ._fresh_repo import cli
+
+    root = repo(tmp_path, "disagree")
+    # the files name a holder: a remote section and a tracking ref file
+    # whose sha no object answers
+    config = root / ".git" / "config"
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + '[remote "lost"]\n\turl = ../pool.git\n',
+        encoding="utf-8",
+    )
+    ref_file = root / ".git" / "refs" / "remotes" / "lost" / "factory-artifacts"
+    ref_file.parent.mkdir(parents=True)
+    missing = "1" * 40
+    ref_file.write_text(missing + chr(10), encoding="utf-8")
+    from vsdd.state import mount
+
+    assert mount.detect(root) == "unmounted"
+    # git itself finds no branch there: the object is gone
+    proc = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", "--quiet",
+         "refs/remotes/lost/factory-artifacts^{commit}"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+
+    code, data, err = cli(root, "init")
+    assert code == 0, err
+    assert data["state"] in ("none", "ready"), (data.get("state"), err)
+    _ = json

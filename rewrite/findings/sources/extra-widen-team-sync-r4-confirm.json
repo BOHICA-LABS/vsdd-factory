@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-team-sync-r4-C1-1",
+    "origin": "widen-team-sync-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_sync_outcomes.py (test_the_record_at_moves_between_two_syncs); next/plugins/vsdd-factory/py/vsdd/state/sync.py (_result, _finished, _record_outcome)",
+    "problem": "Caused by this round's fix (widen-team-sync-r3-C1-1's second test). test_the_record_at_moves_between_two_syncs asserts record.sync.at == result.at, an equality the code does not make: _result() reads now() when the answer is built (sync.py 199) and _record_outcome() reads now() again inside clone_update's mutate (sync.py 1402), after remedy(), the flush.lock and the record's read. Both are whole seconds, so a second boundary inside that window fails the test with nothing wrong. Measured: 0 of 40 in-process syncs differed at a load near 400, so the window is small; the assertion still rests on timing.",
+    "proposed_resolution": "In sync._finished pass result['at'] into _record_outcome (a keyword, e.g. at=) and write sync_view['at'] from it, so the record's at is the answer's own clock read; keep the test's equality. Break: now() in place of the passed at in _record_outcome, with the test held on a patched clock that ticks between the two reads (monkeypatch vsdd.state.sync.now to return successive seconds).",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

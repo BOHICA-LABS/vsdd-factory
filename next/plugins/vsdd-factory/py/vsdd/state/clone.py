@@ -23,8 +23,10 @@ from .digests import COMMIT_ID_RE
 from .store import (
     StoreCorrupt,
     StoreRefused,
+    _encoded,
     locked,
     now,
+    parse_time,
     read_record,
     root_of,
     state_dir_of,
@@ -144,3 +146,98 @@ def clone_new(project, *, how: str, label: str, remote_head: str) -> dict:
     if written is None:  # pragma: no cover - os.replace wrote and vanished
         raise StoreCorrupt("corrupt", f"{path}: vanished after the write")
     return written
+
+
+#: The retention's fallback (state.retain_runs_days' own default).
+_RETENTION_DAYS_FALLBACK = 30
+
+
+def _retention_days(root) -> int:
+    """``state.retain_runs_days`` of the project's configuration — the
+    retention the aside and settled entries are pruned by (record:clone)."""
+    try:
+        from ..config import load as load_config
+
+        data = load_config(root_of(root) / ".factory" / "factory.toml").data
+        state = (data.get("state") or {}) if isinstance(data, dict) else {}
+        return int(state.get("retain_runs_days") or _RETENTION_DAYS_FALLBACK)
+    except Exception:  # a configuration that does not load keeps the default
+        return _RETENTION_DAYS_FALLBACK
+
+
+#: The public name the aside repair reads (finding WR-team-sync-5): one
+#: retention, the record pruning's own.
+retention_days = _retention_days
+
+
+def _over_cap_refused(size: int) -> StoreRefused:
+    return StoreRefused(
+        "over_cap",
+        f"{NAME} is {size} bytes, over the cap of {CLONE_CAP}: delete what you have "
+        "dealt with under .factory/local/aside/, then /vsdd-factory:status --fix",
+    )
+
+
+def clone_update(project, mutate, *, now=None) -> dict:
+    """Read the clone record, call ``mutate(record)``, and write it back
+    under ``flush.lock`` (plan team-sync 3.4; record:clone).
+
+    When the mutated record would pass ``CLONE_CAP``, entries of ``aside``
+    and ``settled`` past ``state.retain_runs_days`` go first, the oldest of
+    the two lists together; the write is refused ``over_cap`` when none can
+    go. Raises ``StoreRefused`` ``no_record`` when there is no record — the
+    record is made once, by :func:`clone_new`. ``now`` is the epoch second
+    the pruning is measured at; the clock's own, when it is left out. The
+    written record is answered.
+    """
+    import time
+
+    root = root_of(project)
+    path = _path_of(project)
+    with locked(root, _LOCK_NAME, wait=_LOCK_WAIT):
+        record = clone_read(root)
+        if record is None:
+            raise StoreRefused(
+                "no_record", f"{path} is not there: run /vsdd-factory:status --fix"
+            )
+        mutate(record)
+        horizon = (float(now) if now is not None else time.time()) - (
+            _retention_days(root) * 86400.0
+        )
+
+        def droppable(key: str) -> list[tuple[float, int]]:
+            entries = record.get(key)
+            if not isinstance(entries, list):
+                return []
+            stamps = [
+                (parse_time(str(entry.get("at", ""))) if isinstance(entry, dict) else 0.0,
+                 position)
+                for position, entry in enumerate(entries)
+            ]
+            aged = [(stamp, pos) for stamp, pos in stamps if stamp <= horizon]
+            aged.sort()
+            return aged
+
+        while True:
+            data = _encoded(record, compact=True)
+            if len(data) <= CLONE_CAP:
+                break
+            candidates = [("aside", *pair) for pair in droppable("aside")] + [
+                ("settled", *pair) for pair in droppable("settled")
+            ]
+            if not candidates:
+                raise _over_cap_refused(len(data))
+            key, _stamp, position = min(candidates, key=lambda pair: pair[1])
+            del record[key][position]
+        try:
+            write_record(path, record, cap=CLONE_CAP, schema="clone")
+        except StoreRefused as exc:
+            if exc.code == "over_cap":
+                raise _over_cap_refused(len(_encoded(record, compact=True))) from exc
+            raise
+        written = read_record(path, schema="clone")
+    if written is None:  # pragma: no cover - os.replace wrote and vanished
+        raise StoreCorrupt("corrupt", f"{path}: vanished after the write")
+    return written
+
+

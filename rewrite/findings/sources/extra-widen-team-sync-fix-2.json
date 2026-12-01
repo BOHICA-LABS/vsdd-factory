@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-team-sync-F2-1",
+    "origin": "widening team-sync, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; next/tests/unit/test_state_facade.py (test_flat_names_are_state_api_names)",
+    "problem": "test_flat_names_are_state_api_names fails on this tree: status_rule_errors.py (built by survey-story, 2cc8f1d7) exports RULE_ERROR_REPEATS in __all__, which is not a state-api flat name, so the facade test's exported-minus-api_names assert fails. The file is unmodified in this worktree and the test is not this unit's; the fix is either a facade-list entry for the constant or dropping it from __all__.",
+    "proposed_resolution": "Owner (survey-story/status) decides: drop RULE_ERROR_REPEATS from status_rule_errors.__all__ (it is a constant, not a flat call) or add it to the state-api name list the facade test reads.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-sync-F2-2",
+    "origin": "widening team-sync, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/unit/test_status_report.py (test_the_push_line_through_a_real_checkpoint, test_push_row_survives_a_busy_store_through_a_real_checkpoint)",
+    "problem": "Both real-checkpoint tests error at teardown with the conftest's gate-registry guard (STACK-status-2): they remove 'plan' and 'spec' from vsdd.state.gate_evidence._REGISTERED instead of installing them with monkeypatch.setitem and popping nothing. Reproduced in the fix-2 round's full line and independent of this unit's files.",
+    "proposed_resolution": "Owner (status, S2): plant the two gates with monkeypatch.setitem(gate_evidence._REGISTERED, name, fn) inside the tests, so the registry is restored and the teardown guard passes.",
+    "packages": ["S2"],
+    "on_slice_path": true
+  }
+]

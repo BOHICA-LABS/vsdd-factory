@@ -1,0 +1,86 @@
+[
+  {
+    "id": "D33-3",
+    "outcome": "fixed",
+    "what_was_done": "a to d: the flush's path filter (None all, () clean, file, subtree, deletion) with tests; e: T-INCOMING's reports and the fetch/combine against a record the other side changed — the combine itself was broken at review (WR-team-sync-1: an import of a module that does not exist, a git merge-file --stdin that is no option, a kept path that raised) and is rebuilt in the fix round, with the c tests that were missing; f: the lock ladder (sync.lock to the end, flush.lock across no network call), the lease on the listed head, the lost-race rounds and the preflight's single listing, in the o tests; the preflight's D2 grading, which review found inverted, is rebuilt and tested in the fix round (WR-team-sync-6). The fix-2 round found parts open again and rebuilt them: part e's faulted merge-file staged an empty stdout (C1-3, C1-4: the exit code read, the bytes kept whole, 'failed' with nothing moved) and part f's o:race_checked and o:listing were untested (now test_the_racers_failing_record_is_reported, test_a_decoy_branch_is_no_state_branch); widened-team-sync-fix-2's record holds the round. The third fix round (this record's r3) break-held part f's step-6 repeat (wr10-step6-no-repeat) and the ninth written state's read-back (WR-team-sync-3's o:paths). Open still, part e (the c:* class): c:blocked on the combine path — 'blocked = \"\"' in place of the combine branch's _blocked_file call — is break-held by c1-1-cblocked-combine through test_a_combine_meets_the_uncommitted_file; the one-side deletion in decide and build by c1-1-decide-remove-taken and c1-1-build-force-remove through test_a_one_sided_deletion_stays_deleted; _merge_notes' base filter by c1-1-merge-notes-base-filter through test_the_notes_rule_keeps_a_trimmed_note_out — all in next/tests/unit/team_sync_breaks.json. Parts a to d and f of D33-3 inside M1/M6 are closed. The fourth fix round closes the open legs: part f's lease (o:rewound's own break) is held by r4-o-rewound-lease through test_the_push_declines_when_the_remote_moved_under_the_lease; part e's notes cut is held by r4-c2-1-notes-cut through test_the_notes_rule_keeps_a_trimmed_note_out and test_the_notes_cut_keeps_three_and_three_at_five; part e's aside entry's commit is held by r4-aside-commit-mount-head through test_the_code_class_sets_the_ours_version_aside — all three in next/tests/unit/team_sync_breaks.json, and run_breaks.py printed held for each (the whole table: 100 breaks, 98 held, 0 not held, the two controls that failed under load held on the by-name rerun, exit 0).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py, next/plugins/vsdd-factory/py/vsdd/state/commits.py (flush), next/tests/unit/test_team_sync_flush.py, next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "D33-29",
+    "outcome": "not-fixed",
+    "what_was_done": "the network form of every listing, fetch and push: NETWORK_COMMANDS, subcommand(), the two -c settings, the askpass environment, standard input from /dev/null, the session of its own and the process-group kill at the limit. The -c settings' wording is pinned by n:forms' 14 argument lists and n:asks' timed kill; at review the -c and lock tests were named missing (WR-team-sync-12); the askpass reading and the five-race round count are pinned by the tests of the fix round. The fix-2 round found the sshd leg broken (ssh-keygen before the mkdir, authorized_keys under the checkout's $HOME instead of root's, a preexec setsid beside start_new_session, a plain git where the network form belongs) and the skip-as-failure rule inert (a skip still read '1 skipped', exit 0); rebuilt there with a pytester test of the rule. The third fix round of this unit break-held B2b (b2b-network-form-unguarded) and found the sshd leg's own parent loop hung on the break — os.read with no deadline, killpg missing the group, communicate waiting without a limit — and gave the leg select.select with a 15 s deadline, a kill of the pid pty.fork returned and the failure 'the asking transport hung', with the exit != 124 and != 99 checks kept (WR-team-sync-14); on break B2b the leg now fails at its deadline instead of hanging. Open still: the sshd leg's own run in the CI job — this machine has no VSDD_SSHD_URL, so only the local legs of fact 10 are measured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py, next/tests/unit/test_team_sync_net.py, next/tests/gitfloor/test_git_facts.py (fact 10)"
+  },
+  {
+    "id": "D33-31",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, JobSpec.self_collect with the payload branch and the worker's two marks (end and alarm handler); part 2's shape only — the settle subject and, from the fix round, the decision record's own path resolved when the spec is made and carried in the args, with j:settle. Not built, remainder for M3: the settle job's caller (the command that opens the settle job) and the settlement's key record",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py, next/plugins/vsdd-factory/py/vsdd/state/sync.py (job_spec, work), next/tests/unit/test_team_sync_job.py"
+  },
+  {
+    "id": "D33-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: `sync` in the author group of the wall table with the pin and both cases (main passes, an implementer is not_granted). Remainder for M2 and M3: `claim take` and `claim release` in the same group",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml, next/tests/unit/test_policy.py, next/tests/hooks/test_team_sync_callers.py"
+  },
+  {
+    "id": "D33-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the survey's opening sync as the frame row after marker (T-FRESH); part 3, the checkpoint's push as the sync's outcome with the run ended whatever its outcome; part 4, team use off doing the built state push. Not built and not claimed, remainder for M2 and M3: part 2, the claim take the survey claims after the sync, and T-RELEASE, T-HANDOFF. The fix-2 round holds part 1's text with the exact M-FRESH sentence (the '. ' before the remedy) in the survey tests; the third fix round added the row's own leg, whose break b14-survey-row-noop (the row a no-op) fails test_spec_survey_runs_the_opening_sync.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py, next/plugins/vsdd-factory/py/vsdd/state/commits.py (push), next/tests/unit/test_team_sync_survey.py, next/tests/cross/test_survey_build__team_sync.py"
+  },
+  {
+    "id": "P3OPS-13",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the fetch half only, the survey's opening sync before any precondition. Not built, remainder for M2: the claim half (the claim's push closing the freshness gap)",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py, next/plugins/vsdd-factory/py/vsdd/state/sync.py (opening)"
+  },
+  {
+    "id": "D33-19",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the clone record's sync lines — at review the lists were read at the wrong level and are read as the schema puts them from the fix round — aside and settled written by the local step, ahead and remote written with the outcome, the unknown list moving only with the settlement's residue (C1-2: a written outcome used to empty it), shown by the status section team (collect, problems, brief, report). Not built, remainder for M2 and M3: the claim lines of the record; a settled, unpublished decision's line",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py, next/plugins/vsdd-factory/py/vsdd/state/sync.py (_record_outcome), next/tests/unit/test_team_sync_report.py"
+  },
+  {
+    "id": "D33-22",
+    "outcome": "fixed",
+    "what_was_done": "part 2: the sync's, status's and doctor's preflight calls read through the one preflight run (network=True in the sync, network=False in the status section's checks, the doctor's row with the listing on); part 3: the doctor's four team lines replace the placeholder; the D2 grading around part 2, inverted at review, is rebuilt in the fix round (WR-team-sync-6). The fix-2 round found the status's corrupt answer shaped as a second, top-level key with an unquoted path (C1-7) and rebuilt it inside the section's one sync key. The third fix round of this unit break-held the status leg's network=False (B8, b8-status-network) and part 2's rule itself: status_team.checks' 'a problem for each preflight line not ok' failed no test until wr12-checks-line-rule ('if False:' in place of the line rule) was held through test_a_refused_preflight_line_is_one_team_problem, beside b8-status-network through test_checks_preflight_without_network — both in next/tests/unit/team_sync_breaks.json. The fourth fix round closes the entry: no part is open inside this unit's packages, the two breaks stand held in the table, and part 3's doctor lines stand (the third fix round's record).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py, next/plugins/vsdd-factory/py/vsdd/doctor/table.py, next/plugins/vsdd-factory/py/vsdd/state/status_team.py, next/tests/unit/test_team_sync_report.py"
+  },
+  {
+    "id": "D36-17",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the sync's place as the row after the marker step of the survey frame; part 2, T-FRESH's form cell naming the place. Remainder for P2: part 3, the precondition's own row before team_sync and its no-marker case against a bare remote (origin-refusals, wave 4)",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py, next/tests/unit/test_team_sync_survey.py"
+  },
+  {
+    "id": "d33-fix-2-C2-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 3, the words of T-HISTORY's new clone-record sentence (copied word for word from wave-3/ORDER.md 9.1 in the fix round) and the starting value (the merge base of the mount's head and the fetched head; the start-head test alone passed on B18, so the third fix round of this unit added test_remade_record_starts_at_the_merge_base, whose break b18-start-at-listed — start = listed — fails it). Not built, remainder for M5: part 4, the scenario in the team proof. The fix-2 round holds the record side: rewritten leaves R0 in the record and a removed record is remade (the fix-2 round's tests).",
+    "where": "rewrite/spec/tables/sync-checks.toml (T-HISTORY), next/plugins/vsdd-factory/py/vsdd/state/sync.py (_give_record), next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-init-detect-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "both sides: the read side, gitrun.git decoding with errors=surrogateescape and the call sites working on escaped names (-z listings, literal pathspecs); the write side, both of store._encoded's encodes taking backslashreplace, a closure listing an escaped name written and read back equal; init-detect's non-UTF-8 case now measures path-classes unclassed and still exits 0",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py, next/plugins/vsdd-factory/py/vsdd/state/store.py, next/tests/unit/test_team_sync_net.py (n:decode, n:store), next/tests/unit/test_init_detect_checks.py"
+  },
+  {
+    "id": "fix-team-core-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "the test the outcome entry gives, written by the wave-3 unit (finding WR-team-sync-13): TestHolderRefRule.test_a_git_dir_fault_counts_as_no_holder in the team-core remotes test file, mount._git_dirs patched to raise PermissionError, remote_holders answering []; break: the guard removed",
+    "where": "next/tests/unit/test_team_core_remotes.py (TestHolderRefRule)"
+  },
+  {
+    "id": "WR-team-core-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "the d1 differential test the outcome entry gives, written by the wave-3 unit (finding WR-team-sync-13): the 14 measured names run against git's own check-refname-format as the oracle (TestHolderRefRule.test_the_whole_ref_by_git_check_refname_format) and a seeded holder whose ref git refuses naming no holder end to end; the d2 sentence of topics/state-directory.md replaced by the rule measured from git's source and from a scratch repository: a valueless key is an error only where the reading command's callback demands a value string, a valueless boolean is taken as true and stops nothing, no list of keys is complete",
+    "where": "next/tests/unit/test_team_core_remotes.py (TestHolderRefRule), rewrite/spec/topics/state-directory.md"
+  },
+  {
+    "id": "fix-team-core-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "the test the outcome entry gives, written by the wave-3 unit (finding WR-team-sync-13): a project whose files name a holder while git finds no branch (a tracking ref whose object is gone) goes through vsdd init, which asks detect once more and goes on instead of refusing, in the init-detect checks file on the story path",
+    "where": "next/tests/unit/test_init_detect_checks.py (test_files_and_git_disagree_init_goes_on)"
+  }
+]

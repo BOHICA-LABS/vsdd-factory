@@ -154,32 +154,21 @@ def target_head(root, config) -> tuple[str, str]:
 
 def _remote_head(root: Path, branch: str) -> str:
     """Fetch ``refs/heads/<branch>`` from the branch's upstream and return the
-    remote-tracking head (decision D33-13)."""
-    line = _git(
-        root,
-        "for-each-ref",
-        "--format=%(upstream:remotename) %(upstream:remoteref)",
-        f"refs/heads/{branch}",
-    ).strip()
-    remote, _, ref = line.partition(" ")
-    remote, ref = remote.strip(), ref.strip()
+    remote-tracking head (decision D33-13).
+
+    The choice of remote is :func:`vsdd.state.remotes.branch_remote`'s — the
+    one home of T-REMOTE's answer, read here as the push reads it
+    (WB-team-core-2, with the remainder of WR-records-locks-F1-5). Its
+    message carries the remedy, and its ``single`` answer is the one
+    remote, so the fresh join with no upstream and no tracking ref is
+    served where ``git branch --set-upstream-to`` failed outright."""
+    from .remotes import branch_remote
+
+    choice = branch_remote(root, branch)
+    if not choice.ok:
+        raise WorktreeError("git", choice.message)
+    remote = choice.remote
     want = f"refs/heads/{branch}"
-    if remote:
-        if ref != want:
-            raise WorktreeError(
-                "git",
-                f"the upstream of {branch} is {ref or 'unset'}, not {want}; correct it "
-                f"with: git branch --set-upstream-to={remote}/{branch} {branch}",
-            )
-    else:
-        remotes = [name for name in _git(root, "remote").splitlines() if name.strip()]
-        if len(remotes) != 1:
-            raise WorktreeError(
-                "git",
-                f"the branch {branch} has no upstream and {len(remotes)} remotes; set the "
-                f"upstream with: git branch --set-upstream-to=<remote>/{branch} {branch}",
-            )
-        remote = remotes[0]
     # The leading plus: a remote branch a person force-pushed must wind the
     # tracking ref back, or the fetch refuses non-fast-forward and the head
     # reads stale (finding D33-33). The person's own branch is not moved.

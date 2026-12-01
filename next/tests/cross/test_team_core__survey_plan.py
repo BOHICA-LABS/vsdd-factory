@@ -36,16 +36,21 @@ def test_team_push_answers_team_and_the_checkpoint_exits_zero(tmp_path):
     root = spp.make(tmp_path)
     set_keys(root, "team", enabled=True)
     answer = push(root)
-    assert answer["ok"] is True
-    assert answer["state"] == "team"
+    # team-sync's hunk H, resolved: the team answer became the sync's
+    # outcome in _push_result's keys, ok for `synced` only. No remote here:
+    # the preflight's non-remote lines are graded first (WR-team-sync-6),
+    # and with no remote at all the upstream-target line refuses, so the
+    # sync answers `refused` and nothing is pushed.
+    assert answer["ok"] is False
+    assert answer["state"] == "refused"
     assert answer["pushed"] is False
 
     key = spp.caller_key(root)
     code, out, _err = spp.vsdd(root, "survey", "spec", "--json", key=key,
                                tmp=tmp_path)
-    run_id = json.loads(out)["run_id"]
-    code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
     data = json.loads(out)
-    assert code == 0, data
-    assert data["ok"] is True
+    # T-FRESH: with team use on, no run starts unless the opening sync ended
+    # `synced` — here the fixture has no remote, so the survey refuses with
+    # the sync's outcome instead of starting on a stale copy
+    assert data["ok"] is False
+    assert "no run starts" in data["error"]

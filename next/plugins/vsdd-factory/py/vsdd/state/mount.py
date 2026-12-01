@@ -374,19 +374,40 @@ def remote_holders(root) -> list[str]:
     return sorted(held)
 
 
-def _holder_ref_valid(name: str) -> bool:
-    """True when ``refs/remotes/<name>/`` + the state branch spells a ref
-    the ref read may see: no NUL (a stat raises on it), and no empty, ``.``
-    or ``..`` component — pathlib folds such a path to another one, and
-    git's ``show-ref --verify`` refuses the name alike (finding
-    WR-team-core-C1-1: ``[remote "/x"]`` and ``[remote "x/"]`` hold
-    nothing)."""
-    if "\x00" in name:
+#: Characters git's check_refname_component refuses, beside the control
+#: characters: the rules of git-rev-parse(1), "SPECIFYING REVISIONS" and
+#: check-refname-format. One rule over the whole ref, in the place of the
+#: per-component list it replaces (WR-team-core-C1-1 d1; the 14 measured
+#: names of the finding are its differential's slots).
+_REF_BAD_CHARS = frozenset(" ~^:?*[]\\\x7f")
+
+
+def _refname_component_ok(part: str) -> bool:
+    """One component of a refname, by git's own rules."""
+    if not part or part.startswith(".") or part.endswith(".lock"):
         return False
-    return all(
-        part and part not in (".", "..")
-        for part in f"refs/remotes/{name}/{STATE_BRANCH}".split("/")
-    )
+    if any(ord(character) <= 32 or character in _REF_BAD_CHARS for character in part):
+        return False
+    if ".." in part or "@{" in part:
+        return False
+    return True
+
+
+def _holder_ref_valid(name: str) -> bool:
+    """True when ``refs/remotes/<name>/``'s spelling — the whole ref
+    ``refs/remotes/<name>/<state branch>`` — is a refname git accepts, by
+    the one rule of git's ``check_refname_format`` (finding
+    WR-team-core-C1-1 d1: no NUL — a stat raises on it — no empty, ``.``
+    or ``..`` component, nothing a component may not carry, no ``..``
+    sequence, no ``@{``, no ``.lock`` tail; ``[remote "/x"]`` and
+    ``[remote "x/"]`` hold nothing, and so do the names of the
+    differential's slots)."""
+    if not name or "\x00" in name:
+        return False
+    ref = f"refs/remotes/{name}/{STATE_BRANCH}"
+    if ref.endswith("/") or "//" in ref or ref == "@":
+        return False
+    return all(_refname_component_ok(part) for part in ref.split("/"))
 
 
 def _holder_name(base: str, extra: str | None) -> str | None:

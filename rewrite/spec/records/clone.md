@@ -33,8 +33,15 @@ leaves the clone. Fields in [[schema:clone]].
   is shown only, and decides nothing.
 - **`how`**: `switched` on the clone that turned team use on, `joined` on one that mounted a team's
   state or found a team formed around it, `remade` where the record was lost (T-JOIN, T-SOLO, T-SWITCH).
+- **`newer_plugin`** (optional): the newest plugin version a fetched commit named in its `Plugin:`
+  trailer when this clone's is older. A report to people ([[table:team-checks]], T-VERSION), never a
+  refusal, and it decides nothing.
 - **`sync`**: the outcome of the last sync, which the briefing and `vsdd status` print from here, so
-  neither fetches. `remote_head` is the last head of the remote's state branch that this clone took
+  neither fetches. Of the outcome states, only the first seven rows of the state table
+  ([[command:sync]]) are written here: the schema's `off`, `no_remote`, `partial` and `failed` are
+  never written to the record — team use off keeps the last team outcome, and a `partial` or
+  `failed` answer belongs to the caller alone.
+  `remote_head` is the last head of the remote's state branch that this clone took
   into its mount; when it is written, and what a new record starts with, is T-HISTORY's to say
   ([[table:sync-checks]]). `sync.state` is `never` in a record `vsdd init` wrote, until the first
   sync ends.

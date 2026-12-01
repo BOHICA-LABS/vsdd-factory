@@ -200,9 +200,15 @@ def _under_local(path: Path) -> bool:
 
 
 def _encoded(obj: dict, *, compact: bool) -> bytes:
+    # backslashreplace: a path that travelled through gitrun's
+    # surrogateescape decode carries lone surrogates, which a strict UTF-8
+    # encode would raise on; the escape keeps the bytes round-trippable
+    # through os.fsencode (ORDER.md 9.1, WR-init-detect-F1-1's write side).
     if compact:
-        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    return json.dumps(obj, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode(
+            "utf-8", "backslashreplace"
+        )
+    return json.dumps(obj, indent=2, ensure_ascii=False).encode("utf-8", "backslashreplace") + b"\n"
 
 
 def write_via_tmp(path, data: bytes) -> int:

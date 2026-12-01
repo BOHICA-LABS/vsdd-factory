@@ -570,10 +570,19 @@ def _run(inv, args) -> Reply:
     detection = None
     if tip is None:
         if condition == "unmounted":
-            raise Refuse(
-                "no state branch exists although the files said there was one; "
-                "run vsdd init again"
-            )
+            # Asked once more (fix-team-core-C2-2): when the file twin still
+            # says a holder while git finds no branch, the two disagree and
+            # there was no race — a holder that git cannot see is no holder
+            # (WR-team-core-C1-1's rule), and init goes on as `none`. The
+            # refusal stays for the race alone: a holder vanishing between
+            # the two readings.
+            if detect(root) == "unmounted":
+                condition = "none"
+            else:
+                raise Refuse(
+                    "no state branch exists although the files said there was one; "
+                    "run vsdd init again"
+                )
         # The identity, then detection, then the write: a refusal and a
         # finding of the environment happen before anything is written
         # (finding S3B-state-core-4). No remote holds the branch here (with

@@ -232,8 +232,10 @@ CHECKS = (
     Check("delivery.mode", "delivery", "vsdd.doctor.checks_delivery:mode", needs="config"),
     Check("delivery.branches", "delivery", "vsdd.doctor.checks_delivery:branches",
           needs="config"),
-    Check("team.pending", "team", "vsdd.doctor.checks_delivery:team_pending",
-          needs="config"),
+    Check("team.preflight", "team", "vsdd.doctor.checks_team:preflight", needs="config"),
+    Check("team.addresses", "team", "vsdd.doctor.checks_team:addresses", needs="config"),
+    Check("team.state-length", "team", "vsdd.doctor.checks_team:state_length", needs="config"),
+    Check("team.rules", "team", "vsdd.doctor.checks_team:rules", needs="config"),
     Check("origin.install", "origin", "vsdd.doctor.checks_origin:install"),
     # <<< checks
 )

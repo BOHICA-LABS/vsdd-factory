@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-team-sync-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: part 5, the one classifier (break: reversed class order, test_nested_classes_win_over_the_row_above fails); c:blocked (break: the theirs-only _blocked_file call off, test_blocked_file_stops_the_fast_forward fails); c:blind's binary (C1-3's tests). Still open, each measured in a clone of the mark: (1) c:odd_names, test_paths_with_space_and_accent_arrive_whole, passes with changed_between reading diff-tree without -z (git's quoted names): B only fast-forwards, where no path name is read. (2) c:uncommitted, test_uncommitted_work_beside_the_sync_is_kept, passes with _blocked_file blocking on any uncommitted path (`if name:`): the sync's own full flush commits the stray file first, so the fast-forward never meets an uncommitted file. (3) c:incoming_tie, test_incoming_and_the_flush_agree_on_the_records, passes with incoming's classifier replaced by a 'cycles/' prefix: the test never calls incoming or the flush, and its second assertion repeats the first. Resolution: c:odd_names through a combine, both clones change different lines of 'ré ports.md' and the merged blob is read at that exact path (break: no -z); c:uncommitted with a live run of another session in the lock list, so the flush is partial and the file stays untracked, asserting synced and the file kept (break: block on any uncommitted path); c:incoming_tie running incoming over a trailer-less hand commit for each of the twelve fixtures and asserting outside_factory exactly where the flush's record_kinds row claims a code path (break: incoming's own classifier).",
+    "where": "next/tests/unit/test_team_sync_combine.py; next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-team-sync-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: the entries are written and the cap judged before the fast-forward (break: entries after the fast-forward, test_over_cap_refuses_before_anything_moves fails; B17, the cap removed, fails it too). Still open: with ahead forced to 0, the local step's newer_plugin write off, the local step's aside write off and status_team.problems passing remote '' all at once, 91 of the 92 tests of test_team_sync_{outcomes,report,record,combine,survey,cmd,job}.py pass; the one failure is the cap test, which rests on the aside entries. So ahead, the newer_plugin that incoming reports and the remote in status's remedy fail no test (by hand ahead is right: 1 after an unpushed outcome). Only rewritten, unpushed and synced are read back from the record; unreachable, missing, diverged, blocked, refused and busy are not. Resolution: o:paths through sync.sync for each written state reading state, at, error, remote and ahead back from the record; an arriving Plugin: 9.9.9 commit leaving newer_plugin '9.9.9' in the record; status's problems for missing naming 'push shared'; each with its break.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_report.py"
+  },
+  {
+    "id": "WR-team-sync-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: the containment is a path relation (break: the string prefix, the sibling local/aside2/ file is deleted and test_rp_aside_deletes_by_entry_past_retention fails), and a gone file's entry is dropped when another file goes in the same run (break: that branch off fails the same test). Still open: an expired entry whose file is gone, alone in the record, is never dropped. Measured: a record with one such entry, the team_aside repair answers state nothing, removed 0, and the entry stays, because `if not removed: return nothing` returns before the prune. Resolution: in _repair_team_aside return early only when nothing was removed and nothing dropped, and prune the dropped entries in both cases; test: a lone expired ghost entry is gone after the repair; break: the early return on removed alone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (_repair_team_aside)"
+  },
+  {
+    "id": "WR-team-sync-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The test was not changed as the account says: the unmeasured case still builds on refused_upstream, so its upstream-state line stays refused, and the answer's message is not asserted. Measured: with the blocker reduced to `status == \"refused\"` (only refused stops), test_preflight_graded_non_remote_first passes. Resolution: in unmeasured_floor set every non-remote line ok, plugin-floor unmeasured, and assert refused with 'the plugin's version is unread' in the error; break: only refused stops.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py (test_preflight_graded_non_remote_first)"
+  },
+  {
+    "id": "WR-team-sync-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: the newer_plugin and local_path reports (each report off fails test_incoming_reports_plugin_local_and_quiet_commits) and a commit with factory trailers giving no outside_factory. Still open: a path that begins with a space. Measured: with _log_records back to segment.strip(), test_incoming_names_a_spaced_code_path_whole and test_incoming_reports_plugin_local_and_quiet_commits both pass: the new test's path is 'cycles/ lead.json', whose space is inside, and the ' lead.txt' of the other test is asserted nowhere. Resolution: assert _log_records (or incoming's report) names ' lead.txt' with its leading space for a commit whose first path it is; break: strip().",
+    "where": "next/tests/unit/test_team_sync_combine.py"
+  },
+  {
+    "id": "WR-team-sync-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now (each break fails its test): the remedy from built_on, the count over listed..R0, the descent check before the push, no merge base, call_seconds, budget=None with team use on. Still open, measured: (4) the step-6 repeat: with `continue` made `pass`, test_the_mount_check_costs_a_second_round passes, since it asserts only that _mount_head was read and the answer is synced; (7) the join's budget: with commits.push passing budget=PUSH_BUDGET in place of the caller's, test_the_checkpoint_push_hands_its_budget_to_the_join passes, since it calls push with the default, which is PUSH_BUDGET. Resolution: count the rounds (a second listing call, or the push called twice) when the mount lags the pushed commit; break: no continue. Call commits.push(root, budget=7.5) and assert the join sync received 7.5; break: PUSH_BUDGET.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-team-sync-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The account says the weak assertions were tightened; this round touched none of them but test_row_can_fail_loud (imports only elsewhere). Still weak as written: test_checkpoint_publishes_through_the_push (state in synced, partial, failed), test_over_cap_prunes_oldest_past_retention (if refused is not None), test_opening_refuses_until_synced (either branch), test_problems_and_brief (== [] or all), test_checks_preflight_without_network (all over a list that may be empty), test_keys_on_every_row (never calls sync), test_remedies_run_as_the_refused_caller (runs no remedy), test_job_later_call_is_not_served_the_old_sync (if first state done), test_network_form_settings, test_fact_10_prompts, test_flush_team_trailers_and_code_head; the two team-core config tests accept any state, failed included. Breaks measured in a clone of the mark that fail no test: B2b (_NETWORK_ARGS emptied: test_team_sync_net.py and test_git_facts.py, 25 passed 4 skipped), B8 (status checks with network=True: test_team_sync_report.py 12 passed), B14 (the survey row a no-op: test_team_sync_survey.py 7 passed), B18 (a new record starting at the listed head: test_history_head_start and test_team_sync_record.py pass). B17 and B20 now fail their tests. r:solo_join has no real test: the budget test stubs the join, and test_switched_then_joined mounts after the team formed; by hand the row works (a solo clone's commits.push answers synced with how joined). The cross test writes the marker and patches claims_built now, but discards the exit code. Class not closed, third time: this round's new tests that pass on their breaks are c:odd_names, c:uncommitted, c:incoming_tie (WR-1), WR-6's case, WR-8's spaced path, WR-10's step-6 and join budget, and WR-15's stamp. Change of approach: a guarantee measured elsewhere — each test a finding names ships with its break as data (file, exact old text, new text, test id) in a table beside the tests, and a tool run by the orchestrating session applies each break in a clone of the mark and fails when the named test passes; the fixer's return carries that tool's output, not prose.",
+    "where": "next/tests/unit/test_team_sync_*.py; next/tests/unit/test_team_core_config.py; next/tests/gitfloor/test_git_facts.py; next/tests/cross/test_survey_build__team_sync.py"
+  },
+  {
+    "id": "WR-team-sync-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: the conftest's hookwrapper (the old logreport rule makes test_floor_conftest.py::test_under_the_floor_the_skip_counts_a_failure fail); by reading, the job makes the directories before ssh-keygen and plants the key in /root/.ssh, and the leg no longer passes preexec_fn beside start_new_session. Still open in test_fact_10_against_sshd: the pty is gone, and it accepts a hang. It calls gitrun.git(..., timeout=20) and asserts only a non-zero exit and elapsed < 25 s, so a call that hangs until the helper kills it at 20 s (exit 124) passes. Without a pty in the container ssh has no terminal to ask on whatever the helper does, so dropping the network form's own session and /dev/null stdin cannot fail the leg either. Resolution: run the network-form call from a child whose controlling terminal is a pty (pty.fork, the child calling gitrun.git), assert an exit other than 124 within 5 s; break: no start_new_session and no /dev/null stdin, under which ssh asks on the pty and the call runs to its limit.",
+    "where": "next/tests/gitfloor/test_git_facts.py (test_fact_10_against_sshd)"
+  },
+  {
+    "id": "WR-team-sync-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Held now: through sync.sync a '{not json' record is refused with \"remove '<path>/clone.json'\" and is remade by the fix reason after the removal (breaks: M-NOREC, and the unquoted path, each fail test_corrupt_record_names_the_removal_then_is_remade). Still open: the flush's stamp. The sync refuses before its flush, so the test never reaches stamp; measured: with stamp's `return corrupt or M_NOREC` made `return M_NOREC`, test_team_sync_flush.py and the corrupt test pass. Resolution: flush with team use on and a '{not json' record answers failed with the quoted removal; break: M-NOREC in stamp.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (stamp); next/tests/unit/test_team_sync_flush.py"
+  },
+  {
+    "id": "WR-team-sync-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Restored: T-COMBINE, 'Reading the reason git printed', the blank line before [T-REMOTE]; records/clone.md now says off, no_remote, partial and failed are never written; state-api.md is named as a hunk. Still open, and one part is a regression of this round: T-PUSH now reads the base's 'That fetch changes nothing in the mount or the clone record, and', which wave-3/ORDER.md 9 replaces word for word with \"What that fetch may write is T-HISTORY's to say;\" (the build and fix-1 marks held the decided sentence; plan section 2 asks for it). The header comment is not the base's: it says 'rewired or deleted' where the base says 'rewound or deleted', and drops the [[topic:team-use]] and [[topic:team-git-facts]] links. Resolution: put ORDER.md 9's T-PUSH sentence back word for word; write 'rewound' again; if the 16 KB cap still needs room, shorten the header, keeping both links.",
+    "where": "rewrite/spec/tables/sync-checks.toml"
+  },
+  {
+    "id": "WR-team-sync-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: sync_push reads commits.contains; dead _advance_remote_head and _default_label are gone; sync.team_on is public. Still open: ruff's default set finds 2 problems in the unit's files (F401: tests/gitfloor/test_floor_conftest.py:9 pytest, a file new this round; tests/hooks/test_team_sync_callers.py:11 policy). 13 broad excepts remain (8 in sync.py: the four row runners, sync(), the preflight call, _flush, _local's last catch; sync_combine._classifier and _must_parse; status_team._record_is_corrupt and checks; cmd_sync's label), and sync_combine._classifier's turns an unreadable class table into 'no class, merged as text' where 5.1 says failed with nothing moved. Underscore imports remain: preflight._identity (sync.stamp), sync._result (cmd_sync). Team-use predicates beside sync.team_on: doctor/checks_team._team_on reads the config itself, stamp checks team.enabled inline, and commits._team_on and cmd_sync._team_on wrap it. Resolution: ruff --fix; let _classifier's table error reach the local step as failed (5.1 row 4); give preflight a public identity reader and cmd_sync a public result builder; route checks_team and stamp through sync.team_on.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/{sync,sync_combine,status_team,cmd_sync}.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py; next/tests/gitfloor/test_floor_conftest.py; next/tests/hooks/test_team_sync_callers.py"
+  },
+  {
+    "id": "WR-team-sync-21",
+    "outcome": "not-fixed",
+    "what_was_done": "D33-3, D33-29 and D33-22 are not-fixed now, but each text names what was rebuilt, not what remains open: D33-3 part f's step-6 repeat fails no test on its break (WR-10); D33-29's B2b fails no test and the sshd leg accepts a hang (WR-14); D33-22's status leg, B8, fails no test. Two left-for-builder texts are still untrue: d33-fix-2-C2-3 says the starting value is 'tested by the start-head test', which passes on B18 (the record started at the listed head); D33-6 part 1, the survey row, fails no test on B14 (the row a no-op). Resolution: name the open parts in the three not-fixed entries; correct the two built texts once B14 and B18 have tests that fail on their breaks.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  }
+]

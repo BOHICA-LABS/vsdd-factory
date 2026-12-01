@@ -1,0 +1,82 @@
+[
+  {
+    "id": "WR-team-sync-C1-1",
+    "origin": "widening team-sync, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _record_outcome)",
+    "problem": "Caused by the fix of WR-team-sync-3. _finished writes the result's remote_head into the record for every written state, and rewritten, diverged, blocked, the fetched-floor and no-merge-base refusals, busy and unpushed all carry the fetched or remote head while the mount does not hold it. T-HISTORY says sync.remote_head is written only after the mount holds the commit. Measured in a clone of the mark: after a rewound remote, the first sync answers rewritten; a second vsdd sync then answers synced and pushes the vanished commits back (the remote holds the old R0 again). At a48b6c5 the second sync answered rewritten again and the remote stayed rewound. The fetched-floor refusal also moved R0 to the remote head with the mount left at its own head (measured). Every survey's opening sync is such a second sync.",
+    "proposed_resolution": "_finished never writes remote_head. R0 moves in two places only: the local step after the fast-forward, and after an accepted push. Test o:history_twice: rewind the remote; two syncs in a row both answer rewritten; the bare's head and the record's remote_head are unchanged. Break: write remote_head from the result.",
+    "packages": ["M1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-sync-C1-2",
+    "origin": "widening team-sync, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _record_outcome)",
+    "problem": "Caused by the fix of WR-team-sync-3. _finished passes unknown_left=result.get('lost'), and _result always fills lost with [], so every written outcome sets sync.unknown = []. Right after _record_unknown adds the commit of a push that got no answer, the unpushed outcome erases it. Measured in a clone of the mark: push_commit patched to answer unknown; the sync answers unpushed and the record's sync.unknown is []. At a48b6c5 it held the commit. T-PUSH's settlement and status's unknown list never see the commit.",
+    "proposed_resolution": "Pass unknown_left only from the local step's settlement residue, and None from every other outcome. Test o:push_unknown: an unknown verdict leaves the mount's head in sync.unknown; the next reachable sync settles it into settled with accepted true. Break: pass result['lost'].",
+    "packages": ["M1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-sync-C1-3",
+    "origin": "widening team-sync, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_merge_one_file)",
+    "problem": "Caused by the fix of WR-team-sync-1. git merge-file runs with check=False and only a conflict marker is read. gitrun.git drops the exit code, and on a fault merge-file exits 255 and prints nothing (measured: binary input gives 'Cannot merge binary files', exit 255, empty stdout), so the empty text is staged as the merged file. Measured through two clones: specs/ux/logo.png changed on both sides; B's sync answers synced; B's file and the remote's blob are both empty. 5.1 says merge-file 255 is failed with nothing moved.",
+    "proposed_resolution": "Read merge-file's exit code (a call that returns the CompletedProcess, or git_bytes with the code): 0 is merged, 1 to 254 diverged, 255 failed, nothing built. Test c:blind: a binary path changed on both sides answers failed, with the mount and remote unmoved. Break: the check off with only the marker read.",
+    "packages": ["M1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-sync-C1-4",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_merge_one_file, _hash_text)",
+    "problem": "Caused by the fix of WR-team-sync-1. The three sides and merge-file's output are read through gitrun.git, which strips one trailing newline from stdout, so every merged text file loses its final newline. Measured: a file changed in two places on two clones merges to b'ONE\\n...\\nSEVEN' with no final '\\n'.",
+    "proposed_resolution": "Read the blobs and the merged output as bytes (git_bytes), write and hash them as bytes. c:table's two-places case asserts the exact bytes. Break: read through git().",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C1-5",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_sync_under_lock, the fetched-floor branch; _write_newer_plugin)",
+    "problem": "Caused by the fixes of WR-team-sync-3 and -7. On the fetched-floor refusal the sync calls _write_newer_plugin(root, fetched_cfg) with the whole configuration dict, so the record's newer_plugin holds its repr (about 2 KB), and vsdd status shows it. Measured: a teammate's commit with team.min_plugin = '99.0.0'; A's sync refuses correctly, and both the record's and the status key's newer_plugin begin \"{'schema': 1, 'project': ...\". The refusal itself works.",
+    "proposed_resolution": "Pass the floor's version (fetched team.min_plugin) or the arriving Plugin: trailer, never the dict. Test: after the refusal, record['newer_plugin'] == '99.0.0'. Break: pass fetched_cfg.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C1-6",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (work)",
+    "problem": "Caused by the fix of WR-team-sync-11. When the decision id does not resolve, work passes paths=None with the reason settle, which flushes only named paths, so _sync_under_lock runs tuple(None). Measured: work with args {'settle': 'D-404'} answers failed 'sync failed unexpectedly: TypeError(\"'NoneType' object is not iterable\")'.",
+    "proposed_resolution": "An unresolvable settle id answers refused naming the id ('no decision D-404 here'), and nothing is synced. Test in j:settle through work. Break: paths=None.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C1-7",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (collect, problems)",
+    "problem": "Caused by the fix of WR-team-sync-4. collect answers a second key, corrupt, beside sync, and status_report merges a section's keys into the top of the status object, so the status object gains an unplanned top-level key 'corrupt' (3.7 promises the key sync alone). Its fix line names the record's absolute path unquoted, where a project path may hold a space (row 2's 'pro j é/').",
+    "proposed_resolution": "Carry the corrupt state inside the sync key (for example {\"state\": \"corrupt\", \"error\": <path>}) and quote the path in the remedy with shlex.quote. Test rp:corrupt reads the status object's keys. Break: the top-level key.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C1-8",
+    "origin": "widening team-sync, confirmation (not this unit's: met in the measured line, fails identically at the base e810dabd)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (__all__); next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names",
+    "problem": "tests/unit/test_state_facade.py::test_flat_names_are_state_api_names fails in the measured line, again alone, and in a scratch clone of e810dabd with the same text: AssertionError: ('status_rule_errors.py', {'RULE_ERROR_REPEATS'}, [...]). survey-story's plan gives S/status_rule_errors.py __all__ = [], and the built module exports the constant RULE_ERROR_REPEATS, which no state-api name matches. This unit's change does not touch either file.",
+    "proposed_resolution": "survey-story's round: set status_rule_errors.__all__ = [] as its plan says, keeping RULE_ERROR_REPEATS a module constant; the facade test then passes unedited.",
+    "packages": ["S3", "S4"],
+    "on_slice_path": false
+  }
+]

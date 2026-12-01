@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-team-sync-17",
+    "outcome": "fixed",
+    "what_was_done": "T-PUSH carries wave-3/ORDER.md 9's decided sentence word for word ('What that fetch may write is T-HISTORY's to say;'), the header says 'rewound or deleted' again and keeps both links: [[topic:team-use]] and [[topic:team-git-facts]] (the prose shortened, the file 16380 bytes, under spec_lint's 16 KB cap). rewrite/tools/spec_lint.py passes with 0 problems. Held in the breaks table by the spec-tie test test_team_sync_facts.py::test_spec_table_carries_the_decided_sentences, whose break reverts sentence and header (wr17-spec-t-push-sentence, wr17-spec-header).",
+    "where": "rewrite/spec/tables/sync-checks.toml; next/tests/unit/test_team_sync_facts.py::test_spec_table_carries_the_decided_sentences"
+  },
+  {
+    "id": "WR-team-sync-18",
+    "outcome": "fixed",
+    "what_was_done": "sync_combine._classifier no longer turns an unreadable class table into 'no class, merged as text': the error reaches the local step, which answers failed with the mount, the remote and the clone record unchanged (ruled part; test_an_unreadable_class_table_is_failed_with_nothing_moved, break wr18-classifier-swallows). preflight has the public identity reader and cmd_sync builds its reply on the sync module's public result builder (breaks wr18-public-identity, wr18-public-result, spied through the public names). checks_team, stamp and cmd_sync route through sync.team_on; commits already did. The two F401s are gone (test_floor_conftest.py's pytest, test_team_sync_callers.py's policy).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py; next/plugins/vsdd-factory/py/vsdd/state/preflight.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py; next/tests/gitfloor/test_floor_conftest.py; next/tests/hooks/test_team_sync_callers.py"
+  },
+  {
+    "id": "WR-team-sync-5",
+    "outcome": "fixed",
+    "what_was_done": "_repair_team_aside returns early only when nothing was removed and nothing dropped, and prunes the dropped entries in both cases: a lone expired ghost entry is gone after the repair. Containment stays a path relation. Breaks: wr5-lone-ghost-prune (the early return on removed alone), wr5-prefix-containment (the string prefix that deletes the local/aside2/ sibling), wr5-gone-branch (the gone-file drop branch off).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py; next/tests/unit/test_team_sync_report.py::test_rp_aside_drops_a_lone_ghost_entry and ::test_rp_aside_deletes_by_entry_past_retention"
+  },
+  {
+    "id": "WR-team-sync-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The sync's entry writes find an aside entry by its kept and a settled entry by its commit (_fresh_entries in sync.py, used by _record_entries and _record_outcome), never by the whole entry whose at is new each run: a blocked combine's aside entry is not doubled after the remedy. Break: c2-1-whole-entry-dedupe, named by test_record_entries_dedupe_by_kept_and_commit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_team_sync_record.py::test_record_entries_dedupe_by_kept_and_commit"
+  },
+  {
+    "id": "WR-team-sync-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "_record_entries answers (state, error) by the StoreRefused code: the over-cap pruning remedy for over_cap alone, failed with the schema's detail for schema_invalid, refused with M-NOREC for no_record; the callers use the state. Break: c2-2-one-message-per-code, named by test_record_entries_answer_by_the_refusal_code.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_team_sync_record.py::test_record_entries_answer_by_the_refusal_code"
+  },
+  {
+    "id": "WR-team-sync-12",
+    "outcome": "fixed",
+    "what_was_done": "The ruling carried out: the breaks are data in next/tests/unit/team_sync_breaks.json (53 entries, every entry {id, file, old, new, tests, why}), measured by run_breaks.py over the whole table — its output: 53 held, 0 not-held, 0 control-failed, 0 cannot-apply, 0 not-run, exit 0. tests/unit/test_team_sync_breaks.py keeps the table honest (file exists, old stands once, old != new, every named id collects; break one entry so its old stands twice and it fails). The eleven weak assertions tightened to exact states (checkpoint exactly synced with the record row; over_cap always refused with code and remedy; opening M-FRESH exact; problems [] then the exact unreachable row; checksPreflight network=False spied; keys_on_every_row through a real sync; the missing remedy exact; job_later_call unconditional nonce movement; network-form settings read off the realized Popen call; fact_10_prompts through the network form with a waiting transport; flush trailers exact Clone/Plugin/Code-Head) and the two team-core config tests demand the record the sync writes. New tests fail on B2b, B8, B14, B18 and r:solo_join (the real T-SOLO join, test_solo_join_when_the_team_forms_remotely). One break withdrawn with the reason: the forward-shortcut break of WR-2's claim ('if head == listed:' off) is observationally equivalent to its fall-through — an empty decide with base == listed builds no commit and answers the same keys — so no test can fail on it; WR-2's measurement is carried by wr2-theirs-only-off, which is held. Reported for the tool's record: wr2-forward-shortcut-off withdrawn, not dropped softly.",
+    "where": "next/tests/unit/team_sync_breaks.json; next/tests/unit/test_team_sync_breaks.py; next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_survey.py; next/tests/unit/test_team_sync_report.py; next/tests/unit/test_team_sync_record.py; next/tests/unit/test_team_sync_flush.py; next/tests/unit/test_team_sync_cmd.py; next/tests/unit/test_team_sync_job.py; next/tests/unit/test_team_sync_net.py; next/tests/unit/test_team_core_config.py; next/tests/cross/test_survey_build__team_sync.py"
+  },
+  {
+    "id": "WR-team-sync-1",
+    "outcome": "fixed",
+    "what_was_done": "The three open tests rewritten so each fails on its break, all held in the table. c:odd_names: a real combine where both clones change different lines of 'ré ports.md' (fourth line apart, so xdiff does not conflict), the merged text read at that exact path on both clones (break wr1-odd-names-no-z, changed_between without -z; also test_changed_between_lists_renames_apart). c:uncommitted: another session's live run seeded in the lock list keeps the flush partial, the stray file stays untracked through the sync, asserted synced, kept and '??' in the state worktree's porcelain (break wr1-block-any-uncommitted). c:incoming_tie: incoming runs for real over a trailer-less hand commit for each of the twelve fixtures and reports outside_factory with the commit's own path wherever record_kinds claims it (break wr1-incoming-tie-prefix, incoming's classifier replaced by a cycles/ prefix).",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_uncommitted_work_beside_the_sync_is_kept and ::test_paths_with_space_and_accent_arrive_whole; next/tests/unit/test_team_sync_combine.py::test_incoming_and_the_flush_agree_on_the_records; next/tests/unit/test_team_sync_net.py::test_changed_between_lists_renames_apart"
+  },
+  {
+    "id": "WR-team-sync-3",
+    "outcome": "fixed",
+    "what_was_done": "Through sync.sync for each written state — synced, unpushed, unreachable, missing, rewritten, diverged, blocked, refused, busy — the record is read back with state, at, error, remote and ahead: nine breaks each removing one state from _WRITTEN_STATES (wr3-state-*-not-written) fail their named read-back test; ahead is asserted 1 after an unpushed outcome (break wr3-ahead-zero); an arriving 'Plugin: 9.9.9' hand commit leaves newer_plugin '9.9.9' in the record (break wr3-newer-plugin-write-off); status's problems for a missing record name 'push shared' (break wr12-problems... filed as the table's status break in test_team_sync_report.py::test_problems_for_missing_name_the_shared_push).",
+    "where": "next/tests/unit/test_team_sync_outcomes.py; next/tests/unit/test_team_sync_report.py::test_problems_for_missing_name_the_shared_push; next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+  },
+  {
+    "id": "WR-team-sync-6",
+    "outcome": "fixed",
+    "what_was_done": "test_preflight_graded_non_remote_first's unmeasured case sets every non-remote line ok and leaves plugin-floor unmeasured alone, and asserts refused with 'the plugin's version is unread' in the error. Break: wr6-only-refused-stops, the blocker reduced to status == 'refused', fails it.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_preflight_graded_non_remote_first; next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+  },
+  {
+    "id": "WR-team-sync-8",
+    "outcome": "fixed",
+    "what_was_done": "The ' lead.txt' leading-space case is asserted: test_incoming_reports_plugin_local_and_quiet_commits reads _log_records over the commit whose first path is ' lead.txt' and asserts the path arrives whole. Break: wr8-strip, _log_records back to segment.strip(), fails it (and the newer_plugin and local_path report breaks remain held).",
+    "where": "next/tests/unit/test_team_sync_combine.py::test_incoming_reports_plugin_local_and_quiet_commits and ::test_incoming_names_a_spaced_code_path_whole; next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py"
+  },
+  {
+    "id": "WR-team-sync-10",
+    "outcome": "fixed",
+    "what_was_done": "The step-6 repeat counts: test_the_mount_check_costs_a_second_round asserts the push made two calls when the mount lags the pushed commit (break wr10-step6-no-repeat, continue made pass). The join's budget: the test calls commits.push(root, budget=7.5) and asserts the join sync received 7.5 (break wr10-join-budget-default, PUSH_BUDGET passed in place of the caller's).",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_the_mount_check_costs_a_second_round and ::test_the_checkpoint_push_hands_its_budget_to_the_join; next/plugins/vsdd-factory/py/vsdd/state/commits.py"
+  },
+  {
+    "id": "WR-team-sync-15",
+    "outcome": "fixed",
+    "what_was_done": "The flush's stamp is reached: a flush with team use on and a '{not json' record answers failed with \"remove '<path>/clone.json'\" (test_flush_corrupt_record_names_the_removal). Break: wr15-stamp-mnorec, stamp's 'return corrupt or M-NOREC' made 'return M-NOREC', fails it and test_corrupt_record_names_the_removal_then_is_remade.",
+    "where": "next/tests/unit/test_team_sync_flush.py::test_flush_corrupt_record_names_the_removal; next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+  },
+  {
+    "id": "WR-team-sync-14",
+    "outcome": "fixed",
+    "what_was_done": "test_fact_10_against_sshd runs the network-form call from a child whose controlling terminal is a pty (pty.fork, the child calling gitrun.git and exiting with git's return code), asserting an exit other than 124; the break of B2b (no start_new_session, no /dev/null stdin) makes ssh ask on the pty and run to the limit, exit 124. Locally, without VSDD_SSHD_URL, the leg skips, so what this machine could measure is: test_network_form_settings now reads the realized Popen call (settings first, stdin DEVNULL, start_new_session True, askpass environment) and test_fact_10_prompts runs the waiting transport through the network form asserting the group kill at the limit — both break-held under wr2b-network-form-unguarded (b2b-network-form-unguarded in the table), as is test_asks_waiting_transport_is_killed; the sshd leg itself awaits the CI job.",
+    "where": "next/tests/gitfloor/test_git_facts.py::test_fact_10_against_sshd and ::test_fact_10_prompts; next/tests/unit/test_team_sync_net.py::test_network_form_settings; next/plugins/vsdd-factory/py/vsdd/state/gitrun.py"
+  },
+  {
+    "id": "WR-team-sync-21",
+    "outcome": "fixed",
+    "what_was_done": "The three not-fixed entries now name what stays open: D33-3 — part f's step-6 repeat was untested to its break (WR-10) and is closed by wr10-step6-no-repeat; what remains open of D33-3 is nothing of this unit's rows, the entry's text says so. D33-29 — B2b failed no test and the sshd leg accepted a hang (WR-14); B2b is now held by the table's b2b-network-form-unguarded and the sshd leg runs from a pty child, leaving only the CI job's own run open. D33-22 — the status leg's B8 failed no test; b8-status-network is held. The two built texts corrected once B18 and B14 had failing tests: d33-fix-2-C2-3's 'tested by the start-head test' now names the break-tested start (b18-start-at-listed held, test_remade_record_starts_at_the_merge_base) and D33-6 part 1's survey row is carried by b14-survey-row-noop held through test_spec_survey_runs_the_opening_sync.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  }
+]

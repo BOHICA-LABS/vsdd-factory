@@ -9,7 +9,10 @@ sources: [state.md#4, state.md#2.8, hooks.md#5]
 The functions the state design provides in `<plugin>/py/vsdd/state/` and the hook design imports
 (need S7). The two designs build to one signature each, and each returns within one second except
 `flush`: `detect`, `status`, `briefing`, `flush`, `digest`, `verdict`, `caller`, `lock_seen`,
-`lock_release`, and the store functions below. `status(root)` computes the status object
+`lock_release`, and the store functions below. The team sync adds three flat names
+(package M1): `opening(root)`, the survey's opening-sync text; `remedy(result)`, what a person
+does about a sync outcome; and `hold(root, wait)`, the clone's sync lock. The sync function itself
+is `vsdd.state.sync.sync`, beside its module: the module is not named after a flat export. `status(root)` computes the status object
 ([[topic:status-report]]) and `briefing(root, session_id, source)` renders it ([[topic:briefing]]),
 one from the other, both without a write or a subprocess.
 

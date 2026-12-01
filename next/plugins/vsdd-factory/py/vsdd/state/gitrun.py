@@ -15,9 +15,37 @@ or script that exports ``GIT_DIR``.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 
 __all__ = []
+
+#: The subcommands of git that reach the network (plan team-sync 3.1). Such
+#: a call takes the network form: it can never wait for a person.
+NETWORK_COMMANDS = ("ls-remote", "fetch", "push")
+
+#: The settings and environment of the network form (topics/team-sync.md,
+#: "Credentials"; finding WB-team-core-1, one home here): no askpass program
+#: runs, no credential helper may interact, and ssh is told never to ask.
+_NETWORK_ARGS = ("-c", "core.askPass=", "-c", "credential.interactive=false")
+_NETWORK_ENV = {"GIT_ASKPASS": "", "SSH_ASKPASS_REQUIRE": "never"}
+
+
+def subcommand(args: tuple[str, ...]) -> str:
+    """The first argument that is no option and no value of ``-c`` or
+    ``-C``: the subcommand a ``git`` argv runs (plan team-sync 3.1)."""
+    skip = False
+    for arg in (str(a) for a in args):
+        if skip:
+            skip = False
+            continue
+        if arg in ("-c", "-C"):
+            skip = True
+            continue
+        if arg.startswith("-"):
+            continue
+        return arg
+    return ""
 
 
 class GitError(Exception):
@@ -70,14 +98,24 @@ def _run(
     environment of :func:`_environment`, the timeout (124), a ``git``
     that cannot run (127) and — under ``check`` — the non-zero exit, its
     ``.stderr`` decoded. Answers the completed run; the caller reads the
-    stdout."""
+    stdout.
+
+    A text call whose subcommand is in :data:`NETWORK_COMMANDS` takes the
+    network form (plan team-sync 3.1): the two ``-c`` settings first, the
+    askpass environment, standard input from ``/dev/null``, a session of
+    its own, and at the limit the whole process group killed — a waiting
+    askpass or credential helper would survive a kill of git alone."""
     full = _environment(env)
+    if text and subcommand(args) in NETWORK_COMMANDS:
+        return _run_network(cwd, args, timeout=timeout, env=full, check=check)
     try:
         proc = subprocess.run(
             ["git", *(str(a) for a in args)],
             cwd=str(cwd),
             capture_output=True,
             text=text,
+            encoding="utf-8" if text else None,
+            errors="surrogateescape" if text else None,
             input=input,
             timeout=timeout,
             env=full,
@@ -109,6 +147,60 @@ def _run(
     return proc
 
 
+def _decode(raw: bytes | str) -> str:
+    if isinstance(raw, str):
+        return raw
+    return raw.decode("utf-8", "surrogateescape")
+
+
+def _run_network(cwd, args, *, timeout: int, env: dict, check: bool):
+    """The network form of :func:`_run` (plan team-sync 3.1, fact 10): the
+    two ``-c`` settings first, the askpass environment, standard input from
+    ``/dev/null``, the call in a session of its own, and at the limit the
+    whole process group killed — git alone killed left a waiting transport
+    running (fact 10). A call that would have asked a person fails at
+    once, with git's own line."""
+    argv = ["git", *_NETWORK_ARGS, *(str(a) for a in args)]
+    full = dict(env)
+    full.update(_NETWORK_ENV)
+    try:
+        proc = subprocess.Popen(
+            argv,
+            cwd=str(cwd),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+            env=full,
+        )
+    except FileNotFoundError as exc:
+        raise GitError(
+            f"git is not available: {exc}", 127, f"git is not available: {exc}"
+        ) from exc
+    try:
+        out, err = proc.communicate(timeout=max(int(timeout), 1))
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)  # the session made pid the group
+        except OSError:
+            pass
+        out, err = proc.communicate()
+        rendered = _decode(err or b"").strip()
+        raise GitError(
+            f"git {' '.join(map(str, args))} timed out after {timeout} s: {rendered}",
+            124,
+            rendered,
+        ) from None
+    code = proc.returncode
+    if check and code != 0:
+        raise GitError(
+            f"git {' '.join(map(str, args))} exited {code}: {_decode(err or b'').strip()}",
+            code,
+            _decode(err or b""),
+        )
+    return subprocess.CompletedProcess(argv, code, _decode(out or b""), _decode(err or b""))
+
+
 def git(
     cwd,
     *args: str,
@@ -128,12 +220,14 @@ def git(
     return out[:-1] if out.endswith("\n") else out
 
 
-def git_bytes(cwd, *args: str, timeout: int = 60) -> bytes:
+def git_bytes(cwd, *args: str, timeout: int = 60, input: bytes | None = None) -> bytes:  # noqa: A002 - the subprocess spelling
     """Run ``git <args>`` in ``cwd``; stdout as raw bytes, undecoded (plan
     D11, flags-core): a patch may hold bytes that are no UTF-8, which
-    :func:`git`'s text decoding would lose. The subprocess call and the
-    three error branches are :func:`_run`'s, the environment
-    :func:`_environment`'s; a non-zero exit always raises
+    :func:`git`'s text decoding would lose. ``input`` feeds the command's
+    standard input as raw bytes (finding WR-team-sync-C1-4: a merged
+    result is hashed as the exact bytes, no text round trip). The
+    subprocess call and the three error branches are :func:`_run`'s, the
+    environment :func:`_environment`'s; a non-zero exit always raises
     :class:`GitError`, its ``.stderr`` the decoded text."""
-    proc = _run(cwd, args, text=False, timeout=timeout, input=None, env=None, check=True)
+    proc = _run(cwd, args, text=False, timeout=timeout, input=input, env=None, check=True)
     return proc.stdout

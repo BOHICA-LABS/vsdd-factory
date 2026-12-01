@@ -1,0 +1,1050 @@
+[
+ {
+  "id": "wr17-spec-t-push-sentence",
+  "file": "rewrite/spec/tables/sync-checks.toml",
+  "old": "What that fetch may write is T-HISTORY's to say; one of five things is true, each",
+  "new": "That fetch changes nothing in the mount or the clone record, and one of five things is true, each",
+  "tests": [
+   "tests/unit/test_team_sync_facts.py::test_spec_table_carries_the_decided_sentences"
+  ],
+  "why": "ORDER.md 9's decided T-PUSH sentence is the base's wording again."
+ },
+ {
+  "id": "wr17-spec-header",
+  "file": "rewrite/spec/tables/sync-checks.toml",
+  "old": "# End to end: [[topic:team-use]].\n#\n# The checks of the sync: which remote and ref, when a run may start, a state branch that was\n# rewound or deleted, what arrived, how two histories combine, how a push is judged, and the one\n# clone that finds a second. The rows' rules are at the head of [[table:team-checks]]; the order,\n# [[command:sync]]; the why, [[topic:team-sync]]; the git behaviour, [[topic:team-git-facts]].",
+  "new": "# The checks of the sync: which remote and ref, when a run may start, a state branch that was\n# rewired or deleted, what arrived, how two histories combine, how a push is judged, and the one\n# clone that finds a second. The rules every row follows are at the head of [[table:team-checks]];\n# the order, [[command:sync]]; the why, [[topic:team-sync]]; the git behaviour, the git facts.",
+  "tests": [
+   "tests/unit/test_team_sync_facts.py::test_spec_table_carries_the_decided_sentences"
+  ],
+  "why": "The header keeps the base's 'rewound' and both topic links."
+ },
+ {
+  "id": "wr18-classifier-swallows",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if rel not in memo:\n            # An unreadable class table is no \"no class\": the error reaches\n            # the local step, whose step answers failed with nothing moved\n            # (plan 5.1; finding WR-team-sync-18: the old catch merged every\n            # path as text when the table could not be read).\n            found = classes_of(base / \".factory\" / rel, project)\n            memo[rel] = tuple(name for name in found if isinstance(name, str))",
+  "new": "        if rel not in memo:\n            try:\n                found = classes_of(base / \".factory\" / rel, project)\n            except Exception:\n                found = ()  # an unreadable table or link: no class, merged as text\n            memo[rel] = tuple(name for name in found if isinstance(name, str))",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_unreadable_class_table_is_failed_with_nothing_moved"
+  ],
+  "why": "An unreadable class table is failed with nothing moved, never 'no class, merged as text'."
+ },
+ {
+  "id": "wr18-public-identity",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        config_object = load_config(root_of(root) / \".factory\" / \"factory.toml\")\n        report = run_preflight(root, config_object, network=False)\n        identity_line = next(\n            (one for one in report.get(\"lines\", ()) if one.get(\"id\") == \"identity\"), {}\n        )",
+  "new": "        from .preflight import _identity\n\n        identity_line = _identity(root)",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_stamp_reads_the_public_identity"
+  ],
+  "why": "The stamp reads the preflight's public identity reader."
+ },
+ {
+  "id": "wr18-public-result",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+  "old": "    from .sync import result as result_of\n",
+  "new": "    from .sync import _result as result_of\n",
+  "tests": [
+   "tests/unit/test_team_sync_cmd.py::test_reply_reads_the_public_result_builder"
+  ],
+  "why": "The command's reply is built on the public result builder."
+ },
+ {
+  "id": "wr5-lone-ghost-prune",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    if not removed and not dropped:",
+  "new": "    if not removed:",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_rp_aside_drops_a_lone_ghost_entry"
+  ],
+  "why": "A lone expired ghost entry is pruned even when no file was removed."
+ },
+ {
+  "id": "wr5-prefix-containment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "            if resolved.is_file() and resolved.is_relative_to(base.resolve()):",
+  "new": "            if resolved.is_file() and str(resolved).startswith(str(base.resolve())):",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_rp_aside_deletes_by_entry_past_retention"
+  ],
+  "why": "The containment is a path relation: the sibling local/aside2/ file survives."
+ },
+ {
+  "id": "wr5-gone-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "            elif not resolved.exists():",
+  "new": "            elif False:",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_rp_aside_deletes_by_entry_past_retention"
+  ],
+  "why": "A gone file's entry is dropped with no deletion in the same run."
+ },
+ {
+  "id": "c2-1-whole-entry-dedupe",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if aside_entries:\n            rec.setdefault(\"aside\", []).extend(\n                _fresh_entries(rec.get(\"aside\"), aside_entries, \"kept\")\n            )\n        if settled:\n            rec.setdefault(\"settled\", []).extend(\n                _fresh_entries(rec.get(\"settled\"), settled, \"commit\")\n            )",
+  "new": "        if aside_entries:\n            rec.setdefault(\"aside\", []).extend(\n                a for a in aside_entries if a not in rec.get(\"aside\", [])\n            )\n        if settled:\n            rec.setdefault(\"settled\", []).extend(\n                s for s in settled if s not in rec.get(\"settled\", [])\n            )",
+  "tests": [
+   "tests/unit/test_team_sync_record.py::test_record_entries_dedupe_by_kept_and_commit"
+  ],
+  "why": "The entry writes de-duplicate by kept and commit, never by the whole entry."
+ },
+ {
+  "id": "c2-2-one-message-per-code",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        code = str(getattr(exc, \"code\", \"\") or \"\")\n        if code == \"schema_invalid\":\n            return \"failed\", str(exc)\n        if code == \"no_record\":\n            return \"refused\", M_NOREC\n        return \"refused\", (",
+  "new": "        return \"refused\", (",
+  "tests": [
+   "tests/unit/test_team_sync_record.py::test_record_entries_answer_by_the_refusal_code"
+  ],
+  "why": "The over-cap remedy is answered for over_cap alone; the other codes get theirs."
+ },
+ {
+  "id": "wr6-only-refused-stops",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            (line for line in report.get(\"lines\", ())\n             if line.get(\"id\") != \"remote\" and line.get(\"status\") not in (\"ok\", \"not_asked\")),",
+  "new": "            (line for line in report.get(\"lines\", ())\n             if line.get(\"id\") != \"remote\" and line.get(\"status\") != \"refused\"),",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_preflight_graded_non_remote_first"
+  ],
+  "why": "An unmeasured non-remote line refuses too; only-refused-stops passes the old test."
+ },
+ {
+  "id": "wr8-strip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            out[-1][\"paths\"].append(segment[1:] if segment.startswith(\"\\n\") else segment)",
+  "new": "            out[-1][\"paths\"].append(segment.strip())",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_incoming_reports_plugin_local_and_quiet_commits"
+  ],
+  "why": "A commit's first path keeps a leading space; the old strip() ate it."
+ },
+ {
+  "id": "wr8-newer-report-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if newer is None:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_incoming_reports_plugin_local_and_quiet_commits",
+   "tests/unit/test_team_sync_outcomes.py::test_arriving_newer_plugin_leaves_the_record_name"
+  ],
+  "why": "The newer_plugin report rides the arriving commit's Plugin: trailer."
+ },
+ {
+  "id": "wr8-local-report-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if local_path_report is None:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_incoming_reports_plugin_local_and_quiet_commits"
+  ],
+  "why": "The local_path report rides the arriving commit's local/ path."
+ },
+ {
+  "id": "wr10-step6-no-repeat",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                if _mount_head(root) != head and rounds < MAX_ROUNDS:\n                    continue",
+  "new": "                if _mount_head(root) != head and rounds < MAX_ROUNDS:\n                    pass",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_mount_check_costs_a_second_round"
+  ],
+  "why": "A mount lagging the pushed commit costs a second push, not an instant answer."
+ },
+ {
+  "id": "wr10-join-budget-default",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                answer = run_sync(root, \"join\", budget=budget)",
+  "new": "                answer = run_sync(root, \"join\", budget=PUSH_BUDGET)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_checkpoint_push_hands_its_budget_to_the_join"
+  ],
+  "why": "The caller's budget reaches the join sync, not the default."
+ },
+ {
+  "id": "wr12-checkpoint-bare-team",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        answer = run_sync(root, \"checkpoint\", budget=budget)\n        return _push_result(\n            state=str(answer.get(\"state\", \"failed\")),",
+  "new": "        return _push_result(\n            state=\"team\",",
+  "tests": [
+   "tests/unit/test_team_sync_survey.py::test_checkpoint_publishes_through_the_push"
+  ],
+  "why": "The checkpoint's push is the sync's outcome, never a bare team state without the sync."
+ },
+ {
+  "id": "wr12-remedy-missing-generic",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if state == \"missing\":\n        return (\n            f\"git -C .factory -c core.hooksPath=/dev/null push {remote} \"\n            f\"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}\"\n        )",
+  "new": "    if state == \"missing\":\n        return \"vsdd sync\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_remedies_run_as_the_refused_caller"
+  ],
+  "why": "The missing remedy names the restoring push to the remote, exactly."
+ },
+ {
+  "id": "wr12-opening-swallow",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        text = _fresh(result[\"state\"], result.get(\"error\", \"\"))\n        if result.get(\"remedy\"):\n            text += result[\"remedy\"]\n        return text",
+  "new": "        return \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_opening_text_is_exact",
+   "tests/unit/test_team_sync_survey.py::test_opening_refuses_until_synced",
+   "tests/unit/test_team_sync_survey.py::test_opening_text_carries_the_remedy_sentence"
+  ],
+  "why": "The opening's non-synced branch answers M-FRESH with the remedy, never silence."
+ },
+ {
+  "id": "b8-status-network",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "        report_dict = run_preflight(root, cfg, network=False)",
+  "new": "        report_dict = run_preflight(root, cfg, network=True)",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_checks_preflight_without_network"
+  ],
+  "why": "The team checks measure the preflight with no network call; B8 fetched."
+ },
+ {
+  "id": "wr12-keys-drop-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        \"remedy\": \"\",\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_keys_on_every_row",
+   "tests/unit/test_team_sync_cmd.py::test_json"
+  ],
+  "why": "Every answer, the real one included, carries every key."
+ },
+ {
+  "id": "b17-cap-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/clone.py",
+  "old": "            data = _encoded(record, compact=True)\n            if len(data) <= CLONE_CAP:\n                break",
+  "new": "            data = _encoded(record, compact=True)\n            if True:\n                break",
+  "tests": [
+   "tests/unit/test_team_sync_record.py::test_over_cap_prunes_oldest_past_retention",
+   "tests/unit/test_team_sync_record.py::test_over_cap_refuses_before_anything_moves"
+  ],
+  "why": "The record's cap is judged on every write; B17 removed it."
+ },
+ {
+  "id": "wr12-hunk-h-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    from .sync import team_on\n\n    if team_on(data):",
+  "new": "    from .sync import team_on\n\n    if False and team_on(data):",
+  "tests": [
+   "tests/unit/test_team_core_config.py::TestPushTeam::test_team_enabled_pushes_nothing_and_answers_team",
+   "tests/unit/test_team_core_config.py::TestPushTeam::test_team_beats_state_push_off"
+  ],
+  "why": "With team use on the push is the sync's, and the sync really runs: the record is written."
+ },
+ {
+  "id": "wr12-flush-clone-trailer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            clone_id=_clone_id(root) if team else \"\",",
+  "new": "            clone_id=\"\",",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_team_trailers_and_code_head"
+  ],
+  "why": "The flush's message carries the Clone: trailer with the record's id."
+ },
+ {
+  "id": "wr12-jobs-self-collect",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+  "old": "    if payload.get(\"self_collect\"):\n        record[\"collected\"] = True  # the result is never served to a later call (team-sync 3.5)",
+  "new": "    if False and payload.get(\"self_collect\"):\n        record[\"collected\"] = True  # the result is never served to a later call (team-sync 3.5)",
+  "tests": [
+   "tests/unit/test_team_sync_job.py::test_self_collect_marks_the_done_record",
+   "tests/unit/test_team_sync_cmd.py::test_job_later_call_is_not_served_the_old_sync"
+  ],
+  "why": "Self-collection is what lets a later call start a new sync instead of being served."
+ },
+ {
+  "id": "wr9-pointer-label",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            return False, f\"the early row {_row_label(name, pointer, fn)} failed: {exc!r}\"",
+  "new": "            return False, f\"the early row failed: {exc!r}\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_raising_row_names_its_pointer"
+  ],
+  "why": "A raising row's failure names the pointer as written."
+ },
+ {
+  "id": "wr9-carried-uncalled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            settled.append(\n                {\"commit\": commit, \"carried\": _carried_paths(root, commit),\n                 \"request\": _request_of(entry), \"accepted\": True, \"at\": now()}\n            )",
+  "new": "            settled.append(\n                {\"commit\": commit, \"carried\": [],\n                 \"request\": _request_of(entry), \"accepted\": True, \"at\": now()}\n            )",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_settled_entry_names_its_carried_paths"
+  ],
+  "why": "The settlement asks the carried rows for the settled commit's paths."
+ },
+ {
+  "id": "wr19-mfresh-period",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    return f\"no run starts: the opening sync ended {state}{detail}. \"",
+  "new": "    return f\"no run starts: the opening sync ended {state}{detail} \"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_opening_text_is_exact"
+  ],
+  "why": "M-FRESH keeps its '. ' between the outcome and the remedy."
+ },
+ {
+  "id": "wr19-diverged-one-side",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    names = list(ours_names)\n    for name in theirs_names:",
+  "new": "    names: list[str] = []\n    for name in theirs_names:",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_diverged_error_names_both_sides"
+  ],
+  "why": "The diverged error names both sides' authors."
+ },
+ {
+  "id": "wr16-travelled-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            travel = _travelled_paths(root, head)",
+  "new": "            travel = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_tlocal_at_the_push_through_sync"
+  ],
+  "why": "The push step judges T-LOCAL's travelled paths through the sync."
+ },
+ {
+  "id": "b20-key-check-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            local_check = _local_paths_of(root, head)",
+  "new": "            local_check = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_tlocal_at_the_push_through_sync"
+  ],
+  "why": "T-LOCAL's path-key check is judged through the sync (B20)."
+ },
+ {
+  "id": "wr2-theirs-only-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            elif theirs_paths and not ours_paths:",
+  "new": "            elif False and theirs_paths and not ours_paths:",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements"
+  ],
+  "why": "With the only-theirs shortcut off, the pure pull builds and pushes a combine commit."
+ },
+ {
+  "id": "wr3-entries-judged-before-ff",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                entries_done = True\n                # The record's new entries and the cap they cost are judged\n                # before the mount moves: over cap is refused with nothing\n                # moved (finding WR-team-sync-3, 5.1's r:cap).\n                entry_state, entry_error = _record_entries(root, aside_entries, settled, unknown)",
+  "new": "                entries_done = True\n                # The record's new entries and the cap they cost are judged\n                # before the mount moves: over cap is refused with nothing\n                # moved (finding WR-team-sync-3, 5.1's r:cap).\n                entry_state, entry_error = \"\", \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_record.py::test_over_cap_refuses_before_anything_moves"
+  ],
+  "why": "The cap is judged with the new entries before the fast-forward moves the mount."
+ },
+ {
+  "id": "b14-survey-row-noop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py",
+  "old": "def _opening(ctx: Ctx) -> None:\n    from ..sync import opening\n\n    text = opening(ctx.root)\n    if text:\n        raise Stop(text)",
+  "new": "def _opening(ctx: Ctx) -> None:\n    return\n    from ..sync import opening\n\n    text = opening(ctx.root)\n    if text:\n        raise Stop(text)",
+  "tests": [
+   "tests/unit/test_team_sync_survey.py::test_spec_survey_runs_the_opening_sync"
+  ],
+  "why": "The story survey's team row really runs the opening sync; B14 made it a no-op."
+ },
+ {
+  "id": "b18-start-at-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    start = base or listed\n",
+  "new": "    start = listed\n",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_remade_record_starts_at_the_merge_base"
+  ],
+  "why": "A new record starts at the merge base, never at the listed head alone (B18)."
+ },
+ {
+  "id": "solo-join-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if merge_base and _team_formed_remotely(run_git, base, remote, branch):",
+  "new": "            if merge_base and False and _team_formed_remotely(run_git, base, remote, branch):",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_solo_join_when_the_team_forms_remotely"
+  ],
+  "why": "r:solo_join: the state push joins a team formed remotely instead of refusing."
+ },
+ {
+  "id": "wr3-state-synced-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_written_states_are_read_back_from_the_record"
+  ],
+  "why": "The synced outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-unpushed-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_unpushed_keeps_unknown_in_the_record"
+  ],
+  "why": "The unpushed outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-unreachable-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_written_states_are_read_back_from_the_record"
+  ],
+  "why": "The unreachable outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-missing-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_decoy_branch_is_no_state_branch"
+  ],
+  "why": "The missing outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-rewritten-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_rewound_twice_and_the_record_holds_r0"
+  ],
+  "why": "The rewritten outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-diverged-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_diverged_error_names_both_sides"
+  ],
+  "why": "The diverged outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-blocked-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\",\n    \"diverged\", \"refused\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_blocked_file_stops_the_fast_forward"
+  ],
+  "why": "The blocked outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-refused-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\",\n    \"diverged\", \"blocked\", \"busy\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_tlocal_at_the_push_through_sync"
+  ],
+  "why": "The refused outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-state-busy-not-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\", \"diverged\",\n    \"blocked\", \"refused\", \"busy\",\n})",
+  "new": "_WRITTEN_STATES = frozenset({\n    \"synced\", \"unpushed\", \"unreachable\", \"missing\", \"rewritten\",\n    \"diverged\", \"blocked\", \"refused\",\n})",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_five_lost_races_end_busy"
+  ],
+  "why": "The busy outcome is read back from the clone record after a real sync."
+ },
+ {
+  "id": "wr3-ahead-zero",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    try:\n        return max(int(git(root, \"rev-list\", \"--count\", span)), 0)\n    except (GitError, ValueError):\n        return 0",
+  "new": "    _ = span\n    return 0",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_unpushed_keeps_unknown_in_the_record"
+  ],
+  "why": "The record's ahead counts the commits the remote has not taken; the break answers 0."
+ },
+ {
+  "id": "wr3-newer-plugin-write-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                for entry in reports:\n                    if entry.get(\"kind\") == \"newer_plugin\" and entry.get(\"version\"):\n                        _write_newer_plugin(root, entry[\"version\"])",
+  "new": "                for entry in reports:\n                    if False and entry.get(\"kind\") == \"newer_plugin\" and entry.get(\"version\"):\n                        _write_newer_plugin(root, entry[\"version\"])",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_arriving_newer_plugin_leaves_the_record_name"
+  ],
+  "why": "An arriving Plugin: trailer leaves the version in the record."
+ },
+ {
+  "id": "wr15-stamp-mnorec",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        corrupt = _record_text(base)\n        return corrupt or M_NOREC",
+  "new": "        return M_NOREC",
+  "tests": [
+   "tests/unit/test_team_sync_flush.py::test_flush_corrupt_record_names_the_removal",
+   "tests/unit/test_team_sync_outcomes.py::test_corrupt_record_names_the_removal_then_is_remade"
+  ],
+  "why": "The flush's stamp answers the quoted removal remedy for a record that does not read."
+ },
+ {
+  "id": "wr1-odd-names-no-z",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    raw = git(root_of(repo), \"diff-tree\", \"-r\", \"--no-renames\", \"--name-status\", \"-z\", old, new)\n    return _pairs(raw)",
+  "new": "    raw = git(root_of(repo), \"diff-tree\", \"-r\", \"--no-renames\", \"--name-status\", old, new)\n    return _pairs(raw)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_paths_with_space_and_accent_arrive_whole",
+   "tests/unit/test_team_sync_net.py::test_changed_between_lists_renames_apart"
+  ],
+  "why": "The one path listing reads -z, so a spaced, accented name travels whole through a combine."
+ },
+ {
+  "id": "wr1-block-any-uncommitted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if name and name in incoming_paths:\n            return name",
+  "new": "        if name:\n            return name",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_uncommitted_work_beside_the_sync_is_kept"
+  ],
+  "why": "Blocked names only a file the fast-forward would overwrite; blocking on every uncommitted path fails it."
+ },
+ {
+  "id": "wr1-incoming-tie-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            code_changed = [\n                path for path in paths\n                if class_write_mode(root, path) == \"code\"\n            ]",
+  "new": "            code_changed = [\n                path for path in paths\n                if path.startswith(\"cycles/\")\n            ]",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_incoming_and_the_flush_agree_on_the_records"
+  ],
+  "why": "incoming's outside-factory judgment rides the one classifier, not a cycles/ prefix."
+ },
+ {
+  "id": "b2b-network-form-unguarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+  "old": "            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            stdin=subprocess.DEVNULL,\n            start_new_session=True,\n            env=full,",
+  "new": "            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            env=full,",
+  "tests": [
+   "tests/unit/test_team_sync_net.py::test_network_form_settings",
+   "tests/unit/test_team_sync_net.py::test_asks_waiting_transport_is_killed",
+   "tests/gitfloor/test_git_facts.py::test_fact_10_prompts",
+   "tests/gitfloor/test_git_facts.py::test_fact_10_against_sshd"
+  ],
+  "why": "The network form's /dev/null stdin and own session keep a prompting ssh from hanging the call."
+ },
+ {
+  "id": "wr14-conftest-skip-stays",
+  "file": "next/tests/gitfloor/conftest.py",
+  "old": "    report = outcome.get_result()\n    if report.skipped and report.when in (\"call\", \"setup\"):",
+  "new": "    report = outcome.get_result()\n    if False and report.skipped and report.when in (\"call\", \"setup\"):",
+  "tests": [
+   "tests/gitfloor/test_floor_conftest.py::test_under_the_floor_the_skip_counts_a_failure"
+  ],
+  "why": "Under the git floor a skip is failed before the session counts it."
+ },
+ {
+  "id": "c1-1-decide-remove-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            plan.remove.append(path)  # deleted here, untouched on the remote",
+  "new": "            plan.take.append(path)  # deleted here, untouched on the remote",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
+  ],
+  "why": "A path this clone alone deleted is dropped by the combined commit, never taken back."
+ },
+ {
+  "id": "c1-1-build-force-remove",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    for path in plan.remove:\n        git(root, \"update-index\", \"--force-remove\", \"--\", path, env=env)",
+  "new": "    for path in plan.remove:\n        _ = path  # the deletion is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
+  ],
+  "why": "The combined tree removes the path this clone deleted; the break resurrects it."
+ },
+ {
+  "id": "c1-1-merge-notes-base-filter",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if marker not in theirs_keys and marker not in base_keys:",
+  "new": "        if marker not in theirs_keys:",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_notes_rule_keeps_a_trimmed_note_out"
+  ],
+  "why": "A note the remote trimmed stays out; the base filter keeps this clone's old copy back."
+ },
+ {
+  "id": "c1-1-notes-append-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            theirs.append(entry)",
+  "new": "            _ = entry  # this clone's note is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_notes_rule_keeps_a_trimmed_note_out"
+  ],
+  "why": "This clone's own note is appended once after the remote's notes."
+ },
+ {
+  "id": "c1-1-settle-unknown-measures",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if _contains(git, root, commit, listed):",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_uncontained_unknown_stays_unknown"
+  ],
+  "why": "The settlement measures containment; an uncontained commit is never settled."
+ },
+ {
+  "id": "c1-1-decide-early-continues",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if ours[path] == \"D\" and theirs[path] == \"D\":\n                continue  # deleted on both sides: the fetched tree already lacks it\n            if ours_blob == theirs_blob:\n                continue  # both sides hold the same version",
+  "new": "            if False and ours[path] == \"D\" and theirs[path] == \"D\":\n                continue  # deleted on both sides: the fetched tree already lacks it\n            if False and ours_blob == theirs_blob:\n                continue  # both sides hold the same version",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_deletion_on_both_sides_is_no_conflict",
+   "tests/unit/test_team_sync_outcomes.py::test_the_same_change_on_both_sides_builds_nothing"
+  ],
+  "why": "Deleted on both sides and the same version on both sides take no merge and no aside."
+ },
+ {
+  "id": "c1-1-decide-same-version",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if ours_blob == theirs_blob:\n                continue  # both sides hold the same version",
+  "new": "            if False and ours_blob == theirs_blob:\n                continue  # both sides hold the same version",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_same_change_on_both_sides_builds_nothing"
+  ],
+  "why": "The same version on both sides builds nothing: no aside entry, nothing counted as pulled."
+ },
+ {
+  "id": "c1-1-decide-notes-rule-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if path == \"notes.json\":\n                merged = _merge_notes(root, base, ours_head, theirs_head)",
+  "new": "            if path == \"notes.json\":\n                merged = None  # the notes rule is off: every both-side change diverges",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_notes_rule_keeps_a_trimmed_note_out"
+  ],
+  "why": "The notes rule runs its own merge; without it both-side notes diverge."
+ },
+ {
+  "id": "c1-1-decide-code-arm-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if class_write_mode(root, path) == \"code\":\n                if ours_blob is not None:",
+  "new": "            if False and class_write_mode(root, path) == \"code\":\n                if ours_blob is not None:",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_code_class_sets_the_ours_version_aside"
+  ],
+  "why": "A code-class record both sides changed: the remote's stands and ours is set aside."
+ },
+ {
+  "id": "c1-1-decide-conflict-arm-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            merged = _merge_one_file(root, base, ours_head, theirs_head, path)\n            if merged is None:\n                plan.conflicts.append({\"path\": path, \"reason\": \"merge_conflict\"})\n                continue",
+  "new": "            merged = _merge_one_file(root, base, ours_head, theirs_head, path)\n            if False and merged is None:\n                plan.conflicts.append({\"path\": path, \"reason\": \"merge_conflict\"})\n                continue",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_diverged_error_names_both_sides"
+  ],
+  "why": "A one-file merge conflict is diverged, never staged."
+ },
+ {
+  "id": "c1-1-decide-parse-arm-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            if _must_parse(root, path) and not _record_parses(merged):\n                plan.conflicts.append({\"path\": path, \"reason\": \"merged_record_does_not_parse\"})\n                continue",
+  "new": "            if False and _must_parse(root, path) and not _record_parses(merged):\n                plan.conflicts.append({\"path\": path, \"reason\": \"merged_record_does_not_parse\"})\n                continue",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_parse_arm_diverges_a_clean_merge"
+  ],
+  "why": "A merged record that does not parse is diverged, never staged."
+ },
+ {
+  "id": "c1-1-decide-stage-merged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            plan.stage[path] = _hash_bytes(root, merged.encode(\"utf-8\", \"surrogateescape\"))",
+  "new": "            _ = merged  # the merged text is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_tools_text_merges_both_lines_through_the_combine"
+  ],
+  "why": "The clean three-way merge is staged: both edits arrive, on both clones."
+ },
+ {
+  "id": "c1-1-decide-take-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if in_theirs:\n            plan.take.append(path)  # the fetched tree holds it or its deletion\n            continue",
+  "new": "        if in_theirs:\n            continue",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
+  ],
+  "why": "A path only the remote changed is taken, and counted in pulled."
+ },
+ {
+  "id": "c1-1-decide-ours-stage-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        plan.stage[f\"ours:{path}\"] = ours_head  # this clone's alone: read at build",
+  "new": "        _ = ours_head  # this clone's own change is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_this_clones_own_change_reaches_the_combine"
+  ],
+  "why": "This clone's alone-changed path is staged into the combined commit."
+ },
+ {
+  "id": "c1-1-build-take-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    for path in plan.take:\n        _ = path  # already in the fetched tree",
+  "new": "    for path in plan.take:\n        git(root, \"update-index\", \"--remove\", \"--\", path, env=env)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
+  ],
+  "why": "Taken paths stay in the fetched tree; the break deletes them from the combined commit."
+ },
+ {
+  "id": "c1-1-build-ours-add-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if key.startswith(\"ours:\"):\n            path = key[len(\"ours:\"):]\n            blob = git(root, \"rev-parse\", f\"{source}:{path}\")",
+  "new": "        if False and key.startswith(\"ours:\"):\n            path = key[len(\"ours:\"):]\n            blob = git(root, \"rev-parse\", f\"{source}:{path}\")",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_this_clones_own_change_reaches_the_combine"
+  ],
+  "why": "The combined commit carries this clone's own change, read from its own head."
+ },
+ {
+  "id": "c1-1-build-stage-add-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        else:\n            mode = \"100644\"\n            git(root, \"update-index\", \"--add\", \"--cacheinfo\", f\"{mode},{source},{key}\", env=env)",
+  "new": "        else:\n            _ = source  # the merged content is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_tools_text_merges_both_lines_through_the_combine"
+  ],
+  "why": "The staged blob lands in the combined tree; the break loses the merged content."
+ },
+ {
+  "id": "c1-1-build-two-parents",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    return git(root, \"commit-tree\", tree, \"-p\", theirs_head, \"-p\", ours_head, \"-m\", message)",
+  "new": "    return git(root, \"commit-tree\", tree, \"-p\", theirs_head, \"-m\", message)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements",
+   "tests/unit/test_team_sync_outcomes.py::test_tools_text_merges_both_lines_through_the_combine"
+  ],
+  "why": "The combined commit descends from both heads: the fast-forward from ours holds."
+ },
+ {
+  "id": "c1-1-unreadable-notes-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    if not _record_parses(theirs_text) or not _record_parses(ours_text):\n        return None\n    theirs = _notes_entries(theirs_text)\n    ours = _notes_entries(ours_text)\n    if theirs is None or ours is None:\n        return None",
+  "new": "    if False and (not _record_parses(theirs_text) or not _record_parses(ours_text)):\n        return None\n    theirs = _notes_entries(theirs_text)\n    ours = _notes_entries(ours_text)\n    if False and (theirs is None or ours is None):\n        return None",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_unreadable_notes_on_either_side_diverge"
+  ],
+  "why": "Notes that do not read, or are no list, are diverged, never merged."
+ },
+ {
+  "id": "c1-1-aside-files-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    _write_aside_files(root, plan, head, listed, aside_entries)",
+  "new": "    _ = (plan, head, listed, aside_entries)  # no aside file is written (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_code_class_sets_the_ours_version_aside"
+  ],
+  "why": "The set-aside version is saved under local/aside/ and its entry names the kept file."
+ },
+ {
+  "id": "c1-1-cblocked-combine",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                blocked = _blocked_file(root, head, combined)",
+  "new": "                blocked = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_combine_meets_the_uncommitted_file"
+  ],
+  "why": "A combine whose fast-forward would overwrite an uncommitted file answers blocked."
+ },
+ {
+  "id": "c1-1-ff-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                git(root / \".factory\", \"merge\", \"--ff-only\", combined)",
+  "new": "                pass  # the fast-forward never runs (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements",
+   "tests/unit/test_team_sync_outcomes.py::test_tools_text_merges_both_lines_through_the_combine"
+  ],
+  "why": "The mount moves only by the fast-forward onto the combined commit."
+ },
+ {
+  "id": "c1-1-record-unknown-residue-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        rec.setdefault(\"sync\", {})[\"unknown\"] = list(unknown)",
+  "new": "        rec.setdefault(\"sync\", {})[\"unknown\"] = []",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_uncontained_unknown_stays_unknown"
+  ],
+  "why": "The entry write carries the settlement's residue, not an empty list."
+ },
+ {
+  "id": "c1-1-settle-residue-append-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        else:\n            unknown.append(entry if not isinstance(entry, str) else\n                           {\"commit\": entry, \"request\": \"\"})",
+  "new": "        else:\n            _ = entry  # the residue is dropped (the break)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_uncontained_unknown_stays_unknown"
+  ],
+  "why": "An uncontained commit stays in the residue the record carries forward."
+ },
+ {
+  "id": "c1-1-outcome-head-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if remote_head:\n            sync_view[\"remote_head\"] = remote_head",
+  "new": "        if False and remote_head:\n            sync_view[\"remote_head\"] = remote_head",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_uncontained_unknown_stays_unknown"
+  ],
+  "why": "The record's remote_head moves with the local step's own write, after the fast-forward."
+ },
+ {
+  "id": "c1-1-outcome-unknown-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if unknown_left is not None:\n            # The settlement's residue rides the local step's own write\n            # (finding WR-team-sync-C1-2: only the settlement names it,\n            # never the outcome rows).\n            sync_view[\"unknown\"] = list(unknown_left)",
+  "new": "        if False and unknown_left is not None:\n            # The settlement's residue rides the local step's own write\n            # (finding WR-team-sync-C1-2: only the settlement names it,\n            # never the outcome rows).\n            sync_view[\"unknown\"] = list(unknown_left)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_an_uncontained_unknown_stays_unknown"
+  ],
+  "why": "The outcome write carries the settlement's residue on the paths that keep the entries."
+ },
+ {
+  "id": "c1-1-outcome-state-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if state is not None:\n            sync_view[\"state\"] = state",
+  "new": "        if False and state is not None:\n            sync_view[\"state\"] = state",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_unpushed_keeps_unknown_in_the_record",
+   "tests/unit/test_team_sync_outcomes.py::test_diverged_error_names_both_sides"
+  ],
+  "why": "The written states are read back from the record; the break writes none."
+ },
+ {
+  "id": "c1-1-outcome-ahead-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            sync_view[\"ahead\"] = _ahead_count(\n                root, _head, str(sync_view.get(\"remote\", \"\")),\n                str(sync_view.get(\"remote_head\", \"\")), STATE_BRANCH,\n            )",
+  "new": "            sync_view[\"ahead\"] = 0",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_unpushed_keeps_unknown_in_the_record"
+  ],
+  "why": "The record's ahead counts the commits the remote has not taken."
+ },
+ {
+  "id": "wr12-descent-check-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if seen_head and not _contains(git, root, seen_head, head):",
+  "new": "            if False and seen_head and not _contains(git, root, seen_head, head):",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_contains_is_judged_before_the_push"
+  ],
+  "why": "The descent check runs before any push is attempted."
+ },
+ {
+  "id": "wr12-no-merge-base-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if head != listed and not base:",
+  "new": "            if False and head != listed and not base:",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_no_merge_base_is_refused"
+  ],
+  "why": "Histories that share no base are refused before any combine."
+ },
+ {
+  "id": "wr12-call-seconds-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        per_call = call_seconds if budget is not None else JOB_BUDGET",
+  "new": "        per_call = JOB_BUDGET",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_fetch_past_its_limit_is_unreachable"
+  ],
+  "why": "Every network call is bounded by min(call_seconds, what remains of the budget)."
+ },
+ {
+  "id": "wr12-faulted-merge-conflict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "        if code == 255:\n            raise CombineFault(",
+  "new": "        if False and code == 255:\n            raise CombineFault(",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_a_faulted_merge_is_no_empty_file",
+   "tests/unit/test_team_sync_combine.py::test_binary_on_both_clones_moves_nothing"
+  ],
+  "why": "A faulted merge (exit 255) is failed with nothing moved, never read as a conflict."
+ },
+ {
+  "id": "wr18-inline-push-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if not team_on(cfg):\n        return (",
+  "new": "    team = (cfg.get(\"team\") or {}) if isinstance(cfg, dict) else {}\n    if not team.get(\"enabled\"):\n        return (",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_team_use_predicate_has_one_home"
+  ],
+  "why": "The switch row asks sync.team_on, the one home of the team-use question."
+ },
+ {
+  "id": "wr18-inline-hunk-h",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    if team_on(data):",
+  "new": "    team_section = (data.get(\"team\") or {}) if isinstance(data, dict) else {}\n    if team_section.get(\"enabled\"):",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_team_use_predicate_has_one_home"
+  ],
+  "why": "Hunk H asks sync.team_on, the one home; an inline copy answers nothing the spy sees."
+ },
+ {
+  "id": "wr18-inline-formed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        return team_use(data)",
+  "new": "        return bool(((data.get(\"team\") or {}) if isinstance(data, dict) else {}).get(\"enabled\"))",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_team_use_predicate_has_one_home"
+  ],
+  "why": "The T-SOLO join asks sync.team_on about the fetched configuration."
+ },
+ {
+  "id": "wr12-problems-missing-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "        fix = sync_remedy(\n            {\n                \"state\": state,\n                \"remote\": key.get(\"remote\", \"\"),\n                \"head\": \"\",\n                \"error\": key.get(\"error\", \"\"),\n            }\n        )",
+  "new": "        fix = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_problems_for_missing_name_the_shared_push"
+  ],
+  "why": "The status problem's fix is the sync's own remedy, naming the shared push."
+ },
+ {
+  "id": "wr12-problems-state-rule-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    state = str(key.get(\"state\", \"\"))\n    if state and state != \"synced\" and state != \"never\":",
+  "new": "    state = str(key.get(\"state\", \"\"))\n    if False and state and state != \"synced\" and state != \"never\":",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_problems_and_brief"
+  ],
+  "why": "A non-synced state names its remedy, exactly the sync's own; the rule is measured."
+ },
+ {
+  "id": "wr12-diverged-rebase",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        return f\"git -C .factory merge refs/remotes/{remote}/{STATE_BRANCH}, then vsdd sync\"",
+  "new": "        return f\"git -C .factory rebase refs/remotes/{remote}/{STATE_BRANCH}, then vsdd sync\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_remedies_run_as_the_refused_caller"
+  ],
+  "why": "The diverged remedy says merge; a different word is a different instruction."
+ },
+ {
+  "id": "wr12-unpushed-remedy-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if state in (\"unpushed\", \"busy\", \"unreachable\"):\n        return \"vsdd sync\"",
+  "new": "    if state in (\"unpushed\", \"busy\", \"unreachable\"):\n        return \"vsdd sync --forget\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_remedies_run_as_the_refused_caller"
+  ],
+  "why": "The unpushed family's remedy is exactly vsdd sync."
+ },
+ {
+  "id": "wr12-checks-line-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "    for line in report_dict.get(\"lines\", ()):\n        if line.get(\"status\") not in (\"ok\", \"not_asked\"):",
+  "new": "    for line in report_dict.get(\"lines\", ()):\n        if False and line.get(\"status\") not in (\"ok\", \"not_asked\"):",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_a_refused_preflight_line_is_one_team_problem"
+  ],
+  "why": "Each preflight line that is not ok or not_asked is exactly one team_<id> problem."
+ },
+ {
+  "id": "r4-c2-2-no-fetch-before-d1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            try:\n                git(root, \"fetch\", remote,\n                    f\"+refs/heads/{STATE_BRANCH}:refs/remotes/{remote}/{STATE_BRANCH}\",\n                    timeout=call_limit())\n            except GitError as exc:\n                return _finished(_result(\"unreachable\", remote=remote, error=str(exc)),\n                                 root=root)\n            fetched_cfg = _fetched_config(root, listed)",
+  "new": "            try:\n                pass\n            except GitError as exc:\n                return _finished(_result(\"unreachable\", remote=remote, error=str(exc)),\n                                 root=root)\n            fetched_cfg = _fetched_config(root, listed)",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_lost_record_refetches_before_it_reads"
+  ],
+  "why": "D1's record-less path fetches the listed head before it reads factory.toml, so a remote that moved since the clone's last fetch is not refused as does not load."
+ },
+ {
+  "id": "r4-c2-1-notes-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "    theirs[:] = theirs[-NOTES_KEEP:]",
+  "new": "    theirs[:] = theirs",
+  "tests": [
+   "tests/unit/test_team_sync_combine.py::test_the_notes_rule_keeps_a_trimmed_note_out",
+   "tests/unit/test_team_sync_combine.py::test_the_notes_cut_keeps_three_and_three_at_five"
+  ],
+  "why": "The notes rule cuts its result to the record's cap from the oldest end, NOTES_KEEP read from vsdd.state.notes."
+ },
+ {
+  "id": "r4-c2-4-ls-tree-floor",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "            listing = git(root, \"ls-tree\", \"-z\", source, \"--\", path)\n            mode = listing.split(\" \", 1)[0].strip() if listing.strip() else \"100644\"\n            mode = mode if mode.isdigit() else \"100644\"",
+  "new": "            mode = git(root, \"ls-tree\", \"-r\", \"--format=%(objectmode)\", source, \"--\", path)\n            mode = mode.strip() or \"100644\"",
+  "tests": [
+   "tests/gitfloor/test_git_facts.py::test_fact_22_the_combine_reads_a_mode_the_floor_has"
+  ],
+  "why": "The mode of a path only this clone changed is read with ls-tree's -z form that git 2.34 has, never --format (git 2.36)."
+ },
+ {
+  "id": "r4-o-rewound-lease",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+  "old": "            f\"--force-with-lease=refs/heads/{branch}:{built_on}\",",
+  "new": "            \"--force\",",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_push_declines_when_the_remote_moved_under_the_lease"
+  ],
+  "why": "The push names the head it was built on: a commit that reaches the remote between the listing and the push is kept and the answer is lost_race."
+ },
+ {
+  "id": "r4-outcome-at-moves",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            sync_view[\"at\"] = at if at is not None else now()",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_record_at_moves_between_two_syncs"
+  ],
+  "why": "The record's at moves between two syncs and equals the result's at."
+ },
+ {
+  "id": "r4-aside-commit-mount-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "{\"path\": path, \"commit\": ours_head, \"who\": \"the remote's\"}",
+  "new": "{\"path\": path, \"commit\": theirs_head, \"who\": \"the remote's\"}",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_code_class_sets_the_ours_version_aside"
+  ],
+  "why": "The aside entry's commit is the mount's head, the commit whose version was kept."
+ },
+ {
+  "id": "r4-c1-3-python-at-call",
+  "file": "next/tests/unit/test_team_sync_breaks.py",
+  "old": "    collected = _collected(sorted(wanted), sys.executable, os.environ.copy())",
+  "new": "    collected = _collected(sorted(wanted), \"python\", os.environ.copy())",
+  "tests": [
+   "tests/unit/test_team_sync_breaks.py::test_the_table_check_runs_green_without_python_on_PATH"
+  ],
+  "why": "The collection check names the running interpreter by its absolute path, so the table check runs green with no python on PATH."
+ },
+ {
+  "id": "r4-c1-1-result-clock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            sync_view[\"at\"] = at if at is not None else now()",
+  "new": "            sync_view[\"at\"] = now()",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_record_carries_the_result_clock_when_the_clock_ticks"
+  ],
+  "why": "The record's at is the answer's own clock read, passed from _finished; with a clock that ticks at every call, a second read inside the record write shows."
+ },
+ {
+  "id": "r4-c2-2-return-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    except (ConfigError, ValueError, TypeError):\n        return False\n    return loaded if isinstance(loaded, dict) else False",
+  "new": "    except (ConfigError, ValueError, TypeError):\n        return None\n    return loaded if isinstance(loaded, dict) else None",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_lost_record_refuses_a_config_that_does_not_load"
+  ],
+  "why": "_fetched_config tells a factory.toml that does not load from one that is not there; collapsing the two answers mixes the refusals."
+ },
+ {
+  "id": "r4-c2-2-refusal-texts-swapped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n            if fetched_cfg is False:\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"factory.toml at the fetched head does not load; {M_NOREC}\",\n                ), root=root)\n",
+  "new": "            if fetched_cfg is None:\n                # The remedy is not status --fix: that runs this same path\n                # and refuses again (finding widen-team-sync-r3-C2-2, the\n                # looping remedy of the first text).\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"factory.toml at the fetched head does not load; {M_NOREC}\",\n                ), root=root)\n            if fetched_cfg is False:\n                return _finished(_result(\n                    \"refused\", remote=remote,\n                    error=f\"the state branch {STATE_BRANCH} on {remote} at {listed[:12]} \"\n                          \"holds no factory.toml: put it back there, then vsdd sync\",\n                ), root=root)\n",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_lost_record_names_where_factory_toml_went"
+  ],
+  "why": "The two record-less refusals name their own cases: a head without factory.toml is told apart from one whose factory.toml does not load, and only the first carries the remedy that does not loop."
+ }
+]

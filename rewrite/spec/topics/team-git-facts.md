@@ -18,6 +18,13 @@ clones that stand for clones running the factory had remotes not named `origin`.
 with OpenSSH 8.9 against a throwaway sshd, and only its last sentence on macOS too. Package M1 keeps
 every fact as a test, and CI runs those tests on Linux with a git at the floor.
 
+D6. The facts live in `tests/gitfloor/`, outside the configured `testpaths`, so a suite on a person's
+machine runs them beside the unit's own through the unit's facts test file. The CI job `git-floor`
+([[packaging:ci]]) runs them in `container: ubuntu:22.04` (git 2.34.1, OpenSSH 8.9) with
+`VSDD_GIT_FLOOR=1`, under which a skip or another git version fails the job. The container installs
+git, the OpenSSH tools and the certificates before anything measures them, raises a throwaway sshd on
+the loopback for fact 10's sshd leg, and fails when the run reports a skip.
+
 1. **A refused push says little.** A push the remote does not take exits with status 1, and
    `git push --porcelain` prints a line beginning `!`. The reason on that line follows the timing, not
    the cause. `[rejected] (fetch first)` appears when the remote had moved before the push connected.
@@ -77,7 +84,10 @@ every fact as a test, and CI runs those tests on Linux with a git at the floor.
     `SSH_ASKPASS_REQUIRE=never` it did not. The git manual names `credential.interactive=false` as the
     setting that keeps git from asking and that some credential helpers honour. A credential helper
     that waits is ended only by the time limit, and only when the whole process group is killed:
-    killing git alone left the helper running.
+    killing git alone left the helper running. The manual's `credential.interactive=false` has no
+    effect below git 2.46 (the key arrived there, and git ignores a `-c` key it does not know), so
+    at the floor the guard against a prompt is `GIT_TERMINAL_PROMPT=0`, `core.askPass=` and
+    `GIT_ASKPASS=` alone.
 11. **Identity.** With nothing configured, `git -c user.useConfigOnly=true var GIT_AUTHOR_IDENT` exits
     128, where `git config user.name` exits 1. With `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL` in the
     environment it prints that identity, also when the configuration names another person.

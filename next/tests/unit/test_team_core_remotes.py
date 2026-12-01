@@ -585,3 +585,66 @@ class TestDetect:
         from vsdd.state import detect as facade
 
         assert facade(root) == "unmounted"
+
+
+class TestHolderRefRule:
+    """WR-team-core-C1-1 (d1) and fix-team-core-C2-1, brought to tests by
+    the wave-3 unit (finding WR-team-sync-13: the hunks landed with none of
+    their tests)."""
+
+    def _names(self):
+        """The 14 measured names of the finding: git's check-refname-format
+        is the one oracle for the whole ref."""
+        return [
+            "a b", "a..b", ".x", "x.lock", "a~b", "a^b", "a:b", "a?b",
+            "a*b", "a[b", "a\\b", "a@{b", "x/", "/x",
+        ]
+
+    def test_the_whole_ref_by_git_check_refname_format(self, tmp_path):
+        root = _repo(tmp_path)
+        _ = root
+        for name in self._names():
+            ref = f"refs/remotes/{name}/{STATE_BRANCH}"
+            proc = subprocess.run(
+                ["git", "check-refname-format", ref],
+                capture_output=True, text=True,
+            )
+            git_says = proc.returncode == 0
+            assert mount._holder_ref_valid(name) == git_says, name
+
+    def test_good_names_pass_and_drive_holders(self, tmp_path):
+        root = _repo(tmp_path)
+        for name in ("up", "team/up", "ok.name"):
+            assert mount._holder_ref_valid(name), name
+        # end to end: a holder whose ref git refuses names no holder, with
+        # the section and the ref written by hand, as the finding wrote them
+        config = root / ".git" / "config"
+        config.write_text(
+            config.read_text(encoding="utf-8")
+            + '[remote "a b"]\n\turl = ../pool.git\n',
+            encoding="utf-8",
+        )
+        seeded = root / ".git" / "refs" / "remotes" / "a b" / STATE_BRANCH
+        seeded.parent.mkdir(parents=True)
+        seeded.write_text(_tip(root) + "\n", encoding="utf-8")
+        proc = subprocess.run(
+            ["git", "check-refname-format", f"refs/remotes/a b/{STATE_BRANCH}"],
+            capture_output=True, text=True,
+        )
+        assert proc.returncode != 0  # git refuses the ref the file holds
+        assert "a b" not in mount.remote_holders(root)
+        assert mount.remote_holders(root) == []
+
+    def test_a_git_dir_fault_counts_as_no_holder(self, tmp_path, monkeypatch):
+        """fix-team-core-C2-1 — the guard around _git_dirs: a fault reading
+        the git directories (EACCES on 3.11/3.12) counts as no holder.
+        Break: the guard removed."""
+        root = _repo(tmp_path)
+        _add_remote(root, "shared")
+        _tracking_ref(root, "shared")
+
+        def boom(_root):
+            raise PermissionError(13, "the sandbox says no")
+
+        monkeypatch.setattr(mount, "_git_dirs", boom)
+        assert mount.remote_holders(root) == []

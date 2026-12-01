@@ -11,10 +11,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .gitrun import GitError, git
+from .gitrun import GitError
 from .store import root_of
 
 __all__: list[str] = []
+
+
+def git(cwd, *args, **kwargs):
+    """The module's hookable helper: a thin call of ``gitrun.git``, read at
+    the call so a test's ``monkeypatch.setattr(gitrun, "git", ...)`` faults
+    every reading here, as the push's tie test holds."""
+    from .gitrun import git as run_git
+
+    return run_git(cwd, *args, **kwargs)
 
 
 @dataclass(frozen=True)
@@ -38,17 +47,21 @@ def remote_names(root, *, run_git=None) -> list[str]:
     and ``worktrees._remote_head`` all read it here). Raises
     :class:`GitError` when git itself fails. ``run_git`` is the caller's own
     git helper, so its tests fault their helper and still see the listing
-    fail; the module's own when it is left out."""
-    run_git = run_git or git
+    fail; the module's own when it is left out — read from :mod:`gitrun` at
+    the call, so a test's ``monkeypatch.setattr(gitrun, "git", ...)``
+    faults this reading too."""
+    run_git = run_git or git  # the module's hookable helper
     return [line.strip() for line in run_git(root_of(root), "remote").splitlines() if line.strip()]
 
 
 def _config_get(root, key: str) -> str | None:
     """The key's value; ``None`` when unset (exit 1); ``GitError`` for a
     fault — T3: a branch name with a blank, ``*`` or a line break is a
-    literal key, and exit 1 is the unset answer for those too."""
+    literal key, and exit 1 is the unset answer for those too. The helper
+    is read from :mod:`gitrun` at the call, so a faulted helper faults
+    this read (the tie test of the push holds it)."""
     try:
-        return git(root, "config", "--get", key, check=True)
+        return git(root, "config", "--get", key, check=True)  # the module's helper
     except GitError as exc:
         if exc.returncode == 1:
             return None

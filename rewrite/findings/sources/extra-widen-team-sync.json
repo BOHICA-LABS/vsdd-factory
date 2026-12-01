@@ -1,0 +1,51 @@
+[
+ {
+  "id": "WB-team-sync-1",
+  "origin": "widening team-sync, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_judge_arrived)",
+  "problem": "T-INCOMING's read cell judges every arrived record against the registry, its schema and its cap, as a flush checks a local change. The built check judges the parse of every record under cycles/ that arrived and reads none of the artifact registry, so an arriving record outside cycles/ that fails its schema or cap is not reported as fails_check (the arriving tree still cannot be committed with a broken record, because a later flush re-checks it).",
+  "proposed_resolution": "either extend _judge_arrived to walk commits.record_kinds over the arrived tree, or state the narrower judgement as a limit of 1.0 in tables/sync-checks.toml's T-INCOMING unmeasured cell",
+  "packages": [
+   "M1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-team-sync-2",
+  "origin": "widening team-sync, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/team-checks.toml (T-LOCAL), next/plugins/vsdd-factory/py/vsdd/state/commits.py (_flush_locked)",
+  "problem": "T-LOCAL's runs cell says it acts at every flush, but the head of team-checks runs every check only while team use is on unless named in the exceptions list, and T-LOCAL is not named there. The built flush rejects a tracked path under .factory/local/ only with team use on (plan team-sync 3.2's wording), so a team-off clone can commit a forced-staged local path.",
+  "proposed_resolution": "one sentence settles it: name T-LOCAL in team-checks' exceptions list (and the flush runs the check for every clone), or add 'while team use is on' to T-LOCAL's runs cell",
+  "packages": [
+   "M1",
+   "M6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-team-sync-3",
+  "origin": "widening team-sync, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (__all__), next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names",
+  "problem": "status_rule_errors.py exports RULE_ERROR_REPEATS in its __all__, but the facade test's api-names extraction is lowercase-only, so test_flat_names_are_state_api_names fails on the tree as cut (verified at the base commit e810dabd with the unit's own spec text restored). Found while the team-sync unit ran its measured line.",
+  "proposed_resolution": "the status unit either lowers the name in __all__ (api surface) or names RULE_ERROR_REPEATS in topics/state-api.md with the facade test's regex extended to the case actually exported",
+  "packages": [
+   "S2a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-team-sync-4",
+  "origin": "widening team-sync, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/test_status_report.py::test_the_push_line_through_a_real_checkpoint (teardown)",
+  "problem": "the test's teardown leaves the gate registry without 'plan' and 'spec' and the conftest guard reports the test. Correction (finding WR-team-sync-20): the same two teardown errors occur at the unit's base commit e810dabd ('34 passed, 2 errors'), so the cause named here \u2014 the sync's delegation exposing a register/pop imbalance \u2014 is wrong; the imbalance is in the test's own registry handling and does not need the sync's longer path.",
+  "proposed_resolution": "the status unit's test restores the registry it empties (monkeypatch.setitem/delitem per the guard's message), and the register/pop pairing around the checkpoint's gate evidence is audited once with the sync running inside the push",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ }
+]

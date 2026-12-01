@@ -120,12 +120,22 @@ def test_fifth_condition_unmounted(tmp_path, home):
 def test_team_pending_on_and_off(tmp_path, home):
     root = ready_project(tmp_path)
     code, built, _err = run_doctor(root, home)
-    assert sup.statuses_of(built, "team.pending") == ["skipped"]
+    # team use off: the four team rows are skipped as one
+    assert sup.statuses_of(built, "team.preflight") == ["skipped"]
+    assert sup.statuses_of(built, "team.addresses") == ["skipped"]
+    assert sup.statuses_of(built, "team.state-length") == ["skipped"]
+    assert sup.statuses_of(built, "team.rules") == ["skipped"]
 
     _repo.set_keys(root, "team", enabled=True)
     code, built, _err = run_doctor(root, home)
-    assert sup.statuses_of(built, "team.pending") == ["unmeasured"]
-    assert code == 0
+    # team on: the rows measure; the preflight's own lines are the row's, and
+    # that row alone can fail: this project has no remote yet, so the
+    # upstream lines refuse and the report grades them fail
+    assert sup.statuses_of(built, "team.addresses") != []
+    assert sup.statuses_of(built, "team.rules") == ["ok"]
+    preflight = sup.statuses_of(built, "team.preflight")
+    assert preflight and any(status == "fail" for status in preflight)
+    assert code == 1
 
 
 def test_events_directory_under_a_file_fails(tmp_path, home):

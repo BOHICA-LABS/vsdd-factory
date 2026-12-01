@@ -1,0 +1,52 @@
+[
+ {
+  "id": "widen-team-sync-r3-C2-1",
+  "origin": "widen-team-sync-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_merge_notes); next/tests/unit/test_team_sync_combine.py (test_the_notes_rule_keeps_a_trimmed_note_out)",
+  "problem": "Caused by this round's fix. Before the fix, _notes_entries' parse sent every both-side notes change to diverged, so the merge below was never reached. The notes rule does not cut its result to the record's cap. T-COMBINE (rewrite/spec/tables/sync-checks.toml) says: 'the remote's notes followed by those this clone added since the merge base, cut to the record's cap from the oldest end'. Plan section 7, c:table, says '3 and 3, five kept'. Plan 4 says NOTES_KEEP is read, not retyped. notes.schema.json has maxItems 5. _merge_notes appends and returns the whole list, never reads vsdd.state.notes.NOTES_KEEP, and its docstring says 'the record's cap is None, so nothing is cut', although NOTES_CAP is 6000 and NOTES_KEEP is 5. Measured through sync.sync in a scratch pair: a base of four notes, A adds two (five kept), B adds one, and B's sync answers synced. Both clones then store six notes (base two, base three, base four, a's fifth, a's sixth, b's own). vsdd.schema.validate of that record against notes.schema.json returns a ValidationError. The store's own write_record would refuse it as schema_invalid. No hand_edit reports it. notes_list shows five, and the next vsdd note writes five again. The new test asserts the six, so it pins the wrong answer. No test of '3 and 3, five kept' exists. On the path of ordinary use: the shipped vsdd note leads a person on each clone there, and plan 1.4 lacks the row (notes added on both clones).",
+  "proposed_resolution": "In _merge_notes, after the append, keep theirs[-NOTES_KEEP:] with NOTES_KEEP imported from vsdd.state.notes, and correct the docstring. Change test_the_notes_rule_keeps_a_trimmed_note_out to expect the newest five (base three, base four, a's fifth, a's sixth, b's own), each stored record valid against notes.schema.json. Add c:table's '3 and 3, five kept' case. Add the break 'theirs' in place of 'theirs[-NOTES_KEEP:]' to team_sync_breaks.json, naming both tests.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-team-sync-r3-C2-2",
+  "origin": "widen-team-sync-r3, confirmation",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_sync_under_lock, D1's record-less path; _fetched_config)",
+  "problem": "Not caused by this round's fix; met while running plan 1.4's row 8 through bin/vsdd. D1 says 'The sync fetches and reads factory.toml at Fh'. With no clone record, _sync_under_lock calls _fetched_config(root, listed) on the head the preflight listed before any fetch, so 'git show <listed>:factory.toml' fails whenever the remote has moved since this clone's last fetch. The sync then answers refused with 'factory.toml at the fetched head does not load; team use is on and this clone has no record: run /vsdd-factory:status --fix'. That text is untrue (the file loads; it was never fetched), and its remedy loops: status --fix's team_sync runs the same path and fails the same way. Measured in-process in a scratch pair: A syncs, B joins and syncs, A's clone.json is removed, then sync(A, 'fix'). With the remote unmoved it answers synced with how=remade. After B pushes one ordinary commit it answers refused with the text above and no record is made. Measured through bin/vsdd under a directory 'pro j é': vsdd sync exits 1 with the text above, vsdd status --fix exits 1 with 'team_sync: failed the sync ended refused: factory.toml at the fetched head does not load; ...', and the record is not remade. The clone stays stuck until a person runs git fetch by hand. The same path serves 5.1 row 1's corrupt record ('remove <file>, then /vsdd-factory:status --fix') and the switch of row 3 when the remote has moved. r:remade's tests pass only because their remote never moves after the clone's last fetch.",
+  "proposed_resolution": "In sync._sync_under_lock, before D1 reads the fetched configuration, fetch the listed head the way step 3 does: git fetch <remote> +refs/heads/F:refs/remotes/<remote>/F, bounded by call_limit(), answering unreachable on failure. Let _fetched_config tell 'not present' from 'does not load'. Test through sync.sync: pair, A syncs, B joins and pushes a commit, A's clone.json is removed, then sync(A, 'fix') answers synced with how == 'remade'. A plain sync(A, 'sync') answers refused with M-NOREC and without 'does not load'. Add the break 'no fetch before D1' to team_sync_breaks.json.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-team-sync-r3-C2-3",
+  "origin": "widen-team-sync-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_sync_combine.py (test_the_notes_rule_keeps_a_trimmed_note_out); next/tests/unit/test_team_core_config.py (TestPushTeam)",
+  "problem": "Caused by this round's fix: test text written this round is wrong. (1) Ruff F821 (reviewer step 3): '_record' is undefined in test_team_sync_combine.py at lines 514, 515, 520 and 533, the messages of four assertions. When one of those assertions fails it raises NameError, not its message. (2) The comment in TestPushTeam's two tests says 'The state this fixture reaches is `refused` — the record is missing, M-NOREC'. Measured: the record exists afterwards (sync.state refused), and the refusal is the push's own: 'remote: error: refusing to update checked out branch: refs/heads/factory-artifacts' (team_repo's origin is not bare).",
+  "proposed_resolution": "Import _record into test_team_sync_combine.py (from tests.unit.test_team_sync_outcomes, or a local reader), or use answer['error'] as the message; then 'ruff check --select F821' is clean over the unit's files. Correct the TestPushTeam comment to name the push not taken (a checked-out branch on a non-bare remote).",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-team-sync-r3-C2-4",
+  "origin": "widen-team-sync-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (build, the 'ours:' branch)",
+  "problem": "Not caused by this round's fix; met while reading build, whose ours branch this round's tests now cover. build reads an ours-only path's mode with 'git ls-tree -r --format=%(objectmode) <source> -- <path>'. ls-tree's --format option arrived in git 2.36 (git's release notes), while preflight.GIT_FLOOR is (2, 34) and plan D6's floor is ubuntu:22.04's git 2.34.1. On git 2.34 and 2.35, every combine that stages a path only this clone changed (plan 1.4 row 2: both change different files, combined on both) raises GitError, and the sync answers failed. Unmeasured here, because this machine has git 2.50.1. The git-floor job runs only tests/gitfloor, so no test runs build at the floor.",
+  "proposed_resolution": "Read the mode with a form the floor has: 'git ls-tree -z <source> -- <path>' and take the text before the first space (or the mode field of 'git ls-tree <source> <path>'), defaulting to 100644. Test: a fact in tests/gitfloor/test_git_facts.py that runs sync_combine.build over a plan with an 'ours:' path on the git at hand, which the git-floor job runs at 2.34.1. A unit test may also spy on build's git calls and refuse any ls-tree option outside the floor. Break: --format back.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-team-sync-r3-C2-5",
+  "origin": "widen-team-sync-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_status_fix.py (test_spike_worktrees_kept_while_open_or_young)",
+  "problem": "Not this unit's, and not caused by it (the unit changes neither test_status_fix.py, status_fix.py nor spikes.py). The test fails in the measured line, fails alone, and fails at the base commit d961fff4 in a clone: 'assert status_fix.repair_spike_worktrees(root, {})[\"state\"] == \"nothing\"' gets 'kept' (line 235). Its 'closed and young' spike has the literal opened and recorded dates 2026-11-01T00:00:00Z, and SPIKE_RETAIN_DAYS is 30. From 2026-12-01T00:00Z (UTC) the spike is past the window, so the test fails on every tree from that date on.",
+  "proposed_resolution": "Build the test's dates from now: recorded and opened at now minus one day for the young case, and now minus 31 days where a case must be past the window. Break: a literal date 31 days old in place of the young one fails the test.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

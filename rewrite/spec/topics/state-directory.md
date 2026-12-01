@@ -139,9 +139,13 @@ config reader:
   `[remote "x"]` header just as it does under a remote section of its own.
 - Only a `remote` section with a subsection names a remote: the dotted part after `remote` and the
   quoted extra join with a dot (`[remote.Dot]` names `dot`, `[remote.a "b"]` names `a.b`).
-- A name whose ref `refs/remotes/<name>/factory-artifacts` is no refname git accepts — a leading or
-  trailing `/`, an empty, `.` or `..` component — holds nothing on both sides: the twin refuses it
-  before the ref read, and `git show-ref --verify` refuses the name alike.
+- A name whose ref `refs/remotes/<name>/factory-artifacts` is no refname by git's
+  `check_refname_format` holds nothing on both sides: the twin applies the one rule over the whole
+  ref — no empty component, none beginning with `.`, none ending with `.lock`, no `..` sequence, no
+  `@{`, no character a component may not carry (space, control characters, `~ ^ : ? * [ \`\\\`, 0x7f),
+  no `//`, no trailing `/` — before the ref read, and `git show-ref --verify` refuses the name alike
+  (finding WR-team-core-C1-1 d1; the differential seeds a slot inside the name with a ref and holds
+  the 14 measured names).
 - A UTF-8 BOM at the file's head is skipped, and a CRLF pair folds to one newline.
 
 The twin reads the file's grammar and stops there; it runs none of git's value callbacks and reads
@@ -149,7 +153,13 @@ no included file. Three consequences a reader of the file alone must expect (eac
 the differential's limit tests): a valueless `remote.<name>.url`, `.pushurl`, `.fetch` or `.push`
 makes git's own read die with "missing value", where the twin still names the section; a valueless
 `[core]` key (`core.editor`) stops `git show-ref` while `git remote` runs on, so git's own two
-answers divide; an `include.path` adds remotes for git and not for the twin. A generated differential
+answers divide; an `include.path` adds remotes for git and not for the twin. The rule the callbacks
+follow, completed (WR-team-core-C1-1 d2), measured from git's own reader: a valueless key is an error
+only where the reading command's callback demands a value string — `remote.<name>.url` stops `git
+remote` with "missing value", and a valueless `core.editor` stops `git show-ref` — while a valueless
+boolean (`remote.<name>.mirror` or `.prune`, `core.filemode`) is taken as true and stops nothing, so
+no list of keys is complete, and the twin, which reads the file's grammar alone, still names the
+section where a command of git's moment died. A generated differential
 ties the twin to git itself, construct by construct and character by character
 (`tests/unit/test_team_core_remotes.py`), and holds the limit cases apart.
 
@@ -164,5 +174,9 @@ Not on the thin slice path. Three things in this file change when it is built. T
 remote is found through the remotes git lists, never by the name `origin`. On a clone that did not
 create the state, `vsdd init` joins the team when team use is on, and otherwise mounts as it does today
 and says that another clone wrote the state; `detect` keeps its five conditions
-([[table:team-checks]], T-JOIN). And rule 6 holds as written: what another machine resumes from is
+([[table:team-checks]], T-JOIN). When the twin names a holder and git finds no branch, init asks
+`detect` once more; a standing disagreement is no race — the files and git disagree, and a holder
+whose ref is no refname git accepts is no holder — so init goes on as `none` and creates the branch;
+the refusal "no state branch exists although the files said there was one" stays for the race alone
+(fix-team-core-C2-2). The twin's unmounted is then a report only; init still decides with git. And rule 6 holds as written: what another machine resumes from is
 tracked state and the branches on the remote ([[topic:team-records]]).

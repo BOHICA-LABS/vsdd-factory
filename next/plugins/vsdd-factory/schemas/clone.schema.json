@@ -22,13 +22,17 @@
       "enum": ["switched", "joined", "remade"],
       "description": "How the clone got this record: it turned team use on, it joined a team, or its record was lost and vsdd status --fix made a new one."
     },
+    "newer_plugin": {
+      "type": "string",
+      "description": "Optional: the newest plugin version a fetched commit named in its Plugin: trailer, when this clone's is older (T-INCOMING). A report, never a refusal; vsdd status and the briefing say so."
+    },
     "sync": {
       "type": "object",
       "description": "The outcome of the last sync, which the briefing prints without fetching.",
       "properties": {
         "state": {
           "type": "string",
-          "enum": ["never", "synced", "unpushed", "unreachable", "missing", "rewritten", "diverged", "blocked", "refused", "busy"],
+          "enum": ["never", "synced", "unpushed", "unreachable", "missing", "rewritten", "diverged", "blocked", "refused", "busy", "partial", "failed", "off", "no_remote"],
           "description": "never in a record vsdd init wrote, until the first sync ends."
         },
         "at": {"type": "string", "description": "ISO 8601, UTC, by this clone's clock."},

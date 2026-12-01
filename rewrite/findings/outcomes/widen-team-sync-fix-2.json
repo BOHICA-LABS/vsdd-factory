@@ -1,0 +1,158 @@
+[
+  {
+    "id": "WR-team-sync-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_finished writes only state, at, error, remote and ahead to the record; the answer's remote_head never reaches it. R0 moves in exactly two places now: the local step after the fast-forward and the accepted-push branch of the push step (an explicit _record_outcome only_head write). The settlement's unknown residue rides the local step's write alone (C1-2). The ours-only shortcut now requires the remote to sit at the base (base == listed) and the push leases the freshly measured head; an empty-diff remote move is tied into the combine instead of orphaned, and the record's R0 stays until the mount takes the fetched work.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _sync_under_lock push step, _record_outcome); test tests/unit/test_team_sync_outcomes.py::test_rewound_twice_and_the_record_holds_r0 — break run: with the old _finished (remote_head from the result) the second sync after a rewind answered synced and pushed the vanished commits back; with the fix both syncs answer rewritten and the remote and the record keep R0"
+  },
+  {
+    "id": "WR-team-sync-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_finished passes no unknown_left; the sync.unknown list is written only by the local step's settlement write. _record_outcome writes unknown before its only_head early return, so the settlement's residue lands with the local step (the old code ignored it there, and _finished emptied the list on every written state).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _record_outcome); test tests/unit/test_team_sync_outcomes.py::test_unpushed_keeps_unknown_in_the_record — break run: passing result['lost'] (always []) from _finished emptied sync.unknown behind the unpushed answer, and the settlement's clearing never fired because only_head returned early; the next sync then had nothing to settle"
+  },
+  {
+    "id": "WR-team-sync-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_merge_one_file reads git merge-file's exit through git_bytes: 0 is a merged file, 1 to 254 diverged, 255 raises the new CombineFault, which _local answers as failed with nothing moved (5.1); a timeout (124) re-raises as before. The marker check remains for the conflict exits.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_merge_one_file, CombineFault), next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local); tests tests/unit/test_team_sync_combine.py::test_a_faulted_merge_is_no_empty_file and ::test_binary_on_both_clones_moves_nothing — break run: with the marker check alone the empty stdout of a fault was staged as the merged file and the sync answered synced with the file emptied"
+  },
+  {
+    "id": "WR-team-sync-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The sides and the merged output are read as bytes (git_bytes) and the merged result is hashed through a new _hash_bytes (git_bytes with a bytes input, which gitrun.git_bytes now forwards); the marker is matched in bytes and the answer decoded with surrogateescape, so a merged text keeps its final newline and every byte.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_merge_one_file, _hash_bytes, decide), next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (git_bytes gains input); test tests/unit/test_team_sync_combine.py::test_merged_bytes_are_exact asserts the exact staged bytes — break run: reading through git() stripped the final newline and the equality failed"
+  },
+  {
+    "id": "WR-team-sync-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The fetched-floor refusal passes the fetched team.min_plugin string to _write_newer_plugin, no longer the whole configuration mapping.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (fetched-floor branch); test tests/unit/test_team_sync_outcomes.py::test_the_floor_refusal_names_the_version_alone asserts the record's newer_plugin == '99.0.0' — break run: passing the dict wrote its repr into the record"
+  },
+  {
+    "id": "WR-team-sync-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "work answers refused, naming the settle id, when the id resolves to no decision record path; the settle sync is started only with the one path. The old code passed paths=None into the partial flush, which tuple(None) made failed with a TypeError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (work); test tests/unit/test_team_sync_job.py::test_j_settle_unknown_id_is_refused — break run: paths=None answered failed with a TypeError repr"
+  },
+  {
+    "id": "WR-team-sync-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "collect answers the section's one sync key, carrying the corrupt state inside it (state 'corrupt', the quoted path in the error); problems reads the corrupt state from the sync key and quotes the path in the removal fix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (collect, problems); test tests/unit/test_team_sync_report.py::test_rp_corrupt_record_is_a_problem_with_the_removal — break run: the top-level corrupt key and the unquoted fix line failed the assertions"
+  },
+  {
+    "id": "WR-team-sync-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 5's one classifier is held by tests: holdout/evaluations and research/inputs read code while the classes above them read tools (test_nested_classes_win_over_the_row_above). c:table gains the holdout/evaluations and research/inputs cases through the incoming tie (test_incoming_and_the_flush_agree_on_the_records, twelve fixtures; break: the first table row's class). The missing end-to-end tests are written, each exercising its break: c:blocked (test_blocked_file_stops_the_fast_forward), c:blind's binary (test_a_faulted_merge_is_no_empty_file, test_binary_on_both_clones_moves_nothing), c:odd_names (test_paths_with_space_and_accent_arrive_whole), c:uncommitted (test_uncommitted_work_beside_the_sync_is_kept), c:incoming_tie.",
+    "where": "next/tests/unit/test_team_sync_combine.py, next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-team-sync-2",
+    "outcome": "fixed",
+    "what_was_done": "test_two_clones_exchange now asserts A's pushed flush head has one parent, B's pure pull answers pushed 0 with pulled at least 1, the remote unmoved and B's head equal to A's — and the pair is built under 'pro j é/'. Break run: with both shortcut branches forced off ('always build'), B's pure pull built a combine commit with two parents, pushed 1, and B's head differed from A's — every new assertion failed.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements"
+  },
+  {
+    "id": "WR-team-sync-3",
+    "outcome": "fixed",
+    "what_was_done": "One writer per the table: _finished writes state, at, error, remote and ahead; remote_head only in the local step and after the accepted push (C1-1); unknown only from the settlement (C1-2). The record's new entries are written, and the cap judged with them, before the fast-forward: over the cap the sync answers refused with the 'delete what you have dealt with under .factory/local/aside/' remedy and nothing moves (5.1's r:cap). States are read back from the record in the tests (rewritten, unpushed, synced, refused).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_finished, _record_entries, _local); test tests/unit/test_team_sync_record.py::test_over_cap_refuses_before_anything_moves — break run: with the entries written after the fast-forward, the record's over-cap refusal came too late and the mount had moved"
+  },
+  {
+    "id": "WR-team-sync-5",
+    "outcome": "fixed",
+    "what_was_done": "_repair_team_aside requires resolved.is_relative_to(base.resolve()) with base = local/aside (the string prefix passed a sibling local/aside2/), and drops an expired entry whose file is already gone without deleting anything.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py (_repair_team_aside); test tests/unit/test_team_sync_report.py::test_rp_aside_deletes_by_entry_past_retention, extended with a local/aside2/keep-me.json sibling and a gone-file entry — break run: the prefix check deleted the sibling's file"
+  },
+  {
+    "id": "WR-team-sync-6",
+    "outcome": "fixed",
+    "what_was_done": "The unmeasured case of test_preflight_graded_non_remote_first sets every other line ok, leaves only plugin-floor unmeasured, and asserts refused with the line's message.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_preflight_graded_non_remote_first — break run: under 'only refused stops' the unmeasured line fell through to the remote grading and the answer was not refused"
+  },
+  {
+    "id": "WR-team-sync-8",
+    "outcome": "fixed",
+    "what_was_done": "_log_records strips only the leading newline of each commit's first path, so a path that begins with a space stays whole. Tests: an arriving Plugin: 9.9.9 trailer gives newer_plugin, an arriving local/ path gives local_path, a commit with only the Run and Code-Head trailers gives no report, and a code-class spaced path is named whole (test_incoming_reports_plugin_local_and_quiet_commits, test_incoming_names_a_spaced_code_path_whole). Breaks: each report off, and the old strip read ' lead.txt' as 'lead.txt'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (_log_records, incoming); tests next/tests/unit/test_team_sync_combine.py"
+  },
+  {
+    "id": "WR-team-sync-9",
+    "outcome": "fixed",
+    "what_was_done": "A raising row's failure names the row's written module:function pointer: _rows returns (name, pointer, callable) and the runners label failures with the pointer as written. The settlement calls the carried rows for the paths a settled commit changed (_carried_paths) instead of writing an empty list; both are held by tests (test_a_raising_row_names_its_pointer, test_a_settled_entry_names_its_carried_paths). Breaks: no wrapper (the raised text alone names no pointer), no carried call.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_rows, _row_label, _run_early_rows, _settle_unknown, _carried_paths); tests next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-team-sync-10",
+    "outcome": "fixed",
+    "what_was_done": "The rewritten result carries R0 as built_on (a new result key, noted as an interface change to 3.3) and the remedy pushes R0, never the remote's own head; the vanished commits are counted and their authors named over listed..R0. Tests with breaks added: the remedy and count (test_rewound_twice_and_the_record_holds_r0), the descent check before any push (test_contains_is_judged_before_the_push), the step-6 repeat (test_the_mount_check_costs_a_second_round), no merge base (test_no_merge_base_is_refused), call_seconds bounding the listing (test_fetch_past_its_limit_is_unreachable, which is also n:limit), the checkpoint's push handing PUSH_BUDGET to the join sync (test_the_checkpoint_push_hands_its_budget_to_the_join), and budget=None with team use on (test_budget_none_with_team_use_on). The push's lease is the head the local step measured (the record's head wherever the mount took the fetched work), keeping 5.3's descent proof on the record's head.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (remedy, rewritten branch, _result), next/tests/unit/test_team_sync_outcomes.py"
+  },
+  {
+    "id": "WR-team-sync-12",
+    "outcome": "fixed",
+    "what_was_done": "Written from section 7 and the earlier list: c:blocked, c:blind (binary), c:odd_names, c:uncommitted, c:incoming_tie, o:race_checked (test_the_racers_failing_record_is_reported), o:listing (test_a_decoy_branch_is_no_state_branch), r:upstream (test_the_tracking_configuration_is_written_once), r:solo_join held by the T-SOLO legs (test_switched_then_joined, test_the_checkpoint_push_hands_its_budget_to_the_join), n:limit. Weak assertions tightened to exact values: two_clones' counts and head equality, M-FRESH's exact text, the diverged error's both identities, the rewritten remedy's R0 and 'lost 1 commits', the record rows after rewritten and unpushed, the floor refusal's newer_plugin value, the unmeasured case's refused message, the corrupt key's shape and quoting. The cross test writes a real caller marker with tests.unit.story_ready.write_caller and patches claims_built true. B20 (T-LOCAL's key check) is tested through sync.sync with both halves' breaks.",
+    "where": "next/tests/unit/test_team_sync_outcomes.py, next/tests/unit/test_team_sync_record.py, next/tests/unit/test_team_sync_combine.py, next/tests/cross/test_survey_build__team_sync.py"
+  },
+  {
+    "id": "WR-team-sync-14",
+    "outcome": "fixed",
+    "what_was_done": "conftest turns a skip into a failure before the session counts it (a hookwrapper on pytest_runtest_makereport), tested with pytester in tests/gitfloor/test_floor_conftest.py — break run: the old logreport rewrite left the run at '1 skipped', exit 0. The CI job makes the directories before ssh-keygen -f, writes the key pair and authorized_keys under /root/.ssh (the sshd's home), and mirrors the private key into $HOME/.ssh for the test's -i. test_fact_10_against_sshd runs the asking transport through gitrun's network form, drops the preexec setsid beside start_new_session, and asserts a fast non-zero exit, never a hang.",
+    "where": "next/tests/gitfloor/conftest.py, next/tests/gitfloor/test_floor_conftest.py, next/tests/gitfloor/test_git_facts.py, next/.github/workflows/ci.yml"
+  },
+  {
+    "id": "WR-team-sync-15",
+    "outcome": "fixed",
+    "what_was_done": "The removal remedy quotes the record's path. Held through sync.sync and the flush's stamp: a '{not json' record makes the next sync refused with 'remove ... clone.json' in quotes, and after the removal the fix reason remakes the record (how = remade). Break: reverting the text to M-NOREC alone loses 'remove' and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_CORRUPT_REMEDY, _record_text); test tests/unit/test_team_sync_outcomes.py::test_corrupt_record_names_the_removal_then_is_remade"
+  },
+  {
+    "id": "WR-team-sync-16",
+    "outcome": "fixed",
+    "what_was_done": "T-LOCAL's push-time halves are tested through sync.sync: a hand commit tracking local/x.txt answers refused T-LOCAL with the remote unmoved (break: the _travelled_paths call off), and a ~/ path key in the configuration the push would publish answers refused (break: the key check off, B20).",
+    "where": "next/tests/unit/test_team_sync_outcomes.py::test_tlocal_at_the_push_through_sync"
+  },
+  {
+    "id": "WR-team-sync-17",
+    "outcome": "fixed",
+    "what_was_done": "The base wording restored: sync-checks.toml's header comment and the blank line before [T-REMOTE], T-HISTORY's 'missing' sentences, T-COMBINE's 'No path is decided by', T-PUSH's 'Reading the reason git printed' and 'That fetch changes nothing'. records/clone.md now says the schema's off, no_remote, partial and failed are never written to the record. state-api.md's paragraph naming the three flat names is kept and named as a hunk for the orchestrating session (the file is outside paths.txt; the hunk is sanctioned by this finding's proposed resolution).",
+    "where": "rewrite/spec/tables/sync-checks.toml, rewrite/spec/records/clone.md, rewrite/spec/topics/state-api.md"
+  },
+  {
+    "id": "WR-team-sync-18",
+    "outcome": "fixed",
+    "what_was_done": "ruff check is clean on the unit's production and test files (autofixes, then F841/F811 by hand). sync_push imports commits.contains. The catch-alls narrowed to the 5.1 rows they serve (the resolver, the configuration readers, the stamp's identity read, the repair's prune); sync()'s own broad catch and the foreign-row runners stay, as the plan's 5.1 prescribes. One public team_on in sync, read by commits, cmd_sync and status_team. The dead _advance_remote_head and cmd_sync._default_label are gone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/{sync,sync_combine,sync_push,cmd_sync,status_team,commits}.py, next/tests/unit/test_team_sync_*.py, next/tests/gitfloor/"
+  },
+  {
+    "id": "WR-team-sync-19",
+    "outcome": "fixed",
+    "what_was_done": "The exact M-FRESH text is asserted in test_opening_text_is_exact (its '. ' before the remedy; break: dropping the '. ') and the survey's stop text keeps the sentence (test_opening_text_carries_the_remedy_sentence); the diverged error names both identities (test_diverged_error_names_both_sides; break: one side only).",
+    "where": "next/tests/unit/test_team_sync_outcomes.py, next/tests/unit/test_team_sync_survey.py"
+  },
+  {
+    "id": "WR-team-sync-21",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-team-sync.json amended: D33-3, D33-29 and D33-22 set to not-fixed naming the open parts, and the built texts of D33-19, D33-6 part 1 and d33-fix-2-C2-3 corrected to what the fix-2 round leaves standing.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  },
+  {
+    "id": "D33-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Amended by the fix-2 round (see WR-team-sync-21): part e was open again through C1-3/C1-4 and part f's o:race_checked and o:listing were untested; the fix-2 round rebuilds and tests them, and the confirm run judges.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  },
+  {
+    "id": "D33-29",
+    "outcome": "not-fixed",
+    "what_was_done": "Amended by the fix-2 round (see WR-team-sync-21): the sshd leg was broken and the skip-as-failure rule was inert; rebuilt and tested there.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  },
+  {
+    "id": "D33-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Amended by the fix-2 round (see WR-team-sync-21): the corrupt answer's shape (C1-7) stood outside the section's one key; rebuilt and tested there.",
+    "where": "rewrite/findings/outcomes/widen-team-sync.json"
+  }
+]

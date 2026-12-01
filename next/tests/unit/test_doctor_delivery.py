@@ -415,7 +415,10 @@ def test_team_placeholder_lines(tmp_path, home, monkeypatch):
     code, out, _err = sup.doctor(ns.root, "doctor", "--json", home=home,
                              environ=denv(ns, home), tty=True)
     built = json.loads(out)
-    assert sup.find_line(built, "team.pending")["status"] == "unmeasured"
+    # team use on: the placeholder's four rows measure (tp:team, team-sync)
+    ids = {line["id"] for line in built["checks"]}
+    for row in ("team.preflight", "team.addresses", "team.state-length", "team.rules"):
+        assert any(i == row or i.startswith(row + ".") for i in ids), row
 
 
 # -------------------------------------------------------------- td:causes ---

@@ -63,7 +63,19 @@ same lock with a wait of a few seconds, and the network can take far longer. If 
 between two local steps, the fast-forward fails without changing anything and the step is repeated.
 
 While team use is off the command does the state push of [[topic:state-commits]] and nothing else of
-the above. Which checks act on that push all the same is stated at the head of [[table:team-checks]].
+the above: its answer carries that push's own states `off` (nothing to push to) and `no_remote` (no
+remote of the state branch) beside `synced`, and `ok` is true for `off`, `no_remote` and `synced`.
+Which checks act on that push all the same is stated at the head of [[table:team-checks]].
+
+The decisions this build rests on (2026-11-29): **D1**, a team clone with no record is judged from the
+fetched `factory.toml` — team use off there means the clone is switching, and the switch rows run
+before `clone_new(how = "switched")`; team use on means `joined` for the reason `join`, `remade` for
+`fix`, and the M-NOREC refusal for any other reason. **D2**, the preflight's listing is the sync's
+first network call, and its lines grade the outcome: the remote line `refused` is `missing`,
+`unmeasured` is `unreachable`, any other line not `ok` is `refused`. **D3**, the early `synced`
+without a fetch needs the listed head equal to `sync.remote_head`, the mount's head equal to it,
+`sync.unknown` empty and no `early` row with work. **D4**, the combined commit carries the parents
+`Fh` and `L`, so the lease on `Fh` and the fast-forward from `L` both hold.
 
 ## Time, and nothing that waits for a person
 
@@ -105,5 +117,10 @@ record keeps the list, so `vsdd status` and the briefing show it too ([[record:c
 | `blocked` | The mount could not move without overwriting an uncommitted file, which is named | Correct or remove that file |
 | `refused` | The preflight, T-SOLO or T-SWITCH refused, or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote |
 | `busy` | Five pushes in a row lost to other clones, or another sync of this clone held the lock until this call's time ran out | Run it again; `vsdd sync` attaches to a sync that is running |
+| `off`, `no_remote` | Team use off: the built state push answered; with no remote there was nothing to push | Nothing |
+| `partial` | Team use off, and the state directory is not mounted on the state branch | Mount it, then run it again |
+| `failed` | The configuration does not load, the sandbox refused a write, or a surprise; `error` names it | Read `error`, act on it |
 
-`ok` is true for `synced` only.
+`ok` is true for `synced` and, with team use off, for `off` and `no_remote`. The record's `sync.remote`
+names the remote the outcome belongs to, and `sync.ahead` counts the state commits the remote has not
+accepted yet ([[record:clone]]).

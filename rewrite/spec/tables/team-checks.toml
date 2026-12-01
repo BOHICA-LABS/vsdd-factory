@@ -96,7 +96,7 @@ unmeasured = "Whether two versions above the floor measure a gate alike. A chang
 [T-LOCAL]
 built_by = "M1"
 form = "A step of the flush and of the sync"
-runs = "At every flush; at every sync before the push"
+runs = "At every flush; at every sync before the push. It runs while team use is on."
 reads = "The paths to be committed or pushed; the path-typed and glob-typed keys of `factory.toml`"
 refuses = """
 Committing or pushing any path under `.factory/local/`, whatever the ignore file says. Pushing a

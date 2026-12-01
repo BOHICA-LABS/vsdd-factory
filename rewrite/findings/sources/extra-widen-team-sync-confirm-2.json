@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-team-sync-C2-1",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, _record_entries)",
+    "problem": "New, caused by WR-3's fix. The local step now writes the aside entries before the fast-forward, and _record_entries de-duplicates by the whole entry, whose `at` is new on every run, where 5.2 says the entries are found by `kept` and never doubled. Measured in a clone of the mark: A and B change cycles/c1/cycle.json, A adds held.txt, and B holds an uncommitted held.txt when its sync reaches the fast-forward. B's sync answers blocked with the mount and the remote unmoved, and the record already lists the aside entry local/aside/e8d6c4558c60-33b9ac9e03e6/00-cycles_c1_cycle.json. The person moves held.txt as the remedy says, and the next sync answers synced with the same kept file listed twice (two `at` stamps one second apart). Status then counts two aside entries for one file, and the record fills toward its cap. The same doubling follows a kill between the entry write and the fast-forward.",
+    "proposed_resolution": "In _record_entries (and _record_outcome's entry writes) skip an aside entry whose `kept` the record already lists, and a settled entry whose `commit` it already lists. Test: the blocked-then-moved sequence above leaves one aside entry for the kept file. Break: de-duplicate by the whole entry.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C2-2",
+    "origin": "widening team-sync, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_record_entries)",
+    "problem": "New, caused by WR-3's fix. _record_entries answers every StoreRefused from clone_update with 'the clone record is over its cap: delete what you have dealt with under .factory/local/aside/, then vsdd status --fix'. clone_update also raises StoreRefused schema_invalid (write_record's schema check) and no_record; for those the sync is refused with a remedy that deletes aside files and cannot help. Found by reading clone.clone_update and store.write_record.",
+    "proposed_resolution": "Answer the over-cap text for exc.code == 'over_cap' only; let schema_invalid be failed naming the schema's detail, and no_record M-NOREC. Test: a clone_update patched to raise StoreRefused('schema_invalid', ...) gives failed without the aside remedy. Break: the one message for every code.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-sync-C2-3",
+    "origin": "widening team-sync, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py; next/tests/unit/test_state_facade.py (test_flat_names_are_state_api_names)",
+    "problem": "Not this unit's and not caused by it (the same defect the fixer recorded as WR-team-sync-F2-1 after its mark). test_flat_names_are_state_api_names fails in this unit's pytest line and, run once by itself in a scratch clone of the base e810dabd, fails there with the same message: AssertionError ('status_rule_errors.py', {'RULE_ERROR_REPEATS'}, [...]). status_rule_errors.py (survey-story, 2cc8f1d7) exports the constant RULE_ERROR_REPEATS in __all__, which is no state-api flat name.",
+    "proposed_resolution": "survey-story: drop RULE_ERROR_REPEATS from status_rule_errors.__all__ (a constant, not a flat call), or name it in the state-api list the facade test reads. Test: test_flat_names_are_state_api_names passes; break: the constant back in __all__.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-sync-C2-4",
+    "origin": "widening team-sync, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_status_report.py (test_the_push_line_through_a_real_checkpoint, test_push_row_survives_a_busy_store_through_a_real_checkpoint)",
+    "problem": "Not this unit's and not caused by it (the same defect the fixer recorded as WR-team-sync-F2-2 after its mark). Both tests error at teardown in this unit's pytest line and, run by themselves in a scratch clone of the base e810dabd, error the same way: 'the test left the gate registry changed (STACK-status-2): it removed 'plan', 'spec' in vsdd.state.gate_evidence._REGISTERED'.",
+    "proposed_resolution": "status: install the two gates with monkeypatch.setitem(gate_evidence._REGISTERED, name, fn) inside the tests and pop nothing, so the conftest's registry guard passes. Test: both tests pass with no teardown error; break: the raw removal.",
+    "packages": ["S2c"],
+    "on_slice_path": true
+  }
+]

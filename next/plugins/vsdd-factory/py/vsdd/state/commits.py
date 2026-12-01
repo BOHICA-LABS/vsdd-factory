@@ -25,7 +25,48 @@ from pathlib import Path
 from .gitrun import GitError  # module level: _run_push must catch it by name
 from .store import StoreBusy, StoreCorrupt, StoreRefused, read_record, root_of
 
-__all__ = ["flush"]  # the facade lists only state-api names
+__all__ = ["flush"]  # the facade lists only state-api names; the sync reads
+# the public names contains, merge_base, sandbox_cause and is_commit below.
+
+
+def contains(run_git, base, inner: str, outer: str) -> bool:
+    """Whether the commit ``inner`` is contained in ``outer``: git's
+    ``merge-base --is-ancestor`` exit 0 is yes, exit 1 is no, and a missing
+    object (128) answers no, which refuses rather than pushes blind. Any
+    other fault is not an answer: it rises to the caller (plan
+    records-locks 5.1). The one home; the push and the sync read it."""
+    try:
+        run_git(base, "merge-base", "--is-ancestor", inner, outer)
+        return True
+    except GitError as exc:
+        if exc.returncode in (1, 128):
+            return False
+        raise
+
+
+def merge_base(run_git, base, one: str, other: str) -> str:
+    """The merge base, or ``''`` for unrelated histories — git exits 1 and
+    prints nothing for that and only that; any other fault rises to the
+    caller, so a timeout never reads as unrelated histories (finding
+    WR-records-locks-6)."""
+    try:
+        return run_git(base, "merge-base", one, other).strip()
+    except GitError as exc:
+        if exc.returncode == 1:
+            return ""
+        raise
+
+
+def sandbox_cause(message: str, stderr: str) -> str | None:
+    """The sandbox-named cause of a git fault, or ``None`` when the fault is
+    not the write ban: the one home of the wording, shared by flush and the
+    push (plan records-locks 3.4, promise 3.4)."""
+    return _sandbox_cause(message, stderr)
+
+
+def is_commit(value: str) -> bool:
+    """Whether ``value`` spells a commit id (the digests' rule, one home)."""
+    return _is_commit(value)
 
 FLUSH_WAIT = 5.0
 
@@ -63,18 +104,22 @@ _SANDBOX_MARKS = ("operation not permitted", "sandbox")
 _CLEAN = {"ok": True, "state": "clean", "commit": "", "files": [], "rejected": [], "error": ""}
 
 
-def flush(root, reason: str, *, run: str = "") -> dict:
+def flush(root, reason: str, *, run: str = "", paths=None) -> dict:
     """Commit the tracked state files that changed. ``ok`` is false for
     ``partial``, ``failed`` and a non-empty ``rejected``. States:
     ``committed``, ``clean``, ``partial``, ``busy``, ``failed``. Flush never
     raises (PR4C-08): every failure, seen or surprise, comes back as a
-    result."""
+    result.
+
+    ``paths`` (plan team-sync 3.2): the state-relative paths a partial
+    flush commits, one ending ``/`` a subtree; ``None`` is the whole flush
+    as always; ``()`` commits nothing and answers ``clean``."""
     from .store import locked
 
     root = root_of(root)
     try:
         with locked(root, "flush.lock", wait=FLUSH_WAIT):
-            return _flush_locked(root, reason, run=run)
+            return _flush_locked(root, reason, run=run, paths=paths)
     except StoreBusy:
         return {**_CLEAN, "state": "busy", "error": "another flush is running; it does the work"}
     except GitError as exc:
@@ -83,7 +128,7 @@ def flush(root, reason: str, *, run: str = "") -> dict:
         return _failure(f"flush failed unexpectedly: {exc!r}", "")
 
 
-def _flush_locked(root: Path, reason: str, *, run: str) -> dict:
+def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
     from ..config import ConfigError, load as load_config
     from .artifacts import changed_paths, check_paths
     from .gitrun import GitError, git as run_git
@@ -109,6 +154,8 @@ def _flush_locked(root: Path, reason: str, *, run: str) -> dict:
         )
     except GitError as exc:
         return _failure(str(exc), exc.stderr)
+    if paths is not None:
+        changed = _in_paths(changed, tuple(paths))  # paths are state-relative
     if not changed:
         return dict(_CLEAN)
 
@@ -124,7 +171,25 @@ def _flush_locked(root: Path, reason: str, *, run: str) -> dict:
             "error": "factory.toml does not load",
         }
 
+    # Team use on, two added branches read sync.stamp before anything is
+    # staged (plan team-sync 3.2): the clone's identity and record (M-WHO,
+    # M-NOREC), and T-LOCAL's refusal of every tracked path under
+    # .factory/local/.
+    stamp_text = _team_stamp(root, cfg)
     problems_by_path: dict[str, list[str]] = {}
+    if stamp_text:
+        return {
+            **_CLEAN,
+            "ok": False,
+            "state": "failed",
+            "rejected": [],
+            "error": stamp_text,
+        }
+    if _team_on(cfg):
+        for rel in changed:
+            local_part = _local_path_part(rel)
+            if local_part is not None:
+                problems_by_path.setdefault(rel, []).append(f"local_path: {local_part}")
     # Only the changed files are checked (PL3-3), and never a deleted one: a
     # deletion has no text to judge, and capping it would stat a missing file.
     present = [rel for rel in changed if (root / rel).exists()]
@@ -158,7 +223,18 @@ def _flush_locked(root: Path, reason: str, *, run: str) -> dict:
         }
     try:
         trailer_run = run or _live_lock_run(root)
-        message = _message(reason, trailer_run, _integration_head(run_git, root))
+        # With team use on the message is built again (plan team-sync 3.2):
+        # `Code-Head:` the remote-tracking head of the integration branch
+        # (`-` when unread), and the trailers `Clone: <id>`, `Plugin:
+        # <version>`.
+        team = _team_on(cfg)
+        message = _message(
+            reason,
+            trailer_run,
+            _integration_head(run_git, root, remote_tracking=team),
+            clone_id=_clone_id(root) if team else "",
+            plugin_version_=_plugin_version() if team else "",
+        )
         state_rels = [rel[len(".factory/") :] for rel in valid]
         # A path gone from the worktree is staged with rm --cached: add -A
         # refuses a path that is in neither the worktree nor the index, which
@@ -432,7 +508,7 @@ def _live_lock_run(root: Path) -> str:
     return ""
 
 
-def _integration_head(run_git, root: Path) -> str:
+def _integration_head(run_git, root: Path, *, remote_tracking: bool = False) -> str:
     from ..config import ConfigError, load as load_config
     from .gitrun import GitError
 
@@ -441,15 +517,93 @@ def _integration_head(run_git, root: Path) -> str:
         data = getattr(config, "data", config)
         branches = (data.get("branches") or {}) if isinstance(data, dict) else {}
         integration = branches.get("integration", "develop")
+        if remote_tracking:
+            from .remotes import branch_remote
+
+            choice = branch_remote(root, integration)
+            if not choice.ok:
+                return "-"
+            return run_git(root, "rev-parse", "--short=12",
+                           f"refs/remotes/{choice.remote}/{integration}")
         return run_git(root, "rev-parse", "--short=12", integration)
     except (GitError, ConfigError):
         return "-"
 
 
-def _message(reason: str, trailer_run: str, integration_head: str) -> str:
+def _team_on(cfg: dict) -> bool:
+    """The sync's one answer, read through the public name (finding
+    WR-team-sync-18: this file kept a private duplicate)."""
+    from .sync import team_on
+
+    return team_on(cfg)
+
+
+def _team_stamp(root: Path, cfg: dict) -> str:
+    """The flush's team question (plan team-sync 3.2): ``sync.stamp``'s
+    text — M-WHO or M-NOREC — when team use is on, ``""`` when the commit
+    may be made or team use is off."""
+    try:
+        from .sync import stamp
+
+        return stamp(root, cfg)
+    except Exception as exc:  # the stamp's fault is a flush failure, not a raise
+        return f"the team checks could not run: {exc!r}"
+
+
+def _local_path_part(rel: str) -> str | None:
+    """The message of a tracked changed path under ``.factory/local/`` —
+    T-LOCAL's refusal, ``None`` when the path is not one."""
+    marker = ".factory/local/"
+    if not rel.startswith(marker):
+        return None
+    return f"{rel} is under .factory/local/, which never leaves the clone"
+
+
+def _in_paths(changed: list[str], paths: tuple[str, ...]) -> list[str]:
+    """The changed paths the partial flush commits (plan team-sync 3.2):
+    a path equal to one named, or under one that ends ``/``. ``paths`` are
+    state-relative — ``factory.toml``, ``cycles/<id>/`` — while ``changed``
+    is project-relative (``.factory/``-prefixed)."""
+    files = {p.rstrip("/") for p in paths if not p.endswith("/")}
+    trees = tuple(p for p in paths if p.endswith("/"))
+    out = []
+    for rel in changed:
+        state_rel = rel[len(".factory/"):] if rel.startswith(".factory/") else rel
+        if state_rel in files:
+            out.append(rel)
+            continue
+        for tree in trees:
+            if state_rel.startswith(tree):
+                out.append(rel)
+                break
+    return sorted(out)
+
+
+def _message(reason: str, trailer_run: str, integration_head: str, *, clone_id: str = "",
+             plugin_version_: str = "") -> str:
     lines = [f"factory: {reason}", "", f"Run: {trailer_run or '-'}"]
     lines.append(f"Code-Head: {integration_head or '-'}")
+    if clone_id:
+        lines.append(f"Clone: {clone_id}")
+    if plugin_version_:
+        lines.append(f"Plugin: {plugin_version_}")
     return "\n".join(lines)
+
+
+def _clone_id(root: Path) -> str:
+    from .clone import clone_read
+
+    try:
+        record = clone_read(root)
+    except Exception:
+        return ""
+    return str(record.get("id", "")) if record else ""
+
+
+def _plugin_version() -> str:
+    from .preflight import plugin_version
+
+    return plugin_version() or ""
 
 
 # ------------------------------------------------------------------ push ---
@@ -516,7 +670,7 @@ def _push_result(
     authors=(),
 ) -> dict:
     """Every answer, with every key (plan records-locks 3.4)."""
-    ok = state in ("off", "no_remote", "synced", "team")
+    ok = state in ("off", "no_remote", "synced")
     return {
         "ok": ok,
         "pushed": bool(pushed),
@@ -550,13 +704,25 @@ def _push(root, *, budget: float, started: float) -> dict:
     except ConfigError as exc:
         return _push_result(state="failed", error=f"factory.toml does not load: {exc}")
 
-    # Hunk H (promise P5): with team use on, the push is the sync's — asked
-    # before state.push, for the answer is `team` whenever team.enabled is
-    # true, `off` only below it (P7; finding WR-team-core-9). Answer here,
-    # where the configuration is loaded and no git call is made yet.
-    team_section = (data.get("team") or {}) if isinstance(data, dict) else {}
-    if team_section.get("enabled"):
-        return _push_result(state="team", branch=branch)
+    # Hunk H, become the sync's outcome (plan team-sync, statement 4): with
+    # team use on the push is the sync's, answered in this result's keys,
+    # `ok` for `synced` only. The question reads sync.team_on, the one home
+    # (finding WR-team-sync-18).
+    from .sync import team_on
+
+    if team_on(data):
+        from .sync import sync as run_sync
+
+        answer = run_sync(root, "checkpoint", budget=budget)
+        return _push_result(
+            state=str(answer.get("state", "failed")),
+            pushed=bool(answer.get("pushed")),
+            remote=str(answer.get("remote", "")),
+            branch=branch,
+            head=str(answer.get("head", "")),
+            remote_head=str(answer.get("remote_head", "")),
+            error=str(answer.get("error", "")),
+        )
     state_section = (data.get("state") or {}) if isinstance(data, dict) else {}
     if not state_section.get("push", True):
         return _push_result(state="off", branch=branch)
@@ -715,6 +881,23 @@ def _push(root, *, budget: float, started: float) -> dict:
             # The remote holds commits this clone lacks, or shares no history.
             names, count = _authors_behind(run_git, base, mounted_head, listed)
             merge_base = _merge_base(run_git, base, mounted_head, listed)
+            if merge_base and _team_formed_remotely(run_git, base, remote, branch):
+                # T-SOLO's join: a team was formed while this clone was
+                # mounted. The preflight runs inside the sync; the clone
+                # gets its record with how = "joined" and the sync goes on
+                # as a team sync (tables/team-checks T-SOLO).
+                from .sync import sync as run_sync
+
+                answer = run_sync(root, "join", budget=budget)
+                return _push_result(
+                    state=str(answer.get("state", "failed")),
+                    pushed=bool(answer.get("pushed")),
+                    remote=str(answer.get("remote", "")),
+                    branch=branch,
+                    head=str(answer.get("head", "")),
+                    remote_head=str(answer.get("remote_head", "")),
+                    error=str(answer.get("error", "")),
+                )
             if not merge_base:
                 command = shlex.join(_rc_push_command(remote))
                 after = f"After vsdd init --fresh, run: {command}" if command else (
@@ -734,7 +917,9 @@ def _push(root, *, budget: float, started: float) -> dict:
                 error=(
                     f"the state branch on {remote} holds {count} commits this clone lacks, by "
                     f"{_names(names)}; nothing was pushed. If you moved between machines, run: "
-                    f"git -C .factory merge refs/remotes/{remote}/{branch} — the next checkpoint pushes"
+                    f"git -C .factory merge refs/remotes/{remote}/{branch}, then vsdd sync. "
+                    "If a second clone runs the factory: vsdd config set team.enabled true "
+                    "in your own terminal, then /vsdd-factory:status --fix"
                 ),
             )
         return _push_result(
@@ -757,6 +942,27 @@ def _is_commit(value: str) -> bool:
     from .digests import COMMIT_ID_RE
 
     return bool(COMMIT_ID_RE.fullmatch(value or ""))
+
+
+def _team_formed_remotely(run_git, base, remote: str, branch: str) -> bool:
+    """Whether the fetched ``factory.toml`` — the remote's state branch —
+    has team use on while this clone's mount does not (T-SOLO's join
+    case). A configuration that does not load or show reads ``False``:
+    T-SOLO's refusal answers instead."""
+    from ..config import ConfigError, loads
+    from .gitrun import git as run_git_helper
+
+    _ = run_git
+    try:
+        text = run_git_helper(
+            base, "show", f"refs/remotes/{remote}/{branch}:factory.toml"
+        )
+        data = getattr(loads(text), "data", {})
+        from .sync import team_on as team_use
+
+        return team_use(data)
+    except (GitError, ConfigError, ValueError, TypeError):
+        return False
 
 
 def _push_not_done(
@@ -841,32 +1047,14 @@ def _run_push(run_git, state_base, remote, branch, mounted_head, *, lease, remai
         return False, str(exc), ""
 
 
-def _contains(run_git, base, inner: str, outer: str) -> bool:
-    """Whether the commit ``inner`` is contained in ``outer``: git's
-    ``merge-base --is-ancestor`` exit 0 is yes, exit 1 is no, and a missing
-    object (128) answers no, which refuses rather than pushes blind. Any
-    other fault is not an answer: it rises to the push's handler (plan
-    records-locks 5.1)."""
-    try:
-        run_git(base, "merge-base", "--is-ancestor", inner, outer)
-        return True
-    except GitError as exc:
-        if exc.returncode in (1, 128):
-            return False
-        raise
+# Containment and merge-base readings are the public functions' — one
+# implementation, aliased here for the push body's private spelling.
 
 
-def _merge_base(run_git, base, one: str, other: str) -> str:
-    """The merge base, or ``''`` for unrelated histories — git exits 1 and
-    prints nothing for that and only that; any other fault rises to the
-    push's handler, so a timeout never reads as unrelated histories (finding
-    WR-records-locks-6)."""
-    try:
-        return run_git(base, "merge-base", one, other).strip()
-    except GitError as exc:
-        if exc.returncode == 1:
-            return ""
-        raise
+_contains = contains
+
+
+_merge_base = merge_base
 
 
 def _authors_behind(run_git, base, mounted_head, listed) -> tuple[list[str], int]:
@@ -937,30 +1125,28 @@ def _rc_push_command(remote: str) -> list[str]:
 
 
 def push_remote(root) -> str:
-    """Where the state branch is pushed: ``branch.<B>.remote`` when set, else
-    the one remote of the repository, ``""`` for none — and
-    ``StoreRefused("remote_ambiguous")`` for several, until a person chose
-    (plan records-locks 3.4; tables/sync-checks T-REMOTE)."""
+    """Where the state branch is pushed: the answer of
+    :func:`vsdd.state.remotes.branch_remote`, the one home of T-REMOTE's
+    choice (WB-team-core-2, with the remainder of WR-records-locks-F1-5).
+    ``upstream`` and ``single`` name the remote; ``none`` (no remote at
+    all) is ``""``; every other answer — several remotes with no upstream,
+    a name no remote lists, an upstream whose ref is not the branch's own
+    name — is a ``StoreRefused`` carrying the remedy, till a person chose."""
     from . import mount as mount_module
-    from .gitrun import git as run_git
+    from .remotes import branch_remote
 
     branch = mount_module.STATE_BRANCH
-    root = root_of(root)
-    try:
-        chosen = run_git(root, "config", "--get", f"branch.{branch}.remote", check=True)
-    except GitError as exc:
-        if exc.returncode != 1:  # exit 1 is the unset key, not a fault
-            raise  # (finding WR-records-locks-6: a fault is no answer)
-        chosen = ""
-    chosen = chosen.strip()
-    if chosen:
-        return chosen
-    remotes = _remotes(run_git, root)
-    if len(remotes) == 1:
-        return remotes[0]
-    if not remotes:
+    choice = branch_remote(root_of(root), branch)
+    if choice.ok:
+        return choice.remote
+    if choice.status == "none":
         return ""
-    raise StoreRefused("remote_ambiguous", f"{len(remotes)} remotes; name one to push to")
+    if choice.status == "ambiguous":
+        raise StoreRefused("remote_ambiguous", choice.message)
+    # no_remote and other_ref: the remedy is the person's to run, as T-REMOTE
+    # spells it (tables/sync-checks); a refusal, never a push to a name git
+    # would not resolve.
+    raise StoreRefused(choice.status, choice.message)
 
 
 def remote_head(repo, remote, branch, *, timeout) -> str | None:
