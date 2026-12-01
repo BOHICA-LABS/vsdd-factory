@@ -4572,3 +4572,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   path (the hooks' self-test plants a commondir without its newline and now confirms nine gates of ten). Ruled
   for the class, found an eighth time: the reader's rule is the round trip itself. Sealed and replayed onto the
   top (`5e4cc24a`, not closed). **`fix-git-forms-r2` launched at 18:54** (`w7e7lz0ds`).
+
+- **Every unit test and the conformance tests were started on the top of the closed levels at 18:58** (a throwaway
+  worktree, `U/top-check`), because a red test had stood on the chain unseen by the sets of each level; with the
+  wide set that runs there it is the whole suite of that commit.
