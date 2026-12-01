@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-54",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (1) to (4) are built and confirmed: the rule reads the label the prelude writes (the step form with the run's id, and the named form), records the run beside the step and refuses an opening whose --step or --run differs (asker_mismatch, with and without --step); one cross test takes the label from the real runSpike and holds the rule's reader to it. The table of breaks, measured by the orchestrating session at the report: 13 of 13 held. LEFT, for S2c through the close-out: part (5)'s row in `vsdd status`. A label the rule cannot read is logged as the event spike.label_unread and the opening is not refused; `vsdd status` does not show the event (measured by the confirmer). The row: a problem row beside status_rule_errors.py that reads the spike.label_unread events of the two newest daily event files and names each label; when it stands, the three sentences that name the event log name `vsdd status` again.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-prelude-11",
+  "outcome": "fixed",
+  "what_was_done": "The rule's half is built by this round (ORCH-54): the label's run is read and compared. With it WB-prelude-8.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py"
+ },
+ {
+  "id": "WR-registers-spikes-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The three acceptance tests stand in next/tests/hooks/test_spike_label_acceptance.py, through the real hook entry with a journal in the shipped form, and were run by the confirmer by hand as well: each refused asker_mismatch. With it WR-registers-spikes-14.",
+  "where": "next/tests/hooks/test_spike_label_acceptance.py"
+ },
+ {
+  "id": "fix-spike-label-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "RULED by the orchestrating session as ORCH-59, a change of shape and not another hand-written spelling: vsdd accepts no abbreviated option, so the tool and every rule that reads an option from a command's words read the same spellings; the rule's reader is then held to the tool's parser by a differential test. For the dispatcher's package and H8, in the round fix-no-abbrev. Until then an opening that abbreviates --step or --run passes the asker check (measured by the confirmer: five forms); no shipped script and no agent's method writes such a form.",
+  "where": "rewrite/findings/sources/extra-orchestrator-widen-stack.json (ORCH-59)"
+ },
+ {
+  "id": "ORCH-59",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered by the orchestrating session at the report of fix-spike-label. For the round fix-no-abbrev, cut on the stack when a slot is free.",
+  "where": "rewrite/STATE.md (still to cut)"
+ }
+]

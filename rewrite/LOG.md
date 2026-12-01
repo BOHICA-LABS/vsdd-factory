@@ -4593,3 +4593,21 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The real runs of 19:57 were on Claude Code 2.1.333; the platform record was made on 2.1.332.
 - **The set of `fix-hook-caller` on its replayed tree ended at 20:44** (19:57 to 20:44): build check clean, node
   272 of 272, 2,416 passed and the one failure the size cap. Nothing is owed on that level.
+
+- **The whole run of the unit and conformance tests on the chain ended at 22:06** (18:58 to 22:06, on
+  `fix-index-wall`): 3,534 passed, 2 failed: the port test (known) and **a new red test, by the date alone**:
+  `test_status_fix.py::test_spike_worktrees_kept_while_open_or_young` holds 2026-11-01 as 'closed less than
+  thirty days ago' and fails on every tree since 2026-12-01T00:00Z (`ORCH-57`). **The round `fix-dated-tests`
+  was cut from the top at 22:12 and launched at 22:14** (`wdlvwshdr`): the test, and the class measured under a
+  moved clock (`ORCH-58`). The throwaway worktree `top-check` is discarded.
+- **`widen-team-sync-r3` reported at 22:06**: thirteen of fourteen entries closed, the breaks are data (93
+  held), and its confirmer met three defects of the product on the path of team use, one a blocker (a clone
+  that lost its record cannot be remade once the remote has moved). Sealed, folded and replayed onto the top at
+  22:16 without a conflict (`a955a2a0`). **`widen-team-sync-r4` launched at 22:18** (`wu1mosakv`), eight
+  entries. Ruled: the list of guarded lines stays a hand list; the push's lease gets its test first.
+- **`fix-spike-label` reported at 22:13 and is closed**: `ORCH-54` holds in parts (1) to (4); its table of
+  breaks measured by the orchestrating session, 13 of 13 held; four paths outside its lines read and
+  sanctioned; sealed and replayed onto the top at 22:19 (`102e1c4b`), **the thirtieth level**. Its set and a
+  real story run from that tree were started at 22:19. **Ruled, `ORCH-59`: vsdd accepts no abbreviated
+  option**, so that the tool and every rule that reads an option from a command's words read the same
+  spellings (`--ste` passed the asker check of spike-bounds); for the round `fix-no-abbrev`.

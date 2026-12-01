@@ -883,3 +883,21 @@ fix-spike-label  hunk next/tests/hooks/test_spike_bounds_rule.py
 fix-spike-label  hunk next/tests/unit/test_registers_spikes_open.py
 fix-spike-label  hunk rewrite/spec/rules/spike-bounds.md
 fix-spike-label  hunk rewrite/spec/topics/prelude-run-spike.md
+# Sanctioned at its report (2026-11-30), each read by the orchestrating session: the admission record gains the run
+# the label carries (ORCH-54's ruling, part 2), in the shipped schema, its spec twin and the record's page; one row
+# of the event table for the label the rule cannot read (part 5).
+fix-spike-label  hunk next/plugins/vsdd-factory/schemas/spike-admission.schema.json
+fix-spike-label  hunk rewrite/spec/schemas/spike-admission.schema.json
+fix-spike-label  hunk rewrite/spec/records/spike-admission.md
+fix-spike-label  hunk rewrite/spec/tables/event-types.toml
+
+# The round fix-dated-tests (2026-11-30, on the stack, cut from the top): a test of the unit status holds a
+# literal date as 'a spike closed less than thirty days ago' and went red on 2026-12-01 (ORCH-57); the class
+# is measured under a moved clock (ORCH-58). Tests only: no line of the product. A test of another unit that
+# the measure shows to be of the class is changed in ONE FORM (D1: a literal moment that the product compares
+# with the clock becomes a moment computed from the clock, or the clock is pinned for that test), returned as
+# a list, read by the orchestrating session at the report and sanctioned here as a hunk, member by member.
+fix-dated-tests  own  rewrite/findings/outcomes/fix-dated-tests*.json
+fix-dated-tests  own  next/tests/unit/dated_tests_breaks.json
+fix-dated-tests  own  next/tests/unit/test_dated_tests_*.py
+fix-dated-tests  hunk next/tests/unit/test_status_fix.py
