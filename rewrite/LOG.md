@@ -4881,3 +4881,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   started the workflow again (16 agent starts against 12). No option of a shipped text was refused. A second
   run was started at 12:21. `ORCH-68` entered: an agent whose run ended under it is told nothing it can act
   on (forty calls of a refused gate, ten refused step results).
+
+- **The second real story run from `fix-no-abbrev` passed (12:21 to 12:27, 13 of 13 checks, one attempt, $0.40)**, with no usage error of
+  the tool anywhere in its record.
