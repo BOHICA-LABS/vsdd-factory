@@ -1,7 +1,8 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 18:28, for a compaction: fifty-five levels of the
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-30 at 18:28, for a compaction (the counts in this paragraph are of that time; the block
+it names in `rewrite/STATE.md` is kept current and wins): fifty-five levels of the
 widening are on the trunk (the plugin there is 3,144,417 bytes, 1,311 under its cap). **One question blocks
 landings: the plugin's 3 MB size cap (item 27 of "Waiting on the user"). The closed units above the trunk are one
 chain of twenty-eight levels on the record commit `fbdf07b0`, `fix-env-head` on top; with it the plugin is over
@@ -20,8 +21,8 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    very long line: print the block with a short script, never the line whole):
    python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**IN SHORT, AT 18:27');print(t[i:t.index('**(0) THE DIGEST.**',i)])"
    That block is the resume record and wins over anything you remember and over every sentence below it:
-   (i) the trunk, (ii) the chain of twenty-eight levels with their commits, (iii) what stands
-   beside it and on which commit, (iv) the twelve workflows in flight with task ids, run ids and what
+   (i) the trunk, (ii) the chain of closed levels with their commits, (iii) what stands
+   beside it and on which commit, (iv) the workflows in flight with task ids, run ids and what
    each needs when it reports, (v) the rulings made today, (vi) what is still to cut, (vii) what waits
    on me, (viii) the slips of the last session. Part "(0) THE DIGEST" and parts (1) to (7) after it hold
    the detail of each unit, newest first: read the sentences on a unit when you handle it (search the
