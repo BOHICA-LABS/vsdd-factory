@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-story-pr-note-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Re-anchored the one entry resume-summary-names-the-head of next/tests/unit/story_resume_breaks.json, in the sanctioned hunk of wave-3/paths.txt, exactly as the orchestrating session's 08:53 ruling proposes: only its old and new changed, id, file, tests, runner and why kept. The round fix-story-pr-note continued the summary line with a `+` and a pr sentence, so the entry's old text with its closing parenthesis stood 0 times. The old is now \"  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +\" and the new \"  return end('done', `Story ${sid} is merged at ${u.head}.` +\": the break still says what it said (the summary of a resumed, delivered story names the merged commit read back from the delivery, not the unit's head), only on the continued statement. Verified: tests/unit/test_story_resume_table.py went from 1 failed (\"the old text stands 0 times\"), 5 passed to 6 passed; run_breaks.py over the whole resume table went from held 4, cannot_apply 1, exit 1 to {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0; the round's own table story_pr_note_breaks.json also stands at {\"breaks\": 4, \"held\": 4, ...}, exit 0.",
+    "where": "next/tests/unit/story_resume_breaks.json (entry resume-summary-names-the-head); tests: tests/unit/test_story_resume_table.py and tests/workflows/story_resume.test.mjs via rewrite/tools/run_breaks.py"
+  }
+]

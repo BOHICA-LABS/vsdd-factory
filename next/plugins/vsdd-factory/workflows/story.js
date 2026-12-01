@@ -4674,7 +4674,14 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha }
     else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)
   }
-  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)
+  // ORCH-64: a delivery by pull request merges on the remote and moves no local branch — the tool
+  // reads the remote's branch for its next base — so the pr summary says where the merge is and
+  // what was not moved, in words that leave nothing to run; the local summary is unchanged. The
+  // answer carries no branch name, so the sentence names none.
+  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +
+    (out.pr
+      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`
+      : ''))
 
 } catch (e) {
   return end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pr-note-omitted",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +\n    (out.pr\n      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`\n      : ''))",
+    "new": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)",
+    "tests": ["tests/workflows/story_pr_note.test.mjs"],
+    "runner": "node",
+    "why": "Without the sentence, a run delivered by pull request hands the session only the merge sha, and the session tries to move the local branch itself — the refused call the round starts from. The pr tests must fail."
+  },
+  {
+    "id": "pr-note-local-too",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    (out.pr\n      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`\n      : ''))",
+    "new": "    ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`)",
+    "tests": ["tests/workflows/story_pr_note.test.mjs"],
+    "runner": "node",
+    "why": "The sentence appended to every summary puts words about the remote into a local delivery's mouth, where the delivery did move the local branch: the local summary is not the one of today, and its test must fail."
+  },
+  {
+    "id": "pr-note-tells-a-command",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`",
+    "new": "      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run. Bring your checkout up to date with git pull.`",
+    "tests": ["tests/workflows/story_pr_note.test.mjs"],
+    "runner": "node",
+    "why": "A summary that names a git command sends the session to run it, and merge-guard refuses it: the sentence must tell no one to run one, and the pr tests must fail."
+  },
+  {
+    "id": "pr-note-drops-the-link",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`",
+    "new": "      ? `The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`",
+    "tests": ["tests/workflows/story_pr_note.test.mjs"],
+    "runner": "node",
+    "why": "A pr summary that drops the link names the pull request in no readable place a person can open: the pr tests must fail."
+  }
+]

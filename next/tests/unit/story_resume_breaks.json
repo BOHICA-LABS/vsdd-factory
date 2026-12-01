@@ -29,8 +29,8 @@
   {
     "id": "resume-summary-names-the-head",
     "file": "next/plugins/vsdd-factory/workflows/story.js",
-    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)",
-    "new": "  return end('done', `Story ${sid} is merged at ${u.head}.`)",
+    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +",
+    "new": "  return end('done', `Story ${sid} is merged at ${u.head}.` +",
     "tests": ["tests/workflows/story_resume.test.mjs"],
     "runner": "node",
     "why": "A summary from the unit head instead of the result's one value is the confirm's contradiction again: the summary names the branch tip where the closure differs. Restoring the dead `|| u.head` fallback measures nothing (the failure path returns through the else before this line), so the break takes the head outright; the resume tests must fail."

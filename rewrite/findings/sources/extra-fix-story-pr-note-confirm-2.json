@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-story-pr-note-C2-1",
+    "origin": "fix-story-pr-note, confirmation",
+    "severity": "minor",
+    "where": "next/tools/check.py (launcher_modes_on_a_live_project, the gate call through the runner)",
+    "problem": "This unit did not cause it. The unit changes no line of tools/check.py and no rule. A check fails only under machine load. In this confirmation, `cd next && uv run --no-sync python tools/check.py static` ran while the round's pytest set ran at the same time, with a load average of about 300 to 340. The check launcher_modes_on_a_live_project failed with \"gate through the runner must exit 0, got 2: 'vsdd-factory blocked this Bash call. [gate-guard/runner_timeout ...] Why: the gate-guard rule was still running when its 4 s deadline passed'\", on a gate payload of `echo ok`. The same command, run again by itself after the pytest set ended, printed 30/30 checks passed. Its sibling launcher_inert_outside_factory_projects failed in the same run ('inert path took 15010 ms; expected a few ms') and also passed on the rerun. That sibling is already recorded as WR-team-core-C1-2 (B6). This one is not recorded by name: a search of rewrite/findings/sources for launcher_modes found nothing.",
+    "proposed_resolution": "Settle this together with WR-team-core-C1-2, in tools/check.py launcher_modes_on_a_live_project. Make the gate leg judge what the launcher does (it reaches the runner and allows `echo ok`) instead of whether the rule finishes inside its 4 s wall-clock deadline on a shared machine. One way: accept the documented runner_timeout block as \"the runner was reached\" and assert the allow on a calibrated retry. Another: run the gate call with the rule quarantined (VSDD_FACTORY_HOOKS_QUARANTINE=gate-guard), so the call measures the launcher and the runner's allow path. Test: tests/lint/test_check.py runs the check with a stand-in rule that sleeps past the deadline, and the check still passes when the runner was reached. Break: restore the bare `returncode == 0` expectation, and that test fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

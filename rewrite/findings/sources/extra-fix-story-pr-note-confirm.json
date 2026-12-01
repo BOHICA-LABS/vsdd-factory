@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-story-pr-note-C1-1",
+    "origin": "fix-story-pr-note, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/story_resume_breaks.json (entry resume-summary-names-the-head), against next/plugins/vsdd-factory/workflows/story.js (the final done summary)",
+    "problem": "Caused by the ORCH-64 fix. The round rewrote the one-line `return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)` into a two-part expression, and the entry resume-summary-names-the-head of the closed round fix-story-resume's breaks table anchors its `old` on that exact line, closing parenthesis included. The old text now stands 0 times. Measured: tests/unit/test_story_resume_table.py::test_every_break_is_guarded[resume-summary-names-the-head] fails in the round's pytest set with 'resume-summary-names-the-head: the old text stands 0 times' (2 failed, 1165 passed, 19 skipped, 1 xfailed; the other failure is the known L-SIZE). rewrite/tools/run_breaks.py over the whole resume table (5 entries, not seventeen): held 4, cannot_apply 1, exit 1. The other four entries still anchor and are held. No test was weakened, skipped or deleted: the entry rotted. The orchestrating session's ruling of 08:53 on 2026-12-01 says a round that moves a line another round's break anchors on re-anchors that break in the same round, and the level is not closed with that test red, so this is on the path: the set the round is measured on is red.",
+    "proposed_resolution": "Do what the ruling says, in the hunk wave-3/paths.txt sanctions (next/tests/unit/story_resume_breaks.json, the `old` and `new` of that one entry and nothing else). Set `old` to \"  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +\" and `new` to \"  return end('done', `Story ${sid} is merged at ${u.head}.` +\". Keep `id`, `file`, `tests` (tests/workflows/story_resume.test.mjs), `runner` and `why`. The break still says what it said: a resumed delivered story's summary names the unit head instead of the merged commit read back from the delivery. Measured in a clone of the last mark: the new old stands once, and with that break applied story_resume.test.mjs goes from 5 pass to 2 pass and 3 fail. Verify with python3 -B rewrite/tools/run_breaks.py fix-story-pr-note <worktree>/next/tests/unit/story_resume_breaks.json (whole table: 5 held, exit 0) and with tests/unit/test_story_resume_table.py green.",
+    "packages": ["W2"],
+    "on_slice_path": true
+  }
+]

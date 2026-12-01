@@ -187,7 +187,11 @@ run retries. A run that starts with the story already delivered ends `done` with
 too: the result's `merged_sha` and `pr` are the closure's delivery record, read back through the
 delivery command's re-attach, whichever session delivered the story; a read-back that answers
 without `merged` ends `done` with both fields empty and a summary that says the merge could not be
-read back. The return value is a workflow
+read back. When a delivery by pull request merges (`pr` set on the result — an ordinary run, one
+resumed after the merge, and a child alike), the summary says after the link that the merge is on
+the remote's branch, that the local branch of that name is not moved by a pull-request delivery and
+the factory reads the remote's, and that nothing is left to run; in local mode the summary stops at
+the merged commit. The return value is a workflow
 result ([[schema:workflow-result]]); standalone, the last
 step is a clerk running `vsdd checkpoint story --run <id>`
 ([[command:checkpoint]]).
