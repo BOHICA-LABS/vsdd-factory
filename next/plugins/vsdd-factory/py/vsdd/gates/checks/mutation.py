@@ -17,6 +17,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from .. import treejob
+from ..gatelib import REPORT_PLACEHOLDER
 from . import modules, report
 from . import component_sets, repro
 from ...config import ConfigError
@@ -24,8 +25,10 @@ from ...state.store import root_of, safe_segment
 
 __all__ = ["PLACEHOLDER", "Unmeasured", "CHECK", "scores"]
 
-#: The placeholder the command names where its report path goes (G-P).
-PLACEHOLDER = "{report}"
+#: The placeholder the command names where its report path goes (G-P): the
+#: gates' shared home in :mod:`vsdd.gates.gatelib`, pointed at, not spelled
+#: again (GR-5, WR-gate-sweep-8).
+PLACEHOLDER = REPORT_PLACEHOLDER
 
 #: At most 20 paths in the check's metrics (plan 3.3).
 _METRIC_PATHS = 20
@@ -527,3 +530,10 @@ CHECK = treejob.Check(
     _judge,
     fix_group="integration",
 )
+
+
+thresholds = _thresholds
+#: ...under its public name (WR-gate-release-F1-2, WR-gate-release-F2-2); the
+#: baseline's part calls this, not the private one.
+
+__all__ += ["thresholds"]

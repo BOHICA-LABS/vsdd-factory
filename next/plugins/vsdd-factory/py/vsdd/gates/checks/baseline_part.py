@@ -65,7 +65,7 @@ def _measure_mutation(ctx, tree, config, outputs, commit: str) -> tuple:
     try:
         sums = mutation.scores(scope, ran)
         mods = mutation.modules.read(scope.root)
-        thresholds = mutation._thresholds(scope, mods)
+        thresholds = mutation.thresholds(scope, mods)
     except mutation.Unmeasured as exc:
         raise _Error("; ".join(exc.lines)) from exc
     exit_code = ran["mutation"].code if "mutation" in ran else None

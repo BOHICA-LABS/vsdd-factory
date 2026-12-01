@@ -844,10 +844,35 @@ def _measured_review(classified, row, score_keys, pass_key, round_entry, winners
     # round is resolved here, before the reviewers' own checks, whose word on
     # a key keeps theirs.
     raised = {str(one.get("key", "")) for one in findings}
+    # ORCH-48: the one rule, taken from what holdout_findings measures. A
+    # scenario counts as scored when its record says it ran; a holdout key is
+    # resolved by a round that ran a scenario — a per-scenario key only when
+    # its own scenario ran, a whole-sample key (:mean, :spread) when at
+    # least one scenario ran. A round that lists a scenario without running
+    # it measures nothing of it, and no mean is computed from an empty ran
+    # set: such a claim stays open.
+    scored = {str(one.get("scenario", "")) for one in scores_values if one.get("ran")}
+    scored_holdout = int(round_entry.get("batches", 0)) >= 1
+
+    def scenario_of(key: str) -> str:
+        parts = key.split(":")
+        if len(parts) >= 3 and parts[-1] in ("mean", "spread"):
+            return parts[-1]  # a whole-sample key: any scenario that ran covers it
+        return parts[1] if len(parts) > 1 else ""
+
     resolved: list = []
     for key in _measured_keys_before(classified, row, score_keys, pass_no, rounds or {}, subject, holdout_cfg):
-        if key not in raised and not any(one["key"] == key for one in resolved):
-            resolved.append({"key": key, "outcome": "resolved"})
+        if key in raised or any(one["key"] == key for one in resolved):
+            continue
+        if key.startswith("holdout:"):
+            if not scored_holdout:
+                continue  # the round scored no scenario: nothing checked it
+            pseudo = scenario_of(key) in ("mean", "spread")
+            if not pseudo and scenario_of(key) not in scored:
+                continue  # its scenario was not among what the round ran
+            if pseudo and not scored:
+                continue  # a whole-sample claim asks a scenario that ran
+        resolved.append({"key": key, "outcome": "resolved"})
     return {
         "ok": True,
         "head": sha,

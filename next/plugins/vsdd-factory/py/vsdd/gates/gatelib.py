@@ -1336,22 +1336,21 @@ __all__ += ["base_cases", "coded_command", "file_of", "retain_old_base_reports"]
 
 
 # ---------------------------------------------------------------------------
-# The shared homes of the story gates (GR-5, the wave-3 launch notes): the
-# gate-sweep unit adds these; the wave gate and the release gate move onto
-# them in the round fix-gate-release. Additions only: no statement above
-# changes.
+# The shared homes of the story gates (GR-5, the wave-3 launch notes), added
+# by the unit gate-sweep: the wave gate and the release gate work through
+# them, as the sweep does. Additions only: no statement above changes.
 
 from contextlib import contextmanager  # noqa: E402 - the additions' own import
 
 #: The placeholder a report-writing command names where the gate puts the
-#: quoted path of its report: the one home outside the wave-checks module.
-#: ``checks.mutation.PLACEHOLDER`` keeps spelling it until the round
-#: fix-gate-release moves the public names (WR-gate-release-F1-1, -F1-2).
+#: quoted path of its report: the one home, spelled by
+#: ``checks.mutation.PLACEHOLDER`` and ``checks.reports.PLACEHOLDER`` alike
+#: (WR-gate-release-F1-1 and -F1-2 moved the gates onto it).
 REPORT_PLACEHOLDER = "{report}"
 
 
 @contextmanager
-def integration_under_lock(root, head: str, *, wait: float):
+def integration_under_lock(root, head: str, *, wait: float, prepare=None):
     """The integration worktree under the delivery lock (GR-5): the one home
     of the wave gate's prepare sequence. Takes
     :data:`vsdd.delivery.local.LOCK` — waiting ``wait`` seconds, a busy lock
@@ -1361,7 +1360,10 @@ def integration_under_lock(root, head: str, *, wait: float):
     :func:`vsdd.state.worktrees.set_integration`, and yields ``(tree,
     refused)``: ``refused`` ``""`` when the tree stands at ``head``, else the
     line the gate answers — the busy-delivery line, the not-our-worktree line,
-    or the worktree error's text. The lock is released when the body leaves,
+    or the worktree error's text. ``prepare``, when given, runs once between
+    the proof and the forcing, still under the lock — the wave gate's
+    stale-tree drop (fix-gate-release's one keyword); without it the sequence
+    is the one the sweep runs. The lock is released when the body leaves,
     whatever it does with the refusal."""
     from ..delivery.local import LOCK
     from ..state.store import StoreBusy
@@ -1382,6 +1384,8 @@ def integration_under_lock(root, head: str, *, wait: float):
         if not own:
             yield path, f".worktrees/_integration is not the tool's worktree ({what})"
             return
+        if prepare is not None:
+            prepare()
         try:
             _worktrees.set_integration(root, head)
         except WorktreeError as exc:

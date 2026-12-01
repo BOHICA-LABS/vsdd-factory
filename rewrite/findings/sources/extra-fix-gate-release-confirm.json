@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-gate-release-C1-1",
+    "origin": "fix-gate-release, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (command_row: `planned`, commands and judge)",
+    "problem": "Caused by the fix of WR-gate-sweep-F1-1, and it turns two tests of earlier units red in the round's own measured pytest line (one process): tests/unit/test_gate_release_repro.py::test_command_row_repro_carries_the_command_text (FUZZ.judge's repro ends '&& test 300 -eq 300', the text test_gate_release_formal.py::test_commands planned, not this test's 'test 30 -eq 999 || exit 5') and tests/unit/test_gate_sweep_rows.py::test_bench_grammar (BENCH.judge on commands.bench = 'true' answers no failure, not the placeholder line, because test_gate_sweep_job.py::test_commands_pass planned a good bench command: the bench grammar's refusal is lost). Each passes alone; the ordered pairs (formal::test_commands then the repro test; sweep_job::test_commands_pass then test_bench_grammar) fail at the round's mark (1 failed, 1 passed each) and pass at the base f51e27f1 (2 passed each). So the unit's checks cannot pass and nothing can land: blocker, whatever the path of ordinary use. The mechanism: `planned` is closure state of the row object, and the shipped rows built with shell= (checks/formal.py FUZZ, sweeps/commands.py BENCH) are module-level singletons, so the derivation outlives the scope it was planned for; it is also not written when shell(scope) answers '' (commands returns [] first). A process that judges the row for a second project whose command is unset judges the first project's command: measured in a clone of the round's mark, one row command_row('auditrow', 'audit', ..., shell=reports.shell('auditrow', 'audit', 'json')), project A with commands.audit = 'cp <src> {report}' then project B with it unset, one process: B answers ['auditrow: the command did not run'], finding 'commands.audit did not run', its repro naming project A's report path; the base answers ['auditrow: commands.audit is not configured, and the check is due: set it in .factory/factory.toml'], and so does a fresh row in the round. A ValueError planned for one scope likewise answers 'is not usable' for the next scope whose command is unset, and plan A, plan B, judge A judges B's text. The judge's own fallback (shell(scope) when nothing is planned) is reached only by a row never planned in the process. Promise 3.7 of gate-release.md (with shell, the command text is shell(scope)) differs on that path. Off the path of ordinary use: each job is its own worker process, and in a job each row is planned and judged once on one scope.",
+    "proposed_resolution": "In checks/__init__.py::command_row, key the derivation by the scope and always write it: commands(scope) records the text (the empty text included) or the ValueError for that scope (an attribute or dict on the scope object, keyed by the check name), and judge reads that scope's entry, falling back to a derivation that does not unlink (reports.placed(..., drop=False), the form placed already offers) when the scope has none. Test in tests/unit/test_fix_gate_release_judge.py: one row run through treejob.run_checks over two projects in one process, the second with the command unset, answers 'is not configured'; plan A, plan B, judge A judges A's text; and the two ordered pairs above pass in one process (pytest test_gate_release_formal.py::test_commands test_gate_release_repro.py::test_command_row_repro_carries_the_command_text; test_gate_sweep_job.py::test_commands_pass test_gate_sweep_rows.py::test_bench_grammar), as does the round's whole pytest line. Break: the derivation kept in the row's closure again.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-release-C1-2",
+    "origin": "fix-gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py, gatelib.py, checks/mutation.py",
+    "problem": "Caused by the fix of GR-5, WR-gate-release-F1-2 and fix-measured-verdicts-C2-2: leftovers of the move. (1) gate_release._integration_is_ours (gate_release.py line 1010) has no caller since _measured's proof moved into gatelib.integration_under_lock (grep of next/: its definition only; at the base _measured called it at line 725): dead code. (2) gatelib.py lines 1346-1349, over REPORT_PLACEHOLDER: '``checks.mutation.PLACEHOLDER`` keeps spelling it until the round fix-gate-release moves the public names' is now false (mutation.PLACEHOLDER = REPORT_PLACEHOLDER), and lines 1339-1341 still say the two gates 'move onto them in the round fix-gate-release'. (3) mutation.__all__ names thresholds twice (the first list and the `__all__ += [\"thresholds\"]` at the end): printed ['PLACEHOLDER', 'Unmeasured', 'CHECK', 'scores', 'thresholds', 'thresholds']. (4) gate_release._measured spells the default_findings call twice, the same eight lines in the baseline phase and the measured phase: a second copy inside one file.",
+    "proposed_resolution": "Remove gate_release._integration_is_ours; reword the two gatelib comments to say what stands (both gates and the sweep use the homes; mutation.PLACEHOLDER points at REPORT_PLACEHOLDER); drop one 'thresholds' from mutation.__all__; one local helper in gate_release for the default_findings call of a phase. Test: extend tests/unit/test_fix_gate_release_shapes.py::test_sources_name_the_shared_home with '_integration_is_ours' absent from gate_release's source and len(set(mutation.__all__)) == len(mutation.__all__). Break: the duplicate entry put back.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-release-C1-3",
+    "origin": "fix-gate-release, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (work: the head handed to gatelib.integration_under_lock); tests/unit/test_gate_release_job.py",
+    "problem": "Not caused by this round: the release gate's forcing of the integration tree to the head has no test that fails. The confirmer's break c2 (gate_release.work passes str(ctx.args.get('base', '')) in place of the head to integration_under_lock) is NOT HELD over test_gate_release_cli.py::test_measured_after_baseline, test_gate_release_job.py::test_through_real_rows and test_gate_release_cli.py::test_drives_the_paths; the same break at the base f51e27f1 (worktrees.set_integration(root, base) in gate_release._measured) is not held either (3 passed). The release could measure the wrong commit and every test of the set would pass. Off the path of ordinary use: the code is right today.",
+    "proposed_resolution": "A test in tests/unit/test_gate_release_job.py: release_project.make with a story delivered (head differs from base), gate_release.work through a job context, then `git -C .worktrees/_integration rev-parse HEAD` equals ns.head, and a check whose result reads a file present only at the head passes. Break: c2 as above.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-release-C1-4",
+    "origin": "fix-gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py (line 20) with next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_parts_with_mutation, line 1315)",
+    "problem": "Not caused by this round (the same at the base f51e27f1): importing vsdd.gates.checks.baseline_part first in a fresh process raises ImportError: cannot import name 'ROW' from partially initialized module 'vsdd.gates.checks.baseline_part'. baseline_part imports gates.baseline at its top, and baseline.py runs _parts_with_mutation at module import, which imports checks.baseline_part.ROW while baseline_part is still partly initialized. Every shipped entry imports vsdd.gates.checks or gates.baseline first, so nothing ordinary trips it.",
+    "proposed_resolution": "Break the cycle at one end: baseline.py reads checks.baseline_part.ROW when its parts are first asked for, not at module import (or baseline_part imports gates.baseline inside the functions that use it). Test: a subprocess `python -B -c 'import vsdd.gates.checks.baseline_part'` with the plugin on sys.path exits 0. Break: the module-level call put back.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

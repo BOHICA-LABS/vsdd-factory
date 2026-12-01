@@ -100,7 +100,11 @@ At the wave and release perimeters a round also contains measured checks (suite,
 scans, proofs, scenario scores). A failing check produces findings in the same shape, so one loop
 handles both. A claim on a finding that a measured check or a scenario score raised is resolved by the
 measurement itself: the next passed round of the loop that does not raise the key again checks the
-claim resolved, while a reviewer's finding is resolved only by a reviewer. The hidden-scenario
+claim resolved, while a reviewer's finding is resolved only by a reviewer. A claim on a scenario
+score asks a round that scored the holdout: its batch count is at least one and the key's scenario
+among what it scored, a scenario counted when its score record says it ran; a whole-sample claim
+(`holdout:<subject>:mean`, `:spread`) asks a round in which at least one scenario ran, and a passed
+round that ran no scenario leaves the claim open. The hidden-scenario
 thresholds and the mutation thresholds by module criticality are configuration keys: `holdout.*` and
 `mutation.kill_rate` in [[table:config-keys]], which holds each default.
 

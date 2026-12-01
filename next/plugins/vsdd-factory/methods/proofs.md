@@ -8,7 +8,7 @@ The story path; the worktree path; the property identifiers; the thresholds from
 
 ## Steps
 1. Read the story and each property id; read the clause of the spec each property pins.
-2. Per property id, write the harness under `paths.harness` that builds with the configured commands and measures the property.
+2. Per property id, write the harness under `paths.harness` that builds with the configured commands and measures the property. Name each property id in its harness file.
 3. Run the configured build, test and lint commands; they pass. Commit.
 4. `commands.proofs` runs the harness, in a gate. A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
 

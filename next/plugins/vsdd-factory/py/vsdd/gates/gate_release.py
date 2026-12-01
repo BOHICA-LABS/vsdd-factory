@@ -635,8 +635,8 @@ def _rotation(root, cycle, head):
     from . import gate_wave
 
     try:
-        return gate_wave._rotation(root, cycle, cycle, head, 0)
-    except gate_wave._Refused as exc:
+        return gate_wave.rotation(root, cycle, cycle, head, 0)
+    except gate_wave.Refused as exc:
         inner = exc.args[0] if exc.args else {}
         raise _RotationBroken(str(inner.get("error", "the rotation cannot be drawn")))
     except Exception as exc:
@@ -690,28 +690,24 @@ def work(ctx) -> dict:
     under the local delivery lock (D1), the baseline's rows first, alone
     (D3), and record it. ``StoreBusy`` is answered only when it is the
     delivery lock that is busy; a busy ``flush.lock`` inside the measurement
-    is the job layer's error."""
-    from ..delivery.local import LOCK
-    from ..state.store import StoreBusy
-
+    is the job layer's error. The lock, the proof of
+    ``.worktrees/_integration`` and the forcing to the head are the shared
+    home's (:func:`gatelib.integration_under_lock`, GR-5)."""
     try:
         wait = min(max(ctx.remaining(), 0.0), LOCK_WAIT)
     except AttributeError:
         wait = LOCK_WAIT
-    lock = locked(ctx.root, LOCK, wait=wait)
-    try:
-        lock.__enter__()
-    except StoreBusy as exc:
-        return _not_attempted(
-            str(ctx.args.get("cycle", "")),
-            f"a delivery holds .worktrees/_integration; run the same command again ({exc})",
-            sha=str(ctx.args.get("head", "")))
-    try:
-        return _measured(ctx)
-    except _Refused as exc:
-        return exc.args[0]
-    finally:
-        lock.__exit__(None, None, None)
+    with gatelib.integration_under_lock(
+        ctx.root, str(ctx.args.get("head", "")), wait=wait,
+    ) as (_tree, refused):
+        if refused:
+            return _not_attempted(
+                str(ctx.args.get("cycle", "")), refused,
+                sha=str(ctx.args.get("head", "")))
+        try:
+            return _measured(ctx)
+        except _Refused as exc:
+            return exc.args[0]
 
 
 def _measured(ctx) -> dict:
@@ -719,19 +715,11 @@ def _measured(ctx) -> dict:
     cycle, run = str(args["cycle"]), str(args["run"])
     head, base = str(args["head"]), str(args["base"])
     only = str(args.get("only", ""))
-    from ..state import worktrees
     from ..state.cycles import cycle_read
+    from . import gate_wave
 
-    own, what = _integration_is_ours(root)
-    if not own:
-        return _not_attempted(
-            cycle, f".worktrees/_integration is not the tool's worktree ({what})", sha=head)
     record_cycles = cycle_read(root, cycle) or {}
     route = str(record_cycles.get("route", "") or "")
-    try:
-        worktrees.set_integration(root, head)
-    except worktrees.WorktreeError as exc:
-        return _not_attempted(cycle, str(exc), sha=head)
     started = time.monotonic()
     try:
         table = _table(route)
@@ -761,6 +749,19 @@ def _measured(ctx) -> dict:
     def _in_route(check: str) -> bool:
         return any(row in route_rows for row in CHECKS_TABLE.get(check, ()))
 
+    def _defaults(answer) -> None:
+        # the phase's failing rows that carry no finding of their own gain
+        # the default finding, from the one home both gates share
+        # (fix-measured-verdicts-C2-2)
+        findings.extend(gate_wave.default_findings(
+            scope,
+            list((answer.metrics or {}).get("checks", {}).items()),
+            answer.failures,
+            check_of,
+            {str(one.get("key", "")) for one in findings},
+            f"vsdd {COMMAND_WORDS} --run {run}",
+        ))
+
     for check in [one for one in to_measure if not _in_route(one)]:
         reason = f"the route {route or 'standard'} keeps no row of it"
         skipped[check] = reason
@@ -774,7 +775,8 @@ def _measured(ctx) -> dict:
     if "baseline" in to_measure:
         answer = _phase(ctx, scope, table, "baseline", None)
         _collect(answer, findings, failures, flaky, rows)
-        findings.extend(_default_findings(scope, answer, run, findings, check_of))
+        check_of.update(answer.check_of)
+        _defaults(answer)
         measured.append("baseline")
         _merge(ctx, cycle, run, head, base, route, "baseline", answer, dues, scope)
         baseline_failed = not answer.passed
@@ -796,7 +798,8 @@ def _measured(ctx) -> dict:
                 scope.bench_reference = perf.Reference(error=str(exc))
         answer = _phase(ctx, scope, table, None, to_measure)
         _collect(answer, findings, failures, flaky, rows)
-        findings.extend(_default_findings(scope, answer, run, findings, check_of))
+        check_of.update(answer.check_of)
+        _defaults(answer)
         measured.extend(to_measure)
         for index, check in enumerate(to_measure):
             # the phase's log is appended once, with its first merge: the
@@ -881,37 +884,6 @@ def _collect(answer, findings, failures, flaky, rows) -> None:
         rows[name] = "passed" if row.get("passed") else "failed"
     for name, reason in (answer.metrics or {}).get("skipped", {}).items():
         rows[name] = reason
-
-
-def _default_findings(scope, answer, run: str, findings: list, check_of: dict) -> list:
-    """The default finding of every failing row of one phase that carries
-    none of its own, as ``gate_wave._findings_of`` gives the wave's (D7,
-    ORCH-38): the row's failure lines as observed, a repro naming the run.
-    A failing suite, build or lint at the release perimeter then rides the
-    result and the stored round as a finding the judge rates blocking, so a
-    failed round never replays as a pass."""
-    from .gate_wave import _observed_lines, _place_of_failure
-
-    check_of.update(answer.check_of)
-    own = {str(one.get("key", "")) for one in findings}
-    named = {name for key, name in check_of.items() if key in own}
-    out = []
-    for name, row in (answer.metrics or {}).get("checks", {}).items():
-        if row.get("passed") or name in named:
-            continue
-        lines = _observed_lines(name, answer.failures)
-        made = treejob.finding(
-            scope,
-            name,
-            title=f"{name} failed on the integration head",
-            observed="; ".join(lines)[:600] or "the check failed",
-            repro=f"the check's command in the integration tree; "
-            f"run: vsdd {COMMAND_WORDS} --run {run}",
-            path=_place_of_failure(scope, name),
-        )
-        check_of[made["key"]] = name
-        out.append(made)
-    return out
 
 
 def _merge(ctx, cycle, run, head, base, route, check, answer, dues, scope,
@@ -1032,12 +1004,6 @@ def _patch_of(scope, base, head) -> str:
         return patch_id(scope.tree, base, head)
     except (StoreRefused, OSError, ValueError):
         return ""  # no patch id is a cosmetic loss, never a silent gate
-
-
-def _integration_is_ours(root) -> tuple:
-    from .gate_wave import integration_is_ours
-
-    return integration_is_ours(root)
 
 
 def _worker_log(answer) -> str:
@@ -1239,9 +1205,9 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
             "findings": _cut_findings(findings),
             "proven": list(proven),
         }
-        from .gate_wave import _trim_rounds
+        from .gate_wave import trim_rounds
 
-        _trim_rounds(record, stages, budget, _size)
+        trim_rounds(record, stages, budget, _size)
 
     closure_update(root, cycle, "verify", "", mutate)
     return _round_of(root, cycle, run, head)
@@ -1254,7 +1220,7 @@ def _cut_findings(findings: list, count: int = 8) -> list:
     ``spec_ref``, the repro kept to ``gate_wave.REPRO_KEPT`` characters, and
     a ``grounded`` mark the finding carries (ORCH-38). The strings the judge
     does not read are empty."""
-    from .gate_wave import _kept_repro
+    from .gate_wave import kept_repro
 
     cut = []
     for one in findings[:count]:
@@ -1269,7 +1235,7 @@ def _cut_findings(findings: list, count: int = 8) -> list:
             "location": {"path": str(location.get("path", ""))
                          if isinstance(location, dict) else ""},
             "spec_ref": str(one.get("spec_ref", "")),
-            "repro": _kept_repro(one.get("repro", "")),
+            "repro": kept_repro(one.get("repro", "")),
             "observed": "",
             "expected": "",
             "suggestion": "",

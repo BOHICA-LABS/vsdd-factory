@@ -442,3 +442,190 @@ def test_a_reviewers_finding_is_resolved_by_a_reviewer_alone(tmp_path, monkeypat
     assert verdict["outcome"] == "failed" and verdict["reason"] == "no_result"
     checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
     assert "code:reviewer" not in {one["key"] for one in checked}
+
+
+# ---------------------------------------------------------------------------
+# ORCH-48: a passed round resolves a claim on a holdout key only when that
+# round scored holdout — its entry's batches at least one — and the key's
+# scenario is among what it scored.
+
+
+def _holdout_finding():
+    stored = gate_wave._cut_findings([
+        {
+            "key": "holdout:HS-001", "title": "Hidden scenario HS-001 scored 0.25",
+            "severity": "high", "category": "holdout", "scope": "integration",
+            "owner": "product-owner", "location": {"path": ""},
+            "spec_ref": "", "repro": "HS-001", "observed": "", "expected": "",
+        }
+    ])
+    return stored
+
+
+def test_holdout_claim_stays_open_when_the_passed_round_scored_none(tmp_path, monkeypatch):
+    """Round 1 failed with holdout:HS-001 under its floor; round 2 passed
+    with batches 0 — it scored no scenario, so the claim stays blocking
+    (ORCH-48). Break: the batches condition dropped."""
+    from tests.unit import verdicts_rest_fixtures as support
+
+    root = story_ready.make_project(tmp_path)
+    run = runs.run_open(root, workflow="wave", cycle="c-1", session="sess-48",
+                        subject="W-01")
+    stored = _holdout_finding()
+    rounds = [
+        _round(run["id"], 1, "aaa000000011", False, findings=stored),
+        _round(run["id"], 2, "bbb000000022", True, batches=0),
+    ]
+    support.use_rounds(monkeypatch, rounds)
+    _review(root, run["id"], "bbb000000022", 2)
+
+    rebuilt = verdicts.rebuilt(root, "W-01", workflow="wave")
+    verdict = rebuilt["verdict"]
+    assert [one["key"] for one in verdict["blocking"]] == ["holdout:HS-001"], verdict
+    checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
+    assert "holdout:HS-001" not in {one["key"] for one in checked}
+
+
+def test_holdout_claim_resolved_when_the_round_scored_the_scenario(tmp_path, monkeypatch):
+    """The same round passing with HS-001 scored at or over its floor
+    (batches 1): the claim is resolved by that measurement (ORCH-48)."""
+    from tests.unit import verdicts_rest_fixtures as support
+
+    root = story_ready.make_project(tmp_path)
+    run = runs.run_open(root, workflow="wave", cycle="c-1", session="sess-48",
+                        subject="W-01")
+    stored = _holdout_finding()
+    rounds = [
+        _round(run["id"], 1, "aaa000000011", False, findings=stored),
+        _round(run["id"], 2, "bbb000000022", True, batches=1, seed="s1"),
+    ]
+    support.use_rounds(monkeypatch, rounds)
+    _review(root, run["id"], "bbb000000022", 2)
+    _scores(root, run["id"], "bbb000000022", 2, 1.0)
+
+    rebuilt = verdicts.rebuilt(root, "W-01", workflow="wave")
+    verdict = rebuilt["verdict"]
+    assert verdict["outcome"] == "converged", verdict
+    assert verdict["blocking"] == []
+    checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
+    assert {"key": "holdout:HS-001", "outcome": "resolved"} in checked
+
+
+def _score_rows(root, run, head, pass_no, rows):
+    """The evaluation's record of one pass, its ``scores`` given as raw rows
+    — the shape ``holdout_findings`` reads, ``ran`` included or not."""
+    from vsdd.state import steps as steps_store
+
+    steps_store.store_step(
+        root,
+        {
+            "step": {"run": run, "workflow": "wave", "name": f"hs-eval-l1-p{pass_no}",
+                     "subject": "W-01", "attempt": 1, "method": "holdout-eval",
+                     "loop": 1, "pass": pass_no},
+            "status": "done", "summary": "", "head": head,
+            "data": {"scores": list(rows), "symptoms": []},
+        },
+        "vsdd-factory:holdout-evaluator",
+        head,
+    )
+
+
+def _whole_sample_stored():
+    stored = gate_wave._cut_findings([
+        {
+            "key": "holdout:W-01:mean",
+            "title": "Mean hidden-scenario satisfaction 0.25, under its threshold",
+            "severity": "high", "category": "holdout", "scope": "integration",
+            "owner": "product-owner", "location": {"path": ""},
+            "spec_ref": "", "repro": "1 scenarios", "observed": "", "expected": "",
+        }
+    ])
+    return stored
+
+
+@pytest.mark.parametrize(
+    "rows", ([],  # a batch whose record lists no scenario
+             [{"scenario": "HS-002", "satisfaction": 0.9, "must_pass": False,
+               "ran": False}]),  # one listed, and not run
+    ids=["no-score-rows", "listed-not-ran"],
+)
+def test_whole_sample_claim_stays_open_until_a_scenario_ran(tmp_path, monkeypatch, rows):
+    """Round 1 failed with holdout:W-01:mean stored; round 2 passed with
+    batches 1 and a scores record that ran nothing — none listed, or one
+    listed without running. holdout_findings computes no mean from an empty
+    ran set, so the claim stays blocking (ORCH-48, the whole-sample key)."""
+    from tests.unit import verdicts_rest_fixtures as support
+
+    root = story_ready.make_project(tmp_path)
+    run = runs.run_open(root, workflow="wave", cycle="c-1", session="sess-48",
+                        subject="W-01")
+    rounds = [
+        _round(run["id"], 1, "aaa000000011", False, findings=_whole_sample_stored()),
+        _round(run["id"], 2, "bbb000000022", True, batches=1, seed="s1"),
+    ]
+    support.use_rounds(monkeypatch, rounds)
+    _review(root, run["id"], "bbb000000022", 2)
+    _score_rows(root, run["id"], "bbb000000022", 2, rows)
+
+    rebuilt = verdicts.rebuilt(root, "W-01", workflow="wave")
+    verdict = rebuilt["verdict"]
+    assert [one["key"] for one in verdict["blocking"]] == ["holdout:W-01:mean"], verdict
+    checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
+    assert "holdout:W-01:mean" not in {one["key"] for one in checked}
+
+
+def test_scenario_claim_stays_open_when_its_scenario_is_absent(tmp_path, monkeypatch):
+    """Round 1 failed with holdout:HS-001 stored; round 2 passed with
+    batches 1, HS-002 ran at its floor and HS-001 absent from the scores:
+    the membership rule keeps the claim open — a round that ran other
+    scenarios measured nothing of HS-001 (ORCH-48)."""
+    from tests.unit import verdicts_rest_fixtures as support
+
+    root = story_ready.make_project(tmp_path)
+    run = runs.run_open(root, workflow="wave", cycle="c-1", session="sess-48",
+                        subject="W-01")
+    rounds = [
+        _round(run["id"], 1, "aaa000000011", False, findings=_holdout_finding()),
+        _round(run["id"], 2, "bbb000000022", True, batches=1, seed="s1"),
+    ]
+    support.use_rounds(monkeypatch, rounds)
+    _review(root, run["id"], "bbb000000022", 2)
+    _score_rows(root, run["id"], "bbb000000022", 2,
+                [{"scenario": "HS-002", "satisfaction": 1.0, "must_pass": True,
+                  "ran": True}])
+
+    rebuilt = verdicts.rebuilt(root, "W-01", workflow="wave")
+    verdict = rebuilt["verdict"]
+    assert [one["key"] for one in verdict["blocking"]] == ["holdout:HS-001"], verdict
+    checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
+    assert "holdout:HS-001" not in {one["key"] for one in checked}
+
+
+def test_scenario_claim_stays_open_when_the_round_lists_it_without_running(
+        tmp_path, monkeypatch):
+    """Round 1 failed with holdout:HS-001 stored; round 2 passed with
+    batches 1, listing HS-001 with ``ran`` false (its must-pass moved between
+    rounds) beside HS-002 ran at its floor. A listing that ran nothing
+    measures nothing of HS-001: the claim stays blocking (ORCH-48)."""
+    from tests.unit import verdicts_rest_fixtures as support
+
+    root = story_ready.make_project(tmp_path)
+    run = runs.run_open(root, workflow="wave", cycle="c-1", session="sess-48",
+                        subject="W-01")
+    rounds = [
+        _round(run["id"], 1, "aaa000000011", False, findings=_holdout_finding()),
+        _round(run["id"], 2, "bbb000000022", True, batches=1, seed="s1"),
+    ]
+    support.use_rounds(monkeypatch, rounds)
+    _review(root, run["id"], "bbb000000022", 2)
+    _score_rows(root, run["id"], "bbb000000022", 2,
+                [{"scenario": "HS-001", "satisfaction": 0.9, "must_pass": False,
+                  "ran": False},
+                 {"scenario": "HS-002", "satisfaction": 1.0, "must_pass": True,
+                  "ran": True}])
+
+    rebuilt = verdicts.rebuilt(root, "W-01", workflow="wave")
+    verdict = rebuilt["verdict"]
+    assert [one["key"] for one in verdict["blocking"]] == ["holdout:HS-001"], verdict
+    checked = rebuilt["loops"][0]["input"]["passes"][1]["review"]["claim_checks"]
+    assert "holdout:HS-001" not in {one["key"] for one in checked}

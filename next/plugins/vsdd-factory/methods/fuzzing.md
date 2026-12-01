@@ -8,7 +8,7 @@ The story path; the worktree path; the property identifiers; the thresholds from
 
 ## Steps
 1. Read the story and each property id; read the clause of the spec each property pins.
-2. Per property a fuzz target under the harness glob, for code that takes input it does not control; it asserts the property, not only that nothing crashes; a small seed corpus beside it.
+2. Per property a fuzz target under the harness glob, for code that takes input it does not control; it asserts the property, not only that nothing crashes; a small seed corpus beside it. Name each property id in its harness file. `commands.fuzz` runs the target, in a gate.
 3. An input that crashes while you build stays in the corpus and is reported in `summary`; the defect is not yours.
 4. Run the configured build, test and lint commands; they pass. Commit.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.

@@ -5,7 +5,8 @@ written to and of the line a command that names no placeholder fails with.
 ``placed`` is the reader a check's ``commands`` builds its
 :data:`vsdd.gates.treejob.Cmd` from; ``shell`` is the callable form
 ``command_row(check, key, due, shell=...)`` takes. The placeholder is the
-wave-checks' one (``mutation.PLACEHOLDER``), never retyped here.
+gates' shared home (``gatelib.REPORT_PLACEHOLDER``), pointed at, never
+retyped here.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ...state.store import root_of, safe_segment
-from .mutation import PLACEHOLDER
+from ..gatelib import REPORT_PLACEHOLDER as PLACEHOLDER
 
 __all__ = ["Placed", "path_of", "placed", "shell"]
 
@@ -63,10 +64,13 @@ def shell(row: str, key: str, ext: str):
     """The ``command_row`` form (RG3 Q5): a callable that answers the placed
     command text and raises :class:`ValueError` with the problem line when
     the configured command names no placeholder — which fails the row with
-    that text, nothing run."""
+    that text, nothing run. ``drop`` passes through to :func:`placed`: the
+    planner leaves the default (a stale report is unlinked before the
+    command runs), a judge that derives for a scope never planned passes
+    ``drop=False``, so the report the command wrote survives its judge."""
 
-    def text(scope) -> str:
-        made = placed(scope, row, key, ext)
+    def text(scope, *, drop: bool = True) -> str:
+        made = placed(scope, row, key, ext, drop=drop)
         if made.problem:
             raise ValueError(made.problem[len(row) + 2:] if made.problem.startswith(f"{row}: ")
                              else made.problem)

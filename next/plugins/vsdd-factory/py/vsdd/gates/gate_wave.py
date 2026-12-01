@@ -28,10 +28,8 @@ from ..cli.dispatch import empty_of
 from ..state import worktrees as _worktrees
 from ..state.gate_evidence import evidence_dir, evidence_read, evidence_write, patch_id
 from ..state.store import (
-    StoreBusy,
     StoreCorrupt,
     StoreRefused,
-    locked,
     now as now_stamp,
     root_of,
 )
@@ -609,25 +607,23 @@ def work(ctx) -> dict:
     """The worker's body: measure the check table under the local delivery
     lock and record it (D1: the worker measures and records). ``StoreBusy``
     is answered only when it is the delivery lock that is busy; a busy
-    ``flush.lock`` inside the measurement is the job layer's error."""
+    ``flush.lock`` inside the measurement is the job layer's error. The lock,
+    the proof of ``.worktrees/_integration`` and the forcing to the head are
+    the shared home's (:func:`gatelib.integration_under_lock`), with the
+    stale-tree drop carried as its ``prepare`` step (GR-5)."""
     subject = str(ctx.args.get("wave", ""))
-    from ..delivery.local import LOCK
-
+    head = str(ctx.args.get("head", ""))
     try:
         wait = min(max(ctx.remaining(), 0.0), LOCK_WAIT)
     except AttributeError:
         wait = LOCK_WAIT
-    lock = locked(ctx.root, LOCK, wait=wait)
-    try:
-        lock.__enter__()
-    except StoreBusy as exc:
-        return _not_attempted(
-            subject, f"a delivery holds .worktrees/_integration; run the same command again ({exc})",
-            sha=str(ctx.args.get("head", "")))
-    try:
+    with gatelib.integration_under_lock(
+        ctx.root, head, wait=wait,
+        prepare=lambda: _drop_stale_trees(ctx.root, ctx.key),
+    ) as (_tree, refused):
+        if refused:
+            return _not_attempted(subject, refused, sha=head)
         return _measured(ctx)
-    finally:
-        lock.__exit__(None, None, None)
 
 
 def _measured(ctx) -> dict:
@@ -638,18 +634,6 @@ def _measured(ctx) -> dict:
     from ..config import load
 
     config = load(root / ".factory" / "factory.toml")
-    own, what = integration_is_ours(root)
-    if not own:
-        return _not_attempted(
-            subject,
-            f".worktrees/_integration is not the tool's worktree ({what})",
-            sha=head,
-        )
-    _drop_stale_trees(root, ctx.key)
-    try:
-        _worktrees.set_integration(root, head)
-    except _worktrees.WorktreeError as exc:
-        return _not_attempted(subject, str(exc), sha=head)
     tree = _worktrees.integration_path(root)
     started = time.monotonic()
     try:
@@ -898,26 +882,48 @@ def _findings_of(scope, measured: treejob.Measured, run: str) -> list[dict]:
     carries none of its own gains the default finding, and each default's
     observed text is the failing check's own lines. Which check a finding
     belongs to is read from the carried map alone (C1-5) — no reader parses
-    the key, whose tail a long path cuts."""
-    own = list(measured.findings)
-    keys_of = {str(one.get("key", "")) for one in own}
-    named = {name for key, name in measured.check_of.items() if key in keys_of}
-    out = own
-    for check in _table():
-        row = measured.metrics.get("checks", {}).get(check.name, {})
-        if row.get("passed", True) or check.name in named:
+    the key, whose tail a long path cuts. The default's one home is
+    :func:`default_findings`, the release gate's too
+    (fix-measured-verdicts-C2-2)."""
+    metrics = measured.metrics.get("checks", {})
+    rows = [(one.name, metrics.get(one.name, {})) for one in _table()]
+    defaults = default_findings(
+        scope,
+        rows,
+        measured.failures,
+        measured.check_of,
+        {str(one.get("key", "")) for one in measured.findings},
+        f"vsdd gate wave --wave {scope.subject} --run {run}",
+    )
+    return list(measured.findings) + defaults
+
+
+def default_findings(scope, rows, failures, check_of, own_keys, command_words) -> list[dict]:
+    """The default finding of every failing row that carries none of its own
+    (D7, ORCH-38) — the one home the wave gate and the release gate share
+    (fix-measured-verdicts-C2-2): the title, the observed lines cut to 600,
+    the location from :func:`_place_of_failure`, and the key entered in
+    ``check_of``. ``rows`` is the ``(name, row)`` pairs of the measurement in
+    table order; ``failures`` the measured failure lines; ``check_of`` the
+    key-to-check map carried out of the run; ``own_keys`` the keys of the
+    findings the caller already carries; ``command_words`` the gate's own
+    command line the repro names (``vsdd gate wave ...``), the one part in
+    which the two gates' defaults differ."""
+    named = {name for key, name in check_of.items() if key in own_keys}
+    out: list = []
+    for name, row in rows:
+        if row.get("passed", True) or name in named:
             continue
-        lines = _observed_lines(check.name, measured.failures)
+        lines = _observed_lines(name, failures)
         made = treejob.finding(
             scope,
-            check.name,
-            title=f"{check.name} failed on the integration head",
+            name,
+            title=f"{name} failed on the integration head",
             observed="; ".join(lines)[:600] or "the check failed",
-            repro=f"the check's command in the integration tree; run: vsdd gate wave "
-            f"--wave {scope.subject} --run {run}",
-            path=_place_of_failure(scope, check.name),
+            repro=f"the check's command in the integration tree; run: {command_words}",
+            path=_place_of_failure(scope, name),
         )
-        measured.check_of[made["key"]] = check.name
+        check_of[made["key"]] = name
         out.append(made)
     return out
 
@@ -1772,3 +1778,18 @@ def _write_patch(root, subject: str, base: str, head: str, tree) -> str:
 from ..state.gate_evidence import register_gate  # noqa: E402 - the module's registration
 
 register_gate("wave", measure)
+
+
+# ---------------------------------------------------------------------------
+# The public names of the private implementations (the gatelib.py pattern:
+# ``coded_command = _coded_command``): the rotation, the refusal shell, the
+# rounds trim and the kept repro, under their public spellings
+# (WR-gate-release-F1-1, WR-gate-release-F2-1). The release gate imports
+# these; a private name of this module stands in no other module's import.
+
+rotation = _rotation
+Refused = _Refused
+trim_rounds = _trim_rounds
+kept_repro = _kept_repro
+
+__all__ += ["rotation", "Refused", "trim_rounds", "kept_repro"]

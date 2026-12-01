@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-gate-release-C2-1",
+    "origin": "fix-gate-release, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py (size_problems, L-SIZE); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree",
+    "problem": "This unit's change did not cause this failure, and it is not in this unit's files. It is the L-SIZE matter already on record (waiting on the user), measured again on this tree. `tools/check.py static` fails in exactly one test, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, with 'the plugin is 4504896 bytes in all, over the 3145728-byte cap (icon included)'. The registry passes 30/30, and the pytest tier ends 1 failed, 672 passed, 2 skipped, 1 deselected, 1 xfailed. Summed with git ls-tree -r -l over next/plugins/vsdd-factory: 4,500,663 bytes at the cut f51e27f1, already 1,354,935 over the cap; 4,503,332 at the mark fix-gate-release-1 (54c55cf2); 4,504,896 at the mark fix-gate-release-2 (9aae883d). This round added 1,564 bytes, and the unit 4,233 in all.",
+    "proposed_resolution": "As the earlier entries say. The orchestrating session keeps the L-SIZE cap under 'Waiting on the user' in rewrite/STATE.md, with the figure measured here: 4,504,896 of 3,145,728 bytes at this unit's mark. Then one of two things. (a) The total in [L-SIZE] of rewrite/spec/tables/lint-checks.toml and the default total_max of size_problems in next/tests/lint/shipped_lint.py move together to the figure the user sets, in lint-close (B6). (b) The cap stands, and the shipped plugin is cut below 3,145,728 bytes. Test: test_the_real_tree passes on the top of the stack. Break: a cap 1 byte below the tree's total, which makes it fail.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

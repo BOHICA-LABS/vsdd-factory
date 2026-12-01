@@ -1,0 +1,149 @@
+[
+  {
+    "id": "gr5-prepare-after-set-integration",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if prepare is not None:\n            prepare()\n        try:\n            _worktrees.set_integration(root, head)\n        except WorktreeError as exc:\n            # the proof stood and git still refused the preparation (5.1 d):\n            # the refusal carries the worktree error's text, as the wave\n            # gate's answer does (WR-gate-sweep-8)\n            yield path, str(exc)\n            return\n        yield path, \"\"",
+    "new": "        try:\n            _worktrees.set_integration(root, head)\n        except WorktreeError as exc:\n            # the proof stood and git still refused the preparation (5.1 d):\n            # the refusal carries the worktree error's text, as the wave\n            # gate's answer does (WR-gate-sweep-8)\n            yield path, str(exc)\n            return\n        if prepare is not None:\n            prepare()\n        yield path, \"\"",
+    "tests": [
+      "tests/unit/test_fix_gate_release_shapes.py::test_prepare_runs_between_the_proof_and_the_forcing"
+    ],
+    "why": "The wave gate's step belongs between the proof and the forcing; run after it, a stale tree of the key survives its own forcing."
+  },
+  {
+    "id": "gr5-proof-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        own, what = gate_wave.integration_is_ours(root)\n        if not own:\n            yield path, f\".worktrees/_integration is not the tool's worktree ({what})\"\n            return\n",
+    "new": "        own, what = True, \"\"  # the proof skipped\n",
+    "tests": [
+      "tests/unit/test_fix_gate_release_shapes.py::test_refusal_word_for_word_against_the_base"
+    ],
+    "why": "Skipping the shared proof changes both gates' answers on every shape of a foreign .worktrees/_integration."
+  },
+  {
+    "id": "gr5-placeholder-second-definition",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+    "old": "PLACEHOLDER = REPORT_PLACEHOLDER",
+    "new": "PLACEHOLDER = \"{report}\"  # a second definition",
+    "tests": [
+      "tests/unit/test_fix_gate_release_shapes.py::test_report_placeholder_points_at_the_shared_home"
+    ],
+    "why": "A second literal definition beside the one home is what the identity pin exists to catch."
+  },
+  {
+    "id": "wr-f1-1-private-rotation",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        return gate_wave.rotation(root, cycle, cycle, head, 0)",
+    "new": "        return gate_wave._rotation(root, cycle, cycle, head, 0)",
+    "tests": [
+      "tests/unit/test_fix_gate_release_publics.py::test_release_names_no_underscore_name_of_gate_wave"
+    ],
+    "why": "The underscore name of gate_wave back in the release's import path is exactly the regression F1-1 files."
+  },
+  {
+    "id": "wr-f1-2-private-thresholds",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+    "old": "        thresholds = mutation.thresholds(scope, mods)",
+    "new": "        thresholds = mutation._thresholds(scope, mods)",
+    "tests": [
+      "tests/unit/test_fix_gate_release_publics.py::test_thresholds_public_and_used"
+    ],
+    "why": "The baseline part reading mutation's private thresholds again is the regression F1-2 files."
+  },
+  {
+    "id": "c2-2-title-changed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "            title=f\"{name} failed on the integration head\",",
+    "new": "            title=f\"{name} failed on the head\",",
+    "tests": [
+      "tests/unit/test_fix_gate_release_defaults.py::test_default_finding_identical_but_the_command_words"
+    ],
+    "why": "The one home means a title change moves both gates at once; the cross-gate equality test notices it."
+  },
+  {
+    "id": "orch-48-batches-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "        if key.startswith(\"holdout:\"):\n            if not scored_holdout:\n                continue  # the round scored no scenario: nothing checked it\n            pseudo = scenario_of(key) in (\"mean\", \"spread\")\n            if not pseudo and scenario_of(key) not in scored:\n                continue  # its scenario was not among what the round ran\n            if pseudo and not scored:\n                continue  # a whole-sample claim asks a scenario that ran\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_measured_verdicts_cut.py::test_holdout_claim_stays_open_when_the_passed_round_scored_none",
+      "tests/unit/test_measured_verdicts_cut.py::test_whole_sample_claim_stays_open_until_a_scenario_ran",
+      "tests/unit/test_measured_verdicts_cut.py::test_scenario_claim_stays_open_when_its_scenario_is_absent",
+      "tests/unit/test_measured_verdicts_cut.py::test_scenario_claim_stays_open_when_the_round_lists_it_without_running"
+    ],
+    "why": "With the holdout gate removed a passed round resolves every holdout claim raised before it, one its evaluation never measured included."
+  },
+  {
+    "id": "sweep-f1-1-second-placing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+    "old": "        if shell is not None:\n            made = derivations_of(scope, drop=False)[check]\n            if isinstance(made, ValueError):\n                error = made\n            else:\n                text = made\n",
+    "new": "        if shell is not None:\n            try:\n                text = shell(scope)  # the second placing, unasked for\n            except ValueError as exc:\n                error = exc\n",
+    "tests": [
+      "tests/unit/test_fix_gate_release_judge.py::test_report_survives_its_judge"
+    ],
+    "why": "Judging by deriving the command text again places the command a second time and unlinks the report its own command just wrote."
+  },
+  {
+    "id": "c1-1-closure-derivation",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+    "old": "        derived = getattr(scope, \"derived_commands\", None)\n        if derived is None:\n            derived = {}\n            scope.derived_commands = derived\n",
+    "new": "        planned = getattr(derivations_of, \"planned\", None)\n        if planned is None:\n            planned = {}\n            derivations_of.planned = planned  # the row's closure, no scope key\n        derived = planned\n",
+    "tests": [
+      "tests/unit/test_fix_gate_release_judge.py::test_two_projects_one_process_the_unset_answers_not_configured",
+      "tests/unit/test_fix_gate_release_judge.py::test_plan_then_judge_decides_on_that_scope_record"
+    ],
+    "why": "A derivation kept in the shipped row's own closure outlives the scope it was planned for, and the next project's judge decides on it (fix-gate-release-C1-1)."
+  },
+  {
+    "id": "orch-48-ran-filter-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "    scored = {str(one.get(\"scenario\", \"\")) for one in scores_values if one.get(\"ran\")}",
+    "new": "    scored = {str(one.get(\"scenario\", \"\")) for one in scores_values}",
+    "tests": [
+      "tests/unit/test_measured_verdicts_cut.py::test_scenario_claim_stays_open_when_the_round_lists_it_without_running",
+      "tests/unit/test_measured_verdicts_cut.py::test_whole_sample_claim_stays_open_until_a_scenario_ran"
+    ],
+    "why": "Counting a scenario the round listed but never ran resolves a claim the measurement did not measure (ORCH-48)."
+  },
+  {
+    "id": "orch-48-membership-if-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "            if not pseudo and scenario_of(key) not in scored:",
+    "new": "            if False:  # the membership not held",
+    "tests": [
+      "tests/unit/test_measured_verdicts_cut.py::test_scenario_claim_stays_open_when_its_scenario_is_absent"
+    ],
+    "why": "Without the membership condition a round that ran other scenarios resolves a scenario's claim it never scored (ORCH-48)."
+  },
+  {
+    "id": "c2-2-observed-cut-60",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "            observed=\"; \".join(lines)[:600] or \"the check failed\",",
+    "new": "            observed=\"; \".join(lines)[:60] or \"the check failed\",",
+    "tests": [
+      "tests/unit/test_fix_gate_release_defaults.py::test_default_observed_cut_to_600",
+      "tests/unit/test_fix_gate_release_defaults.py::test_default_identical_across_the_gates"
+    ],
+    "why": "The one home carries the cut of the observed text to 600; nothing else holds the length (the confirm's break c5)."
+  },
+  {
+    "id": "c2-2-own-keys-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        findings.extend(gate_wave.default_findings(\n            scope,\n            list((answer.metrics or {}).get(\"checks\", {}).items()),\n            answer.failures,\n            check_of,\n            {str(one.get(\"key\", \"\")) for one in findings},\n            f\"vsdd {COMMAND_WORDS} --run {run}\",\n        ))",
+    "new": "        findings.extend(gate_wave.default_findings(\n            scope,\n            list((answer.metrics or {}).get(\"checks\", {}).items()),\n            answer.failures,\n            check_of,\n            set(),  # own_keys emptied: every failing row gains a default\n            f\"vsdd {COMMAND_WORDS} --run {run}\",\n        ))",
+    "tests": [
+      "tests/unit/test_fix_gate_release_defaults.py::test_release_baseline_phase_own_finding_gains_no_default",
+      "tests/unit/test_fix_gate_release_defaults.py::test_release_main_phase_own_finding_gains_no_default"
+    ],
+    "why": "Emptied own_keys gives a failing row that carries its own finding a default besides it, in both of the release's phases (the confirm's break c6)."
+  },
+  {
+    "id": "c1-2-thresholds-duplicate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+    "old": "__all__ = [\"PLACEHOLDER\", \"Unmeasured\", \"CHECK\", \"scores\"]",
+    "new": "__all__ = [\"PLACEHOLDER\", \"Unmeasured\", \"CHECK\", \"scores\", \"thresholds\"]",
+    "tests": [
+      "tests/unit/test_fix_gate_release_shapes.py::test_sources_name_the_shared_home"
+    ],
+    "why": "The duplicate 'thresholds' entry back in the module's __all__ is the leftover the shape test watches (fix-gate-release-C1-2)."
+  }
+]

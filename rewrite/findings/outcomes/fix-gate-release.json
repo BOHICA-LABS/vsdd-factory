@@ -1,0 +1,44 @@
+[
+  {
+    "id": "GR-5",
+    "outcome": "fixed",
+    "what_was_done": "G6b's move. gate_wave.work and gate_release.work now run under gatelib.integration_under_lock (the lock entry, the integration_is_ours proof, and set_integration's WorktreeError branch are the shared home's); gate_wave passes its _drop_stale_trees as the context manager's one new keyword, prepare, which runs between the proof and the forcing, its default None leaving the sweep's sequence as it stood; the positional parameters, wait and the yielded pair are unchanged. checks/reports.py and checks/mutation.py point at gatelib.REPORT_PLACEHOLDER (mutation binds it: PLACEHOLDER is REPORT_PLACEHOLDER), so the placeholder has one home and one spelling. Equivalence held by a probe against a clone of the base f51e27f1: every answer of both gates' work on absent, a plain directory, a worktree on a branch, an unregistered .git file and git unable to list is word for word the base's, and a passing run passes as it did; the wave and release tests pass unchanged. The ruling's parts of WR-gate-sweep-8 are taken: the shapes run through both gates in the round's own test (the sweep's test file untouched, that round runs beside us), and REPORT_PLACEHOLDER is pinned by identity. Breaks in the table: gr5-prepare-after-set-integration, gr5-proof-skipped, gr5-placeholder-second-definition.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py, gate_wave.py, gate_release.py, checks/reports.py, checks/mutation.py; tests/unit/test_fix_gate_release_shapes.py (refusal word-for-word, prepare ordering, placeholder identity); next/tests/unit/gate_release_breaks.json"
+  },
+  {
+    "id": "WR-gate-release-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Gate-wave publishes rotation = _rotation, Refused = _Refused and trim_rounds = _trim_rounds, and kept_repro = _kept_repro besides it (the release also imports that one, so the test's 'no underscore name of gate_wave' holds literally; WR-gate-release-F2-1, filed again, is closed by the same change); all four added to gate_wave.__all__. The release imports the public names: gate_wave.rotation and gate_wave.Refused in _rotation, gate_wave.trim_rounds in record_round, gate_wave.kept_repro in _cut_findings. A test imports the public names and holds that gate_release.py's source names no private name of gate_wave. One landing hunk for whoever replays the release row after gate-wave's next round, as the fix prescribed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (the aliases), gate_release.py (the imports); tests/unit/test_fix_gate_release_publics.py"
+  },
+  {
+    "id": "WR-gate-release-F1-2",
+    "outcome": "fixed",
+    "what_was_done": "Wave-checks publishes thresholds = _thresholds (in __all__), and checks/baseline_part.py's measure calls the public name. WR-gate-release-F2-2, the same matter filed again, is closed by the same change. The test holds both halves: the public name is the private one, and checks/baseline_part.py names no underscore name of checks/mutation.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (the alias), checks/baseline_part.py (the call); tests/unit/test_fix_gate_release_publics.py"
+  },
+  {
+    "id": "fix-measured-verdicts-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The default finding has one home: gate_wave.default_findings(scope, rows, failures, check_of, own_keys, command_words). gate_wave._findings_of passes the table-order rows and the wave's command words; gate_release._measured passes the answer's checks map and the release's command words at both call sites, and the private _default_findings and the underscore imports of _observed_lines and _place_of_failure are gone from gate_release.py. Title, observed cut and location are spelled once; only the repro's command words differ. The test holds the same title, observed and path from either call shape and skips rows that pass or carry their own finding. Break: c2-2-title-changed (the title changed in the one home).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (default_findings), gate_release.py (both call sites); tests/unit/test_fix_gate_release_defaults.py"
+  },
+  {
+    "id": "ORCH-48",
+    "outcome": "fixed",
+    "what_was_done": "In state/verdicts.py::_measured_review (and nowhere else in the file: wf-spec's round beside us holds), a passed round resolves a claim on a holdout key only when that round scored holdout (the round entry's batches at least 1) and the key's scenario is among what the pass's scores recorded; a whole-sample key (holdout:<unit>:mean, holdout:<unit>:spread) is covered by any rescored run. Otherwise the claim stays open and the loop goes on as for a finding nothing has checked. Claims on the gate's own findings are untouched, and _measured_keys_before is unchanged. Tests: round 1 failed with holdout:HS-001 stored, round 2 passed with batches 0 keeps the key blocking; with HS-001 scored at the floor or over it in round 2 the claim resolves. The conformance pair r31 (a stored gate finding, batches 0, resolved) and r36 (raised again, open) pass unchanged. Break: orch-48-batches-dropped. The spec's rule (rewrite/spec/topics/convergence.md) now says the holdout half; spec_lint passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_measured_review); tests/unit/test_measured_verdicts_cut.py (the two holdout-claim tests); rewrite/spec/topics/convergence.md"
+  },
+  {
+    "id": "WR-gate-sweep-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "command_row derives the shell command once when the lanes are planned and the judge reads that derivation: the command text, or the ValueError of a refused derivation, is captured in the closure when commands(scope) runs, and the judge no longer calls shell(scope) after the lanes have run, so placed()'s drop never unlinks the report the row's own command wrote. A judge called without a planned lane (no run) still derives the text, when nothing of the row's could have been written. The refused-command outcome is answered as before. The test runs a shell=reports.shell row through the real lanes and judge in a scratch scope and holds that the report exists after the judge returned with what the command wrote; a second test holds the refused outcome's words. Break: sweep-f1-1-second-placing (the second placing put back, the report gone).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (command_row); tests/unit/test_fix_gate_release_judge.py"
+  },
+  {
+    "id": "GR-2",
+    "outcome": "fixed",
+    "what_was_done": "fuzzing.md's step 2 now carries '`commands.fuzz` runs the target, in a gate.' and 'Name each property id in its harness file.'; proofs.md's step 2 gains 'Name each property id in its harness file.' Two shipped method files, sanctioned for these sentences only; nothing else in either file moved. Pins: tests/lint holds method texts by required sentences and a 150-line budget, no digest; the two added sentences move no pin, and the lint of the pytest line passes with them. Plugin size: 4,500,663 bytes at the base f51e27f1, 4,503,332 after the round (+2,669) — the L-SIZE cap question (3,145,728) is the user's, recorded in the round's notes.",
+    "where": "next/plugins/vsdd-factory/methods/fuzzing.md, methods/proofs.md; measured by tests/lint/test_agents_builders.py and tests/lint/test_lint_method.py in the pytest line"
+  }
+]

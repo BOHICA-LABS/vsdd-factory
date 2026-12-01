@@ -11,6 +11,7 @@ here; the readers of the module map and of a mutation report are
 
 from __future__ import annotations
 
+import inspect
 import shlex
 
 from ...state.store import root_of
@@ -84,46 +85,80 @@ def command_row(
     raises fails the row with the error's text, nothing run (RG3 Q5) — and
     the failing-command finding takes ``category`` and ``owner``."""
 
+    accepts_drop = False
+    if shell is not None:
+        try:
+            accepts_drop = "drop" in inspect.signature(shell).parameters
+        except (TypeError, ValueError):  # a callable introspection refuses
+            accepts_drop = False
+
+    def derivations_of(scope, drop: bool = True) -> dict:
+        # fix-gate-release-C1-1: the lane's derivation — the command text, or
+        # the ValueError of a refused command — is recorded on the scope
+        # object, keyed by the check name, on the row's first touch of the
+        # scope and always, the empty text included. A shipped row
+        # (formal.FUZZ, sweeps.commands.BENCH) is a module-level object, so a
+        # record in the row's own closure outlives the scope it was planned
+        # for: the judge of the next project decides on this one's command
+        # text or error. `drop` passes through to the placing
+        # (reports.placed): a judge deriving for a scope never planned places
+        # with ``drop=False``, so no report the command wrote is unlinked.
+        derived = getattr(scope, "derived_commands", None)
+        if derived is None:
+            derived = {}
+            scope.derived_commands = derived
+        if check not in derived:
+            try:
+                derived[check] = shell(scope, drop=drop) if accepts_drop else shell(scope)
+            except ValueError as exc:
+                derived[check] = exc  # the judge answers the refused command text
+        return derived
+
     def commands(scope) -> list:
         if shell is not None:
-            try:
-                text = shell(scope)
-            except ValueError:
-                return []  # the judge answers the refused command text
-            if not text:
+            made = derivations_of(scope)[check]
+            if isinstance(made, ValueError) or not made:
                 return []
-            return [treejob.Cmd(check, text)]
+            return [treejob.Cmd(check, made)]
         shell_text = scope.config.command(key)
         if not shell_text:
             return []
         return [treejob.Cmd(check, shell_text)]
 
     def judge(scope, ran) -> treejob.Outcome:
+        # WR-gate-sweep-F1-1: the command text is the one the lanes were
+        # planned with, read from this scope's record. Deriving it afresh
+        # here would place the command a second time and unlink the report
+        # the row's own command just wrote, while the judge is deciding.
+        error = None
         text = ""
         if shell is not None:
-            try:
-                text = shell(scope)
-            except ValueError as exc:
-                line = f"{check}: {exc}"
-                return treejob.Outcome(
-                    failures=[line],
-                    findings=[
-                        treejob.finding(
-                            scope,
-                            check,
-                            title=f"commands.{key} is not usable",
-                            observed=line,
-                            repro=repro("config", root=root_of(scope.root)),
-                            clause="shell",
-                            category="spec",
-                            level="spec",
-                            owner="architect",
-                            expected=f"commands.{key} holds the command the check runs",
-                            suggestion="fix the command's form in .factory/factory.toml",
-                        )
-                    ],
-                )
-        else:
+            made = derivations_of(scope, drop=False)[check]
+            if isinstance(made, ValueError):
+                error = made
+            else:
+                text = made
+        if error is not None:
+            line = f"{check}: {error}"
+            return treejob.Outcome(
+                failures=[line],
+                findings=[
+                    treejob.finding(
+                        scope,
+                        check,
+                        title=f"commands.{key} is not usable",
+                        observed=line,
+                        repro=repro("config", root=root_of(scope.root)),
+                        clause="shell",
+                        category="spec",
+                        level="spec",
+                        owner="architect",
+                        expected=f"commands.{key} holds the command the check runs",
+                        suggestion="fix the command's form in .factory/factory.toml",
+                    )
+                ],
+            )
+        if shell is None:
             text = scope.config.command(key)
         if component_sets(scope.config, key):
             line = f"{check}: a [[component]] sets commands.{key}: component commands are not built"
