@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-preview-lint-C1-1",
+    "origin": "co-preview-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_catch_lint.py",
+    "problem": "Caused by this round's fix of fix-preview-C2-1. The heads of DEFINITION_HEADS read more than definitions, and the member match of the touchers spreads the error, so honest bare catches are flagged. METHOD_HEAD matches every call site and keeps the call's first argument as a body. So JSON.parse(fs.readFileSync(f)) anywhere in the app makes parse a toucher; res.write(fs.readFileSync(f)) makes write one; parseInt(fs.readFileSync(p), 10) makes parseInt one. BOUND_HEAD and PROPERTY_HEAD keep any expression, so const text = fs.readFileSync(p) makes the variable text a toucher, and PROPERTY_HEAD reads 'a ? parse : fs.readFileSync(f)' as a binding of parse. _touches_files then applies name.startswith(bound + '.') to touchers too, so text.trim() or lines.join() is read as touching files. Measured with _offenders on scratch apps: each of these bare catches is flagged at d3056ac9 and passes at df1669a3. 'return JSON.parse(p);' beside a module holding JSON.parse(fs.readFileSync(f, 'utf8')). 'socket.write(p);' beside res.write(fs.readFileSync(f)). 'return JSON.parse(text.trim());' with const text = fs.readFileSync(p, 'utf8') in another module. 'return JSON.parse(t) || parseInt(t, 10);' beside parseInt(fs.readFileSync(p, 'utf8'), 10). 'return JSON.parse(p);' beside the ternary 'a ? parse : fs.readFileSync(f)'. Over the shipped app the toucher set grows from 46 names at the base to 78 at the mark. Among the new names are text, line, lines, name, names, set, out, entries, missing and parseInt: variables and globals, not app functions. The shipped scan still gives (47, []), so nothing shipped is flagged today. But an ordinary edit of the app, such as a JSON.parse(fs.readFileSync(...)) anywhere, turns every honest bare catch around JSON.parse red. The error is toward flagging. This lint is a test, not on the path of ordinary use.",
+    "proposed_resolution": "K3a, through close-out, in next/tests/lint/test_preview_catch_lint.py. METHOD_HEAD counts only a head whose balanced (...) is followed by '{' (the same change as fix-preview-C2-1 (i)). BOUND_HEAD and PROPERTY_HEAD keep a body only when _bound_body meets an arrow, a function expression or an object literal, not any expression, and PROPERTY_HEAD is not read after a '?'. _touches_files keeps name.startswith(bound + '.') only for fs bindings and for names whose kept body is an object literal. Test: the five cases above each give no offender, and the breaks 'METHOD_HEAD matches any call' (the present regex) and 'BOUND_HEAD keeps any expression' each fail them. The helper and binding-member tests keep passing, and the shipped scan stays (47, []).",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-preview-lint-C1-2",
+    "origin": "co-preview-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_catch_lint.py",
+    "problem": "Caused by this round's fix of fix-preview-C2-1. The regex [A-Za-z0-9_$]+$ is now defined three times in the lint: TAIL_WORD at line 98, which was already there, and WORD_TAIL twice, at lines 74 and 562, both added by the fix. _unnamed_calls reads WORD_TAIL. These are second definitions that agree today (one home, K8). Ruff does not flag the rebinding of a module constant.",
+    "proposed_resolution": "K3a, through close-out. Drop both WORD_TAIL definitions and have _unnamed_calls read TAIL_WORD. No behaviour changes, so the breaks of _unnamed_calls (CB5, and dropping its word branch) still fail test_bare_catch_where_no_named_site_rides_along_is_flagged. Check that a search of next/tests/lint/test_preview_catch_lint.py finds no WORD_TAIL.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "CB1",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "from\\s*['\"](?:node:)?fs(?:/promises)?['\"]",
+    "new": "from\\s*['\"]node:fs['\"]",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_on_an_fs_binding_member_is_flagged"],
+    "why": "FS_IMPORT binds only the node:fs module, so the fs, fs/promises and node:fs/promises importers slip the bare rule and the binding-member cases pass."
+  },
+  {
+    "id": "CB2",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            if name == bound or name.startswith(f\"{bound}.\") or name.endswith(f\".{bound}\"):",
+    "new": "            if name == bound or name.endswith(f\".{bound}\"):",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_on_an_fs_binding_member_is_flagged"],
+    "why": "Without the member match a binding met as bound.<x> — fsp.readFile, nfs.readFileSync — is not file-touching and the bare catch passes."
+  },
+  {
+    "id": "CB3",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD, METHOD_HEAD)",
+    "new": "DEFINITION_HEADS = (FUNCTION_HEAD,)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_around_a_helper_bound_in_any_spelling_is_flagged"],
+    "why": "A fixpoint over function declarations only cannot see an arrow, a property or a method, so a helper bound in any other spelling passes."
+  },
+  {
+    "id": "CB4",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            if any(_touches_files(_calls(text), fs_bound, touching) for text in texts):",
+    "new": "            if _touches_files(_calls(texts[-1]), fs_bound, touching):",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_around_a_helper_bound_in_any_spelling_is_flagged"],
+    "why": "Keeping one body per name drops the others, so a name whose first body touches files but whose last does not is read clean and its bare catch passes."
+  },
+  {
+    "id": "CB5",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "                if (\n                    not licensed\n                    or _touches_files(names, fs_bound, touchers)\n                    or _unnamed_calls(clause[\"try_body\"])\n                ):",
+    "new": "                if not licensed or _touches_files(names, fs_bound, touchers):",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_where_no_named_site_rides_along_is_flagged"],
+    "why": "Without the unnamed-opener demand an optional, computed, comma'd or tagged call site rides unnamed beside a listed call and the bare catch passes."
+  },
+  {
+    "id": "CB6",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    return bool(names) and all(_non_fs_call(name) for name in names)",
+    "new": "    return all(_non_fs_call(name) for name in names)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bound_catch_over_a_statement_without_a_call_is_flagged"],
+    "why": "all over no names is true, so dropping the bool empties the tolerance's floor and a call-less try body is tolerated by mistake."
+  },
+  {
+    "id": "CB7",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "        if hit.group(\"default\"):\n            bound.add(hit.group(\"default\"))",
+    "new": "        if hit.group(\"default\") and False:\n            bound.add(hit.group(\"default\"))",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_on_an_fs_binding_member_is_flagged"],
+    "why": "Without the default branch a renamed default importer's binding is unknown and its member calls pass the bare rule."
+  },
+  {
+    "id": "CB8",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "        if hit.group(\"named\"):",
+    "new": "        if hit.group(\"named\") and False:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_on_an_fs_binding_member_is_flagged"],
+    "why": "Without the named branch no named import binds a name and the bare catches around the aliased and bare-name cases pass."
+  },
+  {
+    "id": "CB9",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "OWN_BLOCK_WORDS = frozenset({\"else\", \"do\", \"try\", \"finally\", \"catch\"})",
+    "new": "OWN_BLOCK_WORDS = frozenset({\"else\", \"do\", \"try\", \"finally\"})",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer"],
+    "why": "Leaving the bare word catch out hides the honest return inside a catch with no binding behind a nested block, and the bare-catch case flags."
+  },
+  {
+    "id": "CB10",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "OWN_BLOCK_WORDS = frozenset({\"else\", \"do\", \"try\", \"finally\", \"catch\"})",
+    "new": "OWN_BLOCK_WORDS = frozenset()",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer"],
+    "why": "Emptying the closed set of block heads reads every else, do, try and finally block as nested, so each honest answer is hidden and flagged."
+  },
+  {
+    "id": "CB11",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if not before:\n        return True\n    if before[-1] in \";{}:\":\n        return True",
+    "new": "    if False:\n        return True",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer"],
+    "why": "Removing the nothing-or-;-{-}-:-before branch turns a bare block and a labelled block into nested ones, so their honest answers are flagged."
+  }
+]

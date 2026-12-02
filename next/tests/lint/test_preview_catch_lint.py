@@ -33,9 +33,19 @@ licenses nothing (widen-preview-r3-C2-1). A bare catch can neither
 rethrow nor answer, so its ``try`` body is judged by the names of the
 calls it holds: it passes only when one of them cannot raise a
 file-system fault and none of them can — a call of ``fs``, a name bound
-by an import of ``node:fs`` or ``node:fs/promises``, or an app function
-whose body names one, closed over the app's ``function`` bodies — and
-every other body is flagged (fix-preview-C2-1). Pure stdlib: no Node
+by an import of ``node:fs``, ``node:fs/promises``, ``fs`` or
+``fs/promises``, met as the binding or as the binding's member, or an
+app function whose body names one — and every other body is flagged
+(fix-preview-C2-1). The app's functions are read through every way a
+name is bound — a ``function`` declaration or named expression, an arrow
+or a ``function`` expression bound by ``const``, ``let``, ``var`` or by
+a property, and a method shorthand — with every body of a name kept; and
+the body may hold no call opener no name match sits on — one after
+``?.``, ``)``, ``]`` or a non-keyword word: an optional, computed or
+comma'd call, or a tagged template (fix-preview-C2-1). Still open, said
+here where the rule is stated: a call whose name the app binds nowhere
+rides beside a listed one, for the app's own bodies are all the lint
+reads (measured at base df1669a3, 2026-12-02). Pure stdlib: no Node
 here (CI's ``static`` job lacks it).
 """
 
@@ -61,6 +71,8 @@ NON_FS_CALLS = (
 
 WORD = re.compile(r"[A-Za-z0-9_$]+")
 
+WORD_TAIL = re.compile(r"[A-Za-z0-9_$]+$")
+
 RETURN = re.compile(r"\breturn\b")
 
 CALL_SITE = re.compile(r"([A-Za-z_$][A-Za-z0-9_$.]*)\s*\(")
@@ -71,12 +83,13 @@ KEYWORDS = frozenset({"if", "for", "while", "switch", "catch", "function", "retu
 NON_FS_NAMES = frozenset(call[:-1] for call in NON_FS_CALLS)
 
 # The closed set of heads after which a ``{`` is the statement's own
-# block: nothing, or ``;`` ``{`` ``}`` ``:`` before it; else, do, try or
-# finally; or a ``)`` whose matching ``(`` follows a head of
-# OWN_BLOCK_HEADS. Every other ``{`` — a function's, an arrow's, a
-# generator's, a method's under any key, a class body, an object literal —
-# is nested (widen-preview-r3-C2-1).
-OWN_BLOCK_WORDS = frozenset({"else", "do", "try", "finally"})
+# block: nothing, or ``;`` ``{`` ``}`` ``:`` before it; else, do, try,
+# finally, or the bare ``catch`` of a catch with no binding; or a ``)``
+# whose matching ``(`` follows a head of OWN_BLOCK_HEADS. Every other
+# ``{`` — a function's, an arrow's, a generator's, a method's under any
+# key, a class body, an object literal — is nested
+# (widen-preview-r3-C2-1, fix-preview-r2-C1-1).
+OWN_BLOCK_WORDS = frozenset({"else", "do", "try", "finally", "catch"})
 
 # The words whose ``(...)`` may head the statement's own block; ``for
 # await`` is read as its two words (widen-preview-r3-C2-1).
@@ -84,15 +97,32 @@ OWN_BLOCK_HEADS = frozenset({"if", "for", "while", "switch", "catch", "with"})
 
 TAIL_WORD = re.compile(r"[A-Za-z0-9_$]+$")
 
-# An import of node:fs or node:fs/promises: every name it binds is
-# file-touching the way a ``fs.<x>`` call is (fix-preview-C2-1).
+# An import of node:fs, node:fs/promises, fs or fs/promises: every name it
+# binds is file-touching the way a ``fs.<x>`` call is (fix-preview-C2-1).
 FS_IMPORT = re.compile(
-    r"""\bimport\s+(?:(?P<default>\w+)\s*(?:,\s*)?)?(?:\{(?P<named>[^}]*)\}\s*)?(?:\*\s*as\s+(?P<star>\w+)\s*)?from\s*['"]node:fs(?:/promises)?['"]"""
+    r"""\bimport\s+(?:(?P<default>\w+)\s*(?:,\s*)?)?(?:\{(?P<named>[^}]*)\}\s*)?(?:\*\s*as\s+(?P<star>\w+)\s*)?from\s*['"](?:node:)?fs(?:/promises)?['"]"""
 )
 
-# The app's own ``function <name>(`` definitions, whose bodies the
-# file-touching fixpoint of the bare rule reads (fix-preview-C2-1).
-FUNCTION_HEAD = re.compile(r"\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
+# The app's own ``function <name>(`` declarations and named expressions,
+# whose bodies the file-touching fixpoint of the bare rule reads
+# (fix-preview-C2-1).
+FUNCTION_HEAD = re.compile(r"\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)")
+
+# A name bound to an arrow or a ``function`` expression by ``const``,
+# ``let`` or ``var`` (fix-preview-C2-1).
+BOUND_HEAD = re.compile(r"\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*")
+
+# A name bound to a body by a property — an object key or a member
+# assignment (fix-preview-C2-1).
+PROPERTY_HEAD = re.compile(r"\b([A-Za-z_$][A-Za-z0-9_$]*)\s*[:=]\s*")
+
+# A method shorthand — ``name(``, whose block follows its parameters
+# (fix-preview-C2-1).
+METHOD_HEAD = re.compile(r"\b([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
+
+# The heads _file_touchers reads: every way the app binds a body to a
+# name (fix-preview-C2-1).
+DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD, METHOD_HEAD)
 
 
 def _mask(code: str) -> str:
@@ -277,11 +307,11 @@ def _opens_own_block(before: str) -> bool:
     """Whether a ``{`` whose preceding text is ``before`` opens the
     statement's own block, decided by the closed set of block heads:
     nothing, or ``;`` ``{`` ``}`` ``:`` before it; ``else``, ``do``,
-    ``try`` or ``finally``; or a ``)`` whose matching ``(`` follows
-    ``if``, ``for``, ``for await``, ``while``, ``switch``, ``catch`` or
-    ``with``. Every other ``{`` — a function's, an arrow's, a generator's,
-    a method's under any key, a class body, an object literal — is nested
-    (widen-preview-r3-C2-1)."""
+    ``try``, ``finally`` or a bare ``catch``; or a ``)`` whose matching
+    ``(`` follows ``if``, ``for``, ``for await``, ``while``, ``switch``,
+    ``catch`` or ``with``. Every other ``{`` — a function's, an arrow's,
+    a generator's, a method's under any key, a class body, an object
+    literal — is nested (widen-preview-r3-C2-1, fix-preview-r2-C1-1)."""
     before = before.rstrip()
     if not before:
         return True
@@ -430,30 +460,85 @@ def _fs_bindings(source: str) -> set[str]:
     return bound
 
 
+def _bound_body(masked: str, i: int) -> str:
+    """The body a definition head leaves at ``i``: over ``async``, the
+    ``function`` keyword and an inner name, the parameter list and the
+    arrow, to the braced block — or, for an expression arrow, to the
+    first ``;`` or newline at depth 0."""
+    length = len(masked)
+    while True:
+        i = _skip_ws(masked, i)
+        if i >= length:
+            return ""
+        if masked[i : i + 2] == "=>":
+            i += 2
+            continue
+        char = masked[i]
+        if char == "(":
+            try:
+                i = _balanced(masked, i, "(", ")") + 1
+                continue
+            except AssertionError:
+                return ""
+        if char == "{":
+            try:
+                end = _balanced(masked, i, "{", "}")
+            except AssertionError:
+                return ""
+            return masked[i : end + 1]
+        hit = WORD.match(masked, i)
+        if hit is None:
+            return ""
+        stop = _skip_ws(masked, hit.end())
+        after = masked[stop : stop + 2]
+        if hit.group() in ("async", "function") or after == "=>" or after[:1] == "(":
+            i = hit.end()
+            continue
+        depth = 0
+        end = i
+        while end < length:
+            char = masked[end]
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif char in ";\n" and depth == 0:
+                break
+            end += 1
+        return masked[i:end]
+
+
 def _file_touchers(masked_files: list[str], fs_bound: set[str]) -> set[str]:
     """The app functions whose bodies name a file-touching call: a fixpoint
-    over every ``function <name>(`` body of the app. A function whose body
-    names ``fs``, an fs binding or a file-touching function joins the set,
-    and so, by another turn, do the functions that call it
-    (fix-preview-C2-1)."""
-    bodies = {}
+    over every way the app binds a body to a name (fix-preview-C2-1). Each
+    head of DEFINITION_HEADS contributes — a ``function`` declaration or
+    named expression, a ``const``/``let``/``var`` binding or a property
+    holding an arrow or a ``function`` expression, and a method shorthand —
+    every body bound to a name is kept, and the name touches files when any
+    of them does, so a helper the app binds in any other spelling is read
+    as its ``function`` spellings are. A function whose body names ``fs``,
+    an fs binding or a file-touching function joins the set, and so, by
+    another turn, do the functions that call it."""
+    bodies: dict[str, list[str]] = {}
     for masked in masked_files:
-        for hit in FUNCTION_HEAD.finditer(masked):
-            try:
-                close = _balanced(masked, hit.end() - 1, "(", ")")
-                brace = _skip_ws(masked, close + 1)
-                if brace >= len(masked) or masked[brace] != "{":
+        for head in DEFINITION_HEADS:
+            for hit in head.finditer(masked):
+                name = hit.group(1)
+                if name in KEYWORDS:
                     continue
-                end = _balanced(masked, brace, "{", "}")
-            except AssertionError:
-                continue
-            bodies[hit.group(1)] = masked[brace : end + 1]
+                text = _bound_body(masked, hit.end())
+                if text:
+                    bodies.setdefault(name, []).append(text)
     touching = set()
     grew = True
     while grew:
         grew = False
-        for name, body in bodies.items():
-            if name not in touching and _touches_files(_calls(body), fs_bound, touching):
+        for name, texts in bodies.items():
+            if name in touching:
+                continue
+            if any(_touches_files(_calls(text), fs_bound, touching) for text in texts):
                 touching.add(name)
                 grew = True
     return touching
@@ -461,16 +546,45 @@ def _file_touchers(masked_files: list[str], fs_bound: set[str]) -> set[str]:
 
 def _touches_files(names: set[str], fs_bound: set[str], touchers: set[str]) -> bool:
     """Whether one of the call names can raise a file-system fault: a
-    member call of ``fs``, a name an import of ``node:fs`` or
-    ``node:fs/promises`` binds, or a file-touching function of the app
+    member call of ``fs``, a name an import of ``node:fs``,
+    ``node:fs/promises``, ``fs`` or ``fs/promises`` binds — as the binding
+    or as the binding's member — or a file-touching function of the app
     (fix-preview-C2-1)."""
     for name in names:
         if name == "fs" or name.startswith("fs."):
             return True
         for bound in fs_bound | touchers:
-            if name == bound or name.endswith(f".{bound}"):
+            if name == bound or name.startswith(f"{bound}.") or name.endswith(f".{bound}"):
                 return True
     return False
+
+
+WORD_TAIL = re.compile(r"[A-Za-z0-9_$]+$")
+
+
+def _unnamed_calls(text: str) -> int:
+    """The call openers no CALL_SITE match names: a ``(`` or a backtick
+    that follows ``?.``, ``)``, ``]`` or a non-keyword word — an optional
+    or computed call, a comma'd reference, a tagged template — is a call
+    the bare rule reads even though it names nothing
+    (fix-preview-C2-1)."""
+    named = {match.end() - 1 for match in CALL_SITE.finditer(text)}
+    found = 0
+    for i, char in enumerate(text):
+        if char not in "(`" or i in named:
+            continue
+        j = i - 1
+        while j >= 0 and text[j] in " \t\r\n":
+            j -= 1
+        if j < 0:
+            continue
+        if text[j] in ")]" or (text[j] == "." and j and text[j - 1] == "?"):
+            found += 1
+            continue
+        word = WORD_TAIL.search(text[: j + 1])
+        if word is not None and word.group() not in KEYWORDS:
+            found += 1
+    return found
 
 
 def _tolerated(try_body: str) -> bool:
@@ -515,10 +629,16 @@ def _offenders(app: Path) -> tuple[int, list[str]]:
             else:
                 # Deny by default: a bare catch passes only when its try
                 # body names a call that cannot raise a file-system fault
-                # and none that can (fix-preview-C2-1).
+                # and none that can — read over the names the app binds
+                # under every spelling — and holds no call opener the lint
+                # cannot name (fix-preview-C2-1).
                 names = _calls(clause["try_body"])
                 licensed = any(_non_fs_call(name) for name in names)
-                if not licensed or _touches_files(names, fs_bound, touchers):
+                if (
+                    not licensed
+                    or _touches_files(names, fs_bound, touchers)
+                    or _unnamed_calls(clause["try_body"])
+                ):
                     found.append(
                         f"{where}: bare catch around a call outside the non-file-system set"
                     )
@@ -528,8 +648,9 @@ def _offenders(app: Path) -> tuple[int, list[str]]:
 def test_every_catch_names_its_codes():
     """Each catch rethrows its error, answers with its code, or — bare —
     names a call that cannot raise a file-system fault and no call that
-    can. A bare catch nested inside another clause, or a bound catch that
-    swallows its error, fails (WR-preview-13)."""
+    can, read through every way the app binds a name and no call opener
+    the lint cannot name. A bare catch nested inside another clause, or a
+    bound catch that swallows its error, fails (WR-preview-13)."""
     assert APP.is_dir()
     checked, offenders = _offenders(APP)
     assert checked >= 40, f"the scan found only {checked} catches: the app moved"
@@ -979,3 +1100,386 @@ def test_return_in_a_for_await_body_is_the_answer(tmp_path: Path):
     checked, found = _offenders(_mini_app(tmp_path, FOR_AWAIT_SOURCE))
     assert checked == 1, checked
     assert found == [], found
+
+
+BINDING_MEMBER_SOURCES = (
+    (
+        "default",
+        """
+import fsp from 'node:fs/promises';
+export function read(p) {
+  try {
+    return JSON.parse(fsp.readFile(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "star",
+        """
+import * as nfs from 'node:fs';
+export function read(p) {
+  try {
+    return JSON.parse(nfs.readFileSync(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "aliased",
+        """
+import { readFile as rf } from 'node:fs';
+export function read(p) {
+  try {
+    return JSON.parse(rf(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "bare fs",
+        """
+import { readFileSync } from 'fs';
+export function read(p) {
+  try {
+    return JSON.parse(readFileSync(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+)
+
+
+def test_bare_catch_on_an_fs_binding_member_is_flagged(tmp_path: Path):
+    """A binding of ``node:fs``, ``node:fs/promises``, ``fs`` or
+    ``fs/promises`` is file-touching as the binding's member — under a
+    default, a star and an aliased named import as under the bare name —
+    so the bare catch around one is flagged (fix-preview-C2-1)."""
+    for index, (shape, source) in enumerate(BINDING_MEMBER_SOURCES):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == 1, (shape, checked)
+        assert len(found) == 1, (shape, found)
+        assert "bare catch" in found[0], (shape, found)
+
+
+HELPER_SPELLING_SOURCES = (
+    (
+        "arrow",
+        """
+import fs from 'node:fs';
+const load = (p) => fs.readFileSync(p, 'utf8');
+export function read(p) {
+  try {
+    JSON.parse(p);
+    load(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "method",
+        """
+import fs from 'node:fs';
+const store = { done(p) { fs.writeFileSync(p, '{}'); } };
+export function read(p) {
+  try {
+    JSON.parse(p);
+    store.done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "property",
+        """
+import fs from 'node:fs';
+const request = { on: (p) => fs.appendFileSync(p, 'x') };
+export function read(p) {
+  try {
+    JSON.parse(p);
+    request.on(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "licensed name worn by an arrow",
+        """
+import fs from 'node:fs';
+const decodeFrame = (p) => fs.readFileSync(p, 'utf8');
+export function read(p) {
+  try {
+    return decodeFrame(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "two bodies, first touches",
+        """
+import fs from 'node:fs';
+function twice(p) { fs.readFileSync(p, 'utf8'); }
+function twice(p) { return p; }
+export function read(p) {
+  try {
+    JSON.parse(p);
+    twice(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+)
+
+
+def test_bare_catch_around_a_helper_bound_in_any_spelling_is_flagged(tmp_path: Path):
+    """A helper the app binds as an arrow, a method, a property or twice
+    over is read through every one of its bodies, so a licensed call's
+    name worn by a file-touching arrow is flagged and a name the app binds
+    twice is touching when any of its bodies is (fix-preview-C2-1)."""
+    for index, (shape, source) in enumerate(HELPER_SPELLING_SOURCES):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == 1, (shape, checked)
+        assert len(found) == 1, (shape, found)
+        assert "bare catch" in found[0], (shape, found)
+
+
+UNNAMED_SITE_SOURCES = (
+    (
+        "optional",
+        """
+import fs from 'node:fs';
+export function read(p) {
+  try {
+    return JSON.parse(fs.readFileSync?.(p, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "computed member",
+        """
+import fs from 'node:fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    fs['readFileSync'](p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "comma'd reference",
+        """
+import fs from 'node:fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    (0, fs.readFileSync)(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "indexed",
+        """
+import fs from 'node:fs';
+const readers = [];
+export function read(p) {
+  try {
+    JSON.parse(p);
+    readers[0](p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "tagged template",
+        """
+import fs from 'node:fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    fs.readFileSync`select ${p}`;
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+)
+
+
+def test_bare_catch_where_no_named_site_rides_along_is_flagged(tmp_path: Path):
+    """A call opener no name match sits on — after ``?.``, ``]``, ``)``
+    or a non-keyword word — and a tagged template are calls the lint
+    cannot name: beside a listed one each is flagged, not waved through
+    (fix-preview-C2-1)."""
+    for index, (shape, source) in enumerate(UNNAMED_SITE_SOURCES):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == 1, (shape, checked)
+        assert len(found) == 1, (shape, found)
+        assert "bare catch" in found[0], (shape, found)
+
+
+NO_CALL_STATEMENT_SOURCE = """
+export function work(p) {
+  try {
+    total = p;
+  } catch (error) {
+    return null;
+  }
+}
+"""
+
+
+def test_bound_catch_over_a_statement_without_a_call_is_flagged(tmp_path: Path):
+    """A bound catch whose ``try`` body is one statement with no call at
+    all is not tolerated: the licence names calls, and an empty hand flags
+    (fix-preview-C2-1, the branch _tolerated's conjunction keeps)."""
+    checked, found = _offenders(_mini_app(tmp_path, NO_CALL_STATEMENT_SOURCE))
+    assert checked == 1, checked
+    assert len(found) == 1, found
+    assert "neither rethrows" in found[0], found
+
+
+BLOCK_HEAD_CASES = (
+    (
+        "else",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    if (later.ready) {
+      log(later.ready);
+    } else { return `x ${error.code}`; }
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "do",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    do { return `x ${error.code}`; } while (later.more);
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "try and finally",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    try { heavy(later.third); } finally { return `x ${error.code}`; }
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "bare catch",
+        2,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    try { JSON.parse(later.third); } catch { return `x ${error.code}`; }
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "bare block",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    { return `x ${error.code}`; }
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "labelled block",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    again: { return `x ${error.code}`; }
+    return false;
+  }
+}
+""",
+    ),
+)
+
+
+def test_return_in_a_block_head_is_the_answer(tmp_path: Path):
+    """An honest answer inside ``else``, ``do``, ``try``'s ``finally``, a
+    bare catch — whose inner ``try`` body is one ``JSON.parse`` call — a
+    bare block and a labelled block is the answer of the clause: each
+    block head opens a block of the statement's own, so the ``return``
+    carrying ``${error.code}`` is read and no offender is given
+    (fix-preview-r2-C1-1)."""
+    for index, (shape, checked_expected, source) in enumerate(BLOCK_HEAD_CASES):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == checked_expected, (shape, checked)
+        assert found == [], (shape, found)
