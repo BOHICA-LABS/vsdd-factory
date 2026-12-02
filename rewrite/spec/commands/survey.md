@@ -134,7 +134,8 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
   and returned queued before the lock (a critical severity answers that a hotfix cycle is not built
   yet).
 - D9: a latest `spec` decision stored `approved` that reads `stale` is opened again, in its cycle, by
-  a frame's next survey or checkpoint; the packet lists the files changed since the approval —
+  a frame's next survey or checkpoint; the packet lists the files changed since the approval inside
+  the packet's budget, the list cut with `(and N more)` once the budget is reached —
   `git diff --name-only` over the specification set against the decision record's own commit, plus
   the specification files untracked; the record's previous commit stands in when the newest diff is
   empty, the record having been recommitted without a specification change since. The record file

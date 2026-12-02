@@ -1,0 +1,52 @@
+[
+ {
+  "id": "c1-3-uncut-list-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    spent = len(head.encode(\"utf-8\")) + len(section.encode(\"utf-8\"))\n    block, _evidence = _fit(lines, [], max(_BUDGET - spent, 0))\n    fitted = block.removeprefix(\"## What is decided\\n\").removesuffix(\"\\n\\n\")\n    last = fitted.rsplit(\"\\n\", 1)[-1]\n    if last.startswith(\"(and \") and last.endswith(\" more)\"):\n        # The fit cut the tail: after the cut, the count of the whole set\n        # (no command of the tool lists the changed specification files,\n        # so the sentence gives the count only).\n        fitted += (\n            \"\\n\\n\"\n            f\"{len(lines)} specification files changed since the approval in all.\"\n        )\n    packet = head + section + fitted + \"\\n\"",
+  "new": "    packet = head + section + \"\\n\".join(lines) + \"\\n\"",
+  "tests": [
+   "tests/unit/test_reopen_packet_budget.py::test_many_files_reopen_within_budget"
+  ],
+  "why": "The uncut list put back: at 250 changed files the packet crosses the store's 12,000-byte cap, decision_open refuses the re-open (over_cap), and the survey answers 'the stale specification could not be opened again: packet spec.md is N bytes' instead of 'is open again' — the test fails."
+ },
+ {
+  "id": "c1-3-budget-past-the-store-cap",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "\n    from .packet import _BUDGET\n",
+  "new": "\n    _BUDGET = 99_999  # break: the budget raised past the store's cap\n",
+  "tests": [
+   "tests/unit/test_reopen_packet_budget.py::test_many_files_reopen_within_budget"
+  ],
+  "why": "The fit budget raised past the store's PACKET_CAP: the fit then leaves every changed-file line in, the packet crosses 12,000 bytes at 250 files, and the re-open is refused over_cap — the test fails."
+ },
+ {
+  "id": "c1-3-marker-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    part = [\"## What is decided\", *lines[:shown]]\n    if shown < len(lines):\n        part.append(f\"(and {len(lines) - shown} more)\")",
+  "new": "    part = [\"## What is decided\", *lines[:shown]]\n    if shown < len(lines):\n        pass  # break: the marker line dropped",
+  "tests": [
+   "tests/unit/test_reopen_packet_budget.py::test_many_files_reopen_within_budget"
+  ],
+  "why": "The '(and N more)' marker dropped from the decided block: the cut packet no longer names how many files the budget hid, and the test that holds the marker fails."
+ },
+ {
+  "id": "c1-3-order-turned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "    packet = head + section + fitted + \"\\n\"",
+  "new": "    packet = section + fitted + head + \"\\n\"  # break: the order turned",
+  "tests": [
+   "tests/unit/test_reopen_packet_budget.py::test_head_and_choice_are_whole_in_the_cut_packet"
+  ],
+  "why": "The tail kept in place of the head (the order turned): the packet no longer starts with the head, the sentence and the choice section paid first, so the test that holds them whole and first fails."
+ },
+ {
+  "id": "c1-3-see-the-rest-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+  "old": "        fitted += (\n            \"\\n\\n\"\n            f\"{len(lines)} specification files changed since the approval in all.\"\n        )",
+  "new": "        pass  # break: the sentence on the rest dropped",
+  "tests": [
+   "tests/unit/test_reopen_packet_budget.py::test_many_files_reopen_within_budget"
+  ],
+  "why": "The sentence that says how to see the rest (the count of the whole set, no listing command existing) dropped after a cut: the test that holds the sentence fails."
+ }
+]

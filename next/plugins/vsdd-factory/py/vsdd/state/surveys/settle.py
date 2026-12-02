@@ -232,12 +232,35 @@ def reopen_stale_spec(ctx) -> None:
         )
     changed = _changed_since(ctx.root, cycle)
     lines = [f"- {name}" for name in changed] or ["- (no tracked file changed)"]
-    packet = (
+    # The packet is built under the same budget rule as surveys/packet.py's
+    # own builder (fix-spec-files-C1-3): the head, the sentence and the
+    # choice section are paid first and are never cut, and the changed-file
+    # lines fit into the bytes that are left of the same budget, whole lines
+    # dropped from their tail, the cut named "(and N more)" as packets.fit
+    # names it — so no packet crosses the store's PACKET_CAP, and a wide
+    # specification set cannot leave its decision approved but stale.
+    from ..packets import fit as _fit
+    from .packet import _BUDGET
+
+    head = (
         "# spec\n\nThe approved specification reads stale: what it approved has "
         "changed since the approval.\n\n## What is decided\n\nApprove the "
-        "specification again, or revise.\n\n## The files changed since the "
-        "approval\n\n" + "\n".join(lines) + "\n"
+        "specification again, or revise.\n\n"
     )
+    section = "## The files changed since the approval\n\n"
+    spent = len(head.encode("utf-8")) + len(section.encode("utf-8"))
+    block, _evidence = _fit(lines, [], max(_BUDGET - spent, 0))
+    fitted = block.removeprefix("## What is decided\n").removesuffix("\n\n")
+    last = fitted.rsplit("\n", 1)[-1]
+    if last.startswith("(and ") and last.endswith(" more)"):
+        # The fit cut the tail: after the cut, the count of the whole set
+        # (no command of the tool lists the changed specification files,
+        # so the sentence gives the count only).
+        fitted += (
+            "\n\n"
+            f"{len(lines)} specification files changed since the approval in all."
+        )
+    packet = head + section + fitted + "\n"
     digest, files = spec_digest(ctx.root)
     from ..decisions import decision_open
 
