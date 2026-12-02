@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-battery-import-C1-1",
+  "origin": "fix-battery-import, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_plan_requests); rewrite/spec/topics/importer.md (step 4: the queued change request is 'titled Resume E-<n>: <epic title>')",
+  "problem": "The change request the import mints puts text of the stories class into a file of the requests class. _plan_requests writes the epic's title into the request's title ('Resume E-<n>: <epic title>', as the spec sentence says). It writes each in-flight story's id and title into the body ('- S-2.01: <title>'), at .factory/requests/CR-<NNN>.md. Two rows of the wall table deny stories but not requests: vsdd-factory:holdout-evaluator and vsdd-factory:scenario-reviewer. After an import of a pre-1.0 project with stories in flight, both rows may Read the titles of every in-flight story and of its epic. Measured on a clone of refs/widen/fix-battery-import/last, which is 0ee87a9e with the round's battery: the stories marker MKLZ08 was put in three places, one at a time. They were the old story's frontmatter title, its heading '# Story S-2.01: MKLZ08 fast login', and the title of an old epic stories/E-2/epic.md. Each time the battery's judge over the import scene gives [('vsdd-factory:holdout-evaluator', 'stories', '.factory/requests/CR-001.md'), ('vsdd-factory:scenario-reviewer', 'stories', '.factory/requests/CR-001.md')]. Neither printed object carries the marker; the stored request does. This round did not cause it: the importer's code and the spec sentence are older than the round, which changes no line under next/plugins.",
+  "proposed_resolution": "S5 settles it and consults H3 on the wall table. Preferred: the minted request carries ids only (title 'Resume E-<n>', body lines '- S-2.01'), and the sentence in rewrite/spec/topics/importer.md step 4 changes to match. The titles stay in the stories class, which the rows allowed to read them can still read. The alternative is an H3 ruling that the rows that deny stories also deny the requests the import mints. That changes the table, and the owner or the user decides it. Test: the import scene of the round fix-battery-import, with the stories marker in the old story's title and in an old epic's title. It lives in tests/unit/test_battery_import_requests.py as a strict expected failure naming this id. It fails today with the two rows above and passes after the change. Break: put the title back into the body line of _plan_requests ('- {ident}: {one_title}') or into the request's title.",
+  "packages": ["S5", "H3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-battery-import-C1-2",
+  "origin": "fix-battery-import, confirmation",
+  "severity": "minor",
+  "where": "next/tests/cross/test_gate_plan__gate_wave.py (test_move_stories_and_the_measurement_continue)",
+  "problem": "The test fails under load and passes alone. In the round's pytest line, run in one process on 2026-12-01 at a load average near 243, it failed at line 55: gate_wave.measure(ns.root, ns.wave, ns.run, settle=True, wait=120) returned {'ok': True, 'retry': 'vsdd gate wave --wave W-01 --run r-20261201-1954-0r', 'state': 'pending'}. Run once more by itself on the same tree, it gave 1 passed in 6.79s. The test is not in the list of five load-bound tests in the round's notes, and this round's change does not touch it.",
+  "proposed_resolution": "G6a settles it: the test must not depend on the machine finishing the measurement inside the 120-second wait. Either answer a pending result by polling the run to its final object (the retry the result names, bounded by the job's own timeout), or give the measurement a wait the test derives from the job's measured duration. Test: the same test with the wait cut to 1 second, which must still reach the final object by following the retry. Break: stop the polling after its first pending answer; the test then fails on 'pending'.",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ }
+]

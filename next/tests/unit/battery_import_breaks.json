@@ -1,0 +1,52 @@
+[
+ {
+  "id": "orch66-import-entry-out",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled and words != (\"import\",)]",
+  "new": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled]",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "The import's entry taken out of the battery again: the generated coverage demands every registered command it does not run be named in SKIPPED, so the finding's AssertionError ('import',) returns and the differential errors at its setup."
+ },
+ {
+  "id": "orch66-import-marker-through",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "            \"\\n# Story S-2.01: fast login\\n\\n%s body of the old story.\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % m[\"stories\"],",
+  "new": "            \"\\n# Story S-2.01: fast login\\n\\n%s body of the old story. %s\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"holdout\"]),",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "A holdout marker let through the wall by the test's own planting: the conversion carries it into a stories-classed file that the rows denying holdout may read, and the differential must name the leak. The product line a later round could break to the same effect is the import's own conversion (vsdd/state/imports/apply.py _build) or its plan's routing, which no break of this table may touch."
+ },
+ {
+  "id": "orch66-sync-argument-dropped",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "    (\"status\",): (),\n    (\"sync\",): (),\n    (\"validate\",): (),",
+  "new": "    (\"status\",): (),\n    (\"validate\",): (),",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "The sync entry dropped from the fixture's arguments: the ruled loop looks the command up by its whole name, so the KeyError ('sync',) of the finding's own shape returns and the differential errors at its setup."
+ },
+ {
+  "id": "conf-story-title-marker",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "\"\\n# Story S-2.01: fast login\\n\\n%s body of the old story.\\n\\n\"",
+  "new": "\"\\n# Story S-2.01: fast login MKLZ08\\n\\n%s body of the old story.\\n\\n\"",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "The stories marker ridden into the old story's heading, which the conversion reads as its title (plan D5): _plan_requests copies the title whole into .factory/requests/CR-001.md, the requests class, so the rows denying stories but not requests -- the holdout-evaluator and the scenario-reviewer -- read the marker, and the differential must name the leak (ORCH-66 part 1; the product side is fix-battery-import-C1-1, held as the strict xfail of tests/unit/test_battery_import_requests.py). The product line a later round could break to the same effect is _plan_requests' whole-title copy."
+ },
+ {
+  "id": "conf-epic-title-marker",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "\"\\n# Epic E-2: the restored profile\\n\\n%s body of the old epic.\\n\"",
+  "new": "\"\\n# Epic E-2: the restored profile MKLZ08\\n\\n%s body of the old epic.\\n\"",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "The stories marker ridden into the old epic's title: the minted request's title is \"Resume E-2: <the epic's title>\" (plan 3.4), so the marked title lands in .factory/requests/CR-001.md and the differential must name the leak for the rows denying stories (ORCH-66 part 1; the product side is fix-battery-import-C1-1)."
+ }
+]

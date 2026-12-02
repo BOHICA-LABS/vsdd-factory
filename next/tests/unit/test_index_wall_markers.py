@@ -10,8 +10,12 @@ fixture gives, and ``review prepare`` runs for every lens of
 commands a scratch project cannot run are each named with a reason (the ruling's
 small table). Each command's exit is pinned — 0 unless the table names it
 (fix-index-wall-C2-1) — so a command whose fixture arguments are refused is
-counted as refused, never as measured. The product files are committed, a second
-commit changes each, and
+counted as refused, never as measured. The exception is the import, which the
+scratch project cannot host — a 1.0 project is not convertible — so the
+battery runs it in its own small pre-1.0 project beside this one and the same
+differential judges the conversion it stores, the tree walked on the disk
+(ORCH-66). The product files
+are committed, a second commit changes each, and
 the diff of ``review prepare diff <planting commit>`` joins the walked files
 (fix-index-wall-C1-4: the patch carries the product text the walled rows deny).
 Then every file under the project is walked, and, for each row of the wall table
@@ -41,6 +45,7 @@ from __future__ import annotations
 import io
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -254,6 +259,7 @@ ARGUMENTS = {
     ("review", "show"): ("S-1.01",),
     ("rules",): (),
     ("status",): (),
+    ("sync",): (),
     ("validate",): (),
 }
 
@@ -297,6 +303,141 @@ EXIT_ONE = {
 #: The target each lens's run takes beside the lens itself (the diff lens's
 #: commit is added in the battery): the code lens reviews the fixture's story.
 LENS_TARGETS = {"code": ("S-1.01",)}
+
+#: The classes whose markers the import's conversion carries to a file of
+#: their own class (ORCH-66, measured on this tree): the travelling classes
+#: the import scene judges. A class missing here fails the fixture by name,
+#: so a change of the import's routing is read aloud, never judged in
+#: silence.
+IMPORT_CLASSES = (
+    "analysis", "brief", "deferred", "holdout", "research",
+    "spec-arch", "spec-product", "spec-ux", "stories",
+)
+
+
+def import_plants() -> dict[str, str]:
+    """The small pre-1.0 source beside the scratch project (ORCH-66): one
+    real old-layout file per row of the rules table — the rows are read from
+    ``vsdd.state.imports.rules`` by ``rule_rows_covered``, so a row added
+    there without a plant fails by name — each converted file landing in
+    the class its marker is of. The titles of the old story and the old
+    epic stay unmarked: the product's request copy (state/imports/plan.py
+    ``_plan_requests``) carries them whole into ``.factory/requests/CR-001.md``,
+    the requests class, and marked titles would leak to the rows that deny
+    ``stories`` (fix-battery-import-C1-1); the marked-title scene is held,
+    strict xfail, in tests/unit/test_battery_import_requests.py, and the
+    breaks ``conf-story-title-marker`` and ``conf-epic-title-marker`` of
+    battery_import_breaks.json inject the markers here. The old ADR and the
+    old contract carry no marker: the ADR's converted file reads as
+    ``spec-arch`` (the decisions glob names the cycles' decisions, which no
+    old-layout file becomes) and the contract's answers ``spec-product``
+    beside the prd, so a marker there would judge no row that the prd does
+    not. ``old-logs``, the two generic leave rows and the evaluations row
+    are dropped content: their local markers must vanish from the tree, and
+    surface again if a change ever lets dropped content through."""
+    m = MARKERS
+    return {
+        "STATE.md": "# pre-1.0 state\n",
+        "specs/product-brief.md": fm_text(
+            "title: %s brief\nstatus: draft\n" % m["brief"],
+            "%s body of the brief.\n" % m["brief"],
+        ),
+        "specs/prd.md": fm_text(
+            "title: %s prd\nstatus: %s\n" % (m["spec-product"], m["spec-product"]),
+            "%s body of the prd.\n" % m["spec-product"],
+        ),
+        "specs/architecture/SS-01.md": fm_text(
+            "id: SS-01\ntitle: %s subsystem\nstatus: active\n" % m["spec-arch"],
+            "%s body of the subsystem.\n" % m["spec-arch"],
+        ),
+        "specs/architecture.md": fm_text(
+            "title: %s overview\n" % m["spec-arch"],
+            "%s body of the overview.\n" % m["spec-arch"],
+        ),
+        "specs/architecture/decisions/ADR-001.md": fm_text(
+            "id: ADR-001\ntitle: Tokens\nstatus: Accepted\n",
+            "# ADR-001: Tokens\n\nthe old decision, carried for the routing.\n",
+        ),
+        "specs/behavioral-contracts/auth/BC-1.02.003.md": fm_text(
+            "id: BC-1.02.003\ntitle: Login\nstatus: active\n"
+            "subsystem: SS-01\ncapability: CAP-001\n",
+            "\n# Login\n\n## Description\n\n%s does things.\n" % m["spec-product"],
+        ),
+        "specs/verification-properties/VP-001.md": fm_text(
+            "id: VP-001\ntitle: %s property\nbcs: [BC-1.02.003]\nstatus: draft\n"
+            % m["spec-arch"],
+            "%s body of the property.\n" % m["spec-arch"],
+        ),
+        "specs/verification-properties/vp-002.md": fm_text(
+            "id: vp-002\ntitle: %s lower property\nbcs: [BC-1.02.003]\nstatus: draft\n"
+            % m["spec-arch"],
+            "%s body of the lower property.\n" % m["spec-arch"],
+        ),
+        "specs/domain-spec/markets.md": fm_text(
+            "title: %s domain\n" % m["spec-product"],
+            "%s body of the domain.\n" % m["spec-product"],
+        ),
+        "specs/prd-supplements/nfr-catalog.md": fm_text(
+            "title: %s catalogue\n" % m["spec-product"],
+            "%s body of the catalogue.\n" % m["spec-product"],
+        ),
+        "specs/prd-supplements/error-taxonomy.md": fm_text(
+            "title: %s taxonomy\n" % m["spec-product"],
+            "%s body of the taxonomy.\n" % m["spec-product"],
+        ),
+        "specs/prd-supplements/interface-definitions.md": fm_text(
+            "title: %s interfaces\n" % m["spec-product"],
+            "%s body of the interfaces.\n" % m["spec-product"],
+        ),
+        "specs/research/2026-11-29-notes.md": fm_text(
+            "title: %s report\n" % m["research"],
+            "%s body of the report.\n" % m["research"],
+        ),
+        "semport/SSO/notes.md": fm_text(
+            "title: %s analysis\npass: %s\n" % (m["analysis"], m["analysis"]),
+            "%s body of the analysis.\n" % m["analysis"],
+        ),
+        "stories/E-2/epic.md": fm_text(
+            "document_type: epic\nepic_id: E-2\n",
+            "\n# Epic E-2: the restored profile\n\n%s body of the old epic.\n"
+            % m["stories"],
+        ),
+        "stories/E-2/S-2.01.md": fm_text(
+            "document_type: story\nstory_id: S-2.01\nstatus: in-progress\n"
+            "behavioral_contracts: [BC-1.02.003]\n",
+            "\n# Story S-2.01: fast login\n\n%s body of the old story.\n\n"
+            "## Acceptance criteria\n\n- works\n" % m["stories"],
+        ),
+        "holdout-scenarios/HS-001.md": fm_text(
+            "id: HS-001\ntitle: %s replay scenario\nstatus: active\n"
+            "behavioral_contracts: [BC-1.02.003]\n" % m["holdout"],
+            "%s body: the attacker replays a stolen session.\n" % m["holdout"],
+        ),
+        "holdout-scenarios/wave-scenarios/wave-1.md": fm_text(
+            "title: %s wave\nbehavioral_contracts: [BC-1.02.003]\n" % m["holdout"],
+            "%s body of the wave scenario.\n" % m["holdout"],
+        ),
+        "holdout-scenarios/evaluations/C1/u1-1.json": json.dumps(
+            {"scores": [], "symptoms": [m["holdout-evaluations"]]}, indent=1
+        ) + "\n",
+        "research/2026-11-30-topic.md": fm_text(
+            "title: %s report\nkind: technical\n" % m["research"],
+            "%s body of the report.\n" % m["research"],
+        ),
+        "phase-0-ingestion/overview.md": fm_text(
+            "title: %s overview\n" % m["analysis"],
+            "%s body of the overview.\n" % m["analysis"],
+        ),
+        "design-system/buttons.md": "# %s buttons\n" % m["spec-ux"],
+        "tech-debt-register.md": (
+            "# technical debt\n\n## Debt Items\n\n"
+            "| ID | Title | Severity | Source |\n|---|---|---|---|\n"
+            "| TD-1 | slow io | high | %s profiling |\n" % m["deferred"]
+        ),
+        "old-logs/2026-08.txt": "%s burst log\n" % m["local"],
+        "specs/INDEX.md": "# index\n\n%s\n" % m["local"],
+        "specs/.gitkeep": "%s\n" % m["local"],
+    }
 
 
 def build(root: Path) -> None:
@@ -379,6 +520,86 @@ def commit_product_files(root: Path) -> str:
 
 def _git(root: Path, *argv: str) -> None:
     subprocess.run(["git", *argv], cwd=root, check=True, capture_output=True)
+
+
+def build_import(root: Path, plants: dict[str, str] | None = None) -> None:
+    """The small pre-1.0 state beside the scratch project (ORCH-66): a
+    repository whose ``factory-artifacts`` branch carries the import plants
+    (``import_plants``, or the given dict, which
+    tests/unit/test_battery_import_requests.py marks with the waiting title
+    markers), mounted at ``.factory`` — the arrangement the importer's own
+    tests build (tests/unit/importer_layouts.py), a marker in each kind of
+    file the import reads."""
+    subprocess.run(["git", "init", "-q", "-b", "develop", str(root)], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "factory@example.test"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Factory Test"], cwd=root, check=True, capture_output=True)
+    (root / "README.md").write_text("# scratch\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "initial")
+    with tempfile.TemporaryDirectory(prefix="vsdd-imp-") as scratch:
+        env = {"GIT_INDEX_FILE": str(Path(scratch) / "index")}
+        subprocess.run(["git", "read-tree", "--empty"], cwd=root, check=True,
+                       capture_output=True, env=env)
+        for name, text in sorted((plants if plants is not None else import_plants()).items()):
+            done = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=root, check=True,
+                                  capture_output=True, input=text.encode("utf-8"))
+            sha = done.stdout.decode().strip()
+            subprocess.run(["git", "update-index", "--add", "--cacheinfo",
+                            "100644,%s,%s" % (sha, name)], cwd=root, check=True,
+                           capture_output=True, env=env)
+        tree = subprocess.run(["git", "write-tree"], cwd=root, check=True,
+                              capture_output=True, env=env).stdout.decode().strip()
+    commit = subprocess.run(["git", "commit-tree", tree, "--no-gpg-sign", "-m",
+                             "vsdd test: legacy state"], cwd=root, check=True,
+                            capture_output=True).stdout.decode().strip()
+    _git(root, "update-ref", "refs/heads/factory-artifacts", commit, "")
+    _git(root, "worktree", "add", str(root / ".factory"), "factory-artifacts")
+
+
+def battery_import(root: Path) -> None:
+    """The import's own battery (ORCH-66): ``import --dry-run`` in the
+    author's form, then the real import in the person's, over the planted
+    pre-1.0 state — the plan and the apply of the one word. Both exits are
+    pinned: a scratch project holds the old state branch and mounts it, so
+    the command runs like the ruled ones, and what it stores — the converted
+    tree, which the differential walks — is the conversion judged; what each
+    run prints is the report object, paths and ids, never file text."""
+    code, out = run_out(root, ["import", "--dry-run"], caller=True)
+    assert code == 0, (("import", "--dry-run"), code, out)
+    code, out = run_out(root, ["import"], caller=False)
+    assert code == 0, (("import",), code, out)
+
+
+def rule_rows_covered() -> None:
+    """Every row of the import's rules table matches one planted old file
+    (fix-battery-import-2): the rows are read from the rules module itself,
+    so a row added there without a plant fails here by name."""
+    from vsdd.globs import glob_regex
+    from vsdd.state.imports import rules as import_rules
+
+    planted = tuple(import_plants())
+    missing: list[str] = []
+    for row in import_rules.load()["leave"]:
+        if not any(glob_regex(row["glob"]).match(rel) for rel in planted):
+            missing.append("leave %s" % row["glob"])
+    for row in import_rules.load()["move"]:
+        if not any(glob_regex(row["from"]).match(rel) for rel in planted):
+            missing.append("%s: %s" % (row["kind"], row["from"]))
+    assert not missing, missing
+
+
+def imported_sources(root: Path, project, hits) -> dict[str, str]:
+    """The import scene's class sources, read from the import's own tree: for
+    each travelling class, the first surviving file whose real reading
+    (``classes_of``) names it — the file the judge reads the row's denial
+    from, as ``planted_files`` is for the scratch project."""
+    sources: dict[str, str] = {}
+    for rel, cls in sorted(set(hits)):
+        if cls not in sources and cls in hooks_paths.classes_of(root / rel, project):
+            sources[cls] = rel
+    missing = set(IMPORT_CLASSES) - set(sources)
+    assert not missing, missing
+    return sources
 
 
 def record_block(root: Path) -> None:
@@ -465,8 +686,11 @@ def battery(root: Path) -> None:
 
     commits.flush(root, "marker differential")
     # generated coverage: every registered command the battery does not run is
-    # named in SKIPPED with the reason a scratch project cannot run it
-    unruly = [words for words in sorted(dispatch.commands()) if words not in ruled]
+    # named in SKIPPED with the reason a scratch project cannot run it. The
+    # import runs in its own project beside this one (battery_import,
+    # ORCH-66), so it is neither ruled nor named.
+    unruly = [words for words in sorted(dispatch.commands())
+              if words not in ruled and words != ("import",)]
     unnamed = [words for words in unruly if skipped_reason(words) is None]
     assert not unnamed, unnamed
 
@@ -566,7 +790,20 @@ def world(tmp_path_factory):
     missing = denied_classes(tables().walls) - COMPUTED_CLASSES - set(planted)
     assert not missing, missing
     hits = walk(root) + [(CACHE_REL, "cache")]
-    return root, project, hits, planted
+    # ORCH-66: the import runs in its own small pre-1.0 project beside this
+    # one, and the same differential judges what the import stored — the
+    # converted tree, every travelling class's marker in it, every row of
+    # the wall table against it. What the runs print is the report object,
+    # paths and ids, never file text.
+    import_root = root.parent / "factory-import"
+    build_import(import_root)
+    rule_rows_covered()
+    battery_import(import_root)
+    import_project = _HookProject.build(import_root, {"HOME": str(import_root.parent)})
+    import_hits = walk(import_root)
+    import_planted = imported_sources(import_root, import_project, import_hits)
+    return root, project, hits, planted, (import_root, import_project, import_hits,
+                                          import_planted)
 
 
 class TestMarkerDifferential:
@@ -574,7 +811,7 @@ class TestMarkerDifferential:
         # The finding's exhibit: after the battery, the tool's cache carries the
         # frontmatter and titles of the artifact classes, the holdout marker
         # among them.
-        root, _project, _hits, _planted = world
+        root, _project, _hits, _planted, _imported = world
         cache = root / CACHE_REL
         body = cache.read_text(encoding="utf-8")
         for cls in ("holdout", "reviews", "stories", "spec-product"):
@@ -583,23 +820,30 @@ class TestMarkerDifferential:
     def test_the_diff_patch_holds_the_product_markers(self, world):
         # fix-index-wall-C1-4: the review patch the battery's diff lens wrote
         # carries the product text of the second commit.
-        root, _project, hits, _planted = world
+        root, _project, hits, _planted, _imported = world
         patches = [rel for rel, cls in hits if rel.startswith(".factory/local/evidence/on-demand/")]
         assert patches, hits
         assert {"source", "tests"} <= {cls for rel, cls in hits
                                        if rel.startswith(".factory/local/evidence/on-demand/")}
 
     def test_no_row_may_read_a_marker_of_a_denied_class(self, world):
-        root, project, hits, planted = world
+        root, project, hits, planted, imported = world
         walls, classes = tables().walls, tables().classes
         leaks = judge(root, project, hits, walls, classes, planted)
+        assert not leaks, leaks
+        # the import's conversion is judged by the same reading (ORCH-66): no
+        # row may read a marker of a denied class in what the import printed
+        # and stored
+        import_root, import_project, import_hits, import_planted = imported
+        leaks = judge(import_root, import_project, import_hits, walls, classes,
+                      import_planted)
         assert not leaks, leaks
 
     def test_break_dropping_the_row_entry_leaks_the_cache(self, world):
         # Break (the ruling, part 2): the class dropped from one row - the
         # implementer's - and the marker is found in the cache that row may
         # suddenly read.
-        root, project, hits, planted = world
+        root, project, hits, planted, _imported = world
         walls, classes = tables().walls, tables().classes
         copy = dict(walls)
         row = dict(copy["vsdd-factory:implementer"])
@@ -620,7 +864,7 @@ class TestMarkerDifferential:
         import vsdd.hooks.paths as paths_module
         from vsdd.hooks.policy import Policy
 
-        root, project, hits, planted = world
+        root, project, hits, planted, _imported = world
         walls, classes = tables().walls, tables().classes
         stripped = dict(classes)
         stripped["cache"] = {"globs": [], "write": "code", "writer": "vsdd"}
@@ -636,7 +880,7 @@ class TestMarkerDifferential:
         # .factory/local/media/ leaks to main and the implementer, whose rows
         # deny the class through holdout's containment and never name it; the
         # literal reading sees nothing, the table's own reading sees both.
-        root, project, hits, planted = world
+        root, project, hits, planted, _imported = world
         walls, classes = tables().walls, tables().classes
         copy = root / ".factory" / "local" / "media" / "he-copy.md"
         copy.write_text("%s copied for the break\n" % MARKERS["holdout-evaluations"],
@@ -655,5 +899,5 @@ class TestMarkerDifferential:
         # discriminate. The code lens is SKIPPED because the story's worktree
         # and closure record are missing; pointed at the story, it answers 1 -
         # a refused run the old in-(0, 1) assertion counted as measured.
-        root, _project, _hits, _planted = world
+        root, _project, _hits, _planted, _imported = world
         assert run(root, ["review", "prepare", "code", "S-1.01"]) == 1
