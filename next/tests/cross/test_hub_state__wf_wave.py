@@ -1,0 +1,119 @@
+"""The hub-state cross test (wave-4 ORDER.md 6.1 promise 6, RX P8, 9.7).
+
+The script relays the survey's ``--repo`` refusals as the run's. The test skips, naming
+hub-state and the promise, until ``tests/unit/hub_project.py`` is on the tree (a hub with the
+members ``api`` and ``web``). It then runs, through ``bin/vsdd`` with a caller marker of
+``story_ready.write_caller``, the survey command the script's survey step dictates, with
+``--json``: in a single project ``--repo api`` is refused with M1, and at a hub no ``--repo``
+is refused with M3 while ``--repo api`` is accepted, the subject ``W-NN.api`` and the
+``project_dir`` the member's directory. Each refused answer (M1 and M3) is then given to the
+script in the harness as its survey's answer, through the ``dump`` form of its scenario module
+with the answers in a file of the test's own temporary directory: the run's result is
+``status: 'blocked'``, its ``summary`` holds the M-text, ``next`` is the answer's, and one
+clerk step ran and no other. Standard library only.
+"""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+NEXT = Path(__file__).resolve().parents[2]
+SCENARIO = NEXT / "tests" / "workflows" / "wave_scenario.mjs"
+HUB_PROJECT = NEXT / "tests" / "unit" / "hub_project.py"
+
+M1 = "--repo {name}: this project is not a hub"
+MISSING = (
+    "hub-state is not on this tree: tests/unit/hub_project.py, the hub project builder of "
+    "hub-state's 3.6, is absent, so the promise 'survey wave takes --repo <name>, required at a "
+    "hub and refused in a single project, each refusal the dispatcher's Refuse' (wave-4 "
+    "ORDER.md 6.1 row 6, 9.7) cannot be run"
+)
+
+
+def _node() -> str:
+    node = shutil.which("node")
+    if not node:
+        raise AssertionError("node is not on PATH; the wave dump form cannot run")
+    return node
+
+
+def _run_script_with_refusal(answer: dict) -> None:
+    """The dump form with the refusal laid over the scenario: blocked, the M-text, the
+    answer's ``next``, one clerk step (the survey asked once more) and no other."""
+    import tempfile
+
+    overlay_file = Path(tempfile.mkdtemp(prefix="hub-overlay-")) / "overlay.json"
+    overlay_file.write_text(json.dumps({"survey": {**answer, "workflow": ""}}), encoding="utf-8")
+    try:
+        proc = subprocess.run(
+            [_node(), str(SCENARIO), "dump", "plain", str(overlay_file)],
+            cwd=NEXT, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL,
+        )
+        assert proc.returncode == 0, proc.stderr
+        dumped = json.loads(proc.stdout)
+    finally:
+        overlay_file.unlink(missing_ok=True)
+        overlay_file.parent.rmdir()
+    result = dumped["result"]
+    assert result["status"] == "blocked"
+    assert M1.format(name="api") in result["summary"] or "needs --repo" in result["summary"], result["summary"]
+    # The blocked run's next is the answer's own (9.7); the answer may name none, and then the
+    # script's default stands.
+    assert result["next"] == (answer.get("next") or {"kind": ""})
+    clerk_calls = [c for c in dumped["calls"] if c["agent_type"] == "vsdd-factory:clerk"]
+    assert len(dumped["calls"]) == 2 and len(clerk_calls) == 2, (
+        "one clerk step (the survey asked once more) and no other ran"
+    )
+
+
+def test_survey_wave_refuses_repo_in_a_single_project(tmp_path) -> None:
+    """M1 through ``bin/vsdd``, the command the script dictates; the refusal relayed."""
+    if not HUB_PROJECT.exists():
+        pytest.skip(MISSING)
+    from tests.unit import survey_build_project as sbp
+    from tests.unit._fresh_repo import launcher
+    from tests.unit.survey_plan_project import caller_key
+
+    root = sbp.make(tmp_path)
+    proc = launcher(root, "survey", "wave", "--repo", "api", "--json",
+                    env={"VSDD_CALLER": caller_key(root)})
+    assert proc.returncode == 2, (proc.stdout, proc.stderr)
+    data = json.loads(proc.stdout) if proc.stdout.strip() else {}
+    assert data.get("ok") is False
+    assert M1.format(name="api") in data.get("error", ""), data
+    # The refused answer, relayed by the script: blocked, the M-text, one clerk step.
+    _run_script_with_refusal(data)
+
+
+def test_survey_wave_at_a_hub_requires_and_accepts_repo() -> None:
+    """At a hub: no --repo is refused with M3, the answer relayed; --repo api is accepted, the
+    subject ``W-NN.api`` and the ``project_dir`` the member's directory."""
+    if not HUB_PROJECT.exists():
+        pytest.skip(MISSING)
+    from tests.unit._fresh_repo import launcher
+    from tests.unit import hub_project
+    from tests.unit.survey_plan_project import caller_key
+
+    root = hub_project.make()
+    env = {"VSDD_CALLER": caller_key(root)}
+    refused = launcher(root, "survey", "wave", "--json", env=env)
+    assert refused.returncode == 2, (refused.stdout, refused.stderr)
+    data = json.loads(refused.stdout) if refused.stdout.strip() else {}
+    assert data.get("ok") is False
+    assert "needs --repo" in data.get("error", ""), data
+    # The hub's M3 answer, relayed by the script like the single project's M1.
+    _run_script_with_refusal(data)
+
+    accepted_proc = launcher(root, "survey", "wave", "--repo", "api", "--json", env=env)
+    assert accepted_proc.returncode == 0, (accepted_proc.stdout, accepted_proc.stderr)
+    accepted = json.loads(accepted_proc.stdout) if accepted_proc.stdout.strip() else {}
+    assert accepted.get("ok") is True
+    assert accepted.get("subject", "").startswith("W-") and ".api" in accepted.get("subject", "")
+    # The run's project directory is the member's, not the hub's own (9.7).
+    member_dir = accepted.get("project_dir", "")
+    assert member_dir and Path(member_dir).is_dir(), accepted.get("project_dir")
+    assert Path(member_dir).resolve() != Path(root).resolve(), accepted.get("project_dir")
+    assert "api" in Path(member_dir).name, accepted.get("project_dir")

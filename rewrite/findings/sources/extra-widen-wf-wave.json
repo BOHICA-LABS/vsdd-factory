@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-wf-wave-1",
+    "origin": "widening wf-wave, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/wave-script.md",
+    "problem": "The skeleton's review(k) returned g.passed findings as {ok: true} with claims empty but no holdout findings built in the failed branch, and its fix() mapped a child's disputed resolution; both differ from the plan's 3.5, which the closed round fix-measured-verdicts and the ruling on P3OPS-22 supersede.",
+    "proposed_resolution": "Corrected here with the script: the topic's code block is now the shipped file's reading and names D10's measured-claim lines and claimOf's today rule; the spec round reads the page against the file.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-wave-2",
+    "origin": "widening wf-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+    "problem": "The wave frame's survey answers no config.revise member of its own; the promise of the plan's N1 (WW-4) — while a person's direct on finding.<W> stands, config.revise holds {stage, note} and rounds_used is at most the cap less one — is not met by the frame as it stands, so a run opened at the cap makes no pass (gl::spent holds today's rule).",
+    "proposed_resolution": "survey-build, at its correction of ORCH-40, adds the revise answer by the one function a story's survey uses; the script reads it when it stands and gl::spent guards the interim.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-wave-3",
+    "origin": "widening wf-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/ui-review.md and next/plugins/vsdd-factory/methods/holdout-eval.md",
+    "problem": "The two method files' ## Start name env start without --head, while the tasks the script dictates carry the commit (WM-4 as ruled, --head). The task's line and the refusal's message lead the agent until the methods are corrected (ORCH-50, WW-3's round).",
+    "proposed_resolution": "One round once wf-wave and wf-verify are closed corrects the ## When and Start lines of the five method files together (the texts of ORDER.md section 8's WW-3).",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-wave-4",
+    "origin": "widening wf-wave, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_control_files.py::test_named_reference_breaks",
+    "problem": "The test's second break injects '/vsdd-factory:wave' into the drive skill as a named workflow that no unit ships. This unit ships wave.js, so the injected reference resolves and the break no longer breaks: the first static run of the landing fails there (tests/lint/test_skills_control_files.py::test_named_reference_breaks, AssertionError: wave).",
+    "proposed_resolution": "Sanctioned as a hunk at this unit's report: the break case now injects '/vsdd-factory:release' (wf-release is wave 5, on no tree and in no LATER row); one word, the assert message with it. Made in this unit's tree so the landing check passes; the orchestrating session reads it.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-wave-5",
+    "origin": "widening wf-wave, builder",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+    "problem": "The cross test of the survey-build x team-sync pair fails alone on this unit's tree (measured 2026-12-02 in the unit's final pytest line and again by itself): the story survey answers the usage refusal 'usage: vsdd survey story --subject <story-id>' where the test expects the opening sync's outcome ('no run starts: the opening sync ended'). Not this unit's change: wave.js touches no state code.",
+    "proposed_resolution": "The pair's owner re-aligns the fixture with the survey's subject grammar as landed (the pair project's open story no longer makes --subject optional), one round beside the two units' next landing.",
+    "packages": ["team-sync"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WW-5",
+    "origin": "widening wf-wave, plan section 6 and 8",
+    "severity": "minor",
+    "where": "next/tests/workflows/harness.mjs (the phase recording) with the prelude's universal test 2",
+    "problem": "B5: the harness records a child's phase titles as the parent's, so a child's phase() calls are indistinguishable from its own to universal test 2. The wave's universal profile therefore stamps a phase-free temporary child (D7, wave plan D7: the universal child is a stamped temporary script with one step and no phase() call), and universal test 2 never runs the real story.js under the wave parent.",
+    "proposed_resolution": "One round teaches the harness to keep a child's phases apart (B5's text: the harness keeps a child's phases apart, so universal test 2 runs the real child under each parent); then the wave's UNIVERSAL profile takes tests/workflows/story_scenario.mjs's real story.js as its child again and the stamped child (D7) is retired.",
+    "packages": ["B5"],
+    "on_slice_path": false
+  }
+]

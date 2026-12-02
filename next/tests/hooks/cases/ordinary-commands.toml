@@ -1957,3 +1957,58 @@ name = "wf-release-5"
 command = "vsdd -C {root} checkpoint release --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the wave workflow's ordinary commands (wave 4, wf-wave) -------------------
+
+# The clerk's commands of a wave run (plan widen/wave-4/wf-wave.md 3.4): the survey with and
+# without a repo, the gate with and without --settle, the fix story, and the close with both
+# outcomes. wf-wave-7 and -8 are the two product-start lines of the ui-reviewer and the
+# holdout-evaluator methods (their ## Start).
+
+[[entry]]
+name = "wf-wave-1"
+command = "vsdd -C {root} survey wave --subject w1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-2"
+command = "vsdd -C {root} survey wave --subject w1 --repo api --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-3"
+command = "vsdd -C {root} gate wave --wave w1 --run r-1 --settle --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-4"
+command = "vsdd -C {root} gate wave --wave w1 --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-5"
+command = "vsdd -C {root} story new-fix --wave w1 --round 1 --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-6"
+command = "vsdd -C {root} checkpoint wave --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-wave-7"
+command = "vsdd -C {root} env start --subject w1 --head 0123456789abcdef0123 --json"
+where = "root"
+caller = "vsdd-factory:ui-reviewer"
+
+[[entry]]
+name = "wf-wave-8"
+command = "vsdd -C {root} env start --subject w1 --head 0123456789abcdef0123 --json"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"

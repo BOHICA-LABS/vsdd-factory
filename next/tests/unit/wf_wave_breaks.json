@@ -1,0 +1,463 @@
+[
+ {
+  "id": "ww-security-always",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        ...(((g.needs || {}).security) ? [oneStep('security-reviewer', 'security-reviewer', 'security-review',",
+  "new": "        ...(true ? [oneStep('security-reviewer', 'security-reviewer', 'security-review',",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Running the security step whatever needs.security holds must be noticed: the flag decides the step in one parallel()."
+ },
+ {
+  "id": "ww-settle-every-round",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        g = await relay(`integration-r${k}`, W, gateCmd(false), S_WAVE_GATE, 'Gate')",
+  "new": "        g = await relay(`integration-r${k}`, W, gateCmd(true), S_WAVE_GATE, 'Gate')",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Asking --settle in every round must be noticed: only the run's first gate call settles."
+ },
+ {
+  "id": "ww-gate-stories-left",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  if (first.skipped.length) {\n    const built = first.results.filter((r) => r && r.status === 'done').length",
+  "new": "  if (false) {\n    const built = first.results.filter((r) => r && r.status === 'done').length",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Going to the gate with stories left unstarted must be noticed: skipped not empty is M3, partial."
+ },
+ {
+  "id": "ww-deferred-filter-back",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  const starts = (u) => u.position !== 'delivered' && !(u.blocked && u.blocked.open)",
+  "new": "  const starts = (u) => !u.deferred && !(u.blocked && u.blocked.open)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: !u.deferred back in the start filter. A unit's deferred is an array on every unit (D1, SB-F3), so nothing would ever start, and pt::resume must notice."
+ },
+ {
+  "id": "ww-used-zero",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds, used: s.rounds_used || 0, waived: s.waived || [],",
+  "new": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds, used: 0, waived: s.waived || [],",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Reading the survey's rounds_used as 0 must be noticed: a re-entered run keeps the cap's count."
+ },
+ {
+  "id": "ww-classify-after-adopt",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  const unmet = s.ok ? (s.preconditions || []).filter((p) => !p.met) : []\n  if ((!s.ok || unmet.length) && !s.run_id) {",
+  "new": "  RUN.id = s.run_id; RUN.dir = s.project_dir; RUN.root = s.plugin_root\n  RUN.tier = (s.config || {}).tier_override || null\n  applyLimits(s.limits) // the plan's own form of the break: the tier and the limits are adopted before the classification\n  const unmet = s.ok ? (s.preconditions || []).filter((p) => !p.met) : []\n  if ((!s.ok || unmet.length) && !s.run_id) {",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break in its own form: adopting the run (RUN.id, the tier, applyLimits) before classifying must be noticed. A refusal whose limits carry an unknown key then dies in applyLimits through the catch, failed, where the classified run stays blocked; hd::refused's unknown-limit case holds it."
+ },
+ {
+  "id": "ww-arbitrate-with-direct",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    direct: Boolean(reviseNote),",
+  "new": "    direct: false,",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Arbitrating although a person's note stands must be noticed: the note's extra pass skips the arbiter."
+ },
+ {
+  "id": "ww-resolve-raised-again",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        if (raisedNow.has(c.key)) continue // raised again: the round's findings carry it; the measurement adds nothing (D10)",
+  "new": "",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Resolving a claim on a key the round raises again must be noticed (the plan's break): the tool adds nothing there, the round's own findings carry the key, and gl::measured_claims holds the claim open to the cap."
+ },
+ {
+  "id": "ww-reviewer-checks-last",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        claim_checks: extraChecks.concat(rs.flatMap((r) => (r.data || {}).claim_checks || [])),",
+  "new": "        claim_checks: rs.flatMap((r) => (r.data || {}).claim_checks || []).concat(extraChecks),",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The measurement's checks must be laid first, the reviewers' last: converge() reads them last-wins, so the broken order lets the measurement override a reviewer's not_resolved (D10, the tool's _measured_review order). gl::measured_disputed holds it."
+ },
+ {
+  "id": "ww-gate-holdout-spread-last",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "new": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max, ...(g.holdout || {}),",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: spreading g.holdout over the named thresholds. A threshold smuggled in the gate's holdout would lower a floor, and gl::thresholds' gate-floor case must notice."
+ },
+ {
+  "id": "ww-default-threshold",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "new": "        mean_min: holdoutCfg.mean_min ?? 0.85, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "tests": [
+   "tests/lint/test_wave_workflow.py::test_reads_are_required"
+  ],
+  "why": "The plan's break: a default threshold. None has a default (D8, L2-catchup-fix-1). The relay's schema already requires the three members, so no run reaches the defaulting branch: lint::reads holds the line itself to it."
+ },
+ {
+  "id": "ww-claim-disputed",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      const claimOf = (f) => ({\n        key: f.key, resolution: 'fixed',",
+  "new": "      const claimOf = (f) => ({\n        key: f.key, resolution: merged.get(f.key) ? 'fixed' : 'disputed',",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Claiming disputed for an undelivered fix story must be noticed: today's rule is fixed with an empty commit (WW-2)."
+ },
+ {
+  "id": "ww-empty-commit-goes-on",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (!round.results.some((r) => r && r.status === 'done' && typeof r.merged_sha === 'string' && r.merged_sha)) {",
+  "new": "      if (false) {",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Going on with nothing delivered must be noticed: no delivered fix story means no round to ask the tool for (D3)."
+ },
+ {
+  "id": "ww-drop-walled-filter",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        .filter((f) => f && f.key && !walled(f))",
+  "new": "        .filter((f) => f && f.key)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dropping the walled() filter must be noticed: a held finding's text reaches no agent denied holdout."
+ },
+ {
+  "id": "ww-drop-spent-early",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  out.spent = RUN.agents",
+  "new": "",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dropping the spent accounting must be noticed: the result separates the script's own steps (agents) from the whole run's charge (spent) on every path, and res::keys holds the two apart."
+ },
+ {
+  "id": "ww-subject-wave-option",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    `vsdd gate wave --wave ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "new": "    `vsdd gate wave --subject ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "why": "Dictating --subject where the tool takes --wave must be noticed: cmd::forms holds the gate line whole.",
+  "runner": "node"
+ },
+ {
+  "id": "ww-subject-wave-option-seam",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    `vsdd gate wave --wave ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "new": "    `vsdd gate wave --subject ${W} --run ${RUN.id}${settle ? ' --settle' : ''} --wait 540 --json`",
+  "tests": [
+   "tests/unit/test_wf_wave_seam.py"
+  ],
+  "runner": "pytest",
+  "why": "The same break through the seam test the plan names: the seam parses each recorded line with the registered command's own argparse grammar, and the gate command takes no --subject (WR-wf-wave-3)."
+ },
+ {
+  "id": "ww-survey-wave-option",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": " --subject ${safe(a.wave)}",
+  "new": " --wave ${safe(a.wave)}",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The survey line's spelling held too: dictating --wave where the survey takes --subject must be noticed by hd::args and cmd::forms, which hold the whole survey line."
+ },
+ {
+  "id": "ww-unit-fix-field",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "          return ((u.fixes || [])).map((key) => [key, r.merged_sha])",
+  "new": "          return ((u.fix || [])).map((key) => [key, r.merged_sha])",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Reading unit.fix where the schema carries fixes must be noticed: the claim's commit rides the unit's fixes."
+ },
+ {
+  "id": "ww-cap-fifth-pass",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds, used: s.rounds_used || 0, waived: s.waived || [],",
+  "new": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds + 1, used: s.rounds_used || 0, waived: s.waived || [],",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: a fifth pass after the cap. gl::cap holds the verdict to four passes under a cap of 3; the lint's rebuild walks on past a cap outcome by design and cannot hold it."
+ },
+ {
+  "id": "ww-read-g-round",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds, used: s.rounds_used || 0, waived: s.waived || [],",
+  "new": "    perimeter: 'wave', subject: W, cap: RUN.limits.rounds, used: g.round, waived: s.waived || [],",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: read g.round, a key no gate answer carries, where the survey's rounds_used stands. pt::resume holds a re-entered run's count to the survey's."
+ },
+ {
+  "id": "ww-gate-no-finding-guard",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        if (!roundFindings.length) return unmeasured(`Integration round ${k} failed and named no finding; the pass has nothing to measure.`)",
+  "new": "        if (false) return unmeasured(`Integration round ${k} failed and named no finding; the pass has nothing to measure.`)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A failed gate with no finding must end the pass, not read as clean (3.5: with none, {ok: false}): gl::unmeasured's bare case must notice."
+ },
+ {
+  "id": "ww-pass-k-gate-error",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        if (!g.ok) return unmeasured(`The wave gate could not run: ${g.error || 'no reason given'}.`)",
+  "new": "        if (false) return unmeasured(`The wave gate could not run: ${g.error || 'no reason given'}.`)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The gate's ok false at pass k must give the gate's error (3.3 row 3), not fall through to the failed-round branch: gl::unmeasured asserts the error text."
+ },
+ {
+  "id": "ww-reviewer-done-check",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        if (!r || r.status !== 'done') {",
+  "new": "        if (false) {",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A reviewer that did not answer done must be named (5.1 row 2): dropping the check must fail gl::unmeasured's dead-reviewer case."
+ },
+ {
+  "id": "ww-reviewer-sha-check",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        } else if ((r.data || {}).reviewed_sha !== g.sha) {",
+  "new": "        } else if (false) {",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A reviewer that saw another commit measured nothing (5.1 row 2): dropping the check must fail gl::unmeasured's other-commit case."
+ },
+ {
+  "id": "ww-evaluator-head-check",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "          if (r.head && r.head !== g.sha) return unmeasured(`The evaluator ran ${r.head}, not the gate's ${g.sha}.`) // another commit",
+  "new": "          if (false) return unmeasured(`The evaluator ran ${r.head}, not the gate's ${g.sha}.`) // another commit",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "An evaluator at another head measured nothing (5.1 row 2): dropping the check must fail gl::unmeasured's evaluator case."
+ },
+ {
+  "id": "ww-gate-sha-check",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (!head) return unmeasured(\"The gate's sha is not usable; no review can be scoped to it.\")",
+  "new": "      if (false) return unmeasured(\"The gate's sha is not usable; no review can be scoped to it.\")",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A passed gate whose sha fails safe() cannot be reviewed (WM-4): dropping the check must fail gl::unmeasured's bad-sha case."
+ },
+ {
+  "id": "ww-m0-slice",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        ...out, status: 'failed', summary: M0(what, value).slice(0, 600), // workflow-result's maxLength (WR-wf-wave-9)",
+  "new": "        ...out, status: 'failed', summary: M0(what, value),",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dropping the M0 slice must be noticed: a 700-character unsafe id gives a summary beyond workflow-result's maxLength of 600, which res::keys holds."
+ },
+ {
+  "id": "ww-fix-asks-newfix",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      let units = g.fix_units || []",
+  "new": "      let units = []",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: asking new-fix when the gate gave its fix units must be noticed: pt::fixed holds that no new-fix clerk runs while g.fix_units stands."
+ },
+ {
+  "id": "ww-blocked-as-refusal",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (rs.some((r) => r && r.status === 'blocked')) return { ok: false, blocked: true }",
+  "new": "      if (rs.some((r) => r && r.status === 'blocked')) return { ok: false }",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break: reading every blocked reviewer as a refusal must be noticed: a blocked reviewer opens a decision (reviewer_blocked, needs_human), not a failed pass, and gl::blocked holds the word and the reason."
+ },
+ {
+  "id": "ww-arbitrate-null",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      return r.status === 'done' ? r.data : null",
+  "new": "      return null",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "An arbiter whose ruling the script drops must be noticed (WR-wf-wave-5): a spec_gap ruling ends the loop at its pass with reason spec_gap, and gl::cap's ruling case holds it — arbitrate returning null runs on to the cap."
+ },
+ {
+  "id": "ww-or-default-mean",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "new": "        mean_min: holdoutCfg.mean_min || 0.85, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break in the || form (WR-wf-wave-6): a defaulted mean_min must be noticed. The zero-threshold case's 0.82 mean sits under 0.85, so the defaulted run raises a mean finding it must not, and the spread-claim assertion notices."
+ },
+ {
+  "id": "ww-or-default-spread",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "new": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max || 0.3,",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's break in the || form (WR-wf-wave-6): a defaulted stddev_max must be noticed. The zero-threshold case's 0.17 spread sits under 0.3, so the defaulted run raises no spread finding and never reaches pass 2, whose claim the case asserts."
+ },
+ {
+  "id": "ww-child-type-map",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      const merged = new Map(round.results\n        .filter((r) => r && r.status === 'done' && typeof r.subject === 'string'\n          && typeof r.merged_sha === 'string' && r.merged_sha) // 5.4: the child's keys by a type test",
+  "new": "      const merged = new Map(round.results\n        .filter((r) => r && r.status === 'done' && r.merged_sha) // 5.4: the child's keys by a type test",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dropping the child's subject and merged_sha type tests must be noticed (WR-wf-wave-9): a result whose merged_sha is an object would ride its object into the claim's commit, and fx::types' pair case holds the commit to a string or the empty one."
+ },
+ {
+  "id": "ww-child-type-some",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "      if (!round.results.some((r) => r && r.status === 'done' && typeof r.merged_sha === 'string' && r.merged_sha)) {",
+  "new": "      if (!round.results.some((r) => r && r.status === 'done' && r.merged_sha)) {",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dropping the delivered test's merged_sha type test must be noticed (WR-wf-wave-9): a child result whose merged_sha is a number would read as a delivery, the run would go on instead of saying the M6 sentence, and fx::types' single case holds it."
+ },
+ {
+  "id": "ww-or-default-lint",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max,",
+  "new": "        mean_min: holdoutCfg.mean_min, must_pass_min: holdoutCfg.must_pass_min, stddev_max: holdoutCfg.stddev_max || 0.3,",
+  "tests": [
+   "tests/lint/test_wave_workflow.py::test_reads_are_required"
+  ],
+  "runner": "pytest",
+  "why": "The reading in the || form (WR-wf-wave-6): lint::reads refuses every default operator in the named-thresholds span, so the operator itself, not one spelling of it, is what the lint holds."
+ },
+ {
+  "id": "ww-refusal-silent",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  return !err || err === RELAY_LOST ? 'silent' : 'refused'",
+  "new": "  return 'silent'",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-116: the classification's error clause dropped reads a refusal as silence again, so the refusing close is asked twice and its reason is lost; hd::close's refusal test and close::table's refusal rows must notice."
+ },
+ {
+  "id": "ww-refusal-ask-twice",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  if (closeClass(c) === 'silent') { // only a silent close is asked once more (D3)",
+  "new": "  if (closeClass(c) !== 'answered') { // only a silent close is asked once more (D3)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-116: the second ask made after a refusal ends the exchange twice; the refusal test and close::table's refusal rows hold the single close call."
+ },
+ {
+  "id": "ww-refusal-error-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    out.summary = fitSummary(out.summary, (word === 'done' ? loud : '') + String(c.error || ''))",
+  "new": "    out.summary = String(out.summary).slice(0, 600)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-116: the error dropped from the summary loses the refusal's reason; the refusal test's ends-with and close::table's summary equalities must notice."
+ },
+ {
+  "id": "ww-refusal-loud-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    const loud = 'The gate loop converged, but the checkpoint refused the close: the wave is not closed.'",
+  "new": "    const loud = ''",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-116: the loud sentence dropped on the converged path leaves a person without the word that the wave passed and is not closed; close::table's converged refusal rows and starts-with hold the sentence."
+ },
+ {
+  "id": "ww-composer-room",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "  return `${String(summary).slice(0, 600 - word.length - 1).trimEnd()} ${word}`",
+  "new": "  return `${String(summary).slice(0, 599).trimEnd()} ${word}`",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "ORCH-116: the room computed without the word's length lets the composed summary pass 600; close::table's composer-room cell (a path summary of 600 and a refusal error of 20) must notice."
+ },
+ {
+  "id": "ww-relay-lost-word",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "const RELAY_LOST = 'The clerk step returned nothing, twice.'",
+  "new": "const RELAY_LOST = 'The clerk step returned nothing, twice today.'",
+  "tests": [
+   "tests/lint/test_wave_workflow.py::test_close_lost_answer_word_ties_to_the_relay"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-116: the lost-answer constant changed no longer spells the stamped relay's own sentence; the lint tie test must notice."
+ }
+]

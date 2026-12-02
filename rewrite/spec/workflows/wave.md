@@ -27,7 +27,9 @@ baseline check passed; every earlier wave is closed; `[commands]` is configured
 ### stories
 
 - Step and agent: `story` as a child through `runStories()` ([[topic:prelude-run-stories]]), one per
-  story that is not delivered, deferred or waiting on an open decision, all in parallel.
+  story that is not delivered and not waiting on an open decision, all in parallel. A unit's
+  `deferred` is a list of findings, never a mark on the story: the script starts every unit that is
+  not `delivered` and not waiting on an open decision.
 - Given: the unit from the survey.
 - Returns: story result.
 - Gate: none here. If the run could not start every story (story or agent limit), checkpoint and
@@ -37,10 +39,11 @@ baseline check passed; every earlier wave is closed; `[commands]` is configured
 
 - Step and agent: `integration-r<k>`: clerk running `vsdd gate wave`
   ([[command:gate-wave]]), which for a UI wave runs the UI check as part of the same job. Then in
-  parallel: `integration-review-r<k>`, adversary (reviewer); `security-r<k>`, security-reviewer
-  (reviewer), when the wave has critical, high or security stories; `holdout-r<k>-b<i>`,
-  holdout-evaluator (reviewer), one per batch of up to `holdout.batch` (12) scenarios; for UI waves
-  `ux-review-r<k>`, ui-reviewer (reviewer).
+  parallel: `review-adversary-l1-p<k>`, adversary (reviewer); `review-security-reviewer-l1-p<k>`,
+  security-reviewer (reviewer), when the wave has critical, high or security stories;
+  `review-holdout-b<i>-l1-p<k>`, holdout-evaluator (reviewer), one per batch of up to
+  `holdout.batch` (12) scenarios; for UI waves `review-ui-reviewer-l1-p<k>`, ui-reviewer
+  (reviewer). The review loop is loop 1: the pass is the only number that moves.
 - Given: integration worktree, commit range of the wave, story ids, the gate's `diff_patch`, findings
   deferred by the story reviews, claims.
 - Returns: wave gate data; review data; holdout data.
@@ -53,36 +56,47 @@ baseline check passed; every earlier wave is closed; `[commands]` is configured
   for each fix story, through `runStories()` and its reserve check.
 - Given: the round number.
 - Returns: units; story results.
-- Gate: a finding counts as fixed when its fix story was delivered.
+- Gate: every open finding is claimed fixed; the commit is the delivered fix story's `merged_sha`,
+  and empty when its fix story was not delivered — an undelivered fix story's finding comes back
+  in the next round's claims.
 
 ### close
 
-- Step and agent: `close`, clerk.
+- Step and agent: `close`, clerk (`close-2` only when it printed nothing once; a close that refuses with an error of its own is an answer: the run ends `failed` with the checkpoint's reason kept whole after the summary).
 - Given: run id.
 - Returns: close.
 - Gate: the command closes the wave only if the evidence supports it.
 
 ## Details
 
-- `vsdd gate wave` runs the suite, lint and build on the integration head in a worktree the tool owns
-  (`.worktrees/_integration/`), so the person's own checkout is never switched. It also runs mutation
-  testing for stories that carry the requirement and the fidelity check for service clones the wave
-  touched. With `--settle` it first moves stories that wait on a person to a later wave, together
-  with their dependents, when no delivered story depends on them, creating a trailing wave if this is
-  the last one; it reports any story that still blocks the gate in `pending`. When the measured gate
-  fails, its output already carries the fix units, so no separate `new-fix` clerk is needed in that
-  case. When everything left in the wave waits on decisions the run returns `needs_human` and the
-  route names them.
+- What `vsdd gate wave` measures, what `--settle` moves and what a failed gate carries are
+  [[command:gate-wave]]; the script reads the keys [[topic:wave-script]] names.
+- When the measured gate fails, its output already carries the fix units, so no separate `new-fix`
+  clerk is needed in that case. When everything left in the wave waits on decisions the run returns
+  `needs_human` and the route names them.
 - From the second round, reviews are scoped to the fix commits and the claims, and scenarios are
   re-run only if a fix changed product source.
-- Scenario scores become findings in the shape [[topic:holdout-findings]] fixes: one high finding per
-  must-pass scenario under its floor (key `holdout:<HS id>`), and one aggregate high finding if the
-  mean or the spread misses its threshold (key `holdout:<wave>:mean` or `:spread`), with no location
-  and exempt from grounding. The evaluator's text for a failing scenario describes the symptom and
-  must not quote the scenario; the tool checks that before a fix story is written from it.
+- Scenario scores become findings as [[topic:holdout-findings]] fixes them.
 - A wave-level demo is not part of the gate. It can be switched on in project configuration.
 - In a multi-repository project the gate, its rounds and its integration worktree are per repository
   ([[topic:multi-repo]]).
+
+## Starting again and limits
+
+Where a re-entered run starts is the survey's answer alone: the script starts the units the survey
+lists, by each unit's position, and the gate loop counts the survey's `rounds_used` against the
+cap. While a person's `direct` on the frame's `finding.<W>` decision stands, the survey answers
+`config.revise` with the note and `rounds_used` at most the cap less one; the note reaches every
+review, and the pass it buys skips the arbiter. Until then a run that starts with `rounds_used` at
+the cap makes no pass and ends `blocked`, `cap`. A fix round that delivered nothing leaves the
+head where it was: a further pass has no round for the tool to answer, so the run ends `partial`,
+its summary naming the round and a child's summary, and the same command typed again asks the
+survey, which reads the stored round.
+
+- Stories the gate still lists in `pending` end the run `partial` ("Stories not yet delivered:
+  <ids>."); a fix round that did not fit beside the close reserve ends it `partial` ("A fix round
+  for <wave> did not fit in this run."); the agent budget spent in a review ends it `partial`
+  ("The agent budget of this run is spent."). Each remedy is the same command typed again.
 
 ## Waves and open decisions
 

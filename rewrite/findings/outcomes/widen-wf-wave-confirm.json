@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-wf-wave-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. test_seam_commands refuses two spellings of a usage error ('unrecognized arguments', 'usage:'), but argparse's other forms pass as 'a named refusal'. Measured in a clone of the mark 8955e03b: the gate line's --wave spelt --subject (wave.js gateCmd) leaves tests/unit/test_wf_wave_seam.py passing; the tool answers exit 2 with {\"ok\": false, ..., \"error\": \"the following arguments are required: --wave\"}. The survey-line break (--subject spelt --wave), --repo on the gate line, --round and --outcome misspelt are each held. The table's ww-subject-wave-option runs the node suite only, not the seam test the plan names for that break. Remaining: parse each recorded line with the registered command's own parser (the dispatcher's argparse for that subcommand) and fail on any parse error, a grammar in place of a list of messages; add the seam test to that break row and a row for the gate-line spelling.",
+    "where": "next/tests/unit/test_wf_wave_seam.py (test_seam_commands); next/tests/unit/wf_wave_breaks.json"
+  },
+  {
+    "id": "WR-wf-wave-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3, 5 to 7 and 9 are built and each break I made was held. Two parts are not. (4) The added spec-gap case is a reviewer's spec-scoped finding, which the prelude's judge() turns into spec_gap with no wave.js code involved; no test gives the arbiter a ruling (the stub answers rulings: [] always). Measured: arbitrate's `return r.status === 'done' ? r.data : null` replaced by `return null` leaves all 35 wave tests passing, so a spec_gap or not_defect ruling could be dropped unseen (1.4 row 9, plan 7's 'a spec_gap ruling'). (8) No child result carries disputed: the list was put on the delivery relay's answer for S-1.01-F2, which story.js does not return. Measured: a probe in fix() that throws when any child result has a disputed key leaves every test passing. Remaining: a gl::cap case whose steps answer arbitrate-l1 with rulings [{key, ruling: 'spec_gap'}] and asserts needs_human, spec_gap at pass 3 (break: arbitrate returns null); fx::undelivered with a stamped child for S-1.01-F2 (3.7's children by story id) whose result carries disputed, asserting the claims unchanged (break: a claimOf that reads the child's disputed).",
+    "where": "next/tests/workflows/wave.test.mjs (gl::cap, fx::undelivered)"
+  },
+  {
+    "id": "WR-wf-wave-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The g.holdout spread and the P3OPS-07 parts are done (gateFloor case held; pt::resume fails when every child starts ready). The default-threshold part covers one spelling only: lint::reads refuses '??' in the named-thresholds span, but a falsy default passes every test. Measured in a clone of the mark: `mean_min: holdoutCfg.mean_min || 0.85` and `stddev_max: holdoutCfg.stddev_max || 0.3` each leave lint::reads and all 35 node tests passing. Unlike '??', such a default is reachable: the schema allows a threshold of 0 (minimum 0), and a project's zero would be replaced without a word. Remaining: a gl::thresholds case with a survey threshold of 0 (stddev_max 0 with scores that spread must raise the spread finding; must_pass_min 0 with a must-pass scenario at 0.65 must raise none), asserting the zero stands; the lint reading refuses any default operator in the span ('??', '||', a ternary); break rows for the '||' form.",
+    "where": "next/tests/workflows/wave.test.mjs (gl::thresholds); next/tests/lint/test_wave_workflow.py (test_reads_are_required)"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 5 (no silent default; WJ hands the survey's three by name, held by gl::thresholds) is held for the '??' spelling only, by a static reading. A '||' default (measured: mean_min || 0.85, stddev_max || 0.3) passes every test and is reachable with a zero threshold. The remainder is WR-wf-wave-6's: a zero-threshold behavioural case and a reading that refuses every default operator.",
+    "where": "next/tests/workflows/wave.test.mjs (gl::thresholds); next/tests/lint/test_wave_workflow.py (test_reads_are_required)"
+  },
+  {
+    "id": "WR-wf-wave-8",
+    "outcome": "not-fixed",
+    "what_was_done": "wave.md is corrected on every point listed, and the wave-script.md sentences listed are corrected. One part of the class remains: the wave-script.md block still names the plan's message numbers M0, M2, M3, M4, M5, M6 and M8, which no spec file defines (grep of rewrite/spec; M6 is also the name of a package in packaging/build-plan.md). Only the range '(M3 to M8)' was dropped. The same citation fault as part 2 also stands in the code: wave.js's header comment points at 'rewrite/spec/topics/wave-script.md 3.4', a section that page does not have. Remaining: quote the messages in words in the block, as wave.md now does, and cite the page without a section number in wave.js.",
+    "where": "rewrite/spec/topics/wave-script.md; next/plugins/vsdd-factory/workflows/wave.js (header comment)"
+  },
+  {
+    "id": "WR-wf-wave-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The M0 slice, M3 as n - d and the backticks are built, and each break was held (ww-m0-slice; M3 back to the skipped count fails pt::limit; the backticks removed fail pt::needs). The typeof tests for a child's subject and merged_sha in fix() have no test. Measured: dropping both typeof tests leaves all 35 wave tests passing. Remaining: an fx case whose child result carries a merged_sha that is a number or an object and a subject that is no string, asserting the child counts as not delivered (commit '', M6 when no other child delivered); break: drop the typeof tests.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (fix()); next/tests/workflows/wave.test.mjs"
+  },
+  {
+    "id": "WR-wf-wave-10",
+    "outcome": "not-fixed",
+    "what_was_done": "run_breaks.py over the table: 26 held, 0 not held. The cap + 1, '!u.deferred', spread and default rows are now the plan's. Still not the plan's list: (1) 'ask new-fix when the gate gave units' and 'read every blocked as a refusal' have no rows; both are held when measured (the first fails pt::fixed, gl::measured_claims, gl::unmeasured and walls::claims; the second fails gl::blocked). (2) 'Adopt the run before classifying' is still the substitution `unmet = []`. The plan's own break, adopting the tier and limits before the classification, is held by no test (measured NOT HELD), because every refused answer in the suite carries a schema-valid empty config. (3) '--subject spelt --wave' runs the node suite only, while the plan names the seam test. Remaining: add the two rows; add a refused-survey case where adopting first would change the run (a refusal whose config or limits the adoption throws on), with the literal break row, or record with the measurement that the schema leaves the break unobservable; add the seam test to the --subject row.",
+    "where": "next/tests/unit/wf_wave_breaks.json; next/tests/workflows/wave.test.mjs (hd::refused)"
+  },
+  {
+    "id": "WR-wf-wave-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured with TMPDIR a symlink to a directory with a space (tests/hooks/test_ordinary_commands.py, whole file, in a clone of the mark): test_ordinary_commands_run_unblocked still fails, now with 3 entries blocked: seam-2-4 and agents-architect-8 by gate-guard/tool_only, spike-bounds-2 by spike-bounds/no_open_entry. The run-every-entry part works (it now reports all three). The loader quotes the placeholder alone, so a bare word becomes `'<tmp>'/delta.json`. That is valid shell, but it is outside the ORCH-2 argument grammar of hooks/caller.py: CALL_TEXT_RE takes a single-quoted string as a whole word, the prelude's shellWord form (measured: False for `'/p/with space/real'/delta.json`, True for `'/p/with space/real/delta.json'`). Probe: with the three words quoted whole in the corpus, the test passes under the same TMPDIR. test_loader_quotes_placeholders_with_spaces checks only shlex.split, so it cannot see this. Remaining: substitute a bare word that holds a placeholder as one whole single-quoted word (shellWord form); hold every substituted vsdd entry to caller.CALL_TEXT_RE; run seam-2-4 through the hook under a spaced tmp.",
+    "where": "next/tests/hooks/test_ordinary_commands.py (_substitute, test_loader_quotes_placeholders_with_spaces)"
+  },
+  {
+    "id": "WR-wf-wave-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The runner's root is now the project under tmp_path (right). But the guard compares file names only. Measured in a clone of the mark: with VSDD_FACTORY_ROOT back to NEXT, the test fails on a fresh tree, yet it passes once the day's event file exists. The second run appended to next/.factory/local/events/2026-12-02.jsonl (601 to 939 bytes) and passed. The worktree holds that very file today. The change is also a hunk outside wave-4/paths.txt that the account does not name as one. Remaining: snapshot every file under next/.factory recursively, by name, size and mtime_ns (or a digest), and assert it unchanged; break: the root back to NEXT with the day's file present. The orchestrating session sanctions the hunk or moves it to W9.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py (test_located_finding_of_the_review_is_stored)"
+  }
+]

@@ -508,9 +508,20 @@ def test_named_reference_breaks():
     renamed = dict(texts)
     renamed["status"] = texts["status"].replace("/vsdd-factory:drive", "/vsdd-factory:settle")
     assert _named_reference_problems(renamed), "settle"
+    # A named workflow no unit ships — a name computed here to be absent from
+    # skills/, workflows/, agents/ and LATER, so no later unit's landing can
+    # make the case pass by shipping it (the wave-4 review's WR-wf-wave-11).
+    injected_name = "no-such-command-0"
+    while (
+        (PLUGIN / "skills" / injected_name).is_dir()
+        or (PLUGIN / "workflows" / f"{injected_name}.js").is_file()
+        or (PLUGIN / "agents" / f"{injected_name}.md").is_file()
+        or injected_name in LATER
+    ):
+        injected_name = f"no-such-command-{int(injected_name.rsplit('-', 1)[1]) + 1}"
     injected = dict(texts)
-    injected["drive"] = texts["drive"] + "\nSee `/vsdd-factory:wave`.\n"
-    assert _named_reference_problems(injected), "wave"
+    injected["drive"] = texts["drive"] + f"\nSee `/vsdd-factory:{injected_name}`.\n"
+    assert _named_reference_problems(injected), injected_name
     misspelt = dict(texts)
     misspelt["decide"] = texts["decide"].replace("/vsdd-factory:drive", "/vsdd-factory:drives")
     assert _named_reference_problems(misspelt), "drives"

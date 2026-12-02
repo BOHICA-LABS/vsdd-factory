@@ -23,6 +23,7 @@ loudly, naming the unit and the promise.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -31,6 +32,22 @@ import pytest
 from tests.unit import survey_plan_project
 
 NEXT = Path(__file__).resolve().parents[2]
+
+
+def _snapshot(root: Path) -> dict:
+    """Every file under ``root``, recursively, as {relative path: (size,
+    sha256)}: a guard that sees an append into a file that already existed,
+    not only a new file's name (WR-wf-wave-14)."""
+    out = {}
+    if not root.is_dir():
+        return out
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            data = path.read_bytes()
+            out[str(path.relative_to(root))] = (len(data), hashlib.sha256(data).hexdigest())
+        elif path.is_dir():
+            out[str(path.relative_to(root)) + "/"] = ()
+    return out
 
 
 def _ingest_unit_tree_missing() -> bool:
@@ -132,9 +149,20 @@ def test_located_finding_of_the_review_is_stored(tmp_path):
         "cwd": str(root),
         "tool_input": result,
     }
+    # The hook runner's factory root is the project, not the repository: the
+    # run's event log lands under the project's .factory/, never under next/
+    # (WR-wf-wave-14: the runner wrote next/.factory/local/events here, and an
+    # append into a day's file that already existed slipped past a name-only
+    # guard). Every file under next/.factory is held to its bytes.
+    events = NEXT / ".factory"
+    before = _snapshot(events)
     code, out, err = run_hook(payload, "gate", entries=(ROW,),
-                              env={"VSDD_FACTORY_ROOT": str(NEXT), "VSDD_CALLER": key})
+                              env={"VSDD_FACTORY_ROOT": str(root), "VSDD_CALLER": key})
     assert code == 0, f"the step-results rule refused the ingest finding: {err}"
+    after = _snapshot(events)
+    grown = {name for name in after.keys() | before.keys()
+             if before.get(name) != after.get(name)}
+    assert not grown, f"the hook runner wrote under next/: {sorted(grown)}"
 
     record = steps_store.step_read(root, run_id, "ingest//review-adversary-l1-p1.1")
     assert record is not None, "the review step's record is not stored"

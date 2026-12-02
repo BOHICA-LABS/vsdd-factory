@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-wf-wave-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed, second case. Most of the fix holds: the gate line's --wave spelt --subject now fails test_seam_commands in _parse_or_fail ('the following arguments are required: --wave'), the survey line's --subject spelt --wave fails it ('unrecognized arguments: --wave w1'), and run_breaks holds ww-subject-wave-option-seam. But _parse_or_fail rebuilds the parser by copying dispatch.main's construction instead of using main's own, and the copy has already drifted: its --wait has no type=_wait_type. Measured in a clone of the mark e89fc567: the gate line's `--wait 540` changed to `--wait soon` leaves tests/unit/test_wf_wave_seam.py passing, while the real dispatcher refuses that line as a usage error (exit 2, error \"argument --wait: --wait needs a non-negative integer, got 'soon'\"). The runtime half still accepts any exit 2 whose error lacks 'unrecognized arguments' or 'usage:'. Today only the node test cmd::forms notices this break, and it reads the plan's rows, not the tool's grammar. Not on the path of ordinary use: the script dictates literal integers. To do: let the seam parse with the dispatcher's own parser, not a copy. Monkeypatch vsdd.cli.dispatch._Parser.parse_args with a wrapper that calls the original and then raises a BaseException sentinel (main catches only Exception). Call dispatch.main(words, cwd=str(project), environ=..., stdout=StringIO(), stderr=StringIO()). Fail when main returns without the sentinel, citing its stderr. The other route is one public parser builder in dispatch.py that main and the test both call, which is the cli package's decision. Break: `--wait soon` on the gate line must fail test_seam_commands.",
+    "where": "next/tests/unit/test_wf_wave_seam.py (_parse_or_fail, test_seam_commands)"
+  },
+  {
+    "id": "WR-wf-wave-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The main part is fixed: no message number is left in rewrite/spec/topics/wave-script.md or rewrite/spec/workflows/wave.md (searched for M followed by a digit), wave.js's header comment cites the page without a section number, and spec_lint reports 0 problems. Six of the seven quoted sentences match wave.js word for word. The argument refusal does not. The block says \"The <wave id> is not usable: give it as the plan names it.\", but the code prints `The ${what} ${value} is not usable: ...` with what = 'wave id' or 'repo' (wave.js M0 and its loop over [['wave id', a.wave], ['repo', a.repo]]). Plan 3.3's M0 is \"The wave id `<text>` is not usable\". So the quote drops the label and gives no form for a repo. To do: quote it as the code prints it: \"The wave id <text> is not usable: give it as the plan names it.\" (for a repo: \"The repo <text> is not usable: ...\").",
+    "where": "rewrite/spec/topics/wave-script.md (the block's Arguments sentence)"
+  },
+  {
+    "id": "WR-wf-wave-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The merged_sha half is fixed. fx::types fails under ww-child-type-map and ww-child-type-some (measured in the clone: only fx::types fails each). The subject half has no test, and no test can hold it. Measured: dropping only `typeof r.subject === 'string' &&` from fix()'s merged map leaves all 37 wave tests passing. The test is redundant: the next line's units.find((x) => x.id === r.subject) never matches a non-string subject against the string unit ids. So the account's 'ww-child-type-map drops the type tests ... held' holds for merged_sha only. Plan 5.4 asks a type test for each of a child's five keys. To do, either of two. (a) Remove the redundant subject test. Write at the line that the strict === match against the unit ids is the subject's type test (5.4). Record this in the unit's outcome. (b) Keep it, and record in the unit's outcome, with this measurement, that it is a guard no break can show. A branch no test reaches is tested or removed; (a) is the checklist's form.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (fix(), the merged map's filter)"
+  }
+]

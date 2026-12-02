@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-wave-C1-1",
+    "origin": "widening wf-wave, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/wave-script.md (the block's Survey sentence)",
+    "problem": "Caused by the fix of WR-wf-wave-5, which removed wave.js's tier-override branch (the relay's schema already holds tier_override to null or {model, effort}). The spec page still says: '`config.tier_override` that is neither null nor {model, effort} fails the run'. The code now adopts the answer as it stands (wave.js: `RUN.tier = s.config.tier_override || null`, with no check). The plan's 3.3 row 3 and 3.5 'the tier check' are also departed from, and only the fixer's account records it.",
+    "proposed_resolution": "In wave-script.md's block, replace the sentence with: the relay's schema holds config.tier_override to null or an object with model and effort, and the script adopts it. Record the departure from plan 3.3 row 3 and 3.5 in the unit's outcome, so the units built against the promise see it.",
+    "packages": ["W3"],
+    "on_slice_path": false
+  }
+]

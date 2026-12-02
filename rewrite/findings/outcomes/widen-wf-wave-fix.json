@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-wf-wave-1",
+    "outcome": "fixed",
+    "what_was_done": "review()'s claim_checks are now the measurement's extraChecks first and the reviewers' checks last, the tool's _measured_review order, so converge()'s last-wins read gives the reviewer's word — not_resolved and withdrawn included. No not_resolved entry is pushed for a key the round raises again: the measurement adds nothing there, as the tool does not. SCENARIOS.measuredDisputed added (fixed with review 2 claims [{key, outcome: not_resolved}]) and dumped in the lint's rebuild list; node test gl::measured_disputed asserts convergence only on pass 3; holdoutAgain's second gate got its holdout batch so pass 2 scores HS-1 at 0.5 (the raised-again measurement, asserted), and a third half, advisoryAgain, holds the raised-again rule where it is outcome-visible (a low-severity re-file keeps the wave open past pass 2). gl::measured_claims' resolved half asserts the verdict (converged, passes 2, rounds_used 2) and the summary, not the checkpoint stub's status. Breaks: ww-reviewer-checks-last and ww-resolve-raised-again, both held.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (review()); tests/workflows/wave.test.mjs gl::measured_disputed, gl::measured_claims; tests/workflows/wave_scenario.mjs measuredDisputed, holdoutAgain; tests/lint/test_wave_workflow.py SCENARIOS"
+  },
+  {
+    "id": "WR-wf-wave-2",
+    "outcome": "fixed",
+    "what_was_done": "gateCmd dictates the 3.4 row whole: `vsdd gate wave --wave W --run <id> [--settle] --wait 540 --json`, no --repo (1.3 row 1: --repo goes to the survey alone). cmd::forms holds the gate lines to the row with and without repo=api (the two runs' gate lines are asserted equal), so the departure the reviewer measured ('unrecognized arguments: --repo api') cannot return. INTERFACE CHANGE against the built state, for the units built against it: the dictated integration-r<k> command line no longer carries --repo; ws commands are the recorded lines, not a hand-typed list.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (gateCmd); tests/workflows/wave.test.mjs cmd::forms; tests/workflows/wave_scenario.mjs commands()"
+  },
+  {
+    "id": "WR-wf-wave-3",
+    "outcome": "fixed",
+    "what_was_done": "test_seam_commands fails on a usage error ('unrecognized arguments' or 'usage:' in the answer's error) and accepts exit 2 only as a named refusal of the command's own preconditions; it also asserts the recorded lines cover all four command families. wave_scenario.mjs's commands form emits the clerk lines of recorded runs (clean, gateFailed and a run whose gate answers ok false, all with repo=api), the -C prefix stripped and the wave and run ids replaced by __WAVE__/__RUN__ — the script's dictated lines read off the run, never hand-typed.",
+    "where": "next/tests/unit/test_wf_wave_seam.py (test_seam_commands); next/tests/workflows/wave_scenario.mjs (commands)"
+  },
+  {
+    "id": "WR-wf-wave-4",
+    "outcome": "fixed",
+    "what_was_done": "review() names a cause for every unmeasured pass through an unmeasured(cause) helper: a failed gate with no finding returns {ok: false} with 'Integration round <k> failed and named no finding'; the gate's ok false at pass k carries the gate's error; a passed gate whose sha fails safe() says 'The gate's sha is not usable'; a reviewer not done answers '<step> did not answer done'; a reviewer on another commit 'review-<lens>-l1-p<k> reviewed <sha>, not the gate's <g.sha>'; an evaluator at another head 'The evaluator ran <head>, not the gate's <g.sha>.'. After converge(), a failed/no_result verdict with a cause set ends failed with the cause (the stops still win, partial). Node tests: one gl::unmeasured case per row of 5.1, each asserting the summary; breaks ww-gate-no-finding-guard, ww-pass-k-gate-error, ww-reviewer-done-check, ww-reviewer-sha-check, ww-evaluator-head-check, ww-gate-sha-check, all held.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (review(), the end after converge); tests/workflows/wave.test.mjs gl::unmeasured"
+  },
+  {
+    "id": "WR-wf-wave-5",
+    "outcome": "fixed",
+    "what_was_done": "Added to wave.test.mjs, each with its break measured: hd::bad_arg with the five unusable ids as repo, object and text forms; M2 with a checkpoint answering partial after a converged loop, and second runs after M2, M4 (pt::pending), M5 (fx::short) and M7 (gl::blocked's budget half); hd::refused asserts next deep-equals the survey answer's; gl::cap gained a spec_gap ruling case (needs_human, reason spec_gap, no arbiter); hd::no_wave ('The survey named no wave.'); the tier-override branch is removed — the relay's schema already refuses a tier_override that is neither null nor {model, effort}, so the branch was unreachable (INTERFACE CHANGE: wave.js no longer re-checks the tier shape; the schema is the one check); walls::claims, a non-holdout finding under .factory/holdout claimed in pass 2 and stripped to key/resolution/commit; the 20-item cap; the catch's 300-character cut (res::error); a child result carrying disputed in fx::undelivered; res::keys validates every path's result against plugins/vsdd-factory/schemas/workflow-result.schema.json through the harness's validateValue (done, failed, blocked, partial, capped, bad_argument, M2).",
+    "where": "next/tests/workflows/wave.test.mjs; next/plugins/vsdd-factory/workflows/wave.js (the tier branch removed)"
+  },
+  {
+    "id": "WR-wf-wave-6",
+    "outcome": "fixed",
+    "what_was_done": "L2-catchup-fix-1: gl::thresholds gained the gate-floor case (the gate's holdout {must_pass_min: 0.5} beside the survey's 0.7, the finding stands — break ww-gate-holdout-spread-last, held), and gl::unmeasured gained the mean_min-absent case; measured: the relay's schema already refuses an answer whose config.holdout lacks a member, so the '?? 0.85' defaulting branch is unreachable through a run and its break is held statically — lint::reads now refuses any ?? in the named-thresholds line (break ww-default-threshold, held). P3OPS-07 re-recorded left-for-builder with the wave half built and the remainder named; AU-S2-01 part 5 is now really done in wave.md (this round's WR-wf-wave-8). pt::resume asserts, for every started unit, the first step its child runs (ready: test-writer; evidenced: the delivery relay; green: adversary, an eighth, started green unit added); break ww-deferred-filter-back and the roster freeze hold it.",
+    "where": "rewrite/findings/outcomes/widen-wf-wave-fix.json (L2-catchup-fix-1, P3OPS-07); tests/workflows/wave.test.mjs gl::thresholds, gl::unmeasured, pt::resume; tests/lint/test_wave_workflow.py (lint::reads)"
+  },
+  {
+    "id": "WR-wf-wave-7",
+    "outcome": "fixed",
+    "what_was_done": "The cross test was rewritten to 9.7's letter: the overlay is written under the test's own temporary directory and removed with missing_ok=True (the TypeError 'missing=True' gone; no write into tests/cross/, no collision); both refused answers, the single project's M1 and the hub's M3, are relayed through `node wave_scenario.mjs dump plain <file>` and asserted status blocked, the M-text in the summary, next equal to the answer's (or {kind: ''} when it names none), two clerk calls and no other; the bare no-overlay dump is dropped; every vsdd call goes through bin/vsdd (_fresh_repo.launcher) with the caller marker's key in the environment; the accepted --repo api answer's project_dir is asserted a real directory, not the hub root, named for the member api. Skips, naming hub-state and the promise, until tests/unit/hub_project.py lands; 2 skipped on this tree.",
+    "where": "next/tests/cross/test_hub_state__wf_wave.py"
+  },
+  {
+    "id": "WR-wf-wave-8",
+    "outcome": "fixed",
+    "what_was_done": "wave-script.md: the block is described as a reading of the hand-written part with no check claiming equality (the departure from plan 2 is named here: the block stays a reading, the file the one home of the code); '[[workflow:wave]] 3.4' points at the gate stage of [[workflow:wave]]; D10's order is stated as the tool's (the measurement first, the reviewers last, last wins, not_resolved included); the '(M3 to M8)' message numbers dropped. wave.md: the stories stage no longer says 'deferred'; the step names are review-<lens>-l1-p<k> (loop 1, the stray '>' gone); Details bullet 1 is the link sentence and bullet 2 keeps only the fix-units and needs_human sentences (the gate-wave restatement cut); the holdout bullet is cut to its link; the fix gate states today's rule (every open finding claimed fixed, empty commit when undelivered); the bullet repeating 'Waves and open decisions' is removed and M4, M5, M6, M7 are quoted in words.",
+    "where": "rewrite/spec/topics/wave-script.md; rewrite/spec/workflows/wave.md"
+  },
+  {
+    "id": "WR-wf-wave-9",
+    "outcome": "fixed",
+    "what_was_done": "The M0 early return slices its summary to 600 (workflow-result's maxLength), held by res::keys' 700-character wave id and break ww-m0-slice; M3 counts m = n - d, so a child that ran and failed is not lost ('0 of 2 open stories delivered; 2 are left.', asserted in pt::limit); the product-start line is in backticks as the ruled text gives it (pt::needs asserts the backticks); fix() reads a child's subject and merged_sha each behind a typeof test, as 5.4 promises.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js; tests/workflows/wave.test.mjs res::keys, pt::limit, pt::needs"
+  },
+  {
+    "id": "WR-wf-wave-10",
+    "outcome": "fixed",
+    "what_was_done": "The table is the plan's breaks: one row each for run the security step always; --settle in every round; go to the gate with stories left; the plan's '!u.deferred' back (ww-deferred-filter-back, D1's strike undone, held by pt::resume); used: 0; adopt the run before classifying; arbitrate with direct; resolve a key the round raises again; the reviewer-checks-last order; spread g.holdout last; a default threshold; claim disputed; go on with nothing delivered; drop a walled() filter; drop spent on the early return; --subject where the tool takes --wave; read unit.fix; a fifth pass after the cap (cap + 1, held by node gl::cap, the ReferenceError rename dropped); read g.round; the six unmeasured checks of 5.1; drop the M0 slice. 26 rows, run_breaks.py exits 0 over the whole table: 26 held, 0 not held, 0 control failures.",
+    "where": "next/tests/unit/wf_wave_breaks.json"
+  },
+  {
+    "id": "WR-wf-wave-11",
+    "outcome": "fixed",
+    "what_was_done": "test_named_reference_breaks injects a name computed at test time to be absent from skills/, workflows/, agents/ and LATER (no-such-command-<n>, the counter advanced until absent), so no later unit's landing — wf-release's release.js in wave 5 included — can ship the injected name and stop the break breaking. The file is outside this unit's lines of wave-4/paths.txt: the hunk the builder made there (WB-wf-wave-4) is replaced by this one, sanctioned by the finding; the orchestrating session is asked to keep the line for wf-wave or move it to K2.",
+    "where": "next/tests/lint/test_skills_control_files.py (test_named_reference_breaks)"
+  },
+  {
+    "id": "WR-wf-wave-12",
+    "outcome": "fixed",
+    "what_was_done": "WW-5 is recorded in the unit's sources for B5: the harness records a child's phase titles as the parent's, so universal test 2 runs a stamped phase-free child under the wave parent (D7) instead of the real story.js; the resolution is the harness learning to keep a child's phases apart, then the real child under each parent and the stamped child retired.",
+    "where": "rewrite/findings/sources/extra-widen-wf-wave.json (WW-5)"
+  },
+  {
+    "id": "WR-wf-wave-13",
+    "outcome": "fixed",
+    "what_was_done": "corpus() substitutes each placeholder as its surroundings quote it: a safe value bare as always, otherwise the value fills the single or double quotes the corpus wrapped the placeholder in (escaped for them) and a bare occurrence becomes one POSIX shell word through shlex.quote — so TMPDIR under a directory with a space reaches `--delta-file {tmp}/delta.json` whole, and gate-guard no longer blocks entry seam-2-4. test_ordinary_commands_run_unblocked runs every entry and asserts after the loop, so one blocked entry hides no later one; test_loader_quotes_placeholders_with_spaces holds the loader with root, wt, plugin and tmp under spaced directories. The file is outside this unit's lines of wave-4/paths.txt (the corpus loader is the slice's): named as a hunk with this reason.",
+    "where": "next/tests/hooks/test_ordinary_commands.py (corpus(), _substitute, test_loader_quotes_placeholders_with_spaces)"
+  },
+  {
+    "id": "WR-wf-wave-14",
+    "outcome": "fixed",
+    "what_was_done": "The hook runner's VSDD_FACTORY_ROOT is the project under tmp_path, not the repository, so the step record's event log lands under the project's .factory/local/events; the test snapshots next/.factory/local/events around the call and asserts the repository gained nothing. Ran the test whole: passed, nothing under next/.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py (test_located_finding_of_the_review_is_stored)"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "fixed",
+    "what_was_done": "The builder's fixed record stands for parts 1 to 5, and this round held both of the plan's breaks the record claimed: the gate's g.holdout spread last (break ww-gate-holdout-spread-last, held by gl::thresholds' gate-floor case) and a defaulted threshold (break ww-default-threshold, held by lint::reads' reading, which now refuses any ?? in the named-thresholds line — measured: the relay's schema requires the three members, so no run reaches the defaulting branch and no node scenario can hold it). The mean_min-absent case in gl::unmeasured asserts the run fails loudly naming the member, through the relay's refusal today and through the throw should the schema loosen.",
+    "where": "tests/workflows/wave.test.mjs gl::thresholds, gl::unmeasured; tests/lint/test_wave_workflow.py::test_reads_are_required; tests/unit/wf_wave_breaks.json ww-gate-holdout-spread-last, ww-default-threshold"
+  },
+  {
+    "id": "P3OPS-07",
+    "outcome": "left-for-builder",
+    "what_was_done": "Corrected record. Built in this unit: part 4's wave harness half — a re-entered wave run starts from the survey's answer alone, each started unit at its position (pt::resume now asserts the first step of every started child: tests, delivery, review), the result's decisions and next from the checkpoint, and the spec's 'Starting again and limits'. AU-S2-01 part 5 for wave.md is done in this round (WR-wf-wave-8: Details bullet 1 is the link sentence, the holdout bullet cut to its link). Left for the others named by the plan's section 6: the harness halves of wf-verify, wf-maintain and wf-feature (S3's frames), survey-build's re-admission of the frame decisions the surveys answer, and story-rest's part; the entries are survey-build's and story-rest's, one round once those units close.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js; tests/workflows/wave.test.mjs pt::resume; rewrite/spec/workflows/wave.md"
+  }
+]

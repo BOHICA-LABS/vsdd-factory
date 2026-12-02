@@ -1,0 +1,20 @@
+[
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 4 were built by schemas and the prelude; part 5 built here: no silent default for a holdout threshold. wave.js hands the survey's config.holdout three members to holdoutFindings by name (mean_min, must_pass_min, stddev_max); a missing one throws and the run closes failed naming the member. Spec: SP/topics/wave-script.md carries the sentence.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (holdoutCfg, review()); tests/workflows/wave.test.mjs gl::thresholds and gl::unmeasured; tests/lint/test_wave_workflow.py::test_reads_are_required (D8's reads)"
+  },
+  {
+    "id": "P3OPS-22",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: claimOf as the one place a later row extends (next/plugins/vsdd-factory/workflows/wave.js, fix()), holding today's rule — every open finding claimed fixed, the delivered story's merged_sha as the commit, '' when its fix story was not delivered, never a dispute; and part 3, the scenario fx::undelivered that holds the rule. Remainder for W2, G3 and G6a in the round WW-2 (one round once this unit and story-rest are closed): SJ returns disputed:[{key, note}], claimOf maps it, _fix_of reads the resolutions, gate wave writes a round a pass.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (fix()/claimOf); tests/workflows/wave.test.mjs fx::undelivered, fx::none; the round's text is wave-4/ORDER.md section 8"
+  },
+  {
+    "id": "P3OPS-07",
+    "outcome": "fixed",
+    "what_was_done": "Part 4's harness half, with AU-S2-01 part 5 and SB-F3: pt::resume starts a re-entered run from the survey's answer alone (units not delivered and not blocked.open, in survey order, rounds_used against the cap), the result carries decisions and next from the checkpoint, and the spec files SP/workflows/wave.md and SP/topics/wave-script.md carry the 'Starting again and limits' rules. The entries the finding names are survey-build's and story-rest's.",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js; tests/workflows/wave.test.mjs pt::resume; rewrite/spec/workflows/wave.md; rewrite/spec/topics/wave-script.md"
+  }
+]

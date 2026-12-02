@@ -1,0 +1,32 @@
+[
+ {
+  "id": "wf-wave-r3-C1-1",
+  "origin": "wf-wave-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js",
+  "problem": "Caused by the fix (ORCH-116): the refusal branch of end() sets three parts of what the ruling's (b) says a refusal gives, and no test fails when any of them is broken. Measured in a clone of refs/widen/wf-wave/last (94065b71), node --test tests/workflows/wave.test.mjs after each break, every test passing: (1) `out.progress = false` changed to `out.progress = true`; (2) `out.decisions = []` changed to `out.decisions = [{ id: 'D-x', kind: 'note', summary: 'kept' }]`; (3) `out.next = c.next || surveyNext || { kind: '' }` changed to `out.next = { kind: 'done' }`. The refusal test and close::table assert the status, the close-call count, --outcome and the summary only; none of the six new rows of wf_wave_breaks.json touches these lines. The behaviour is right today (out starts with progress false and decisions [], and nothing sets them before end(); a real close answer always carries next, which the checkpoint's fault path prints as {kind: ''}), so it is not on the path of ordinary use; the checklist's rule is that a part of a finding with no failing test is major.",
+  "proposed_resolution": "In next/tests/workflows/wave.test.mjs, 'hd::close: a checkpoint that refuses ends failed with its reason' gains three assertions: run.result.progress === false, run.result.decisions deepEqual [], and run.result.next deepEqual the close answer's own next (the stub's {kind: ''}); and one close::table refusal row whose close answer has next undefined asserts run.result.next deepEqual the survey's next ({kind: 'workflow', command: 'vsdd-factory:verify', args: {}}), so the surveyNext fallback is reached. Three rows in next/tests/unit/wf_wave_breaks.json (the three breaks above, each with an old that stands once), each failing the refusal test.",
+  "packages": ["W3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "wf-wave-r3-C1-2",
+  "origin": "wf-wave-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js",
+  "problem": "Caused by the fix: fitSummary differs from the ruling's rule at the edge of the room. The rule gives the word alone when no summary or no room is left; the code returns the word alone only when word.length >= 600, so a word of exactly 599 characters, for which the summary's share is 600 - 599 - 1 = 0, comes back as one space and the word. Measured through the real script (runWave, the failed path of the gone integration worktree, a close refusing with an error of 599 'e's): the summary is 600 characters and begins ' eee'; with an error of 600 it is the error alone, and with 598 it is 't eee' (one character of the path summary, a space, the word), as the rule gives. A kept summary prefix that trims to nothing (for example a summary that begins with spaces) gives the same leading space. No test holds the 599 case.",
+  "proposed_resolution": "In wave.js's fitSummary: keep the cut of a word over 600; compute head = String(summary).slice(0, 600 - word.length - 1).trimEnd() only when summary is non-empty and word.length < 599; return head ? `${head} ${word}` : word. In close::table's composer-room cell, add a failed-path row with a refusal error of 599 characters asserting the summary equals the error exactly. Break row: the guard back to `word.length >= 600`, failing close::table.",
+  "packages": ["W3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "wf-wave-r3-C1-3",
+  "origin": "wf-wave-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/workflows/wave.js",
+  "problem": "A long wave id pushes the close's word out of the 600-character cap. This is the measurement the launch notes asked for (viii); part 1 comes before this round, part 2 is from it. safe() sets no length bound on the subject. (1) The answered path composes first and cuts after: with a survey subject of 548 characters (a converged path summary of 590) and a close answering partial, the result's summary is 600 characters ending '... passed its gate after 1 round(s). The gate loo'. With a subject of 540 it ends '... The gate loop conver'. The sentence 'converged, but the checkpoint answered partial' and the remedy are cut away, although the status is partial. (2) The refusal's loud sentence embeds the subject through again(): with a subject of 548 characters and a close refusing with 'the cap is 4000', the summary is the loud sentence cut at 600. The error is gone and the sentence is not whole, against the ruling's 'the ERROR is cut at its end and the sentence stands whole'. Both were measured through the real script with the scenario module (runWave over SCENARIOS.plain with survey.subject and args.wave set).",
+  "proposed_resolution": "In wave.js's end(): route the answered path's sentence through fitSummary (fitSummary(out.summary, `The gate loop converged, but the checkpoint answered ${c.status}: the wave is not closed.${again()}`), removing the compose-then-cut). Bound the subject the remedy names (again() names at most the first 100 characters of out.subject), so that the loud sentence stays far under 600 and the error keeps its room. Tests in close::table's manner, with a 548-character subject on the converged path: CLOSED('partial') gives a summary ending with the answered sentence and the remedy; a refusal gives a summary ending with the error whole. Breaks: compose-then-cut restored; the bound on again()'s subject removed.",
+  "packages": ["W3"],
+  "on_slice_path": false
+ }
+]

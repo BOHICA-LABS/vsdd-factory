@@ -54,7 +54,10 @@ def corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]:
     dict of the four keys, every placeholder for which an argument is given
     replaced by it. `plugin` defaults to the repository's plugin directory
     (``runner_helpers.PLUGIN``) and `tmp` to the resolved system temporary
-    directory; ``{root}`` and ``{wt}`` are left as written when not given."""
+    directory; ``{root}`` and ``{wt}`` are left as written when not given. A
+    value that holds a character outside the safe set is substituted as one
+    POSIX shell word (quoted), so a temporary directory with a space in its
+    name cannot split the command it lands in (WR-wf-wave-13)."""
     if plugin is None:
         plugin = str(helpers.PLUGIN)
     if tmp is None:
@@ -67,7 +70,7 @@ def corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]:
             ("{root}", root), ("{wt}", wt), ("{plugin}", plugin), ("{tmp}", tmp),
         ):
             if value is not None:
-                command = command.replace(placeholder, value)
+                command = _substitute(command, placeholder, value)
         entries.append({
             "name": entry["name"],
             "command": command,
@@ -75,6 +78,79 @@ def corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]:
             "caller": entry["caller"],
         })
     return entries
+
+
+#: The characters a substituted value may carry and still stand bare in the
+#: command: the safe set the rules and the tool read plainly.
+SAFE_WORD = re.compile(r"[A-Za-z0-9_./@:-]*")
+
+
+def _substitute(command: str, placeholder: str, value: str) -> str:
+    """The value into every occurrence of the placeholder, each occurrence as
+    its surroundings quote it. A safe value stands bare, as the corpus always
+    carried it. Otherwise the value fills the placeholder where it stands: a
+    bare occurrence becomes one POSIX shell word, the whole word that holds
+    the placeholder quoted (the shellWord form — a bare suffix like
+    ``{tmp}/delta.json`` left outside the quotes is a shape the caller's
+    grammar rejects, WR-wf-wave-13), one inside single or double quotes keeps
+    those quotes around the whole, and the corpus never has to spell a value
+    twice."""
+    if SAFE_WORD.fullmatch(value):
+        return command.replace(placeholder, value)
+    import shlex
+
+    out = []
+    state = "bare"
+    i = 0
+    while i < len(command):
+        ch = command[i]
+        if state == "bare" and ch in ("'", '"'):
+            state = "single" if ch == "'" else "double"
+            out.append(ch)
+            i += 1
+            continue
+        if state == "single" and ch == "'":
+            state = "bare"
+            out.append(ch)
+            i += 1
+            continue
+        if state == "double" and ch == '"':
+            state = "bare"
+            out.append(ch)
+            i += 1
+            continue
+        if state == "double" and ch == "\\":
+            out.append(command[i:i + 2])
+            i += 2
+            continue
+        if state == "bare" and ch == "\\":
+            out.append(command[i:i + 2])
+            i += 2
+            continue
+        if command.startswith(placeholder, i):
+            if state == "bare":
+                # One whole word: the placeholder's word runs from the last
+                # bare word boundary to the next, and that whole word — the
+                # value substituted into it — is quoted as one.
+                start = i
+                while start > 0 and command[start - 1] not in " \t'\"":
+                    start -= 1
+                end = i
+                while end < len(command) and command[end] not in " \t'\"":
+                    end += 1
+                whole = command[start:i] + value + command[i + len(placeholder):end]
+                out.append(shlex.quote(whole))
+                i = end
+                continue
+            if state == "single":
+                out.append(value.replace("'", "'\\''"))
+            else:
+                out.append(value.replace("\\", "\\\\").replace('"', '\\"'))
+            i += len(placeholder)
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def expected_blocks() -> list[dict]:
@@ -211,7 +287,8 @@ def test_ordinary_commands_run_unblocked(surveyed):
     names, which must block with exactly that ``<rule>/<code>``: the block
     tags read out of the stderr are the set the tables name, no shorter tag
     and no other rule. A block table naming no entry fails here, so a
-    renamed entry drags its table with it."""
+    renamed entry drags its table with it. Every entry runs before the
+    assertions are made, so one blocked entry hides no later one."""
     p = surveyed
     entries = corpus(root=str(p.root), wt=str(p.worktree))
     blocks = expected_blocks()
@@ -220,13 +297,86 @@ def test_ordinary_commands_run_unblocked(surveyed):
         assert block["name"] in names, (
             f"{block['file']}: {block['rule']}/{block['code']} names no corpus entry"
         )
+    failures = []
     for entry in entries:
         named = [block for block in blocks if block["name"] == entry["name"]]
         code, _out, err = helpers.run_hook(_payload(p, entry), "gate", env=base_env(p.root))
-        if not named:
-            assert code == 0, (entry["name"], err)
-        else:
-            assert code == 10, (entry["name"], err)
-            tags = set(re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", err))
-            expected = {(block["rule"], block["code"]) for block in named}
-            assert tags == expected, (entry["name"], sorted(tags), sorted(expected), err)
+        try:
+            if not named:
+                assert code == 0, (entry["name"], err)
+            else:
+                assert code == 10, (entry["name"], err)
+                tags = set(re.findall(r"\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\]", err))
+                expected = {(block["rule"], block["code"]) for block in named}
+                assert tags == expected, (entry["name"], sorted(tags), sorted(expected), err)
+        except AssertionError as failure:
+            failures.append(failure)
+    assert not failures, f"{len(failures)} corpus entries did not run as named: {failures}"
+
+
+def test_loader_quotes_placeholders_with_spaces():
+    """A placeholder value that holds a character outside the safe set is
+    substituted quoted, so a temporary directory with a space in its name
+    reaches the command as one shell word, never two (WR-wf-wave-13). Every
+    substituted ``vsdd`` entry then stands in the caller's own grammar: one
+    whole-word quoted argument per substituted value, the form
+    ``caller.CALL_TEXT_RE`` reads."""
+    import shlex
+
+    from vsdd.hooks.caller import CALL_TEXT_RE
+
+    fragments = {"{root}": "/p root", "{wt}": "/w tree", "{plugin}": "/p lug in", "{tmp}": "/t mp/with space"}
+    filled = {entry["name"]: entry["command"] for entry in corpus(
+        root=fragments["{root}"], wt=fragments["{wt}"],
+        plugin=fragments["{plugin}"], tmp=fragments["{tmp}"],
+    )}
+    for name, command in filled.items():
+        raw = _raw(name)
+        if not any(placeholder in raw for placeholder in fragments):
+            continue
+        words = shlex.split(command)
+        joined = "\x00".join(words)
+        for placeholder, fragment in fragments.items():
+            if placeholder in raw:
+                # The fragment stands whole in the split words: its space did not split one.
+                assert joined.count(fragment) >= raw.count(placeholder), (name, command)
+        if command.split()[:1] == ["vsdd"]:
+            assert CALL_TEXT_RE.fullmatch(command), f"{name}: not one caller grammar word: {command}"
+    route = filled.get("seam-2-4", "")
+    if "{tmp}" in _raw("seam-2-4"):
+        assert "/t mp/with space/delta.json" in shlex.split(route), route
+
+
+def _raw(name: str) -> str:
+    """The entry's command as the corpus file carries it, placeholders in."""
+    for entry in tomllib.loads(CORPUS.read_text(encoding="utf-8")).get("entry", []):
+        if entry["name"] == name:
+            return entry["command"]
+    return ""
+
+
+def test_spaced_tmp_entries_run_unblocked(surveyed, tmp_path_factory):
+    """The entries that carry ``{tmp}`` as a bare word's head run through the
+    real hook runner under a temporary directory whose name holds a space
+    (WR-wf-wave-13: a spaced TMPDIR, resolved through its symlink, is a real
+    shape of this machine). The substituted command reads as one
+    caller-grammar word, so seam-2-4 and agents-architect-8 are unblocked and
+    spike-bounds-2 is read by spike-bounds -- no
+    ``gate-guard/tool_only`` block a half-quoted word draws."""
+    p = surveyed
+    spaced = tmp_path_factory.mktemp("spaced-tmp-root") / "t mp with space"
+    spaced.mkdir()
+    entries = [entry for entry in corpus(root=str(p.root), wt=str(p.worktree), tmp=str(spaced))
+               if "{tmp}" in _raw(entry["name"]) and entry["command"].split()[:1] == ["vsdd"]]
+    assert {entry["name"] for entry in entries} >= {"seam-2-4", "agents-architect-8", "spike-bounds-2"}
+    from vsdd.hooks.caller import CALL_TEXT_RE
+
+    failures = []
+    for entry in entries:
+        assert CALL_TEXT_RE.fullmatch(entry["command"]), entry["command"]
+        code, _out, err = helpers.run_hook(_payload(p, entry), "gate", env=base_env(p.root))
+        try:
+            assert code == 0, (entry["name"], entry["command"], err)
+        except AssertionError as failure:
+            failures.append(failure)
+    assert not failures, f"{len(failures)} spaced-tmp entries did not run unblocked: {failures}"

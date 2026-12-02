@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-wf-wave-F2-1",
+  "origin": "widening wf-wave, fixer round 2",
+  "severity": "major",
+  "where": "next/cross/test_survey_build__team_sync.py",
+  "problem": "tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row fails on this tree, alone and in the unit's line (1 failed, 1477 passed, 11 skipped, 1 xfailed; re-runs alone: still fails). A stopped survey exits non-zero as the test demands, but its output is the usage line 'usage: vsdd survey story --subject <story-id>' where the test waits for '\"state\"' or 'no run starts' (the stop row, WR-team-sync-12): the invoked `vsdd survey story` form no longer matches survey-build's current CLI, so the test sees a usage refusal instead of the frame's stop answer. Nothing this unit changed can reach it -- the unit's edits are the wave script and its tests, the wave spec pages, the seam test, the ordinary-commands test and the two sanctioned cross-test hunks; cmd_survey.py and the team-sync cross test are untouched. A drift between the team-sync cross test and survey-build's current survey story frame.",
+  "proposed_resolution": "In the team-sync cross test (or survey-build's frame, whichever drifted): invoke the stopped survey the way today's survey story frame requires and hold the stop row's text -- or, if the usage refusal is now the correct answer for that input, change the expectation to it. Reproduces on demand: `uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row` in next/.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ }
+]

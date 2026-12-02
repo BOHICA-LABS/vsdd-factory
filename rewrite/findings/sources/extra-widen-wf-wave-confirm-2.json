@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-wave-C2-1",
+    "origin": "widening wf-wave, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_ordinary_commands.py (_substitute)",
+    "problem": "Caused by the fix of WR-wf-wave-13. _substitute quotes a bare placeholder's whole word. To do so it scans back from the placeholder to the word boundary and emits shlex.quote(command[start:i] + value + suffix). But the characters before the placeholder were already appended to `out` one at a time, so any bare prefix in the word appears twice. Measured (clone of the mark e89fc567, value '/t mp/with space'): 'cat --file={tmp}/x.json' -> \"cat --file='--file=/t mp/with space/x.json'\"; 'ls a{tmp}' -> \"ls a'a/t mp/with space'\"; 'vsdd story read --path={tmp}/delta.json --json' -> \"vsdd story read --path='--path=/t mp/with space/delta.json' --json\". caller.CALL_TEXT_RE accepts the last one (True), so test_loader_quotes_placeholders_with_spaces would not notice it either. No corpus entry has a bare prefix before a placeholder today (grep of tests/hooks/cases/ordinary-commands.toml), so nothing runs wrong now. A later entry such as --out={tmp}/x would run a silently wrong command.",
+    "proposed_resolution": "In _substitute's bare branch, emit only the part not yet written. Track the index in `out` where the current bare word began and replace out[word_start:] with shlex.quote(whole). Or join `out`, check that it ends with command[start:i], and cut that prefix before appending. Add cases to test_loader_quotes_placeholders_with_spaces: _substitute('cat --file={tmp}/x.json', '{tmp}', '/t mp') == \"cat '--file=/t mp/x.json'\" and _substitute('vsdd x --path={tmp}/d.json --json', '{tmp}', '/t mp') == \"vsdd x '--path=/t mp/d.json' --json\". Break: today's backward scan without the cut fails both cases. The file is outside wf-wave's lines of wave-4/paths.txt (a hunk from WR-wf-wave-13's fix). WR-wf-wave-13 is close-out's, and so is this.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

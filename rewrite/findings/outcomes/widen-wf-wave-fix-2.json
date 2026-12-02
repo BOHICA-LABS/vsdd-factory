@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-wf-wave-3",
+  "outcome": "fixed",
+  "what_was_done": "test_seam_commands now parses every recorded line with the registered command's own argparse parser before it runs it: the dispatcher's commands() table resolves the longest matching words, a parser is built as dispatch.main builds it (_Parser with --json and --wait, then the command's own configure), and any parse error -- Refuse or SystemExit, whichever message argparse prints -- fails the test (a grammar in place of the old list of messages, so 'the following arguments are required: --wave' no longer passes as a named refusal). The gate-line spelling is measured over the seam test too: the break row ww-subject-wave-option stays node-run and a sibling row ww-subject-wave-option-seam (same old/new, runner pytest) runs tests/unit/test_wf_wave_seam.py, which the break makes fail -- the gate command's parser takes no --subject. A third row, ww-survey-wave-option, spells the survey line's --subject as --wave, held by hd::args and cmd::forms.",
+  "where": "next/tests/unit/test_wf_wave_seam.py (test_seam_commands, _parse_or_fail); next/tests/unit/wf_wave_breaks.json (ww-subject-wave-option-seam, ww-survey-wave-option)"
+ },
+ {
+  "id": "WR-wf-wave-5",
+  "outcome": "fixed",
+  "what_was_done": "Part 4: gl::cap gained an arbiter-ruling case -- a scenario holding SCENARIOS.theCap whose arbitrate-l1 step answers data {rulings: [{key: 'code:integration:w1', ruling: 'spec_gap', reason: ...}]}, asserting status needs_human, verdict outcome blocked, reason spec_gap and passes 3, with the arbiter's prompt read. This is wave.js's own arbitrate plumbing under test (the checker's probe: arbitrate returning null ends the run at the cap with reason cap, so the case notices); break row ww-arbitrate-null replaces arbitrate's answer with null. Part 8: the disputed row moved off the delivery answer -- today's story.js returns no disputed field on a delivery answer -- onto a stamped child workflow whose result for S-1.01-F2 carries disputed [{key, note}], delivered at m2; fx::undelivered asserts the claims unchanged (k1 fixed m1, k2 fixed m2), which is today's rule (WW-2 maps the dispute in its round). The scenario module gained storyFile (a stamped child replaces the real story.js for one run) and stampedChild().",
+  "where": "next/tests/workflows/wave.test.mjs (gl::cap's ruling case, fx::undelivered); next/tests/workflows/wave_scenario.mjs (storyFile, stampedChild); next/tests/unit/wf_wave_breaks.json (ww-arbitrate-null)"
+ },
+ {
+  "id": "WR-wf-wave-6",
+  "outcome": "fixed",
+  "what_was_done": "The 'a default threshold' class is closed behaviourally and by reading. gl::thresholds gained a zero-threshold case: survey config.holdout {mean_min 0, must_pass_min 0, stddev_max 0} with scores 0.65 and 0.99 -- the 0.17 spread raises the spread finding, the 0.82 mean raises none and the 0.65 must-pass scenario raises none, so exactly one claim, {key: 'holdout:W-1:spread', resolution fixed, commit m1}, reaches pass 2; a `|| 0.85` mean or `|| 0.3` stddev default changes that run (the 0.82 mean sits under 0.85; the 0.17 spread under 0.3, and the run then never reaches pass 2). A second case holds must_pass_min 0 with a 0.65 must-pass scenario to converge at once. lint::reads now refuses every default operator, '||' beside '??', across the whole named-thresholds line (the run_breaks round caught the first reading, whose span ended at stddev_max's read and cut the third member's tail off; the line is read whole now). Break rows for the '||' form: ww-or-default-mean and ww-or-default-spread (node, caught by the zero-threshold case) and ww-or-default-lint (pytest, caught by the reading).",
+  "where": "next/tests/workflows/wave.test.mjs (gl::thresholds); next/tests/lint/test_wave_workflow.py (test_reads_are_required); next/tests/unit/wf_wave_breaks.json (ww-or-default-mean, ww-or-default-spread, ww-or-default-lint)"
+ },
+ {
+  "id": "L2-catchup-fix-1",
+  "outcome": "fixed",
+  "what_was_done": "Part 5 (no silent default) is no longer held against '??' only: the same fix as WR-wf-wave-6 -- the reading refuses every default operator in the span and the zero-threshold behavioural cases show a threshold of 0 honoured, which a silent default would replace. The remainder named in the finding is closed with it.",
+  "where": "next/tests/lint/test_wave_workflow.py (test_reads_are_required); next/tests/workflows/wave.test.mjs (gl::thresholds)"
+ },
+ {
+  "id": "WR-wf-wave-8",
+  "outcome": "fixed",
+  "what_was_done": "The skeleton block in the topic page quotes the messages in words, as wave.md does, and no message number remains in the file: the not-usable sentence, the converged-but-checkpoint sentence, the delivered/left count, 'Stories not yet delivered: <ids>.', 'No fix story could be written for round <k>: <error>.', 'A fix round for <wave> did not fit in this run.' and 'No fix story of round <k> was delivered (<a child's summary>); this result's decisions say what waits.' wave.js's header comment cites rewrite/spec/topics/wave-script.md without a section number (the '3.4' dropped; tools/build.py re-ran, --check clean).",
+  "where": "rewrite/spec/topics/wave-script.md; next/plugins/vsdd-factory/workflows/wave.js (header comment only)"
+ },
+ {
+  "id": "WR-wf-wave-9",
+  "outcome": "fixed",
+  "what_was_done": "A new fx::types case: one fix story whose child result carries subject 42 (no string) and merged_sha 12345 (a number) counts as not delivered -- the run ends partial with the M6 sentence naming the child's summary; and a two-story run whose second result carries a correct subject with an object merged_sha claims {key, resolution fixed, commit ''}, never the object. Break rows: ww-child-type-map drops the type tests in fix()'s merged map and ww-child-type-some drops the delivered test's -- each row is held by fx::types.",
+  "where": "next/tests/workflows/wave.test.mjs (fx::types); next/tests/unit/wf_wave_breaks.json (ww-child-type-map, ww-child-type-some)"
+ },
+ {
+  "id": "WR-wf-wave-10",
+  "outcome": "fixed",
+  "what_was_done": "Rows added for the two plan breaks that lacked one: ww-fix-asks-newfix (fix() reads units = [] and asks new-fix though the gate gave its fix units; pt::fixed asserts no new-fix clerk ran) and ww-blocked-as-refusal (a blocked reviewer returns {ok: false} instead of {ok: false, blocked: true}; gl::blocked holds needs_human and reviewer_blocked). 'Adopt the run before classifying' is now the plan's own form: ww-classify-after-adopt's substitution moves RUN.id, the tier and applyLimits ahead of the classification, and a new hd::refused case -- a refused survey whose limits carry an unknown key -- asserts blocked, which the broken form fails (applyLimits throws first and the run dies failed through the catch). The '--subject spelt --wave' row got the seam test beside the node run through the sibling row ww-subject-wave-option-seam. 36 rows now; run_breaks.py exits 0 over the whole table (last line and any line not held in the return).",
+  "where": "next/tests/unit/wf_wave_breaks.json; next/tests/workflows/wave.test.mjs (hd::refused's unknown-limit case)"
+ },
+ {
+  "id": "WR-wf-wave-13",
+  "outcome": "fixed",
+  "what_was_done": "corpus()'s _substitute quotes a bare occurrence as one whole single-quoted word: the word that holds the placeholder is taken from word boundary to word boundary, the value substituted into it and the whole emitted through shlex.quote -- the shellWord form -- so a bare suffix like {tmp}/delta.json no longer leaves the quotes holding only the placeholder ('<tmp>'/delta.json, which caller.CALL_TEXT_RE rejects). The loader test holds every substituted vsdd entry to CALL_TEXT_RE, and a new hook test runs the three {tmp} entries (seam-2-4, agents-architect-8, spike-bounds-2) through the real hook runner under a temporary directory whose name holds a space -- a real directory under the system temp, as a spaced TMPDIR resolves on this machine. Measured on the way: with the old form the entries were blocked (gate-guard/tool_only, and spike-bounds refusing to read the argument); with the whole-word form all three run unblocked.",
+  "where": "next/tests/hooks/test_ordinary_commands.py (_substitute, test_loader_quotes_placeholders_with_spaces, test_spaced_tmp_entries_run_unblocked)"
+ },
+ {
+  "id": "WR-wf-wave-14",
+  "outcome": "fixed",
+  "what_was_done": "The guard snapshots next/.factory recursively -- every file by relative path, size and sha256 digest, every directory by its listing -- and asserts the snapshot unchanged after the hook call, so an append into the day's event file that already existed is caught, not only a new file's name. Measured: with the name-only guard a second hook call appended to next/.factory/local/events/2026-12-02.jsonl and passed (the checker's measurement); the digest guard holds the same run to its bytes. The file is outside this unit's lines of wave-4/paths.txt: the hunk stands as the orchestrating session sanctioned it in the finding.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py (_snapshot, test_located_finding_of_the_review_is_stored)"
+ },
+ {
+  "id": "WR-wf-wave-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The skeleton block's survey paragraph now reads that the relay's schema holds config.tier_override to null or {model, effort} and the script adopts it -- the failure sentence for any other shape is gone (the branch was removed from wave.js in the round of WR-wf-wave-5; the relay's schema is the one check). INTERFACE CHANGE repeated for the units built against plan 3.3 row 3 and 3.5's tier check: wave.js does not re-check the tier shape, and a tier_override of another shape reaches the script only if the relay's schema passed it. The departure from the plan is recorded here and in the previous round's outcome file (WR-wf-wave-5).",
+  "where": "rewrite/spec/topics/wave-script.md (the survey paragraph of the block)"
+ }
+]
