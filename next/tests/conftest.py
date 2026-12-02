@@ -22,6 +22,26 @@ another process, another worktree's run or the person's own commands,
 mirrors neither and fails nothing. A cache folder that cannot be measured
 fails the run too. The session's own cache folder is removed at the finish
 (WR-lint-C1-1): nothing of the run is left behind.
+
+Git identity (CI-3): the suite's git is its own, and none of it is the
+person's. pytest_configure makes one more folder of the session's own,
+apart from the cache folder and the real cache root, writes a
+``gitconfig`` file into it that holds ``user.name`` and ``user.email``,
+and points ``GIT_CONFIG_GLOBAL`` at that file, with
+``GIT_CONFIG_NOSYSTEM`` set, before any test runs: every git child of
+the run that inherits the environment has an identity, and none reads
+the person's configuration -- their signing key, their hooks path, their
+default branch. An ambient ``GIT_CONFIG_GLOBAL`` of the person's is
+replaced. No ``GIT_AUTHOR_*`` and no ``GIT_COMMITTER_*`` variable is
+set: those would outrank a test's own arrangement of "no identity",
+which still works -- a test that points ``GIT_CONFIG_GLOBAL`` at
+``/dev/null`` or at an empty file replaces the session's file and keeps
+its refusal. The values the two variables carried are recorded before
+they are replaced, absence included, and put back at the finish, so a
+copy of these hooks driven inside a run leaves the run's own arrangement
+in force and the person's environment is left as it was found. The folder
+is removed at the finish, beside the cache folder, so a run leaves
+nothing behind.
 """
 
 import getpass
@@ -120,6 +140,23 @@ def pytest_configure(config) -> None:
     )
     _SESSION["session"] = Path(tempfile.mkdtemp(prefix="vsdd-session-cache-"))
     os.environ["XDG_CACHE_HOME"] = str(_SESSION["session"])
+    # CI-3: the suite's git is its own -- an identity in a configuration file
+    # of the session's, and none of the person's configuration. See the
+    # docstring's git-identity paragraph.
+    _SESSION["git_conf"] = Path(tempfile.mkdtemp(prefix="vsdd-tests-gitconf-"))
+    conf_file = _SESSION["git_conf"] / "gitconfig"
+    conf_file.write_text("[user]\n    name = vsdd tests\n    email = tests@example.invalid\n",
+                         encoding="utf-8")
+    # CI-3 (ci-git-identity-C1-1): what the environment carried is recorded
+    # before it is replaced, absence included, and pytest_sessionfinish puts
+    # it back, so a copy of these hooks driven inside a run leaves the run's
+    # own arrangement in force.
+    _SESSION["git_env_before"] = {
+        name: os.environ.get(name)
+        for name in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM")
+    }
+    os.environ["GIT_CONFIG_GLOBAL"] = str(conf_file)
+    os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
     try:
         _SESSION["before"] = _snapshot(_SESSION["roots"])
         _SESSION["before_error"] = None
@@ -162,6 +199,21 @@ def pytest_sessionfinish(session, exitstatus) -> None:
     folder = _SESSION.pop("session", None)
     if folder is not None:
         shutil.rmtree(folder, ignore_errors=True)
+    # CI-3: the session's git-configuration folder goes with it.
+    conf_folder = _SESSION.pop("git_conf", None)
+    if conf_folder is not None:
+        shutil.rmtree(conf_folder, ignore_errors=True)
+    # CI-3 (ci-git-identity-C1-1): then the git environment is put back as
+    # it was found -- the variable popped where it was absent, else set to
+    # what it was -- so the run's own file stays in force after a copy's
+    # finish, and the person's environment is left as it was found.
+    git_env = _SESSION.pop("git_env_before", None)
+    if git_env is not None:
+        for name, value in git_env.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
 
 
 # ---------------------------------------------------------------------------

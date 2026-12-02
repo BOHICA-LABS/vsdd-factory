@@ -1,0 +1,114 @@
+[
+  {
+    "id": "CGI-BR-CONFDIR",
+    "file": "next/tests/conftest.py",
+    "old": "    _SESSION[\"git_conf\"] = Path(tempfile.mkdtemp(prefix=\"vsdd-tests-gitconf-\"))",
+    "new": "    _SESSION[\"git_conf\"] = Path(tempfile.mkdtemp(prefix=\"vsdd-tests-gitconf-\", dir=_SESSION[\"session\"]))",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_session_answers_the_suite_identity"],
+    "why": "The break parks the session's git configuration inside the session's cache folder, which CI-3 forbids ('NOT under the cache folder and not under the real cache root'); the identity test holds the folder apart from both, and fails on the placement."
+  },
+  {
+    "id": "CGI-BR-CONFFILE",
+    "file": "next/tests/conftest.py",
+    "old": "    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file)\n    os.environ[\"GIT_CONFIG_NOSYSTEM\"] = \"1\"",
+    "new": "    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file) + \"-missing\"\n    os.environ[\"GIT_CONFIG_NOSYSTEM\"] = \"1\"",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_session_answers_the_suite_identity", "tests/unit/test_mount.py::test_is_state_mount"],
+    "why": "The break leaves the written file behind and points GIT_CONFIG_GLOBAL at a neighbour that was never written, so the suite's git finds no identity where the conftest says it must; the identity test fails on the missing file and the mount test (one of the five of CI-3) fails on its commit when the run is held under the repro environment, git forbidden to guess."
+  },
+  {
+    "id": "CGI-BR-GLOBAL",
+    "file": "next/tests/conftest.py",
+    "old": "    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file)",
+    "new": "    os.environ.pop(\"GIT_CONFIG_GLOBAL\", None)",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_session_answers_the_suite_identity", "tests/unit/test_mount.py::test_is_state_mount"],
+    "why": "The break drops the session's arrangement, leaving whatever ambient GIT_CONFIG_GLOBAL the caller had (a developer's on a workstation, /dev/null under the repro environment); the identity test fails on the missing session value and the mount test on its commit."
+  },
+  {
+    "id": "CGI-BR-NOSYSTEM",
+    "file": "next/tests/conftest.py",
+    "old": "    os.environ[\"GIT_CONFIG_NOSYSTEM\"] = \"1\"",
+    "new": "    os.environ[\"GIT_CONFIG_NOSYSTEM\"] = \"0\"",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_no_reading_of_the_system_configuration"],
+    "why": "The break lets the system configuration be read again; no test of the five fails from it on this machine (the system level holds nothing here), so the break is witnessed by the round's own test of the setting."
+  },
+  {
+    "id": "CGI-BR-CLEANUP",
+    "file": "next/tests/conftest.py",
+    "old": "    conf_folder = _SESSION.pop(\"git_conf\", None)\n    if conf_folder is not None:\n        shutil.rmtree(conf_folder, ignore_errors=True)",
+    "new": "    _SESSION.pop(\"git_conf\", None)",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_sessionfinish_removes_the_git_conf_folder"],
+    "why": "The break leaves the session's git-configuration folder on the disk at the finish; the round's cleanup test drives pytest_sessionfinish directly on a prepared session and fails when the folder survives."
+  },
+  {
+    "id": "CGI-BR-T-EMAIL",
+    "file": "next/tests/unit/test_ci_git_identity_1.py",
+    "old": "    assert out.stdout.strip() == SUITE_EMAIL",
+    "new": "    assert out.stdout.strip() == \"unset@example.invalid\"",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_session_answers_the_suite_identity"],
+    "why": "The test is new (CI-3), so it has no former arrangement to put back; the break detunes its expectation to show the test runs and binds to the value the session's file answers."
+  },
+  {
+    "id": "CGI-BR-T-NOSYSTEM",
+    "file": "next/tests/unit/test_ci_git_identity_1.py",
+    "old": "    assert os.environ.get(\"GIT_CONFIG_NOSYSTEM\") == \"1\"",
+    "new": "    assert os.environ.get(\"GIT_CONFIG_NOSYSTEM\") == \"unset\"",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_no_reading_of_the_system_configuration"],
+    "why": "The test is new; the break detunes its expectation to show it binds to the setting conftest makes."
+  },
+  {
+    "id": "CGI-BR-T-COMMIT",
+    "file": "next/tests/unit/test_ci_git_identity_1.py",
+    "old": "    assert done.returncode == 0, done.stderr",
+    "new": "    assert done.returncode != 0, done.stderr",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_commit_in_a_fresh_scratch_repository_with_guessing_forbidden"],
+    "why": "The test is new; the break flips its expectation to show that the commit it attempts really succeeds with the session's identity and git forbidden to guess."
+  },
+  {
+    "id": "CGI-BR-T-CLEANUP",
+    "file": "next/tests/unit/test_ci_git_identity_1.py",
+    "old": "        assert not probe.exists()",
+    "new": "        assert probe.exists()",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_sessionfinish_removes_the_git_conf_folder"],
+    "why": "The test is new; the break flips its expectation to show that the removal it asserts really happens."
+  },
+  {
+    "id": "CGI-BR-T-TABLE",
+    "file": "next/tests/unit/test_ci_git_identity_1.py",
+    "old": "        assert count == 1, f'{row[\"id\"]}: {row[\"file\"]} holds the old text {count} times'",
+    "new": "        assert count == 0, f'{row[\"id\"]}: {row[\"file\"]} holds the old text {count} times'",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_breaks_table_old_texts_stand_once"],
+    "why": "The test is new; the break flips its expectation to show that its exact-once check is what the table answers to."
+  },
+  {
+    "id": "CGI-BR-RESTORE",
+    "file": "next/tests/conftest.py",
+    "old": "    git_env = _SESSION.pop(\"git_env_before\", None)\n    if git_env is not None:\n        for name, value in git_env.items():\n            if value is None:\n                os.environ.pop(name, None)\n            else:\n                os.environ[name] = value",
+    "new": "    _SESSION.pop(\"git_env_before\", None)",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_a_second_copy_of_the_hooks_leaves_the_run_arrangement_in_force"],
+    "why": "The break takes the restore of the second round out of the finish, so a copy of the hooks driven inside a run leaves its own (removed) file in GIT_CONFIG_GLOBAL and the run's arrangement lost; the copy test holds the session's path back in force and fails."
+  },
+  {
+    "id": "CGI-BR-RESTORE-OWN",
+    "file": "next/tests/conftest.py",
+    "old": "    git_env = _SESSION.pop(\"git_env_before\", None)\n    if git_env is not None:\n        for name, value in git_env.items():\n            if value is None:\n                os.environ.pop(name, None)\n            else:\n                os.environ[name] = value",
+    "new": "    _SESSION.pop(\"git_env_before\", None)\n    if conf_folder is not None:\n        os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_folder / \"gitconfig\")\n        os.environ[\"GIT_CONFIG_NOSYSTEM\"] = \"1\"",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_a_second_copy_of_the_hooks_leaves_the_run_arrangement_in_force"],
+    "why": "The break makes the restore unconditional to the copy's own value: the finish points GIT_CONFIG_GLOBAL at the copy's just-removed file whatever the run carried; the copy test holds the session's path again and fails on the equality."
+  },
+  {
+    "id": "CGI-BR-RECORD-AFTER",
+    "file": "next/tests/conftest.py",
+    "old": "    _SESSION[\"git_env_before\"] = {\n        name: os.environ.get(name)\n        for name in (\"GIT_CONFIG_GLOBAL\", \"GIT_CONFIG_NOSYSTEM\")\n    }\n    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file)",
+    "new": "    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file)\n    _SESSION[\"git_env_before\"] = {\n        name: os.environ.get(name)\n        for name in (\"GIT_CONFIG_GLOBAL\", \"GIT_CONFIG_NOSYSTEM\")\n    }",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_a_second_copy_of_the_hooks_leaves_the_run_arrangement_in_force"],
+    "why": "The break takes the record of the earlier values after the assignment instead of before it, so the finish restores the copy's own values and the run's arrangement is lost; the copy test fails on both directions, the restored path and the absent variable."
+  },
+  {
+    "id": "CGI-BR-SETDEFAULT",
+    "file": "next/tests/conftest.py",
+    "old": "    os.environ[\"GIT_CONFIG_GLOBAL\"] = str(conf_file)",
+    "new": "    os.environ.setdefault(\"GIT_CONFIG_GLOBAL\", str(conf_file))",
+    "tests": ["tests/unit/test_ci_git_identity_1.py::test_a_run_carrying_a_persons_global_configuration_still_answers_the_suite_identity"],
+    "why": "The break keeps an ambient GIT_CONFIG_GLOBAL of the person's in force (setdefault replaces only an absent one); the child test starts a run under a person's file and holds exit 0, which needs the replacement -- held in the ordinary environment too, where the child test supplies the ambient value itself."
+  }
+]
