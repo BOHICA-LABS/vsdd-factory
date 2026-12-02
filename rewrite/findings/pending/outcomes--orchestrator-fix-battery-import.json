@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-66",
+  "outcome": "fixed",
+  "what_was_done": "The marker battery of the round fix-index-wall measures again: it runs the import in its scratch project (the dry run in the author's form and the real import in the person's, over an old-layout source with a marker planted in each kind of file the import reads), judges that scene with the same differential, and holds an entry for `sync`; its seven tests pass, and each of the nine test files that walk the registered commands passes alone (both confirmers). The second pass planted one old file for every row of the import's rules and found, by the battery, that the import copies story and epic titles into the request it mints (fix-battery-import-C1-1, held as a strict expected failure). The table of breaks, run by the orchestrating session: 5 of 5 held. What the second confirmer left, the coverage of a rule row by a plant of its own, is ORCH-71.",
+  "where": "next/tests/unit/test_index_wall_markers.py"
+ },
+ {
+  "id": "ORCH-71",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the round fix-import-titles, which works in the same file: a rule row counts as covered only by the import's own record of a file of its kind and glob; the break conf2-epic-plant-moved-out joins the table; the comment the confirmer names is reworded.",
+  "where": "rewrite/plans/widen/launch/fix-import-titles.json"
+ },
+ {
+  "id": "fix-battery-import-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the round fix-import-titles (S5, H3), ruled by the orchestrating session: the request the import mints carries ids only (its title 'Resume E-<n>', its lines the story ids), the sentence of rewrite/spec/topics/importer.md changes with it, and the strict expected failure of tests/unit/test_battery_import_requests.py becomes a passing test with the title markers moved into the battery's own plants. The other answers are the user's (item 35 of what waits on the user): the rows that deny stories also deny the requests an import mints, or the titles stay readable as designed.",
+  "where": "rewrite/plans/widen/launch/fix-import-titles.json"
+ },
+ {
+  "id": "fix-battery-import-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a through the close-out, with the other tests that fail only under load (ORCH-26, ORCH-37, ORCH-55, ORCH-70): tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue waits 120 s for a measurement and failed once on `pending` under a load average near 243; it passed alone.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

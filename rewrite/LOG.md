@@ -4951,3 +4951,23 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The set of `fix-count-pins` on the chained tree ended at 16:36**: 1,023 passed, node 284 of 284, and one failure, the size cap.
   The forty-first level is whole.
+
+- **A third connection failure, at 17:25, ended two agents, and the orchestrating session saw it only at 18:56: the
+  machine had slept.** The power log shows the lid closed on battery: dark wakes from 17:21 and a full wake at
+  18:03; the first failure of the day (08:43) followed a clamshell sleep from 08:01 to about 08:42 (`ORCH-72`).
+  Lost: the confirmer of `fix-walls-rule-r4` (its fixer had finished at 16:54: three entries built, 35 of 35
+  breaks held) and the builder of `wf-spike-discover`. Four runs survived, their agents waiting on commands.
+  `fix-walls-rule-r4` was resumed at 18:57 with its saved arguments, the fix from the cache.
+- **The builder of `wf-spike-discover` had finished and lost only its mark and its return.** Its last edit is of
+  16:06, its record files of 15:55, its breaks held 12 of 12, and its last pytest line, read from its own log,
+  is 2,223 passed and the size cap alone. The orchestrating session took the mark `built` (`76610bcf`), ran
+  build --check, spec_lint and the node suites on that tree (321 of 322: universal test 10 red for `spike.js`),
+  ruled on that test (the guard that a run went past its survey holds that some call is not the clerk's; one
+  line sanctioned) and **started a new run at the review at 18:59** (`wx12v7cgz`).
+- **`fix-battery-import` reported at 18:55 and is closed** (two passes): the marker battery runs the import and
+  holds an entry for `sync`; its seven tests pass. **The battery found a leak of the importer**: the request an
+  import mints carries story and epic titles, which two rows denied `stories` may read (`fix-battery-import-C1-1`,
+  held as a strict expected failure; item 35 for the user; ruled: ids only, in a round `fix-import-titles`). The
+  rest of the battery's coverage is `ORCH-71`, for the same round. The hunk read against the base; the breaks run
+  by the orchestrating session, 5 of 5 held. Sealed and chained at 19:09 (`134ada56`), **the forty-second level and
+  the new top**; its set was started at 19:09.
