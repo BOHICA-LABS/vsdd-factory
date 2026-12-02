@@ -1,0 +1,158 @@
+[
+ {
+  "id": "STACK-rules-bash-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. The one conflict region of next/tests/unit/test_policy.py was resolved as ruled: the row's keys are read_deny, write and commands, and its read_deny holds holdout, reviews, runs and cache (both sides hold). tools/build.py ran (0 regenerated; --check clean) and the mark widen-rules-bash-r3-resolved was taken (2fdef4539). The meeting was then measured on the unit's own pytest line in one process (4421 passed, 3 failed): the only failures were the two WR-rules-bash-14 rows, fixed under their own entry, and the chain's L-SIZE red (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree; the plugin is 5,160,493 bytes over the 3,145,728-byte cap), which is not this unit's. AT THE REPORT the fork finished the stopped replay with the unit tool (`unit.sh continue rules-bash`, 2026-12-02 14:32): one signed commit on a25ab4bd, its tree the round's last mark 7ecc08f0 with the second confirmer's two record files; the subject set by a message-only amend, 006393d7 ('rules-bash: its third round, not closed'); `slip` empty; `build --check` current. A TRIAL REPLAY of that commit onto the stack's top ed315f3e (the trunk with seven joined rounds, 38 levels above the unit's base) met ONE file, the additive corpus of ordinary commands, which the sync's own resolution keeps whole on both sides (301 entries, no duplicate name); every other file merged without a marker, the eleven merged modules import, and tools/build.py regenerates nothing there.",
+  "where": "next/tests/unit/test_policy.py (TestOtherRow.test_every_key_is_pinned); next/tests/hooks/test_ordinary_commands.py"
+ },
+ {
+  "id": "WR-rules-bash-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. _string_feeds in rules/bash_destructive.py now reads the command string as the pipelines it spells: a string the parse reads is judged by _pipe_level_blocks over its own segments (the top level's rule, whose joiner reset makes 'downloader && interpreter' no feed), and otherwise the text is split at ';', '&&', '||', '&' and the newline with the shell keywords dropped, and only a downloader stage followed by '|' and a reader or interpreter stage blocks. Measured through the real hook runner with the whole registry, as main and as the implementer: the four commands of the finding exited 10 rce_pipe_to_shell before (at the met mark) and exit 0 after; the blocking twins sh -c 'curl -fsS ...",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_string_feeds); next/tests/hooks/cases/bash-destructive.toml"
+ },
+ {
+  "id": "WR-rules-bash-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. _tree_secret in rules/secrets.py reads the tree whole in one listing, with no depth limit and no symbolic link followed, up to the measure's budget of 2,000 entries (a copy of an ordinary source tree is an ordinary command); the refusal is for a tree past that budget or a directory that cannot be listed, and its message says which ('could not be read whole: more than the 2,000 entries the walk reads' / 'a directory of it could not be listed'). The limit sentence of rewrite/spec/rules/secrets.md was rewritten to match.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (_tree_secret, _files_block); next/tests/hooks/test_rules_secrets_shell.py; rewrite/spec/rules/secrets.md"
+ },
+ {
+  "id": "WR-rules-bash-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. Built with WR-rules-bash-C2-2, in the same code: the unlistable-directory refusal keeps its code (an onerror collector marks the tree failed and the call refuses with the command's own code) and now has the test it lacked — test_f2_tree_limits_and_destinations plants a chmod-000 source directory and asserts the refusal ('could not be read whole: a directory of it could not be listed'). Break made and seen to fail: with the onerror collector silenced the row fails (assert 0 == 10).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (_tree_secret); next/tests/hooks/test_rules_secrets_shell.py (test_f2_tree_limits_and_destinations)"
+ },
+ {
+  "id": "WR-rules-bash-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. config_form in hooks/gitcmd.py answers ('read', '') at the first read option — every --get* spelling, --list/-l and --show-* — before any operand is counted, so a --get* form with its second operand is a read. Measured: the five spellings ('git config --get-color color.diff.new green', '--get-colorbool color.ui true', '--get-regexp remote origin', '--get remote.origin.fetch heads', '--get-urlmatch http.sslverify https://github.com') exited 10 for the implementer (bash-git/family_not_granted) before and exit 0 after, as main throughout. Five Tf rows added as git-read in test_rules_bash_families.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form, _config_read_option); next/tests/hooks/test_rules_bash_families.py"
+ },
+ {
+  "id": "WR-rules-bash-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. Built with WR-rules-bash-4: one change of config_form, and the merge-guard rows. The three main-at-the-root calls ('git config --get-urlmatch http.sslverify https://github.com', 'git config --get remote.origin.fetch heads', 'git config --get-all core.editor vim') exit 0 through the whole registry, merge-guard's opaque_git no longer answers a two-operand read. Three allow cases added to cases/merge-guard.toml. Break seen to fail under the WR-rules-bash-4 break: the three cases fail (test_case_table_both_ways[* config read at the root passes as main]).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form); next/tests/hooks/cases/merge-guard.toml"
+ },
+ {
+  "id": "WR-rules-bash-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. By the ruling (the precedent of the same test's upload rows): the implementer is not granted the family of a host-tool call, and bash-git's family_not_granted is the rule's design for an agent. The sanctioned hunk in next/tests/hooks/test_paths_unlistable.py answers the implementer's rows 7 and 18 (the two gh pr create calls, told apart by the new _host_call helper) exit 10 with bash-git/family_not_granted and nothing else; the main session's rows answer 0; of every row a rule_error, a runner_timeout or a traceback is still refused. The docstring says so. Nothing else of the file changed, and WR-rules-bash-F2-1 is closed as this entry's duplicate.",
+  "where": "next/tests/hooks/test_paths_unlistable.py (test_measurement_passes, _host_call)"
+ },
+ {
+  "id": "WR-rules-bash-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. The three parts as ruled. (1) A row codes-worktree-parent ('rm -rf ..' from the project root, expecting worktree_delete) stands in cases/bash-destructive.toml; the witness is measured: with step 5 pulled ahead of step 4 the row fails. (2) The row spike-discard-work-tree-named and test_spike_exemption are respelled as 'git --work-tree=. reset --hard', the form git runs, now pinned in both; both spellings are witnessed reading as verb reset ('reset', ''). (3) A row other-gh-pr-create (Explore, block, family_not_granted) stands in cases/bash-destructive.toml.",
+  "where": "next/tests/hooks/cases/bash-destructive.toml; next/tests/hooks/test_rules_bash_destructive.py (test_spike_exemption); next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_steps)"
+ },
+ {
+  "id": "WR-rules-bash-22",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. A Tf test stands in test_rules_bash_families.py: test_argv_match_fault_rises_and_family_handles gives argv_match a table row that raises, asserts the direct call raises (no handler of its own), and asserts family()'s handler answer None for it while a healthy row's answer ('git-read') still flows. Break made and seen to fail: with a handler put back inside argv_match (try/except returning None), the test fails (the fault no longer rises).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/families.py (argv_match, family); next/tests/hooks/test_rules_bash_families.py (test_argv_match_fault_rises_and_family_handles)"
+ },
+ {
+  "id": "WR-rules-bash-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's first confirmation. The process-record paragraph at the head of rewrite/spec/topics/merge-guard-limit.md ('the rule page is at its size cap; this round's finding WR-rules-bash-5 added ...') is replaced by one sentence naming what the page holds: the limit of the rule and the ruling that decides which form found to pass gets a reading and a blocked case of its own. spec_lint reports 0 problems (run of 2026-12-01, every page under its cap).",
+  "where": "rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "WR-rules-bash-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. config_value_commands decides the spaced --config-env by _command_key(key), the one predicate the attached form, -c and the merge-guard page use: for a command key the value is the variable's assignment on the segment and an unassigned variable is unreadable (git-other, the position test), an inert key's value stays literal and plain. _RUNS_VALUE_KEYS and _runs_value_key are deleted. H5's row of test_global_option_table_is_one is respelled to 'NAME=t git --config-env user.name=NAME commit -m x' (git refuses the old spelling with exit 128) and keeps commit_on_guarded firing.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_value_commands); next/tests/hooks/test_merge_guard.py (test_config_env_spaced_variable_runs_its_assignment, test_global_option_table_is_one)"
+ },
+ {
+  "id": "WR-rules-bash-18",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. The limit sentence of rewrite/spec/rules/secrets.md now names what the rule does not read: a curl or wget configuration the command reaches in a way the page does not list — the rc under the HOME, CURL_HOME, XDG_CONFIG_HOME or WGETRC the session started with, or a file one configuration names inside another. The code part of the ruling stood and holds: the expansion refusals and the B16 to B19 break rows of test_t7_web_config_expansions_and_the_four_readings pass. spec_lint: 0 problems, every page under its size cap.",
+  "where": "rewrite/spec/rules/secrets.md (the limit sentence)"
+ },
+ {
+  "id": "WR-rules-bash-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. _entry_classifier loads the configuration from the project's state directory — ctx.project.root/.factory/factory.toml, as vsdd.project.path_class does — and keeps matching each entry relative to the listing's worktree root; the broad 'except Exception' is replaced by the named faults (ConfigError, PolicyInvalid). test_measure_classifies_the_worktree_listing_in_one_pass runs the same 300-entry delete as the implementer in the story worktree, whose tree holds no .factory: pre-fix the measure fell back to the per-entry classes_of and the test failed with 'assert 604 < 100'; post-fix the run makes 4 policy loads and 2 listdir calls, each under 100.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_entry_classifier); next/tests/hooks/test_rules_bash_destructive.py::test_measure_classifies_the_worktree_listing_in_one_pass"
+ },
+ {
+  "id": "WR-rules-bash-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. Closed as the duplicate of WR-rules-bash-14, by its ruling: the sanctioned hunk of test_paths_unlistable.py stands — the implementer's rows 7 and 18 answer exit 10 with the code bash-git/family_not_granted and nothing else, the main session's rows answer 0, and of every row a rule_error, a runner_timeout or a traceback is refused — and with the hunk reverted those rows fail. Recorded here by the orchestrating session's fix for widen-rules-bash-r3-C1-4, so the rebuilt ledger shows F2-1 closed.",
+  "where": "next/tests/hooks/test_paths_unlistable.py (test_measurement_passes rows 7 and 18)"
+ },
+ {
+  "id": "widen-rules-bash-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. In _string_feeds, a command string the parse reads at all is judged by _pipe_level_blocks over its own segments, opaque or not — the parser reads the quoting, the redirection of the stream and the wrapped reader's word (sudo, env), which the split cannot. Only a string with no segments falls to the text split, tokenised by the parser's lexer (shell._lex, the regular expression deleted) with the shell keywords dropped. The four strings are rows in cases/bash-destructive.toml expecting rce_pipe_to_shell; through the whole registry as the implementer each exited 0 pre-fix and 10 post-fix, and the four C2-1 pass rows stay green because their parses are not opaque.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_string_feeds, _text_feeds); next/tests/hooks/cases/bash-destructive.toml (rows string-opaque-*)"
+ },
+ {
+  "id": "widen-rules-bash-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. config_form reads its options up to the first operand: an action option (--get, --get-all, --get-regexp, --get-urlmatch, --get-color, --get-colorbool, --list, -l) decides a read and a write option decides a write there; the display options (--show-origin, --show-scope, --show-names, --name-only, -z) leave it to the operand count; after the first operand the legacy form parses no option.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (config_form, CONFIG_DISPLAY_OPTIONS); next/tests/hooks/test_rules_bash_hunks.py; next/tests/hooks/cases/bash-git.toml; rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "widen-rules-bash-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. _entry_classifier applies the class table's globbed classes first, as paths._classify does — an entry a globbed class matches is neither source nor tests — and only then the product precedence; the globbed classes match the entry's path below the real project root, the spelling the one home matches against. test_entry_classifier_agrees_with_the_one_home_of_classes compares the classifier with ctx.classes_of over a .reference file under a source glob, a source file, a tests file and a docs file: pre-fix the .reference row answered source against the home's reference and the test failed; post-fix all four agree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_entry_classifier); next/tests/hooks/test_rules_bash_destructive.py::test_entry_classifier_agrees_with_the_one_home_of_classes"
+ },
+ {
+  "id": "widen-rules-bash-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. This file records the outcome object for WR-rules-bash-F2-1 beside the nine of this round, closing it as the duplicate of WR-rules-bash-14 with the ledger's own form, so the rebuilt ledger closes it.",
+  "where": "rewrite/findings/outcomes/widen-rules-bash-r3-2.json (the WR-rules-bash-F2-1 object)"
+ },
+ {
+  "id": "widen-rules-bash-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's second confirmation. The recursive git rm form measures no call that destroys no worktree file: _touches_no_worktree exempts a call holding --cached, or a dry run (-n apart or in a cluster, --dry-run). Rows in cases/bash-destructive.toml: 'git rm -r --cached src' and 'git rm -rn src' pass as the implementer through the whole registry (exited 10 pre-fix), beside 'git rm -r src', which still blocks git_rm_protected. Break seen to fail: the pre-fix reading of -r alone blocked the two pass rows.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_recursive_blocks, _touches_no_worktree); next/tests/hooks/cases/bash-destructive.toml (rows writes-git-rm-*)"
+ },
+ {
+  "id": "WR-rules-bash-C1-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (a), the third time on this mechanism: the class is not closed. _TARGET_OPTION_TABLE holds only the target option, so a `t` inside the value of another valued letter is read as -t and the destination is walked as a source. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): with dest/.env present, `cp -S.tmp -b templates/config.toml dest`, `install -gstaff templates/config.toml dest` and `cp --target dest templates/config.toml` exit 10 secrets/env_file_copy for both callers (the first two passed at the seal and after the first pass), while `cp templates/config.toml dest` passes and `cp -rt out envsrc` blocks, as they must. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there. The ruling closes the class by the grammar: one table of each program's valued options, a cluster read letter by letter.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (b), a guard that got weaker in the round's second pass, and one ordinary write refused. config_form stops reading options at the first operand in every form, where git reads options after a subcommand word. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): `git config set --comment user.name core.hooksPath /tmp/hkd` exits 0 as the main session (10 merge-guard/opaque_git at the seal, at the round's meeting mark and after its first pass, by the confirmer's measurement), while `git config core.hooksPath /tmp/hkd` and `git config set core.hooksPath /tmp/hkd` exit 10 opaque_git; `git config set --file other.cfg user.name x` exits 10 opaque_git where `git config set user.name x` exits 0. The implementer is refused every one by its family row (bash-git/family_not_granted). For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (b), caused by the round's second pass; minor by the confirmer's label. _touches_no_worktree reads --cached, --dry-run and an `n` of a one-dash word even after `--`, where git reads them as pathspecs. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): `git rm -r -- src -n` and `git rm -r -- --cached src` exit 0 for both callers, where `git rm -r src` exits 10 bash-destructive/git_rm_protected and `git rm -r --cached src` and `git rm -r -n src` rightly pass. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (b) by its direction, minor: on a parser fault shell.parse returns one inert opaque segment, which the pipe-level walk passes, so such a string passes unread; _text_feeds is reached by no test (with it broken all 155 tests of the three bash test files pass, by the confirmer's break). No string that makes the parser fault is known. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the round's second pass: the default ruff set reports F401 and two F811 in next/tests/hooks/test_rules_bash_destructive.py. No check of the tree runs ruff over tests/ (its scope is plugins/vsdd-factory/py and tools), so nothing is red by it; it rides the fourth round because that round opens the file.",
+  "where": "next/tests/hooks/test_rules_bash_destructive.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: the round's second pass added a whole test function, test_config_env_spaced_variable_runs_its_assignment, to merge-guard's test file, and its first pass three allow cases to merge-guard's case table; neither file is on a line of the unit, and `unit.sh scope` names both. The fork read both against the base: nothing of merge-guard is weakened (one row respelled to the form git runs, as the ruling of WR-rules-bash-5 sanctioned; the function and the cases only add). SETTLED when the orchestrating session adds the two path lines the fork returned (then run this script again); otherwise the fourth round moves the function into the unit's own file (rb_r4.py --move-test).",
+  "where": "next/tests/hooks/test_merge_guard.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (a), an ordinary command refused, on the path of ordinary use; met on the way by the second confirmer, not caused by the round. A download piped into an interpreter that runs its own program and reads the pipe as data is refused as a pipe to a shell. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): `curl -s URL | python3 -m json.tool`, `... | python3 -c '...'`, `... | python3 parse.py`, `... | node -e '...'`, `... | perl -ne '...'`, `... | ruby -e '...'`, `wget -qO- URL | python3 -m json.tool` and the first inside `sh -c` each exit 10 bash-destructive/rce_pipe_to_shell for both callers; `curl -s URL | jq .` passes, and `| python3`, `| python3 -`, `| perl`, `| sh`, `| bash -s` block, as they must. RULED for the next round: an interpreter stage blocks only when it reads its program from the pipe; the page's row and limit say so. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ }
+]

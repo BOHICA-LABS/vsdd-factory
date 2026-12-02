@@ -5401,3 +5401,39 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:53 flags-duties-a reported after two fix passes; a fork takes the report Written at 13:53.
 
 - 13:55 the hosted run ended failed with every leg inside its limit; the macOS legs add the shim's fifteen tests (no interpreter for uv), the selftest and a latency bound; fix-route-row12 launched (task w54p1dqe5) Written at 13:55.
+
+- 13:58 the stack verified from git (seven signed levels), the 29 workflows in flight all active, the record committed locally (7ee752eebbc9), the landing tool land_over_records.sh written and tried in its check mode Written at 13:58.
+
+- 13:59 docs-user-1 reported after two fix passes, a fork takes the report; the real leg plain passed on the stack's top (436 s); its launch carried a script, so the saved-copy path is still unproven by a real session Written at 14:00.
+
+- 14:02 the real proof of fix-launch-by-name's saved-copy path started: G-R2's sessions a to c from a tree that holds it, session c capped at six minutes Written at 14:02.
+
+- 14:07 the real story legs passed on the stack's top (plain 448 s, pr 471 s; results/stack4-top-story.json); team-harness closed (90aa1029598c), its sync a light round off the stack (ORCH-141); two orphaned test sshd stopped; wf-wave-r3 reported Written at 14:07.
+
+- 14:10 wf-wave closed after its third round (bbb4d0d49e1d on the preview; ORCH-116 fixed, 42 of 42 breaks); it waits for survey-build's close Written at 14:10.
+
+- 14:13 a real session proves fix-launch-by-name's saved-copy path: the driver's launch of spec with empty args wrote workflow.launched and no launch_unread (results/rehearse-g-r2-e-launch.json) Written at 14:13.
+
+- 14:16 the hosted run read into ORCH-144 to ORCH-151 (one product defect, Linux's /dev/fd, rides fix-walls-paths); ci2-tests and ci2-uv-python launched; docs-user-1 closed (031b694ec24d; joins above origin-refusals); flags-duties-a not closed, its third round launched Written at 14:16.
+
+- 14:19 the rehearsal rehearse-g-r2-e ended as set (b paused at brief: yes; c: decision recorded and spec launched in b's session); the never-list of the home rule untouched by times Written at 14:19.
+
+- 14:23 wf-verify reported after two fix passes; a fork takes the report and measures ORCH-117 Written at 14:24.
+
+- 14:28 rules-bash-r3 reported (ten of fourteen confirmed, four open, three caused by its fixes); a fork takes the report Written at 14:29.
+
+- 14:32 team-harness synced off the stack (2c529bf07256); its sync round launched as widen-team-harness-r3 (task w26t2xb0w) after the name team-harness-sync was refused; ORCH-141 to 143 entered; the full check now collects tests/team Written at 14:32.
+
+- 14:35 the date measured again: 22 units not cut, 5 building, 16 in rounds; builders take a median of 7.1 hours; the ten-builder chain from hub-state ends Saturday about noon at the median: at risk Written at 14:35.
+
+- 14:42 docs-contrib-r3 reported, ORCH-139 fixed and confirmed; its fork takes the report Written at 14:43.
+
+- 14:45 fix-ingest-tasks reported, ORCH-129, 135, 136 fixed and confirmed; its fork takes the report and tries the join Written at 14:46.
+
+- 14:47 wf-verify not closed: ORCH-117 measured true, sealed a2d1d2cefce2 as its second pass, its third round launched (task w69p4sgc6); ORCH-154 and ORCH-155 entered Written at 14:47.
+
+- 14:51 docs-contrib closed after its third round (6a41af73c711); it lands synced onto lint-first Written at 14:51.
+
+- 14:54 two checks added to spec_lint.py (one step row a workflow and stage; the skeleton of repo-claude-md.md equal to next/CLAUDE.md) and tried on the trunk and on docs-contrib's tree Written at 14:54.
+
+- 14:55 fix-ingest-tasks closed (a6641af2d961) and sent to the joining fork as the eighth join; the brownfield legs follow with a 140-minute cap Written at 14:55.

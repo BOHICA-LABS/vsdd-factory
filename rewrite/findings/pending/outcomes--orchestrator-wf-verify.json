@@ -1,0 +1,182 @@
+[
+ {
+  "id": "WR-wf-verify-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The review task's T line and the delta range name the round baseline's commit whole: 'Commit reviewed: <b.sha>.' and '(range <base>...<b.sha>)', as plan.js's task and H1's writer do; the summaries keep the sha12 the messages M5 and M9 spell. Added v1c, a 40-hex run whose stub review copies the commit the task shows and whose round converges only when the full sha rode the task; and the break wr1-full-sha-sliced. THE UNIT'S TABLE OF BREAKS held 38 of 38 in the run of the fork that took the report, before the seal (U/.check/wf-verify-breaks.txt).",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (T, where); tests tests/workflows/verify.test.mjs v1c; break next/tests/unit/wf_verify_breaks.json wr1-full-sha-sliced"
+ },
+ {
+  "id": "WR-wf-verify-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Appended the dictated start line, 'vsdd -C <dir> env start --subject <E> --head <b.sha> --json ...' (the launch note [2] line, through startLine(b.sha)), to the UI reviewer's task; the evaluator's already carried it. v1b asserts the line on review-ui-reviewer-l1-p1's prompt; break wr2-ui-start-line-dropped. The plan's 3.3 step table is amended by the finding itself (a plan file is not this unit's to edit).",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (the second parallel); test tests/workflows/verify.test.mjs v1b; break wf_verify_breaks.json wr2-ui-start-line-dropped"
+ },
+ {
+  "id": "WR-wf-verify-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The failed-measured branch of review() now carries the M4 guard the failed baseline carries: a measured answer with !passed and no findings stops the run 'failed' with M4('a failed measured round named no finding for the pass to answer') before any key is raised; the pass then returns the measured answer's own findings. The message differs from the baseline branch's only by 'measured', so both breaks stay unique. v9 gained the case (baseline passed, measured failed with findings []: failed, M4, no new-fix-r1, no baseline-r2) and the break wr3c-measured-no-finding-guard-off turns the guard off.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (the measured branch of review()); next/tests/workflows/verify.test.mjs (v9); next/tests/unit/wf_verify_breaks.json (wr3c)"
+ },
+ {
+  "id": "WR-wf-verify-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. fix() stops the run partial with M9 only when no fix story is delivered (badKids.length === kids.results.length); when at least one story is done the round goes on, and each open key is claimed fixed with its done story's merged_sha — a not-done story's key claims commit ''. The scenario child honours unit.fail_child (rides args.position, which the prelude's runStories passes) so one of two stories can fail under the harness. v11's one-of-two case: the run converges in round 2, the delivered key claims 'h1', the failed key claims ''; break wr4-any-bad-kid-stops.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (fix); next/tests/workflows/verify_scenario.mjs (CHILD_BODY); test tests/workflows/verify.test.mjs v11; break wf_verify_breaks.json wr4-any-bad-kid-stops"
+ },
+ {
+  "id": "WR-wf-verify-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor after two passes (the review's major WR-wf-verify-5 on the arbiter's identity and task is fixed and confirmed in parts (1) to (3)). LEFT, part (4): the second refusal loop of v2 in next/tests/workflows/verify.test.mjs (five runs, about line 162) never calls held(); measured by the confirmer: with held() added there v2 passes, so nothing hides behind those runs today. THE REPAIR: held() inside the loop, or runVerify wrapped in the test file so that no run skips it; a break that drops a required key from the result of the `only` grammar's refusal fails v2. One line of a file the third round opens: a rider of that round with `wvf_r3.py --riders`, else the last pass of the close-out.",
+  "where": "next/tests/workflows/verify.test.mjs"
+ },
+ {
+  "id": "WR-wf-verify-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. measuredFixed now runs a review: its frame requires 'adversarial' and its passed gates carry diff_patch, so the passed round stores a review-adversary-l1-p2 record; holdoutFixed is unchanged besides the new claims override. Both dumps set the reviewer's claims to [] ('review-adversary-l1-p2': []), so only the script's D9 lines and the tool's _measured_review can resolve the measured or holdout claim. s3 asserts the p2 record exists with claim_checks == [] and holds the strong equality (outcome, reason, passes, head, blocking keys) on every dump with stored records, with an assertion that measuredFixed and holdoutFixed stored records.",
+  "where": "next/tests/workflows/verify_scenario.mjs (measuredFixed, holdoutFixed); next/tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools; next/tests/unit/wf_verify_breaks.json (wr6-*)"
+ },
+ {
+  "id": "WR-wf-verify-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. rewritten rewrite/findings/outcomes/widen-wf-verify.json: AU-S2-01 is left-for-builder with the remainder named for W3 and W6 (only verify.md's part 5 was built); WV-1 is dropped (it is ORCH-38, whose entry the fix-measured-verdicts round owns in the ledger's sources); AU-P2-05 cites no test; WV-3's where no longer claims the sources file falsely. The four findings the plan writes — WV-3 (G6b), WV-4 (S3, G3), WV-6 (B6), WV-7 (G6b, for hub-run) — are now in rewrite/findings/sources/extra-widen-wf-verify.json with ORDER.md 9.9's texts, so findings.py joins their outcomes to real sources.",
+  "where": "rewrite/findings/outcomes/widen-wf-verify.json; rewrite/findings/sources/extra-widen-wf-verify.json"
+ },
+ {
+  "id": "WR-wf-verify-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Team-claims: the cross test holds each case's started to the first N units that start, N = min(stories_per_run, fit) with fit = (agents - attempts - CLOSE_RESERVE) // story_agents over the case's limits (D33-32, team-claims 3.3), attempts = 1 (the harness's survey relay) and CLOSE_RESERVE read from the prelude source, never retyped. The key names the fixture must carry, reported here and in the test's docstring: per case, 'units' (the survey's answer, in its order) and 'limits' carrying the prelude limit keys 'agents', 'story_agents' and 'stories_per_run'; 'cycle' optional; no other key is read.",
+  "where": "next/tests/cross/test_team_claims__wf_verify.py; next/tests/cross/test_hub_state__wf_verify.py"
+ },
+ {
+  "id": "WR-wf-verify-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The security reviewer's task carries 'Review rules: <path or none>. Account for each of: nothing.' before its scanner and evidence inputs (3.3: 'the same, and ...'), and the UI reviewer's task carries 'Account for each of: nothing.'; ui-review.md's and security-review.md's required inputs are therefore on every review's task. v1 asserts the security sentence, v1b the UI's; break wr9-security-rules-dropped. (The plan's 3.3 row for the UI task is amended by the finding; the plan file is not this unit's.)",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (review's two lanes); test tests/workflows/verify.test.mjs v1, v1b; break wf_verify_breaks.json wr9-security-rules-dropped"
+ },
+ {
+  "id": "WR-wf-verify-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Argument grammar: an object argument whose key is neither only/cycle/repo nor the runner's context keys (project_dir, plugin_root, run_id — the universal tests ride them, CATCHUP-R6) is refused; a named word typed twice in the typed form ('only=perf only=ui') is refused instead of keeping the last; M7's cycle word now names safe()'s grammar including the slash. v2's skipped object case is now a real case ('bogus' refused, {cycle:'c-2'} beside it), the typed repeat has its accepted twin ('cycle=c-1 only=perf'), and every refusal case starts no step; breaks wr10a-unknown-key-accepted and wr10b-repeat-accepted.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (the argument block); test tests/workflows/verify.test.mjs v2; breaks wf_verify_breaks.json wr10a-unknown-key-accepted, wr10b-repeat-accepted"
+ },
+ {
+  "id": "WR-wf-verify-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. s2: the sample delivers one more story (release_project.deliver_story) between the cycle's base and the head, so metrics.base != sha, the patch is not empty by construction, and the comparison with the git diff of the range over the integration worktree is no vacuity; the diff is read through vsdd.state.gitrun.git, the one reader the patch writer itself uses (its trailing-newline rule included). Break wr11-s2-head-range-patch turns write_patch into write_patch(head, head) and s2 fails; held.",
+  "where": "next/tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch; next/tests/lint/test_verify_workflow.py::test_ties; next/tests/workflows/verify_scenario.mjs (allReviewed); next/tests/unit/wf_verify_breaks.json (wr11-*)"
+ },
+ {
+  "id": "WR-wf-verify-12",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The seam test imports the survey-build sample only through the module's public surface: sbp.make, sbp.plan_waves and sbp.admit build it in the local _prepare, the survey runs through sbp.vsdd in the local _survey, and the import of _prepare and _survey (and of the private constants) from tests.unit.test_survey_build_frames is gone; WAVE is the literal 'w1', STORY and CYCLE the re-exported sbp.STORY and sbp.CYCLE. Ruff (check.py static) is clean.",
+  "where": "next/tests/unit/test_wf_verify_seam.py"
+ },
+ {
+  "id": "WR-wf-verify-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The spec's step names read the loop they mean: review-adversary-l1-p<k>, review-security-reviewer-l1-p<k>, review-holdout-b<i>-l1-p<k>, review-ui-reviewer-l1-p<k> and arbitrate-l1 (the loop is always 1, as the script builds its names). The ui review's Runs names the whole condition: the survey's frame.required holds adversarial and the gate's metrics.needs asks ui. 'They run the product in the tree the measured job resets' (stale since fix-env-head) is replaced by: the UI review and the scenarios start the product with env start --head at the baseline's commit, whatever reset the tree.",
+  "where": "rewrite/spec/workflows/verify.md (five step rows, 'ui review', 'Checks in each round')"
+ },
+ {
+  "id": "WR-wf-verify-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Foreign defect recorded, not edited: rewrite/findings/sources/extra-widen-wf-verify-fix.json holds WR-wf-verify-F1-1 (package W9, the ingest cross test's run_hook call aiming VSDD_FACTORY_ROOT at the repository's next/ with no VSDD_EVENTS_DIR), and this unit's own test file carries the probe test_ingest_cross_test_scopes_its_event_stream, marked xfail naming the finding id, which passes once the repair lands.",
+  "where": "rewrite/findings/sources/extra-widen-wf-verify-fix.json; next/tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream"
+ },
+ {
+  "id": "WR-wf-verify-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Departure reported; the key stays. The result's verdicts entry keeps {loop, outcome, reason, passes, rounds_used, head, coverage_missing, blocking}, because s3's equality and v1/v10/v13's deepEqual hold the blocking keys against the tool's rebuild and no other carrier keeps them beside the dump. The departure is now written where the promise lives: SP/workflows/verify.md 'Ends' names 'the keys of the findings still blocking (blocking)' beside the other six. FOR THE RECORD OF THE PLANS (no plan is edited): the result's `verdicts` entry of verify.js carries the seventh key `blocking`, said in the page's 'Ends'; story.js's entry carries no such key, and the other script units keep the shape they built.",
+  "where": "rewrite/spec/workflows/verify.md ('Ends'); next/plugins/vsdd-factory/workflows/verify.js (VERDICT, unchanged); next/tests/workflows/verify.test.mjs (v1's deepEqual)"
+ },
+ {
+  "id": "WR-wf-verify-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, the first confirmer's own (the class of WR-wf-verify-9: a required input of a review method missing from its task); what the second confirmation left is three parts. (a) ON THE PATH OF A FIRST RELEASE, by reading: in full scope (first_release true) the security reviewer's task holds 'Scope: the whole system.' and neither a diff patch and a commit range nor the word none, where methods/security-review.md names 'the diff patch and the commit range' among its inputs and ends 'reviewed_sha is the second commit of the range in the task'; the script then requires reviewed_sha to equal the round's commit, so a reviewer that stops for the missing range or names no commit fails its round (the class of ORCH-111, which a real run showed for another task). IN THE THIRD ROUND: the security row says, in full scope, that there is no patch and no range and that the commit reviewed is the one named; v-table runs both scopes. (b) NOT ON THE PATH, for the last pass of the close-out: test_inputs_table holds the table in one direction only (a clause added to a method's Inputs line leaves it passing: measured by the confirmer). (c) The page: the step of the security review says what its task carries in each scope (no architecture sentence), with part (a)'s sentence, in the third round; the plan is not amended.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+ },
+ {
+  "id": "WR-wf-verify-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the first fixer's own, package W9; NOT THIS UNIT'S FILE: tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored aims the hook at the repository's own next/ and pins no event directory, so a run of tests/cross writes events under next/.factory/local/events of the worktree. The unit wf-wave repaired the same call in its second pass (WR-wf-wave-14: the hook runner's root is the temp project, with a snapshot guard on next/.factory; its path line stands in wave-4/paths.txt), and that unit is closed. AT THE MEETING of the two units this unit's probe tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream (an expected failure, not strict, that looks for the words VSDD_EVENTS_DIR in the cross test) is read against wf-wave's repair and removed if the repair scopes the events another way: a line of this unit's own file, made at its sync.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WR-wf-verify-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor by the second fixer's label, package M1; NOT THIS UNIT'S: tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row fails on every tree cut from the preview of survey-build (17d8eaca), alone and in the unit's line: the known red of the preview (the same as WR-wf-wave-F2-1, WB-wf-wave-5 and WB-wf-feature-load-2), settled where survey-build closes; this unit is synced onto survey-build's close and the test is run there.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-verify-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the builder's entry of the same red as WR-wf-verify-F2-1 (one of the two failures of its measured line: 2 failed, 1471 passed). With survey-build's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-verify-2",
+  "outcome": "fixed",
+  "what_was_done": "The builder's own entry, built in the unit and judged right by the review ('departures that are right'): the UI reviewer's task carries the tree and commit line T, because the tool's rebuild requires every wanted review's reviewed_sha to equal the round's commit; v1b holds it, and since the first fix pass the line names the full commit (WR-wf-verify-1). The table INPUT_ROWS of the second pass states it for the method ui-review. What is left is one sentence for the page: the step `ui review` of rewrite/spec/workflows/verify.md does not say that its task names the tree and the commit; it rides the page's sentences of the spec round with WR-wf-verify-C1-2's part (c).",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js; rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "WV-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the plan's label, package G6b (the release gate, landed; co-gate-release landed on 2026-12-02): gate_release._finish draws the holdout rotation on every route, and _covered_by_scores reads wave steps under the cycle id, so every passed round asks every batch. Written by the unit as the plan told it (wave-4/ORDER.md 9.9), not built here; verify.js evaluates the batches the gate names. The cost is evaluator runs a route does not owe, not a wrong verdict. For the gate's entries of the close-out's last pass: the rotation only for the routes whose page asks the scenarios, scores read per workflow subject.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+ },
+ {
+  "id": "WV-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the plan's label, packages S3 and G3, not on the path: one review a subsystem in full scope waits for the survey to name the subsystems (config.frame.subsystems) and for a pass that counts each record of a method; meanwhile verify.js runs one system review a round, which the page says with the subsystem limit. For survey-build's frame (at its close, or the round the orchestrating session names after it).",
+  "where": "rewrite/spec/workflows/verify.md; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+ },
+ {
+  "id": "WV-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package B6: step_name_problems of the shipped lint reads nothing declared outside converge(, so a step name built elsewhere is invisible to it; verify.js conforms (test_step_names_inside_converge). For the unit that closes the lint.",
+  "where": "next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "WV-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the plan's label, package G6b, for the hub: the joined answer of gate release must give what its readers read (the union of required; needs true where a member's is; one rotation's holdout and batches; base; a patch a member, or none). Meanwhile a release answer that carries metrics.repos ends the run blocked (M11). For hub-run's launch notes at its cut.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+ },
+ {
+  "id": "CL-R4",
+  "outcome": "left-for-builder",
+  "what_was_done": "BUILT HERE, part 1: the page's required-checks paragraph names the maintenance cycle ('all that apply, in delta scope') and is the home of which steps each route asks. LEFT, part 2, the version rule: package G7. The unit release (wave 4, in flight) builds it by its plan ('a maintenance release raises the last number') and its worktree's outcome file already carries the entry: at that unit's report the two halves are read together.",
+  "where": "rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "AU-P2-05",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the review (ledger outcome 1 of 3 confirmed there). Parts 1 and 2 were survey-plan's. Part 3 (the home of each route's workflow steps) built here: the required-checks paragraph of verify.md is the one home, pointing at [[command:gate-release]] for the gate's half. No test is cited for it: the lint's tie test reads the gate's words, not the spec page.",
+  "where": "rewrite/spec/workflows/verify.md, 'Fix rounds and required checks'"
+ },
+ {
+  "id": "AU-S2-01",
+  "outcome": "left-for-builder",
+  "what_was_done": "BUILT HERE, part 5 for this page: the 'Blocking when' bullets of the baseline and measured checks read 'as [[command:gate-release]] defines it.' instead of retyping the thresholds. LEFT: the wave gate's page (W3) and the feature workflow's page (W6) still retype theirs; both units have their third rounds behind or beside them and neither carries it: for the spec round.",
+  "where": "rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "P3OPS-22",
+  "outcome": "left-for-builder",
+  "what_was_done": "The remainder is the round WW-2 of wave-4/ORDER.md section 8 (the disputed channel), one round once wf-wave and story-rest are closed; verify.js meanwhile claims every open key fixed with the delivered story's commit (v10) and takes its line after.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+ },
+ {
+  "id": "ORCH-117",
+  "outcome": "left-for-builder",
+  "what_was_done": "VERIFY.JS LOSES A REFUSING CLOSE'S ERROR: entered on 2026-12-02 by reading (from ORCH-115) and MEASURED at the unit's report on its tree at the second pass (the mark 2935d299), with the unit's own scenario runner (runVerify({close: [...]}) by import; U/.orch/verify_close_probe.mjs, its output kept as U/.check/wf-verify-close-probe.txt): (1) the close answering twice {ok: false, error: 'the verify checkpoint could not finish: verify.json is 8088 bytes; the cap is 4000', status: ''} gives status `failed`, summary 'The checkpoint did not answer for run r1; the run lock may still be held.', next {kind: ''}, after two close calls (close, close-2); (2) an EMPTY error twice gives the same result word for word; (3) a refusal and then an answer with status `partial` gives 'Verify converged in this run, but the checkpoint answered \"partial\": it is not closed.' and a refusal and then `done` gives the converged summary: the refusal's reason is in neither. No fix pass touched end(); no test of the unit holds a close's silence or refusal at all (the scenarios closeSilent, closeSilentTwice and closeNotOnPath of the scenario module are asserted by no test, and their two 'silent' answers carry the errors 'printed nothing' and 'still nothing', which are no shape of silence). A major on the path of ordinary use: THE THIRD ROUND wf-verify-r3 (U/.orch/wvf_r3.py), with the ruling wave.js got and held in its third round.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+ },
+ {
+  "id": "ORCH-154",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, a failure under the machine's load: tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked failed once in the builder's measured line (54 minutes, 1,484 tests, beside some thirty other workflows) and passed alone in 31.8 s; it failed in no later line of the unit (the confirmer's run of the file: 4 passed in 64 s). The cause was not measured. For the list of tests that fail only under load (the close-out's last pass of the tests).",
+  "where": "next/tests/hooks/test_ordinary_commands.py"
+ }
+]

@@ -1,0 +1,47 @@
+{
+ "what": "The first real session on a tree that holds the round fix-launch-by-name whose launch carries no script: G-R2's sessions a, b and c of wave 7's rehearsals, typed by the orchestrating session under the write guard from a detached tree (the preview of survey-build with fix-route-waits closed, 64fdfe23, and fix-launch-by-name picked onto it, 49add6133f74), session c capped at six minutes on purpose.",
+ "when": "2026-12-02 14:02 to 14:18 local (the events' times are UTC)",
+ "answer": "YES: after the typed approval of the brief the driver launched the workflow spec by name with args {} and no script (keys [args, name]); the rule script-origin recorded it from the run's saved copy at PostToolUse and wrote workflow.launched for spec in the driving session, 27 seconds after decision.recorded; no workflow.launch_unread was written. So Claude Code has written the saved copy when PostToolUse fires (claude 2.1.334).",
+ "events": [
+  {
+   "agent_id": "",
+   "agent_type": "",
+   "choice": "approve",
+   "decision": "brief",
+   "event": "UserPromptExpansion",
+   "ms": 118,
+   "session_id": "62b6f0c1-5b5a-471a-84e3-2fecea00c093",
+   "severity": "info",
+   "tool": "",
+   "ts": "2026-12-02T20:11:57.065Z",
+   "type": "decision.recorded",
+   "v": 1
+  },
+  {
+   "agent_id": "",
+   "agent_type": "",
+   "event": "PostToolUse",
+   "keys": [
+    "args",
+    "name"
+   ],
+   "ms": 68,
+   "resume": false,
+   "run": "wf_1d92fc0a-3e6",
+   "session_id": "62b6f0c1-5b5a-471a-84e3-2fecea00c093",
+   "severity": "info",
+   "tool": "Workflow",
+   "ts": "2026-12-02T20:12:24.366Z",
+   "type": "workflow.launched",
+   "v": 1,
+   "workflow": "spec"
+  }
+ ],
+ "own": [
+  "14:02:12 started 2026-12-02 tree=~/dev2/vsdd-factory-units/rehearse-e commit=49add6133f7402d710a9c2b1b8a63d8523445373 dirty_lines=0",
+  "14:02:12 claude=~/dev2/vsdd-factory-units/.orch/claude_guarded.sh version=2.1.334 min=2.1.331",
+  "14:10:56 session b starts: cap=1.0 minutes=10 resume=- tools=none",
+  "14:11:54 session b ended: exit=0 killed=False seconds=58.4 cost=0.0859 attempt=4",
+  "14:11:55 session c starts: cap=4.65 minutes=6 resume=62b6f0c1 tools=none"
+ ]
+}

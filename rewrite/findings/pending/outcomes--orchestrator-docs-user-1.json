@@ -1,0 +1,158 @@
+[
+ {
+  "id": "ORCH-7",
+  "outcome": "fixed",
+  "what_was_done": "THE LAST PART THAT IS BUILT IN 1.0. Part 4 of the finding (the part the plan's section 6 gives this unit): docs/configuration.md's 'Delivery mode' carries the words checks_delivery.mode answers in local mode ('the integration and release branches are guarded by the rule merge-guard only, which cannot see git run by a script, make or an interpreter'), and the pr-mode answers protected, not protected and unmeasured with what each asks of the person. Held by dp::d38 (tests/lint/test_docs_user_pages.py::TestFixedSentences::test_d38_local_words_come_from_the_call), which takes the local words from the call itself; the pr answers are asserted named. With it every part of the finding that 1.0 builds stands: part 2 by the unit doctor (the branch lines and the delivery.mode lines), part 3 by skills-control (setup's step 10), part 4 here; part 1, the guard at the ref, is backlog item 4 by the user's decision of 2026-11-25, and part 5 is a stance with nothing to build. THE UNIT'S TABLE OF BREAKS held 46 of 46 in the run of the fork that took the report, on a copy made before the seal (U/.check/docs-user-1-breaks.txt). OWED AT THE UNIT'S MEETINGS, by its builder's account: the first run of dp::links (lint-close's SL.link_targets) and of dp::counts and dp::staging (docs-contrib's lint), and the reference pages written again at every sync above this unit, which the sync's own generator step does (rewrite/tools/unit.sh, build_generated).",
+  "where": "next/docs/configuration.md (## Delivery mode); next/tests/lint/test_docs_user_pages.py::TestFixedSentences::test_d38_local_words_come_from_the_call"
+ },
+ {
+  "id": "DU-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder (its plan's section 6); the sentence as the first fixer left it was confirmed with WR-docs-user-1-11. The spec sentence of check-command.md now reads 'with the file missing the step fails, as it cannot measure' instead of promising the SKIP line: the SKIP branch of _run_gen_reference is gone (the step handed to this unit with no ledger entry, wave-7 ORDER.md 3), and the step prints 'FAIL gen_reference: cannot measure: tools/gen_reference.py is missing' when the generator is no file, tells the child's drift on exit 1, and fails 'cannot measure: tools/gen_reference.py exited <n>' on any other code.",
+  "where": "rewrite/spec/packaging/check-command.md; next/tools/check.py::_run_gen_reference; next/tests/lint/test_docs_user_reference.py"
+ },
+ {
+  "id": "DU-2",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder (its plan's section 6); the sentence as the first fixer left it was confirmed with WR-docs-user-1-11. tests-lint.md's sentence about what waits now says that nothing waits for the generated reference pages, which tools/gen_reference.py --check holds current. Departure from the plan's wording, recorded: the plan quotes 'nothing waits but the generated reference pages', a sentence that stands nowhere in tests-lint.md (only 'Where each check lives, and what of it waits' is there); the correction was made as an addition to that sentence instead of a rewrite of an absent one.",
+  "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/checks.toml [L-DOC].open (the gen_reference clause removed); rewrite/spec/tables/lint-checks.toml [L-DOC].what"
+ },
+ {
+  "id": "WR-docs-user-1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. options() no longer copies action.required for a positional: the new _action_required takes action.required for an option (option_strings non-empty) and, for a positional, treats nargs in ('?', '*', argparse.REMAINDER) as optional. The row also carries 'wanted' (whether the action takes a value), computed from the kind and nargs, not from version-bound fields. Regenerated the pages: cli.md's 'paths (zero or more values)' row of vsdd validate lost the '(required)' that only 3.11 printed; --check exits 0 here on 3.11.7 and the committed page is the one every Python of the unit job reproduces.",
+  "where": "next/tools/gen_reference.py (_action_required, _wanted, options); test tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_star_positional_is_never_required (a hand-built nargs='*' positional with required=True set as 3.11 sets it renders without '(required)'); break B21-required-copied-raw"
+ },
+ {
+  "id": "WR-docs-user-1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The migration-page test no longer filters a dict it builds: it copies the real hand-written pages into a temporary docs/, adds a made migrating-from-rc.md holding 1.0.0-rc and [team]/team.enabled, points the module's DOC and REFERENCE at that tree (mock.patch.object on the test module's own globals, no sys.modules replacement), calls _pages() and runs the R2 assertions over what it returns, asserting first that _pages() itself excludes the made page. B22 repointed at _pages's `if path.name not in _EXCLUDED`, so dropping the guard now fails the test twice over.",
+  "where": "next/tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules; break B22 in next/tests/unit/docs_user_1_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Added TestErrorPaths::test_a_workflow_that_is_not_utf8 (a workflows/zz-bad.js written with invalid UTF-8 bytes) and TestErrorPaths::test_a_schema_that_is_not_utf8 (config.schema.json replaced with invalid UTF-8 bytes): each runs the child as a write and as --check, asserting exit 2, empty stdout, and 'gen_reference: cannot read' naming the file on stderr; the schema case also asserts the decode failure is never told as 'not JSON', which is what makes cut-back-to-except-OSError measurable (UnicodeDecodeError is a ValueError). Break rows B38 and B39 added.",
+  "where": "next/tests/unit/test_gen_reference_cmd.py::TestErrorPaths; breaks B38, B39 in next/tests/unit/docs_user_1_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. options() refuses a help text holding '%(' with SourceError. New gp cases: a keyword outside SCHEMA_KEYWORDS below the root's properties; a schema that is not JSON and a missing schema, both through render(plugin=<made tree>); an ImportError of the registry and of the dispatcher, stood in with mock.patch.dict(sys.modules); empty workflows, rules=() and commands={} refusals; and a meta with no phases key reading with empty phases.",
+  "where": "next/tools/gen_reference.py (options); tests tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_help_with_format_specifiers_is_refused, TestSchemaRefusals (five tests), TestMetaCases::test_a_meta_without_a_phases_key, TestRefusals::test_empty extended; breaks B27, B28, B29, B30, B37"
+ },
+ {
+  "id": "WR-docs-user-1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. One recursive walk (_node_rows/_section_rows) replaces _leaves: into every properties map, into additionalProperties schemas (one '<id>' row for the free keys, the named properties of that shape walked beneath it) and into the items of arrays of objects at any depth, the members standing at the array's own prefix. The page now holds 240 rows against the old 151; hooks.rules.<rule>.*, component.commands.*, repo.*, release.version_files.* and discover.source.* all have rows. The row form is stated in reference-pages.md. gp test walks the real schema itself and asserts its leaf set equals the page's rows exactly.",
+  "where": "next/tools/gen_reference.py (_node_rows, _section_rows, _render_schema, _defaults_shown); test tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness::test_a_row_for_every_leaf; break B31-recursion-stops-at-an-array; spec rewrite/spec/packaging/reference-pages.md"
+ },
+ {
+  "id": "WR-docs-user-1-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. dr::listed lists the disk itself: agents/*.md and skills/*/SKILL.md by the frontmatter's name (read with vsdd.frontmatter.parse) and workflows/*.js by stem, never through GR.agents/GR.skills/GR.workflows. A reader that drops one name now fails the test whatever page the name happens to stand in.",
+  "where": "next/tests/lint/test_docs_user_reference.py::TestListed (_disk_names, test_a_heading_for_every_name); break B14 still held"
+ },
+ {
+  "id": "WR-docs-user-1-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Part (f) done for real: test_a_rule_a_command_and_an_option_by_the_keyword_route gained the command case - a copy of the dispatcher's table grown by ('zz','added') bound to the unaltered doctor - asserted to give exactly one drift line on cli.md at len(disk lines)+1, the line read from the tree, not a pinned constant. Break row B40 renders one entry of the table away in _render_cli; the moved drift line fails the assertion.",
+  "where": "next/tests/unit/test_gen_reference_cmd.py::TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route; break B40 in next/tests/unit/docs_user_1_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-1-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor; not on the path of ordinary use (the six real pages render with no stray tag; the open parts need a choice, a schema key or a command word that holds '<', '&', '|' or a backtick, and the real tree holds none). Parts (1) and (4) and the &lt; of part (5) are fixed (B41-B43 hold; the real pages render in pandoc with no stray tag). The class is not closed. (a) _option_line puts the choices outside the code span without md(): choices ['<a>','b&c','x|y'] render as '- `--mode <MODE>` (one of: <a>, b&c, x|y): h', and pandoc makes <a> a raw HTML tag. (b) Headings are not escaped: a made key 'a<b>' gives '## [a<b>]' (pandoc: <h2 id=\"a\">[a<b>]</h2>), 'c|d' gives '## [[c|d]]', and a command ('a<b>',) gives '## vsdd a<b>'. (c) _span does not follow CommonMark. _span('has a `backtick`') returns '``has a `backtick```', which pandoc -f gfm and -f commonmark render as literal backticks with no span, and test_the_escaper_holds_for_the_code_span_fields pins that output; _span('`x`') renders as x, and _span(' a ') as a. (d) No gp case covers choices or headings: md() applied to the choices changes no test. The sentence of reference-pages.md that everything outside a code span passes the escaper is false. Off the path of ordinary use: the real tree holds no such text. THE REPAIR, as the second confirmer gives it: A change of approach: build every generated line from typed pieces, text always through md() and code always through a CommonMark _span (a fence one longer than the longest backtick run, and one space of padding on each side when the text begins or ends with a backtick, or both begins and ends with a space). Choices, the schema's section keys and the cli headings' words become text pieces. Replace the chosen cases with one generated test: a made tree, table and schema whose every source field holds '<x>', '&', '|', leading and trailing backticks and spaces, and a scanner that applies CommonMark's backtick-run rule and asserts that no raw '<' or bare '&' stands outside a span and that each span holds its source text. Correct the pinned expectation, then add breaks: choices without md(); the padding dropped; a heading key without md(). For the last pass of the close-out (no round of its own: the real tree holds no such case).",
+  "where": "next/tools/gen_reference.py"
+ },
+ {
+  "id": "WR-docs-user-1-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. One predicate, _misplaced, now decides what may stand at the reference directory, at a page and at a page's temporary, and check() and write() both call it: check reports each misplacement as a stray line naming why (a symlink, not a regular file) and prints the remedy only when a write would clear every complaint; write refuses with will not write. The disagreements are gone: a symlinked directory, a dangling symlink and a regular file at docs/reference make --check refuse exactly where the write refuses.",
+  "where": "next/tools/gen_reference.py (_misplaced, check, write); next/tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite; breaks B7, B35, B45"
+ },
+ {
+  "id": "WR-docs-user-1-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Each sentence rewrote to what the named file does. (1) getting-started calls 2.1.331 the floor and sends the tested-through version to vsdd doctor. (2) The marketplace repository is claude-mp; the plugin's documentation link unchanged. (3) The terminal vsdd is the shim the setup offers (vsdd doctor --install-shim) in getting-started and observability. (4) The delivery bullets follow commands/doctor.md's wording — protected requires rule and no-bypass, not protected names the state-branch clause of the fix, unmeasured names the causes the spec lists; the two sentences were rewritten rather than counted.",
+  "where": "next/docs/getting-started.md, next/docs/configuration.md, next/docs/troubleshooting.md, next/docs/architecture.md, next/docs/running-the-pipeline.md, next/docs/observability.md; tests tests/lint/test_docs_user_pages.py (dp::mentions, dp::skeleton, dp fixed sentences) pass"
+ },
+ {
+  "id": "WR-docs-user-1-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. DU-1's sentence keeps its plan text only: 'once that file exists' is dropped from rewrite/spec/packaging/check-command.md, which now reads 'then tools/gen_reference.py --check; with the file missing the step fails, as it cannot measure.' tests-lint.md's DU-2 sentence ('nothing waits for the generated reference pages') was already the plan's text; no change was needed there. The two hunk lines the builder owes in wave-7/paths.txt are written as a finding for the orchestrating session, which adds them before the seal.",
+  "where": "rewrite/spec/packaging/check-command.md; finding rewrite/findings/sources/extra-widen-docs-user-1-fix.json"
+ },
+ {
+  "id": "WR-docs-user-1-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The two ImportError tests no longer replace modules in sys.modules: test_a_registry_that_does_not_import delattrs RULES from the registry module and test_a_dispatcher_that_does_not_import delattrs commands from the dispatch module (try/finally restore), so the from-imports in render() raise ImportError. B30 kept; new break row B46 flips the dispatcher's except clause to ValueError.",
+  "where": "next/tests/unit/test_gen_reference_pages.py::TestSchemaRefusals; breaks B30, B46 in next/tests/unit/docs_user_1_breaks.json"
+ },
+ {
+  "id": "WR-docs-user-1-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. _node_rows emits a marker row naming the array itself (release.version_files: array of objects) before the member rows of an array of objects, at every depth; the form is stated in rewrite/spec/packaging/reference-pages.md and the pages regenerated. gp case test_an_array_of_objects_gains_a_marker_row asserts the marker precedes the members on a made schema, and the completeness test's own walk yields the array's dotted key too, so the page's rows and the walk agree exactly. Break row B44 drops the marker.",
+  "where": "next/tools/gen_reference.py (_node_rows); rewrite/spec/packaging/reference-pages.md; next/docs/reference/configuration-keys.md regenerated; next/tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness; break B44"
+ },
+ {
+  "id": "WR-docs-user-1-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. _replace_page no longer unlinks a symlinked leftover temporary: it refuses with SourceError 'will not write <tmp>: a symlink', exit 2 - nothing is deleted that 5.3 does not list. test_a_symlinked_leftover_tmp_is_not_followed asserts the refusal, that the link is kept and the link's target untouched, and that --check answers with 'stray: docs/reference/.rules.tmp (a symlink)' and no remedy. Break B36 drops the placement refusal in _misplaced, whereupon the write follows the link and the test fails.",
+  "where": "next/tools/gen_reference.py (_replace_page, _misplaced); next/tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_a_symlinked_leftover_tmp_is_not_followed; break B36"
+ },
+ {
+  "id": "WR-docs-user-1-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first fixer's own: two design pages the unit changed by its plan's section 6 (DU-1's sentence of check-command.md, DU-2's of tests-lint.md) had no line of wave-7/paths.txt. Both hunks were read at the report: one sentence each, and no sentence of another unit is weakened (lint-first changes lines 28 to 30 of check-command.md and docs-contrib's third round line 13 and the paragraph above; a three-way apply of lint-first's hunk on a tree that holds this unit's is clean). SETTLED: the two hunk lines stand in rewrite/plans/widen/wave-7/paths.txt and the unit's scope is empty.",
+  "where": "rewrite/plans/widen/wave-7/paths.txt"
+ },
+ {
+  "id": "WR-docs-user-1-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own. Caused in part by the fix of WR-9, which wrote into reference-pages.md and check()'s docstring that the remedy is offered only when a write would clear every complaint. Measured false. (1) A stray regular file (docs/reference/notes.txt): the stray line and the remedy; the remedy exits 0 and writes nothing; --check repeats. (2) A regular leftover .rules.tmp beside a current rules.md: the write skips the page and the leftover stays, so D5 and 5.2 hold only when the page also differs. (3) The misplacement lines, and the write's misplacement refusal, name no remedy (launch-note E12). (4) A read-only docs/reference: the remedy then exits 2 with Permission denied. The module docstring is stale. THE REPAIR, as the second confirmer gives it: write() sends a page through _replace_page whenever a regular leftover temporary stands, even if the page is current, so the os.replace consumes it. check() prints 'run: ...' only when every complaint is a drift, a missing page or a leftover; a stray no write clears, and a misplacement, get their own remedy naming the path to remove by hand. Restate the spec sentence and the docstrings. Add tests that run each printed remedy and then --check, which must exit 0, with break rows. For the last pass of the close-out (no round of its own: the real tree holds no such case).",
+  "where": "next/tools/gen_reference.py"
+ },
+ {
+  "id": "WR-docs-user-1-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own. Not caused by this round. With docs/reference at mode 000: on Python 3.14, --check prints a PermissionError traceback from iterdir() and exits 1, which check.py reads as drift. On 3.11, the floor, pathlib raises inside _misplaced, so --check and the write both end in a traceback with exit 1 (measured with python3.11). Section 5.1 asks for exit 2 with 'cannot read'. THE REPAIR, as the second confirmer gives it: One helper reads the directory for _misplaced and check() and turns an OSError from lstat or iterdir into SourceError('cannot read docs/reference: <why>'), exit 2. Add a TestErrorPaths case at mode 000, skipped for root, for --check and the write, with a break row. For the last pass of the close-out (no round of its own: the real tree holds no such case).",
+  "where": "next/tools/gen_reference.py"
+ },
+ {
+  "id": "WR-docs-user-1-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own. Caused by the fixes of WR-9 and C1-3 together. write() refuses a symlinked temporary through _misplaced before _replace_page runs, so no test reaches _replace_page's own guard: with it turned off, 66 passed. The account says that under B36 the write follows the link. Measured, the guard still refuses under B36 and only the test's --check half fails. THE REPAIR, as the second confirmer gives it: Keep the guard, which covers a link planted between the check and the write. Test GR._replace_page directly on a reference whose .rules.tmp is a symlink: SourceError naming 'a symlink', the link kept, its target unchanged. Add a break row for the guard and correct B36's why. For the last pass of the close-out (no round of its own: the real tree holds no such case).",
+  "where": "next/tools/gen_reference.py"
+ },
+ {
+  "id": "WR-docs-user-1-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR BY ITS CONFIRMER'S LABEL, NOT ON THE PATH OF ORDINARY USE, and read at the report against the checks of the tree: no check runs the unit suite as root (the hosted workflow's one job in a container, git-floor, runs `pytest -q tests/gitfloor` only; its test legs run as the runner's own user), and no lint holds the suite's rule on root, so nothing goes red at a join or a landing. Caused in part by this round. test_a_reference_that_cannot_be_made (new, for B24) and test_a_read_only_reference_directory both rest on a refused write in a mode-0555 directory and do not skip for root. Root's write succeeds, so both fail in a root run (not measurable here). The trunk's edae8b47b, not in this base, made the root skip the suite's rule. Off the path of ordinary use. THE REPAIR, as the second confirmer gives it: Give both tests unittest.skipIf(os.geteuid() == 0, 'root writes a mode-0555 directory'), as test_config_set_cmd.py does. For the last pass of the close-out, with the mode-000 case of WR-docs-user-1-C2-2.",
+  "where": "next/tests/unit/test_gen_reference_cmd.py"
+ },
+ {
+  "id": "WB-docs-user-1-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the unit's builder, as its own record gives it: the finding DU-2 quotes a sentence that stands nowhere in rewrite/spec/packaging/tests-lint.md, so its intent is carried as an addition to the sentence that exists ('nothing waits for the generated reference pages, which `tools/gen_reference.py --check` holds current'); read at the report: one sentence of that page, no other changed.",
+  "where": "rewrite/spec/packaging/tests-lint.md"
+ },
+ {
+  "id": "WB-docs-user-1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package B6, the builder's own; a defect of a landed file, not this unit's. The frontmatter reader (next/plugins/vsdd-factory/py/vsdd/frontmatter.py) refuses a single-quoted scalar that holds a backtick ('frontmatter line 3: unterminated or badly escaped '-quoted string'); no shipped agent or skill trips it, a description or an argument hint that wants a backtick must double-quote its whole value, and nothing in the design says the reader is narrower than YAML there. For the last pass of the close-out: the reader takes a backtick inside a quoted scalar, or the design's page of the reader says the restriction.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py"
+ },
+ {
+  "id": "WB-docs-user-1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the builder's own. The plan's break '\"20 agents\" in a page' against dp::counts has no running guard on this unit's tree: dp::counts and dp::staging skip until docs-contrib's tests/lint/docs_contrib_lint.py stands, and dp::links until lint-close's SL.link_targets does; the table's row B16 plants a sentence that also holds a Claude Code version that is not the roster's floor, so dp::versions holds it today. TAKEN AT THE MEETING: docs-user-2 is cut from a join that holds docs-contrib and lint-close below this unit; the three skipping tests first run in its base checks, and B16 is run there with the count half alone (a row of its own).",
+  "where": "next/tests/lint/test_docs_user_pages.py"
+ },
+ {
+  "id": "ORCH-152",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOUR SENTENCES OF TWO USER PAGES SAY WHAT THE UNIT origin-refusals BUILDS, AND NEITHER THIS UNIT'S TREE NOR THE TRUNK REFUSES ANYTHING YET. The unit's plan (3.5) fixes them as the design's own points ('Under \"Your own workflows\": OD's first four points'), and its lint holds the page to the design's page word for word, so the review and both confirmations judged them right by the plan. Read against the code on the unit's tree (the first landing's top) and on the trunk c1ee8375: the rule script-origin is 'a locked recorder that fails open: it refuses nothing itself'; it sets the verdict on the hook context, and no rule and no part of the runner reads it (the one mention of the field outside the rule is its declaration in hooks/model.py); the word 'improvised' stands in no shipped Python file. The refusals are package P2's, the unit origin-refusals, built on 2026-12-02 and in its review. So a run improvised from words is not refused at its first step today, a script of a person's own can run the factory's acceptance calls, an installed copy edited in place is refused by nothing (doctor's `differs` row is true: origin-manifest landed), and no refusal names an origin check. No user reads the pages before the release of 1.0, by when origin-refusals has landed; the risk is the order of the landings and a change of that unit's words in its rounds. No round on docs-user-1: the sentences are the plan's and become true with another unit. (1) AN ORDER AT THE JOIN: docs-user-1 stands above origin-refusals in the stack, or lands in the same landing, so that the trunk never holds the pages without the behaviour; if it is joined earlier for another reason, this entry stays open until origin-refusals has landed. (2) FOR docs-user-2 (its launch notes): after origin-refusals has landed, the four sentences are read against what that unit built and against a real refused run (the passage comparison the unit's builder deferred: 'Where a run stops', 'Resuming', 'Driving' against rehearsal G-R2; 'Set up a project' and 'The session briefing' against B-R1): the refusal's words and its code as the tool prints them, the event a launch writes, and whether 'at its first step' is where the refusal falls.",
+  "where": "next/docs/running-the-pipeline.md"
+ }
+]

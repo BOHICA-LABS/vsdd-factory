@@ -7,7 +7,10 @@ Rules it enforces (see rewrite/spec/README.md):
 - every [[kind:id]] link points at a thing that exists;
 - every thing that gets built names a build package that exists;
 - JSON and TOML files parse;
-- no file is larger than MAX_BYTES and no line is longer than MAX_LINE.
+- no file is larger than MAX_BYTES and no line is longer than MAX_LINE;
+- tables/step-methods.toml holds one [[step]] row for a workflow and a stage;
+- the fenced skeleton of packaging/repo-claude-md.md is next/CLAUDE.md, byte for byte, once that file is the final
+  one (the placeholder says of itself that the documentation package finalizes it).
 
 Standard library only. Run from anywhere: `python3 rewrite/tools/spec_lint.py [--only <path-prefix>]`.
 Exit status 0 means clean.
@@ -44,6 +47,9 @@ KINDS = {
 BUILT = {"command", "record", "schema", "rule", "agent", "skill", "workflow", "artifact", "table", "config"}
 LINK = re.compile(r"\[\[([a-z]+):([A-Za-z0-9_.-]+)(?:#[^\]]*)?\]\]")
 ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+FENCE = re.compile(r"^```[^\n]*\n(.*?)^```[ \t]*$", re.S | re.M)
+# The sentence of the placeholder next/CLAUDE.md that stands until the documentation package (D3) writes the file.
+CLAUDE_MD_PLACEHOLDER = "This file is finalized in the documentation package (D3)"
 
 
 def path_for(kind: str, ident: str) -> Path:
@@ -210,6 +216,41 @@ def main() -> int:
                     bad(path, f"link [[{target[0]}:{target[1]}]] uses an unknown kind")
                 elif target not in things:
                     bad(path, f"link [[{target[0]}:{target[1]}]] points at nothing in the registry")
+
+    # One [[step]] row for a workflow and a stage: a reader that builds a mapping from the table keeps one of two.
+    steps_file = SPEC / "tables" / "step-methods.toml"
+    if steps_file.exists() and in_scope(steps_file):
+        try:
+            rows = tomllib.loads(steps_file.read_text(encoding="utf-8")).get("step", [])
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            rows = []  # named above, with the file's other problems
+        first: dict[tuple[str, str], int] = {}
+        for number, row in enumerate(rows if isinstance(rows, list) else [], 1):
+            if not isinstance(row, dict):
+                continue
+            key = (str(row.get("workflow", "")), str(row.get("stage", "")))
+            if key in first:
+                bad(steps_file, f"[[step]] rows {first[key]} and {number} both name workflow {key[0]!r}, stage {key[1]!r}")
+            else:
+                first[key] = number
+
+    # The skeleton of the repository's CLAUDE.md and the file itself are one text (docs-contrib-r3-C1-2).
+    skeleton_page = SPEC / "packaging" / "repo-claude-md.md"
+    claude_md = SPEC.parent.parent / "next" / "CLAUDE.md"
+    if skeleton_page.exists() and claude_md.exists() and in_scope(skeleton_page):
+        try:
+            final = claude_md.read_text(encoding="utf-8")
+            page = skeleton_page.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            final = page = ""  # the page is named above; next/CLAUDE.md is the documents' lint's
+        if final and CLAUDE_MD_PLACEHOLDER not in final:
+            blocks = FENCE.findall(page)
+            if len(blocks) != 1:
+                bad(skeleton_page, f"holds {len(blocks)} fenced blocks; the skeleton of next/CLAUDE.md is one")
+            elif blocks[0] != final:
+                theirs, ours = blocks[0].split("\n"), final.split("\n")
+                line = next((n for n, (a, b) in enumerate(zip(theirs, ours), 1) if a != b), min(len(theirs), len(ours)) + 1)
+                bad(skeleton_page, f"the fenced skeleton differs from next/CLAUDE.md at line {line} of the file")
 
     by_kind: dict[str, int] = {}
     for kind, _ in things:

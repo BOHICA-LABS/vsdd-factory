@@ -28,7 +28,15 @@
   "unit": "close-out"
  },
  {
-  "id": "ORCH-139",
-  "unit": "docs-contrib"
+  "id": "docs-contrib-r3-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "docs-contrib-r3-C1-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "docs-contrib-r3-C1-3",
+  "unit": "close-out"
  }
 ]

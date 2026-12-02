@@ -1689,3 +1689,28 @@ fix-route-row12  own  next/tests/unit/test_route_row12_*.py
 fix-route-row12  own  next/tests/unit/route_row12_breaks.json
 fix-route-row12  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
 fix-route-row12  hunk rewrite/spec/tables/routes.toml
+
+# The light round ci2-tests (2026-12-02; the hosted run 46950733850 of the landed trunk c1ee8375): four tests
+# that hold on one machine only, each repaired in its own file: git's words for a pointer with a NUL (the
+# test of fix-git-forms), two tests that answer by the clock's second (survey-plan's settle test; the drive
+# loop of skills-control, ABOVE the assertion line that fix-route-waits changes on the preview), and the
+# latency test, which measured uncached launches (the test ci-tests gave its hosted bound). No product file.
+ci2-tests  own  rewrite/findings/outcomes/ci2-tests*.json
+ci2-tests  own  next/tests/unit/test_ci2_tests_*.py
+ci2-tests  own  next/tests/unit/ci2_tests_breaks.json
+ci2-tests  hunk next/tests/hooks/test_gitfs.py
+ci2-tests  hunk next/tests/unit/test_survey_plan_settle.py
+ci2-tests  hunk next/tests/unit/test_skills_control_commands.py
+ci2-tests  hunk next/tests/hooks/test_latency.py
+# The light round ci2-uv-python (2026-12-02; the hosted run 46950733850 of the landed trunk c1ee8375): the
+# tests that start the shim or the launcher under an environment of their own give it uv and no
+# interpreter (fifteen tests of the doctor's shim and the selftest's test fail on the macOS leg, where
+# setup-uv keeps the interpreters in a folder a job variable names). The folder gets one home beside
+# with_uv in tests/tool_path.py (ci-tool-path's file); _doctor_support.py (doctor's) reads it from there.
+ci2-uv-python  own  rewrite/findings/outcomes/ci2-uv-python*.json
+ci2-uv-python  own  next/tests/unit/test_ci2_uv_python_*.py
+ci2-uv-python  own  next/tests/unit/ci2_uv_python_breaks.json
+ci2-uv-python  hunk next/tests/tool_path.py
+ci2-uv-python  hunk next/tests/unit/_doctor_support.py
+ci2-uv-python  hunk next/tests/unit/test_doctor_shim.py
+ci2-uv-python  hunk next/tests/hooks/test_hook_core_prompt.py

@@ -44,7 +44,15 @@
   "unit": "survey-build"
  },
  {
-  "id": "ORCH-116",
-  "unit": "wf-wave"
+  "id": "wf-wave-r3-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-wave-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-wave-r3-C1-3",
+  "unit": "close-out"
  }
 ]

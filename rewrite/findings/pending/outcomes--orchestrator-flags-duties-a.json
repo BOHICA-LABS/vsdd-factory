@@ -1,0 +1,116 @@
+[
+ {
+  "id": "WR-flags-duties-a-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Each method now holds the clause its duty needs, inside the line bound: story.md names a flag and writes its record from `templates/flag.md` at the vsdd path of `<key>`, and the `author` task changes the record's `title`, `type`, `default`, `lifetime`, `remove_when`, `permanent_because` and `default_because`; decompose.md reads the state and the requirement through `flags.state` and `flags.require` of `vsdd -C <project dir> status --json` (FACT_HOMES gains decompose for that command); ui-tests.md, e2e-tests.md and equivalence-tests.md spell the five state tokens and the `<k>` rule; tdd.md, port-translation.md and fix-findings.md put every new behaviour of a story behind a flag behind the rea THE UNIT'S TABLE OF BREAKS held 48 of 48 in the run of the fork that took the report, before the seal (U/.check/flags-duties-a-breaks.txt).",
+  "where": "next/plugins/vsdd-factory/methods/{story,decompose,ui-tests,e2e-tests,equivalence-tests,tdd,port-translation,fix-findings,failing-tests}.md; next/tests/lint/test_flag_duties.py (CARRIES, _carry_clause, TestCarry); next/tests/unit/flags_duties_breaks.json"
+ },
+ {
+  "id": "WR-flags-duties-a-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The nine computed rules now agree with the spec's sentences, each held in TestComputedRules with a breaks row: (1) (i) counts the section's lines of text, blanks aside, without the heading; (2) the bound is per method, 8 for the builders' TEN and the support SUPPORT_METHODS read from those modules, 12 otherwise; (3) (d) names a repeat whatever the agent, twice in one row included; (4) (e) reads the first sentence across wrapped lines; (5) the checked/not_checkable rule moved into _s3_clause for both item homes; (6) the bold leads are searched in architecture's section only; (7) S4 rewritten as each fact's way (carrier plus only-in-homes) plus forbidden ways (NAME_HOMES: `flags.state`, `flags",
+  "where": "next/tests/lint/test_flag_duties.py (TestComputedRules, _length_clause, _cap, _table_clause, _first_sentence, _s3_clause, fact_way_problems, _placement_clause, walk_problems); next/tests/unit/flags_duties_breaks.json"
+ },
+ {
+  "id": "WR-flags-duties-a-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Every loudness test asserts its sub-clause's own message: (b) row-unnamed, folded heading, two sections, outside the window, not directly before; (e) the executed six's key-or-item condition in test_e_executed_opener_lacks_the_key_is_named; (h) the blocked kind in test_h_blocked_kind_is_named. New TestFactWays holds fact_way_problems' carrier, home and name guards; the two hollow tests now run the predicate: test_not_checkable_out_of_review_story_diff_is_named asserts the (g) fault on the broken input, and test_not_toml_raises_tomldecode runs _toml on a file that is not TOML.",
+  "where": "next/tests/lint/test_flag_duties.py (TestLoudness, TestFactWays, TestItems, TestInputForms); next/tests/unit/flags_duties_breaks.json"
+ },
+ {
+  "id": "WR-flags-duties-a-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _s3_clause names a (g) fault when a design read yields nothing to check: F-STATES.reads yielding no state token, F-ITEMS.refuses yielding no item name, or the topic yielding no bold lead, so a renamed row or key cannot turn S3 off in silence (a malformed design text counts as the emptied read). Held by TestGuardReads (three emptied reads and the empty design); breaks fd-g-states-empty-neutered, fd-g-items-empty-neutered, fd-g-leads-empty-neutered.",
+  "where": "next/tests/lint/test_flag_duties.py (_s3_clause, TestGuardReads); next/tests/unit/flags_duties_breaks.json"
+ },
+ {
+  "id": "WR-flags-duties-a-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the review's label, NOT on the path of ordinary use: no shipped method holds any of the forms. The lint's two readers. BUILT AND HELD after two passes: the second checker (walk_problems) shares no helper with the first, so blinding either reader shows in the differential; a fenced `## ` line ends no section silently (a code fence, an HTML comment and a `## ` heading indented one to three spaces are each refused under (b) in a method the duty names, each with a loudness test and a break); the 8 and 12 line bounds are measured. LEFT, the second confirmer's count: (1) the refusals are a list, not a grammar: `<details>` on the line before the heading, or a heading written with a tab after the hashes, gives one section and no fault from either reader; (3) with _is_heading broken to take any indent the file gives 63 passed, since none of the 300 generated cases holds an indented `## ` line inside a long section; (4) branches of the rewritten walk are reached by no test (the comment branch of _walk_surface, the two shape guards of _walk_named). The plan's 5.4 still says 'outside a code fence'. THE REPAIR is the confirmer's: one loop over a method's lines that accepts only a blank line, a `# ` or `## ` heading at column zero and a plain text line, and names every other line under (b); the same grammar in the walk with its own patterns; one generated case for each refused form. For the unit lint-close, which closes the lints of the wave.",
+  "where": "next/tests/lint/test_flag_duties.py"
+ },
+ {
+  "id": "WR-flags-duties-a-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. rewrite/findings/outcomes/widen-flags-duties-a.json records D31-8 as left-for-builder: 'Built here: the reviewers' texts of the four items'; the remainder named for flags-story (F2): the survey and admission append of the items to acs and the widened schema description, not-a-flag carried from the green evidence, the later-loop re-add when the loop's commits touch source or tests, and the harness scenario that a story behind a flag converges only when flag-off is marked checked.",
+  "where": "rewrite/findings/outcomes/widen-flags-duties-a.json"
+ },
+ {
+  "id": "WR-flags-duties-a-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The four `l` comprehensions renamed to `line` (two in _placement_clause, two in walk_problems) and the unused `import tomllib` dropped from _design_files; the module imports no name it does not use.",
+  "where": "next/tests/lint/test_flag_duties.py"
+ },
+ {
+  "id": "WR-flags-duties-a-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. TEST_WRITERS is gone. The S3 test writers are derived from the table: _test_writer_methods reads the rows whose agent is test-writer, and _s3_clause takes the set from its caller; the (g) fault names the writers it checked. Test: a row gaining ci without the tokens is named under (g) (TestItems::test_a_method_gaining_the_test_writer_row_is_named).",
+  "where": "next/tests/lint/test_flag_duties.py (_test_writer_methods, _s3_clause, TestItems)"
+ },
+ {
+  "id": "WR-flags-duties-a-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The [L-FLAG] what in lint-checks.toml now reads '(e) the first sentence opens with an opener and, in the six methods a story run executes, names the story's `flag` key or a flag item', and both it and the flag-duties.toml header state the 8-line bound ('at most 8 in a method the builders' or the support lint bounds'); the header's stale 'Built when the build widens past the thin slice (package F4).' is replaced by 'Built with the widening (package F4).'.",
+  "where": "rewrite/spec/tables/lint-checks.toml; rewrite/spec/tables/flag-duties.toml"
+ },
+ {
+  "id": "WR-flags-duties-a-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The sentence capitalised: 'A write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line.', with tests/lint/test_skills_authoring_files.py passing. THE WAY IT WAS FIXED IS ENTERED APART: to keep the pin of next/tests/lint/test_agent_files.py passing against the capitalised sentence the fixer recased the same sentence in 25 other method files and in the pin, fifteen of those files outside the unit's lines; the first confirmer's entry WR-flags-duties-a-C1-1, triaged below.",
+  "where": "next/plugins/vsdd-factory/methods/docs.md"
+ },
+ {
+  "id": "WR-flags-duties-a-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor by the first confirmer's label, in SHIPPED TEXT, and the reason `unit.sh scope` names fifteen files outside the unit's lines. To keep the pin M2_SANDBOX_SENTENCE of next/tests/lint/test_agent_files.py passing against the sentence of docs.md that the fix of WR-flags-duties-a-10 capitalised, the first fixer recased the same sentence in the `## Inputs` of 25 other method files and in the pin and its fixture: each now reads '... in a commit message; A write refused with `Operation not permitted` means ...', a capital letter after a semicolon. Fourteen of the files are methods no duty names (claude-md, clone-fidelity, data-migration, fuzzing, mutation, observability, performance, proofs, repo-setup, sdk-generation, security-scan, service-clone, toolchain, ui-implementation), which with the pin's file are OUTSIDE the unit's lines of wave-6/paths.txt; in eleven more (ci, e2e-tests, equivalence-tests, failing-tests, fix-findings, port-translation, regression-test, release-notes, tdd, test-fixes, ui-tests) the hunk is beyond the section the launch notes give. READ BY THE FORK AT THE REPORT, file by file: each outside file's whole difference from the base is that one line (one line added, one removed), and the pin's file differs in the pinned sentence and its fixture literal alone; no assertion is deleted or weakened. IT WAS NOT NEEDED (the first confirmer's measurement in a clone of the first pass's mark: the 25 files and the pin as at the base, and docs.md reading '... `cd <worktree> && ...`; a write refused with ...', gave 233 passed over the six lint files around it). MEASURED BY THE FORK on the unit replayed onto the stack's top ed315f3e: the lints pass as the unit stands (335 passed over ten lint files), so nothing is red either way; the trunk holds the sentence in 26 files, all in lower case after the semicolon. THE REPAIR: the `## Inputs` line of the 25 files, the pin and its fixture back as at the base, and docs.md's sentence joined to the one before it with a semicolon; a break (docs.md with '. a write refused') fails the pin's test. The fork does not sanction the fifteen outside hunks: the third round flags-duties-a-r3 (U/.orch/fda_r3.py), on the unit's own key.",
+  "where": "next/plugins/vsdd-factory/methods/*.md (## Inputs of 25 files); next/tests/lint/test_agent_files.py"
+ },
+ {
+  "id": "WR-flags-duties-a-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the first confirmer's own, met beside the fixes of WR-flags-duties-a-1 and -2; the second round carried one entry and did not take it. (1) Clause (f) gained the per-method carry table (CARRIES, the plan's 3.1) and `[L-FLAG].what` and the header of flag-duties.toml still give (f) as the duty's spans alone. (2) The module docstring says clause (i) counts 'its lines of text ... blanks aside', and _trimmed drops blank lines only at the body's ends: twelve text lines with one blank line between them are named as thirteen. (3) A duty row whose `methods` is not an array of names (a string, or a nested array) loses those methods with no (d) fault. THE REPAIR: the sentence of (f) in the row; the docstring or the count, with a case; a (d) fault for the shape, with a case and a break. For lint-close.",
+  "where": "next/tests/lint/test_flag_duties.py"
+ },
+ {
+  "id": "WR-flags-duties-a-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the second confirmer's label, caused by the second fix of WR-flags-duties-a-5, a step back from what the first fix built; NOT on the path of ordinary use. In a method NO duty row names, a flags heading indented one to three spaces (a heading to CommonMark) is no longer named: measured on methods/arbitrate.md, '   ## Feature flags' before `## Do not` was named by (b) at the first pass's mark and gives 0 sections and no fault at the second's; '  ## Feature Flags' the same. The walk agrees with the first checker at both marks, so the differential does not see it. THE REPAIR (the confirmer's): in _placement_clause, for a method no row names, name under (b) every line that starts an ATX heading after up to three spaces and folds to 'feature flag(s)'; the same rule in the walk with its own pattern; two loudness cases, one generated case in a file no row names, a break. With WR-flags-duties-a-5, for lint-close.",
+  "where": "next/tests/lint/test_flag_duties.py"
+ },
+ {
+  "id": "WR-flags-duties-a-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the second fix of WR-flags-duties-a-5. `[L-FLAG].what` of rewrite/spec/tables/lint-checks.toml gives clause (b) without the three refusals the lint now makes in a method the duty names (a line that opens a code fence, a line that holds an HTML comment, a `## ` heading indented one to three spaces), and no sentence of the design names the readers' closed surface. THE REPAIR: the words added to (b) of the row, or the grammar of WR-flags-duties-a-5 once it is built; test_homes asserts them; a break. It follows the repair of WR-flags-duties-a-5, so it goes with it to lint-close.",
+  "where": "rewrite/spec/tables/lint-checks.toml"
+ },
+ {
+  "id": "WB-flags-duties-a-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the builder's label, NOT on the path of ordinary use, packages F3 with G5 and W6; the plan's FD-1, not this unit's file. The kind a fast route dictates (`feature` on `trivial`, `fix` on `bugfix` and `hotfix`) is judged against the kind F-REQUIRE asks with `flag_change`, so a person filing a flag request can be handed a stop with no stated way out: which intent to file the request with stands in no page this unit may edit. Until it does, `story` stops `blocked`, kind `other`, with the sentence that names the request to file again (D4, carried in methods/story.md and held by fd::kind_stop). THE REPAIR: two sentences under 'Who turns a flag on' and 'Removal' of rewrite/spec/topics/flag-lifecycle.md ('The request is filed with intent `enhancement` to turn a flag on and `bug-fix` to remove or withdraw one: the fast route then asks for the kind F-REQUIRE needs.'). For the unit flags-lifecycle (F3), which builds from that page and is not cut yet: the paragraph goes into its launch notes at its cut.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md"
+ },
+ {
+  "id": "WB-flags-duties-a-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package K2; the plan's FD-2. The shipped `author` skill carries the type row `flag` | `story-writer` | `story` and step 4's sentence on a flag record (built here, held by SF's tests and by M3 of tests/unit/test_skills_authoring_support.py), and the design's page of the skill does not: the type table of rewrite/spec/skills/author.md lacks the row and step 4's text. One row and one sentence of a page that is not this unit's, taken word for word from the shipped file: the spec round.",
+  "where": "rewrite/spec/skills/author.md"
+ },
+ {
+  "id": "D31-5",
+  "outcome": "fixed",
+  "what_was_done": "The builder's outcome, as the first fix pass restated it (WR-flags-duties-a-6) and the first confirmation held it: clause (b)'s second part has a loudness test and a break of its own, and part 4 is the plan's D1 (one source, read through the design path). (1) to (3): the lint's clauses (a) to (c) hold every method of a row to its `## Feature flags` section directly before `## Do not`, name a section no row names, and hold each row's agent to its listed methods through AF.listed_methods; clause (b)'s part 2 (a section in a method no row names) has a loudness test of its own, over its sub-clauses, in TestLoudness (the fix round's WR-flags-duties-a-3). (4) One source (D1): the lint reads tables/flag-duties.toml through check.design_path, the design home; no second copy of the table is shipped, and the test-writers S3 checks are read from the table's rows, not retyped.",
+  "where": "next/tests/lint/test_flag_duties.py (flag_duty_problems, _design_files through CK.design_path, _test_writer_methods; clauses proved by TestLoudness, the differential by TestDifferential); the 24 method files of rewrite/spec/tables/flag-duties.toml; next/tests/lint/checks.toml and rewrite/spec/tables/lint-checks.toml"
+ },
+ {
+  "id": "D31-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for the builder that holds the rest, as the first fix pass corrected the record (WR-flags-duties-a-6) and the first confirmation held it. BUILT HERE: the reviewers' texts of the four items (review-story-diff carries `flag-off:<key>` with every clause, `flag-removed:<key>` and `not-a-flag`; security-review carries `flag-system`; both say that only `checked` accounts for an item and `not_checkable` leaves it open; held by TestItems and the S3 guard of the lint). LEFT for flags-story (F2, in its fix passes): the survey and the admission append the items a story's keys decide to the unit's criteria, `not-a-flag` is carried to the reviewers from the green evidence, `flag-off` and `flag-removed` are added again in a later review loop whose commits touch source or tests, and the harness scenario proves that a story behind a flag converges only when a reviewer marks `flag-off` checked. BY THE FORK on this unit's tree: no file under py/, workflows/ or schemas/ names a flag item (a search), so no survey gives one yet; a story with `flag` set validates as one without it (measured with the tree's command line and a scratch home); and the sections' first sentences make them apply only when the story names `flag` or carries such an item.",
+  "where": "next/plugins/vsdd-factory/methods/review-story-diff.md"
+ },
+ {
+  "id": "ORCH-153",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, ON THE PATH of a story run in a project with flags on; found and measured by the fork at the report (the unit's tree at its second pass, the tree's own command line, a scratch home, a scratch project). THE THREE IMPLEMENTER METHODS SAY THE TEST DOUBLE IS AMONG THE `flags` OF THE CONFIGURATION, AND NO KEY THERE NAMES IT. The sentence the first fix pass added to tdd.md, port-translation.md and fix-findings.md (for WR-flags-duties-a-1 and the one-way rule S4) lists five things as 'the `flags` of `vsdd -C <project dir> config --json`': the interface, the test double, the override variable, the definitions and the runbook. MEASURED on the unit's tree (scratch home, scratch project): the command exits 0 and is allowed to the implementer, the test-writer, the adversary, the security-reviewer, the story-writer and the technical-writer from the project and from the story's worktree (the hook answers allow); its object holds `config.flags` with `state`, `person`, `approved`, `repo`, `overrides` and `values`, and `values` holds `interface`, `override_env`, `definitions` and `runbook` (four of the five), with `enabled`, `require`, `read_patterns`, `bypass_patterns`, `test_patterns`, `definition_patterns`, `definitions_check`, `key_env`, `key_patterns`, `kill_switch_seconds`, `removal`, `detected`, `declined`, `source`, `decision`, `standard` and `contracts`. No key names the test double: `test_patterns` holds the patterns that match a test setting a flag through it, and `decision` holds the identifier of the decision record whose heading 'Tests and local runs' names it (the design: flag-system-choice.md; the test-writers' sections say it rightly: 'the test double the decision record names'). An implementer that follows the sentence looks for the test double where it is not; nothing is refused and nothing it does is wrong, so this is no stop: one sentence of three shipped methods that a story run reads is untrue in one of its five items, and no clause of L-FLAG can notice (the carry table of (f) holds none of its words). NOT MEASURED: whether a story run's task names the decision record to the test-writer (the four test-writer sections name 'the decision record' and no way to it; flags-story, in flight, builds the story frame's flag items: its report says whether the task gives the record's path). THE REPAIR: In the three sections, the list says what the configuration holds and where the fifth thing is: '... the interface, the override variable, the definitions and the runbook are the `flags` of `vsdd -C <project dir> config --json`; the test double is the one the decision record names, and `decision` there is that record's identifier' (the fixer's words, inside the section's line bound of eight, with no new span that S4's tables place elsewhere). The carry table of clause (f) gains, for the three methods, the phrase that holds the corrected clause ('the decision record names'), and one test of the lint's own file refuses the old list in a generated section; a break puts 'the test double, ' back into tdd.md's list and fails it. The confirmer measures the command again with a scratch home and reads the three sentences against its keys. If the unit closes without a round, this goes to the close-out's last pass of the methods with ORCH-130 and ORCH-131. It rides the third round flags-duties-a-r3 (U/.orch/fda_r3.py), on the unit's own key.",
+  "where": "next/plugins/vsdd-factory/methods/tdd.md, port-translation.md, fix-findings.md"
+ }
+]

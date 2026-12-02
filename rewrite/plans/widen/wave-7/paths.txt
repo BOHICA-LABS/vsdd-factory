@@ -152,6 +152,8 @@ docs-user-1  hunk  rewrite/spec/tables/lint-checks.toml
 docs-user-1  hunk  rewrite/spec/packaging/reference-pages.md
 # Under Principles, one sentence.
 docs-user-1  hunk  rewrite/spec/packaging/documentation.md
+docs-user-1  hunk  rewrite/spec/packaging/check-command.md
+docs-user-1  hunk  rewrite/spec/packaging/tests-lint.md
 
 # docs-user-2: cut when the builders of wave 6 are done, from a join of their trees with part 1.
 # The recipe's tests; origin_headings, origin_plain, scripts.

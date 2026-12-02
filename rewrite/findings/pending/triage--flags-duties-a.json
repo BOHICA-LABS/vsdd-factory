@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-flags-duties-a-5",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-flags-duties-a-C1-1",
+  "unit": "flags-duties-a"
+ },
+ {
+  "id": "WR-flags-duties-a-C1-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-flags-duties-a-C2-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-flags-duties-a-C2-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-flags-duties-a-1",
+  "unit": "flags-lifecycle"
+ },
+ {
+  "id": "WB-flags-duties-a-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "D31-8",
+  "unit": "flags-story"
+ },
+ {
+  "id": "ORCH-153",
+  "unit": "flags-duties-a"
+ }
+]

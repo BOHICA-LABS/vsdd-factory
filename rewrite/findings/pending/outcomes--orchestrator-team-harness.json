@@ -1,0 +1,128 @@
+[
+ {
+  "id": "WR-team-harness-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. tk:worker now runs the probe as a grandchild started the way gates.jobs._spawn_worker starts one: a Popen with no env= of its own and start_new_session=True, inside a parent that carries the clone's environment, so the shift reaches it; the -I half reads the real clock. The measured (before, after) window is taken around each subprocess.run and passed to _behind, which unpacks the pair. Break TH-TK-GRANDCHILD (env={} on the grandchild) held. THE UNIT'S TABLE OF BREAKS held 57 of 58 in the run of the fork that took the report, before the seal (U/.check/team-harness-breaks.txt). THE ONE ROW NOT HELD IN THAT RUN, TH-TS-LOGIN, IS HELD UNDER ANOTHER TEMP ROOT (measured by the fork, 14:00 to 14:01, U/.check/team-harness-breaks-login.txt): the run's temp root stood below /private/tmp, a directory others may write, so the sshd's StrictModes refused the break's authorized-keys file by its path and test_ts_no_login passed with the guard taken out; under the default temp root (/var/folders/..., writable by the person alone) the same row fails the test (1 failed). So 58 of 58 rows are held, one of them only where no directory above the test's folder is writable by others; the row's repair (StrictModes no in the break's text) waits for an ORCH id with the close-out.",
+  "where": "next/tests/team/test_team_harness_clock.py (test_tk_worker, _SPAWN); break next/tests/team/team_harness_breaks.json TH-TK-GRANDCHILD"
+ },
+ {
+  "id": "WR-team-harness-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: Part (2): test_tm_clear now freezes the waiting pre-receive hook with SIGSTOP while its marker stands, runs Remote.clear() in a thread, waits until clear's own release file exists, SIGCONTs the hook, and asserts clear ends without error only through the continued hook and that the held push lands; the sleep-then-unlink break (TH-TM-CLEAR-SLEEP, corrected to keep live = 0) is held by it. Part (4): test_tc_close keeps a fetch hold armed across close() and asserts the close releases it and the held listing ends 0; the clear-skips-fetch-phases break (TH-TM-CLEAR-FETCH) and the close bare-sequence break (TH-TM-CLOSE-SEQ) are held. THE FIRST PASS: One _arm for every phase directory, fetch-<name> included: refuse while a live marker waits, remove rule and the old signals, rename the new rule in; Clone.hold_fetches calls the new Remote.arm_fetch and no longer keeps an old release or skips the hold_in_use check. One clear: touch release per phase, wait bounded (CLEAR_BOUND 30 s) for no live marker, HarvestError clear_timeout naming the phase, harvest the overran marker, then remove the phase directory whole with shutil.rmtree; take_overran reads what clear harvested. After clear a push passes with no rule at all.",
+  "where": "next/tests/team/test_team_harness_remote.py::test_tm_clear; next/tests/team/test_team_harness_clones.py::test_tc_close; next/tests/team/remote.py (clear releases every phase before waiting); next/tests/team/harness.py (Team.close)"
+ },
+ {
+  "id": "WR-team-harness-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The two refusals (deletion, non-fast-forward) are removed from bin/receive-hook: with no rule every update passes, so a --force-with-lease rewrite of the state branch and the mount.rc_push_command remedy both exit 0 in the new test tm:plain_remote, which runs the product's own rc_push_command list. TEAM_BYPASS stands down armed rules only (to:bypass rearmed: C's push declined with bypass=False and landing with bypass=True under an armed decline). Break TH-TM-PLAIN (restoring the refusals) held.",
+  "where": "next/tests/team/bin/receive-hook, next/tests/team/test_team_harness_remote.py (test_tm_plain_remote), next/tests/team/test_team_harness_outsider.py (test_to_bypass); break TH-TM-PLAIN"
+ },
+ {
+  "id": "WR-team-harness-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. harness.marker keys with secrets.token_hex(16) (32 characters). tr:who validates the marker with the product's own vsdd.schema load_registry and validate, as tests/hooks/test_caller.py does, with no fallback branch; it asserts len(key)==32. Break TH-TK-ISINSTANCE (a 16-character predecessor would fail the schema) is covered by the tr:who row of the measure; the 16-character marker case is caught by the schema's minLength 32.",
+  "where": "next/tests/team/harness.py (marker), next/tests/team/test_team_harness_run.py (test_tr_who)"
+ },
+ {
+  "id": "WR-team-harness-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: The stand-in template now carries a marker file (template/info/standin); test_tr_own_config asserts no repository of the team holds it (the bare repository, B, C, a further clone) and that the stand-in's identity authors no commit of the team, with a commit B makes answering Grace; test_tc_joined runs tc's in-process set_keys and flush under harness._environ(team.a.env()) and asserts the committed authors. Breaks held: env None for B's clone (TH-TR-CLONE-B), C's clone (TH-TR-CLONE-C), the identity pin dropped (TH-TR-IDENT), and TH-TR-OWNCONFIG for the bare init. THE FIRST PASS: One closed environment for every git the harness starts itself: Team._env() (scratch HOME and GIT_CONFIG_GLOBAL under the team's git-home directory, GIT_CONFIG_NOSYSTEM=1, LC_ALL=C), used by make_team's probes, git init --bare, the clones of B and C, _identity and Remote.head; _environ scopes A's env around the in-process flush, set_keys and clone_new. long_history's fast-import and head reads run under closed_git_env too. New test tr:own_config: a stand-in HOME whose global gitconfig sets init.templateDir and its own user, asserting the bare repository's hooks are the harness's and Ada's identity stands. Break TH-TR-OWNCONFIG (git init --bare in the runner's environment) held.",
+  "where": "next/tests/team/test_team_harness_run.py::test_tr_own_config; next/tests/team/test_team_harness_clones.py::test_tc_joined"
+ },
+ {
+  "id": "WR-team-harness-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: New test_tm_no_ctl: the decline rule armed, ctl/.team-harness moved aside, a push from A answers exit 1 with 'team-harness: no control directory'; the token is put back and the armed rule governs again. Break held: TH-TM-NOCTL drops the guard (the push then declines with the rule's message instead). THE FIRST PASS: The hook stubs are written with shlex.quote of the receive-hook path and the control directory. The hook exits 1 with 'team-harness: no control directory at <ctl>' when $ctl/.team-harness is missing, so a hook that finds no control directory can never stand down silently. tc:odd_names now adds teams in directories holding '\"' and '$x' and asserts an armed decline declines there. Break TH-TC-QUOTE (unquoted paste) held.",
+  "where": "next/tests/team/test_team_harness_remote.py::test_tm_no_ctl; next/tests/team/bin/receive-hook lines 22-24"
+ },
+ {
+  "id": "WR-team-harness-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: The probe calls time.strftime('%a %b %d %H:%M:%S %Y') with no time argument and test_tk_covered parses it with the runner's zone as ctime is parsed; the break (_time.strftime = _real_strftime, TH-TR-STRFTIME) turns the bare reading real and the test fails at every skewed parameter. THE FIRST PASS: (1) finish() and run()'s post-kill reap is bounded (10 s) and raises HarnessError('not_reaped') when the killed group still holds the pipes, so a leader-only kill can no longer be waited out; WB-team-harness-1's macOS explanation is withdrawn (the orphan does outlive the kill on this machine; the harness now names it instead of hanging) and the maker of the old note is answered by the break TH-TR-KILLGROUP (leader-only os.kill) being held by test_tr_limit. (2) tk:covered parses ctime(), asctime() and strftime() called without a time against the window, second truncation graced by 1 s.",
+  "where": "next/tests/team/test_team_harness_clock.py::_PROBE and test_tk_covered; next/tests/team/clockpath/sitecustomize.py"
+ },
+ {
+  "id": "WR-team-harness-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: test_ts_no_login makes a user key under the team directory, lists it in an authorized-keys file under the sshd's home, and the client offers it with GIT_SSH_COMMAND='ssh -i <key> -o IdentitiesOnly=yes'; the fetch still answers 'Permission denied'. Break held: TH-TS-LOGIN turns PubkeyAuthentication on with that AuthorizedKeysFile, the key logs in and the test fails. THE FIRST PASS: (1) ts:no_login writes hostkey.pub into TEAM_SSH_KNOWN as '[127.0.0.1]:<port>', so the connection reaches authentication, and asserts 'Permission denied'. (2) ts:unknown_key asserts a pid record exists on the disk and accepts only 'Host key verification failed' (T5's wording), and the no-client wait is the new bounded Sshd.clients_gone (20 s, else clients_left naming the pids). (3) The ssh wrapper exits 97 ('team-harness: cannot write the ssh pid record') when the record cannot be written, with the new test ts:ssh_wrapper_record under a regular-file blocker asserting the stand-in ssh never ran. (4) ts:not_started: a stand-in sshd that exits at once gives sshd_not_started with its output.",
+  "where": "next/tests/team/test_team_harness_sshd.py::test_ts_no_login; next/tests/team/sshd.py (the sshd_config written by Sshd)"
+ },
+ {
+  "id": "WR-team-harness-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Outsider.push reads git remote get-url origin in C's environment before any force or delete and raises HarnessError('not_team_origin') unless it resolves to the team's bare repository. New test to:force_proof points origin at a second bare repository and asserts the refusal for both a forced and a deleted push, with no head moved. Breaks TH-TO-ORIGIN (drop the check) and TH-TO-FORCE (drop --force, now pointed at to:rewind_delete) held.",
+  "where": "next/tests/team/harness.py (Outsider.push, _prove_team_origin), next/tests/team/test_team_harness_outsider.py (test_to_force_proof); breaks TH-TO-ORIGIN, TH-TO-FORCE"
+ },
+ {
+  "id": "WR-team-harness-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: The false sentence is replaced: proof-team.md now says the tree-job and flag-scanner workers keep the host's clock under `-I` and no scenario counts on the shift there (gates/treejob.py -I -B treejob_lanes.py; flags/scanner.py _BASE_CMD, both read in the tree). The page was sized to stay under its 16 KB limit; spec_lint answers 0 problems. THE FIRST PASS: The _Date replacement is dropped from clockpath/sitecustomize.py; _DateTime stays (its subclasses keep isinstance of datetime.date true). tk:covered asserts isinstance(datetime.now(), datetime.date), isinstance(date.today(), datetime.date) and isinstance(now().date(), datetime.date) hold under the clock, and that date.today() is still shifted. The -I limit is stated in proof-team.md ('A Python process started isolated with -I keeps the host's clock; no process of the product starts that way.') and belongs to plan 3.4's record (hunk, spec file of this unit). Break TH-TK-ISINSTANCE (restoring _Date) held: the test fails with the replacement in.",
+  "where": "rewrite/spec/packaging/proof-team.md (the clock paragraph)"
+ },
+ {
+  "id": "WR-team-harness-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. One helper _git_run raising HarnessError('git_failed', stderr) for every git the harness starts (init, clones, identity, probes; Remote.head's git runs closed but reads only). clone('s'-like names) now answers 'exists' for every name (the second clone of any name, not only a, b, c). The PATH entry comes from TEAM_REAL_GIT's directory via shutil.which('git') with no_git when git is absent (Clone.env raises no_git). long_history answers bad_count for a count that is no integer. The hook write failure is wrapped as git_failed. Cases in tc:refusals (exists on a second 'solo', bad_count for 'many', no_git on env()) and th:bad_count.",
+  "where": "next/tests/team/harness.py (_git_run, clone, Clone.env), next/tests/team/history.py, next/tests/team/test_team_harness_clones.py (test_tc_refusals), next/tests/team/test_team_harness_history.py (test_th_bad_count)"
+ },
+ {
+  "id": "WR-team-harness-12",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation; the first pass left a part of it open. THE SECOND PASS: Four tests, one per part: test_tr_start_vsdd calls start_vsdd and asserts one caller marker written before the child answers (break TH-TR-STARTWHO defaults who to none); test_tr_finish_default_limit starts a child with timeout=1.5 and asserts finish() with no argument times out at the start's limit (break TH-TR-FINLIMIT substitutes a general 120 s); test_tm_bad_ref declines, holds and outlasts 'refs/tags/v1' and asserts bad_ref with no rule written (break TH-TM-BADREF accepts every ref); test_tg_records reads a clone's log through the wrapper's binding before its first wrapped call and asserts 0 records, 1 after (break TH-TG-POINT pins the environment to a first directory). THE FIRST PASS: (1) who='agent' for start_vsdd. (2) start(timeout=) is stored on Running and finish() with no argument uses it. (3) has_remote still leaves the builder's tree (documented in make_team's docstring: the builder's checkout stays; every tree of the team itself is only created after the checks). (4) tl:collects_not runs the collectors and asserts no tests/team node (measured, not spelled). (5) tc:odd_names holds and releases a fetch in the odd directory; tc:variants checks host.serves on both addresses and adds a team/up clone. (6) tm:fetch_hold waits for the hold's marker with wait_for(1) and asserts the listing process is alive under the hold.",
+  "where": "next/tests/team/test_team_harness_run.py::test_tr_start_vsdd, ::test_tr_finish_default_limit; next/tests/team/test_team_harness_remote.py::test_tm_bad_ref; next/tests/team/test_team_harness_gitlog.py::test_tg_records"
+ },
+ {
+  "id": "WR-team-harness-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. sshd_config double-quotes HostKey and PidFile (OpenSSH 8.9+ accepts the quoting), so a team directory holding a space serves: the new ts:odd_home builds a team in '<tmp>/ss hd' and asserts the daemon stands and answers. _listening returns as soon as the Popen exits (a dead daemon is not waited out to the 30 s bound), and the sshd_not_started message carries the daemon's output after a newline separator.",
+  "where": "next/tests/team/sshd.py (_listening, the config body, the error text), next/tests/team/test_team_harness_sshd.py (test_ts_odd_home, test_ts_not_started)"
+ },
+ {
+  "id": "WR-team-harness-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Sshd.clients_gone(bound=20.0) polls until clients() is empty, else raises HarnessError('clients_left') naming the live pids; ts:unknown_key uses it instead of one read at the moment git exits. The full tests/team suite is run three times whole in this round (times and load in the summary); no test failed in one run and passed in another.",
+  "where": "next/tests/team/sshd.py (clients_gone), next/tests/team/test_team_harness_sshd.py (test_ts_unknown_key)"
+ },
+ {
+  "id": "WR-team-harness-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Labelled major in the workflow's count, minor and off the path in the confirmer's own record; what is left is a test. BUILT AND HELD: Team.close runs remote.clear(), the online loop and sshd.stop() each in its own try and raises the first HarnessError after all three (the break TH-TM-CLOSE-SEQ fails test_tc_close_timeout: the link is not put back). BUILT AND NOT HELD: Remote.clear writes every phase's release before it waits on any phase and goes on past a phase that times out; with clear put back to its first form (touch and wait phase by phase, raise at the first timeout) test_tc_close_timeout, test_tc_close and test_tm_clear still pass, because the phases are cleared in sorted order and fetch-<name> sorts before pre, so the old clear releases the test's held fetch-b before it times out on the frozen pre. THE REPAIR, measured by the second confirmer with a probe test (passes unbroken, fails under that order with 'hold not released in 40 s'): freeze the phase that sorts first (team.a.hold_fetches() armed, ctl/fetch-a/waiting/<pid of a sleep of the test's own>), put a real held push in pre (team.remote.hold(), a push from A with TEAM_HOLD_BOUND=40, hold.wait_for(1)), assert that close() raises clear_timeout and that the held push then ends with code 0; one row in team_harness_breaks.json. For the last pass of the close-out.",
+  "where": "next/tests/team/test_team_harness_clones.py"
+ },
+ {
+  "id": "WR-team-harness-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own, caused by the fix of WR-team-harness-5. The row TH-TR-IDENT of the breaks table is held only by a TypeError its own text raises (it adds `self` to Team._identity under the @staticmethod that stays above it, so make_team raises before test_tr_own_config asserts anything); the tool counts it held whatever the test checks. The guard itself is real: the faithful break (the body `pass`, the signature kept) fails at `authors == {'Grace|Grace'}`. THE REPAIR: the row's `new` becomes the faithful form, its `why` says that env None for _identity is an equivalent mutant with no break, and the row is run again. For the last pass of the close-out.",
+  "where": "next/tests/team/team_harness_breaks.json"
+ },
+ {
+  "id": "WR-team-harness-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own, caused by the fixes of WR-team-harness-12 and -C1-1: two new tests count on a fixed time margin, against the launch notes' rule that every wait of the harness is a wait for an event with a limit. (1) In test_tc_close_timeout the frozen pre marker is owned by `sleep 30`, which must outlive hold(), hold_fetches(), the listing's start, a wait_for of up to 10 s and an sshd start; if that takes 30 s under load, clear does not time out and the test fails for no fault of the harness. (2) test_tr_finish_default_limit asserts that finish() returned inside a 15 s thread join, though its break needs no clock. Both passed at loads of 340 to 600. THE REPAIR: the marker's owner is a `sleep 3600` of the test's own, killed by its pid in the finally; finish() is called directly, with no thread and no join, and the test asserts timed_out True, code None and data == {}; the rows TH-TR-FINLIMIT and TH-TM-CLOSE-SEQ are run again. It rides the unit's sync round, which opens the unit's test files on a tree whose landing check runs under this machine's load; else the last pass of the close-out.",
+  "where": "next/tests/team/test_team_harness_clones.py"
+ },
+ {
+  "id": "WR-team-harness-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own, caused by the fix of WR-team-harness-12: `import signal` at line 8 of tests/team/test_team_harness_run.py is used nowhere; the default ruff set over tests/team reports F401, 1 error (measured again by the fork on the replayed tree). The static check's ruff step reads the shipped Python and the two tools only, so nothing is red by it. THE REPAIR: the line goes. One line of a file the unit's sync round opens; else the last pass of the close-out.",
+  "where": "next/tests/team/test_team_harness_run.py"
+ },
+ {
+  "id": "WB-team-harness-1",
+  "outcome": "rejected",
+  "what_was_done": "The builder's own entry (a platform fact: a break that kills the leader alone is indistinguishable from the group kill on macOS, so the plan's break of tr:limit was replaced). ITS PREMISE DID NOT HOLD: the review (WR-team-harness-7, part 1) showed that the leader-only kill is detectable once the post-kill wait is bounded and the record asserted; the first fix pass bounded the reap (10 s, HarnessError not_reaped) and the break TH-TR-KILLGROUP is held, here and in the fork's run. The first fixer reported the entry withdrawn; it still stands in the builder's sources file, which this record settles.",
+  "where": "next/tests/team/test_team_harness_run.py"
+ },
+ {
+  "id": "D33-24",
+  "outcome": "fixed",
+  "what_was_done": "The builder's outcome, which the review did not confirm as built (part 2 had a failing test, WR-team-harness-1; part 5's clear broke the remote, WR-team-harness-2; part 7's no-login guard had no test that could fail, WR-team-harness-8); those three were repaired in the two fix passes and held by the two confirmations, so the entry stands fixed at the unit's close. Parts 1 to 7 of D33-24 as the plan's section 6 lists them: tests/team/harness.py builds two clones of one bare repository with remotes shared and upstream (part 1); two identities and a shifted clock each, B_SKEW = -10800 (part 2); a plain third copy C with no plugin (part 3); the delivery double's store beside the bare repository, seeded once through control.seed and shared by both clones (part 4); the receive-hook phases decline, hold and outlast plus the fetch wrapper (part 5); long_history by one git fast-import (part 6); a local sshd with a new host key and no login (part 7). Part 8 holds: no file of tests/unit/ changed.",
+  "where": "next/tests/team/test_team_harness_clones.py (parts 1 to 4), test_team_harness_remote.py (part 5), test_team_harness_history.py (part 6), test_team_harness_sshd.py (part 7)"
+ },
+ {
+  "id": "d33-fix-2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the review. Part 4, the sentence of proof-team.md this unit records, is added to the spec: a record that fails its check is on the remote when B joins at its push, and B's sync reports it through T-INCOMING. Parts 1 to 3 are team-sync's, as the ledger says; the harness builds their premise (Q13's three steps in make_team(team=True)) and require_records() names the missing record.",
+  "where": "rewrite/spec/packaging/proof-team.md (scenario 17); next/tests/team/test_team_harness_clones.py::test_tc_joined"
+ }
+]

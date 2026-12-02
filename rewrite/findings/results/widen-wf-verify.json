@@ -1,0 +1,377 @@
+{
+ "logs": [
+  "Review of wf-verify: Not done: 1 blocker and 5 majors on the path of ordinary use stay open, so another fix round is needed.\n\nThe blocker is WR-wf-verify-1. Every review is shown a 12-character commit (`Commit reviewed: ${String(b.sha).slice(0, 12)}`, and the same short form in the delta range). The script and the tool then both require `reviewed_sha` to equal the full sha. I tried it with a 40-character sha and a stub reviewer that copies the commit it is shown: the run ended `failed` with `no_result`, and the close carried `--outcome failed`. So row 1 of 1.4 fails in a real run. The tests miss it because every sha in the scenarios is 2 characters ('h1').\n\nMajors on the path:\n- WR-2: the UI reviewer's task has no `env start --head` line (launch note [2]).\n- WR-3: a failed gate answer with no finding converges as clean, and a failed round at the same head as the round before never gives M9.\n- WR-4: a fix round stops the run when one of two stories is not delivered; the plan says it goes on.\n- WR-5: the arbitrate step has no loop or pass in its identity, so the tool drops the record. Its task is the fixer's sentence, not the arbiter's.\n- WR-9: the security reviewer's task lacks \"Review rules\" and \"Account for each of\", which its method calls required inputs.\n\nMajors off the path:\n- WR-6: s3 and v13 cannot fail for D9. Three breaks in a clone left node at 18 of 18 and s3 passing.\n- WR-7: AU-S2-01 is recorded `fixed` for the whole entry. WV-3, WV-4, WV-6 and WV-7 were never written as findings, so findings.py drops their outcomes.\n- WR-8: the hub-state cross test reads the clerk step from `dump['calls']`; it is in `dump['relays']`. The test will fail as soon as hub-state lands.\n\nInterfaces, plan section 3: 28 checked, 22 as promised. Not as promised: the adversary, security, UI and arbitrate step rows of 3.3, and `review()` and `fix()` of 3.4. Everything else matches: 3.1, 3.2's keys and path rows, 3.5's exports and forms (UNIVERSAL, SCENARIOS, runVerify, contract, dump, batch), M1 to M11, and H1 (`_review_patch`, `metrics.base`, `diff_patch`, `\"\"` on refusal).\n\nDepartures that are right:\n- WB-wf-verify-2: T added to the UI task, since the tool checks `reviewed_sha` (it still needs the full sha).\n- The evaluator's start line, from launch note [2].\n- Nothing in the script was coded against the old survey-build answers (a hotfix cycle refused by verify; no route for `merge.maintain`). The script relays the survey's preconditions and does no routing of its own.\n\nRows of 1.4:\n- Hold: 2, 3, 5, 6 and 7, and 9 (corpus entries `wf-verify-1` to `-8` pass).\n- Fail: 1 and 4 with real shas, and part of 8 (a fix round that delivers some of its stories).\n\nLedger outcomes: 9 checked, 3 confirmed.\n- Confirmed: CL-R4 (part 1 is in `verify.md`), AU-P2-05 (the home sentence is there, though the test it cites reads no spec file), P3OPS-22.\n- Not confirmed:\n  - AU-S2-01: should be `left-for-builder` with W3 and W6 named.\n  - WV-1: this id is ORCH-38 in the ledger, and s3 does not hold the rebuild it cites.\n  - WV-3, WV-4, WV-6, WV-7: no source entry exists, so their outcomes are lost.\n\nBreaks: `run_breaks.py` gave 21 of 21 held, the same as the builder. My own breaks were made in a clone of the mark, which equals the working tree:\n- Held: D9 lines removed (v13 fails); `diff_patch` forced to `\"\"` (s2 fails); measured moved beside the evaluators (v9 fails).\n- Not held:\n  - D9 lines removed, against s3 alone: s3 passes.\n  - The measurement resolving every claim: node and s3 pass.\n  - The plan's s3 break (the cycle as `holdoutFindings`' unit): node and s3 pass.\n  - The plan's p1 break (`.factory/ux`): `test_ties` passes.\n\nEnvironment step: `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `LC_ALL=de_DE.UTF-8`, standard input closed, `TMPDIR` a symlink to a directory with a space: node 18 of 18 pass, the seam and lint files 10 passed.\n\nPaths: every changed file is within the unit's lines of `paths.txt`, the generated manifest and its own record files. No sign of reading or writing in the main checkout.\n\nIgnored files in the worktree: `next/.factory/local/events/2026-12-02.jsonl`, written by wf-ingest's cross test (WR-14), and `next/.pytest_cache`, left by an earlier pytest run without `-p no:cacheprovider`. I removed all four of my scratch directories and left no `__pycache__`.\n\nFindings file: `rewrite/findings/sources/extra-widen-wf-verify-review.json`, 14 entries; it parses as an array.. 14 findings, 9 blocker or major.",
+  "Round 1 for wf-verify: 8 of 14 fixes confirmed, 8 still open.",
+  "Round 2 for wf-verify: 6 of 8 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-wf-verify",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/wf-verify",
+  "base": "17d8eaca95360aa027390e58ab4b7d1f29f10fdc",
+  "marks": {
+   "built": "c72fdd53e452d5f50d1272efee751be9313032e0",
+   "fix-1": "d18c467c575586f3b033ec534664c5b8e9c262eb",
+   "fix-2": "2935d29920cbf84a47546f2a94b849800510e72b"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-wf-verify.json",
+    "widen-wf-verify-fix.json",
+    "widen-wf-verify-confirm.json",
+    "widen-wf-verify-fix-2.json",
+    "widen-wf-verify-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-wf-verify.json",
+    "rewrite/findings/sources/extra-widen-wf-verify-review.json",
+    "rewrite/findings/sources/extra-widen-wf-verify-fix.json",
+    "rewrite/findings/sources/extra-widen-wf-verify-confirm.json",
+    "rewrite/findings/sources/extra-widen-wf-verify-fix-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built verify.js whole (survey relay, delivered-first fix stories, release-gate rounds with measured-beside-reviews and a second parallel for the product steps, only=, close, D9 measured claims), H1 in gate_release._finish (+_review_patch), verify_scenario.mjs, verify.test.mjs (18 tests), lint, seam, two cross tests, eight corpus entries, the verify.md spec, and the breaks table. All seven checks green: build --check clean; check.py static passed; node 302/302; spec_lint 0 problems; run_breaks 21/21 held; the measured pytest line 1471 passed with two failures named below (one foreign, one load). Recorded outcomes for nine ledger findings; two new findings. Deferred: CL-R4 part 2, WV-3/-4/-6/-7, P3OPS-22's remainder. Mark recorded. Byte note: verify.js ships 148,307 bytes (plan estimated about 140,000), still under the 256 KB file cap.",
+   "mark": "c72fdd53e452d5f50d1272efee751be9313032e0",
+   "files_changed": 14,
+   "tests": [
+    {
+     "test": "v1 (node, calls of a full round, measured beside the reviews, step subjects empty)",
+     "state": "passed"
+    },
+    {
+     "test": "v1b (UI review and evaluator after measured returned, env-start line, second parallel)",
+     "state": "passed"
+    },
+    {
+     "test": "v2 (argument grammar, each refusal beside its accepted twin)",
+     "state": "passed"
+    },
+    {
+     "test": "v3 (survey paths: silence twice, refusal, lost tool, opened run, --repo relay)",
+     "state": "passed"
+    },
+    {
+     "test": "v4 (open stories delivered first; blocked unit; all delivered)",
+     "state": "passed"
+    },
+    {
+     "test": "v5 (the hold note in every review, absent otherwise, never in a command)",
+     "state": "passed"
+    },
+    {
+     "test": "v6 (scope follows first_release; unusable frame refused)",
+     "state": "passed"
+    },
+    {
+     "test": "v7 (delta review needs the patch; full needs none)",
+     "state": "passed"
+    },
+    {
+     "test": "v8 (routes by hand: standard, bugfix, hotfix, trivial, route \"\", flags in required)",
+     "state": "passed"
+    },
+    {
+     "test": "v9 (usable() cases, failed baseline, failed measured, M6)",
+     "state": "passed"
+    },
+    {
+     "test": "v10 (three rounds, the arbiter, claims fixed with the story's commit, the cap, the note)",
+     "state": "passed"
+    },
+    {
+     "test": "v11 (fix round's stops and recoveries)",
+     "state": "passed"
+    },
+    {
+     "test": "v12 (a reviewer's spike: isolated, step-key label, no question in the label)",
+     "state": "passed"
+    },
+    {
+     "test": "v13 (D9: resolved, not_resolved at the cap, M2)",
+     "state": "passed"
+    },
+    {
+     "test": "v14 (only measures in order, no child or review, unknown name quoted, plain close)",
+     "state": "passed"
+    },
+    {
+     "test": "v15 (dead reviewer, foreign sha, blocked reviewer, agent limit, throw, no thresholds, tier override)",
+     "state": "passed"
+    },
+    {
+     "test": "walls (v16: walled text out of every summary, prompt and command; stripped claims)",
+     "state": "passed"
+    },
+    {
+     "test": "walls exemption plant (universal run reaches no review)",
+     "state": "passed"
+    },
+    {
+     "test": "U (universal tests 1 to 13 over verify.js by the profile; test 10 by the walls test; u7 reaching baseline-r1)",
+     "state": "passed"
+    },
+    {
+     "test": "p1 (ties over the dumped clean run and the shipped tables)",
+     "state": "passed"
+    },
+    {
+     "test": "p2 (step_name_problems empty; names inside converge(; no workflow()",
+     "state": "passed"
+    },
+    {
+     "test": "s1 (real survey verify: every key typed, first_release a boolean, cycle fits F2)",
+     "state": "passed"
+    },
+    {
+     "test": "s2 (real gate release --only baseline, enriched metrics, H1 diff_patch and metrics.base)",
+     "state": "passed"
+    },
+    {
+     "test": "s3 (script verdict held to verdicts.verdict over reviewFixed, holdoutFixed, holdoutAgain)",
+     "state": "passed"
+    },
+    {
+     "test": "s4 (real story new-fix --verify serves the stored finding's key)",
+     "state": "passed"
+    },
+    {
+     "test": "s5 (hook runner stores the located finding after its blocked twin, subject empty)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "row1-v1-reviews-unconditional (needs.ui ignored)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row2-v2-drop-safe-cycle",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row2-v2-unread-word",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row8-v3-adopt-run-early",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row3-v4-round-with-open-story",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row5-v5-direct-off",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row1-v6-full-task-in-delta",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row5-v7-review-without-patch",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row5-v8-reviews-ignore-needs",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row4-v9-ok-false-is-failed",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row4-v13-claims-always-resolved (failed-round findings emptied)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row7-v14-only-then-loop",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row8-v15-throw-no-close",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "u-second-safe (redeclares a prelude name)",
+     "test_that_failed": "tests/workflows/universal.test.mjs"
+    },
+    {
+     "applied": "p2-arbitrate-literal (arbitrate name a literal outside the form)",
+     "test_that_failed": "tests/lint/test_verify_workflow.py::test_step_names_inside_converge"
+    },
+    {
+     "applied": "s1-v6-scope-blinded (scope strings swapped)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "s2-more-from-out-of-date (more forced true)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "s3-cycle-as-holdout-unit (evaluator scores dropped)",
+     "test_that_failed": "tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools"
+    },
+    {
+     "applied": "s4-read-source (resolution commit always empty)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "s5-subject-c-1 (step subject the cycle id)",
+     "test_that_failed": "tests/workflows/verify.test.mjs"
+    },
+    {
+     "applied": "row9-corpus-entry (corpus entry renamed)",
+     "test_that_failed": "tests/lint/test_verify_workflow.py::test_corpus_entries_are_named"
+    }
+   ],
+   "spec_readback": "SP/workflows/verify.md rewritten as section 2 (a) to (h) names: (a) the steps of 3.3 by their shipped names (baseline-r<k>, measured-r<k>, review-adversary/security-reviewer/ui-reviewer/holdout-b<i>-l<k>-p<k>, arbitrate-l<k>) and a part 'arbitration'; (b) adversarial carries the one-review-a-round sentence and the subsystem limit; (c) Arguments carry D10, 'any other word is refused', and 'repo is refused by the survey'; (d) 'Checks in each round' carries D8, D4 and RX P6 as sentences and D5's order with the WM-4 limit of 9.5; (e) 'Fix rounds' carries the new-fix command and 'a round in which no fix story is delivered ends the run partial'; (f) 'Required checks' names the maintenance cycle ('all that apply, in delta scope') and is the home of each route's steps, with trivial the spec round's; (g) the baseline and measured 'Blocking when' bullets read 'as [[command:gate-release]] defines it.' (AU-S2-01 part 5); (h) 'Ends' carries M2. One fact in one place: the gate's own required checks point at [[command:gate-release]]; H1's diff_patch and metrics.base live in the gate, not the spec page. spec_lint.py: 0 problems.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: 'check: static passed'. pytest line: '2 failed, 1471 passed, 10 skipped, 1 xfailed in 3237.16s (0:53:57)', the failures being tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row (foreign, WB-wf-verify-1) and tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked ('1 passed in 31.80s' alone). node: 'tests 302, pass 302, fail 0'. spec_lint: '0 problem(s)'. run_breaks: '{\\\"breaks\\\": 21, \\\"held\\\": 21, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}'. mark command printed: c72fdd53e452d5f50d1272efee751be9313032e0. Bytes: verify.js 148,307 shipped (about 124,337 stamped prelude + about 24,000 own, against the plan's about-140,000 estimate); gate_release.py grew by about 600 bytes of H1; the manifest row and corpus add about 1.7 KB. Plugin size on the tree about 5.1 MB, under the 10 MB cap (D42).",
+   "tests_passed": 23,
+   "tests_failed": 0,
+   "findings_fixed": 3,
+   "findings_left": [
+    "CL-R4 part 2 (the version rule): left-for-builder for G7 (wf-release, wave 5)",
+    "P3OPS-22 remainder: left-for-builder for the WW-2 round once wf-wave and story-rest are closed",
+    "WV-3 (gate packages G6b: the rotation on every route draws every batch): restated for the owner",
+    "WV-4 (S3/G3: config.frame.subsystems and per-record pass counting): meanwhile one system review a round",
+    "WV-6 (B6: step_name_problems reads nothing outside converge(): the script conforms; the finding stays with the harness owner)",
+    "WV-7 (hub-run, wave 5: what GH.joined must give a release answer); meanwhile metrics.repos ends the run blocked M11"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/workflows/verify.md"
+   ],
+   "deferred": [
+    "CL-R4 part 2, the version rule: wf-release (G7) and release (4)",
+    "A hub's joined gate answer resetting no tree and WV-7's keys: hub-gates/hub-run (wave 5), WV-7",
+    "One review a subsystem in full scope: survey-build's G3 (WV-4)",
+    "P3OPS-22's remainder: the WW-2 round",
+    "Thelags of the base noted in the return: none owned by this unit"
+   ],
+   "needs": [
+    {
+     "from_unit": "team-claims",
+     "what": "RX P7: the first runStories() call gets s.units.filter(starts); the cross test X/test_team_claims__wf_verify.py skips naming the promise until U/fixtures/team_claims/batch.json is on the tree",
+     "blocking": false
+    },
+    {
+     "from_unit": "hub-state",
+     "what": "RX P8/9.7: survey verify refuses --repo (M1 single project, M9 at a hub); the cross test X/test_hub_state__wf_verify.py skips until U/hub_project.py is on the tree",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-wf-verify-1",
+     "file": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "WB-wf-verify-2",
+     "file": "rewrite/spec/workflows/verify.md (ui review task)",
+     "package": "W7",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_team_claims__wf_verify.py (skips naming team-claims and RX P7 until U/fixtures/team_claims/batch.json is on the tree; runs node verify_scenario.mjs batch)",
+    "next/tests/cross/test_hub_state__wf_verify.py (skips naming hub-state and RX P8 until U/hub_project.py is on the tree; relays each refusal through the script's dump form)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 1 blocker and 5 majors on the path of ordinary use stay open, so another fix round is needed.\n\nThe blocker is WR-wf-verify-1. Every review is shown a 12-character commit (`Commit reviewed: ${String(b.sha).slice(0, 12)}`, and the same short form in the delta range). The script and the tool then both require `reviewed_sha` to equal the full sha. I tried it with a 40-character sha and a stub reviewer that copies the commit it is shown: the run ended `failed` with `no_result`, and the close carried `--outcome failed`. So row 1 of 1.4 fails in a real run. The tests miss it because every sha in the scenarios is 2 characters ('h1').\n\nMajors on the path:\n- WR-2: the UI reviewer's task has no `env start --head` line (launch note [2]).\n- WR-3: a failed gate answer with no finding converges as clean, and a failed round at the same head as the round before never gives M9.\n- WR-4: a fix round stops the run when one of two stories is not delivered; the plan says it goes on.\n- WR-5: the arbitrate step has no loop or pass in its identity, so the tool drops the record. Its task is the fixer's sentence, not the arbiter's.\n- WR-9: the security reviewer's task lacks \"Review rules\" and \"Account for each of\", which its method calls required inputs.\n\nMajors off the path:\n- WR-6: s3 and v13 cannot fail for D9. Three breaks in a clone left node at 18 of 18 and s3 passing.\n- WR-7: AU-S2-01 is recorded `fixed` for the whole entry. WV-3, WV-4, WV-6 and WV-7 were never written as findings, so findings.py drops their outcomes.\n- WR-8: the hub-state cross test reads the clerk step from `dump['calls']`; it is in `dump['relays']`. The test will fail as soon as hub-state lands.\n\nInterfaces, plan section 3: 28 checked, 22 as promised. Not as promised: the adversary, security, UI and arbitrate step rows of 3.3, and `review()` and `fix()` of 3.4. Everything else matches: 3.1, 3.2's keys and path rows, 3.5's exports and forms (UNIVERSAL, SCENARIOS, runVerify, contract, dump, batch), M1 to M11, and H1 (`_review_patch`, `metrics.base`, `diff_patch`, `\"\"` on refusal).\n\nDepartures that are right:\n- WB-wf-verify-2: T added to the UI task, since the tool checks `reviewed_sha` (it still needs the full sha).\n- The evaluator's start line, from launch note [2].\n- Nothing in the script was coded against the old survey-build answers (a hotfix cycle refused by verify; no route for `merge.maintain`). The script relays the survey's preconditions and does no routing of its own.\n\nRows of 1.4:\n- Hold: 2, 3, 5, 6 and 7, and 9 (corpus entries `wf-verify-1` to `-8` pass).\n- Fail: 1 and 4 with real shas, and part of 8 (a fix round that delivers some of its stories).\n\nLedger outcomes: 9 checked, 3 confirmed.\n- Confirmed: CL-R4 (part 1 is in `verify.md`), AU-P2-05 (the home sentence is there, though the test it cites reads no spec file), P3OPS-22.\n- Not confirmed:\n  - AU-S2-01: should be `left-for-builder` with W3 and W6 named.\n  - WV-1: this id is ORCH-38 in the ledger, and s3 does not hold the rebuild it cites.\n  - WV-3, WV-4, WV-6, WV-7: no source entry exists, so their outcomes are lost.\n\nBreaks: `run_breaks.py` gave 21 of 21 held, the same as the builder. My own breaks were made in a clone of the mark, which equals the working tree:\n- Held: D9 lines removed (v13 fails); `diff_patch` forced to `\"\"` (s2 fails); measured moved beside the evaluators (v9 fails).\n- Not held:\n  - D9 lines removed, against s3 alone: s3 passes.\n  - The measurement resolving every claim: node and s3 pass.\n  - The plan's s3 break (the cycle as `holdoutFindings`' unit): node and s3 pass.\n  - The plan's p1 break (`.factory/ux`): `test_ties` passes.\n\nEnvironment step: `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `LC_ALL=de_DE.UTF-8`, standard input closed, `TMPDIR` a symlink to a directory with a space: node 18 of 18 pass, the seam and lint files 10 passed.\n\nPaths: every changed file is within the unit's lines of `paths.txt`, the generated manifest and its own record files. No sign of reading or writing in the main checkout.\n\nIgnored files in the worktree: `next/.factory/local/events/2026-12-02.jsonl`, written by wf-ingest's cross test (WR-14), and `next/.pytest_cache`, left by an earlier pytest run without `-p no:cacheprovider`. I removed all four of my scratch directories and left no `__pycache__`.\n\nFindings file: `rewrite/findings/sources/extra-widen-wf-verify-review.json`, 14 entries; it parses as an array.",
+   "tests_rerun": "- `tools/build.py --check`: all generated copies are current (exit 0).\n- `tools/check.py static`: 30/30 checks passed, `gen_reference` skipped (package D2 not built), \"check: static passed\" (exit 0).\n- `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 302, pass 302, fail 0.\n- `spec_lint.py`: 0 problems.\n- Pytest line, through the queue, in one process: `tests/unit/test_wf_verify_seam.py`, the 13 `tests/unit/test_gate_release_*.py` files, the 5 `tests/unit/test_fix_gate_release_*.py` files, `tests/hooks/test_ordinary_commands.py` and `tests/lint`. 981 passed, 7 skipped, 1 xfailed in 3600.31 s, exit 0. `tests/cross` was left out, as the task says; no target was dropped.\n- Ruff:\n  - `--select F821,F822` over the unit's Python files: all checks passed.\n  - Default rule set: 6 F401 in new files (WR-12).\n- `run_breaks.py wf-verify next/tests/unit/wf_verify_breaks.json`: breaks 21, held 21, not_held 0, control_failed 0, cannot_apply 0, not_run 0 (exit 0).\n- Environment rerun: node `verify.test.mjs` 18/18 pass; pytest `test_wf_verify_seam.py` and `test_verify_workflow.py` 10 passed.",
+   "interfaces_checked": 28,
+   "interfaces_as_promised": 22,
+   "outcomes_checked": 9,
+   "outcomes_confirmed": 3,
+   "findings": 14,
+   "blockers": 1,
+   "majors": 8
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of widen/wf-verify: all 14 review findings resolved (13 fixed, none rejected), work recorded and the mark taken. verify.js changes: (1) the review task T and the delta range name the round baseline's full commit; (2) the UI reviewer's task carries the dictated env-start line; (3) two 3.4 guards added to review() \u2014 the head-did-not-move stop (M9) now sits before the passed branch so failed rounds are covered too, and a failed baseline/measured answer with no finding stops failed with M4 instead of answering a clean pass; (4) fix() stops partial only when no fix story is delivered (one-of-two goes on), claiming each done story's merged_sha per key; (5) the arbitrate step carries pass:k beside loop:LOOP, the task is SS's disagreement sentence with the tree root and commit line, and the result's verdicts entry now carries the loop's blocking keys; (9) the security task carries the review-rules/account-for sentence and the UI task carries account-for; (10) unknown object argument keys and repeated named words are refused (runner context keys excepted), M7's grammar word matches safe(); (12) dead code removed (surveyNext, the unreachable HEAD fallback, F401s, a doubled declaration). Tests: v1c added (40-hex sha), v1b/v1 extended, v2 rebuilt with accepted twins, v9/v11/v13 extended (including the strict blocked/cap stuck case and the one-of-two fix round), held() over every run; scenario module gains reviewerStuck and a fail_child hook; s2/s3 rewritten (real patch-content comparison against git diff over the integration worktree; s3 compares the script's verdict blocking keys to the tool's over all six dumps and shows the tool's word for record-less passes); the hub cross test drives bin/vsdd with caller markers, reads relays, and feeds both refusals; p1 ties to the verdict row, the registry's territory and worktrees.integration_path; spec verify.md takes l1 step names, the UI condition and the env-start sentence; findings outcome/sources files reconciled (AU-S2-01 left-for-builder for W3+W6, WV-1 dropped as ORCH-38's, WV-3/4/6/7 written into sources per ORDER.md 9.9). Tables: 30/30 breaks held. Two foreign defects reported: WR-wf-verify-F1-1 (W9, ingest cross test leaks events into the repository's next/.factory; xfail probe added) and the builder-known WB-wf-verify-1. Plugin ships 5,308,128 bytes (cap 10 MB); verify.js 149,889 bytes (cap 256 KB). One process note: the measured pytest line was started before the last s3 refinement, so the line's one seam failure is the intermediate snapshot; the final s3 passes standalone (re-run twice, 5 passed + 1 xfailed xfail probe). No target of the line named a missing file.",
+     "mark": "d18c467c575586f3b033ec534664c5b8e9c262eb",
+     "tests_passed": 1476,
+     "tests_failed": 2,
+     "checks": "build.py then build --check: all generated copies are current (manifest regenerated after the last verify.js edit). check.py static: 30/30 checks passed. Pytest line (one process, through test_slot): 2 failed, 1471 passed, 10 skipped, 2 xfailed \u2014 the failures are (1) test_wf_verify_seam.py::test_s3_verdict_is_the_tools in its intermediate snapshot (the line collected before the final s3 refinement; the final version passes standalone, re-run: 5 passed + 1 xfailed, hence 1476 total passed), and (2) tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, the builder-recorded foreign defect WB-wf-verify-1 (usage-error answer from a moved-away bare repository; red at this unit's base, not edited). run_breaks.py wf-verify: {\"breaks\": 30, \"held\": 30, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0 \u2014 last line quoted per the notes. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 303 pass, 0 fail (includes the verify v-suite, the universal tests over verify.js, and conformance). spec_lint.py: 0 problems (registry counts printed). No line target named a missing file. Mark: d18c467c575586f3b033ec534664c5b8e9c262eb via sh rewrite/tools/unit.sh mark wf-verify fix-1.",
+     "foreign_defects": [
+      {
+       "id": "WR-wf-verify-F1-1",
+       "file": "next/tests/cross/test_survey_build__wf_ingest.py",
+       "package": "W9",
+       "blocking": false
+      },
+      {
+       "id": "WB-wf-verify-1",
+       "file": "next/tests/cross/test_survey_build__team_sync.py",
+       "package": "S3",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is the last mark refs/widen/wf-verify/last = d18c467c. Every changed file in the worktree was compared byte for byte with the mark and is the same. I made no change to any source of build.py, so tools/build.py was not run. The worktree was unchanged when I finished, and there is no __pycache__ under next/plugins.\n\nThe task's checks:\n- `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n- `tools/check.py static`: \"30/30 checks passed\", gen_reference SKIP (package D2 not built), \"check: static passed\", exit 0.\n- pytest `tests/unit/test_wf_verify_*.py`, through the queue, one file: \"5 passed, 1 xfailed in 122.23s\", exit 0. The xfail is the fixer's probe for WR-wf-verify-F1-1.\n- `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 303, pass 303, fail 0, exit 0.\n- `rewrite/tools/spec_lint.py`: \"0 problem(s)\", exit 0.\n\nAlso run:\n- The ruff lines of checklist step 3 (F821/F822, and the default rules) over the four Python files of the unit and gate_release.py: \"All checks passed!\". gate_release.py is also clean at the base.\n- `tests/lint/test_verify_workflow.py`, the unit's own lint file (p1, p2), through the queue: 5 passed.\n- Row 9 of 1.4, `tests/hooks/test_ordinary_commands.py`, through the queue: 4 passed. Rows 1 to 8 are v1 to v15 in the node run above, all green.\n- `run_breaks.py` over the unit's table `next/tests/unit/wf_verify_breaks.json`: {\"breaks\": 30, \"held\": 30, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Every line read held.\n\nMy own breaks, in a clone of the mark, as ORCHESTRATION.md section 3 gives it:\n- Node, all held (the test failed):\n  - WR-1: T sliced, and the range sliced (v1c).\n  - WR-2: the UI start line dropped (v1b).\n  - WR-9: the UI's 'Account for each of' dropped (v1b); the security sentence dropped whole, and only its account-for half (v1).\n  - WR-3: M9 for passed rounds only (v9, v11); the no-finding guard off (v9).\n  - WR-4: any bad child stops (v11); a failed child claims its merged_sha (v11).\n  - WR-5: pass dropped (v10, v13); the old fixer task (v10); the commit dropped (v10).\n  - WR-10: unknown key accepted, and a word typed twice accepted (v2).\n  - WR-6: D9 lines removed, and every claim resolved by the measurement (v13).\n  - Swapping the security reviewer's agent fails v1, v5 and v8; swapping the UI reviewer's fails v1b and v5.\n- Pytest:\n  - s3: the plan's break, holdoutFindings(E, ...), held; every claim resolved held; D9 lines removed NOT held (s3 passed).\n  - p1: the .factory/ux break held; the adversary's agent swapped held; the security reviewer's agent swapped NOT held (p1 passed).\n  - s2: write_patch(head, head) NOT held. A probe printed base == sha == 3467c196... with a patch of 0 bytes and an expected diff of 0 bytes.\n\nProbes:\n- A passed baseline with a failed measured answer naming no finding gives 'Verify of c-1 converged at h1 after 1 round(s).', converged/clean (WR-3).\n- held() forced on every runVerify call in the clone: 19/19 node tests pass, so the 21 runs without held() hide no contract problem (WR-5).\n\nConfirmed, with their breaks failing:\n- WR-1, WR-2, WR-4, WR-7, WR-9 (its two named sentences), WR-10 (M7 now matches safe()'s grammar `^[A-Za-z0-9][A-Za-z0-9._/-]*$`; the context keys match the child-run keys story.js reads) and WR-13.\n- WR-14 is foreign (package W9). It is recorded as WR-wf-verify-F1-1 in `rewrite/findings/sources/extra-widen-wf-verify-fix.json`, and the file it names was left untouched, which is the right handling. But the fixer's outcome file marks WR-wf-verify-14 'fixed' while the defect stands: its word should be left-for-builder for W9. It is not listed under still_open because it is not this unit's.\n\nThe fix of WR-6 and WR-5 caused one new problem: WR-wf-verify-C1-1, the verdicts entry gains `blocking`, which is not reported. WR-wf-verify-C1-2 was not caused by the fix: it is the class of WR-9 not closed, met while checking WR-9 (review tasks against the methods' required inputs).\n\nFacts read on the way:\n- surveys/verify.py close_rule closes a trivial route on GR.standing alone, so the tool's failed/no_result for a run with no review record is not on the close path.\n- gate_release._defaults gives a failing row with no finding of its own the default finding, so WR-3's remainder is off the ordinary path.\n- prelude.js:4112 caps runStories at RUN.limits.stories_per_run (WR-8).\n- A stale code comment, not a finding: verify.js line 4607 still says 'the tree the measured job reset'.\n\nFiles written:\n- `rewrite/findings/outcomes/widen-wf-verify-confirm.json` (six not-fixed entries)\n- `rewrite/findings/sources/extra-widen-wf-verify-confirm.json` (C1-1, C1-2)\n\nBoth parse as arrays. My scratch directory was removed by its exact path, and no process of mine is left running.",
+     "checked": 14,
+     "confirmed": 8,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All 8 findings fixed in the wf-verify worktree; mark recorded. (1) WR-3: the failed-measured branch gains the M4 no-finding guard, v9 case and break wr3c added. (2) WR-6: measuredFixed gained adversarial frame + diff_patch so a review record is stored, both D9 dumps carry empty reviewer claims, and s3 holds the strong equality (outcome, reason, passes, head, blocking keys) with stored-record assertions; breaks wr6-* held. (3) WR-8: the team-claims cross test holds started to the first N (min(stories_per_run, fit) by D33-32 over the case's limits, CLOSE_RESERVE read from the prelude, attempts = the harness's one survey relay); the fixture key contract reported (units; limits.agents/story_agents/stories_per_run; cycle optional). The hub-state test's single project comes from release_project.make and its real refusal relay is measured live today; M1/M9 texts and the hub leg skip naming hub-state, and the hub-root attribute need is recorded (hub-state names none for hub_project.make's return). (4) WR-11: s2 delivers a real story so metrics.base != sha and the patch is non-empty, compared against the git diff read through vsdd.state.gitrun.git (the writer's own trailing-newline rule); p1 ties over the new allReviewed dump dispatching all four review methods with coverage assertions; breaks wr11-* held. (5) WR-12: the seam test builds the sample through sbp.make/plan_waves/admit and sbp.vsdd; the private imports from test_survey_build_frames are gone. (6) WR-5: held() on every run of every v test and the walls-plant probe; break wr5b held. (7) C1-1: blocking kept in the result's verdicts entry and the departure reported: SP/workflows/verify.md 'Ends' now names it; the plan 3.2 amendment and the note to the other script units (their entries carry no such key) are recorded in the outcome file for the orchestrating session, plans being outside this unit's writable paths. (8) C1-2: the INPUT_ROWS table in verify.js states every review method's inputs given or named none (Story file, Contract paths (bc_paths), Contracts, Properties, Architecture), the tasks are joined from the rows, the arbiter's task names the dispute notes; the node v-table test holds every dispatched prompt to its method's rows and the lint test_inputs_table holds the rows to each method's own ## Inputs line; a dropped row fails both (breaks c12-* held). Interface notes: the result's verdicts entry keeps the blocking key as reported under C1-1; review prompts gained the input sentences (architecture also in delta scope) per C1-2. Foreign defect WR-wf-verify-F2-1 filed (extra-widen-wf-verify-fix-2.json, package M1, not blocking): the team-sync cross test's subject-less 'survey story --json' now meets the usage refusal before any sync runs, so its sync-outcome assertions fail deterministically; not my file, not worked around, and it is the line's only failure. Checks: tools/build.py --check clean (build.py run after the verify.js edits; verify.js ships 151,337 bytes); tools/check.py static passed; node --test over tests/workflows/*.test.mjs and tests/conformance/*.test.mjs 304 passed, 0 failed; spec_lint 0 problems; run_breaks.py 38/38 held (last line {\\\"breaks\\\": 38, \\\"held\\\": 38, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}); the pytest line 1474 passed, 1 failed (the foreign F2-1), 10 skipped, 2 xfailed. Scratch directories removed by their own printed paths; no stray processes.",
+     "mark": "2935d29920cbf84a47546f2a94b849800510e72b",
+     "tests_passed": 1474,
+     "tests_failed": 1,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. tools/check.py static: 'check: static passed' (exit 0). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 304 tests, 304 pass, 0 fail. python3 -B rewrite/tools/spec_lint.py: 0 problem(s). The pytest line (test_wf_verify_*.py, test_story_ready.py, test_e2e_fixture.py, hooks/test_step_results.py, hooks/test_ordinary_commands.py, test_survey*.py, test_prelude_*.py, test_origin_manifest_*.py, tests/conformance, tests/cross, tests/lint, through the slot queue, one process): 1474 passed, 1 failed, 10 skipped, 2 xfailed \u2014 the one failure is the foreign WR-wf-verify-F2-1 (tests/cross/test_survey_build__team_sync.py, deterministic, reproduced alone, filed, not this unit's file; the known-red delivery-governed test is not a target of this line). run_breaks.py wf-verify: 38 breaks, 38 held, 0 not held, 0 control failures, 0 cannot apply. The mark command printed 2935d29920cbf84a47546f2a94b849800510e72b. Both finding JSON files parse as arrays. verify.js ships at 151,337 bytes, under the 256 KB file cap.",
+     "foreign_defects": [
+      {
+       "id": "WR-wf-verify-F2-1",
+       "file": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+       "package": "M1",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree checked against its last mark: the working tree equals refs/widen/wf-verify/last (2935d299) file by file, so I judged the tree as it stands. The fix diff d18c467c..2935d299 was read whole: verify.js, workflow-scripts.toml, verify.md, the node test and scenario module, the lint test, the seam test, both cross tests and the breaks table.\n\nChecks, each run as one Bash call:\n- tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n- tools/check.py static: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\".\n- pytest line, through test_slot.py, in one process: tests/unit/test_wf_verify_*.py (only test_wf_verify_seam.py exists) plus tests/lint/test_verify_workflow.py, which the fixes name. Result: \"11 passed, 1 xfailed in 46.26s\", exit 0. The xfail is the earlier foreign WR-wf-verify-F1 (W9), marked at test_wf_verify_seam.py:463. No target of the line was dropped.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 304, pass 304, fail 0\", exit 0.\n- rewrite/tools/spec_lint.py: \"0 problem(s)\", exit 0.\n- ruff over the unit's Python files (the seam test, the lint test, both cross tests, gate_release.py): default rules \"All checks passed!\"; --select F821,F822 \"All checks passed!\".\n- tools/build.py was not run: I changed no source.\n\nBreaks:\n- run_breaks.py wf-verify over the whole table, in a copy of the worktree. Last line: {\"breaks\": 38, \"held\": 38, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. All lines read \"held\".\n- My own breaks, in a clone of the mark run with next/.venv/bin/python -B, all held (each made a test fail):\n  - The measured M4 guard deleted: v9 fails.\n  - The failed baseline's raised.add removed: s3 fails on measuredFixed (blocking [] against ['mut:core']).\n  - The D9 filter emptied: s3 fails.\n  - write_patch(head, base), the range reversed: s2 fails.\n  - The ui-reviewer agent swapped for adversary: p1 (test_ties) fails.\n  - The holdout-evaluator agent swapped for adversary: p1 fails.\n  - 'Story file: none.' dropped: v-table and test_inputs_table both fail.\n  - The arbiter's dispute-note sentence cut: v-table fails.\n- Two probes did not fail a test:\n  - D9 always 'resolved' leaves s3 passing. That case has no effect on the verdict, and node v13 holds it (break row4-v13).\n  - Adding an input clause to review-system.md's Inputs line leaves test_inputs_table passing. This is recorded under C1-2.\n\nRows of 1.4: rows 1 to 8 hold through the node suite. Row 9 holds: tests/hooks/test_ordinary_commands.py gave \"4 passed in 64.39s\".\n\nProbes:\n- tests/cross/test_hub_state__wf_verify.py, run once as a probe outside the line: \"1 passed, 1 skipped\". The hub leg skips, naming hub-state.\n- The team-claims batch form over a scratch fixture of full units: started [S-1.01] at agents 72 and 71, [] at 70, the first two with stories_per_run 2, and [S-1.03] past a delivered and a blocked unit. This matches the cross test's min(stories_per_run, (agents - 1 - CLOSE_RESERVE)//story_agents), and the reported fixture contract (limits as the survey returns them) makes that N right.\n\nPer finding:\n- Confirmed: WR-3 (the guard, v9), WR-6 (measuredFixed and holdoutFixed store review records with claim_checks []; s3 holds strict equality), WR-8 (team-claims N; the hub-state single project from release_project, the hub leg skipping with the need recorded; hub_project.make and .root follow the fixture convention), WR-11 (s2's base differs from its sha and the patch is not empty; p1 over allReviewed), WR-12 (no private import; local helpers on sbp's public builders), and C1-1 (the departure reported in verify.md \"Ends\" and in the fix-2 outcome; the plan's 3.2 amendment and the notice to the other script units fall to the orchestrating session).\n- Still open: WR-5 (minor) and C1-2 (major); details under still_open.\n\nNo foreign problem was met that this unit did not cause, and no new problem, so no sources file was written. Written: rewrite/findings/outcomes/widen-wf-verify-confirm-2.json, which parses as an array. No __pycache__ is under next/plugins. My scratch directories were removed by their exact paths, and no process of mine is left running.",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-wf-verify-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "problem": "The INPUT_ROWS table is built, and parts (1) and (2) are gone. Three things are still wrong. (a) In full scope (first_release true) the security reviewer's task neither gives the diff patch and the commit range nor names them none. Measured through the scenario module: 'Tree root: /proj/.worktrees/_integration. Commit reviewed: h1. Scope: the whole system. Story file: none. Contract paths (bc_paths): none. Review rules: none. Account for each of: nothing. Scanner and test output: junit; evidence: ev. Claims to verify from the last pass: [].' security-review.md's Inputs line names 'the diff patch and the commit range', and its Finish says 'reviewed_sha is the second commit of the range in the task'; this task holds no range. The lint grounds the stem 'diff patch' only by the fragment '[T, where,', and in full scope `where` carries no patch. v-table runs the delta scope only. This is row 5 of 1.4 (each scope): a first release whose gate names needs.security. Only a real run can measure whether the reviewer stops blocked. (b) test_inputs_table holds the table in one direction only. _METHOD_STEMS is a hand list in the test. Measured: adding 'the threat model;' to review-system.md's Inputs line in a clone of the mark leaves it passing, so the account's 'neither side drifts' does not hold. (c) The plan 3.3 amendment that the fix-2 outcome proposes leaves out that the security row no longer carries the architecture sentence in full scope (3.3 gave it as 'the same' as the adversary's).",
+    "proposed_fix": "(a) Give the security row its own scope sentence. In full scope: 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one above.' In delta scope keep the patch and the range. Run v-table in both scopes (first_release true and false) for every method. (b) In test_inputs_table, split each method's first Inputs paragraph on ';' into clauses. Require every clause to be a key of the test's map from clause to row fragment, so that a new clause fails, and require each mapped fragment in the method's row. (c) Amend plan 3.3's security row to say it carries no architecture sentence. Breaks: drop the full-scope patch sentence and v-table (full scope) must fail; add a clause to a method's Inputs line and test_inputs_table must fail.",
+    "packages": [
+     "W7"
+    ]
+   },
+   {
+    "id": "WR-wf-verify-5",
+    "severity": "minor",
+    "file": "next/tests/workflows/verify.test.mjs",
+    "problem": "Part (4) is still partial. The account says held() is called on every run of every v test, but v2's second refusal loop never calls it. The loop is `for (const args of [{ only: 'a,,b' }, { only: 'a,a' }, { only: '1,2,3,4,5,6,7,8,9' }, { only: '../x' }, { cycle: '../x' }])`, about line 162, and it makes five runs. Every other run is now held. Measured: with held() added in that loop in a clone of the mark, v2 passes, so nothing hides behind those runs today.",
+    "proposed_fix": "Call held() inside that loop, or wrap runVerify in the test file so that no run skips held(). Break: drop a required key (for example `spent`) from the result of the `only` grammar's refusal, and v2 must fail.",
+    "packages": [
+     "W7"
+    ]
+   }
+  ]
+ }
+}

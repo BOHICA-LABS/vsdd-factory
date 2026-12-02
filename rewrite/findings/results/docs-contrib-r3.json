@@ -1,0 +1,74 @@
+{
+ "logs": [
+  "docs-contrib-r3, round 1: 1 of 1 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "name": "docs-contrib-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/docs-contrib",
+  "base": "4252401ae2bc5ecd9417ae68e9b01656eff8bd0e",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round docs-contrib-r3 made in /Users/jmagady/dev2/vsdd-factory-units/docs-contrib, work per the launch file rewrite/plans/widen/launch/docs-contrib-r3.json (read whole: about, findings, notes; the sanctioned line `docs-contrib  hunk rewrite/spec/packaging/check-command.md` confirmed in wave-6/paths.txt before starting). ORCH-139 fixed in all five ruled parts. (a) rewrite/spec/packaging/check-command.md: block comment now `# static + unit + workflows; the unit tier is the long one`; one sentence closes the `With no word...` paragraph carrying the measurement with date and place (2026-12-02, hosted runners, 7,481 tests outside tests/lint; unit tier about three quarters of an hour on Linux, an hour and a half to an hour and three quarters on macOS, static tier about a minute) and what follows from it; the `The static tier runs` paragraph untouched. (b) next/CLAUDE.md: check-line comment now `long: run it in the background`, one line added below for `check.py static` with the comment hash aligned; file 39 lines / 2,044 bytes, under caps; skeleton in repo-claude-md.md carries the same two lines and was found unequal to the file already at the sealed commit by one missing blank line before `## Rules the checks enforce` (no test holds the skeleton), so that blank was added to bring the ruling's end-state true \u2014 a third, one-line change, disclosed here and in the outcome record. (c) duration_problems (G-DURATION) added to next/tests/lint/docs_contrib_lint.py with docstring: qualifier about/around/~/a/an/nothing, number digits or the module's own number words (one to twenty), unit second/minute/hour plural or min/sec/h as a word, article allowed alone before the unit (an hour, a minute); a duration on a document line naming tools/check.py is refused with `<document>: line <n> states a duration of the check; its home is the design's page of the check command`. Docstring's DC-OPEN-1 list gains the unread forms (duration off a command line; across two lines). Worked cases both ways live in test_docs_contrib_files.py::TestDurations. RED SHOWN FIRST: on the sealed base with only the lint and tests changed, TestDurations::test_durations_live failed with `CLAUDE.md: line 7 states a duration of the check...` \u2014 next/CLAUDE.md's old line 7, the untrue sentence; green after the document change. Three break rows B43 (new check dropped from the live test's call \u2014 the live test seeds one duration, so dropping the call makes assertNotEqual([], []) fail), B44 (units reduced to minute alone), B45 (phrase put back into next/CLAUDE.md). (d) CONTRIBUTING.md, README.md, RELEASING.md, CHANGELOG.md read: they state no duration of the check; none changed; CONTRIBUTING's `## The check command` stands word for word. (e) Nothing else changed: git diff 3e339f729 shows exactly the six sanctioned files (docstring rewraps are the only deletions; no assertion touched), plus the new outcome record. Outcome record written to rewrite/findings/outcomes/widen-docs-contrib-r3.json (the family name the notes' glob `widen-docs-contrib-r3*` gives, matching widen-docs-contrib-fix.json and the other earlier records; the task text's generic docs-contrib-r3.json path was resolved to it), parses as an array with one object of id ORCH-139. No scratch directory, no .ruff_cache, no __pycache__ left; nothing written in the main checkout.",
+     "mark": "b404c031a7ac7d6de234590d884068ea4c858486",
+     "tests_passed": 152,
+     "tests_failed": 0,
+     "checks": "(1) pytest line in one process through the slot queue (test_slot.py, temp TMPDIR): 152 passed, 2 skipped in 6.58s \u2014 the skips by design (test_check_exits names lint-first's CK.SMOKE_EXITS; one roster skip). (2) run_breaks.py over next/tests/lint/docs_contrib_breaks.json: last line {\"breaks\": 45, \"held\": 45, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; every line printed `held`, including the new B43, B44, B45; no line that is not `held`. (3) tools/build.py --check: `build --check: all generated copies are current`. (4) rewrite/tools/spec_lint.py: `0 problem(s)`. (5) .venv/bin/ruff check --no-cache over the two Python files: `All checks passed!`. Outcome record parses as an array with the single id ORCH-139.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All runs are mine, in /Users/jmagady/dev2/vsdd-factory-units/docs-contrib, with TMPDIR set to a short mktemp -d under /tmp.\n\nThe task's five checks:\n- `tools/build.py --check` printed 'build --check: all generated copies are current', rc 0.\n- `tools/check.py static`, run through test_slot, printed '30/30 checks passed', then 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', then 'check: static passed'. Ruff and pytest tests/lint ran inside it and printed nothing, which is how they pass. It took about five minutes on this machine under load.\n- `pytest -q -p no:cacheprovider -rs tests/lint/test_docs_contrib_files.py`, through test_slot: '60 passed, 1 skipped in 4.49s'. The base gave 58 passed, 1 skipped, so the two new tests are the difference. The skip is 'lint-first 3.2: CK.SMOKE_EXITS does not stand yet', which is by design.\n- The notes' line, with tests/lint/test_roster_lint.py added: '152 passed, 2 skipped in 7.78s'.\n- `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 284, pass 284, fail 0.\n- `spec_lint.py`: '0 problem(s)'.\n\nRuff, over tests/lint/docs_contrib_lint.py and tests/lint/test_docs_contrib_files.py with --no-cache: `.venv/bin/ruff check`, `uv run --no-sync ruff check --select F821,F822` and the default rule set each printed 'All checks passed!'.\n\nThe table of breaks: I ran `python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py docs-contrib <full path of next/tests/lint/docs_contrib_breaks.json> --timeout 1800` from the main checkout, as the launch file's notes direct. The task text says to run nothing there; I followed the notes, which say test lines go through test_slot.py, also in the main checkout. Its last line was {\"breaks\": 45, \"held\": 45, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, and every line was 'held'.\n\n`tools/check.py no-such-word` and `tools/check.py unit`, each with a scratch HOME, printed 'usage: check.py [static | e2e-smoke]' with rc 2. The two forms the document names, no word and `static`, both fit that usage line.\n\nORCH-139 is confirmed fixed in every part:\n- (a) check-command.md line 13 reads '# static + unit + workflows; the unit tier is the long one'. One sentence closes the paragraph that begins 'With no word', and its figures are the entry's: 7,481 tests outside tests/lint; 2026-12-02; about three quarters of an hour on Linux; an hour and a half to an hour and three quarters on macOS; the static tier about a minute. The paragraph that begins 'The static tier runs' is unchanged.\n- (b) next/CLAUDE.md has the two lines; it is 39 lines and 2,044 bytes. The fenced skeleton of repo-claude-md.md equals the file: I extracted it with awk and the diff is empty. No 'three minutes' or 'quiet machine' is left in next/ or rewrite/spec.\n- (c) My breaks, in a scratch clone of refs/widen/docs-contrib/last at b404c031:\n  - The check made to read only the first document fails TestDurations::test_durations_live.\n  - 'hours?' dropped from the units fails TestDurations::test_duration_examples, on 'an hour'.\n  - 'three' dropped from the number words fails both tests.\n  - 'five', 'twenty' or 'one' dropped fails nothing (part 9 of C1-3).\n  - The old comment put back in the skeleton only is noticed by nothing: spec_lint gives 0 problems, the tests pass and build --check is clean (C1-2).\n  B43 is test-side, as the ruling defines that break. My first-document break shows that the seeded half of the live test does guard something.\n- (d) I read the other four documents. They state no duration of the check.\n- (e) No assertion that stood at 3e339f72 was removed or weakened: the diff has no '-' line in the test file or the breaks table, and only docstring lines in the lint.\n\nThe changed files match exactly the round's lines, and the hunk line for check-command.md is in paths.txt line 172. A diff of the worktree against the mark showed the same content, and the record file is byte-identical.\n\nReading the five documents again for claims about commands the tree does not bear out:\n- CONTRIBUTING's 'one after another' matches main().\n- README's 'uv locates but never downloads' matches launch.sh's --no-python-downloads.\n- CONTRIBUTING's exit 130 and 'smoke runner absent or refusing' wait on lint-first's CK.SMOKE_EXITS, which is already known and skipped.\nI found nothing new beyond the three minors below.\n\nThings outside this unit, not listed as findings: next/tests/lint/__pycache__ and next/tests/cross/__pycache__ are ignored files dated 09:24 and 10:10, older than my runs. There is no __pycache__ under next/plugins and no .ruff_cache. In the main checkout, `git status` shows only `?? next/tests/unit/flags_story_breaks.json`, which belongs to other work. No problem in another unit's file needed a record.\n\nI took the mark with `sh rewrite/tools/unit.sh mark docs-contrib docs-contrib-r3-confirm`, giving 386ba738. All four scratch directories were removed by their own paths, and no process of mine is still running.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "docs-contrib-r3-C1-1",
+    "severity": "minor",
+    "file": "next/CLAUDE.md",
+    "problem": "Caused by this round's fix (ORCH-139 b). The outcome says 'comment hash aligned with the line above', but the '#' of line 7 is at column 50 and the '#' of line 8 ('... tools/check.py static  # the quick tier: run it as you work') is at column 51 (awk index). There are two spaces between `static` and `#`; one would align it, as the ruling's own text has. The fenced skeleton of rewrite/spec/packaging/repo-claude-md.md carries the same line. Next to it, the first paragraph of the docstring of next/tests/lint/docs_contrib_lint.py was left unreflowed (line 10 is just '``list[str]`` and never'). Nothing that any check measures changes.",
+    "proposed_fix": "Remove one space between `static` and `#` in next/CLAUDE.md line 8 and in the skeleton's copy of that line, so both comments are at column 50 and the fenced block still equals the file. Reflow the docstring paragraph. Optionally, add a test in test_docs_contrib_files.py that the indented command lines of CLAUDE.md `## Check your work` and CONTRIBUTING.md `## The check command` have their comments in one column; its break is the second space put back.",
+    "packages": [
+     "D3"
+    ]
+   },
+   {
+    "id": "docs-contrib-r3-C1-2",
+    "severity": "minor",
+    "file": "rewrite/spec/packaging/repo-claude-md.md",
+    "problem": "There before this round, not caused by it. Only a person reading both files holds the fenced skeleton equal to next/CLAUDE.md. In a scratch clone of b404c031, with the old comment ('...; about three minutes') put back in the skeleton only, spec_lint printed '0 problem(s)', test_docs_contrib_files.py gave '60 passed, 1 skipped' and build --check was clean. Nothing in next/tests, next/tools or rewrite/tools names repo-claude-md. At the sealed commit 3e339f72 the skeleton already differed from the file by one blank line, and nothing caught it.",
+    "proposed_fix": "Add a test to next/tests/lint/test_docs_contrib_files.py that, while SL.NEXT.parent/'rewrite/spec/packaging/repo-claude-md.md' exists (it skips by name after cutover), reads the lines between the page's ```markdown fence and the closing fence, asserts they equal next/CLAUDE.md line for line, and names the first line that differs. Add a break row: the old comment put back in the skeleton only makes the test fail. If tests under next/ must not read rewrite/, put the same comparison in rewrite/tools/spec_lint.py, which the orchestrating session owns.",
+    "packages": [
+     "D3"
+    ]
+   },
+   {
+    "id": "docs-contrib-r3-C1-3",
+    "severity": "minor",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Caused by this round's fix: the cases of the new grammar G-DURATION, which belong in WR-docs-contrib-11 (DC-OPEN-1), the one open list for D3; this is not a second list. Measured as comments of '    uv run --no-sync python tools/check.py  # <case>'. These pass although each states a duration:\n(1) 'a three-minute run', 'a 3-minute run'\n(2) '45min', '~1h', '~45m'\n(3) '1 hr', '2 hrs', '500 ms'\n(4) 'forty minutes', 'thirty seconds', 'ninety seconds'\n(5) 'a few minutes', 'several minutes'\n(6) the command named without tools/: 'python check.py static # about three minutes' and 'Run `check.py` (about three minutes).' both give []\n(7) a duration split over two lines (already named in the docstring)\nThis one is refused although it states no duration:\n(8) 'run it a second time': the article qualifier `an?\\s+` reads the ordinal 'second' as a unit.\nThis one is held by a single sample:\n(9) the worked cases pin only 'three' of the nineteen number words. With 'five', 'twenty' or 'one' filtered out of _DURATION_NUMBER, all 61 tests still pass.\nThe live documents give [], and none of these spellings stands in them.",
+    "proposed_fix": "Change of approach: check every line that names `check.py`, with or without `tools/`, against a closed table of time words, not a list of refused phrases. The table: second(s), sec(s), minute(s), min(s), hour(s), hr(s), ms, alone, joined to a number, or after a hyphen; or any number word, or few/several, before such a word. The one exception is the ordinal 'a second <noun>'. Worked cases in TestDurations: (1) to (6) refused, (8) passes, and a loop over every word of _NUMBERS and _ONES followed by 'minutes', which closes (9). Break rows: a time word dropped, tools/ made required again, the ordinal exception dropped. Until this is built, the cases stand in WR-docs-contrib-11.",
+    "packages": [
+     "D3"
+    ]
+   }
+  ],
+  "marks": {
+   "docs-contrib-r3-1": "b404c031a7ac7d6de234590d884068ea4c858486"
+  },
+  "record_files": {
+   "outcomes": [
+    "docs-contrib-r3.json",
+    "docs-contrib-r3-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-docs-contrib-r3-confirm.json"
+   ]
+  }
+ }
+}

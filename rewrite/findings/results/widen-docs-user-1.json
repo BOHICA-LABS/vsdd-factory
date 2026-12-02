@@ -1,0 +1,422 @@
+{
+ "logs": [
+  "Review of docs-user-1: Not done. One blocker and one major are on the path of ordinary use, so the unit needs another fix round.\n\nBLOCKER WR-1: the generated cli.md changes with the Python version. options() copies action.required, and Python 3.11 marks a positional with nargs='*' as required while 3.12 and later do not. Measured: `python3 -B tools/gen_reference.py --check` on 3.11.7 exits 1 with 'drift: docs/reference/cli.md line 621'; on 3.12.13, 3.13.14 and 3.15.2 it exits 0. Under 3.11 three tests of the unit fail: gc check_clean, gc's keyword drift test and dr::current. ci.yml's unit job runs pytest on 3.11, so its ubuntu and macOS legs would be red, and W2 fails on the floor Python.\n\nMAJOR on the path, WR-2: the page tests read docs/migrating-from-rc.md, which the plan, R3 and the module's own docstring exclude. With a made migration page, dp::versions and dp::team_withheld fail. They will fail at the sync with release-tools.\n\nMajors off the path:\n- WR-3: an exception other than SourceError ends in a traceback with exit 1, which the static step reports as drift. Measured for a non-UTF-8 agent file, a dangling docs/reference symlink and a read-only docs/reference.\n- WR-4: 5.1's '%(' refusal is not built, and the refusals for a schema keyword outside the nine, a schema that is not JSON, a missing schema, ImportError and the other empty sources have no tests.\n- WR-5: configuration-keys.md has no row for 80 of the schema's leaves, among them hooks.rules.auto-allow.scope and component.commands.*. The plan's rule is a row a leaf.\n- WR-6: dr::listed takes its names from the generator's own readers, so it cannot fail. A reader that drops a skill, with the pages regenerated, passes every test.\n- WR-7: some section 7 tests are missing or cannot fail: the [L-DOC].open cell, a heading test that always passes, the limit paragraph not held whole, the missing WITHHELD = () break row, the stream checks of 3.1, and a temporary directory leaked on every run.\n\nMinors: WR-8 (option rows and other text rules of the generated pages), WR-9 (check and write disagree about what stands at a page's place), WR-10 (hand-written sentences the tree does not support) and WR-11 (two spec files changed outside paths.txt, both reported by the builder; the check-command.md wording).\n\nWhat I ran:\n- `build.py --check`: 'all generated copies are current', exit 0.\n- `check.py static`: 30/30, 'check: static passed', exit 0.\n- The task's pytest line: 57 passed, 2 skipped. Its first run exited 1 only because the session's cache-folder hook saw three .pyc files that my concurrent static run's launcher checks wrote under ~/.cache/vsdd-factory/pycache (the issue co-check-bound owns). Rerun alone, with test_lint_check_cmd.py added: 100 passed, 2 skipped, exit 0. Under the checklist's environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a folder with a space): 57 passed, 2 skipped.\n- node: 284 of 284 passed. spec_lint: 0 problems. ruff (F821/F822, and the default set over the unit's files): clean.\n- run_breaks on the unit's table: 20 of 20 held. Of my own 8 breaks, 4 held: the ORCH-7 sentence, the kinds refusal, WITHHELD = () and the escaper. 4 were not held: the [L-DOC].open clause put back, a reader that drops a name, and the keyword and not-JSON refusals disabled.\n\nRows of 1.4: W1, W3, W4 and R1 hold. W2 holds on Python 3.12 and later only. R2 holds until the migration page stands. dp::links and dp::counts skip, each naming what it waits for, as the plan allows.\n\nLedger: ORCH-7 part 4 is confirmed (dp::d38 fails on its break). DU-1 is confirmed (B19 held). DU-2's sentence was added, and the departure is right because the quoted sentence never stood in tests-lint.md, but the checks.toml cell its outcome names has no test. The left-for-builder items are right: ORCH-7 parts 1 and 5, and dp::counts waiting for docs-contrib.\n\nInterfaces: 24 of the 31 rows checked are as promised. The misses: 3.1's exit 2 for a source it cannot read and for a target it will not write; SourceError as the only exception that leaves; options() (the '%(' refusal, and required that changes with the version); the text rules of 3.3; cli.md; and configuration-keys.md.\n\nOther facts:\n- The tree equals the mark d0043778. Nothing was read or written in the main checkout beyond the sanctioned files.\n- The plugin is 5,056,396 bytes; the unit adds 107 bytes (README.md, 27 lines, 1,345 bytes).\n- A git-ignored next/tools/__pycache__/gen_reference.cpython-311.pyc from an earlier run without -B is in the worktree. It is outside the plugin and no test reads it.\n\nMy findings are in rewrite/findings/sources/extra-widen-docs-user-1-review.json, which parses as an array. Both scratch directories I made are removed.. 11 findings, 7 blocker or major.",
+  "Round 1 for docs-user-1: 6 of 11 fixes confirmed, 8 still open.",
+  "Round 2 for docs-user-1: 7 of 8 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "unit": "widen-docs-user-1",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/docs-user-1",
+  "base": "4252401ae2bc5ecd9417ae68e9b01656eff8bd0e",
+  "marks": {
+   "built": "d0043778ef0dd030abcf119ecb3c070ad2564ba0",
+   "fix-1": "ba8bd9c5ba9edb5fdd87ea31253e02b8601bb381",
+   "fix-2": "b2a78cd2a7b20ec0025a6c70b4fc65d6515764bd"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-docs-user-1.json",
+    "widen-docs-user-1-fix.json",
+    "widen-docs-user-1-confirm.json",
+    "widen-docs-user-1-fix-2.json",
+    "widen-docs-user-1-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-docs-user-1.json",
+    "rewrite/findings/sources/extra-widen-docs-user-1-review.json",
+    "rewrite/findings/sources/extra-widen-docs-user-1-fix.json",
+    "rewrite/findings/sources/extra-widen-docs-user-1-confirm.json",
+    "rewrite/findings/sources/extra-widen-docs-user-1-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built tools/gen_reference.py (main(argv)->int, PAGES/WITHHELD/SCHEMA_KEYWORDS/ROOT_ANNOTATIONS/SourceError/agents/skills/workflows/read_meta/options/render/check/write; exits 0/1/2 per 3.1) and its six generated pages; the gen_reference step of check.py static now fails loudly when it cannot measure and has no skip; renamed test_lint_check_cmd's skip test; removed the gen_reference clause from [L-DOC].open and \", once the file exists\" from the spec table. Wrote the seven hand-written pages (base-tree facts only, D38 words from checks_delivery.mode, OD's limit and own-workflows points), the plugin README (+107 bytes, 1,345 of 1,600), gp/gc/dr/dp tests and a 20-row breaks table (all held). Standing skips: dp::links waits for lint-close A's SL.link_targets; dp::counts/::staging wait for docs-contrib's DL file. OWED AT THE MEETING: rules.md regenerates after lint-close A's sort; no cross tests (plan writes none). Hunks outside paths.txt: check-command.md and tests-lint.md (DU-1/DU-2 spec sentences, plan section 6). Departure: DU-2's quoted sentence stands nowhere in tests-lint.md; recorded as WB-docs-user-1-1. Mark recorded after the final checks; no change since.",
+   "mark": "d0043778ef0dd030abcf119ecb3c070ad2564ba0",
+   "files_changed": 30,
+   "tests": [
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestTheCommand::test_write_reports_the_six_pages_once_and_is_silent_when_current",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestTheCommand::test_check_clean_on_the_copy_and_on_the_real_tree",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestDrift::test_an_agent_a_skill_a_script_and_a_key_in_turn",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestDrift::test_remedy",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_hand_edit_names_the_line",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_stray_file",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_missing_page_and_missing_directory",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_bytes_trailing_space_crlf_and_final_newline_are_drift",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_usage",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_source_that_cannot_be_read",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_target_that_is_no_regular_file",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_symlinked_target_is_refused",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_symlinked_reference_directory_is_refused",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_cmd.py::TestKillPoint::test_a_kill_between_pages",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_pages.py::TestMetaCases (one/several/quotes, escapes, other forms refused, real script reads, missing field)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_pages.py::TestSchemaWalk (keyword type texts, real schema walk, root-key refusal, Top level, loader defaults, dash default)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_pages.py::TestOptionRows (positional/flag/value/choices/nargs/append/no-help, raw commands, three-kinds refusal)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_gen_reference_pages.py::TestRefusals (bad_frontmatter, bad_table, empty, odd_text, withheld, name-is-stem)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_reference.py::TestTheStepCurrent::test_current_on_the_real_tree",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_reference.py::TestTheStepDrift (drifted tree fails with the drift line; generator exiting 2 cannot measure; missing generator cannot measure)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_reference.py::TestListed::test_a_heading_for_every_name",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_lint_check_cmd.py::TestCommandShape::test_gen_reference_absent_cannot_measure (renamed from test_the_skip_line_when_gen_reference_is_absent)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestSkeleton (headings in order; docs-contrib's heading reader when it stands)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestSet::test_the_pages_due",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_every_vsdd_mention_is_a_registered_command",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_every_reference_resolves",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_mentions_fail_on_a_made_up_command",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_references_fail_on_a_made_up_name",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestMentions::test_links_resolve_when_the_reader_stands",
+     "state": "skipped (EARLY CUT: waits for lint-close 3.1's SL.link_targets; skip names it)"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_no_hand_written_count",
+     "state": "skipped (waits for docs-contrib's tests/lint/docs_contrib_lint.py; skip names it)"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_the_floor_is_the_rosters_and_no_other_version_stands",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_the_readme_stays_small_and_clean",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestTeamWithheld (five rows on made states, half state, the tree)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_docs_user_pages.py::TestFixedSentences (d38 local words from the call, pr answers, OD's limit whole, judged shipped, own-workflows points)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1-write-skips-the-last-page: write() loops over PAGES[:-1]",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestTheCommand::test_write_reports_the_six_pages_once_and_is_silent_when_current"
+    },
+    {
+     "applied": "B2-step-ignores-the-child: _run_gen_reference's drift branch disabled",
+     "test_that_failed": "tests/lint/test_docs_user_reference.py::TestTheStepDrift::test_a_drifted_tree_fails_with_the_drift_line"
+    },
+    {
+     "applied": "B3-check-compares-stripped-text: check() compares rstripped lines",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestDrift::test_an_agent_a_skill_a_script_and_a_key_in_turn"
+    },
+    {
+     "applied": "B4-splitlines-equality: check() compares splitlines()",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_bytes_trailing_space_crlf_and_final_newline_are_drift"
+    },
+    {
+     "applied": "B5-usage-accepted: the usage refusal disabled",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_usage"
+    },
+    {
+     "applied": "B6-write-in-place: os.replace replaced by in-place write",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestKillPoint::test_a_kill_between_pages"
+    },
+    {
+     "applied": "B7-target-guard-dropped: the not-a-regular-file guard disabled",
+     "test_that_failed": "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_target_that_is_no_regular_file"
+    },
+    {
+     "applied": "B8-meta-required-fields-dropped: name/description requirement dropped",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestMetaCases::test_other_forms_are_refused_with_their_line"
+    },
+    {
+     "applied": "B9-schema-bounds-dropped: minimum dropped from the type text",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestSchemaWalk::test_each_keywords_type_text"
+    },
+    {
+     "applied": "B10-walk-from-the-root: the schema walk starts at the root",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestSchemaWalk::test_defaults_come_from_the_loader_data"
+    },
+    {
+     "applied": "B11-option-rows-vanish: the _actions loop yields nothing",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_positional_a_flag_a_value_choices_required_nargs_append_no_help"
+    },
+    {
+     "applied": "B12-empty-source-passes: the empty-source refusal disabled",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestRefusals::test_empty"
+    },
+    {
+     "applied": "B13-withheld-filter-removed: WITHHELD filter disabled",
+     "test_that_failed": "tests/unit/test_gen_reference_pages.py::TestRefusals::test_withheld"
+    },
+    {
+     "applied": "B14-reader-drops-a-name: agents() drops its last entry",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestMentions::test_every_reference_resolves"
+    },
+    {
+     "applied": "B15-raw-commands-skipped: '## vsdd decide' removed from the generated cli page",
+     "test_that_failed": "tests/lint/test_docs_user_reference.py::TestListed::test_a_heading_for_every_name"
+    },
+    {
+     "applied": "B16-count-and-version-in-a-page: '## Spikes' gains a hand-written count and a 2.0.0 floor",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_the_floor_is_the_rosters_and_no_other_version_stands (dp::counts names the count half once docs-contrib lands)"
+    },
+    {
+     "applied": "B17-heading-removed: '## Glossary' renamed",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestSkeleton::test_the_skeleton_holds"
+    },
+    {
+     "applied": "B18-d38-sentence-reworded: OD's sentence reworded in configuration.md",
+     "test_that_failed": "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_origin_limit_whole"
+    },
+    {
+     "applied": "B19-missing-generator-message: the cannot-measure line weakened",
+     "test_that_failed": "tests/lint/test_lint_check_cmd.py::TestCommandShape::test_gen_reference_absent_cannot_measure"
+    },
+    {
+     "applied": "B20-exit-2-told-as-drift: exit-2 reported as drift",
+     "test_that_failed": "tests/lint/test_docs_user_reference.py::TestTheStepDrift::test_a_generator_that_goes_wrong_cannot_measure"
+    }
+   ],
+   "spec_readback": "RP (reference-pages.md): gained the command contract of plan 3.1 (main(argv)->int, the exit table's exits and streams, the remedy line), options-from-actions (D1), defaults-from-loader (D3), the withheld team section (D4), no-count/no-floor/escaping rules. DS (documentation.md): one sentence under Principles, 'a page names a command, skill or workflow only when it is on the tree'. OD (script-origin-docs.md): read back only; its local-mode sentence stands word for word in configuration.md's 'Delivery mode', its limit paragraph whole in 'What no setting changes', its own-workflows first four points in running-the-pipeline.md, and 'judged shipped' in troubleshooting.md. Each generated page names its source in the sentence under the title and carries no count, no version but data, no absolute path; configuration-keys.md renders the schema's order with Top level, [section] and [[component]/[reference]/[repo]] headings and loader defaults, the [team] section withheld.",
+   "check_output": "build.py --check: 'build --check: all generated copies are current' (exit 0). check.py static: '30/30 checks passed' / 'check: static passed' (exit 0). pytest line: '938 passed, 9 skipped, 1 xfailed in 1308.54s (0:21:48)'. node: 'tests 284, pass 284, fail 0'. spec_lint: '0 problem(s)' over 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow. gen_reference --check: exit 0, silent. run_breaks: '{\"breaks\": 20, \"held\": 20, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}' across the full run plus B2/B15 and B3 verification reruns. unit.sh mark: 'd0043778ef0dd030abcf119ecb3c070ad2564ba0'.",
+   "tests_passed": 938,
+   "tests_failed": 0,
+   "findings_fixed": 3,
+   "findings_left": [
+    "ORCH-7 parts 1 (backlog item 4) and 5 (stance, nothing to build); parts 2 and 3 belong to doctor and skills-control, whose pending outcomes name them",
+    "dp::counts' count half: taken when docs-contrib's docs_contrib_lint.py lands (B16's plant is read then)"
+   ],
+   "new_findings": 3,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/reference-pages.md",
+    "rewrite/spec/packaging/documentation.md",
+    "rewrite/spec/packaging/check-command.md",
+    "rewrite/spec/packaging/tests-lint.md",
+    "rewrite/spec/tables/lint-checks.toml"
+   ],
+   "deferred": [
+    "docs/migrating-from-rc.md and its link (release-tools; linked in P2 only)",
+    "a public Markdown link reader (lint-close A: SL.link_targets; dp::links skips meanwhile)",
+    "script subsections, rule rows, refused-run origin/<code> headings, the schedule recipe (docs-user-2)",
+    "docs/team.md, the turned WITHHELD = (), the getting-started link line and the map's line (docs-user-3)",
+    "passage comparison after real runs: getting-started's 'Set up a project'/'The session briefing' (B-R1, E3, E4) and running-the-pipeline's 'Where a run stops'/'Resuming'/'Driving' (G-R2, E3) are this part's, per the passages table"
+   ],
+   "needs": [
+    {
+     "from_unit": "lint-close (wave 6, part A)",
+     "what": "SL.link_targets(text) -> list[str] public; dp::links skips naming it and first runs when the name stands",
+     "blocking": false
+    },
+    {
+     "from_unit": "docs-contrib (wave 6)",
+     "what": "tests/lint/docs_contrib_lint.py with count_problems, staging_problems, heading_problems; dp::counts and dp::staging skip naming it, and dp::skeleton then calls heading_problems",
+     "blocking": false
+    },
+    {
+     "from_unit": "the orchestrating session's sync",
+     "what": "rules.md regenerated after lint-close A's sort of RULES (the helper's GEN run at every sync covers it)",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-docs-user-1-2",
+     "file": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py",
+     "package": "B6",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. One blocker and one major are on the path of ordinary use, so the unit needs another fix round.\n\nBLOCKER WR-1: the generated cli.md changes with the Python version. options() copies action.required, and Python 3.11 marks a positional with nargs='*' as required while 3.12 and later do not. Measured: `python3 -B tools/gen_reference.py --check` on 3.11.7 exits 1 with 'drift: docs/reference/cli.md line 621'; on 3.12.13, 3.13.14 and 3.15.2 it exits 0. Under 3.11 three tests of the unit fail: gc check_clean, gc's keyword drift test and dr::current. ci.yml's unit job runs pytest on 3.11, so its ubuntu and macOS legs would be red, and W2 fails on the floor Python.\n\nMAJOR on the path, WR-2: the page tests read docs/migrating-from-rc.md, which the plan, R3 and the module's own docstring exclude. With a made migration page, dp::versions and dp::team_withheld fail. They will fail at the sync with release-tools.\n\nMajors off the path:\n- WR-3: an exception other than SourceError ends in a traceback with exit 1, which the static step reports as drift. Measured for a non-UTF-8 agent file, a dangling docs/reference symlink and a read-only docs/reference.\n- WR-4: 5.1's '%(' refusal is not built, and the refusals for a schema keyword outside the nine, a schema that is not JSON, a missing schema, ImportError and the other empty sources have no tests.\n- WR-5: configuration-keys.md has no row for 80 of the schema's leaves, among them hooks.rules.auto-allow.scope and component.commands.*. The plan's rule is a row a leaf.\n- WR-6: dr::listed takes its names from the generator's own readers, so it cannot fail. A reader that drops a skill, with the pages regenerated, passes every test.\n- WR-7: some section 7 tests are missing or cannot fail: the [L-DOC].open cell, a heading test that always passes, the limit paragraph not held whole, the missing WITHHELD = () break row, the stream checks of 3.1, and a temporary directory leaked on every run.\n\nMinors: WR-8 (option rows and other text rules of the generated pages), WR-9 (check and write disagree about what stands at a page's place), WR-10 (hand-written sentences the tree does not support) and WR-11 (two spec files changed outside paths.txt, both reported by the builder; the check-command.md wording).\n\nWhat I ran:\n- `build.py --check`: 'all generated copies are current', exit 0.\n- `check.py static`: 30/30, 'check: static passed', exit 0.\n- The task's pytest line: 57 passed, 2 skipped. Its first run exited 1 only because the session's cache-folder hook saw three .pyc files that my concurrent static run's launcher checks wrote under ~/.cache/vsdd-factory/pycache (the issue co-check-bound owns). Rerun alone, with test_lint_check_cmd.py added: 100 passed, 2 skipped, exit 0. Under the checklist's environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a folder with a space): 57 passed, 2 skipped.\n- node: 284 of 284 passed. spec_lint: 0 problems. ruff (F821/F822, and the default set over the unit's files): clean.\n- run_breaks on the unit's table: 20 of 20 held. Of my own 8 breaks, 4 held: the ORCH-7 sentence, the kinds refusal, WITHHELD = () and the escaper. 4 were not held: the [L-DOC].open clause put back, a reader that drops a name, and the keyword and not-JSON refusals disabled.\n\nRows of 1.4: W1, W3, W4 and R1 hold. W2 holds on Python 3.12 and later only. R2 holds until the migration page stands. dp::links and dp::counts skip, each naming what it waits for, as the plan allows.\n\nLedger: ORCH-7 part 4 is confirmed (dp::d38 fails on its break). DU-1 is confirmed (B19 held). DU-2's sentence was added, and the departure is right because the quoted sentence never stood in tests-lint.md, but the checks.toml cell its outcome names has no test. The left-for-builder items are right: ORCH-7 parts 1 and 5, and dp::counts waiting for docs-contrib.\n\nInterfaces: 24 of the 31 rows checked are as promised. The misses: 3.1's exit 2 for a source it cannot read and for a target it will not write; SourceError as the only exception that leaves; options() (the '%(' refusal, and required that changes with the version); the text rules of 3.3; cli.md; and configuration-keys.md.\n\nOther facts:\n- The tree equals the mark d0043778. Nothing was read or written in the main checkout beyond the sanctioned files.\n- The plugin is 5,056,396 bytes; the unit adds 107 bytes (README.md, 27 lines, 1,345 bytes).\n- A git-ignored next/tools/__pycache__/gen_reference.cpython-311.pyc from an earlier run without -B is in the worktree. It is outside the plugin and no test reads it.\n\nMy findings are in rewrite/findings/sources/extra-widen-docs-user-1-review.json, which parses as an array. Both scratch directories I made are removed.",
+   "tests_rerun": "build.py --check: all generated copies are current (exit 0). check.py static: 30/30 checks passed, check: static passed (exit 0). Task pytest line, run through test_slot: 57 passed, 2 skipped in 214.53s, then exit 1 from the session's cache-folder hook: 3 cpython-314 .pyc files under ~/.cache/vsdd-factory/pycache, written at 08:02 by the static run going on at the same time (its launcher checks), not by this unit. Rerun alone, with tests/lint/test_lint_check_cmd.py added: 100 passed, 2 skipped (dp::links waits for lint-close SL.link_targets; dp::counts waits for docs-contrib docs_contrib_lint.py), exit 0. Environment run (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a folder with a space): 57 passed, 2 skipped, exit 0. node --test: tests 284, pass 284, fail 0. spec_lint: 0 problem(s). ruff F821,F822 and the default set over the unit's files: All checks passed. run_breaks docs-user-1 over the whole table: 20 breaks, 20 held, 0 not held. Own breaks in a clone of refs/widen/docs-user-1/last: 8 applied, 4 held, 4 not held. Python 3.11.7 probe: gen_reference --check exits 1 (drift: docs/reference/cli.md line 621), and three of the unit's tests fail under 3.11; 3.12.13, 3.13.14 and 3.15.2 exit 0.",
+   "interfaces_checked": 31,
+   "interfaces_as_promised": 24,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 2,
+   "findings": 11,
+   "blockers": 1,
+   "majors": 6
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All eleven review findings of docs-user-1 fixed in the worktree /Users/jmagady/dev2/vsdd-factory-units/docs-user-1. Generator: version-independent requiredness and option-row rendering by kind/nargs (WR-1, WR-8); every error path named, no broad except, write/check agree on what stands at a page (WR-3, WR-9); '%(' refusal and the refused inputs of 5.1 built and tested (WR-4); the configuration-keys walk made recursive \u2014 240 rows against 151, a row per leaf (WR-5). Lints and tests: the migration page excluded, dp::listed lists the disk itself, the open-cell tomllib read, the whole-limit assertion, the doubled-heading test made able to fail, the WITHHELD row, both-streams path table, a command drift case, the d38 temp leak (WR-2, WR-6, WR-7). Hand-written pages reworded to what the code does (WR-10); DU-1's remnant dropped from check-command.md and the missing paths.txt hunk lines reported (WR-11, foreign finding WR-docs-user-1-F1-1). The six pages were regenerated by the generator and are current (--check exits 0; a second write is silent). Checks, each as its own call: build --check 'all generated copies are current'; check.py static '30/30 checks passed / check: static passed' (includes the gen_reference step, ruff and the lint suite); the pytest line 974 collected \u2014 first run 963 passed, 9 skipped, 1 xfailed and 1 failure caused by my own mid-round architecture.md rewording (a bare 'vsdd events' mention), fixed and the file re-run green (18 passed, 2 skipped), so the line stands all-pass; node 284/284; spec_lint 0 problems. The full suite was not run (per the task). One foreign finding, not blocking: the two wave-7/paths.txt hunk lines the builder's spec edits owe (check-command.md, tests-lint.md) are for the orchestrating session to add before the seal; it is written in rewrite/findings/sources/extra-widen-docs-user-1-fix.json. Outcomes file: rewrite/findings/outcomes/widen-docs-user-1-fix.json (both parse as arrays). No test failed under load in the line's run.interfaces stayed as the plan's section 3 promises them (main, render, check, write, options, PAGES, WITHHELD); the only interface change inside the unit's own surface is the options() row gaining the 'wanted' key, consumed by the unit's own renderer, plus check()'s new stray spelling for a non-regular page \u2014 both named in the findings' what_was_done. Scratch directories were removed; the test-slot queue was used for every pytest line.",
+     "mark": "ba8bd9c5ba9edb5fdd87ea31253e02b8601bb381",
+     "tests_passed": 963,
+     "tests_failed": 0,
+     "checks": "build --check: 'build --check: all generated copies are current' (exit 0). check.py static: '30/30 checks passed; check: static passed'. pytest line (queue, one process): 963 passed, 9 skipped, 1 xfailed, 1 failed on the run \u2014 the failure was my own mid-round architecture.md rewording (a 'vsdd events' mention), fixed and the file re-run 18 passed, 2 skipped; the line stands all-pass. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 tests, 284 pass, exit 0. spec_lint.py: '0 problem(s)', exit 0. gen_reference.py: second write silent, --check exits 0. The unit mark command printed ba8bd9c5ba9edb5fdd87ea31253e02b8601bb381. The full suite was not run, per the task; no target of the line was dropped (every named file exists in the worktree).",
+     "foreign_defects": [
+      {
+       "id": "WR-docs-user-1-F1-1",
+       "file": "rewrite/plans/widen/wave-7/paths.txt",
+       "package": "D2",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All checks were run on the worktree, which matched the mark refs/widen/docs-user-1/last (ba8bd9c5, fix-1) file for file; I judged that tree. (1) tools/build.py --check: 'all generated copies are current', exit 0. (2) tools/check.py static: 30/30 registry checks, then ruff, the lint suite and gen_reference all passed ('check: static passed'), exit 0. (3) The pytest set, all four files present, run once through test_slot.py: 83 passed, 2 skipped in 130.88s. The two skips are the owed ones: dp::links waits for SL.link_targets (lint-close 3.1); dp::counts and staging wait for tests/lint/docs_contrib_lint.py (docs-contrib). (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail, exit 0. (5) rewrite/tools/spec_lint.py: 0 problems, exit 0. The ruff lines of the checklist (--select F821,F822, then the default set) over the unit's five Python files: all checks passed. I did not run tools/build.py itself, because I changed no source. run_breaks.py over next/tests/unit/docs_user_1_breaks.json: 37 breaks, 37 held, exit 0. My own breaks, each in a clone of the mark run with the worktree's .venv python -B: dropping the exclusion in _pages() leaves test_a_made_migration_page_is_outside_the_r2_rules passing (not held); with a made migration page on disk, the page lint gives 2 failed without the exclusion and 18 passed with it. Cutting workflows()' and the schema read's UnicodeDecodeError catch gives 59 passed (not held). The dispatcher ImportError, the missing schema, empty workflows and the empty command table each fail one test (held). A skills() reader that drops 'drive', with the pages regenerated, fails dr::listed (held). Removing the sandbox sentence fails test_origin_limit_whole (held). Floor Python: gen_reference.py --check exits 0 on 3.11.7, 3.12.13 and 3.13.14; the three tests the reviewer named pass under 3.11.7 (8 passed). Rows of 1.4 through the real entry point in the clone: W1 writes six pages, and a second run writes nothing, the pages equal to the committed ones; W2 --check exits 0; W3, an added agent gives drift on agents.md and the remedy clears it; R1, hand edit, stray and missing each exit 1 with the remedy, and --chekc exits 2 with the usage line. Rendering was measured with pandoc -f gfm and markdown-it, both already installed; nothing was installed. I met no failure in a file outside this unit. Both scratch directories I made are removed.",
+     "checked": 11,
+     "confirmed": 6,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All eight findings fixed in /Users/jmagady/dev2/vsdd-factory-units/docs-user-1; no foreign defects found (extra-widen-docs-user-1-fix-2.json is an empty array). Generator changes (next/tools/gen_reference.py): (WR-1-8) escape by context \u2014 page_text strips trailing whitespace from every line, a new _span carries code-span text literally with the fence grown past embedded backticks, option heads plus their value placeholders, argument hints, the usage line and JSON defaults now ride in spans, and the six pages were regenerated (a second run writes nothing, --check exits 0); (WR-1-9) one predicate _misplaced decides what may stand at the reference directory, a page and a page temporary, called by both check() and write() \u2014 check reports each misplacement as a stray line naming why and offers the remedy only when a write would clear every complaint, write refuses otherwise; the symlink/dangling/regular-file disagreements are gone; (C1-3) _replace_page refuses a symlinked leftover temporary instead of unlinking it (nothing is deleted that 5.3 does not list); (C1-2) _node_rows emits a marker row naming an array of objects before its members, stated in rewrite/spec/packaging/reference-pages.md. Tests: the migration-page lint now proves the exclusion through _pages itself on a made tree (B22 repointed), non-UTF-8 workflow and schema error-path cases guard the UnicodeDecodeError catches (the schema case pins the message shape, since UnicodeDecodeError is a ValueError), the keyword-route drift test gained the command case (a table grown by ('zz','added')), the ImportError tests use delattr instead of replacing modules in sys.modules. New break rows B38-B46; breaks table now 46 rows, all held. Rendered-page shape changed by the findings themselves (spans, marker rows): other units consuming docs/reference/* read generated text and must regenerate. Plugin: 5.9M, 514 files, README 27 lines / 1,345 bytes. Mark command printed b2a78cd2a7b20ec0025a6c70b4fc65d6515764bd.",
+     "mark": "b2a78cd2a7b20ec0025a6c70b4fc65d6515764bd",
+     "tests_passed": 971,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_gen_reference_pages.py tests/unit/test_gen_reference_cmd.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint (through test_slot.py): 971 passed, 9 skipped, 1 xfailed in 993s (skips are the designed EARLY-CUT ones: SL.link_targets, docs_contrib_lint.py; no failure, none re-run green-after-red). uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. uv run --no-sync python tools/check.py static: 30/30 checks passed, 'check: static passed' \u2014 the gen_reference step ran without its skip. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 284, fail 0. python3 -B rewrite/tools/spec_lint.py: 0 problem(s). uv run --no-sync python tools/gen_reference.py: wrote the pages; a second run wrote nothing; --check exits 0. run_breaks.py over next/tests/unit/docs_user_1_breaks.json: 46 breaks, 46 held after B39's re-run (B39 held once its test pinned the message shape). Both findings JSONs parse as arrays. tools/build.py itself not run: no source of build.py changed this round.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All checks were run on the worktree, which matches the mark refs/widen/docs-user-1/last (b2a78cd2a) file for file: every changed and untracked file compared equal, so the mark's tree is the one judged.\n\nResults, each run as one call:\n- tools/build.py --check: 'build --check: all generated copies are current', exit 0.\n- tools/check.py static: '30/30 checks passed', 'check: static passed', exit 0, with no SKIP or FAIL line for gen_reference.\n- tools/gen_reference.py --check: exit 0, silent.\n- The pytest line, run through test_slot.py (slot 6 after 200 s): '90 passed, 2 skipped in 206.16s'. The two skips are the owed ones: test_docs_user_pages.py:185 (lint-close 3.1 owes SL.link_targets) and :207 (docs-contrib owes tests/lint/docs_contrib_lint.py). No target was dropped: every file of the line exists.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail.\n- rewrite/tools/spec_lint.py: '0 problem(s)', exit 0.\n- ruff check --no-cache, both --select F821,F822 and the default set, over gen_reference.py and the four test files: 'All checks passed!'.\n- run_breaks.py docs-user-1 over next/tests/unit/docs_user_1_breaks.json: {\"breaks\": 46, \"held\": 46, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.\n\nMy own breaks, made in a clone of the mark as ORCHESTRATION.md section 3 gives it:\n- render() keeps only the registered words: the command case of test_a_rule_a_command_and_an_option_by_the_keyword_route fails (WR-7 held).\n- check() always offers the remedy: two TestCheckAgreesWithWrite tests fail.\n- write() ignores _misplaced: the differential test fails.\n- The schema read cut back to 'except OSError': test_a_schema_that_is_not_utf8 fails.\n- _pages' exclusion dropped: the migration-page test fails.\n- The array marker kept at the root only: test_a_row_for_every_leaf fails.\n- _replace_page's symlinked-temporary guard turned off: 66 passed, so no test reaches that branch (C2-3).\n- Control: md() applied to the choices changes no test, 40 passed (WR-8 part d).\n\nThe rows of 1.4, run with the unit's interpreter in the clone:\n- W1: six 'wrote' lines, then a second run is silent.\n- W2: --check exits 0.\n- W3: a skill edit gives 'drift: docs/reference/skills.md line 16' and the remedy; the remedy run, --check exits 0.\n- R1: a hand edit plus a stray file give exit 1 with drift, stray and the remedy; '--chekc' exits 2 with the usage line.\n- W4 and R2 pass in the pytest line.\n\nThe states of WR-9, measured through the command:\n- A directory symlink: check exits 1 with 'stray: docs/reference (a symlink)' and no remedy; the write exits 2 with 'will not write docs/reference: a symlink'.\n- A dangling symlink behaves the same.\n- A regular file at docs/reference: 'not a directory' from both.\n- A temporary that is a directory, and a page that is a FIFO: 'not a regular file' from both.\n- An absent directory: check 1, write 0, check 0.\n\nNo problem was found outside this unit's files. No test failed under load. build.py was not run, since no source changed.",
+     "checked": 8,
+     "confirmed": 7,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-docs-user-1-8",
+    "severity": "minor",
+    "file": "next/tools/gen_reference.py",
+    "problem": "Parts (1) and (4) and the &lt; of part (5) are fixed (B41-B43 hold; the real pages render in pandoc with no stray tag). The class is not closed. (a) _option_line puts the choices outside the code span without md(): choices ['<a>','b&c','x|y'] render as '- `--mode <MODE>` (one of: <a>, b&c, x|y): h', and pandoc makes <a> a raw HTML tag. (b) Headings are not escaped: a made key 'a<b>' gives '## [a<b>]' (pandoc: <h2 id=\"a\">[a<b>]</h2>), 'c|d' gives '## [[c|d]]', and a command ('a<b>',) gives '## vsdd a<b>'. (c) _span does not follow CommonMark. _span('has a `backtick`') returns '``has a `backtick```', which pandoc -f gfm and -f commonmark render as literal backticks with no span, and test_the_escaper_holds_for_the_code_span_fields pins that output; _span('`x`') renders as x, and _span(' a ') as a. (d) No gp case covers choices or headings: md() applied to the choices changes no test. The sentence of reference-pages.md that everything outside a code span passes the escaper is false. Off the path of ordinary use: the real tree holds no such text.",
+    "proposed_fix": "A change of approach: build every generated line from typed pieces, text always through md() and code always through a CommonMark _span (a fence one longer than the longest backtick run, and one space of padding on each side when the text begins or ends with a backtick, or both begins and ends with a space). Choices, the schema's section keys and the cli headings' words become text pieces. Replace the chosen cases with one generated test: a made tree, table and schema whose every source field holds '<x>', '&', '|', leading and trailing backticks and spaces, and a scanner that applies CommonMark's backtick-run rule and asserts that no raw '<' or bare '&' stands outside a span and that each span holds its source text. Correct the pinned expectation, then add breaks: choices without md(); the padding dropped; a heading key without md().",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-1-C2-1",
+    "severity": "minor",
+    "file": "next/tools/gen_reference.py",
+    "problem": "Caused in part by the fix of WR-9, which wrote into reference-pages.md and check()'s docstring that the remedy is offered only when a write would clear every complaint. Measured false. (1) A stray regular file (docs/reference/notes.txt): the stray line and the remedy; the remedy exits 0 and writes nothing; --check repeats. (2) A regular leftover .rules.tmp beside a current rules.md: the write skips the page and the leftover stays, so D5 and 5.2 hold only when the page also differs. (3) The misplacement lines, and the write's misplacement refusal, name no remedy (launch-note E12). (4) A read-only docs/reference: the remedy then exits 2 with Permission denied. The module docstring is stale.",
+    "proposed_fix": "write() sends a page through _replace_page whenever a regular leftover temporary stands, even if the page is current, so the os.replace consumes it. check() prints 'run: ...' only when every complaint is a drift, a missing page or a leftover; a stray no write clears, and a misplacement, get their own remedy naming the path to remove by hand. Restate the spec sentence and the docstrings. Add tests that run each printed remedy and then --check, which must exit 0, with break rows.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-1-C2-2",
+    "severity": "minor",
+    "file": "next/tools/gen_reference.py",
+    "problem": "Not caused by this round. With docs/reference at mode 000: on Python 3.14, --check prints a PermissionError traceback from iterdir() and exits 1, which check.py reads as drift. On 3.11, the floor, pathlib raises inside _misplaced, so --check and the write both end in a traceback with exit 1 (measured with python3.11). Section 5.1 asks for exit 2 with 'cannot read'.",
+    "proposed_fix": "One helper reads the directory for _misplaced and check() and turns an OSError from lstat or iterdir into SourceError('cannot read docs/reference: <why>'), exit 2. Add a TestErrorPaths case at mode 000, skipped for root, for --check and the write, with a break row.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-1-C2-3",
+    "severity": "minor",
+    "file": "next/tools/gen_reference.py",
+    "problem": "Caused by the fixes of WR-9 and C1-3 together. write() refuses a symlinked temporary through _misplaced before _replace_page runs, so no test reaches _replace_page's own guard: with it turned off, 66 passed. The account says that under B36 the write follows the link. Measured, the guard still refuses under B36 and only the test's --check half fails.",
+    "proposed_fix": "Keep the guard, which covers a link planted between the check and the write. Test GR._replace_page directly on a reference whose .rules.tmp is a symlink: SourceError naming 'a symlink', the link kept, its target unchanged. Add a break row for the guard and correct B36's why.",
+    "packages": [
+     "D2"
+    ]
+   },
+   {
+    "id": "WR-docs-user-1-C2-4",
+    "severity": "major",
+    "file": "next/tests/unit/test_gen_reference_cmd.py",
+    "problem": "Caused in part by this round. test_a_reference_that_cannot_be_made (new, for B24) and test_a_read_only_reference_directory both rest on a refused write in a mode-0555 directory and do not skip for root. Root's write succeeds, so both fail in a root run (not measurable here). The trunk's edae8b47b, not in this base, made the root skip the suite's rule. Off the path of ordinary use.",
+    "proposed_fix": "Give both tests unittest.skipIf(os.geteuid() == 0, 'root writes a mode-0555 directory'), as test_config_set_cmd.py does.",
+    "packages": [
+     "D2"
+    ]
+   }
+  ]
+ }
+}
