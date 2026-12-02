@@ -2,13 +2,13 @@
  {
   "id": "WR-session-rules-10",
   "outcome": "fixed",
-  "what_was_done": "Parts 1 to 3 hold at the round's tree (confirmed; the breaks CS1 to CS3 held): rewrite/spec/commands/hooks-selftest.md names the reply keys `confirmed` and `gates` (made before this round); the FAIL line carries each case's detail; `_checked_case` checks a case whole; and this round widened the except of `_run_case`'s prepare step to TypeError and ValueError, so that a fault of the prepare is that case's `launch_failed` and no crash (a NUL byte in a case's file path crashed before). The widened except also reports the tool's own unescaped substitution of the case root as every case's verdict: the entry co-support-cmds-C1-3. Left for the orchestrating session, since no unit edits rewrite/plans: the plan of session-rules, 3.4, names the two reply keys, and gate-guard and walls-write are told of them.",
+  "what_was_done": "Parts 1 to 3 hold at the round's tree (confirmed; the breaks CS1 to CS3 held): rewrite/spec/commands/hooks-selftest.md names the reply keys `confirmed` and `gates` (made before this round); the FAIL line carries each case's detail; `_checked_case` checks a case whole; and this round widened the except of `_run_case`'s prepare step to TypeError and ValueError, so that a fault of the prepare is that case's `launch_failed` and no crash (a NUL byte in a case's file path crashed before). The widened except had also reported the tool's own unescaped substitution of the case root as every case's verdict; the batch's second round removed that by substituting at the value level (co-support-cmds-C1-3). Left for the orchestrating session, since no unit edits rewrite/plans: the plan of session-rules, 3.4, names the two reply keys, and gate-guard and walls-write are told of them.",
   "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_run_case; next/tests/unit/test_co_support_cmds_round.py"
  },
  {
   "id": "WR-session-rules-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Already made at the round's base and recorded as such, not made twice: cmd_explain.py drives `_answer` inside the try and lists the events directory with os.scandir, and test_unreadable holds both chmod-000 cases. The confirmer ran two breaks of its own (CX1: `_answer` outside the try; CX2: Path.glob back): both held; they are not in the unit's table and join it in the second light round co-support-cmds-r2 in the same worktree. The test has no skip for root (co-support-cmds-C1-4, the close-out's last pass).",
+  "what_was_done": "Already made at the round's base and recorded as such, not made twice: cmd_explain.py drives `_answer` inside the try and lists the events directory with os.scandir, and test_unreadable holds both chmod-000 cases. The confirmer ran two breaks of its own (CX1: `_answer` outside the try; CX2: Path.glob back): both held; they joined the unit's table in the batch's second round and are held there. The test has no skip for root (co-support-cmds-C1-4, the close-out's last pass).",
   "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py; next/tests/unit/test_session_rules_explain.py::test_unreadable"
  },
  {
@@ -20,37 +20,43 @@
  {
   "id": "WR-doctor-C1-3",
   "outcome": "fixed",
-  "what_was_done": "The built parts stand (no unconditional unlink; the installing process's own pid counts as dead in the sweep), and what was left is made: `_write` unlinks the temporary file on its error path only when its own open(scratch, 'xb') had created it (the flag `own`), so an empty temp that stood before the call survives a refused install; rewrite/spec/packaging/terminal-shim.md says so. The breaks CS4 to CS6 held. The line `own = True` itself has no test and no break (co-support-cmds-C1-2).",
+  "what_was_done": "The built parts stand (no unconditional unlink; the installing process's own pid counts as dead in the sweep), and what was left is made: `_write` unlinks the temporary file on its error path only when its own open(scratch, 'xb') had created it (the flag `own`), so an empty temp that stood before the call survives a refused install; rewrite/spec/packaging/terminal-shim.md says so. The breaks CS4 to CS6 held. The line `own = True` gained its test and its break in the batch's second round (co-support-cmds-C1-2).",
   "where": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py::_write; rewrite/spec/packaging/terminal-shim.md"
  },
  {
   "id": "WB-observe-6",
-  "outcome": "left-for-builder",
-  "what_was_done": "Not fixed, though the round recorded it as fixed. The ambiguity of D11 is unchanged: stack.owner compares compose's comma-joined ConfigFiles with the join of the record's config_files or previous, and the only paths in that join are the two cmd_obs._run_up writes (the plugin's observability/docker-compose.yml and the override under $HOME). A registered project path never enters the join, so the refusal of a comma on `add` that the round built guards nothing, and the sentences it added to D10 of rewrite/spec/commands/obs.md and to the docstring of write_registry_line give a false reason. In the second light round co-support-cmds-r2 in the same worktree the record's second option is taken: the limit is written in D11 and in the docstring of stack.owner (a comma in the plugin root or in HOME), owner()'s code stays, and the refusal goes.",
-  "where": "the second light round co-support-cmds-r2 in the same worktree"
+  "outcome": "fixed",
+  "what_was_done": "Made in the batch's second round by the record's second option: the refusal of a comma on `add` is gone from stack.write_registry_line with its docstring sentence and the false sentences of D10; the limit is written where it lies, in D11 of rewrite/spec/commands/obs.md and in the docstring of stack.owner (the owner test joins the plugin's compose base and the override under $HOME, which is what `up` records; when the plugin root or HOME holds a comma, a foreign observability project whose differently split file list joins to the same string reads `ours`, while a stack that is ours always reads ours; no registry path enters the join); owner()'s code stands as D11 says. The confirmer read both sentences against owner() and cmd_obs._run_up (config_files = [str(base), str(ovr)]) and found them true of the code. The table of breaks (eleven rows), run by a fork of the orchestrating session before the seal: 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (write_registry_line, the docstring of owner); rewrite/spec/commands/obs.md (D10, D11)"
  },
  {
   "id": "co-support-cmds-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Caused by this round's fix of WB-observe-6, and on the path of ordinary use: `vsdd obs up` and `vsdd obs register` refuse a project whose path holds a comma (exit 2, 'a path with a comma cannot be registered'), where the base registered and mounted it. Measured by the confirmer through the tool's entry point with a stub docker, and again by the fork directly: stack.write_registry_line(cfg, [], add='<tmp>/Clients, 2026/app', drop=None) raises StackError path_comma at the round's tree and answers True, with the path in the registry, on the base's stack.py. In the second light round co-support-cmds-r2 in the same worktree the refusal is removed, not narrowed, with its docstring sentence, its D10 sentences, its test and its break CS7, which are replaced by a test that a comma path registers and mounts and a break that puts the refusal back.",
-  "where": "the second light round co-support-cmds-r2 in the same worktree"
+  "outcome": "fixed",
+  "what_was_done": "The regression on the path of ordinary use is gone: the refusal was removed, not narrowed. Measured by the second round's confirmer through sh bin/vsdd with the docker double, from a project at <tmp>/Clients, 2026/app: at the round's tree `vsdd obs register` answers ok true, added true, exit 0, with the path in the registry, and `vsdd obs up` answers ok true, registered true, the project mounted, compose_exit 0, exit 0, with stack.json's config_files holding only the plugin's compose base and the override under $HOME; at the first round's seal both exited 2 with 'a path with a comma cannot be registered'. test_registry_refuses_a_comma is replaced by its opposite, test_registry_registers_a_comma (the path registers, classify mounts it, a legacy entry can still be dropped), and the break CS7 now puts the refusal back and fails that test. The table of breaks (eleven rows), run by a fork of the orchestrating session before the seal: 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py::write_registry_line; next/tests/unit/test_co_support_cmds_round.py::test_registry_registers_a_comma; the break CS7_COMMA_CHECK"
  },
  {
   "id": "co-support-cmds-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Caused by this round's fix of WR-doctor-C1-3: the line `own = True` of shim._write has no break and no test notices its loss (the confirmer replaced it by `pass` in a clone: 31 passed), so a raising os.replace would leave the call's own partial copy beside the target. In the second light round co-support-cmds-r2 in the same worktree: a test with os.replace raising, and the break.",
-  "where": "the second light round co-support-cmds-r2 in the same worktree"
+  "outcome": "fixed",
+  "what_was_done": "A test and a break, no product line: test_write_fault_takes_the_partial_copy lets os.replace raise and holds that install refuses, that no .vsdd-<pid>.tmp stands beside the target and that the target is absent; the break CS8_OWN_MARK replaces `own = True` by `pass` and fails it. The table also gained the first confirmer's two breaks for WR-session-rules-C1-1 (CX1, CX2), both held by test_unreadable. The table of breaks (eleven rows), run by a fork of the orchestrating session before the seal: 11 of 11 held.",
+  "where": "next/tests/unit/test_co_support_cmds_round.py::test_write_fault_takes_the_partial_copy; the breaks CS8_OWN_MARK, CX1_ANSWER_OUT_OF_TRY, CX2_GLOB_INSTEAD_OF_SCANDIR"
  },
  {
   "id": "co-support-cmds-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "The base's `_run_case` puts the case root into the payload's JSON text without escaping it, so a temporary directory whose name holds a double quote or a backslash gives invalid JSON; the round's widened except now reports that fault of the tool as `launch_failed` for every gate, which `vsdd doctor` shows as a broken installation (measured by the confirmer with TMPDIR='<tmp>/tmp\"q'). Off the path of ordinary use. In the second light round co-support-cmds-r2 in the same worktree: the substitution is made at the value level, the widened except is kept, with a test and a break.",
-  "where": "the second light round co-support-cmds-r2 in the same worktree"
+  "outcome": "fixed",
+  "what_was_done": "cmd_hooks._run_case substitutes the case root at the value level: the new `_with_root` walks the payload and replaces `{root}` inside strings (lists and dict keys and values walked), so a root with a double quote or a backslash reaches the case as a value; the file texts keep their value-level replace and the widened except is kept. Measured by the confirmer through sh bin/vsdd hooks selftest --json with TMPDIR='<tmp>/tmp\"q\\b': exit 0 with 10 of 10 cases blocked at the round's tree, where the first round's seal gave 10 of 10 `launch_failed` ('cannot prepare the case project'). test_case_prepares_under_a_quoted_root holds it and the break CS9_TEXT_LEVEL_REPLACE puts the serialised-text replace back. What the fix left is the entry co-support-cmds-r2-C1-1. The table of breaks (eleven rows), run by a fork of the orchestrating session before the seal: 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_with_root, _run_case); next/tests/unit/test_co_support_cmds_round.py::test_case_prepares_under_a_quoted_root"
  },
  {
   "id": "co-support-cmds-C1-4",
   "outcome": "left-for-builder",
   "what_was_done": "Met by the confirmer, not caused by this round, in a file that is not on this unit's lines: the two chmod-000 halves of tests/unit/test_session_rules_explain.py::test_unreadable have no skip for root, so the test fails for root although the code is right. For the last pass of the close-out.",
   "where": "next/tests/unit/test_session_rules_explain.py::test_unreadable"
+ },
+ {
+  "id": "co-support-cmds-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's confirmer, caused by the fix of co-support-cmds-C1-3, minor and off the path of ordinary use: `_with_root` carries a tuple through unwalked, so a string inside a tuple of a case's payload would keep the literal `{root}` (the base's JSON round trip replaced it), and its list branch and its substitution inside dict keys are reached by no test (the confirmer removed both in a clone: 18 passed). NO SHIPPED CASE IS AFFECTED: the fork walked the ten cases of hooks/registry.py::SELFTEST and of the rule modules' SELFTEST_CASES at the round's tree: no payload holds a list or a tuple, and no dict key holds `{root}`. For the close-out's last pass, as the entry gives it: lists and tuples walked in one branch; a test of `_with_root` over a nested value with a root that holds a quote and a backslash; three breaks (tuple dropped from the branch; the branch removed; the key left unsubstituted).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_with_root"
  }
 ]

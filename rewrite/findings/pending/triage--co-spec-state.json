@@ -4,19 +4,15 @@
   "unit": "fix-spec-files"
  },
  {
-  "id": "co-spec-state-C1-1",
-  "unit": "co-spec-state"
- },
- {
-  "id": "co-spec-state-C1-2",
-  "unit": "co-spec-state"
- },
- {
   "id": "co-spec-state-C1-3",
   "unit": "fix-spec-files"
  },
  {
-  "id": "ORCH-92",
+  "id": "ORCH-99",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-92",
+  "unit": "co-load-tests"
  }
 ]

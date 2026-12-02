@@ -1,0 +1,52 @@
+{
+ "logs": [
+  "co-spec-state-r3, round 1: 1 of 2 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "co-spec-state-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-spec-state",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Third light round on close-out batch co-spec-state: both entries were spec-text corrections, both written as ruled and each read back against the code first; the code on this tree matched the entries on every point, so no override was needed. (1) co-spec-state-C1-1: step 4 of 'What flush does' (rewrite/spec/topics/state-commits.md) now says `Run:` is `-` when there is no run to name, `Code-Head:` is `-` when no head could be read (git/configuration error; with team use on also when no remote is chosen), the head twelve hex digits; with team use on `Code-Head:` holds the remote-tracking head of the integration branch (`_integration_head` with `remote_tracking=team`) and `Clone:`/`Plugin:` join the trailers, each when the clone record and the plugin version give it (pointer to the Team use section, which already agrees). Verified against next/plugins/vsdd-factory/py/vsdd/state/commits.py: _flush_locked lines 230-236 pass clone_id/plugin_version_ only when team; _integration_head 511-530 returns refs/remotes/<remote>/<integration> with team, the local integration head otherwise, `-` on error; _message 582-590 writes `or '-'` and omits empty Clone/Plugin lines. (2) co-spec-state-C1-2: the lock paragraph of rewrite/spec/topics/state-directory.md names the store.locked context manager's locks whole: flush.lock as the DEFAULT name and the lock of the store's own writes (among them the tracked records, the local clone record, vsdd config set, the fix-story mint, the sync's local steps, doctor's sandbox probe), lock.flock, sync.lock, spikes.lock, fingerprint.lock ([[record:config-fingerprint]]), deliver.lock ([[command:story-deliver]]) also held by every gate that stands the integration worktree at a head through gatelib.integration_under_lock (gate sweep, wave gate, release gate, env start), and the gates' baseline.lock, gate-release.lock, gate-<story>.lock; one clause puts the job locks under local/jobs/ with vsdd.gates.jobs.take_lock; the re-entrancy sentence stands. GREP REPORT, as the ruling demands \u2014 grep -rn 'locked(' --include='*.py' over next/plugins/vsdd-factory/py/vsdd shows exactly the nine ruled names and no tenth: flush.lock (commits.py 121, registers.py x5, decisions.py 486, spikes.py x3, cycles.py x5, notes.py, evaluations.py, gate_evidence.py, toolchain.py, requests.py x4, runs.py x3, catalogue.py, imports/apply.py, clone.py 116/197 _LOCK_NAME='flush.lock', cmd_config_set.py 151 default call, fixstories.py 99, sync.py 907, checks_sandbox.py 69), lock.flock (locks.py 161/409/505), sync.lock (sync.py 1488), spikes.lock (admissions.py 150, _LOCK='spikes.lock'), fingerprint.lock (fingerprint.py 180, LOCK='fingerprint.lock'), deliver.lock (deliver.py 262 and pr.py 546, local.py LOCK='deliver.lock'; gatelib.py 1373 inside integration_under_lock, whose callers are gate_sweep.py 293, gate_wave.py 620, gate_release.py 700, env.py 239), baseline.lock (baseline.py 340/618), gate-release.lock (gate_release.py 603/902), gate-<story>.lock (gatelib.py 361/570); the job layer's <key>.lock/.settle.lock/.cmd.lock, ports.lock and slots/<n>.lock (jobs.py take_lock, env.py) are the separate clause's. The state-store.py busy-text item stays with its owner, as ruled. Outcome file rewrite/findings/outcomes/co-spec-state-r3.json written and validated. Mark command printed 4b6f73b41c8df31729de13ef6f86ee352f1ed0e2.",
+     "mark": "4b6f73b41c8df31729de13ef6f86ee352f1ed0e2",
+     "tests_passed": 1116,
+     "tests_failed": 0,
+     "checks": "uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. tools/check.py static: '30/30 checks passed', exit 0. Queued line python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/lint: '832 passed, 7 skipped, 1 xfailed in 1026.80s', rc=0 \u2014 the load-sensitive tests/lines named in the notes (including tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node) all passed; no solo re-run was needed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. python3 -B rewrite/tools/spec_lint.py: '0 problem(s)', every page under its size cap (state-directory.md 15,981 bytes of 16,384; state-commits.md 8,080). git diff touches exactly the two spec files plus the new outcomes file; work is uncommitted apart from the mark's own commit. My scratch directory was removed; no other git or process action taken.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran all checks in /Users/jmagady/dev2/vsdd-factory-units/co-spec-state. The tree was at the fixer's mark 4b6f73b4. Afterwards it is at my mark b132299b (co-spec-state-r3-confirm), which adds only rewrite/findings/outcomes/co-spec-state-r3-confirm.json.\n\nResults:\n- (1) `tools/build.py --check` printed \"build --check: all generated copies are current\", exit 0.\n- (2) `tools/check.py static`: \"30/30 checks passed\", gen_reference skipped (package D2), \"check: static passed\", exit 0.\n- (3) `pytest -q -p no:cacheprovider tests/lint/test_lint_tree.py`: \"21 passed in 15.30s\", exit 0. This was the task's command, run directly. The launch notes ask for the test_slot.py queue, but that script lives in /Users/jmagady/dev2/vsdd-factory, where the task forbids running anything.\n- (4) `node --test` over workflows and conformance: tests 284, pass 284, fail 0.\n- (5) `spec_lint.py`: \"0 problem(s)\", exit 0. state-directory.md is 15,981 bytes (cap 16,384); state-commits.md is 8,080 bytes.\n- Ruff, both lines (F821,F822, then the default set): there was nothing to check. No Python file changed since the base df1669a3; the diff is only spec .md files and outcome JSON. Ruff given the two .md files just parses Markdown as Python (invalid-syntax), which means nothing.\n\nI did not run build.py itself, because I changed no source.\n\nDiff 5de35f78..4b6f73b4 covers exactly two places, step 4 of 'What flush does' and the lock paragraph of state-directory.md, plus the fixer's outcome file. The working tree's spec files equal the mark. There is no plan file wave-*/co-spec-state.md, so there are no 1.4 rows. I reran each finding's own reproduction instead.\n\nC1-1 (confirmed): step 4 is read back against state/commits.py:\n- `_flush_locked` 230-236 passes clone_id and plugin_version_ only when `_team_on`.\n- `_integration_head` 511-530 reads `refs/remotes/<remote>/<integration>` with remote_tracking=team, otherwise the local branch. It returns \"-\" on GitError or ConfigError, and with team use on also when branch_remote is not ok.\n- `_message` 582-590 writes 'Run: -' when there is no run and 'Code-Head: -' when there is no head.\n\nI measured it with a scratch test in a clone of the mark, using the worktree's .venv python -B:\n- Solo project with a clone record: 'factory: test / Run: - / Code-Head: f1999a8cd0e3'. That is the local develop head, with no Clone and no Plugin line.\n- Team project with local develop moved ahead: Code-Head f9e54eaeeef5, the remote-tracking head (develop is 2caf404137eb), plus 'Clone: 12fda067e9e960bc' and 'Plugin: 1.0.0'.\n- Team project with no remote: 'Code-Head: -', Clone and Plugin present.\n\nThis agrees with the page's 'Team use' section. The second-round part of the import and sync sentence stands unchanged.\n\nC1-2 (open in one part, see still_open): the grep of `locked(` gives exactly nine names, and the gatelib.integration_under_lock callers are exactly the four the text names. The job-lock clause misnames its taker.\n\nBreaks: none apply. Both entries are ruled spec text only, with no test. Rejected findings: none.\n\nI met no foreign problems, so I wrote no sources file. The busy text at state/store.py:304 ('is held by another process') is still as it was. As ruled, it is with the owner of state/store.py, not this round.\n\nFiles written:\n- rewrite/findings/outcomes/co-spec-state-r3-confirm.json, one entry, which parses as an array.\n\nCleanup: I removed the three scratch directories I made (logs and clone). The two background runs, PIDs 55384 and 68771, both ended.",
+     "checked": 2,
+     "confirmed": 1,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-spec-state-C1-2",
+    "severity": "major",
+    "file": "rewrite/spec/topics/state-directory.md",
+    "problem": "Part (c) of the ruling is not as written. Parts (a) and (b) hold: the nine names match `grep -rn 'locked('` over py/vsdd exactly, and the integration_under_lock callers are the gate sweep, the wave gate, the release gate and env start. The clause on local/jobs/ says all five files are 'taken by vsdd.gates.jobs.take_lock', but take_lock takes only <key>.settle.lock (gates/env.py:666, gates/jobs.py:1312) and env start's <key>.lock (gates/env.py:673). The rest go through the module's flock helper jobs._acquire on a descriptor opened in place: <key>.cmd.lock in _take_cmd_lock (jobs.py:640-657), slots/<n>.lock in _take_slot (jobs.py:621-637), a gate job's <key>.lock in attach (jobs.py:1099-1101), and ports.lock in gates/env.py:423-426. The ruling said 'take_lock and the same module's flock helper, which gates/env.py uses for ports.lock'. It is spec text and not on the path of ordinary use. It is major because the outcome says 'fixed' and one part is not.",
+    "proposed_fix": "In the lock paragraph, replace ', taken by `vsdd.gates.jobs.take_lock`, not by this context manager' with ' (`vsdd.gates.jobs`: `take_lock`, and the same module's flock helper `_acquire`, which `vsdd.gates.env` uses for `ports.lock`), not this context manager's'. That adds about 80 bytes, and the page stays under 16,384. No other sentence changes. Check: python3 -B rewrite/tools/spec_lint.py gives 0 problems, and grep -n 'take_lock(\\|_acquire(' over gates/jobs.py and gates/env.py shows each file's taker. Spec text only, no test.",
+    "packages": [
+     "S1"
+    ]
+   }
+  ],
+  "marks": {
+   "co-spec-state-r3-1": "4b6f73b41c8df31729de13ef6f86ee352f1ed0e2"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-spec-state-r3.json",
+    "co-spec-state-r3-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

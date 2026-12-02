@@ -179,8 +179,8 @@ _GITHUB_WORKSPACE = re.compile(
 )
 
 # Reviewed git lines: exact stripped lines of run texts that a person has
-# read and found to behave the same with next/ as working directory.  Empty
-# today; a refusal of (e) above names this set.
+# read and found to behave the same with next/ as working directory.  A refusal
+# of (e) above names this set.
 #
 # 2026-12-02, the six lines of ci.yml's job `git-floor` (team-sync, finding WR-team-sync-14), each read by the
 # orchestrating session at the landing of forty-four levels and held for the user's confirmation: none names a

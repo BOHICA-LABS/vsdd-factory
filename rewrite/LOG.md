@@ -5219,3 +5219,39 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The forty-four levels landed on the trunk at 03:45 on 2026-12-02** (`4252401ae`). The full check of the whole stack was green: 8,320 tests in six processes, three red only under the machine's load and green alone. The ledger after it: 3,479 findings, 2,885 fixed, two blockers left with a holder in flight. Written at 03:49.
 
 - **The record of the landing was committed and the root workflow regenerated** with the new job `git-floor`. The generator asked for a person's reading of six lines of that job; the orchestrating session read them, added them to the reviewed set and holds that for the user's confirmation. The generator's own tests are stale against the landed workflow file (9 of 80), which is entered as `ORCH-96`. Written at 03:55.
+
+- **The trunk was pushed at 03:55** (the forty-four levels, their record and the regenerated root workflow). **Wave 6's first three units were launched** (`lint-first`, `docs-contrib`, `flags-duties-a`). **The close-out batch `co-spec-gates` closed after its second round.** Units and rounds in flight now build all three remaining waves side by side. Written at 03:57.
+
+- **The five ledger entries the landing still owed a record for were verified on the trunk and closed** (the size sentence, the check command's words and its ruff step, the policy sets read from the code, the home of the observability lint, the size cap settled by D42). Written at 04:17.
+
+- **The job `git-floor` passed on its first run on GitHub's runners** (git 2.34.1, 26 tests). **Two more light rounds were launched on the landed trunk** (`ci-git-identity`; the stale tests of the root-workflow generator). **The batch `co-gate-release` reported with the release gate's blocker fixed and confirmed.** Written at 04:22.
+
+- **The close-out batch `co-gate-release` closed**: the blocker on the release gate's judge is closed (4 of 4 confirmed, 5 of 5 breaks held, each reproduction rerun), and a fresh process can import any check module first; one minor the fix caused goes to the last pass. Written at 04:30.
+
+- **The close-out batch `co-spec-limits` reported and is not closed**: one of four limit sentences holds whole; a small second round was launched for the other three. **Its measurement found a product defect** (`ORCH-97`): a wrapper's short option with its value attached, as in `env -uNAME vsdd decide ...`, passes the gate-guard rule where the spaced form is refused; it is fixed in the next round of `rules-bash`. Written at 04:37.
+
+- **The close-out batch `co-spec-state` closed after its fourth light round** (four commits folded into one): three rounds had each written a clause that was not what is built; the fourth, in the small form, took 21 minutes. Written at 04:54.
+
+- **The second light round of `co-load-tests` was launched** with ten entries: what its confirmer left, the two calls of `tools/check.py` that write bytecode under the real cache folder, and the tests that were red only under load that night (the preview test's cause was read: its own write races the server's start-up, which the product cannot meet). Written at 04:55.
+
+- **The hosted run of the landed trunk was cancelled: all four unit legs hit their 45-minute limit** (macOS would need about three hours in one job). The round that splits the job into legs is cut now. **Two product defects were entered from that night's readings**: the push at flush restores commits that were removed from the remote's state branch at its second push (`ORCH-101`), and a command in a project whose state directory cannot be read answers 'internal error' on Python 3.11 to 3.13 (`ORCH-102`). **`ci-tests` closed.** Written at 05:01.
+
+- **The close-out batch `co-state` reported and is not closed**: five of seven small repairs of the state and gate code hold with 9 of 9 breaks; two were not fixed in the finding's own case and one fix cut a guard from the schemas' test. Its second light round of five entries was launched; init was measured to refuse a directory without a repository in its own words. Written at 05:10.
+
+- **The close-out batch `co-spec-limits` closed after its second light round** (folded into one commit): the limit sentences say what the rules do today, each measured. Written at 05:12.
+
+- **The round that splits the workflow's test job into twelve legs was launched** (`ci-legs`). **The round on the generator's tests closed**: 82 tests pass and two of them hold the reviewed git lines to the workflow file. Written at 05:21.
+
+- **Thirteen closed levels stand stacked on the trunk** (eleven batches, `ci-longname`, `fix-walls-rule`, the generator's tests); the top's checks were green, and a real story run from it was started. **The round `fix-import-titles` closed**; its confirmer found that the import's stored record keeps old file names whole, which can carry a walled class's words to rows denied it (measured); a round of its own is ruled. Written at 05:30.
+
+- **A real story run from the new stack passed, 13 of 13 checks** (one attempt, 699 seconds, 0.52 dollars), on the tree that holds `fix-walls-rule`'s change of the reader of every shell command. Written at 05:41.
+
+- **The close-out batches `co-support-cmds` and `co-hook-core` closed after their second rounds and joined the stack** (seventeen levels): the regression each first round had brought is gone, measured (a project path with a comma registers again; the test of another unit passes again). Written at 06:35.
+
+- **The second round of `co-importer` was launched** on the stack above `fix-import-titles`: the wall leak of the import's stored record (old file names kept whole reach rows denied their class), every unreadable `STATE.md`, the busy row of the command test, one spec sentence. Ruled: the printed object is closed too, not only the stored file. Written at 06:45.
+
+- **A missed signal was found shortly before 06:49**: `proof-team-1` could have been cut at 01:17, when `team-harness` ended its fix pass. A fork cuts it now, and a watcher (`U/.orch/watch_marks.sh`) now reports every new mark of every unit. Written at 06:49.
+
+- **The rehearsals of wave 7 were started from the stack's top** (a detached tree at `widen/co-hook-core`), ahead of the landing: G-R1 (the real story tier's legs `plain` and `pr`) runs; a fork writes the scripts of G-R2, B-R1, B-R2 and B-R3 for the orchestrating session to run. Written at 06:54.
+
+- **`proof-team-1`, the first cut of the team proof, was cut at 06:54 from the tree of `team-harness` after its first fix pass and launched**; its builder is told which names of the harness the second fix pass may still change. Nineteen unit builds and twelve rounds are in flight. Written at 06:56.

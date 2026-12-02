@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-next-yml-tests-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The comment above REVIEWED_GIT_LINES in rewrite/tools/gen_next_yml.py no longer says 'Empty today': it reads 'A refusal of (e) above names this set', and the set's own comment below it says which six lines it holds and who read them. Made by the orchestrating session in the main checkout on 2026-12-02 (the words were its own leftover from the edit that added the six lines); `python3 -B rewrite/tools/gen_next_yml.py --check` answers that the root workflow is up to date. The file is ordered at the landing that brings the round fix-next-yml-tests, whose confirmer's sources file defines the id.",
+  "where": "rewrite/tools/gen_next_yml.py, the comment above REVIEWED_GIT_LINES (the working tree above 16a3b5c278fc)"
+ }
+]

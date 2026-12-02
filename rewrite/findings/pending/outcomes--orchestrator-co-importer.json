@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-importer-r6-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second clause of the 1.0 refusal has its row: REFUSALS gains `no-state-md-at-tip` (the deletion of STATE.md committed, the tip's tree without it, the mount clean), which holds exit 2 with 'there is no pre-1.0 state here to import', nothing under .factory/local and the state branch unmoved. Confirmed through bin/vsdd; the break (the clause `or \"STATE.md\" not in names` dropped from _check_legacy_mount) is held. The table of breaks (next/tests/unit/co_importer_breaks.json), run by a fork of the orchestrating session before the seal: 3 of 3 held.",
+  "where": "next/tests/unit/test_importer_cmd.py (the row no-state-md-at-tip and _prep_no_state_md_at_tip); next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py::_check_legacy_mount (unchanged, now guarded)"
+ },
+ {
+  "id": "widen-importer-r6-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part, though the round recorded it fixed. What holds (confirmed through bin/vsdd): after `rm .factory/STATE.md`, or a staged `git -C .factory rm -q STATE.md`, the import answers blocked with the restore remedy (git -C .factory restore --staged --worktree STATE.md), which run as printed brings the next dry run to planned; the test of the working-tree deletion runs the printed remedy; its break is held. What is left: (a) a staged rename (`git -C .factory mv STATE.md STATE-old.md`) still gets M1's commit remedy, which run as printed takes STATE.md out of the tip and the next run exits 2 ('no pre-1.0 state'): _mount_deletes_state_md reads `\"D\" in status` and skips the R record's pair; (b) the link shape (.factory a link to a holder whose .git pointer names the registration): the remedies as printed end in an import with converted 0, where `git -C .factory restore --staged --worktree .` gives converted 11; (c) the staged deletion has no test (the confirmer's break `status == \" D\"` is not held); (d) the guard `if not _state_mount(root)` is unreachable and the function walks the porcelain records a second time. All four go to the second round co-importer-r2 (the same worktree, on the stack above fix-import-titles): one rule in place of status codes (the mount's working tree holds no regular file STATE.md), a remedy that works as printed for every shape, a test and a break a shape.",
+  "where": "the second round co-importer-r2 (the same worktree, on the stack above fix-import-titles)"
+ },
+ {
+  "id": "WR-importer-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part, though the round recorded it fixed. What holds: globs.literal_glob stands beside glob_regex, is in __all__, and its test fails on its break. What is left: it has no caller in product code; both readers of caps.waived still compile each entry with glob_regex (state/artifacts.py::_cap_problem, state/status_checks.py::_check_caps), so a waived specs/ux/a*b.json still waives specs/ux/aXb.json (measured by the confirmer); apply.py::_glob_literal still returns the raw path; and the sentence the round wrote into rewrite/spec/topics/importer.md reads as settled while the limit stands. THE ADOPTION IS NOT MADE IN THE SECOND ROUND: state/artifacts.py is being changed by the unit lint-first, in flight (its worktree holds the file modified), and state/status_checks.py is a hunk of hub-state, not cut yet; the two readers must change together. In the second round co-importer-r2 (the same worktree, on the stack above fix-import-titles) the spec sentence alone is made true (the limit stands, with its owner named); the adoption (each waived entry matched as the path it is, through literal_glob, in both readers; then _glob_literal and its caveat go; the test and the break the confirmer gives) is for the close-out's last pass, after lint-first's builder is done.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/globs.py::literal_glob (made); state/artifacts.py::_cap_problem and state/status_checks.py::_check_caps (the adoption, left)"
+ },
+ {
+  "id": "co-importer-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session on 2026-12-02, as the confirmer proposes: the round's hunk of next/tests/unit/test_importer_cmd.py only adds lines (the row no-state-md-at-tip with its prepare, and the printed remedy run in test_c2_a_deleted_working_file_is_blocked_never_no_pre_1_state; one docstring line replaced by a longer one); the entries' own fixes name the file and no unit of waves 3 to 7 holds it. The path line `co-importer  hunk next/tests/unit/test_importer_cmd.py` is added to wave-3/paths.txt, and with it the line for rewrite/spec/topics/importer.md, the spec page that owns the fact (the round fix-import-titles holds a hunk of it too: they meet in different sentences at the stack).",
+  "where": "rewrite/plans/widen/wave-3/paths.txt (the lines of co-importer)"
+ }
+]

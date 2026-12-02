@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WB-agents-product-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (the one entry of four the first round's confirmer confirmed whole). Two limit sentences, each true of what is built: rewrite/spec/agents/ux-designer.md says no schema types `recommended` in 1.0, that it is returned in `data` as strings of the form `<screen id>: <letter>`, named in the method's Result, and read by the packet as it comes (methods/design-variants.md's Result names it; tests/lint/test_agents_product_files.py::test_recommended_in_design_variants holds that; state/surveys/steps.py::run_findings reads it); rewrite/spec/agents/product-owner.md says the `Scenarios:` answer of spec-delta is a labelled line of `summary`, typed by no schema (methods/spec-delta.md's Result; the same lint's labelled lines for spec-delta). No schema under the plugin's schemas names either (grep by the fork).",
+  "where": "rewrite/spec/agents/ux-designer.md; rewrite/spec/agents/product-owner.md"
+ },
+ {
+  "id": "WB-auto-allow-1",
+  "outcome": "fixed",
+  "what_was_done": "The first round wrote the Limit sentence on rewrite/spec/rules/auto-allow.md and measured it through the rule; it rightly struck 'an operand that begins with /' (the rule permits `git add <worktree>/src/lib.rs`, `pytest -q /etc/hosts` and, after a cd into the worktree, `cat '<worktree>/src/lib.rs'`) and rightly narrowed the cd clause to a configured command (a cd into a subdirectory before pytest or ruff gets no permit; before cat or git status it gets one). ONE PHRASE WAS FALSE: 'a commit message of more than one line' gets no permit. Measured by the confirmer and again by the fork (U/.check/co-spec-limits-probe.txt (the fork's rows, run on 2026-12-02 at the round's mark)): a line break inside one quoted `-m` gets no permit, but `git commit -m one -m two` and `-m 'Subject line' -m 'Body text here'` get the permit (auto-allow (core): git). The rest of the sentence holds as measured: a here-document, a tilde in a bare word, a semicolon, `||`, a redirect to a file, an assignment before the command and `python3 -c` get no permit at core and extended. The second light round co-spec-limits-r2 made the true text and its confirmer read it back against the code: 'a commit message with a line break inside one quoted `-m` (a message given as several `-m` gets its permit)'.",
+  "where": "rewrite/spec/rules/auto-allow.md (the paragraph 'Limit: a routine command in one of these forms')"
+ },
+ {
+  "id": "WB-agents-architect-1",
+  "outcome": "fixed",
+  "what_was_done": "The first round wrote the Limit sentence on rewrite/spec/agents/architect.md. Its parts hold: no shipped schema names `feasibility`, `clones_required`, `port_candidates` or `recommended`; the Results of methods architecture.md (all four), feasibility.md, clone-assessment.md and port-assessment.md name them; workflows/spec.js reads data.feasibility, data.clones_required and data.port_candidates, and state/surveys/steps.py::run_findings reads `recommended`. ONE CLAUSE WAS FALSE: 'and held there by the unit's lint'. tests/lint/test_agents_architect_files.py::result_field_problems checks the required names of each DATA_SCHEMAS schema and `criticality`, and the file names none of the four as a field of a Result (read by the fork); the confirmer removed all four names from the four Results in a clone and every lint that reads a method's Result passed (327 passed, 1 skipped). The second light round co-spec-limits-r2 made the true text and its confirmer read it back against the code: the clause is struck, and the sentence says the fields are named in the Result of the method that returns each. The lint that would hold the names is a finding of its own (ORCH-98).",
+  "where": "rewrite/spec/agents/architect.md (the paragraph 'Limit: no schema types')"
+ },
+ {
+  "id": "WR-gate-guard-12",
+  "outcome": "fixed",
+  "what_was_done": "The first round left rewrite/spec/rules/gate-guard.md unchanged on a measurement of ONE spelling: `env -u VSDD_X vsdd decide D-1 yes` is stopped like the bare call (exit 10, gate-guard/person_only). Measured by the confirmer and again by the fork (U/.check/co-spec-limits-probe.txt (the fork's rows, run on 2026-12-02 at the round's mark)): the same option with its value ATTACHED passes: `env -uVSDD_X vsdd decide D-1 yes` exits 0 with no tag, and so does every wrapper's short option with an attached value before the tool (`env -C/tmp`, `nice -n5`, `stdbuf -oL`, `timeout -s9 5`, `sudo -uroot`, `ionice -c2`), for a person-only command (`decide`, `lock release --force`) and for the main session's `vsdd survey` (`env -u VSDD_X vsdd survey` is stopped as not_granted; `env -uVSDD_X vsdd survey` passes). The cause: hooks/shell.py::_wrapper_options takes a value option only as a separate word or by its long prefix, gives up at any other option, and the segment then counts as opaque, which gate-guard passes (the open class of D39, question 9). So the entry's first branch applies and the open list of the page gains the form. The second light round co-spec-limits-r2 made the true text and its confirmer read it back against the code: 'a wrapper's short option with its value attached before the tool (`env -uNAME`, `nice -n5`, `stdbuf -oL`)' joins the list. The reading of an attached value in the shell reader, and the test row the confirmer asks for, are a finding of their own (ORCH-97).",
+  "where": "rewrite/spec/rules/gate-guard.md (the sentence 'The open list stands: ...')"
+ },
+ {
+  "id": "ORCH-97",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered from the report of co-spec-limits; nothing made: the files are not on the batch's lines (a batch of spec sentences).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_wrapper_options"
+ },
+ {
+  "id": "ORCH-98",
+  "outcome": "left-for-builder",
+  "what_was_done": "Entered from the report of co-spec-limits; nothing made: the lint file is not on the batch's lines.",
+  "where": "next/tests/lint/test_agents_architect_files.py::result_field_problems"
+ },
+ {
+  "id": "co-spec-limits-r2-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "Not a finding of its own: the same finding as ORCH-98 (no lint holds the architect's four returned fields in the Results of the methods that return them), entered by the orchestrating session from the first round's report and triaged to lint-close. The confirmer of the second round wrote it again so that it keeps an owner and asked that it be dropped if already held. Its proposed map and break (RESULT_FIELDS in tests/lint/test_agents_architect_files.py; `clones_required` removed from methods/clone-assessment.md's Result must fail TestResultNamesEveryField::test_fields_and_lines) agree with that entry's and are read with it.",
+  "where": "next/tests/lint/test_agents_architect_files.py::result_field_problems"
+ },
+ {
+  "id": "co-spec-limits-r2-C1-2",
+  "outcome": "rejected",
+  "what_was_done": "Not a finding of its own: the same finding as ORCH-97 (hooks/shell.py::_wrapper_options reads a wrapper's value option only as a separate word, so `env -uNAME vsdd decide ...` passes gate-guard), entered by the orchestrating session from the first round's report and triaged to rules-bash. The confirmer of the second round wrote it again so that it keeps an owner and asked that it be dropped if already held. What it adds is read with that entry: the place of the change (before the return 'an option that cannot be parsed' of _wrapper_options; -S keeps its own branch; the chdir of env -C and sudo -D and the chroot pair of sudo -R as the separate form has them) and four rows for REFUSED of tests/hooks/test_gate_guard_bash.py (`env -u VSDD_X`, `env -uVSDD_X`, `nice -n5`, `stdbuf -oL` before `vsdd decide D-1 yes`: person_only). It names package H5 (rules-order owns the file); the entry held names H2 and H6 and goes to rules-bash, whose round holds the hunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_wrapper_options"
+ }
+]

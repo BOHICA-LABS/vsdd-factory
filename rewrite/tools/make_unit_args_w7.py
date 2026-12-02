@@ -412,7 +412,9 @@ def main() -> int:
     lines7 = [line.split('#', 1)[0].split() for line in (W7 / 'paths.txt').read_text().split('\n')]
     if not any(len(c) == 3 and c[0] == key and c[1] == 'own' and fnmatch.fnmatchcase(table, c[2]) for c in lines7):
         told.append(f'NO LINE of {PATHS7} gives {key} its table of breaks {table}: add `{key}  own  {table}` before the cut')
-    wanted_also = [f'next/tests/unit/{a}_breaks.json' for a in ALSO_BREAKS.get(key, [])]
+    # A table of a unit below stands under tests/unit, but for team-harness, which keeps its own in tests/team.
+    wanted_also = [next((t for t in (f'next/tests/unit/{a}_breaks.json', f'next/tests/team/{a}_breaks.json') if t in files),
+                        f'next/tests/unit/{a}_breaks.json') for a in ALSO_BREAKS.get(key, [])]
     also_tables = [t for t in wanted_also if t in files]
     if wanted_also != also_tables:
         told.append("tables of units below it that the base does not hold (left out of the notes): "

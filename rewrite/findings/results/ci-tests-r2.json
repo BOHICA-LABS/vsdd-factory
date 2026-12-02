@@ -1,0 +1,76 @@
+{
+ "logs": [
+  "ci-tests-r2, round 1: 0 of 1 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "name": "ci-tests-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/ci-tests",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Second light round on ci-tests, finding ci-tests-C1-1, fixed per the orchestrating session's ruling of 2026-12-02. The latency test no longer skips on a hosted runner: it holds a hosted ceiling of 400 ms there and the local bound of 120 ms everywhere else, so the workflow measures the hook entry on every push. Files changed (worktree /Users/jmagady/dev2/vsdd-factory-units/ci-tests, all on ci-tests's paths lines): next/tests/hooks/test_latency.py (docstring corrected to \"read 186 to 268 ms in run 46810807935 (ubuntu py3.11 186, ubuntu py3.15 268, macOS py3.15 261)\", hosted ceiling 400 / person's machine 120, skip wording gone; HOSTED_LIMIT_MS = 400.0 added beside the unchanged LIMIT_MS = 120.0; limit_ms(environ) gives the bound for an environment, median_under(durations, bound) judges the readings; test_gate_latency's measurement unchanged, asserts through both, message names the bound beside the median); next/tests/unit/test_ci_tests_round.py (test_latency_skip_is_exactly_true rewritten and renamed test_latency_bound_follows_the_environment, all on stand-in readings: 186x20 and 268x20 pass hosted/fail local, 500x20 fails both, 119x20 passes both, True/TRUE/1/false/yes/unset give 120, the median is the median (19x100+5000 passes at 120), no skip marker for any value, hosted() still exactly 'true', LIMIT_MS == 120.0 and HOSTED_LIMIT_MS == 400.0 asserted); next/tests/unit/ci_tests_breaks.json (CI-5-break replaced by CI-5-break-hosted-ceiling and CI-5-break-local-on-hosted; CI-7, CI-8, CI-9 untouched); rewrite/findings/outcomes/ci-tests-r2.json written and validated as an array. Old assertions that went each held the skip alone (marker count/name, marker args per value, 'quiet machine' reason, unset marker args); the kept facts (exact value 'true', LIMIT_MS at 120.0) are asserted anew. The five checks of the notes ran, and no others; no page changed, no scratch left behind, no pycache under next/plugins.",
+     "mark": "e080ce7700ae3dea42d8633fa4c4aefe1c8687a5",
+     "tests_passed": 6,
+     "tests_failed": 2,
+     "checks": "All five checks of the notes ran, green where the ruling expects green. (1) pytest line through the slot queue (tests/unit/test_ci_tests_round.py + tests/hooks/test_latency.py): \"1 failed, 5 passed in 41.07s\" - every test of test_ci_tests_round.py green (test_latency_bound_follows_the_environment included), test_gate_latency red by load as the ruling predicts, with message \"AssertionError: median gate launch 1919 ms over 20 runs, bound 120 ms\" (first of the two required messages: names 120 ms beside the median). (2) tests/hooks/test_latency.py alone with GITHUB_ACTIONS=true: \"1 failed in 40.77s\", message \"AssertionError: median gate launch 2044 ms over 20 runs, bound 400 ms\" (second message: names 400 ms beside the median - the bound in force switches with the environment end to end; red by load on this machine, median 2044 ms against the hosted readings' 186-268). (3) run_breaks.py ci-tests over next/tests/unit/ci_tests_breaks.json --timeout 1800: every entry held, control passed; last line {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} - both new CI-5 breaks plus CI-7, CI-8, CI-9. (4) uv run --no-sync python -B tools/build.py --check: \"build --check: all generated copies are current\". (5) python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". tests_passed=6 counts the 5 green of the pytest line plus the round's test green once more in run_breaks's unbroken control; tests_failed=2 are the two load-red runs of test_gate_latency prescribed by the ruling to show the bound in force, each message given above.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran the five checks in the launch file's notes (rewrite/plans/widen/launch/ci-tests-r2.json, \"TO THE CONFIRMER\"), not the task's general list. The notes replace that list for this round and forbid tools/check.py static, the node suites and tests/lint, so I did not run those three.\n\n(1) The pytest line through test_slot.py (tests/unit/test_ci_tests_round.py tests/hooks/test_latency.py, TMPDIR short): \"1 failed, 5 passed in 115.20s\". The failure is test_gate_latency, red from machine load: \"median gate launch 6184 ms over 20 runs, bound 120 ms\". Every test of test_ci_tests_round.py passed.\n(2) tests/hooks/test_latency.py alone with GITHUB_ACTIONS=true: \"median gate launch 2570 ms over 20 runs, bound 400 ms\", \"1 failed in 54.01s\". The test runs and is not skipped, and the hosted ceiling applies.\n(3) run_breaks.py ci-tests over next/tests/unit/ci_tests_breaks.json: {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.\n(4) build.py --check: \"all generated copies are current\", run before and after my files.\n(5) spec_lint.py: \"0 problem(s)\".\n\nRuff: --select F821,F822 over the two changed .py files gives \"All checks passed!\". The default rule set reports 2 errors in tests/hooks/test_latency.py: F401 for pytest, which is new and comes from this fix, and F401 for base_env, which was already there. At df1669a3 and at 3e8be0ab the same file reports only the base_env one.\n\nHosted readings checked with ci_e.py: job 143220228329 is ubuntu py3.11 at 186 ms, 143220228429 is ubuntu py3.15 at 268 ms, 143220228475 is macOS py3.15 at 261 ms. The docstring's figures are correct.\n\nMy own breaks, in a clone of refs/widen/ci-tests/last (control green), run against test_latency_bound_follows_the_environment. Caught, the test fails:\n- limit_ms predicate loosened to any set value\n- the predicate made to ignore case\n- median replaced by mean\n- the under-comparison loosened\n- hosted() loosened\n- the skipif put back\n- LIMIT_MS set to 150\n- HOSTED_LIMIT_MS set to 500\nNot caught: median replaced by min(); the test stays green (\"1 passed\").\n\nThe old assertions that went (marker count and name, marker args, the reason text, the marker check with the variable unset) each held only the skip. The exact value 'true' and LIMIT_MS == 120.0 are still asserted. However, the check that hosted() is False now reads the real environment before any delenv. So under GITHUB_ACTIONS=true the round's own test fails: \"assert True is False\" at test_ci_tests_round.py:58, \"1 failed, 4 passed\". The test it replaced, from 3e8be0ab, passed under the same variable. That is new finding ci-tests-r2-C1-1. Its siblings are also new: the leftover unused import and dead predicate, ci-tests-r2-C1-2.\n\nEvery changed file is on a ci-tests line of wave-3/paths.txt, and nothing git ignores except next/.venv. There is no plan file (rewrite/plans/widen/wave-*/ci-tests.md), so there are no rows of 1.4.\n\nLeft for the workflow's next run to show: the latency test runs on the hosted legs, is not skipped, and stays under 400 ms. That only holds once ci-tests-r2-C1-1 is fixed, because until then the round's own test is red there.\n\nNothing outside this unit was found. Files written:\n- rewrite/findings/outcomes/ci-tests-r2-confirm.json\n- rewrite/findings/sources/extra-ci-tests-r2-confirm.json\nBoth parse as arrays. Mark taken: refs/widen/ci-tests/ci-tests-r2-confirm = 65727a966. My scratch directories are removed and no run of mine is still going.",
+     "checked": 1,
+     "confirmed": 0,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ci-tests-r2-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_ci_tests_round.py",
+    "problem": "This round's fix caused it, and it is on the path of ordinary use. test_latency_bound_follows_the_environment asserts 'assert module.hosted() is False' (line 58) against the real environment, before any monkeypatch.delenv of GITHUB_ACTIONS. On a GitHub hosted runner GITHUB_ACTIONS is 'true', so the round's own test fails on every hosted leg of the workflow. Reproduction from next/ of a clone of refs/widen/ci-tests/last: running GITHUB_ACTIONS=true .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/unit/test_ci_tests_round.py gives 'AssertionError: assert True is False ... where True = <function hosted>()' at line 58, '1 failed, 4 passed'. The test it replaced (test_latency_skip_is_exactly_true at 3e8be0ab) passed under the same variable, because it deleted the variable before asserting.",
+    "proposed_fix": "In test_latency_bound_follows_the_environment, start with monkeypatch.setenv('GITHUB_ACTIONS', 'true'), so the hosted case is the test's starting state on every machine. Put monkeypatch.delenv('GITHUB_ACTIONS', raising=False) right before 'assert module.hosted() is False', or drop that line: the loop over values and the final delete-and-reload already cover it. Break: remove that delenv in a clone; the test must then fail on a local machine too. Check: the round's file passes both with GITHUB_ACTIONS=true and with it unset.",
+    "packages": [
+     "H1",
+     "B7"
+    ]
+   },
+   {
+    "id": "ci-tests-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_ci_tests_round.py",
+    "problem": "Fixed except for one part, and that part is not on the path of ordinary use. The bound and verdict functions, the removed skip, the constants, the docstring readings (checked with ci_e.py), the message naming the bound in force (120 ms locally, 400 ms with GITHUB_ACTIONS=true) and the 5/5 break table all hold. But nothing tests that the verdict's statistic is the median. The ruling's case (nineteen readings of 100 ms and one of 5,000 pass at 120) also passes with min(), and every other stand-in is a constant list. In a clone, changing median_under's 'median = statistics.median(durations)' to 'median = min(durations)' leaves the test green ('1 passed'). The outcome 'fixed' is therefore not true in that part.",
+    "proposed_fix": "In the same pass as ci-tests-r2-C1-1, add a stand-in to test_latency_bound_follows_the_environment where the median fails and the minimum passes: median, under = module.median_under([50.0] * 9 + [500.0] * 11, 120.0); assert not under and median == 500.0. Add a break row CI-5-break-median-to-min to next/tests/unit/ci_tests_breaks.json (old 'median = statistics.median(durations)', new 'median = min(durations)'), and confirm run_breaks.py holds it.",
+    "packages": [
+     "H1",
+     "B7"
+    ]
+   },
+   {
+    "id": "ci-tests-r2-C1-2",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_latency.py",
+    "problem": "This round's fix caused it, by removing the skip; not on the path of ordinary use. (1) 'import pytest' is now unused. Ruff's default rules report a new F401 for it; at df1669a3 and at 3e8be0ab only the older base_env F401 is reported. (2) hosted() is called only by the round's test, and limit_ms repeats its GITHUB_ACTIONS == 'true' predicate, a second definition that happens to agree today. (3) The docstring's first line still says the median 'stays under 120 ms', which is no longer true on a hosted runner.",
+    "proposed_fix": "Remove 'import pytest'. Make hosted take the environment, hosted(environ=os.environ) -> bool, and have limit_ms return HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS, so the predicate is defined once; move break CI-5-break-local-on-hosted to the new limit_ms line. Reword the docstring's first line to 'stays under the bound in force (120 ms on a person's machine, 400 ms on a hosted runner)'. Test: test_latency_bound_follows_the_environment must still fail on the any-set-value break of the predicate, and default ruff must report only the older base_env F401.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ],
+  "marks": {
+   "ci-tests-r2-1": "e080ce7700ae3dea42d8633fa4c4aefe1c8687a5"
+  },
+  "record_files": {
+   "outcomes": [
+    "ci-tests-r2.json",
+    "ci-tests-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-ci-tests-r2-confirm.json"
+   ]
+  }
+ }
+}

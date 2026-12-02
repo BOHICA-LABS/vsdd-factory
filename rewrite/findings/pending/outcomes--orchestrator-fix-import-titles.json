@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fix-battery-import-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first pass. A change request the import mints carries ids only: its title is `Resume E-<n>` and its body one line `- <story id>` a story in flight; the planner reads no title into it (state/imports/plan.py::_plan_requests, and since the second pass the in-flight record itself is (epic, id)). rewrite/spec/topics/importer.md step 4 says the rule and why. The battery's strict expected failure became a passing measurement: the title markers are plants of the import scene and tests/unit/test_battery_import_requests.py holds that no row denied `stories` is shown one; the confirmer put both titles back in a clone and the differential named the two rows of the finding at .factory/requests/CR-001.md. Three assertions of tests/unit/test_importer_plan.py took the ruled titles; test_p6_sixty_long_titles_split_by_bytes went with the byte-cap split it tested, since ids cannot reach the kind's cap before the title cap refuses (measured: an epic number of 111 digits gives a title of 120 characters, sixty lines of 7139 bytes and a stored request of 7369 against 8000; 112 digits are refused `bad_title`), which the new test_p6_an_oversized_epic_number_ends_at_the_title_cap and the break fit-request-title-cap-unbounded hold. The tables of breaks, run by the orchestrating session before the seal: battery_import_breaks.json 6 of 6 held, import_titles_breaks.json 7 of 7 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py; rewrite/spec/topics/importer.md; next/tests/unit/test_battery_import_requests.py; next/tests/unit/test_importer_plan.py"
+ },
+ {
+  "id": "ORCH-71",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass. The battery's check that every row of the import's rules has a plant of its own reads the import's own record (.factory/local/import-report.json): a move row is covered only by a converted entry of its own kind whose `from` its glob matches, a leave row only by a not_imported path its glob matches. The first pass's confirmer showed two breaks not held (a move row's `from` glob ignored; a leave row always covered); the second pass added test_a_move_row_of_a_shared_kind_is_covered_by_no_other_rows_entry and test_a_leave_row_is_covered_only_by_a_not_imported_path_of_its_own with the breaks fit-row-covered-by-another-kinds-glob and fit-leave-rows-never-uncovered, and its confirmer confirmed. The tables of breaks, run by the orchestrating session before the seal: battery_import_breaks.json 6 of 6 held, import_titles_breaks.json 7 of 7 held.",
+  "where": "next/tests/unit/test_index_wall_markers.py; next/tests/unit/test_import_titles_round.py; next/tests/unit/import_titles_breaks.json"
+ },
+ {
+  "id": "fix-import-titles-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: the planner's in-flight record is (epic, id); no title rides in it; the two story-title breaks cut the append line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py"
+ },
+ {
+  "id": "fix-import-titles-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: the limit stands as stated (ids keep a request small but not bounded; past an epic number of 111 digits the title cap refuses the apply), in the docstring, in the page's step 4, and held by test_p6_an_oversized_epic_number_ends_at_the_title_cap.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py; rewrite/spec/topics/importer.md"
+ },
+ {
+  "id": "fix-import-titles-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: MARKED names the marked titles the importer reads, checked like the other guarded lists.",
+  "where": "next/tests/unit/test_battery_import_table.py"
+ },
+ {
+  "id": "fix-import-titles-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this round's (written by the first pass's confirmer to its sources file as a matter for S5 with H3, and given to neither pass): the import's stored record .factory/local/import-report.json keeps every old path whole, and an old file's NAME can carry words of a walled class; the confirmer measured it with one old file renamed at a time (a stories marker in an old story's or epic's name reaches the two rows denied `stories`; a holdout marker in an old scenario's name reaches 18 rows; a reviews marker reaches 9). It needs a ruling between the entry's two answers (the stored record names old files by nothing a name can carry; or the record is filed under a class those rows are denied) and a round of its own on the importer's record, with a marked file name of each class among the import scene's plants.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py; the wall table (H3)"
+ },
+ {
+  "id": "fix-import-titles-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second pass's confirmer (minor): _Out.epics still maps an epic number to its title though only its keys are read by product code, and _body_of has no product caller left; only break texts read them. For S5 through the close-out, as the entry proposes (the set of epic numbers; _body_of goes; the four title breaks rewritten so that each fails by the leak).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-import-titles-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second pass's confirmer (minor): two comments of tests/unit/test_battery_import_table.py say what was true before the second pass. For H3 through the close-out; no test or break changes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-import-titles-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second pass's confirmer, not this round's file: tests/unit/test_importer_cmd.py::test_c4_the_refusal_table_holds_and_its_remedies_run[state-busy] fails under the machine's load, also alone (the holder keeps flush.lock 4.0 s against the store's 3.0-s wait); the same at the round's base. For S5 through the close-out: the hold ends on an event, not on a clock.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

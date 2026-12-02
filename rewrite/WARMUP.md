@@ -1,30 +1,34 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-02 at 01:42 (the counts in this paragraph are of
-that time; part (0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the digest of that moment and
-wins): the user's date for all planned functionality is **Saturday 2026-12-05 at midnight**. The trunk is
-frozen at `0cb20ebbb` (pushed); a stack of forty-four closed levels waits on one full check, which runs on
-the sealed commit `4252401a` in a detached worktree and is expected to end at about 03:00; then it lands,
-its record is committed and it is pushed. Forty workflows run: sixteen unit builds and older rounds,
-nineteen light rounds (fifteen batches of the close-out, three rounds for the first red run of the root
-workflow on hosted runners, one for a product defect of the spec decision), and the planning of waves 5,
-6 and 7. Two product defects were found on the night of 2026-12-01: on Python 3.11 to 3.13 a Bash call
-that holds one long word is blocked, and the spec decision of a specification of about sixty files or
-more cannot be opened; each has its round.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-02 at 05:34 (part (0.0) of the block 'RESUME
+HERE' in `rewrite/STATE.md` is the index of that moment and wins; part (0.10) holds every step since
+01:41 as one dated sentence): the user's date for all planned functionality is **Saturday 2026-12-05 at
+midnight**. The forty-four levels LANDED at 03:45 and the trunk was pushed at 03:55 (`16a3b5c2`); all
+planning is closed at 106 units; fourteen closed levels stand stacked on the trunk for the next landing,
+whose real story run was started at 05:29; seventeen unit builds run (eleven of wave 4, two of wave 5,
+three of wave 6, one of wave 7) beside fifteen rounds. The hosted workflow cannot end until the round
+`ci-legs` lands (its test job is split into twelve legs). Product defects found that night, each with
+its round: a Bash call with one long word blocked on Python 3.11 to 3.13 (fixed, stacked); the spec
+decision of a large specification; a wrapper's attached option value passing gate-guard; the push at
+flush restoring removed commits; an unreadable state directory answered as an internal error on the
+floor Python; file names in the import's stored record.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
 
-1. Read rewrite/STATE.md: its head (lines 1 to 70), then PART (0) of the block that begins "RESUME HERE,
-   AT" (the digest written for the compaction of 2026-12-02; it wins over parts (A) to (L) of that block
-   and over everything you remember):
-   python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**(0) THE DIGEST OF');print(t[i:t.index('**(A) WHERE THINGS STAND.**',i)])"
-   It gives: (0.1) the aim and the user's date; (0.2) THE LANDING and its steps, the first thing to look
-   at; (0.3) every workflow in flight with its task id and run id and what it needs at its report;
-   (0.4) what is closed and sealed; (0.5) the background commands and the fork still at work; (0.6) the
-   cuts to make and the signal of each; (0.7) what was found; (0.8) what the orchestrating session owes;
-   (0.9) what waits on me. Parts (A) to (L) of the same block keep the detail of each unit and ruling
+1. Read rewrite/STATE.md: its head (lines 1 to 70), then PART (0.0), THE INDEX, of the block that begins
+   "RESUME HERE, AT" (written at 05:32 on 2026-12-02 by U/.orch/state_index.py; it wins over parts (0.1)
+   to (0.9) of the digest, over parts (A) to (L) of that block and over everything you remember):
+   python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**(0.0) THE INDEX OF');print(t[i:t.index('**(0.1) THE AIM.**',i)])"
+   It gives the trunk, the stack for the next landing, every unit build and round in flight with its
+   task id and run id, what the orchestrating session owes, what waits on me, and the product defects
+   found and not yet landed. THE DETAIL of every line is in part (0.10), SINCE THE DIGEST, one dated
+   sentence a step, newest last (about 80,000 characters: never print it whole; print its last entries,
+   python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**(0.10) SINCE THE DIGEST');b=t[i:t.index('**(A) WHERE THINGS STAND.**',i)];print(b[-9000:])"
+   and the sentences of a unit when you handle it, by searching for its key in the block, as below).
+   Parts (0.1) to (0.9) are the digest of 01:41: (0.1) the aim and the user's date still hold; the rest
+   is history where the index or (0.10) says otherwise. Parts (A) to (L) of the same block keep the detail of each unit and ruling
    (the block is very long: never print it whole; print the sentences of a unit when you handle it:
    python3 -c "t=open('rewrite/STATE.md').read();i=t.index('**RESUME HERE, AT');b=t[i:t.index('**END OF THE RESUME BLOCK.**',i)];k=b.index('<a phrase>');print(b[k-200:k+3000])"
    ). Part (F) there is the steps at a report, part (G) how a run that ended on a connection error is

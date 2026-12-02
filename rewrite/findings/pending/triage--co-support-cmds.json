@@ -1,22 +1,10 @@
 [
  {
-  "id": "WB-observe-6",
-  "unit": "co-support-cmds"
- },
- {
-  "id": "co-support-cmds-C1-1",
-  "unit": "co-support-cmds"
- },
- {
-  "id": "co-support-cmds-C1-2",
-  "unit": "co-support-cmds"
- },
- {
-  "id": "co-support-cmds-C1-3",
-  "unit": "co-support-cmds"
- },
- {
   "id": "co-support-cmds-C1-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-support-cmds-r2-C1-1",
   "unit": "close-out"
  }
 ]

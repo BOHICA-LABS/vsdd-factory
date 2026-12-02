@@ -1,0 +1,81 @@
+{
+ "logs": [
+  "co-hook-core-r2, round 1: 3 of 5 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "name": "co-hook-core-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-hook-core",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 5,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Second light round on the close-out batch co-hook-core in the worktree /Users/jmagady/dev2/vsdd-factory-units/co-hook-core (branch widen/co-hook-core, base df1669a3, first round sealed as 4ec5bdf0), five entries: three fixed, two rejected by reading as the ruling directed, and WB-walls-read-5 additionally recorded not-fixed/left-for-builder per the ruling. co-hook-core-C1-1: the round-1 refusal hunk in Policy.row (wall-table keys reveals/callers refused as agent types) taken back out of the core \u2014 hooks/policy.py restored to the exact base text (git diff df1669a3 empty), the refusal test and its break row removed; test_readers_examples measured failing alone before (PolicyInvalid at policy.py:62 through spikes.py:260, exactly the finding's trace) and passing alone after (1 passed in 3.72s), T27 test_bad_rows_block still passing. fix-no-abbrev-C1-3: hooks/liveness.py::_run_argument now skips a leading -C pair as spike_bounds._flag_value does; held by the explicit row 'vsdd -C --run=r-other-1 status' -> '' and a 24-case differential against the real gate red/status parsers built the way dispatch.main builds them (12 accepted, 12 refused, 0 disagreements; measured before: reader gave 'r-other-1'). co-hook-core-C1-4: hooks/main.py::_timestamp returns vsdd.events.stamp(), the py tree left with exactly one millisecond-spelling (events.py, the home, whose docstring now names the five places); the no-private-copy test reads main.py and the stamp-once test compares a real _capture _meta.json. co-hook-core-C1-2 and C1-3 judged rejected by reading after the revert (cited: hooks/model.py:487, rules/read_walls.py:122-125, the `row` row of topics/rule-model.md); their files are not on the round's lines and were not edited. Outcomes in rewrite/findings/outcomes/co-hook-core-r2.json (six ids, parses as an array). Mark: fec948b9afea4bd13c046dc769aa55a51d3902ba.",
+     "mark": "fec948b9afea4bd13c046dc769aa55a51d3902ba",
+     "tests_passed": 1712,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py => 'build: 0 file(s) regenerated', then tools/build.py --check => 'all generated copies are current'. tools/check.py static => 30/30 checks passed ('check: static passed', exit 0). The round's pytest line, one process, through the queue (test_slot.py): '1712 passed, 7 skipped, 1 xfailed in 2713.59s (0:45:13)', exit 0 \u2014 no failure, so no load-flaky test to name. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs => 'tests 284, pass 284, fail 0', exit 0. rewrite/tools/spec_lint.py => '0 problem(s)' (run although no spec page changed). Breaks tool: python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py co-hook-core <worktree table> --timeout 1800 => last line {\"breaks\": 13, \"held\": 13, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, EXIT=0, no line other than held. Test audit: no assertion weakened or skipped; the only deleted test is test_wb_walls_read_5_wall_table_keys_are_no_agent_rows, removed with its break row wb-walls-read-5-table-as-row exactly as the ruling orders; new tests only add assertions. File audit: git diff --name-only df1669a3 shows only files on co-hook-core's wave-3/paths.txt lines (events.py, hooks/caller.py, hooks/launches.py, hooks/liveness.py, hooks/main.py, hooks/policy.py, the round's test files and breaks table) plus the round's record files; git diff df1669a3 -- hooks/policy.py is empty. No __pycache__ under next/plugins; the product's CLI never run with the real home (dispatch.main probed with HOME in an mktemp -d folder). Scratch directories removed by their exact mktemp paths. Mark: fec948b9afea4bd13c046dc769aa55a51d3902ba.",
+     "not_fixed": [
+      {
+       "id": "WB-walls-read-5",
+       "outcome": "not-fixed",
+       "test": "Judgement recorded per the ruling; tests/unit/test_spike_walled_open.py::test_readers_examples passes with the base-behaviour core",
+       "what_was_done": "Left for builder, for the close-out's last pass, with the ruling's text: the core's row() gives table data for the two table keys, the read-walls rule refuses them as agent types (rules/read_walls.py::_validated_row, lines 122-125), and state/spikes.py::holdout_readers reads them as 'reads nothing'; one judgment in the core needs both files (hooks/policy.py and state/spikes.py) on one round's lines and a reading of all nine callers of Policy.row (gates/planlib.py, state/spikes.py twice, state/cmd_review.py, hooks/model.py three times, hooks/emit.py, rules/spike_bounds.py)."
+      },
+      {
+       "id": "co-hook-core-C1-2",
+       "outcome": "rejected",
+       "test": "Read-judged on the tree after the revert (the diff of hooks/policy.py against the base is empty); tests/hooks/test_walls_read_rule.py::test_bad_rows_block passes, the rule's own refusal live",
+       "what_was_done": "Rejected by reading, on the tree after the refusal came back out of the core, as the ruling of 2026-12-02 directs. The premise - Ctx.row raising the core's PolicyInvalid for reveals/callers first, leaving the check in _validated_row reached by no call - fell away: hooks/model.py:487 (Ctx.row) calls policy.tables().row, which after the revert returns the table's row data for the two keys without raising, so the rule's branch at rules/read_walls.py:122-125 is reached again and is the one live refusal (T27's bad-rows cases go through it). One judgment, one home, in the rule alone, as at the base; no dead code to delete; the file belongs to another owner and was not edited."
+      },
+      {
+       "id": "co-hook-core-C1-3",
+       "outcome": "rejected",
+       "test": "Read-judged on the tree after the revert; spec_lint.py over the unchanged page: 0 problems",
+       "what_was_done": "Rejected by reading, on the tree after the refusal came back out of the core, as the ruling of 2026-12-02 directs. The proposed sentence - reading `row` for reveals or callers raises PolicyInvalid in the core, policy_invalid for the reading rule - describes the refusal this round takes back out; after the revert the `row` row of the Ctx table (rewrite/spec/topics/rule-model.md, 'What a rule receives') is true as written: the agent's own row, main, other, with the read-walls rule refusing the table keys as its own policy fault. No fact the fix changed remains; the spec page belongs to another owner and was not edited."
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check in /Users/jmagady/dev2/vsdd-factory-units/co-hook-core, one process at a time. The tree is the mark fec948b9 plus the fixer's untracked outcome file; `git diff 4ec5bdf0 fec948b9` is the round, and I read all of it.\n\nThe five checks:\n- (1) `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n- (2) `tools/check.py static`: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\", exit 0. It took 10 min 39 s.\n- (3) The given pytest line. I ran it through the queue, `python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- <the line>`, because the launch notes send every pytest line of this round there. It printed \"73 passed in 1274.51s (0:21:14)\", exit 0. No test failed under load.\n- (4) node: tests 284, pass 284, fail 0.\n- (5) `spec_lint`: \"0 problem(s)\".\n\nRuff, step 3:\n- `uv run --no-sync ruff check --no-cache --select F821,F822` over the unit's ten files: \"All checks passed!\".\n- Default ruff over the same files: 2 errors, both F401 in tests/hooks/test_emit.py (`os` and `pathlib.Path`). The file had 2 at df1669a3 and 2 at 4ec5bdf0, so none were added.\n\nAlone and against the base:\n- tests/unit/test_spike_walled_open.py::test_readers_examples, run alone in the worktree: \"1 passed in 2.59s\".\n- `git diff df1669a3 -- hooks/policy.py` prints 0 lines. `git diff 4ec5bdf0 -- hooks/policy.py` prints 23 lines, the revert. The fixer's C1-1 outcome says the second diff \"prints nothing too\"; that clause is untrue. The substance holds.\n\nBreaks tool: I ran the main checkout's run_breaks.py, as the notes allow, over a scratch copy of the table with two breaks of my own added: the -C skip that drops only the flag (`args[1:]`), and the capture stamp re-spelled as `+00:00`. Last line: {\"breaks\": 15, \"held\": 15, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Every line said held.\n\nBreaks in a clone of the mark:\n- Round 1's refusal put back in Policy.row: test_readers_examples \"1 failed\", PolicyInvalid at policy.py:62.\n- The -C skip removed: test_run_argument_skips_a_leading_minus_c_pair fails, assert 'r-other-1' == ''. The differential still passes and prints \"12 accepted, 12 refused, 0 disagreements\".\n- read_walls._validated_row lines 122-125 deleted: test_bad_rows_block \"1 passed\".\n\nThe tool's own entry (bin/vsdd from the clone, HOME and cwd in scratch folders):\n- `vsdd -C --run=r-other-1 status --json` ran status with no usage error. It stopped only at \"this is not an initialised vsdd-factory project\", exit 2.\n- `vsdd status --run r-1` gives \"unrecognized arguments: --run r-1\".\n- gate red's parser refuses `--story S-1` alone: \"the following arguments are required: --run\".\n\nThere is no plan file, so there are no rows of 1.4. I reran each finding's own reproduction:\n- _run_argument gives 'r-b' for the repeated --run, '' for `-C --run=r-other-1 status`, 'r-a' for `-C /tmp/p gate red ... --run=r-a`, and '' for `-C` alone.\n- tables().row('reveals') and row('callers') return the table rows, with no read_deny key, and _validated_row raises \"is a wall-table key\".\n- rewrite/spec/topics/rule-model.md line 42 and read-walls.md 186-188 are as at the base, and both are true of the tree.\n\nThe stamp: one `isoformat(timespec=\"milliseconds\")` is left in py/, at events.py:58. stamp() is called at events.py:395, caller.py:246, launches.py:88 and main.py:865. The docstring's \"the emitters'\" is round 1's phrase; those emitters go through the writer.\n\nScope:\n- Every changed file is on co-hook-core's lines in wave-3/paths.txt (1126-1137), plus the record files.\n- No __pycache__ under next/plugins, and no ignored file but next/.venv.\n- The only deleted test is the ruled one, test_wb_walls_read_5_wall_table_keys_are_no_agent_rows, with its break row. test_liveness.py only gains tests.\n- The WB-walls-read-5 left-for-builder record matches the ruling's text.\n\nI met no problem caused outside this unit's findings, so I wrote no sources file. Outcome file: rewrite/findings/outcomes/co-hook-core-r2-confirm.json, two entries, parses as an array. Scratch folders removed. Mark taken with the worktree's `rewrite/tools/unit.sh mark co-hook-core co-hook-core-r2-confirm`: fa867c5a.\n\nBoth open entries are minor and off the path of ordinary use. Under the stop rule they go to their packages as left-for-builder; neither needs another round.",
+     "checked": 5,
+     "confirmed": 3,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-no-abbrev-C1-3",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_liveness.py",
+    "problem": "The product line is fixed. hooks/liveness.py::_run_argument skips a leading -C pair as rules/spike_bounds.py::_flag_value and dispatch.main do. The tool's own entry runs 'vsdd -C --run=r-other-1 status' with no usage error, and the explicit row (test_run_argument_skips_a_leading_minus_c_pair) fails when the skip is removed. Still wrong is the part the finding was about: the -C case is held only by that chosen literal row. The differential test_run_argument_equals_the_parsers_on_accepted_spellings cannot measure its -C axis. With the skip removed in a clone it passes and prints 'run-argument differential: 12 accepted, 12 refused, 0 disagreements'. Every drawn call carries its own --run. gate red requires --run, so in every accepted call the command's own --run comes after the -C value and the last one decides. status has no --run, so all 12 status calls are refused. The finding's call 'vsdd -C --run=r-other-1 status' is never among the accepted calls. The table row fix-no-abbrev-c1-3-minus-c-pair-read names both tests but is held by the explicit row alone. Not on the path of ordinary use.",
+    "proposed_fix": "Left for builder, H1: in tests/hooks/test_liveness.py add a form with no --run of its own, ('none', ()), to RUN_FORMS. Measured in a clone: unbroken it gives 15 accepted, 15 refused, 0 disagreements and passes. With the -C skip removed it fails on \"('-C', '--run=r-other-1', 'status'): parser '' != reader 'r-other-1'\". Assert that at least one accepted call has a -C value that looks like a flag and no --run of its own. Add a row to next/tests/unit/co_hook_core_breaks.json that removes the skip in hooks/liveness.py::_run_argument and names only the differential as its test.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "co-hook-core-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "The premise falls away with the revert. Ctx.row (policy.tables().row) returns the [reveals] and [callers] tables as rows, and _validated_row reaches its branch at lines 122-125 and raises 'is a wall-table key'. So the branch is live and there is one home. One part stands without the refusal, and it is the finding's own reproduction: with lines 122-125 deleted, tests/hooks/test_walls_read_rule.py::test_bad_rows_block (T27) still passes (measured in a clone of the mark: 1 passed). The shipped [reveals] and [callers] tables have no read_deny key, so the next check raises 'the wall row reveals has no read_deny key', which is also policy_invalid, and T27 asserts only code 10 and 'policy_invalid'. No test fails when the table-key refusal is removed. This was already so at the base: read_walls.py and test_walls_read_rule.py are unchanged since df1669a3. Not on the path of ordinary use: it needs an agent typed reveals or callers.",
+    "proposed_fix": "Left for builder, H3, to settle with WB-walls-read-5's last pass, whichever home that pass gives the judgment. In tests/hooks/test_walls_read_rule.py::test_bad_rows_block, inside the loop over reveals and callers, add assert 'wall-table key' in err. Measured in a clone: it passes unbroken, and with the branch deleted it fails on 'Why: the read-walls rule crashed: PolicyInvalid: the wall row reveals has no read_deny key'. Add that break (branch deleted, T27 red) to that unit's table.",
+    "packages": [
+     "H3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-hook-core-r2-1": "fec948b9afea4bd13c046dc769aa55a51d3902ba"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-hook-core-r2.json",
+    "co-hook-core-r2-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

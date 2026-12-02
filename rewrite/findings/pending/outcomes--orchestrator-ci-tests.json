@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-79",
+  "outcome": "fixed",
+  "what_was_done": "The round's entry CI-5, in two rounds. The first made tests/hooks/test_latency.py::test_gate_latency skip on a GitHub hosted runner, and was confirmed. THE ORCHESTRATING SESSION THEN RULED THE SKIP BACK (2026-12-02): a hosted runner holds a ceiling. As the second round built it, and as its confirmer found it to hold: the bound in force is a function of the environment (limit_ms: 400 ms where GITHUB_ACTIONS is exactly 'true', the page's figure; 120 ms on every other machine, LIMIT_MS unchanged), the verdict a function of the readings (median_under), the skip marker is gone, RUNS and the measurement are unchanged, and the failure's message names the bound beside the median (read by the confirmer: 'bound 120 ms' as the machine is, 'bound 400 ms' with GITHUB_ACTIONS=true). The docstring gives the hosted readings as measured, 186 to 268 ms in run 46810807935 (ubuntu py3.11 186, ubuntu py3.15 268, macOS py3.15 261), checked against the three logs. The confirmer's own breaks of the bound, the predicate, the comparison and the constants were each caught. So the workflow measures the hook entry on every push again, against 400 ms, and the bound of 120 ms is still read alone on a quiet machine at a wave's close. WHAT IS NOT CLOSED, three entries for the round's third pass: the round's own test of the bounds fails on a hosted leg (ci-tests-r2-C1-1), nothing holds that the statistic is the median (ci-tests-C1-1), and an unused import and a second copy of the predicate stand in the test file (ci-tests-r2-C1-2). The tables of breaks, run by a fork of the orchestrating session before each seal: 4 of 4 (the first round) and 5 of 5 (the second) held. The round stands on df1669a3; the hosted run 46855919755 is of the trunk without it, so the green of this entry is first seen on the run that follows the round's landing.",
+  "where": "next/tests/hooks/test_latency.py; next/tests/unit/test_ci_tests_round.py"
+ },
+ {
+  "id": "ORCH-81",
+  "outcome": "fixed",
+  "what_was_done": "The round's entry CI-7, confirmed. tests/unit/test_mount.py::test_state_remotes makes the remote `team` beside `team/up` with two `git config` lines (the two `git remote add` itself writes) in place of `git remote add team`; its assertions are unchanged. The red is the hosted log's (git 2.56.1: 'remote name 'team' is a superset of existing remote 'team/up''); this machine's git 2.50.1 accepts either form, so the round's own test holds the arrangement by its text, and the confirmer broke the product's state_remotes in a clone and saw the entry's test fail with the new arrangement (the case is still measured). READ BY THE FORK IN git's OWN RECORD: the check came with git 2.51.0 (release notes: 'git remote now detects remote names that overlap with each other'), and its commit a5a727c448 changes builtin/remote.c and t5505 only and says 'You can still do whatever you like by manipulating the config directly': the listing the product reads is not touched. The table of breaks, run by a fork of the orchestrating session before the seal: 4 of 4 held. The round stands on df1669a3; the hosted run 46855919755 is of the trunk without it, so the green of this entry is first seen on the run that follows the round's landing.",
+  "where": "next/tests/unit/test_mount.py::test_state_remotes; next/tests/unit/test_ci_tests_round.py"
+ },
+ {
+  "id": "ORCH-82",
+  "outcome": "fixed",
+  "what_was_done": "The round's entry CI-8, confirmed; the entry was major only until its cause was shown to be the test's. tests/unit/test_records_locks_push.py::test_rewound_remote rewinds the remote with `git update-ref` in the bare repository in place of a forced push from the clone under test by the bare repository's path; it asserts what it asserted (`rewritten`, the remote still at the ancestor). The confirmer made commits.push never answer `rewritten` in a clone and saw the test fail with the hosted log's own line, 'synced' for 'rewritten'. THE CAUSE IS NOW DOCUMENTED, read by the fork in the release notes of git 2.56.0: 'When the push remote is specified as a URL, the fetch refspec of a uniquely matching configured remote is now used to find and update the remote-tracking branch'. So the test's own push moved the clone's tracking ref to the ancestor, and the product, whose rule is 'the head this clone last saw there is not in the remote's head', rightly found nothing lost. THE FORK THEN MEASURED THE PRODUCT with two probes outside the worktree (git 2.50.1) and found a defect that is not this round's and that the test, asking once, does not see: the push takes the head this clone last saw from git's tracking ref, which its own fetch moves, so after a rewind behind the clone's back the first push answers `rewritten` and the SECOND answers `synced` and puts the removed commit back; after a plain `git fetch` in the mount, or a rewind pushed from the same clone, the first push already does. That is an entry of its own, major and not on the path of ordinary use (its text is U/.check/ci-tests-orch-proposed.json). The table of breaks, run by a fork of the orchestrating session before the seal: 4 of 4 held. The round stands on df1669a3; the hosted run 46855919755 is of the trunk without it, so the green of this entry is first seen on the run that follows the round's landing.",
+  "where": "next/tests/unit/test_records_locks_push.py::test_rewound_remote; next/tests/unit/test_ci_tests_round.py"
+ },
+ {
+  "id": "ORCH-83",
+  "outcome": "fixed",
+  "what_was_done": "The round's entry CI-9, confirmed. In tests/unit/test_gate_wave_job.py::test_after_real_delivery the source the test calls `unbuilt` is 109 bytes against the 105 of gate_project.BLADE_FIXED, so bytecode written by the red gate's run can never be taken for the new source. The confirmer showed the red on this machine: with every file commit_story writes given one mtime, the base's 105-byte source fails exactly as on ubuntu ('commands.test failed (exit 1)') and the round's passes; an AST sweep of tests/unit found no other pair of sources of one length. The round's base does not hold the conftest line of fix-spawn-bytecode; the trunk does, and it closes the same race from the other side. The table of breaks, run by a fork of the orchestrating session before the seal: 4 of 4 held. The round stands on df1669a3; the hosted run 46855919755 is of the trunk without it, so the green of this entry is first seen on the run that follows the round's landing.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_after_real_delivery; next/tests/unit/test_ci_tests_round.py"
+ },
+ {
+  "id": "ci-tests-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 and B7 through the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json). The entry asked for the docstring's hosted readings (186 to 268 ms, where CI-5's first fix wrote 261 to 268) and, by the ruling appended to it, for the hosted ceiling in place of the skip with the bound and the verdict tested on stand-in readings. The second round made all of that and its confirmer found it to hold, but for one part: nothing tests that the verdict's statistic is the median. The ruling's own case (nineteen readings of 100 ms and one of 5,000 at 120) also passes with the minimum, every other stand-in is a constant list, and the confirmer replaced statistics.median by min() in a clone and the round's test stayed green. The fixer's outcome said fixed; the confirmer's says not-fixed, and it stays open until the third round.",
+  "where": "the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json)"
+ },
+ {
+  "id": "ci-tests-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 and B7 through the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json). Major, caused by the second round's fix, and on the path: the round's own test, tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment, asserts `module.hosted() is False` against the real environment before it removes GITHUB_ACTIONS, so it fails on every hosted leg of the workflow, where the variable is 'true' (the confirmer reproduced it with GITHUB_ACTIONS=true: 'assert True is False' at line 58, 1 failed, 4 passed; the test it replaced passed there). The ruling for the third round: the test sets its environment itself before every reading, and is run in three environments.",
+  "where": "the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json)"
+ },
+ {
+  "id": "ci-tests-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 through the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json). Minor, caused by the second round's fix: with the skip gone, `import pytest` in next/tests/hooks/test_latency.py is unused (a new F401 of ruff's default rules; the older one, base_env, stood at the base); hosted() is called by the round's test alone while limit_ms repeats its comparison; and the docstring's first line still says the median stays under 120 ms.",
+  "where": "the third round of ci-tests (U/.orch/cit_r3.py; rewrite/plans/widen/launch/ci-tests-r3.json)"
+ },
+ {
+  "id": "ORCH-100",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B7 and H1 through the spec round: the page's line on the latency test says what is not built (400 ms and a warning at 150 ms, on every run); the test holds 120 ms, is read alone on a quiet machine at a wave's close, and on a hosted runner (GITHUB_ACTIONS exactly 'true') holds a ceiling of 400 ms, as ruled on 2026-12-02 and built by the second round of ci-tests; the hosted legs read 186, 268 and 261 ms in run 46810807935.",
+  "where": "the spec round (rewrite/spec/packaging/tests-python.md)"
+ },
+ {
+  "id": "ORCH-101",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2b, through the round fix-push-rewind: the push at flush judges a rewound remote by git's tracking ref, which the product's own fetch, a plain fetch and a push by hand all move, so the verdict `rewritten` holds for one push at most and the removed commits are then pushed back unasked (three sequences measured by the fork on 2026-12-02). The resolution: judge by the clone record's `sync.remote_head`, as T-PUSH's `reads` says, with three tests that are red today.",
+  "where": "the light round fix-push-rewind"
+ }
+]

@@ -1,7 +1,7 @@
 [
  {
   "id": "ORCH-88",
-  "unit": "close-out"
+  "unit": "co-load-tests"
  },
  {
   "id": "ORCH-89",
@@ -9,10 +9,10 @@
  },
  {
   "id": "ORCH-90",
-  "unit": "close-out"
+  "unit": "co-load-tests"
  },
  {
   "id": "ORCH-93",
-  "unit": "close-out"
+  "unit": "co-load-tests"
  }
 ]

@@ -497,3 +497,7 @@ team-claims  own  next/tests/unit/team_claims_breaks.json
 
 # Its table of breaks, as data for rewrite/tools/run_breaks.py (added at the early cut, 2026-12-01).
 e2e-smoke  own  next/tests/unit/e2e_smoke_breaks.json
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the mark built
+# of survey-upkeep, 2026-12).
+release  own  next/tests/unit/release_breaks.json

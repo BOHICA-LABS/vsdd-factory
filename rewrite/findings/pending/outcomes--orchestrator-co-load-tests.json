@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WB-jobs-rest-2",
+  "outcome": "fixed",
+  "what_was_done": "The four concurrent `env start` calls of the test meet a rendezvous threading.Barrier(4) first, so a thread that is descheduled before it begins cannot shrink the overlap the test asserts about. No assertion changed. Break held (the scan for a free port no longer sees a live product's port: the four barrier-aligned starts claim one port and the test fails).",
+  "where": "next/tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports"
+ },
+ {
+  "id": "WR-jobs-rest-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The assertion carries its evidence (the exit code, the first record and the error text), so a sighting under load names the refusal or the internal error. The assertion itself is unchanged. Break held.",
+  "where": "next/tests/unit/test_gate_demo.py::test_passing_record_returned_unmeasured"
+ },
+ {
+  "id": "fix-battery-import-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The test no longer rests on the machine finishing the wave's measurement inside one wait of 120 s: the first call waits one second and a pending answer is followed to the final object by attaching again, bounded by the job's own limit (limits.gate_minutes). What still fails it: the break that stops the polling after the first pending answer (held: the one-second wait answers pending). The polling brought one new, rare race, the entry co-load-tests-C1-1.",
+  "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"
+ },
+ {
+  "id": "fix-walls-anchor-r2-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The call helper of the tests-first tests repeats an answer tagged tests-first/runner_timeout once and the assertion is made on the second answer; a real timeout repeats and still fails. The confirmer read the block text against emit.py. Break held (the repeat removed: the unit test that feeds the helper one timeout and then a pass sees one call).",
+  "where": "next/tests/hooks/test_tests_first.py (the call helper); next/tests/unit/test_co_load_tests_round.py"
+ },
+ {
+  "id": "WR-rules-order-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The worktree path that goes into the shell command line of build() is quoted with shlex.quote. Reproduced by fixer and confirmer under a temp root that is a symlink to a directory with a space: 2 failed unquoted, 11 passed quoted. Break held.",
+  "where": "next/tests/hooks/test_rules_fail_closed.py::build"
+ },
+ {
+  "id": "widen-origin-verdict-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part (1) is made and confirmed: leg B of test_write_fault (the launches directory at mode 0o500) runs only when the uid is not root's, the other leg stays measured on every run, and under the round's root stand-in the test passes (break held; the confirmer's own break showed that leg B still measures for a user who is not root). Part (2) is NOT made, though the fixer recorded the entry as fixed: tests/hooks/test_origin_verdict_runner.py::test_clear_note ('A fault on the write') still sets launches/ to 0o500 with no root guard and fails under the root stand-in at its launch_unread/write assertion. That file was not on the round's lines. In the second light round co-load-tests-r2 in the same worktree, which gains the hunk line.",
+  "where": "next/tests/hooks/test_origin_verdict_recorder.py::test_write_fault (made); next/tests/hooks/test_origin_verdict_runner.py::test_clear_note (left)"
+ },
+ {
+  "id": "fix-story-pr-note-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part. The gate leg of tools/check.py::launcher_modes_on_a_live_project now takes a first answer that is a rule's documented runner_timeout block as 'the runner was reached', arms the quarantine for the rule named (two rule.timeout lines) and asserts the allow on a retry; any other first answer still fails the check (the break of the bare expectation is held). NOT measured: that the quarantine is armed. The round's test fakes the first answer, and the real retry runs gate-guard, which allows `echo ok` with or without a quarantine: the confirmer's break (the armed lines name another rule) was not held. `_arm_quarantine` also spells the log's place a second time (.factory/local/events and the local date), where the runner reads VSDD_EVENTS_DIR first and names its day files by the UTC date. Off the path of ordinary use (in 8 runs of the leg at a load near 450 the first call was allowed every time). In the second light round co-load-tests-r2 in the same worktree: a test in which the first call really times out, the confirmer's break in the table, and the arming through the directory the runner reads.",
+  "where": "next/tools/check.py::launcher_modes_on_a_live_project, ::_arm_quarantine; next/tests/unit/test_co_load_tests_round.py"
+ },
+ {
+  "id": "ORCH-70",
+  "outcome": "left-for-builder",
+  "what_was_done": "The named row is made: the anti-hang bound of test_c5_a_table_answer_never_breaks_the_scan is the named constant _SCAN_JOIN_SECONDS = 240 (it was 20 s; what still fails it: the break that makes the match walk run to the answer's end line, held at 252.5 s), and part (2), tests/unit/test_gate_cli.py, needed no change. The class is not closed: six sibling tests of TestC5FailedStarts keep `assert time.monotonic() - started < 20` around a stub process start, and a comment still says 'joined on the 20 s bound'. In the second light round co-load-tests-r2 in the same worktree: one rule for the class (a bound against a hang is the named constant; a bound that measures that the scan does not wait out a product limit moves that limit far past the anti-hang bound).",
+  "where": "next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts"
+ },
+ {
+  "id": "co-load-tests-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Caused by this round's fix of fix-battery-import-C1-2, minor, a test's race: when the worker records the wave while no poll is attached, the next poll is served the cached record (metrics.moved [], cached true) and the test fails at its assertion of the movers. Reproduced by the confirmer in a clone (the probe waited without attaching until the job's result file stood); unprobed the window is 0.08 to 0.23 s in each 30 s poll at a load near 410. In the second light round co-load-tests-r2 in the same worktree: the verdict is made independent of where the job's end falls.",
+  "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"
+ }
+]

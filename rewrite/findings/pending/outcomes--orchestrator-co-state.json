@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WB-artifacts-rule-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. artifact_lock.taken compares item ids through the item's mint (_canonical reads an id back through the mint of the first item whose pattern it matches and renders it again), in the file's own heads and in the neighbours' (_neighbour_items), so CAP-0001 and CAP-001 are one id; the count of a heading defined twice in one file still stands (test_taken_same_heading_twice_still_counts, which caught a regression of a first draft). Break CO-1-mint-compare. What the fix left is the entry co-state-C1-3 (the private names of state/artifacts.py). The round's table (next/tests/unit/co_state_breaks.json), run by the orchestrating session's fork before the seal: 9 of 9 held; the confirmer ran it with two breaks of its own added in a scratch copy (CONF-1-neighbour-mint, CONF-2-pattern-compiles): 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_canonical, taken, _neighbour_items); next/tests/unit/test_co_state_closeout.py"
+ },
+ {
+  "id": "WB-artifacts-rule-5",
+  "outcome": "fixed",
+  "what_was_done": "Already made at the base df1669a3 and not made again; checked by the confirmer: state/digests.py publishes SPEC_CLASSES, BRIEF_CLASS, GUIDANCE_CLASS and OUTSIDE_CLASSES, artifact_lock.py imports them, and tests/unit/test_artifacts_rule_lock.py::test_l_tie holds the identity, the import, no literal spelling and no rebinding (green in the round's line).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/digests.py; next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py"
+ },
+ {
+  "id": "WB-flags-core-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (the fixer recorded it fixed; the confirmer measured through the hook runner on darwin). The case-folding fact is attached only to the remedy of frontmatter_invalid (_form_outcomes: `if problem.code == \"frontmatter_invalid\" and folded`, with the new helper _folded_twin; break CO-2-fold-remedy). The finding's own case is a content mismatch on a folded path: with .factory/stories/flags/auto-allow.md on disk, a Write to Auto-Allow.md of the record with `id: Auto-Allow` is answered [artifacts/id_mismatch] with the plain remedy 'Correct that and write the file again.', and no fold fact. Left: facts['folded'] for every error of a folded form, the one fold sentence on the id_mismatch remedy as well; a test (darwin) and a break. It goes to the second light round co-state-r2, in this worktree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes, _block, _folded_twin)"
+ },
+ {
+  "id": "JR-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The file the finding names, gates/job_worker.py, holds no kill; the redundant kill was in state/detection.py::_one_trial, after JobTimeout, and is dropped: JobContext.run's deadline branch sends TERM to the group, gives the grace, sends KILL to the group in every case and reaps (read by the confirmer); the interrupt path still kills by `seen`. Test test_deadline_cut_adds_no_kill_of_its_own, break CO-3-spare-kill. The round's table (next/tests/unit/co_state_breaks.json), run by the orchestrating session's fork before the seal: 9 of 9 held; the confirmer ran it with two breaks of its own added in a scratch copy (CONF-1-neighbour-mint, CONF-2-pattern-compiles): 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial, _kill_group's docstring)"
+ },
+ {
+  "id": "WB-init-detect-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED in the finding's own example (the fixer recorded it fixed). What was made: the three handlers that swallowed every exception in detect_values, _branch_exists and _current_branch are gone, so a GitError that git raises (a timeout, a git that cannot run) passes (test_detect_values_lets_a_git_fault_pass, test_init_refuses_when_detection_git_blind, break CO-4-blind-git; the tests stand git in with a function that raises). What is left, measured by the confirmer and again by the fork on the round's tree: every git call of detect_values runs with check=False, so a git that exits non-zero raises nothing: detect_values on a plain directory that is no repository returns branches.integration 'main', branches.release 'main', delivery.mode 'local', state.push False, and no error. `vsdd init` itself never meets it (measured through the tool's entry point with a scratch home: a plain directory is refused 'not a git repository; run git init first', exit 2; a directory whose .git is an empty folder is refused 'cannot list the remotes: fatal: not a git repository ...', exit 2; nothing is written in either); the caller that can meet it is the importer, through detect_and_render. Left: the first git call of detect_values checked. It goes to the second light round co-state-r2, in this worktree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (detect_values)"
+ },
+ {
+  "id": "S4R-delivery-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in each of its parts. local.for_record replaces the exact spellings of `git worktree list --porcelain` that lie outside the project (outside_holders: each path and its resolved form, longest first, the project's own left out) with 'a checkout outside the project (<basename>)', and leaves every other absolute path as it was written: a holder whose path holds a space is named whole under its right basename, and git's or a hook's own line ('error: /usr/local/bin/black: not found') is stored unchanged (both tests run alone by the fork: 2 passed). The pattern over any absolute path is gone. Break CO-5-exact-holder. What the fix left is the entry co-state-C1-5 (a bare substring replacement). The round's table (next/tests/unit/co_state_breaks.json), run by the orchestrating session's fork before the seal: 9 of 9 held; the confirmer ran it with two breaks of its own added in a scratch copy (CONF-1-neighbour-mint, CONF-2-pattern-compiles): 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (outside_holders, for_record)"
+ },
+ {
+  "id": "WR-baseline-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. `pattern` joins the checker's subset: schema.validate applies it to strings with re.fullmatch; the subset checker admits it and refuses a pattern that is no string or does not compile; the node harness's validateValue enforces it as a full match; baseline.schema.json's head, in the shipped copy and the spec copy, gains [0-9a-f]{40}|[0-9a-f]{64}. No other shipped schema holds a pattern (grep), and the schema tests with every valid fixture pass on the round's tree (the fork's queued line, tests/unit/test_schema.py test_schemas_widen.py test_schema_fixtures.py test_baseline_record.py test_co_state_closeout.py: 330 passed). Breaks CO-6 to CO-9. What the fix left: co-state-C1-1 (a guard lost in test_schema.py, a file off the round's lines, whose hunk is sanctioned once the guard is restored), co-state-C1-2 (two senses of an unanchored pattern), co-state-C1-4 (a branch of gates/baseline.py that is now unreachable). The round's table (next/tests/unit/co_state_breaks.json), run by the orchestrating session's fork before the seal: 9 of 9 held; the confirmer ran it with two breaks of its own added in a scratch copy (CONF-1-neighbour-mint, CONF-2-pattern-compiles): 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/schema.py; next/tests/workflows/harness.mjs; next/plugins/vsdd-factory/schemas/baseline.schema.json; rewrite/spec/schemas/baseline.schema.json; next/tests/unit/test_schema.py (two fixtures moved from `pattern` to `format`)"
+ },
+ {
+  "id": "co-state-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The confirmer's entry (major; caused by the fix of WR-baseline-F1-1; not on the path of ordinary use). In next/tests/unit/test_schema.py, a file off the round's lines, TestBehaviour::test_unknown_keywords_are_refused_by_the_subset_check lost `assert \"$.pattern\"` and its two unsupported keywords became one, so no test holds check_subset to naming EVERY unsupported keyword: check_subset broken to raise only its first problem passes test_schema.py, test_co_state_closeout.py and test_schemas_widen.py, where it failed at the base. The hunk of the file is needed (two of its tests pinned `pattern` as refused, which this round builds) and is sanctioned as a named hunk of co-state once the guard is restored: two unsupported keywords, neither of them `pattern`, both named. It goes to the second light round co-state-r2, in this worktree.",
+  "where": "next/tests/unit/test_schema.py::TestBehaviour::test_unknown_keywords_are_refused_by_the_subset_check"
+ },
+ {
+  "id": "co-state-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The confirmer's entry (minor; caused by the fix of WR-baseline-F1-1). `pattern` has the whole-string sense in vsdd.schema and in the node harness, and the search sense in JSON Schema, which the platform applies to a prelude schema; an unanchored pattern then means two things (under the search sense the head pattern accepts 'zz' + 40 hex + 'zz'). Nothing diverges today: baseline.schema.json is no prelude schema. Left: the subset checker demands a declared pattern of the form ^(?:...)$, and the head pattern takes that form in both copies. It goes to the second light round co-state-r2, in this worktree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/schema.py (_check_subset); both copies of baseline.schema.json"
+ },
+ {
+  "id": "co-state-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The confirmer's entry (minor; caused by the fix of WB-artifacts-rule-6). artifact_lock._canonical calls the private names A._mint_source and A._render_mint of state/artifacts.py and repeats the split of an id into group and number that the allocator's scans make, so the read-back has two homes. Left: one public state/artifacts.py mint_spelling(item, ident), used by next_id's scan and by _canonical. state/artifacts.py is not on this round's lines: the close-out's last pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_canonical); next/plugins/vsdd-factory/py/vsdd/state/artifacts.py"
+ },
+ {
+  "id": "co-state-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The confirmer's entry (minor; caused by the fix of WR-baseline-F1-1). In gates/baseline.py, a file off the round's lines, _check_summary_shape's head check after _validate_against_schema (_HEAD_RE) is now unreachable, since the schema's pattern refuses every such head first, and its docstring is stale; the bound has two homes. Left: the branch, the constant and the clause go; create()'s argument check stays. The close-out's last pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_check_summary_shape, _HEAD_RE)"
+ },
+ {
+  "id": "co-state-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The confirmer's entry (minor; caused by the fix of S4R-delivery-C2-1; on a failure path only). for_record replaces a holder's spelling as a bare substring, so a tool path that only begins with a holder's path is stored as a checkout: with a linked worktree at <tmp>/co, 'error: <tmp>/co-venv/bin/black: not found' is stored as 'error: a checkout outside the project (co)-venv/bin/black: not found'. Left: a holder's spelling is replaced only where it ends a path component. It goes to the second light round co-state-r2, in this worktree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (for_record)"
+ }
+]

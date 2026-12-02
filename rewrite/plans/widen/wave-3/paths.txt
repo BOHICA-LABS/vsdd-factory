@@ -1152,6 +1152,21 @@ co-importer  own  next/tests/unit/co_importer_breaks.json
 co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py
 co-importer  hunk next/plugins/vsdd-factory/py/vsdd/globs.py
 co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/report.py
+# co-importer, sanctioned at its first report (2026-12-02): the importer's test file (lines added: a refusal row
+# and a printed remedy run; the second round's state-busy row) and the spec page that owns the fact
+# (fix-import-titles holds a hunk of it too; they met in different sentences at the stack). For its second round,
+# on the stack above fix-import-titles (the wall leak of the import's stored record, fix-import-titles-C1-1): the
+# import command's page, the battery's files and tables, and the importer's apply test as far as its reading of
+# the stored record must follow. hub-run and team-handoff (wave 5, not cut) hold hunks of
+# test_index_wall_markers.py and meet it at their sync.
+co-importer  hunk next/tests/unit/test_importer_cmd.py
+co-importer  hunk rewrite/spec/topics/importer.md
+co-importer  hunk rewrite/spec/commands/import.md
+co-importer  hunk next/tests/unit/test_index_wall_markers.py
+co-importer  hunk next/tests/unit/test_battery_import_requests.py
+co-importer  hunk next/tests/unit/test_battery_import_table.py
+co-importer  hunk next/tests/unit/battery_import_breaks.json
+co-importer  hunk next/tests/unit/test_importer_apply.py
 
 # The light round co-state (2026-12-01, the close-out in batches, cut beside the units in flight): entries
 # that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
@@ -1168,6 +1183,10 @@ co-state  hunk next/plugins/vsdd-factory/py/vsdd/schema.py
 co-state  hunk next/plugins/vsdd-factory/schemas/baseline.schema.json
 co-state  hunk rewrite/spec/schemas/baseline.schema.json
 co-state  hunk next/tests/workflows/harness.mjs
+# test_schema.py (the schemas' own unit test; sanctioned 2026-12-02 for the batch's second round): the two
+# fixtures that pinned `pattern` as refused name `format`, since the batch builds `pattern`, and the guard
+# that EVERY unsupported keyword is named stands again with two keywords (co-state-C1-1).
+co-state  hunk next/tests/unit/test_schema.py
 
 # The light round co-support-cmds (2026-12-01, the close-out in batches, cut beside the units in flight): entries
 # that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
@@ -1209,6 +1228,17 @@ co-load-tests  hunk next/tests/hooks/test_origin_verdict_recorder.py
 co-load-tests  hunk next/tools/check.py
 co-load-tests  hunk next/tests/unit/test_flags_core_scanner.py
 co-load-tests  hunk next/tests/unit/test_gate_cli.py
+# co-load-tests, second round (2026-12-02): what its confirmer left and the test's part of the tests found red
+# only under the machine's load that night (ORCH-88, ORCH-89 part 3, ORCH-90, ORCH-92, ORCH-93). SANCTIONED:
+# test_doctor_delivery.py is also a hunk of hub-state (wave 4, not cut yet: another statement) and
+# test_story_workflow.py of team-delivery-a and team-delivery (wave 6, not cut yet); the unit cut later syncs.
+co-load-tests  hunk next/tests/hooks/test_origin_verdict_runner.py
+co-load-tests  hunk next/tests/unit/test_preview_server.py
+co-load-tests  hunk next/tests/unit/test_doctor_delivery.py
+co-load-tests  hunk next/tests/unit/test_doctor_project.py
+co-load-tests  hunk next/tests/hooks/test_doctor_hooks.py
+co-load-tests  hunk next/tests/hooks/test_status_launcher.py
+co-load-tests  hunk next/tests/lint/test_story_workflow.py
 
 # The light round co-spec-gates (2026-12-01, the close-out in batches, cut beside the units in flight): entries
 # that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
@@ -1425,3 +1455,36 @@ fix-team-notice  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
 # SANCTIONED: the assertions of TestNotice that pin the old sentence (test_the_notice_names_the_way_on), only
 # as far as they must follow the new text; the file is team-core's, with a hunk of team-sync below this round.
 fix-team-notice  hunk next/tests/unit/test_team_core_join.py
+
+# The light round fix-next-yml-tests (2026-12-02): ORCH-96: the tests of the generator of the root workflow follow the
+# ci.yml that landed with the forty-four levels (the setup-uv step's `with` block, the job git-floor below the
+# marker, six reviewed git lines). A process tool's tests, not the product: nothing under next/ changes.
+fix-next-yml-tests  own  rewrite/findings/outcomes/fix-next-yml-tests*.json
+fix-next-yml-tests  own  rewrite/findings/sources/extra-fix-next-yml-tests*.json
+# SANCTIONED by the orchestrating session, which keeps rewrite/tools: the one test file, as far as its nine
+# stale tests must follow the landed file, and the tests the ruling adds. The generator, gen_next_yml.py, and
+# the root workflow it writes are NOT on these lines: a fault met in the generator is named and left.
+fix-next-yml-tests  hunk rewrite/tools/test_gen_next_yml.py
+
+# The light round ci-git-identity (2026-12-02): the repair of the hosted run 46810807935 of the root workflow, the
+# first since the widening began (CI-3; the table is U/.orch/ci_batches.py). Each file below is
+# another unit's: a hunk here, for what the round's entry names and nothing else.
+ci-git-identity  own  next/tests/unit/test_ci_git_identity_*.py
+ci-git-identity  own  next/tests/unit/ci_git_identity_breaks.json
+ci-git-identity  own  rewrite/findings/outcomes/ci-git-identity*.json
+# SANCTIONED: next/tests/conftest.py also has a line of origin-refusals:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-git-identity  hunk next/tests/conftest.py
+
+# The light round ci-legs (2026-12-02): the repair of the hosted run 46810807935 of the root workflow, the
+# first since the widening began (CI-10; the table is U/.orch/ci_batches.py). Each file below is
+# another unit's: a hunk here, for what the round's entry names and nothing else.
+ci-legs  own  next/tests/lint/test_ci_legs_*.py
+ci-legs  own  next/tests/unit/ci_legs_breaks.json
+ci-legs  own  rewrite/findings/outcomes/ci-legs*.json
+# SANCTIONED: next/.github/workflows/ci.yml also has a line of e2e-smoke:hunk, team-harness:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-legs  hunk next/.github/workflows/ci.yml
+# SANCTIONED: next/tests/lint/test_ci_workflow.py also has a line of lint-close:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-legs  hunk next/tests/lint/test_ci_workflow.py

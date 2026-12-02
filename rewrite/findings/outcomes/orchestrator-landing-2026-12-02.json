@@ -1,0 +1,37 @@
+[
+ {
+  "id": "fix-size-cap-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Made by the second pass of the round fix-size-cap (landed commit 3cde43ed9 on the trunk): both spec sentences read 'at most 10 MB', and the tie test's first pattern is r\"at most (\\d+) MB\", so the sentence, the code (`total > total_max`) and the test that a plugin of exactly 10 x 1024 x 1024 bytes passes agree. The earlier owner record's `left-for-builder` and the triage to the spec round were written before that pass was read. Seen on the trunk's tree at 16a3b5c278fc55c6e5e0781bc81cce230ad497bd on 2026-12-02 by a fork of the orchestrating session, at the record of the landing of forty-four levels.",
+  "where": "rewrite/spec/tables/lint-checks.toml [L-SIZE] (line 115: 'The plugin directory is at most 10 MB -- 10 x 1024 x 1024 bytes'); rewrite/spec/packaging/repo-layout.md line 69 ('Total size at most 10 MB'); next/tests/lint/test_lint_tree.py line 150; next/tests/lint/shipped_lint.py lines 878 and 897",
+  "test": "tests/lint/test_lint_tree.py::TestSizeExamples::test_the_spec_sentences_tie_to_the_constants and ::test_the_total_at_the_default_cap_and_one_over, run alone on the trunk's tree with ::test_the_real_tree: 3 passed. Break, as the finding gives it: a sentence that says 'under' again finds no figure for the first pattern and fails the tie test."
+ },
+ {
+  "id": "WB-ci-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit lint under its wave-1 label CI-F1 (its record widen-lint.json has it `fixed` under that label, which is no ledger id; landed commit 9f7d7a142 and the levels on it). `main(argv, *, tiers=None)` reads its words: none runs the three tiers, `static` runs the static tier alone, `e2e-smoke` and any other or second word exit 2. The static tier is the registry, ruff, the lint suite and the gen_reference step. The static job of ci.yml has one step, `uv run --no-sync python tools/check.py static`, and no Lint suite step; the workflow test counts that line as the one run of tests/lint. Ruff runs in the tier and fails on any finding outside the table RUFF_KNOWN, which tolerates nine findings in seven files today; wave 6 plans them away (rewrite/plans/widen/wave-6/lint-first.md: the unit lint-first is 'six of ruff's seven findings cleaned and the table of tolerated findings held current'; the binding `stored =` of rules/step_results.py goes with origin-refusals' own change of that call, and its row stays while ruff reports it; lint-close holds 'an empty `RUFF_KNOWN`'), so 'ruff clean' in the finding's words is reached there, and nothing of this finding waits for a unit of its own. Seen on the trunk's tree at 16a3b5c278fc55c6e5e0781bc81cce230ad497bd on 2026-12-02 by a fork of the orchestrating session, at the record of the landing of forty-four levels.",
+  "where": "next/tools/check.py (main, line 1730; TIERS, line 1720; _static, line 1686; RUFF_KNOWN, line 1574); next/.github/workflows/ci.yml (the job static); next/tests/lint/test_ci_workflow.py lines 336 to 370",
+  "test": "tests/lint/test_lint_check_cmd.py::TestCommandShape::test_an_unknown_word_and_a_second_word_are_refused, ::test_the_tier_names_are_no_words_of_the_command, ::test_tier_rows_run_each_after_a_failure and the class TestRuffExamples; tests/lint/test_ci_workflow.py::test_testpaths_coverage and ::test_coverage_examples; each run alone on the trunk's tree: all passed. The landing's full check ran `tools/check.py static` green on the landed commit."
+ },
+ {
+  "id": "WB-gate-guard-2",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit lint under its wave-1 label GG-3 (widen-lint.json has it `fixed` under that label; the replay conflict in test_policy.py was resolved on that side, STACK-lint-2). tools/check.py reads the person-only and governed sets from the code that enforces them (`policy_constants`: vsdd.rules.gate_guard.HUMAN_ONLY and vsdd.rules.merge_guard.GOVERNED), and tests/unit/test_policy.py binds its two sets from the same constants; neither reads rewrite/spec/tables/callers.toml for them. The s4 tie tests of tests/hooks/test_gate_guard_subcommands.py were kept on purpose, not dropped as the finding foresaw: the design's table still holds its copy of the two lists, and the tie holds that copy equal to the code. Two stale sentences beside this are another entry's (widen-lint-r3-C1-3). Seen on the trunk's tree at 16a3b5c278fc55c6e5e0781bc81cce230ad497bd on 2026-12-02 by a fork of the orchestrating session, at the record of the landing of forty-four levels.",
+  "where": "next/tools/check.py lines 1296 to 1305 and 1399 to 1400; next/tests/unit/test_policy.py lines 21 to 30",
+  "test": "tests/lint/test_lint_check_cmd.py::TestPolicyReadsTheCode (T9: a patched HUMAN_ONLY moves the check), run alone on the trunk's tree: passed."
+ },
+ {
+  "id": "WB-observe-5",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit lint under its wave-1 label OBS-5 (widen-lint.json has it `fixed` under that label). The row L-OBS of the design's table says where the check lives ('The check lives in tests/unit/test_observe_stack_files.py'), the homes table next/tests/lint/checks.toml names the same file as L-OBS's home, and a test holds every id of the design's table to a home that exists. Seen on the trunk's tree at 16a3b5c278fc55c6e5e0781bc81cce230ad497bd on 2026-12-02 by a fork of the orchestrating session, at the record of the landing of forty-four levels.",
+  "where": "rewrite/spec/tables/lint-checks.toml [L-OBS] (line 126); next/tests/lint/checks.toml [L-OBS] (line 74); next/tests/unit/test_observe_stack_files.py",
+  "test": "tests/lint/test_lint_homes.py (T27: the ids are the design's, each home exists, a deleted row is the break), run alone on the trunk's tree: 3 passed."
+ },
+ {
+  "id": "fix-gate-registry-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the user's answer, decision D42 (rewrite/spec/decisions-later-2.md: 'we can raise the cap as much as we need for Item 27', 2026-12-01), and built by the round fix-size-cap (landed commit 3cde43ed9): the plugin's total cap is the one constant PLUGIN_TOTAL_MAX = 10 x 1024 x 1024 bytes, with the two spec sentences tied to it by a test. The check L-SIZE is green on the trunk: the plugin measures 5,056,289 bytes against 10,485,760. The question the finding asked to be put to the user was put and answered; rewrite/plans/widen/wave-6/ORDER.md (section 5) records it as settled by D42. Seen on the trunk's tree at 16a3b5c278fc55c6e5e0781bc81cce230ad497bd on 2026-12-02 by a fork of the orchestrating session, at the record of the landing of forty-four levels.",
+  "where": "next/tests/lint/shipped_lint.py lines 878 to 898 (PLUGIN_TOTAL_MAX, size_problems); next/tests/lint/test_lint_tree.py (TestSizeExamples); rewrite/spec/decisions-later-2.md (D42, line 151)",
+  "test": "tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree and ::test_the_total_at_the_cap_and_one_over, run alone on the trunk's tree: 2 passed. The landing's full check ran the lint suite green on the landed commit."
+ }
+]
