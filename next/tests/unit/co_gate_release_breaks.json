@@ -1,0 +1,52 @@
+[
+  {
+    "id": "c1-1-closure-derivation",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+    "old": "    def derivations_of(scope, drop: bool = True) -> dict:\n        # fix-gate-release-C1-1: the lane's derivation — the command text, or\n        # the ValueError of a refused command — is recorded on the scope\n        # object, keyed by the check name, on the row's first touch of the\n        # scope and always, the empty text included. A shipped row\n        # (formal.FUZZ, sweeps.commands.BENCH) is a module-level object, so a\n        # record in the row's own closure outlives the scope it was planned\n        # for: the judge of the next project decides on this one's command\n        # text or error. `drop` passes through to the placing\n        # (reports.placed): a judge deriving for a scope never planned places\n        # with ``drop=False``, so no report the command wrote is unlinked.\n        derived = getattr(scope, \"derived_commands\", None)\n        if derived is None:\n            derived = {}\n            scope.derived_commands = derived\n        if check not in derived:\n            try:\n                derived[check] = shell(scope, drop=drop) if accepts_drop else shell(scope)\n            except ValueError as exc:\n                derived[check] = exc  # the judge answers the refused command text\n        return derived",
+    "new": "    def derivations_of(scope, drop: bool = True, _kept: dict = {}) -> dict:\n        derived = _kept\n        if check not in derived:\n            try:\n                derived[check] = shell(scope, drop=drop) if accepts_drop else shell(scope)\n            except ValueError as exc:\n                derived[check] = exc\n        return derived",
+    "tests": [
+      "tests/unit/test_fix_gate_release_judge.py::test_plan_then_judge_decides_on_that_scope_record"
+    ],
+    "why": "The record back in the row's own closure: plan A, plan B, judge A then decides on B's derivation, and the plan-then-judge test answers with the wrong project's text."
+  },
+  {
+    "id": "c1-1-fallback-unlinks-report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+    "old": "            made = derivations_of(scope, drop=False)[check]",
+    "new": "            made = derivations_of(scope, drop=True)[check]",
+    "tests": [
+      "tests/unit/test_co_gate_release_closeout.py::test_judge_fallback_for_a_scope_never_planned_keeps_the_report"
+    ],
+    "why": "The judge's fallback for a scope never planned must place with drop=False; on the break the derivation unlinks the report a command wrote and the fallback test notices."
+  },
+  {
+    "id": "c1-3-base-instead-of-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        ctx.root, str(ctx.args.get(\"head\", \"\")), wait=wait,",
+    "new": "        ctx.root, str(ctx.args.get(\"base\", \"\")), wait=wait,",
+    "tests": [
+      "tests/unit/test_co_gate_release_closeout.py::test_release_work_forces_the_integration_tree_to_the_head"
+    ],
+    "why": "Break c2: the worker hands the run's base to the shared home of the integration tree; the head test then finds the tree at the base, its marker file gone and the build row red."
+  },
+  {
+    "id": "c1-4-module-level-import-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+    "old": "from .. import treejob\nfrom . import mutation",
+    "new": "from .. import baseline as bl\nfrom .. import treejob\nfrom . import mutation",
+    "tests": [
+      "tests/unit/test_co_gate_release_closeout.py::test_importing_each_check_module_first_in_a_fresh_process[baseline_part]"
+    ],
+    "why": "The cycle's edge back at module level: a fresh process importing checks.baseline_part first dies on the partly initialised module, and the fresh-process import test notices."
+  },
+  {
+    "id": "c2-2-main-phase-default-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        _defaults(answer)\n        measured.extend(to_measure)",
+    "new": "        measured.extend(to_measure)",
+    "tests": [
+      "tests/unit/test_co_gate_release_closeout.py::test_release_main_phase_raising_proof_row_gains_the_default"
+    ],
+    "why": "The main phase that stops calling the shared home grants no default finding; the raising proof row then fails carrying nothing, and the phase test notices."
+  }
+]

@@ -17,13 +17,37 @@ from __future__ import annotations
 from fractions import Fraction
 from pathlib import Path
 
-from .. import baseline as bl
 from .. import treejob
 from . import mutation
 
-__all__ = ["ROW", "measure"]
+__all__ = ["ROW", "measure"]  # noqa: F822 - ROW is built on the first read, above (fix-gate-release-C1-4)
 
 _TMP = ".factory/local/tmp"
+
+
+def _baseline():
+    """``gates.baseline``, imported on call, not at module level
+    (fix-gate-release-C1-4): the module runs ``_parts_with_mutation`` at its
+    own import, and that reads this module's ``ROW`` — a top-level import
+    here makes the two import each other, and a fresh process importing this
+    module first died on the partly initialised module."""
+    from .. import baseline
+
+    return baseline
+
+
+def __getattr__(name: str):
+    """PEP 562: ``ROW`` is built on the first ask (fix-gate-release-C1-4).
+    Building it needs ``PartRow`` of ``gates.baseline``, whose import runs
+    ``_parts_with_mutation`` — the asker itself when the cycle's other end
+    imports this module — so the row is deferred to the first attribute read
+    instead of the module body."""
+    if name == "ROW":
+        row = _baseline().PartRow("mutation", "mutation", "", "mutation",
+                                  story_gate=False)
+        globals()["ROW"] = row
+        return row
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class _Error(Exception):
@@ -83,6 +107,7 @@ def measure(ctx, tree, config, outputs, commit: str) -> tuple:
     sample, report_read)``. ``ids`` with one identity per module under its
     kill rate; ``exit`` when the scores cannot be read (the command's exit
     in it); ``none`` with no command (RG3 Q11)."""
+    from .. import baseline as bl
 
     try:
         answer = _measure_mutation(ctx, tree, config, outputs, commit)
@@ -107,7 +132,9 @@ def measure(ctx, tree, config, outputs, commit: str) -> tuple:
     )
 
 
-ROW = bl.PartRow("mutation", "mutation", "", "mutation", story_gate=False)
-"""The part row at the end of ``baseline.PARTS`` (RG3 Q11): named
-``mutation``, measured over ``mutation.scores``, never taken by a story
-gate."""
+# ROW is not built here: it is built on the first read, by the module
+# ``__getattr__`` above. The part row joins ``baseline.PARTS`` (RG3 Q11):
+# named ``mutation``, measured over ``mutation.scores``, never taken by a
+# story gate. Deferring the build keeps a fresh process that imports this
+# module first out of ``gates.baseline`` at import time
+# (fix-gate-release-C1-4).

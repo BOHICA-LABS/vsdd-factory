@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-gate-release-C1-1",
+    "origin": "co-gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py (__getattr__, the lazy ROW)",
+    "problem": "Caused by the fix of fix-gate-release-C1-4. The mutation part row should have one home: baseline.PARTS[-1] and checks.baseline_part.ROW are meant to be the same object. In the import order the fix makes possible, they are two objects. The order is: baseline_part imported first, then ROW read before gates.baseline is imported. In that order, the outer __getattr__('ROW') calls _baseline(). That imports gates.baseline, whose _parts_with_mutation reads ROW again, re-entrantly. The inner call builds row 1, stores it in globals() and returns it into PARTS. The outer call then builds row 2 and overwrites globals()['ROW']. Reproduction, from next/ of the worktree: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=plugins/vsdd-factory/py .venv/bin/python -B -c 'import vsdd.gates.checks.baseline_part as bp; bp.ROW; from vsdd.gates import baseline; print(baseline.PARTS[-1] is bp.ROW, baseline.PARTS[-1] == bp.ROW)' prints 'False False' (PartRow defines no __eq__). With gates.baseline imported first, the same check prints True. Nothing compares the two objects today (baseline dispatches on the row's name and measure), so this is a second definition that agrees today. Also, the noqa comment on the __all__ line (line 23) says ROW is built 'above', but the __getattr__ that builds it stands below that line. Off the path of ordinary use: every shipped entry imports the package or gates.baseline first.",
+    "proposed_resolution": "In checks/baseline_part.py::__getattr__, call bl = _baseline() first. If the re-entrant import has already set globals()['ROW'], return that. Build the PartRow only otherwise, store it, and return it. This was measured in a clone of the mark: baseline.PARTS[-1] is bp.ROW is then True, and the fresh-process import of baseline_part still exits 0. Fix the word 'above' in the noqa comment on line 23. Test in tests/unit/test_co_gate_release_closeout.py: a subprocess, run with python -B and the plugin on PYTHONPATH, imports vsdd.gates.checks.baseline_part, reads ROW, imports vsdd.gates.baseline, and asserts baseline.PARTS[-1] is baseline_part.ROW. Parametrize it over the other order (gates.baseline first). Break, in co_gate_release_breaks.json: the re-check removed, which puts back today's build-and-overwrite.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]
