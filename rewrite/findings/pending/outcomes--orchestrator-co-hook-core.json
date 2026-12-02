@@ -1,0 +1,68 @@
+[
+ {
+  "id": "fix-hook-caller-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The code part was already made at the round's base (emit._asked_vsdd_name has no broad except and no unreachable return; read by the confirmer). The bare-vsdd row of tests/hooks/test_emit.py now asserts the reason whole, in place of two fragments (tightened); the breaks c1-2-noname-text-changed and c1-2-noname-yields-a-name held. The confirmer's own break (another no-name marker) is caught only by the whole-reason row, and is worth adding to the table at the next touch.",
+  "where": "next/tests/hooks/test_emit.py"
+ },
+ {
+  "id": "fix-hook-caller-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Two guard rows: `vsdd checkpoint brief --json` asked through run_hook names '(vsdd checkpoint brief)', and _asked_vsdd_name('vsdd config set a b') gives 'vsdd config set'; the breaks c2-1-shortest-match and c2-1-first-match-in-table-order held.",
+  "where": "next/tests/hooks/test_emit.py"
+ },
+ {
+  "id": "OV-5",
+  "outcome": "fixed",
+  "what_was_done": "One public home of the millisecond UTC stamp, vsdd.events.stamp(), used by the event writer, the caller marker (hooks/caller.py) and the launch record (hooks/launches.py, whose stamp() stays as a delegate for rules/script_origin.py, lines 56 and 99: both callers resolve; hooks/main.py already imports the event module, so the hook path gains no import and there is no cycle: events.py imports only .schema). Four breaks held (ov5-stamp-form-drifts, ov5-writer-ignores-the-home, ov5-marker-owns-a-copy, ov5-launches-owns-a-copy). What is left is the entry co-hook-core-C1-4: hooks/main.py still spells the form privately, so the new docstring's 'one home of the form' is not yet whole.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py; hooks/caller.py; hooks/launches.py; next/tests/hooks/test_co_hook_core_closeout.py"
+ },
+ {
+  "id": "WB-delivery-pr-4",
+  "outcome": "fixed",
+  "what_was_done": "The named test holds no wall clock at the base; the window lives in tests/hooks/test_liveness.py::test_release_wait_bounded, which now observes once more before it fails; both bounds are kept and no assertion is weakened (the confirmer forced the retry every time: it passes, a faithful replay). The break wb-delivery-pr-4-wait-unbounded held.",
+  "where": "next/tests/hooks/test_liveness.py"
+ },
+ {
+  "id": "WB-walls-read-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made as asked and not sound as made: Policy.row (hooks/policy.py) refuses an agent_type of `reveals` or `callers` with PolicyInvalid, held by the break wb-walls-read-5-table-as-row. But the refusal is in the core, and Policy.row has nine callers; one of them, state/spikes.py::holdout_readers (line 260), promises in its docstring that a named table of walls.toml that is no caller's row reads nothing, and spike-walled's test tests/unit/test_spike_walled_open.py::test_readers_examples asserts it for both keys: it is RED at the round's tree (the confirmer; run alone again by the fork: 1 failed, PolicyInvalid from policy.py:62 through spikes.py:260). The fixer did not report it: that test is outside the round's set. The spec gives the refusal to the read-walls rule (rules/read-walls.md: an agent_type that names the table key is policy_invalid); the entry co-hook-core-C1-1 settles it in the second light round co-hook-core-r2 in the same worktree.",
+  "where": "the second light round co-hook-core-r2 in the same worktree"
+ },
+ {
+  "id": "fix-no-abbrev-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part: hooks/liveness.py::_run_argument keeps the last repeated --run in both spellings, as the tool's parser does (cli/dispatch.py line 557 parses with the commands' own parsers, built with allow_abbrev False at line 374; --run is declared with the default store action, e.g. gates/cmd_gate_release.py line 24, which keeps the last); the break fix-no-abbrev-c1-3-first-wins-back held. LEFT: the reader still reads a leading `-C <dir>` pair, which dispatch.main takes by hand (line 502) and never gives to the parser; measured by the confirmer: 'vsdd -C --run=r-other-1 status' gives 'r-other-1'. The new docstring says the reader gives 'the reading rules/spike_bounds.py::_flag_value gives', which is false in that respect (_flag_value skips the pair). The test is literal cases where the entry asked for the differential against the real parsers. To the second light round co-hook-core-r2 in the same worktree.",
+  "where": "the second light round co-hook-core-r2 in the same worktree"
+ },
+ {
+  "id": "ORCH-56",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made: the change is one public helper of next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (a resolver scoped to a command family, the longest registered prefix, never raising) with hooks/emit.py calling it in place of commands(), and dispatch.py is not on the round's lines. Measured by the confirmer: an ask for 'vsdd retire X' imports 47 cmd_ modules, 46 outside its family, in 3,337 ms under load. The unit origin-refusals of wave 4, in flight, holds a hunk of dispatch.py: the entry goes into its fix round with hooks/emit.py as one more named hunk (the round's rows of fix-hook-caller-C2-1 keep holding through the change), or to the close-out's last pass if that unit closes without a fix round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py; next/plugins/vsdd-factory/py/vsdd/hooks/emit.py"
+ },
+ {
+  "id": "co-hook-core-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Caused by the fix of WB-walls-read-5 and found by the confirmer (major; not on the path of ordinary use, but a red test of the stack): see WB-walls-read-5 above. Settled in the second light round co-hook-core-r2 in the same worktree, by one of the two ways the confirmer gives, as the orchestrating session rules.",
+  "where": "the second light round co-hook-core-r2 in the same worktree"
+ },
+ {
+  "id": "co-hook-core-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Caused by the fix of WB-walls-read-5 (minor): with the core refusing first, the branch `if row.name in (\"reveals\", \"callers\")` of rules/read_walls.py::_validated_row is reached by no call (the confirmer deleted it in a clone: T27 and the round's test pass). One judgment has two homes and one is dead. rules/read_walls.py is held by rounds in flight (fix-walls-rule, rules-bash), so it is not the second round's: it follows the ruling on co-hook-core-C1-1 (it vanishes if the core's refusal is taken back) and else goes to the close-out's last pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py"
+ },
+ {
+  "id": "co-hook-core-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Caused by the fix of WB-walls-read-5 (minor): the `row` row of the Ctx table of rewrite/spec/topics/rule-model.md does not say that reading `row` for an agent_type that names a wall-table key raises PolicyInvalid. It follows the ruling on co-hook-core-C1-1: written in the second light round co-hook-core-r2 in the same worktree if the core keeps the refusal, void if it is taken back.",
+  "where": "the second light round co-hook-core-r2 in the same worktree"
+ },
+ {
+  "id": "co-hook-core-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the confirmer, not caused by the round (minor): hooks/main.py::_timestamp (line 863) still spells the millisecond stamp privately, for the capture's captured_at, so the docstring the round wrote for vsdd.events.stamp ('This is the one home of the form') says more than is true. hooks/main.py is on no unit's lines in the path files of waves 3 to 5; given to the second light round co-hook-core-r2 in the same worktree as one named hunk (the function returns vsdd.events.stamp(), the round's test is extended to main.py, a break puts the private spelling back).",
+  "where": "the second light round co-hook-core-r2 in the same worktree"
+ }
+]

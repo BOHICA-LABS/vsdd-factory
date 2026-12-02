@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WR-skills-control-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (2 of 2; a light round, one fix and one confirmation). Part (c), the piece the owner record of skills-control left: in test_setup_keys_are_the_replies the unmounted reply of `init --label` is kept under its own name (`unmounted_init`) and is no longer overwritten by the reply of `status --json`; setup's step 5 is judged by _assert_step_names_reply_keys against its own two init replies (unmounted, mounted), and `team` joined the step's fixed words beside `remotes`, `state` and `notice`. Measured by the confirmer: in a two-remote clone the status reply has `driver`, `condition`, `cycle` and 18 other keys that neither init reply has; with the base's test, `team` renamed to `driver` in step 5 passed, and now it fails. No assertion was deleted or weakened; no product line changed. Parts (a) and (b) were built before and still hold (the confirmer renamed `condition`, `unclassed_count`, `left_out`, `uncommitted` and `notice` in setup: 5 of 5 held). The table of breaks as sealed, run by the orchestrating session's fork before the seal: 3 of 3 held.",
+  "where": "next/tests/unit/test_skills_control_commands.py::test_setup_keys_are_the_replies (the leg of step 5)"
+ },
+ {
+  "id": "WR-skills-control-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. _clause_missing credits an ask line to a numbered step or a table row only when the step holds the line's whole placeholder form as one backticked span (the folded line equal to one of the step's folded spans; a row of drive through its Do cell); the prefix match and its helper _leading_words_held are gone (no other reference under next/ or rewrite/spec). A step written back as 'Run the line.' is now answered for by no other step: setup's step 9 (`vsdd doctor`, beside step 11's `vsdd doctor --install-shim`) and drive's step 1 (`vsdd driver on`, beside the rows' `vsdd driver pause <decision id>` and `vsdd driver off`) are reported, pinned by test_ask_clause_breaks_pin_the_whole_span_rule; every ask line of the four shipped files is still credited to its own step (test_gate_answers_of_every_line passes unchanged). One thing is narrower, as the ruling intends: a mention of a line in plain text, without backticks, no longer names it. The confirmer ran the two breaks of the table against test_gate_answers_of_every_line alone (both held) and a third of its own (drive's step 1 given a longer span: held). The table as sealed: 3 of 3 held.",
+  "where": "next/tests/unit/test_skills_control_commands.py::_clause_missing, ::test_ask_clause_breaks_pin_the_whole_span_rule, ::test_gate_answers_of_every_line"
+ },
+ {
+  "id": "ORCH-91",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, met by the round's confirmer and written in its return; a matter of the table of breaks alone, not on the path of ordinary use: the two breaks of C2-1 are held in substance by test_gate_answers_of_every_line, and name beside it a test that fails on them trivially; two more breaks the confirmer ran (both held) are not in the table. For the last pass of the close-out.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: its last pass)"
+ }
+]

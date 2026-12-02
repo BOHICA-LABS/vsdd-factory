@@ -1,0 +1,54 @@
+{
+ "logs": [
+  "co-spec-gates-r2, round 1: 4 of 4 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "co-spec-gates-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-spec-gates",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Second light round on close-out batch co-spec-gates, all four findings fixed, spec text only as the launch notes ruled (no product line and no test changes). Before writing I read every place the rulings name: gates/sweeps/commands.py 33-36 (the AUDIT comment: an audit that exits 0 while it reports passes is GS-6), gates/gate_sweep.py drop_run (729-750) and _data_directory (673-677) plus a grep of the plugin's py tree that found no caller of drop_run, so the \"maintain checkpoint's to call\" wording stands; state/decisions.py proven_properties/_proven_of (605-622), state/imports/apply.py close_import (954-957), state/imports/rules.py _side_marks (208-218) and rules.toml's prove rows (method map covers unit, default manual) - the code agrees an imported property of any method can be proven and locked; gates/checks/__init__.py command_row judge (163-183) through component_sets (252-267) with every caller on this tree (checks/ui.py, checks/fidelity.py, checks/mutation.py which consults component_sets directly, release_rows.py DOCS/UI/MUTATION, formal.py PROOFS/FUZZ, sweeps/commands.py AUDIT/BENCH, and the sweep's CHECKS row reusing checks.fidelity:CHECK), matching the ruling's set key for key; and the gate-wave.md paragraph whose \"It\" had lost its antecedent. Edits landed in rewrite/spec/commands/gate-sweep.md (both ruled sentences), rewrite/spec/artifacts/verification-property.md (two-branch proven sentence with [[topic:importer]]), rewrite/spec/config/component.md (paragraph now names all eleven command rows across wave, release and sweep) and rewrite/spec/commands/gate-wave.md (\"The command runs...\"). Work is in /Users/jmagady/dev2/vsdd-factory-units/co-spec-gates, outcomes recorded in rewrite/findings/outcomes/co-spec-gates-r2.json. All five checks green; no load-flaky failure of the five known tests occurred.",
+     "mark": "09b4a3db100d26030b1def88daa6752d93e9bb45",
+     "tests_passed": 1116,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies are current. check.py static: 30/30 checks passed (SKIP gen_reference, package D2). pytest tests/lint through the queue, one process: 832 passed, 7 skipped, 1 xfailed in 18:38, exit 0; none of the five known load-flaky trunk tests failed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. spec_lint: 0 problem(s), every page under its size cap. Outcomes file rewrite/findings/outcomes/co-spec-gates-r2.json parses as an array. Mark returned by unit.sh: 09b4a3db100d26030b1def88daa6752d93e9bb45. My scratch directory was removed; no process of mine was left running.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check in /Users/jmagady/dev2/vsdd-factory-units/co-spec-gates against the working tree. The tree is the same as the fixer's mark 09b4a3db (refs/widen/co-spec-gates/last). The only difference is that the fixer's outcome file sits untracked.\n\n(1) `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n(2) `tools/check.py static`: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\", exit 0.\n(3) `pytest -q -p no:cacheprovider tests/lint/test_lint_tree.py`: \"21 passed in 23.90s\", exit 0. It ran directly, not through the main checkout's test_slot.py queue, because the task forbids running anything in /Users/jmagady/dev2/vsdd-factory. No load-only failures came up.\n(4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 284, pass 284, fail 0.\n(5) `spec_lint.py`: \"0 problem(s)\". Every page is under the 16 KB cap; the longest new line is 143 characters, under MAX_LINE 400.\n(6) ruff lines of reviewer step 3: this round's diff and the unit's diff since base hold no Python file, so ruff has no unit file to read. `ruff check --no-cache --select F821,F822` over gates/, state/decisions.py and state/imports/ (the code the sentences describe) printed \"All checks passed!\". `tools/build.py` was not run, because no source of it changed.\n\nScope:\n- `git diff 637e1e95 09b4a3db` touches exactly the four spec pages plus the fixer's own outcome file. All of them are on co-spec-gates' lines of wave-3/paths.txt (hunk lines 1214, 1216, 1217, 1218; own line 1364).\n\nNo plan file matches wave-*/co-spec-gates.md, so there are no rows of 1.4. I reran each finding's own reproduction from a clone of refs/widen/co-spec-gates/last instead:\n\n- **WB-gate-sweep-6.**\n  - Read-back: sweeps/commands.py AUDIT comment; drop_run and _data_directory in gate_sweep.py.\n  - Caller search: a grep of next/ (.py, .md, .js, .toml, .json) finds drop_run only at its definition, its `__all__` entry and tests/unit/test_gate_sweep_data.py, so \"the `maintain` checkpoint's to call\" is right.\n  - Reproduction: an audit command that prints \"CRITICAL: 3 vulnerabilities found\" and exits 0 gives passed True, failures []. After the sweep, data/ holds the run's directory; drop_run removes it; sweep.<sha12>.json, .log and .audit.out stay unchanged.\n  - Break: drop_run made a no-op makes test_gate_sweep_data.py::test_drop_proof fail; restored, it passes.\n- **co-spec-gates-C1-1.**\n  - Read-back: decisions.py proven_properties (each cycle's verify closure plus `closure_read(project, \"_standing\", \"import\")`); apply.py close_import (`record[\"proven\"] = list(plan.proven)`); rules.py _side_marks; the rules.toml prove rows.\n  - Break: dropping the import closure read makes test_importer_apply.py::test_a1_the_records_of_an_import fail. Restricting the lock to kani/tla+/fuzz makes test_importer_rules.py::test_r3_classify_equals_the_oracle fail. Restored, both pass.\n- **co-spec-gates-C1-2.**\n  - Read-back: every caller of command_row and component_sets (ui.py, formal.py PROOFS/FUZZ, release_rows.py DOCS/UI/MUTATION, fidelity.py, mutation.py, sweeps/commands.py AUDIT/BENCH); gate_release ROWS; gate_wave CHECKS; gate_sweep CHECKS.\n  - Reproduction: a script calls each named row's judge with a `[[component]]` that sets the key. All 11 rows the paragraph names (wave: mutation, fidelity, ui_check; release: mutation, proofs, fuzz, docs_check, ui_check; sweep: audit, bench, fidelity) fail with \"<check>: a [[component]] sets commands.<key>: component commands are not built\". Rows without the component line: 0.\n  - Break: component_sets made to return False makes test_gate_sweep_rows.py::test_component_sets_key, ::test_component_sets_key_alone and test_wave_checks_commands.py::test_component_cases fail; restored, all 3 pass.\n- **co-spec-gates-C1-3.**\n  - Read-back: the paragraph's subject is \"The command\" (the mutation command named two sentences earlier). The code runs it with tree=treejob.OWN (mutation.py).\n- **Link and size guards.**\n  - Breaking [[topic:importer]] and [[command:gate-sweep]] in the clone gives spec_lint 2 problems (\"points at nothing in the registry\").\n  - Pushing gate-wave.md over 16 KB gives \"16 KB is over the 16 KB limit\".\n  - Restored, 0 problems.\n\nBeside the fix:\n- No other spec page or plugin file keeps the replaced wording (\"defeats\", \"reports a pass\", \"keeps the store\").\n- gate-wave.md's own \"one of the three commands\" sentence is still true of the wave gate.\n\nFound on the way, written to rewrite/findings/sources/extra-co-spec-gates-r2-confirm.json:\n- **co-spec-gates-r2-C1-1** (minor, C2, caused by the C1-1 fix's gloss). Listed under still_open.\n- **co-spec-gates-r2-C1-2** (minor, S5, not this unit's, so not under still_open). Nothing tests the draft-status condition of the import's proven mark. With `and status == \"draft\"` removed from rules.py _side_marks, test_importer_rules.py, test_importer_apply.py and test_importer_plan.py stay green (86 passed in 413 s).\n\nNo mark was taken. The confirmer's task names no label, and the only files written are the two record files: rewrite/findings/outcomes/co-spec-gates-r2-confirm.json ([]) and the sources file. Both parse as arrays. I removed all three scratch directories I made, each by its exact path. The background pytest and the static run both ended before this report.",
+     "checked": 4,
+     "confirmed": 4,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-spec-gates-r2-C1-1",
+    "severity": "minor",
+    "file": "rewrite/spec/artifacts/verification-property.md",
+    "problem": "New, caused by the fix of co-spec-gates-C1-1, in its gloss and not in its rule. The new sentence's condition is exact: a property is proven when a verify closure's `proven` key or the `_standing` import closure's `proven` key lists it. But the gloss '(imported with its verification lock, of any method; [[topic:importer]])' leaves out a condition of state/imports/rules.py _side_marks. The importer marks `proven` only when verification_lock is true AND the mapped status is `draft`. So a property imported as withdrawn or retired, with verification_lock true, keeps its lock and is not listed, and is not proven. 'Of any method' is true. Not on the path of ordinary use.",
+    "proposed_fix": "In rewrite/spec/artifacts/verification-property.md, write the gloss as '(a property imported as `draft` with its verification lock, of any method; one imported as `withdrawn` or `retired` is not listed; [[topic:importer]])'. Read it back against state/imports/rules.py _side_marks and the verification-property move rows of state/imports/rules.toml. spec_lint must report 0 problems. This is spec text only; S5's entry co-spec-gates-r2-C1-2 adds the test that holds the condition (break: drop `and status == \"draft\"`).",
+    "packages": [
+     "C2"
+    ]
+   }
+  ],
+  "marks": {
+   "co-spec-gates-r2-1": "09b4a3db100d26030b1def88daa6752d93e9bb45"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-spec-gates-r2.json",
+    "co-spec-gates-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-spec-gates-r2-confirm.json"
+   ]
+  }
+ }
+}

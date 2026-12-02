@@ -26,7 +26,9 @@ from pathlib import Path
 
 WHOLLY_GENERATED = ["next/plugins/vsdd-factory/hooks/hooks.json",
                     # the manifest of the plugin's workflow scripts (decision D36; the unit origin-manifest builds it)
-                    "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"]
+                    "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml",
+                    # the reference pages (wave 7; tools/gen_reference.py writes them again after every sync)
+                    "next/docs/reference/*.md"]
 # path pattern -> the marker pairs whose inside is generated (the pairs tools/build.py declares)
 REGIONS = {
     "next/workflow-lib/prelude.js": [("// >>> generated:tables", "// <<< generated:tables"),
@@ -93,7 +95,7 @@ def main(argv: list[str]) -> int:
         base, ours, theirs = stage(path, 1), stage(path, 2), stage(path, 3)
         target = top / path
         pairs = next((v for k, v in REGIONS.items() if fnmatch.fnmatch(path, k)), None)
-        if path in WHOLLY_GENERATED and ours is not None:
+        if any(fnmatch.fnmatch(path, k) for k in WHOLLY_GENERATED) and ours is not None:
             target.write_text(ours)
             how = "generated file: trunk's copy taken, to be regenerated"
         elif base is None and ours is not None and theirs is not None:

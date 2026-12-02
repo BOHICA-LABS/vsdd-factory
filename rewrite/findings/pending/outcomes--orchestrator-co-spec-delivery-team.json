@@ -1,0 +1,50 @@
+[
+ {
+  "id": "G4B-1",
+  "outcome": "fixed",
+  "what_was_done": "The form of dependencies.toml stands in three places, in one wording: the artifact page rewrite/spec/artifacts/dependencies.md, the header comment of the shipped template (templates/dependencies.toml) and step 5 of the method architecture: it is read only as [[dependency]] tables of exactly ecosystem (of npm, pypi, cargo, go), name and version, strings; version is the constraint as the manifest writes it, or *, which approves any; anything else approves nothing. It matches dependencies._note_of_file; the template parses as TOML. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/artifacts/dependencies.md"
+ },
+ {
+  "id": "G4B-2",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/commands/story-deliver.md gained the refusals 11a (the changed files cannot be listed by git) and 11b (a merge decision of the cycle stored rejected: the story was descoped), the one plain push that creates hotfix/<version> at the release tag's commit in pr mode with the remedy G-T, and, on awaiting_merge, that in local mode pr is empty and an approval counts for the patch it was given for. Words the additions made needless were cut; the five local cases are still listed. Read back against the built tree by the confirmer. NOTE FOR THE NEXT UNIT THAT EDITS THE PAGE: it stands at 16,381 of its cap of 16,384 bytes, three bytes spare; a sentence more needs a split or a cut.",
+  "where": "rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "G4B-6",
+  "outcome": "fixed",
+  "what_was_done": "Made in two rounds. The first round's sentence at the end of 'The manifests (5.4)' of rewrite/spec/topics/governed-delivery.md was false of four of the eight forms it named; the second light round on the batch's own worktree, co-spec-delivery-team-r2 (rewrite/plans/widen/launch/co-spec-delivery-team-r2.json) replaced it with the ruled text: `Pipfile`, `setup.py`, `pom.xml` and `build.gradle` have no reader, so one is seen only when a `paths.manifests` glob matches it and is then a `not read as a manifest` reason, and unglobbed it is not seen; `tool.poetry`, npm `overrides`, go `replace` and cargo `patch` lie in the rest of a manifest that is read, so a change to one leaves the file unread (`the rest of the manifest changed`) and the delivery waits, glob or not; version ranges are not computed (decision D41). True of delivery/dependencies.py::changes: a basename with no reader is passed over unless _glob_hits (a name in LOCKS is skipped), else 'no reader reads this manifest kind'; a read manifest whose rest differs between the merge-base and the head is 'the rest of the manifest changed' whatever the globs; `overrides` is in neither _NPM_ENTRY_KEYS nor _NPM_PASS_KEYS, `patch` is not in _CARGO_PASS_KEYS, `tool.poetry` is not in _TOOL_PASS_KEYS, and go.mod's rest is every line beyond module, go, toolchain and require; governed.measure writes each as `<path> is not read as a manifest (<why>)` while delivery.dependency_changes is `human`, its default. The confirmer measured the eight forms through dependencies.changes with no glob, an exact glob and a `**/` glob, and three breaks in a clone each failed a test (tests/unit/test_delivery_governed_need.py, tests/unit/test_delivery_checks.py); the fork read the sentence against the code again. Spec text only: no code, no test and no other sentence changed.",
+  "where": "rewrite/spec/topics/governed-delivery.md"
+ },
+ {
+  "id": "G4B-8",
+  "outcome": "fixed",
+  "what_was_done": "T-NEVER in rewrite/spec/tables/team-delivery-checks.toml says that in pr mode the tool moves no target branch by a push of its own and creates one: hotfix/<version>, at the release tag's commit, by one plain push made only while the remote has no branch of that name (decision D41); true of governed.remote_target; the table parses. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/tables/team-delivery-checks.toml"
+ },
+ {
+  "id": "WB-gate-sweep-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/commands/story-new-fix.md locates the sweep data: each measured check's file local/evidence/sweep/data/<run>/<check>.json, a sweep-data record with run, sha and truncated; a skipped or crashed check has no file; true of gate_sweep._data_directory and _write_data_files, and the new link resolves (a renamed link fails the spec lint). Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/commands/story-new-fix.md"
+ },
+ {
+  "id": "widen-team-sync-r4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The last sentence of fact 10 in rewrite/spec/topics/team-git-facts.md is replaced by the entry's two: at the floor git's own prompt is held off by GIT_TERMINAL_PROMPT=0 with core.askPass= and GIT_ASKPASS= empty; ssh's by standard input from /dev/null in a session of its own and SSH_ASKPASS_REQUIRE=never; a credential helper that would interact only by the time limit, at which the whole process group is killed; true of state/gitrun.py. No code changed. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/topics/team-git-facts.md"
+ },
+ {
+  "id": "WB-team-sync-2",
+  "outcome": "fixed",
+  "what_was_done": "Already made on the round's base and not made twice: T-LOCAL's runs cell in rewrite/spec/tables/team-checks.toml carries 'It runs while team use is on.' (from the unit team-sync, an ancestor of the base), T-LOCAL is absent from the exceptions list, and commits._flush_locked guards the refusal of a path under .factory/local/ with the team-use test. The confirmer corrected the fixer's evidence: a test holds the team-on side (tests/unit/test_team_sync_flush.py::test_flush_team_rejects_local_paths); no test holds the team-off side, which is the entry co-spec-delivery-team-C1-1.",
+  "where": "rewrite/spec/tables/team-checks.toml"
+ },
+ {
+  "id": "co-spec-delivery-team-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the confirmer on the way; minor; package M1; not caused by the round. The condition T-LOCAL's sentence states is held by a test on one side only: nothing under next/tests flushes a force-staged path under .factory/local/ with team use off, so a break that drops the condition in commits._flush_locked (the refusal in every clone) is not known to fail a test. For the last pass of the close-out: tests/unit/test_team_sync_flush.py gains test_flush_team_off_commits_a_forced_local_path (team use off, the path force-staged, the flush commits it and rejects nothing), with the break `if True:` in place of the team-use test in a table of breaks.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: its last pass)"
+ }
+]

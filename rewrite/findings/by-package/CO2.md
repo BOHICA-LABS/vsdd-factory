@@ -5,7 +5,9 @@
 Status: open means nobody has dealt with it; not-fixed means a fix was tried and a check found it incomplete;
 left-for-builder means the design was settled and the code must now follow it.
 
-## P3REQ-14 (minor; review pass 3; open)
+## P3REQ-14 (minor; review pass 3; left-for-builder)
+
+Earlier outcome: Built here: parts 1 to 4 - clean pre-1.0 story worktrees under .worktrees/ are removed after the switch and only while the state tip is the import commit (with tests test_a7_clean_worktrees_removed_dirty_kept and test_a7_dry_run_would_remove); the branches stay; the removals and keeps are listed in the report and the dry run; the state-worktree wording of the topic is on its page. Remainder for CO1 (unit release-tools, wave 5): part 5, the cutover text rewrite/spec/packaging/cutover-projects.md still says clean story worktrees are the person's.
 
 Files: commands/import.md, packaging/cutover-steps.md
 

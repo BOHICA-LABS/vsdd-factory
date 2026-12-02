@@ -1,0 +1,227 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "6",
+  "groups": [
+   "tree",
+   "team",
+   "duties"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/REVIEW-cross-groups.md",
+   "verdict": "The six plans fit each other across the three groups. Every interface one group needs of another exists, with the same name and result shape. No shared name is defined twice, and no command, policy row or schema is added by two plans. The three files two groups both change each have a stated division: the rows of checks.toml and lint-checks.toml, and the sections of review-story-diff.md. No blocker. There are seven majors. (1) The keys the close of wave 5 has just given its split units (hub-deliver, flags-approve, team-handoff) are not yet in this wave's cut cells. (2) team-delivery needs team-handoff's hand_off and claim release, but the tree it is cut from (hub-deliver's) may not hold them. (3) hand-commits H3 and team-handoff change the same _rebuild statement of verdicts.py, with no order between them. (4) HC-4 has a builder but no plan text. (5) lint-first, now cut at once, holds three checks that stand only on a tree with origin-refusals or the commit.made round: the live verdict-readers clause, RUFF_KNOWN = {} against the step_results row, and events::live with no exemption row. (6) The ci-legs round and lint-first both change test_ci_workflow.py and the meaning of the unit job, with no order. (7) The four entries co-preview-lint left to lint-close are in no plan. Nine minors follow. All 20 ids of widen-wave6.json are claimed by the unit the file names. The missing ids are the four of co-preview-lint.",
+   "findings": 16,
+   "blockers": 0,
+   "majors": 7
+  },
+  "integrated": {
+   "summary": "The planning of wave 6 is closed. All 16 findings of the cross review are fixed in the plans and the wave's record; of the 12 findings the group integrators left open, 10 are fixed and 2 are the user's (WG6-team-19, WG6-duties-5), each built at its default. The 32 notes were read whole and taken as decided.\n\nTHE WAVE HAS ELEVEN KEYS, a plan file each, every one in the template's eight sections and under 28,000 bytes: lint-first, lint-close, docs-contrib, team-delivery-a, team-delivery, hand-commits-1, hand-commits, flags-duties-a, flags-duties-b, flags-duties, proof-drivers. Four units were cut into parts. THE LAST CUT OF EACH KEEPS THE OLD KEY (as the ruling did for lint-first and lint-close), so wave 7's After cells and cuts, which name team-delivery, hand-commits, flags-duties and lint-close, stand without an edit. proof-drivers stays one unit: its hub half is data and one skipping test.\n\nDecisions the close made beyond the review's words:\n- WC6-6, by the review's second way: lint-first no longer touches tests/lint/test_ci_workflow.py; ci::collect and shape_problems are lint-close's, above the round ci-legs. What that round must keep is ORDER.md 9.4.\n- WC6-5 (2): origin-refusals makes the whole change of the _store statement; lint-first does not touch rules/step_results.py and keeps the one row of RUFF_KNOWN while the finding stands (the table is held current both ways); the row is removed by whichever unit is synced second (origin-refusals holds it as a named hunk of tools/check.py in wave-6/paths.txt); lint-close holds the table empty and drops the binding itself if it still stands.\n- WC6-2: team-delivery-a stays cut from hub-deliver's tree alone (it calls nothing of team-handoff); team-delivery (part B) is cut from a join that holds team-handoff.\n- HC-4 is hand-commits' H9: one statement of gates/gatelib.py::_measured and a new HC.failure_line built by hand-commits-1; the line stands second in a failed green result's failures. No conflict was found with the ruling on who builds HC-1 to HC-4.\n- Also taken into lint-close, because wave 5's close handed them after the tree group reported: RT-F7 and RT-F8, each with a hunk in tests/unit/test_release_tools_x3.py.\n- REL-5: team-delivery is built as on a yes of the probe; a no is a light round.\n\nWritten: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md (rewritten: section '4. The units' and the section THE ORDER OF THE CUTS in the forms the launch tool reads), paths.txt (255 rule lines, no own path twice, no directory glob over tests/lint or tests/e2e/proofs), RESOLUTIONS.md (with 'For make_unit_args_w6.py', the nine questions for the user, each row of WAVE 5 AS READ checked: no plan of wave 5 is still un-integrated), LAUNCH-NOTES.md (17 bullets under 'Every unit', the nine of wave 4 word for word; one bullet a key; 18 items for the orchestrating session, the rehearsals as items 13 to 18); a paragraph at the head of each RESOLUTIONS-{tree,team,duties}.md with their normative passages corrected; and rows of the master /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md. Verified with the tools' own readers (table_rows, after_units, notes_for, cut_items, bullets, pytest_set, unit_scope.rules): eleven rows of each table, one bullet and one to seven cut items a key.\n\nCARRIED TO THE ORCHESTRATING SESSION (RESOLUTIONS.md 3; files this close may not write): one line for origin-refusals' launch notes (the binding stored = goes with its change of the call); two bullets for release-tools in wave-5/LAUNCH-NOTES.md (P1, the first release's changelog case, which is still in no case of rl::changelog; 'the six story legs'); rules-bash's line of wave-3/paths.txt; four sentences of SHARED-FILES.md; the re-keying of triage/widen-wave6.json; the rounds ci-legs and commit.made to write; the read of Landing.commit on release's tree before team-delivery and hand-commits are cut; one cell of wave-7/ORDER.md 6.4 (the blocked end on a history_ answer is the checkpoint's, not wave.js's); the branch protection's new check names, a person's setting.\n\nNOT VERIFIED: no tree of a unit in flight was read; every 'built' fact about waves 3 to 5 is the promise of its plan. The byte split between team-delivery-a and team-delivery is not stated by the group's plan (38,000 together); the builders return it. The name of release's test file that holds test_host_release is taken as tests/unit/test_release_land.py from wave 4's path file.\n\nnext_triage: D33-24 (M5; held by team-harness) and ORCH-16 (M1, M5; held by team-sync) are open findings of a package wave 7 builds, but wave 7's own order file leaves both with their holders, so no entry assigns them. P3REQ-03 and P3REQ-05 are hand-offs this wave's proof-drivers plan states: proof-brown takes each when its holder (wf-feature, hub-state) has closed.",
+   "resolutions": [
+    {
+     "id": "WC6-1",
+     "outcome": "fixed",
+     "what_was_done": "Every cut cell, After cell and order row names the key wave 5's close gave. team-delivery-a is cut when hub-deliver's builder is done, from its tree, and writes A1 to A5 onto hub-deliver's home= statements. B7's hunk of state/worktrees.py, the release files, hand-commits' H2 and H5 are after hub-deliver. flags-duties (part C) is cut after flags-approve and origin-proof; flags-duties-b meets flags-approve as a plan. lint-first's rows of unit_outcome.py and gate_evidence.py name team-handoff, its row of decisions.py the three units of wave 5 (ORDER.md 1.2). claim release is team-handoff's in lint-close's table. brown-hub's rehearsal waits for hub-run and hub-deliver. Each row of WAVE 5 AS READ is listed as checked in RESOLUTIONS.md 6."
+    },
+    {
+     "id": "WC6-2",
+     "outcome": "fixed",
+     "what_was_done": "team-delivery (part B) names team-handoff in its EARLY CUT (its 3.1, HO.hand_off setting delivery.pushed; its 3.2, vsdd claim release), and its base is a join that holds team-handoff's built tree; sv:taken and sv:batch are part B's tests. team-delivery-a stays cut from hub-deliver's tree alone: it calls neither, and the code that makes a branch at the pushed head is tested on a closure the test writes."
+    },
+    {
+     "id": "WC6-3",
+     "outcome": "fixed",
+     "what_was_done": "hand-commits (part 2) is After team-handoff: its base, team-delivery's built tree, holds it. H3 lists the one changed statement, _compute's call of _rebuild, with the three changes in order (flags-story's extra, team-handoff's given, hand=), held by tests/unit/test_verdicts{,_rest_perim}.py and test_team_handoff_*.py, run on that tree; a break drops given from the call (ORDER.md 1.2, 1.3)."
+    },
+    {
+     "id": "WC6-4",
+     "outcome": "fixed",
+     "what_was_done": "HC-4 is hand-commits' H9: one statement of gates/gatelib.py::_measured directly before `built = result(`, and _hand_beside, which puts HC.failure_line(...) second in a failed green result's failures (error stays the gate's first failure; the cap of 20 lines keeps the line). HC.failure_line is built by hand-commits-1. The source is delivery.hand_commits, which team-delivery's bring-in writes with team use on and off. Test hg::green through the real survey and gate, both ways; breaks: H9 dropped, the line put first, the line on a passing result. Ordered after flags-story, hub-gates and the round that emits commit.made. One spec sentence in commands/gate-green.md. HC-2 and HC-4 are out of its findings; the promise in wave 7's words is ORDER.md 9.2."
+    },
+    {
+     "id": "WC6-5",
+     "outcome": "fixed",
+     "what_was_done": "(1) The live clause of order::readers skips, naming origin-refusals and its promise, while step-results' source holds no getattr form; it is owed at the meeting and never passes in silence. (2) origin-refusals makes the whole change of the _store statement; lint-first does not touch rules/step_results.py; RUFF_KNOWN keeps that one row while the finding stands and T15 holds the table current both ways; the row is removed by the unit synced second (origin-refusals has it as a named hunk of tools/check.py in paths.txt); lint-close holds the table empty and drops the binding itself if it still stands (ORDER.md 9.3). (3) never_emitted_problems stays in lint-first as a function with fixtures and ships no exemption; the live assertion is lint-close's T20, above the round; NEVER_EMITTED and LC-1 are gone. Carried: one line for origin-refusals' launch notes (RESOLUTIONS.md 3, item 2)."
+    },
+    {
+     "id": "WC6-6",
+     "outcome": "fixed",
+     "what_was_done": "By the review's second way: lint-first no longer changes tests/lint/test_ci_workflow.py and writes no ci::collect; both are lint-close's (T13), cut above the round ci-legs, so one order holds: ci-legs, then lint-close. What the round must keep is ORDER.md 9.4: a new test file under an existing directory falls in exactly one leg with no edit of ci.yml; the job workflows and its node line stay (docs-contrib's tf::ties); it names the new required check names. Carried: the round's launch file; the branch protection, a person's setting."
+    },
+    {
+     "id": "WC6-7",
+     "outcome": "fixed",
+     "what_was_done": "lint-close D17 plans the four as their outcome records give them: METHOD_HEAD only before a block, which it keeps; BOUND_HEAD and PROPERTY_HEAD keeping only an arrow, a function expression or an object literal; the member match only for fs bindings and object-literal bodies; the closed set brought from refs/kept/fix-preview-r2-2; a try case; one TAIL_WORD; the two false docstring sentences. T23 has a test and a break for each. tests/lint/test_preview_catch_lint.py and tests/unit/co_preview_lint_breaks.json are its hunk lines; its base holds the batch's sealed commit; the four ids are in its findings."
+    },
+    {
+     "id": "WC6-8",
+     "outcome": "fixed",
+     "what_was_done": "team-delivery's measured set runs every tests/workflows/*.test.mjs on its base that runs story.js, wave.js or verify.js; hand-commits' runs team_delivery.test.mjs; team-delivery-a's every one that runs story.js (the plans' sections 8; RESOLUTIONS.md 4)."
+    },
+    {
+     "id": "WC6-9",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.2, the row of the six agent lints: no bound changes in this wave; flags-duties-a lifts L9 and hand-commits-1 changes no line. lint-close's table takes of hand-commits-1 its three sections and test_hand_commits_methods.py, of flags-duties-a [L-FLAG] and L9; its D11 says the views allow ## sections between ## Steps and ## Do not (T19 has the case). RESOLUTIONS-tree.md's table B is superseded."
+    },
+    {
+     "id": "WC6-10",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt names each file of lint-first and lint-close on a line of its own, own for a new file and hunk for a changed one, split between the two keys; no directory glob over tests/lint or tests/e2e/proofs."
+    },
+    {
+     "id": "WC6-11",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.2 has the rows of test_agent_files.py, test_lint_xref.py, test_roster_lint.py and test_agents_analysis_files.py with release-tools' and hub-run's hunks by function; the comments of paths.txt name them; the unit that lands second syncs and keeps both."
+    },
+    {
+     "id": "WC6-12",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 9.2, 'For wave 7': the items and coverage_missing are the script's; the blocked end on a history_ answer is the checkpoint's, by hand-commits-1's row, seen only through the real checkpoint. team-delivery 3.6 says so. Carried: one cell of wave-7/ORDER.md 6.4, which still quotes the old clause."
+    },
+    {
+     "id": "WC6-13",
+     "outcome": "fixed",
+     "what_was_done": "docs-contrib lands after lint-first, synced onto it, so tf::check_exits runs (its section 4; its row of THE ORDER OF THE CUTS; LAUNCH-NOTES.md)."
+    },
+    {
+     "id": "WC6-14",
+     "outcome": "fixed",
+     "what_was_done": "One row of THE ORDER OF THE CUTS: lint-close is cut when every other builder of the wave is done, with twelve units of waves 3 to 5, the rounds ci-legs and commit.made and six close-out batches below it, from a join of their trees; lint-close.md 4 says the same."
+    },
+    {
+     "id": "WC6-15",
+     "outcome": "fixed",
+     "what_was_done": "docs-contrib codes against P1 and holds it by xr::first_release, owed at the meeting with release-tools (ORDER.md 6.4, 9.6). Wave 5's plan still pins no such case (its D6 has 1.0.0 under [Unreleased], not the bare heading with no tag): the bullet for release-tools' launch notes is RESOLUTIONS.md 3, item 3. Listed among the rows checked."
+    },
+    {
+     "id": "WC6-16",
+     "outcome": "fixed",
+     "what_was_done": "Promise 3 of ORDER.md 6.1, stated in both plans: a delivery that answers queued ends the story run partial with no decision and a workflow next; row 5 of the driver's loop types drive again, and dr::loop_examples has the case; tw:queued holds the script's end. The first rehearsal with a remote shows whether the gh double ever queues (LAUNCH-NOTES.md, item 16)."
+    },
+    {
+     "id": "WG6-tree-2",
+     "outcome": "fixed",
+     "what_was_done": "docs-contrib cites release-tools 3.1, 3.2 and D6 and states P1; xr::first_release asserts it. Carried with WC6-15: one bullet for release-tools' launch notes."
+    },
+    {
+     "id": "WG6-tree-3",
+     "outcome": "fixed",
+     "what_was_done": "lint-first is cut at once (ruled). The orders against the open units are ORDER.md 1.2; the ruling on _store is 9.3. Carried: rules-bash's line of wave-3/paths.txt (RESOLUTIONS.md 3, item 4)."
+    },
+    {
+     "id": "WG6-tree-13",
+     "outcome": "fixed",
+     "what_was_done": "The hook registry stays on the additive list (ORDER.md 9.5): a later rule row goes to its place of tables/rules.toml and the order lint prints a move a sync left. Carried: the sentences for SHARED-FILES.md (RESOLUTIONS.md 3, item 5)."
+    },
+    {
+     "id": "WG6-tree-14",
+     "outcome": "fixed",
+     "what_was_done": "docs-contrib's three lint files are own lines of paths.txt; neither lint unit touches them. Carried: one sentence of SHARED-FILES.md."
+    },
+    {
+     "id": "WG6-team-3",
+     "outcome": "fixed",
+     "what_was_done": "Ruled: WF/verify.js is opened to team-delivery's B6 as one named hunk, with tests/lint/test_verify_workflow.py; HC.PRESENTED is (story, wave, verify); D33-23 is fixed in this wave and HC-2 is built (ORDER.md 9.2; RESOLUTIONS-team.md P2 corrected)."
+    },
+    {
+     "id": "WG6-team-19",
+     "outcome": "needs-a-person",
+     "what_was_done": "The user's: which perimeter reviews a hand commit of a hub's member. Built at the default: none does, and the packet of a wave or a release at a hub says so in one line (hr::packet). RESOLUTIONS.md 5, question 5."
+    },
+    {
+     "id": "WG6-duties-14",
+     "outcome": "fixed",
+     "what_was_done": "Ruled: no real run is a condition of proof-drivers' close; the rehearsals are one series with wave 7's, items 13 to 18 of LAUNCH-NOTES.md under 'For the orchestrating session at a cut'."
+    },
+    {
+     "id": "WG6-duties-1",
+     "outcome": "fixed",
+     "what_was_done": "The asked rows N3 and N8 to N12 stand in proof-drivers.md; ORDER.md 2 and 9.7 carry the split with wave 7's checks. The two sentences that are the user's (E3 with or without a remote; run 1's hand commit) are questions 6 and 7 of RESOLUTIONS.md 5, built at their defaults."
+    },
+    {
+     "id": "WG6-duties-3",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.1, 2, 3 and the master ORDER.md 4 are written: proof-drivers is one unit, cut when origin-proof's builder is done; the hub half first runs at its sync onto hub-run and hub-deliver (pj::hub skips until then)."
+    },
+    {
+     "id": "WG6-duties-4",
+     "outcome": "fixed",
+     "what_was_done": "The hunk of sample-project.md is granted to proof-drivers (a line of paths.txt), after e2e-smoke's, with the sentence of flags-duties 3.5; PD-1 is not written."
+    },
+    {
+     "id": "WG6-duties-5",
+     "outcome": "needs-a-person",
+     "what_was_done": "Run 3's sentence of proof-brownfield.md waits for the user's answer on the import fixture; legacy-tally is built as the stand-in on the importer's own test layouts, no content of a real project enters the repository, and the page's run 3 is not edited. RESOLUTIONS.md 5, question 2."
+    },
+    {
+     "id": "WG6-duties-13",
+     "outcome": "fixed",
+     "what_was_done": "Every path and hunk of both plans is a line of paths.txt, a key a part. Carried: FD-3's count ('the six story legs') in release-tools' hunk of plugin-release.md, as a bullet for that unit (RESOLUTIONS.md 3, item 3)."
+    }
+   ],
+   "units_moved": [
+    "New unit lint-first (wave 6, B6): part A of lint-close, cut at once from the stack's top; a row of the master ORDER.md 4",
+    "lint-close (wave 6): its row is the second unit and keeps the key; it now waits for every other unit of wave 6, the round ci-legs and the round that emits commit.made",
+    "New unit team-delivery-a (wave 6, M4): the first cut of team-delivery; After hub-deliver, flags-lifecycle, team-claims, team-records",
+    "team-delivery (wave 6): its row is the second cut and keeps the key; After gains team-delivery-a, hand-commits-1, team-handoff stays, survey-upkeep, release, wf-wave, wf-verify, flags-jobs, hub-gates, hub-run; it loses team-records (below team-delivery-a) and wf-release",
+    "New unit hand-commits-1 (wave 6, M4): the first cut of hand-commits; After survey-build; release, team-claims and team-delivery-a met as plans",
+    "hand-commits (wave 6): its row is the second cut and keeps the key; After gains flags-story, team-handoff, flags-lifecycle, hub-deliver, hand-commits-1, team-delivery; it loses wf-release",
+    "New unit flags-duties-a (wave 6, F4): the first cut of flags-duties, cut at once",
+    "New unit flags-duties-b (wave 6, F4): the second cut; After flags-lifecycle, wf-plan, wf-feature, wf-maintain, flags-duties-a; flags-approve and team-delivery met as plans",
+    "flags-duties (wave 6): its row is the third cut (the overlay and the leg) and keeps the key; After is flags-approve, origin-proof, flags-duties-a",
+    "proof-drivers (wave 6): After is origin-proof and e2e-story; e2e-smoke, hub-run, hub-deliver, wf-release and team-delivery-a are met as plans",
+    "docs-contrib (wave 6): cut at once; it lands after lint-first; release-tools is met as a plan",
+    "Master ORDER.md: the header says 111 units, the window table 12 for wave 6; section 6 names hand-commits-1 and flags-duties-a and points at wave-6/ORDER.md 6; chains 1 and 4 name the new first cuts. No unit changed its wave; wave 7's rows are not changed"
+   ],
+   "needs_inside_wave": [
+    "Promise 1, lint-first (its 3.2) to docs-contrib: in next/tools/check.py, SMOKE_EXITS: dict[int, str] = {0: \"passed\", 1: \"failed\", 2: \"refused\", 130: \"interrupted\"}; _smoke() -> int returns no code outside its keys; main on an unknown word prints `usage: check.py [static | e2e-smoke]`, returns 2 and runs nothing; the SL names docs-contrib reads keep name and signature; tests/lint/test_lint_close_order.py keeps the rows of RULES in the order of tables/rules.toml. Test: tf::check_exits (docs-contrib), which skips naming lint-first 3.2 until the constant stands; docs-contrib lands after lint-first",
+    "Promise 2, team-delivery-a (its 3.2) to hand-commits-1: the closure's keys delivery.merged_by = {person, clone, how} (how: gates, merge.<story>, host, outside, unreviewed), delivery.landed (commit ids on the target's first-parent line; [merged_sha]; [] when unreviewed), delivery.hand_commits = [{commit, author}]; an id is ^[0-9a-f]{40}([0-9a-f]{24})?$; absent keys read as the tool's merge and [merged_sha]. Cross test: tests/cross/test_team_delivery__hand_commits.py (written by hand-commits), legs 1 and 2; meanwhile hl::examples on closures the builder HP writes",
+    "Promise 3, team-delivery-a (its 3.1, 3.6) to proof-drivers: vsdd story deliver answers ok true, exit 0, state queued with pr, reviewed_sha, detail when the host accepted the merge and has not made it; story.js then ends partial with no decision and status names a workflow next; the next run's delivery answers merged. No cross test (the driver reads status alone): tw:queued holds the script's end, dr::loop_examples the driver's act (drive typed again; no_progress when the fingerprint repeats)",
+    "Promise 4, hand-commits (its 3.3) to team-delivery: gate wave and gate release answer metrics.hand_commits (entries {commit, author, subject, files, patch}, at most 50, oldest first), hand_start (string), hand_more (integer); for a rewritten or unmeasurable range ok false, exit 1, metrics {}, error beginning history_rewritten: or history_unmeasured:, no job. Test: hw::wave and hw::release (hand-commits, cut After team-delivery); meanwhile tw:hand and tw:verify can the answer",
+    "Promise 5, flags-duties-a and hand-commits-1, each to the other: in methods/review-story-diff.md the two new sections stand directly before ## Do not, ## Feature flags then ## Commits made by hand; each adds its own by heading and the unit that lands second keeps both. Tests: fd::clauses (b); hm",
+    "Promise 6, team-delivery (its 3.1, 3.6) to flags-duties-b and hand-commits: every answer of vsdd story deliver holds hand_items, a required list of strings hand:<12 hex>; the builder DELIVERY and the default of tests/workflows/story_scenario.mjs hold hand_items: []; in story.js isHand, the takeGreen statement and the statement after the guard on d.reviewed_sha; HC.PRESENTED = (\"story\", \"wave\", \"verify\"). Tests: fs::<name> again at flags-duties-b's sync; hw::presented",
+    "Promise 7, flags-duties (its 3.5) to proof-drivers: the sentence on story-behind-flag that proof-drivers' one hunk of sample-project.md carries; the overlay keeps overlay.toml, a proof's recipe holds recipe.toml. No test of code: text; pj::ties holds that load.py refuses a recipe",
+    "After: team-delivery waits for team-delivery-a (BR.{bring_in, left, asked}, remote.{heads, fetch_many}, TM.lost, the schemas, dl, tw, the breaks table) and for hand-commits-1 (HC.unit_items(root, cycle, story, head, *, write=False) -> list[str]; metrics.{hand_commits, hand_more, elsewhere} declared in wave-gate-data)",
+    "After: hand-commits waits for hand-commits-1 (HC whole, failure_line among it) and for team-delivery (B1 and B2 in gate_wave.py; the hand: statements of story.js, wave.js, verify.js; the bring-in that writes delivery.hand_commits with team use on and off)",
+    "After: flags-duties-b and flags-duties (part C) wait for flags-duties-a (the sections, M3, D4's sentence); flags-duties needs nothing of flags-duties-b",
+    "After: lint-close waits for every other key of the wave, twelve units of waves 3 to 5, the rounds ci-legs and commit.made and six close-out batches; docs-contrib's landing waits for lint-first",
+    "Rows: the survey table (row_hand_commits, row_team_blocks, row_team_claims, row_team_delivery in module order), the checkpoint and packet tables, RL.PARTS (page), RF.SECTIONS (hand), the status sections (hand), the gh double (release create, release view), [L-FLAG] in both check tables, the leg behind-flag in LEGS, FLAGS and the e2e matrix; a table of breaks two keys share is created by the first cut and gains the later cut's rows; no unit registers a command"
+   ],
+   "wave_seam": "None. Every mechanical change that more than one unit of the wave needs has one owner, and the units that need it are cut After that owner: lint-first (the switch CK.COMPLETE, the readers, the sorted rows), team-delivery-a (BR, TM, the closure's keys), hand-commits-1 (HC, the schema keys), flags-duties-a (the sections, [L-FLAG]). The close-out batches and the two light rounds that touch a file of the wave (ci-legs; the round that emits commit.made) land first as rounds of their own. No widen-fix-open run in a worktree seam-<n> is asked for (wave-6/ORDER.md 7).",
+   "plan_files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/lint-first.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/lint-close.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/docs-contrib.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/team-delivery-a.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/team-delivery.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/hand-commits-1.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/hand-commits.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/flags-duties-a.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/flags-duties-b.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/flags-duties.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/proof-drivers.md"
+   ],
+   "next_triage": [
+    {
+     "id": "D33-30",
+     "unit": "proof-team-3"
+    },
+    {
+     "id": "ORCH-7",
+     "unit": "docs-user-1"
+    },
+    {
+     "id": "P3REQ-03",
+     "unit": "proof-brown"
+    },
+    {
+     "id": "P3REQ-05",
+     "unit": "proof-brown"
+    }
+   ],
+   "needs_owner": [
+    "widen-spec-round-2-C2-2 (left-for-builder, minor; no packages): the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml lists Read, Grep, Glob, Bash, Agent, Task and the browser navigation tools, with no SubagentStop, while three other sources run the rule on SubagentStop",
+    "widen-spec-round-2-C1-6 (left-for-builder, minor; no packages): rewrite/spec/commands/checkpoint.md D12 states the notify channel contract a second time, beside config/notify.md, which now holds it"
+   ]
+  }
+ }
+}

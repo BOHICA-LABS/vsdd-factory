@@ -1,0 +1,26 @@
+[
+  {
+    "id": "STACK-survey-build-2",
+    "outcome": "fixed",
+    "what_was_done": "state/survey.py's conflict resolved as ruled: the chain's control-character refusal (widen-prelude-r5-C1-1) stands whole and first in run_survey, with the line it needs (root = root_of(inv.root); imported from .store in the file's lazy idiom - the chain had it at module level, the unit's header kept no module imports), and the unit's frame dispatch stands unchanged around it. Read whole against both sides (df1669a3 chain, e52703020 unit): the unit rebuilt run_survey as a pure frame dispatch, so the chain's story body is gone by design and its surviving facts all hold - a050d6442's _empty_config (emptyOf(S_SURVEY).config) is in the merged file with _empty's 'config': _empty_config(), and bf71a1105's settlement hold and stale-spec reopening live in the story frame (surveys/story.py: settle_hold row after preconditions, hold() from .settle, preconditions_step(..., stale_reopen=True)). The refusal still runs before a run is opened: it is run_survey's first statement, before the workflow dispatch, with tests/hooks/test_hook_caller_shell_word.py's survey leg proving it against args=None.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py; tests: tests/hooks/test_hook_caller_shell_word.py::test_survey_refuses_a_control_character_in_the_path, tests/unit/test_survey*.py, tests/cross/test_team_core__survey_plan.py"
+  },
+  {
+    "id": "STACK-survey-build-3",
+    "outcome": "fixed",
+    "what_was_done": "tests/cross/test_team_core__survey_plan.py resolved as ruled: team-sync's T-FRESH assertions stand (the survey refuses, 'no run starts' in the error), the unit's old ok-is-True assertion goes, and the unit's module-local fixture plan_review_ok_local stands after the test whole, as the unit wrote it. Nothing else of the file changed; it passed in the round's line.",
+    "where": "next/tests/cross/test_team_core__survey_plan.py (test_team_push_answers_team_and_the_checkpoint_exits_zero)"
+  },
+  {
+    "id": "STACK-survey-build-4",
+    "outcome": "fixed",
+    "what_was_done": "tests/unit/test_survey_plan_done.py's import region resolved as ruled: both imports stand, the chain's 'from datetime import datetime, timedelta, timezone' first and the unit's 'import pytest' after it (the repo's own order, as tests/unit/test_frontmatter.py; ruff default rules pass over the file). The chain's clock test hunks (datetime.now(timezone.utc)+timedelta at the two dated assertions) and the unit's changes of the file both stand; the file passed whole.",
+    "where": "next/tests/unit/test_survey_plan_done.py"
+  },
+  {
+    "id": "STACK-survey-build-5",
+    "outcome": "fixed",
+    "what_was_done": "The ruled line is in: the test's one call of closure_update names the hotfix cycle (delivery_governed_fixtures.HOTFIX_CYCLE, as test_delivery_governed_pr.py does), and no assertion changed. Beyond the ruled line, one arrangement line was needed and added (named as a hunk): hooks._follow(ns.root, fx.STORY, ns.run) right after hooks._set_hotfix_cycle - the fixtures' own hotfix_world arrangement (delivery_governed_fixtures.py: _follow copies the story's closure into the hotfix cycle and moves the run, 'so the delivery's readings answer from one cycle', WR-survey-build-C1-1). Reason: _set_hotfix_cycle closes the product cycle, and with only the ruled line the fresh hotfix closure carried the delivery branch but not the delivery.base admission had stamped into the product closure; the red row's evidence lookup (_base_of in gate_evidence.py reads open cycles only) found no base and the delivery stayed refused. Probed standalone before editing ('no passing red or re-freeze record...' with _base_of None), then merged with the follow in place. The file passes whole: all 16 tests of test_delivery_governed_need.py green.",
+    "where": "next/tests/unit/test_delivery_governed_need.py (test_hotfix_local_merges_onto_the_hotfix_branch_only)"
+  }
+]

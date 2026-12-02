@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-73",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (1 of 1; a light round, one fix and one confirmation). next/tests/conftest.py puts PYTHONDONTWRITEBYTECODE=1 into os.environ beside its run-time switch, before any import of the plugin package, with the sentence that says why; nothing else of the file changed. The round's test (tests/unit/test_spawn_bytecode_environ.py, which imports nothing of the plugin) starts a pytest child without -B and without the variable, whose inner test starts a spawn child of multiprocessing that imports a scratch package: the child passed, the inner test ran, and no __pycache__ stands under the package. Measured by the fixer and again by the confirmer, the finding's reproduction WITHOUT -B (the two gate-release tests and tests/unit/test_preview_cli.py): red before (1 failed, 28 passed, nine __pycache__ folders under the plugin tree), green after (29 passed, none). The table of breaks, run by the orchestrating session: 2 of 2 held; the confirmer's two further breaks held in its scratch copy (ORCH-86). The fix was sealed when the fixer was done and the landing's full check ran on that commit in a detached worktree; the confirmer's tree was the same.",
+  "where": "next/tests/conftest.py"
+ },
+ {
+  "id": "ORCH-85",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 through the close-out, as the entry proposes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-86",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 through the close-out, as the entry proposes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

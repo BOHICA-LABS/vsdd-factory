@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-walls-rule-r4-C2-1",
+  "unit": "fix-walls-meet"
+ },
+ {
+  "id": "fix-walls-rule-r4-C1-3",
+  "unit": "fix-walls-meet"
+ },
+ {
+  "id": "fix-walls-rule-r4-C2-2",
+  "unit": "fix-walls-meet"
+ },
+ {
+  "id": "fix-walls-rule-C1-3",
+  "unit": "fix-walls-meet"
+ },
+ {
+  "id": "fix-walls-rule-C2-3",
+  "unit": "fix-walls-meet"
+ }
+]

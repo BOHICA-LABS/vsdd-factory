@@ -1,0 +1,463 @@
+# Wave 6: exact ownership, read by rewrite/tools/unit.sh scope (format: rewrite/tools/unit_scope.py).
+#   <key> own  <glob>   only this unit writes the path
+#   <key> hunk <glob>   a sanctioned edit in a file another unit or the slice owns
+#   *     any  <glob>   a generated file any unit may change through its generator
+# `*` also matches `/`. A unit may always write its own record files under rewrite/findings/.
+# New test files are named for the unit (test_<key>_*.py), so no two units create the same one; a
+# unit cut in parts keeps the unit's stem (test_team_delivery_*, test_hand_commits_*,
+# test_flags_duties_*, test_lint_close_*), and each such file is on a line of one key here.
+# Written at the planning close of wave 6 (wave-6/ORDER.md, wave-6/RESOLUTIONS.md) from the eleven
+# plans of this directory: each unit's own files, each sanctioned hunk named by function, statement,
+# row or heading in the comment above it, its cross tests (the consumer owns the file), its table of
+# breaks, and its spec files. From here on a path outside these lines is a finding; a unit that had
+# to change one names the hunk in its return, so that the line is added before the seal.
+# `own` is a file the unit creates. A file an earlier unit built, or a file in which the unit changes
+# named statements, is a `hunk` line, also where ../ORDER.md calls the unit its owner. A unit's spec
+# files are `hunk` lines, as in waves 1 to 5. No line is a directory glob over a folder that another
+# unit of waves 5 to 7 writes in (tests/lint, tests/e2e/proofs): each file has its own line.
+# Eleven keys: lint-first, lint-close, docs-contrib, team-delivery-a, team-delivery, hand-commits-1,
+# hand-commits, flags-duties-a, flags-duties-b, flags-duties, proof-drivers. A file two of them edit
+# is edited in the order wave-6/ORDER.md 1.2 gives; the second is cut After the first or synced
+# onto it (THE ORDER OF THE CUTS).
+# A close-out batch (co-<name>) or a light round (ci-legs; the round that emits commit.made) that
+# changes a file a unit of this wave changes lands first: the comment above the unit's line names
+# it. A batch has no line here: its files are in its own launch arguments.
+# The generated files any unit may change through tools/build.py (hooks.json, workflow-scripts.toml)
+# and the additive tests/design/MANIFEST.toml are the `* any` lines of ../wave-5/paths.txt.
+
+# ------------------------------------------------------------------ tree close
+
+# lint-first. Cut at once, from the stack's top. The stem of its new files stays lint_close.
+lint-first  own  next/tests/lint/test_lint_close_order.py
+lint-first  own  next/tests/lint/test_lint_close_markdown.py
+lint-first  own  next/tests/lint/test_lint_close_halves.py
+lint-first  own  next/tests/lint/test_lint_close_frame.py
+lint-first  own  next/tests/lint/test_lint_close_events.py
+lint-first  own  next/tests/lint/test_lint_close_cmd.py
+lint-first  own  next/tests/lint/lint_close_breaks.json
+# The consumer owns the file; it skips, naming e2e-smoke, until tests/e2e/smoke/run.py stands.
+lint-first  own  next/tests/cross/test_e2e_smoke__lint_close.py
+# check.py: COMPLETE = False, schema_name_problems and its call, the relay check's missing file,
+# RUFF_KNOWN (the rows ruff still reports), SMOKE_RUNNER, SMOKE_EXITS, _smoke and the e2e-smoke
+# branch of main, the docstring's sentence on the exits. After the batches co-load-tests and
+# co-check-bound (the two launcher checks: other functions).
+lint-first  hunk next/tools/check.py
+# build.py: _mapping_problems(complete: bool = False). release-tools (5) changes the marker
+# guard's statement of build: another function.
+lint-first  hunk next/tools/build.py
+# shipped_lint.py: COMPLETE = _check.COMPLETE; inline_spans, link_targets (public), the readers
+# of D6; design_command_problems, rule_order_problems, verdict_reader_problems, VERDICT_READ,
+# skill_frame_problems, FRAME_EXEMPT, prefix_problems, never_emitted_problems; step_name_problems.
+lint-first  hunk next/tests/lint/shipped_lint.py
+# test_files_on_disk_are_covered_by_the_tables: equality both ways. release-tools (5) changes
+# _spec_dir's callers, test_owner_table_matches_spec, _skeleton_problems and
+# TestAfterPromotionLayout._lay_out; lint-close the row tables (D11): other functions.
+lint-first  hunk next/tests/lint/test_agent_files.py
+# The caller of _inline_spans; the tests the records of widen-agents-product-r3-C1-2,
+# WR-agents-product-F1-3 and -F1-4 give.
+lint-first  hunk next/tests/lint/test_agents_product_files.py
+# The test the record of widen-agents-support-r3-C2-1 gives (TestFinishRerunRule).
+lint-first  hunk next/tests/lint/test_agents_support_files.py
+# The test the record of WR-agents-architect-C2-1 gives. flags-duties-a lifts L9 in the same
+# file and lint-close makes its constants views: other functions.
+lint-first  hunk next/tests/lint/test_agents_architect_files.py
+# The test the record of fix-lint-C2-1 gives (_child_session); tests/conftest.py is not touched.
+lint-first  hunk next/tests/lint/test_lint_cache.py
+# The callers of _inline_spans; test_prefix_cases; the placeholder test asserts. hub-run (5)
+# changes other functions.
+lint-first  hunk next/tests/lint/test_lint_xref.py
+# test_e2e_smoke_is_refused_loudly goes, with its words of TestCommandShape's docstring;
+# test_known_table_is_current both ways. docs-user-1 (7) edits the same docstring: the unit that
+# lands second merges it.
+lint-first  hunk next/tests/lint/test_lint_check_cmd.py
+# test_a_step_outside_converge_is_not_read becomes two cases.
+lint-first  hunk next/tests/lint/test_lint_steps.py
+# The live reach test with True.
+lint-first  hunk next/tests/lint/test_lint_method.py
+# The `open` cells of L-HOOK, L-METHOD and L-PY emptied. flags-duties-a adds [L-FLAG]; lint-close
+# empties the other cells: by row.
+lint-first  hunk next/tests/lint/checks.toml
+# Story path. The rows between `# >>> rules` and `# <<< rules`, in the order of tables/rules.toml;
+# each row and the comment above script-origin moves whole. rules-bash (3) adds two rows at their
+# place there. The file stays on ../additive-files.txt.
+lint-first  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# Story path, one or two statements each: `field` out of the dataclasses import and
+# `registry_ = registry()` of _item_ids; the f of one string in decision_open; the f of "*.json"
+# in _evidence_records and `from .store import git` in evidence; `from .cycles import
+# closure_read` in failed_runs. Other statements: flags-plan (3); team-records, flags-approve,
+# hub-deliver (5); team-handoff (5); survey-build (3), team-handoff (5).
+lint-first  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+lint-first  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+lint-first  hunk next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py
+lint-first  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+# Granted (ORDER.md 9.5): 49 `command` values, each bare {root} single-quoted (additive file); the
+# two loudness tests and the docstring (WR-agents-architect-7).
+lint-first  hunk next/tests/hooks/cases/ordinary-commands.toml
+lint-first  hunk next/tests/cross/test_schemas__agents_architect.py
+# Spec. lint-checks.toml: sentences of L-HOOK, L-SKILL, L-XREF, L-PY. tests-lint.md: the section
+# "What the Markdown readers read". check-command.md: the exits sentence and the sentence on ruff.
+# skill-file.md: preview "is the exception".
+lint-first  hunk rewrite/spec/tables/lint-checks.toml
+lint-first  hunk rewrite/spec/packaging/tests-lint.md
+lint-first  hunk rewrite/spec/packaging/check-command.md
+lint-first  hunk rewrite/spec/topics/skill-file.md
+
+# origin-refusals (wave 4), one sanctioned hunk of lint-first's file, only where that unit is
+# synced onto lint-first: the row `rules/step_results.py: F841` leaves RUFF_KNOWN with the
+# binding `stored =` (ORDER.md 9.3). Where lint-first is synced second it removes the row itself.
+origin-refusals  hunk next/tools/check.py
+
+# lint-close. Cut last of the wave, from a join of every other builder's tree.
+lint-close  own  next/tests/lint/test_lint_close_done.py
+lint-close  own  next/tests/lint/test_lint_close_agents.py
+lint-close  own  next/tests/lint/test_lint_close_ci.py
+# lint-first's files: the test `live` (no exemption); this unit's rows of the breaks table.
+lint-close  hunk next/tests/lint/test_lint_close_events.py
+lint-close  hunk next/tests/lint/lint_close_breaks.json
+# check.py: COMPLETE = True; RUFF_KNOWN = {}; plugin_manifest's version rule (RT-F7);
+# spec_literals_are_the_generated_set and checkpoint_calls_match_the_signature read SPEC_DIR
+# (RT-F8). docs-user-1 (7) adds _run_gen_reference.
+lint-close  hunk next/tools/check.py
+# is_reviewer: the tier clause goes (granted: ORDER.md 9.5).
+lint-close  hunk next/tools/build.py
+# version_tagged lists vsdd-factory--v<version> (RT-F3).
+lint-close  hunk next/tests/lint/shipped_lint.py
+# The @unittest.skip of test_nothing_in_the_roster_is_absent_from_disk deleted.
+lint-close  hunk next/tests/lint/test_roster_lint.py
+# D11: the row tables gain the agent units' rows; tools_expected replaces _tools_expected. D12.
+lint-close  hunk next/tests/lint/test_agent_files.py
+# D11: each per-method row constant becomes a view computed from test_agent_files.py; _under_rows
+# and every mock.patch of a table go. After flags-duties-a's L9 in the architect's.
+lint-close  hunk next/tests/lint/test_agents_analysis_files.py
+lint-close  hunk next/tests/lint/test_agents_architect_files.py
+lint-close  hunk next/tests/lint/test_agents_builders.py
+lint-close  hunk next/tests/lint/test_agents_product_files.py
+lint-close  hunk next/tests/lint/test_agents_reviewers_files.py
+lint-close  hunk next/tests/lint/test_agents_support_files.py
+# Every remaining `open` cell emptied; from [L-DOC].open its own clause alone (D16); two pointers
+# into the header comment.
+lint-close  hunk next/tests/lint/checks.toml
+# shape_problems(doc), first in general_problems; test_shape_slips. After the round ci-legs.
+lint-close  hunk next/tests/lint/test_ci_workflow.py
+# D17, the four entries of the batch co-preview-lint, on its sealed commit: METHOD_HEAD,
+# BOUND_HEAD, PROPERTY_HEAD, _bound_body, _file_touchers, BARE_CLOSED, BLOCK_HEAD_CASES,
+# TAIL_WORD, the module docstring; three tests and a case; its breaks.
+lint-close  hunk next/tests/lint/test_preview_catch_lint.py
+lint-close  hunk next/tests/unit/co_preview_lint_breaks.json
+# release-tools' file: test_after_prepare expects no failure; the xfail of test_spec_checks goes.
+lint-close  hunk next/tests/unit/test_release_tools_x3.py
+# Story path, only if the base still holds it: the binding `stored =` of _store (ORDER.md 9.3).
+lint-close  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+# Spec. lint-checks.toml: L-ROSTER's second sentence, L-DOC's "-- with COMPLETE" and its last
+# sentence. methods.toml: the column findings = true. tests-lint.md: its COMPLETE sentence.
+lint-close  hunk rewrite/spec/tables/lint-checks.toml
+lint-close  hunk rewrite/spec/tables/methods.toml
+lint-close  hunk rewrite/spec/packaging/tests-lint.md
+
+# docs-contrib. Cut at once; it lands after lint-first. The five documents are B0's placeholders,
+# each replaced whole; no existing test changes.
+docs-contrib  hunk next/CLAUDE.md
+docs-contrib  hunk next/CONTRIBUTING.md
+docs-contrib  hunk next/README.md
+docs-contrib  hunk next/RELEASING.md
+docs-contrib  hunk next/CHANGELOG.md
+docs-contrib  own  next/tests/lint/docs_contrib_lint.py
+docs-contrib  own  next/tests/lint/test_docs_contrib_files.py
+docs-contrib  own  next/tests/lint/docs_contrib_breaks.json
+# The consumer owns the file; it skips, naming release-tools, until tools/release.py and
+# release.yml stand.
+docs-contrib  own  next/tests/cross/test_release_tools__docs_contrib.py
+# The skeleton brought to the file as built; the lint's caps; the marker sentence.
+docs-contrib  hunk rewrite/spec/packaging/repo-claude-md.md
+
+# ------------------------------------------------------------------ team
+
+# team-delivery-a. Cut from hub-deliver's built tree.
+team-delivery-a  own  next/plugins/vsdd-factory/py/vsdd/delivery/branch.py
+team-delivery-a  own  next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py
+team-delivery-a  own  next/plugins/vsdd-factory/py/vsdd/delivery/team.py
+team-delivery-a  own  next/tests/unit/test_team_delivery_deliver.py
+team-delivery-a  own  next/tests/unit/test_team_delivery_branch.py
+team-delivery-a  own  next/tests/workflows/team_delivery.test.mjs
+team-delivery-a  own  next/tests/unit/team_delivery_breaks.json
+team-delivery-a  own  next/tests/unit/fixtures/schemas/delivery-data/valid_queued.json
+team-delivery-a  own  next/tests/unit/fixtures/schemas/closure-record/valid_team-delivery.json
+# Story path, after flags-lifecycle's H2 and hub-deliver's home= statements. pr.py: A1 _pushed,
+# A2 _push_answer, A3 _opened, A4 _adopted, A5 _waited_and_merged; _merged_answer_of's keyword
+# extra. deliver.py: the TM.refusal call of _after_run; extra= on _merged_answer, merged_answer,
+# _remember_merged. remote.py: fetch's keyword timeout, heads, fetch_many, upstream_of.
+# checks.py: the texts M-SYNC, M-MODE, M-CLAIM, M-LANDED, M-BLOCKED, queued; those of P13b, P16,
+# P19b go. governed.py: approved_by.
+team-delivery-a  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+team-delivery-a  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+team-delivery-a  hunk next/plugins/vsdd-factory/py/vsdd/delivery/remote.py
+team-delivery-a  hunk next/plugins/vsdd-factory/py/vsdd/delivery/checks.py
+team-delivery-a  hunk next/plugins/vsdd-factory/py/vsdd/delivery/governed.py
+# The line under awaiting_merge: a delivery that answers queued ends the run partial. Its lint
+# goes with the script.
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/story.js
+team-delivery-a  hunk next/tests/lint/test_story_workflow.py
+# delivery-data: state gains queued. closure-record, one edit: delivery.merged_by, landed,
+# hand_commits, pushed, release.page, all optional, ids by the grammar of 40 or 64 hex.
+team-delivery-a  hunk next/plugins/vsdd-factory/schemas/delivery-data.schema.json
+team-delivery-a  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
+team-delivery-a  hunk rewrite/spec/schemas/delivery-data.schema.json
+team-delivery-a  hunk rewrite/spec/schemas/closure-record.schema.json
+# test_host_queues; test_arrived_refuses, test_arrived_push_state_answers_p13b.
+team-delivery-a  hunk next/tests/unit/test_delivery_pr_flow.py
+team-delivery-a  hunk next/tests/unit/test_delivery_pr_update.py
+# Spec, after the batch co-spec-delivery-team: the rows T-DELIVERY and T-BRANCH; the delivery's
+# passages; scenario 44; the Team use passages (closure.md after wf-release's bullet and
+# team-handoff's sentence; story.md for queued).
+team-delivery-a  hunk rewrite/spec/tables/team-delivery-checks.toml
+team-delivery-a  hunk rewrite/spec/topics/team-delivery.md
+team-delivery-a  hunk rewrite/spec/packaging/proof-team.md
+team-delivery-a  hunk rewrite/spec/commands/story-deliver.md
+team-delivery-a  hunk rewrite/spec/records/closure.md
+team-delivery-a  hunk rewrite/spec/workflows/story.md
+
+# team-delivery (part B). Cut from a join over team-delivery-a, team-handoff, hand-commits-1,
+# wf-wave and wf-verify.
+team-delivery  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_delivery.py
+team-delivery  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_blocks.py
+team-delivery  own  next/tests/unit/test_team_delivery_survey.py
+team-delivery  own  next/tests/unit/test_team_delivery_wave.py
+team-delivery  own  next/tests/unit/test_team_delivery_release.py
+team-delivery  own  next/tests/unit/fixtures/schemas/delivery-data/valid_hand-items.json
+# Part A's files: test_items; the tests wave, arrived, hand, verify; this part's rows.
+team-delivery  hunk next/tests/unit/test_team_delivery_deliver.py
+team-delivery  hunk next/tests/workflows/team_delivery.test.mjs
+team-delivery  hunk next/tests/unit/team_delivery_breaks.json
+# deliver.py: hand_items in EMPTY; the last statement of _remembered.
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+# REL-5: host.release; the row page of PARTS after tag's, the M-HOST refusal gone; page. After
+# release (4) and hub-deliver (5).
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/delivery/host.py
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/gates/release.py
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_land.py
+# Story path. B1 _settle, B2 the pending answer of _measure, the new _elsewhere. After
+# flags-jobs, hub-gates, hub-run; before hand-commits' H1.
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+# Story path. B3: RULES["here"] becomes one rule, none. TC-2: the first statement of
+# apply_assessment. B7: _head's keyword and the head statement of survey_answer; the keyword
+# timeout=60 of target_head and _remote_head (after hub-deliver's unit_tree).
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/state/adoption.py
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/state/worktrees.py
+# Story path. story.js: isHand, the takeGreen statement, the statement after the guard on
+# d.reviewed_sha. wave.js: B4 the stop on pending, B5 in review(k). verify.js, opened to this one
+# hunk: B6 in review(k). Each lint goes with its script.
+team-delivery  hunk next/plugins/vsdd-factory/workflows/story.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/wave.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/verify.js
+team-delivery  hunk next/tests/lint/test_story_workflow.py
+team-delivery  hunk next/tests/lint/test_wave_workflow.py
+team-delivery  hunk next/tests/lint/test_verify_workflow.py
+# hand_items, a property and a member of required.
+team-delivery  hunk next/plugins/vsdd-factory/schemas/delivery-data.schema.json
+team-delivery  hunk rewrite/spec/schemas/delivery-data.schema.json
+# hand_items: [] in each canned delivery answer, after the batch co-tests-small: the builder
+# DELIVERY and the default of story_scenario.mjs; the answers written in full. A file of T/ not
+# on these lines that writes a delivery answer in full gets the same one-line hunk, sanctioned
+# (ORDER.md 6.1, row 6): the builder names it in its return and the line is added here.
+team-delivery  hunk next/tests/workflows/story_scenario.mjs
+team-delivery  hunk next/tests/workflows/story_rest.test.mjs
+team-delivery  hunk next/tests/workflows/story_resume.test.mjs
+team-delivery  hunk next/tests/workflows/story_pr_note.test.mjs
+team-delivery  hunk next/tests/workflows/wave_scenario.mjs
+team-delivery  hunk next/tests/workflows/wave.test.mjs
+# flags-duties-b's file, only where it stands on this unit's base and writes an answer in full.
+team-delivery  hunk next/tests/workflows/flag.test.mjs
+# The rows ("release", "create") and ("release", "view"). After the batch co-tests-small.
+team-delivery  hunk next/tests/doubles/gh/gh_double.py
+# release's test of the host release (test_host_release), as its tree names the file.
+team-delivery  hunk next/tests/unit/test_release_land.py
+# Spec, after part A: T-BRANCH's runs, T-NEVER, T-WAVE; the survey's, the wave's and the
+# release's passages; T-FRESH's sentence; scenario 23; the Team use passages (release.md after
+# release (4) and hub-deliver (5)).
+team-delivery  hunk rewrite/spec/tables/team-delivery-checks.toml
+team-delivery  hunk rewrite/spec/topics/team-delivery.md
+team-delivery  hunk rewrite/spec/tables/sync-checks.toml
+team-delivery  hunk rewrite/spec/packaging/proof-team.md
+team-delivery  hunk rewrite/spec/commands/release.md
+team-delivery  hunk rewrite/spec/workflows/story.md
+team-delivery  hunk rewrite/spec/workflows/wave.md
+
+# hand-commits-1. Cut from the stack's top once survey-build stands on it.
+hand-commits-1  own  next/plugins/vsdd-factory/py/vsdd/state/handcommits.py
+hand-commits-1  own  next/plugins/vsdd-factory/py/vsdd/state/status_hand.py
+hand-commits-1  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py
+hand-commits-1  own  next/tests/unit/hand_commits_project.py
+hand-commits-1  own  next/tests/unit/hand_commits_oracle.py
+hand-commits-1  own  next/tests/unit/test_hand_commits_list.py
+hand-commits-1  own  next/tests/unit/test_hand_commits_rows.py
+hand-commits-1  own  next/tests/lint/test_hand_commits_methods.py
+hand-commits-1  own  next/tests/unit/hand_commits_breaks.json
+hand-commits-1  own  next/tests/unit/fixtures/schemas/gate-result/*hand-commits*
+hand-commits-1  own  next/tests/unit/fixtures/schemas/wave-gate-data/*hand-commits*
+hand-commits-1  own  next/tests/unit/fixtures/schemas/status/*hand-commits*
+# H6: Section("hand", "vsdd.state.status_hand"), (an additive file).
+hand-commits-1  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+# H7: under metrics.properties, hand_commits, hand_start, hand_more; in wave-gate-data also
+# elsewhere; in status, hand_commits. No `required` list changes.
+hand-commits-1  hunk next/plugins/vsdd-factory/schemas/gate-result.schema.json
+hand-commits-1  hunk next/plugins/vsdd-factory/schemas/wave-gate-data.schema.json
+hand-commits-1  hunk next/plugins/vsdd-factory/schemas/status.schema.json
+hand-commits-1  hunk rewrite/spec/schemas/gate-result.schema.json
+hand-commits-1  hunk rewrite/spec/schemas/wave-gate-data.schema.json
+hand-commits-1  hunk rewrite/spec/schemas/status.schema.json
+# H8, agent files: the section `## Commits made by hand` directly before `## Do not`. In
+# review-story-diff after flags-duties-a's `## Feature flags`: the unit that lands second syncs.
+hand-commits-1  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+hand-commits-1  hunk next/plugins/vsdd-factory/methods/review-wave.md
+hand-commits-1  hunk next/plugins/vsdd-factory/methods/review-system.md
+# Spec, after the batch co-spec-delivery-team: the rows T-NOTICE and T-GAP; the D33 passage.
+hand-commits-1  hunk rewrite/spec/tables/team-delivery-checks.toml
+hand-commits-1  hunk rewrite/spec/commands/survey.md
+
+# hand-commits (part 2). Cut from team-delivery's built tree.
+hand-commits  own  next/tests/unit/test_hand_commits_gates.py
+hand-commits  own  next/tests/unit/test_hand_commits_items.py
+hand-commits  own  next/tests/workflows/hand_commits.test.mjs
+# The consumer owns each file; on this unit's base both providers stand.
+hand-commits  own  next/tests/cross/test_team_delivery__hand_commits.py
+hand-commits  own  next/tests/cross/test_flags_lifecycle__hand_commits.py
+# Part 1's table: this part's rows.
+hand-commits  hunk next/tests/unit/hand_commits_breaks.json
+# H1: in _measure, the hand statement after base = _wave_base(...), the two returns through
+# _hand_stamp; the new _hand, _hand_stamp. After team-delivery's B1, B2. H2: the same in
+# gate_release.py's _measure, after hub-gates and hub-deliver.
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+# Story path. H9: in _measured, one statement before `built = result(`; the new _hand_beside.
+# After flags-story, hub-gates and the round that emits commit.made.
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+# Story path. H3: the keyword hand=None of rebuild and _rebuild, one statement of the pass loop,
+# one argument of _compute's call; _hand_source, _hand_review. After flags-story (extra=) and
+# team-handoff (given=). H4: one statement before _validate(unit).
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/story_unit.py
+# H5: the row ("hand", "vsdd.state.handcommits:changelog"), after flags-lifecycle's row and
+# hub-deliver's caller.
+hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_files.py
+# Spec: the row T-ITEMS; the D33 passages of the two gate pages, after the batch co-spec-gates;
+# one sentence of gate-green.md.
+hand-commits  hunk rewrite/spec/tables/team-delivery-checks.toml
+hand-commits  hunk rewrite/spec/commands/gate-wave.md
+hand-commits  hunk rewrite/spec/commands/gate-release.md
+hand-commits  hunk rewrite/spec/commands/gate-green.md
+
+# ------------------------------------------------------------------ duties and proofs
+
+# flags-duties-a. Cut at once, from the stack's top with co-methods and co-spec-delivery-team on it.
+flags-duties-a  own  next/tests/lint/test_flag_duties.py
+flags-duties-a  own  next/tests/unit/flags_duties_breaks.json
+# A1, agent files: the section `## Feature flags` directly before `## Do not`, in each of the 24
+# methods of tables/flag-duties.toml; in architecture, decompose and story also the bullet FLAG
+# out of `## Do not`. The batches co-methods (fix-findings, test-fixes), co-spec-delivery-team
+# (architecture) and co-tests-late (fix-findings) change other lines and land first.
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/architecture.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/ci.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/decompose.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/docs.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/e2e-tests.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/equivalence-tests.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/ingest-deepen.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/port-translation.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/regression-test.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/release-notes.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/requirements.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/review-extraction.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/review-specs.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/review-stories.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/security-review.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/spec-delta.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/story.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/tdd.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+flags-duties-a  hunk next/plugins/vsdd-factory/methods/ui-tests.md
+# A2: L9 lifted: the constant FLAG, its clause of planner_problems, flag_room_problems, the three
+# tests of TestFlagRoom on the sentence and the heading. No bound changes.
+flags-duties-a  hunk next/tests/lint/test_agents_architect_files.py
+# A3: the row [L-FLAG], home tests/lint/test_flag_duties.py, open = "".
+flags-duties-a  hunk next/tests/lint/checks.toml
+# A4: the row `flag` of the type table after `story`, step 4; AUTHOR_TYPES gains the flag tuple,
+# M3's text; table_problems loses its search for a flag row (after the batch co-skills-lint).
+flags-duties-a  hunk next/plugins/vsdd-factory/skills/author/SKILL.md
+flags-duties-a  hunk next/tests/unit/test_skills_authoring_support.py
+flags-duties-a  hunk next/tests/lint/test_skills_authoring_files.py
+# Spec: the header's sentence, the section's place, S1, S2, clause (d); the "Built when" line and
+# the headings sentence; the row [L-FLAG].
+flags-duties-a  hunk rewrite/spec/tables/flag-duties.toml
+flags-duties-a  hunk rewrite/spec/topics/flag-system-choice.md
+flags-duties-a  hunk rewrite/spec/tables/lint-checks.toml
+
+# flags-duties-b. Cut from a join over flags-lifecycle, wf-feature, wf-maintain, flags-duties-a.
+# Nothing shipped changes.
+flags-duties-b  own  next/tests/workflows/flag_scenario.mjs
+flags-duties-b  own  next/tests/workflows/flag.test.mjs
+flags-duties-b  own  next/tests/unit/test_flags_duties_real.py
+flags-duties-b  own  next/tests/unit/flags_duties_project.py
+# Part A's table: this part's rows.
+flags-duties-b  hunk next/tests/unit/flags_duties_breaks.json
+
+# flags-duties (part C). Cut from a join over flags-approve, origin-proof, flags-duties-a, with
+# the batch co-e2e on it. New files in e2e-story's directories.
+flags-duties  own  next/tests/e2e/fixtures/story-behind-flag/*
+flags-duties  own  next/tests/e2e/fixtures/flag_layer.py
+flags-duties  own  next/tests/e2e/flag_leg.py
+flags-duties  own  next/tests/unit/test_flags_duties_overlay.py
+flags-duties  own  next/tests/unit/test_flags_duties_leg.py
+# Part A's table: this part's rows.
+flags-duties  hunk next/tests/unit/flags_duties_breaks.json
+# Story path, after co-e2e and origin-proof. C1 legs.py: LEGS, values_of's return, the leg_of
+# call of stored, refusals' pair tuple, the literals of _explicit_flags and _flags_values,
+# _leg_flags_match's key tuple, _leg_sentence, OVERLAYS, FLAGS["behind-flag"], leg_of's keyword
+# and first branch, the branch of probe_for before its last return. C2 run.py: the argument
+# --overlay; the load statement of _load_problems. C3 probes/story.py: _oracle, the new
+# _leg_overlay. proof-team-2 (7) adds the leg team after it, last.
+flags-duties  hunk next/tests/e2e/legs.py
+flags-duties  hunk next/tests/e2e/run.py
+flags-duties  hunk next/tests/e2e/probes/story.py
+# C4, above the marker: the matrix of the job story gains behind-flag.
+flags-duties  hunk next/.github/workflows/e2e.yml
+
+# proof-drivers. Cut from origin-proof's built tree. next/tests/e2e/proofs/ is not owned whole:
+# wave 7 adds green_checks.py and brown_checks.py there.
+proof-drivers  own  next/tests/e2e/proofs/__init__.py
+proof-drivers  own  next/tests/e2e/proofs/run.py
+proof-drivers  own  next/tests/e2e/proofs/driver.py
+proof-drivers  own  next/tests/e2e/proofs/script.py
+proof-drivers  own  next/tests/e2e/proofs/projects.py
+proof-drivers  own  next/tests/e2e/proofs/record.py
+proof-drivers  own  next/tests/e2e/proofs/junit_red.py
+proof-drivers  own  next/tests/e2e/proofs/scripts/green.toml
+proof-drivers  own  next/tests/e2e/proofs/scripts/brown-ingest.toml
+proof-drivers  own  next/tests/e2e/proofs/scripts/brown-bare.toml
+proof-drivers  own  next/tests/e2e/proofs/scripts/brown-import.toml
+proof-drivers  own  next/tests/e2e/proofs/scripts/brown-hub.toml
+proof-drivers  own  next/tests/e2e/briefs/*
+# The four further shapes and the import fixture, a recipe each (recipe.toml beside its sources).
+proof-drivers  own  next/tests/e2e/fixtures/brownfield/*
+proof-drivers  own  next/tests/e2e/fixtures/no-tests/*
+proof-drivers  own  next/tests/e2e/fixtures/legacy-tally/*
+proof-drivers  own  next/tests/e2e/fixtures/hub/*
+proof-drivers  own  next/tests/unit/proof_drivers_world.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_script.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_driver.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_projects.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_record.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_cmd.py
+proof-drivers  own  next/tests/unit/test_proof_drivers_junit.py
+proof-drivers  own  next/tests/unit/proof_drivers_breaks.json
+# Spec: one paragraph after "Runs"; the runs' names and the sentences of runs 1, 2 and 4, the last
+# paragraph; one hunk of the sample's page, granted, after e2e-smoke's (4), with the sentence on
+# story-behind-flag. proof-green and proof-brown (7) add theirs after.
+proof-drivers  hunk rewrite/spec/packaging/proof-greenfield.md
+proof-drivers  hunk rewrite/spec/packaging/proof-brownfield.md
+proof-drivers  hunk rewrite/spec/packaging/sample-project.md

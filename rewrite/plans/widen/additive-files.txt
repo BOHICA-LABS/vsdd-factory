@@ -3,3 +3,4 @@ next/plugins/vsdd-factory/py/vsdd/config.py
 next/tests/hooks/cases/ordinary-commands.toml
 next/plugins/vsdd-factory/py/vsdd/doctor/table.py
 next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+next/tests/design/MANIFEST.toml

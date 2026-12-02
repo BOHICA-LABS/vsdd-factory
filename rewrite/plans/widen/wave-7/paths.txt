@@ -1,0 +1,183 @@
+# Wave 7: exact ownership, read by rewrite/tools/unit.sh scope (format: rewrite/tools/unit_scope.py).
+#   <key> own  <glob>   only this unit writes the path
+#   <key> hunk <glob>   a sanctioned edit in a file another unit or the slice owns
+#   *     any  <glob>   a generated file any unit may change through its generator
+# `*` also matches `/`. A unit may always write its own record files under rewrite/findings/.
+# New test files are named for the unit (test_proof_team_*.py, test_docs_user_*.py, ...), so no two
+# units create the same one.
+# Written at the planning close of wave 7 (wave-7/ORDER.md, wave-7/RESOLUTIONS.md) from the eight
+# plans. The wave has eight keys: proof-green, proof-brown, and the three cuts each of proof-team
+# and docs-user (proof-team-1, -2, -3; docs-user-1, -2, -3), each a unit with its own plan file.
+# One path or one plain glob a line: the tool matches with fnmatch, which reads no braces.
+# `own` is a file the key creates, or a file the fence gives it whole. Where a later part of a unit
+# changes a file an earlier part created, the earlier part owns it and the later part holds a
+# `hunk` line: no two keys own one path. No part edits an earlier part's test file: every key has
+# test files of its own and its own table of breaks, next/tests/unit/<key, with underscores>_breaks.json. A file an earlier wave built, or a file in which the key
+# changes named statements, is a `hunk` line; a key's spec files are `hunk` lines, as in waves 1 to 6.
+# From here on a path outside these lines is a finding; a unit that had to change one names the hunk
+# in its return, so that the line is added before the seal (wave-2/ORDER.md 7, rule 3).
+# What each hunk is, by statement: wave-7/ORDER.md 1.2. The order where two units change one file:
+# wave-7/ORDER.md 1.3.
+# Rounds the orchestrating session cuts (PT-3 on state/cmd_init.py; the close-out batches co-e2e,
+# co-load-tests, co-check-bound, co-skills-control-tests) have no line here: their files are named
+# in their launch arguments. next/tests/team/PASSED is the orchestrating session's file: no unit
+# writes it.
+
+# The six reference pages: written by tools/gen_reference.py from docs-user-1 on; every sync runs
+# the generator after tools/build.py, and a unit that changes a source of a page commits the pages.
+*  any  next/docs/reference/*.md
+
+# ------------------------------------------------------------------ Platform proofs
+
+# Cut when the builder of proof-drivers (wave 6) is done, from its built tree. The drivers, the
+# fixtures, the overlays and tests/e2e/briefs/ are proof-drivers'; these are the checks of a run's
+# result, one file a proof, with its test, its table of breaks and its cross test.
+proof-green  own   next/tests/e2e/proofs/green_checks.py
+proof-green  own   next/tests/unit/test_proof_green_checks.py
+proof-green  own   next/tests/unit/proof_green_breaks.json
+# The consumer owns the cross test: it runs the real driver behind a stand-in.
+proof-green  own   next/tests/cross/test_proof_drivers__proof_green.py
+# One paragraph after the assertions, after proof-drivers' sentences.
+proof-green  hunk  rewrite/spec/packaging/proof-greenfield.md
+
+proof-brown  own   next/tests/e2e/proofs/brown_checks.py
+proof-brown  own   next/tests/unit/test_proof_brown_checks.py
+proof-brown  own   next/tests/unit/proof_brown_breaks.json
+proof-brown  own   next/tests/cross/test_proof_drivers__proof_brown.py
+# Promise 3 of wave-7/ORDER.md 6: the three shared checks of both files, held equal.
+proof-brown  own   next/tests/cross/test_proof_green__proof_brown.py
+# One sentence after the assertions, after proof-drivers' sentences.
+proof-brown  hunk  rewrite/spec/packaging/proof-brownfield.md
+
+# ------------------------------------------------------------------ Team proof
+
+# proof-team-1: cut when the fixes of team-harness are done, from its tree. tests/team is its to
+# extend after team-harness; the harness modules stay team-harness' but for the hunk H1.
+proof-team-1  own   next/tests/team/gitread.py
+proof-team-1  own   next/tests/team/mirror.py
+proof-team-1  own   next/tests/team/walk.py
+proof-team-1  own   next/tests/team/scenarios.py
+proof-team-1  own   next/tests/team/fixtures/two-stories/*
+# The eight scenarios of tree T0 (s08, s10 to s13, s16, s18, s22); the tools' tests; the run's.
+proof-team-1  own   next/tests/team/test_proof_team_base.py
+proof-team-1  own   next/tests/team/test_proof_team_tools.py
+proof-team-1  own   next/tests/team/test_proof_team_run.py
+proof-team-1  own   next/tests/unit/proof_team_1_breaks.json
+proof-team-1  own   next/tests/e2e/team_run.py
+proof-team-1  own   next/tests/lint/test_proof_team_page.py
+# H1: make_team and Team.clone gain root_name=None, make_team raises bad_root; marker's body
+# becomes one call of caller_markers.write with the keyword origin.
+proof-team-1  hunk  next/tests/team/harness.py
+# R1: after `load_problem_line = _load_problem_line`, the one statement
+# `process_sandboxed = _process_sandboxed`.
+proof-team-1  hunk  next/tests/e2e/run.py
+# "The harness", "One run through the platform", "What it gates": the sentences of the plan's
+# section 2; no scenario's words change.
+proof-team-1  hunk  rewrite/spec/packaging/proof-team.md
+
+# proof-team-2: cut on the tree that holds part 1, team-claims, team-records, team-handoff,
+# team-mint, team-delivery (its part B), hand-commits and what builds HC-2 and HC-4, with co-e2e,
+# origin-proof and the leg of flags-duties below its lines of tests/e2e.
+# The 36 scenarios of trees T1 to T3, a file a group of the proof's page.
+proof-team-2  own   next/tests/team/test_proof_team_claims.py
+proof-team-2  own   next/tests/team/test_proof_team_setups.py
+proof-team-2  own   next/tests/team/test_proof_team_decisions.py
+proof-team-2  own   next/tests/team/test_proof_team_handoff.py
+proof-team-2  own   next/tests/team/test_proof_team_delivery.py
+proof-team-2  own   next/tests/team/test_proof_team_refs.py
+# walk_to; checks, codes, origin, tier.
+proof-team-2  own   next/tests/team/test_proof_team_leg.py
+proof-team-2  own   next/tests/unit/proof_team_2_breaks.json
+# W.to, one function added; the rows this part adds to RN.CHECKS.
+proof-team-2  hunk  next/tests/team/walk.py
+proof-team-2  hunk  next/tests/e2e/team_run.py
+# The leg `team`, each statement of RESOLUTIONS-teamproof.md 2.3. L1: LEGS gains "team", last.
+# L2: the row "team": () of FLAGS. L3: RUNNERS, MINUTES, runner(leg, default), after REMOTELY_RUN.
+# L4: the "built legs" message of refusals leaves out a leg of RUNNERS.
+proof-team-2  hunk  next/tests/e2e/legs.py
+# T1: the default of _legs_requested leaves out the legs of RUNNERS. T2, T3: in _run_leg,
+# attempt_minutes reads legs.MINUTES first, and `code = legs.runner(leg, run_main)(argv)`.
+proof-team-2  hunk  next/tests/e2e/tier.py
+# U1: the loop of test_flags_and_leg_of_round_trip skips a leg of RUNNERS; no line of
+# test_tier_refusals changes.
+proof-team-2  hunk  next/tests/unit/test_e2e_story_tier.py
+# Y1: `team` ends the matrix of the job story. Y2: the header no longer counts six legs.
+proof-team-2  hunk  next/.github/workflows/e2e.yml
+
+# proof-team-3: cut when next/tests/team/PASSED stands (M5 passed) and the builder of part 2 is
+# done; the round of PT-3, hub-run's hunk of the skill and co-skills-control-tests are below it.
+proof-team-3  own   next/tests/team/test_proof_team_passage.py
+proof-team-3  own   next/tests/lint/test_proof_team_passage.py
+proof-team-3  own   next/tests/unit/proof_team_3_breaks.json
+# S1: step 5 gains the passage after its last sentence; one `text` fence after step 5.
+proof-team-3  hunk  next/plugins/vsdd-factory/skills/setup/SKILL.md
+# S2: the team clause of test_no_repo_hint_no_team_passage_no_rewrite excepts setup's one line;
+# PINNED["setup"] gains the passage's two pinned sentences.
+proof-team-3  hunk  next/tests/lint/test_skills_control_files.py
+# S3: the list of value words gains off, on, unmeasured, pr, required, under one comment.
+proof-team-3  hunk  next/tests/unit/test_skills_control_commands.py
+proof-team-3  hunk  rewrite/spec/skills/setup.md
+proof-team-3  hunk  rewrite/spec/config/team.md
+
+# ------------------------------------------------------------------ Documents
+
+# docs-user-1: cut at once after the close, from the stack's top (or the trunk once it has
+# landed); it lands after co-load-tests and co-check-bound, which change other functions of
+# tools/check.py. Never next/tests/lint/test_docs_*.py: that glob matches docs-contrib's file.
+docs-user-1  own   next/tools/gen_reference.py
+docs-user-1  own   next/tests/unit/test_gen_reference_pages.py
+docs-user-1  own   next/tests/unit/test_gen_reference_cmd.py
+docs-user-1  own   next/tests/unit/docs_user_1_breaks.json
+docs-user-1  own   next/tests/lint/test_docs_user_reference.py
+docs-user-1  own   next/tests/lint/test_docs_user_pages.py
+docs-user-1  own   next/docs/getting-started.md
+docs-user-1  own   next/docs/concepts.md
+docs-user-1  own   next/docs/running-the-pipeline.md
+docs-user-1  own   next/docs/configuration.md
+docs-user-1  own   next/docs/observability.md
+docs-user-1  own   next/docs/troubleshooting.md
+docs-user-1  own   next/docs/architecture.md
+# The fence gives it whole: at most thirty lines, at most 1,600 bytes, the unit's only shipped bytes.
+docs-user-1  own   next/plugins/vsdd-factory/README.md
+# _run_gen_reference, whole: its docstring and both branches. No other function.
+docs-user-1  hunk  next/tools/check.py
+# test_the_skip_line_when_gen_reference_is_absent becomes test_gen_reference_absent_cannot_measure;
+# the words "the SKIP line" leave the docstring of TestCommandShape (lint-close A edits that
+# docstring too: whichever lands second merges it by hand at its sync).
+docs-user-1  hunk  next/tests/lint/test_lint_check_cmd.py
+# [L-DOC].open: the gen_reference clause and the "; " that joins it.
+docs-user-1  hunk  next/tests/lint/checks.toml
+# [L-DOC].what: ", once the file exists".
+docs-user-1  hunk  rewrite/spec/tables/lint-checks.toml
+docs-user-1  hunk  rewrite/spec/packaging/reference-pages.md
+# Under Principles, one sentence.
+docs-user-1  hunk  rewrite/spec/packaging/documentation.md
+
+# docs-user-2: cut when the builders of wave 6 are done, from a join of their trees with part 1.
+# The recipe's tests; origin_headings, origin_plain, scripts.
+docs-user-2  own   next/tests/lint/test_docs_user_recipe.py
+docs-user-2  own   next/tests/lint/test_docs_user_named.py
+docs-user-2  own   next/tests/unit/docs_user_2_breaks.json
+# A subsection a script, the refused-run sentence, `## On a schedule`; the rules named; `## Refused
+# runs` with `### origin/<code>` and the migration page's link. No heading of part 1 moves.
+docs-user-2  hunk  next/docs/running-the-pipeline.md
+docs-user-2  hunk  next/docs/configuration.md
+docs-user-2  hunk  next/docs/troubleshooting.md
+
+# docs-user-3: cut when next/tests/team/PASSED stands and the builder of proof-team-3 is done.
+docs-user-3  own   next/docs/team.md
+# team_page: the turned state, whole.
+docs-user-3  own   next/tests/lint/test_docs_user_team.py
+docs-user-3  own   next/tests/unit/docs_user_3_breaks.json
+# Promise 1 of wave-7/ORDER.md 6. The consumer owns the cross test.
+docs-user-3  own   next/tests/cross/test_proof_team__docs_user.py
+# The one statement `WITHHELD = ()`.
+docs-user-3  hunk  next/tools/gen_reference.py
+# One link line at the end of "Set up a project".
+docs-user-3  hunk  next/docs/getting-started.md
+# The break `WITHHELD = ()` of part 1's table no longer breaks: that one row is turned.
+docs-user-3  hunk  next/tests/unit/docs_user_1_breaks.json
+# The map's line for docs/team.md (docs-contrib's DC-F1 hands it over).
+docs-user-3  hunk  next/README.md
+# The bullet for docs/team.md.
+docs-user-3  hunk  rewrite/spec/packaging/documentation.md

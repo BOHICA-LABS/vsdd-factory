@@ -1207,6 +1207,7 @@
   "rules/step-results.md",
   "rules/tests-first.md",
   "rules/write-scopes.md",
+  "topics/ancestor-searches.md",
   "topics/grep-glob-readings.md"
  ],
  "hooks.md#2.11": [],
@@ -1219,6 +1220,7 @@
  "hooks.md#2.11.2": [
   "rules/read-walls.md",
   "rules/write-scopes.md",
+  "topics/ancestor-searches.md",
   "topics/grep-glob-readings.md",
   "topics/information-walls.md"
  ],

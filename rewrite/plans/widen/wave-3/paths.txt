@@ -266,6 +266,9 @@ survey-build  hunk next/tests/unit/test_survey_story_settle.py
 # test_delivery_governed_need.py (delivery-governed's): one line, the hotfix test's closure is the hotfix
 # cycle's (the ruling of the round: the fixture takes a cycle id hotfix-<version>); to be made.
 survey-build  hunk next/tests/unit/test_delivery_governed_need.py
+# test_survey_build__team_sync.py (team-sync's dormant cross test): the arrangement only, `--subject story-1`,
+# where the story frame's usage row meets the test (sanctioned 2026-12-02 from the preview's round; no assertion).
+survey-build  hunk next/tests/cross/test_survey_build__team_sync.py
 
 # After baseline, delivery-pr, team-core, status; After survey-build.
 survey-upkeep  own  next/plugins/vsdd-factory/py/vsdd/state/adoption.py
@@ -537,7 +540,9 @@ rules-bash  own  next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
 rules-bash  own  next/tests/hooks/test_rules_bash_*.py
 rules-bash  own  next/tests/hooks/cases/bash-git.toml
 rules-bash  own  next/tests/hooks/cases/bash-destructive.toml
-# Two rule rows before `# <<< rules` (additive).
+# Two rule rows before `# <<< rules` (additive); once lint-first (wave 6) has landed: its two rows at their place
+# in `tables/rules.toml` (between `merge-guard` and `spike-bounds`), and the same holds for any later unit that
+# adds a rule row (wave-6/RESOLUTIONS.md 3, item 4; `order::live` prints the move at its sync).
 rules-bash  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 # walk after parse, and its name in __all__.
 rules-bash  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
@@ -1088,3 +1093,335 @@ fix-import-titles  hunk next/tests/unit/test_index_wall_markers.py
 fix-import-titles  hunk next/tests/unit/test_battery_import_requests.py
 fix-import-titles  hunk next/tests/unit/test_battery_import_table.py
 fix-import-titles  hunk next/tests/unit/battery_import_breaks.json
+
+# The light round preview-sb (2026-12-01): the unit survey-build's fixed tree replayed onto the stack's top in
+# a second worktree, so that the units that wait for it are cut before its confirmation ends. The round
+# resolves the three files the replay stopped on and one line the unit's round ruled; the unit's own replay
+# takes the same resolution.
+preview-sb  own  rewrite/findings/outcomes/preview-sb*.json
+preview-sb  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+preview-sb  hunk next/tests/cross/test_team_core__survey_plan.py
+preview-sb  hunk next/tests/unit/test_survey_plan_done.py
+preview-sb  hunk next/tests/unit/test_delivery_governed_need.py
+preview-sb  hunk next/tests/cross/test_survey_build__team_sync.py
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at the cut, 2026-12-01).
+survey-upkeep  own  next/tests/unit/survey_upkeep_breaks.json
+
+# The light round fix-spawn-bytecode (2026-12-01, on the stack, cut from the top at the landing): the suite's
+# conftest puts PYTHONDONTWRITEBYTECODE into the environment, so that a spawn child of multiprocessing writes
+# no bytecode under the plugin tree when the suite is started without -B (ORCH-73). The conftest is the lint
+# unit's: a hunk here.
+fix-spawn-bytecode  own  rewrite/findings/outcomes/fix-spawn-bytecode*.json
+fix-spawn-bytecode  own  next/tests/unit/test_spawn_bytecode_*.py
+fix-spawn-bytecode  own  next/tests/unit/spawn_bytecode_breaks.json
+fix-spawn-bytecode  hunk next/tests/conftest.py
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at the early cut, 2026-12-01).
+flags-story  own  next/tests/unit/flags_story_breaks.json
+
+# The light round co-hook-core (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 8 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-hook-core  own  next/tests/hooks/test_co_hook_core_*.py
+co-hook-core  own  next/tests/unit/co_hook_core_breaks.json
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/emit.py
+co-hook-core  hunk next/tests/hooks/test_emit.py
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/caller.py
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/launches.py
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/policy.py
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py
+co-hook-core  hunk next/tests/hooks/test_liveness.py
+# hooks/main.py (ruled 2026-12-02 for the batch's second round): _timestamp takes the one home of the stamp, vsdd.events.stamp().
+co-hook-core  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+
+# The light round co-gate-release (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 2 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-gate-release  own  next/tests/unit/test_co_gate_release_*.py
+co-gate-release  own  next/tests/unit/co_gate_release_breaks.json
+co-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py
+co-gate-release  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py
+
+# The light round co-importer (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 3 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-importer  own  next/tests/unit/test_co_importer_*.py
+co-importer  own  next/tests/unit/co_importer_breaks.json
+co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py
+co-importer  hunk next/plugins/vsdd-factory/py/vsdd/globs.py
+co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/report.py
+
+# The light round co-state (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 10 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-state  own  next/tests/unit/test_co_state_*.py
+co-state  own  next/tests/unit/co_state_breaks.json
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/state/digests.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/state/detection.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/delivery/local.py
+co-state  hunk next/plugins/vsdd-factory/py/vsdd/schema.py
+co-state  hunk next/plugins/vsdd-factory/schemas/baseline.schema.json
+co-state  hunk rewrite/spec/schemas/baseline.schema.json
+co-state  hunk next/tests/workflows/harness.mjs
+
+# The light round co-support-cmds (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 10 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-support-cmds  own  next/tests/unit/test_co_support_cmds_*.py
+co-support-cmds  own  next/tests/unit/co_support_cmds_breaks.json
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
+co-support-cmds  hunk rewrite/spec/commands/hooks-selftest.md
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/doctor/proc.py
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/gates/junit.py
+co-support-cmds  hunk rewrite/spec/conventions.md
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/doctor/shim.py
+co-support-cmds  hunk rewrite/spec/packaging/terminal-shim.md
+co-support-cmds  hunk next/plugins/vsdd-factory/py/vsdd/observe/stack.py
+co-support-cmds  hunk rewrite/spec/commands/obs.md
+
+# The light round co-methods (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 4 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-methods  own  next/tests/unit/test_co_methods_*.py
+co-methods  own  next/tests/unit/co_methods_breaks.json
+co-methods  hunk next/plugins/vsdd-factory/methods/conventions.md
+co-methods  hunk next/plugins/vsdd-factory/agents/technical-writer.md
+co-methods  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+co-methods  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+
+# The light round co-load-tests (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 9 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-load-tests  own  next/tests/unit/test_co_load_tests_*.py
+co-load-tests  own  next/tests/unit/co_load_tests_breaks.json
+co-load-tests  hunk next/tests/unit/test_env.py
+co-load-tests  hunk next/tests/unit/test_gate_demo.py
+co-load-tests  hunk next/tests/cross/test_gate_plan__gate_wave.py
+co-load-tests  hunk next/tests/hooks/test_tests_first.py
+co-load-tests  hunk next/tests/hooks/test_rules_fail_closed.py
+co-load-tests  hunk next/tests/hooks/test_origin_verdict_recorder.py
+co-load-tests  hunk next/tools/check.py
+co-load-tests  hunk next/tests/unit/test_flags_core_scanner.py
+co-load-tests  hunk next/tests/unit/test_gate_cli.py
+
+# The light round co-spec-gates (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 7 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-spec-gates  hunk rewrite/spec/topics/gates.md
+co-spec-gates  hunk rewrite/spec/tables/config-keys.toml
+co-spec-gates  hunk rewrite/spec/artifacts/verification-property.md
+co-spec-gates  hunk rewrite/spec/commands/gate-release.md
+co-spec-gates  hunk rewrite/spec/commands/gate-wave.md
+co-spec-gates  hunk rewrite/spec/commands/gate-sweep.md
+co-spec-gates  hunk rewrite/spec/config/component.md
+
+# The light round co-spec-state (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 11 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-spec-state  hunk rewrite/spec/records/decision.md
+co-spec-state  hunk rewrite/spec/commands/note.md
+co-spec-state  hunk rewrite/spec/topics/state-commits.md
+co-spec-state  hunk rewrite/spec/topics/state-directory.md
+co-spec-state  hunk rewrite/spec/topics/project-configuration.md
+co-spec-state  hunk rewrite/spec/config/hooks.md
+co-spec-state  hunk rewrite/spec/topics/human-stops.md
+co-spec-state  hunk rewrite/spec/topics/hotfix-cycle.md
+co-spec-state  hunk rewrite/spec/tables/decision-kinds.toml
+co-spec-state  hunk rewrite/spec/rules/spike-bounds.md
+co-spec-state  hunk rewrite/spec/commands/spike-record.md
+
+# The light round co-spec-delivery-team (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 9 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-spec-delivery-team  hunk rewrite/spec/artifacts/dependencies.md
+co-spec-delivery-team  hunk next/plugins/vsdd-factory/templates/dependencies.toml
+co-spec-delivery-team  hunk next/plugins/vsdd-factory/methods/architecture.md
+co-spec-delivery-team  hunk rewrite/spec/commands/story-deliver.md
+co-spec-delivery-team  hunk rewrite/spec/topics/governed-delivery.md
+co-spec-delivery-team  hunk rewrite/spec/tables/team-delivery-checks.toml
+co-spec-delivery-team  hunk rewrite/spec/commands/story-new-fix.md
+co-spec-delivery-team  hunk rewrite/spec/topics/team-git-facts.md
+co-spec-delivery-team  hunk rewrite/spec/tables/team-checks.toml
+
+# The light round co-spec-packaging (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 7 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-spec-packaging  hunk rewrite/spec/packaging/tests-python.md
+co-spec-packaging  hunk rewrite/spec/packaging/python-package.md
+co-spec-packaging  hunk rewrite/spec/packaging/tests-workflows.md
+co-spec-packaging  hunk rewrite/spec/packaging/ci.md
+co-spec-packaging  hunk rewrite/spec/packaging/plugin-manifest.md
+co-spec-packaging  hunk rewrite/spec/tables/step-methods.toml
+co-spec-packaging  hunk rewrite/spec/tables/limits.toml
+
+# The light round co-tests-small (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 9 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-tests-small  own  next/tests/unit/test_co_tests_small_*.py
+co-tests-small  own  next/tests/unit/co_tests_small_breaks.json
+co-tests-small  hunk next/tests/unit/test_team_sync_breaks.py
+co-tests-small  hunk next/tests/unit/count_pins_breaks.json
+co-tests-small  hunk next/tests/unit/test_state_gate_evidence.py
+co-tests-small  hunk next/tests/unit/config_schema_parity.py
+co-tests-small  hunk next/tests/unit/test_records_locks_pred.py
+co-tests-small  hunk next/tests/hooks/cases/README.md
+co-tests-small  hunk next/tests/doubles/gh/gh_double.py
+co-tests-small  hunk next/tests/workflows/story_resume.test.mjs
+co-tests-small  hunk next/tests/workflows/story_scenario.mjs
+
+# The light round co-skills-control-tests (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 1 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-skills-control-tests  own  next/tests/unit/test_co_skills_control_tests_*.py
+co-skills-control-tests  own  next/tests/unit/co_skills_control_tests_breaks.json
+co-skills-control-tests  hunk next/tests/unit/test_skills_control_commands.py
+
+# The light round co-preview-lint (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 1 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-preview-lint  own  next/tests/unit/test_co_preview_lint_*.py
+co-preview-lint  own  next/tests/unit/co_preview_lint_breaks.json
+co-preview-lint  hunk next/tests/lint/test_preview_catch_lint.py
+
+# The light round co-skills-lint (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 1 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-skills-lint  own  next/tests/unit/test_co_skills_lint_*.py
+co-skills-lint  own  next/tests/unit/co_skills_lint_breaks.json
+co-skills-lint  hunk next/tests/lint/test_skills_authoring_files.py
+
+# The light round ci-longname (2026-12-02): the repair of the hosted run 46810807935 of the root workflow, the
+# first since the widening began (CI-1; the table is U/.orch/ci_batches.py). Each file below is
+# another unit's: a hunk here, for what the round's entry names and nothing else.
+ci-longname  own  next/tests/unit/test_ci_longname_*.py
+ci-longname  own  next/tests/unit/ci_longname_breaks.json
+ci-longname  own  rewrite/findings/outcomes/ci-longname*.json
+# SANCTIONED: next/plugins/vsdd-factory/py/vsdd/project.py also has a line of hub-state:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-longname  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+
+# The light round ci-tool-path (2026-12-02): the repair of the hosted run 46810807935 of the root workflow, the
+# first since the widening began (CI-2, CI-4, CI-6; the table is U/.orch/ci_batches.py). Each file below is
+# another unit's: a hunk here, for what the round's entry names and nothing else.
+ci-tool-path  own  next/tests/tool_path.py
+ci-tool-path  own  next/tests/unit/test_ci_tool_path_*.py
+ci-tool-path  own  next/tests/unit/ci_tool_path_breaks.json
+ci-tool-path  own  rewrite/findings/outcomes/ci-tool-path*.json
+ci-tool-path  hunk next/tests/hooks/test_hook_core_caller.py
+ci-tool-path  hunk next/tests/hooks/test_hook_core_prompt.py
+ci-tool-path  hunk next/tests/hooks/test_launcher.py
+ci-tool-path  hunk next/tests/hooks/test_sibling_import.py
+ci-tool-path  hunk next/tests/unit/test_delivery_cmd.py
+ci-tool-path  hunk next/tests/unit/test_delivery_pr_cmd.py
+ci-tool-path  hunk next/tests/unit/test_delivery_pr_flow.py
+# SANCTIONED: next/tests/unit/test_cycles_cmd.py also has a line of hub-state:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-tool-path  hunk next/tests/unit/test_cycles_cmd.py
+# SANCTIONED: next/tests/unit/test_gate_plan_route.py also has a line of flags-plan:hunk, hub-gates:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-tool-path  hunk next/tests/unit/test_gate_plan_route.py
+ci-tool-path  hunk next/tests/unit/test_init_detect_trials.py
+ci-tool-path  hunk next/tests/cross/test_session_rules__gate_guard.py
+ci-tool-path  hunk next/tests/cross/test_session_rules__walls_write.py
+ci-tool-path  hunk next/tests/hooks/test_find_root.py
+ci-tool-path  hunk next/tests/hooks/test_rules_order_gitcmd.py
+ci-tool-path  hunk next/tests/lint/test_agents_builders.py
+ci-tool-path  hunk next/tests/lint/test_ci_fixtures_tracked.py
+ci-tool-path  hunk next/tests/lint/test_ci_validate.py
+ci-tool-path  hunk next/tests/root_cases.py
+ci-tool-path  hunk next/tests/unit/_doctor_support.py
+ci-tool-path  hunk next/tests/unit/test_cycles_close.py
+ci-tool-path  hunk next/tests/unit/test_delivery_governed_cmd.py
+ci-tool-path  hunk next/tests/unit/test_export_engine.py
+ci-tool-path  hunk next/tests/unit/test_export_real_engines.py
+ci-tool-path  hunk next/tests/unit/test_export_render.py
+ci-tool-path  hunk next/tests/unit/test_export_support.py
+ci-tool-path  hunk next/tests/unit/test_prelude_tool.py
+ci-tool-path  hunk next/tests/unit/test_project.py
+ci-tool-path  hunk next/tests/unit/test_schemas_widen.py
+ci-tool-path  hunk next/tests/unit/test_session_rules_explain.py
+ci-tool-path  hunk next/tests/unit/test_survey_cli.py
+ci-tool-path  hunk next/tests/unit/test_verdicts_rest_review.py
+
+# The light round ci-tests (2026-12-02): the repair of the hosted run 46810807935 of the root workflow, the
+# first since the widening began (CI-5, CI-7, CI-8, CI-9; the table is U/.orch/ci_batches.py). Each file below is
+# another unit's: a hunk here, for what the round's entry names and nothing else.
+ci-tests  own  next/tests/unit/test_ci_tests_*.py
+ci-tests  own  next/tests/unit/ci_tests_breaks.json
+ci-tests  own  rewrite/findings/outcomes/ci-tests*.json
+ci-tests  hunk next/tests/hooks/test_latency.py
+ci-tests  hunk next/tests/unit/test_mount.py
+ci-tests  hunk next/tests/unit/test_records_locks_push.py
+# SANCTIONED: next/tests/unit/test_gate_wave_job.py also has a line of flags-jobs:hunk; this round's hunk is the place its entry
+# names, and the one replayed second keeps both.
+ci-tests  hunk next/tests/unit/test_gate_wave_job.py
+
+# The spec batches of the close-out own their outcome files (the scope tool asks every key for an own line),
+# and co-spec-packaging's second round takes one sentence of a page no unit holds (2026-12-02).
+co-spec-packaging  own  rewrite/findings/outcomes/co-spec-packaging*.json
+co-spec-gates  own  rewrite/findings/outcomes/co-spec-gates*.json
+co-spec-state  own  rewrite/findings/outcomes/co-spec-state*.json
+co-spec-delivery-team  own  rewrite/findings/outcomes/co-spec-delivery-team*.json
+co-spec-packaging  hunk rewrite/spec/topics/risks-state.md
+
+# The light round co-spec-limits (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 5 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-spec-limits  hunk rewrite/spec/rules/auto-allow.md
+co-spec-limits  hunk rewrite/spec/rules/gate-guard.md
+co-spec-limits  hunk rewrite/spec/agents/architect.md
+co-spec-limits  hunk rewrite/spec/agents/product-owner.md
+co-spec-limits  hunk rewrite/spec/agents/ux-designer.md
+co-spec-limits  own  rewrite/findings/outcomes/co-spec-limits*.json
+
+# The round fix-spec-files (2026-12-02, cut from the tip of the close-out batch co-spec-state): a spec decision
+# stores no file list, so that the spec stop of a specification of sixty files or more can be opened
+# (co-spec-state-C1-3). decisions.py is records-locks' (team-records holds it in wave 5); the schema is the
+# schemas unit's; the page's paragraph is the batch's below it.
+fix-spec-files  own  rewrite/findings/outcomes/fix-spec-files*.json
+fix-spec-files  own  next/tests/unit/test_fix_spec_files_*.py
+fix-spec-files  own  next/tests/unit/fix_spec_files_breaks.json
+fix-spec-files  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+fix-spec-files  hunk next/plugins/vsdd-factory/schemas/decision-record.schema.json
+fix-spec-files  hunk rewrite/spec/schemas/decision-record.schema.json
+fix-spec-files  hunk next/tests/unit/test_state_decisions.py
+fix-spec-files  hunk rewrite/spec/records/decision.md
+
+# The light round ci-pathclass (2026-12-02), ruled by the orchestrating session: the class the round ci-longname left open
+# (ci-longname-C1-1, ci-longname-C1-2: pathlib predicates that raise ENAMETOOLONG on Python 3.11 to 3.13 for a
+# path taken from a tool call), closed in one light round cut on ci-longname's sealed commit. Each hunk is the
+# predicate lines of its file and nothing else; the script is U/.orch/ci_pathclass.py.
+ci-pathclass  own  next/tests/unit/test_ci_pathclass_*.py
+ci-pathclass  own  next/tests/unit/ci_pathclass_breaks.json
+ci-pathclass  own  rewrite/findings/outcomes/ci-pathclass*.json
+# SANCTIONED: next/plugins/vsdd-factory/py/vsdd/project.py also has a line of hub-state:hunk; this round's hunk is the predicate lines its
+# entries name, and the one replayed second keeps both.
+ci-pathclass  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+ci-pathclass  hunk next/plugins/vsdd-factory/py/vsdd/hooks/edits.py
+ci-pathclass  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+ci-pathclass  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+# The closed round ci-longname's table of breaks: the `old` and `new` of a break gain a line of context, so that
+# each `old` still stands exactly once in project.py after this round's repair; nothing else of the table.
+ci-pathclass  hunk next/tests/unit/ci_longname_breaks.json
+
+# The light round fix-team-notice (2026-12-02): ORCH-94 (PT-3 of the plan of proof-team, wave 7): the notice of
+# `vsdd init` with team use off holds no `[team]`, no `enabled` and no `config set` before the team proof has
+# passed. It lands before the proofs' commit. Each file below but its own is another unit's: a hunk here, for
+# what the round's entry names and nothing else.
+fix-team-notice  own  next/tests/unit/test_fix_team_notice_*.py
+fix-team-notice  own  next/tests/unit/fix_team_notice_breaks.json
+fix-team-notice  own  rewrite/findings/outcomes/fix-team-notice*.json
+fix-team-notice  own  rewrite/findings/sources/extra-fix-team-notice*.json
+# SANCTIONED: the text of _NOTICE_OFF and nothing else. The file is init-detect's, with hunks of team-core,
+# team-sync and fix-hook-caller, all below this round, and one of hub-state (wave 4, not cut yet), which holds
+# another statement of it and is cut above this round or synced onto it.
+fix-team-notice  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+# SANCTIONED: the assertions of TestNotice that pin the old sentence (test_the_notice_names_the_way_on), only
+# as far as they must follow the new text; the file is team-core's, with a hunk of team-sync below this round.
+fix-team-notice  hunk next/tests/unit/test_team_core_join.py

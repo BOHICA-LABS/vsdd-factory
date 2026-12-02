@@ -1,0 +1,249 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "6",
+  "group": "duties",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "proof-drivers",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/proof-drivers.md",
+    "summary": "Plan written (27,978 bytes, eight sections) for packages E3 and E4. The unit is one command, `uv run --no-sync python -B tests/e2e/proofs/run.py <proof>`, that plays a proof on the real platform or a stand-in: it builds a recipe's project, then follows a script (a TOML data file): the turns a person types first (setup, the brief), then one table-driven loop that reads `vsdd status --json` and types either a decision's answer into the driving session (`/vsdd-factory:decide <id> <answer>` by `--resume`) or `/vsdd-factory:drive`. Every session is a `PB.run_attempt`, so O-DRIVER (origin-proof) judges each; a watch passes pull-request checks on the gh double and keeps every gate evidence record before the tool drops it. A run leaves one record, `<run>/proof.json` (fields fixed in 3.2), which proof-green and proof-brown (wave 7) read; this unit plans no proof assertion as code but the one ruled exception, P3REQ-02 part 4 (`check_fix_red_reads_junit`). Five scripts (green; brown-ingest, brown-bare, brown-import, brown-hub), five recipes (empty, brownfield, no-tests, legacy-tally, hub), the brief `tests/e2e/briefs/tally.md`. Shipped bytes: 0. No file of another unit is edited and no story-path statement changes. Planned against the base df1669a3 as code; origin-proof, hub-run, wf-release, flags-lifecycle read as promises (none integrated at 00:44 on 2026-12-02: the WAVE 5 AS READ table lists each). EARLY CUT: the whole unit can be cut when origin-proof's builder is done, from its built tree; the hub part (brown-hub's rows held to the real commands, the test pj::hub) is synced onto hub-run or cut as a second unit. Rehearsals possible today on the stack's top: `green --until open=spec`, `brown-ingest --until open=spec`, `brown-import --until next=workflow` (no session). Cost caps per script: 60/250, 60/250, 40/150, 25/80, 60/250 dollars (cheap/roster tier), to be replaced by the first rehearsal's totals. Spec files the builder edits: rewrite/spec/packaging/proof-greenfield.md and proof-brownfield.md. One experiment I wanted (init on an empty repository with a remote, in a scratch directory) was denied by the permission system, so that fact is stated as not shown (D5) and rests on reading `detection.detect_values` and `planlib.lacks` at the base.",
+    "files_owned": [
+     "next/tests/e2e/proofs/__init__.py",
+     "next/tests/e2e/proofs/run.py",
+     "next/tests/e2e/proofs/driver.py",
+     "next/tests/e2e/proofs/script.py",
+     "next/tests/e2e/proofs/projects.py",
+     "next/tests/e2e/proofs/record.py",
+     "next/tests/e2e/proofs/junit_red.py",
+     "next/tests/e2e/proofs/scripts/green.toml",
+     "next/tests/e2e/proofs/scripts/brown-ingest.toml",
+     "next/tests/e2e/proofs/scripts/brown-bare.toml",
+     "next/tests/e2e/proofs/scripts/brown-import.toml",
+     "next/tests/e2e/proofs/scripts/brown-hub.toml",
+     "next/tests/e2e/briefs/tally.md",
+     "next/tests/e2e/fixtures/brownfield/**",
+     "next/tests/e2e/fixtures/no-tests/**",
+     "next/tests/e2e/fixtures/legacy-tally/**",
+     "next/tests/e2e/fixtures/hub/**",
+     "next/tests/unit/proof_drivers_world.py",
+     "next/tests/unit/test_proof_drivers_script.py",
+     "next/tests/unit/test_proof_drivers_driver.py",
+     "next/tests/unit/test_proof_drivers_projects.py",
+     "next/tests/unit/test_proof_drivers_record.py",
+     "next/tests/unit/test_proof_drivers_cmd.py",
+     "next/tests/unit/test_proof_drivers_junit.py",
+     "next/tests/unit/proof_drivers_breaks.json"
+    ],
+    "shared_files": [],
+    "findings_planned": 2,
+    "findings_deferred": 2,
+    "open_questions": [
+     "Probe (the first rehearsal answers it): does a plain reply typed by `claude -p --resume <id>` continue a skill's conversation (setup's scope question, brief's sections)? Item 69 shows a typed plugin command only. No: the opening rows become `terminal vsdd init --auto-allow extended` and one `session /vsdd-factory:brief` carrying the reply's sentence; data only, no code change",
+     "For proof-green's planner: with a remote, readiness may schedule a CI chore whose delivery opens a `merge` decision (.github/** is a protected path): a fourth typed decision beside the greenfield page's three. The remote is one key of the `empty` overlay; built with a remote (ORDER.md 7)",
+     "For the orchestrating session (hub-state, G4a): `detect_values` gives every member with a remote `delivery.mode = pr`, and the gh double serves one repository a state; either the double keys its state by repository (PD-3) or a person's edit sets both members to `local` (PD-2, an act not built). Until then `brown-hub` stops at the first delivery",
+     "For the user: should E4's import fixture be cut from a project of theirs (the brownfield page names vantage and opnrynkr)? Built synthetic; nothing waits",
+     "For proof-brown's planner: E4's 'a new lint failure fails a gate' needs a person's act between turns (PD-2): which act, and after which phase; the row is then a hunk of brown-ingest.toml"
+    ]
+   },
+   {
+    "unit": "flags-duties",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/flags-duties.md",
+    "summary": "Plan of package F4 written (27,960 bytes, eight sections), in three parts that are cut apart. A (cut at once from the stack's top df1669a3): a section `## Feature flags` in each of the 24 method files of rewrite/spec/tables/flag-duties.toml, placed directly before `## Do not`; the FLAG sentence out of architecture, decompose and story; the lint L-FLAG as next/tests/lint/test_flag_duties.py with its row in both check tables; the `flag` type of the author skill. B (cut when the builders of flags-lifecycle stage 1, wf-feature and wf-maintain are done): the brief's eight scenarios, each a shipped script unedited in the harness and tied by a `dump` form to what the real tool prints through bin/vsdd. C (cut when the builders of flags-lifecycle stage 2 and origin-proof are done): the overlay story-behind-flag, a loader of its own that leaves load.py unchanged, and the leg `behind-flag` of the story tier. Measured in a scratch copy of the base: with a trial section in all 24 files, FLAG out and the author row in, exactly six landed tests fail (three of test_agents_architect_files.py, three of test_skills_authoring_files.py) and no other of twelve lint files; with three small hunks in the skills-authoring test files that unit's five test files pass. The plan holds the tables EARLY CUT and WAVE 5 AS READ; both wave-5 plans it takes names from were integrated at the last reading. One design gap found and written as finding FD-1: a fast route dictates the story kind (feature on trivial, fix on bugfix) while F-REQUIRE needs feature for flag_change enable and fix for a removal; the story method stops `blocked` naming the request to file meanwhile. The plan differs from what proof-drivers' plan assumes: the overlay is loaded by name through its own loader, not through load's `extra`.",
+    "files_owned": [
+     "next/tests/lint/test_flag_duties.py",
+     "next/tests/unit/flags_duties_breaks.json",
+     "next/tests/workflows/flag_scenario.mjs",
+     "next/tests/workflows/flag.test.mjs",
+     "next/tests/unit/test_flags_duties_real.py",
+     "next/tests/unit/flags_duties_project.py",
+     "next/tests/e2e/fixtures/story-behind-flag/overlay.toml",
+     "next/tests/e2e/fixtures/story-behind-flag/oracle.py",
+     "next/tests/e2e/fixtures/story-behind-flag/factory/**",
+     "next/tests/e2e/fixtures/story-behind-flag/product/**",
+     "next/tests/e2e/fixtures/flag_layer.py",
+     "next/tests/e2e/flag_leg.py",
+     "next/tests/unit/test_flags_duties_overlay.py",
+     "next/tests/unit/test_flags_duties_leg.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/methods/review-story-diff.md (hand-commits adds its section after `## Feature flags`; the unit cut second syncs)",
+     "next/plugins/vsdd-factory/methods/fix-findings.md and test-fixes.md (the close-out batch co-methods changes other sentences and stands below)",
+     "next/plugins/vsdd-factory/methods/architecture.md (the close-out batch co-spec-delivery-team stands below)",
+     "next/tests/lint/test_agents_architect_files.py (one of the six agent-unit lints that lint-close later moves into test_agent_files.py; lint-close is cut above part A)",
+     "next/tests/lint/checks.toml (lint-close's table: the row L-FLAG, with the same row in rewrite/spec/tables/lint-checks.toml)",
+     "next/tests/lint/test_skills_authoring_files.py (the close-out batch co-skills-lint also changes it)",
+     "next/tests/unit/test_skills_authoring_support.py (skills-authoring's constants AUTHOR_TYPES and M3)",
+     "next/plugins/vsdd-factory/skills/author/SKILL.md (skills-authoring's file: one row and step 4)",
+     "next/tests/e2e/legs.py (story-path code; origin-proof changes probe_for first, the close-out batch co-e2e stands below)",
+     "next/tests/e2e/run.py (story-path code; origin-proof changes one text of _print_report)",
+     "next/tests/e2e/probes/story.py (story-path code: the one statement of _oracle)",
+     "next/.github/workflows/e2e.yml (the story job's leg matrix above the marker; origin-proof adds jobs below it)"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the orchestrating session (no person needed unless it changes how a request is filed): the fast route gives the story kind (feature on trivial, fix on bugfix and hotfix) while F-REQUIRE needs feature for flag_change enable and fix for a removal. The plan's default (D4, FD-1) is that the request is filed with intent enhancement or bug-fix and the story method stops `blocked` otherwise; the other answer is G5's: `vsdd feature route` giving the kind from the request.",
+     "A probe only the real platform can answer: whether cheap-tier agents deliver a story behind a flag within the story tier's 12 agent starts and 12 minutes. Part C's first real run (`tests/e2e/tier.py --legs behind-flag`, about a dollar with a retry) shows it; a no raises the leg's budget in e2e-story-tier.md, not the design.",
+     "For the planning close: the plan needs paths and hunks beyond the master order's row and wave-6/ORDER.md 1.2 (flag_layer.py, flag_leg.py, the tests/unit files, and hunks in test_skills_authoring_support.py, test_skills_authoring_files.py, run.py, probes/story.py, e2e.yml). Without the three hunks in the skills-authoring test files the `flag` row cannot land: test_tables, test_texts and test_checks_are_loud fail.",
+     "For the seam review of the group: proof-drivers' plan states that this unit's overlay goes through load's `extra`; it cannot (an extra may not replace S-1.01.md, lays no product file and gives no typed approval), so the overlay is loaded by name by its own loader. Nothing of proof-drivers changes, but its sentence should be corrected.",
+     "For the planning close: whether the unit is made three units (A, B, C) or two; part C needs nothing of part B."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/REVIEW-duties.md",
+   "verdict": "Not ready to cut as written. The two units share no file and can be built at the same time, and every base name either plan cites exists at df1669a3 in the quoted form. But proof-drivers (01:13) holds none of the six rows its wave-7 consumers asked for before its cut (../wave-7/RESOLUTIONS-proofs.md 2 item 1: commit, KEEP for step records, the green script's remote and drive row, the brownfield lint fixture with SARIF, the act commit, a wave-closed condition), and three of those rows contradict its current D5, its green script and its brownfield fixture. That is one blocker. One major: a --until condition compared against a /vsdd-factory: spelling that status never prints, so the rehearsal never stops. Twelve minors: ORDER.md rows to correct, one editor for sample-project.md, a spec page changed before the user rules, O-DRIVER's fold over a chain of sessions, turn-local prompt counts, a refused typed decision with no stop of its own, two base facts the driver needs before its first act, the JUnit check's chore selection, flags-duties part C standing over part A, closed statements in part C, paths beyond the rows, and real runs planned inside wave 6.",
+   "findings": 14,
+   "blockers": 1,
+   "majors": 1
+  },
+  "integrated": {
+   "summary": "Both plans corrected with Edit and under 28,000 bytes (proof-drivers 27,924; flags-duties 27,961), eight sections each. /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/RESOLUTIONS-duties.md written: one line per finding, the readings both plans share, texts moved out of each plan (cited as RD 3.x and 4.x; part of the plans) and, in section 5, what the close must carry. All 14 decided: 13 fixed in the plans, WG6-duties-14 needs the orchestrating session; five carry writes for the close or answers of the user. WG6-duties-10 was fixed in a narrower form (harness chores only: a ci chore may merge after the fix story's red).",
+   "units": [
+    {
+     "unit": "proof-drivers",
+     "files": [
+      "next/tests/e2e/proofs/__init__.py",
+      "next/tests/e2e/proofs/run.py",
+      "next/tests/e2e/proofs/driver.py",
+      "next/tests/e2e/proofs/script.py",
+      "next/tests/e2e/proofs/projects.py",
+      "next/tests/e2e/proofs/record.py",
+      "next/tests/e2e/proofs/junit_red.py",
+      "next/tests/e2e/proofs/scripts/green.toml",
+      "next/tests/e2e/proofs/scripts/brown-ingest.toml",
+      "next/tests/e2e/proofs/scripts/brown-bare.toml",
+      "next/tests/e2e/proofs/scripts/brown-import.toml",
+      "next/tests/e2e/proofs/scripts/brown-hub.toml",
+      "next/tests/e2e/briefs/tally.md",
+      "next/tests/e2e/fixtures/brownfield/**",
+      "next/tests/e2e/fixtures/no-tests/**",
+      "next/tests/e2e/fixtures/legacy-tally/**",
+      "next/tests/e2e/fixtures/hub/**",
+      "next/tests/unit/proof_drivers_world.py",
+      "next/tests/unit/test_proof_drivers_script.py",
+      "next/tests/unit/test_proof_drivers_driver.py",
+      "next/tests/unit/test_proof_drivers_projects.py",
+      "next/tests/unit/test_proof_drivers_record.py",
+      "next/tests/unit/test_proof_drivers_cmd.py",
+      "next/tests/unit/test_proof_drivers_junit.py",
+      "next/tests/unit/proof_drivers_breaks.json"
+     ],
+     "findings_claimed": [
+      "D36-13 (part only: O-DRIVER around each session of a proof; holder origin-proof; recorded in the unit's outcome file, not fixed here)",
+      "P3REQ-02 (part 4 only, as code: fix_red_reads_junit; holder wf-feature)",
+      "P3REQ-03 (the fixture and driver of the second fix only; the assertion is proof-brown's)",
+      "P3REQ-05 (part 9's fixture and driver only; the assertion is proof-brown's)"
+     ],
+     "shared_rows": [
+      "No command registered in the dispatcher, no row of a policy table, no row of an additive file",
+      "next/tests/e2e/fixtures/: four new recipe directories (brownfield, no-tests, legacy-tally, hub), each with recipe.toml, beside e2e-story's overlays and flags-duties' story-behind-flag",
+      "next/tests/e2e/proofs/: the directory wave 7 adds green_checks.py and brown_checks.py to"
+     ],
+     "edits": [
+      "rewrite/spec/packaging/proof-greenfield.md: one paragraph after Runs (the driver's command, the recipe empty, the script, proof.json; drive typed once, each decision typed into the driving session)",
+      "rewrite/spec/packaging/proof-brownfield.md: the four runs' names; run 1's SARIF and pushed-commit sentences; run 2's second fix; run 4's one ingest; the last paragraph's sentence (planned, the user's to confirm); run 3 left as it stands",
+      "rewrite/spec/packaging/sample-project.md: one hunk, asked of the close, after e2e-smoke's: the seven shapes by name, the recipe format, the story-behind-flag sentence from flags-duties 3.5"
+     ]
+    },
+    {
+     "unit": "flags-duties",
+     "files": [
+      "next/tests/lint/test_flag_duties.py",
+      "next/tests/unit/flags_duties_breaks.json",
+      "next/tests/workflows/flag_scenario.mjs",
+      "next/tests/workflows/flag.test.mjs",
+      "next/tests/unit/test_flags_duties_real.py",
+      "next/tests/unit/flags_duties_project.py",
+      "next/tests/e2e/fixtures/story-behind-flag/overlay.toml",
+      "next/tests/e2e/fixtures/story-behind-flag/oracle.py",
+      "next/tests/e2e/fixtures/story-behind-flag/factory/**",
+      "next/tests/e2e/fixtures/story-behind-flag/product/**",
+      "next/tests/e2e/fixtures/flag_layer.py",
+      "next/tests/e2e/flag_leg.py",
+      "next/tests/unit/test_flags_duties_overlay.py",
+      "next/tests/unit/test_flags_duties_leg.py"
+     ],
+     "findings_claimed": [
+      "D31-5 (fixed: every part)",
+      "D31-8 (its part only: what each item of F-ITEMS asks of a reviewer; holder flags-story)",
+      "d31-fix-2-C1-2 (its part only: the scenario of the moved test; holder flags-story)"
+     ],
+     "shared_rows": [
+      "No command registered in the dispatcher, no row of a policy table",
+      "next/tests/lint/checks.toml: [L-FLAG], home tests/lint/test_flag_duties.py, open empty",
+      "rewrite/spec/tables/lint-checks.toml: [L-FLAG], what = the nine clauses",
+      "next/plugins/vsdd-factory/skills/author/SKILL.md: the type-table row flag, story-writer, story",
+      "next/tests/unit/test_skills_authoring_support.py: AUTHOR_TYPES gains the flag tuple",
+      "next/tests/e2e/legs.py: LEGS gains behind-flag; FLAGS[\"behind-flag\"] = (\"--overlay\", \"story-behind-flag\"); OVERLAYS",
+      "next/tests/e2e/run.py: the argument --overlay",
+      "next/.github/workflows/e2e.yml: the story matrix gains behind-flag"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/methods/{architecture,ci,decompose,docs,e2e-tests,equivalence-tests,failing-tests,fix-findings,ingest-deepen,port-translation,recover-contracts,regression-test,release-notes,requirements,review-extraction,review-specs,review-stories,review-story-diff,security-review,spec-delta,story,tdd,test-fixes,ui-tests}.md: a section Feature flags directly before Do not (24 files)",
+      "next/plugins/vsdd-factory/methods/{architecture,decompose,story}.md: the bullet FLAG taken out of Do not",
+      "next/tests/lint/test_agents_architect_files.py: L9 lifted (the constant FLAG, its clause of planner_problems, flag_room_problems, three tests of TestFlagRoom)",
+      "next/tests/lint/checks.toml: the row [L-FLAG]",
+      "next/plugins/vsdd-factory/skills/author/SKILL.md: the flag row; step 4 is M3",
+      "next/tests/unit/test_skills_authoring_support.py: the AUTHOR_TYPES tuple; M3's text",
+      "next/tests/lint/test_skills_authoring_files.py: table_problems loses its search for a flag row",
+      "next/tests/e2e/legs.py: C1 (LEGS, values_of, stored's leg_of call, refusals' pair tuple, _explicit_flags, _flags_values, _leg_flags_match, _leg_sentence, OVERLAYS, FLAGS, leg_of's overlay keyword, the branch in probe_for)",
+      "next/tests/e2e/run.py: C2 (--overlay; _load_problems calls flag_layer.load for the leg behind-flag)",
+      "next/tests/e2e/probes/story.py: C3 (_oracle through the new _leg_overlay, which answers only story-ready or a member of LG.OVERLAYS, else raises NotMeasurable)",
+      "next/.github/workflows/e2e.yml: C4, the story matrix",
+      "rewrite/spec/tables/flag-duties.toml: the header's sentence; the section's place, S1, S2 and clause (d)",
+      "rewrite/spec/topics/flag-system-choice.md: the Built-when line; the method architecture names each heading",
+      "rewrite/spec/tables/lint-checks.toml: the row [L-FLAG]"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "wave 7: `tests/e2e/proofs/run.py <proof> [--dir D] [--tier T] [--total USD] [--until COND] [--say TEXT] [--claude BIN] [--claude-home H] [--assert-only] [--list]`; exit 0 only with origin.state passed",
+    "wave 7: `RC.read(run_dir) -> dict` (OSError, ValueError) over proof.json, as RP 3.1 N1 to N12, with commit and dirty",
+    "wave 7: conditions condition=, next=<kind>[:<bare command>], open=, cycle=, waves=passed; `JR.check_fix_red_reads_junit(run_dir) -> PB.Result`",
+    "lint-close: the row [L-FLAG] with open empty; `flag_duty_problems(table, methods, agents, design) -> list[str]`",
+    "e2e tier, release-tools: the leg behind-flag in LG.LEGS; `--overlay story-behind-flag`; `FY.load(directory, *, local, remote=None, keys=(), extra=()) -> dict`"
+   ],
+   "needs_other_groups": [
+    "origin-proof: options[\"extra_argv\"]; the entry's origin {state, reason, records, text}; `OD.judge(verdicts) -> dict`; `OD.check_origin_driver(evidence) -> Result`, last in probe_for's lists",
+    "e2e-smoke: D6's count, len(permission_denials) + len(PB.refused_step_calls(attempt)), by name; its hunk of sample-project.md lands first",
+    "hub-state, hub-run: `vsdd init --hub --member <name>=<path>`, `vsdd repos scan --list`, /vsdd-factory:multi, by name",
+    "flags-story, -plan, -jobs, -lifecycle: F-ON:, metrics.flags, `FL.fill(root) -> dict`, approve flags=<source>, flags_needed, merge.flag-<stem>",
+    "wf-feature, wf-maintain: `runFeature({args, survey, route, steps, children, close})`, `runMaintain`; E2: the public names of PD-4"
+   ],
+   "new_shared_names": [
+    "RC.read, RC.KEEP, RC.origin_of, proof.json: next/tests/e2e/proofs/record.py",
+    "DR.ACTS: next/tests/e2e/proofs/driver.py; PJ.RECIPES, PJ.build, recipe.toml: next/tests/e2e/proofs/projects.py",
+    "flag_duty_problems: next/tests/lint/test_flag_duties.py",
+    "FY.load: next/tests/e2e/fixtures/flag_layer.py; check_flag_story: next/tests/e2e/flag_leg.py",
+    "LG.OVERLAYS and the leg record's overlay: next/tests/e2e/legs.py; --overlay: next/tests/e2e/run.py"
+   ],
+   "needs_inside_wave": [
+    "flags-duties part A before part B (cut from a join over A) and before part C (its real story run needs A's sections)",
+    "flags-duties and hand-commits in methods/review-story-diff.md: Feature flags, then hand-commits' section, then Do not; the second syncs",
+    "lint-close part B after flags-duties' builder: [L-FLAG] with open empty, L9 lifted in test_agents_architect_files.py",
+    "flags-duties part B syncs onto team-delivery's WF/story.js under runStory",
+    "proof-drivers takes nothing of flags-duties in code; its hunk of sample-project.md carries flags-duties 3.5's sentence (RD 3.3)"
+   ],
+   "open_findings": [
+    "WG6-duties-14: needs the orchestrating session",
+    "WG6-duties-1: fixed in the plan; ORDER.md 2's group row and the user's answers (RP 2, items 6 a, 6 b) carried",
+    "WG6-duties-3: plan fixed; ORDER.md 1.1, 2, 3 and ../ORDER.md 4 carried",
+    "WG6-duties-4: plans fixed; the hunk of sample-project.md must be granted",
+    "WG6-duties-5: plan fixed; the run-3 sentence waits for the user",
+    "WG6-duties-13: plans fixed; paths.txt and plugin-release.md's count carried"
+   ],
+   "open_questions": [
+    "User: E3 with or without a remote (planned: none)",
+    "User: run 1's hand commit and the last paragraph of proof-brownfield.md",
+    "User: is E4's import fixture cut from a real project (legacy-tally is the stand-in)",
+    "Probe: does a plain reply typed by -p --resume <id> continue a skill's conversation",
+    "Probe: does the cheap tier deliver a story behind a flag within 12 agent starts",
+    "Orchestrating session: when and how many rehearsals, and whether one series with wave 7's; delivery in a hub's members (PD-3); who names the intent of a flag request (flags-duties D4)",
+    "Close, for wave 7: proof-green 8.2 spells --until next=workflow:/vsdd-factory:verify, now refused; RP N12 reads HR-1 as verify blocked at a hub, which wave 5's hub resolutions changed"
+   ]
+  }
+ }
+}

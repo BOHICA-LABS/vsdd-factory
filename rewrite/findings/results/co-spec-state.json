@@ -1,0 +1,84 @@
+{
+ "logs": [
+  "co-spec-state, round 1: 6 of 8 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-spec-state",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-spec-state",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 8,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Close-out round co-spec-state done in /Users/jmagady/dev2/vsdd-factory-units/co-spec-state (branch widen/co-spec-state, cut from df1669a32). Eight findings, all spec-text work, no product code and no test touched. Per the launch-file notes I first read each place as it stood on my tree: WB-skills-control-1 was already made (note.md lines 12-16 hold the exact sentence; true of vsdd/hooks/caller.py's single-quoted-strings-only grammar), so it is recorded as fixed with evidence and not made twice. The other seven are fixed with one hunk each: (1) WB-importer-1 \u2014 one sentence in records/decision.md: a spec decision names at most a handful of files and the digest's own file set is the truth for the specification set (true of state/decisions.py RECORD_CAP=4000 and the spec staleness branch that recomputes spec_digest; the import writes its spec decision with no files, state/imports/apply.py _write_records). (2) WB-importer-2 \u2014 one line in state-commits.md step 4 naming the flush module vsdd.state.commits as the message form's home (commits.py flush line 107, message built at 584-585; the import's own commit reproduces it at imports/apply.py:1050). (3) WB-spike-bounds-3 \u2014 a new lock paragraph in state-directory.md: vsdd.state.store.locked is re-entrant in one thread, so a wait bound bites only across processes or threads (store.py locked() keyed (path, thread id); spikes.lock named in hooks/admissions.py). (4) WR-flags-core-F1-2 \u2014 project-configuration.md's Feature flags paragraph now says the loader reads [flags] (the two tables and the repository flags table, [[config:flags]]), dropping the rejects-it sentence, and the annotated example gains the [flags] section with true defaults (require high-risk; enabled unset; [flags.approved] code-only) per vsdd/flags/settings.py and tables/flag-config-keys.toml. (5) OV-2 \u2014 config/hooks.md: the retention covers a session's launch records beside its event files and keeps a launch record whole across its floor of one day, D36-6 (launches.py MIN_KEEP_DAYS=1, floor max(days, MIN_KEEP_DAYS); lifecycle_log.py feeds hooks.log_retention_days to launches.prune). (6) AU-S2-04 \u2014 the choices-only-in-the-table sentence in human-stops.md (the table's wording governs the 'reviewer' and merge-reject differences) and the hotfix-cycle.md link of <id>@<cycle> to [[doc:conventions]], Identifiers; decision-kinds.toml unchanged, already the one home of the choices, per the audit's own resolution (conflicts/audit-2-structure.md S2-04). (7) WB-spike-bounds-2 \u2014 one sentence each in rules/spike-bounds.md and commands/spike-record.md: a named entry the runner's own session opened carries that session's line from the open (spikes.py spike_open writes it), so the no-increment finish refusal fires only for a named entry another session opened; the open's behaviour not reopened. Outcomes in rewrite/findings/outcomes/co-spec-state.json (validated as an array). Changed files are exactly the co-spec-state lines of wave-3/paths.txt plus the outcomes file. Mark: 0bb66e968148f33b763457f6f8d2092501fc59b0. Scratch directory removed.",
+     "mark": "0bb66e968148f33b763457f6f8d2092501fc59b0",
+     "tests_passed": 1116,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies are current (no build run needed: no changed page is a source of a generated file). check.py static: 30/30 checks passed, SKIP gen_reference (tools/gen_reference.py not built, package D2), exit 0 - run in the background under the machine's load and waited for (~19 min). Pytest line through the queue (test_slot.py): uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/lint - 832 passed, 7 skipped, 1 xfailed, 0 failed in 19:48, run once in one process in the background and waited for; none of the five known load-flaky trunk tests is in tests/lint and none failed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. spec_lint.py: 0 problems (registry counts printed; no page over its cap). tests_passed 1116 = 832 pytest + 284 node. git diff --name-only df1669a32 shows exactly the nine spec files of the co-spec-state paths.txt lines; the outcomes file is the only untracked addition. Scratch directory of the pytest run removed.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks rerun by the confirmer in /Users/jmagady/dev2/vsdd-factory-units/co-spec-state. (1) tools/build.py --check: \"all generated copies are current\", exit 0. (2) tools/check.py static: 30/30 checks passed, gen_reference SKIP (package D2), exit 0. (3) The pytest set tests/lint/test_lint_tree.py, run through the queue (test_slot.py, slot 9 after 110 s): 21 passed in 23.09 s, exit 0. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 tests, 284 pass, 0 fail. (5) rewrite/tools/spec_lint.py: 0 problems. (6) Ruff, both lines (F821,F822 and the default set): the round changed no Python file, so there is nothing for ruff to measure. When the nine changed .md files are passed to ruff, it parses them as Python and prints only invalid-syntax noise; no finding comes from that.\n(iv) Files changed: git status and git diff --name-only df1669a3 list nine spec files, all on co-spec-state's lines in wave-3/paths.txt, plus the fixer's record file rewrite/findings/outcomes/co-spec-state.json. note.md and tables/decision-kinds.toml are unchanged, as the account says. No ignored file is read, and there is no __pycache__ under next/plugins. tools/build.py was not run, because I changed no source.\nBreaks, in a clone of refs/widen/co-spec-state/last (0bb66e968), with the test lines run through the queue. Changing the new [[doc:conventions]] link in hotfix-cycle.md to [[doc:conventionz]] makes spec_lint report 1 problem, \"link ... points at nothing\", so the link is held. Setting every spec hunk of the round back to df1669a3 gives spec_lint 0 problems and test_lint_tree 21 passed. No test holds the new sentences; that is expected in a text-only round whose notes forbid tests, and the sentences were judged by reading the code.\nRows of 1.4: there is no plan file, so there are no rows. Each finding's own claim was measured instead.\n- WB-skills-control-1: already made on the base. note.md 12-16 holds the sentence, and hooks/caller.py is_vsdd_call/_CALL_TEXT_RE give no marker to a double-quoted text. Confirmed.\n- WB-importer-2: the home of the form is true (commits._message at 584-585; imports/apply.py _flush_message at 1050, tied to it). Confirmed, but the added clause is new problem C1-1.\n- WB-spike-bounds-3: the re-entrancy sentence is true, measured. A thread re-enters spikes.lock at wait 0, and a second thread gets \"busy: spikes.lock is held by another process\". Confirmed; the rest of the paragraph is new problem C1-2.\n- WR-flags-core-F1-2: true of config.py _flags/_take_repo_flags, flags/settings.py and flag-config-keys.toml. config set is person-only, and flags.* keys wait for flags-plan. Confirmed.\n- OV-2: true of hooks/launches.py MIN_KEEP_DAYS and prune, and of rules/lifecycle_log.py _prune_launches. Confirmed. Nit, not filed: \"decision D36-6\" is a ledger entry id (the code says \"finding D36-6\"), and the wording came from WHAT IS LEFT.\n- AU-S2-04: part 1 is the sentence WHAT IS LEFT names. Every choice human-stops.md gives is in decision-kinds.toml. Part 3: the link resolves to conventions.md \"Identifiers\", line 156. Confirmed.\n- WB-importer-1 and WB-spike-bounds-2: not fixed. Both were measured in the clone; see still_open.\nA problem found on the way, not caused by this unit, in files that are not its own: co-spec-state-C1-3 (major, on the path of ordinary use, S2a). Every spec decision except the import's stores the whole specification file set in `files`: surveys/steps.py _close_detail, spec.py, ingest.py, and settle.py's stale re-open, all through decisions.decision_open. A record of 80 paths was refused over_cap at 5,756 bytes against the cap of 4,000, so a specification of about 60 or more files cannot open its spec decision. Nothing reads the list, since decisions._stale recomputes spec_digest. Written to rewrite/findings/sources/extra-co-spec-state-confirm.json with C1-1 and C1-2.\nFiles written: rewrite/findings/outcomes/co-spec-state-confirm.json (WB-importer-1, WB-spike-bounds-2) and rewrite/findings/sources/extra-co-spec-state-confirm.json (C1-1, C1-2, C1-3). Both parse as arrays. No mark was taken: the confirmer's prompt names no mark label; the mark command is the fixer's. The one scratch directory I made, which held the clone and the logs, was removed by its exact path. No process of mine is still running.",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WB-importer-1",
+    "severity": "major",
+    "file": "rewrite/spec/records/decision.md",
+    "problem": "An outcome marked fixed whose sentence is not true of the built code; as text it is off the path of ordinary use. The clause 'A spec decision names at most a handful of files' is false, and it contradicts the sentence before it ('A spec decision also holds files (the paths the digest covers)') and the description in schemas/decision-record.schema.json ('A spec decision: the paths the digest covers'). Every spec decision except the import's stores the whole specification file set in files: vsdd/state/surveys/steps.py _close_detail, surveys/spec.py at 82-84, surveys/ingest.py at 70-72 and surveys/settle.py at 241-245 (the stale re-open, files=files), all through surveys/packet.py open_unit_decision to decisions.decision_open, which sets record['files'] = list(files). Measured in a clone of the mark: decision_open(kind='spec', files=<80 paths>) raised over_cap, 'spec.json is 5756 bytes; the cap is 4000'. The import clause ('whose specification set would not fit the record's cap') also gives as its reason something that holds for every import: imports/apply.py passes no files whatever the size of the set. The staleness clause is true.",
+    "proposed_fix": "Settle together with co-spec-state-C1-3 (S2a, sources file). If decision_open keeps no files for kind spec, write: 'A spec decision carries no files: the digest's own file set is the truth for the specification set, and its staleness is judged by recomputing the digest over the set as it stands; an import's decision is opened the same way'. Then drop files from the spec half of the sentence before it and from the schema's description. If the code stays as it is, write what is built: 'Every spec decision but the import's stores the whole specification file set in files, and a set whose paths pass the record's cap is refused over_cap; an import's decision carries none; staleness never reads files and recomputes the digest over the set as it stands.' Check: spec_lint 0 problems; grep -rn 'handful' rewrite/spec finds no such claim.",
+    "packages": [
+     "S2a"
+    ]
+   },
+   {
+    "id": "WB-spike-bounds-2",
+    "severity": "major",
+    "file": "rewrite/spec/rules/spike-bounds.md",
+    "problem": "An outcome marked fixed whose two sentences are not what is built; as text they are off the path of ordinary use. The sentences are in rules/spike-bounds.md 'No finish without a finding' and commands/spike-record.md 'Increment', and both say the refusal of a finish without an increment 'fires only for a named entry another session opened'. That is not so. A runner whose entry another session opened attaches with its first command, vsdd spike open --name, and the attach writes its sessions line too: vsdd/state/spikes.py _attach sets entry['agent'] = agent_id and appends {at, run, agent}. The finish finds only an entry whose agent is this runner (hooks/admissions.py runner_entry), and rules/spike_bounds.py _recorded passes on that line. Measured in a clone of the mark: b-earlier opened the named spike bounds-x; a-runner's open answered 'attached' with sessions [b-earlier, a-runner]; time_box_over showed the entry as a-runner's; a-runner's result call passed with exit 0 and no increment recorded. So the refusal fires in neither case in ordinary use, and 'each session's work ends with vsdd spike record --increment' is enforced for no session.",
+    "proposed_fix": "In both pages, write what is built: 'Every vsdd spike open --name writes this runner's sessions line, the open that creates the entry and the attach to one another session opened alike, so a named runner's first finish passes without an increment: the refusal of a finish without one does not fire for a named entry in ordinary use.' The original question, whether the finish should demand a line that an increment wrote, stays S6's (registers-spikes). If S6 rules yes: spike_bounds._recorded reads a line that spike record --increment writes, newer than the open or attach. Test in tests/hooks/test_spike_bounds_finish.py: a runner attaches to an entry another agent opened, and its first result call is refused finish_unrecorded. Break: today's _recorded, and the call passes.",
+    "packages": [
+     "S6"
+    ]
+   },
+   {
+    "id": "co-spec-state-C1-1",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/state-commits.md",
+    "problem": "Introduced by the fix of WB-importer-2, and off the path of ordinary use. The line added to step 4 calls vsdd import 'the one second writer of a state commit'. That is false. vsdd sync writes the combined commit on the state branch (vsdd/state/sync.py at 1026-1035: 'factory: sync combines <a> into <b>' with the trailers Run, Clone and Plugin and no Code-Head, built by sync_combine.build with commit-tree), and commands/sync.md 'Writes' calls it a state commit. vsdd init (state/cmd_init.py) also writes the branch's first commit. Pre-existing: the new line calls step 4's form flush's, but step 4 says 'two trailers' while commits._message also adds Clone and Plugin when they are given.",
+    "proposed_fix": "Drop 'the one second writer of a state commit'. Write: 'That message form's home is the flush module vsdd.state.commits (_message); vsdd import reproduces it for its own commit to read as a state commit, and vsdd sync's combined commit carries its own subject with the Run, Clone and Plugin trailers ([[command:sync]])'. In step 4, add that flush writes Clone and Plugin when the clone record and the plugin version give them. Check: spec_lint 0 problems.",
+    "packages": [
+     "S2b"
+    ]
+   },
+   {
+    "id": "co-spec-state-C1-2",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/state-directory.md",
+    "problem": "Introduced by the fix of WB-spike-bounds-3, and off the path of ordinary use. The new paragraph's re-entrancy sentence is true (measured), but 'The store serialises its writes with one file lock ... flush.lock for the tracked records, spikes.lock for the hook runner's admission store' is not whole. The same store.locked also holds lock.flock around the run lock's record (state/locks.py at 161, 409 and 505; lock.json is written under it, not under flush.lock), sync.lock (state/sync.py at 1488), and the gates' baseline.lock, gate-release.lock and gate-<story>.lock. Also, the StoreBusy text says 'is held by another process' when another thread holds the lock (measured).",
+    "proposed_fix": "Reword: 'The store's file locks are one context manager, vsdd.state.store.locked, at .factory/local/<name>: flush.lock for the tracked records, lock.flock for the run lock, sync.lock for a sync, spikes.lock for the hook runner's admission store, and the gates' own.' Keep the re-entrancy sentence. Optionally, have store.locked's StoreBusy text say 'another process or thread'. Test: two threads, the second busy with that text. Break: today's text.",
+    "packages": [
+     "S1"
+    ]
+   }
+  ],
+  "marks": {
+   "co-spec-state-1": "0bb66e968148f33b763457f6f8d2092501fc59b0"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-spec-state.json",
+    "co-spec-state-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-spec-state-confirm.json"
+   ]
+  }
+ }
+}

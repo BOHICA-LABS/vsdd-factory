@@ -1,0 +1,74 @@
+[
+ {
+  "id": "GR-8",
+  "outcome": "fixed",
+  "what_was_done": "Already made at the round's base and recorded as such, not made twice: rewrite/spec/topics/gates.md (lines 39 to 41) holds both sentences of Q4, and they are true of gate_release.py (_write_sub_record and the answer use the subject <cycle>.<check>; the skip reasons land in metrics.skipped). Read back against the built code by the confirmer and again by the fork.",
+  "where": "rewrite/spec/topics/gates.md"
+ },
+ {
+  "id": "GR-3",
+  "outcome": "fixed",
+  "what_was_done": "The row commands.bench of rewrite/spec/tables/config-keys.toml gains its meaning (it must name {report}, unquoted; a JSON array of objects with a unique name and a value of 0 or more; lower is better, D13). Read back against the built code by the confirmer and again by the fork. (checks/reports.py placed and _problem, checks/bench.py read, checks/perf.py _regressions). To stay under the table's cap of 16,384 bytes the header's owners paragraph was folded to one sentence that points at each row's owner field (16,372 bytes now). The fold lost no fact: all 104 rows carry an owner, every prefix-to-owner pair of the removed paragraph agrees with the rows, and 'hooks owns hooks', which has no row here, is held by the nine rows of tables/hooks-config-keys.toml (owner hooks), a table the header names.",
+  "where": "rewrite/spec/tables/config-keys.toml"
+ },
+ {
+  "id": "GR-4",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/artifacts/verification-property.md says the harness frontmatter key is informative only (no reader; the formal check finds a harness among the tracked harness-class files that name the id: checks/properties.py harnessed) and what the verify closure's proven key holds. Read back against the built code by the confirmer and again by the fork. The sentence on proven is not whole (the import's closure also makes a property proven, of any method) and is the entry co-spec-gates-C1-1.",
+  "where": "rewrite/spec/artifacts/verification-property.md"
+ },
+ {
+  "id": "GR-7",
+  "outcome": "fixed",
+  "what_was_done": "Three limit sentences in rewrite/spec/commands/gate-release.md: the report's security-severity field is not read, the level alone decides (checks/scan.py _resolved_level; no reader of that field anywhere in vsdd); a benchmark where higher is better is outside the grammar, a value under 0 is refused and one that parses is judged lower is better (checks/bench.py read, checks/perf.py); the carry of a pass across a fix round is by commit, never by patch id, though the record stores one (gate_release.py _record_at reads by the head; patch_id is written and served by nothing). Read back against the built code by the confirmer and again by the fork.",
+  "where": "rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "WB-wave-checks-5",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/commands/gate-wave.md states the open list of the report grammar: a report in another interchange form, a file key with a backslash and an absolute key under another tree are refused with a line that says so, and the file is kept (checks/report.py read, _relative_of, _counts_of; checks/mutation.py's '; it is kept at ' line). Read back against the built code by the confirmer and again by the fork. Where the sentence was put makes the next one's 'It' unclear: the entry co-spec-gates-C1-3.",
+  "where": "rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "WB-wave-checks-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/config/component.md gains the standing: no gate reads a component's commands yet, a [[component]] that sets one of the wave gate's three command keys fails that check with a line naming the component commands, and the refusal goes when component commands are built (checks/__init__.py component_sets and command_row). The half on gate-wave.md was already made. Read back against the built code by the confirmer and again by the fork. The sentence names too few rows (the same refusal holds for the release gate's and the sweep's command rows): the entry co-spec-gates-C1-2.",
+  "where": "rewrite/spec/config/component.md; rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "WB-gate-sweep-6",
+  "outcome": "fixed",
+  "what_was_done": "Made in the second round. rewrite/spec/commands/gate-sweep.md now states the standing as it is built: an audit tool that exits 0 while its report lists vulnerabilities passes the audit check, the sweep reads only the exit status and cannot catch it, and the triage step and the maintain checkpoint are what catch such a tool (sweeps/commands.py, the comment on AUDIT: exit status only, no grammar read); and nothing removes a dead run's data files by itself: drop_run removes one run's data files and is the maintain checkpoint's to call, until then the run's directory under local/evidence/sweep/data/ stays, while the records and outputs, named by commit, are replaced by the next sweep of that head (gate_sweep.py drop_run and _data_directory; a grep of the plugin's py tree finds no caller of drop_run). Read back against the built code by the confirmer and again by the fork. The confirmer's reproduction: an audit command that prints 'CRITICAL: 3 vulnerabilities found' and exits 0 gives passed True; a no-op drop_run fails test_gate_sweep_data.py::test_drop_proof.",
+  "where": "rewrite/spec/commands/gate-sweep.md"
+ },
+ {
+  "id": "co-spec-gates-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Made in the second round: rewrite/spec/artifacts/verification-property.md says that a property is proven when a cycle's verify closure's proven key lists it (the proof, model-check and fuzz properties the formal check passed) or when the _standing import closure's proven key lists it (state/decisions.py proven_properties; state/imports/apply.py close_import). Read back against the built code by the confirmer and again by the fork. The rule is exact; the gloss of the import branch says less than the code: the entry co-spec-gates-r2-C1-1.",
+  "where": "rewrite/spec/artifacts/verification-property.md"
+ },
+ {
+  "id": "co-spec-gates-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Made in the second round: the paragraph of rewrite/spec/config/component.md names every command row the refusal holds for, eleven in all: the wave gate's commands.mutation, commands.fidelity and commands.ui_check, the release gate's commands.mutation, commands.proofs, commands.fuzz, commands.docs_check and commands.ui_check, and the sweep's commands.audit, commands.bench and commands.fidelity (checks/__init__.py command_row and component_sets; their callers in checks/ui.py, fidelity.py, mutation.py, formal.py, release_rows.py and sweeps/commands.py). Read back against the built code by the confirmer and again by the fork. The confirmer called each named row's judge with a [[component]] that sets its key: all eleven fail with the component line.",
+  "where": "rewrite/spec/config/component.md"
+ },
+ {
+  "id": "co-spec-gates-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Made in the second round: rewrite/spec/commands/gate-wave.md reads 'The command runs at the root of a worktree of its own ...', so that the sentence's subject is the mutation command again. Read back against the built code by the confirmer and again by the fork.",
+  "where": "rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "co-spec-gates-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's confirmer in the gloss the fix of co-spec-gates-C1-1 wrote, and read again by the fork that took the report: '(imported with its verification lock, of any method; [[topic:importer]])' is true of every property the import closure lists and 'of any method' is true, but it leaves out a condition: state/imports/rules.py _side_marks marks a property proven only when verification_lock is true AND its mapped status is draft, so one imported as withdrawn or retired with its lock is not listed and is not proven (rules.toml: withdrawn, deprecated, retired and removed map to withdrawn or retired). The rule the sentence states (proven when the key lists it) is exact, so nothing false lands; the gloss says less than the code. The importer's page says the same loosely in two places (rewrite/spec/topics/importer.md, 'the ids of the properties whose verification_lock was true' and 'properties verified with a lock are listed as proven in the import closure'). For the spec round, the three places together: the gloss becomes '(a property imported as draft with its verification lock, of any method; one imported as withdrawn or retired is not listed; [[topic:importer]])' and the importer's two sentences say 'imported as draft'. Not on the path of ordinary use.",
+  "where": "rewrite/spec/artifacts/verification-property.md; rewrite/spec/topics/importer.md"
+ },
+ {
+  "id": "co-spec-gates-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's confirmer on the way, not caused by this batch (package S5): no test holds the `status == \"draft\"` condition of the import's proven mark. Measured by the confirmer in a clone of the round's mark: with the condition removed from state/imports/rules.py _side_marks, tests/unit/test_importer_rules.py, test_importer_apply.py and test_importer_plan.py stay green (86 passed). For the close-out's last pass: a case in tests/unit/test_importer_rules.py (a property with status withdrawn, and one retired, each with verification_lock true, is not proven) and the break that drops the condition.",
+  "where": "next/tests/unit/test_importer_rules.py; next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py"
+ }
+]

@@ -1,0 +1,148 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "7",
+  "group": "docs",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "docs-user",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/docs-user.md",
+    "summary": "Plan written (27,943 bytes, the template's eight sections) for package D2, planned against commit df1669a3 for everything that stands there and against promises for the rest; no resolutions file of wave 5 or 6 stood, so every row of the AS READ table is \"not integrated\", with the plan's time. The unit is in three parts, each a cut of its own. P1 (can be cut at once from the stack's top): next/tools/gen_reference.py with --check exact to the byte, the six generated pages, the SKIP branch of check.py's gen_reference step turned into a cannot-measure failure with its test, and the seven hand-written pages with every sentence that names only what stands at the base, held by lints that read the tree. P2 (when the builders of wave 6 are done): the sentences that name unbuilt things: the origin/<code> headings (OR-5), a subsection per workflow script as it lands, the schedule recipe with its stand-in test, the link to the migration page. P3 (after M5): docs/team.md, the withheld `team` section of the generated configuration page, the map's line. Things the orchestrating session should know: (1) from the commit that holds gen_reference.py, check.py static fails on any tree whose sources changed and whose pages did not, so landing P1 early needs rewrite/tools/unit.sh to run the generator at every sync, or P1 waits at the stack's top; (2) docs-contrib's WAITS row means the seven pages and docs/reference/ must be on the same commit as the generator, which P1 does; (3) the fence's glob T/lint/test_docs_*.py also matches docs-contrib's test file, so this unit's lint files are named test_docs_user_*.py; (4) emptying L-DOC's open cell conflicts with lint-close's test done::open_cells, which exempts that cell: a hunk asked of the close; (5) the count rule and the staging-path rule are taken from docs-contrib's docs_contrib_lint.py rather than written twice, and a public Markdown link reader is asked of lint-close (its plan offers none); (6) two spec hunks lie outside next/: the [L-DOC] row of rewrite/spec/tables/lint-checks.toml (in the fence) and sentences in the unit's own pages reference-pages.md and documentation.md; two stale sentences in check-command.md and tests-lint.md are written as findings DU-1 and DU-2 for B0 and B6. Verified by experiment in a scratch directory and read-only from the stack top's worktree: argparse's formatted help changes with COLUMNS while the parser's action data does not; dispatch.commands() imports in about 4 s under load with three action kinds and no %( in any help; the config schema uses nine keywords; a reader written to the plan's grammar reads the meta of all twelve workflow scripts. Shipped bytes (D42): only plugins/vsdd-factory/README.md, 1,238 bytes at the base, at most 1,600 after.",
+    "files_owned": [
+     "next/tools/gen_reference.py",
+     "next/docs/reference/agents.md",
+     "next/docs/reference/skills.md",
+     "next/docs/reference/workflows.md",
+     "next/docs/reference/rules.md",
+     "next/docs/reference/cli.md",
+     "next/docs/reference/configuration-keys.md",
+     "next/docs/getting-started.md",
+     "next/docs/concepts.md",
+     "next/docs/running-the-pipeline.md",
+     "next/docs/configuration.md",
+     "next/docs/observability.md",
+     "next/docs/troubleshooting.md",
+     "next/docs/architecture.md",
+     "next/docs/team.md",
+     "next/tests/unit/test_gen_reference_pages.py",
+     "next/tests/unit/test_gen_reference_cmd.py",
+     "next/tests/lint/test_docs_user_reference.py",
+     "next/tests/lint/test_docs_user_pages.py",
+     "next/tests/lint/test_docs_user_recipe.py",
+     "next/tests/unit/docs_user_breaks.json",
+     "next/tests/cross/test_proof_team__docs_user.py"
+    ],
+    "shared_files": [
+     "next/tools/check.py",
+     "next/tests/lint/test_lint_check_cmd.py",
+     "next/tests/lint/checks.toml",
+     "next/README.md",
+     "next/plugins/vsdd-factory/README.md",
+     "next/tests/lint/test_lint_close_done.py",
+     "next/docs/reference/agents.md",
+     "next/docs/reference/skills.md",
+     "next/docs/reference/workflows.md",
+     "next/docs/reference/rules.md",
+     "next/docs/reference/cli.md",
+     "next/docs/reference/configuration-keys.md"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe (platform item 25, ruling 9): what a scheduled headless `claude -p \"/vsdd-factory:maintain\"` needs to run to its end (allowed tools, permission mode, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS). Yes: the recipe lands with the line the run used. No: the page says maintain and discover run on demand only, and the recipe test goes.",
+     "Orchestrating session: landing P1 turns the drift check on for every later unit. Either rewrite/tools/unit.sh::build_generated runs tools/gen_reference.py after tools/build.py and resolve_generated.py treats next/docs/reference/*.md as wholly generated, or P1 is held at the stack's top until the builders of wave 6 are done.",
+     "lint-close's planner: a public shipped_lint.link_targets(text) -> list[str]; its plan makes inline_spans public and offers no link reader. Without it the link test skips, or the close sanctions an alias in shipped_lint.py.",
+     "The close: three hunks outside the fence -- the line of docs/team.md in the map of next/README.md (P3; docs-contrib's DC-F1), the L-DOC exemption in lint-close's done::open_cells, and next/tests/unit/docs_user_breaks.json in the unit's lines of paths.txt."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/REVIEW-docs.md",
+   "verdict": "P1 and P2 fit the code at df1669a3 and the promises they cite once the gaps below are closed. P3 does not fit proof-team. docs-user expects a fenced toml block in the setup skill's passage. proof-team 3.6 gives a text fence holding `vsdd config set team.enabled true`, with no [team], and plans no cross test. So the team page and the passage would show different things, and docs-user's cross test would skip for ever. The three majors are seams with wave 6 and with every later unit: who empties L-DOC's open cell, given lint-close's done::open_cells; what regenerates docs/reference after each sync once P1 turns the drift check on; and the W4 link check, which skips with no provider promising a public link reader. The rest are minor: the spec reads through design_path, the schema keywords, the generator's test route, the paths.txt hunks, and one home for \"M5 has passed\".",
+   "findings": 14,
+   "blockers": 1,
+   "majors": 3
+  },
+  "integrated": {
+   "summary": "Thirteen of the fourteen findings are fixed in docs-user.md (27,961 bytes, eight sections); WG7-docs-3 needs the orchestrating session. /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/RESOLUTIONS-docs.md holds one line a finding, readings R1 to R10 that the plan cites (three passages moved there for room: the recipe, the pages' sources and fixed sentences, the tool facts) and what the closes carry. Planned against trunk df1669a3; lint-close and docs-contrib by promise, not integrated.",
+   "units": [
+    {
+     "unit": "docs-user",
+     "files": [
+      "next/tools/gen_reference.py",
+      "next/docs/reference/agents.md (generated by tools/gen_reference.py)",
+      "next/docs/reference/skills.md (generated)",
+      "next/docs/reference/workflows.md (generated)",
+      "next/docs/reference/rules.md (generated)",
+      "next/docs/reference/cli.md (generated)",
+      "next/docs/reference/configuration-keys.md (generated)",
+      "next/docs/getting-started.md",
+      "next/docs/concepts.md",
+      "next/docs/running-the-pipeline.md",
+      "next/docs/configuration.md",
+      "next/docs/observability.md",
+      "next/docs/troubleshooting.md",
+      "next/docs/architecture.md",
+      "next/docs/team.md (P3)",
+      "next/plugins/vsdd-factory/README.md (exists at the base; the fence gives it whole; extended: at most thirty lines, one line gains plugin.json's documentationUrl, at most 1,600 bytes)",
+      "next/tests/unit/test_gen_reference_pages.py",
+      "next/tests/unit/test_gen_reference_cmd.py",
+      "next/tests/unit/docs_user_breaks.json",
+      "next/tests/lint/test_docs_user_reference.py",
+      "next/tests/lint/test_docs_user_pages.py",
+      "next/tests/lint/test_docs_user_recipe.py (P2)",
+      "next/tests/cross/test_proof_team__docs_user.py (P3)"
+     ],
+     "findings_claimed": [
+      "ORCH-7"
+     ],
+     "shared_rows": [
+      "next/README.md: the map's line for docs/team.md (P3; handed over by docs-contrib's DC-F1)",
+      "next/tests/lint/checks.toml: [L-DOC].open loses its gen_reference clause, no row added; with lint-close B landed the cell is empty",
+      "rewrite/spec/tables/lint-checks.toml: [L-DOC].what loses ', once the file exists', no row added",
+      "rewrite/plans/widen/wave-7/paths.txt: '* any next/docs/reference/*.md' (asked of the close, R4; not the unit's edit)",
+      "rewrite/plans/widen/SHARED-FILES.md: the 'Generated text' row gains the six reference pages (asked of the orchestrating session, R1; not the unit's edit)"
+     ],
+     "edits": [
+      "next/tools/check.py: _run_gen_reference whole: docstring; generator missing prints 'FAIL gen_reference: cannot measure: tools/gen_reference.py is missing' and returns False; exit 1 keeps the drift line; any other non-zero code prints 'FAIL gen_reference: cannot measure: tools/gen_reference.py exited <n>'",
+      "next/tests/lint/test_lint_check_cmd.py: test_the_skip_line_when_gen_reference_is_absent becomes test_gen_reference_absent_cannot_measure; 'the SKIP line' leaves the docstring of TestCommandShape (lint-close A edits that docstring too; the second to land merges by hand)",
+      "next/tests/lint/checks.toml: [L-DOC].open: the gen_reference clause and the '; ' that joins it removed",
+      "next/README.md: P3, the map's line for docs/team.md",
+      "rewrite/spec/tables/lint-checks.toml: [L-DOC].what: ', once the file exists' removed",
+      "rewrite/spec/packaging/reference-pages.md: a sentence each for the pages' table, the command's exits, D1, D3 and D4",
+      "rewrite/spec/packaging/documentation.md: the bullet for docs/team.md; under Principles 'a page names a command, skill or workflow only when it is on the tree'"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "Every unit landing after P1: `python -B tools/gen_reference.py [--check]`, exit 0 current or written, 1 drift, 2 cannot read or usage; check.py static's gen_reference step never skips (R1)",
+    "origin-refusals: docs/troubleshooting.md holds `### origin/<code>` for each of RF.ALL_CODES (P2)",
+    "docs-contrib: gen_reference.py, docs/reference/ and the seven pages land together (P1), ending WAITS' second row; docs/team.md with its map line (P3)"
+   ],
+   "needs_other_groups": [
+    "lint-close (6), through wave 6's close: `SL.link_targets(text) -> list[str]` public in part A 3.1; T18 exempts L-DOC only while tools/gen_reference.py is no file; part B removes clause (c) and sets no fixed text (R2)",
+    "docs-contrib (6): `DL.count_problems(texts)`, `staging_problems(texts)`, `heading_problems(texts, headings)` -> list[str] in tests/lint/docs_contrib_lint.py",
+    "release-tools (5): `CK.design_path(rel) -> Path`, MANIFEST dir `packaging`; next/docs/migrating-from-rc.md",
+    "origin-refusals (4): `RF.ALL_CODES: tuple[str, ...]`, `CODES: dict[str, tuple[str, str]]`, `WORDINGS`, `STATE_CODES: dict[str, str]`",
+    "Platform proofs: R5's runs (proof-brown R1 and E4 runs 1, 2, 4; proof-green R2, P10-3) reopen a passage as a light round on docs-user",
+    "Orchestrating session, before P1 is cut (R1): unit.sh::build_generated runs gen_reference.py; resolve_generated.py takes next/docs/reference/*.md as wholly generated; SHARED-FILES 'Generated text' row; an 'Every unit' bullet"
+   ],
+   "new_shared_names": [
+    "GR.PAGES, WITHHELD, render(plugin=PLUGIN, *, rules=None, commands=None, schema=None, defaults=None) -> dict[str, str], check(next_dir=NEXT, **sources) -> list[str]: next/tools/gen_reference.py"
+   ],
+   "needs_inside_wave": [
+    "proof-team 3.6: after step 5 of skills/setup/SKILL.md, a `text` fence holding the one line `vsdd config set team.enabled true`; no `[team]` in that file. Cross test next/tests/cross/test_proof_team__docs_user.py (docs-user writes it): that fence equals the one under `## Turning it on` of docs/team.md; it skips only while SU has no text fence with a line starting `vsdd config set team.`. Both units turn on tests/team/PASSED, one line, the orchestrating session's. proof-team.md 4 states it in the same words."
+   ],
+   "open_findings": [
+    "WG7-docs-3"
+   ],
+   "open_questions": [
+    "Orchestrating session: make R1's four changes before P1 is cut (WG7-docs-3); until then P1 is not cut",
+    "Probe: what a scheduled `claude -p \"/vsdd-factory:maintain\"` needs to run to its end (platform item 25); ruling 9's run decides whether the recipe lands",
+    "Wave 6's close: grant R2; if link_targets is refused, docs-user needs a hunk line in tests/lint/shipped_lint.py",
+    "This wave's close: whether P1, P2 and P3 become units of their own (R4's lines hold for all three)"
+   ]
+  }
+ }
+}

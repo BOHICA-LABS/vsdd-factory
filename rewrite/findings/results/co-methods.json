@@ -1,0 +1,64 @@
+{
+ "logs": [
+  "co-methods, round 1: 4 of 4 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "name": "co-methods",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-methods",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Light close-out round co-methods-1 in /Users/jmagady/dev2/vsdd-factory-units/co-methods: all 4 entries fixed. Measured first for each: the conventions.md Inputs clause stood unqualified; build.py's is_reviewer('technical-writer') was False with no `## Severity` heading and no stamped markers (probed with python -B); the fix-findings.md Do-not bullet, its step 5, and test-fixes.md step 4 and When row stood as the findings give them; greps showed no existing test guards any of the clauses. Fixes, each exactly as the launch file's WHAT IS LEFT gives it: (1) WR-skills-control-17 \u2014 the Inputs first clause now reads 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names;'. (2) WB-prelude-3 \u2014 added the `## Severity` heading above `## Inputs`, laid out as adversary.md's, and ran tools/build.py, which stamped the severity table and the finding-key rule beneath it (the 14 generated lines are part of the change; is_reviewer is now true by the heading). (3) WB-story-rest-1 \u2014 the fix-findings.md Do-not bullet reads '...in the implement stage and in a repair.', step 5 gains the frozen-test sentence ('resolve and stage what is yours, then `blocked`, listing it in `test_defects`'), and test-fixes.md's When names `test-defects-r<n>`. (4) WR-story-rest-C2-1 \u2014 test-fixes.md step 4 now runs the commanded green again while it prints state `pending` and returns its final output, agreeing with story.js's also-run sentence, which a beside-check holds. Tests: new next/tests/unit/test_co_methods_texts.py (9 tests) plus the break table next/tests/unit/co_methods_breaks.json (8 entries, one per product line and per test); tools/run_breaks.py measured 8/8 held, 0 control failures, exit 0. Every changed file is on co-methods's lines of wave-3/paths.txt; no existing test was weakened, skipped or deleted; no spec page contradicted the changes, so none was edited; spec_lint 0 problems either way. No load-flaky failure occurred to name. Scratch dirs of this round removed; no __pycache__ under next/plugins.",
+     "mark": "2c05ad550be8a384efe2d202d664e6e727de2806",
+     "tests_passed": 845,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed', 'check: static passed', exit 0 (one SKIP: gen_reference not built, package D2). Queued pytest line in one process (test_slot slot 1): '845 passed, 7 skipped, 1 xfailed in 1405.76s', 0 failed \u2014 tests/unit/test_co_methods_*.py, tests/unit/test_agents_support_story.py, tests/lint. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'pass 284, fail 0'. spec_lint.py: '0 problem(s)'. run_breaks.py co-methods: '{\"breaks\": 8, \"held\": 8, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}', exit 0. Outcomes file rewrite/findings/outcomes/co-methods.json parses as an array. Mark: sh rewrite/tools/unit.sh mark co-methods co-methods-1 printed 2c05ad550be8a384efe2d202d664e6e727de2806. Changed files (git diff --name-only df1669a3): the four permitted hunks plus new next/tests/unit/test_co_methods_texts.py and next/tests/unit/co_methods_breaks.json.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All five checks were run by the confirmer in /Users/jmagady/dev2/vsdd-factory-units/co-methods, whose tree equals the fixer's mark 2c05ad55 (cmp of every untracked file against the mark):\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: \"30/30 checks passed\", SKIP gen_reference (D2 not built), \"check: static passed\", exit 0. It took 20 minutes under load.\n- pytest set (tests/unit/test_co_methods_*.py tests/lint/test_lint_method.py): \"22 passed in 2.66s\", exit 0. Run once, in one process, through the queue the notes name (test_slot.py, slot 6).\n- node --test over workflows and conformance: tests 284, pass 284, fail 0.\n- spec_lint: \"0 problem(s)\", run again after the record files were written.\n- ruff --select F821,F822 on tests/unit/test_co_methods_texts.py: \"All checks passed!\".\n- Default ruff on the same file: F841, unused local `heading` at line 52. This is new finding co-methods-C1-1.\n\nBreaks: rewrite/tools/run_breaks.py (the worktree's copy, byte-identical to the main checkout's) was run over a copy of the fixer's table plus two breaks of mine, co1c-tw-order (the heading moved below ## Result) and co1c-tf-final (the word 'final' dropped from step 4). Last line: {\"breaks\": 10, \"held\": 10, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. Every line reads held. My two breaks were added only to that scratch copy: the task lets me write only the two record files, so next/tests/unit/co_methods_breaks.json is unchanged.\n\nIn a clone of refs/widen/co-methods/last I applied co1-tw-heading and ran each test alone:\n- test_severity_heading_precedes_result: 1 passed. It cannot catch a missing heading, because text.find returns -1; this is part (2) of C1-1.\n- test_severity_heading_and_stamped_regions: 1 failed.\n\nPer entry:\n- (ii) WR-skills-control-17 is fixed. The conventions.md Inputs clause reads exactly as WHAT IS LEFT gives it, and the test fails when the qualifier is dropped. The test reads the clause on its own rather than \"beside setup's prompt block\". P1's Task line, which names <project dir>/CLAUDE.md, is pinned word for word by tests/lint/test_skills_control_files.py lines 97-101, so the two are held together across two tests.\n- WB-prelude-3 is fixed. `## Severity` sits between Rules and Inputs with the table, a blank line and the key rule, laid out exactly like adversary.md. I reran the reproduction: build.is_reviewer('technical-writer') is now True and both markers are present (devops and implementer stay False). The spec (packaging/build-step.md) already says an agent file whose own text carries the heading gets the stamps, so no spec sentence went stale. The roster budget and the section order Rules/Severity/Inputs/Method/Result still hold.\n- WB-story-rest-1 is fixed. The Do-not bullet, the step 5 sentence and the When of test-fixes.md each match the proposed text word for word.\n- WR-story-rest-C2-1 is fixed. Step 4 matches the proposed text, and both checks are in place: step 4 names `pending`, and story.js's also-run sentence names it too.\n- (iii) No entry was recorded as already made. (iv) No entry was left for a file outside the round's lines.\n- (v) No test was weakened, skipped or deleted: git diff --name-only df1669a3 lists only the four product files; the new files are the round's own test, its table and its outcome file.\n- (vi) Every changed file is on the co-methods lines of wave-3/paths.txt: four hunk files, the own test and the own table. The fixer's record file rewrite/findings/outcomes/co-methods.json is the only other change. git status --ignored shows only next/.venv/, and there is no __pycache__ under next/plugins.\n\nBeside the fix: I read the tests/lint/test_skills_authoring_files.py rules that read conventions.md's ## Inputs (head_known, coverage, frag_of, task_rule) against the new clause. Each still matches. I did not run that file, because the notes allow the confirmer no pytest line beyond the given set.\n\nNo plan file matches wave-*/co-methods.md, so there are no rows of 1.4. Each finding's own reproduction was rerun instead and holds.\n\nNothing was found in another unit's file and no test failed under load, so I wrote no foreign problem to the sources file.\n\nFiles written:\n- rewrite/findings/outcomes/co-methods-confirm.json: [] (none of the four entries is still open).\n- rewrite/findings/sources/extra-co-methods-confirm.json: co-methods-C1-1 and co-methods-C1-2.\nBoth parse as arrays.\n\nMark: sh rewrite/tools/unit.sh mark co-methods co-methods-confirm printed 9f783213f916e8dbada303ab32c228208cbc43ea; refs/widen/co-methods/last now points there. Both scratch directories I made are removed.",
+     "checked": 4,
+     "confirmed": 4,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-methods-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_methods_texts.py",
+    "problem": "Caused by the fix, in the round's own new test file. (1) The default ruff line `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_co_methods_texts.py` reports F841 at line 52: `heading` is assigned but never used in TestTechnicalWriterSeverity.test_severity_heading_and_stamped_regions. (2) test_severity_heading_precedes_result compares text.find positions and passes when the heading is missing, because find returns -1. In a clone of the last mark with the co1-tw-heading break applied, that test alone gives '1 passed'. Yet next/tests/unit/co_methods_breaks.json lists it under co1-tw-heading as a guard of the heading. The heading is still guarded by its sibling test, and the order test does fail when the heading is moved below ## Result (my break co1c-tw-order, held).",
+    "proposed_fix": "Use the heading index in test_severity_heading_and_stamped_regions: assert lines[heading + 1] == '<!-- >>> stamped:severity -->', which is adversary.md's layout and also clears F841. In test_severity_heading_precedes_result, first assert the heading is present, then compare lines.index('## Severity') < lines.index('## Result'). Split co1-tw-heading into one break per test so each is measured alone; both held by run_breaks.py, and the default ruff line prints 'All checks passed!'. Not on the path of ordinary use.",
+    "packages": [
+     "close-out"
+    ]
+   },
+   {
+    "id": "co-methods-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/methods/fix-findings.md",
+    "problem": "Older than this round, and made visible by the fix of WB-story-rest-1 (not caused by it). (1) The ## Result of fix-findings.md says `data` holds `resolutions`, '(an implement-stage step instead carries `test_defects`, `[]` when there are none)'. But the repair-<n> step runs fix-findings with data: S_IMPLEMENT_DATA, whose schema requires test_defects (workflows/story.js, the repair closure and const S_IMPLEMENT_DATA). After this round the same file's Do-not bullet and step 5 also say a repair carries test_defects. The Result parenthetical is now the one sentence in the file that leaves the repair out. (2) In test-fixes.md, the ## Result says 'on a `test-defects` step, `{}`' and step 6 says 'Answering a `test-defects` report', while the When now names `test-defects-r<n>` as a separate step. The step's StructuredOutput schema governs, so a run still converges. Not on the path of ordinary use: it matters only for a repair that must change a frozen test.",
+    "proposed_fix": "In the ## Result of methods/fix-findings.md: '(an implement-stage step and a repair instead carry `test_defects`, `[]` when there are none)'. In methods/test-fixes.md: Result 'on a `test-defects` or `test-defects-r<n>` step, `{}`', and step 6 'Answering a `test-defects` or `test-defects-r<n>` report'. Add a test in the close-out's method-texts test that reads each ## Result and asserts it names the repair (fix-findings.md) and `test-defects-r<n>` (test-fixes.md). Break: drop the added words, and each test fails.",
+    "packages": [
+     "close-out"
+    ]
+   }
+  ],
+  "marks": {
+   "co-methods-1": "2c05ad550be8a384efe2d202d664e6e727de2806"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-methods.json",
+    "co-methods-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-methods-confirm.json"
+   ]
+  }
+ }
+}

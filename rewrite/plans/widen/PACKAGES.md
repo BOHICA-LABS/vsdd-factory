@@ -16,7 +16,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | B0, B1, B2 | W; 12 findings | none; B0; B1 | lint (2) |
 | B3, B4b | W; nothing | B2; B4a, H1 | none |
 | B4a, B5 | W; 13 findings | B0, C1, B6; B4a | prelude (3) |
-| B6 | S; ten lint checks, the second halves | B1 | lint (2), lint-close (6) |
+| B6 | S; ten lint checks, the second halves | B1 | lint (2), lint-first, lint-close (6) |
 | B7 | - | B2, B5, B6 | ci (1) |
 | R0 | - | none | install-check (1, run from the main checkout) |
 | B8 | Rounds 1 to 6 run; the open items; items 7, 21, 22 with E3 | B2 | probes-7 (1, a probe round) |
@@ -36,7 +36,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | G4a | S* (`delivery`); `pr` mode, the `gh` double, rebase | G2, G3, S3 | delivery-pr (2) |
 | G4b, G6b | - | G4a; G6a | delivery-governed, gate-release (3) |
 | G5, G6a | - | S3, G1; G2, G5 | gate-plan; gate-wave, wave-checks (2) |
-| G7 | - | G4b, G6b | baseline (2), gate-sweep (3), release (4), hub-run (5) |
+| G7 | - | G4b, G6b | baseline (2), gate-sweep (3), release (4), hub-run, hub-deliver (5) |
 | H1 | S; fingerprint, lifecycle records, 15 findings | B3 | session-rules (1), hook-core (2) |
 | H2 | - | H1 | rules-secrets (2), rules-bash (3) |
 | H3, H6 | - | H1, C2 | walls-read, walls-write; gate-guard, auto-allow (1) |
@@ -65,21 +65,21 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | E1 | S* (`first-run`); probe runner, smoke probes, overlays | H1 to H9, S3, W1, A4, A6b, G2 | e2e-smoke (4) |
 | E2 | S* (`first-run`); kills, the long gate, the `pr` run, budgets | W2, G4a, E1 | e2e-story (4) |
 | E3, E4 | - | W1 to W7, K1, K2; W9, W12, S5 (see below) | proof-drivers (6); proof-green, proof-brown (7) |
-| D2 | - | The A, K, W, H, T packages, M5 (see below) | docs-user (7) |
+| D2 | - | The A, K, W, H, T packages, M5 (see below) | docs-user-1, docs-user-2, docs-user-3 (7) |
 | D3 | - | B7, R1 | docs-contrib (6) |
 | R1, CO1 | - | B7, E2; S1, S5 | release-tools (5) |
 | CO2 | - | E3, E4, M5 | cutover (end) |
 | F1 | - | S1, C1, C2, S2c, S3, H4 | flags-core (2), flags-plan (3) |
 | F5, F2 | - | F1, G5; F1, G1, G2, G3, H2 | flags-plan, flags-story (3) |
 | F6 | - | F1, F2, F5, G6a, G6b, G7 | flags-jobs (4) |
-| F3 | - | F1, F2, F5, F6, S4, S6, G4a, G4b, G7 | flags-lifecycle (5) |
-| F4 | - | F1 to F6, the A packages, B5, B6, K2, W2, W5, W6, W11, E1, E2 | flags-duties (6) |
+| F3 | - | F1, F2, F5, F6, S4, S6, G4a, G4b, G7 | flags-lifecycle, flags-approve (5) |
+| F4 | - | F1 to F6, the A packages, B5, B6, K2, W2, W5, W6, W11, E1, E2 | flags-duties-a, flags-duties-b, flags-duties (6) |
 | M6 | - | S1, S2a, S2c, H1, C1 | team-core (2), team-sync (3) |
 | M1 | - | M6, S2a, S2b, S3, G1 | team-sync (3) |
 | M2 | - | M1, S3, S4, G5, G4b, C1, C2, H6, B4a | team-claims (4) |
-| M3 | - | M1, M2, S4, S6, G2, G3, H7, K1 | team-records (5) |
-| M4 | - | M2, M3, G2 to G7, A6a, B5, W2, W3, W7 | hand-commits, team-delivery (6) |
-| M5 | - | M1 to M4, M6, B5, K1, E1, E2 | team-harness (3), proof-team (7) |
+| M3 | - | M1, M2, S4, S6, G2, G3, H7, K1 | team-records, team-handoff, team-mint (5) |
+| M4 | - | M2, M3, G2 to G7, A6a, B5, W2, W3, W7 | team-delivery-a, team-delivery, hand-commits-1, hand-commits (6) |
+| M5 | - | M1 to M4, M6, B5, K1, E1, E2 | team-harness (3), proof-team-1, proof-team-2, proof-team-3 (7) |
 | P1 | - | B3, B4a, B4b | origin-manifest (2) |
 | P4 | - | P1, H1, H6, H9, B3, C1, S2b | origin-verdict (3) |
 | P2 | - | P4, S1, S2a, S3, H6, H7 | origin-refusals (4) |

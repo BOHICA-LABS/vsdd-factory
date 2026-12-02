@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WB-skills-control-1",
+  "outcome": "fixed",
+  "what_was_done": "Already made at the round's base and recorded as such, not made twice: rewrite/spec/commands/note.md (lines 12 to 16) holds the sentence, and it is true of the caller grammar (hooks/caller.py gives no marker to a double-quoted text). Read back against the built code by the confirmer.",
+  "where": "rewrite/spec/commands/note.md"
+ },
+ {
+  "id": "WB-importer-2",
+  "outcome": "fixed",
+  "what_was_done": "Step 4 of 'What flush does' in rewrite/spec/topics/state-commits.md names the flush module vsdd.state.commits as the home of the message form, which the import reproduces for its own commit (commits._message; imports/apply.py _flush_message). Read back against the built code by the confirmer. The clause the fix added beside it ('the one second writer of a state commit') is false and is the entry co-spec-state-C1-1.",
+  "where": "rewrite/spec/topics/state-commits.md"
+ },
+ {
+  "id": "WB-spike-bounds-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/topics/state-directory.md says that vsdd.state.store.locked is re-entrant in one thread, so a wait bound bites only across processes or threads. Measured by the confirmer: a thread re-enters spikes.lock at wait 0, and a second thread is answered busy. The list of locks in the same new paragraph is not whole and is the entry co-spec-state-C1-2.",
+  "where": "rewrite/spec/topics/state-directory.md"
+ },
+ {
+  "id": "WR-flags-core-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/topics/project-configuration.md says the loader reads [flags] (the two tables and the repository flags table), drops the sentence that the loader rejects the section, and its annotated example gains the section with the true defaults. Read back against the built code by the confirmer. (config.py _flags and _take_repo_flags, flags/settings.py, tables/flag-config-keys.toml).",
+  "where": "rewrite/spec/topics/project-configuration.md"
+ },
+ {
+  "id": "OV-2",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/config/hooks.md says the retention covers a session's launch records beside its event files and that a launch record is kept whole across its floor of one day. Read back against the built code by the confirmer. (hooks/launches.py MIN_KEEP_DAYS and prune; rules/lifecycle_log.py). A nit the confirmer did not file: 'decision D36-6' is a ledger entry's id.",
+  "where": "rewrite/spec/config/hooks.md"
+ },
+ {
+  "id": "AU-S2-04",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/topics/human-stops.md says each kind's choices are held once, in the table decision-kinds, whose wording governs; rewrite/spec/topics/hotfix-cycle.md links the form <id>@<cycle> to the conventions' rule of identifiers. The link is held by spec_lint (the confirmer's break of it is reported); tables/decision-kinds.toml is unchanged.",
+  "where": "rewrite/spec/topics/human-stops.md; rewrite/spec/topics/hotfix-cycle.md"
+ },
+ {
+  "id": "WB-importer-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this batch: the sentence the first round wrote in rewrite/spec/records/decision.md is not what is built. 'A spec decision names at most a handful of files' is false (every spec decision but the import's stores the whole specification file set), and the reason it gives for the import holds for every import. Its staleness clause is true. RULED by the orchestrating session when it cut the second round: the paragraph is not this batch's any more; the round fix-spec-files (rewrite/plans/widen/launch/fix-spec-files.json), cut from this batch's first sealed commit, changes what a spec decision stores (co-spec-state-C1-3) and writes that paragraph with it. The second and third rounds leave the page as the first round left it.",
+  "where": "the round fix-spec-files (rewrite/plans/widen/launch/fix-spec-files.json), cut from this batch's first sealed commit: rewrite/spec/records/decision.md"
+ },
+ {
+  "id": "WB-spike-bounds-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second round (co-spec-state-r2, confirmed): the two false sentences of the first round (rewrite/spec/rules/spike-bounds.md, 'No finish without a finding'; rewrite/spec/commands/spike-record.md, 'Increment') are replaced by the ruled one: every `vsdd spike open --name` writes this runner's sessions line, the open that creates the entry and the attach to one another session opened alike, so a named runner's first finish passes without an increment and the refusal does not fire for a named entry in ordinary use. Read back by the confirmer and again by the fork that took the report: state/spikes.py (the creating open's `sessions` line; _attach sets `agent` and writes the attacher's line), rules/spike_bounds.py _recorded (a verdict, or a named entry with this agent's line). The confirmer ran the reproduction again (an attach, then a first result call: exit 0) and two breaks (the attach's line removed: three tests of test_registers_spikes_named.py fail; the creating open's line removed: test_named_increment fails). The product question (whether a finish should demand a line an increment wrote) is ORCH-87, a round of its own.",
+  "where": "rewrite/spec/rules/spike-bounds.md; rewrite/spec/commands/spike-record.md"
+ },
+ {
+  "id": "co-spec-state-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part in the second round. PART 1 HOLDS (confirmed): the clause 'the one second writer of a state commit' is gone from step 4 of rewrite/spec/topics/state-commits.md, and the sentence in its place is true (the form's home is vsdd.state.commits._message; `vsdd import` reproduces it, imports/apply.py; `vsdd sync`'s combined commit carries its own subject with the Run, Clone and Plugin trailers and no Code-Head, state/sync.py). PART 2 IS NOT WHAT IS BUILT: the new clause says flush's trailers are 'joined by Clone and Plugin when the clone record and the plugin version give them'; flush passes them only with team use on (state/commits.py: clone_id=_clone_id(root) if team else '', plugin_version_=... if team else ''), and with team use on Code-Head is the remote-tracking head of the integration branch. Measured by the confirmer in a clone: a solo project with a clone record flushed 'factory: test / Run: - / Code-Head: <12 hex>' and no Clone or Plugin line. Read again by the fork: Run and Code-Head are written as `-` when there is none to read. The clause is replaced in the third light round co-spec-state-r3 in the same worktree (rewrite/plans/widen/launch/co-spec-state-r3.json).",
+  "where": "the third light round co-spec-state-r3 in the same worktree (rewrite/plans/widen/launch/co-spec-state-r3.json)"
+ },
+ {
+  "id": "co-spec-state-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made in part in the second round: the paragraph of rewrite/spec/topics/state-directory.md now names lock.flock, sync.lock and the gates' own, and its re-entrancy sentence holds. ITS LIST READS AS WHOLE AND IS NOT (the confirmer; read again by the fork with grep over py/vsdd): fingerprint.lock is missing (hooks/fingerprint.py, the hook runner's config fingerprint record); deliver.lock is counted among the gates' own, and it is delivery's (delivery/local.py LOCK, held by deliver.py and pr.py around the merge; the gate sweep takes it too, gates/gatelib.py); flush.lock is the default name and guards more than the tracked records (the local clone record, a `config set`, the fix-story mint of gates/fixstories.py, the sync's local steps, run, evidence and evaluation records); and the files under .factory/local/jobs/ (<key>.lock, <key>.settle.lock, <key>.cmd.lock, ports.lock, slots/<n>.lock) are locks of vsdd.gates.jobs and gates/env.py, not of this context manager. The paragraph is reworded in the third light round co-spec-state-r3 in the same worktree (rewrite/plans/widen/launch/co-spec-state-r3.json). The busy text of state/store.py ('another process or thread') is not made there: the file is another unit's; it is for the last pass of the close-out.",
+  "where": "the third light round co-spec-state-r3 in the same worktree (rewrite/plans/widen/launch/co-spec-state-r3.json)"
+ },
+ {
+  "id": "co-spec-state-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "A product finding the confirmer met, major and on the path of ordinary use (S2a): every spec decision but the import's stores the whole specification file set in `files`, and the record's cap is 4,000 bytes, so the spec decision of a specification of about sixty files or more cannot be opened (decision_open is refused over_cap at the close of spec or ingest and at the stale re-open). Measured again by the fork on the round's tree, with paths of the shape .factory/specs/behavioral-contracts/BC-1.000-contract-name.md: 40 files open; 60 are refused ('spec.json is 4376 bytes; the cap is 4000'), 80 at 5,756 bytes, 200 at 14,036. No reader needs the list: the spec branch of decisions._stale recomputes the digest over the set as it stands. Proposed to the orchestrating session: a light round of its own after the batch's second round, in decisions.decision_open (no files for kind spec), the schema's description and the sentence of records/decision.md, with a test and breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (decision_open); a round of its own, as the orchestrating session rules"
+ },
+ {
+  "id": "ORCH-92",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's fixer, not caused by the round (spec text only): tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node failed in a full tests/lint run under the machine's load and passed alone. Entered in the sources file; for the last pass of the close-out.",
+  "where": "next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node"
+ }
+]

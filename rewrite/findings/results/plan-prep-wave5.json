@@ -1,0 +1,281 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "5",
+  "order": "rewrite/plans/widen/wave-5/ORDER.md",
+  "triage": "rewrite/findings/triage/widen-wave5.json",
+  "review": {
+   "verdict": "The triage file is right. The order file needs one blocker and two majors fixed before any planner reads it.\n\nFILE 2 (rewrite/findings/triage/widen-wave5.json). It parses and holds 23 {id, unit} objects. Every id is in the ledger once, none is fixed or rejected there, and every unit is one of the seven. I checked the source that hands over each entry:\n- WB-agents-analysis-4 \u2192 wf-release. widen-skills-tools.json: \"remainder for W7 (wf-release) -- workflows/release.md says the clerk assembles the facts inline in the researcher step's task\".\n- AU-S2-08 \u2192 hub-run. It is open and its only package is W12, which only hub-run builds (rule b).\n- P3COV-04 \u2192 hub-run. widen-config-set.json: \"hub-run: commands.integration\". widen-gate-release.json on the stack: \"part 5 (commands.integration) belongs to the hub units of G7/G4\"; parts 3 and 7 go to close-out.\n- D33-7, D33-8, D33-10, D33-16, D33-28 \u2192 team-records. d33.json says \"Package M3 adds/makes/builds ...\" for each.\n- D33-11 \u2192 team-records. step4-gates.json: \"M3's to add with G2's owner for the lookup fallback\".\n- D33-15 \u2192 team-records. d33.json: \"Package M3 moves the count\". widen-later.json also names team-records.\n- D33-20 \u2192 team-records. orchestrator-probes-7.json: \"M3 and H7 build the job start from the hook\". H7's unit, rules-order, closed without building it.\n- D33-31 \u2192 team-records. widen-team-sync.json on the stack: \"Not built, remainder for M3: the settle job's caller ... and the settlement's key record\".\n- PR7-5 \u2192 team-records. It is open, packages H7 and M3: \"H7/M3 keep the fallback\".\n- S4R-verdicts-15 \u2192 team-records. widen-verdicts-rest.json: \"Remainder for M3 with S3: the survey records the figure it hands out\". Its pending triage names team-records.\n- D31-4 \u2192 flags-lifecycle. d31.json: \"Package F3 edits the two rows of the decision table\".\n- D31-10 \u2192 flags-lifecycle. Its only package is F3 (rule b).\n- P3REQ-14 \u2192 release-tools. widen-importer.json: \"Remainder for CO1 (unit release-tools, wave 5): part 5\". Its pending triage names release-tools.\n- WB-ci-2 \u2192 release-tools. Its label CI-F2 in widen-lint.json: \"Remainder for release-tools: copying the tables to next/tests/design/ and moving the other spec-reading tests\".\n- WB-auto-allow-7 \u2192 release-tools. widen-lint-fix-2.json: \"the release-tools unit owns the remainder of CI-F2\".\n- WR-agents-analysis-C2-1 \u2192 release-tools. orchestrator-widen-agents-analysis.json: \"through the unit release-tools (wave 5)\".\n- D36-13 \u2192 origin-proof. Its only package is P3.\n- D36-16 \u2192 origin-proof. Pending orchestrator outcome of origin-manifest: \"Remainder for P3, the unit origin-proof (wave 5): the Linux leg ... and the conformance row\". Its pending triage names origin-proof.\n- D36-20 \u2192 origin-proof. d36.json: \"Package P3 adds the constant with the probe; package R1 adds the step of prepare\". origin-proof's row in the master order file names D36-20.\n\nI found nothing missing:\n- Every finding on the pages G1, G2, G7, W7, W12, M3, F3, R1 and P3 is fixed on the stack, or is held by a unit of an earlier wave that is still to build, or goes to close-out or to another unit.\n- P3REQ-05, D33-4, D33-5, D33-6, D33-19, D31-9, CL-R4 and AU-P2-05 rightly stay with their wave 3 or wave 4 holders.\n- No finding that a source hands to a unit of this wave is still owned by an earlier unit that will build it.\n- WB-skills-control-3 and fix-size-cap-C1-1 are not in the ledger yet.\n\nFILE 1 (rewrite/plans/widen/wave-5/ORDER.md). spec_lint prints 0 problem(s). Section 1 matches the state given:\n- the 43 levels in order;\n- the wave 3 and wave 4 units in their right states;\n- D42 written as answered, with no sentence assuming an open size cap;\n- platform items up to 109, with no newer item.\n\nSection 2: all seven units are in exactly one of three groups, and the shared surfaces between groups are named in \"Across the groups\".\n\nThe defects:\n- **W5P-1, blocker.** The fence leaves several files that this wave's units must change with no named owner or hunk.\n- **W5P-2, major.** Section 3 gives SC-3 wholly to hub-run, and lists WB-skills-control-3 as having no ledger entry, though its pending triage gives it to hub-state.\n- **W5P-3, major.** The promises of wave 3's unbuilt units, and what wave-3/ORDER.md 9.6 hands to this wave (FP-3, FS-1, TS-3), are not pointed at.\n- The other findings are minor: wording and missing pointers.",
+   "findings": [
+    {
+     "id": "W5P-1",
+     "severity": "blocker",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 1, bullet 'The fence'",
+     "problem": "Files that units of this wave must change get no owner and no named hunk:\n(a) `TC` (V/flags/tree_checks.py, flags-jobs' file) and flags-story's `SCK`. FJ-7 changes both: flags-jobs.md 6 says \"FJ-7 (G7, a hub unit): the per-repository form of N1\", and wave-4 ORDER 9.8 says \"every `SCK` call takes `repo=`\". Section 3 and 'Across the groups' name FJ-7, but no fence clause opens TC or SCK to it.\n(b) D/newfix.py (and cmd_story_new_fix.py). flags-lifecycle's only named D/ hunk is \"two sections of the pull request's body\", yet section 3 gives it \"the rule of `flags.removal` in `story new-fix --maintain`\". At the stack top D/newfix.py holds no flag code. team-records' T-MINT (D33-16 names story new-fix as a minting command) and hub-run's HS-6 (new-fix writes the run's repository) edit the same file.\n(c) S/{decisions,cmd_decide}.py. Its owner is team-records, but flags-lifecycle's F-APPROVE (D31-4: \"settling refuses it on any other approval\") is a hunk there, and it is not named.\n(d) The tests on CI-F2's list sit in other units' files: U/test_policy.py, T/lint/test_agent_files.py, test_roster_lint.py, the rules units' TH tests, and the tie test in T/lint/test_lint_tree.py. release-tools moves each to design_path. SHARED-FILES.md says \"A test file that several units change (`U/test_policy.py`) has its places named in the wave's `ORDER.md`\". None is named.\n(e) origin-proof's conformance leg is appended to the tier's legs table under E/ (WR-e2e-story-18: \"a later unit's leg (origin-proof's conformance) appends itself\"). It also changes `tt::refusals` in U/test_e2e_story_tier.py (e2e-story.md 1.3: \"`tier.py --legs conformance` exits 2 (`tt::refusals`)\") and writes the record of a session the driver ended (RE 3.2). The fence names only `SM.runner.EVERY_SESSION` and the e2e.yml job. The constant `TESTED_THROUGH` is named without its home, V/doctor/checks_origin.py, which is origin-manifest's file as built.\n\nWith the fence as written, a planner reads these files as closed. It then plans the loud refusal that the bullet prescribes, or an edit nobody sanctioned, in place of the building that the master rows give it.",
+     "proposed_resolution": "Add a 'closed but for a named hunk' clause for each file:\n- TC and SCK: for whichever hub unit builds FJ-7; the Hub group settles which one.\n- D/newfix.py: flags-lifecycle (the flags.removal rule and the cleanup story), team-records (T-MINT) and hub-run (HS-6), with the order of their cuts or a sentence that the close fixes the order.\n- S/{decisions,cmd_decide}.py: flags-lifecycle's F-APPROVE, after team-records.\n- The CI-F2 test files: release-tools, by function, with U/test_policy.py's places named.\n- E/'s legs table, `tt::refusals` and RE 3.2's record: origin-proof.\n- TESTED_THROUGH: in V/doctor/checks_origin.py."
+    },
+    {
+     "id": "W5P-2",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 3, row 3 (hub-run); section 2, Hub and scripts ('`repos scan` and `init --hub` (SC-3)'); section 3, last row (fix-size-cap-C1-1)",
+     "problem": "Section 3 gives hub-run \"the reply of `repos scan --list`, how the confirmed list reaches `init --hub`, the stop in step 4 of `setup` (SC-3, WB-skills-control-3)\". Three sources put the transport of the list to `init --hub` with hub-state:\n- wave-4 ORDER 3: \"how the confirmed list reaches `init --hub` (SC-3) | `hub-state`\";\n- hub-state.md D1: \"(SC-3). `--hub` takes `--member [<name>=]<path>`\";\n- skills-control.md 6: \"SC-3 (S1 `hub-state`; W12 `hub-run`)\".\nWB-skills-control-3 is also not a thing \"with no ledger entry\": pending/triage--widen-skills-control.json gives it to hub-state, and tonight's landing puts it in the ledger. It is a finding that a wave-4 unit holds and still builds part of, so it stays out of the triage file, as the order file's own findings rule says. fix-size-cap-C1-1 is listed the same way, though its pending triage already gives it to release-tools.",
+     "proposed_resolution": "Take WB-skills-control-3 out of section 3. In section 1, 'The findings', name it among the findings that a unit of wave 4 still builds part of: hub-state holds it and builds the transport to `init --hub` (its D1). hub-run's part is:\n- register `repos scan` with its `--list` reply;\n- lift `NOT_BUILT` and the stop in setup step 4;\n- the tests that pin the absence: `test_repos_scan_is_still_unregistered` and `Tc::hub`/`test_hub_scan_stops`.\nIn the Hub group's cell, say that `init --hub`'s transport is hub-state's promise. Mark the fix-size-cap-C1-1 row 'its pending triage gives it to release-tools'."
+    },
+    {
+     "id": "W5P-3",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md head ('a plan named alone is `../wave-4/<key>.md`'); section 1, 'Promises' and 'The findings'; section 3, flags-lifecycle and team-records rows",
+     "problem": "The promises of wave 3's unbuilt units are pointed at the wrong place. The head makes \"sections 1 and 3 of its plan\" resolve to ../wave-4/<key>.md. For survey-build, flags-story, flags-plan, wf-spike-discover, rules-bash, team-harness and survey-upkeep the plan is ../wave-3/<key>.md, and their promises are in ../wave-3/ORDER.md 6 and 9. Neither is cited.\n\n../wave-3/ORDER.md 9.6 hands to this wave: \"`team-records` (5) | The settle job's caller, a `sync` key in the checkpoint's result (TS-3, `D33-31` part 3)\" and \"`flags-lifecycle` (5) | F-APPROVE; the flag lines of the `spec` and `plan` packets (FP-3); FS-1\".\n- Section 3's flags-lifecycle row has neither FP-3 (flags-plan.md 1.3: \"The flag lines of the `spec` and `plan` packets | `flags-lifecycle` (5): FP-3\") nor FS-1 (flags-story.md 6: \"remainder ... for F3: FS-1\").\n- Section 1's findings bullet does not name D31-9, which flags-story holds and of which FS-1 is flags-lifecycle's part.\n\nFor release-tools, \"none: `ci`, `importer` and `e2e-story` are code\" leaves out what landed units left it: ../wave-2/lint.md 1.3 (\"`release-tools` (5): the tables copied to `N/tests/design/`, other tests moved to `design_path`\") and CI-F2's list in ../wave-1/ci.md.",
+     "proposed_resolution": "- In the Promises bullet, name ../wave-3/<key>.md for wave 3's units, and ../wave-3/ORDER.md 6 and 9.6 (9.6: handed to wave 4 and later).\n- Add FP-3, FS-1 and F-APPROVE to section 3's flags-lifecycle row, and TS-3 to team-records' row, each citing 9.6 and the plan's 1.3 or 6.\n- In 'The findings', name D31-9 (flags-story; flags-lifecycle builds FS-1).\n- For release-tools, cite wave-2/lint.md 1.3 and CI-F2 in wave-1/ci.md as what it plans against."
+    },
+    {
+     "id": "W5P-4",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 3, hub-run rows",
+     "problem": "When hub-run registers `repos scan`, the test `T/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone` fails. The test asserts that `vsdd repos scan` is a problem once the design is complete, with the comment \"repos scan is design until wave 4's hub-run\". The example was moved there by WR-delivery-governed-11, a fix on the stack with no open ledger entry. It is the same kind of trap that L4's 'Every unit' bullet warns about, and nothing hands it to hub-run.",
+     "proposed_resolution": "Add to hub-run's row: the D5 mention example of test_lint_xref.py moves to a design command that no unit of wave 5 registers (WR-delivery-governed-11's hunk)."
+    },
+    {
+     "id": "W5P-5",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 2, 'Across the groups' (`G/gatelib.py` ... `team-records` the lookup of a red record)",
+     "problem": "D33-11's fallback is in the evidence lookup, S/gate_evidence.py::evidence: \"evidence(project, \"red\", subject) falls back to it when no local record exists\", and \"The tests-first rule and the green gate already read through that lookup\". It is not in G/gatelib.py. The seam between hub-gates and team-records is named in the wrong file.",
+     "proposed_resolution": "Name S/gate_evidence.py::evidence (story-path code). Keep G/gatelib.py only if a plan shows team-records editing it."
+    },
+    {
+     "id": "W5P-6",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 1, 'Decisions and platform facts'",
+     "problem": "The specification asks for the decisions from D41 on, named by number. Only D42 is named. Three of D41's answers bear on this wave:\n- answer 2 (a hotfix's version) and answer 3 (in pr mode the tool pushes `hotfix/<version>`): release.js and a release at a hub;\n- answer 16 (`--repo` dropped from setup's argument hint): hub-run's hunk in P/skills/setup/.",
+     "proposed_resolution": "Add one clause: D41's answers 2, 3 and 16 bear on wf-release and hub-run (as wave-4 ORDER 1 cites D41)."
+    },
+    {
+     "id": "W5P-7",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 1, 'How units are built here'",
+     "problem": "The bullet drops two items:\n- \"a light round for a small repair\", which the orchestrating session's state lists among how units are built since 2026-12-01 (STATE (L), change 6: one fix and one confirmation, `max_passes: 1`);\n- \"A hook-runner test that is about no rule passes `entries=()`\", from wave 4's bullet.",
+     "proposed_resolution": "Add both sentences."
+    },
+    {
+     "id": "W5P-8",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 3, origin-proof row, 'Where it is written'",
+     "problem": "The row cites 1.3 of e2e-story.md, e2e-smoke.md and origin-refusals.md, but not origin-report.md. origin-report.md 1.3 says \"`TESTED_THROUGH`, O-DRIVER, the probe: `origin-proof` (5)\", and its 'To others' says \"`origin-proof`: `SO.origin_report`\".",
+     "proposed_resolution": "Add origin-report.md 1.3 and its 'To others' (SO.origin_report) to the row."
+    },
+    {
+     "id": "W5P-9",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 1, 'The findings' (`D33-5`, `D33-6`, `D33-19` (`team-claims`; ...))",
+     "problem": "widen-wave3.json gives D33-6 and D33-19 to team-sync, and the ledger will show them there after tonight's landing. team-sync is closed on the stack, with \"remainder for M2 and M3\", and no triage file moves them to team-claims. The order file states team-claims as their holder, which no record says yet.",
+     "proposed_resolution": "Say that the ledger holds them under team-sync (closed), and that their M2 parts go to team-claims when the orchestrating session enters them in widen-wave4.json (wave-4 ORDER 1's rule). team-records' parts stay as written."
+    },
+    {
+     "id": "W5P-10",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md section 1, 'Promises' (\"the group's integrator corrects it only where a question of section 2 falls to it\")",
+     "problem": "Two sources ask wave 5's planners to correct hub-gates.md:\n- wave-4 ORDER 9.1: \"Wave 5's planners take it as their start, read it with `hub-run`'s plan and correct it for what wave 4 built\";\n- hub-gates.md 8: \"wave 5's planning does it first, the cut again\".\nThe order file narrows this to section 2's questions. hub-gates.md 8 still says \"once, the whole suite\", which L4 voids (\"you never run the whole suite\").",
+     "proposed_resolution": "Say that hub-gates.md is not planned again. It is corrected for what was built, through its launch notes at its cut, and the integrator corrects it where a question of section 2 falls to it."
+    },
+    {
+     "id": "W5P-11",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-5/ORDER.md as a whole; section 1, 'The code'",
+     "problem": "The file is 17,515 bytes. The model (e9112dd26:rewrite/plans/widen/wave-4/ORDER.md) is 13,946 bytes and the specification asks for about 8 KB. The enumeration of the 43 levels takes about 1.2 KB, and the final wave-4 file replaced the same kind of list with a pointer.",
+     "proposed_resolution": "Replace the enumeration with 'one stack of forty-three closed levels (rewrite/STATE.md names them in order)'. Keep the waves of the levels a planner meets."
+    }
+   ]
+  },
+  "final": {
+   "summary": "W5P-1: fixed. All five parts hold in substance; the order file has a new section 1.1, a table of the files of other units that this wave changes, with the unit, the hunk and the order. Two details of part (d) are recorded as the code stands, not as the finding words them: `U/test_policy.py` reads no spec file since `lint` (GG-3), and the tie test of the size cap already reads through `design_path`, so only `T/design/` needs the page.\nW5P-2: fixed. `WB-skills-control-3` is out of section 3 and named under \"The findings\" as `hub-state`'s by its pending triage (the transport to `init --hub` is that unit's D1); `hub-run`'s part is stated; the `fix-size-cap-C1-1` row is marked.\nW5P-3: fixed. The head and the Promises bullet now point wave 3's units to `../wave-3/<key>.md` and wave-3 ORDER 6 and 9.6; section 3 gains F-APPROVE, FP-3 and FS-1 (`flags-lifecycle`) and TS-3, T-WHO's record fields and `unpublished`'s writer (`team-records`); `D31-9` is named; `release-tools` cites wave-2 `lint.md` 1.3 and CI-F2.\nW5P-4: fixed. The test at the stack's top does assert that `vsdd repos scan` is unregistered; the move of that example is in `hub-run`'s row of section 3 and in 1.1.\nW5P-5: fixed. The fallback of `D33-11` is in `S/gate_evidence.py::evidence`; `hub-gates.md` does not touch that file. \"Across the groups\" and 1.1 name it.\nW5P-6: fixed. D41's answers 2, 3 and 16 are named with the units they bear on.\nW5P-7: fixed. The light round and the `entries=()` sentence are in \"How units are built here\".\nW5P-8: fixed. `origin-report.md` 1.3 and its \"To others\" are cited in `origin-proof`'s row.\nW5P-9: fixed. `D33-6` and `D33-19` are stated as held under `team-sync` (closed) until the orchestrating session enters them in `widen-wave4.json`; `D33-5` alone is `team-claims`'.\nW5P-10: fixed. `hub-gates.md` is not planned again and is corrected for what was built through its launch notes at its cut; its \"once, the whole suite\" is marked void.\nW5P-11: fixed in part. The list of the 43 levels is replaced by a pointer to `rewrite/STATE.md` with a count by wave, but the file grew to 21.8 KB, because findings 1 to 10 add more than the list took.\n\nTo the question asked: yes, there is work to start now. Planning of wave 5 can start in three group workflows, and none of it waits on a build or on the test queue. `release-tools` could also be built as soon as its plan is closed, because `ci`, `importer` and `e2e-story` are already code. The other six units wait for units of wave 4 that have not closed.\n\n- **Order file:** `/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/ORDER.md` has the head, section 1 (eight bullets and the new 1.1), section 2 (three groups and \"Across the groups\") and section 3 (nine rows).\n- **Triage file:** `/Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/widen-wave5.json` is unchanged in this round: 23 entries. No finding of the review moves an id.\n- **Checks:** the triage file parses as an array of `{id, unit}`; every unit is one of the seven; every id is in the ledger, none twice, none fixed or rejected there; `spec_lint.py` prints 0 problem(s).\n\nTwo things in the tree are newer than the state this task gave, and the order file carries both:\n- Worktrees of `flags-story`, `team-claims` and `e2e-smoke` were cut at 23:09. The file keeps the given states, dates them to the evening of 2026-12-01 and notes the three cuts.\n- `rewrite/STATE.md` part (L) now has changes 9 to 11; change 9 cuts a dependent when its predecessor's builder is done. The file cites changes 5 and 9.\n\nNothing else under `rewrite/` or `next/` was written, and nothing was committed.",
+   "groups": [
+    {
+     "group": "Hub and scripts",
+     "units": [
+      "hub-gates",
+      "hub-run",
+      "wf-release"
+     ],
+     "why": "These finish the hub and ship the wave's two scripts: hub-run builds on what hub-gates (planned; read, not planned again) gives every gate at a hub, and release.js at a hub runs what hub-run makes of `vsdd release` there. The seam review looks at GH.sites, GH.joined and Scope.repo; which hub unit builds FJ-7 and WV-7 (with the hunks in tree_checks.py and story_checks.py); the two hub gates and `repos split`; delivery, new-fix and release at a hub; `repos scan --list` against `init --hub --member`, which is hub-state's promise; multi.js and release.js on one prelude and harness."
+    },
+    {
+     "group": "Records",
+     "units": [
+      "team-records",
+      "flags-lifecycle"
+     ],
+     "why": "Both change what a decision record holds, what settling one does and what a checkpoint writes. The seam review looks at S/decisions.py and `decide` (who settled, links in place of times, a settlement that counts once the remote holds it, against the `flags=` value of a spec approval and `merge.flag-<stem>`); the checkpoint's rows; the closure and run records; ids minted inside a sync and the cleanup story, both in D/newfix.py; the hunks in the rest of D/."
+    },
+    {
+     "group": "Proof and tooling",
+     "units": [
+      "origin-proof",
+      "release-tools"
+     ],
+     "why": "Both stand on the harness of the real runs and on what a release of the plugin checks. The seam review looks at e2e.yml (the conformance job, and the file as release.yml calls it); O-DRIVER; TESTED_THROUGH between the two units (D36-20); the probe legs as code the orchestrating session runs; tests/design and design_path (CI-F2); cutover.py; the secrets release.yml reads."
+    }
+   ],
+   "assignments": [
+    {
+     "id": "WB-agents-analysis-4",
+     "unit": "wf-release",
+     "why": "The skill's half is built (skills-tools); the outcome leaves the remainder to W7's release page: workflows/release.md says the clerk assembles a retrospective's facts inline in the researcher step's task."
+    },
+    {
+     "id": "AU-S2-08",
+     "unit": "hub-run",
+     "why": "Open, package W12 alone, which only hub-run builds: one statement of the hub model across workflows/multi.md and topics/multi-repo*.md."
+    },
+    {
+     "id": "P3COV-04",
+     "unit": "hub-run",
+     "why": "The outcomes of config-set and of gate-release (on the stack) leave part 5, `commands.integration` read by `gate integration`, to hub-run; parts 3 and 7 are close-out's (wave 6), so hub-run is the earliest unit that can build a part."
+    },
+    {
+     "id": "D33-7",
+     "unit": "team-records",
+     "why": "Its outcome gives it to package M3: links in place of clock times for ordering decisions and cycles; no unit has touched it."
+    },
+    {
+     "id": "D33-8",
+     "unit": "team-records",
+     "why": "Its outcome gives it to package M3: the person and the clone on a decision record."
+    },
+    {
+     "id": "D33-10",
+     "unit": "team-records",
+     "why": "Its outcome gives it to package M3: a run id that is unique across clones."
+    },
+    {
+     "id": "D33-11",
+     "unit": "team-records",
+     "why": "Its outcome gives M3 the red record that travels (cycles/<cycle>/red/<story>.json) with the lookup fallback, which is in state/gate_evidence.py::evidence; baseline (G2) has landed."
+    },
+    {
+     "id": "D33-15",
+     "unit": "team-records",
+     "why": "Its outcome gives M3 the move of the `stuck` count into the unit's closure; widen-later.json already names team-records."
+    },
+    {
+     "id": "D33-16",
+     "unit": "team-records",
+     "why": "Its outcome gives M3 the minting rule for ids minted on more than one clone (T-MINT), added to each minting command; `story new-fix` is one (commands/story-new-fix.md), so the hunk is in delivery/newfix.py."
+    },
+    {
+     "id": "D33-20",
+     "unit": "team-records",
+     "why": "The probe part is done (probes-7); the outcome leaves the job a typed settlement starts from the hook to M3 and H7, and rules-order (H7) closed without building it."
+    },
+    {
+     "id": "D33-28",
+     "unit": "team-records",
+     "why": "Its outcome gives it to package M3: a settlement counts only once the remote holds it (T-SETTLE)."
+    },
+    {
+     "id": "D33-31",
+     "unit": "team-records",
+     "why": "team-sync's outcome on the stack built the job field and the settle job's shape and leaves 'remainder for M3: the settle job's caller and the settlement's key record'; wave-3 ORDER 9.6 hands part 3 to team-records."
+    },
+    {
+     "id": "PR7-5",
+     "unit": "team-records",
+     "why": "Open, packages H7 and M3: the probe's fact (the event fires for a typed command only; one detached child) that the settle job of D33-20 is built on."
+    },
+    {
+     "id": "S4R-verdicts-15",
+     "unit": "team-records",
+     "why": "verdicts-rest built parts 1 to 4 and leaves 'for M3 with S3: the survey records the figure it hands out'; its pending triage names team-records."
+    },
+    {
+     "id": "D31-4",
+     "unit": "flags-lifecycle",
+     "why": "Its outcome gives package F3 the two rows of the decision table (the `flags=` value of a spec approval; `merge.flag-<stem>`), built with F-APPROVE and F-REMOVE; the hunk is in state/decisions.py, after team-records."
+    },
+    {
+     "id": "D31-10",
+     "unit": "flags-lifecycle",
+     "why": "Package F3 alone: the Rollback section of the pull request of a story that removes or withdraws a flag."
+    },
+    {
+     "id": "P3REQ-14",
+     "unit": "release-tools",
+     "why": "The importer built parts 1 to 4 and leaves part 5, the cutover text of packaging/cutover-projects.md, to CO1 'unit release-tools, wave 5'; its pending triage names release-tools."
+    },
+    {
+     "id": "WB-ci-2",
+     "unit": "release-tools",
+     "why": "This is CI-F2 itself: lint built design_path and its own reads and recorded 'Remainder for release-tools: copying the tables to next/tests/design/ and moving the other spec-reading tests' (wave-2 lint.md 1.3)."
+    },
+    {
+     "id": "WB-auto-allow-7",
+     "unit": "release-tools",
+     "why": "widen-lint.json already names release-tools; its outcome puts test_auto_allow_inputs.py::test_ties on CI-F2's list, whose remainder release-tools owns."
+    },
+    {
+     "id": "WR-agents-analysis-C2-1",
+     "unit": "release-tools",
+     "why": "widen-agents-analysis.json already names release-tools; its outcome gives release-tools the move of test_owner_table_matches_spec onto CI-F2's list and to design_path."
+    },
+    {
+     "id": "D36-13",
+     "unit": "origin-proof",
+     "why": "Package P3 alone, named in its brief: the check every headless driver makes around a session (O-DRIVER)."
+    },
+    {
+     "id": "D36-16",
+     "unit": "origin-proof",
+     "why": "origin-manifest built in the macOS probe's fact and leaves to P3 the Linux leg and the conformance row of packaging/proof-script-origin.md; its pending triage names origin-proof."
+    },
+    {
+     "id": "D36-20",
+     "unit": "origin-proof",
+     "why": "Its master row and the P3 brief name it: P3 sets TESTED_THROUGH (in doctor/checks_origin.py). release-tools records its own part (the step of `prepare`, the check in release.yml) in its outcome file."
+    }
+   ],
+   "handed_without_id": [
+    "hub-gates: every hub and `--repo` refusal of the gates, `env start`, `feature route` and `gate plan`; F-CHOICE, F-READY and F-FILL once a member (FP-6); HS-1 and HS-2; `--repo` and the site in `env start` beside `--head` (wave-4 ORDER 9.1; hub-gates.md; the wave-4 launch note on fix-env-head)",
+    "hub-run, unless its group gives either to hub-gates: FJ-7, the `flags` check per repository, and WV-7, what GH.joined must give a release answer (wave-4 ORDER 9.8; hub-gates.md 1.3 and 8; flags-jobs.md 1.3 and 6)",
+    "hub-run: `story deliver`, `vsdd release` and `story new-fix` at a hub (HS-6); `repos scan` and `split`, the two hub gates, multi.js, the due stages; HS-3, the spec text of topics/multi-repo*.md; the `--head` line where multi.js starts a product (hub-state.md 1.3 and 6; wave-4 launch notes, WM-4)",
+    "hub-run: with `repos scan` registered, the D5 mention example of tests/lint/test_lint_xref.py (test_a_design_command_passes_while_the_build_runs_alone) moves to a design command that no unit of this wave registers (the test's own comment; WR-delivery-governed-11, fixed on the stack)",
+    "wf-release: release.js; REL-6 (workflows/release.md names `awaiting_merge`; records/closure.md, the keys of `release`) (wave-4 ORDER 9.8; release.md 6)",
+    "team-records: `vsdd claim release`, T-HANDOFF, T-MINT, T-SETTLE, T-WHO's record fields; the checkpoint's three writers, of which `sync` is TS-3; TC-1; the caller of the settle job and the settlement's key record; `unpublished`'s writer and the line of a decision settled and not published (wave-3 ORDER 9.6; team-sync.md 1.3 and 6; team-claims.md 1.3 and 6)",
+    "flags-lifecycle: F-APPROVE; the flag lines of the `spec` and `plan` packets (FP-3); FS-1 (topics/flag-lifecycle.md, 'The product under review'); the cleanup story and the rule of `flags.removal`; `merge.flag-<stem>`; the release packet's section and its row of RF.SECTIONS; `report debt`; `lifecycle.cleanup_ready`; FJ-6 (wave-3 ORDER 9.6; flags-plan.md 1.3; flags-story.md 6; flags-jobs.md 1.3 and 3.5; release.md 1.3)",
+    "origin-proof: O-DRIVER, the nine-leg probe, the tested-through version, the conformance job of e2e.yml and its leg in tests/e2e/legs.py; `origin_report` of state/status_origin.py as origin-report gives it; CLAUDE_CODE_SKIP_PROMPT_HISTORY read by its value, item 97 (wave-4 ORDER 9.8; 1.3 of e2e-story.md, e2e-smoke.md, origin-refusals.md and origin-report.md; wave-2 launch notes, row 14)",
+    "release-tools: what release.yml calls, both already built by e2e-story: e2e.yml on `workflow_call` with the secret ANTHROPIC_API_KEY, and tier.py (e2e-story.md 3.7)",
+    "release-tools: fix-size-cap-C1-1, not yet in the ledger; its pending triage gives it to release-tools, so it enters the ledger at the landing. The tie test of the size cap reads packaging/repo-layout.md through design_path, so the copy in next/tests/design holds that page too (pending record of fix-size-cap)"
+   ],
+   "left_with_earlier_units": [
+    "P3REQ-05 stays with hub-state (wave 4, not cut). hub-gates' part (2 and the gate halves of 1, 5, 7) and hub-run's (WV-7) are planned from hub-gates.md 6; it joins this file when hub-state has closed.",
+    "WB-skills-control-3 is not yet in the ledger; its pending triage gives it to hub-state (wave 4), which builds how the confirmed list reaches `init --hub` (its D1). hub-run registers `repos scan` with its `--list` reply, lifts NOT_BUILT and the stop of `setup` step 4, and edits the three tests that pin the absence; it records that part in its own outcome file.",
+    "D33-5 stays with team-claims (wave 4); team-records builds the checkpoint's `sync`, `not_pushed` and `uncommitted`.",
+    "D33-4, D33-6, D33-19: the ledger holds them under team-sync (closed). Their M2 parts go to team-claims when the orchestrating session enters them in widen-wave4.json. team-records' parts (T-HANDOFF before T-RELEASE; the line of a decision settled and not published) come after and are named in the order file.",
+    "P3OPS-13 and D36-17 (team-sync's remainders) are for team-claims and origin-refusals: wave 4, no part here.",
+    "D31-9 stays with flags-story (wave 3); flags-jobs builds the key in the product record and flags-lifecycle FS-1, the sentence of topics/flag-lifecycle.md.",
+    "CL-R4 stays with wf-verify (part 1) and release (the version rule), both wave 4; wf-release has no part.",
+    "D33-27 stays with release (wave 4); part 5 is team-delivery's (wave 6).",
+    "AU-S2-01: story-rest's outcome leaves part 5 for wave.md, verify.md and feature.md (wave 4); it names neither release.md nor multi.md.",
+    "P3OPS-11, P3OPS-12, P3REQ-04, WB-survey-plan-1 (package G7): their remainders are for S1, G5, S2a, S3 or close-out, not for the hub.",
+    "D33-17: the remainder is M4's (wave 6).",
+    "P9A-3d, PR7-1 part 3 and the leg of WB-origin-manifest-3 are the probe rounds' (B8); no unit plans a probe that no record gives it.",
+    "PR7-2 (packages E2, P3) is fixed by e2e-story on the stack.",
+    "The G1 entries that jobs-rest held are fixed on the stack or go to close-out; none goes to hub-gates."
+   ],
+   "open_questions": [
+    "P3REQ-05: wave-4 ORDER 5, wave-4 RESOLUTIONS item 5 and hub-gates.md 6 say hub-gates takes it 'in wave 5's file'; the file as committed and this task's rule leave it with hub-state until that unit closes. I kept it out. Entering it now would make the ledger show hub-gates, because widen-wave5.json is read last.",
+    "D33-4, D33-6, D33-19, P3OPS-13 and D36-17: team-sync has closed, so by wave-4 ORDER 1 they join wave 4's triage file (team-claims; D36-17 for origin-refusals). They are not in widen-wave4.json, and team-claims' worktree was cut at 23:09. Did the launches of team-claims and origin-refusals carry them?",
+    "FJ-7 and WV-7's keys: hub-run or hub-gates? FJ-7 also needs hunks in flags/tree_checks.py (flags-jobs' file) and flags/story_checks.py (flags-story's), which section 1.1 opens to whichever hub unit the Hub group names. If the group gives either to hub-gates, hub-gates.md changes although its plan stands.",
+    "delivery/newfix.py is changed by three units of this wave: team-records (T-MINT), flags-lifecycle (the rule of `flags.removal` and the cleanup story) and hub-run (HS-6). The order file proposes the order by earliest cut (team-records, flags-lifecycle, hub-run) and leaves it to the close. Is T-HANDOFF's push team-records' or team-delivery's (T-BRANCH)?",
+    "state/decisions.py: flags-lifecycle's F-APPROVE is a hunk in team-records' file, so flags-lifecycle is cut After team-records. The master row of flags-lifecycle names no such wait; the close adds it or sets another order.",
+    "D36-20 between two units of one group: the master row has origin-proof build 'the tested-through version with its release check', while tools/release.py and release.yml are release-tools'. The order file proposes that origin-proof sets the constant and release-tools writes the two release steps. Also open: how release.yml learns which Claude Code the end-to-end run used (tier.py is e2e-story's, closed).",
+    "WB-ci-2 is the ledger's id of CI-F2; lint recorded its outcome under the label 'CI-F2', so the ledger still shows it open with lint. About thirty test files at the stack's top name `rewrite`; CI-F2's list in wave-1/ci.md names eleven. The list is the orchestrating session's to amend, and release-tools' Owns cell and paths need next/tests/design and the hunks in those test files.",
+    "origin-proof's real runs: the nine legs (one interactive) and the Linux leg of D36-16 need real sessions and a Linux machine, and no builder starts one. Who runs the Linux leg, and when? A CI run needs a push, which waits for the user's word. The conformance job of e2e.yml needs the secret ANTHROPIC_API_KEY, which the owner sets.",
+    "For the user: does 1.0's release.yml keep the job that pins the marketplace catalogue? If so it reads CLAUDE_MP_PAT under that name; CLAUDE.md records that secret as not in order and pull request 853 as the owner's call. Any scratch tag or push to try the release tooling waits for the user's word.",
+    "For the user, still open: the backstop of D36, clause 2 (D36R-F-1). origin-proof is the last unit of that chain and neither builds it nor rules it out.",
+    "Should the Proof and tooling group be planned and closed ahead of the other two, so that release-tools can be built at once? It is the only unit of the wave whose After units (ci, importer, e2e-story) are all on the trunk or the stack. flags-lifecycle is the furthest off: it waits for flags-jobs, which waits for flags-story (cut at 23:09) and flags-plan (not cut).",
+    "AU-S2-08 names topics/multi-repo-state.md and topics/multi-repo.md, which hub-state (wave 4) also writes (HS-3). I left it with hub-run because W12 is hub-run's alone. If hub-state's builder should make the one statement, it belongs in wave 4's file.",
+    "The states of units moved after the state this task gave: worktrees of flags-story, team-claims and e2e-smoke exist since 23:09, and rewrite/STATE.md part (L) has changes 9 to 11. The order file keeps the given states with their date, notes the three cuts and cites changes 5 and 9. If the given state should stand alone, two sentences come out.",
+    "The order file is 21.8 KB, against the model's 13.9 KB and the 8 KB the task names. Section 1.1 (3.6 KB) is what the blocker asked for. If the file must be shorter, 1.1 can move to the close's file, and the rounds listed under 'Decisions and platform facts' (1.1 KB) can give way to a pointer to the launch notes."
+   ]
+  }
+ }
+}

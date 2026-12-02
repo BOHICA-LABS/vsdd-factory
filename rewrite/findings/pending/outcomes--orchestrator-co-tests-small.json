@@ -1,0 +1,56 @@
+[
+ {
+  "id": "widen-team-sync-r4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (8 of 8; a light round, one fix and one confirmation). The three comments of the GUARDED list say what the lines are ('the branches a finding, 1.4 or 5.3 names', 'the actions a finding or 5.3 names', 'the branches a finding names') and no longer claim every branch; the phrase survives only in the module docstring's two negations, which were in the base. Comments only: no assertion and no product line changed.",
+  "where": "next/tests/unit/test_team_sync_breaks.py (the three comments of GUARDED)"
+ },
+ {
+  "id": "fix-count-pins-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. CP5's `why` says which test measures a command made raw (the exact listing of test_raw_commands_switch_row; the differential reads the same predicate, so such a command leaves both of its sides), and the break CP7-product-command-made-raw stands in the table (cmd_sync.py's registration gains raw=True; held by test_raw_commands_switch_row). The table next/tests/unit/count_pins_breaks.json, run by the fork with the key co-tests-small before the seal: 7 of 7 held; test_the_break_table_keeps_itself_honest passes with the new entry (the confirmer's line).",
+  "where": "next/tests/unit/count_pins_breaks.json (CP5's why; the entry CP7)"
+ },
+ {
+  "id": "fix-gate-registry-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The dead import and assignment of test_gate_modules_are_discovered are gone (neither name is used anywhere in the file); the lookup of `probe-gate` and its asserts stay; ruff is clean. The confirmer dropped the GATES filter of conftest's _gate_registry_judge in a clone: the test still errors at teardown, so the deleted lines did not weaken that guard. Held by test_gate_evidence_test_file_is_ruff_clean (ruff run by name over the file, the suite's own interpreter) and the break CT-gate-evidence-dead-reload. The round's own table (next/tests/unit/co_tests_small_breaks.json), run by the orchestrating session's fork before the seal: 6 of 6 held.",
+  "where": "next/tests/unit/test_state_gate_evidence.py::test_gate_modules_are_discovered; next/tests/unit/test_co_tests_small_1.py"
+ },
+ {
+  "id": "WB-flags-core-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. _node_at of the parity helper walks into an open map's member (where a path part names no declared property and the node carries an additionalProperties schema), so the wrong-type mutation of a sampled member's leaf is of the leaf's own type: problems() over the sections flags and repo with the samples returns [] where it reported two phantom findings (flags.approved.repo.x.definitions_check and .runbook), and MEASURED still holds those paths. The confirmer's soundness check: with the loader made to take an int for every str key the member paths are reported, so they are measured and not skipped; and one more queued line over the other callers of the helper (test_config_set_schema.py, the two cross tests of config-set, test_count_pins_standin.py, test_delivery_pr_double.py, test_doctor_delivery.py): 51 passed. Held by test_parity_reports_no_member_phantoms_for_sampled_open_maps and the break CT-parity-member-node. The round's own table (next/tests/unit/co_tests_small_breaks.json), run by the orchestrating session's fork before the seal: 6 of 6 held. What it leaves in flags-core's cross test is co-tests-small-C1-1.",
+  "where": "next/tests/unit/config_schema_parity.py::_node_at; next/tests/unit/test_co_tests_small_1.py"
+ },
+ {
+  "id": "WR-records-locks-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The policy table already holds the lock cells (adr `accepted`, verification-property `proven`, story `done`, flag `removed`; no product file changed in this round), so the test's first assertion is the two-way tie the plan asks: locked_rows == set(FROZEN_KINDS), where it was a subset. Measured by the fixer first: with the adr cell dropped the old assertion still passed. Held by the break CT-frozen-tie-adr-lock-cell (the adr cell set back to `spec` in policy/artifacts.toml). The round's own table (next/tests/unit/co_tests_small_breaks.json), run by the orchestrating session's fork before the seal: 6 of 6 held.",
+  "where": "next/tests/unit/test_records_locks_pred.py::test_frozen_kinds_tie"
+ },
+ {
+  "id": "WB-origin-verdict-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The cases README says that script-origin.toml is a third grammar ([[verdict]] and [[launch]] tables, `want` naming the verdict's state, run by ../test_origin_verdict_cases.py); the confirmer read it against the file (14 and 4 tables) and the runner. One paragraph of a README: no loader and no case file changed.",
+  "where": "next/tests/hooks/cases/README.md (the last paragraph)"
+ },
+ {
+  "id": "WB-doctor-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The gh double's module docstring says that a one-word key answers every path of that verb (`api` carries its path as its next word); the code of the fallback was in the base and is unchanged, and is now pinned: by a new test (the positive through `api -i <path>`, the negative an unknown one-word verb answered 'unsupported in the test double') and by the break CT-gh-double-one-word-fallback, which test_doctor_delivery.py::test_ruleset_never_and_pull_requests_only_hold notices too ('protected' becomes 'unmeasured'). The round's own table (next/tests/unit/co_tests_small_breaks.json), run by the orchestrating session's fork before the seal: 6 of 6 held. FOR A LATER UNIT THAT ADDS ROWS TO THE DOUBLE (team-delivery, wave 6): the break's `old` text is the four lines of the dispatch from `handler = HANDLERS.get(words)` to `handler = HANDLERS.get((words[0],))` and must stand exactly once in the file (the round's own test of its table asserts it).",
+  "where": "next/tests/doubles/gh/gh_double.py (the module docstring); next/tests/unit/test_co_tests_small_1.py::test_gh_double_answers_a_one_word_key_for_every_path_of_that_verb"
+ },
+ {
+  "id": "fix-story-resume-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The end word of story.js's branch for a delivered story whose read-back names no merge is pinned: a child variant of the scenario asserts status `done` with empty merged_sha and pr (a child returns the word at once), and the standalone scenario asserts that the close relay carries no `--outcome failed`. story.js and story_scenario.mjs are unchanged. The two breaks (the word made `blocked`, made `failed`; runner node) are in this round's table; the confirmer made both by hand in a clone as well (the first fails the child test alone, the second both). The round's own table (next/tests/unit/co_tests_small_breaks.json), run by the orchestrating session's fork before the seal: 6 of 6 held.",
+  "where": "next/tests/workflows/story_resume.test.mjs (the child test; the close-line assertion)"
+ },
+ {
+  "id": "co-tests-small-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the fix of WB-flags-core-2, not on the path of ordinary use, and in a file that is not on this round's lines (flags-core's cross test). Its comment still says that the parity helper misplaces the mutation for a sampled open-map member, and its tolerance (assert len(phantoms) <= 2) would hide the two phantom findings if they came back; since the fix problems() returns [] there. Today the round's own test holds found == [] and fails on the break CT-parity-member-node, so nothing is unguarded. WHAT IS LEFT, for the last pass of the close-out: delete the comment and the filter, assert found == [], keep the MEASURED asserts and add flags.approved.repo.x.definitions_check to them; that break then fails the cross test too.",
+  "where": "next/tests/cross/test_config_set__flags_core.py::test_p10_the_parity_helper_measures_flags_and_passes"
+ }
+]

@@ -1,0 +1,62 @@
+{
+ "logs": [
+  "co-spec-state-r2, round 1: 1 of 3 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "name": "co-spec-state-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-spec-state",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 3,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Second light round on the close-out batch co-spec-state, done in the worktree /Users/jmagady/dev2/vsdd-factory-units/co-spec-state on branch widen/co-spec-state. All three findings fixed as spec-text-only changes, per the rulings; no product line, schema or test changed; rewrite/spec/records/decision.md left alone (owned by the round fix-spec-files). Changes (uncommitted, four pages plus the outcomes file rewrite/findings/outcomes/co-spec-state-r2.json): (1) WB-spike-bounds-2 - in rewrite/spec/rules/spike-bounds.md ('No finish without a finding') and rewrite/spec/commands/spike-record.md ('Increment') the first round's false sentence is replaced by the ruled one: every `vsdd spike open --name` writes this runner's sessions line, the open that creates the entry and the attach to one another session opened alike, so a named runner's first finish passes without an increment and the refusal does not fire for a named entry in ordinary use. Read back against the built code before writing: state/spikes.py writes the opener's sessions line at entry creation and _attach sets entry['agent'] plus the attacher's line; hooks/admissions.py runner_entry matches the entry only when its agent is the call's agent_id; rules/spike_bounds.py _recorded passes on a verdict or this agent's sessions line - exactly what the new sentence says. Quoted design sentences kept as quotations; the product question (should the finish demand a line an increment wrote, S6/registers-spikes) not written or built. (2) co-spec-state-C1-1 - step 4 of 'What flush does' in rewrite/spec/topics/state-commits.md: the false clause 'the one second writer of a state commit' is dropped; the ruled sentence stands in its place (the form's home is vsdd.state.commits (_message); vsdd import reproduces it; vsdd sync's combined commit carries its own subject with the Run, Clone and Plugin trailers, linked [[command:sync]]), and step 4 now says flush also writes Clone and Plugin when the clone record and the plugin version give them. Read back against state/commits.py _message, state/sync.py (combined commit at ~1026, built by sync_combine.build) and state/imports/apply.py (_flush_message) first; code matches. (3) co-spec-state-C1-2 - the lock paragraph in rewrite/spec/topics/state-directory.md reworded as ruled: the store's file locks are one context manager, vsdd.state.store.locked, at .factory/local/<name>, with flush.lock, lock.flock, sync.lock, spikes.lock named and the gates' own made whole (baseline.lock, gate-release.lock, gate-<story>.lock and the delivery lock the gate sweep holds, deliver.lock); re-entrancy sentence kept. Every caller of store.locked read first. The optional StoreBusy wording change NOT made (state/store.py is another unit's file tonight); no test written in this round. LOAD FINDING for the owning package (tests/lint wrapper of the story workflow, exercised through tests/workflows/story.test.mjs): tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node failed in the full tests/lint run and passed when run by itself (10 passed in 10s) - a failure under the machine's load, not a defect; named and left alone. Scratch directory removed; no stray processes.",
+     "mark": "a8fdf8dd7c73f2554732bff3dfdba32bcc480566",
+     "tests_passed": 925,
+     "tests_failed": 1,
+     "checks": "python3 -B rewrite/tools/spec_lint.py: 0 problems, every page under its size cap. next: uv run --no-sync python tools/build.py --check: all generated copies are current (changes are spec-only; no build source touched, so the plain build.py run was not triggered). uv run --no-sync python tools/check.py static: 30/30 checks passed, SKIP gen_reference not built, exit 0. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 284, fail 0. tests/lint once through the queue (test_slot.py, slot 5): 1 failed, 831 passed, 7 skipped, 1 xfailed in 1297.37s; the one failure, tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, passes when run by itself (10 passed in 10s) and is reported above as a load finding. Records: rewrite/findings/outcomes/co-spec-state-r2.json written and verified to parse as a JSON array. Mark command printed commit a8fdf8dd7c73f2554732bff3dfdba32bcc480566. git diff is the four spec pages plus the outcomes file, nothing else; records/decision.md untouched.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check myself from /Users/jmagady/dev2/vsdd-factory-units/co-spec-state:\n- `tools/build.py --check`: \"all generated copies are current\", exit 0.\n- `tools/check.py static`: 30/30 checks passed. gen_reference was skipped because package D2 has not built it. Exit 0.\n- pytest `tests/lint/test_lint_tree.py`, run directly as the task gives it and not through test_slot.py, because the task forbids running anything in the main checkout: 21 passed in 8.22s, exit 0.\n- node workflow and conformance tests: 284 tests, 284 pass, 0 fail.\n- `spec_lint`: 0 problems.\n- The two ruff lines of reviewer step 3 had nothing to check. The batch (df1669a3..a8fdf8dd) changes no Python file, only four spec pages and record files. Given the Markdown pages, ruff parses them as Python and prints invalid-syntax, which means nothing.\n\nDiff: 4a6dcf3c..a8fdf8dd touches only the four pages (spike-record.md, spike-bounds.md, state-commits.md, state-directory.md) and rewrite/findings/outcomes/co-spec-state-r2.json. The working tree equals the mark, apart from the untracked outcome files. Nothing is ignored except .venv. records/decision.md is not touched, as the launch says.\n\nThere is no plan file (no wave-*/co-spec-state.md), so there are no rows of 1.4. I reran each finding's own reproduction instead, in a clone of refs/widen/co-spec-state/last.\n\nWB-spike-bounds-2 is confirmed:\n- Both pages carry the ruled sentence word for word, and it is what is built. A creating open writes the opener's sessions line (state/spikes.py 1323-1325). The attach sets `agent` and writes the attacher's line (`_attach` 1376-1381). `runner_entry` finds the entry by agent (hooks/admissions.py 407). `_recorded` passes on that line (rules/spike_bounds.py 291-303).\n- The reviewer's reproduction, rerun: b-earlier opened bounds-x, a-runner's open answered \"attached\" with sessions [b-earlier, a-runner], and a-runner's first result call passed with exit 0 and no increment.\n- Breaks: with the attach's sessions line removed, test_create_attach, test_attach_retry and test_many_sessions fail (tests/unit/test_registers_spikes_named.py). With the creating open's line removed, test_named_increment fails (tests/hooks/test_spike_bounds_finish.py).\n\nco-spec-state-C1-1, part 1 holds:\n- \"The one second writer\" is gone from rewrite/spec.\n- The sentence put in its place is true: commits._message, imports/apply._flush_message, and sync.py 1026-1030.\n- Breaking the [[command:sync]] link makes spec_lint print 1 problem.\n\nco-spec-state-C1-1, part 2 does not hold: the new trailer clause is false for a solo project (see still_open).\n\nco-spec-state-C1-2: the re-entrancy sentence holds (the lock is keyed on (path, thread id)). The lock list is not whole (see still_open).\n\nNot this unit's file: the busy text in state/store.py:304 is left to that file's owner, as ruled. It is named in C1-2's fix.\n\nI wrote rewrite/findings/outcomes/co-spec-state-r2-confirm.json (two entries; it parses as an array). I wrote no sources file, because nothing new came up outside the two ids. I took no mark. I removed both scratch directories I made, and there is no __pycache__ under next/plugins.",
+     "checked": 3,
+     "confirmed": 1,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-spec-state-C1-1",
+    "severity": "major",
+    "file": "rewrite/spec/topics/state-commits.md",
+    "problem": "An outcome marked fixed whose new step-4 clause is not what is built. It is spec text, off the path of ordinary use. Step 4 now says flush's two trailers are 'joined by Clone: <clone id> and Plugin: <plugin version> when the clone record and the plugin version give them'. Flush passes them only with team use on: state/commits.py 231-236 has clone_id=_clone_id(root) if team else '' and plugin_version_=_plugin_version() if team else ''. The plugin version is nearly always given (plugin_version() read '1.0.0'), so the page has every solo commit carrying Plugin:. Measured in a clone of mark a8fdf8dd: a solo project with a clone record (clone_new how='switched') flushed 'factory: test / Run: - / Code-Head: a0633791b864', with no Clone and no Plugin line. The fixer's account itself read 'the flush call site passes them on a team'. The launch notes say the code holds over the entry. Part 1 of the entry (the 'one second writer' clause dropped, and the import and sync sentence) holds.",
+    "proposed_fix": "In step 4 of 'What flush does', write: '..., and, with team use on, Clone: <clone id> and Plugin: <plugin version> (each when the clone record and the plugin version give it; Team use below)'. In the same clause, say that with team use on Code-Head is the remote-tracking head of the integration branch (commits.py _integration_head(..., remote_tracking=team)); that part was wrong before this batch. Read it back against commits.py 226-236. Check: python3 -B rewrite/tools/spec_lint.py, 0 problems. Spec text only, no test.",
+    "packages": [
+     "S2b"
+    ]
+   },
+   {
+    "id": "co-spec-state-C1-2",
+    "severity": "major",
+    "file": "rewrite/spec/topics/state-directory.md",
+    "problem": "An outcome marked fixed whose lock list reads as whole and is not. It is spec text, off the path of ordinary use. (1) fingerprint.lock is missing: hooks/fingerprint.py LOCK = 'fingerprint.lock', held via _store.locked(project, LOCK, wait=1.0) at line 180 around the hook runner's config fingerprint record. The fixer's enumeration of callers left out hooks/fingerprint.py. (2) deliver.lock is counted among 'the gates' own' as 'the delivery lock the gate sweep holds'. It is delivery's own lock: delivery/local.py LOCK, held by delivery/deliver.py:262 and delivery/pr.py:546 around the merge, as commands/story-deliver.md:155 says. The gate sweep (gates/gatelib.py:1373) takes it too. (3) Smaller: flush.lock also guards the local clone record (state/clone.py _LOCK_NAME). The job store's locks under .factory/local/jobs/ (gates/jobs.py take_lock) are another helper, so 'the store's file locks are one context manager' must not read as every lock under local/. The re-entrancy sentence holds.",
+    "proposed_fix": "Reword the paragraph to name:\n- flush.lock for the tracked records and the clone record;\n- lock.flock for the run lock;\n- sync.lock for a sync;\n- spikes.lock for the hook runner's admission store;\n- fingerprint.lock for its config fingerprint record ([[record:config-fingerprint]]);\n- deliver.lock for a delivery ([[command:story-deliver]]), which the gate sweep also holds;\n- the gates' own baseline.lock, gate-release.lock and gate-<story>.lock.\nAdd one clause that a gate's job locks under local/jobs/ are vsdd.gates.jobs.take_lock's. Keep the re-entrancy sentence. List the callers with grep -rn 'locked(' --include='*.py' over py/vsdd. Check: spec_lint, 0 problems. The busy-text part stays with the owner of state/store.py, as ruled: line 304 should say 'another process or thread'; test: two threads, the second answered busy with that text; break: today's text.",
+    "packages": [
+     "S1"
+    ]
+   }
+  ],
+  "marks": {
+   "co-spec-state-r2-1": "a8fdf8dd7c73f2554732bff3dfdba32bcc480566"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-spec-state-r2.json",
+    "co-spec-state-r2-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

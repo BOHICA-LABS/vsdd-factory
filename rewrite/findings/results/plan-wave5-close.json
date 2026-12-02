@@ -1,0 +1,278 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "5",
+  "groups": [
+   "proof",
+   "records",
+   "hub"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/REVIEW-cross-groups.md",
+   "verdict": "The plans fit together across the three groups once the close settles eight majors; there is no blocker. Every interface named on both sides matches in name, signature, result shape and refusal: SETTLE_CHECKS and LC.settle_check, MT.mint, LC.cleanup and _other_writer, LC.changelog, fix_units(repo=) and _minted, TC's readers with repo, _stale at a hub, C tested and TESTED_THROUGH, release_hub. The proof group crosses the others only in named test statements. No command, dispatcher entry or policy row is added twice or contradicts another, and I found no new silent pass.\n\nWhat does not fit:\n- Two needs have no owner: the flag rows at a hub (WC5-1), and the repo for a cleanup story at a hub (WC5-2).\n- HubError leaves admit at a hub, and no catcher names it (WC5-3).\n- Note 18's cut of hub-run stage 1 contradicts the order in G/fixstories.py that both groups wrote (WC5-4).\n- The settled splits move things the plans still describe whole: flags-lifecycle stage 2 needs both team-records units (WC5-5); the team-records halves share ST.travels, a caller test file and a breaks table (WC5-6); D33-16, TR-3 and m:unwired still hand the five sites to close-out (WC5-7); and the T-MINT unit must mint the settlement request outside the decisions rule's hook and follow flags-lifecycle in S/registers.py (WC5-8).\n\nNine minors cover wording, ledger re-keying, unnamed close-out and wave-4 overlaps, test naming after the splits, u14 and u15 over multi.js, design_path for new tests, and the RR abbreviation.",
+   "findings": 17,
+   "blockers": 0,
+   "majors": 8
+  },
+  "integrated": {
+   "summary": "Wave 5's planning is closed. All 17 findings of the cross review and the 4 findings the groups left open are decided: 20 fixed, 1 needs a person (WG5-proof-3, built at its default (b)), none rejected. One line each is in /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/RESOLUTIONS.md, with the orchestrating session's items, the section 'For make_unit_args_w5.py', the seven user questions with their defaults, the probes owed, what has no owner, and the units moved.\n\nThe wave has eleven keys, each with a plan file under 28,000 bytes in eight sections (hub-gates keeps ../wave-4/hub-gates.md):\n- team-records is three units: team-records (decisions, order, settlement, the rule, status), team-handoff (hand-off, claim release, MT.mint with the E-0 stories, counts, run ids, cycles_open) and team-mint, planned here against the code of the five sites at df1669a3.\n- hub-run is two: hub-run (stage 1) and hub-deliver (stage 2, with the flag rows at a hub).\n- flags-lifecycle is two units, not one unit synced twice: flags-lifecycle (stage 1) and flags-approve (H1, the table's lines, the cleanup story's mint, every test through the real decide). A second build under one key would have no mark `built` of its own.\n- The first unit of each cut keeps the old key, so existing file names stand. The new units' tests, tables of breaks and cross tests are named for their keys; wf-release's cross test is now tests/cross/test_hub_deliver__wf_release.py.\n\nDecisions that depart from the cross review's proposals:\n- WC5-4: team-handoff is cut from team-records' built tree against hub-run's plan, not from a join with hub-run, which would have tied the Team chain to the Hub chain. Three lines in gates/fixstories.py are owed at the meeting, held by m:same_text.\n- WC5-1: hub-deliver does not wait for flags-approve. flags-lifecycle now makes the cleanup story's writer one function, _write_cleanup, whose first statement is flags-approve's only hunk of that file; hub-deliver changes other functions and is synced onto flags-approve when it closes.\n- WC5-8: team-mint does not wait for flags-lifecycle (other functions of state/registers.py).\n\nDesign added in team-mint.md, which you may want to read before its cut:\n- Every site mints as a first branch outside its own flush.lock; MT.mint refuses a caller that holds that lock (team-handoff adds store.holds).\n- On a team clone the settlement's request is minted by requests_reconcile after its lock block, never inside settle_decision, so state/decisions.py gets no fourth writer.\n- review prepare writes no file at the base, so its path is minted with the kind's skeleton, which the reviewer replaces.\n\nNo seam is needed. The three launch files parse with the readers of make_unit_args_w3.py and _w2.py and with unit_scope.py (run here): eleven rows in the units table and in the cuts table, 252 path rules with no two units owning one path, every key's bullets and cut items found.\n\nFor you to do:\n- Remove hub-gates' block from wave-4/paths.txt. I copied its lines into wave-5/paths.txt word for word but may write only in wave-5/.\n- Add next/tests/design/MANIFEST.toml to additive-files.txt.\n- Re-key widen-wave5.json: D33-10, D33-11, D33-15 and S4R-verdicts-15 to team-handoff; D33-16 to team-mint; D31-4 to flags-approve.\n- Update PACKAGES.md (102 units; M3, F3 and G7's units).\n- Run the TR-5 probe before team-records lands.\n\nIn the master ORDER.md I added the four rows and changed the After cells, and also the unit count in the header, section 3 and the estimate (98 to 102, wave 5 from 7 to 11), as the close of wave 4 did. One step beyond the review went into release-tools' launch note from RESOLUTIONS-proof.md 3.4, item 5: `verify` first runs `tools/release.py notes --out`, so a version with no changelog section stops before the tag.",
+   "resolutions": [
+    {
+     "id": "WC5-1",
+     "outcome": "fixed",
+     "what_was_done": "hub-deliver owns every reading of flags by repository (wave-5/ORDER.md 9.3; hub-deliver.md 3.5): a named hunk of flags/lifecycle.py and state/surveys/row_flags_life.py with one private reader, LC._members(root, config, site=None), over which items, due, open_removals, packet_release, pull_sections, debt and cleanup loop, passing repo=<member> to each TC, SCK and ST.value call; the two checkpoint rows pass ctx.site; packet_release reads WT.integration_path(root, repo=) a member; a hub as such is no longer 'not measured'. Tests in its own file: f::rows_hub, ::packet_members, ::pr_member, ::unmeasured_member. Lines in paths.txt; bullets for hub-deliver and flags-lifecycle; RESOLUTIONS-hub.md P10 corrected. Not taken: making hub-deliver wait for flags-approve. flags-lifecycle's plan makes D7's writer one function, _write_cleanup, whose first statement is flags-approve's only hunk of that file, and hub-deliver changes no line of it (promise 4 of ORDER.md 6.1, met at a sync)."
+    },
+    {
+     "id": "WC5-2",
+     "outcome": "fixed",
+     "what_was_done": "hub-deliver.md 2 and 3.1: in delivery/newfix.py::_serve both calls, fixstories.fix_units and _other_writer, gain repo=_repo_of(root, record, finding), and a None is not served (M11); d::cleanup_repo holds the line `repo: web` in a cleanup story at a hub. RESOLUTIONS-hub.md P8 and RESOLUTIONS-records.md P5 corrected in place; carried in hub-deliver's launch note."
+    },
+    {
+     "id": "WC5-3",
+     "outcome": "fixed",
+     "what_was_done": "hub-run's hunk of gates/fixstories.py adds HubError, imported inside, to _one's except, with c::member_missing (gate contracts and gate wave --repo with a member not cloned: the refusal line, no traceback, first accepted). hub-deliver adds it to LC.cleanup's tuple, with d::member_missing. RESOLUTIONS-records.md P5's meanwhile sentence is corrected: before hub-deliver no sweep at a hub measures flags, so no remove-due finding exists there and cleanup is not reached (ORDER.md 9.2)."
+    },
+    {
+     "id": "WC5-4",
+     "outcome": "fixed",
+     "what_was_done": "Note 18 is kept: hub-run is first in gates/fixstories.py and waits for no unit of M3. team-handoff is second and is cut from team-records' built tree against hub-run's plan, not from a join with hub-run. Each writes its hunk on the file as its tree holds it; three lines are owed at the meeting, by the unit synced second (the _minted(...) call, _minted's signature and its _frontmatter call gain repo). m:same_text holds them by a tie over the two signatures and a leg that skips until _write_story takes repo. Written in ORDER.md 1.1, 6.1 row 3, 8 and 9.2, in both plans and in both launch notes."
+    },
+    {
+     "id": "WC5-5",
+     "outcome": "fixed",
+     "what_was_done": "Stage 2 is the unit flags-approve: After team-records (SETTLE_CHECKS, the two KINDS cells) and After team-handoff (MT.mint), cut from a join of the built trees of flags-lifecycle and team-handoff (ORDER.md 8, 9.4). The master row of flags-lifecycle names both through flags-approve, which holds the wait. LC.cleanup holds no flush.lock when it calls _write_cleanup (launch note for flags-lifecycle)."
+    },
+    {
+     "id": "WC5-6",
+     "outcome": "fixed",
+     "what_was_done": "By the first way: cycles_open's branch moves with state/stuck.py into team-handoff (c:cycles), which records D33-7 part 4; team-records records the id left-for-builder until then. Each unit has its own callers test file (g:typed in tests/hooks/test_team_records_callers.py, g:release in tests/hooks/test_team_handoff_callers.py) and its own table of breaks. team-records ships state/surveys/row_team_records.py with ROWS = () between its markers and team-handoff adds the three rows. The TR-5 bullet is under team-records."
+    },
+    {
+     "id": "WC5-7",
+     "outcome": "fixed",
+     "what_was_done": "team-handoff.md 6: D33-16's row reads 'Built here: 1 to 4; the five other sites: team-mint'; TR-3 is not written and m:unwired is dropped; its 1.3 says no test of the unit pins a site as unwired. team-mint holds the id and records fixed. RESOLUTIONS-records.md P3's last bullet and its head paragraph say so."
+    },
+    {
+     "id": "WC5-8",
+     "outcome": "fixed",
+     "what_was_done": "team-mint.md is planned in eight sections against the code of the five sites at df1669a3. (a) The settlement's request is minted outside the hook: on a team clone settlement_sync returns None where a request is owed, and requests_reconcile mints after its own flush.lock block (requests._mint_owed); the lock order is sync.lock then flush.lock, and MT.mint refuses a caller that holds flush.lock (store.holds, added by team-handoff). (b) Its hunk of state/registers.py is register_ideas and the new _register_minted, no line of flags-lifecycle's H6, so it does not wait for that unit. (c) It is After team-records and team-handoff; it changes no statement of state/decisions.py, which gets no fourth writer. One more constraint was found in the code: review prepare writes no file, so its path is minted with the kind's skeleton, which the reviewer replaces (its D4)."
+    },
+    {
+     "id": "WC5-9",
+     "outcome": "fixed",
+     "what_was_done": "RESOLUTIONS-hub.md P9's sentence is replaced by RESOLUTIONS-records.md P5's: with repo not empty, changelog prints the lines of the delivered stories whose repo is that member. flags-lifecycle.md 3.5 says it calls no reader of TC; hub-deliver.md 3.2 states what the caller passes."
+    },
+    {
+     "id": "WC5-10",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.1's row of flags/tree_checks.py names both by function: flags-lifecycle (FL-6 in removal, conditional) first, then hub-deliver. The line of paths.txt for FL-6 is commented until rm::one_answer has run at flags-lifecycle's cut; hub-deliver's at-a-cut item says the line stands before its cut if the hunk was returned."
+    },
+    {
+     "id": "WC5-11",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.1, 'With a close-out batch', names the five: co-spec-delivery-team (tables/team-checks.toml), co-spec-state (records/decision.md, tables/decision-kinds.toml), co-e2e (tests/e2e/probe.py, legs.py), co-state (delivery/local.py), co-skills-control-tests. In paths.txt the comment above the unit's line names the batch, which lands first, and the unit's statement or heading; a batch has no line of its own there. The trees of ORDER.md 8 carry each batch; origin-proof reads RESOLUTIONS-proof.md 3.2's anchors again on co-e2e's tree."
+    },
+    {
+     "id": "WC5-12",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1.1, 'With a unit of wave 4 that is not closed': the six files of the finding and state/spikes.py (hub-state against team-mint), each by function, test or heading, with the comments of paths.txt. In records/closure.md the order is wf-release, then team-handoff, which holds that sentence after the cut of M3."
+    },
+    {
+     "id": "WC5-13",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 5 gives each key its ids and the parts it records for another unit's id. D33-16 moves to team-mint, D31-4 to flags-approve; D33-10, D33-11, D33-15 and S4R-verdicts-15 to team-handoff; hub-deliver holds none. PR7-2 and D36-20 are parts in the claims of origin-proof and release-tools; D33-25's part is 'Built here' in team-handoff's outcome file. Carried: the orchestrating session re-keys rewrite/findings/triage/widen-wave5.json (RESOLUTIONS.md 3, item 3)."
+    },
+    {
+     "id": "WC5-14",
+     "outcome": "fixed",
+     "what_was_done": "release_hub is a hunk line of hub-deliver in tests/unit/hub_run_project.py. Each new unit has its own table of breaks and test files named for its key. wf-release's cross test is tests/cross/test_hub_deliver__wf_release.py and its skip names hub-deliver (wf-release.md; RESOLUTIONS-hub.md P11). The first unit of each cut keeps the old key."
+    },
+    {
+     "id": "WC5-15",
+     "outcome": "fixed",
+     "what_was_done": "hub-run.md 3.5 and 7 name u14 and u15 over multi.js; its launch note says they run once origin-report is on its tree and that the refused-survey path ends blocked."
+    },
+    {
+     "id": "WC5-16",
+     "outcome": "fixed",
+     "what_was_done": "The sixth bullet of 'Every unit' in LAUNCH-NOTES.md; promise 6 of ORDER.md 6.1; the additive line of paths.txt for next/tests/design/MANIFEST.toml. Carried: the entry in ../additive-files.txt is the orchestrating session's."
+    },
+    {
+     "id": "WC5-17",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md's head and the launch notes spell the records' names; hub-deliver.md, which reads both groups' records, calls the Records group's RREC and says what RR means in RESOLUTIONS-hub.md."
+    },
+    {
+     "id": "WG5-proof-3",
+     "outcome": "needs-a-person",
+     "what_was_done": "The orchestrating session's, and the user's only if (a) is wanted. Built by both plans, complete with no sanction: (b), the release's run installs the newest Claude Code; `C tested`'s exit 1 prints a remedy that works; `prepare`, run again, rewrites the line alone (RESOLUTIONS-proof.md 2.3). No line of paths.txt is given for the install step above e2e.yml's marker (RESOLUTIONS.md 3, item 7)."
+    },
+    {
+     "id": "WG5-proof-9",
+     "outcome": "fixed",
+     "what_was_done": "The lines of RESOLUTIONS-proof.md 3.1 stand in paths.txt, origin-proof's hunks word for word as its 3.2; ORDER.md 1.1 and 6.2 name two jobs below e2e.yml's marker. release-tools' two closed hunks are given (note 30): the fallbacks and RT-F1, RT-F6 are not built (ORDER.md 9.6)."
+    },
+    {
+     "id": "WG5-hub-11",
+     "outcome": "fixed",
+     "what_was_done": "flags-lifecycle's changelog(root, cycle, *, repo=\"\") takes the keyword (its 3.5); release_files' caller passes it at a hub (hub-deliver.md 3.2); WC5-9 aligned the words."
+    },
+    {
+     "id": "WG5-hub-16",
+     "outcome": "fixed",
+     "what_was_done": "Settled by WC5-1: the flag rows at a hub are hub-deliver's named hunk of flags/lifecycle.py and state/surveys/row_flags_life.py."
+    }
+   ],
+   "units_moved": [
+    "team-handoff: a new unit (the ninety-ninth), cut from team-records and placed in wave 5. Master ORDER.md section 4: packages M3; After team-claims, team-records, hub-run. It waits for team-records' builder; hub-run is a plan to it. What waits for it: team-mint, flags-approve, and team-delivery (wave 6).",
+    "team-mint: a new unit (the hundredth), T-MINT at the five other minting sites, in wave 5. Packages M3; After team-claims, team-handoff, team-records, flags-lifecycle. It waits for team-handoff's builder. Nothing of wave 5 waits for it.",
+    "hub-deliver: a new unit (the hundred-and-first), cut from hub-run's second stage, in wave 5. Packages G7; After hub-state, release, flags-jobs, hub-run, hub-gates, team-records, flags-lifecycle, flags-approve. It waits for the builders of hub-run, flags-lifecycle and team-records; flags-approve is a plan to it. What waits for it: proof-drivers (wave 6); wf-release's cross test.",
+    "flags-approve: a new unit (the hundred-and-second), cut from flags-lifecycle's second stage, in wave 5. Packages F3; After flags-jobs, release, flags-lifecycle, team-records, team-handoff. It waits for the builders of flags-lifecycle, team-records and team-handoff. What waits for it: flags-duties (wave 6); hub-deliver is synced onto it.",
+    "team-records (5): its row is the first of M3's three units; it no longer owns state/claims.py (a hunk of team-handoff). After unchanged.",
+    "hub-run (5): its row is stage 1; hub delivery is hub-deliver's. After unchanged (hub-state, release, wf-wave; hub-gates).",
+    "flags-lifecycle (5): its row is stage 1; its After cell names team-records and team-handoff through its second unit, flags-approve, which holds the wait. flags-lifecycle itself waits for no unit of M3.",
+    "wf-release (5): After gains survey-build.",
+    "team-delivery (6): After gains team-handoff. proof-drivers (6): After gains hub-deliver. flags-duties (6): After gains flags-approve.",
+    "Master ORDER.md, beyond rows and After cells: the header and the estimate say 102 units and section 3 gives wave 5 eleven units; section 6 gains four rows of wave 5; section 8's chains 1, 3 and 4 name team-handoff, hub-deliver and flags-approve, with the sentence that the waits inside wave 5 are cuts at the mark `built`.",
+    "No unit changed its wave."
+   ],
+   "needs_inside_wave": [
+    "Promise 1, hub-deliver -> wf-release: at a hub `vsdd release --run <id> --wait <n> --json` keeps the five keys {ok, error, state, version, tag}; it answers state `published` only once the closure holds the top-level version and tag, written in one write after the last member's `done`; a failing member ends the call ok false, error `<name>: <its line>`, the top level absent; version and tag are one or more safe() words separated by single spaces, 64 at most. tests/unit/hub_run_project.py::release_hub(tmp_path, *, broken=\"\") -> (root, cycle). Cross test tests/cross/test_hub_deliver__wf_release.py (wf-release writes it; it skips until release_hub and the command release are there).",
+    "Promise 2, origin-proof -> release-tools: `uv run --no-sync python -B tests/e2e/origin/run.py tested --artifacts DIR [DIR ...]` exits 0 when at least one run.json or report.json holds claude_version and every one equals checks_origin.TESTED_THROUGH, 1 when one differs or is no d.d.d, 2 when none is found or the constant is empty, and needs no claude; the line `TESTED_THROUGH = \"<v>\"`, once, at column 0, <v> empty or d.d.d, with lw.LINE equal to the pattern of release.TESTED_RE; e2e.yml as called takes no input and the one secret ANTHROPIC_API_KEY, runs story and origin, and names every artifact e2e-*; tests/unit/origin_proof_world.py::probe_tree(dest, *, version). Cross test tests/cross/test_origin_proof__release_tools.py (release-tools writes it).",
+    "Promise 3, hub-run -> team-handoff: fixstories.fix_units(root, *, cycle, run, origin, groups, criticality, kind=\"fix\", repo=\"\"); repo reaches _write_story and _frontmatter, which writes `repo: <name>` after `kind:` when it is not empty. Held by m:same_text of tests/unit/test_team_handoff_mint.py (its leg with repo skips until _write_story takes repo). Owed at the meeting, by the unit synced second: the _minted(...) call, _minted's signature and its _frontmatter call gain repo.",
+    "Promise 4, flags-approve -> hub-deliver: flags-approve's hunk of flags/lifecycle.py is the first statement of _write_cleanup, and its hunk of state/decisions.py two cells of KINDS and one row of SETTLE_CHECKS; hub-deliver calls none of it. No cross test: other statements; both units' tests run again on the joined tree.",
+    "Promise 5, flags-lifecycle -> team-mint: H6 changes write_checked, DEBT_ROWS, ROOT_ROWS, debt_report and _flag_rows of state/registers.py and no line of register_ideas. No cross test: other functions.",
+    "Promise 6, release-tools -> every unit: a test reads a design file through design_path of tools/check.py (after cutover tests.design.design_path), under a directory tests/design/MANIFEST.toml lists (tables, schemas, commands, topics, packaging, workflows); a unit that needs another adds its name to `dirs`. Held by ds::static of tests/lint/test_release_tools_design.py.",
+    "After, hub-gates -> hub-run: GH.sites(root, run, *, repo=\"\", every=False), treejob.Scope.repo, the home's repo=, gate_wave.py's per-member run. hub-run is cut from hub-gates' built tree.",
+    "After, hub-run -> hub-deliver: GI.head(root, config) -> str, which is SH.head_of(SH.hub_heads(root, config)); GI.passed_at(root, config) -> bool; GI.owed(root, config) -> str; SH.hub_heads(root, config=None) -> dict; SH.head_of(heads) -> str; fix_units(..., repo=\"\"); tests/unit/hub_run_project.py.",
+    "After, team-records -> team-handoff, team-mint, flags-approve, hub-deliver: state/surveys/row_team_records.py with ROWS = () between `# >>> rows` and `# <<< rows`; the decision store's two doors answer a settlement this clone has not published as open; decisions.SETTLE_CHECKS, a tuple between `# >>> settle checks` and `# <<< settle checks`, rows \"module:function\" called fn(project, cycle, record, choice, values, note, *, now) after the not_built check and before any write; _stale untouched.",
+    "After, team-handoff -> team-mint, flags-approve: MT.mint(root, kind, group, values, render, *, run=\"\") -> dict with ok, state, id, path, commit, error, remedy; states off, recovered, minted, refused, busy, unpushed, else a sync state or a push verdict; kind and group go to artifacts.next_id; render(id) -> (rel, bytes) is called once a round after the sync and any exception from it is `refused`; the caller holds no flush.lock (store.holds). ORDER.md 9.4.",
+    "After, flags-lifecycle -> flags-approve, hub-deliver: LC.settle_check(project, cycle, record, choice, values, note, *, now) -> None with its six codes; _write_cleanup(root, *, cycle, run, key, finding, repo) -> str, called by cleanup with no flush.lock held; the helper settle(project, id, choice, values, note=\"\", now=None); LC.cleanup(root, *, cycle, run, finding, repo=\"\"); newfix._other_writer(root, cycle, run_id, finding, repo=\"\"); changelog(root, cycle, *, repo=\"\"); H2 first in pr.body, H3 first in newfix._serve, the row `flags` last in release_files.SECTIONS."
+   ],
+   "wave_seam": "None. No widen-fix-open run in a worktree seam-<n> is asked for. Every mechanical change that more than one unit of the wave needs has one owner, and the units that need it are cut After that owner: team-records (the settle checks' table and the row module, each shipped empty with its markers); team-handoff (MT, store.holds); hub-run (the keyword repo of fixstories, the hub head); flags-lifecycle (_write_cleanup as one function, the helper settle); release-tools (the two statements in files closed to all, sanctioned by note 30). The close-out batches that touch a file of the wave land first as light rounds of their own. Full text: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/ORDER.md section 7.",
+   "plan_files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/paths.txt",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/LAUNCH-NOTES.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/RESOLUTIONS.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/team-records.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/team-handoff.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/team-mint.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/hub-run.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/hub-deliver.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/flags-lifecycle.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/flags-approve.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/wf-release.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/release-tools.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/origin-proof.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/hub-gates.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/RESOLUTIONS-hub.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/RESOLUTIONS-records.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/RESOLUTIONS-proof.md"
+   ],
+   "next_triage": [
+    {
+     "id": "D33-17",
+     "unit": "team-delivery"
+    },
+    {
+     "id": "D33-34",
+     "unit": "team-delivery"
+    },
+    {
+     "id": "d33-fix-2-C2-1",
+     "unit": "team-delivery"
+    },
+    {
+     "id": "d33-fix-2-C2-4",
+     "unit": "team-delivery"
+    },
+    {
+     "id": "WB-delivery-pr-3",
+     "unit": "team-delivery"
+    },
+    {
+     "id": "D33-23",
+     "unit": "hand-commits"
+    },
+    {
+     "id": "d33-fix-2-C2-2",
+     "unit": "hand-commits"
+    },
+    {
+     "id": "D33-5",
+     "unit": "hand-commits"
+    },
+    {
+     "id": "D31-5",
+     "unit": "flags-duties"
+    },
+    {
+     "id": "D36-13",
+     "unit": "proof-drivers"
+    },
+    {
+     "id": "LINT-F1",
+     "unit": "lint-close"
+    },
+    {
+     "id": "LINT-F3",
+     "unit": "lint-close"
+    },
+    {
+     "id": "WR-lint-15",
+     "unit": "lint-close"
+    },
+    {
+     "id": "fix-lint-C2-1",
+     "unit": "lint-close"
+    },
+    {
+     "id": "S5B-agents-3",
+     "unit": "lint-close"
+    },
+    {
+     "id": "L2-catchup-fix-3",
+     "unit": "lint-close"
+    },
+    {
+     "id": "L2-b6-1",
+     "unit": "lint-close"
+    },
+    {
+     "id": "L2-c2-b6-fix-1",
+     "unit": "lint-close"
+    },
+    {
+     "id": "widen-agents-support-r3-C2-1",
+     "unit": "lint-close"
+    },
+    {
+     "id": "WR-ci-8",
+     "unit": "lint-close"
+    },
+    {
+     "id": "WR-ci-12",
+     "unit": "lint-close"
+    },
+    {
+     "id": "PR8-6",
+     "unit": "lint-close"
+    },
+    {
+     "id": "WB-ci-2",
+     "unit": "lint-close"
+    }
+   ],
+   "needs_owner": [
+    "widen-spec-round-2-C2-2 (ledger; left-for-builder, minor; no packages): the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml lists no SubagentStop, though three other sources and the code's registry run the rule on SubagentStop for the final-message check.",
+    "widen-spec-round-2-C1-6 (ledger; left-for-builder, minor; no packages): rewrite/spec/commands/checkpoint.md states the notify channel contract a second time (D12), which config/notify.md now holds, and still says a configured channel is logged as notify.failed 'until the channels are built', which the built command channel makes false.",
+    "About next_triage: the first 20 entries are the standing rewrite/findings/triage/widen-wave6.json, which I did not re-derive from the ledger. Three are added as hand-offs this wave's plans state, each held back until its holder closes: D36-13 (origin-proof holds it; remainder: O-DRIVER around each session of a proof, proof-drivers), WB-ci-2 (release-tools holds it; remainder RT-F8: two checks of tools/check.py that read the spec past SPEC_DIR, lint-close), D33-5 (team-claims holds it and team-handoff builds the checkpoint's three writers; remainder: the writer of hand_commits, hand-commits).",
+    "Not entered, because wave-6/ORDER.md 1 already names their wave-6 takers and their holders are units of waves 3 and 4 that have not closed: D33-27 (release; part 5 to team-delivery and hand-commits), D33-26 (survey-upkeep; team-delivery), D31-8 and d31-fix-2-C1-2 (flags-story; flags-duties), and the E4 assertions of P3REQ-02, P3REQ-03 and P3REQ-05 part 9 (proof-drivers).",
+    "Findings this wave's plans write that have no ledger id yet, with a wave-6 taker, to enter when the writing unit lands: RT-F7, RT-F8, RT-F3 (lint-close; RT-F7 and RT-F8 each change a test of tests/unit/test_release_tools_x3.py); TR-1, TR-2, TM-2, HR-2, HR-3, HR-6, OP-3 (close-out); RELEASING.md and the `## 1.0.0` heading (docs-contrib); RT-F2, RT-F5, RT-F9 (cutover, CO2).",
+    "Findings this wave's plans write whose package has no unit to come (for the spec round or a close-out batch; texts in the plan or record named in RESOLUTIONS.md 7): REL-1, WREL-1's sentence, WREL-2, HR-5, HR-8, FL-5 (S3); HR-7 (S1); HR-1 (W7); HR-4 (G4a, G4b); FL-1 (S4); FL-2 (F5); FL-3 (S6); FL-4 (F6); OP-1 (P5); OP-2 (E2); OP-5 (E2, E1, B7); OP-6, OP-7 (E1, E2); TM-1 (S6, S5, S1); TR-4 (M2); RT-F4 (B0)."
+   ]
+  }
+ }
+}

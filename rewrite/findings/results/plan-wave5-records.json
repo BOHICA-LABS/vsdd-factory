@@ -1,0 +1,273 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "5",
+  "group": "records",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "team-records",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/team-records.md",
+    "summary": "Plan of team-records (wave 5, all of M3), 27,962 bytes, eight sections, written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/team-records.md. Planned against the code of df1669a3 (team-sync, team-core, survey-plan, status, rules-order, jobs-rest, delivery-pr, verdicts-rest, each interface opened there) and against two promises: team-claims.md (sections 2, 3, N2) and survey-build.md (3.2, 3.3). Earliest cut: when team-claims is `built`, from its tree; its EARLY CUT table names every claims name it imports.\n\nIt builds: who settled (T-WHO); a stored order of decisions in place of times (T-ORDER); a settlement that counts only once the remote holds it, from `vsdd decide` in a terminal and from the typed command with its settle job (T-SETTLE); the red record's tracked copy with its reader in `evidence`, the push of a story in flight and the checkpoint's `sync`, `not_pushed`, `uncommitted` (T-HANDOFF); `vsdd claim release`; ids minted inside a sync with the request digest (T-MINT); the stuck count in the closure; the clone inside a run id; the rounds a survey hands a script, replayed; status lines.\n\nThings the orchestrating session should know before the close:\n1. The fence is exceeded. The package cannot be built inside the hunks wave-5/ORDER.md 1.1 names. The plan asks for named hunks in S/{sync,commits,cycles,route,unit_outcome,verdicts,runs,status_report}.py, surveys/{routes,settle,spec,outcome}.py, gates/fixstories.py, delivery/dependencies.py and two landed tests. Seven statements of story-path code change (C1 to C7, each with the base test that holds it); everything else is an added branch, row or keyword.\n2. D/newfix.py and D/cmd_story_new_fix.py are NOT changed by this unit: the statement that mints a fix story is gates/fixstories.py::_write_story, which new-fix and the wave gate's fix round both reach. So flags-lifecycle and hub-run lose no place in newfix.py to this unit.\n3. T-MINT is wired only for stories of E-0. The five other minting sites (catalogue epics, register_ideas, request_new and the settlement request, spike open, review prepare) are in closed files of landed units and each needs its own design; the plan hands them to close-out as TR-3 and D33-16 ends left-for-builder. Meanwhile two clones that take one id meet `diverged` at the sync, tested.\n4. The spec's `follows` cannot work as written: a decision reopened replaces its own file, so an id cannot name the version that was latest, and \"in the same cycle\" names one file. The plan stores `follows` as an integer place and edits T-ORDER (M3's own row).\n5. The sync at the base never takes an id out of `sync.unpublished`. The plan adds a row kind `finished` run by sync._finished; without that hunk the fallback is weaker (a hand-run `vsdd sync` needs two runs).\n6. The unit is very large for one builder; a cut line is offered (after order 2).\n7. Not verified by me: the landed tests named as holding C3 and C4 were chosen by file name, not by reading each test; the builder is told to run them unedited first.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/stuck.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_records.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+     "next/tests/unit/test_team_records_decisions.py",
+     "next/tests/unit/test_team_records_publish.py",
+     "next/tests/unit/test_team_records_handoff.py",
+     "next/tests/unit/test_team_records_release.py",
+     "next/tests/unit/test_team_records_mint.py",
+     "next/tests/unit/test_team_records_counts.py",
+     "next/tests/unit/test_team_records_report.py",
+     "next/tests/hooks/test_team_records_callers.py",
+     "next/tests/unit/team_records_breaks.json",
+     "next/tests/unit/fixtures/schemas/decision-record/valid_team-fields.json"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (flags-lifecycle's F-APPROVE, After this unit: one row of SETTLE_CHECKS and two KINDS cells)",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py (flags-lifecycle named for it; this plan gives it no statement there)",
+     "next/plugins/vsdd-factory/py/vsdd/state/claims.py (team-claims' file; this unit After it, M-HELD's words only)",
+     "next/plugins/vsdd-factory/py/vsdd/state/sync.py (team-claims adds rows and N1; this unit adds a row kind in _finished and one row, After)",
+     "next/plugins/vsdd-factory/py/vsdd/state/commits.py (record_kinds: team-claims' row work-claim, then this unit's row red-copy)",
+     "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (evidence: hub-gates reads it at a member's site; this unit adds one statement, signature unchanged)",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_report.py (SECTIONS, additive: team-claims, origin-report, hub-state rows; this unit a row and one branch in _decisions_part)",
+     "next/plugins/vsdd-factory/py/vsdd/state/runs.py (team-claims in run_require; this unit in run_open, _new_id, run_set)",
+     "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (team-claims decorates cycle_open; this unit adds a branch in cycles_open)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (the rest of D/: hub-run and flags-lifecycle also change D/; this unit one statement of _note_of_decisions)",
+     "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (named in wave-5 ORDER 1.1 for this unit)",
+     "next/tests/unit/test_index_wall_markers.py (every unit that registers a read or author command enters ARGUMENTS)",
+     "next/tests/hooks/cases/ordinary-commands.toml (additive list)"
+    ],
+    "findings_planned": 11,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the close: sanction the hunks beyond wave-5 ORDER 1.1 that the plan names in section 2 (S/{sync,commits,cycles,route,unit_outcome,verdicts,runs,status_report}.py, surveys/{routes,settle,spec,outcome}.py, gates/fixstories.py, delivery/dependencies.py, two landed tests). Without the S/sync.py hunk, published() is called only after the syncs this unit starts and by a survey row, and a hand-run `vsdd sync` needs two runs to clear the status line.",
+     "For the orchestrating session: the unit may be too large for one builder. A cut is offered: orders 1 and 2 (decisions, order, settlement, rule, status) and the rest (hand-off, claim release, mint, counts); the halves share surveys/row_team_records.py alone.",
+     "Probe: a UserPromptExpansion hook that starts the job layer's worker (jobs._spawn_worker's shape, not the shell child PR7-5 showed) and returns. Yes: as built. No: the next sync publishes the settlement, which the rule's context already tells the person (written as TR-5).",
+     "T-MINT at the five other minting sites (catalogue epics, register_ideas, request_new and the settlement request, spike open, review prepare): hunks of this unit, or close-out's as the plan has it (D33-16 then ends left-for-builder)."
+    ]
+   },
+   {
+    "unit": "flags-lifecycle",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/flags-lifecycle.md",
+    "summary": "Plan for package F3 written (27,976 bytes, eight sections, EARLY CUT table in section 4). The unit builds: F-APPROVE inside settle_decision (flags= on a spec approval, until= on a rejected flag removal); the flag lines of the spec, plan and release packets; the Rollback and Feature flags sections of a pull request's body; the deferred item of each live temporary flag, kept by every checkpoint; the decision merge.flag-<stem> of the maintain checkpoint, cleanup_ready and the cleanup story of `story new-fix --maintain`; the flag lines of the change log and of `vsdd report debt`; topics/flag-lifecycle.md with FS-1 and FJ-6. Planned against code at df1669a3 for the state, delivery, gate and flags-core modules, and against promises (no code at the base) for flags-story, flags-plan, flags-jobs, release, survey-build and wf-maintain. Earliest cut: when the builders of flags-jobs and release are done, from a join of their two built trees; flags-plan, wf-maintain and team-records are needed by name only. Things the orchestrating session should know: (1) the landed tie test test_kinds_match_the_shipped_table reads a key shown twice as repeating and `-- ` as a required note, so the table line D31-4 proposed cannot stand as written; the plan's line is `approve [variant=<id>] [topology=single or split] [flags=<source>]` with decline in the row's note (D2). (2) S/cmd_decide.py and R/decisions.py need no statement: both already print a StoreRefused's text. (3) safe_segment refuses a decision id whose stem holds % or .., so such a flag gets no removal decision (D4, user question). (4) Two hunks lie in files wave-5 ORDER 1.1 does not open: FR/packet.py (the packet's kind passed to packet rows) and S/registers.py (a public write_checked and the flags row of DEBT_ROWS, which gate-sweep's debt figure already anticipates); three landed tests pin the debt report's key set and need hunks. (5) If release-tools has moved the tie test to design_path, next/tests/design/tables/decision-kinds.toml needs the same two rows. Spec files edited by the unit: rewrite/spec/topics/flag-lifecycle.md and the rows spec and merge of rewrite/spec/tables/decision-kinds.toml; five findings FL-1 to FL-5 carry replacement text for other packages' pages. About 39 KB added to the shipped plugin; no schema edit; no new command, option or corpus entry.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py",
+     "next/tests/unit/flags_lifecycle_project.py",
+     "next/tests/unit/test_flags_lifecycle_ap.py",
+     "next/tests/unit/test_flags_lifecycle_it.py",
+     "next/tests/unit/test_flags_lifecycle_rm.py",
+     "next/tests/unit/test_flags_lifecycle_pk.py",
+     "next/tests/unit/test_flags_lifecycle_pr.py",
+     "next/tests/unit/test_flags_lifecycle_rel.py",
+     "next/tests/unit/test_flags_lifecycle_db.py",
+     "next/tests/hooks/test_flags_lifecycle_decide.py",
+     "next/tests/unit/flags_lifecycle_breaks.json",
+     "next/tests/cross/test_team_records__flags_lifecycle.py",
+     "next/tests/cross/test_flags_plan__flags_lifecycle.py",
+     "next/tests/cross/test_wf_maintain__flags_lifecycle.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (team-records owns it in this wave; flags-lifecycle second)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (team-records, then flags-lifecycle, then hub-run)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (the rest of D/: hub-run, possibly team-records)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py (release owns it; hub-run changes other statements of G/release*.py)",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (survey-plan's, extended by survey-build; a hunk asked of the close)",
+     "next/plugins/vsdd-factory/py/vsdd/state/registers.py (a hunk asked of the close)",
+     "next/tests/design/tables/decision-kinds.toml (release-tools' copy of a spec table this unit edits)"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user (D4): under flags.removal = human, a flag whose key gives no safe decision id (an inherited key with a space, % or ..) is never asked about by a decision; a person removes it with a change request or makes it permanent. Built as a stated limit. An answer of 'ask anyway' means one id rule shared with flags-jobs' reader (a digest of the key): lifecycle.unit_of and that reader change, not the design.",
+     "For the planning close: H4 (state/surveys/packet.py) and H6 (state/registers.py) are hunks in files that wave-5 ORDER 1.1 does not open. Without H4 no packet row can tell a spec packet from another; without H6 the deferred item cannot use the register's checked write and report debt gets no flags row."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/REVIEW-records.md",
+   "verdict": "The two plans fit once the close settles six majors; none is a blocker. Inside the group they share one file, S/decisions.py. There they disagree on how F-APPROVE hooks into a settlement (team-records builds a SETTLE_CHECKS table; flags-lifecycle writes its own statement, with another signature). They also disagree on whether flags-lifecycle waits for team-records: wave-5 ORDER 1.1 says After, its plan says replay. The table does not say what happens when a row cannot be run, so a skipped row would let an approval through unchecked. On the seam they were asked about, each plan assumes the other mints the cleanup story's id inside a sync, and neither does: team-records moved T-MINT to G/fixstories.py and listed five other sites, flags-lifecycle mints locally. Across groups: G/fixstories.py::_write_story is changed by team-records and hub-run, unnamed to each other. lifecycle.cleanup lets AdmissionError and WorktreeError escape, which team-claims' claim_held and hub-run's no-repo refusal raise, so new-fix --maintain crashes. Eight minors. Every anchor both plans quote exists at df1669a3.",
+   "findings": 14,
+   "blockers": 0,
+   "majors": 6
+  },
+  "integrated": {
+   "summary": "All 14 findings are fixed in the two plans and in RESOLUTIONS-records.md, cited as RR (P1-P6 between units; T1-T4, L1-L4 for one plan; section 4 for the close). One settle hook: team-records' SETTLE_CHECKS, F-APPROVE its row. flags-lifecycle has two stages; stage 2 (H1, the cleanup story's MT.mint, tests through decide) is After team-records. G/fixstories.py follows RESOLUTIONS-hub P8 (team-records, then hub-run), not the review's order. Plans: 27,952 and 27,972 bytes, eight sections.",
+   "units": [
+    {
+     "unit": "team-records",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/claims.py (After team-claims: M-HELD's second way)",
+      "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/stuck.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_records.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py",
+      "next/tests/unit/test_team_records_decisions.py",
+      "next/tests/unit/test_team_records_publish.py",
+      "next/tests/unit/test_team_records_handoff.py",
+      "next/tests/unit/test_team_records_release.py",
+      "next/tests/unit/test_team_records_mint.py",
+      "next/tests/unit/test_team_records_counts.py",
+      "next/tests/unit/test_team_records_report.py",
+      "next/tests/hooks/test_team_records_callers.py",
+      "next/tests/unit/team_records_breaks.json",
+      "next/tests/unit/fixtures/schemas/decision-record/valid_team-fields.json",
+      "rewrite/spec/commands/claim-release.md",
+      "rewrite/spec/topics/team-records.md"
+     ],
+     "findings_claimed": [
+      "D33-7",
+      "D33-8",
+      "D33-10",
+      "D33-11",
+      "D33-15",
+      "D33-28",
+      "D33-31",
+      "S4R-verdicts-15",
+      "D33-20 (fixed once the probe passes, else by the fallback: RR T4)",
+      "PR7-5 (as D33-20)",
+      "D33-16 (left-for-builder: the function, the digest, the lost answer and the E-0 stories built; five other sites to close-out, TR-3)",
+      "D33-5 (part: the checkpoint's three writers)",
+      "D33-6 (part: T-HANDOFF before T-RELEASE)",
+      "D33-19 (part: the line of a settlement not published)",
+      "D33-4 (part: the command claim release)",
+      "D33-25 (part: the push of a hand-off)",
+      "TC-1",
+      "TS-3"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/state/sync.py: Row(\"finished\", \"vsdd.state.decisions:published_row\") in sync.ROWS, after team-claims' rows",
+      "next/plugins/vsdd-factory/py/vsdd/state/commits.py: the row red-copy of record_kinds (/red/, .json, evidence-record, EVIDENCE_CAP), after team-claims'",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: Section(\"records\", \"vsdd.state.status_records\")",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py (found by the row tables): checkpoint rows handoff after closure and sync after push; survey row rounds after answer",
+      "command registered: vsdd claim release <scope> [--cycle <id>] (state/cmd_claim_release.py, needs=mounted), found by the dispatcher",
+      "next/tests/hooks/cases/ordinary-commands.toml: vsdd claim release story.S-1.01",
+      "next/tests/unit/test_index_wall_markers.py: ARGUMENTS[(\"claim\", \"release\")] = (\"cycle\",); a row of EXIT_ONE (team use off)",
+      "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py: a row of _fix_line",
+      "next/plugins/vsdd-factory/py/vsdd/state/claims.py: claims.WAYS gains the second way of M-HELD (ask the holder to run vsdd claim release)",
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: the new table SETTLE_CHECKS, shipped empty (flags-lifecycle adds its one row)",
+      "status problems of the section records (brief slot problems): decision_unpublished, decision_settled_first, decision_order",
+      "rewrite/spec/tables/team-checks.toml: M3's rows T-WHO, T-ORDER; rewrite/spec/tables/work-claim-checks.toml: M3's rows T-HANDOFF, T-MINT, T-SETTLE"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::evidence: one statement after records = _evidence_records(...), red falls back to HO.travelled",
+      "next/plugins/vsdd-factory/py/vsdd/state/commits.py::record_kinds: the row red-copy",
+      "next/plugins/vsdd-factory/py/vsdd/state/sync.py: _run_finished_rows(root, result) last in _finished before its return; the finished row of ROWS",
+      "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::cycles_open: a branch before its sort (kind place, then id) when ST.travels",
+      "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::failed_runs: first statement, if ST.travels(root): return ST.next_count(...)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs: the same first statement",
+      "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py: _rebuild keyword given=None and a branch first in its loop-1 else; _compute passes it; rounds_used: largest = max(...) gains a term (C6)",
+      "next/plugins/vsdd-factory/py/vsdd/state/runs.py: run_set keyword rounds_given=None; run_open calls _new_id(stamped, clone); _new_id's return gains the clone part (C5)",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: the Section row; first statement of _decisions_part's loop, if record.get(\"unpublished\"): continue (a named hunk, not a row)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py::_write_story: first statement if MT.on(root): return _minted(...); new _minted (first in the file; hub-run second)",
+      "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py: new _where and _publish; a row of _fix_line; check: _context(ctx, root, settled) gains note (C7)",
+      "next/plugins/vsdd-factory/py/vsdd/state/route.py::_latest_status: the sort becomes DS.order_key (C3)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py::{_brief_status,_ingest_decision_open,_stale_spec}: the sort (C3)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_latest_spec and the approved.sort of the ideas step: the sort (C3)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py::_latest_spec_stored_approved: the sort (C3)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py::_note_of_decisions: the if on settled <= newest_spec becomes the elif of a new if \"spec\" in record (C4)",
+      "next/tests/unit/test_index_wall_markers.py: the ARGUMENTS key and the EXIT_ONE row; a family row claim of SKIPPED becomes claim take's alone if team-claims wrote one (RR T2)",
+      "next/tests/hooks/cases/ordinary-commands.toml: one command",
+      "next/tests/hooks/test_team_claims_callers.py (team-claims' g:release): its exit-2 leg goes",
+      "next/tests/unit/test_team_claims_take.py, next/tests/unit/test_team_claims_survey.py (t:remedies, sv:refused): a named hunk only where they pin M-HELD's whole text (RR T3)",
+      "rewrite/spec/tables/team-checks.toml (T-WHO, T-ORDER) and rewrite/spec/tables/work-claim-checks.toml (T-HANDOFF, T-MINT, T-SETTLE): M3's rows, by D1 to D5",
+      "rewrite/spec/records/{decision,closure,run,evidence}.md, rewrite/spec/commands/{decide,checkpoint}.md, rewrite/spec/rules/decisions.md, rewrite/spec/topics/decisions.md: the Team use sentences, by findings (closure.md after wf-release's bullet)"
+     ]
+    },
+    {
+     "unit": "flags-lifecycle",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py",
+      "next/tests/unit/flags_lifecycle_project.py",
+      "next/tests/unit/test_flags_lifecycle_ap.py",
+      "next/tests/unit/test_flags_lifecycle_it.py",
+      "next/tests/unit/test_flags_lifecycle_rm.py",
+      "next/tests/unit/test_flags_lifecycle_pk.py",
+      "next/tests/unit/test_flags_lifecycle_pr.py",
+      "next/tests/unit/test_flags_lifecycle_rel.py",
+      "next/tests/unit/test_flags_lifecycle_db.py",
+      "next/tests/hooks/test_flags_lifecycle_decide.py",
+      "next/tests/unit/flags_lifecycle_breaks.json",
+      "next/tests/cross/test_team_records__flags_lifecycle.py",
+      "next/tests/cross/test_flags_plan__flags_lifecycle.py",
+      "next/tests/cross/test_wf_maintain__flags_lifecycle.py",
+      "rewrite/spec/topics/flag-lifecycle.md"
+     ],
+     "findings_claimed": [
+      "D31-4",
+      "D31-10",
+      "D31-9 (part: FS-1; the finding is held by flags-story)",
+      "FP-3",
+      "FJ-6",
+      "flags-jobs D8 (the cleanup story and cleanup_ready)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: the row \"vsdd.flags.lifecycle:settle_check\" of SETTLE_CHECKS (stage 2)",
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: two cells of KINDS changed: spec approved gains [flags=<source>], merge rejected becomes reject [until=<yyyy-mm-dd>] (stage 2)",
+      "rewrite/spec/tables/decision-kinds.toml: the lines and notes of the rows spec and merge (stage 2)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py: (\"flags\", \"vsdd.flags.lifecycle:changelog\"), last row of SECTIONS",
+      "next/plugins/vsdd-factory/py/vsdd/state/registers.py: (\"flags\", _flag_rows) in DEBT_ROWS",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py (found by the row tables): checkpoint rows flag_items after closure and flag_removals after decide; packet rows flags_spec after toolchain, flags_plan after estimate, flags_release after assessment",
+      "no command registered, no corpus entry, no policy row"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: H1, two KINDS cells and one SETTLE_CHECKS row, stage 2, After team-records; no statement of settle_decision",
+      "rewrite/spec/tables/decision-kinds.toml: H1's lines and section 6's notes (stage 2)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::body: lines.extend(_more(root, story)) before the trailer line; new _more (first in the file; hub-run after)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py::_serve: one branch before the try that calls fix_units; new _other_writer(root, cycle, run_id, finding, repo=\"\") (first in the file; hub-run after)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::open_unit_decision: detail = {**detail, \"_kind\": kind, \"_unit\": unit} before lines: list[str] = []",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py: the flags row of SECTIONS (before hub-run's hunk)",
+      "next/plugins/vsdd-factory/py/vsdd/state/registers.py: write_checked = _write_checked; the flags row of DEBT_ROWS; new ROOT_ROWS; the loop statement of debt_report; new _flag_rows",
+      "next/tests/unit/test_gate_sweep_rows.py::test_debt_examples: reads REG.DEBT_ROWS",
+      "next/tests/unit/test_registers_ideas_debt.py::test_examples, ::test_paths: read REG.DEBT_ROWS",
+      "next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile: patches cleanup_ready where it rests on the module's absence (name corrected at the cut)",
+      "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::removal: only if rm::one_answer fails at the cut (FL-6: the set rule of RR P6)"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "hub-run: `LC.cleanup(root, *, cycle, run, finding, repo=\"\") -> tuple[list, list] | None`; `newfix._other_writer(root, cycle, run_id, finding, repo=\"\")`; H3 first in `D/newfix.py::_serve`",
+    "hub-run (RH P9): `LC.changelog(root, cycle, *, repo=\"\") -> list[str]`, its `RF.SECTIONS` row before hub-run's hunk",
+    "hub-run: first in `G/fixstories.py::_write_story`, `if MT.on(root): return _minted(...)`; `_minted` takes `_write_story`'s arguments",
+    "hub-run: H2 first in `D/pr.py::body`; `S/decisions.py`: team-records, then flags-lifecycle stage 2 (two KINDS cells, one row); `_stale` untouched"
+   ],
+   "needs_other_groups": [
+    "hub-run: its `_serve` hunk passes `repo=newfix._repo_of(root, record, finding)` to `_other_writer` as to `fix_units` (RR P5)",
+    "hub-run (RH P8): `fixstories.fix_units(root, *, cycle, run, origin, groups, criticality, kind=\"fix\", repo=\"\")`, second in the file; its hunk adds `repo` to `_minted`",
+    "hub-state, hub-run: the class leaving `admission.admit` at a hub for a story with no `repo`; `LC.cleanup` catches `AdmissionError`, not a bare `HubError`",
+    "hub-run (RH P10): flags-lifecycle's rows passing the member to `TC`'s readers are not planned here; the close assigns them (proposed: a hub-run stage 2 hunk)",
+    "release-tools: no copy of `decision-kinds.toml` in `T/design/` before cutover; wf-release: its bullet of `SP/records/closure.md` first",
+    "team-claims, at team-records' cut: its entry of `claim take` in the marker battery; whether its tests pin M-HELD's whole text (RR T2, T3)"
+   ],
+   "new_shared_names": [
+    "`SETTLE_CHECKS`, `settle_check_broken`, `who`, `order_key`, `order_problem`, `spec_in_force`, `published`, `published_row`: `S/decisions.py`",
+    "`hand_off`, `travelled`, `release`: `S/handoff.py`; `on`, `request_digest`, `mint`: `S/minting.py`; `travels`, `next_count`: `S/stuck.py`; `_minted`: `G/fixstories.py`",
+    "`settle_check`, `confirmation`, `approve_refusal`, `unit_of`, `decision_of`, `cleanup_ready`, `due`, `cleanup`, `items`, `pull_sections`, `packet_*`, `changelog`, `debt`: `V/flags/lifecycle.py`",
+    "`write_checked`, `ROOT_ROWS`: `S/registers.py`; detail keys `_kind`, `_unit`: `S/surveys/packet.py`; `_other_writer`: `D/newfix.py`",
+    "decision fields `follows`, `spec`, `settled_by_person`, `settled_on`, `values.flags`, `values.until`; closure `stuck`; run `rounds_given`"
+   ],
+   "needs_inside_wave": [
+    "flags-lifecycle stage 2, After team-records: `SETTLE_CHECKS` rows `\"module:function\"`, called `fn(project, cycle, record, choice, values, note, *, now)`; a `StoreError` refuses; a broken row is `settle_check_broken`",
+    "flags-lifecycle stage 2: `MT.mint(root, \"story\", \"0\", {source, flag, cycle}, render, run=run) -> dict` (`ok`, `state`, `id`, `path`, `commit`, `error`, `remedy`; `off` with team use off); `render(id) -> (rel, bytes)`",
+    "stage 1 and team-records at once, no file in common; team-records needs nothing of flags-lifecycle; cut in two, both halves precede stage 2"
+   ],
+   "open_findings": [],
+   "open_questions": [
+    "Probe, before team-records lands: a `UserPromptExpansion` hook starts the job layer's worker (`jobs.attach(..., wait=0)`) and returns; a failure is a light round that removes the job start (RR T4)",
+    "The user (stood before the review): flags-lifecycle D4, a flag whose key gives no safe decision id is never asked about under `removal = human`"
+   ]
+  }
+ }
+}

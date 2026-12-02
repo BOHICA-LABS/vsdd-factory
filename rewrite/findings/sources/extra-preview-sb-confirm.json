@@ -1,0 +1,22 @@
+[
+  {
+    "id": "preview-sb-C1-1",
+    "origin": "preview-sb, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_build__team_sync.py (test_story_frame_holds_the_team_row)",
+    "problem": "The fixer changed a file that is not on preview-sb's lines of wave-3/paths.txt and belongs to team-sync (level 18778cc82, which wrote the test dormant: it skips until surveys/story.py exists). It added `\"--subject\", \"story-1\"` and a three-line comment to the dispatch.main call (git diff refs/widen/preview-sb/conflict 1043ef367 -- next/tests/cross/test_survey_build__team_sync.py). Neither the fixer's return nor rewrite/findings/outcomes/preview-sb.json names this as a hunk with its reason. The return mentions the file only as a test that was run ('plus tests/cross/test_survey_build__team_sync.py - 16 passed re-run after the repairs'). The change itself is right. It is a meeting: the dormant cross test first runs on this tree, and the story frame's usage row (S3R-survey-2) refuses `survey story` without --subject before the marker stage where the team row rides. Only the arrangement changed: all four assertions are untouched. Measured break in a clone of refs/widen/preview-sb/last: with --subject dropped, the test fails at line 57 (`assert \"no run starts: the opening sync ended\" in text`). With it in place, the test passes alone in the worktree (1 passed) and in the round's line.",
+    "proposed_resolution": "No code change. The orchestrating session names the hunk in the landing commit and in the ledger: next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, arrangement only (`--subject story-1` added to the dispatch call), a meeting of survey-build's usage row S3R-survey-2 with team-sync's dormant cross test (18778cc82; promise RS P1). The six units cut from this tree inherit the hunk as recorded. Test and break: that test; dropping `--subject story-1` fails it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "preview-sb-C1-2",
+    "origin": "preview-sb, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (run_survey); next/tests/hooks/test_hook_caller_shell_word.py::test_survey_refuses_a_control_character_in_the_path",
+    "problem": "No test guards the control-character refusal (widen-prelude-r5-C1-1) for any built workflow on this tree. The code is right. Through the tool's entry point (py/cli.py), in a story-ready project copied under a directory whose name holds a tab, `survey story --subject S-9.01 --json` exits 2 with 'the project path holds the control character U+0009 '\\t'' and writes no runs directory and no lock. But the refusal's only test calls run_survey(inv, None). Its workflow is \"\", which enters no frame, so the test measures only that the refusal comes before the 'not built yet' refusal. On the chain (df1669a3) that position was before the story's run_begin too, because the story ran inline after that refusal. Since the unit made every built workflow a frame, the story included, every run opens behind `if workflow in FRAMES: return surveys.run_survey(...)`. Measured break in a clone of refs/widen/preview-sb/last: with the refusal moved below the FRAMES dispatch (so no built workflow is refused any more), test_survey_refuses_a_control_character_in_the_path still passes (1 passed). The fixer's return says that test proves the refusal runs before a run is opened. It proves that only for an unbuilt workflow. The gap comes from the unit's frame dispatch meeting the prelude's test; the round's diff added no code to it.",
+    "proposed_resolution": "Add a test to the unit's own file tests/unit/test_survey_build_story.py, e.g. test_a_control_character_in_the_path_refuses_every_frame. Build the project with story_ready.make_project in tmp_path/'ok' (vsdd init refuses a tab path, so the project cannot be made in place), copy the tree with shutil.copytree to tmp_path/'tab\\there'/'proj', write a caller marker, and run through story_ready.run_vsdd `survey story --subject S-9.01 --json` and one more frame (`survey wave --json`). Assert for each: exit 2, 'U+0009' in the error, no .factory/local/runs directory and no .factory/local/lock.json. Leave run_survey as it is. Break: move the `if bad := ...` block of state/survey.py::run_survey below the FRAMES dispatch; the new test fails while the prelude's args=None test still passes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

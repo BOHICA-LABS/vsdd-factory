@@ -5011,3 +5011,209 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   their page and the base; dependents cut when a predecessor's fixes are done; a light round for small repairs;
   the lifecycle workflows first; the stack lands. The model roles, the confirmation after each fix, the breaks,
   the real runs, the proofs and the close-out stay.
+
+- **The landing began at 21:22**: the stack of forty-three levels (`fix-size-cap` first, then the chain) was replayed onto the
+  trunk's tip `0cb20ebb` by 21:25 without a conflict; the new top is `fix-battery-import` `df1669a3`. Its full check, the
+  whole suite in five processes, and a real story run from it were started at 21:26. The trunk is frozen until the
+  landing: no record commit meanwhile.
+- The tools of the adopted changes were written and tried: a queue for test lines (`rewrite/tools/test_slot.py`),
+  `max_passes` and the reviewer's and confirmers' own test sets in the two workflows (every prompt of the runs in
+  flight unchanged, measured by hash), and a full check that runs the suite in several processes.
+
+- **The user asked to fan out more (about 22:00).** Measured at 22:04: a load average of 391, the other projects on the
+  machine still running; the landing's full check at 35 to 92 per cent of its five processes after 38 minutes.
+  **A preview of `survey-build` for its dependents**: its fixed tree, replayed onto the stack's top in a second
+  worktree (`U/preview-sb`), stopped on three small conflicts; the light round `preview-sb` (`w4la5miy9`, 22:08)
+  resolves them as ruled. The six units that wait for `survey-build` are cut from that preview as soon as its
+  fixer is done; the script of the cuts is written (`U/.orch/cut_six.py`). The launch notes of waves 3 and 4 say
+  that the size cap is 10 MB and how a test line runs through the queue.
+
+- **The preparation of wave 5's planning was launched at 22:20** (`wdofapau7`): the order file and the triage of its seven
+  units, against wave 4's plans as promises. Planning no longer waits for a build. Counted for the close-out: 142
+  entries triaged to it and 36 to the spec round; batches of it can start after the landing.
+
+- **The six units that waited for `survey-build` were launched at 22:38**, each cut at 22:32 from the preview's
+  mark `17d8eaca` (`origin-refusals`, `wf-wave`, `wf-verify`, `wf-maintain`, `wf-feature`, `survey-upkeep`).
+
+- **The landing's full check is red in one test (read at 22:39).** Of its five pytest processes four have ended:
+  three green, and one with one failure, `test_preview_cli.py::test_no_bytecode_written`: nine `__pycache__`
+  folders under the plugin tree. The cause was measured by the orchestrating session (`ORCH-73`): the check
+  starts pytest without -B, as the helper does; two tests of `gate-release` start `multiprocessing` spawn
+  children, which take their flags from `sys.flags` and never load the conftest that turns bytecode off at run
+  time. A probe with the unit's own Python showed it, and showed that `PYTHONDONTWRITEBYTECODE` in the
+  environment stops it. The Linux workflow of the root starts `pytest` the same way and would have been red
+  after the landing. **The light round `fix-spawn-bytecode` was cut from the top and launched at 22:51**
+  (`wdsve3hnr`). A variant of the split check runs in a detached worktree at the sealed commit
+  (`U/.orch/full_check_at.sh`), so that the next full check starts when the fixer is done.
+
+- **The user gave a date at about 22:50: all planned functionality by Saturday 2026-12-05 at midnight, and asked
+  for more work in parallel.** Started: wave 6's planning preparation beside wave 5's (22:55, `watiojyz8`); two
+  planning forks at 22:54 (the close-out split into batches of light rounds; the earliest cut of each unit not
+  yet cut). Told to the user: a dependent is now cut when its predecessor's builder is done, every unit keeping
+  its review and confirmation; and the other projects still run on the machine (22:48: a load average of 411,
+  341 `claude` processes; Playwright runs of `vestigo-wt`, `framewright-gates`, `homenetwork`). The user asked at
+  about 22:44 that the context be warmed: the warm-up prompt, the whole resume block, sections 5, 7 and 8 of the
+  orchestration guide, the helper's page and the list of worktrees were read again. Written at 22:57.
+
+- **The plan of the earliest cuts came back at 23:07 and was adopted.** No unit of waves 3 to 5 has to wait for a
+  closed predecessor. Three were cut at 23:09 and launched at 23:10: `flags-story` and `team-claims` from the
+  preview of `survey-build`, `e2e-smoke` from the stack's top. The others are cut when a predecessor's builder is
+  done (watchers run on four marks) or from a join of built trees. The plan's estimate: the longest chain's
+  builds are done late on 2026-12-02 at the earliest, and the cutover falls between Friday evening and Saturday
+  evening with 10 to 25 hours of slack, which a third round on a chain unit or the machine's load uses up.
+  Twenty-one workflows are in flight. Written at 23:11.
+
+- **The first full check of the stack's top ended at 23:12, red in two tests.** Beside the bytecode test (`ORCH-73`),
+  `test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five` failed, also alone: it builds a path
+  of a fixed length inside pytest's temp folder, and the check's temp roots were long. Measured: it passes under
+  a short root (`ORCH-74`, minor, for the close-out). The landing's next check uses short roots. Nothing else of
+  8,317 tests was red.
+
+- **The close-out was split into sixteen batches (23:16) and its first six were launched between 23:18 and 23:19** as light
+  rounds cut from the stack's top: `co-hook-core`, `co-gate-release`, `co-importer`, `co-state`,
+  `co-support-cmds`, `co-methods` (30 entries). Of 174 entries, 89 are batched, 83 wait for the unit that holds
+  their file, 2 were already fixed.
+
+- **Wave 5's planning preparation reported at 23:16** (one blocker and two majors of its reviewer, corrected);
+  a fork prepares the launches of its three planning groups. **Wave 7's preparation was launched at 23:12.**
+  Twenty-seven workflows are in flight. Written at 23:20.
+
+- **Nine more batches of the close-out were launched (23:28 to 23:30)**: the tests that fail only under load, four
+  batches of spec sentences, and four of small test repairs; fifteen of sixteen batches run (89 entries less the
+  four of `co-e2e`, which waits for `e2e-smoke`'s builder). `ORCH-74` goes to `flags-jobs`, which holds its file.
+
+- **Wave 5's three planning groups were launched at 23:27** (`proof`, `records`, `hub`), each told which plan to
+  finish first and when each unit is cut. The answers to the preparation's twelve questions were given as the
+  order file proposed them; four questions are the user's and block nothing.
+
+- **The commands of the cuts at a predecessor's mark `built`, and of the join for `hub-state`, are written**
+  (`U/.orch/early_cuts_b.sh`, `early_measure.sh`, `early_join.sh`). Thirty-eight workflows are in flight. Written at 23:31.
+
+- **The first run of the root workflow on hosted runners is red (read at 23:58).** The push of 22:33 started it on the
+  trunk of fifty-five levels: `workflows`, `static` and both `validate` legs passed; all four `unit` legs failed
+  (35 and 23 tests on ubuntu, 13 on macOS py3.15, and the macOS py3.11 leg cancelled at its 45-minute limit).
+  Seen at a glance: no git identity in a test's scratch repository, a launcher that finds no `uv` under a built
+  PATH, a shell line dash refuses, the latency test, and about ten single tests. A fork classifies every failure
+  and prepares the rounds; the logs are kept in `U/.check/ci-46810807935/`. The suite had never run there.
+
+- **2026-12-02, 00:10: the planning of every remaining wave runs.** Wave 6's preparation reported at 23:50 and its
+  groups `tree` (23:59) and `team` (00:09) were launched; `duties` waits for four wave-5 plans. Wave 7's preparation
+  reported at 00:02 and its three groups were launched at 00:10 to 00:10, with four rulings (the proofs own
+  the checks of their runs' results; the groups are planned side by side; `proof-team` is cut when the builders
+  of `team-delivery` and `hand-commits` are done; each proof plans its rehearsal, cap and run order). The round
+  `fix-walls-rule-r4` reported at 23:54 and a fork takes it through its steps. Forty workflows are in flight.
+
+- **2026-12-02, 00:19 to 00:28: `survey-build` is on the stack's top, in its fifth round.** The fourth round's first
+  confirmation ended with ten entries confirmed and nine open; the run was stopped as its second fix pass began,
+  the unit's old replay was finished and the unit replayed onto `df1669a3`, where it stopped on the three files
+  the preview had stopped on. The fifth round (00:27, `wa5prhh60`) resolves them from the preview's files and
+  makes the nine entries, each ruled. Two are the product's: `survey verify` and `survey release` refused every
+  hotfix cycle, and no route named an open `merge.maintain`; five units being built on the preview were told at
+  the head of their launch notes. Wave 6's `duties` planning group was launched at 00:25.
+
+- **2026-12-02, 00:28 to 00:34: the landing's check runs, and the hosted-runner failures are classified.** The fixer
+  of `fix-spawn-bytecode` was done at 00:28; its fix was sealed as `4252401ae` and the full check started at 00:29
+  in a detached worktree at that commit (six processes, short temp roots); the round's two breaks held in the
+  orchestrating session's run. The classification of run 46810807935 gave ten entries (`ORCH-75` to `ORCH-84`):
+  ONE PRODUCT DEFECT, on Python 3.11 to 3.13 a long word in a Bash call makes the read-walls rule block the call
+  (reproduced here under 3.11.7), eight arrangements of tests, and the legs' time. Three light rounds were
+  launched at 00:33 to 00:34; two wait (the conftest for the landing, the workflow file for three units).
+  The hooks suite runs once under the floor Python, and will before every landing.
+
+- **2026-12-02, 00:53 to 01:12: the bytecode round closed and the close-out's first reports were taken.**
+  `fix-spawn-bytecode` reported closed at 00:53 (1 of 1; the confirmer's tree is the sealed commit); its owner
+  record is written, with two small entries for the close-out (`ORCH-85`, a false 'cache-folder' failure of the
+  first test session in a fresh worktree; `ORCH-86`). The landing's check runs since 00:29. A light round's
+  report is now taken by a fork that follows `U/.orch/take_report.txt`. `co-spec-packaging` (00:58) was sealed as
+  `1c0555162`; one sentence it wrote is false, so a second short round runs on it (`wnqaago2n`, 01:11).
+  `co-methods` reported at 01:10 (four of four) and is being taken. Three rounds for the hosted-runner
+  failures run since 00:33, one of them the product's defect on Python 3.11 to 3.13.
+
+- **2026-12-02, 01:18: the close-out's table grew to nineteen batches** and `co-spec-limits` (the limit sentences
+  1.0 ships with) was cut and launched (`wa7jchanh`). `co-check-bound` waits for `co-load-tests` and the landing;
+  `co-tests-late` is the last pass. `co-spec-state` (01:15) and `co-spec-delivery-team` (01:16) reported and are
+  being taken by forks; the first left a product finding on the ordinary path for the orchestrating session to
+  rule (`co-spec-state-C1-3`: what a spec decision stores in `files`).
+
+- 2026-12-02, 01:16 to 01:20: the close-out batch `co-spec-delivery-team` reported with six of seven spec sentences
+  confirmed and was sealed as `2815c3593`; the clause it added on unread manifests is false of `tool.poetry`, npm
+  `overrides`, go `replace` and cargo `patch`, which make a delivery wait with no glob, so a second short round on
+  the same worktree was launched with the confirmer's text (`w53idjbb2`); one entry met on the way goes to the last
+  pass. Wave 5's planning group `records` reported at 01:19 (two plans, fourteen findings of its reviewer fixed).
+
+- **2026-12-02, 01:09 to 01:23: the close-out batch `co-methods` closed.** Four entries in method and agent texts
+  confirmed (the Inputs clause of `conventions.md`, the technical-writer's Severity heading with its stamps, what a
+  repair does with a frozen test, a pending green gate run again); its 8 breaks held in the orchestrating session's
+  run; two minor entries of its confirmer go to the last pass; sealed as `94526cf86`. Wave 5's planning group `hub`
+  reported at 01:22 (24 findings of its reviewer decided; `wf-release` can be cut at once; `hub-run` in two units).
+
+- **2026-12-02, 01:15 to 01:26: a close-out batch's confirmer found a defect on the path of ordinary use.** The batch
+  `co-spec-state` reported with six of eight spec sentences confirmed and was sealed as `4a6dcf3cc`; a second light
+  round makes three sentences as built (`wh34pqvxb`, 01:26). ITS CONFIRMER MEASURED that the spec decision of a
+  specification of about sixty files or more cannot be opened: the record stores the whole file set and passes its
+  cap of 4,000 bytes, so the checkpoint of the spec or ingest workflow fails and a person never gets the spec stop
+  (`co-spec-state-C1-3`; measured again: 60 paths refused). The round `fix-spec-files` was cut from the batch's commit
+  and launched at 01:25 (`wj7kx5ccl`). A second product question, that a named spike's finish without an
+  increment is refused for no session, is entered as `ORCH-87` for a round after `wf-spike-discover` is chained.
+
+- **2026-12-02, 01:32 to 01:32: wave 5's three planning groups have reported and its close was launched** (`w23f00voy`).
+  Seven plans stand, each reviewed and corrected: 54 findings of the three reviewers, two blockers (how a release is
+  approved at a hub; a release that would fail at its `tested` job), all decided. Ruled for the close: `team-records`
+  and `hub-run` are each cut in two units, id minting at five more sites is a unit of its own, `wf-release` and
+  `release-tools` are cut at once after it. Measured: Claude Code here is 2.1.333, which no longer lists the
+  permission mode `default` but still accepts it; tonight's real story run already ran on it.
+
+- **2026-12-02, 01:42: the user asked to compact.** `rewrite/STATE.md` got a digest, part (0) of the resume block, with the
+  landing's steps, every one of forty workflows in flight with its ids, the cuts and their signals, what was found
+  this night, what is owed and what waits on the user; `rewrite/WARMUP.md` was refreshed. Wave 7's planning groups
+  `docs` (01:36) and `teamproof` (01:39) had reported; wave 5's close runs.
+
+- **The preview of `survey-build` reported**: its four resolutions are confirmed; one hunk in a test of `team-sync` is sanctioned as made, and a missing test of the control-character refusal on the frames goes to the close-out's last pass. The commit the eight units were cut from lacks two test hunks the fixer made later; `survey-build`'s fifth round is checked for both at its report. Written at 01:57.
+
+- **The unit helper runs the reference generator after every sync, once the generator exists**, and the conflict resolver takes the reference pages as generated (resolution R1 of wave 7's documents group); nothing changes before `docs-user` has built the generator. Written at 01:59.
+
+- **Wave 7's planning close was launched**, and wave 6's close notes are ready with two more rulings: `lint-close`'s four questions (among them: the event `commit.made`, which the spec promises and nothing emits, is built in 1.0 by a light round after `flags-story`), and which unit builds each of the four hand-commit capabilities. Written at 02:01.
+
+- **Three tests failed in the landing check so far, each measured as a race under the machine's load** (a preview-server cap test, a doctor test, the launcher's 20,000-line cap test, whose launcher takes 0.66 s of processor time and 9.5 s of wall time at a load of 468). A fallback for the check's end is written: the failed tests alone once more, then the check's last steps. Written at 02:06.
+
+- **Wave 6's team group reported** (the delivery of a team and the reading of commits made by hand): one blocker and five majors of its reviewer were corrected in the plans. The close's notes took seven rulings. One planned feature, the release page on the host, needs a probe that writes on a real host and so waits for the user's word. Written at 02:09.
+
+- **The close-out batch `co-skills-control-tests` closed**: the tests of the control skills judge setup's step 5 against its own two init replies and credit an ask line to a step only by its whole backticked span; 2 of 2 confirmed, 3 of 3 breaks held, no product line changed; one minor note on the breaks table (`ORCH-91`) goes to the last pass. Written at 02:14.
+
+- **The close-out batch `co-spec-gates` reported and is not closed**: six of seven spec sentences of the gates' pages hold against the code; the sentence on an audit tool that exits 0 states the wrong case, the sentence on what makes a property proven leaves out the import, and two more are reworded. Its second light round was launched, so that nothing lands false (the fourth spec batch of five that needed one). Written at 02:30.
+
+- **The close-out batch `co-support-cmds` reported and is not closed**: its fix of the observability stack's owner test refused every project path with a comma, which blocks `vsdd obs up` for such a project and guards nothing; the confirmer measured it. A second light round removes the refusal and writes the true limit; it also takes two minors the confirmer found. Written at 02:31.
+
+- **Wave 6's last planning group reported and the wave's planning close was launched**; eight rulings went into its notes (the proofs' rehearsals as one series, the hub proof's members deliver locally, a person names a flag request's intent, `flags-duties` in three parts). **The close-out batch `co-preview-lint` was sealed, closed by ruling and not by its confirmation**: what it leaves, among it one over-flagging of honest code, goes to `lint-close` of wave 6. Written at 02:33.
+
+- **The second light round of `co-support-cmds` was launched**: it removes the comma refusal from the observability registry, writes the owner test's true limit, and closes two small gaps. Written at 02:36.
+
+- **Wave 5's planning is closed**: eleven units (the team records in three, the hub run in two, the flag lifecycle in two, the release workflow, the hub gates, the release tools, the origin proof), no blocker, no seam; a fork writes the launch tool and cuts the first two. **The second round of `co-spec-state` left two sentences that are still not what is built**; a third light round takes them. Written at 02:49.
+
+- **A slip of the orchestrating session in the landing check**: to find a doctor test's cause it ran the product's selftest directly in the tree under check with the real home, and the launcher's 60 bytecode files under the real cache folder made three of the check's six processes report the suite's cache-folder failure. The cause is shown by file times (all 60 at 02:11:13, the minute of that run); the files were removed. The check's script would have passed this by accident; it is corrected after the check ends. **The close-out batch `co-spec-packaging` closed after its second round** (folded into one commit). Written at 02:51.
+
+- **The close-out batch `co-tests-small` closed**: eight small repairs of tests and their data, 8 of 8 confirmed, 6 of 6 and 7 of 7 breaks held, no product line changed; one stale comment in a cross test of `flags-core` goes to the last pass. Written at 02:52.
+
+- **The third light round of `co-spec-state` was launched** for two passages (a flush's trailers, the store's locks); a second reading of the code by the fork that took the report added three gaps in the lock list to the confirmer's text. One more test that is red only under load was entered (`ORCH-92`). Written at 02:55.
+
+- **The close-out batch `co-skills-lint` was sealed, closed by ruling and not by its confirmation**: the lint of the authoring skills judges every rooted kind through the walls and holds a break for each refusal branch that can be silenced alone (18 of 18 held), but its fix lost the base's tie of a quotation to its head (measured, three cases; nothing shipped is affected); that, the head match by fragment and an open list go to `lint-close`. Written at 03:04.
+
+- **The hooks suite ran under the floor Python 3.11 on the stack's top**: 2,796 passed; 23 failures are the one known defect (a Bash call that holds one long word is blocked on Python 3.11 to 3.13, in a fix round now), and one more is a timing race of a test under load that passes alone. No second defect of that kind was found. Written at 03:07.
+
+- **The product defect on Python 3.11 to 3.13 is fixed and confirmed** (`ci-longname`: a Bash call that holds one long word is no longer blocked; the test file that showed it went from 21 failed to 60 passed under 3.11). Its confirmer found the same class in four more places, reached only by a tool call that names an impossible path; a second light round, `ci-pathclass`, closes the class now. Written at 03:10.
+
+- **Wave 5's first two units were launched** (`wf-release`, `release-tools`), cut from the stack's top with the wave's new launch tool. **Wave 7's planning is closed**: eight units (the greenfield and brownfield proofs, the team proof in three parts, the user documents in three parts), no blocker, no seam; a fork writes its launch tool and cuts the first documents unit. **The second round of `co-spec-delivery-team` confirmed its one sentence.** Written at 03:12.
+
+- **The close-out batch `co-spec-delivery-team` closed after its second light round** (folded into one commit): the governed-delivery page tells the four manifest forms with no reader from the four in the rest of a manifest that is read, as the code has it. Written at 03:15.
+
+- **The close-out batch `co-hook-core` reported and is not closed**: four of its seven entries hold with 11 of 11 breaks, but moving a refusal into the policy core turned a test of another unit red (the fork ran it alone); the refusal goes back out in a second light round. **The cause of the three bytecode files a static check leaves under the real cache folder was found** (two calls of `tools/check.py` run the tool without the scratch cache environment). Written at 03:16.
+
+- **`ci-longname` was sealed** (the fork ran its breaks, 3 of 3, and the measurement under Python 3.11.7: 60 passed) **and the round `ci-pathclass` was launched** on it, to close the same class in four files of the hook runner. Written at 03:22.
+
+- **Wave 7's first unit, `docs-user-1` (the reference generator and its pages), was launched**, cut from the stack's top with the wave's new launch tool; a light round for the team-notice finding (`ORCH-94`) is being prepared. Written at 03:25.
+
+- **The round `fix-walls-rule` closed after its fourth round** (taken by a fork): three entries left, none on the path of ordinary use, to the round `fix-walls-meet`; 40 of 40 breaks held; one commit on the stack's top; its set of 4,091 tests had two failures, both the machine's load. A real story run is owed. **The land verb was corrected before the landing**: it would have checked twelve units that are cut from the stack but have no commit yet, and two of them have unsealed changes outside their lines, which would have refused the landing. **The light round `fix-team-notice` was launched.** Written at 03:33.
+
+- **Wave 6's planning is closed, and with it all planning**: eleven units (the lint in two, the contributor documents, the team delivery in two, the hand commits in two, the flag duties in three, the proof drivers), no blocker; 106 units in all. A fork writes the wave's launch tool and cuts the units that wait for nothing unbuilt. Written at 03:36.
+
+- **The forty-four levels landed on the trunk at 03:45 on 2026-12-02** (`4252401ae`). The full check of the whole stack was green: 8,320 tests in six processes, three red only under the machine's load and green alone. The ledger after it: 3,479 findings, 2,885 fixed, two blockers left with a holder in flight. Written at 03:49.

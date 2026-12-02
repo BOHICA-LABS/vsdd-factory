@@ -25,10 +25,19 @@ and 3. The tool is `rewrite/tools/make_unit_args_w4.py`.
   orchestrating session runs the full check of the commit that lands). A file you changed outside your lines of
   `rewrite/plans/widen/wave-4/paths.txt` is named in your return as a hunk with its reason and left alone unless
   that file names it for you; the check command is `tools/check.py static`.
-- One check fails on every tree cut from the stack and is not yours: the lint check L-SIZE holds the shipped
-  plugin under 3,145,728 bytes and the stack is over it; the cap is the user's decision. Report that one failure
-  by name with the plugin's size and the bytes your unit adds, never shorten, split or leave out a file to fit,
-  never change the cap or its test, and write no finding for it.
+- The size cap of the shipped plugin is 10 MB (10 x 1024 x 1024 bytes) since 2026-12-01, decision D42 in
+  `rewrite/spec/decisions-later-2.md`, and the lint check L-SIZE passes on your base; an older sentence of
+  your plan or of a note that tells of one failing check is void. A shipped file may still hold at most 256 KB.
+  Give in your return the plugin's size on your tree and the bytes your unit adds.
+- A queue lets a few test lines run at a time on this machine (it has sixteen cores and many units at work).
+  Run the pytest line of your checks, and any pytest run of more than a few files, through it:
+  `cd <your worktree>/next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run
+  --no-sync python -B -m pytest -q -p no:cacheprovider <targets>`, in the background with its output in a file
+  of your own, waited for inside your turn; it prints a line while it waits for a slot. With `run_breaks.py`
+  it is the one tool you run from the main checkout. ONE TEST LINE A ROUND: the builder and the fixers run the
+  unit's whole line, once each; a reviewer and a confirmer run the set their own step names (the unit's own
+  tests and the tests of what they judge), every break and their own probes, and not the whole line again;
+  the orchestrating session runs the set on the chained tree before the level counts.
 - Never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your
   own `mktemp -d` call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or
   a search. Stop a process only by the PID your own command printed (`kill <pid>`, `pkill -P <pid>` for its

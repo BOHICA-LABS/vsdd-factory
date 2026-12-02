@@ -1,0 +1,269 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "5",
+  "group": "hub",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "wf-release",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/wf-release.md",
+    "summary": "Plan written: 27,910 bytes, eight sections, against base df1669a3 (the stack's top). The unit ships release.js (survey, one `vsdd release` relay, the retrospective with the cycle's facts inline, close) and one survey row module, S/surveys/row_release.py, which answers under `config.frame` whether the release is published (`released`) and the retrospective's facts (`retro`). The row is needed for two reasons found in the base code: (1) a script may relay only a command whose output is a prelude schema literal, so the facts of WB-agents-analysis-4 can only ride the survey's open `config.frame`; (2) the universal tests' stubs take only `units`, `config` and `limits` from a profile's survey and answer the release relay with the schema's empty object, so tests 6 and 10 can reach the script's one non-clerk step only through a state told under `config`. EARLY CUT answer: yes, the unit can be cut now from the stack's top; no file imports a name of release, survey-build or wf-verify at module level; the two seam tests and the hub cross test skip, naming the unit and promise, until those units are on one tree. Planned against promises for release (wave-4 release.md 3.1-3.4, ORDER 6.1 row 11), survey-build (3.1, 3.2, D8), hub-state 3.6, origin-report and origin-refusals; nothing is needed of wf-verify by name. Two findings are written for S3: WREL-1 (the frame checkpoint asks its close rule only when `outcome.assess` names no decision, so a published release with a `blocked` retro record would not close) and WREL-2 (a sentence for commands/survey.md). One limit is stated, owned by REL-1 (S3, no unit to come): a kill between `published` and the close leaves `release@C` stale and costs a new verify. Paths beyond \"workflow files\" are asked for: the row module, its two test files, the breaks table, and one bullet in rewrite/spec/records/closure.md (REL-6, handed by wave-5 ORDER 3). Housekeeping: an early copy command wrote ten files by name (plan.js, story.js, ingest.js, spec.js, prelude.js, harness.mjs, universal.test.mjs, plan_scenario.mjs, plan.test.mjs, ingest_scenario.mjs) into the shared scratchpad root before I moved to my own mktemp directory; I removed them by those exact names, so a same-named file of another agent there would have been overwritten and removed. Nothing under next/, rewrite/spec, rewrite/findings or git was changed.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/workflows/release.js",
+     "next/tests/workflows/release_scenario.mjs",
+     "next/tests/workflows/release.test.mjs",
+     "next/tests/lint/test_release_workflow.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+     "next/tests/unit/test_wf_release_rows.py",
+     "next/tests/unit/test_wf_release_seam.py",
+     "next/tests/cross/test_hub_state__wf_release.py",
+     "next/tests/unit/wf_release_breaks.json"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Seam review / hub-run's planner: does hub-run keep row 11's five keys and three states for `vsdd release` at a hub, close the hub's release closure with top-level version and tag, and take the test of its real answer through `release_scenario.mjs dump`? A no changes the Release step of release.js and test r5.",
+     "Orchestrating session: REL-1 and WREL-1 are S3 findings with no unit to come. Until REL-1 lands, a kill between `published` and the close (the retrospective step sits in that window) leaves release@C stale and costs a new verify; seam test s2's second case (a `blocked` retro record still closes a published cycle) holds only with WREL-1.",
+     "Planning close: the row module and its tests are S/ code outside 'workflow files' and need lines in wave-5 paths.txt, as does the one-bullet hunk in rewrite/spec/records/closure.md; team-records may edit that spec file too, so the order between the two hunks is the close's to fix."
+    ]
+   },
+   {
+    "unit": "hub-run",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/hub-run.md",
+    "summary": "Plan written: 27,975 bytes, the template's eight sections, with the EARLY CUT table and \"A CORRECTION OF hub-gates.md\" in section 4. It is planned against code at df1669a3 for delivery, the sweep gate (as the model of a job gate), fix stories, the toolchain write, decisions, verdicts, the dispatcher, the setup skill, the prelude and the universal tests. Everything of the hub is a promise: hub-state, hub-gates, release, flags-jobs, flags-story, wf-wave, wf-verify. The plan is in two stages with disjoint product files, so the close may cut the unit in two. Stage 1 is `gate contracts`, `gate integration`, `repos split`, `repos scan`, the four due stages, the setup hunk and `multi.js`. Stage 2 is `story deliver`, `story new-fix` and `vsdd release` at a hub (HS-6), FJ-7 in `tree_checks.py`, and WV-7 in `GH.joined`. Three things the orchestrating session should know. (1) Verify at a hub stays blocked after this unit: `verify.js` is fenced and stops on `metrics.repos` (its M11), so a one-statement light round on it (HR-1) is needed before any hub can open its release decision. (2) By decision D5 the release perimeter's reviews are not run inside `multi.js`: `story new-fix` refuses a `multi` run and the perimeter's measured rounds are `gate release`'s, so `integrate` measures only and `verify.js` reviews. (3) hub-state's plan does not fix by name four things this unit calls (the row form of `SH.DUE`, the function behind `frame.order`, the writer of the exclude lines, the url reader), nor whether a `multi` run that writes the specification set holds an amendment. Four git facts were run in a mktemp directory; no probe is asked.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_contracts.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_integration.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py",
+     "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+     "next/plugins/vsdd-factory/workflows/multi.js",
+     "next/tests/workflows/multi_scenario.mjs",
+     "next/tests/workflows/multi.test.mjs",
+     "next/tests/lint/test_multi_workflow.py",
+     "next/tests/unit/hub_run_project.py",
+     "next/tests/unit/hub_run_breaks.json",
+     "next/tests/unit/test_hub_run_gates.py",
+     "next/tests/unit/test_hub_run_repos.py",
+     "next/tests/unit/test_hub_run_due.py",
+     "next/tests/unit/test_hub_run_seam.py",
+     "next/tests/unit/test_hub_run_deliver.py",
+     "next/tests/unit/test_hub_run_release.py",
+     "next/tests/unit/test_hub_run_flags.py",
+     "next/tests/cross/test_wf_verify__hub_run.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (team-records, flags-lifecycle, then hub-run: wave-5 ORDER 1.1)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (close-out batch co-state first)",
+     "next/plugins/vsdd-factory/py/vsdd/state/hub.py (hub-state's; SH.DUE rows)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py (hub-gates first)",
+     "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (flags-jobs first; flags-lifecycle reads its readers)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/release.py and release_land.py (release first; flags-lifecycle adds a row of RF.SECTIONS; team-delivery in wave 6)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (hub-gates, by the correction)",
+     "next/plugins/vsdd-factory/skills/setup/SKILL.md (skills-control's)",
+     "next/tests/hooks/cases/ordinary-commands.toml (additive)",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated, never merged)",
+     "next/tests/unit/test_index_wall_markers.py (every unit that registers a command)",
+     "next/tests/unit/test_skills_control_commands.py (close-out batch co-skills-control-tests first)"
+    ],
+    "findings_planned": 8,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Orchestrating session, for hub-state's launch notes: fix by name the row form of SH.DUE and that survey multi's frame.due reads it; give public names to the function behind frame.order, the writer of the exclude lines and the reader of a member's remote url. Until then hub-run reads them from hub-gates' built tree at its cut.",
+     "Orchestrating session, for hub-state: does a multi run that writes the specification set (the synthesize stage) hold the amendment, and does its checkpoint open the spec decision? If not, the architect's write is refused by the spec lock and the run ends blocked, which the plan tests as the refusal meanwhile.",
+     "Orchestrating session: confirm D5 and cut a light round on WF/verify.js (finding HR-1: usable() drops its metrics.repos branch) once stage 2 is built. Without it no hub can open its release decision, so a hub proof that runs through release stops at verify.",
+     "Orchestrating session: the unit holds about two units of work. The plan's two stages have disjoint product files; stage 1 can be cut as soon as hub-gates' builder is done, stage 2 also waits for team-records and flags-lifecycle in delivery/newfix.py. Cut it in two?",
+     "Orchestrating session: carry the correction of hub-gates.md (fix_units gains repo; gate wave's failing path passes the site's name) into hub-gates' launch notes, or sanction both hunks for hub-run in paths.txt.",
+     "Orchestrating session: the release at a hub is planned against release.md alone, since release is not built; its hunks in gates/release*.py can only be named by function at the cut.",
+     "User: a member repository made by repos split has no remote; the plan writes its path as the url and tells the person to create the remote. Is that the wanted behaviour?",
+     "User: at a hub the cycle's top-level version is the members' versions joined as words; is another form wanted?"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-5/REVIEW-hub.md",
+   "verdict": "Not ready to cut as planned: 1 blocker, 12 majors, 11 minors. No plan says how a release is approved at a hub. The single release@C decision binds one ref and commit, which are measured in the hub's own repository, and RL.approval needs a separate approved commit for each member. So hub-run cannot build vsdd release at a hub from its plan, and release.js cannot reach it. Most of the majors are about where the hub's release and integration gates meet the hub's state (GH.joined's signature, the integration head, the reviewed tree, the multi close rule, the per-member published marker), plus two files shared with the Records group (G/fixstories.py, RF.SECTIONS). wf-release and hub-run share no product file, so they can be built at the same time. wf-release can be cut now, once WREL-1 has an owner; hub-run waits for hub-gates and is best cut in two stages.",
+   "findings": 24,
+   "blockers": 1,
+   "majors": 12
+  },
+  "integrated": {
+   "summary": "All 24 findings decided: none rejected, none needs a person. hub-run.md (27,968 B) and wf-release.md (27,986 B) keep eight sections; rewrite/plans/widen/wave-5/RESOLUTIONS-hub.md (RH) has one line a finding, shared readings P1-P11 the plans cite, the paths.txt lines and order (3), what the close carries (4), texts moved out for size (5). Blocker: release approval at a hub is one rule, hub-run's (one hub head over every member, a _stale hunk, RL.approval per member). No round on verify.js or survey-build is needed. hub-gates.md is unedited: its three corrections are in hub-run section 4 and RH 4.2.",
+   "units": [
+    {
+     "unit": "wf-release",
+     "files": [
+      "next/plugins/vsdd-factory/workflows/release.js",
+      "next/tests/workflows/release_scenario.mjs",
+      "next/tests/workflows/release.test.mjs",
+      "next/tests/lint/test_release_workflow.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+      "next/tests/unit/test_wf_release_rows.py",
+      "next/tests/unit/test_wf_release_seam.py",
+      "next/tests/unit/wf_release_breaks.json",
+      "next/tests/cross/test_hub_state__wf_release.py",
+      "next/tests/cross/test_hub_run__wf_release.py"
+     ],
+     "findings_claimed": [
+      "WB-agents-analysis-4",
+      "REL-6",
+      "WREL-1 (written by this unit; the code is built here, one spec sentence is left for S3)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys (row tables, from its own module row_release.py): Row(\"survey\", \"answer\", \"release_facts\", facts_row)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys (row tables, from row_release.py): Row(\"checkpoint\", \"assess\", \"release_published\", published_row)",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries wf-release-1 to wf-release-5, the clerk's five commands",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: the row release, generated by tools/build.py"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: five entries appended (wf-release-1 to -5)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row for release.js (tools/build.py, never by hand)",
+      "rewrite/spec/workflows/release.md: sentences (a) to (e) of RH W1 (arguments, released and retro, awaiting_merge and ok false, who gathers the facts, where it stops)",
+      "rewrite/spec/records/closure.md: one bullet after verify.json's, the keys of release.json with a link to commands/release.md 'At a hub'; first, before team-records' hunk"
+     ]
+    },
+    {
+     "unit": "hub-run",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_contracts.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_integration.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py",
+      "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+      "next/plugins/vsdd-factory/workflows/multi.js",
+      "next/tests/workflows/multi_scenario.mjs",
+      "next/tests/workflows/multi.test.mjs",
+      "next/tests/lint/test_multi_workflow.py",
+      "next/tests/unit/hub_run_project.py",
+      "next/tests/unit/test_hub_run_gates.py",
+      "next/tests/unit/test_hub_run_repos.py",
+      "next/tests/unit/test_hub_run_due.py",
+      "next/tests/unit/test_hub_run_seam.py",
+      "next/tests/unit/hub_run_breaks.json",
+      "next/tests/unit/test_hub_run_deliver.py",
+      "next/tests/unit/test_hub_run_release.py",
+      "next/tests/unit/test_hub_run_flags.py",
+      "next/tests/cross/test_wf_verify__hub_run.py"
+     ],
+     "findings_claimed": [
+      "AU-S2-08",
+      "P3COV-04 (part 5's reader)",
+      "P3REQ-05 (WV-7's keys; hub-state holds the entry)",
+      "WB-skills-control-3 (repos scan registered, setup step 4's stop, the three tests; hub-state holds the entry)",
+      "FJ-7",
+      "WV-7",
+      "HS-3",
+      "HS-6"
+     ],
+     "shared_rows": [
+      "dispatcher (dispatch.commands()): the commands gate contracts, gate integration, repos split, repos scan, each from its own cmd module",
+      "next/plugins/vsdd-factory/py/vsdd/state/hub.py::DUE: four rows split, synthesize, contracts, integrate",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py::ROWS: Row(\"checkpoint\", \"assess\", \"multi_idle\", fn)",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries hub-run-1 to hub-run-5, the clerk's five commands of multi.js",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: the row multi, generated by tools/build.py",
+      "next/tests/unit/test_index_wall_markers.py: SKIPPED gains a row repos (the marker battery)",
+      "next/tests/unit/test_skills_control_support.py: NOT_BUILT becomes empty, SAMPLES gains members",
+      "wall table, origin.RUN_COMMANDS, the prelude's JOB_COMMANDS and schema literals: no row added, the names are there"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/state/hub.py: DUE's four rows; new hub_heads(root, config=None) and head_of(heads) (stage 1, After hub-state)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py: close_rule, decision_kind, close_detail, the amendment mark in survey_begin, the row multi_idle (stage 1, After hub-state)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py: repo through fix_units, _one, _write_story, _frontmatter (stage 1, After team-records' first statement of _write_story)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py: the failing path's fix_units call passes the site's name (stage 1, After hub-gates)",
+      "next/plugins/vsdd-factory/skills/setup/SKILL.md: the --hub init lines gain <members>; step 4's stop goes; step 7 with --hub",
+      "next/tests/hooks/cases/ordinary-commands.toml: five entries appended (hub-run-1 to -5)",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml: generated row for multi.js",
+      "next/tests/unit/test_skills_control_support.py: NOT_BUILT is {}, SAMPLES gains members",
+      "next/tests/lint/test_skills_control_files.py: the test pinning repos scan unregistered flips",
+      "next/tests/unit/test_skills_control_commands.py: ALL_LINES' hub line; test_hub_scan_stops holds exit 0 (After co-skills-control-tests)",
+      "next/tests/lint/test_lint_xref.py: the design-command example patches command_names_design",
+      "next/tests/unit/test_index_wall_markers.py: a row repos of SKIPPED",
+      "next/tests/unit/test_hub_state_route.py: the hub case of r::row3 (DUE is no longer empty)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py: new home_of; the statements of RH T1 take the site's configuration, home and repo= (stage 2)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/local.py: home in the gitrun.git statements of move_branch, _branch_head, _worktree_holding, carries_trailer, trailer_commit (After co-state)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py: home and repo= in each statement that passes the project root; close_pull's configuration read (After flags-lifecycle's H2 in body)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py: home in each statement that passes the project root",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py: home and repo=; _run_build's configuration read",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py: home in each statement that passes the project root",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py: new _repo_of; _serve's fix_units call gains repo= (After flags-lifecycle's H3)",
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: the first statement of _stale's release branch, the hub head (stage 2, After team-records)",
+      "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py: unit_tree, the hub-level verify unit's tree is .worktrees/_integration (After hub-state)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py: new joined_release(sites, results, head) (After hub-gates)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py: two statements of the hub path, GI.owed before measuring and the join by joined_release with GI.head (After hub-gates)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release.py: approval(repo=), release.heads, PARTS once a member with the closure object release.repos.<name> and done, the top level after the last, released per member (After release)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py: the site's git root and configuration, by function at the cut",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py: the hub refusal goes; the hotfix-at-a-hub refusal; the limit summed over the members",
+      "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py: the SECTIONS caller passes repo= at a hub; stories keeps the member's (After flags-lifecycle's row)",
+      "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py: measure per repository (FJ-7); last, removal and on gain repo=\"\" (After flags-jobs)",
+      "next/tests/unit/test_hub_state_trees.py: the hub case of t::deliver_refused",
+      "next/tests/unit/test_hub_gates.py: g::joined's release case (WV-7's keys, no metrics.repos)",
+      "next/tests/cross/test_flags_jobs__hub_gates.py: the hub case, flags now measured a member",
+      "next/tests/unit/test_flags_jobs_r.py: the hub case of r::hub",
+      "next/tests/unit/test_release_cmd.py: the hub case of rc::refusals",
+      "rewrite/spec/commands/gate-contracts.md: the gate, D1, D2; its --only sentence goes",
+      "rewrite/spec/commands/gate-integration.md: the gate as section 3.1",
+      "rewrite/spec/commands/repos-split.md: section 3.2",
+      "rewrite/spec/commands/repos-scan.md: RH T3",
+      "rewrite/spec/commands/release.md: 'At a hub', RH P2 to P4, the closure's keys, the limits",
+      "rewrite/spec/workflows/multi.md: the hub model once with HS-3's sentences, the due stages, RH P6's tree and P7, D5",
+      "rewrite/spec/topics/multi-repo.md: the model's sentences go, a link stays",
+      "rewrite/spec/topics/multi-repo-state.md: the model's sentences go, a link stays"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "Records: fixstories.fix_units(root, *, cycle, run, origin, groups, criticality, kind=\"fix\", repo=\"\"); _frontmatter writes `repo: <name>`",
+    "flags-lifecycle: RF.SECTIONS rows fn(root, cycle, *, repo=\"\") -> list[str]",
+    "flags-lifecycle: TC.last(project, gate, *, repo=\"\"), TC.removal(project, config, tree, *, today=\"\", repo=\"\"), TC.on(..., repo=\"\"); at a hub with no repo: SCK.FlagsUnmeasured",
+    "team-records: at a hub decisions._stale of a release decision is SH.head_of(SH.hub_heads(project)) != digest",
+    "Wave 6: hub closure(C,\"release\"): release.heads, release.repos.<name> with done={version,tag}, top-level words; `vsdd release --run R` keeps {ok,error,state,version,tag}",
+    "Any: survey release answers config.frame.released={version,tag} and config.frame.retro; node TW/release_scenario.mjs dump <name> [<file>]"
+   ],
+   "needs_other_groups": [
+    "flags-lifecycle: changelog(root, cycle, *, repo=\"\") passing repo to TC's readers; its SECTIONS row line first",
+    "flags-lifecycle: at a hub its rows pass repo=ctx.site.name (hub level: each VH.names(config)); no FlagsUnmeasured in ctx.errors",
+    "flags-lifecycle: H3 in D/newfix.py::_serve and H2 in D/pr.py::body first",
+    "team-records: first in fixstories._write_story (_minted(...) passes repo) and in S/decisions.py; its closure.md hunk after wf-release's",
+    "hub-state (wave 4): hub-level survey head = SH.head over every member, which checkpoint verify writes as release@C's digest; public names of DUE's row form, frame.order's function, the exclude-line writer, D1's url reader",
+    "co-state first in D/local.py; co-skills-control-tests first in U/test_skills_control_commands.py"
+   ],
+   "new_shared_names": [
+    "SH.hub_heads(root, config=None) -> dict, SH.head_of(heads) -> str: S/hub.py",
+    "GI.head(root, config), GI.passed_at(root, config) -> bool, GI.owed(root, config) -> str: G/gate_integration.py",
+    "GH.joined_release(sites, results, head) -> dict: G/hubgate.py",
+    "DU.{split,synthesize,contracts,integrate}, rows of SH.DUE: G/hubdue.py",
+    "RL.approval(root, cycle, *, repo=\"\"): G/release.py",
+    "release.heads, release.repos.<name>.done: spec commands/release.md 'At a hub'",
+    "`<name>/` under .worktrees/_integration: spec workflows/multi.md",
+    "config.frame.released, config.frame.retro; rows release_facts, release_published: S/surveys/row_release.py",
+    "row multi_idle: S/surveys/multi.py",
+    "words of a version or tag (safe() words, single spaces): RH P3; typed once in WF/release.js",
+    "release_hub(tmp_path, *, broken=\"\") -> (root, cycle): U/hub_run_project.py"
+   ],
+   "needs_inside_wave": [
+    "wf-release of hub-run: at a hub `vsdd release --run <id>` keeps row 11's five keys, is published only once the top level is written after the last member, error `<name>: <line>` on a failing member; release_hub(tmp_path, *, broken=\"\") -> (root, cycle); X/test_hub_run__wf_release.py is wf-release's and skips",
+    "hub-run of hub-gates: GH.sites(root, run, *, repo=\"\", every=False), GH.joined(results, head), TJ.Scope.repo, the home's repo=; then two statements of GR's hub path"
+   ],
+   "open_findings": [
+    "WG5-hub-11",
+    "WG5-hub-16"
+   ],
+   "open_questions": [
+    "User: hub-run D3 (a hub's top-level version and tag: the members' words by default; any answer stays safe() words); D4 (a member made by split has no remote)",
+    "At hub-state's cut: is the hub-level head over every member and does checkpoint verify write it as release@C's digest?",
+    "Close: WREL-1 as wf-release's checkpoint row, or a survey-build round; hub-run as one unit or two"
+   ]
+  }
+ }
+}

@@ -171,12 +171,17 @@ if (FIRST_FIX) {
   if (!/^[0-9a-f]{40}$/.test(FIRST_FIX.mark)) throw new Error('args.first_fix.mark must be the full commit id of the mark the fixer took')
 }
 
+// args.max_passes (1 or 2; default 2): a light round is one fix and one confirmation, for a test-only or a
+// single-finding repair; what its confirmation leaves comes back as still_open and the orchestrating session
+// decides. Without the argument the loop is what it was.
+if (A.max_passes !== undefined && A.max_passes !== 1 && A.max_passes !== 2) throw new Error('args.max_passes must be 1 or 2')
+const MAX_PASSES = A.max_passes === 1 ? 1 : 2
 const marks = {}
 const record_files = { outcomes: [], sources: [] }
 const rounds = []
 let open = A.findings
 
-for (let round = 1; round <= 2 && open.length; round++) {
+for (let round = 1; round <= MAX_PASSES && open.length; round++) {
   const suffix = round === 1 ? '' : `-${round}`
   phase('Fix')
   const fixed = round === 1 && FIRST_FIX ? FIRST_FIX : await agent(

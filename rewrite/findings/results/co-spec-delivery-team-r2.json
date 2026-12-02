@@ -1,0 +1,41 @@
+{
+ "logs": [
+  "co-spec-delivery-team-r2, round 1: 1 of 1 fixes confirmed, 0 still open."
+ ],
+ "result": {
+  "name": "co-spec-delivery-team-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-spec-delivery-team",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round co-spec-delivery-team-r2 done: one finding, G4B-6, fixed as ruled. In rewrite/spec/topics/governed-delivery.md (end of 'The manifests (5.4)'), the false sentence was replaced with the ruled text distinguishing the four forms with no basename reader (Pipfile, setup.py, pom.xml, build.gradle: seen only through a paths.manifests glob, then a 'not read as a manifest' reason; unglobbed, unseen) from the four lying in the rest of a manifest that is read (tool.poetry, npm overrides, go replace, cargo patch: the file goes unread with 'the rest of the manifest changed' and the delivery waits, glob or not). Before writing, I read the text back against the code as the ruling demands: next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py has exactly the two reasons (line 542 'no reader reads this manifest kind' behind the _glob_hits test; line 561 'the rest of the manifest changed' reached whatever the globs); _read_pyproject filters tool.* only against ruff/pytest/mypy/coverage, _read_package_json and _read_cargo remove only the entry and pass keys, _read_go_mod keeps every line beyond module/go/toolchain and require; matches() compares spec text. Case 7 (w7: overrides, no glob, awaiting_merge) and case w6c (globbed lock file skipped) of tests/unit/test_delivery_governed_need.py hold the behaviour already; no code, no test and no other sentence changed. Outcome file rewrite/findings/outcomes/co-spec-delivery-team-r2.json written and parse-checked. All five checks green; mark taken. Tests failed: 0; the measured line is the pytest tests/lint run (832 passed, 7 skipped, 1 xfailed, 22m40s through the queue).",
+     "mark": "466a796db37fc7459048904960faa9886a921a1d",
+     "tests_passed": 832,
+     "tests_failed": 0,
+     "checks": "1) uv run --no-sync python tools/build.py --check: \"all generated copies are current\" (spec topics are not a build source, so no build.py regeneration was owed). 2) uv run --no-sync python tools/check.py static: 30/30 checks passed, SKIP gen_reference, exit 0 (ran long, waited via its PID). 3) pytest -q -p no:cacheprovider tests/lint through test_slot.py, one process, in this round's worktree: 832 passed, 7 skipped, 1 xfailed, EXIT=0. 4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. 5) python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". None of the five named load-flaky tests failed. Outcome file parse check passed. Scratch directory made by my own mktemp removed by its exact path; no other git command run than the mark helper, which printed 466a796db37fc7459048904960faa9886a921a1d.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran each check myself in /Users/jmagady/dev2/vsdd-factory-units/co-spec-delivery-team. (1) `next: uv run --no-sync python tools/build.py --check` printed \"build --check: all generated copies are current\" and exited 0. (2) `next: uv run --no-sync python tools/check.py static` printed \"30/30 checks passed\" and \"check: static passed\" and exited 0. It also printed \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\". (3) `next: uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/lint/test_lint_tree.py` gave 21 passed in 30.94s. (4) `next: node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` gave 284 tests, 284 pass, 0 fail. (5) `python3 -B rewrite/tools/spec_lint.py` gave 0 problems. The page rewrite/spec/topics/governed-delivery.md is 10297 bytes against the 16384 cap. (6) Both ruff lines of reviewer step 3 printed \"All checks passed!\". The batch changes no Python file (`git diff --name-only df1669a3 -- '*.py'` lists 0), so I ran ruff over the code the sentence describes: next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py, next/plugins/vsdd-factory/py/vsdd/delivery/governed.py and next/tests/unit/test_delivery_governed_need.py. I did not run tools/build.py, because I changed none of its sources.\n\nThe finding's own reproduction, run in the worktree: tests/unit/test_delivery_governed_need.py gave 15 passed in 1026s. That file holds case w7 (overrides, no glob: awaiting_merge with \"package.json is not read as a manifest\") and case w6c. There is no plan file rewrite/plans/widen/wave-*/co-spec-delivery-team.md, so there are no rows of 1.4 to run.\n\nScope of the change: `git diff 2815c359 466a796d` is the last sentence of 'The manifests (5.4)' in governed-delivery.md plus the fixer's outcome file. The worktree's spec and next/ match the mark 466a796d exactly, and status shows only that page, the two outcome files and the ignored next/.venv. The new text is word for word the ruled replacement.\n\nI checked the new text against the code, form by form. I ran dependencies.changes on scratch git repos, with no glob, with an exact-path glob and with a **/ glob:\n- Pipfile, setup.py, pom.xml, build.gradle (and sub/Pipfile): with no glob the file is not seen (unread=[]). With either glob it is unread with \"no reader reads this manifest kind\".\n- tool.poetry in pyproject.toml, overrides in package.json, replace in go.mod (a line or a block), and [patch.crates-io] in Cargo.toml (and sub/package.json, sub/go.mod): unread with \"the rest of the manifest changed\" in all three glob settings.\n- governed.measure turns each unread file into the reason \"<path> is not read as a manifest (<why>)\" of kind dependency when dependency_changes is \"human\".\n- Edge case I measured: an empty `\"overrides\": {}` reads as no rest, which agrees with \"empty written empty\". No override is added, so nothing is lost. I judged it not a defect.\n\nBreaks, each in a clone of refs/widen/co-spec-delivery-team/last and run with the worktree's interpreter:\n- Make a changed rest a reason only when a glob matches (what the old sentence said): test_delivery_governed_need.py::test_worked_the_hand_table fails at line 202, the w7 case ('merged' != 'awaiting_merge').\n- Drop the glob gate for files with no reader: the same test fails at line 41.\n- Drop the reason for a globbed file with no reader: test_delivery_checks.py::test_needs_person_three_kinds_wait fails at line 387.\n\nBeside the fix: the earlier sentences of the paragraph (lines 51-55, 78-81) agree with the new text. \"A manifest the tool cannot read is seen only when paths.manifests lists it\" has the meaning of plan D5/D6, a basename with no reader, and the new text now spells that out. The ruling keeps every other sentence unchanged. No other spec or shipped file states the eight forms. The fixer's outcome entry is true of the tree: the reasons are at lines 542 and 561, and what each reader keeps in the rest is as it says. Its count of 832 passed for tests/lint is from its own run of the whole tests/lint, which I did not rerun.\n\nDepartures from the launch notes, and other steps:\n- I ran the pytest lines directly rather than through test_slot.py, because my task forbids running anything in /Users/jmagady/dev2/vsdd-factory.\n- I took no mark: the confirmer step names no mark label, and the only file I wrote is a ledger path, which a mark leaves out.\n- None of the five load-flaky trunk tests failed. I met no problem in another unit's file, so I wrote no sources file.\n- I removed my two mktemp scratch directories by their exact paths. No process of mine is still running.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 0
+    }
+   }
+  ],
+  "still_open": [],
+  "marks": {
+   "co-spec-delivery-team-r2-1": "466a796db37fc7459048904960faa9886a921a1d"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-spec-delivery-team-r2.json",
+    "co-spec-delivery-team-r2-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

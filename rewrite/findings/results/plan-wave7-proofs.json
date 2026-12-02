@@ -1,0 +1,135 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "7",
+  "group": "proofs",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "proof-green",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/proof-green.md",
+    "summary": "Plan of proof-green (E3), 27,994 bytes, eight sections, planned against the code of df1669a3 and, for everything not on it, against promises: proof-drivers had no plan when read (its row, the E3 brief, wave-6/ORDER.md 1.1 and ruling 1), origin-proof and wf-release (wave 5, not integrated), wf-wave, wf-feature and e2e-smoke (wave 4). THE BUILD: one file of checks, next/tests/e2e/proofs/green_checks.py, a command of its own (`uv run --no-sync python -B tests/e2e/proofs/green_checks.py <run dir> [--max-prompts N] [--max-escape X] [--json]`) that reads the record the greenfield driver leaves, starts no session, writes <run dir>/proof-green.json and exits 0, 1 or 2; twelve checks (record, sessions, three_decisions, config_by_code, scaffold_alone, driver_resumed, route_done, feature_delta, prompts_wave, escape_rate, agent_starts, origin_driver), each with what its failure means and the package that owns the fix; the figures of platform items 7, 21 and 22; its test file next/tests/unit/test_proof_green_checks.py on a stand-in's records built through the real stores; a breaks table of twenty entries; one cross test. The plan states the record it needs of the driver as six needs by name (N1 to N6: the run directory in probe.collect's form; proof.json with proof, commit, tier, marks; one session a typed line with the decisions typed by --resume of the drive session; marks.start_config; marks.status and a copy of local/runs after every session, because the release prunes the runs; the wave sessions with no pre-allowed tool at scope extended). THE RUN PLAN: the session command line, leg E3 with its booking (160 agent starts at 6 stories in 4 waves: cheap 18 dollars expected, 75 capped, about 3 hours; roster 34, 135, about 5), what a fix round makes E3 repeat, the order of the three proofs' runs (E3 first; E4's runs and M5's run once E3's spec session has ended at the open spec decision), and six rehearsal legs, of which R1 (the story tier with its pr leg) and R2 (P10-3: brief, spec and plan under drive with two typed decisions, with what a yes and each no look like) can be run now from the stack's top. The sibling plan proof-brown.md stood on disk at the end and was skimmed for names only: both plans take proof.json with the key `proof`, the same booking rule and the same order of start. Two paths beyond the fence's 'one file of checks and its test file' are asked for: the breaks table and the cross test.",
+    "files_owned": [
+     "next/tests/e2e/proofs/green_checks.py",
+     "next/tests/unit/test_proof_green_checks.py",
+     "next/tests/unit/proof_green_breaks.json",
+     "next/tests/cross/test_proof_drivers__proof_green.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Q1 (user): is a pass of E3 at the cheap tier the proof (75 dollars capped, about 3 hours), or must the roster tier pass too (135 dollars more, about 5 hours)? Planned: the cheap tier first.",
+     "Q2 (user): is a prompt count above 0 at scope extended a failure of E3 (planned) or a figure kept as a limit of auto-allow (then --max-prompts <n>, no code change)?",
+     "Q3 (user): a limit for the escape rate; the pages give none; planned: recorded only.",
+     "Q4 (probe P10-3, leg R2 of the plan, runnable now from the stack's top): does a typed /vsdd-factory:decide in a resumed headless session record the decision and resume the driver into the next workflow? A no on the first form (the command not expanded) makes the driver's sessions interactive as origin-proof 3.2 drives one and voids D2; recorded but nothing launched is a fix round on K1 or H7; a denial of vsdd driver on/pause or of the draft's edit at extended is H6.",
+     "Q5 (the close of wave 6, proof-drivers' planner): the record N1 to N6 by name (file, keys), the greenfield driver's command line and its scripted stand-in, and the public name of e2e-smoke's D6 prompt count; until then the cross test and two tie tests skip.",
+     "Q6 (orchestrating session): E3 types no setup and signs in from the caller's home as the story tier does, which leaves session folders under the person's Claude home; if ruling (5) forbids that, a probe is needed: one session with --claude-home <run dir>/claude-home and a token in the shell (a no is zero turns).",
+     "Path request (planning close): the fence gives the unit one file of checks and its test file; the plan also needs next/tests/unit/proof_green_breaks.json and next/tests/cross/test_proof_drivers__proof_green.py in its lines of paths.txt."
+    ]
+   },
+   {
+    "unit": "proof-brown",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/proof-brown.md",
+    "summary": "The plan for proof-brown (E4) is written: 27,993 bytes, all eight sections, with the tables EARLY CUT and AS READ in section 4. It was planned against the code at df1669a3 and, for proof-drivers, against its row of the master order, the brief E4, wave-6/ORDER.md 1.1 and ruling (1), because wave-6/proof-drivers.md did not exist when I read (00:31). hub-state, hub-gates, hub-run, origin-proof and survey-build were read as promises from their plans.\n\nThe build is one file of 14 checks (B0 to B13) over the record a driver leaves, with `judge` and a command that judges a run directory again; a test on stand-in records built through the real stores; a breaks table; and one cross test with proof-drivers. Nothing ships in the plugin (0 bytes against D42). The builder also adds four sentences to rewrite/spec/packaging/proof-brownfield.md, which is not under next/.\n\nThree things to know before the plans are fitted:\n- **Run 1's fixture needs a SARIF lint report.** At the base a lint part measured only as an exit status that failed at the baseline \"cannot fail this gate\" (`baseline.judge_findings`), and the sample's `factory.toml` has `lint_report = \"\"`. Without `lint_report` set in the overlay, \"a new lint failure fails a gate\" cannot be proven. This is need N2 and finding PB-1.\n- **Two facts do not outlive a run and must be marks in the driver's record:** the commit that adds the new lint finding, and `next` of `vsdd status --json` taken between `vsdd import` and the first session.\n- **Run 4 ends at the closed wave.** hub-run's plan has `verify` end `blocked` at a hub until its light round, and the proof page asserts no release there.\n\nThe run plan (8.2) gives the driver's and the checker's command lines, the session line with `--plugin-dir` from the commit, and the four runs with their sessions. It books 258 agent starts: about 30 dollars cheap (cap 125) and 55 roster (cap 225), roughly 3 and 4.5 hours with the four runs side by side. These are booked from the story figures, not measured. It also gives what a fix makes each run repeat, the start order of the three proofs (E3, then E4's runs 3 and 2, then 1 and 4, then M5), and three rehearsals that can run from the stack's top: `setup` in a scratch home, `ingest` with the approval, and `vsdd import`.\n\nproof-green's plan appeared at 00:40, after mine was drafted. Its file names and record (`proof.json` with `proof`, `commit`, `tier`, `marks`) match mine; one difference is listed under open questions.",
+    "files_owned": [
+     "next/tests/e2e/proofs/brown_checks.py",
+     "next/tests/unit/test_proof_brown_checks.py",
+     "next/tests/unit/proof_brown_breaks.json",
+     "next/tests/cross/test_proof_drivers__proof_brown.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 2,
+    "findings_deferred": 1,
+    "open_questions": [
+     "To proof-drivers' planner: needs N1 to N9, and how run 1 brings a new lint finding to a wave gate (the plan assumes a hand commit on the integration branch before the last wave's gate measures)",
+     "Probe (rehearsal R1): does a typed answer reach a headless /vsdd-factory:setup through --resume, and does a session sign in with a scratch CLAUDE_CONFIG_DIR? Yes: E4's setup is two turns. No: an interactive session as origin-proof 3.2 has, or the driver's own `vsdd init --auto-allow extended`",
+     "For the user: is a pass at the cheap tier the proof (about 30 dollars, 3 hours for E4), or must the roster tier pass too (about 55 dollars more, 4.5 hours)?",
+     "To the close: this unit's four paths go into wave-7/paths.txt; rewrite/spec/packaging/proof-brownfield.md is written by proof-drivers first",
+     "To the seam review: for a run directory whose proof.json is absent or another proof's, brown_checks exits 1 with 'not measurable' and green_checks exits 2; one of the two should be chosen",
+     "To the hub planners: that a hub-level ingest run record's `repository` is '' is read from hub-gates 3.1 and not fixed there by name; hub-state's wave_closed signature is not fixed, so the plan uses wave_parts only"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/REVIEW-proofs.md",
+   "verdict": "Not ready to integrate as written. The two plans can be built in parallel and fit the base code in most of what they read. But both check files stand on a driver record that only they define, in two numberings that disagree, and that no provider plan promises. proof-drivers has no plan, and wave-6/ORDER.md still gives it the E4 assertions. Five majors in brown and green make counted checks either fail on a correct run or pass without measuring:\n- B4 expects every cycle's baseline to be \"ingest\" (run 1's second cycle cannot meet this);\n- feature_delta expects a tag where the code writes the version 0.1.0;\n- B3 rests on a hand commit, which the brownfield page excludes from every run;\n- the prompt count reads 0 when step transcripts are missing;\n- the rerun rules after a fix are not the same in the two plans.\n\nThe run plans also contradict each other on what runs beside the proofs, on which E4 runs type setup, and on the scratch home for setup.",
+   "findings": 21,
+   "blockers": 1,
+   "majors": 8
+  },
+  "integrated": {
+   "summary": "Both plans corrected (proof-green 27,953 bytes, proof-brown 27,839; eight sections each) and rewrite/plans/widen/wave-7/RESOLUTIONS-proofs.md written (cited as RP; its sections 3 to 5 are part of the plans, as wave 4's RESOLUTIONS-e2e was). ../wave-6/proof-drivers.md appeared at 00:57, after the review read wave-6: the plans are now written against its 3.1 to 3.4, not against the review's \"no plan\". 20 findings fixed, 1 needs a person (WG7-proofs-3). Nothing outside the three files was touched.",
+   "units": [
+    {
+     "unit": "proof-green",
+     "files": [
+      "next/tests/e2e/proofs/green_checks.py",
+      "next/tests/unit/test_proof_green_checks.py",
+      "next/tests/unit/proof_green_breaks.json",
+      "next/tests/cross/test_proof_drivers__proof_green.py"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [],
+     "edits": [
+      "rewrite/spec/packaging/proof-greenfield.md: one paragraph after the assertions, after proof-drivers' sentences: the checks' path, how the prompt count is taken and that it fails above the limit the user set (0 until then), the escape rate"
+     ]
+    },
+    {
+     "unit": "proof-brown",
+     "files": [
+      "next/tests/e2e/proofs/brown_checks.py",
+      "next/tests/unit/test_proof_brown_checks.py",
+      "next/tests/unit/proof_brown_breaks.json",
+      "next/tests/cross/test_proof_drivers__proof_brown.py"
+     ],
+     "findings_claimed": [
+      "P3REQ-03 (part: E4's assertion as code, check B8; recorded left-for-builder, holder wf-feature; fixture and driver stay proof-drivers')",
+      "P3REQ-05 (part 9's assertion as code, check B11; recorded left-for-builder, holder hub-state; fixture and driver stay proof-drivers')"
+     ],
+     "shared_rows": [],
+     "edits": [
+      "rewrite/spec/packaging/proof-brownfield.md: one sentence after the assertions, after proof-drivers' sentences: \"The assertions are code: tests/e2e/proofs/brown_checks.py.\""
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "Orchestrating session: `uv run --no-sync python -B tests/e2e/proofs/green_checks.py R [--max-prompts N] [--max-escape X] [--json]`; exit 0 passed, 1 judged and failed, 2 no greenfield record; writes R/proof-green.json. `GC.judge(run_dir, *, max_prompts=0, max_escape=None) -> dict`",
+    "Orchestrating session: `uv run --no-sync python -B tests/e2e/proofs/brown_checks.py D [--json]`; exit 0/1/2 likewise, writes nothing. `BC.judge(run_dir) -> dict`, `BC.checks_for(run: int) -> tuple`",
+    "Team proof group (proof-team) and the close: RP 3.2 (a run passes only when the driver exited 0 and the checks exit 0), 3.3 (scratch home, stamp-file check), 3.4 (one rerun rule), 3.5 (one run order)"
+   ],
+   "needs_other_groups": [
+    "proof-drivers (wave 6), at its plan: `RC.read(run_dir) -> dict` of tests/e2e/proofs/record.py (keys proof, tier, state, stop.reason, origin.state, checks, turns); snapshots/<n>.json {status, heads}; kept/; `run.py <proof> [--dir D] [--tier] [--total USD] [--until COND] [--claude BIN] [--claude-home H]`; stand-in tests/unit/proof_drivers_world.py",
+    "proof-drivers, asked hunks (RP 2 item 1): N3 record key `commit` (40 hex); N8 `RC.KEEP` gains `runs/**/*.json`; N9 script green: recipe `empty` without a remote, `session /vsdd-factory:drive` as last opening row of phase build; N10 brownfield: known lint finding in a file no request names, SARIF report, `vsdd config set commands.lint` / `commands.lint_report` rows; N11 act `commit` in DR.ACTS as first opening row of brown-ingest's phase feature; N12 an `--until` condition for brown-hub; its sentences in proof-brownfield.md for runs 1 and 4",
+    "hub-run (wave 5): a hub-level ingest opens one run with parent \"\" and repository \"\"",
+    "hub-state/hub-gates: `VH.names(config) -> tuple`, `SH.baselined(root, name) -> bool`, `SH.wave_parts(root, cycle, wave) -> [(repo, closure | None)]`",
+    "survey-build: boolean `config.frame.first_release` in the verify survey answer",
+    "The close: wave-6/ORDER.md 1, 1.1 and group row; wave-7/ORDER.md 1, 1.1, 2, 3, 6; paths.txt (five lines a unit); proof-team.md ('runs 1 and 3' -> E3 and E4 runs 1, 2, 4)"
+   ],
+   "new_shared_names": [
+    "GC.{CHECKS, Check, judge, figures, PROOF, REPORT} and the report proof-green.json: next/tests/e2e/proofs/green_checks.py",
+    "BC.{CHECKS, Check, checks_for, judge, PROOF, RUNS, FAST}: next/tests/e2e/proofs/brown_checks.py",
+    "Record contract rows N1 to N12: RESOLUTIONS-proofs.md 3.1 (to become wave-7/ORDER.md section 6)",
+    "Shared check names driver_ok, hooks_healthy, caps: RESOLUTIONS-proofs.md 3.2; each check file holds its own copy",
+    "Asked of proof-drivers, home tests/e2e/proofs/: record key `commit`, act `commit`, kept/runs/"
+   ],
+   "needs_inside_wave": [
+    "proof-green and proof-brown: no code of each other; both rest on RP 3.1 and 3.2 word for word and each defines its own `Check = namedtuple(\"Check\", \"name fn\")`",
+    "Both with proof-team: no code; proof-team's leg S uses RP 3.3's stamp-file method, its rerun paragraph follows RP 3.4 and its order of the three proofs RP 3.5 (M5-a; then M5-b, E3, E4 runs 3 and 2; then E4 runs 1 and 4)",
+    "Both cross tests skip, naming proof-drivers and N3, while its record lacks `commit`"
+   ],
+   "open_findings": [
+    "WG7-proofs-3"
+   ],
+   "open_questions": [
+    "User: run 1's new lint failure is planned as one commit a person pushes (a D33 hand commit, listed by T-NOTICE); proof-brownfield.md's last paragraph says none of the four runs changes for D33 and must be amended, or another mechanism named (WG7-proofs-3)",
+    "User: E3 with or without a remote. The page asserts three typed decisions; with a remote readiness schedules a CI chore whose merge of .github/** waits for a person, a fourth. Planned: no remote, ORDER.md 7's gh double then unused by E3",
+    "User: is a pass at the cheap tier the proof, or must the roster tier pass too (E3 75 vs 135 dollars capped; E4 125 vs 225)",
+    "User: prompt-count limit (planned 0, a failure of E3 above it) and escape-rate limit (planned none, recorded only)",
+    "Probe P10-3: does a typed /vsdd-factory:decide in a resumed -p session resume the driver",
+    "Probe: does a headless session sign in under a scratch HOME and CLAUDE_CONFIG_DIR, and does a plain reply by --resume continue setup's conversation; no means setup is not typed and brown writes PB-2",
+    "Orchestrating session: the cap of six proof sessions at once; whether proof-team's passage hunk in skills/setup/SKILL.md is exempt from the rerun rule on a later commit"
+   ]
+  }
+ }
+}

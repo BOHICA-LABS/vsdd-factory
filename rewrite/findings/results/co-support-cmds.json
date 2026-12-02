@@ -1,0 +1,84 @@
+{
+ "logs": [
+  "co-support-cmds, round 1: 4 of 5 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-support-cmds",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-support-cmds",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 5,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Light close-out round co-support-cmds, worktree /Users/jmagady/dev2/vsdd-factory-units/co-support-cmds, base df1669a32: five findings, all fixed. Wr-session-rules-10 was partly built on the tree (reply keys documented in hooks-selftest.md, FAIL line carries per-case detail, _cases_of validates through _checked_case); the part the record still left \u2014 _run_case's prepare step catching TypeError/ValueError \u2014 was built and measured first (a NUL byte in a case file path escaped as a crashing ValueError before the change). WR-session-rules-C1-1 and WB-doctor-3 were already built on the tree and are recorded fixed with evidence (cmd_explain.py's try around the lazy _answer read and os.scandir listing, with both chmod-000 tests in test_unreadable; the conventions.md blessing of read-only cross-package reader imports, naming doctor->gates.junit). WR-doctor-C1-3: the built parts verified (no unconditional unlink, own pid counts dead in _sweep_temporaries), and the leftover fault measured and fixed \u2014 an empty own-pid .vsdd-<pid>.tmp was still removed by the refused install because empty bytes prefix anything; _write now unlinks only what its own open(scratch,'xb') created, spec updated. WB-observe-6: registry writer refuses a comma on add (code path_comma) before any write, drop of a legacy comma entry kept, ambiguity measured before the change (owner read ours for two different records), obs.md D10 updated. Measurement artefacts: 7-entry breaks table, run_breaks.py exit 0 with 7/7 held; load findings for the owner packages: tests/unit/test_doctor_delivery.py::test_branches_keys_and_exit and tests/unit/test_doctor_project.py::test_five_conditions failed in the round's full pytest line and passed when each ran alone (2 passed in 236s) \u2014 failed under the machine's load, not by the change; T1 (the doctor package) owns both tests. The five known trunk flakies did not fail. No test weakened, skipped or deleted; no file off the round's lines touched; no scratch left, no __pycache__ under next/plugins.",
+     "mark": "9f194abe20f62bb089810255b58b253977e6aae4",
+     "tests_passed": 1076,
+     "tests_failed": 2,
+     "checks": "build --check: all generated copies are current (tools/build.py after the source changes: 0 file(s) regenerated); check.py static: 30/30 checks passed; round pytest line in one process through the queue: 2 failed, 1076 passed, 7 skipped, 1 xfailed in 4540.74s \u2014 the two failures, test_doctor_delivery.py::test_branches_keys_and_exit and test_doctor_project.py::test_five_conditions, passed when rerun alone (2 passed in 236s): failed under the machine's load, named above as findings for T1; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail; spec_lint.py: 0 problem(s); run_breaks.py co-support-cmds: {\"breaks\": 7, \"held\": 7, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0, every line held; outcomes file parses as an array; mark command printed 9f194abe20f62bb089810255b58b253977e6aae4.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check myself on the worktree. Its tracked changes and its three untracked files are byte-identical to the mark refs/widen/co-support-cmds/last = 9f194abe (checked with git hash-object).\n\n(1) `tools/build.py --check`: \"all generated copies are current\", exit 0.\n(2) `tools/check.py static`: 30/30 checks passed, \"check: static passed\". gen_reference is skipped (not built, package D2).\n(3) The round's pytest set, `tests/unit/test_co_support_cmds_*.py`, run through the queue (`test_slot.py`, slot 5, taken after 956 s): 6 passed in 19.06 s, exit 0.\n(4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: 284 tests, 284 pass, 0 fail.\n(5) `rewrite/tools/spec_lint.py`: 0 problems.\n(6) Ruff: `--select F821,F822` and the default rule set over cmd_hooks.py, shim.py, stack.py, cmd_explain.py, proc.py and test_co_support_cmds_round.py both print \"All checks passed!\".\n\nBreaks:\n- I ran `run_breaks.py` from the worktree's own copy, which `cmp` shows is identical to the main checkout's, with TMPDIR inside my own mktemp dir. It ran over a scratch copy of the fixer's table plus two breaks of mine for WR-session-rules-C1-1, which had none:\n  - CX1: `_answer` driven outside the try.\n  - CX2: `Path.glob` put back in place of `os.scandir`.\n- Result: CS1 to CS7 held, CX1 held, CX2 held. Last line: `{\"breaks\": 9, \"held\": 9, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}`, exit 0.\n- The task forbids changing the unit's tree, so my two breaks went into the scratch table, not into `next/tests/unit/co_support_cmds_breaks.json`.\n- One manual break in a clone of the mark: `own = True` replaced by `pass` in `shim._write`. `test_doctor_shim.py` plus the round's test file gave 31 passed, so no test notices it (co-support-cmds-C1-2).\n\nThere is no plan file `wave-*/co-support-cmds.md`, so there are no rows of 1.4. I reran each finding's own reproduction through the real entry point (`py/cli.py`) in a clone of the mark:\n- `vsdd hooks selftest` with VSDD_FACTORY_HOOKS=off: exit 1. All 10 FAIL lines name `VSDD_FACTORY_HOOKS=off`.\n- `vsdd explain --last` with a chmod-000 daily file, and again with a chmod-000 events directory: both exit 2 with \"cannot read the event log at <dir>: [Errno 13] ...\". A readable log exits 0.\n- An empty own-pid shim temp is held by test_empty_own_pid_tmp_survives_a_refused_install, which passed in the set. A raising `os.replace` refuses and leaves nothing beside the target.\n- `vsdd obs up` and `vsdd obs register` from '<tmp>/Clients, 2026/app' with a stub docker:\n  - On the mark: both exit 2 with \"a path with a comma cannot be registered\".\n  - With the base's stack.py: up answers ok, the project mounted, exit 0; register answers added, exit 0.\n  - stack.json's config_files hold only `<plugin>/observability/docker-compose.yml` and `$HOME/.config/vsdd-factory/obs/docker-compose.override.yml`. So the comma refusal does not touch the join D11 compares.\n\nPer entry:\n- WR-session-rules-10, fixed. Parts 1 to 3 hold:\n  - (1) `rewrite/spec/commands/hooks-selftest.md` names `confirmed` and `gates` with their types.\n  - (2) the FAIL line carries each case's detail (CS3 held).\n  - (3) `_checked_case` validates each case (CS2 held), and `_run_case`'s prepare step was widened (CS1 held).\n  - Left for the orchestrating session, since no unit edits rewrite/plans: amend plan 3.4 with the two keys, and pass them on to gate-guard and walls-write.\n- WR-session-rules-C1-1, fixed. The fixer called it already made, and I checked that myself: `_answer` is inside the try, `os.scandir` is used, test_unreadable covers both chmod cases, and CX1 and CX2 held.\n- WB-doctor-3, fixed by the spec option:\n  - The conventions.md 'Python package' paragraph now permits the read-only import.\n  - No py-layering check exists in `tools/` or `tests/lint`, so there is no check to bring level.\n  - doctor's other gates imports (`gates.env.probe_tool`; `gates.junit`, `gates.gatelib` `report_relative` and `tracked_of_class`) write nothing, so the rule covers them too.\n  - I agree no change to junit.py is needed.\n- WR-doctor-C1-3, fixed. The `own` flag is in place and the spec matches the code; CS4, CS5 and CS6 held. One minor gap was introduced: C1-2.\n- WB-observe-6, not fixed, and the fix introduced C1-1 (a major on the path of ordinary use).\n\nOther confirmer points:\n- (v) No existing test was weakened, skipped or deleted; the diff touches no existing test file.\n- (vi) Every changed file is on the unit's lines in wave-3/paths.txt (`git diff --name-only df1669a3` plus the untracked files: the unit's own test, its breaks table and its record).\n- The tree has no `__pycache__` under next/plugins, and the only `!!` entry is next/.venv/.\n\nOutside this unit's files: next/tests/unit/test_session_rules_explain.py::test_unreadable (H9) has no root skip on its chmod-000 halves. That is co-support-cmds-C1-4, written to the sources file only.\n\nI made no mark: the task gives no mark command or label, and SCRIPTS.md gives the mark to builders and fixers.\n\nFiles written:\n- rewrite/findings/outcomes/co-support-cmds-confirm.json (WB-observe-6 not-fixed)\n- rewrite/findings/sources/extra-co-support-cmds-confirm.json (C1-1 to C1-4)\n\nBoth parse as arrays. I removed my scratch directory by its exact path, and every background run had ended before I reported.",
+     "checked": 5,
+     "confirmed": 4,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WB-observe-6",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "problem": "This outcome is recorded as fixed but is not. The D11 ambiguity is unchanged: owner() still compares compose's comma-joined ConfigFiles with ','.join(config_files or previous). The only paths in that join are the ones cmd_obs._run_up writes, [str(base), str(ovr)]: the plugin's observability/docker-compose.yml and $HOME/.config/vsdd-factory/obs/docker-compose.override.yml. The fix refuses a comma in a registered project path, but such a path never enters the join (measured: an up's stack.json holds only those two files). A comma in the plugin root or in HOME is the real source of the ambiguity, and its effect is that a foreign project whose differently split file list joins to the same string reads ours. A stack that is ours always reads ours, because compose and the record join with the same comma. The obs.md D10 sentence the fix added ('a comma in a registered path would make that join ambiguous') is false. The record's first option rests on this misreading.",
+    "proposed_fix": "Drop the comma refusal (see co-support-cmds-C1-1). Take the record's second option instead and write the limit in D11 of rewrite/spec/commands/obs.md. The limit: the owner test joins the plugin's compose base and the override under $HOME; when the plugin root or HOME holds a comma, a foreign observability project whose differently split file list joins to the same string reads ours, while a stack that is ours always reads ours; no registry path enters the join. Correct the stack.owner docstring the same way and keep owner()'s code as D11 says.",
+    "packages": [
+     "T3"
+    ]
+   },
+   {
+    "id": "co-support-cmds-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "problem": "Caused by this round's fix of WB-observe-6, and on the path of ordinary use. The `\",\" in add` refusal in write_registry_line blocks `vsdd obs up` and `vsdd obs register` for any project whose path holds a comma, and it guards nothing, because registered paths are not in ConfigFiles. Measured on mark 9f194abe with a stub docker, project at '<tmp>/Clients, 2026/app': up printed 'vsdd obs up: a path with a comma cannot be registered: ...' and exited 2, and register exited 2. With the base's stack.py: up answered ok, registered true, the project mounted as app-559390a0, exit 0; register answered added true, exit 0. The D10 sentences the fix added to rewrite/spec/commands/obs.md state the false rationale.",
+    "proposed_fix": "Remove the path_comma block from stack.write_registry_line, its docstring sentence, and the D10 sentences in rewrite/spec/commands/obs.md ('So is a PATH with a comma ... can still be dropped'). Replace test_registry_refuses_a_comma in next/tests/unit/test_co_support_cmds_round.py with a test that write_registry_line(cfg, [], add='<tmp>/a,b/project', drop=None) returns True and that classify(registry_entries(read_registry(cfg))) mounts it. Replace break CS7 with one that puts the refusal back, which that test must fail on.",
+    "packages": [
+     "T3"
+    ]
+   },
+   {
+    "id": "co-support-cmds-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+    "problem": "Caused by this round's fix of WR-doctor-C1-3. The new line `own = True` in _write has no break, and no test notices when it is lost. In a clone of the mark, with that line replaced by `pass`, tests/unit/test_doctor_shim.py and tests/unit/test_co_support_cmds_round.py gave 31 passed. Without the line, the error path never removes the partial copy the call itself created: a raising os.replace would leave .vsdd-<pid>.tmp beside the target, where on the mark nothing is left. The round's notes ask for a break for every product line changed. The effect is small, because a later install's sweep reclaims the leftover.",
+    "proposed_fix": "Add a test to next/tests/unit/test_co_support_cmds_round.py: monkeypatch os.replace to raise OSError, call shim.install({'HOME': <tmp home>}), and assert that shim.Refuse is raised, that no .vsdd-<os.getpid()>.tmp stands beside the target, and that the target is absent. Add the break {old: '            own = True\\n', new: '            pass\\n'} to next/tests/unit/co_support_cmds_breaks.json, naming that test.",
+    "packages": [
+     "T1"
+    ]
+   },
+   {
+    "id": "co-support-cmds-C1-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "problem": "The substitution is the base's; the round's widened except changed how its fault is reported. In _run_case, `json.loads(json.dumps(case.payload).replace('{root}', str(root)))` puts the case root into the JSON text without escaping it, so a temporary directory path with a double quote or a backslash gives invalid JSON. Measured on the mark with TMPDIR='<tmp>/tmp\"q': `vsdd hooks selftest` printed 'FAIL launch_failed (... cannot prepare the case project: Expecting ',' delimiter ...)' for every gate. A working installation is reported broken, and vsdd doctor surfaces that as a failure of the installation. At the base the same ValueError was an internal error; the round's widened `except (OSError, TypeError, ValueError)` now turns the tool's own fault into a verdict on each case. It is off the path of ordinary use.",
+    "proposed_fix": "Substitute at the value level: replace('{root}', json.dumps(str(root))[1:-1]), or walk the payload and replace inside str values. Test in next/tests/unit/test_co_support_cmds_round.py: run a fixture module's case whose payload carries '{root}' through selftest() with tempfile.tempdir monkeypatched to a directory whose name holds a double quote and a backslash; the case's detail must not say 'cannot prepare the case project'. Break: the plain replace back.",
+    "packages": [
+     "H9"
+    ]
+   }
+  ],
+  "marks": {
+   "co-support-cmds-1": "9f194abe20f62bb089810255b58b253977e6aae4"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-support-cmds.json",
+    "co-support-cmds-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-support-cmds-confirm.json"
+   ]
+  }
+ }
+}

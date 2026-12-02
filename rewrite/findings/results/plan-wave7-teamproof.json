@@ -1,0 +1,155 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "7",
+  "group": "teamproof",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "proof-team",
+    "path": "rewrite/plans/widen/wave-7/proof-team.md",
+    "summary": "Plan of M5's proof unit, written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/proof-team.md (27,938 bytes, the template's eight sections, with the tables EARLY CUT and AS READ in section 4). Planned against code at df1669a3 for M1, M6, tests/e2e and the setup skill, and against promises for everything else: team-harness (plan 3.1 to 3.6 and launch notes; the base has no tests/team), team-claims, origin-refusals, team-records, origin-proof; team-delivery and hand-commits have no plan yet, so their row, M4's brief, the delivery table and wave-6/ORDER.md 1.1/1.2 were used and said so. The unit is cut in three parts. Part 1 (tree T0 = stack top with team-harness; cut when team-harness's fixes are done): the reader of git_calls(), the mirror, the scenario support, a two-story overlay, the two-session driver with its mechanics, and the eight scenarios whose checks are M1's and M6's (8, 10, 11, 12, 13, 16, 18, 22). Part 2 (T3, as ruling 3 has it): the other 36 scenarios (T1: 1-5, 7, 9, 15, 17, 19, 20, 31, 41, 42; T2: 14, 21, 24-27, 30, 43; T3: 6, 23, 28, 29, 32-40, 44), the run's checks and the leg `team` in the story tier. Part 3 (after M5 has passed): the passage of skills/setup/SKILL.md (its exact text is in section 3.6), the lint pin's team clause (the --repo assertion stays) and the sentences of rewrite/spec/skills/setup.md and rewrite/spec/config/team.md. The run is three sessions: A and B each run /vsdd-factory:story on one story of wave W-01 at once, then B runs /vsdd-factory:wave (two wave runs cannot overlap, the `cycle` claim being held by a run). Section 8 gives the rehearsals as legs with command lines and caps (the `pr` leg now; smoke probe 10 with e2e-smoke; two claimed stories in two clones with team-claims), the proof's two runs (pytest tests/team and the job `team`; the tier's leg at the cheap tier, then roster), the typed setup run in a scratch home, and the order of the three proofs. E4's setup step need not run again: the passage changes only step 5 and a new text fence, which E4's runs 1 and 3 (conditions none, legacy, ready) never execute. Shipped bytes (D42): SKILL.md only, about 0.9 KB on 7,009. Spec files edited by the unit, outside next/: rewrite/spec/packaging/proof-team.md (parts 1 and 2), rewrite/spec/skills/setup.md and rewrite/spec/config/team.md (part 3). Things the reader should know: (1) the fence's named hunks are not enough for a leg in the tier: adding `team` to LEGS breaks tier.py::_run_leg (FLAGS[leg], run_main) and test_flags_and_leg_of_round_trip, so the plan asks the close for a FLAGS row, a RUNNERS table with runner(), one changed statement of tier.py and one loop line of the tier test, with a stated fallback (own job below e2e.yml's marker) if refused; no line of test_tier_refusals changes. (2) To stay under 28 KB the per-scenario break column was replaced by a rule (the break takes out the refusal, lease, lock or step of the scenario's first bracketed check, one entry a scenario in tests/team/proof_team_breaks.json); the tool tests keep named breaks. (3) Findings: D33-30 is planned in parts (part 2 built here, part 3 handed to docs-user, outcome left-for-builder); the parts of d33-fix-2-C2-3, d33-fix-2-C2-1, d33-fix-2-C2-4 and D36-9 are taken by name; ORCH-16 is named as the condition of 'passes in CI' and not built.",
+    "files_owned": [
+     "next/tests/team/gitread.py",
+     "next/tests/team/mirror.py",
+     "next/tests/team/walk.py",
+     "next/tests/team/scenarios.py",
+     "next/tests/team/fixtures/two-stories/overlay.toml",
+     "next/tests/team/fixtures/two-stories/oracle.py",
+     "next/tests/team/fixtures/two-stories/factory/**",
+     "next/tests/team/test_proof_team_claims.py",
+     "next/tests/team/test_proof_team_setups.py",
+     "next/tests/team/test_proof_team_decisions.py",
+     "next/tests/team/test_proof_team_handoff.py",
+     "next/tests/team/test_proof_team_delivery.py",
+     "next/tests/team/test_proof_team_refs.py",
+     "next/tests/team/test_proof_team_tools.py",
+     "next/tests/team/test_proof_team_run.py",
+     "next/tests/team/proof_team_breaks.json",
+     "next/tests/e2e/team_run.py",
+     "next/tests/lint/test_proof_team_page.py"
+    ],
+    "shared_files": [
+     "next/tests/team/harness.py",
+     "next/tests/e2e/legs.py",
+     "next/tests/e2e/tier.py",
+     "next/tests/unit/test_e2e_story_tier.py",
+     "next/.github/workflows/e2e.yml",
+     "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+     "next/tests/lint/test_skills_control_files.py"
+    ],
+    "findings_planned": 5,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the planning close: the hunks beyond the fence's named ones: in tests/e2e/legs.py the FLAGS row, RUNNERS and runner(); one changed statement of tests/e2e/tier.py::_run_leg; the loop line of test_flags_and_leg_of_round_trip in tests/unit/test_e2e_story_tier.py (no line of test_tier_refusals changes); root_name and marker in tests/team/harness.py; the new tests/lint/test_proof_team_page.py. If refused, the leg stays out of LEGS, `tier.py --legs team` exits 2 as an unknown leg, and team_run.py gets a job of its own below the marker of e2e.yml.",
+     "For the user: is a pass of the team run at the cheap tier the proof, or must the roster tier pass too? Booked 18 dollars cheap and 90 roster (three sessions at the session cap); expected spend about 2 and 4 dollars, about 40 minutes a run. The plan runs cheap first, then roster.",
+     "For the user, listed and assumed by no plan: which check names of the job `team` are required at cutover step X4.",
+     "Probe (rehearsal R3, runnable when part 1 and team-claims are built): two headless sessions at once in two projects under one sign-in on this machine. Yes: the run is as planned. No: the two story sessions run one after the other and 'at the same time' rests on scenario 32 at the tool level, which would be a change of what the proof page promises and so the user's to rule.",
+     "Probe: P10-11, the first run of the job `team` on GitHub after the push of rewrite/v1 (ORCH-16: whether the workflow-level working directory reaches a container job). Yes: nothing changes. No: the generator of the root workflow gains a rule; the scenarios do not change.",
+     "To team-delivery's planner: the keys of delivery.merged_by for person and clone; the final wording of scenarios 23 and 44 of proof-team.md; whether a /vsdd-factory:wave run on clone B after both stories are delivered measures the wave gate without --settle (the run's third session rests on it).",
+     "To team-claims' planner or the orchestrating session: whether a store refusal claim_not_held writes an event line and under which type; the run's check reads both the event log and the transcripts, so it holds either way.",
+     "Probe for the typed setup run (leg S): whether an interactive session signs in with HOME and CLAUDE_CONFIG_DIR in a scratch directory from a token in the environment alone; proof-brown's first rehearsal shows it. Yes: leg S as written. No: the orchestrating session needs a ruled way to sign in that writes nothing under a person's own configuration."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/REVIEW-teamproof.md",
+   "verdict": "Part 1 fits the base once three things are fixed in the plan: the run directory layout, the reader of git calls, and the run record the driver writes. Part 2 cannot pass as planned. Scenarios 34, 35 and 38 depend on HC-1 to HC-4, which hand-commits leaves out and no plan builds; hand-commits itself says scenario 34 cannot pass without them. The leg `team` also changes the story tier's default run and its CI timing, and its hunks in E/ go beyond what the fence names. Part 3 rests on a claim the base contradicts: init's notice, which setup shows word for word, already names [team] and the command. Two seams match findings in the other reviews and take the same resolution: WG7-docs-1 (the line's form and its cross test) and WG7-proofs-7 (which E4 runs type setup, and whether they rerun).",
+   "findings": 21,
+   "blockers": 1,
+   "majors": 10
+  },
+  "integrated": {
+   "summary": "Group teamproof: 19 findings fixed in the plan, 2 need a person (1, 19); none rejected. proof-team.md is 27,711 bytes, eight sections. RESOLUTIONS-teamproof.md (cited as RT) has one line per finding, the normative readings (2.1 HC needs, 2.2 the run, 2.3 hunks by file and statement, 2.4 notice and passage), the passages moved out to fit the cap (AS READ, the runs, the 44-scenario table, EARLY CUT) and section 4 for the close. Three parts in order: part 1 on T0, part 2 on T3, part 3 after M5 passed and PT-3 landed.",
+   "units": [
+    {
+     "unit": "proof-team",
+     "files": [
+      "next/tests/team/gitread.py",
+      "next/tests/team/mirror.py",
+      "next/tests/team/walk.py",
+      "next/tests/team/scenarios.py",
+      "next/tests/team/fixtures/two-stories/**",
+      "next/tests/team/test_proof_team_claims.py",
+      "next/tests/team/test_proof_team_setups.py",
+      "next/tests/team/test_proof_team_decisions.py",
+      "next/tests/team/test_proof_team_handoff.py",
+      "next/tests/team/test_proof_team_delivery.py",
+      "next/tests/team/test_proof_team_refs.py",
+      "next/tests/team/test_proof_team_tools.py",
+      "next/tests/team/test_proof_team_run.py",
+      "next/tests/team/proof_team_breaks.json",
+      "next/tests/e2e/team_run.py",
+      "next/tests/lint/test_proof_team_page.py"
+     ],
+     "findings_claimed": [
+      "D33-30"
+     ],
+     "shared_rows": [
+      "next/tests/e2e/legs.py: LEGS gains \"team\", last; FLAGS row \"team\": ()",
+      "next/tests/e2e/legs.py: new RUNNERS = {\"team\": \"tests.e2e.team_run:main\"}, MINUTES = {\"team\": 20}, runner(leg, default)",
+      "next/.github/workflows/e2e.yml: team ends the matrix of job story",
+      "next/tests/e2e/run.py: public binding process_sandboxed = _process_sandboxed",
+      "next/tests/lint/test_skills_control_files.py: PINNED[\"setup\"] gains the passage's two pinned sentences",
+      "next/tests/unit/test_skills_control_commands.py: VALUE_WORDS gains off, on, unmeasured, pr, required"
+     ],
+     "edits": [
+      "next/tests/team/harness.py (team-harness built it; this unit owns TT after it): make_team and Team.clone gain root_name=None, make_team raises bad_root; marker's body becomes one call of caller_markers.write with origin (part 1)",
+      "next/tests/e2e/run.py: one binding added after load_problem_line: process_sandboxed = _process_sandboxed (R1, part 1)",
+      "next/tests/e2e/legs.py: L1 LEGS gains team; L2 FLAGS row; L3 RUNNERS, MINUTES, runner(); L4 refusals' built-legs message leaves out a leg of RUNNERS (part 2)",
+      "next/tests/e2e/tier.py: T1 _legs_requested default leaves out legs of RUNNERS; T2 attempt_minutes reads legs.MINUTES first; T3 code = legs.runner(leg, run_main)(argv) (part 2)",
+      "next/tests/unit/test_e2e_story_tier.py: loop of test_flags_and_leg_of_round_trip skips a leg of RUNNERS; no line of test_tier_refusals changes",
+      "next/.github/workflows/e2e.yml: story matrix gains team; header comment no longer counts six legs",
+      "next/plugins/vsdd-factory/skills/setup/SKILL.md: step 5 gains the team passage; one text fence after step 5 holding vsdd config set team.enabled true (part 3, +0.9 KB shipped)",
+      "next/tests/lint/test_skills_control_files.py: team clause of test_no_repo_hint_no_team_passage_no_rewrite excepts setup's one text line; PINNED[\"setup\"] gains two",
+      "next/tests/unit/test_skills_control_commands.py: VALUE_WORDS gains five values under a comment naming step 5",
+      "rewrite/spec/packaging/proof-team.md: The harness gains the reader and mirror sentences; One run through the platform gains D2 and D8; What it gates gains D7; no scenario's words change",
+      "rewrite/spec/skills/setup.md: step 5 gains the passage's rule; last sentence of Team use",
+      "rewrite/spec/config/team.md: one sentence, setup shows the line to a person whose clone joins with team use off",
+      "next/tests/team/PASSED: one line, the commit M5 passed on, written by the orchestrating session, not the builder"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "To docs-user P3 (proof-team 3.6): after step 5 of SU, a `text` fence holding the one line `vsdd config set team.enabled true`; no `[team]` in SU. Cross test X/test_proof_team__docs_user.py is docs-user's.",
+    "To docs-user: next/tests/team/PASSED, one line, the commit M5 passed on (orchestrating session writes it); passage and page both turn on it.",
+    "To proof-brown: part 3's hunk of skills/setup (step 5's last line and one fence after it) reruns no run of E4; E4 types setup in runs 1, 2 and 4.",
+    "To the orchestrating session: tests/e2e/team_run.py --dir D [--tier T] [--timeout M] [--only stories] [--assert-only]; tier.py --legs team (out of the tier's default set)."
+   ],
+   "needs_other_groups": [
+    "hand-commits' findings HC-1 (wave.js names each hand:<12> of g.metrics.hand_commits with its patch, returns coverage_missing for those not checked, ends blocked/environment on history_*) and HC-4 (green gate's failed result names each hand commit beside the failure): no builder; needed on T3 for s34, s35, s38.",
+    "M6, finding PT-3: cmd_init._NOTICE_OFF becomes \"This state was written on another clone. If both will run the factory, first turn team use on, on the clone that has the project.\"; landed before part 3.",
+    "The close: RT 2.3's lines in paths.txt (L1-L4, T1-T3, R1, U1, Y1, Y2, H1, S1-S3); the 3.6 promise in wave-7 ORDER.md 6.",
+    "proof-brown.md: its rerun map gains the exception for part 3's hunk; ORDER.md 2 and 3 read runs 1, 2 and 4.",
+    "release-tools: tests.design.design_path(rel) -> Path (CK.design_path until it lands). origin-proof: E/origin_driver.py::check_origin_driver(evidence) -> Result."
+   ],
+   "new_shared_names": [
+    "GR.REMOTE_COMMANDS, network, unread, into_heads, bare_fetches, unleased, assert_read: next/tests/team/gitread.py",
+    "mirror(team, name=\"mirror\") -> Mirror: next/tests/team/mirror.py",
+    "W.two_stories(directory, *, root_name=\"proj\"), synced, survey, to, at_once, tracked, claims: next/tests/team/walk.py",
+    "scenarios.CHECKS, scenarios.TREE: next/tests/team/scenarios.py",
+    "overlay two-stories: next/tests/team/fixtures/two-stories/",
+    "leg team; LG.RUNNERS, LG.MINUTES, LG.runner: next/tests/e2e/legs.py",
+    "RU.process_sandboxed: next/tests/e2e/run.py",
+    "RN.main, RN.CLAIM_CODES, checks runs_overlapped, integration_holds, no_refused_write: next/tests/e2e/team_run.py",
+    "make_team(..., root_name=None), HarnessError code bad_root: next/tests/team/harness.py",
+    "findings PT-1 (E2), PT-2 (B5), PT-3 (M6): proof-team.md section 6, RT 2.4"
+   ],
+   "needs_inside_wave": [
+    "proof-team needs no code of a wave-7 unit.",
+    "docs-user P3 needs proof-team part 3: the text fence of 3.6 (exact words under provides) and tests/team/PASSED.",
+    "proof-brown needs the ruling that part 3 reruns no E4 run."
+   ],
+   "open_findings": [
+    "WG7-teamproof-1",
+    "WG7-teamproof-19"
+   ],
+   "open_questions": [
+    "Orchestrating session, before part 2 is cut: which rounds build HC-1 and HC-4 (HC-2 with them). The other answer, PT 34 and 35 reworded to what the tool alone shows, is the user's.",
+    "User: is a pass of M5-b at the cheap tier the proof, or must the roster tier pass too? Does M5 pass (tests/team/PASSED written) on the two local stand-in runs with P10-11 confirming, or only after P10-11?",
+    "The close: may part 1 be cut early from team-harness' tree (else parts 1 and 2 as one on T3); are RT 2.3's hunks beyond the fence sanctioned; PT-3's round on M6 before part 3.",
+    "Probe R3: two headless sessions at once in two projects under one sign-in. No: story sessions run one after the other and 'at the same time' rests on scenario 32."
+   ]
+  }
+ }
+}

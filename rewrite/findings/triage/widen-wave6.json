@@ -1,0 +1,110 @@
+[
+ {
+  "id": "D33-17",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "D33-34",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "d33-fix-2-C2-1",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "d33-fix-2-C2-4",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "WB-delivery-pr-3",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "D33-23",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "d33-fix-2-C2-2",
+  "unit": "hand-commits"
+ },
+ {
+  "id": "D31-5",
+  "unit": "flags-duties-a"
+ },
+ {
+  "id": "LINT-F1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "LINT-F3",
+  "unit": "lint-first"
+ },
+ {
+  "id": "WR-lint-15",
+  "unit": "lint-first"
+ },
+ {
+  "id": "fix-lint-C2-1",
+  "unit": "lint-first"
+ },
+ {
+  "id": "S5B-agents-3",
+  "unit": "lint-first"
+ },
+ {
+  "id": "L2-catchup-fix-3",
+  "unit": "lint-close"
+ },
+ {
+  "id": "L2-b6-1",
+  "unit": "lint-first"
+ },
+ {
+  "id": "L2-c2-b6-fix-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "widen-agents-support-r3-C2-1",
+  "unit": "lint-first"
+ },
+ {
+  "id": "WR-ci-8",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-ci-12",
+  "unit": "lint-close"
+ },
+ {
+  "id": "PR8-6",
+  "unit": "lint-first"
+ },
+ {
+  "id": "fix-preview-C2-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "fix-preview-r2-C1-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "co-preview-lint-C1-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "co-preview-lint-C1-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "widen-skills-authoring-r4-C1-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "widen-skills-authoring-r5-C1-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "co-skills-lint-C1-1",
+  "unit": "lint-close"
+ }
+]

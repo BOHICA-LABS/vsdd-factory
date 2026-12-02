@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-skills-control-17",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The first clause of the Inputs of methods/conventions.md reads 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names;', as the owner record of skills-control asked. The round's test (tests/unit/test_co_methods_texts.py) fails when the qualifier is dropped; the Task line of setup's prompt block that names <project dir>/CLAUDE.md is pinned by tests/lint/test_skills_control_files.py, so the two are held by two tests.",
+  "where": "next/plugins/vsdd-factory/methods/conventions.md"
+ },
+ {
+  "id": "WB-prelude-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. agents/technical-writer.md carries the heading `## Severity` between its rules and its Inputs, laid out as the adversary's, and tools/build.py stamped the severity table and the finding-key rule beneath it (fourteen generated lines); build.is_reviewer('technical-writer') is now true by the heading, measured by the fixer and again by the confirmer, and `build.py --check` is clean. The spec already says an agent file whose own text carries the heading gets the stamps, so no page changed.",
+  "where": "next/plugins/vsdd-factory/agents/technical-writer.md"
+ },
+ {
+  "id": "WB-story-rest-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, word for word as proposed. methods/fix-findings.md: the Do-not bullet reads '... `test_defects` in the implement stage and in a repair.', and step 5 says what a repair does with a frozen test a merge changed (resolve and stage what is its own, then `blocked`, listing it in `test_defects`). methods/test-fixes.md: the When names `test-defects-r<n>`. What the same files' Result sections still say of the repair is co-methods-C1-2.",
+  "where": "next/plugins/vsdd-factory/methods/fix-findings.md; next/plugins/vsdd-factory/methods/test-fixes.md"
+ },
+ {
+  "id": "WR-story-rest-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. Step 4 of methods/test-fixes.md runs the commanded green gate again while it prints state `pending` and returns its final output, which agrees with story.js's also-run sentence; a test of the round holds both sides.",
+  "where": "next/plugins/vsdd-factory/methods/test-fixes.md"
+ },
+ {
+  "id": "co-methods-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, not on the path of ordinary use; for the last pass of the close-out. In the round's own test file: the default ruff line reports F841 (the local `heading`, line 52, in TestTechnicalWriterSeverity.test_severity_heading_and_stamped_regions), and test_severity_heading_precedes_result passes when the heading is missing, because text.find answers -1, though the table lists it under the break co1-tw-heading; the heading is held by the sibling test. The resolution is the entry's: use the heading's index, assert the heading is present before the order is compared, and one break a test. THE CONFIRMER'S TWO BREAKS JOIN THE TABLE THEN (next/tests/unit/co_methods_breaks.json): co1c-tw-order (the heading moved below `## Result`) and co1c-tf-final (the word 'final' dropped from step 4 of test-fixes.md); both held in its scratch copy (10 of 10 with the table's eight). The table as sealed, run by the orchestrating session's fork before the seal: 8 of 8 held.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: its last pass)"
+ },
+ {
+  "id": "co-methods-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, older than the round and made visible by it, not on the path of ordinary use (it matters only for a repair that must change a frozen test; the step's schema governs, so a run converges); for the last pass of the close-out. The Result of methods/fix-findings.md still leaves the repair out of the steps that carry `test_defects`, and the Result and step 6 of methods/test-fixes.md name `test-defects` alone where the When now names `test-defects-r<n>` too. The resolution is the entry's: the three sentences, with a test that reads each Result and a break for each. Both files are method files that the unit flags-duties (wave 6) writes later: the last pass lands before that unit is cut.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: its last pass)"
+ }
+]

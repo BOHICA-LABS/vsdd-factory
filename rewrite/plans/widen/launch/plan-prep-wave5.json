@@ -1,0 +1,57 @@
+{
+ "wave": 5,
+ "units": [
+  {
+   "key": "wf-release",
+   "packages": "W7"
+  },
+  {
+   "key": "hub-gates",
+   "packages": "G1, G2"
+  },
+  {
+   "key": "hub-run",
+   "packages": "G7, W12"
+  },
+  {
+   "key": "team-records",
+   "packages": "M3"
+  },
+  {
+   "key": "flags-lifecycle",
+   "packages": "F3"
+  },
+  {
+   "key": "release-tools",
+   "packages": "R1, CO1"
+  },
+  {
+   "key": "origin-proof",
+   "packages": "P3"
+  }
+ ],
+ "state": "On the evening of 2026-12-01. THE TRUNK holds waves 1 and 2 as far as they had landed (fifty-five levels). A STACK OF FORTY-THREE CLOSED LEVELS sits on the trunk's tip and LANDS TONIGHT (its full check runs): the round fix-size-cap, then agents-product, status, verdicts-rest, agents-reviewers, agents-architect, survey-story, doctor, origin-manifest, flags-core, rules-order, rules-secrets, jobs-rest, delivery-governed, prelude, spike-bounds, gate-release, wf-plan, wf-ingest, the round fix-measured-verdicts, origin-verdict, gate-sweep, skills-authoring, wf-spec, story-rest, spike-walled, the rounds fix-gate-sweep, fix-index-wall, fix-env-head, fix-hook-caller, fix-spike-label and fix-gate-release, importer, skills-control, the rounds fix-story-resume and fix-git-forms, e2e-story, team-sync, and the rounds fix-dated-tests, fix-story-pr-note, fix-no-abbrev, fix-count-pins and fix-battery-import. The worktree that holds the stack's top built out is /Users/jmagady/dev2/vsdd-factory-units/fix-battery-import (commit df1669a3): read the code there as the stack's top; after the landing the trunk is that code. THE SIZE CAP IS ANSWERED: decision D42 in rewrite/spec/decisions-later-2.md, 10 MB in all and 256 KB a file; where this task's text says the cap is an open question with the user, that sentence is void, and a plan states the bytes its unit ships. WAVE 3: closed on the stack: gate-release, gate-sweep, delivery-governed, prelude, story-rest, spike-walled, wf-spec, wf-plan, wf-ingest, skills-control, skills-authoring, team-sync, origin-verdict; landed: skills-tools; in rounds and not closed, each a promise read from its plan and from what its launch notes record, never from a worktree's unfinished code: survey-build (fourth round: its fixes are made, their confirmation runs), rules-bash (third round), wf-spike-discover (reviewed, first fix pass), team-harness (reviewed, first fix pass); not built: survey-upkeep (cut tonight), flags-story, flags-plan. WAVE 4: closed on the stack: e2e-story; cut tonight from a preview of survey-build: origin-refusals, wf-wave, wf-verify, wf-maintain, wf-feature; not cut: release, hub-state, team-claims, flags-jobs, e2e-smoke, origin-report. Every unit of wave 4 that is not closed is a promise: its plan under rewrite/plans/widen/wave-4/, with wave-4/ORDER.md sections 6, 8 and 9 and wave-4/RESOLUTIONS*.md; what closed units handed on is in wave-4/LAUNCH-NOTES.md and wave-3/LAUNCH-NOTES.md. hub-gates WAS PLANNED AT THE CLOSE OF WAVE 4 (rewrite/plans/widen/wave-4/hub-gates.md) and is the first unit of wave 5: its plan stands and is not planned again; this wave's order file carries it as planned, in the group it belongs to, so that hub-run is planned against it, and its paths move from wave 4's paths.txt to wave 5's at the planning close. SINCE WAVE 4 WAS PLANNED, rounds closed on the stack that a wave 5 plan meets: fix-story-resume (what a child story run returns for a story already delivered), fix-git-forms, fix-no-abbrev (vsdd reads an option by its whole name only), fix-count-pins (a test never pins a count of the command registry), fix-battery-import (the marker battery runs every registered command: a unit that registers a command enters it there); and rounds that run beside: fix-walls-rule, fix-walls-paths, fix-import-titles (the request an import mints carries ids only). HOW UNITS ARE BUILT SINCE 2026-12-01 (rewrite/STATE.md, the block 'RESUME HERE', part (L); the 'Every unit' bullets of wave-4/LAUNCH-NOTES.md): one test line a round, through a queue for test lines; a reviewer and a confirmer run their own set; a guard rule is judged against its page and the base; a dependent is cut when its predecessor's fixes are done; a light round for a small repair; the lifecycle workflows first. THE ORCHESTRATING SESSION'S OWN OUTCOME AND TRIAGE FILES of the forty-three levels are in rewrite/findings/pending/ until the landing's record is made tonight, when they move into outcomes/ and triage/ and the ledger is rebuilt: read the pending files beside the ledger, and where the ledger does not yet hold an id that a pending file names, the pending file holds.",
+ "model_order": "git -C /Users/jmagady/dev2/vsdd-factory show e9112dd26:rewrite/plans/widen/wave-4/ORDER.md",
+ "handed": [
+  [
+   "fix-size-cap-C1-1",
+   "release-tools",
+   "rewrite/findings/pending/triage--fix-size-cap.json: the tie test of the size cap reads rewrite/spec/packaging/repo-layout.md through the design path; the unit that copies the design files beside the tables copies that page too"
+  ],
+  [
+   "P3REQ-14",
+   "release-tools",
+   "rewrite/findings/pending/triage--widen-importer.json"
+  ],
+  [
+   "D36-16",
+   "origin-proof",
+   "rewrite/findings/pending/triage--widen-origin-manifest.json"
+  ],
+  [
+   "S4R-verdicts-15",
+   "team-records",
+   "rewrite/findings/pending/triage--widen-verdicts-rest.json"
+  ]
+ ]
+}

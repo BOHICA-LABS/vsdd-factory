@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-75",
+  "outcome": "fixed",
+  "what_was_done": "The round's entry CI-1, confirmed 1 of 1. In vsdd/project.py the walk upward of _holding_worktree_root asks os.path.isfile and os.path.exists, which answer False for an OSError on every Python the plugin supports, where pathlib's is_file and exists raise ENAMETOOLONG on Python 3.11 to 3.13 for a component past the file-name limit; the raise had reached the read-walls rule as its policy_invalid refusal of an ordinary Bash call that holds one long word (twelve parameters of tests/hooks/test_paths_unlistable.py red on the hosted leg ubuntu py3.11). Under /opt/homebrew/anaconda3/bin/python3 (3.11.7) the fixer and the confirmer each measured that file at 21 failed, 39 passed on the base and 60 passed on the round's tree; the confirmer showed the red again in a clone with the base's project.py, ran six ordinary Bash forms with the long word under 3.11 (each exit 0), and added two breaks of its own (both held). No existing test or assertion line was touched; behaviour on 3.14 is unchanged. The fork of the orchestrating session measured once more before the seal, through the queue, under 3.11.7: tests/hooks/test_paths_unlistable.py ended '60 passed in 13.34s' and tests/unit/test_ci_longname_1.py '5 passed in 5.38s'; the table of breaks, run by it: 3 of 3 held. What only the workflow's next run shows: the twelve parameters green on ubuntu py3.11 (Linux raises errno 36 where this machine raises 63), and the macOS py3.11 leg, which was cancelled. The class is not closed by this round: ci-longname-C1-1 and ci-longname-C1-2. The fixer's outcome rows carry the ids CI-1 and CI-1-CLASS, which no sources file defines; the ledger reads neither, and this row is the ledger's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (_holding_worktree_root); next/tests/unit/test_ci_longname_1.py; next/tests/unit/ci_longname_breaks.json"
+ },
+ {
+  "id": "ci-longname-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 and H1 through the round ci-pathclass, ruled by the orchestrating session on 2026-12-02 because it is a crash of the hook runner on the floor Python and the hosted runners have legs on 3.11, though it is not on the path of ordinary use (no file system holds such a path). The other walks of vsdd/project.py still ask pathlib: find_project_root, _worktree_main, find_state_dir and is_initialised raise ENAMETOOLONG under Python 3.11 to 3.13 for a tool call that NAMES a path with a 300-character component, and the hook entry over Read, Write, Edit and Grep exits 1 with a traceback (the confirmer measured it under 3.11.7; under 3.14 each exits 0). The fixer's class record said those rows are never reached from a tool call; the confirmer showed the path hooks/main.py -> hooks/model.py project_at -> find_project_root. The ruling: every such predicate that a tool call's path reaches is asked through os.path, with a child test under a real old Python over Read, Write, Edit, Grep, Glob and Bash.",
+  "where": "the light round ci-pathclass (U/.orch/ci_pathclass.py; rewrite/plans/widen/launch/ci-pathclass.json)"
+ },
+ {
+  "id": "ci-longname-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 and H4 through the round ci-pathclass, with ci-longname-C1-1: the same class in three files that were not on ci-longname's lines, each measured by the confirmer under 3.11.7: hooks/edits.py _edit (path.exists, path.is_file), hooks/model.py Ctx.where (target.is_dir) and hooks/gitfs.py worktree_root (current.is_file, .git exists) raise errno 63 where 3.14 answers. The fixer had recorded them only under the id CI-1-CLASS in rewrite/findings/outcomes/ci-longname-class.json, which no sources file defines; this entry is their ledger row.",
+  "where": "the light round ci-pathclass (U/.orch/ci_pathclass.py; rewrite/plans/widen/launch/ci-pathclass.json)"
+ }
+]

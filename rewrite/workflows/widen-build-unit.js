@@ -83,8 +83,26 @@ const WHOLE_LINE = `- cd ${WT}/next && uv run --no-sync python -m pytest -q --ig
 const WHOLE_NOTE = 'Your pytest line leaves out tests/cross/ and the latency test; a cross test you write is read by the reviewer and first run when your unit is stacked on the other.'
 const SET_NOTE = 'Your pytest line is the set this unit is measured on in this step, run in one process: the unit\'s own test files, the tests around them and the lint suite. Do not run the whole suite in this step, whatever another sentence of this task or of the checklist says: the builder ran it, the orchestrating session runs the full check of the commit that lands, and a whole-suite run takes two to three hours at this machine\'s load. A test of the set that fails there and passes when you run it once more by itself failed under the load: name it and go on. tests/cross/ stays out of the line: a cross test is read by the reviewer and first run when the unit is stacked on the other. A target of the line that names no file in your worktree is dropped from it; say which.'
 if (!CHECKS.includes(WHOLE_LINE) || !CHECKS.includes(WHOLE_NOTE)) throw new Error('CHECKS no longer holds the pytest line or its note: bring CHECKS_AT level with it')
-const CHECKS_AT = (step) => (A.checks_pytest && SET_STEPS.indexOf(step) >= SET_STEPS.indexOf(SET_FROM)
-  ? CHECKS.replace(WHOLE_LINE, `- cd ${WT}/next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider ${A.checks_pytest}`).replace(WHOLE_NOTE, SET_NOTE)
+// args.review_checks_pytest and args.confirm_checks_pytest: the set the reviewer, and the confirmers, run in place
+// of args.checks_pytest (one test line a round: the builder and the fixers run the unit's whole line, the
+// reviewer and the confirmers the tests of what they judge, and the orchestrating session the set on the
+// chained tree). args.max_passes (1 or 2; default 2) bounds the fix rounds after the review. Without these
+// arguments every prompt is what it was.
+for (const name of ['review_checks_pytest', 'confirm_checks_pytest']) {
+  if (A[name] !== undefined && (typeof A[name] !== 'string' || !SET_FORM.test(A[name]))) {
+    throw new Error(`args.${name} must be a string of pytest targets and options (letters, digits and _ . / * : [ ] = , - and blanks)`)
+  }
+}
+if (A.max_passes !== undefined && A.max_passes !== 1 && A.max_passes !== 2) throw new Error('args.max_passes must be 1 or 2')
+const MAX_PASSES = A.max_passes === 1 ? 1 : 2
+const SET_FOR = (step) => {
+  if (step === 'review' && A.review_checks_pytest) return A.review_checks_pytest
+  if (step.startsWith('confirm') && A.confirm_checks_pytest) return A.confirm_checks_pytest
+  if (A.checks_pytest && SET_STEPS.indexOf(step) >= SET_STEPS.indexOf(SET_FROM)) return A.checks_pytest
+  return ''
+}
+const CHECKS_AT = (step) => (SET_FOR(step)
+  ? CHECKS.replace(WHOLE_LINE, `- cd ${WT}/next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider ${SET_FOR(step)}`).replace(WHOLE_NOTE, SET_NOTE)
   : CHECKS)
 
 const WHERE = `You work in one directory: ${WT}. It is a git worktree of the vsdd-factory repository on its own branch, widen/${KEY}, cut from commit ${BASE}, and it holds the whole repository. Nobody else writes in it. Every path in this task, your plan, the spec and CLAUDE.md means that path under ${WT}. ${ROOT} is another checkout with other people's unfinished work: never search, write or run anything there, and read there only the two things the notes of this task name by their full path, when they name them: the launch file of this task under ${ROOT}/rewrite/plans/widen/launch/ (it holds your notes and the findings' texts, which your worktree does not hold) and the paths file under ${ROOT}/rewrite/plans/widen/. Reading those two is part of the task for a builder, a reviewer, a fixer and a confirmer alike: a step that has not read the launch file its notes point at has not read its notes. Your shell starts in ${ROOT} on every call, so every command begins cd ${WT}/next && or cd ${WT} &&, and every Read, Write, Edit, Grep and Glob call names a path that starts with ${WT}/. Report paths relative to ${WT}. This is vsdd-factory 1.0, a from-scratch rewrite of a Claude Code plugin. The repository CLAUDE.md in your context is the rewrite-mode one; follow it, except that this task names the files under rewrite/ that you write.
@@ -367,7 +385,7 @@ Write your findings to rewrite/findings/sources/extra-${UNIT}-review.json with t
 
 const rounds = []
 
-for (let round = 1; round <= 2 && open.length; round++) {
+for (let round = 1; round <= MAX_PASSES && open.length; round++) {
   const suffix = round === 1 ? '' : `-${round}`
   phase('Fix')
   const FIXER_TREE = `Other units are being built at the same time, each in its own worktree: ${IN_FLIGHT}. You cannot see their work. The checks passed on this unit's base commit${BASE_CHECKS}, so a failure you see is this unit's, with one exception: a test that fails in a full run and passes when you run it once more by itself failed under the machine's load; report it in your summary as a finding for the package that owns the test and go on.

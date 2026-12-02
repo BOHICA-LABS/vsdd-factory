@@ -1,0 +1,509 @@
+# Wave 5: exact ownership, read by rewrite/tools/unit.sh scope (format: rewrite/tools/unit_scope.py).
+#   <key> own  <glob>   only this unit writes the path
+#   <key> hunk <glob>   a sanctioned edit in a file another unit or the slice owns
+#   *     any  <glob>   a generated file any unit may change through its generator
+# `*` also matches `/`. A unit may always write its own record files under rewrite/findings/.
+# New test files are named for the unit (test_<key>_*.py), so no two units create the same one.
+# Written at the planning close of wave 5 (wave-5/ORDER.md, wave-5/RESOLUTIONS.md) from the ten plans of
+# this directory and ../wave-4/hub-gates.md: each unit's own files, each sanctioned hunk named by
+# function, statement or heading in the comment above it, its cross tests (the consumer owns the file),
+# its table of breaks, and its spec files. From here on a path outside these lines is a finding; a unit
+# that had to change one names the hunk in its return, so that the line is added before the seal.
+# `own` is a file the unit creates. A file an earlier unit built, or a file in which the unit changes
+# named statements, is a `hunk` line, also where ../ORDER.md calls the unit its owner. A unit's spec
+# files are `hunk` lines, as in waves 1 to 4.
+# Eleven keys: wf-release, release-tools, origin-proof, hub-gates, hub-run, hub-deliver, team-records,
+# team-handoff, team-mint, flags-lifecycle, flags-approve. A file two of them edit is edited in the
+# order wave-5/ORDER.md 1.1 gives; the second is synced onto the first (ORDER.md 8).
+# A close-out batch (co-<name>; its files are in its own launch arguments, not here) that changes a
+# file a unit of this wave changes lands first: the comment above the unit's line names it.
+# The lines of hub-gates were copied here from ../wave-4/paths.txt, word for word; the block under
+# "wave 5: hub-gates" of that file is the orchestrating session's to remove (the close writes only in
+# this directory). Until then both files give the unit the same lines.
+
+*  any  next/plugins/vsdd-factory/hooks/hooks.json
+# The workflow manifest: a unit that changes or adds a workflow script builds and commits it.
+*  any  next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
+# Additive since this close (note 30): a unit whose test reads a design file under a directory the
+# manifest does not list adds the directory's name to `dirs`, and nothing else.
+*  any  next/tests/design/MANIFEST.toml
+
+# ------------------------------------------------------------------ hub and scripts
+
+# wf-release. Cut at once, from the stack's top. Coded against the plans of release, survey-build,
+# hub-state and hub-deliver; no file of it imports another unit's name at module level.
+wf-release  own  next/plugins/vsdd-factory/workflows/release.js
+wf-release  own  next/tests/workflows/release_scenario.mjs
+wf-release  own  next/tests/workflows/release.test.mjs
+wf-release  own  next/tests/lint/test_release_workflow.py
+# The row module of the release frame, state code of its own (as wf-maintain's was): a survey row
+# after `answer`, a checkpoint row after `assess`.
+wf-release  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py
+wf-release  own  next/tests/unit/test_wf_release_*.py
+wf-release  own  next/tests/unit/wf_release_breaks.json
+# The consumer owns the file. The second skips, naming hub-deliver and HS-6, until
+# tests/unit/hub_run_project.py holds release_hub and the command release is registered.
+wf-release  own  next/tests/cross/test_hub_state__wf_release*.py
+wf-release  own  next/tests/cross/test_hub_deliver__wf_release*.py
+# wf-release-1 to wf-release-5 (additive).
+wf-release  hunk next/tests/hooks/cases/ordinary-commands.toml
+wf-release  hunk rewrite/spec/workflows/release.md
+# One bullet after verify.json's, the keys of release.json. hub-state (wave 4) edits other
+# sentences; team-handoff adds its Team use sentence after this bullet.
+wf-release  hunk rewrite/spec/records/closure.md
+
+# hub-gates. Plan: ../wave-4/hub-gates.md, corrected by its bullets of wave-5/LAUNCH-NOTES.md. Cut
+# when the builders of hub-state, release, flags-jobs, flags-plan and team-claims are done, from a
+# join of their built trees; the round fix-gate-release and gate-release, gate-sweep, wf-ingest are
+# on the stack. Second in every file another unit of wave 4 changes (../wave-4/ORDER.md 1.1, 8).
+hub-gates  own  next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
+hub-gates  own  next/tests/unit/test_hub_gates*.py
+# Its table of breaks, as data for rewrite/tools/run_breaks.py: the last column of its plan's
+# section 7 (added at this close; the plan of wave 4 names none).
+hub-gates  own  next/tests/unit/hub_gates_breaks.json
+# Direct tests, never skipped: each provider is on the base at the cut.
+hub-gates  own  next/tests/cross/test_gate_release__hub_gates*.py
+hub-gates  own  next/tests/cross/test_gate_sweep__hub_gates*.py
+hub-gates  own  next/tests/cross/test_flags_plan__hub_gates*.py
+hub-gates  own  next/tests/cross/test_wf_ingest__hub_gates*.py
+hub-gates  own  next/tests/cross/test_flags_jobs__hub_gates*.py
+# Story-path statements. gatelib.py: resolve_story, work_context_at, _base_cases,
+# _baseline_prepare take the site; and, additions only, the keyword repo="" of the home of the
+# integration worktree under the delivery lock (../wave-4/ORDER.md 9.4). baseline.py: the six
+# closure_* calls, _baseline_safe_segment, load's signature, _detached; release's four statements
+# stand. env.py: _worktree_dir, _launch_locked; flags-jobs' statement stands; since the round
+# fix-env-head, start, _head_refused and _launch_at (--repo; the site's git and integration
+# branch). cmd_env.py: --repo.
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py
+# The hub and --repo refusals become per-member runs; BL.load's three callers pass repo; the
+# home's users pass repo; GR._review_patch passes repo (wf-verify's H1); standing(..., head=).
+# hub-run, after, changes one argument of gate_wave.py's failing path; hub-deliver two statements
+# of gate_release.py's hub path.
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py
+# Scope gains repo: str = "", last. One run over every member. The two hub refusals of _measure
+# go, below team-claims' spec claim. The row H-REPO, last. _wave_fixed reads SH.wave_parts.
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/schedule.py
+# F-CHOICE, F-READY, F-FILL once a member, over site.git (flags-plan's file).
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py
+# The prompts cite <member path>/<file> and ask one [[repo]] table a member (wf-ingest's file);
+# its stamped region is regenerated by tools/build.py.
+hub-gates  hunk next/plugins/vsdd-factory/workflows/ingest.js
+# Landed tests, the hub case of each. test_repo_refused comes after origin-refusals' marker hunk.
+hub-gates  hunk next/tests/unit/test_gate_plan_route.py
+hub-gates  hunk next/tests/unit/test_baseline_ingest.py
+hub-gates  hunk next/tests/unit/test_jobs_rest_cli.py
+# After flags-jobs in these three, by function: test_hub_refused and what test_usage_refusals
+# asserts of --repo; the --repo hub block of test_usage; cli::usage and cli::hub_refused.
+hub-gates  hunk next/tests/unit/test_gate_wave_cli.py
+hub-gates  hunk next/tests/unit/test_gate_release_cli.py
+hub-gates  hunk next/tests/unit/test_gate_sweep_cli.py
+# flags-plan's c7 and f5; wf-ingest's open::survey (release-tools changes open::usage of
+# ingest.test.mjs: another test); the story-gate half of hub-state's t::hub_refused, which becomes
+# g::story (hub-deliver, after, edits t::deliver_refused of the same file).
+hub-gates  hunk next/tests/unit/test_flags_plan_*.py
+hub-gates  hunk next/tests/workflows/ingest*.mjs
+hub-gates  hunk next/tests/unit/test_hub_state_trees.py
+hub-gates  hunk rewrite/spec/commands/env-start.md
+hub-gates  hunk rewrite/spec/commands/gate-red.md
+hub-gates  hunk rewrite/spec/commands/gate-green.md
+
+# hub-run (stage 1 of the Hub group's plan). Cut when the builder of hub-gates is done, from its
+# tree, with the batch co-skills-control-tests on it.
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/repos.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_contracts.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_integration.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py
+hub-run  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py
+hub-run  own  next/plugins/vsdd-factory/workflows/multi.js
+hub-run  own  next/tests/workflows/multi_scenario.mjs
+hub-run  own  next/tests/workflows/multi.test.mjs
+hub-run  own  next/tests/lint/test_multi_workflow.py
+# Its test project builder; hub-deliver appends release_hub.
+hub-run  own  next/tests/unit/hub_run_project.py
+hub-run  own  next/tests/unit/test_hub_run_*.py
+hub-run  own  next/tests/unit/hub_run_breaks.json
+# hub.py: four rows of DUE (split, synthesize, contracts, integrate); the new hub_heads and
+# head_of. surveys/multi.py: close_rule, decision_kind, close_detail, the amendment mark in
+# survey_begin, the row multi_idle. Both after hub-state.
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/state/hub.py
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py
+# FIRST in the file (ORDER.md 1.1, 9.2), story-path statements: the keyword repo="" through
+# fix_units, _one, _write_story and _frontmatter, to the line `repo: <name>` after `kind:`; _one's
+# except gains HubError. team-handoff, second, adds the first statement of _write_story and _minted.
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+# The failing path's fix_units call: one argument, the site's name. After hub-gates.
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+# The --hub init lines gain <members>; step 4's stop goes; step 7 with --hub.
+hub-run  hunk next/plugins/vsdd-factory/skills/setup/SKILL.md
+# hub-run-1 to hub-run-5 (additive).
+hub-run  hunk next/tests/hooks/cases/ordinary-commands.toml
+# Landed tests, each by its case. NOT_BUILT becomes {} and SAMPLES gains members; the test that
+# pins repos scan unregistered flips; ALL_LINES' hub line and test_hub_scan_stops (after the batch
+# co-skills-control-tests, which lands first in that file); the design-command example patches
+# SL.command_names_design; a row `repos` of SKIPPED (team-handoff adds other keys of that file:
+# ARGUMENTS and EXIT_ONE); r::row3's hub case.
+hub-run  hunk next/tests/unit/test_skills_control_support.py
+hub-run  hunk next/tests/lint/test_skills_control_files.py
+hub-run  hunk next/tests/unit/test_skills_control_commands.py
+hub-run  hunk next/tests/lint/test_lint_xref.py
+hub-run  hunk next/tests/unit/test_index_wall_markers.py
+hub-run  hunk next/tests/unit/test_hub_state_route.py
+hub-run  hunk rewrite/spec/commands/gate-contracts.md
+hub-run  hunk rewrite/spec/commands/gate-integration.md
+hub-run  hunk rewrite/spec/commands/repos-split.md
+hub-run  hunk rewrite/spec/commands/repos-scan.md
+hub-run  hunk rewrite/spec/workflows/multi.md
+hub-run  hunk rewrite/spec/topics/multi-repo.md
+hub-run  hunk rewrite/spec/topics/multi-repo-state.md
+
+# hub-deliver (stage 2 of the Hub group's plan). Cut when the builders of hub-run, flags-lifecycle
+# and team-records are done, from a join of their built trees, with the batch co-state on it.
+hub-deliver  own  next/tests/unit/test_hub_deliver_*.py
+hub-deliver  own  next/tests/unit/hub_deliver_breaks.json
+# The consumer owns the file; it skips, naming wf-verify and WV-7, until verify_scenario.mjs stands.
+hub-deliver  own  next/tests/cross/test_wf_verify__hub_deliver*.py
+# release_hub(tmp_path, *, broken="") -> (root, cycle), appended (hub-run's file).
+hub-deliver  hunk next/tests/unit/hub_run_project.py
+# Story-path statements (RESOLUTIONS-hub.md T1): each function that runs git at the project root
+# gains home=None; the site's configuration and repo=. local.py after the batch co-state
+# (S4R-delivery-C2-1), which lands first; pr.py after flags-lifecycle's H2 in body.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/local.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/remote.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/governed.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/checks.py
+# The new _repo_of; in _serve the calls of fixstories.fix_units and of _other_writer gain repo=.
+# Second, after flags-lifecycle's H3.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+# The first statement of _stale's release branch: the hub head. After team-records; flags-approve
+# changes two cells of KINDS and adds a row of SETTLE_CHECKS, other statements.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+# unit_tree: the hub-level verify unit's tree is .worktrees/_integration. After hub-state.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/worktrees.py
+# The new joined_release(sites, results, head); two statements of gate_release.py's hub path
+# (GI.owed before a member is measured; the join). After hub-gates.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+# approval(repo=), release.heads, PARTS once a member, the top level after the last; the site's
+# git root and configuration; the hub refusal goes, the hotfix refusal and the summed limit; the
+# caller of a SECTIONS row passes repo= and `stories` keeps the member's (after flags-lifecycle's
+# row line). By function at the cut; after release.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/release.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_land.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_files.py
+# FJ-7: measure per repository; last, removal and on gain repo="". After flags-jobs; in removal
+# after flags-lifecycle's FL-6, where that unit made the hunk.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
+# The flag rows at a hub (ORDER.md 9.3): the new private _members; the TC, SCK and ST.value calls
+# of items, due, open_removals, packet_release, pull_sections, debt and cleanup; cleanup's except
+# tuple gains HubError. row_flags_life.py: the two checkpoint rows pass ctx.site. flags-approve's
+# hunk of lifecycle.py is the first statement of _write_cleanup, another function.
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py
+hub-deliver  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py
+# Landed tests, the hub case of each: t::deliver_refused (after hub-gates' hunk in that file);
+# g::joined's release case; the hub case of the flags cross test; r::hub; rc::refusals.
+hub-deliver  hunk next/tests/unit/test_hub_state_trees.py
+hub-deliver  hunk next/tests/unit/test_hub_gates.py
+hub-deliver  hunk next/tests/cross/test_flags_jobs__hub_gates.py
+hub-deliver  hunk next/tests/unit/test_flags_jobs_r.py
+hub-deliver  hunk next/tests/unit/test_release_cmd.py
+# "At a hub", after release (wave 4) in that file; one passage "At a hub" after flags-lifecycle.
+hub-deliver  hunk rewrite/spec/commands/release.md
+hub-deliver  hunk rewrite/spec/topics/flag-lifecycle.md
+
+# ------------------------------------------------------------------ records
+
+# team-records (M3, first unit). Cut when the builder of team-claims is done, from its tree, with
+# the batches co-spec-delivery-team and co-spec-state on it.
+team-records  own  next/plugins/vsdd-factory/py/vsdd/state/status_records.py
+# The row module of M3, shipped with ROWS = () between its markers; team-handoff adds three rows.
+team-records  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py
+team-records  own  next/tests/unit/test_team_records_*.py
+team-records  own  next/tests/hooks/test_team_records_*.py
+team-records  own  next/tests/unit/team_records_breaks.json
+team-records  own  next/tests/unit/fixtures/schemas/decision-record/valid_team-fields.json
+# Its two files by ../ORDER.md 4 (the slice built them). decisions.py: C1, C2 of its plan
+# (settle_decision's signature, latest_decision's sort, the two doors through _view), _place in
+# decision_open, the additions in settle_decision, spec_approved's first branch, SETTLE_CHECKS and
+# the names of its 3.1. Then flags-approve (two cells of KINDS, one row) and hub-deliver (_stale).
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py
+# _run_finished_rows, last in _finished before its return; Row("finished",
+# "vsdd.state.decisions:published_row") after team-claims' rows. Not on the additive list.
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
+# One Section row (additive), and the first statement of _decisions_part's loop: a named hunk.
+# origin-report, team-claims and hub-state (wave 4) add other rows and change _fit and _waves.
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+# C3, the sort alone: _latest_status (hub-state, wave 4, changes next_step of route.py);
+# _brief_status, _ingest_decision_open, _stale_spec; _latest_spec and the approved.sort of the
+# ideas step; _latest_spec_stored_approved.
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+# C4: _note_of_decisions, one condition.
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py
+# C7 and the new _where, _publish; a row of _fix_line.
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/rules/decisions.py
+# Its page's passages on decisions; the rows T-WHO and T-ORDER, after the batch
+# co-spec-delivery-team (WB-team-sync-2), which lands first in team-checks.toml; the row T-SETTLE;
+# the Team use sentences, in records/decision.md after the batch co-spec-state.
+team-records  hunk rewrite/spec/topics/team-records.md
+team-records  hunk rewrite/spec/tables/team-checks.toml
+team-records  hunk rewrite/spec/tables/work-claim-checks.toml
+team-records  hunk rewrite/spec/records/decision.md
+team-records  hunk rewrite/spec/commands/decide.md
+team-records  hunk rewrite/spec/rules/decisions.md
+team-records  hunk rewrite/spec/topics/decisions.md
+
+# team-handoff (M3, second unit). Cut when the builder of team-records is done, from its tree;
+# coded against hub-run's plan for the repo keyword of gates/fixstories.py.
+team-handoff  own  next/plugins/vsdd-factory/py/vsdd/state/handoff.py
+team-handoff  own  next/plugins/vsdd-factory/py/vsdd/state/minting.py
+team-handoff  own  next/plugins/vsdd-factory/py/vsdd/state/stuck.py
+team-handoff  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py
+team-handoff  own  next/tests/unit/test_team_handoff_*.py
+team-handoff  own  next/tests/hooks/test_team_handoff_*.py
+team-handoff  own  next/tests/unit/team_handoff_breaks.json
+# The three rows handoff, sync, rounds with their functions, between the markers (team-records'
+# file).
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py
+# evidence: one statement after records = _evidence_records(...). record_kinds: the row red-copy,
+# after team-claims'. cycles_open: a branch before its sort. failed_runs, twice: a first
+# statement. _rebuild's keyword given and its branch; rounds_used's term (C6). run_set's keyword;
+# run_open and _new_id (C5).
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/runs.py
+# The new public holds(project, name="flush.lock") -> bool; nothing else of the file.
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/store.py
+# WAYS gains the second way of M-HELD (TC-1); after team-claims, whose file it is.
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/claims.py
+# SECOND in the file (ORDER.md 1.1, 9.2): first in _write_story, `if MT.on(root): return
+# _minted(...)`, and the new _minted. Owed at the meeting with hub-run, by the unit synced second:
+# the call, _minted's signature and its _frontmatter call gain repo.
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+# ARGUMENTS[("claim", "release")] and its row of EXIT_ONE; a family row `claim` of SKIPPED becomes
+# claim take's alone, if team-claims wrote one. hub-run adds the row `repos` of SKIPPED.
+team-handoff  hunk next/tests/unit/test_index_wall_markers.py
+# One command: vsdd claim release story.S-1.01 (additive).
+team-handoff  hunk next/tests/hooks/cases/ordinary-commands.toml
+# team-claims' g:release: its exit-2 leg goes.
+team-handoff  hunk next/tests/hooks/test_team_claims_callers.py
+# Only where they pin M-HELD's whole text (RESOLUTIONS-records.md T3): read at the cut on
+# team-claims' built tree; the orchestrating session adds the line then.
+# team-handoff  hunk next/tests/unit/test_team_claims_take.py
+# team-handoff  hunk next/tests/unit/test_team_claims_survey.py
+# Its page; the passage "Ids" and the red copy of M3's topic; the rows T-HANDOFF and T-MINT; the
+# Team use sentences, in records/closure.md after wf-release's bullet.
+team-handoff  hunk rewrite/spec/commands/claim-release.md
+team-handoff  hunk rewrite/spec/topics/team-records.md
+team-handoff  hunk rewrite/spec/tables/work-claim-checks.toml
+team-handoff  hunk rewrite/spec/records/closure.md
+team-handoff  hunk rewrite/spec/records/run.md
+team-handoff  hunk rewrite/spec/records/evidence.md
+team-handoff  hunk rewrite/spec/commands/checkpoint.md
+
+# team-mint (M3, third unit: T-MINT at the five other minting sites). Cut when the builder of
+# team-handoff is done, from its tree.
+team-mint  own  next/plugins/vsdd-factory/py/vsdd/state/mint_sites.py
+team-mint  own  next/tests/unit/test_team_mint_*.py
+team-mint  own  next/tests/hooks/test_team_mint_*.py
+team-mint  own  next/tests/unit/team_mint_breaks.json
+# stamp: one branch before `with locked(root, "flush.lock")`; the new _stamp_minted; the
+# assignment skeleton = _skeleton.
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+# register_ideas: one branch after the candidates are checked; the new _register_minted.
+# flags-lifecycle's H6 is in other functions of the file (write_checked, DEBT_ROWS, ROOT_ROWS,
+# debt_report, _flag_rows): a sync keeps both.
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/registers.py
+# request_new: one branch after its refusals. _write: its statements before the write move into
+# the new _bytes. settlement_sync: one branch before `ident = _next_id(project)`.
+# requests_reconcile: one statement after its `with locked` block. New: _request_minted, owed,
+# _mint_owed.
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+# spike_open (story-path code): the statements from `identifier = _next_id(project)` to
+# `_write_entry(root, entry, config)` move into the new _take_entry; the new _open_minted.
+# _write_entry: its statements before the write move into the new _entry_bytes. hub-state (wave 4)
+# changes other statements of the file.
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+# _report_path: the keyword target="" and a first branch; the new _report_minted; in _run, the
+# answer to a StoreRefused from it.
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py
+# The section "Team use" of each, and the passage "Ids" of M3's topic.
+team-mint  hunk rewrite/spec/commands/new.md
+team-mint  hunk rewrite/spec/commands/idea-register.md
+team-mint  hunk rewrite/spec/commands/spike-open.md
+team-mint  hunk rewrite/spec/commands/review-prepare.md
+team-mint  hunk rewrite/spec/workflows/feature.md
+team-mint  hunk rewrite/spec/topics/team-records.md
+
+# flags-lifecycle (F3, stage 1). Cut when the builders of flags-jobs and release are done, from a
+# join of their built trees.
+flags-lifecycle  own  next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py
+flags-lifecycle  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py
+flags-lifecycle  own  next/tests/unit/flags_lifecycle_project.py
+flags-lifecycle  own  next/tests/unit/test_flags_lifecycle_*.py
+flags-lifecycle  own  next/tests/unit/flags_lifecycle_breaks.json
+# The consumer owns the file; each skips, naming the unit and the promise.
+flags-lifecycle  own  next/tests/cross/test_flags_plan__flags_lifecycle*.py
+flags-lifecycle  own  next/tests/cross/test_wf_maintain__flags_lifecycle*.py
+# H2, story path: in body, lines.extend(_more(root, story)) before the trailer line; the new
+# _more. hub-deliver, after, changes other statements.
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+# H3, story path: in _serve, one branch before the try that calls fix_units; the new
+# _other_writer(root, cycle, run_id, finding, repo=""). hub-deliver, after, passes repo=.
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+# H4: in open_unit_decision, detail = {**detail, "_kind": kind, "_unit": unit} before
+# `lines: list[str] = []`.
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+# H5: the row ("flags", "vsdd.flags.lifecycle:changelog"), last in SECTIONS. hub-deliver, after,
+# changes the caller and `stories`.
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/gates/release_files.py
+# H6: write_checked = _write_checked; the flags row of DEBT_ROWS; the new ROOT_ROWS; the loop
+# statement of debt_report; the new _flag_rows. team-mint changes register_ideas.
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/state/registers.py
+# H7, landed tests that held a closed list: test_debt_examples (flags-jobs, wave 4, edited
+# rows::table of that file first); test_examples and test_paths; test_not_fixable_meanwhile
+# patches cleanup_ready (the name corrected at the cut).
+flags-lifecycle  hunk next/tests/unit/test_gate_sweep_rows.py
+flags-lifecycle  hunk next/tests/unit/test_registers_ideas_debt.py
+flags-lifecycle  hunk next/tests/unit/test_flags_jobs_m.py
+# FL-6, conditional: removal, the set rule of RESOLUTIONS-records.md P6, only if rm::one_answer
+# fails at the cut on flags-jobs' built tree; the orchestrating session adds the line then.
+# hub-deliver comes after it in that function.
+# flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
+flags-lifecycle  hunk rewrite/spec/topics/flag-lifecycle.md
+
+# flags-approve (F3, stage 2). Cut when the builders of flags-lifecycle, team-records and
+# team-handoff are done, from a join of the built trees of flags-lifecycle and team-handoff, with
+# the batch co-spec-state on it.
+flags-approve  own  next/tests/unit/test_flags_approve_*.py
+flags-approve  own  next/tests/hooks/test_flags_approve_*.py
+flags-approve  own  next/tests/unit/flags_approve_breaks.json
+# H1, story path: the _c(...) of KINDS["spec"]["approved"] and of KINDS["merge"]["rejected"]; the
+# row "vsdd.flags.lifecycle:settle_check" between the markers of SETTLE_CHECKS. After
+# team-records; no statement of settle_decision.
+flags-approve  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+# The first statement of _write_cleanup: the call of MT.mint (flags-lifecycle's file).
+flags-approve  hunk next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py
+# settle: reduced to the plain settle_decision call.
+flags-approve  hunk next/tests/unit/flags_lifecycle_project.py
+# The lines and notes of the rows spec and merge, after the batch co-spec-state (AU-S2-04), which
+# lands first in that table; one sentence under the cleanup story.
+flags-approve  hunk rewrite/spec/tables/decision-kinds.toml
+flags-approve  hunk rewrite/spec/topics/flag-lifecycle.md
+
+# ------------------------------------------------------------------ proof and tooling
+
+# release-tools. Cut at once, from the stack's top; it waits for nothing unbuilt.
+release-tools  own  next/tools/release.py
+release-tools  own  next/tools/cutover.py
+release-tools  own  next/.github/workflows/release.yml
+release-tools  own  next/docs/migrating-from-rc.md
+# The tool, the manifest and the two readers; the copy of the design is made at cutover step X8.
+release-tools  own  next/tests/design/*
+release-tools  own  next/tests/doubles/claude_plugin/*
+release-tools  own  next/tests/unit/test_release_tools_*.py
+# Its layout builder and its table of breaks (release_tools_layout.py, release_tools_breaks.json).
+release-tools  own  next/tests/unit/release_tools_*
+release-tools  own  next/tests/lint/test_release_tools_*.py
+# The consumer owns the file; it skips, naming origin-proof, until tests/e2e/origin/run.py stands.
+release-tools  own  next/tests/cross/test_origin_proof__release_tools*.py
+release-tools  hunk rewrite/spec/packaging/plugin-release.md
+release-tools  hunk rewrite/spec/packaging/cutover-projects.md
+# The read alone, by test or constant (RESOLUTIONS-proof.md 6.1): the path built from
+# rewrite/spec becomes design_path("<dir>/<file>"); no assertion changes. test_ties;
+# test_s4_tables_tie and test_s4_governed_tie; test_tables_agree; test_table_ties;
+# test_the_tie_against_the_shipped_tables.
+release-tools  hunk next/tests/hooks/test_auto_allow_inputs.py
+release-tools  hunk next/tests/hooks/test_gate_guard_subcommands.py
+release-tools  hunk next/tests/hooks/test_session_rules_core.py
+release-tools  hunk next/tests/hooks/test_spike_bounds_rule.py
+release-tools  hunk next/tests/hooks/test_status_briefing.py
+# test_start_refusals_are_all_named_in_the_spec; test_spec_table_carries_the_decided_sentences;
+# test_local_keys_are_the_tables; the constants PAGE, TABLE_PATH, TABLE, DECISION_KINDS (team-records
+# and flags-approve hold that file's tests unedited), API_SPEC.
+release-tools  hunk next/tests/unit/test_cmd_env.py
+release-tools  hunk next/tests/unit/test_team_sync_facts.py
+release-tools  hunk next/tests/unit/test_team_sync_outcomes.py
+release-tools  hunk next/tests/unit/test_env_head_cli.py
+release-tools  hunk next/tests/unit/test_observe_event_types.py
+release-tools  hunk next/tests/unit/test_observe_stack_files.py
+release-tools  hunk next/tests/unit/test_state_decisions.py
+release-tools  hunk next/tests/unit/test_state_facade.py
+# _spec_dir goes and its three callers name each file; test_owner_table_matches_spec;
+# test_the_agent_file_topic_example_passes_stamped and _skeleton_problems;
+# TestAfterPromotionLayout._lay_out.
+release-tools  hunk next/tests/lint/test_agent_files.py
+release-tools  hunk next/tests/lint/test_agents_analysis_files.py
+release-tools  hunk next/tests/lint/test_roster_lint.py
+release-tools  hunk next/tests/lint/test_seam_2_schema_names.py
+# Test open::usage reads designPath('workflows/ingest.md'), with the import of
+# ../design/design_path.mjs. hub-gates changes open::survey of the same file: another test.
+release-tools  hunk next/tests/workflows/ingest.test.mjs
+# Two files closed to all, each one statement, sanctioned by the orchestrating session (note 30).
+# Test `6b.` reads designPath('tables/methods.toml'), with the import of
+# ../design/design_path.mjs; origin-report (wave 4) appends u14, u15 and their import at the end
+# of the file: other lines.
+release-tools  hunk next/tests/workflows/universal.test.mjs
+# In build(), the marker guard's statement that skips .venv and the caches also skips a path under
+# NEXT / "rewrite" or NEXT / "tests" / "design"; no test of tests/lint/test_build.py changes.
+release-tools  hunk next/tools/build.py
+
+# origin-proof. Cut when the builders of e2e-smoke and origin-report are done, from a join of their
+# built trees (wf-spike-discover's below), with the batch co-e2e on it. Not cut without the lines
+# of probe.py, legs.py and run.py: O-DRIVER has no other caller.
+origin-proof  own  next/tests/e2e/origin_driver.py
+origin-proof  own  next/tests/e2e/origin/*
+origin-proof  own  next/tests/conformance/origin-facts.toml
+origin-proof  own  next/tests/conformance/test_origin_proof_*.py
+origin-proof  own  next/tests/unit/origin_proof_world.py
+origin-proof  own  next/tests/unit/origin_proof_breaks.json
+origin-proof  own  next/tests/unit/test_origin_proof_*.py
+origin-proof  own  next/tests/unit/fixtures/origin_proof/*
+origin-proof  own  next/tests/lint/test_origin_proof_*.py
+origin-proof  hunk rewrite/spec/packaging/proof-script-origin.md
+# The hunks, each word for word in RESOLUTIONS-proof.md 3.2. probe.py and legs.py after the batch
+# co-e2e (ORCH-65 and the holdout wall's readers), which lands first: the anchors of 3.2 ("after
+# `env, removed_session_vars` is bound", "after the block `if attempt.records:`", probe_for's two
+# returns) are read again on that tree at the cut.
+# probe.py: in run_attempt, origin_driver.before once the environment is bound, and `origin` on
+# the entry of the attempt's own n; OPTIONS_DEFAULTS' extra_argv with its line in _command; the
+# public names command and environment.
+origin-proof  hunk next/tests/e2e/probe.py
+# legs.py (changed story-path statements): probe_for's two returns end their checks with
+# origin_driver.check_origin_driver; the default leg still returns PROBE.
+origin-proof  hunk next/tests/e2e/legs.py
+# run.py (a changed story-path statement): _print_report's text for the cause inline_script.
+origin-proof  hunk next/tests/e2e/run.py
+# EVERY_SESSION gains origin_driver.every_session; the assertion that the list is empty goes, if
+# e2e-smoke built one.
+origin-proof  hunk next/tests/e2e/smoke/runner.py
+origin-proof  hunk next/tests/unit/test_e2e_smoke_runner.py
+# Two jobs below the marker line: origin and conformance. No line above the marker is given: the
+# release's run installs the newest Claude Code (RESOLUTIONS-proof.md 2.3, (b)).
+origin-proof  hunk next/.github/workflows/e2e.yml
+# The comment above TESTED_THROUGH; the statement stays (the light round fix-tested-through sets
+# the value later).
+origin-proof  hunk next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py
+# test_eight_cases_through_the_real_binary rewrites the line by a pattern that takes any value.
+origin-proof  hunk next/tests/unit/test_origin_manifest_install.py

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fix-walls-rule-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not on the path of ordinary use and no weaker than the base, so by the stop rule it gets no fifth round. Measured by the orchestrating session through the real hook entry with the read-walls row (U/.orch/fwr_r4c21_rows.py; U/.check/fwr-r4c21-rows.txt), at the chain's base 9aa3d8e1 and on the unit replayed onto the stack's top: the five rows of the entry (a brace group naming the walled spike beside an alternative whose comma is quoted or escaped, from the project seat and the story seat) pass for the implementer and the main session at both; the same group with plain commas passed at the base and is refused now; a group with no comma passed at the base and is refused now, though bash reads it as literal text (the refusing direction); an ordinary loop with a brace in an awk program passes at both. What is left is that the page's clause 'braces expanded as the shell expands them' says more than the reader does. The table of breaks, run by the orchestrating session before the seal: 40 of 40 held. For the round fix-walls-meet (H3), cut when both walls rounds stand on the chain, which works in rules/read_walls.py and on the page: the orchestrating session rules at its cut whether the brace reader is rebuilt on bash's rule and held by a differential against bash's own expansion (the entry's proposal), or the page states the limit (a group whose comma is quoted or escaped is read as literal text; a group without a comma is read without its braces).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_group_span, _expand_word); rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "fix-walls-rule-r4-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (2) and (3) are built and held by breaks (the glob landing and the root landing). Part (1) is left, minor: `or _expansion_part(part)` in _parts_reach is reached by no test and is redundant since the climb check reads an expansion first; removed alone, no row changes (the second confirmer's measurement). For the round fix-walls-meet (H3), cut when both walls rounds stand on the chain: the branch goes, the docstring says which two readings hold an expansion, and the comment on the row the test calls isolating is corrected.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_parts_reach); next/tests/hooks/test_walls_rule_depth.py"
+ },
+ {
+  "id": "fix-walls-rule-r4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, a sentence of the page: shortening it under its cap dropped 'over a directory' after 'an archiver' and the list of the code interpreters. For the round fix-walls-meet (H3), cut when both walls rounds stand on the chain, which takes the sentences of rules/read-walls.md: both facts go back (the six interpreters of reads._CODE_INTERPRETERS), and the bytes are found by moving the opaque-string paragraph to a topic page; spec_lint stays at 0 and the page under 16,384 bytes.",
+  "where": "rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "fix-walls-rule-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, not caused by this unit and in a file of the round fix-walls-paths (hooks/reads.py): recursive readers the reader does not read as recursive (grep -d recurse, --directories=recurse; an archiver over a directory). For the round fix-walls-meet (H3), cut when both walls rounds stand on the chain, which takes the walker spellings, when fix-walls-paths stands on the chain.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_is_recursive)"
+ },
+ {
+  "id": "fix-walls-rule-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: rules/read_walls.py calls reads._is_recursive, another module's private name. For the round fix-walls-meet (H3), cut when both walls rounds stand on the chain: the public name reads.is_recursive in hooks/reads.py and the call through it; no verdict changes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py"
+ },
+ {
+  "id": "fix-walls-rule-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's: the marker battery of tests/unit/test_index_wall_markers.py erred at its setup since the importer registered `import` (ORCH-66). Repaired by the round fix-battery-import, closed on the stack below this unit; on the unit replayed onto the stack's top the battery runs in the unit's own set.",
+  "where": "next/tests/unit/test_index_wall_markers.py"
+ },
+ {
+  "id": "fix-walls-rule-r4-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The same matter as fix-walls-rule-r3-C1-2 (ORCH-66), written again by the fourth round's second confirmer: repaired by the round fix-battery-import.",
+  "where": "next/tests/unit/test_index_wall_markers.py"
+ },
+ {
+  "id": "fix-walls-rule-r4-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's: the plugin's size cap (L-SIZE). The user answered on 2026-12-01 (decision D42: 10 MB in all, 256 KB a file) and the round fix-size-cap, the first level of the stack, raised the cap; the plugin with this unit is under it.",
+  "where": "next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree"
+ }
+]

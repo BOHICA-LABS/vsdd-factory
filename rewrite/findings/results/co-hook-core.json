@@ -1,0 +1,102 @@
+{
+ "logs": [
+  "co-hook-core, round 1: 5 of 7 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "name": "co-hook-core",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-hook-core",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 7,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Close-out light round co-hook-core on worktree /Users/jmagady/dev2/vsdd-factory-units/co-hook-core (branch widen/co-hook-core, base df1669a3). Six of the seven findings fixed, one left for its file's owner. (1) fix-hook-caller-C1-2: the code part was already fixed on this tree (emit.py::_asked_vsdd_name has no unreachable return and no broad except - verified, not rebuilt); the bare-vsdd row in test_emit.py now asserts the reason whole, with its two breaks held. (2) fix-hook-caller-C2-1: added the two guard rows - `vsdd checkpoint brief --json` asked through run_hook with the name '(vsdd checkpoint brief)', and `vsdd config set a b` naming 'vsdd config set' through _asked_vsdd_name directly (gate-guard blocks it before any ask) - with the shortest-match and first-match breaks both held. (3) OV-5: one public home of the millisecond UTC stamp, vsdd.events.stamp(), used by the writer, the caller marker and the launch record; the private spellings in hooks/caller.py and hooks/launches.py deleted (launches.stamp stays as a delegate for rules/script_origin.py, a file off my lines); the emitter-render copy the finding names does not exist on this tree (emit.py carries no stamp - already gone); the stamp-once test compares all three spellings, four breaks held. No spec change: the spec fixes the form, not the home. (4) WB-walls-read-5: Policy.row now refuses 'reveals'/'callers' with PolicyInvalid (measured first: both returned table data as rows, callers with spike=True), one judgment in the core; break table-as-row held. (5) fix-no-abbrev-C1-3: _run_argument keeps the last repeated --run in both spellings, the reading spike_bounds._flag_value gives; row for a repeated --run in both orders added; first-wins break held. (6) WB-delivery-pr-4: the named test no longer measures a wall clock (its bound was moved in-process into test_release_wait_bounded by the base, docstring WSR-1); the remedy lands where the window lives now - test_release_wait_bounded retries the observation once, no assertion weakened; the wait-unbounded break held, so the changed test still guards the bounded release wait. (7) ORCH-56 not-fixed/left-for-builder: its change is one public helper of vsdd/cli/dispatch.py (family-scoped resolution, longest prefix, never raises) with emit.py calling it, but dispatch.py is not on co-hook-core's lines in wave-3/paths.txt (the round was given eight files; dispatch.py is not one), so per the round's rules it is left, with the owner's task spelled out in rewrite/findings/outcomes/co-hook-core.json; my C2-1 rows keep holding through that future change. Notes on the run: the round's pytest line first failed one test (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check) because my own overlapping check.py static runs wrote __pycache__ under the plugin mid-run - the exact contamination the notes warn of; with nothing running concurrently the solo test passes and a clean static is 30/30. No test was weakened, skipped or deleted; every file changed is on co-hook-core's lines. Mark recorded.",
+     "mark": "dc20d6c9950d99ed0925f63d24219563932d0b41",
+     "tests_passed": 1623,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: 30/30 checks passed on a clean run (an earlier 28/30 named only the __pycache__ pair, self-contamination from my own overlapping static runs, since cleaned; its lint test then passed solo). Round's pytest line (queued): 1622 passed, 7 skipped, 1 xfailed, 1 failed - the failure was tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check failing on mid-run __pycache__ contamination from my concurrent static run; it passes solo (1 passed in 44.29s) and is named here per the round's rule. node --test: tests 284, pass 284, fail 0. spec_lint.py: 0 problems (no spec page changed). run_breaks.py co-hook-core: 11 breaks, 11 held, 0 not_held, 0 control_failed, 0 cannot_apply - exit 0, last line '{\"breaks\": 11, \"held\": 11, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. Outcomes file rewrite/findings/outcomes/co-hook-core.json written and parses as an array. Mark command printed dc20d6c9950d99ed0925f63d24219563932d0b41. Scratch directories removed; no __pycache__ left under next/.",
+     "not_fixed": [
+      {
+       "id": "ORCH-56",
+       "outcome": "not-fixed",
+       "what_was_done": "Left for builder: the fix is a public helper in next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py, which is not on co-hook-core's lines; the owner adds the family-scoped longest-prefix helper on the model of dispatch._resolve, switches emit._asked_vsdd_name to it, and adds the module-import guard row with the whole-table-imported break; emit.py still imports commands() today (measured).",
+       "test": "Owner's test to add: after an ask for `vsdd retire X` the process holds no cmd_ module outside that family; my fix-hook-caller-C2-1 rows in tests/hooks/test_emit.py keep holding through the change"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check myself on the worktree, which matches the fixer's mark dc20d6c9 (git diff dc20d6c9 shows only the untracked files). I made no change to any source, so tools/build.py was not run.\n\n1. build.py --check: 'build --check: all generated copies are current', exit 0.\n2. check.py static: '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed', exit 0.\n3. pytest line (tests/hooks/test_co_hook_core_*.py, test_emit.py, test_liveness.py, one process): '23 passed in 119.98s', exit 0.\n   - My first run was started at the same time as the static check. It also gave 23 passed but exit 1: the session's ORCH-19 guard reported 'FAIL cache-folder: the run wrote 3 entrie(s) under the real cache folder' (~/.cache/vsdd-factory/pycache/.../co-hook-core/next/plugins/vsdd-factory/py/vsdd/__init__, vsdd/cli/__init__ and vsdd/cli/dispatch .cpython-314.pyc, written 02:29:18-19). Run again alone it was clean.\n   - I could not tell whether the static check or a test wrote them, so I did not attribute or record them, and I left them in place.\n4. node --test: tests 284, pass 284, fail 0.\n5. spec_lint: '0 problem(s)', exit 0.\n6. ruff --select F821,F822 over the nine changed and new files: 'All checks passed!'. The default rule set finds two F401 in tests/hooks/test_emit.py (unused os, unused pathlib.Path). The base copy of that file gives the same two, so nothing was added.\n\nTwo deviations from the launch notes:\n- The notes say to run every pytest line through the queue (/Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py) and to run run_breaks.py from the main checkout. My task forbids running anything in that checkout, so I ran the line directly. My first output file was written straight into the shared scratchpad by mistake; I removed it and reran into a mktemp -d directory.\n- The notes also ask me to add two breaks of my own to the table. My task forbids changing that file, so I repeated run_breaks myself in a clone of refs/widen/co-hook-core/last, with the worktree's .venv python -B:\n  - The fixer's 11 breaks: all 11 held.\n  - Four breaks of my own, all held: confirmer-run-eq-first-wins (--run= returns at once), confirmer-walls-callers-unrefused (only reveals refused), confirmer-launches-private-copy-back (a real-clock copy put back in launches.stamp), and confirmer-noname-other-marker (no-name text ' [no name]'). The last fails the whole-reason row at test_emit.py:252, which the old fragment asserts would not catch, so the tightening does real work.\n  - The fixer's break c1-2-noname-text-changed is caught by the older review-prepare row (test_emit.py:213), not by the bare-vsdd row its 'why' names. Worth adding my break to the table at the next touch.\n  - Both C2-1 breaks fail at the run_hook row (test_emit.py:244). Probed directly, both also make _asked_vsdd_name('vsdd config set a b') give 'vsdd config'.\n  - Probes: forcing the retry of test_release_wait_bounded every time passes (22 s), so the second observation is a faithful replay.\n\nPer entry (no plan file exists for co-hook-core, so I reran each finding's own reproduction):\n- ORCH-56: still open. 'vsdd retire X' imports 47 cmd_ modules, 46 outside its family, in 3,337 ms under load. I agree cli/dispatch.py is needed and is off the lines.\n- fix-hook-caller-C1-2: fixed. No broad except and no unreachable return in _asked_vsdd_name. The bare-vsdd reason is asserted whole.\n- fix-hook-caller-C2-1: fixed. 'vsdd checkpoint brief' and 'vsdd config set' are named.\n- OV-5: fixed. One public vsdd.events.stamp; caller.py and launches.py delegate to it; emit.py holds no stamp.\n- WB-walls-read-5: fixed. Both keys raise PolicyInvalid, and the main, other and agent rows are unchanged. But the fix breaks another unit's test (new major co-hook-core-C1-1 below).\n- fix-no-abbrev-C1-3: the repeated --run now gives r-b, but the class is not closed (see still_open).\n- WB-delivery-pr-4: fixed. The named test holds no wall clock at base; the window is in test_release_wait_bounded, which retries once.\n\nBeside the fix: tests/unit/test_spike_walled_open.py::test_readers_examples is red. Alone in the worktree: 1 failed. In the clone with the refusal removed: 1 passed. So the full check of the commit that lands is red until co-hook-core-C1-1 is settled. T27 (test_walls_read_rule.py::test_bad_rows_block) passes.\n\nWeakened, skipped or deleted tests: none. The test_emit row was tightened from fragments to whole equality. test_release_wait_bounded keeps both bounds and only re-observes once.\n\nEvery changed file is on co-hook-core's lines in wave-3/paths.txt (1124-1133), plus its record file. No __pycache__ under next/plugins.\n\nMet on the way, not caused by this unit, file not on its lines: hooks/main.py::_timestamp still spells the millisecond stamp privately (recorded as co-hook-core-C1-4 for H1, in the sources file only).\n\nI took no mark: the confirm step returns none and no label was given. My scratch directory is removed; my background runs (PIDs 54888, 57989) had ended.\n\nFiles written:\n- rewrite/findings/outcomes/co-hook-core-confirm.json (ORCH-56, fix-no-abbrev-C1-3)\n- rewrite/findings/sources/extra-co-hook-core-confirm.json (co-hook-core-C1-1 to C1-4)\nBoth parse as arrays.",
+     "checked": 7,
+     "confirmed": 5,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-hook-core-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py",
+    "problem": "Caused by the fix of WB-walls-read-5; the fixer did not report it. The new refusal in Policy.row reaches state/spikes.py::holdout_readers. That function calls tables().row(segment), and its docstring says that a named table of walls.toml that is no caller's row reads nothing. tests/unit/test_spike_walled_open.py::test_readers_examples is spike-walled's test and is outside this round's set. It asserts that reads(config, 'reveals') == (False, False) and reads(config, 'callers') == (False, False), and it now fails with 'PolicyInvalid: the agent_type reveals is a wall-table key, not a caller row' (spikes.py:260 calls policy.py:62). Alone in the worktree: 1 failed. In a clone of the mark with the refusal removed: 1 passed. This is not on the path of ordinary use (it needs an asker typed reveals or callers), but the full check of the commit that lands is red while it stands.",
+    "proposed_fix": "Keep the core's refusal (read-walls.md line 188; H1's plan). Export the key set once from hooks/policy.py, as a public WALL_TABLE_KEYS = ('reveals', 'callers') that Policy.row's refusal reads. In state/spikes.py::holdout_readers, read a segment that names one of those keys as reading nothing, before tables().row is called. _asker_deny lets the refusal pass, so it fails closed. test_readers_examples stays as written and is the test. Break: remove the check in spikes.py, and that test goes red. This needs state/spikes.py on the round's lines. If it cannot be given, revert the policy.py hunk and its closeout test, and record WB-walls-read-5 as left-for-builder, naming policy.py and spikes.py together.",
+    "packages": [
+     "H1",
+     "S6"
+    ]
+   },
+   {
+    "id": "ORCH-56",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "problem": "Not fixed; left for builder, and I agree that the file is needed. emit._asked_vsdd_name still calls vsdd.cli.dispatch.commands(). Measured in a fresh process: 'vsdd retire X' is named 'vsdd retire' after importing 47 cmd_ modules, 46 of them outside the retire family, in 3,337 ms under load. dispatch.py has no public resolver scoped to a family: _resolve raises on no match, and _family_modules and _load_command are private. If emit.py imported them it would hold a second copy of the dispatcher's rule. next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py is not on co-hook-core's lines.",
+    "proposed_fix": "A close-out round with emit.py and cli/dispatch.py both on its lines adds one public helper to dispatch.py. The helper imports only the cmd_<first word>[_x] modules, through _family_modules and _load_command. It gives the longest registered word tuple that prefixes the candidates, or (). It never raises for a word that no family holds or for a module that fails to import. emit._asked_vsdd_name calls it in place of commands(). Test in tests/hooks/test_emit.py: in a fresh subprocess, after _asked_vsdd_name('vsdd retire X'), sys.modules holds no .cmd_ module whose stem does not start with cmd_retire. The C2-1 rows stand. Break: emit calls commands() again, and the module row goes red.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "fix-no-abbrev-C1-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "problem": "The class is not closed. The repeated --run is fixed: 'vsdd gate red --story S-1 --run r-a --run r-b' gives r-b, as the real gate red parser does, and the breaks held. But the reader still disagrees with the tool's parser on a call the parser accepts. _run_argument reads a leading -C <dir> pair, which dispatch.main takes by hand and never gives to the parser. rules/spike_bounds.py::_flag_value skips that pair, and _flag_value is the reading the proposed fix names. Measured: 'vsdd -C --run=r-other-1 status' gives 'r-other-1', and the parser of status has no --run. The test is chosen literal cases, where WHAT IS LEFT names the differential that holds spike-bounds' reader (test_no_abbrev_spike_open.py::test_the_rule_reader_equals_the_parser_on_accepted_spellings, whose MINUS_C_FLAG_ROWS hold this -C case).",
+    "proposed_fix": "In hooks/liveness.py, skip a leading -C pair the way _flag_value does, or better, use one public reader of a vsdd flag's value that both modules share. Hold it with a differential in tests/hooks/test_liveness.py. It draws calls with --run in the plain, =, repeated and mixed forms, each with and without a leading -C pair (a plain value and one that looks like a flag). It runs them against the commands' real parsers, built the way dispatch.main builds them, and holds that the reader equals the parser on every call the parser accepts. Add the explicit row 'vsdd -C --run=r-other-1 status' giving ''. Break: remove the -C skip, and that row goes red.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "co-hook-core-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Caused by the fix of WB-walls-read-5. Ctx.row now raises the core's PolicyInvalid for reveals and callers before the rule sees a row, so the check `if row.name in (\"reveals\", \"callers\")` in _validated_row is reached by no call. Measured in a clone: with that branch deleted, test_walls_read_rule.py::test_bad_rows_block (T27) and test_co_hook_core_closeout.py pass, 5 passed. One judgment now has two homes and one of them is dead code; WHAT IS LEFT asked for one judgment in the core.",
+    "proposed_fix": "Delete the branch, and its clause in the docstring, from read_walls._validated_row. T27 is then held by the core alone: the break wb-walls-read-5-table-as-row turns T27 red once the rule's copy is gone. Add that pair to a table of breaks.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-hook-core-C1-3",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/rule-model.md",
+    "problem": "Caused by the fix of WB-walls-read-5. The `row` row of the Ctx table (line 42) says that `row` is the agent's own row, `main` or `other`. It says nothing of the refusal now in the core: reading `row` for an agent_type of reveals or callers raises PolicyInvalid, which is policy_invalid for the rule that reads it. The fix changed that fact and not the page that owns it.",
+    "proposed_fix": "Add to that row: 'an agent_type that names a wall-table key (`reveals`, `callers`) is a policy fault: reading `row` raises `PolicyInvalid`, `policy_invalid` for the reading rule'. Then run python3 -B rewrite/tools/spec_lint.py and expect 0 problems.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ],
+  "marks": {
+   "co-hook-core-1": "dc20d6c9950d99ed0925f63d24219563932d0b41"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-hook-core.json",
+    "co-hook-core-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-hook-core-confirm.json"
+   ]
+  }
+ }
+}

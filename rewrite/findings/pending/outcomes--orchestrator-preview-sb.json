@@ -1,0 +1,14 @@
+[
+ {
+  "id": "preview-sb-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned as made by the orchestrating session on 2026-12-02: the hunk in test_story_frame_holds_the_team_row (the arrangement only, `--subject story-1` and a comment of three lines; no assertion changed) is a meeting of survey-build's usage row S3R-survey-2 with team-sync's dormant cross test, which first runs on a tree that holds both. The confirmer measured the break: without `--subject` the test fails. The file is on the lines of survey-build and of preview-sb in wave-3/paths.txt as a named hunk. The preview does not land: the same hunk is survey-build's when its fifth round is chained (checked at that round's report).",
+  "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row"
+ },
+ {
+  "id": "preview-sb-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not made in this round (one pass). No test guards the control-character refusal of run_survey for a built workflow: the prelude's test calls run_survey with no workflow, which enters no frame. The code is right (the confirmer measured `survey story` under a directory whose name holds a tab: exit 2, U+0009 named, no runs directory, no lock). Not on the path of ordinary use: the test, with its break, goes to the last pass of the close-out after survey-build is chained.",
+  "where": "next/tests/unit/test_survey_build_story.py (a new test), guarding next/plugins/vsdd-factory/py/vsdd/state/survey.py::run_survey"
+ }
+]

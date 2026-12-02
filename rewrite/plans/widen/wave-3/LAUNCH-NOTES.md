@@ -38,6 +38,19 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   an unambiguous prefix of a long option is a usage error (exit 2, `unrecognized arguments:` and the prefix).
   Every option of every vsdd command that your code, your scripts, your methods, your stubs, your corpus entries
   and your tests write is spelled whole; a stub that answers a usage error for an abbreviated option is right.
+- The size cap of the shipped plugin is 10 MB (10 x 1024 x 1024 bytes) since 2026-12-01, decision D42 in
+  `rewrite/spec/decisions-later-2.md`, and the lint check L-SIZE passes on your base; an older sentence of
+  your plan or of a note that tells of one failing check is void. A shipped file may still hold at most 256 KB.
+  Give in your return the plugin's size on your tree and the bytes your unit adds.
+- A queue lets a few test lines run at a time on this machine (it has sixteen cores and many units at work).
+  Run the pytest line of your checks, and any pytest run of more than a few files, through it:
+  `cd <your worktree>/next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run
+  --no-sync python -B -m pytest -q -p no:cacheprovider <targets>`, in the background with its output in a file
+  of your own, waited for inside your turn; it prints a line while it waits for a slot. With `run_breaks.py`
+  it is the one tool you run from the main checkout. ONE TEST LINE A ROUND: the builder and the fixers run the
+  unit's whole line, once each; a reviewer and a confirmer run the set their own step names (the unit's own
+  tests and the tests of what they judge), every break and their own probes, and not the whole line again;
+  the orchestrating session runs the set on the chained tree before the level counts.
 - A unit that registers a command (a module `cmd_*.py` with `COMMANDS`) or adds an option to one: the tests that
   walk the registered commands are in your pytest line, and you run each alone before you report (`grep -rl
   'dispatch.commands()' next/tests` names them: ten files on 2026-12-01, `tests/unit/test_index_wall_markers.py`

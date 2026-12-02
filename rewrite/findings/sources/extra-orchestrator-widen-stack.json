@@ -975,5 +975,325 @@
   "where": "the machine the widening runs on; rewrite/STATE.md (the block 'RESUME HERE', part (G))",
   "problem": "The connection failures of the day are the machine's sleep. The power log shows 'Clamshell Sleep' on battery at 08:01:25 and a wake by the power plug at about 08:42, and the first failure of the day was seen from 08:43; it shows dark wakes from 17:21 and a full wake by the lid at 18:03:35, and the third failure ended two agents at 17:24:57 (the log was not read for the second, of about 12:00). An agent that is in a call to the model when the machine sleeps ends with ERR_PROXY_TUNNEL; an agent that is waiting on a command of its own survives; and the orchestrating session is not woken until the machine wakes and its turn is next started: ninety minutes passed before two lost runs were seen. A test run that spans the sleep reports a duration shorter than the wall time (a builder's line: 1:46:32 reported, 2:33 on the wall).",
   "proposed_resolution": "Nothing to build in the product. For the user: while the widening runs, the machine stays awake (the power adapter with the lid open, or a `caffeinate` held by the user's own terminal); the orchestrating session changes no setting of the machine. For the orchestrating session: after any quiet longer than an hour, read the clock and `pmset -g log` for a sleep, then every run's last agent write; a builder lost after its work was done is not taken over (part (G) of the resume block says how it is carried on)."
+ },
+ {
+  "id": "STACK-survey-build-2",
+  "origin": "the replay of the unit survey-build's tree, as the fixer of its fourth round left it (the mark bf99d375, as one commit on the unit's old base), onto the top of the stack of forty-three levels (df1669a3), made by the orchestrating session in the worktree U/preview-sb on 2026-12-01",
+  "severity": "major",
+  "on_slice_path": "False",
+  "packages": "['S3']",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py",
+  "problem": "One region of state/survey.py. The chain's side, from the fifth round of the unit prelude (widen-prelude-r5-C1-1), holds at the head of the survey a refusal for a project path that carries a control character ('the project path holds the control character ...'), with the line that reads the root before it. The unit's side holds nothing in the region: it changed the lines around it. Two other levels of the chain changed this file since the unit's base without a marker (the caller grammar of fix-hook-caller, the story's settlements of survey-story).",
+  "proposed_resolution": "RULED: both hold. The chain's refusal stands whole and where the chain put it, with the line it needs; the unit's change of the file is made around it. Read the function whole on both sides (git show df1669a3:<file> is the chain's, git show e52703020:<file> the unit's) and say in your return what the unit changed in this function and that the refusal still runs before a run is opened. The tests of the refusal (the prelude's) and the unit's tests of the survey pass."
+ },
+ {
+  "id": "STACK-survey-build-3",
+  "origin": "the replay of the unit survey-build's tree, as the fixer of its fourth round left it (the mark bf99d375, as one commit on the unit's old base), onto the top of the stack of forty-three levels (df1669a3), made by the orchestrating session in the worktree U/preview-sb on 2026-12-01",
+  "severity": "major",
+  "on_slice_path": "False",
+  "packages": "['S3']",
+  "where": "next/tests/cross/test_team_core__survey_plan.py",
+  "problem": "One region of the cross test tests/cross/test_team_core__survey_plan.py. The chain's side, from the unit team-sync, changed the assertion of one test: with team use on and no remote, the survey refuses and names the sync's outcome (T-FRESH: `assert data[\"ok\"] is False`, `\"no run starts\" in data[\"error\"]`). The unit's side holds the old assertion and, after it, a module-local fixture plan_review_ok_local that stands the review verdict in.",
+  "proposed_resolution": "RULED: both hold. The assertion is team-sync's (the survey refuses; no run starts): the old assertion goes. The unit's fixture stands after the test, whole, as the unit wrote it. Nothing else of the file changes."
+ },
+ {
+  "id": "STACK-survey-build-4",
+  "origin": "the replay of the unit survey-build's tree, as the fixer of its fourth round left it (the mark bf99d375, as one commit on the unit's old base), onto the top of the stack of forty-three levels (df1669a3), made by the orchestrating session in the worktree U/preview-sb on 2026-12-01",
+  "severity": "major",
+  "on_slice_path": "False",
+  "packages": "['S3']",
+  "where": "next/tests/unit/test_survey_plan_done.py",
+  "problem": "One region of tests/unit/test_survey_plan_done.py, in its imports. The chain's side, from the round fix-dated-tests, imports datetime, timedelta and timezone (a test takes its moment from the clock); the unit's side imports pytest.",
+  "proposed_resolution": "RULED: both hold: both imports stand, in the order ruff accepts. Read the rest of the file against both sides: the test fix-dated-tests changed keeps its clock, and the unit's changes of the file stand."
+ },
+ {
+  "id": "STACK-survey-build-5",
+  "origin": "the replay of the unit survey-build's tree, as the fixer of its fourth round left it (the mark bf99d375, as one commit on the unit's old base), onto the top of the stack of forty-three levels (df1669a3), made by the orchestrating session in the worktree U/preview-sb on 2026-12-01",
+  "severity": "major",
+  "on_slice_path": "False",
+  "packages": "['S3']",
+  "where": "next/tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only",
+  "problem": "Red on the unit's tree as its fixer left it, run alone by the orchestrating session ('refused', not 'merged'): the test writes the delivery branch into the story closure of the closed product cycle, and since the unit's fourth round a hotfix delivery reads the hotfix cycle's closure. The file is delivery-governed's; the unit's fixer named it and left it.",
+  "proposed_resolution": "RULED (the ruling of the unit's fourth round: the hotfix refusal stands and the fixture takes a cycle id hotfix-<version>): the test's one call of closure_update names the hotfix cycle (delivery_governed_fixtures.HOTFIX_CYCLE), as tests/unit/test_delivery_governed_pr.py does. That line and nothing else of the file; no assertion changes. The file passes whole."
+ },
+ {
+  "id": "ORCH-73",
+  "origin": "the orchestrating session, from the full check of the stack's top at the landing of 2026-12-01 (U/.check/fix-battery-import-full/pytest-5.txt); the cause measured the same evening",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B6"
+  ],
+  "where": "next/tests/conftest.py",
+  "problem": "The full check of the stack's top (df1669a3, forty-three levels; 2026-12-01, 21:26 to 22:38) is red in one test: tests/unit/test_preview_cli.py::test_no_bytecode_written found nine folders named __pycache__ under the plugin tree (py/vsdd, cli, delivery, flags, gates, gates/checks, hooks, policy, state), and the check's own last step (no bytecode under next/plugins) is red with it. THE CAUSE, MEASURED: the full check starts the suite as the helper does (`uv run --no-sync python -m pytest`, no -B) and relies on tests/conftest.py, which sets sys.dont_write_bytecode = True at run time. Two tests of the unit gate-release (tests/unit/test_gate_release_serve.py, lines 160 to 175, and tests/unit/test_gate_release_job.py, lines 228 to 232) start children with multiprocessing.get_context('spawn'). A spawn child is a new interpreter started with the flags of sys.flags, which a run-time assignment does not change, and it does not load the conftest: it imports the test module, and with it the plugin package, with bytecode writing on. The files' times match the two tests' processes (21:49:27 in the process that ran the serve test; 22:08:32 to 22:08:47 in the process that ran the job test, whose resource tracker started at 22:08:30). Measured in a scratch folder with the unit's own Python 3.14.7: a parent that set the switch at run time only, spawn child, a package imported in the child: __pycache__ written; the same with PYTHONDONTWRITEBYTECODE=1 put into os.environ before the start: none; the same parent started with -B: none. So the suite is clean when it is started with -B (every agent's line, tools/check.py, the whole runs of 2026-12-01) and dirty when it is started without (the helper's full check, and the workflow of the repository root, which runs `pytest -q` on Linux): after the landing that workflow would be red in the same test.",
+  "proposed_resolution": "tests/conftest.py puts PYTHONDONTWRITEBYTECODE=1 into os.environ beside its run-time switch, before any child can start, so that every child of the run inherits it however the suite was started: a spawn child of multiprocessing, a process pool, a plain subprocess that copies the environment. One statement and its sentence in the docstring's paragraph on bytecode. A test of the round's own holds it without depending on how the suite was started."
+ },
+ {
+  "id": "ORCH-74",
+  "origin": "the orchestrating session, from the full check of the stack's top at the landing of 2026-12-01 (U/.check/fix-battery-import-full/pytest-3.txt), measured again alone the same evening",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6a"
+  ],
+  "where": "next/tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five",
+  "problem": "The test builds a report path of exactly 229 characters inside pytest's temp folder (wanted = 229; key_length = wanted - len('.mutation.json') - len(str(report_path(scope).parent) + '/'); assert key_length > 0), so it fails with `assert -14 > 0` when the temp root is long. Measured at df1669a3, alone, 8 s each: under TMPDIR=<scratchpad>/tmp/full-fix-battery-import-9 it fails; under TMPDIR=<scratchpad>/tmp/w1 it passes. It is not red under an ordinary temp root or on Linux; it was red in the landing's full check, whose temp roots were long, and stayed red in that check's run of the failed tests alone, which used a long root too.",
+  "proposed_resolution": "The test's arrangement does not depend on the length of the temp root: it makes the room it wants from a path it controls (a scope whose report folder lies under a short directory of its own making), or it computes the cap from the path it got so that the line still has five characters of room; a break shows that it still guards the head's fixed clause. For the close-out, in a batch of test repairs. Until then a check of the orchestrating session uses short temp roots (U/.orch/full_check_at.sh)."
+ },
+ {
+  "id": "ORCH-75",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-1",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S1",
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (_holding_worktree_root, lines 424 and 427)",
+  "problem": "A DEFECT OF THE SHIPPED PLUGIN ON PYTHON 3.11, 3.12 AND 3.13 (the plugin's floor is 3.11; the suite is developed on 3.14, where it does not show). An ordinary Bash call that holds one long word is BLOCKED: the read-walls rule crashes with `policy_invalid`. On the leg ubuntu py3.11 twelve parameters of tests/hooks/test_paths_unlistable.py::test_measurement_passes failed (main-1, -3, -10, -11, -16, -21 and the same six for vsdd-factory:implementer): for `git commit -m '<a message of 300 characters without a space>'`, `curl -sS -d '<base64>'`, `echo <a long word>` the hook answered 'vsdd-factory blocked this Bash call. [read-walls/policy_invalid] Why: the read-walls rule crashed: PolicyInvalid: the class table does not load: [Errno 36] File name too long: <project>/<the word>'. THE CAUSE: hooks/paths.py (_product_classes, line 713) asks project.path_class for the class of the word read as a path; path_class calls _holding_worktree_root, which asks `current.is_file()` (line 424) and `(current / \".git\").exists()` (line 427) with pathlib. On Python 3.11 to 3.13 those two raise OSError ENAMETOOLONG for a path with a component over the file system's limit; from 3.14 they answer False. _product_classes turns the OSError into PolicyInvalid, a refusal. MEASURED ON THIS MACHINE: with /opt/homebrew/anaconda3/bin/python3 (3.11.7), /opt/homebrew/bin/python3.12 (3.12.13) and /opt/homebrew/bin/python3.13 (3.13.14), `Path(cwd, 'A' * 300, 'x').exists()` raises errno 63; with 3.14.7 it is False. On the top's tree (df1669a3), from next/: PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratchpad>/tmp/ci1 python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- /opt/homebrew/anaconda3/bin/python3 -B -m pytest -q -p no:cacheprovider tests/hooks/test_paths_unlistable.py ended '23 failed, 37 passed' (more parameters than on Linux: the limits differ), each with the message above and errno 63. The macOS py3.11 leg was cancelled at its time limit, so the same defect on macOS did not reach the log. The test file is not the fault: it measures exactly this, and it is on the lines of rules-bash and fix-walls-paths, not yours.",
+  "proposed_resolution": "THE PRODUCT CHANGES. In _holding_worktree_root a path that cannot be asked about is a path that is not there: the two questions use os.path.isfile and os.path.exists, which answer False for an OSError on every Python the plugin supports, or catch OSError and go on to the parent; the walk upward still ends at the nearest ancestor that holds .git, and a word too long to be a file is still classified by its place below the project (the round d45ca141 made hooks/paths.py do the same for os.listdir). THEN THE CLASS, measured, not guessed: every pathlib predicate (.exists(), .is_file(), .is_dir(), .is_symlink(), .stat(), .resolve(strict=True), .iterdir(), .samefile()) that the hook runner reaches with a path taken from a tool call (vsdd/project.py, vsdd/hooks/*.py, vsdd/rules/*.py, vsdd/policy/*.py) is listed in your return with what it does on ENAMETOOLONG under 3.11; a place that raises into a refusal or a crash and is in a file on your lines is repaired the same way; one in a file that is not on your lines (hooks/paths.py is fix-walls-paths'; rules/read_walls.py is fix-walls-rule's and rules-bash's) is a finding you write, with the row that shows it, and leave. A TEST OF YOUR OWN (tests/unit/test_ci_longname_*.py) fails without the change ON THIS MACHINE'S PYTHON TOO: it makes the predicates behave as 3.11's do (monkeypatch pathlib.Path.is_file and Path.exists to raise OSError(errno.ENAMETOOLONG) for a path with a component over 255 bytes) and holds that project._holding_worktree_root and project.path_class answer and do not raise; and one test starts a child under a real Python 3.11, 3.12 or 3.13 when one is installed (`uv python find --no-python-downloads 3.11`, then 3.12, then 3.13; skipped with the reason when none is) that runs the hook entry over a command with a 300-character word and holds exit 0. MEASURE BEFORE AND AFTER with the command of the problem, under 3.11: before, the failures by name; after, '60 passed'."
+ },
+ {
+  "id": "ORCH-76",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-2",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B3"
+  ],
+  "where": "next/tests (34 files build a PATH of system directories only; eleven tests failed)",
+  "problem": "ELEVEN TESTS START THE REAL LAUNCHER UNDER A PATH THAT HOLDS NO uv ON A HOSTED RUNNER, on all three legs: tests/unit/test_cycles_cmd.py::test_t15_person_only; tests/unit/test_delivery_cmd.py::test_launch_sh_cli_merges; tests/unit/test_delivery_pr_cmd.py::test_launcher and ::test_pending; tests/unit/test_delivery_pr_flow.py::test_lock_span; tests/unit/test_gate_plan_route.py::test_t21_kill_points (its JSONDecodeError is the launcher's empty stdout); tests/hooks/test_hook_core_caller.py::test_tc_rewrite_carries_plugin_bin; tests/hooks/test_hook_core_prompt.py::test_tp_selftest ('launch_failed', exit 2 with no block line); tests/hooks/test_sibling_import.py::TestSiblingImportSurvivesSafepath::test_copied_entry_imports_sibling_package; tests/hooks/test_launcher.py::TestReadOnlyCache::test_readonly_cache_names_uv_unusable. Each answered 'vsdd-factory: uv is not installed, so the vsdd tool cannot run' (or '... so the factory gates cannot run. [uv_missing]'). THE CAUSE IS THE TESTS' ARRANGEMENT, not the launcher: each builds its PATH from literal system directories ('/usr/bin:/bin', or with '/usr/local/bin:/opt/homebrew/bin' added) and often a HOME of its own. The launcher (py/launch.sh, find_uv) asks `command -v uv` and then looks in $HOME/.local/bin, $HOME/.cargo/bin, /opt/homebrew/bin and /usr/local/bin. On a developer's Mac uv is in /opt/homebrew/bin, so the fallback finds it; on the runners setup-uv puts it under /opt/hostedtoolcache/uv/0.13.12/x86_64 and /Users/runner/hostedtoolcache/uv/0.13.12/aarch64, which no fallback names. NOT REPRODUCED ON THIS MACHINE: uv is at /opt/homebrew/bin/uv here and cannot be hidden without changing the machine; the log's lines, the tests' PATH lines and the runner's set-up lines ('Added /opt/hostedtoolcache/uv/0.13.12/x86_64 to the path') show it. THE CLASS ON THE TOP'S TREE: 34 files under next/tests hold the literal '/usr/bin:/bin' (U/.check/ci-46810807935/uv-path-files.txt; tests/hooks/test_launcher.py eleven times), 28 of them free and six held by a unit in flight or planned: tests/hooks/test_rules_order_results.py (origin-refusals), tests/hooks/test_rules_secrets_web.py (rules-bash), tests/unit/test_delivery_governed_need.py and test_delivery_governed_pr.py (survey-build), tests/unit/test_cycles_cmd.py (hub-state, planned) and tests/unit/test_gate_plan_route.py (flags-plan and hub-gates, planned).",
+  "proposed_resolution": "ONE HELPER, AND NO LITERAL LEFT THAT REACHES A REAL uv. A new file of your own, next/tests/tool_path.py: `with_uv(base='/usr/bin:/bin')` returns the base followed by a directory of the test session's own that holds exactly one entry, a link named uv to the real one (shutil.which('uv') in the ambient PATH; the directory is made once a session under pytest's temp root, never under the checkout; where uv is not installed the helper returns the base and the tests that need uv skip as they do now). It adds nothing else to the PATH: a test that proves 'no gh on the PATH' or 'only system tools' keeps proving it. Every PATH literal that leads to the real launcher, bin/vsdd or a copy of them takes the helper; a literal that leads to a FAKE uv (test_launcher's bin_dir), to the no-uv seam (VSDD_FACTORY_SELFTEST_NO_UV, selftest_no_uv=True) or to a child that starts no launcher stays, and is named with its reason in an allow list. A TEST OF YOUR OWN (tests/unit/test_ci_tool_path_*.py) HOLDS THE CLASS: it walks next/tests for the literal '/usr/bin:/bin' outside tool_path.py and fails for a place that is not on the allow list (file, the line's text, the reason), and it starts `sh py/launch.sh cli --version` under with_uv() with an empty HOME and holds exit 0. THE HELD FILES: test_cycles_cmd.py and test_gate_plan_route.py failed on the runners and their holders are not cut yet, so the two hunks are on your lines; the four files of units in flight are NOT yours: put them on the allow list with the reason 'held by <unit>' and name them in your return, so that the orchestrating session hands each to its unit. Say in your return, for every one of the 34 files, which case it is. No assertion of any test changes."
+ },
+ {
+  "id": "ORCH-77",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B3"
+  ],
+  "where": "next/tests/conftest.py (the suite gives git no identity of its own)",
+  "problem": "FIVE TESTS COMMIT OR TAG IN A SCRATCH REPOSITORY WITH NO IDENTITY, on both ubuntu legs: tests/unit/test_mount.py::test_is_state_mount ('git commit -qm x exited 128: Author identity unknown'); tests/unit/test_delivery_pr_double.py::test_unsupported, ::test_match_head and ::test_state_lock ('git commit --allow-empty -qm root: Author identity unknown'); tests/hooks/test_gitfs.py::test_head_sha_on_an_attached_branch_in_a_worktree ('git tag -a -m heavy heavy-topic' exit 128). THE CAUSE IS THE SUITE'S ARRANGEMENT: these tests rely on the developer's global git configuration. A hosted Linux runner has none, and git there cannot guess a name (macOS guesses one from the account, so the macOS leg passed). The product itself is sound: it checks the identity (state/preflight.py, state/cmd_init.py, state/imports/apply.py) and commits state as vsdd-factory where there is none (state/commits.py). REPRODUCED ON THIS MACHINE on the top's tree, from next/, by forbidding git to guess: env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true TMPDIR=<scratchpad>/tmp/ci1 python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run --no-sync python -B -m pytest -q -p no:cacheprovider -rf tests/unit/test_mount.py::test_is_state_mount tests/unit/test_delivery_pr_double.py tests/hooks/test_gitfs.py::test_head_sha_on_an_attached_branch_in_a_worktree: exactly those five failed. THE CLASS: on the top's tree 139 test files run a commit, a tag or a commit-tree and 74 name an identity; how many of the others fail on Linux is not known until the suite runs there. TWO WAYS TO GIVE THE SUITE AN IDENTITY WERE TRIED HERE: (a) GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in the environment: the five pass, but two tests that arrange 'no identity' through GIT_CONFIG_GLOBAL alone then fail (tests/unit/test_team_sync_flush.py::test_flush_team_requires_identity, 'committed' for 'failed'; tests/unit/test_state_commits.py::test_flush_without_git_identity), because the variables outrank the configuration; (b) a global configuration file of the session's own, named by GIT_CONFIG_GLOBAL, that holds user.name and user.email: a test that sets GIT_CONFIG_GLOBAL to /dev/null or to an empty file replaces it and keeps its refusal with no change. TRIED, with git forbidden to guess: the five, the two refusal tests, and tests/unit/test_init.py, tests/unit/test_team_core_join.py and tests/gitfloor/test_git_facts.py whole: 91 passed, 4 skipped.",
+  "proposed_resolution": "THE SUITE'S GIT IS ITS OWN. tests/conftest.py, where it sets up the session's cache folder, writes one file in the session's own temporary folder, `[user] name = vsdd tests`, `email = tests@example.invalid`, and puts GIT_CONFIG_GLOBAL=<that file> and GIT_CONFIG_NOSYSTEM=1 into os.environ before any test runs, so that every git child of the run that inherits the environment has an identity and none reads the developer's own configuration (their signing key, their hooks path, their default branch). It sets no GIT_AUTHOR_* and no GIT_COMMITTER_* variable: those outrank a test's own arrangement (way (a) of the problem broke two tests). MEASURE FIRST AND AFTER with the command of the problem (the five by name before; passed after, with the session file in place of /dev/null), and then THE TESTS THAT ARRANGE NO IDENTITY, which must pass unchanged: python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run --no-sync python -B -m pytest -q -p no:cacheprovider -k identity tests/unit/test_team_core_join.py tests/unit/test_team_sync_flush.py tests/unit/test_init.py tests/unit/test_state_commits.py tests/gitfloor/test_git_facts.py tests/unit/test_importer_cmd.py, once as the suite is and once under the command of the problem. A test that only passed because of the developer's configuration and now fails is named with its cause; if its file is not on your lines it is a finding you write and leave. A TEST OF YOUR OWN (tests/unit/test_ci_git_identity_*.py) holds that inside the suite `git config --global user.email` answers the session's value, that GIT_CONFIG_NOSYSTEM is 1, and that a commit in a fresh scratch repository succeeds with git forbidden to guess (-c user.useConfigOnly=true). A TEST THAT STARTS git UNDER AN ENVIRONMENT IT BUILT FROM NOTHING (env={...} without os.environ) does not inherit the file: list those that commit (grep for `env={` beside a git call) and say for each whether it names an identity; do not change them. THE MEETING IN tests/conftest.py: the round fix-spawn-bytecode put `os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"` beside `sys.dont_write_bytecode = True` (it is below you when you are cut from the trunk after the landing; if your base does not hold that line, stop and say so), and the unit origin-refusals has a hunk in the same file that is still building: your change is a few lines inside the session set-up, and whoever is replayed second keeps both."
+ },
+ {
+  "id": "ORCH-78",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-4",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "B3"
+  ],
+  "where": "next/tests/hooks/test_hook_core_caller.py:156; next/tests/unit/test_init_detect_trials.py:208",
+  "problem": "TWO TESTS WRITE A SHELL LINE THAT ONLY bash READS, and /bin/sh is dash on ubuntu (both ubuntu legs). (1) tests/hooks/test_hook_core_caller.py::test_tc_rewrite_quotes_plugin_root runs sh -c \"<the PATH prefix> shift; printf '%s\\n' \\\"$PATH\\\"\": dash answers 'sh: 1: shift: can't shift that many' and exits 2, because no argument is there to shift; bash lets it pass. (2) tests/unit/test_init_detect_trials.py::test_tail_capped_and_replacement_decoded gives the project the lint command printf '\\xff\\xfe binary\\n': dash's printf knows no \\x escape and prints the four characters, so the tail holds a literal '\\xff' and the assertion that the bytes were decoded fails. REPRODUCED ON THIS MACHINE: /bin/dash -c \"X=1 shift; printf 'after\\n'\" prints 'shift: can't shift that many' and exits 2 where /bin/sh exits 0; /bin/dash -c \"printf '\\xff\\xfe binary\\n'\" prints the backslashes where /bin/sh prints the two bytes. The product's own shell files (bin/vsdd, py/launch.sh, py/find-root.sh, vsdd/doctor/shim.sh) pass `dash -n`, and the launcher's tests ran under sh on ubuntu and passed: the fault is in these two test lines. On the top's tree no other test line under tests/ holds `shift;` or a printf \\x escape.",
+  "proposed_resolution": "(1) The line keeps its meaning with a command that every sh accepts after an assignment and that is a special built-in, so that the assignment stays for the printf that follows: `:` in place of `shift`. (2) The bytes are written in octal, which every printf reads: '\\377\\376 binary\\n'. In both tests no assertion changes. Run each test with sh and show that the same line passes under /bin/dash -c and /bin/sh -c; your break for (1) puts `shift` back and is held only where sh is dash, so the table's entry for it names a test of your own that runs the line under /bin/dash when that file exists and is skipped with the reason when it does not."
+ },
+ {
+  "id": "ORCH-79",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-5",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H1",
+   "B7"
+  ],
+  "where": "next/tests/hooks/test_latency.py (LIMIT_MS = 120.0)",
+  "problem": "tests/hooks/test_latency.py::test_gate_latency fails on every hosted leg: 'median gate launch 268 ms over 20 runs' on ubuntu and 261 ms on macOS against its limit of 120 ms. The test's own docstring says the measurement is sensitive to the machine's load and is no finding until it repeats on a quiet machine (rewrite/plans/widen/ORDER.md 2), and the helper's full check deselects it (rewrite/tools/unit.sh); the workflow's line (`pytest -q --ignore-glob='tests/lint/*'` in next/.github/workflows/ci.yml) runs it on a shared runner of two to four cores, where it can never hold. NOT A DEFECT OF THE PRODUCT as measured: the bound is a figure for a person's machine. What the figure IS on a hosted runner (261 to 268 ms, under the 300 ms at which the runner logs runner.slow) is worth one sentence in the record.",
+  "proposed_resolution": "THE TEST SAYS WHERE IT IS READ. test_gate_latency is skipped on a hosted runner (os.environ.get('GITHUB_ACTIONS') == 'true'), with the reason in the skip's text: the bound is read on a quiet machine at a wave's close; and it still runs, unchanged, everywhere else. No bound changes. A test of your own holds that the skip is taken exactly when the variable is 'true' and not for any other value. The workflow file is not yours (team-harness and e2e-smoke hold next/.github/workflows/ci.yml): if you judge that the right home of this is the workflow's line (a --deselect, as the helper has it), say so in your return and change nothing there. The page rewrite/spec/packaging/tests-python.md (its line on the latency test) is held by the round co-spec-packaging: name the sentence it needs and leave it."
+ },
+ {
+  "id": "ORCH-80",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-6",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G4a"
+  ],
+  "where": "next/tests/unit/test_delivery_pr_flow.py::test_host_absent_or_logged_out (line 1051)",
+  "problem": "tests/unit/test_delivery_pr_flow.py::test_host_absent_or_logged_out fails on both ubuntu legs: 'assert \"gh is not on PATH\" in \"gh is not logged in: run gh auth login in a terminal\"'. The test sets PATH to '/usr/bin:/bin' and calls it 'a path with no gh anywhere on it'; the ubuntu image ships gh in /usr/bin, so the product found a gh, asked it, and answered the other refusal, correctly. On macOS gh is in /opt/homebrew/bin, so the leg passed. NOT REPRODUCED HERE (no gh in /usr/bin on this machine); the product's two messages and the test's line show it.",
+  "proposed_resolution": "The first half of the test runs under a PATH that cannot hold gh on any machine: a directory of the test's own with links to exactly the tools that half needs (git, and what git starts: sh), built with shutil.which from the ambient PATH; say in your return which tools it needed and how you found out (run it with the directory empty and read what is missing). The second half, with the double first on the PATH, is unchanged. No assertion changes. If the helper of CI-2 (tests/tool_path.py) is the natural home of 'a PATH of named tools only', put it there."
+ },
+ {
+  "id": "ORCH-81",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-7",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S1"
+  ],
+  "where": "next/tests/unit/test_mount.py::test_state_remotes (the remote `team` added after `team/up`)",
+  "problem": "tests/unit/test_mount.py::test_state_remotes fails on all three legs: 'git remote add team <path>/team2.git exited 128: fatal: remote name 'team' is a superset of existing remote 'team/up''. The runners have git 2.56.1, which refuses a remote whose name is a prefix of another's; this machine has git 2.50.1 (Apple Git-155), which accepts it (tried: `git remote add team/up x && git remote add team y` exits 0 here). The call is the TEST'S arrangement (test_mount.py, about line 305), made to hold that mount.state_remotes reads only refs/remotes/<name>/factory-artifacts; the product adds no such remote. NOT REPRODUCIBLE ON THIS MACHINE'S git. A repository made by an older git can still hold such a pair, so the case the test holds is real.",
+  "proposed_resolution": "The test arranges the second remote without `git remote add`: `git config remote.team.url <path>` and `git config remote.team.fetch +refs/heads/*:refs/remotes/team/*`, which no git refuses, and the assertions stay as they are (the list is ['origin', 'team/up']). Say in your return what `git remote` prints for that repository on this machine's git, and that the product function reads the names from that listing. If a newer git also refuses to LIST such a pair, that is a finding for the product's function, to be read on the workflow's next run: say what you expect and why."
+ },
+ {
+  "id": "ORCH-82",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-8",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S2b"
+  ],
+  "where": "next/tests/unit/test_records_locks_push.py::test_rewound_remote (line 238: a forced push by the bare repository's path)",
+  "problem": "tests/unit/test_records_locks_push.py::test_rewound_remote fails on all three legs: 'assert \"synced\" == \"rewritten\"'. The test pushes twice through the product, then rewinds the remote FROM THE CLONE UNDER TEST with `git push -q --force <the bare repository's path> <ancestor>:refs/heads/<branch>`, and expects commits.push to answer 'rewritten' (T, the tracking ref this clone last saw, is not contained in H, the remote's head: state/commits.py, the loop of push). THE PROBABLE CAUSE, NOT MEASURED: git 2.56.1 on the runners moves this clone's remote-tracking ref when a push names the URL of a configured remote, so that after the test's own forced push T is already the ancestor, the product rightly sees nothing lost, pushes its head back and answers 'synced'. Measured on this machine's git 2.50.1: a push by the remote's path leaves refs/remotes/<remote>/<branch> where it was (tried with a plain push of a newer commit), and the test passes here, also with git forbidden to guess an identity. IF THE CAUSE IS OTHERWISE, THE PRODUCT MISSES A REWOUND REMOTE ON A NEW git, which would be a major defect of team use; that is why this entry is major until the test, arranged as below, has passed on the runners.",
+  "proposed_resolution": "The rewind is made where a rewind happens: outside the clone. The test moves the bare repository's branch back with `git -C <bare> update-ref refs/heads/<branch> <ancestor>` (no push from the clone under test, no force), so that this clone's tracking ref still names the head it last saw, on every git; the assertions stay ('rewritten', the remote still at the ancestor, nothing pushed). Read every other test of the file and of tests/unit/test_team_sync_*.py and tests/unit/test_state_commits.py that changes a remote from the clone under test by its path or URL and name each; change those on your lines the same way. Say in your return what you could not measure here (the behaviour of git 2.56) and what the workflow's next run must show; the orchestrating session reads that run."
+ },
+ {
+  "id": "ORCH-83",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-9",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6a"
+  ],
+  "where": "next/tests/unit/test_gate_wave_job.py::test_after_real_delivery (lines 392 to 423); next/tests/unit/gate_project.py (BLADE_FIXED)",
+  "problem": "tests/unit/test_gate_wave_job.py::test_after_real_delivery fails on both ubuntu legs: 'gate green refused here: ... commands.test failed (exit 1) ... frozen test did not pass: tests.test_blade::test_the_behaviour'. The test commits a source that does not yet do the behaviour, runs the red gate, commits the source that does, and runs the green gate. THE PROBABLE CAUSE: the two sources are byte for byte the same length (measured: the test's `unbuilt` string and gate_project.BLADE_FIXED are both 105 bytes), the project's test command writes Python bytecode into the project's tree (measured on the top's tree: 7 .pyc files under the test's project after a run, tally/__pycache__/blade.cpython-314.pyc among them; none with PYTHONDONTWRITEBYTECODE=1), and on a fast runner both writes fall in the same second, so Python trusts the old bytecode (it compares the source's second and size) and the green gate runs the old behaviour. It passes on macOS and here, where the steps are seconds apart. Since the round fix-spawn-bytecode the suite's conftest puts PYTHONDONTWRITEBYTECODE into the environment, which the gate's commands inherit: on a tree that holds that line the bytecode is not written and the race is closed as a side effect.",
+  "proposed_resolution": "The fixture does not depend on that: the source the test calls `unbuilt` differs in length from gate_project.BLADE_FIXED (one word more in its docstring is enough), so that a stale bytecode file can never be taken for the new source, whatever the environment. Say in your return whether your base holds the conftest line of fix-spawn-bytecode, and SHOW THE MECHANISM once in a scratch directory of your own: two sources of the same length written within one second with bytecode on run the old one; with different lengths, the new one. Look for the same pair elsewhere: every test under tests/unit that commits a Python source into a scratch project, runs a gate, commits another and runs a gate again; give the byte lengths of each pair and change those on your lines that are equal. gate_project.py is origin-refusals' to hunk: you change the test's own string, not BLADE_FIXED."
+ },
+ {
+  "id": "ORCH-84",
+  "origin": "the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-10",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B7"
+  ],
+  "where": "next/.github/workflows/ci.yml (the job `unit`: timeout-minutes 45, one pytest line a leg)",
+  "problem": "THE TEST LEGS DO NOT FIT THEIR TIME LIMIT ONCE THE STACK LANDS. On the trunk (3,757 tests outside tests/lint) the legs took 18:40 (ubuntu py3.11), 23:16 (ubuntu py3.15), 39:01 (macos py3.15), and macos py3.11 was CANCELLED at the job's limit of 45 minutes. The stack's top holds 8,317 tests, 7,477 of them outside tests/lint (hooks 2,820, unit 4,393, cross 172, others 92): twice the trunk's. At the same rate that is about 37 and 46 minutes on ubuntu and 78 to over 90 on macOS, and waves 4 to 7 add more. A leg that is cancelled shows no failures at all (the macOS py3.11 log is empty), so a defect that only that leg has stays unseen.",
+  "proposed_resolution": "THE SUITE IS SPLIT OVER MORE JOBS BY FOLDER, with no new dependency: the matrix of the job `unit` gains a dimension `part` (for example hooks; unit-a-f; unit-g-r; unit-s-z; the rest: conformance, cross, gitfloor, doubles, workflows' Python tests), each part a list of pytest targets, so that no leg runs more than about 2,000 tests; the limit stays 45 minutes on ubuntu and is 60 on macOS. A lint test holds that the parts together name every test file the one-line run collected, each once (the collection is the truth; a new test file that no part names fails it). pytest-xdist is not proposed: it is a new dependency, a decision of the user's, and the suite holds tests bounded by time that fail under a parallel load. A larger limit alone (90 and 150 minutes) is the cheapest change and the slowest answer: it is the fallback if the split cannot be made before the cutover. THIS ROUND WAITS: next/.github/workflows/ci.yml is held by team-harness (a job `team` below the job `unit`) and e2e-smoke (a job below the marker line), and rewrite/spec/packaging/ci.md by the round co-spec-packaging; it is cut when those have closed, or with the job `unit` as a named hunk if the orchestrating session sanctions it. After it the orchestrating session regenerates the root workflow (python3 -B rewrite/tools/gen_next_yml.py) and reads its git lines."
+ },
+ {
+  "id": "ORCH-85",
+  "origin": "the fixer of the round fix-spawn-bytecode (2026-12-01), seen again by the orchestrating session in the collection step of the landing's full check (2026-12-02, 00:29:51)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "B6"
+  ],
+  "where": "next/tools/check.py (the launcher check that tests/lint/test_check.py runs); next/tests/conftest.py (the session-finish hook of ORCH-19)",
+  "problem": "The first test session in a fresh worktree ends with 'FAIL cache-folder' and exit status 1 although every test passed: the launcher check of tools/check.py static, which a test of tests/lint runs, starts the launcher outside the session's private cache folder, and the launcher writes three bytecode entries (vsdd/__init__, cli/__init__, cli/dispatch) into the real cache folder's mirror of that worktree's plugin tree; the session-finish hook then finds entries its start did not have. A second session passes, because the entries then stand in its snapshot. Measured by the fixer in its round's line (863 passed, exit status flipped), and in the landing's check, whose collection step printed the line once before the six test processes started (so none of them was affected).",
+  "proposed_resolution": "For the close-out, B6: the child of that check runs with the session's cache folder (the variable XDG_CACHE_HOME that pytest_configure sets reaches it, or the check passes it), so that a first session in a fresh worktree is green; a test holds it with a scratch copy of the plugin at a path the real cache folder has never seen."
+ },
+ {
+  "id": "ORCH-86",
+  "origin": "the confirmer of the round fix-spawn-bytecode (2026-12-02), entered by the orchestrating session from its return",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "B6"
+  ],
+  "where": "next/tests/unit/spawn_bytecode_breaks.json; next/tests/unit/test_spawn_bytecode_environ.py::test_suite_process_carries_the_variable",
+  "problem": "Two breaks the confirmer ran from a scratch copy of the table are not in the round's table (confirm-inner-test-unarmed: the child pytest armed under another variable name, so that the inner test skips; confirm-variable-only-under-dash-B: the conftest sets the variable only when sys.flags.dont_write_bytecode is set); both held. And the first test of the round passes on the removal break whenever the suite's own environment already carries the variable, as the breaks tool's does; the line is still held in every environment by the second test.",
+  "proposed_resolution": "For the close-out, in a batch of test repairs: the two breaks join the table; the first test reads the variable in a way the caller's environment cannot satisfy (a child started without it that imports the conftest's module), or its docstring says what it holds."
+ },
+ {
+  "id": "ORCH-87",
+  "origin": "the confirmer of the close-out batch co-spec-state (2026-12-02), from its measurement of WB-spike-bounds-2; entered by the orchestrating session",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (_recorded); next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_attach)",
+  "problem": "The design says each session's work on a named spike ends with `vsdd spike record --increment`, and the rule spike-bounds refuses a finish without one. But every `vsdd spike open --name` writes this runner's sessions line, the open that creates the entry and the attach to one another session opened alike, so `_recorded` passes and the refusal of a finish without an increment fires for no session. Measured by the confirmer: a runner attached to an entry another agent opened; its result call passed with exit 0 and no increment.",
+  "proposed_resolution": "`_recorded` reads a line that `spike record --increment` wrote, newer than the open or the attach; a test that an attached runner's first result call is refused `finish_unrecorded`, and that a runner which recorded an increment passes; a break with today's `_recorded`. The scripts of the unit wf-spike-discover (spike.js) end a named spike's session through that rule: the repair is made in a light round AFTER that unit is chained, with its replay tests run on the result, so that the rule does not change under a unit in its fix pass. The spec sentences of rules/spike-bounds.md and commands/spike-record.md, which the batch's second round writes as built, change with it."
+ },
+ {
+  "id": "ORCH-88",
+  "origin": "the orchestrating session, from the full check of the stack's top at the landing of 2026-12-02 (U/.check/fix-spawn-bytecode-full/), each measured again alone the same night at a load average of about 470 on 16 cores (alone-early.txt there)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "K3a"
+  ],
+  "where": "next/tests/unit/test_preview_server.py::test_frame_and_event_caps",
+  "problem": "The test failed in the landing's full check (six pytest processes side by side under the machine's load) and passed when run alone at the same commit. It is no known finding. Its cause under load was not read: the assertion's text is in pytest-1.txt of the check's folder.",
+  "proposed_resolution": "Read the assertion that failed in pytest-1.txt; where it rests on a time the machine must keep (a server's answer inside a fixed wait), the test waits on the state it asserts with a deadline that a loaded machine keeps, as the other tests of the load batch were repaired. For the last pass of the close-out (co-tests-late); a break shows the cap is still guarded."
+ },
+ {
+  "id": "ORCH-89",
+  "origin": "the orchestrating session, from the full check of the stack's top at the landing of 2026-12-02 (U/.check/fix-spawn-bytecode-full/), each measured again alone the same night at a load average of about 470 on 16 cores (alone-early.txt there)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "T1",
+   "H9"
+  ],
+  "where": "next/tests/unit/test_doctor_delivery.py::test_branches_keys_and_exit; next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_judge; the line hooks.selftest of vsdd doctor; next/tests/unit/test_doctor_project.py::test_five_conditions",
+  "problem": "The test asserts that `vsdd doctor --json` exits 0 on a deliverable pr-mode project. Under load doctor exits 1: counts fail 1, and the failing line is hooks.selftest, 'the selftest failed: tests-first:no_red_evidence (wrong_block)'. Measured: it failed in the full check, and alone in 3 of 4 runs; `vsdd hooks selftest --json` run directly with an empty home folder (as the test has) failed in 1 of 3 runs with the detail 'blocked as tests-first/runner_timeout instead of tests-first/no_red_evidence', and passed 3 of 3 with the ordinary home (12 to 18 s a run, about 1.1 s of processor time). So the tests-first rule's runner ran out of its time on a machine that gave it no processor, and the rule blocked, as it must; the selftest counts that as a failed hook. Two things follow that are not the load's: (1) doctor's line drops the selftest's detail, so a person reads 'wrong_block' and not which rule and code blocked instead; (2) the selftest calls a block by the SAME rule with its timeout code a wrong block, although the hook did block and the gate is live. A SECOND TEST OF THE SAME KIND, reported by the fixer of the close-out round co-support-cmds on 2026-12-02: tests/unit/test_doctor_project.py::test_five_conditions failed with test_branches_keys_and_exit in that round's full pytest line under load and both passed when run alone (2 passed in 236 s); its cause was not read, and is taken to be the same line of doctor until the repair reads it.",
+  "proposed_resolution": "(1) doctor's hooks.selftest line carries the selftest's detail for each case that is not `blocked` (in its summary or its data). (2) Decide in the spec (the selftest's statuses) whether a case blocked by its own rule with that rule's timeout code is `blocked` with a note, or a status of its own that doctor reports as unmeasured with the fix 'run it again on a quiet machine'; then build it with a test and a break. (3) The test does not depend on the machine's speed: it arranges the selftest so that the runner cannot run out of time, or asserts the lines it is about (the branch lines) and the exit code under a selftest it stands in. For the last pass of the close-out (co-tests-late); (2) is a spec sentence first."
+ },
+ {
+  "id": "ORCH-90",
+  "origin": "the orchestrating session, from the full check of the stack's top at the landing of 2026-12-02 (U/.check/fix-spawn-bytecode-full/), each measured again alone the same night at a load average of about 470 on 16 cores (alone-early.txt there)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S2c"
+  ],
+  "where": "next/tests/hooks/test_status_launcher.py::test_the_config_loops_cap_at_twenty_thousand_lines (and _brief, whose subprocess limit is 30 s)",
+  "problem": "The test runs the launcher (`sh launch.sh hook brief`, then dash) over a git configuration of 40,009 lines with a limit of 30 s for each call. In the landing's full check, and once alone, the call under sh ran into the limit (subprocess.TimeoutExpired). Timed by hand on such a configuration at a load of 468: 9.5 s of wall time under sh with 0.66 s of processor time, 2.8 s under dash. The product is not slow; the limit is reached only when the machine gives the shell no processor.",
+  "proposed_resolution": "The test's limit for this one case is the time a loaded machine keeps (for example 180 s, as the other load repairs chose), or the case measures the cap by what the launcher read (a marker behind the cap gives no line) without a wall-clock limit of its own below the suite's. A break shows the cap of 20,000 lines is still guarded. For the last pass of the close-out (co-tests-late)."
+ },
+ {
+  "id": "ORCH-91",
+  "origin": "the confirmer of the light round co-skills-control-tests (2026-12-02), entered by the orchestrating session from its return",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "K1"
+  ],
+  "where": "next/tests/unit/co_skills_control_tests_breaks.json; next/tests/unit/test_skills_control_commands.py::test_ask_clause_breaks_pin_the_whole_span_rule",
+  "problem": "Two things about the round's table of breaks. (1) Its two breaks of WR-skills-control-C2-1 (setup's step 9 and drive's step 1 written back as 'Run the line.') name two tests each; the first, test_ask_clause_breaks_pin_the_whole_span_rule, fails on them for no reason of the rule: the break has already made the shipped file the stub, so the test's own `assert stubbed != body` fails before the rule is asked. The breaks are held in substance by the second named test, test_gate_answers_of_every_line (the confirmer ran each break against it alone: 1 failed each), but a reader of the table takes the pinned test for a guard of the shipped files, which it is not: it pins the rule in process, on the unbroken files. (2) Two breaks the confirmer ran from a scratch copy of the table are not in it, and both held: confirm-wr6-step5-status-only-key (setup's step 5 gains `driver`, a key of `status --json` only, with `team` kept: only the closed rule of the step's reply keys can notice it) and confirm-c2-1-drive-step1-longer-span (drive's step 1 `vsdd driver on` becomes `vsdd driver on --now`, the clause kept).",
+  "proposed_resolution": "For the last pass of the close-out, in a batch of test repairs: the two breaks of C2-1 name test_gate_answers_of_every_line alone; the confirmer's two breaks join the table; the table still runs whole and held."
+ },
+ {
+  "id": "ORCH-92",
+  "origin": "the fixer of the close-out round co-spec-state-r2 on 2026-12-02 (its return; the round changed spec text only), entered by the orchestrating session from the fork's return",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W2"
+  ],
+  "where": "next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node",
+  "problem": "The test runs `node --test tests/workflows/story.test.mjs` as a subprocess with a limit of 600 s and asserts exit 0. In the round's full run of tests/lint through the queue (1 failed, 831 passed, 7 skipped, 1 xfailed in 1297 s, at a load average of about 450 on 16 cores) it failed; run by itself it passed (10 passed in 10 s for the file). The round changed no file the test reads. The failing run's own output (the node suite's tail the assertion prints) was not kept, so which scenario failed, or whether node ran out of a time of its own, is not known. It is no known finding: the test's name stands in other sources files only as the suite a fenced test reads.",
+  "proposed_resolution": "Run the lint file under load again with the output kept (pytest -rf prints the node tail); where a scenario of story.test.mjs rests on a time the machine must keep, the scenario waits on the state it asserts; where it is node's own per-test limit, the limit is the one a loaded machine keeps. For the last pass of the close-out, with ORCH-88 to ORCH-90 (tests red only under load)."
+ },
+ {
+  "id": "ORCH-93",
+  "origin": "the orchestrating session, from the run of the hooks suite under the floor Python 3.11.7 on the stack's top on 2026-12-02 (U/.check/py311-hooks/pytest.txt: 24 failed, 2796 passed in 2:30:54 at a load average of about 470)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "P4"
+  ],
+  "where": "next/tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped",
+  "problem": "The test lets the launch line land 0.3 s into a hook call whose wait is 1 s and asserts the marker's verdict `shipped`. In the run under load the marker said `no_launch_record`: the timer thread's write (reading the script, hashing it, recording the line) came after the hook's wait had ended. Run alone under the same Python 3.11.7 it passed 3 of 3 (1.5 to 2.5 s). It is a race of the test's two clocks under load, not a fault of Python 3.11 and not of the product's wait.",
+  "proposed_resolution": "The test does not race two clocks: the late line is written by an event the hook's wait can be shown to have begun before (for example the writer waits for the hook's own first read of the record file, or the wait is given through the environment as a longer one for this test and the line lands at a fixed fraction of it), so that 'the line lands while the call is being judged' is arranged and not hoped for. A break shows the wait is still what makes the verdict `shipped` (wait 0: `no_launch_record`). For the last pass of the close-out (co-tests-late), beside widen-origin-verdict-r3-C2-1 of the load batch, which is the recorder's twin."
+ },
+ {
+  "id": "ORCH-94",
+  "origin": "wave 7's planning close of 2026-12-02 (rewrite/plans/widen/wave-7/RESOLUTIONS-teamproof.md 2.4, finding PT-3 of the plan of proof-team; rewrite/plans/widen/wave-7/RESOLUTIONS.md 6, item 3, and its cross-review finding WC7-3), entered by the orchestrating session",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "M6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_NOTICE_OFF (the notice of T-JOIN with team use off; its text is held by next/tests/unit/test_team_core_join.py), shown word for word by step 5 of the setup skill",
+  "problem": "With team use off, `vsdd init` on a clone whose state was written on another clone answers the notice _NOTICE_OFF, which at the stack's top (4252401a) reads: 'This state was written on another clone. If both will run the factory, first turn team use on there: set enabled = true under [team] in its .factory/factory.toml (vsdd config set team.enabled true, in your own terminal there).' Step 5 of the setup skill shows the notice word for word. So a person already reads `[team]` and the line that turns team use on, which decision D33 forbids before the team proof (M5) has passed and which the check T-JOIN does not word. It is not on the path of ordinary use of one clone; it is on the path of the first person who clones a project that another clone set up.",
+  "proposed_resolution": "The notice's text becomes: 'This state was written on another clone. If both will run the factory, first turn team use on, on the clone that has the project.' A test of M6 holds the notice to hold none of `[team]`, `enabled` and `config set` (the existing test of the notice in next/tests/unit/test_team_core_join.py follows the new text; a break puts one of the three tokens back and the test fails). The line `vsdd config set team.enabled true` has one home, the passage after step 5 of the setup skill that proof-team-3 writes once next/tests/team/PASSED stands; this round writes no part of that passage. ITS ROUND MUST LAND BEFORE THE PROOFS' COMMIT (rewrite/plans/widen/wave-7/ORDER.md 1.1 item 4, 6.4 and 8): landed after it, a change of state/cmd_init.py makes all three proofs run again. Built by a light round, `fix-team-notice`, cut from the stack's top: the file's holders are init-detect and team-core (landed), team-sync and fix-hook-caller (on the stack) and hub-state (wave 4, not cut yet, whose hunk is another statement and which is cut above this round or synced onto it)."
+ },
+ {
+  "id": "ORCH-95",
+  "origin": "the orchestrating session, from the fork that prepared the round fix-team-notice on 2026-12-02 (its grep of the plugin for the line that turns team use on)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M6",
+   "M1"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (the push refusal, line 921 at df1669a3)",
+  "problem": "The refusal of a state push ends 'If a second clone runs the factory: vsdd config set team.enabled true in your own terminal, then /vsdd-factory:status --fix'. Like the notice of `vsdd init` (ORCH-94) it names the line that turns team use on before the team proof M5 has passed, which decision D33 forbids a person to be told. It is not in ORCH-94, and the file is held by team-sync (on the stack), team-claims (in flight) and team-handoff (planned), so the round fix-team-notice leaves it and reports whether it still stands.",
+  "proposed_resolution": "The sentence takes the wording rule of ORCH-94 (it says that team use is turned on first, on the clone that has the project, and names no config line and no table), with the test that pins it and a break; the setup skill's passage, which proof-team-3 writes once next/tests/team/PASSED stands, is where the line is named. One named hunk of state/commits.py, made in the unit proof-team-3 (it judges every place the team switch is named) or, if that is too late for the proofs' commit, in a light round cut after team-claims has closed."
  }
 ]

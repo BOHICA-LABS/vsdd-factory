@@ -1,0 +1,275 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "6",
+  "order": "rewrite/plans/widen/wave-6/ORDER.md",
+  "triage": "rewrite/findings/triage/widen-wave6.json",
+  "review": {
+   "verdict": "Both files can be used once they are corrected. Neither has a blocker, but the order file has five major findings, all in the fence and the needs block, and they should be fixed before a planner reads it. File 2 parses, holds only {id, unit}, and every one of its 20 ids is in the ledger and still open (left-for-builder, with a named remainder where one is needed). spec_lint.py prints \"0 problem(s)\". I checked each entry against its source and each assignment holds: the owner records of lint, ci, fix-lint, agents-support, preview, delivery-pr and hook-core, the triage file widen-later.json, orchestrator-step5.json, and the M4 and F4 briefs. One entry (L2-c2-b6-fix-1) is bookkeeping, not work. I found no missing id. I read by-package/{M4,F4,B6}.md (E3, E4 and D3 have no findings), every pending and landed owner record, wave-4/ORDER.md 9.8, wave-3/ORDER.md 9.6 and wave-2/ORDER.md 9. In all of them, every open finding handed to a unit of wave 6 is either in the file or still held by an earlier unit that has not closed. The ten pending ids for lint-close are correctly left to section 3. In the order file, every unit is in exactly one group (3 groups of 2) and the decision and platform citations are right (D42 and item 109 are the newest). The order file has these problems. (1) D33-27 part 5 is given to two units. (2) `gate wave`'s `pending` is credited to team-claims, and team-delivery gets no named hunk in GW. (3) team-delivery's other edits in files it does not own have no named hunks. (4) The fence carves the wiring test out of the hook core. (5) A surface between groups is not named: the agent units' own lint files, which the new method sections break. There are also several minor pointer and wording errors, and the file is 22.4 KB against about 8 KB asked.",
+   "findings": [
+    {
+     "id": "W6P-1",
+     "severity": "major",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1 (the findings bullet: 'D33-27 (release; team-delivery: part 5)') against section 3 row 4 ('T-NOTICE's reading of release.landed -> hand-commits') and the hand-commits needs line ('of release, release.commit, release.landed')",
+     "problem": "Part 5 of D33-27 is T-NOTICE's reading of the release records plus a scenario. The ledger's resolution says: 'Package M4 adds T-NOTICE's reading of those records and the scenario with a bare repository that declines direct pushes to the integration branch.' RESOLUTIONS-gates.md 4 says: '5 T-NOTICE's reading and the scenario: M4'. Section 1 gives all of part 5 to team-delivery, following wave-4/ORDER.md 5 and 9.8. Section 3 gives the same reading to hand-commits and cites wave-4/ORDER.md 9.8, but 9.8 says nothing of the kind: it gives 'D33-27 part 5' to team-delivery and gives hand-commits only 'hand_commits' writer'. So the same piece of work goes to two units. A planner of each unit would plan T-NOTICE's reading of the release closure.",
+     "proposed_resolution": "Split part 5 by name in section 1. T-NOTICE's reading of `release.landed` and `release.commit` goes to hand-commits, because T-NOTICE is the 'noticed' of hand-commits' master row. The scenario with a bare repository that declines direct pushes goes to team-delivery, because it belongs with release on a team and REL-5. Say which of the two takes the id when release closes. Correct the source of section 3's row: release.md 1.3 and RESOLUTIONS-gates.md 4, not O4 9.8. If the order of wave 4 is to stand, drop the hand-commits claim instead. Either way, one owner."
+    },
+    {
+     "id": "W6P-2",
+     "severity": "major",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1, the team-delivery needs line ('of team-claims (4), ..., `gate wave`'s `pending`'); the fence bullet ('GW, GR, ... (hand-commits)'); the Team seam cell ('T-WAVE in WF/wave.js: pending, the batch, TC-2')",
+     "problem": "The needs line says team-delivery needs `gate wave`'s `pending` from team-claims. team-claims does not build it. team-claims.md 1.3 gives 'T-BRANCH, T-DELIVERY, `gate wave`'s `pending`' to team-delivery, and wave-4/ORDER.md 9.8 does too; section 3 row 2 of this file agrees. In T-WAVE, `pending` is a refusal of `vsdd gate wave`: a story another clone holds goes into `pending`, is never moved with --settle, and nothing is measured while one is pending. That code lives in G/gate_wave.py. The fence opens GW to hand-commits alone, so team-delivery's planner would find GW closed. The seam cell also puts `pending` in wave.js. TC-2 (a checkpoint that meets claim_not_held) is checkpoint code, not wave.js.",
+     "proposed_resolution": "Remove `gate wave`'s `pending` from what team-delivery takes from team-claims. In the fence, give team-delivery a named hunk in GW (T-WAVE's `pending`) beside hand-commits' hunk (hand_commits, hand.<sha12>.patch, history_rewritten, history_unmeasured), and say the close orders the two hunks. In the Team cell, put `pending` in GW and TC-2 in the checkpoint."
+    },
+    {
+     "id": "W6P-3",
+     "severity": "major",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1, the fence bullet (team-delivery's grants), and the Across paragraph ('T/lint/test_{story,wave}_workflow.py, which lint-close holds while team-delivery changes the two scripts')",
+     "problem": "team-delivery must change several files that the fence keeps closed, with no named hunk: (a) S/adoption.py, which is survey-upkeep's: adoption's M4 rows, D33-26 part 3 (wave-3/ORDER.md 9.6; survey-upkeep.md 1.3). (b) The checkpoint code for TC-2 (team-claims.md 6), next to S/claims.py, which team-records holds in wave 5. (c) S/worktrees.py for T-NEVER, 'a rule of the delivery library and the worktree library', which the Team cell itself names. (d) T-BRANCH's step of `vsdd survey`, a survey row: the fence opens 'the tables of the survey' to hand-commits only. (e) SP/tables/team-delivery-checks.toml and sync-checks.toml (T-NEVER's runs cell, T-BRANCH's last sentence, T-FRESH), which both Team units edit with no editor named. Separately, SHARED-FILES.md counts `T/lint/test_<name>_workflow.py` among a workflow script's own files, but this file gives the lint tests of story.js and wave.js to lint-close while team-delivery owns the scripts. The Across paragraph names that surface but does not say who may edit the tests.",
+     "proposed_resolution": "List each of (a) to (e) as a named hunk for team-delivery, by function or row, and split the rows of team-delivery-checks.toml between team-delivery and hand-commits. Then either give team-delivery `T/lint/test_{story,wave}_workflow.py` with the scripts, as SHARED-FILES has it, or give it a named hunk there and say that lint-close syncs onto it."
+    },
+    {
+     "id": "W6P-4",
+     "severity": "major",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1, the fence bullet ('lint-close CK, ... and T/lint/ as its base holds it, the wiring test included'; 'Closed to all: ... the hook core but its wiring test')",
+     "problem": "Section 1 of ../ORDER.md defines the hook core as including `T/lint/test_hooks_wiring.py`. SHARED-FILES.md says of the hook core: 'One owner per wave: session-rules (1), hook-core (2), then nobody ... A unit of a later wave gets a named hunk among its wave's sanctioned edits.' The order file makes lint-close the owner of the whole wiring test and opens a gap in the hook core. The wiring test is story-path code. The master row's broad 'T/lint/ but test_flag_duties.py' conflicts with the hook-core rule, and the file settles that conflict without saying so.",
+     "proposed_resolution": "Keep the hook core whole and closed to all. If the check that keeps the hook rows sorted belongs in test_hooks_wiring.py, give lint-close a named hunk there, naming the test function. Otherwise put the check in a lint file of lint-close's own. Say which, and cite SHARED-FILES.md's row on the hook core."
+    },
+    {
+     "id": "W6P-5",
+     "severity": "major",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 2, 'Across the groups'; section 1 fence ('M (flags-duties: one section in each of the 24 files ...)')",
+     "problem": "A surface shared between groups is not named: the agent units' own lint files in T/lint/, which the fence makes lint-close's. At the top of the stack, next/tests/lint/test_agents_architect_files.py has two pins. L9 `TestFlagRoom` requires the FLAG sentence in `## Do not` of architecture, decompose and story. `method_problems` fails any `## Feature flags` heading there (line 566), and a loudness test proves it fails. flags-duties' first section in those three files breaks it, and agents-architect.md 1.3 says flags-duties must also replace the FLAG sentence. The unit lints also cap method length (60 lines in test_agents_builders.py and test_agents_support_files.py, 100 in agents-reviewers, 120 in architect, product and analysis), and the sections of flags-duties and hand-commits must fit under those caps. lint-close plans to move the per-method rows of these same files into AF. So flags-duties and hand-commits (Duties and Team) change files that lint-close (Tree close) holds and restructures. The Across paragraph names only L-FLAG's row and review-story-diff.md, and the fence's hunk for flags-duties in M leaves out the removal of the FLAG sentence.",
+     "proposed_resolution": "In Across the groups, name the unit lints of the agent units (test_agents_{architect,product,builders,support,analysis,reviewers}_files.py). Give flags-duties named hunks there: the L9 pin and FLAG lifted, and budgets raised where a section needs the room. Give hand-commits the same for its three adversary methods. Say how both are ordered against lint-close's move of those rows into AF. Widen flags-duties' hunk in M to 'the section, and the FLAG sentence of `## Do not` removed in architecture, decompose and story'."
+    },
+    {
+     "id": "W6P-6",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1, the findings bullet (the list of findings of which an earlier unit still builds a part)",
+     "problem": "The list leaves out two findings that an earlier unit holds while a unit of this wave builds a part. D31-8 stays with flags-story; flags-story.md 1.3 gives 'what each item asks' to flags-duties (6). D36-13 (O-DRIVER) is triaged to origin-proof in widen-wave5.json; its resolution reads 'The story tier, the proofs and the probe ... call it around each session', and the proofs' call is proof-drivers'. Section 3 and the Duties cell describe both pieces of work but do not name either id.",
+     "proposed_resolution": "Add 'D31-8 (flags-story; flags-duties: what each F-ITEMS item asks of a reviewer, flags-story.md 1.3)' and 'D36-13 (origin-proof; proof-drivers: O-DRIVER around each proof session)' to the list."
+    },
+    {
+     "id": "W6P-7",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1, the Promises bullet",
+     "problem": "The units of wave 3 (survey-build, rules-bash, wf-spike-discover, team-harness, survey-upkeep, flags-story, flags-plan) are listed, but no wave 3 source is given for them. The bullet cites only the plans, O4 6, 8 and 9 and L4. It leaves out ../wave-3/ORDER.md 6 and 9 (9.6, handed to wave 4 and later) and ../wave-3/LAUNCH-NOTES.md, which the task names as holding what closed units handed on. For wave 5 it says 'wave 5's plans (section 3 of each)'. But O5 1 defines a unit's promise as 'sections 1 (what it leaves to whom) and 3 of its plan', and section 1.3 is where a wave 5 plan hands things to wave 6.",
+     "proposed_resolution": "Cite ../wave-3/ORDER.md 6 and 9.6 and ../wave-3/LAUNCH-NOTES.md for the units of wave 3. For wave 5, write 'sections 1 and 3 of each plan', as O5 1 and this file's own wave 4 sentence do."
+    },
+    {
+     "id": "W6P-8",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 1: the code bullet ('O5 1 lists the stack in order'); the proof-drivers needs line ('E/run.py (run_attempt, watch)'); the lint-close needs line (the open cells '(L-METHOD, L-POLICY, L-ROSTER, L-XREF, L-DOC, L-PY)')",
+     "problem": "Three pointers are wrong. (1) O5 1 does not list the stack: it says 'rewrite/STATE.md names them in order'. (2) `run_attempt` is in next/tests/e2e/probe.py (line 147), not in run.py, and `watch` is a kill's restart watch (next/tests/e2e/kills.py, line 161) carried in run.py's options. (3) next/tests/lint/checks.toml at the top of the stack (df1669a3) has eight non-empty `open` cells. The list leaves out L-HOOK, whose cell still says 'the wired-entry lint (P3OPS-18) waits for session-rules (wave 2)'. P3OPS-18 is fixed (test_blocking_rules_are_wired_blocking), so that stale cell is lint-close's to clear. It also leaves out L-TEMPLATE.",
+     "proposed_resolution": "Cite rewrite/STATE.md for the order of the stack. Point run_attempt at E/probe.py and watch at E/kills.py. Write 'every non-empty open cell (L-HOOK, L-METHOD, L-TEMPLATE, L-POLICY, L-ROSTER, L-XREF, L-PY, L-DOC)' and note that L-HOOK's cell is stale."
+    },
+    {
+     "id": "W6P-9",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 3, the row of the two launcher checks ('close-out, by the pending record; lint-close if that round is not on the trunk when it is cut')",
+     "problem": "WR-team-core-C1-2 is in the ledger (unit lint), so it does not belong in a table of things with no ledger entry. The pending record of fix-story-pr-note says 'For B6 through the close-out, with WR-team-core-C1-2' and triages fix-story-pr-note-C2-1 to close-out. Making lint-close a second, conditional owner moves a close-out entry, which this preparation may not do. It also leaves tools/check.py with two possible editors in one wave (a close-out round and lint-close), and the fence says nothing about it.",
+     "proposed_resolution": "Drop the row, or reword it to say the two checks are close-out's. In the fence, add one sentence on CK: a close-out round's hunk in check.py lands before lint-close is cut, or lint-close is synced onto it."
+    },
+    {
+     "id": "W6P-10",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/widen-wave6.json, entry L2-c2-b6-fix-1; and the handling of WR-gate-guard-11 in section 3 of the order file",
+     "problem": "L2-c2-b6-fix-1: its owner record (widen-agents-support.json) names one remainder, part 3, for agents-analysis. That part is on the tree: rewrite/spec/topics/research-and-browser-tools.md carries the sentence 'In an agent file the whole `tools` value is written in double quotes', and test_agents_analysis_files.py line 204 holds it. Part 4 stands as ruled. The only source that names lint-close is triage/widen-agents-support.json's bare {unit}, so the entry gives lint-close bookkeeping, not work. WR-gate-guard-11 is the ledger id of the class whose remainder (a spaced TMPDIR, unquoted placeholders, test_ordinary_commands) the pending record of spike-bounds sends to lint-close once rules-order lands. Section 3 names only the pending WR-spike-bounds-C1-6, and the drafter leaves WR-gate-guard-11 with rules-order, which has closed; after the landing the id has no taker.",
+     "proposed_resolution": "Either name the part lint-close builds in L2-c2-b6-fix-1 (keep TestQuotedToolsLines when the unit lints are folded into AF) or have an owner record close the finding and drop the entry. Add WR-gate-guard-11 to section 3's row beside WR-spike-bounds-C1-6, as the ledger id that rules-order's record closes or lint-close takes."
+    },
+    {
+     "id": "W6P-11",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md section 2, 'Across the groups'",
+     "problem": "WF/story.js and WF/wave.js are changed by team-delivery in the Team group (queued in the delivery loop, the batch, T-WAVE). They are run by flags-duties' TW/flag_* scenarios and by proof-drivers' drivers in the Duties and proofs group. The paragraph names 'the scenario files of hand-commits and flags-duties in TW/, over the same scripts and editing none', but not that team-delivery changes those scripts while the other group's scenarios and drivers run them.",
+     "proposed_resolution": "Add to the paragraph: story.js and wave.js as team-delivery changes them, under flags-duties' scenarios and proof-drivers' drivers; each is planned against team-delivery's promise and synced onto it."
+    },
+    {
+     "id": "W6P-12",
+     "severity": "minor",
+     "where": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md as a whole",
+     "problem": "The file is 22,412 bytes against the 'about 8 KB' asked; the model at e9112dd26 is 13,946. Most of the extra comes from the by-name needs block in section 1 and from seam cells in section 2 that run to a paragraph each (Tree close and Team list almost every surface).",
+     "proposed_resolution": "Move the by-name needs into a table (unit, predecessor, what it needs by name), as O5 1.1 does for hunks. Cut the seam cells to the surfaces their review checks; the detail belongs to the close."
+    }
+   ]
+  },
+  "final": {
+   "summary": "W6P-1: fixed. Part 5 of `D33-27` is split by name: `hand-commits` builds T-NOTICE's reading of `release.commit` and `release.landed` (T-NOTICE is its check); `team-delivery` builds the scenario of a bare repository that declines direct pushes and takes the id when `release` closes (O4 9.8). The section 3 row is gone, since both things are parts of ledger entries.\nW6P-2: fixed. `gate wave`'s `pending` is no longer among what `team-delivery` takes of `team-claims`; it is a named hunk of `team-delivery` in `GW` (`_pending`) beside `hand-commits`' hunk, ordered by the close, and the Team cell puts `pending` in `GW` and TC-2 in the checkpoint.\nW6P-3: fixed. A new table 1.2 names each hunk: `S/adoption.py` (the rule `here`), the checkpoint (TC-2), `S/worktrees.py` (T-NEVER), the survey rows, and the rows of `team-delivery-checks.toml` split between the two units with T-FRESH's sentence. `T/lint/test_{story,wave}_workflow.py` go to `team-delivery` with the scripts, as SHARED-FILES has it, and `lint-close` syncs onto them.\nW6P-4: fixed. The hook core stays whole and closed, `test_hooks_wiring.py` in it; the check that keeps the hook rows sorted is a lint file of `lint-close`'s own, and the fence cites the master order's definition and the SHARED-FILES row.\nW6P-5: fixed. 1.2 gives `flags-duties` and `hand-commits` named hunks in the six agent-unit lints (L9 lifted in the architect's: `FLAG`, its clause of `planner_problems`, `flag_room_problems`, `TestFlagRoom`; the 60, 100 and 120 line bounds) and widens the hunk in the method files to the removal of the FLAG sentence; both come before `lint-close` moves those rows, and Across the groups names the surface.\nW6P-6: fixed. `D31-8` (`flags-story`; `flags-duties`: what each F-ITEMS item asks) and `D36-13` (`origin-proof`; `proof-drivers`: O-DRIVER around each proof session) are in the findings bullet.\nW6P-7: fixed. Wave 3's units cite `../wave-3/<key>.md`, O3 6 and 9 (9.6) and `../wave-3/LAUNCH-NOTES.md`; wave 5's plans are read by sections 1 and 3.\nW6P-8: fixed, all three: `rewrite/STATE.md` is cited for the stack's order; `run_attempt` with its option `watch` is at `E/probe.py` and `kill_watch` at `E/kills.py`; all eight non-empty `open` cells are listed, L-HOOK marked stale and L-TEMPLATE added.\nW6P-9: fixed. The row is dropped; the fence says the two launcher checks are `close-out`'s and that its hunk in `check.py` lands before `lint-close` is cut, or `lint-close` is synced onto it.\nW6P-10: fixed. `L2-c2-b6-fix-1` stays in the triage file with its part named (keep `TestQuotedToolsLines` over every agent file when the unit lints' rows move, then record it closed); `WR-gate-guard-11` is named in section 3's row beside `WR-spike-bounds-C1-6`.\nW6P-11: fixed. Across the groups names `story.js` and `wave.js` as `team-delivery` changes them, under the scenarios of `flags-duties` and `hand-commits` and the drivers of `proof-drivers`.\nW6P-12: fixed in form, not in size. The by-name needs are a table (1.1) and the seam cells are cut by about a third, but the file is now 25.1 KB against 22.4 KB before: findings 2, 3 and 5 add the hunks table 1.2 (3.3 KB) and finding 6 lengthens the findings list.\n\nBoth files stand and the checks pass: `/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/ORDER.md` (25,134 bytes) and `/Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/widen-wave6.json` (20 entries, unchanged; every id in the ledger, none twice, every unit one of the six). `python3 -B rewrite/tools/spec_lint.py` prints 0 problem(s). Nothing else was written, and no suite, session or git write was run.\n\n- **Triage:** `team-delivery` 5, `hand-commits` 2, `flags-duties` 1, `lint-close` 12; `proof-drivers` and `docs-contrib` have none.\n- **Order file shape:** section 1 now has two tables, 1.1 (what each unit takes of each unit before it, by name) and 1.2 (files of other units this wave changes, by hunk, with the order). Section 3 has ten rows.\n- **Wave 5's draft** is as it stood at 23:13; its plans and launch notes do not exist yet, and the order file says they are read when they stand.\n- **One ruling of mine to confirm:** the split of `D33-27` part 5 gives T-NOTICE's reading to `hand-commits`, where `release.md` 1.3 and O4 9.8 can be read as giving all of part 5 to `team-delivery`.",
+   "groups": [
+    {
+     "group": "Tree close",
+     "units": [
+      "lint-close",
+      "docs-contrib"
+     ],
+     "why": "Both finish what is held over the whole tree, and the lint's last halves judge the documents docs-contrib writes (clause (c) of L-DOC against the 1.0.0 heading of next/CHANGELOG.md; the tiers of tools/check.py as CLAUDE.md and CONTRIBUTING.md name them). Neither needs a plan of wave 5 beyond the master rows, so this group is planned first."
+    },
+    {
+     "group": "Team",
+     "units": [
+      "team-delivery",
+      "hand-commits"
+     ],
+     "why": "Both build the one table of package M4 (team-delivery-checks.toml, whose rows 1.2 splits between them) and meet in a story's closure: T-BRANCH writes delivery.hand_commits and T-ITEMS reads it; both have a hunk in G/gate_wave.py and both touch the release perimeter. Planned against team-records and wf-release of wave 5 and release, team-claims, wf-wave and wf-verify of wave 4."
+    },
+    {
+     "group": "Duties and proofs",
+     "units": [
+      "flags-duties",
+      "proof-drivers"
+     ],
+     "why": "Both add fixture overlays to the sample project under tests/e2e and runs of real sessions that the orchestrating session makes, each ended by the driver's check of origin-proof (O-DRIVER, D36-13); they share load's extra, the story tier's legs, budgets and the sample-project page. Planned against flags-lifecycle, origin-proof, hub-run and wf-release of wave 5."
+    }
+   ],
+   "assignments": [
+    {
+     "id": "D33-17",
+     "unit": "team-delivery",
+     "why": "M4's remainder by delivery-pr's outcome and the M4 brief: the refusals, merged_by, landed, queued and T-BRANCH (the lease, the judged push and delivery.pushed are built); hand-commits records the readers of delivery.hand_commits and delivery.landed. triage/widen-delivery-pr.json already names team-delivery, but widen-wave2.json overrides it in the ledger."
+    },
+    {
+     "id": "D33-34",
+     "unit": "team-delivery",
+     "why": "Package M4 is built in this wave only and no outcome names another unit: T-BRANCH's listing of held story branches in one call under one budget, and T-FRESH's sentence in sync-checks.toml; T-NOTICE's fetch inside that budget is hand-commits' part."
+    },
+    {
+     "id": "d33-fix-2-C2-1",
+     "unit": "team-delivery",
+     "why": "M4 only: T-NEVER's runs cell becomes a test read without the network. T-NEVER is a rule of the delivery library and the worktree library, and 1.2 gives its row and its hunk in S/worktrees.py to team-delivery; it also edits scenario 23 of proof-team.md."
+    },
+    {
+     "id": "d33-fix-2-C2-4",
+     "unit": "team-delivery",
+     "why": "M4 only: the last sentence of T-BRANCH's row (a first push whose answer and judging fetch were both lost is measured at the next push) and scenario 44 of proof-team.md."
+    },
+    {
+     "id": "WB-delivery-pr-3",
+     "unit": "team-delivery",
+     "why": "delivery-pr's owner record gives it to team-delivery by name: a host-merged pull request is matched by its head and the patch id the verdict covers, under T-DELIVERY's merged_by rule."
+    },
+    {
+     "id": "D33-23",
+     "unit": "hand-commits",
+     "why": "M4 only, and it is the unit's master row: hand_commits and the patches in the wave and release gate results, the hand: items at three perimeters, history_rewritten and history_unmeasured, a scenario a perimeter. The part where vsdd release records its commits in the release closure is release's (wave 4)."
+    },
+    {
+     "id": "d33-fix-2-C2-2",
+     "unit": "hand-commits",
+     "why": "M4 only: the D33 passages of commands/survey.md, gate-wave.md and gate-release.md restate T-NOTICE's condition; T-NOTICE is hand-commits' check, so it replaces them with a link to that row's runs cell."
+    },
+    {
+     "id": "D31-5",
+     "unit": "flags-duties",
+     "why": "The F4 brief names it and F4 is built by this unit alone: the lint check L-FLAG with its test, and the duty table shipped as data beside the roster."
+    },
+    {
+     "id": "LINT-F1",
+     "unit": "lint-close",
+     "why": "lint's owner record gives it to lint-close: what is left in RUFF_KNOWN when every wave has landed is cleaned with a hunk a file, and the table ends empty."
+    },
+    {
+     "id": "LINT-F3",
+     "unit": "lint-close",
+     "why": "lint's owner record gives it to lint-close: the forms the lint's grammars do not read, each widened or recorded as the stated limit of its check."
+    },
+    {
+     "id": "WR-lint-15",
+     "unit": "lint-close",
+     "why": "lint's owner record gives it to lint-close: the Markdown readers of shipped_lint.py get CommonMark's container blocks, or a parser if the user allows the development dependency; it is planned without that answer."
+    },
+    {
+     "id": "fix-lint-C2-1",
+     "unit": "lint-close",
+     "why": "The owner record of the round fix-lint gives it to lint-close: a test that reaches the --basetemp branch of _temp_roots through a child session."
+    },
+    {
+     "id": "S5B-agents-3",
+     "unit": "lint-close",
+     "why": "Its outcome (orchestrator-step5.json) names lint-close and the ledger held no unit: the list of command mentions lifted into one shipped table when the second halves are built, or the limit stated."
+    },
+    {
+     "id": "L2-catchup-fix-3",
+     "unit": "lint-close",
+     "why": "Part 3 only (an event type the table documents and no code emits); parts 1 and 2 were built by observe and hook-core, whose outcome hands part 3 to lint-close. triage/widen-later.json already said so, but widen-wave2.json overrides it in the ledger."
+    },
+    {
+     "id": "L2-b6-1",
+     "unit": "lint-close",
+     "why": "B6's part 2 (the need rows of L-KIND into a shipped table once a third reader exists, or the limit stated), and A5's part (the write-line check over agents-support's six methods), which no record shows built; A4's part is built by agents-builders."
+    },
+    {
+     "id": "L2-c2-b6-fix-1",
+     "unit": "lint-close",
+     "why": "triage/widen-agents-support.json gives it to lint-close (overridden in the ledger by widen-wave2.json). Parts 1 to 3 stand on the tree and part 4 is ruled, so the part named in the order file is: keep TestQuotedToolsLines as a check over every agent file when the agent-unit lints' rows move into test_agent_files.py, then record the finding closed."
+    },
+    {
+     "id": "widen-agents-support-r3-C2-1",
+     "unit": "lint-close",
+     "why": "agents-support's owner record gives it to lint-close: a test for the blank-line and numbered or star list cuts of _finish_blocks in test_agents_support_files.py."
+    },
+    {
+     "id": "WR-ci-8",
+     "unit": "lint-close",
+     "why": "ci's owner record gives the remaining class to lint-close: what pytest really collected in CI held against what the coverage verdict expects."
+    },
+    {
+     "id": "WR-ci-12",
+     "unit": "lint-close",
+     "why": "ci's owner record gives the remaining class to lint-close: one shape check over the whole workflow document before any rule of general_problems reads it."
+    },
+    {
+     "id": "PR8-6",
+     "unit": "lint-close",
+     "why": "preview's outcome gives it to B6 in lint-close: a check that the manifest's plugin name is the one the plugin's own agent and command addresses assume, beside the plugin_manifest check."
+    }
+   ],
+   "handed_without_id": [
+    "REL-5 -> team-delivery: host.release(run, repo, tag, title, notes_file) -> str in delivery/host.py, a part after tag, which ends the refusal M-HOST; built only on a yes of the probe of the host's release-page call (wave-4/ORDER.md 9.8; RESOLUTIONS-gates.md 4; release.md 1.3, 6).",
+    "gate wave's pending (T-WAVE, a hunk in gates/gate_wave.py) and TC-2 (a checkpoint that meets claim_not_held on one unit maps the others and returns partial), as table 1.2 places them; hand commits and claims in story.js -> team-delivery (wave-4/ORDER.md 9.8; team-claims.md 1.3, 6; wf-wave.md 1.3; wave-3/ORDER.md 9.6).",
+    "G4B-8 -> the spec round writes D41's sentence on hotfix/<version> into T-NEVER; team-delivery plans the row with it (pending record of delivery-governed; it stays triaged to spec-round).",
+    "The flag row of the type table of skills/author/SKILL.md; the story-writer's flag duty, until which the method answers blocked -> flags-duties (wave-3/ORDER.md 9.6; wf-feature.md 1.3).",
+    "The four further shapes of sample-project.md; load's extra for the proofs' fixtures; the hub through every gate; watch, the legs and the record of a session the driver ended; whether its sessions run with the plugin's MCP servers -> proof-drivers (wave-4/ORDER.md 9.8; e2e-smoke.md 1.3; e2e-story.md 3.8; hub-gates.md 4; RESOLUTIONS-e2e.md 3.3).",
+    "ES-1 (check.py e2e-smoke runs tests/e2e/smoke/run.py and lint's refusal test goes) and WV-6 (step names declared outside converge() -> lint-close (wave-4/ORDER.md 9.8; e2e-smoke.md 6; wf-verify.md 6).",
+    "The per-method rows of the 62 new methods into test_agent_files.py; the 51 schema names held from both sides; the frame of topics/skill-file.md as a clause of L-SKILL, with preview brought to it or named as the exception (SC-6) -> lint-close (wave-2/ORDER.md 9; wave-3/ORDER.md 9.6).",
+    "Ten ids of pending records that the ledger does not hold yet, each already triaged to lint-close in pending/triage--widen-<key>.json: WR-agents-architect-7, WR-agents-architect-C2-1, widen-agents-product-r3-C1-2, WR-agents-product-F1-3, WR-agents-product-F1-4, WR-agents-reviewers-C1-3, OV-4, WB-prelude-4, WB-skills-control-6, WR-spike-walled-C2-4. They join widen-wave6.json when the landing's record is made.",
+    "What a run of the corpus of ordinary commands under a temporary directory with a space still fails once rules-order has landed (WR-spike-bounds-C1-6, pending; its class is WR-gate-guard-11, which the ledger holds with rules-order: that unit's record closes it, or lint-close takes the id with what is left), and with it the expected failure in tests/lint/test_lint_xref.py that names WR-gate-guard-F2-1 -> lint-close.",
+    "The 1.0.0 heading of next/CHANGELOG.md in L-DOC's form (## <x.y.z>, an optional em dash and text), and the secrets of release.yml (CLAUDE_MP_PAT; ANTHROPIC_API_KEY through e2e.yml) named in RELEASING.md with no value anywhere -> docs-contrib (wave-2/lint.md 1.3; the repository's CLAUDE.md; wave-4/RESOLUTIONS.md 5, question 7)."
+   ],
+   "left_with_earlier_units": [
+    "D33-27 stays with release (wave 4, not closed), which builds parts 1 to 4. Part 5 is split: hand-commits builds T-NOTICE's reading of release.commit and release.landed; team-delivery builds the bare-repository scenario with REL-5 and takes the id when release has closed.",
+    "D33-26 stays with survey-upkeep (wave 3, being built); team-claims adds the rules here and elsewhere; team-delivery's part is part 3, the rule here made to continue the story and bring in what arrived (a hunk in state/adoption.py).",
+    "D33-5 stays with team-claims (wave 4); hand-commits' part is the writer of hand_commits.",
+    "D31-8 stays with flags-story (wave 3); flags-duties' part is what each F-ITEMS item asks of a reviewer (flags-story.md 1.3).",
+    "d31-fix-2-C1-2 stays with flags-story (wave 3); flags-duties' part is the scenario that runs the moved-test path through the story script's prompt.",
+    "D36-13 stays with origin-proof (wave 5, by widen-wave5.json), which builds O-DRIVER; proof-drivers' part is the call around each session of a proof.",
+    "P3REQ-02 and P3REQ-03 stay with wf-feature (wave 4, being built); proof-drivers' part is E4's assertion in each (part 4 of the first).",
+    "P3REQ-05 stays with hub-state (wave 4); proof-drivers' part is part 9, E4's two-repository run.",
+    "WR-gate-guard-11 stays with rules-order (closed on the stack), which quoted the placeholders under its own labels; no record closes it, and section 3 names it beside WR-spike-bounds-C1-6 as the id lint-close takes if anything is left.",
+    "WR-team-core-C1-2 (ledger: lint, landed) is not built: the 500 ms bound still stands in tools/check.py on the stack's top. The pending record of fix-story-pr-note sends it through the close-out with fix-story-pr-note-C2-1, and the fence now says so.",
+    "WB-ci-1, WB-gate-guard-2 and WB-observe-5 (ledger: lint, left-for-builder) are built: outcomes/widen-lint.json records them under the wave-1 labels CI-F1, GG-3 and OBS-5, and I confirmed each on the stack's top. They need an owner record, not a unit.",
+    "WB-ci-2 stays with release-tools, as wave 5's triage file has it.",
+    "AU-S2-09 (ledger: lint; triage/widen-lint.json says close-out), SL1-42, WB-export-5, AU-S2-11 and WB-ci-4 (ledger: lint; remainders of B0, B1 and other packages) are not B6 work and are the close-out's or the orchestrating session's.",
+    "fix-gate-registry-C2-2 (ledger: fix-size-cap) is the size cap again, settled by ORCH-20 and decision D42; it needs a record only.",
+    "Every entry triaged to close-out or spec-round is untouched, G4B-8 and fix-story-pr-note-C2-1 among them."
+   ],
+   "open_questions": [
+    "D33-27 part 5: the order file gives T-NOTICE's reading of the release closure to hand-commits and the bare-repository scenario to team-delivery. release.md 1.3 and wave-4/ORDER.md 9.8 can be read as giving all of part 5 to team-delivery. Does the Team group keep the split, or does team-delivery build the reading too?",
+    "Is lint-close cut After the wave's other five units? The master row says After waves 1 to 5 only, but with shipped_lint.COMPLETE on, every name, command, schema, row and mention the others add is held from both sides; clause (c) of L-DOC needs docs-contrib's 1.0.0 heading; and flags-duties and hand-commits change pins and bounds in the six agent-unit lints before lint-close moves those rows into test_agent_files.py. Also: does 'wave 6 green' accept the one SKIP line of gen_reference --check, which stays until docs-user in wave 7?",
+    "The two load-sensitive launcher checks (WR-team-core-C1-2, fix-story-pr-note-C2-1): the fence says a close-out round's hunk in tools/check.py lands before lint-close is cut, but none of the co-*.json launch files names either check. Which close-out round takes them?",
+    "The sorted-rows check: the order file rules that it is a lint file of lint-close's own and that test_hooks_wiring.py gets no hunk. If lint-close's plan finds a test of the wiring test that pins the landing order, the close must add a named hunk by test function.",
+    "TC-2's exact place: state/checkpoint.py, or the row team-claims adds. The order file names both and leaves it to team-claims' plan as built; team-records (wave 5) writes the checkpoint first.",
+    "Ledger bookkeeping for the orchestrating session: WB-ci-1, WB-gate-guard-2 and WB-observe-5 are built under labels and still read left-for-builder; fix-gate-registry-C2-2 is settled by D42; WR-gate-guard-11 has no closing record; L2-c2-b6-fix-1 has nothing left to build but the kept test. Should owner records close them (L2-c2-b6-fix-1 would then drop out of widen-wave6.json)?",
+    "The triage files apply in name order, so widen-wave2.json overrides unit files that sort before it. widen-wave6.json repairs D33-17, L2-catchup-fix-3 and L2-c2-b6-fix-1, but AU-S2-09 (close-out by widen-lint.json) and the close-out rows of widen-later.json (S4R-delivery-C2-1, P3OPS-11, P3REQ-04, P3REQ-03, CL-R2) still read their old unit in the ledger.",
+    "For the user: may lint-close take a development dependency on a CommonMark parser (WR-lint-15; 'Waiting on the user', item 25)? The order file has it plan without one.",
+    "REL-5 rests on a probe of the host's release-page call that has not been run (wave-4/RESOLUTIONS.md 6). team-delivery plans both answers; who runs the probe, and before which cut?",
+    "For the user: E4's third run asks for an import fixture 'cut from vantage or opnrynkr'. May content of a real project go into this repository, or is the fixture built on tests/unit/importer_layouts.py, as wf-feature's is?",
+    "For the user, still open from wave 4: question 6 (do headless sessions run with the plugin's MCP servers live; the proofs' drivers must decide for their own sessions) and question 7 (the secret ANTHROPIC_API_KEY, which RELEASING.md and the repository's CLAUDE.md note must name).",
+    "Where does M4's 'harness scenario at each perimeter' live: the workflow harness under tests/workflows, or the two-clone harness of tests/team, which team-harness (still in fix rounds) and proof-team own (scenarios 32 to 39)? tests/team stays closed to all in the fence.",
+    "The place of the two new sections in methods/review-story-diff.md: the order file names 'directly before ## Do not, Feature flags first' as a default. test_agent_files.py holds the seven headings in order and allows others between them; the close confirms or changes it.",
+    "After lint-close sorts the hook registry and adds the check that keeps it sorted, does hooks/registry.py leave additive-files.txt? A later rule row (a close-out round, a proof's fix round) would then go to its place in the order of rules.toml.",
+    "docs-contrib: the final next/CLAUDE.md names tools/gen_reference.py and docs/reference/, which docs-user builds in wave 7. Does docs-contrib write those lines now, and does the release-secrets note of the root CLAUDE.md move into next/RELEASING.md?",
+    "The order file is 25.1 KB against the 8 KB asked and 22.4 KB before this pass. The needs table (4.0 KB) is what the 23:00 note requires and the hunks table (3.3 KB) is what findings W6P-2, 3 and 5 require. Say if either should move to the planning close instead."
+   ]
+  }
+ }
+}

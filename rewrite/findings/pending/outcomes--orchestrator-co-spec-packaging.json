@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WB-importer-4",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/packaging/tests-python.md says the fixtures are synthetic, written in the shapes of the real projects, directory and key names only, nothing real committed (decision D40), and its S5 bullet no longer says 'cut from a real project'. Read back against the built tree by the confirmer. The same stale phrase on another page is the entry co-spec-packaging-C1-2.",
+  "where": "rewrite/spec/packaging/tests-python.md"
+ },
+ {
+  "id": "WB-origin-manifest-2",
+  "outcome": "fixed",
+  "what_was_done": "The hooks bullet of rewrite/spec/packaging/python-package.md names workflow_manifest.py and the generated, committed workflow-scripts.toml it reads, with the link to the workflow manifest's page. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/packaging/python-package.md"
+ },
+ {
+  "id": "widen-prelude-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Items 8 and 10 of the universal tests in rewrite/spec/packaging/tests-workflows.md name the planter (vsdd-factory:adversary for a shipped script, the scenario-reviewer for the toy) and key the exemption on a run that records no call of that agent. Read back against the built tree by the confirmer. The node suites hold the two tests the sentences describe (284 of 284).",
+  "where": "rewrite/spec/packaging/tests-workflows.md"
+ },
+ {
+  "id": "E2S-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/packaging/ci.md gained the sentence on e2e.yml: the story tier as one job a leg, `story (<leg>)`, with the secret ANTHROPIC_API_KEY, each uploading `e2e-story-<leg>`. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/packaging/ci.md"
+ },
+ {
+  "id": "SL1-42",
+  "outcome": "fixed",
+  "what_was_done": "Made in two rounds. Round 1: the row of `*.githubusercontent.com` in rewrite/spec/packaging/plugin-manifest.md gives a reason that can be checked. Round 2 (co-spec-packaging-r2): the false sentences after the hosts table are replaced by the ruled text: with no option @playwright/mcp@0.0.86 drives the installed Google Chrome (channel chrome); when none is installed its error names `npx playwright install chrome`, which downloads Chrome from dl.google.com through Playwright's install script; cdn.playwright.dev serves only the browsers Playwright builds, which the plugin's entry does not select. Read back by the confirmer and by the fork against the plugin's .mcp.json (the pin, no option) and the cached pinned server (playwright-core 1.66.0-alpha: validateBrowserConfig sets channel chrome; the thrown message; the two reinstall scripts' curl lines; the CDN's mirrors). As ruled, dl.google.com was not added to network.hosts or the table: whether a person-run download is declared there is a question for the user. The count 'One further download' in that paragraph is the entry co-spec-packaging-r2-C1-1.",
+  "where": "rewrite/spec/packaging/plugin-manifest.md"
+ },
+ {
+  "id": "WR-wf-ingest-15",
+  "outcome": "fixed",
+  "what_was_done": "The older, stale [[step]] row for workflow ingest, stage synthesize, is deleted from rewrite/spec/tables/step-methods.toml; one row stands and matches runSynthesize of ingest.js. Read back against the built tree by the confirmer. The class (two rows for one workflow and stage, which spec_lint does not refuse) is not closed: a second pair stands, the entry co-spec-packaging-C1-1.",
+  "where": "rewrite/spec/tables/step-methods.toml"
+ },
+ {
+  "id": "WR-wf-ingest-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "The same two rows as WR-wf-ingest-15, the fix made once. The guard it offers (spec_lint refuses two rows for one workflow and stage) is in rewrite/tools, which no round edits: it goes with the entry co-spec-packaging-C1-1.",
+  "where": "rewrite/spec/tables/step-methods.toml"
+ },
+ {
+  "id": "WR-wf-ingest-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The ingest reference row reads stage 'port-analysis; disposition' with the methods in that order, as runReference of ingest.js runs them and as the workflow's page gives them. Read back against the built tree by the confirmer.",
+  "where": "rewrite/spec/tables/step-methods.toml"
+ },
+ {
+  "id": "WR-wf-ingest-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "The same row as WR-wf-ingest-C1-5, the reorder made once.",
+  "where": "rewrite/spec/tables/step-methods.toml"
+ },
+ {
+  "id": "WP-2",
+  "outcome": "fixed",
+  "what_was_done": "The row 'Review passes: plan, ingest' of rewrite/spec/tables/limits.toml is split: for plan the architect arbitrates at the cap, the defects that remain get one more fix and pass, and findings still open then open a `finding` decision; for ingest there is no arbiter and findings still open at the cap go to the packet as open issues. Read back against the built tree by the confirmer. (the prelude's converge, plan.js, ingest.js, the perimeters of the verdicts, the page on convergence).",
+  "where": "rewrite/spec/tables/limits.toml"
+ },
+ {
+  "id": "co-spec-packaging-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Made in round 2: the older [[step]] row for workflow plan, stage review (the adversary alone) is deleted from rewrite/spec/tables/step-methods.toml; the row with the architect's arbitrate stands, which is what plan.js runs (methods review-stories and arbitrate). tomllib: 43 rows, no (workflow, stage) twice. STILL OWED, by the orchestrating session after the landing: the guard in rewrite/tools/spec_lint.py (parse the table, group the [[step]] rows by (workflow, stage), one problem for each group of more than one row, naming the file and both rows' line spans), with a break that puts a duplicate back.",
+  "where": "rewrite/spec/tables/step-methods.toml"
+ },
+ {
+  "id": "co-spec-packaging-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Made in round 2: item 7 of rewrite/spec/topics/risks-state.md reads 'synthetic fixtures in the shapes of the eight real layouts (directory and key names only; nothing real is committed)'. Read back against next/tests/unit/importer_layouts.py (LAYOUT_NAMES holds eight names; the layouts are tables in code; no fixture folder is committed) and the importer's page. The same stale phrase on a third, generated page is the entry co-spec-packaging-r2-C1-2.",
+  "where": "rewrite/spec/topics/risks-state.md"
+ },
+ {
+  "id": "co-spec-packaging-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's confirmer; minor; not on the path of ordinary use (network.hosts allows and blocks nothing; each command's exit 2 gives its set-up command). The paragraph after the hosts table of rewrite/spec/packaging/plugin-manifest.md says 'One further download the table leaves out', and the plugin's commands name two more set-up downloads a person runs once: export-pdf's `npx -y playwright@1.65.1 install --no-remove --only-shell chromium` (Playwright's headless shell, from cdn.playwright.dev or its mirror, so the sentence that the CDN serves only browsers the plugin's entry does not select is true of .mcp.json and reads as if the CDN were never reached) and render-diagram's `npx -y @mermaid-js/mermaid-cli@12.2.0 --version` (the browser of its Puppeteer); the row of registry.npmjs.org names the two servers and not these two commands. For the spec round: the count becomes three person-run downloads, each named with its host read back from the pinned package, the registry row is extended, and the user's question of SL1-42 (is a person-run download declared in network.hosts) covers all three.",
+  "where": "rewrite/plans/widen/ORDER.md (the spec round after the landings: the close-out's last spec sweep)"
+ },
+ {
+  "id": "co-spec-packaging-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met by the second round's confirmer; minor; a generated page off the round's lines. rewrite/spec/packages/S5.md line 12, a Delivers line that rewrite/tools/gen_packages.py copies from the frozen BLUEPRINT.md, still says 'fixtures cut from the eight real layouts'. For the last pass of the close-out: the generator's source of that line, not the page.",
+  "where": "rewrite/spec/packages/S5.md (generated by rewrite/tools/gen_packages.py)"
+ }
+]

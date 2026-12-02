@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-20",
+  "outcome": "fixed",
+  "what_was_done": "The plugin's total size cap is one named constant in the lint's own file, 10 MB (10 x 1024 x 1024 bytes), with the two spec sentences tied to it by a test; the cap of 256 KB a file stands. Built and confirmed on 2026-11-29 (two passes) ahead of the user's answer, which came on 2026-12-01: 'we can raise the cap as much as we need for Item 27' (decision D42). The round was replayed onto the trunk's tip as the first level of the stack of forty-three that landed together; on the stack's top the plugin is 5,056,289 bytes.",
+  "where": "next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "fix-size-cap-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For release-tools (wave 5): the tie test reads rewrite/spec/packaging/repo-layout.md through the design path, so the unit that copies the design files beside the tables copies that page too, or the tie test fails in a tree without rewrite/.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 5, release-tools)"
+ },
+ {
+  "id": "fix-size-cap-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round: both spec sentences say the plugin is 'under' 10 MB where the check passes a plugin of exactly that size ('at most'); the two sentences and the tie test's pattern change together.",
+  "where": "rewrite/spec/tables/lint-checks.toml (L-SIZE); rewrite/spec/packaging/repo-layout.md"
+ }
+]

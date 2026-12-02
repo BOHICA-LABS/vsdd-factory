@@ -7,7 +7,7 @@ left-for-builder means the design was settled and the code must now follow it.
 
 ## AU-S2-01 (major; restructure audit 2 (earlier-finding-not-fixed); left-for-builder)
 
-Earlier outcome: Code half done: the refusal list of vsdd story deliver exists once, in vsdd.delivery.checks, in the plan's order, and deliver.py emits the first failing row without restating any condition (S4R-delivery-3 and -5 fixed it thoroughly). Left for the spec steward or the orchestrator: workflows/story.md still restates the command-file conditions (lines 76, 146, 157 and others) and is the orchestrator's text to collapse to links, as the gates unit's left-for-builder record says; this unit's earlier 'fixed' closed the ledger entry wrongly and is superseded by this one.
+Earlier outcome: Built here: parts 1 to 4, the four replacements in rewrite/spec/workflows/story.md (red gate, green gate, fixing a frozen test, Details 1 and 4), plus the deliver-stage re-freeze sentences, the person-stop sentence, the Spikes section and the two review sentences. Part 5 for spec.md and plan.md is wf-spec's and wf-plan's (their files, this wave); remainder for W3, W7, W6 (wave 4): part 5 in wave.md, verify.md and feature.md.
 
 Files: commands/gate-green.md, commands/gate-red.md, commands/story-deliver.md, workflows/story.md
 
@@ -53,18 +53,6 @@ delivery.ci = 'none' is treated as true 'until it merges', but nothing changes i
 
 Proposed resolution: Derive the fact. Once a chore story with method ci has a delivery closure, delivery.ci = 'none' no longer counts: delivery waits for checks, readiness lists no CI chore, and the briefing names the obsolete line once. Apply this in state 2.12, pipeline 2.9.1, 2.9.4 and 2.9.5, and blueprint 4.12, and add an E4 assertion that a second cycle schedules no CI story.
 
-## PR4-1 (major; platform probes, round 4; left-for-builder)
-
-Earlier outcome: T1 (doctor and sandbox-needs): a factory run needs the Bash sandbox off until an allowance is shown to work; doctor tests a commit inside a linked worktree. Every unit that writes with git names the sandbox when git answers Operation not permitted (rule 11 of rewrite/plans/step-3/ORDER.md). Whether sandbox-off is the product's stated requirement waits for the user's answer.
-
-Files: packaging/sandbox-needs.md
-
-Where it was found: rewrite/spec/packaging/sandbox-needs.md (T1); item 41 of topics/platform-proven-2.md; rewrite/plans/step-3/survey.md (admission) and ORDER.md rule 11 (flush); rewrite/plans/step-4/delivery.md D7 and ORDER.md rule 7; rewrite/plans/step-5/agents.md M2
-
-sandbox-needs.md listed write access to .factory/ and .worktrees/ but not git's own files for a linked worktree. With the Bash sandbox on (--settings {"sandbox":{"enabled":true}}, default mode, Claude Code 2.1.331, a --plugin-dir plugin), every write under .git/worktrees/ from a workflow step's Bash call is refused with 'Operation not permitted': mkdir .git/worktrees/x, touch inside an existing .git/worktrees/<name>/, git add and git commit in an existing linked worktree ('Unable to create .git/worktrees/z/index.lock') and in the .factory mount, and git worktree add. So nothing can be committed in a story worktree, in the integration worktree or in the .factory state mount, and no worktree can be added. A refused 'git worktree add <path> -b <branch>' has already created the branch, and its retry fails with 'a branch named ... already exists'. A commit with the person's global signing on fails too (gpg cannot reach its agent or write its home). Allowed: reads, git branch, git update-ref, mkdir directly under .git/, a main-checkout commit with signing off. No setting that grants the write was shown: excludedCommands ["sh"] did not take the call out of the sandbox. Not probed: the sandbox set in the project's settings file; a write under .git/worktrees/ from a hook or from a detached job worker. Evidence: rewrite/spike/probes-round-4/CHECK.md (q8-sandbox/s4b.jsonl; reruns D and E2).
-
-Proposed resolution: sandbox-needs.md gains two rows: write access to .git/worktrees/ and, where commits are signed, the gpg home and its agent socket; T1's doctor tests the first by taking the index lock of an existing linked worktree (the .factory mount's), not by adding a worktree. Until an allowance is shown to work, a factory run needs the Bash sandbox off (platform.md, 'Headless runs'); whether that becomes the deployment default is the person's decision. Every unit whose git call is refused this way reports it with a cause that names the sandbox and undoes nothing, so the next run finishes: records' flush (state failed), the survey's worktree library (WorktreeError not_permitted; a branch left without its worktree is reused), delivery (refused), and a builder agent's commit (blocked, kind environment).
-
 ## VSA-01 (major; verification of the slice amendment; left-for-builder)
 
 Earlier outcome: Built here, parts 1 and 4: the base is recorded anew after a kept rebase in D8's order (the reset, then admission.record_base with the fetched target), and the unit's resumption (pr.resume_kept_rebase) finishes a kill at either write before the next call's rows read the base, under 5.3's proofs; the fixture tu::clean_rebase proves a kept rebase is merged with no second review and no red record written again. No kill leaves the base unreadable: the resumption records the base, or completes the missed reset, before admission and the rows. Part 2 (the lookup by patch id) is verdicts-rest's, stood in by the fixture red_by_patch in the tests; part 3's spec sentence is in commands/story-deliver.md (Pull-request mode); worktrees.md stays handed on. left-for-builder: 'Built here: 1, 4; remainder for G3: 2 (verdicts-rest) and G3-1 (close-out); S3: the sentence.'
@@ -88,6 +76,28 @@ Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_afte
 The row order exists twice, in _after_run (local mode) and pr.deliver; tf::row_tie drives both through one table of failing preconditions and compares the row named, but the texts themselves stay two bodies that a later change can part.
 
 Proposed resolution: The fold of the two row sequences into one list of row functions is close-out's, after the first real run.
+
+## G4B-2 (minor; widening delivery-governed, builder; left-for-builder)
+
+Earlier outcome: For the spec round after landings: rewrite/spec/commands/story-deliver.md takes from the topic governed-delivery, which is their one home, that awaiting_merge in local mode has pr empty, the checks 11a and 11b, G-T, the one push of D7 and 'an approval counts for the patch it was given for'.
+
+Files: commands/story-deliver.md
+
+Where it was found: rewrite/spec/commands/story-deliver.md
+
+story-deliver.md: `awaiting_merge` in local mode has `pr` empty; 11a, 11b, G-T, D7's push; "an approval counts for the patch it was given for".
+
+Proposed resolution: G4a's next touch of the file takes the sentences from SP/topics/governed-delivery.md (What the tool measures), which is the one home of them.
+
+## ORCH-80 (minor; the hosted run 46810807935 of the root workflow `next` (the first since the widening began), started by the push of rewrite/v1 at 0cb20ebbb on 2026-12-01; read and classified on 2026-12-02 by a fork of the orchestrating session (U/.check/ci-46810807935/; the table U/.orch/ci_batches.py); the round's entry CI-6; open)
+
+Files: 
+
+Where it was found: next/tests/unit/test_delivery_pr_flow.py::test_host_absent_or_logged_out (line 1051)
+
+tests/unit/test_delivery_pr_flow.py::test_host_absent_or_logged_out fails on both ubuntu legs: 'assert "gh is not on PATH" in "gh is not logged in: run gh auth login in a terminal"'. The test sets PATH to '/usr/bin:/bin' and calls it 'a path with no gh anywhere on it'; the ubuntu image ships gh in /usr/bin, so the product found a gh, asked it, and answered the other refusal, correctly. On macOS gh is in /opt/homebrew/bin, so the leg passed. NOT REPRODUCED HERE (no gh in /usr/bin on this machine); the product's two messages and the test's line show it.
+
+Proposed resolution: The first half of the test runs under a PATH that cannot hold gh on any machine: a directory of the test's own with links to exactly the tools that half needs (git, and what git starts: sh), built with shutil.which from the ambient PATH; say in your return which tools it needed and how you found out (run it with the directory empty and read what is missing). The second half, with the double first on the PATH, is unchanged. No assertion changes. If the helper of CI-2 (tests/tool_path.py) is the natural home of 'a PATH of named tools only', put it there.
 
 ## S4R-delivery-C2-1 (minor; slice step 4, delivery, confirmation; left-for-builder)
 
@@ -113,26 +123,14 @@ A test double that pins a pull request's head at create time cannot serve the re
 
 Proposed resolution: Keep the live head as the double's default. The pinning escape hatch covers the set-in-advance cases.
 
-## WB-gate-wave-6 (minor; widening gate-wave, builder; left-for-builder)
+## WB-doctor-2 (minor; widening doctor, builder; left-for-builder)
 
-Earlier outcome: For G4b (the unit delivery-governed, wave 3, whose plan changes delivery/deliver.py): story deliver proves that .worktrees/_integration is the tool's worktree before it resets it (the predicate gate_wave.integration_is_ours, or its home in the worktree library) and refuses with the same remedy line otherwise. In the unit's launch notes.
+Earlier outcome: For G4a, through the unit close-out (wave 6): the gh double's lookup answers a one-word key for every path of that verb (HANDLERS.get(words) or HANDLERS.get(words[:1])), inside doctor's sanctioned hunk, and no test of the double's owner pins it. One sentence in the double's docstring and a test of the fallback; break: the fallback dropped, after which doctor's api answers fail.
 
 Files: 
 
-Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+Where it was found: next/tests/doubles/gh/gh_double.py (lookup of one-word handlers) and next/plugins/vsdd-factory/py/vsdd/delivery/host.py (tool_status, protection, _api)
 
-For G4a (plan gate-wave.md 6): story deliver resets .worktrees/_integration to the delivery target without the proof D12 demands (that the path is the tool's worktree, or a registered worktree of this repository on a detached head). A person's or a foreign worktree standing there is force-reset by a delivery.
+The gh double's HANDLERS are keyed by the call's first two words; the `api` form has one word plus a path, so the dispatch needed a one-word fallback (`HANDLERS.get(words) or HANDLERS.get(words[:1])`) beyond the single sanctioned HANDLERS row of plan doctor.md 3.4. The fallback is inside the unit's hunk, but delivery-pr's tests do not pin it and a future rewrite of the lookup could break doctor's api answers silently.
 
-Proposed resolution: Have deliver.py reuse gate_wave.integration_is_ours (or move that predicate into the worktree library) before it resets the integration worktree, and refuse with the same remedy line when the tree is not the tool's.
-
-## widen-delivery-pr-r3-C2-1 (minor; widen-delivery-pr-r3, confirmation; left-for-builder)
-
-Earlier outcome: For G4b (the unit delivery-governed, wave 3, which owns delivery/deliver.py from then on; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it). Not on the path of ordinary use: it needs a pull request opened in pr mode and then delivery.mode set to local by a person. deliver.work gives every answer whose pr is empty the closure's delivery.pr in every mode, so after such a switch a local refusal carries the pull request's link, against the Local mode sentence of commands/story-deliver.md ('pr is empty'). The first of the entry's two remedies is taken: the rule applies only when the call ran in pr mode (checks.delivery_mode of the call's configuration; a configuration that cannot be read leaves pr as it is), the comment is corrected, and tf::test_refusals_after_the_pull_request gains the row mode_switched (pr mode to ci_failed with the link, then local mode and a dirty worktree: refused with pr ''), with its break (the mode test dropped). The local merged answer is not affected today.
-
-Files: commands/story-deliver.md
-
-Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (work); rewrite/spec/commands/story-deliver.md (Local mode, the sentence 'and `pr` is empty')
-
-Caused by the fix of widen-delivery-pr-r3-C1-2, part (a). deliver.work now gives every answer whose pr is empty the closure's delivery.pr. It does this in every mode. Its comment says 'Local mode writes none, so its answers are unchanged'. That holds only while the closure has never held a link. A pr-mode call that opened a pull request leaves delivery.pr set. After that, a person sets delivery.mode = "local". The spec offers that setting as a remedy (P4a: 'or a person sets delivery.mode = "local"'). From then on, local mode's refusals carry the pull request's link, which contradicts story-deliver.md's Local mode sentence ('there is no push, pull request or CI wait, and `pr` is empty'). The local merged answer is not affected, because _remember_merged writes pr ''. But a refusal for a failed merged record would carry the link. Measured in a clone of refs/widen/delivery-pr/last with a scratch test. The test brings fp.deliverable_pr to ci_failed with the link https://github.com/acme/tally/pull/1, then runs _repo.set_keys(root, 'delivery', mode='local'), then writes junk.txt into the worktree. work answers refused 'uncommitted changes in .worktrees/S-9.01: ... junk.txt' with pr 'https://github.com/acme/tally/pull/1'. The same test with the deliver.py of 078481c4 (before this round) answers pr ''. The link names a real pull request of the story that is still open, so the answer is not false, and story.js reads pr only on merged. Not on the path of ordinary use: it needs a mode switch after a pull request was opened.
-
-Proposed resolution: Choose one of two fixes. (1) Keep local answers unchanged. In deliver.work, apply the rule only when the call ran in pr mode. Read checks.delivery_mode(ctx.config if ctx.config is not None else config.load(root/.factory/factory.toml)) inside the rule, under the exceptions load raises. A configuration that cannot be read leaves pr as it is. Then fix the comment. (2) Mean the link. Amend story-deliver.md's Local mode sentence to 'pr is empty unless an earlier pr-mode call opened a pull request', and change the comment to match. Either way, add a row 'mode_switched' to tf::test_refusals_after_the_pull_request. The row runs pr mode to ci_failed with the link, sets delivery.mode = local and dirties the worktree. It is refused with pr '' under (1), or with the link under (2). Break for (1): drop the mode test, and the row answers the link.
+Proposed resolution: delivery-pr (or lint-close) adds one sentence to the double's docstring: a one-word key answers every path of that verb; a test of the fallback belongs to the double's owner.

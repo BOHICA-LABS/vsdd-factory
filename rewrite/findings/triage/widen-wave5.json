@@ -1,11 +1,15 @@
 [
  {
+  "id": "WB-agents-analysis-4",
+  "unit": "wf-release"
+ },
+ {
   "id": "AU-S2-08",
   "unit": "hub-run"
  },
  {
-  "id": "WB-agents-analysis-4",
-  "unit": "wf-release"
+  "id": "P3COV-04",
+  "unit": "hub-run"
  },
  {
   "id": "D33-7",
@@ -17,19 +21,19 @@
  },
  {
   "id": "D33-10",
-  "unit": "team-records"
+  "unit": "team-handoff"
  },
  {
   "id": "D33-11",
-  "unit": "team-records"
+  "unit": "team-handoff"
  },
  {
   "id": "D33-15",
-  "unit": "team-records"
+  "unit": "team-handoff"
  },
  {
   "id": "D33-16",
-  "unit": "team-records"
+  "unit": "team-mint"
  },
  {
   "id": "D33-20",
@@ -40,23 +44,47 @@
   "unit": "team-records"
  },
  {
+  "id": "D33-31",
+  "unit": "team-records"
+ },
+ {
   "id": "PR7-5",
   "unit": "team-records"
  },
  {
   "id": "S4R-verdicts-15",
-  "unit": "team-records"
+  "unit": "team-handoff"
  },
  {
   "id": "D31-4",
-  "unit": "flags-lifecycle"
+  "unit": "flags-approve"
  },
  {
   "id": "D31-10",
   "unit": "flags-lifecycle"
  },
  {
+  "id": "P3REQ-14",
+  "unit": "release-tools"
+ },
+ {
+  "id": "WB-ci-2",
+  "unit": "release-tools"
+ },
+ {
+  "id": "WB-auto-allow-7",
+  "unit": "release-tools"
+ },
+ {
+  "id": "WR-agents-analysis-C2-1",
+  "unit": "release-tools"
+ },
+ {
   "id": "D36-13",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "D36-16",
   "unit": "origin-proof"
  },
  {

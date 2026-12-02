@@ -1,0 +1,225 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "6",
+  "group": "tree",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "docs-contrib",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/docs-contrib.md",
+    "summary": "Plan for D3 (27,983 bytes, eight sections): the five root documents under next/ in their final text, written for the repository root after cutover step X3, plus a pure helper module and a lint test file that hold each document to the tree (paths, check-command words, vsdd and roster names, floors, install lines, secrets, caps, headings, the changelog's 1.0.0 section), a breaks table and one cross test against release-tools. Planned against the code of df1669a32b9c throughout and against two promises: wave-5/release-tools.md (it appeared at 00:14 and was read as of 00:41 on 2026-12-02, not integrated) and lint-close of this wave. No findings are assigned (triage, ledger and pending records hold none for D3). The unit changes no story-path file, no shipped file (0 bytes added to the plugin) and no closed file. Key verified fact: tools/build.py --check fails on the literal stamped-prelude markers in any .md under next/ that it does not stamp, so the spec skeleton's marker sentence cannot be written verbatim into next/CLAUDE.md (run in a scratch copy: exit 1 with the literal, exit 0 reworded); the plan rewords it and has the builder bring rewrite/spec/packaging/repo-claude-md.md to the file as built. EARLY CUT conclusion: the unit needs only names of release-tools, so it can be cut now, whole, from the stack's top; the cross test skips until tools/release.py and release.yml exist, and a self-expiring waiver table (keyed on one marker file per later unit) lets the documents name what release-tools and docs-user build without any later unit editing this unit's test. All seven text grammars are closed; no open surface.",
+    "files_owned": [
+     "next/CLAUDE.md",
+     "next/CONTRIBUTING.md",
+     "next/README.md",
+     "next/RELEASING.md",
+     "next/CHANGELOG.md",
+     "next/tests/lint/docs_contrib_lint.py",
+     "next/tests/lint/test_docs_contrib_files.py",
+     "next/tests/lint/docs_contrib_breaks.json",
+     "next/tests/cross/test_release_tools__docs_contrib.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "The user (wave-4/RESOLUTIONS.md 5, question 7; release-tools' questions 1 and 2): RELEASING.md names ANTHROPIC_API_KEY and the pin job as the defaults build them; another answer changes two list items of RELEASING.md",
+     "The close of wave 7: docs-user's glob next/tests/lint/test_docs_*.py matches this unit's test_docs_contrib_files.py; docs-user needs one hunk in next/README.md (a map line for a page beyond the documentation set, such as team use: finding DC-F1 for D2); its fence names 'a sentence that says the generator or a page is not built', and this plan writes none",
+     "Planning close: every row of the table WAVE 5 AS READ is marked 'no' (wave-5/release-tools.md of Dec 2 00:41 and origin-proof.md of Dec 2 00:16 were not integrated when read); job ids, prepare's arguments and the warn-and-skip of the pin job must be checked against the integrated plan",
+     "Probe at X5 (release-tools' question 4): release.yml first runs at the release of 1.0.0; if it does not run as written, a round on R1 and RELEASING.md follows its file"
+    ]
+   },
+   {
+    "unit": "lint-close",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/lint-close.md",
+    "summary": "The plan is written (27,990 bytes, eight sections) in two parts, and proposes that the close make part A a unit of its own (`lint-first`), cut at once from the stack's top df1669a3. One thing is not fully measured: `tests/hooks` on a registry with sorted rows was stopped at about 1,300 of 2,821 tests. The one failure there was `test_latency.py::test_gate_latency` (3,755 ms against a 120 ms bound, the machine's load); the six story-path holders passed (56 passed). The rest is the builder's step 2.\n\n**Part A (reads the base alone):**\n- Sorts the sixteen rule rows of `hooks/registry.py` into the order of `tables/rules.toml`, with a lint file that keeps them so. `build.py --check` stays clean after the sort. No test of `test_hooks_wiring.py` pins the landing order.\n- Rebuilds the Markdown readers on a stated grammar with no parser (WR-lint-15).\n- Cleans the seven ruff findings left at the base (five shipped files) and empties `RUFF_KNOWN`.\n- Turns on every half the base already satisfies; puts every waiting half behind one switch, `CK.COMPLETE`.\n- Builds `check.py e2e-smoke` against the runner's name (ES-1), the skill frame as a clause of L-SKILL (SC-6), and the small findings.\n\n**Part B (cut last of the wave):** switch on, roster skip deleted, per-method rows of the six agent-unit lints moved into `test_agent_files.py`, `open` cells emptied.\n\n**Measured on a copy of the base:**\n- Waiting: eight workflow files, `work-claim.schema.json`, seven design commands, the `1.0.0` heading.\n- `commit.made` is documented and emitted nowhere.\n- 49 corpus entries hold a bare placeholder, and the corpus test fails under a temporary directory with a space (first failing entry `agents-architect-1`).\n\nFour hunks outside the unit's lines are asked of the close, none taken. No wave-5 plan was integrated when read; the plan's WAVE 5 AS READ table says so row by row.",
+    "files_owned": [
+     "next/tests/lint/test_lint_close_order.py",
+     "next/tests/lint/test_lint_close_markdown.py",
+     "next/tests/lint/test_lint_close_halves.py",
+     "next/tests/lint/test_lint_close_frame.py",
+     "next/tests/lint/test_lint_close_events.py",
+     "next/tests/lint/test_lint_close_cmd.py",
+     "next/tests/lint/test_lint_close_ci.py",
+     "next/tests/lint/test_lint_close_done.py",
+     "next/tests/lint/test_lint_close_agents.py",
+     "next/tests/lint/lint_close_breaks.json",
+     "next/tests/cross/test_e2e_smoke__lint_close.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (additive list; rules-bash adds two rows)",
+     "next/tools/check.py (co-load-tests stands below)",
+     "next/tools/build.py (closed; name-set hunk granted, is_reviewer hunk asked)",
+     "next/tests/lint/checks.toml (flags-duties adds L-FLAG)",
+     "next/tests/lint/test_agent_files.py and the six next/tests/lint/test_agents_*.py (flags-duties and hand-commits change pins and bounds first)",
+     "next/tests/hooks/cases/ordinary-commands.toml (additive list)",
+     "next/tests/lint/test_skills_authoring_files.py and next/tests/lint/test_preview_catch_lint.py (co-skills-lint, co-preview-lint stand below; not edited here)"
+    ],
+    "findings_planned": 26,
+    "findings_deferred": 3,
+    "open_questions": [
+     "For the user (already asked, STATE item 25): may a CommonMark parser be a development dependency? Yes: the readers of D6 are replaced by the parser's tree with a differential test. No: the hand grammar stands and LC-3 stays the stated limit",
+     "For the close: is part A cut as its own unit (lint-first) now, or is the unit kept whole and cut last?",
+     "For the close: are the four asked hunks granted (the cross test file, the 49 corpus entries, build.is_reviewer, two spec pages)? Without them WR-agents-architect-7, WR-spike-bounds-C1-6 and WB-prelude-4 end left-for-builder",
+     "For the orchestrating session: WB-prelude-4's record names step-methods.toml (B5's table); the plan puts the column in methods.toml (B6's). Which holds?",
+     "For the orchestrating session: who emits commit.made (documented in event-types.toml, used by a dashboard panel, emitted nowhere), or do the row and the panel go (LC-1)?",
+     "For the owners of the corpus: does single-quoting a bare {root} in 49 entries change what those entries are meant to show (commands as agents write them)? The corpus fails today under a temporary directory with a space",
+     "Not measured: about 54% of tests/hooks on the sorted registry. The builder's step 2 runs it and reports any test the order fails before going on"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/REVIEW-tree.md",
+   "verdict": "The two plans fit each other. They write no file in common. Each takes of the other only what the other names: lint-close takes the `## 1.0.0` line of next/CHANGELOG.md, and docs-contrib takes the usage line of tools/check.py and the lint that keeps the rule rows in order. Both plans state the one internal order: docs-contrib before lint-close part B. No blocker. Five majors: (1) CONTRIBUTING.md would copy from check-command.md the exit codes and static steps that ES-1 changes, and no test holds them; (2) the first release's `prepare 1.0.0` over the bare `## 1.0.0` heading is not settled in release-tools' current plan, whose D10 that docs-contrib cites no longer exists; (3) lint-close part A is to be cut at once, but it changes the same statement that origin-refusals is changing in R/step_results.py::_store, and statements in functions and files that team-records, survey-build, flags-plan and rules-bash change, with no order stated; (4) lint-close's check on who reads the origin verdict misses the getattr(ctx, \"origin\", None) form the code uses, so it passes in silence; (5) WR-ci-8 and WR-ci-12 are recorded fixed with changes that do not resolve them. Ten minors follow.",
+   "findings": 15,
+   "blockers": 0,
+   "majors": 5
+  },
+  "integrated": {
+   "summary": "All 15 findings of REVIEW-tree.md are decided and both plans corrected with Edit: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/docs-contrib.md (27,978 bytes) and /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/lint-close.md (27,971 bytes), eight sections each. /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/RESOLUTIONS-tree.md holds the findings table, the readings both plans share, the paths and order, what the close must carry, and texts moved out of the plans to keep them under size (the plans cite it as RS; its section 5 is part of them). Eleven findings are fixed in the plans. WG6-tree-2, -3, -13 and -14 are fixed as far as the plans reach; the rest is in files only the close may write (RS 3 and 4). WG6-tree-5: the review's premise does not hold in the code. Every numbered part of WR-ci-8 and WR-ci-12 is built and tested at df1669a3, so lint-close now states that and builds only the remainders their outcome records hand on. WG6-tree-15 is resolved by stating the limit, not by a fence rule. lint-close part A is no longer cut at once: it is cut After origin-refusals.",
+   "units": [
+    {
+     "unit": "docs-contrib",
+     "files": [
+      "next/CLAUDE.md",
+      "next/CONTRIBUTING.md",
+      "next/README.md",
+      "next/RELEASING.md",
+      "next/CHANGELOG.md",
+      "next/tests/lint/docs_contrib_lint.py",
+      "next/tests/lint/test_docs_contrib_files.py",
+      "next/tests/lint/docs_contrib_breaks.json",
+      "next/tests/cross/test_release_tools__docs_contrib.py",
+      "rewrite/spec/packaging/repo-claude-md.md"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [],
+     "edits": []
+    },
+    {
+     "unit": "lint-close",
+     "files": [
+      "next/tools/check.py",
+      "next/tests/lint/shipped_lint.py",
+      "next/tests/lint/test_roster_lint.py",
+      "next/tests/lint/test_agent_files.py",
+      "next/tests/lint/test_agents_*.py (the six lints of the agent units)",
+      "next/tests/lint/checks.toml",
+      "next/tests/lint/test_lint_check_cmd.py",
+      "next/tests/lint/test_lint_steps.py",
+      "next/tests/lint/test_lint_method.py",
+      "next/tests/lint/test_lint_xref.py",
+      "next/tests/lint/test_lint_tree.py",
+      "next/tests/lint/test_ci_workflow.py",
+      "next/tests/lint/test_lint_close_order.py",
+      "next/tests/lint/test_lint_close_markdown.py",
+      "next/tests/lint/test_lint_close_halves.py",
+      "next/tests/lint/test_lint_close_frame.py",
+      "next/tests/lint/test_lint_close_events.py",
+      "next/tests/lint/test_lint_close_cmd.py",
+      "next/tests/lint/test_lint_close_ci.py",
+      "next/tests/lint/test_lint_close_done.py",
+      "next/tests/lint/test_lint_close_agents.py",
+      "next/tests/lint/lint_close_breaks.json",
+      "next/tests/cross/test_e2e_smoke__lint_close.py",
+      "rewrite/spec/tables/lint-checks.toml",
+      "rewrite/spec/tables/methods.toml",
+      "rewrite/spec/packaging/tests-lint.md"
+     ],
+     "findings_claimed": [
+      "LINT-F1",
+      "WR-spike-walled-C2-4",
+      "WR-lint-15",
+      "WR-agents-product-F1-3",
+      "ST-4",
+      "LINT-F3",
+      "S5B-agents-3",
+      "L2-b6-1",
+      "fix-lint-C2-1",
+      "widen-agents-support-r3-C2-1",
+      "WR-agents-architect-C2-1",
+      "widen-agents-product-r3-C1-2",
+      "WR-agents-architect-7",
+      "WR-agents-product-F1-4",
+      "WR-ci-8",
+      "WR-ci-12",
+      "PR8-6",
+      "L2-catchup-fix-3",
+      "L2-c2-b6-fix-1",
+      "OV-4",
+      "WB-skills-control-6",
+      "ES-1",
+      "WV-6",
+      "WR-spike-bounds-C1-6",
+      "WR-agents-reviewers-C1-3",
+      "WB-prelude-4",
+      "RT-F3"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: no row added; the rows between the markers reordered into the order of tables/rules.toml (the file stays on the additive list)",
+      "next/tests/hooks/cases/ordinary-commands.toml: 49 existing command values single-quote their bare placeholder (asked hunk; additive file)",
+      "next/tests/lint/checks.toml: open cells of L-HOOK, L-METHOD, L-PY emptied in part A; L-ROSTER, L-XREF, L-POLICY, L-TEMPLATE emptied in part B, L-DOC cut to its clause on the generated pages, two pointers moved to the header comment (flags-duties adds [L-FLAG] to the same file)",
+      "rewrite/spec/tables/lint-checks.toml: sentences in the rows L-HOOK, L-SKILL, L-XREF, L-PY, L-ROSTER, L-DOC (flags-duties adds the row L-FLAG; docs-user edits L-DOC's what)",
+      "rewrite/spec/tables/methods.toml: the column findings = true on each method whose data schema has a findings property",
+      "next/tests/lint/test_agents_*.py: the per-method row constants become views computed from test_agent_files.py, after the hunks of flags-duties and hand-commits there"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: the rows between # >>> rules and # <<< rules sorted into the order of tables/rules.toml",
+      "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py: _store, the binding `stored =` dropped from the store_step call, After origin-refusals",
+      "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py: `field` out of the dataclasses import; `registry_ = registry()` deleted in _item_ids",
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py: the f prefix dropped from one string",
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py: the f prefix dropped in _evidence_records; `from .store import git` deleted in evidence",
+      "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py: `from .cycles import closure_read` deleted in failed_runs",
+      "next/tools/build.py: _mapping_problems(complete: bool = False); asked: is_reviewer loses its tier clause",
+      "next/tests/cross/test_schemas__agents_architect.py: asked: two tests and the docstring (WR-agents-architect-7)",
+      "next/tests/hooks/cases/ordinary-commands.toml: asked: 49 command values quoted",
+      "rewrite/spec/packaging/check-command.md: asked: the exits sentence (2: usage, or the smoke runner absent or refusing; 130: a smoke run interrupted) and the RUFF_KNOWN sentence",
+      "rewrite/spec/topics/skill-file.md: asked: 'is brought to it or named as the exception' becomes 'is the exception'",
+      "rewrite/plans/widen/SHARED-FILES.md: asked of the close: the row of the hook rule rows, the paragraph 'The additive list', the row of test_roster_lint.py (RESOLUTIONS-tree.md 4, item 4)"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "lint-close -> docs-user (7): SL.link_targets(text) -> list[str]; SL.inline_spans(text) -> Iterator[str] (next/tests/lint/shipped_lint.py)",
+    "lint-close -> docs-user (7): [L-DOC].open after part B is exactly \"the generated reference pages wait for docs-user's gen_reference --check (D2's SKIP line)\", allowed only while next/tools/gen_reference.py is absent; docs-user needs no hunk in a lint-close file",
+    "lint-close -> every unit that adds a rule row: the rows of RULES stand in the order of tables/rules.toml; tests/lint/test_lint_close_order.py prints the move",
+    "docs-contrib -> docs-user (7): DL.count_problems(texts); DL.staging_problems(texts); DL.section(text, heading) -> str; DL.named_paths(text, anchors) -> list; DL.path_problems(texts, root, waits=WAITS, complete=False); DL.WAITS; the map of next/README.md",
+    "docs-contrib -> the team group and the close: next/RELEASING.md, read against a pr-mode release; it says it is not `vsdd release`"
+   ],
+   "needs_other_groups": [
+    "docs-contrib <- release-tools (5), P1, not in its plan: `prepare <v>` over a `## <v>` heading whose tag vsdd-factory--v<v> is absent answers files.changelog 'already', judged before R1; one bare `## 1.0.0`, plugin.json 1.0.0, no tag -> state 'prepared', TESTED_THROUGH written",
+    "docs-contrib <- release-tools (5): tools/release.py prepare <x.y.z> [--claude BIN] [--root DIR]; notes [<x.y.z>]; release.yml on push to main and develop, jobs check, verify, e2e, tested, untested, tag, release, marketplace; input skip_e2e; secrets CLAUDE_MP_PAT, ANTHROPIC_API_KEY",
+    "lint-close <- origin-refusals (4): origin=getattr(ctx, \"origin\", None) in rules/step_results.py::_store's store_step call; part A is cut After it; a ruling that dropping `stored =` is a second change of that statement",
+    "lint-close <- e2e-smoke (4): tests/e2e/smoke/run.py, no argument, exits 0, 1, 2, 130; --list exits 0",
+    "lint-close <- release-tools (5): tag_name(version) = vsdd-factory--v<version>",
+    "lint-close <- the close: the order of part A against survey-build, flags-plan, rules-bash (3) and team-records (5); rules-bash's line of wave-3/paths.txt reading 'at its place in tables/rules.toml'; the asked hunks and SHARED-FILES.md sentences"
+   ],
+   "new_shared_names": [
+    "CK.COMPLETE, CK.SMOKE_RUNNER, CK.SMOKE_EXITS, CK.schema_name_problems: next/tools/check.py",
+    "SL.inline_spans, SL.link_targets, SL.VERDICT_READ, SL.FRAME_EXEMPT, SL.NEVER_EMITTED, SL.design_command_problems, SL.rule_order_problems, SL.verdict_reader_problems, SL.skill_frame_problems, SL.prefix_problems, SL.never_emitted_problems: next/tests/lint/shipped_lint.py",
+    "AF.tools_expected: next/tests/lint/test_agent_files.py",
+    "shape_problems: next/tests/lint/test_ci_workflow.py",
+    "DL.DOCUMENTS, DL.WAITS, DL.RELEASE_JOBS, DL.section, DL.named_paths, DL.path_problems, DL.count_problems, DL.staging_problems, DL.exit_codes: next/tests/lint/docs_contrib_lint.py"
+   ],
+   "needs_inside_wave": [
+    "docs-contrib <- lint-close part A: CK.SMOKE_EXITS: dict[int, str] = {0: \"passed\", 1: \"failed\", 2: \"refused\", 130: \"interrupted\"}; the usage line `usage: check.py [static | e2e-smoke]` with exit 2 unchanged; SL.COMPLETE and the SL names of its 4.1 keep name and signature",
+    "lint-close part B <- docs-contrib: a line `## 1.0.0`, optionally ` \u2014 <text>`, in next/CHANGELOG.md, landed before part B turns COMPLETE on",
+    "lint-close part B <- flags-duties: [L-FLAG] in next/tests/lint/checks.toml with open = \"\" and in lint-checks.toml; its hunks in next/tests/lint/test_agents_*.py landed first",
+    "lint-close part B <- hand-commits: its bound and pins in the reviewers' lint landed first",
+    "lint-close part B <- team-delivery: next/tests/lint/test_{story,wave}_workflow.py as it leaves them"
+   ],
+   "open_findings": [
+    "WG6-tree-2",
+    "WG6-tree-3",
+    "WG6-tree-13",
+    "WG6-tree-14"
+   ],
+   "open_questions": [
+    "The user: RELEASING.md names ANTHROPIC_API_KEY and keeps the pin job as the defaults build them (wave-4 RESOLUTIONS 5, question 7; release-tools' questions 1 and 2); another answer changes two items.",
+    "Probe, at X5: release.yml first runs at the release of 1.0.0 (release-tools' question 4). A no means a round on R1, and RELEASING.md follows the file.",
+    "The orchestrating session: is lint-close cut as two units (part A as lint-first, part B last) or as one at part B's point?"
+   ]
+  }
+ }
+}

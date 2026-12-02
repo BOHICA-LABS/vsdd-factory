@@ -31,7 +31,13 @@ take_mark() {  # take_mark <key> <label>, in the worktree: a commit of its files
   git update-ref "refs/widen/$1/$2" "$commit"; git update-ref "refs/widen/$1/last" "$commit"
   echo "$commit"
 }
-build_generated() { (cd next && uv run --no-sync python tools/build.py >/dev/null) || die "tools/build.py failed on the merged sources of $1"; }
+build_generated() {
+  (cd next && uv run --no-sync python tools/build.py >/dev/null) || die "tools/build.py failed on the merged sources of $1"
+  # the reference pages (wave 7, docs-user builds the generator): written again after every sync, as the built copies are
+  if [ -f next/tools/gen_reference.py ]; then
+    (cd next && uv run --no-sync python tools/gen_reference.py >/dev/null) || die "tools/gen_reference.py failed on the merged sources of $1"
+  fi
+}
 
 cmd=${1:-}; [ $# -gt 0 ] && shift
 case "$cmd" in
@@ -136,7 +142,11 @@ land)  # land <key>: the trunk moves forward to the unit's commit (and the stack
   [ "$(git -C "$w" rev-list --count "refs/widen/$key/onto..HEAD")" = 1 ] \
     || die "$key is not one commit on the level below it: sync folds its seals into one"
   git -C "$REPO" for-each-ref --format='%(refname:short)' --merged "$head" --no-merged "$TRUNK" 'refs/heads/widen/*' \
-    | while read -r level; do scope "${level#widen/}" || exit 1; done \
+    | while read -r level; do
+        # a unit cut from a level of this stack that has no commit of its own yet is no level of it: nothing of it
+        # lands, and its worktree holds a builder's or a fixer's unsealed work, which its own report judges
+        if [ "$(git -C "$REPO" rev-parse "$level")" = "$(git -C "$REPO" rev-parse -q --verify "refs/widen/${level#widen/}/onto" || true)" ]; then continue; fi
+        scope "${level#widen/}" || exit 1; done \
     || die "a level of this stack changed paths outside what its wave gives it: sanction each in paths.txt or have it fixed"
   git -C "$REPO" merge -q --ff-only "widen/$key" || die "the fast-forward was refused; nothing moved"
   git -C "$REPO" log --oneline -1 ;;

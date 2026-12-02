@@ -1,0 +1,178 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "7",
+  "order": "rewrite/plans/widen/wave-7/ORDER.md",
+  "triage": "rewrite/findings/triage/widen-wave7.json",
+  "review": {
+   "verdict": "The triage file is right as it stands. It parses, holds only {id, unit} entries and passes spec_lint (0 problems). Both of its entries are in the ledger, are left-for-builder and are handed on by a record. D33-30 goes to proof-team: skills-control's outcome at the stack's top says \"The passage itself is M5's, to go after step 5's notice when the team proof has passed\", and team-harness.md 6 says \"its M5 half `proof-team`'s\". ORCH-7 goes to docs-user: the pending owner record of doctor says \"Remainder for D2 (docs-user, wave 7): the user documents say that local mode is guarded by merge-guard's text rule only.\" I found no id missing from it. I read the by-package pages of M5 and D2 (E3 and E4 have none), every pending owner record, every orchestrator-widen-*.json file, section 9 of the order files of waves 2 to 4 and the launch notes. The only other hand-ons to this wave either carry no id or name an id that a unit of an earlier wave still holds and has not built. The order file is not ready for planners. One blocker: it gives the checks of a run's result to proof-drivers and says that proof-green and proof-brown own nothing. The launch's text says those checks are what this wave builds. There are three majors: a hand-on routed to the wrong unit (P3REQ-03), a group held back from side-by-side planning, and proof-team planned to be built in parts before the units it waits for. The rest are minor.",
+   "findings": [
+    {
+     "id": "W7P-1",
+     "severity": "blocker",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1: the bullet 'The fence' ('proof-green and proof-brown own no shipped file and none of EP' and 'Closed but for a named hunk: ... EP (a check of a run's result that proof-drivers' plan leaves, as a new file named there)'); the needs bullet of proof-green ('of proof-drivers (6) ... and PG's six assertions as code') and of proof-brown ('PB's five assertions as code'); section 2, the Platform proofs row",
+     "problem": "The launch says what a unit of this wave builds: 'what its package brief leaves after proof-drivers (the scenarios, the checks of a run's result, the setup passage, the reference generator and the pages)'. The master row of proof-drivers (../ORDER.md 4) gives it only 'The greenfield driver; the four brownfield fixtures and drivers'. The order file instead gives PG's six assertions and PB's five, as code, to proof-drivers and says that the two platform proofs own no file. A planner of proof-green or proof-brown would therefore plan a run plan with no code. The file also contradicts itself. It says the two proofs own 'none of EP', yet it leaves 'a check of a run's result that proof-drivers' plan leaves, as a new file named there' closed but for a hunk and names no owner for that hunk. The drafter raised the conflict only in its return, not in the file.",
+     "proposed_resolution": "Make proof-green and proof-brown the owners of the checks of a run's result: one new file of checks per proof under E/proofs/, named by its plan, disjoint by path from proof-drivers' drivers and fixtures. State that split by path in the fence. Say in section 1 that the planning of proof-drivers (O6 2, the 'Duties and proofs' cell, 'what each proof asserts, as code') must match it at wave 6's close. Name the one record that gives an assertion to proof-drivers, P3REQ-02 part 4 (wave-2/gate-plan.md 6: '4, the E4 assertion: `proof-drivers`', and its outcome), either as the exception or as a point the orchestrating session rules on before group 1 is planned, and write that question in the file."
+    },
+    {
+     "id": "W7P-2",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1, the bullet 'The findings' ('P3REQ-02 part 4, P3REQ-03 and P3REQ-05 part 9 (wf-feature, hub-state, then proof-drivers: E4's assertions as code; proof-brown records what the real run answered)'); the needs bullet of proof-brown",
+     "problem": "P3REQ-03's E4 part is handed to proof-brown, not proof-drivers. rewrite/plans/widen/wave-2/delivery-pr.md 1.3 reads: '`gate-plan` (2): readiness, through `checks.ci_required` (G11). `proof-brown` (7): E4's assertion.' The ledger's outcome leaves 'E4: the assertion' as a remainder, and wf-feature.md 6 repeats it, both by package. Only P3REQ-02 part 4 is recorded as proof-drivers' (gate-plan.md 6; its outcome: 'part 4 (the E4 assertion) is proof-drivers''). The file routes all three to proof-drivers.",
+     "proposed_resolution": "Write that P3REQ-03's E4 assertion is proof-brown's (wave-2/delivery-pr.md 1.3). wf-feature, which is being built, keeps the id in its triage until it closes. Then the id joins widen-wave7.json under proof-brown with that part named. Keep P3REQ-02 part 4 with proof-drivers as recorded, or settle it together with W7P-1. P3REQ-05 part 9 goes to the unit that the W7P-1 split gives E4's run 4."
+    },
+    {
+     "id": "W7P-3",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 2, the opening paragraph ('The first is planned when the plan of proof-drivers stands; until then its rehearsal legs of 1.1 are the orchestrating session's to run')",
+     "problem": "The launch has the waves planned side by side, so that every unit, the proofs and the cutover are done by 2026-12-05. A unit of an earlier wave is planned against as its master row, its package briefs and the order-file drafts. O6 does the same: its two later groups are 'planned against wave 5's rows and briefs and corrected for its plans when those stand'. Holding the Platform proofs group back until a wave 6 plan exists makes the proofs' plans wait on a plan nobody has written yet, on the chain that ends in the cutover.",
+     "proposed_resolution": "Plan all three groups at once. Plan the Platform proofs group against proof-drivers' row, the briefs E3 and E4, PG, PB and O6 1 to 3. Correct it when proof-drivers' plan stands, as the file already says for the other two groups."
+    },
+    {
+     "id": "W7P-4",
+     "severity": "major",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1.1, the proof-team row, column 'Rehearsed before wave 6 is whole' ('A scenario is written and run when the unit that builds the last check in its brackets is done building ... the others skip until then'); section 2, opening paragraph ('the scenarios of the sync ... wait for no plan')",
+     "problem": "This plans proof-team to be cut and built scenario by scenario before its After units are done. The master row's After is team-delivery, team-harness, hand-commits and close-out, and the launch's rule is that a dependent is cut when the builder of the unit before it is done. ../ORDER.md 6 says a unit is moved to After 'only by changing this file'. Writing and running scenarios early is building, not a rehearsal of a run, so the column changes a cut point that the order file has no power to change. The drafter's return says 'Only the close may move an After'. The file does not.",
+     "proposed_resolution": "In 1.1 and in the needs bullet, give proof-team's cut point by name as the master row has it: the builders of team-delivery and hand-commits done, and close-out's rounds landed. Offer the earlier cut by scenario as a proposal for the planning close or the orchestrating session to rule on, with ../ORDER.md 4 changed if it is adopted. Leave in the rehearsal column only runs that can be rehearsed: the pr leg on the gh double, smoke probe 10, and two sessions on claimed stories."
+    },
+    {
+     "id": "W7P-5",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1, the bullet 'The findings' ('Left with their holders, and a unit of this wave records its part in its own outcome file: D33-24, WB-delivery-pr-2 and part 4 of d33-fix-2-C2-3 (team-harness)'); section 3, rows 1 to 3",
+     "problem": "D33-24 leaves proof-team nothing: team-harness.md 6 builds its eight parts and records 'Outcome `fixed`'. WB-delivery-pr-2 is held by doctor, not team-harness, and leaves nothing to build ('nothing changes in the double as built'). The two records of d33-fix-2-C2-3 part 4 disagree. team-harness.md 6 records 'Built here: part 4' for the sentence of PT. team-sync's outcome at the stack's top says 'Not built, remainder for M5: part 4, the scenario in the team proof.' Section 3 then lists that scenario, D36-9's marker rule and ORCH-16's CI condition as 'no ledger entry', although each names a ledger id.",
+     "proposed_resolution": "Say that D33-24 and WB-delivery-pr-2 leave proof-team no part. Say that proof-team writes scenario 17's case and records it under d33-fix-2-C2-3 if team-harness's outcome leaves the scenario open, as team-sync's outcome says. Move the rows that carry an id out of section 3 into the findings bullet, or label each as a part of an entry its holder keeps."
+    },
+    {
+     "id": "W7P-6",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 3, the last row ('The measured figure of platform item 22 (E2S-4) and, from E3, of items 7 and 21')",
+     "problem": "The pending triage gives E2S-4 to `probes` (triage--widen-e2e-story.json), and its story-scale figure is already measured: 6 agent starts, 8 with one fix loop, on 43 runs (the pending record of e2e-story). It is not handed to this wave. What E3 adds is item 22 at wave scale: rewrite/spec/platform.md item 22 says 'Measure in E2 and E3', against the design's figure of 70 to 90 starts for a six-story wave. The row omits that.",
+     "proposed_resolution": "Rewrite the row: item 22's story-scale figure is E2S-4's, already measured, for the probe record. proof-green gives the figures of items 7 and 21, and of item 22 at wave scale, for the probe record."
+    },
+    {
+     "id": "W7P-7",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1, the bullet 'Decisions and platform facts since wave 6 was planned'",
+     "problem": "The task asks for the items from D41 on, and from platform-proven-8 and -9, named by number. The bullet names D42 and items 102 and 107 and refers the rest to O5 1 and O6 1. Two items bear on this wave and are not named. D41 answer 16 (`--repo` dropped from setup's argument hint) bears on proof-team's hunk in SU: test_no_repo_hint_no_team_passage_no_rewrite holds both absences, and the passage may remove only the team half. Item 109 (the built plugin's typed fork: 'two MCP tools offered whole and called') bears on the proofs' command line, which the file discusses beside question 6.",
+     "proposed_resolution": "Name D41 answer 16 for proof-team (keep the `--repo` assertion when the team clause of that test changes). Name item 109 beside question 6 in the Platform proofs seam review and in the decisions bullet."
+    },
+    {
+     "id": "W7P-8",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 2, 'Across the groups'",
+     "problem": "SU is a surface of two groups. proof-team (Team proof) writes the passage once M5 has passed. proof-brown (Platform proofs) runs setup in E4's runs 1 and 3 on the one commit the three proofs pass on. The paragraph names the passage's line against the team page, but not that the passage lands after that commit. The shipped setup would then not be what E4 ran.",
+     "proposed_resolution": "Name SU as shared by the two groups. Say what runs again after the passage lands: the real run of the typed skill under L4's 'Every unit', and E4's setup step or the reason it need not run again."
+    },
+    {
+     "id": "W7P-9",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1.1 ('before any of them: wave 6 green with close-out's rounds landed') against section 1, 'The findings' ('WB-auto-allow-1 waits for the prompt count proof-green takes')",
+     "problem": "The file asks for close-out to be done before any proof (../ORDER.md 7: 'wave 6 green, close-out included') and also leaves close-out an entry that waits for E3's prompt count. WB-auto-allow-1's outcome reads: 'close-out weighs them after the proofs have counted prompts'. The two sentences do not say how both hold.",
+     "proposed_resolution": "Say that before the proofs the forms stay the rule's limit, written in rules/auto-allow.md, and close-out's part is done. Any weighing after E3 is a fix round on H6 that follows the rule of ../ORDER.md 7. Or name the question for the orchestrating session in the file."
+    },
+    {
+     "id": "W7P-10",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, section 1, the needs bullet of proof-green ('the overlay of the empty repository with `E/briefs/tally.md`') and the fence ('E/ outside the places named' closed)",
+     "problem": "tests/e2e/briefs/tally.md (named in proof-greenfield.md) does not exist at the stack's top, and no plan or order draft names its owner. O6's fence gives proof-drivers 'E/proofs/ and the overlays of the four further shapes', and this path lies outside both. This file closes E/ outside the places it names, so the brief has no owner by path.",
+     "proposed_resolution": "Say that the brief is part of the overlay of the empty repository (proof-drivers'), and that the wave 6 close must name tests/e2e/briefs/ in proof-drivers' lines of paths.txt."
+    },
+    {
+     "id": "W7P-11",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md, the fence ('the rest of CK and of T/lint/' closed to all) and the docs-user needs and seam review",
+     "problem": "docs-user needs homes for tests: one that reads a heading `origin/<code>` in docs/troubleshooting.md for each of ALL_CODES (OR-5), one for the schedule recipe's command line, and the exactness of gen_reference --check. The fence closes T/lint/ but for named hunks and names no file of docs-user's own. SHARED-FILES.md gives the form: 'Another unit's lint is its own T/lint/test_<x>.py'.",
+     "proposed_resolution": "Give docs-user its own new test files by pattern (for example T/lint/test_docs_*.py and U/test_gen_reference*.py, the plan naming them), and keep the existing lint files closed but for the hunks already named."
+    },
+    {
+     "id": "W7P-12",
+     "severity": "minor",
+     "where": "rewrite/plans/widen/wave-7/ORDER.md as a whole; section 1, the Promises bullet and the proof-team needs bullet; section 2, the Team proof row",
+     "problem": "Form and wording. (a) The file is 25 KB against the roughly 8 KB asked; the model is 14 KB. Most of the excess is in the needs bullets and the seam-review cells. (b) The Promises bullet lists flags-story as not built and team-claims and e2e-smoke as not cut, then adds in brackets that their worktrees are cut; give one state each. (c) 'the job `team` of `ci.yml` (`team-harness.md` 1.4, 3)': the job is 3.6, and 1.4 is ordinary use. (d) The Team proof row does not say in a sentence why the unit stands alone ('One unit in three parts' says what it holds, not why it shares no surface with another unit).",
+     "proposed_resolution": "Shorten the needs bullets to the names a cut point rests on, and the seam-review cells to their surfaces. Give each of the three units one state ('cut, being built'). Cite team-harness.md 3.6 for the job. Start the Team proof row with the sentence the return gives: it alone writes on the two-clone harness, adds the two-session leg and writes the setup passage."
+    }
+   ]
+  },
+  "final": {
+   "summary": "W7P-1: fixed. The launch gives this wave the checks of a run's result and the master row gives proof-drivers only drivers and fixtures, so the fence now gives proof-green and proof-brown one new file of checks each under E/proofs, split by path from proof-drivers, with the wave 6 close named as the place that fits proof-drivers and O6 to it.\nW7P-2: fixed. wave-2/delivery-pr.md 1.3 does give P3REQ-03's E4 assertion to proof-brown; the file says so and that the id joins the triage file when its holders close. P3REQ-02 part 4 stays with proof-drivers as recorded, named as the exception and as a question; P3REQ-05 part 9 stays there because run 4's fixture and driver are that unit's.\nW7P-3: fixed. All three groups are planned at once against rows, briefs and the drafts of O5 and O6, and corrected when the plans stand.\nW7P-4: fixed. Each unit's cut point is now its After cell of the master row, by name; an earlier cut is written as a proposal that changes that cell, and the rehearsal column of proof-team holds runs only.\nW7P-5: fixed. D33-24 and WB-delivery-pr-2 are said to leave this wave no part; scenario 17's case is proof-team's under d33-fix-2-C2-3 if team-harness's outcome leaves it open; the rows that carry a ledger id moved out of section 3 into the findings bullet.\nW7P-6: fixed. The row now says item 22's story-scale figure is measured (E2S-4, triaged to probes) and proof-green gives items 7 and 21 and item 22 at wave scale.\nW7P-7: fixed. D41 answer 16 is named for the passage (the pin's team clause changes, its --repo assertion stays) and item 109 beside question 6, in the decisions bullet and the Platform proofs row.\nW7P-8: fixed. \"Across the groups\" names the setup skill as shared, the real typed run on the commit that holds the passage, and that the plans say whether E4's setup step runs again.\nW7P-9: fixed. The file says the forms stay the rule's limit in rules/auto-allow.md, which ends close-out's part before the proofs, and a weighing after E3 is a fix round on H6.\nW7P-10: fixed. tests/e2e/briefs/ is given to proof-drivers as part of the empty repository's overlay, for the wave 6 close to name in paths.txt.\nW7P-11: fixed. docs-user gets new test files of its own by pattern (T/lint/test_docs_*.py, U/test_gen_reference*.py); existing lint files stay closed but for the named hunks.\nW7P-12: fixed for (b), (c) and (d); (a) only in part. The file is 22.7 KB, down from 25.0 KB: the needs bullets now name only what unclosed units give and the cells are cut to surfaces, but the fixes above added text.\n\nBoth files pass the required checks: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-7/ORDER.md and /Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/widen-wave7.json. The triage file is unchanged: an array of 2 {id, unit} objects, both ids in the ledger and left-for-builder, each once, both units of this wave. spec_lint prints 0 problem(s). Nothing else was written, and no generator, git write, session or suite was run.\n\nThree things changed beyond the findings:\n- **Unit states.** flags-story, team-claims and e2e-smoke are listed as being built, since their worktrees exist; wave 5 is listed as being planned, since three of its plans appeared under wave-5/ during this pass.\n- **Cut point of the platform proofs.** proof-green and proof-brown are cut when proof-drivers' builder is done and close-out's rounds have landed, as their After cell has it; cutting them before close-out is written as a proposal, like proof-team's.\n- **A new row in section 3.** `/vsdd-factory:setup` has never been typed for real, and a run that types it needs HOME and the Claude configuration in a scratch directory (wave-4/LAUNCH-NOTES.md). This bears on E4's runs 1 and 3 and on the passage's real run.",
+   "groups": [
+    {
+     "group": "Platform proofs",
+     "units": [
+      "proof-green",
+      "proof-brown"
+     ],
+     "why": "Both write checks over the records that proof-drivers' drivers leave in tests/e2e/proofs and are run on one harness, one sample project and one commit, so the split by path, the command lines, caps, O-DRIVER, fix routing and rehearsal legs are planned and reviewed together."
+    },
+    {
+     "group": "Team proof",
+     "units": [
+      "proof-team"
+     ],
+     "why": "It alone writes on the two-clone harness (the 44 scenarios of proof-team.md), adds the two-session leg to the story tier and writes the setup passage, a surface no other unit of the wave writes."
+    },
+    {
+     "group": "Documents",
+     "units": [
+      "docs-user"
+     ],
+     "why": "It alone reads the whole shipped tree (gen_reference.py and the pages under next/docs), and its files are ones no proof touches."
+    }
+   ],
+   "assignments": [
+    {
+     "id": "D33-30",
+     "unit": "proof-team",
+     "why": "Part 2, the passage of the setup skill that offers team use: skills-control (closed on the stack) built part 1 and its outcome leaves the passage to M5 once the team proof has passed; team-harness's plan says the M5 half is proof-team's, M5's brief names the id and the master row gives proof-team the setup passage."
+    },
+    {
+     "id": "ORCH-7",
+     "unit": "docs-user",
+     "why": "Part 4, the user documents saying that local delivery mode is guarded by merge-guard's text rule only: doctor built part 2 and skills-control part 3 (both closed on the stack), the pending owner record of doctor names 'D2 (docs-user, wave 7)' for the remainder, and D2 is built by docs-user alone."
+    }
+   ],
+   "handed_without_id": [
+    "proof-green and proof-brown: the checks of a run's result (the six assertions of proof-greenfield.md, the five of proof-brownfield.md), one new file of checks a proof under tests/e2e/proofs with its test file. Written in the fence of section 1, not in section 3: the source is the launch and the master row of proof-drivers, which names drivers and fixtures only.",
+    "proof-team: scenarios 1 to 44 as tests on the harness, the two-session run, a reader of the recorded git calls and a mirror for scenarios 18, 23 and 40 (wave-3/team-harness.md 1.3).",
+    "docs-user: tools/gen_reference.py --check behind the gen_reference step of check.py static; the SKIP line's test and L-DOC's open cell go (wave-2/lint.md 1.3; wave 6's draft, 1.1).",
+    "docs-user: OR-5, a heading origin/<code> in docs/troubleshooting.md for each of ALL_CODES of state/origin_refusal.py, held by a test that reads it (wave-4/origin-refusals.md 1.3 and 6; wave-4/RESOLUTIONS.md 4).",
+    "docs-user: the recipe for running discover and maintain on a schedule, with session records kept (wave-3/wf-spike-discover.md 1.3; documentation.md; script-origin-docs.md).",
+    "The plans of proof-brown (runs 1 and 3) and proof-team (the passage), run by the orchestrating session: a run that types `setup` has HOME and the Claude configuration directory in a scratch directory and holds that nothing outside it was written; `setup` is not yet typed for real (wave-4/LAUNCH-NOTES.md, the line of e2e-smoke from the close of skills-control).",
+    "proof-green's plan, run by the orchestrating session: probe P10-3 as E3's first rehearsal, one driven session over two workflows with a pause, a typed decision and the resume. WB-skills-control-5 (pending record of skills-control, not in the ledger) notes that a headless session at the default permission mode is denied `vsdd driver on`.",
+    "The probe record, by the orchestrating session, from figures proof-green gives: platform items 7 and 21, and item 22 at wave scale against the design's 70 to 90 starts. Item 22's story-scale figure is already measured (E2S-4, pending, triaged to `probes`, not in the ledger) and is not handed to this wave.",
+    "Not this wave's but named for the wave 6 close: tests/e2e/briefs/tally.md, which no plan or draft owns, belongs to proof-drivers' overlay of the empty repository."
+   ],
+   "left_with_earlier_units": [
+    "P3REQ-03 stays with wf-feature (wave 4, being built), then close-out for the briefing line. Its E4 assertion (a second cycle schedules no CI story) is proof-brown's by wave-2/delivery-pr.md 1.3, and the id joins widen-wave7.json under proof-brown when those holders have closed.",
+    "d33-fix-2-C2-3 stays with team-sync (ledger) and team-harness (wave 3, in fix rounds), whose plan adds part 4's sentence to proof-team.md. proof-team writes scenario 17's case and takes the id only if team-harness's outcome leaves the scenario open, as team-sync's outcome on the stack does.",
+    "P3REQ-02 part 4 stays with wf-feature, then proof-drivers, as wave-2/gate-plan.md 6 and its outcome record: the one assertion a record gives that unit, written as the exception to the split.",
+    "P3REQ-05 part 9 (E4's run 4 ingests two existing repositories) stays with hub-state (wave 4, not cut), then proof-drivers, because run 4's fixture and driver are that unit's.",
+    "D33-24 stays with team-harness: its plan builds all eight parts and records it fixed; it leaves this wave no part, although M5's brief names the id.",
+    "WB-delivery-pr-2 stays with doctor, where the ledger holds it: nothing changes in the double as built, and it leaves this wave no part.",
+    "d33-fix-2-C2-1 and d33-fix-2-C2-4 stay with team-delivery (wave 6, in widen-wave6.json): it rewrites the sentences of scenarios 23 and 44; proof-team writes their cases.",
+    "D36-9 stays with origin-refusals (wave 4, being built): it builds the marker helper the team scenarios write their markers through.",
+    "D36-13 stays with origin-proof (wave 5), then proof-drivers: O-DRIVER around each session of a proof.",
+    "ORCH-16 stays under team-sync as the orchestrating session's probe P10-11; proof-team's plan names it as the condition of 'passes in CI'.",
+    "WB-auto-allow-1 stays with close-out: its forms stay the rule's limit before the proofs, and a weighing after E3 is a fix round on H6.",
+    "widen-wave3-spec-pass-C1-1 (package CO2) stays without a unit: it is a question for the user at cutover step X4, and the cutover is no unit.",
+    "P3REQ-14 (CO2, R1) stays with release-tools (wave 5, in widen-wave5.json).",
+    "P3REQ-04 and P3OPS-11, which name E4's run 1, stay with survey-upkeep and baseline."
+   ],
+   "open_questions": [
+    "P3REQ-02 part 4 (the E4 assertion that the fix story's red gate reads a JUnit report): does it stay with proof-drivers, as wave-2/gate-plan.md 6 records, or go to proof-brown with the other checks? The file keeps it with proof-drivers as the exception and asks for the ruling before the Platform proofs group is planned.",
+    "The split by path between proof-drivers and the two proofs is written only in wave 7's order file. The master order's row gives proof-drivers all of E/proofs/ and gives the proofs no path, and wave 6's draft gives proof-drivers 'what each proof asserts, as code' (section 2) and P3REQ-03's assertion (section 1). Does the orchestrating session change the master row, or is the wave 6 close enough?",
+    "At which tier must a proof pass, cheap or roster? No page says: D37 and ORCHESTRATION.md 5.5 speak of the story run only. It sets each proof's cost; the order file has the plans book both and say which they assume.",
+    "Does 'passes in CI' for M5 need the first push with the job team (probe P10-11, which waits for the user's word), or does a local run on macOS plus a container at git 2.34 count if no push is made before 2026-12-05? The secret ANTHROPIC_API_KEY (wave-4/RESOLUTIONS.md 5, question 7) is tied to the same push.",
+    "P10-3 is not run and E3 rests on it. It can be run from the stack's top now. How does a typed decision reach a headless proof run, given that a headless session at the default permission mode is denied `vsdd driver on`?",
+    "May proof-team be cut by scenario before team-delivery and hand-commits are built, and proof-green and proof-brown before close-out's rounds have landed? Either changes an After cell of the master order; the file offers both as proposals and no plan assumes them.",
+    "After the setup passage lands, the shipped setup skill is no longer the one E4 typed on the proofs' commit. Does E4's setup step run again on the commit that holds the passage, or is the real typed run of the skill from proof-team's worktree enough?",
+    "`/vsdd-factory:setup` has never been typed for real, and E4 types it in runs 1 and 3. Is a rehearsal in a scratch HOME run from the stack's top now?",
+    "Which file is 'the team page'? The master row gives docs-user 'the team page after M5 passes', but documentation.md lists no such page. Either the spec round adds one or it is a section of an existing page.",
+    "Are plugins/vsdd-factory/README.md and docs/architecture.md docs-user's? By documentation.md they fall to D2, and wave 6's fence gives docs-contrib exactly five root documents; the order file gives docs-user the README and all of next/docs but migrating-from-rc.md.",
+    "Who runs the schedule recipe for real, and when? documentation.md calls it tested, which means a real headless `claude -p \"/vsdd-factory:maintain\"` run after wf-maintain closes; that is the orchestrating session's.",
+    "For the user at cutover step X4 (widen-wave3-spec-pass-C1-1): which check names of the jobs team and git-floor become required beside the eight of D39, answer 16?",
+    "For E4's run 3, proof-brownfield.md still says the import fixture is cut from vantage or opnrynkr, while the standing default is synthetic fixtures with nothing real committed. Wave 6's planning of proof-drivers needs the ruling before proof-brown's plan can name the fixture."
+   ]
+  }
+ }
+}
