@@ -41,12 +41,16 @@ def worktree_root(path: str | Path) -> Path | None:
     widen-rules-order-r4-C2-3), and a ``.git`` pointer file that is not in
     the form git writes stops the walk, for the place is a git place whose
     branch is judged guarded, never an outer worktree's branch with it (the
-    finding fix-git-forms-C1-2)."""
+    finding fix-git-forms-C1-2). The questions are ``os.path`` ones, not
+    pathlib predicates: a word of a tool call can carry a component past the
+    file-name limit, which pathlib's predicates raise on under Python 3.11
+    to 3.13 where ``os.path`` answers ``False`` (finding
+    ci-longname-C1-2)."""
     current = Path(os.path.abspath(path))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     while True:
-        if (current / ".git").exists() and git_dir(current) is not None:
+        if os.path.exists(current / ".git") and git_dir(current) is not None:
             return current
         parent = current.parent
         if parent == current:

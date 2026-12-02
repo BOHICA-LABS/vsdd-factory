@@ -2,8 +2,8 @@
   {
     "id": "CI1-isfile-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
-    "old": "    if os.path.isfile(current):\n        current = current.parent",
-    "new": "    if current.is_file():\n        current = current.parent",
+    "old": "    if os.path.isfile(current):\n        current = current.parent\n    while True:\n        if os.path.exists(current / \".git\"):",
+    "new": "    if current.is_file():\n        current = current.parent\n    while True:\n        if os.path.exists(current / \".git\"):",
     "tests": [
       "tests/unit/test_ci_longname_1.py::test_holding_worktree_root_answers_when_predicates_raise",
       "tests/unit/test_ci_longname_1.py::test_path_class_answers_when_predicates_raise",

@@ -34,6 +34,7 @@ CRLF and lone LF line ends, whose write-back would be all-CRLF.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -99,6 +100,12 @@ def _write(tool_input) -> str:
 
 
 def _edit(tool_input, target) -> str:
+    """The text of an exact replacement on ``target``, or the refusal.
+
+    The existence and kind questions are ``os.path`` ones, not pathlib
+    predicates: the target may carry a word past the file-name limit, which
+    pathlib's predicates raise on under Python 3.11 to 3.13 where
+    ``os.path`` answers ``False`` (finding ci-longname-C1-2)."""
     old = tool_input.get("old_string")
     new = tool_input.get("new_string")
     replace_all = tool_input.get("replace_all", False)
@@ -111,9 +118,9 @@ def _edit(tool_input, target) -> str:
     if target is None:
         raise EditUnreadable("no_file", "Edit: the call names no file")
     path = Path(target)
-    if not path.exists():
+    if not os.path.exists(path):
         raise EditUnreadable("no_file", f"Edit: {path} does not exist")
-    if not path.is_file():
+    if not os.path.isfile(path):
         raise EditUnreadable("file_unreadable", f"Edit: {path} is not a file")
     try:
         text = path.read_bytes().decode("utf-8")

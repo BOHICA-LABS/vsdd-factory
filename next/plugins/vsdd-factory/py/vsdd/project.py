@@ -98,12 +98,17 @@ def _branch_patterns(root: Path) -> tuple[re.Pattern, re.Pattern]:
 
 
 def find_state_dir(start: Path | str) -> Path | None:
-    """Nearest ancestor directory (or ``start`` itself) holding ``.factory/``."""
+    """Nearest ancestor directory (or ``start`` itself) holding ``.factory/``.
+
+    The questions are ``os.path`` ones, not pathlib predicates: a word of a
+    tool call can carry a component past the file-name limit, and on Python
+    3.11 to 3.13 pathlib's predicates raise ``OSError`` ``ENAMETOOLONG``
+    where ``os.path`` answers ``False`` (finding ci-longname-C1-1)."""
     current = Path(os.path.abspath(start))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     while True:
-        if (current / FACTORY_DIR).is_dir():
+        if os.path.isdir(current / FACTORY_DIR):
             return current / FACTORY_DIR
         parent = current.parent
         if parent == current:
@@ -112,8 +117,13 @@ def find_state_dir(start: Path | str) -> Path | None:
 
 
 def is_initialised(state_dir: Path) -> bool:
-    """A project is initialised for 1.0 iff ``factory.toml`` exists."""
-    return (state_dir / CONFIG_NAME).is_file()
+    """A project is initialised for 1.0 iff ``factory.toml`` exists.
+
+    Asked through ``os.path``: the state directory can carry a word of a
+    tool call past the file-name limit, which pathlib's ``is_file`` raises
+    on under Python 3.11 to 3.13 where ``os.path`` answers ``False``
+    (finding ci-longname-C1-1)."""
+    return os.path.isfile(state_dir / CONFIG_NAME)
 
 
 def _worktree_main(path: Path) -> Path | None:
@@ -132,8 +142,12 @@ def _worktree_main(path: Path) -> Path | None:
     fix-git-forms-r2-C2-1). The strict reader of a branch
     (:func:`~hooks.gitfs.pointer_dir`, which answers the target only in the
     form git writes) stays with :func:`read_branch` and
-    :func:`main_checkout` (the finding fix-git-forms-C2-4)."""
-    if not (path / ".git").is_file():
+    :func:`main_checkout` (the finding fix-git-forms-C2-4). The ``.git``
+    question is an ``os.path`` one: a word of a tool call can carry a
+    component past the file-name limit, which pathlib's ``is_file`` raises
+    on under Python 3.11 to 3.13 where ``os.path`` answers ``False``
+    (finding ci-longname-C1-1)."""
+    if not os.path.isfile(path / ".git"):
         return None
     try:
         data = (path / ".git").read_bytes()
@@ -164,10 +178,15 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
     ``None`` outside a factory project: the hooks stay silent there
     (decision D24). A ``home`` of ``None`` means ``$HOME`` (finding SL1-48):
     the walk always stops below the person's home directory unless a caller
-    passes an explicit ``home`` of its own.
+    passes an explicit ``home`` of its own. The questions of the walk are
+    ``os.path`` ones, not pathlib predicates: the walk is driven with the
+    tool call's own target, whose word can carry a component past the
+    file-name limit, which pathlib's predicates raise on under Python 3.11
+    to 3.13 where ``os.path`` answers ``False`` (finding
+    ci-longname-C1-1).
     """
     current = Path(os.path.abspath(start))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     if home is None:
         home = os.environ.get("HOME") or None  # an empty HOME is unset
@@ -177,7 +196,7 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
         if current == Path("/") or (stop_home is not None and current == Path(stop_home)):
             return None
         candidate = current / FACTORY_DIR
-        if candidate.is_dir() and is_initialised(candidate):
+        if os.path.isdir(candidate) and is_initialised(candidate):
             return current
         main = _worktree_main(current)
         if main is not None:
@@ -234,10 +253,14 @@ def containing_worktree(path: Path | str, root: Path | str | None = None) -> Wor
     Anchored on the project root's own ``.worktrees`` directory when ``root``
     is given, so a vendored ``.worktrees`` deeper inside a story does not
     classify; without ``root``, the nearest ``.worktrees`` above the path is
-    used. ``_integration/<repo>/`` carries the repository name.
+    used. ``_integration/<repo>/`` carries the repository name. The question
+    of the path is an ``os.path`` one: ``detect`` hands it the call's path,
+    whose word can carry a component past the file-name limit, which
+    pathlib's ``is_file`` raises on under Python 3.11 to 3.13 where
+    ``os.path`` answers ``False`` (finding ci-longname-C1-1).
     """
     current = Path(os.path.abspath(path))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     if root is not None:
         anchor = Path(os.path.abspath(root)) / ".worktrees"
@@ -358,12 +381,18 @@ class Project:
 
 
 def _branch_home(path: Path) -> Path | None:
-    """The nearest directory of ``path`` that is a linked git worktree."""
+    """The nearest directory of ``path`` that is a linked git worktree.
+
+    The questions are ``os.path`` ones, not pathlib predicates: ``detect``
+    hands it the call's path, whose word can carry a component past the
+    file-name limit, which pathlib's predicates raise on under Python 3.11
+    to 3.13 where ``os.path`` answers ``False`` (finding
+    ci-longname-C1-1)."""
     current = Path(os.path.abspath(path))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     while True:
-        if (current / ".git").is_file():
+        if os.path.isfile(current / ".git"):
             return current
         parent = current.parent
         if parent == current:

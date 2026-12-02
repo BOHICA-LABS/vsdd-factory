@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ci-pathclass-C1-1",
+    "origin": "ci-pathclass, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "A row of the class ci-pathclass closed (a pathlib predicate reached with a path taken from a tool call, which raises OSError ENAMETOOLONG on Python 3.11 to 3.13 where 3.14 answers False), in a file not on that round's lines and missing from its fixer's list of the class. rules/auto_allow.py:807, in _workflow: `return (root / \"workflows\" / f\"{stem}.js\").is_file()`, where stem is the tool call's own Workflow name after the plugin prefix, checked only against `[a-z][a-z0-9-]*`, with no bound on its length. Measured on the tree of ci-pathclass (mark 4214a34cb), a Workflow call with tool_input {\"name\": \"vsdd-factory:\" + \"a\"*300} and a project whose factory.toml sets [hooks.rules.auto-allow] scope = 'core': under /opt/homebrew/anaconda3/bin/python3 (3.11.7) auto_allow._workflow(ctx) raises OSError errno 63; under the venv's 3.14.7 it answers False. auto_allow.check(ctx, RuleConfig(options={'scope': 'core'})) answers None under both, because check's `except Exception: return None` swallows the raise, so no person sees a difference today: the row is held only by the broad except, the way the glob arms of hooks/reads.py and hooks/writes.py are. Not caused by ci-pathclass: the base a05f4e22 has the same line. Not on the path of ordinary use: the call names a workflow no file system can hold.",
+    "proposed_resolution": "In rules/auto_allow.py _workflow, ask the question through os.path, as the ruling of ci-longname-C1-1 orders for every such row: `return os.path.isfile(root / \"workflows\" / f\"{stem}.js\")` (os is imported there already, at line 23), with the docstring sentence that says why. Test, in the auto-allow package's test file: Path.is_file monkeypatched to raise OSError(errno.ENAMETOOLONG) for a component over 255 bytes, as next/tests/unit/test_ci_pathclass_1.py::_predicates_as_python_3_11 does; auto_allow._workflow of a Workflow call named 'vsdd-factory:' + 'a'*300 answers False and does not raise, and a real workflow stem still answers True. Break: put `.is_file()` back at that line, and the test goes red. No behaviour change on 3.14 (Path.is_file is os.path.isfile there, measured equal for a file, a directory, a missing path, a dangling link, a path below a file, an unreadable path and a long word). Left for the builder of H6; no further round.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

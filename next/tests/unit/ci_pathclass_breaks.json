@@ -1,0 +1,168 @@
+[
+  {
+    "id": "cipath-find-state-dir-isfile",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if os.path.isfile(current):\n        current = current.parent\n    while True:\n        if os.path.isdir(current / FACTORY_DIR):",
+    "new": "    if current.is_file():\n        current = current.parent\n    while True:\n        if os.path.isdir(current / FACTORY_DIR):",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_find_state_dir_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The first question of the state-directory walk made a pathlib predicate again: on Python 3.11 to 3.13 asking it of a word past the file-name limit raises ENAMETOOLONG, so find_state_dir crashes instead of answering."
+  },
+  {
+    "id": "cipath-find-state-dir-isdir",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "        if os.path.isdir(current / FACTORY_DIR):",
+    "new": "        if (current / FACTORY_DIR).is_dir():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_find_state_dir_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The .factory question of the state-directory walk made a pathlib predicate again: its first steps carry the call's own word, which raises ENAMETOOLONG on Python 3.11 to 3.13 before any short ancestor is asked."
+  },
+  {
+    "id": "cipath-is-initialised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    return os.path.isfile(state_dir / CONFIG_NAME)",
+    "new": "    return (state_dir / CONFIG_NAME).is_file()",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_is_initialised_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The initialised question made a pathlib predicate again: find_project_root asks it of candidate directories on the walk from the call's target, whose word can carry a component past the file-name limit."
+  },
+  {
+    "id": "cipath-worktree-main",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if not os.path.isfile(path / \".git\"):",
+    "new": "    if not (path / \".git\").is_file():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_worktree_main_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The pointer question of the project-root walk made a pathlib predicate again: the walk asks _worktree_main of every ancestor of the call's target, the early ones carrying the long word."
+  },
+  {
+    "id": "cipath-find-root-isfile",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if os.path.isfile(current):\n        current = current.parent\n    if home is None:",
+    "new": "    if current.is_file():\n        current = current.parent\n    if home is None:",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_find_project_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The first question of the project-root walk made a pathlib predicate again: the runner drives the walk with the call's own target, so the old crash at this line returns on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-find-root-isdir-current",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "        if os.path.isdir(candidate) and is_initialised(candidate):\n            return current",
+    "new": "        if candidate.is_dir() and is_initialised(candidate):\n            return current",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_find_project_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The candidate question of the project-root walk made a pathlib predicate again: its early candidates sit below the call's long word, and the pathlib form raises ENAMETOOLONG on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-containing-worktree",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if os.path.isfile(current):\n        current = current.parent\n    if root is not None:",
+    "new": "    if current.is_file():\n        current = current.parent\n    if root is not None:",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_containing_worktree_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_detect_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The first question of the worktree classification made a pathlib predicate again: detect and Ctx's worktree facts hand it the call's own path, whose long word raises ENAMETOOLONG on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-branch-home-isfile",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if os.path.isfile(current):\n        current = current.parent\n    while True:\n        if os.path.isfile(current / \".git\"):",
+    "new": "    if current.is_file():\n        current = current.parent\n    while True:\n        if os.path.isfile(current / \".git\"):",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_branch_home_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_detect_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The first question of the branch-home walk made a pathlib predicate again: detect drives the walk with the call's path, so the pathlib form raises ENAMETOOLONG on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-branch-home-git",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "        if os.path.isfile(current / \".git\"):",
+    "new": "        if (current / \".git\").is_file():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_branch_home_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_detect_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The .git question of the branch-home walk made a pathlib predicate again: its first steps carry the call's long word, which raises ENAMETOOLONG on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-edits-exists",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
+    "old": "    if not os.path.exists(path):",
+    "new": "    if not path.exists():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_edits_result_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The existence row of the Edit model made a pathlib predicate again: _edit receives the call's target, so an Edit of a word past the file-name limit raises ENAMETOOLONG instead of refusing no_file."
+  },
+  {
+    "id": "cipath-edits-isfile",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
+    "old": "    if not os.path.isfile(path):",
+    "new": "    if not path.is_file():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_edits_result_kind_answer_when_exists_lies"
+    ],
+    "why": "The kind row of the Edit model made a pathlib predicate again: when the existence row lets a long word through, the pathlib form raises ENAMETOOLONG on Python 3.11 to 3.13 where the refusal is file_unreadable."
+  },
+  {
+    "id": "cipath-ctx-where",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+    "old": "            return str(target if os.path.isdir(target) else target.parent)",
+    "new": "            return str(target if target.is_dir() else target.parent)",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_ctx_where_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The directory question of Ctx.where made a pathlib predicate again: where is computed from the call's own target, so every rule that reads where crashes on the long word under Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-gitfs-worktree-root-isfile",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    if os.path.isfile(current):",
+    "new": "    if current.is_file():",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_gitfs_worktree_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The first question of the git worktree walk made a pathlib predicate again: branch_at and the merge-guard and write-scope rules drive it with the call's path, whose long word raises ENAMETOOLONG."
+  },
+  {
+    "id": "cipath-gitfs-git-exists",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "        if os.path.exists(current / \".git\") and git_dir(current) is not None:",
+    "new": "        if (current / \".git\").exists() and git_dir(current) is not None:",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_gitfs_worktree_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_pathclass_1.py::test_hook_entry_over_every_tool_under_old_python"
+    ],
+    "why": "The .git question of the git worktree walk made a pathlib predicate again: the walk's first steps carry the call's long word, which raises ENAMETOOLONG on Python 3.11 to 3.13."
+  },
+  {
+    "id": "cipath-table-counter",
+    "file": "next/tests/unit/test_ci_pathclass_1.py",
+    "old": "        assert text.count(entry[\"old\"]) == 1, entry[\"id\"]",
+    "new": "        assert text.count(entry[\"old\"]) == 2, entry[\"id\"]",
+    "tests": [
+      "tests/unit/test_ci_pathclass_1.py::test_every_break_old_stands_once_in_its_file"
+    ],
+    "why": "The table's guard weakened to expecting two occurrences: every old stands exactly once in its file, so the guard itself fails, which is what holds the tool's replacement of one break unambiguous."
+  }
+]

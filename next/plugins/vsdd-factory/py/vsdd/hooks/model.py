@@ -423,12 +423,16 @@ class Ctx:
     @property
     def where(self) -> str:
         """The call's effective directory: the directory of ``target``, else
-        ``cwd``. A ``Bash`` command has one ``where`` per segment."""
+        ``cwd``. A ``Bash`` command has one ``where`` per segment. The
+        question of the target is an ``os.path`` one, not a pathlib
+        predicate: the target may carry a word past the file-name limit,
+        which raises on Python 3.11 to 3.13 where ``os.path`` answers
+        ``False`` (finding ci-longname-C1-2)."""
         if self.tool == "Bash":
             return self.cwd
         target = self.target
         if target is not None:
-            return str(target if target.is_dir() else target.parent)
+            return str(target if os.path.isdir(target) else target.parent)
         return self.cwd
 
     @property
