@@ -36,7 +36,7 @@ jobs:
         run: uv run --no-sync python tools/check.py static
 
   unit:
-    name: unit (${{ matrix.os }}, py${{ matrix.python }})
+    name: unit (${{ matrix.os }}, py${{ matrix.python }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -44,6 +44,27 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
+        part: [unit-1, unit-2, unit-3, hooks]
+        exclude:
+          # macOS runs the four parts on the floor Python only (CI-10): a
+          # second Python there is four more legs of 17 to 23 minutes, and
+          # ubuntu already holds the newest stable CPython.
+          - os: macos-latest
+            python: "3.15"
+        include:
+          # The parts, the same on both systems (CI-10): a leg's `tests` words
+          # are testpaths directories or file-name patterns in one, so a new
+          # test_*.py under a part's directory falls in exactly one part by its
+          # name, with no edit of this file. A part is a whole word list: the
+          # words go on the leg's pytest line as they are written here.
+          - part: unit-1
+            tests: "tests/unit/test_[!e-z]*.py"
+          - part: unit-2
+            tests: "tests/unit/test_[e-i]*.py"
+          - part: unit-3
+            tests: "tests/unit/test_[j-z]*.py"
+          - part: hooks
+            tests: "tests/hooks tests/conformance tests/cross"
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
@@ -62,7 +83,10 @@ jobs:
             exit 1
           fi
       - name: Python tests
-        run: uv run --frozen --python "${{ matrix.python }}" pytest -q --ignore-glob='tests/lint/*'
+        run: |
+          shopt -s failglob
+          LC_ALL=C
+          uv run --frozen --python "${{ matrix.python }}" pytest -q ${{ matrix.tests }}
 
   workflows:
     name: workflows

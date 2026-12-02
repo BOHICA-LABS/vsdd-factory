@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ci-legs-C1-1",
+    "origin": "ci-legs, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (_is_pattern_word and _PATTERN_SEGMENT, read by _parse_pytest_line)",
+    "problem": "Caused by the fix of CI-10. The ruling admits a pattern of file names in a testpaths directory as a word of a pytest line, entered under that directory by both checkers, so that rule R2 stands as it is. _is_pattern_word admits any tests/ path with a wildcard in ANY segment, and no test holds its edges. (1) A wildcard in a directory segment is accepted, and the word is entered under no testpaths directory (it carries no 'tests/<entry>/' prefix), so both checkers count it as a stranger. A later job `uv run --frozen pytest -q <word>` appended to the round's workflow gives coverage_problems == [] and second_coverage_problems == [] (general_problems == []) for each of tests/*, tests/u*, tests/[u]nit, tests/hook? and tests/*/test_a*.py. The base 16a3b5c2 refused each one with 'unreadable pytest line: ...' (measured on both trees). bash expands tests/* to every entry of tests/, so every testpaths directory runs in two jobs while R2 passes. WR-ci-8 (10) closed the '.', '..' and empty-segment spellings ('no spelling dodges the twice-run count'), and wildcards bring them back. (2) No test reaches the refusal of a plain file name ('never a file named without a wildcard'). With _is_pattern_word's last line made `return True`, test_testpaths_coverage, test_coverage_examples, test_coverage_loopholes, test_second_coverage, test_later_job_breaks_nothing and all of tests/lint/test_ci_legs_split.py pass (run_breaks.py ci-legs: NOT HELD). Break ci-legs-b03 holds only because it changes the unit job's own words, which L2 reads.",
+    "proposed_resolution": "In _is_pattern_word, accept only a word of the form <D>/<S>. D fullmatches _DIR_WORD (no wildcard, no '.', '..' or empty segment) and is a testpaths entry or lies under one. S is the one segment that carries a wildcard, in file-name characters only. Every other word is 'unreadable pytest line'. Test, in test_coverage_loopholes beside case (10): a later job over each of tests/*, tests/u*, tests/[u]nit, tests/hook?, tests/*/test_a*.py and tests/unit/test_env.py raises 'unreadable pytest line' in both checkers, and a later job over tests/unit/test_[e-i]*.py gives 'tests/unit is run by 2 jobs: unit, later' in both. Add a pattern word (tests/a/test_[a-m]*.py) to test_second_coverage's word pool. Breaks: _is_pattern_word's last line made `return True`; the D check removed. If B7 has no unit still to come, the measured guarantee that closes the class is the lint-close unit's ci::collect, which runs each leg's call with --collect-only and names a file that no leg, or two, collect.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "ci-legs-C1-2",
+    "origin": "ci-legs, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (coverage_problems and second_coverage_problems: the CI-10 suppression of a word under its own --ignore-glob)",
+    "problem": "Caused by the fix of CI-10. Both checkers now skip a word that its own line's --ignore-glob covers ('a word its own --ignore-glob empties is not run at all'). That is right for a directory word: pytest finds its files by walking the directory and then ignores them. It is wrong for a pattern word: bash hands pytest the matched files as explicit arguments, and pytest collects an explicit file argument whatever --ignore-glob says (pytest's _pytest/main.py, Dir.collect asks pytest_ignore_collect only `if not self.session.isinitpath(path)`). Measured in a scratch project with the worktree's pytest, under bash with failglob: `pytest --collect-only tests/unit --ignore-glob='tests/unit/*'` collects nothing (exit 5); `pytest --collect-only tests/unit/test_[a-z]*.py --ignore-glob='tests/unit/*'` collects both tests (exit 0). Reproduction on the round's workflow: append --ignore-glob='tests/unit/*' to the unit step's pytest line (the 3.2 edit, for tests/unit) and add a later job `uv run --frozen pytest -q tests/unit`. coverage_problems and second_coverage_problems both return []. On the runner, the three unit legs still run every tests/unit file, and the later job runs them again. At the base the same edit was measured correctly, because the bare unit line walked testpaths and honoured the ignore.",
+    "proposed_resolution": "In both checkers, apply the suppression to directory words only (_DIR_WORD.fullmatch(word)). A pattern word under its line's own --ignore-glob is entered as run, or refused with 'a pattern word under its own --ignore-glob still runs: pytest does not ignore an explicit file'. Test: the reproduction above gives 'tests/unit is run by 2 jobs: unit, later' in both checkers, and test_second_coverage's pools gain a pattern word so the differential reaches the branch. Break: the suppression applied to every word again (the round's code). The lint-close unit's ci::collect measures the same class by collection.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "ci-legs-C1-3",
+    "origin": "ci-legs, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (coverage_problems' refusal of an empty testpaths list; E6 in test_coverage_examples)",
+    "problem": "Caused by the fix of CI-10. E6 (WR-ci-6, 'never a skip') held that coverage_problems(load_ci(), []) refuses with 'pyproject.toml has no testpaths: cannot measure'. The refusal fires only when some call has no directory words, and the split leaves no such call. On the shipped workflow, coverage_problems(doc, []) now returns [], with every word counted as a stranger, where the base raised (measured on both trees). The round moved E6 onto a minted bare line, so what the test holds of the shipped workflow is weaker, against the ruling's 'no existing assertion is weakened'. No ordinary path reaches the case: pyproject_testpaths() refuses an empty list before either checker runs, and second_coverage_problems already returned [] here at the base.",
+    "proposed_resolution": "In coverage_problems and second_coverage_problems, refuse an empty testpaths list unconditionally, before the calls are read: `if not testpaths: raise AssertionError('pyproject.toml has no testpaths: cannot measure')`. Put E6 back on the real document for both checkers, through _fails_loudly. Break: the refusal put back under `any(not call['dirs'] ...)`, which turns E6 on the real document red.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "ci-legs-C1-4",
+    "origin": "ci-legs, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/ci_legs_breaks.json (break ci-legs-b02), read by next/tests/lint/test_ci_legs_split.py::test_breaks_table_wellformed",
+    "problem": "The ruling asks that a fourth unit part be one include row, one name in the part list and one changed range, and that 'a fourth must pass with the ranges changed and nothing else'. Measured in a clone of the mark, with the part list [unit-1, unit-2, unit-3, unit-4, hooks], unit-3 as tests/unit/test_[j-r]*.py and a unit-4 row tests/unit/test_[s-z]*.py: test_ci_legs_split.py and test_ci_workflow.py give 22 passed, 1 skipped, 1 failed. The failure is test_breaks_table_wellformed, 'break ci-legs-b02: the old text stands once in next/.github/workflows/ci.yml' (0 == 1), because b02's old text is the whole part-list line. Every other test held the four-part shape (L1 to L6, the check names, the coverage).",
+    "proposed_resolution": "Rewrite b02's old and new as text that a cut leaves standing: old ', hooks]' (it stands once in ci.yml) and new ']'. That takes the hooks part out, leaves tests/hooks, tests/conformance and tests/cross in no leg, and turns L1, L4 and test_check_names red. A fourth unit part then changes only ci.yml. run_breaks.py over the table must still hold b02.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

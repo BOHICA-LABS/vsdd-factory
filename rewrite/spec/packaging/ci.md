@@ -15,14 +15,25 @@ plugin, the story tier at each release and weekly.
 | Job | Runner | Does | Time |
 |---|---|---|---|
 | `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
-| `unit` | Ubuntu and macOS, each on the Python floor and the newest stable CPython | `uv run --frozen --python <v> pytest -q --ignore-glob='tests/lint/*'`, described below. | 3 to 10 min |
+| `unit` | Ubuntu on the Python floor and the newest stable CPython, macOS on the floor | four parts: `tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`, `tests/unit/test_[j-z]*.py`, `tests/hooks tests/conformance tests/cross`; a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | twelve legs, each expected inside 30 min, limit 45 |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | `claude plugin validate --strict plugins/vsdd-factory`, then the roster comparison described below. `--profile directory` runs as a non-blocking report. | under 1 min |
 | `e2e-smoke` | Ubuntu, after the four above, only when the changed paths call for it | The smoke tier ([[packaging:tests-e2e]]). Needs the `ANTHROPIC_API_KEY` secret. On a fork, where there is no secret, it is skipped with a visible notice. In this repository a missing secret fails the job. | 5 to 10 min |
 
-The `unit` job's pytest runs every directory of `testpaths` but the lint suite, so the conformance and cross
-tests run here. A step before it fails the leg unless the launcher's own flags select the leg's Python. The
-newest stable CPython is written in the matrix and moved by hand.
+The `unit` job's pytest runs four parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`,
+`tests/unit/test_[j-z]*.py`, and `tests/hooks tests/conformance tests/cross`), so the legs together run every
+directory of `testpaths` but the lint suite, and the conformance and cross tests run here. A part's words are
+testpaths directories or patterns of file names in one, never a plain file name: a new `test_*.py` under a
+directory a part runs falls in exactly one part by its name, with no edit of the workflow, while a new directory
+of `testpaths` is run by no leg until a part gains a word, and the workflow's lint says so
+(`tests/lint/test_ci_legs_split.py` holds the split). The step sets `failglob`, so a pattern that matches nothing
+fails its leg, and `LC_ALL=C`, so a character range has the same members on every runner. A step before the
+pytest line fails the leg unless the launcher's own flags select the leg's Python. The newest stable CPython is
+written in the matrix and moved by hand; macOS runs the floor Python only, by the matrix's one exclude row. The
+minutes above are an expectation, no run of this shape has ended on the hosted runners yet. Should a run show a
+leg over 30 minutes, its part splits: one more include row, one more name in the part list and one changed range,
+nothing else. Where the third pattern would be cut, measured on Ubuntu: j to s about 10.0 minutes, t to z about
+3.1, of 12.9 measured for j to z.
 
 The comparison of the `validate` job runs `tests/lint/test_ci_validate.py <report>` on what the validator says
 the plugin provides (`--json`): nothing the plugin provides is missing from the roster ([[table:roster]]);
@@ -34,7 +45,7 @@ job a leg, `story (<leg>)`, with the secret `ANTHROPIC_API_KEY`; each uploads `e
 
 `semgrep.yml` is kept as it is, with the branch names updated; it now scans Python, JavaScript and shell.
 
-The macOS leg of `unit` matters: the two `sh` files run under a different shell there.
+The macOS legs of `unit`, on the floor Python, matter: the two `sh` files run under a different shell there.
 
 Every job starts from a fresh checkout, so a file git ignores and does not track fails the job that reads it;
 `tests/lint/test_ci_fixtures_tracked.py` fails the same way before the push. A later unit adds its job below
@@ -50,9 +61,11 @@ with M5). Neither needs a secret, and each runs a directory of `tests/` that is 
 | `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons | `pytest tests/team` | 2 to 6 min |
 
 A human step at cutover: if branch protection names the old jobs as required checks, the required list must be
-changed to the eight check names `static`; `unit (<os>, py<v>)` for each OS and Python of the `unit` matrix;
-`workflows`; and `validate (claude <v>)` for each version of the `validate` matrix — whose concrete values live
-in `next/.github/workflows/ci.yml` (risk 13, [[topic:risks-packaging]]).
+changed to the check names `static`; `unit (<os>, py<v>, <part>)` for each leg of the `unit` matrix, which is each
+of its operating systems, Pythons and parts less its exclude row; `workflows`; and `validate (claude <v>)` for
+each version of the `validate` matrix — sixteen names as the workflow stands, the count `check_names` of
+`tests/lint/test_ci_workflow.py` computes over the four jobs of the package — whose concrete values live in
+`next/.github/workflows/ci.yml` (risk 13, [[topic:risks-packaging]]).
 The job `team` adds four names to that list: `team (<leg>, py<v>)` for each leg and Python of the `team` matrix.
 
 Delivered by package B7 with `static`, `unit`, `workflows` and `validate` jobs ([[package:B7]]). The rewrite

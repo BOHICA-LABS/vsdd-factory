@@ -4,7 +4,9 @@ Every job of ``next/.github/workflows/ci.yml`` starts from a fresh checkout
 (ORCH-9 part 3), runs one of the check commands, and is written so that a later
 unit can append a job below the marker line without editing this file
 (``general_problems`` is the law it must keep, T3).  The check names are the
-required checks of the repository settings: eight, from the two matrices.
+required checks of the repository settings: twelve, from the two matrices and
+the unit split (CI-10: the ``unit`` job's legs are the product of its three
+axes less the one exclude row, each leg one part of the suite).
 
 Pure functions, one home each:
 
@@ -89,6 +91,33 @@ def matrix_axes(job: dict) -> dict:
     return {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
 
 
+def leg_matrices(job: dict) -> list[dict]:
+    """Every leg's matrix values of one job (CI-10): the product of the axes,
+    less the combinations an ``exclude`` row names — GitHub applies exclude
+    before include — each leg then taking the keys an ``include`` row whose
+    declared keys match it adds to it.  An include row that matches no
+    combination would start a leg of its own on GitHub; the split's rows all
+    name a declared axis (``part``), so the legs here are the whole truth for
+    the shape the workflow holds, and an include-only matrix is not modelled."""
+    matrix = (job.get("strategy") or {}).get("matrix") or {}
+    axes = matrix_axes(job)
+    keys = list(axes)
+    combos = [dict(zip(keys, values)) for values in itertools.product(*(axes[k] for k in keys))] \
+        if keys else [{}]
+    excludes = matrix.get("exclude") or []
+    legs: list[dict] = []
+    for combo in combos:
+        if any(all(combo.get(k) == v for k, v in row.items()) for row in excludes):
+            continue
+        leg = dict(combo)
+        for row in matrix.get("include") or []:
+            declared = {k: v for k, v in row.items() if k in axes}
+            if declared and all(leg.get(k) == v for k, v in declared.items()):
+                leg.update({k: v for k, v in row.items() if k not in axes})
+        legs.append(leg)
+    return legs
+
+
 def render(text: str, matrix: dict) -> str:
     """Substitute ``${{ matrix.<key> }}``; refuse any other expression."""
 
@@ -105,10 +134,16 @@ def render(text: str, matrix: dict) -> str:
 
 
 def check_names(doc: dict, job_ids: "list[str] | tuple[str, ...] | None" = None) -> list[str]:
-    """The check names of section 3.1: each job's ``name`` expanded over its matrix.
+    """The check names of section 3.1: each job's ``name`` expanded over its legs.
 
     With ``job_ids`` given, only those jobs' names are returned — T2 holds the
-    eight B7 names steady while a later unit's jobs come and go.
+    B7 names steady while a later unit's jobs come and go.
+
+    The legs are the product of the matrix's axes, less the combinations an
+    ``exclude`` row names — GitHub applies exclude before include (CI-10).  An
+    ``include`` row whose declared keys match existing legs adds keys to them
+    and starts no leg of its own in the split's shape, so it names no check
+    name; an include-only matrix (no declared axes) is not modelled here.
     """
     names: list[str] = []
     for job_id, job in doc["jobs"].items():
@@ -119,9 +154,14 @@ def check_names(doc: dict, job_ids: "list[str] | tuple[str, ...] | None" = None)
         if not axes:
             names.append(template)
             continue
-        for combo in itertools.product(*axes.values()):
+        matrix = (job.get("strategy") or {}).get("matrix") or {}
+        excludes = matrix.get("exclude") or []
+        for values in itertools.product(*axes.values()):
+            combo = dict(zip(axes, values))
+            if any(all(combo.get(k) == v for k, v in row.items()) for row in excludes):
+                continue
             text = template
-            for key, value in zip(axes, combo):
+            for key, value in combo.items():
                 text = text.replace("${{ matrix.%s }}" % key, str(value))
             names.append(text)
     return names
@@ -197,6 +237,13 @@ def general_problems(doc: dict) -> list[str]:
             problems.append(f"G4: {where}: defaults.run.shell is not plain bash: {job_shell!r}")
 
         axes = set(matrix_axes(job))
+        # CI-10: the keys an include row adds land on every leg of the job
+        # (GitHub applies exclude before include, and a matching include row
+        # adds its other keys), so where a run text is rendered they count as
+        # keys of the job's matrix, beside the declared axes.
+        for row in ((job.get("strategy") or {}).get("matrix") or {}).get("include") or []:
+            if isinstance(row, dict):
+                axes.update(row.keys())
         steps = job.get("steps") or []
 
         # G2: the first step is actions/checkout@v<n>, with no `with` key but fetch-depth.
@@ -283,8 +330,37 @@ _UV_FLAGS = ("--frozen", "--no-sync", "--quiet")
 # the jobs that run it (tests/./unit, tests//unit, tests/).
 _DIR_WORD = re.compile(r"tests(?:/[A-Za-z0-9_-]+)+")
 
+# A pattern word (CI-10, ci-legs-C1-1): a word of the form <D>/<S>, D a
+# directory word under tests/ (no wildcard), S the one file-name segment that
+# carries a wildcard (*, ? or a [...] class, with ! for the negated class), so
+# it names files of a testpaths directory -- never a plain file name, which
+# would hide a test file from the split behind a leg's back, and never a
+# wildcard in a directory segment, which no testpaths directory owns.
+_PATTERN_SEGMENT = re.compile(r"[A-Za-z0-9_.\-\[\]!*?]+")
+_WILDCARDS = "*?["
 
-def _parse_pytest_line(job_id: str, line: str) -> dict:
+
+def _is_pattern_word(word: str, testpaths: "list[str]") -> bool:
+    """True when the word is a file-name pattern of file names in one testpaths
+    directory (CI-10, ci-legs-C1-1): a word of the form <D>/<S>, D a directory
+    word (no wildcard, no `.` or `..`, no empty segment) that is a testpaths
+    entry or lies under one, and S the one segment that carries a wildcard, in
+    file-name characters.  Every other word is refused, so a pattern word is
+    always entered under the testpaths directory it names: no wildcard in a
+    directory segment runs a directory twice past the count, and no plain file
+    name slips in."""
+    head, sep, last = word.rpartition("/")
+    if not sep or not head or not last:
+        return False
+    if not (_DIR_WORD.fullmatch(head)
+            and any(head == tp or head.startswith(tp.rstrip("/") + "/") for tp in testpaths)):
+        return False  # the D check: a plainly spelled directory, rooted in testpaths
+    if not _PATTERN_SEGMENT.fullmatch(last) or last in (".", ".."):
+        return False
+    return any(ch in last for ch in _WILDCARDS)
+
+
+def _parse_pytest_line(job_id: str, line: str, testpaths: "list[str]") -> dict:
     """One pytest call of section 5.4 item 2, or `unreadable pytest line: <line>`."""
     try:
         tokens = shlex.split(line)
@@ -323,21 +399,40 @@ def _parse_pytest_line(job_id: str, line: str) -> dict:
                 raise AssertionError(f"unreadable pytest line: {line}")
             ignores.append(hit.group(1))
             continue
-        if _DIR_WORD.fullmatch(token):
+        if _DIR_WORD.fullmatch(token) or _is_pattern_word(token, testpaths):
+            # A directory word, or — CI-10 — a pattern of file names in one.
             dirs.append(token)
             continue
         raise AssertionError(f"unreadable pytest line: {line}")
     return {"job": job_id, "line": line, "dirs": dirs, "ignores": ignores}
 
 
+def _pytest_step_line(job_id: str, run: str) -> str:
+    """The pytest line of a pytest step's run text: the line alone, or — CI-10 —
+    the split's shape, the pytest line led by the `shopt -s failglob` and
+    `LC_ALL=C` lines that make a pattern matching nothing fail the leg and give
+    a character range the same bytes on every runner."""
+    lines = [line for line in run.splitlines() if line.strip()]
+    if len(lines) == 1:
+        return lines[0]
+    if len(lines) == 3 and lines[0].strip() == "shopt -s failglob" \
+            and lines[1].strip() == "LC_ALL=C":
+        return lines[2]
+    raise AssertionError(f"job {job_id}: a pytest step is not a single pytest line: {run!r}")
+
+
 def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
     """Every run line that calls pytest, parsed; a line outside the grammar is loud.
 
-    The static job's `tools/check.py static` line counts as the one run of
-    tests/lint (ci.md: the static step ends with the lint suite, and pytest
-    inside it is a pytest run): it is recorded as a call over ``tests/lint``.
+    One call a leg (CI-10): a job's pytest line may be written against its
+    matrix, so ``leg_matrices`` renders it once a leg and each leg's line is
+    parsed as it runs.  The static job's `tools/check.py static` line counts as
+    the one run of tests/lint (ci.md: the static step ends with the lint suite,
+    and pytest inside it is a pytest run): it is recorded as a call over
+    ``tests/lint``.
 
-    A pytest line must be its step's whole run text, its step carries no
+    A pytest line must be its step's whole run text (or the split's shape, the
+    line led by the failglob and LC_ALL=C lines, CI-10), its step carries no
     ``working-directory``, ``if``, ``env`` or ``continue-on-error``, and its job
     no job-level ``if`` when one of its pytest calls runs a testpaths directory
     (no directory argument, or one inside testpaths): any of those could change
@@ -375,10 +470,11 @@ def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
                     or step.get("env") is not None or step.get("continue-on-error") is not None):
                 raise AssertionError(f"job {job_id}: a pytest step carries working-directory, if, "
                                      f"env or continue-on-error: {run!r}")
-            lines = [line for line in run.splitlines() if line.strip()]
-            if len(lines) != 1:
-                raise AssertionError(f"job {job_id}: a pytest step is not a single pytest line: {run!r}")
-            job_calls.append(_parse_pytest_line(job_id, lines[0]))
+            line = _pytest_step_line(job_id, run)
+            # One call a leg (CI-10): the unit step is written against its
+            # matrix, so each leg's line is rendered and parsed as it runs.
+            for leg in leg_matrices(job):
+                job_calls.append(_parse_pytest_line(job_id, render(line, leg), testpaths))
         # WR-ci-C2-2: a job-level if is refused only where a testpaths directory
         # is at stake; a call over a stranger directory (the e2e-smoke shape)
         # may stay conditional.
@@ -440,13 +536,16 @@ def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     The differential twin of this function is ``second_coverage_problems``.
     """
     testpaths = list(dict.fromkeys(testpaths))
+    # Refused before the calls are read, whatever the calls run (ci-legs-C1-3):
+    # E6 holds of the shipped workflow again, where every line carries a
+    # directory word or a pattern word.
+    if not testpaths:
+        raise AssertionError("pyproject.toml has no testpaths: cannot measure")
     nested = _nested_testpath(testpaths)
     if nested:
         raise AssertionError(f"testpaths nest ({nested}): pytest would collect one with the "
                              "other, so the run cannot be measured")
     calls = pytest_calls(doc, testpaths)
-    if any(not call["dirs"] for call in calls) and not testpaths:
-        raise AssertionError("pyproject.toml has no testpaths: cannot measure")
 
     problems: list[str] = []
     for call in calls:
@@ -463,6 +562,17 @@ def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     for call in calls:
         if call["dirs"]:
             for directory in call["dirs"]:
+                # CI-10: a DIRECTORY word its own --ignore-glob empties is not
+                # run at all (the 3.2 edit of a later unit: `pytest -q
+                # tests/conformance --ignore-glob='tests/conformance/*'`
+                # collects nothing there).  A pattern word is never suppressed:
+                # bash hands pytest the matched files as explicit arguments,
+                # and pytest collects an explicit file whatever
+                # --ignore-glob says (ci-legs-C1-2, measured).
+                if _DIR_WORD.fullmatch(directory) and any(
+                        directory == ign or directory.startswith(ign.rstrip("/") + "/")
+                        for ign in call["ignores"]):
+                    continue
                 # A run of tests/unit/sub is a run of tests/unit too (WR-ci-8):
                 # every testpaths entry the word sits under is entered.
                 for owner in _testpaths_owners(directory, testpaths):
@@ -526,6 +636,10 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
         return word == directory or word.startswith(directory.rstrip("/") + "/")
 
     testpaths = list(dict.fromkeys(testpaths))
+    # Refused before the calls are read, whatever the calls run (ci-legs-C1-3),
+    # as the first checker refuses.
+    if not testpaths:
+        raise AssertionError("pyproject.toml has no testpaths: cannot measure")
     nested = _nested_testpath(testpaths)
     if nested:
         raise AssertionError(f"testpaths nest ({nested}): pytest would collect one with the "
@@ -570,6 +684,14 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     for call in calls:
         if call["dirs"]:
             for word in call["dirs"]:
+                # CI-10: a DIRECTORY word its own --ignore-glob empties is not
+                # run at all (the 3.2 edit; the first checker's comment, said
+                # again here because the two checkers share no code for it).
+                # A pattern word is never suppressed: pytest collects an
+                # explicit file whatever --ignore-glob says (ci-legs-C1-2,
+                # measured).
+                if _DIR_WORD.fullmatch(word) and any(under(word, ign) for ign in call["ignores"]):
+                    continue
                 # Every entry the word sits under is entered; a list with an
                 # entry under another is refused above, so there is no child case.
                 for tp in testpaths:
@@ -686,14 +808,20 @@ def test_triggers(tmp_path: Path) -> None:
 
 
 def _expected_check_names(doc: dict) -> list[str]:
-    """3.1's eight names, closed, not derived wholesale from the document.
+    """3.1's twelve names plus static, workflows and validate, closed, not
+    derived wholesale from the document.
 
     ``static`` and ``workflows`` are literals: the required-check list of 3.1
     holds them, so a rename of the job's ``name`` is a break of 3.1, not a new
-    truth (WR-ci-C1-1).  The unit matrix's operating systems are held to 3.1's
-    two; the Python floor and the Claude Code floor come from the roster, and
-    only the newest stable CPython is read from the matrix, because the matrix
-    cannot read a file and it is moved by hand (D7).
+    truth (WR-ci-C1-1).  The unit matrix's operating systems and parts are held
+    to 3.1's lists; the Python floor comes from the roster, and only the newest
+    stable CPython is read from the matrix, because the matrix cannot read a
+    file and it is moved by hand (D7).  The unit legs are the product of the
+    matrix's own three axes less the one exclude row — macOS on the floor
+    Python only (CI-10) — so the names are computed from the matrix's lists,
+    never from a count, and the rows themselves are held one by one: a second
+    exclude row, the exclude row moved to the floor, an include row that names
+    a system and a part's row dropped each break the hold.
     """
     jobs = doc["jobs"]
     missing = [job_id for job_id in B7_JOB_IDS if job_id not in jobs]
@@ -704,12 +832,12 @@ def _expected_check_names(doc: dict) -> list[str]:
         "the workflows job's check name is the literal of 3.1 (WR-ci-C1-1)"
     floors = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
     unit_matrix = jobs["unit"]["strategy"]["matrix"]
-    # WR-ci-C1-1: the count of legs is the product of the matrix's axes, so an
-    # include or an exclude would change the number of check names behind this
-    # function's back.  The axes are held, and with them the eight names.
-    assert set(unit_matrix) == {"os", "python"}, \
-        "the unit matrix holds exactly the axes os and python, so include and exclude are refused: " \
-        f"{sorted(unit_matrix)}"
+    # CI-10: the split's shape is held on the matrix itself, so the names
+    # cannot change behind this function's back.  The matrix dict holds the
+    # three axes and the split's two row lists, nothing else.
+    assert set(unit_matrix) == {"os", "python", "part", "include", "exclude"}, \
+        "the unit matrix holds the axes os, python and part and the rows " \
+        f"include and exclude: {sorted(unit_matrix)}"
     validate_matrix = jobs["validate"]["strategy"]["matrix"]
     assert set(validate_matrix) == {"claude"}, \
         "the validate matrix holds exactly the axis claude, so include and exclude are refused: " \
@@ -721,10 +849,27 @@ def _expected_check_names(doc: dict) -> list[str]:
         f"the roster's Python floor {floors['python_floor']} is one of the legs"
     newest = [v for v in pythons if v != floors["python_floor"]]
     assert len(newest) == 1, f"one other Python beside the floor, the newest of D7: {pythons}"
+    parts = [str(v) for v in unit_matrix["part"]]
+    exclude_rows = unit_matrix.get("exclude") or []
+    assert len(exclude_rows) == 1, f"the split's one exclude row (CI-10): {exclude_rows}"
+    assert exclude_rows[0] == {"os": "macos-latest", "python": newest[0]}, \
+        f"the exclude row takes macos-latest off the newest stable CPython {newest[0]} (CI-10): " \
+        f"{exclude_rows[0]}"
+    include_rows = unit_matrix.get("include") or []
+    assert [str(row.get("part")) for row in include_rows] == parts, \
+        f"one include row a part, in the part axis's order (CI-10): " \
+        f"{[sorted(row) for row in include_rows]}"
+    for row in include_rows:
+        assert set(row) == {"part", "tests"} and str(row["tests"]).strip(), \
+            f"an include row names its part and its words, and no system (CI-10): {row}"
+    excluded_pairs = {(str(row.get("os")), str(row.get("python"))) for row in exclude_rows}
     expected = ["static", "workflows"]
     for os_value in unit_matrix["os"]:
-        for python in (floors["python_floor"], newest[0]):
-            expected.append(f"unit ({os_value}, py{python})")
+        for python in pythons:
+            if (os_value, python) in excluded_pairs:
+                continue
+            for part in parts:
+                expected.append(f"unit ({os_value}, py{python}, {part})")
     for claude in jobs["validate"]["strategy"]["matrix"]["claude"]:
         expected.append(f"validate (claude {claude})")
     return expected
@@ -734,23 +879,42 @@ def core_check_names(doc: dict) -> None:
     """T2's assertions, over the B7 jobs only."""
     names = check_names(doc, B7_JOB_IDS)
     expected = _expected_check_names(doc)
-    assert sorted(names) == sorted(expected), f"the check names are the eight of 3.1: {names}"
-    assert len(names) == 8, f"the eight check names of 3.1: {names}"  # WR-ci-C1-1
-    assert len(set(names)) == len(names), "each of the eight check names is distinct"
+    assert sorted(names) == sorted(expected), f"the check names are the legs' of 3.1: {names}"
+    assert len(names) == len(expected), f"every leg is one check name: {names}"
+    assert len(set(names)) == len(names), "each check name is distinct"
     floors = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
-    assert any(n.endswith(f"py{floors['python_floor']})") for n in names), \
+    assert any(f"py{floors['python_floor']}," in n for n in names), \
         f"the roster's Python floor {floors['python_floor']} is one of the legs"
     assert f"validate (claude {floors['min_claude_code']})" in names, \
         "the roster's Claude Code floor is one of the legs"
 
-    # WR-ci-C1-1: an include or an exclude adds or removes legs, so it would
-    # change the number of required checks; the matrices hold plain axes only.
-    extras = (
-        ("unit", "include", [{"os": "windows-latest", "python": "3.11"}]),
-        ("unit", "exclude", [{"os": "macos-latest", "python": "3.11"}]),
-        ("validate", "include", [{"claude": "2.1.331"}]),
+    # WR-ci-C1-1, held anew by the split (CI-10): the names are computed from
+    # the matrix's own rows, and the rows are held one by one, so the old
+    # refusal of include and exclude on the unit matrix gives way to these
+    # holds.  A second exclude row, the exclude row moved to the floor, an
+    # include row that names a system and a part's include row dropped each
+    # raise.
+    unit_matrix = doc["jobs"]["unit"]["strategy"]["matrix"]
+    pythons = [str(v) for v in unit_matrix["python"]]
+    breaks = (
+        # a second exclude row
+        {"exclude": list(unit_matrix["exclude"]) + [{"os": "ubuntu-latest", "python": pythons[1]}]},
+        # the exclude row moved to the floor: macOS loses the floor Python
+        {"exclude": [{"os": "macos-latest", "python": pythons[0]}]},
+        # an include row that names a system: the part is defined for one system
+        {"include": [dict(unit_matrix["include"][0], os="ubuntu-latest")] + unit_matrix["include"][1:]},
+        # a part's include row dropped: the row and the axis disagree
+        {"include": unit_matrix["include"][:-1]},
     )
-    for job_id, key, value in extras:
+    for changes in breaks:
+        altered = copy.deepcopy(doc)
+        altered["jobs"]["unit"]["strategy"]["matrix"].update(changes)
+        with pytest.raises(AssertionError, match="CI-10"):
+            _expected_check_names(altered)
+
+    # The validate matrix still holds plain axes only (WR-ci-C1-1): an include
+    # there would add or remove legs behind the check names' back.
+    for job_id, key, value in (("validate", "include", [{"claude": "2.1.331"}]),):
         altered = copy.deepcopy(doc)
         altered["jobs"][job_id]["strategy"]["matrix"][key] = value
         with pytest.raises(AssertionError, match="include and exclude are refused"):
@@ -758,7 +922,8 @@ def core_check_names(doc: dict) -> None:
 
 
 def test_check_names() -> None:
-    """T2: the eight names of section 3.1, derived from the matrices and the roster."""
+    """T2: the check names of section 3.1 — the twelve unit legs and the
+    singles — derived from the matrices and the roster."""
     core_check_names(load_ci())
 
 
@@ -863,13 +1028,16 @@ def test_paths_exist() -> None:
 def core_coverage(doc: dict, tmp_path: Path) -> None:
     """T7's assertions: E1 as written, then the altered copies E3, E4, E5.
 
-    ``coverage_with`` edits the real unit line by one ``--ignore-glob`` token
-    and keeps the rest of the line, so a later unit's own token on that line
-    survives the edit (WR-ci-1).
+    ``coverage_with`` edits the real unit job and keeps the rest of the step
+    and of the include rows, so a later unit's own ``--ignore-glob`` token on
+    the line survives the edit (WR-ci-1).  Under the split (CI-10) the unit
+    line runs the parts' words through its matrix: a second job over
+    tests/lint is minted by extending one part's words (E4), and the stray
+    ignore of E5 is flagged once a leg.
     """
 
-    def coverage_with(*, drop_lint_glob: bool = False, add_glob: str | None = None,
-                      drop_static_check: bool = False) -> list[str]:
+    def coverage_with(*, drop_static_check: bool = False, add_glob: str | None = None,
+                      extend_first_part: str | None = None) -> list[str]:
         altered = copy.deepcopy(doc)
         if drop_static_check:
             altered["jobs"]["static"]["steps"] = [
@@ -878,11 +1046,14 @@ def core_coverage(doc: dict, tmp_path: Path) -> None:
         for step in altered["jobs"]["unit"]["steps"]:
             if step.get("name") == UNIT_PYTEST_STEP:
                 edited = step["run"]
-                if drop_lint_glob:
-                    edited = edited.replace(" --ignore-glob='tests/lint/*'", "", 1)
                 if add_glob:
-                    edited = f"{edited} --ignore-glob='{add_glob}'"
+                    edited = f"{edited.rstrip()} --ignore-glob='{add_glob}'"
                 step["run"] = edited
+        if extend_first_part:
+            # CI-10: the words live in the include rows now; a second job over
+            # a directory is minted by growing one part's words.
+            altered["jobs"]["unit"]["strategy"]["matrix"]["include"][0]["tests"] += \
+                " " + extend_first_part
         return coverage_problems(altered, pyproject_testpaths())
 
     assert coverage_problems(doc, pyproject_testpaths()) == [], "E1: the four directories, CI as written"
@@ -890,11 +1061,13 @@ def core_coverage(doc: dict, tmp_path: Path) -> None:
     missing = coverage_with(drop_static_check=True)
     assert missing == ["tests/lint is run by no job"], f"E3: {missing}"
 
-    doubled = coverage_with(drop_lint_glob=True)
+    doubled = coverage_with(extend_first_part="tests/lint")
     assert doubled == ["tests/lint is run by 2 jobs: static, unit"], f"E4: {doubled}"
 
     stranger = coverage_with(add_glob="tests/team/*")
-    assert stranger == ["unit ignores tests/team, which is not in testpaths"], f"E5: {stranger}"
+    legs = len([call for call in pytest_calls(doc, pyproject_testpaths()) if call["job"] == "unit"])
+    assert stranger == ["unit ignores tests/team, which is not in testpaths"] * legs, \
+        f"E5: the stray ignore is flagged once a leg ({legs}): {stranger}"
 
     rebuilt = coverage_with()
     assert rebuilt == [], "E1 holds with the steps carried over unedited"
@@ -910,13 +1083,18 @@ def test_coverage_examples() -> None:
     doc = load_ci()
     testpaths = pyproject_testpaths()
 
-    # E2 (STACK-ci-1): a directory ADDED to testpaths needs no edit of the
-    # workflow, because the unit line runs every testpaths directory but the
-    # lint suite.  The added directory is checked not to be in testpaths
-    # already, so the example cannot mistake a duplicate for the addition.
+    # E2 (STACK-ci-1; the sentence the split rewrote, CI-10): the unit job no
+    # longer runs the testpaths tree blindly — its legs run the parts' words —
+    # so a directory ADDED to testpaths is run by no leg, and R2 flags it: the
+    # parts must grow a word.  What needs no edit of ci.yml is a new test FILE
+    # under a directory a part already runs, which the round's own tests hold
+    # (tests/lint/test_ci_legs_split.py, L1 and L6).  The added directory is
+    # checked not to be in testpaths already, so the example cannot mistake a
+    # duplicate for the addition.
     added = "tests/e2-added"
     assert added not in testpaths, f"E2's added directory is already in testpaths: {added}"
-    assert coverage_problems(doc, testpaths + [added]) == [], "E2: a directory added to testpaths needs no edit"
+    assert coverage_problems(doc, testpaths + [added]) == ["tests/e2-added is run by no job"], \
+        "E2: a directory added to testpaths is run by no leg, and R2 flags it"
 
     # E2b (STACK-ci-1): a directory REPEATED in testpaths is one directory.  The
     # first entry of the real list is run by the unit job alone, so the count
@@ -934,7 +1112,12 @@ def test_coverage_examples() -> None:
     _fails_loudly(lambda: coverage_problems(doc, testpaths + [nested]), "testpaths nest")
     _fails_loudly(lambda: second_coverage_problems(doc, testpaths + [nested]), "testpaths nest")
 
-    _fails_loudly(lambda: coverage_problems(doc, []),  # E6, WR-ci-6: never a skip
+    # E6, WR-ci-6: never a skip.  Both checkers refuse an empty testpaths list
+    # before the calls are read (ci-legs-C1-3), so the refusal is held on the
+    # real document, as it was held before the split.
+    _fails_loudly(lambda: coverage_problems(doc, []),
+                  "pyproject.toml has no testpaths: cannot measure")
+    _fails_loudly(lambda: second_coverage_problems(doc, []),
                   "pyproject.toml has no testpaths: cannot measure")
 
     slim = {"jobs": {"static": {"steps": [{"run": "uv run pytest -q -k smoke"}]}}}  # E7
@@ -1007,6 +1190,42 @@ def test_coverage_loopholes(tmp_path: Path) -> None:
         with pytest.raises(AssertionError, match="unreadable pytest line"):
             coverage_problems(doc_dirs, pyproject_testpaths())
 
+    # (10b, CI-10, ci-legs-C1-1) a pattern word is <D>/<S>: D a plainly spelled
+    # directory word rooted in a testpaths entry, S the one file-name segment
+    # that carries a wildcard.  A wildcard in a directory segment (tests/*,
+    # tests/*/test_a*.py) is no word of a pytest line: bash would expand it
+    # where the leg runs, and the checkers would count it under no testpaths
+    # directory.  Nor is a plain file name a word ('never a file named without
+    # a wildcard').  Both checkers refuse each one.
+    for word in ("tests/*", "tests/u*", "tests/[u]nit", "tests/hook?",
+                 "tests/*/test_a*.py", "tests/unit/test_env.py"):
+        doc_wild = load_ci()
+        doc_wild["jobs"]["later-wild"] = {"name": "later-wild", "runs-on": "ubuntu-latest",
+                                          "timeout-minutes": 10,
+                                          "steps": [{"uses": "actions/checkout@v6"},
+                                                    {"run": f"uv run --no-sync pytest -q {word}"}]}
+        for checker in (coverage_problems, second_coverage_problems):
+            with pytest.raises(AssertionError, match="unreadable pytest line"):
+                checker(doc_wild, pyproject_testpaths())
+
+    # (10c, CI-10, ci-legs-C1-1) the three patterns the workflow's own include
+    # rows hold are still read, each entered under the testpaths directory it
+    # names: a later job over one of the unit's own words runs tests/unit a
+    # second time, in both checkers.  (The pattern word itself is also counted
+    # by T7's stranger clause, so the two checkers' full lists carry the word's
+    # own twice-run line beside the directory's; the two agree.)
+    for word in ("tests/unit/test_[!e-z]*.py", "tests/unit/test_[e-i]*.py",
+                 "tests/unit/test_[j-z]*.py"):
+        doc_pat = load_ci()
+        doc_pat["jobs"]["later-part"] = {"name": "later-part", "runs-on": "ubuntu-latest",
+                                         "timeout-minutes": 10,
+                                         "steps": [{"uses": "actions/checkout@v6"},
+                                                   {"run": f"uv run --no-sync pytest -q {word}"}]}
+        mine = coverage_problems(doc_pat, pyproject_testpaths())
+        theirs = second_coverage_problems(doc_pat, pyproject_testpaths())
+        assert sorted(mine) == sorted(theirs), word
+        assert "tests/unit is run by 2 jobs: unit, later-part" in mine, mine
+
     # (11, WR-ci-8) the job whose pytest line runs the testpaths directories
     # carries no job-level if: the twin of the step-level refusal.
     doc_if = load_ci()
@@ -1045,7 +1264,7 @@ def test_coverage_loopholes(tmp_path: Path) -> None:
     doc_hooks = load_ci()
     for step in doc_hooks["jobs"]["unit"]["steps"]:
         if step.get("name") == UNIT_PYTEST_STEP:
-            step["run"] = f"{step['run']} --ignore-glob='tests/hooks/*'"
+            step["run"] = f"{step['run'].rstrip()} --ignore-glob='tests/hooks/*'"
     doc_hooks["jobs"]["hooks-later"] = {"name": "hooks-later", "runs-on": "ubuntu-latest",
                                         "timeout-minutes": 10,
                                         "if": "github.event_name == 'pull_request'",
@@ -1075,6 +1294,27 @@ def test_coverage_loopholes(tmp_path: Path) -> None:
     spelled = unit_run_variant("uv run --quiet --python=3.11 pytest -q --ignore-glob='tests/lint/*'")
     assert coverage_problems(spelled, pyproject_testpaths()) == []
 
+    # (16, CI-10, ci-legs-C1-2) a pattern word under its own --ignore-glob
+    # still runs: bash hands pytest the matched files as explicit arguments,
+    # and pytest collects an explicit file whatever --ignore-glob says
+    # (measured in a scratch project under failglob: tests/unit
+    # --ignore-glob='tests/unit/*' collects nothing, while
+    # tests/unit/test_[a-z]*.py --ignore-glob='tests/unit/*' collects both
+    # tests).  The suppression is for directory words only, so the 3.2 edit for
+    # tests/unit hides nothing: the legs' patterns still run tests/unit, and a
+    # later job over tests/unit makes it two, in both checkers.
+    doc_ig = load_ci()
+    for step in doc_ig["jobs"]["unit"]["steps"]:
+        if step.get("name") == UNIT_PYTEST_STEP:
+            step["run"] = f"{step['run'].rstrip()} --ignore-glob='tests/unit/*'"
+    doc_ig["jobs"]["later-ig"] = {"name": "later-ig", "runs-on": "ubuntu-latest",
+                                  "timeout-minutes": 10,
+                                  "steps": [{"uses": "actions/checkout@v6"},
+                                            {"run": "uv run --frozen pytest -q tests/unit"}]}
+    doubled = ["tests/unit is run by 2 jobs: unit, later-ig"]
+    assert coverage_problems(doc_ig, pyproject_testpaths()) == doubled, "the 3.2 edit hides no run"
+    assert second_coverage_problems(doc_ig, pyproject_testpaths()) == doubled, "the 3.2 edit hides no run"
+
 
 def test_second_coverage() -> None:
     """R2 held to a second checker over generated workflows (STACK-ci-1, WR-ci-C2-2).
@@ -1091,11 +1331,19 @@ def test_second_coverage() -> None:
     import random
 
     rng = random.Random(7)
-    word_pool = ["tests/a", "tests/b", "tests/a/sub", "tests/z"]
+    # A pattern word in the pool (ci-legs-C1-1, ci-legs-C1-2): the differential
+    # then reaches the pattern-word branches of the two checkers, the
+    # suppression of a directory word its own line's --ignore-glob names and
+    # the not-suppression of a pattern word.  A pattern word is refused when
+    # no testpaths entry roots it, so the generator keeps its root in
+    # testpaths and the word parses wherever a generated case runs it.
+    word_pool = ["tests/a", "tests/b", "tests/a/sub", "tests/z", "tests/a/test_[a-m]*.py"]
     ignore_pool = ["tests/a", "tests/b", "tests/n"]
 
     for index in range(300):
         testpaths = rng.sample(["tests/a", "tests/b", "tests/a/sub"], rng.randint(1, 3))
+        if "tests/a" not in testpaths:
+            testpaths.insert(0, "tests/a")
         if rng.random() < 0.35:  # a repeated entry, the STACK-ci-1 shape
             testpaths.insert(rng.randrange(len(testpaths) + 1), rng.choice(testpaths))
 
@@ -1558,7 +1806,9 @@ def _doc_with_later_job(tmp_path: Path) -> dict:
     }
     for step in doc["jobs"]["unit"]["steps"]:
         if step.get("name") == UNIT_PYTEST_STEP:
-            step["run"] = f"{step['run']} --ignore-glob='tests/conformance/*'"
+            # CI-10: the run text is a block scalar now, so the token is added
+            # on the pytest line itself, after the trailing newline is clipped.
+            step["run"] = f"{step['run'].rstrip()} --ignore-glob='tests/conformance/*'"
     copy = tmp_path / "ci-later.yml"
     copy.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
     return load_ci(copy)
