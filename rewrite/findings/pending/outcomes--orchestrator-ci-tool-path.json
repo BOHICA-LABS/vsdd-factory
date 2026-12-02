@@ -1,0 +1,38 @@
+[
+ {
+  "id": "CI-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The hosted cause is repaired and confirmed; one part of the ruled fix has no test, and it rides in the second round ci-tool-path-r2 (U/.orch/ctp_r2.py), on the round's own lines. A helper, next/tests/tool_path.py: with_uv(base) appends one directory of the session's own that holds a link named uv to the ambient uv, and with_tools(names) builds a PATH of named tools only. The ten arrangements that start the real launcher under a PATH of system directories take with_uv with their bases unchanged (tests/hooks/test_hook_core_caller.py, test_hook_core_prompt.py, test_launcher.py, test_sibling_import.py; tests/unit/test_delivery_cmd.py, test_delivery_pr_cmd.py, test_cycles_cmd.py, test_gate_plan_route.py, test_verdicts_rest_review.py, test_delivery_governed_cmd.py); no assertion line of an existing test changed. Not reproducible on this machine (uv is found by the launcher's own fallback list here): the red is the hosted run's log, the eleven tests answering 'uv is not installed'. The round's set: 1,164 passed, 12 skipped, 1 expected failure; the table held 14 of 14 in the fork's run with the repaired breaks tool (the confirmer's run had B7 to B9 as control failures: the tool's copy had no .venv and uv found a stray broken /private/tmp/.venv above it). OPEN: that with_uv's directory holds EXACTLY ONE entry and adds nothing else is held by no test: the confirmer's break M4 (a second link, git, in that directory) is not held, and a with_uv that appended the ambient uv's own directory (M1) is held here only because this machine's uv is a regular file. Tests only, not on the path of ordinary use. WHAT ONLY THE NEXT HOSTED RUN SHOWS: that the launcher, with uv found, also finds a Python 3.11 or newer in each test's own environment (the confirmer names test_tp_selftest and the temp-cwd tests on the macOS leg, whose /usr/bin/python3 is 3.9).",
+  "where": "next/tests/tool_path.py"
+ },
+ {
+  "id": "CI-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The caller test's shell line says `:` where it said `shift` (dash answers 'shift: can't shift that many' and exits 2 with no argument to shift), and the lint command of test_tail_capped_and_replacement_decoded prints the two bytes in octal ('\\377\\376'; dash's printf knows no \\x escape). Reproduced on this machine with /bin/dash, before and after; two tests of the round run the two lines under dash. What only the hosted run shows: both tests green under ubuntu's dash-as-sh. A weakness of the round's dash test for the first line is the entry ci-tool-path-C1-1, part 3.",
+  "where": "next/tests/hooks/test_hook_core_caller.py; next/tests/unit/test_init_detect_trials.py"
+ },
+ {
+  "id": "CI-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The first half of test_host_absent_or_logged_out runs under with_tools(['git', 'sh']), a PATH that cannot hold gh on any machine, where the literal '/usr/bin:/bin' held ubuntu's gh; the confirmer's probe: with no tool the product names git as missing, with git alone the half passes. Not reproducible here (no gh in /usr/bin on this machine): the red is the hosted log's 'gh is not logged in' where 'gh is not on PATH' was owed, on both ubuntu legs.",
+  "where": "next/tests/unit/test_delivery_pr_flow.py"
+ },
+ {
+  "id": "ci-tool-path-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, introduced by the fix; it rides in the second round ci-tool-path-r2 (U/.orch/ctp_r2.py), on the round's own lines (the same files). (1) _session_root's pytest branch always raises TypeError under pytest 8.4.2 (retain_temp is no keyword of TempPathFactory), so the broad except always answers: the directory is a plain mkdtemp under the system temp folder, not under pytest's root as the docstring says, and it is never removed: one leaked directory a session. (2) with_tools' docstring says 'base after it'; the code puts base first; no caller passes a base. (3) The round's dash test gives the child a PATH equal to the directory the line assigns, so its PATH assertion cannot fail: the confirmer's break (`true` in place of `:`) is not held by it and is held by the original test; its sentence 'the assignment stays in every sh' is false for /bin/bash, which it also runs. (4) The reason on the allow row of unit/test_export_support.py says no launcher runs; one does, behind a uv wrapper.",
+  "where": "next/tests/tool_path.py; next/tests/unit/test_ci_tool_path_round.py"
+ },
+ {
+  "id": "ci-tool-path-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor by the confirmer's reading; IT IS WHY THE ROUND IS NOT CLOSED, and it goes to the second round ci-tool-path-r2 (U/.orch/ctp_r2.py), on the round's own lines. The round's class test walks every test file for the PATH literal and fails for a line that its allow table (46 rows in 33 files) does not name, and a second test fails for a row whose line is gone: the table pins the exact text of lines in files that other units hold (origin-refusals, rules-bash, survey-build, hub-state, hub-gates, team-delivery-a) and knows no file a later unit adds. The class of ORCH-69. MEASURED BY THE FORK on 2026-12-02 (U/.check/ci-tool-path-join.txt): on the stack's top, widen/ci-tests 198097b7, with the round's change laid over it (it applies with no conflict), test_no_path_literal_outside_the_allow_list FAILS on ten lines of hooks/test_walls_rule_depth.py, the file of the stacked level fix-walls-rule (each line `env={\"PATH\": os.environ.get(\"PATH\", \"/usr/bin:/bin\")...`: the ambient PATH with the literal as its fallback, no launcher starved); the stale-row test passes there. So the round as it stands would join the stack red. And every tree cut from survey-build's preview holds one more line the table does not know (unit/test_survey_build_frames.py:924, a git commit under the literal), so the test would go red again when survey-build joins. The confirmer measured the other direction: an owner converting its own held line fails the stale-row test in a file that owner may not edit.",
+  "where": "next/tests/unit/test_ci_tool_path_round.py"
+ },
+ {
+  "id": "ci-tool-path-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, met on the way, not this round's file (B2): next/tools/check.py, lines 772 and 776, runs bin/vsdd with the caller's environment, which writes vsdd/__init__, cli/__init__ and cli/dispatch as bytecode into the real cache ~/.cache/vsdd-factory/pycache (the confirmer measured it with a temp HOME: three files). It is why a static check run beside a pytest line of the same worktree trips that line's cache-folder guard (ORCH-19: 'the run wrote 3 entrie(s) under the real cache folder'; the confirmer's first run of its set ended exit 1 for it and passed alone), and three such files of 07:28 on 2026-12-02 stand in the user's cache under the path of U/ci-tool-path. For the last pass of the close-out, with the batch that changes tools/check.py (co-check-bound): the tool's own run of bin/vsdd gets a cache prefix or a HOME of its own.",
+  "where": "next/tools/check.py:772"
+ }
+]

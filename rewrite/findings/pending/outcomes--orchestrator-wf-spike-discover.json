@@ -1,0 +1,164 @@
+[
+ {
+  "id": "WR-wf-spike-discover-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The guard of universal test '10 and 8' counts any call that is not the clerk's (the one sanctioned line of tests/workflows/universal.test.mjs), so a served spike-runner call proves that the run left its survey; all universal tests pass. THE UNIT'S TABLE OF BREAKS held 48 of 48 in the run of the fork that took the report, before the seal (U/.check/wf-spike-discover-breaks.txt).",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "WR-wf-spike-discover-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. spike.js's nothing-returned test is keyed to row Q: a named spike's increment owes only answer and follow_up and is the recorded result; sp::open_increment holds it.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. researchDir is '.factory/research' for the lanes, the synthesis, the briefs and the assessment; ld::paths compares the exact directory with the glob's and di::scan asserts it.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. A brief subject always rides `--subject brief` on the clerk's line and the brief's path only in the prompt; di::brief_subject covers a path with a space and one with a command substitution; the spec sentence is corrected.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation for its measured pair: both scripts classify a close answer once (the missing tool, silence, an answer), only a silent close is asked once more, and a refusal's reason rides after the summary. THE CLASS IS NOT CLOSED: the reason is still lost when the summary is long, which the second confirmation entered as WR-wf-spike-discover-C2-1.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, not on the path of ordinary use; after two passes one thing is left: the plan's break 'Create on the second open' has no row in the table (the guard exists: `if outcome == \"attach\":` changed to `if False:` in state/spikes.py fails test_rp_named_and_second_session, measured by the confirmer). One row of the table; it rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines, which runs the table anyway.",
+  "where": "next/tests/unit/wf_spike_discover_breaks.json"
+ },
+ {
+  "id": "WR-wf-spike-discover-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, not on the path of ordinary use; after two passes row R3 is left: test_rp_close_unopened still types its own survey, open and close commands instead of taking the four lines of the closeUnopened dump, and in rp::named_and_second_session the attached agent's own record is typed by hand. A test repair with one break; it rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines.",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py"
+ },
+ {
+  "id": "WR-wf-spike-discover-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The closed grammar refuses {open: 5}, {close: 5} and every non-string open, close or question with M1 (sp::usage's cases openNumber and closeNumber; breaks B16 and B17).",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Both scripts' door applies ingest.js's rule for repo: safe(r) and no '..', refused before the survey with a usage message.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. A scan with no idea scored ends blocked at the close and names the ideas left out; di::assess asserts the three forms' prompts and the resumed assessment's summary.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. discover.md's brief sentence carries `--subject brief` and the prompt-alone path; the dimension rule is stated once.",
+  "where": "rewrite/spec/workflows/discover.md"
+ },
+ {
+  "id": "WR-wf-spike-discover-12",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The unused imports and the unused assignment of the replay tests are gone; ruff's default rules pass over the unit's Python files.",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py"
+ },
+ {
+  "id": "WR-wf-spike-discover-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. ld::relay_literals also compares the literals' required keys with the keys of registers._collect_result() and of the register's answer.",
+  "where": "next/tests/lint/test_discover_workflow.py"
+ },
+ {
+  "id": "WR-wf-spike-discover-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. P3REQ-11's W1 part has its outcome: the spike workflow's rows Q, O and C call the prelude's runSpike with the empty step key.",
+  "where": "rewrite/findings/outcomes/widen-wf-spike-discover-fix.json"
+ },
+ {
+  "id": "WR-wf-spike-discover-15",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The cross test stores the synthesis record and the three final score records, registers the candidate's title and then holds promise 8 as wave-3/ORDER.md 6.1 words it; it skips, naming the unit and the promise, until survey-upkeep is below it.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+ },
+ {
+  "id": "WR-wf-spike-discover-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major; the second confirmation reads it as not on the path of ordinary use (the code is right on every close path, measured by probe) and leaves one path untested: spike.js keeps a second copy of the close handling in end(), reached by a dead or thrown runner, a survey with a run id and unmet preconditions, a misshapen tier_override and an unknown limit, and no test feeds it any class of answer but ok; four breaks there pass every spike test. It rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines because the ruling of C2-1 makes ONE close function a script, which both the finding's close and end() call: the copy goes, and the classes are run on the dead-runner scenario too.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The fixer's hand edit of rewrite/findings/by-package/W1.md is dropped: the file is byte-identical to its committed state.",
+  "where": "rewrite/findings/by-package/W1.md"
+ },
+ {
+  "id": "WR-wf-spike-discover-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, ON THE PATH OF ORDINARY USE, new in the second confirmation and partly caused by the fix of WR-wf-spike-discover-5: THE ENTRY THAT KEEPS THE UNIT OPEN; for the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines. Every close path of both scripts appends the close's reason, the missing tool's remedy or the sentence 'The checkpoint did not answer' AFTER the summary, and result() then cuts the summary at 600 characters, so the appended word is what is lost. Measured by the confirmer: a discover assessment with a 564-character synthesis summary (the step schema allows 600) and a refusing close returns `failed` without the reason; a spike with a 1,000-character answer (the finding schema allows 1,200) and the refusal 'run r1 is not live' loses the reason; a spike whose close answers vsdd_not_on_path after a 300-character answer has the remedy cut before its last sentence ends. RULED: one composer a script, used by every close path, that keeps the word whole and cuts the summary to fit; a test over the summary's lengths for each class of answer on each close path; breaks.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js"
+ },
+ {
+  "id": "WR-wf-spike-discover-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, new in the second confirmation, caused by the fix of WR-wf-spike-discover-6 part 4. (1) discover.md's As built section still says that a value outside 1 to 10 leaves the idea unregistered and named, and di::scores' title says 'or out of range', while the script no longer checks the range. (2) The removal rests on the platform's schema check enforcing minimum and maximum, which no proven platform item records; if the platform does not, an 11 registers. It rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines with a ruling: the script's range term is restored (a term that costs one line and holds whatever the platform does), with a test through a stub that bypasses the schema, and the sentence then stays true as it stands.",
+  "where": "rewrite/spec/workflows/discover.md"
+ },
+ {
+  "id": "WB-wf-spike-discover-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's own, minor, B4a: the dictated-lines test asks every shipped run for a prompt that announces the project directory, and spike.js's only calls are the prelude's relay() and runSpike(), which announce none; the unit passes it by a done_when that embeds the announcement (the reviewer: a right departure). The prelude's runSpike() should announce it, or the test should read the directory from the first dictated -C line. For the last pass of the close-out (the prelude is landed and at its cap).",
+  "where": "next/plugins/vsdd-factory/workflow-lib/prelude.js"
+ },
+ {
+  "id": "WB-wf-spike-discover-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed with WR-wf-spike-discover-1 (the same assertion of universal test '10 and 8'): a served spike-runner call counts as proof that the run left its survey.",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "WB-wf-spike-discover-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's own, minor, S6, a design alternative and no defect: the tool has no attach that never creates, so the close row relies on `spike open --name` opening an empty entry and closing it (R3), held verbatim by sp::close_unopened. Recorded as a limit; the last pass of the close-out reads it against the spike state's page.",
+  "where": "rewrite/spec/workflows/spike.md"
+ },
+ {
+  "id": "WB-wf-spike-discover-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's own, minor, C1: the script's three literal shapes (OUT_COLLECT, OUT_REGISTER, DATA_CANDIDATES) have no schema file among the design's; tests/lint/test_discover_workflow.py ties them to the command pages and to the script meanwhile. For the last pass of the close-out.",
+  "where": "next/tests/lint/test_discover_workflow.py"
+ },
+ {
+  "id": "WB-wf-spike-discover-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's own, major, S3: until survey-upkeep is below it, a discover scan cannot close on the register stage and `spike open --name` answers the worktree remedy, which the run relays. survey-upkeep builds the scan's and the spike's stage rows (its 3.8 and 3.5); the cross test tests/cross/test_survey_upkeep__wf_spike_discover.py, rewritten in this unit's first fix pass (WR-wf-spike-discover-15), skips until then and holds the promise once both are on one tree. Read at survey-upkeep's report and at the first tree that holds both.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+ },
+ {
+  "id": "WB-wf-spike-discover-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's own, minor, B4a: the NAME constant of spike.js restates the tool's spike-name grammar and is tied to spikes.NAME_RE by a lint test, because a script imports nothing. If the prelude grows a block of generated names, the constant goes. For the last pass of the close-out.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "P3SEAM-18",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the reviewer (1 outcome checked, 1 confirmed): parts 1 to 3 were in the base; the workflow's part is built, and a step key in the runSpike call fails sp::quick and sp::forms.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ },
+ {
+  "id": "P3REQ-11",
+  "outcome": "fixed",
+  "what_was_done": "The W1 part is built and held (confirmed in the first confirmation with WR-wf-spike-discover-14): rows Q, O and C call runSpike with the empty step key. The parts of other packages stay with their units.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
+ }
+]

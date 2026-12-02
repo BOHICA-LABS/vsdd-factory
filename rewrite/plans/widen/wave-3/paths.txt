@@ -1488,3 +1488,40 @@ ci-legs  hunk next/.github/workflows/ci.yml
 # SANCTIONED: next/tests/lint/test_ci_workflow.py also has a line of lint-close:hunk; this round's hunk is the place its entry
 # names, and the one replayed second keeps both.
 ci-legs  hunk next/tests/lint/test_ci_workflow.py
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the mark built
+# of flags-story, 2026-12).
+flags-plan  own  next/tests/unit/flags_plan_breaks.json
+
+# The light round fix-commit-made (2026-12-02; wave-6/ORDER.md 9.5), cut from the built tree of flags-story: the
+# gate library writes the event commit.made where a story gate records the head it measured, and the two panels
+# of the factory-roi dashboard that count it say so. gatelib.py is flags-story's first (its flag gate) and
+# hand-commits' after (H9, one statement before `built = result(`): another statement than either.
+fix-commit-made  own  rewrite/findings/outcomes/fix-commit-made*.json
+fix-commit-made  own  next/tests/unit/test_commit_made_*.py
+fix-commit-made  own  next/tests/unit/commit_made_breaks.json
+fix-commit-made  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+fix-commit-made  hunk next/plugins/vsdd-factory/observability/grafana-dashboards/factory-roi.json
+fix-commit-made  hunk rewrite/spec/tables/event-types.toml
+fix-commit-made  hunk rewrite/spec/rules/lifecycle-log.md
+
+# The light round fix-route-waits (2026-12-02; ORCH-107), cut from the preview of survey-build: the route's last
+# row, "only open decisions remain", answers for a standard product or feature cycle before its specification is
+# approved (its decisions brief and spec), so that the driver pauses at them. tail_rows is survey-build's and
+# next_step survey-plan's and survey-story's: a hunk in each file; the round is synced onto survey-build at its close.
+fix-route-waits  own  rewrite/findings/outcomes/fix-route-waits*.json
+fix-route-waits  own  next/tests/unit/test_route_waits_*.py
+fix-route-waits  own  next/tests/unit/route_waits_breaks.json
+fix-route-waits  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+fix-route-waits  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+# The assertions of the guard that stand in a state the row now answers (a cycle's own brief or spec decision
+# open): each takes the new answer; no other line of these three files changes.
+fix-route-waits  hunk next/tests/unit/test_survey_plan_routes.py
+fix-route-waits  hunk next/tests/unit/test_route.py
+fix-route-waits  hunk next/tests/unit/test_survey_story_routes.py
+# Only if a sentence of the table must change to stay true (the fixer says which, or that none did).
+fix-route-waits  hunk rewrite/spec/tables/routes.toml
+
+# The second round of ci-legs (2026-12-02): the page says what the workflow is since the split; the page is the
+# stacked batch co-spec-packaging's, below this round.
+ci-legs  hunk rewrite/spec/packaging/ci.md

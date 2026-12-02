@@ -1,15 +1,11 @@
 [
  {
-  "id": "ci-tests-C1-1",
-  "unit": "ci-tests"
- },
- {
   "id": "ci-tests-r2-C1-1",
-  "unit": "ci-tests"
+  "unit": "close-out"
  },
  {
-  "id": "ci-tests-r2-C1-2",
-  "unit": "ci-tests"
+  "id": "ci-tests-r3-C1-1",
+  "unit": "close-out"
  },
  {
   "id": "ORCH-100",

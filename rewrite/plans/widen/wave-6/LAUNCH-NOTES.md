@@ -245,6 +245,52 @@ Under "Every unit", the first six bullets are this wave's; the nine after them a
   each `## Inputs`. For these two files this holds over "your hunk in each method file is the section
   alone": the hunk there is your section and the heads of `## Inputs` named here.
 
+## From the rehearsals of 2026-12-02
+
+- `proof-drivers` (measured by the orchestrating session in the rehearsals of 2026-12-02, with real sessions;
+  each holds over your plan where the two differ; the legs and their directories are in `rewrite/STATE.md`,
+  search `rehearse-`): (1) NO SCRATCH HOME: a session started with `HOME` and `CLAUDE_CONFIG_DIR` in a scratch
+  folder answers "Not logged in" (leg B-R1, scratch form); item 4 of the home rule (`wave-7/ORDER.md` 9) falls
+  away; every run signs in from the caller's home, and no driver sets either variable or passes
+  `--claude-home` to sign in. (2) A PLAIN REPLY TYPED BY `--resume` CONTINUES `setup`'s CONVERSATION (B-R1,
+  caller form: three turns, one session id, `scope = "extended"` written, the project `ready`); item 5 does
+  not apply; the scripts keep their `setup` rows and PB-2 is not written. (3) `--claude <binary>` REACHES
+  EVERY SESSION UNCHANGED: the first try, a retry, every resumed turn, and a session a helper starts; a driver
+  never resolves the binary itself and never starts a bare `claude`. The orchestrating session passes
+  `U/.orch/claude_guarded.sh`, which starts the installed binary under a profile that denies every write to
+  the person's configuration files (`settings.json`, `settings.local.json`, `CLAUDE.md`, `keybindings.json`,
+  `agents/`, `commands/`, `skills/`, `hooks/`) and the start of the real `gh`; a session started another way
+  is a finding. (4) THE `gh` DOUBLE IS NOT REACHED BY ITS PLACE ON `PATH` ALONE (`ORCH-108`): a session's Bash
+  runs a login shell, and on this machine a login shell puts Homebrew's `bin` before every entry the session
+  brought; the leg `pr` of the story tier called the person's own `gh`, signed in, once. A session's
+  environment is built by `tests/e2e/probe.py::_environment` and not by a copy of it, so that the repair (an
+  empty `GH_CONFIG_DIR` of the run, no token variable, the double reached whatever the start files do) reaches
+  every driver; a check reads the double's log for the delivery's calls and fails by name when it holds none.
+  (5) TIME IS SET FROM MEASUREMENTS, NOT FROM A QUIET MACHINE: the model's answers stall in clusters (for 24
+  minutes every request of every session was retried, ten tries each; over three hours such stalls were 31 per
+  cent of the time spent waiting for the model); a turn that drafts the brief does not fit five minutes; a
+  turn of `setup` took 256 and over 300 seconds; the story leg `pr` took 1,433 seconds with a stall inside it;
+  the first typed `ingest` took 59 minutes. A turn's cap is no less than 15 minutes and a session that runs a
+  workflow no less than 90, each a constant the orchestrating session can raise on the command line. (6) A
+  TURN KILLED AT ITS CAP IS NOT TYPED OVER: it may have done its work (B-R1's second turn was killed after it
+  had written the scope), and the resumed session records the line "No response requested." for it; after a
+  kill the driver reads the project's state and decides from it, and never types the next line of its script
+  blind. (7) A TURN'S DOLLAR CAP ENDS IT WITH `error_max_budget_usd`: the turn that drafted the brief cost
+  0.65 against a cap of 0.5 and the next resume finished the draft; a brief's turn gets 1.5 or more. (8)
+  `drive` PAUSES ONLY WHEN `next` IS `human` AND `args.decisions` LISTS IDS (the skill's own row); until the
+  round `fix-route-waits` (`ORCH-107`) is on the tree, `next` at an open `brief` or `spec` decision is the
+  guard's line and `drive` turns the driver off; the id it pauses with is the one `vsdd status --json` lists.
+  (9) `ingest` NEEDS survey-build ON THE TREE: without it an extraction review that has a finding is blocked
+  `tree_unknown` (the reviewed tree is resolved for `story` alone) and the run ends failed after five tries.
+  (10) AN IMPORTED PROJECT'S STATUS CARRIES THE PROBLEM `commands_unset` until `[commands]` holds `test` and
+  `test_report` (B-R3); a check that asserts no problem after `vsdd import` is wrong. (11) A LAUNCH OF A
+  WORKFLOW BY NAME WRITES THE EVENT `workflow.launch_unread` (reason `script`), once a launch; a check that
+  counts events of a run expects it. (12) THE CONTROL OF THE HOME RULE'S ITEM 3 IS NOISY HERE: other running
+  sessions rewrite `plugins/known_marketplaces.json`, files under `plugins/store/`,
+  `backups/.claude.json.backup.*`, `policy-limits.json.*`, `remote-settings.json.*`, `projects/` and
+  `sessions/` about once a minute; a control names each hit by its path and time and compares with a listing
+  taken with no run going; a hit under `plugins` is never called the run's on its name alone.
+
 ## For the orchestrating session at a cut
 
 1. `lint-first`, `docs-contrib`, `flags-duties-a`: cut at once from the stack's top (or the trunk once

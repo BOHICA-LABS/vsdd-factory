@@ -5255,3 +5255,45 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The rehearsals of wave 7 were started from the stack's top** (a detached tree at `widen/co-hook-core`), ahead of the landing: G-R1 (the real story tier's legs `plain` and `pr`) runs; a fork writes the scripts of G-R2, B-R1, B-R2 and B-R3 for the orchestrating session to run. Written at 06:54.
 
 - **`proof-team-1`, the first cut of the team proof, was cut at 06:54 from the tree of `team-harness` after its first fix pass and launched**; its builder is told which names of the harness the second fix pass may still change. Nineteen unit builds and twelve rounds are in flight. Written at 06:56.
+
+- **`flags-story` was built at 07:09** after eight hours; a fork cuts `flags-plan` and `flags-jobs` from its tree and prepares the round `commit.made`. `docs-contrib` was built at 06:58. The record was committed locally. Written at 07:10.
+
+- **Rehearsal B-R3 passed at 07:18**: the import of a legacy layout ends `imported` and the status names the workflow `feature` with the report's request. **B-R1 (scratch home) and G-R2 were started**; G-R1's leg `plain` passed. The tool of the pathlib sweep is written: 340 sites in 95 files. Written at 07:19.
+
+- **`flags-plan`, `flags-jobs` and the round `fix-commit-made` were launched** from flags-story's built tree. Ruled for the round (`ORCH-106`): the story gate writes `commit.made` once for a head of a story. **Rehearsal B-R1 under a scratch home answered no**: a session does not sign in there, so runs that type `setup` use the caller's home; a write guard for the configuration files is added before that form is run. Written at 07:26.
+
+- **`ci-tests-r3` reported with its three entries fixed**; a fork takes the report, folds the batch and joins it to the stack. **A write guard for the person's configuration files was written and tested** (`U/.orch/claude_guarded.sh`); the setup rehearsal runs from the caller's home under it. Written at 07:36.
+
+- **Rehearsal B-R1 from the caller's home passed under the write guard**: the scope is set, the project is ready, and three turns typed by `--resume` stayed one conversation. **G-R2 stopped in the brief**: three turns were killed at a five-minute cap while the model was still answering (answers took 93 to over 296 seconds). Both G-R2 and B-R2 were started with longer turns. Written at 07:42.
+
+- **`ci-git-identity` reported with its one entry fixed** (the suite's git gets its own identity and reads none of the developer's configuration); a fork takes the report and seals it, and it joins the stack after `ci-tests`. Written at 07:49.
+
+- **`ci-tests` closed after its third round and joined the stack at 07:45 as the eighteenth level**: the test of the two latency bounds no longer reads the real environment and passes with `GITHUB_ACTIONS` unset, `true` and `1`; two small leftovers go to the close-out's last pass. Written at 07:50.
+
+- **A real request reached GitHub once through the user's own gh** in the first real run of the story tier's leg `pr` (`ORCH-108`): a session's Bash runs a login shell, where Homebrew's gh stands before the double. Nothing was written; the second try was stopped; the guard now denies the real gh's start and the leg runs again under it. **Rehearsal G-R2 found that the driver cannot pause at the brief decision** (`ORCH-107`: the route has no row there); a round is being prepared. **`ci-git-identity` needs a small second round**, launched. Written at 08:07.
+
+- **The unit `wf-spike-discover` and the round `ci-pathclass` reported**; forks take both reports, and `wf-spike-discover` joins the stack if it closes. **The round `fix-route-waits` was launched** for `ORCH-107`: measured without a session, the route answers its guard with the brief decision open and with the spec decision open. Written at 08:39.
+
+- **`ci-tool-path` reported with its three entries fixed.** The breaks tool was repaired: its copy now links the unit's own environment instead of letting uv find a stray `/private/tmp/.venv`. **Measured: the model's answers stall in clusters**; from about 08:13 to 08:37 every agent's requests failed and were retried, and over three hours such stalls cost 31 per cent of the time spent waiting for the model. Written at 08:45.
+
+- **`wf-spike-discover` was sealed not closed at 08:43 and its small third round was launched**: both scripts lose the close's reason behind a long summary; the round keeps the word whole and makes one close a script, and names the same shape in the other workflow scripts. Written at 08:47.
+
+- **The story tier's leg `pr` passed under the guard at 08:47**: the pull request was merged on the double (nine calls in its log), every check ok. G-R1 is a yes for both legs; the harness defect `ORCH-108` stands. Written at 08:48.
+
+- **`ci-legs` reported with the test job split into twelve legs**; a fork takes the report, reads the changed assertions, and prepares the small spec round that follows its join. Written at 08:50.
+
+- **`ci-tool-path` was sealed not closed and its small second round launched**: its class test pinned lines of other units' files and was red on the stack's top; the round keeps a guard of its own conversions only. **Under Python 3.11 the stack shows 31 failures, all the importer's unreadable-directory shape** (`internal error: PermissionError`): the class of `ORCH-102`, red on every hosted 3.11 leg until repaired. Written at 08:59.
+
+- **`ci-legs` closed, was sealed at 08:58 and joined the stack at 09:04 as the nineteenth level**: the root generator takes its workflow with no refusal. The design page that still names one line and eight check names (`ORCH-109`) and four lint repairs go to a small second round, launched once the joined tree's checks have ended. Written at 09:06.
+
+- **The joined `ci-legs` is green and its small second round was launched** on the stack's top level; joins above it wait for its close. Written at 09:10.
+
+- **`ci-pathclass` closed and was sealed at 08:48**: it also repairs the product's part of `ORCH-102` (under Python 3.11 the importer's 31 unreadable-directory failures became one, and that one is a test's own pathlib line). Written at 09:21.
+
+- **Rehearsal B-R2 answered no on the stack's tree**: an ingest review that has a finding is blocked (`tree_unknown`), because the reviewed tree is resolved for the story workflow alone until survey-build is on the tree. The brownfield legs were started again on survey-build's preview. Written at 09:34.
+
+- **`co-state-r2` reported with its five entries fixed**; a fork takes the report and folds the batch. Written at 09:44.
+
+- **`co-state` was sealed not closed after its second round and a small third round launched**: the repair of a mangled tool path had let a checkout's absolute path back into a stored delivery record in four shapes (measured); ruled: a holder is replaced unless what follows continues the path component. Written at 09:56.
+
+- **The rehearsals' twelve measured facts were written into the launch notes of waves 6 and 7**, in the form the launch tools pick up for the proof units. The stack was verified from git: nineteen levels, one signed commit each. Written at 10:02.

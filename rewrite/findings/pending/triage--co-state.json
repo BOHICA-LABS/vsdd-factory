@@ -1,22 +1,10 @@
 [
  {
-  "id": "co-state-C1-1",
-  "unit": "co-state"
- },
- {
-  "id": "WB-flags-core-8",
-  "unit": "co-state"
- },
- {
-  "id": "WB-init-detect-1",
+  "id": "co-state-C1-5",
   "unit": "co-state"
  },
  {
   "id": "co-state-C1-2",
-  "unit": "co-state"
- },
- {
-  "id": "co-state-C1-5",
   "unit": "co-state"
  },
  {

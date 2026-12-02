@@ -76,6 +76,14 @@ def make_copy(worktree: Path, scratch: Path) -> Path:
         if source.is_file() and not source.is_symlink():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
+    # The copy gets the unit's own environment by a link (2026-12-02, the confirmer of ci-tool-path): a test that
+    # starts the product's launcher lets uv look for a `.venv` from the copy upwards, and without one in the copy
+    # it finds whatever stands above the temp root (a stray, broken /private/tmp/.venv made three breaks answer
+    # CONTROL FAILED). `.venv` is ignored by git, so the copy stays a clean work tree.
+    venv = worktree / "next" / ".venv"
+    link = copy / "next" / ".venv"
+    if venv.is_dir() and not link.exists() and not link.is_symlink():
+        link.symlink_to(venv, target_is_directory=True)
     return copy
 
 
