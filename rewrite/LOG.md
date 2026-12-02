@@ -4979,3 +4979,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - **The set of `fix-battery-import` on the chained tree ended at 20:00**: 1,734 passed, node 284 of 284, and one failure, the size cap.
   The forty-second level is whole.
+
+- **`fix-walls-paths-r2` reported at 20:51 and does not close**: twelve of thirteen entries hold; five are left. The
+  ruled hunk of merge-guard was not built (the fixer had read its lines before the hunk was added), a
+  `pushd -- <dir>` makes the read walls answer a crash, two tests pass only where pytest's temp directory lies
+  outside /tmp, a `~name` mark is lost beside the word HOME, and `ORCH-63` is not closed for a reserved word as
+  data, a background list and a function definition. The orchestrating session ran the merge-guard rows again at
+  20:53: no row the base refuses passes. Sealed as not closed (`d91a5a4f`). **`fix-walls-paths-r3` launched at 20:54**
+  (`wff9d102z`): the hunk is on the round's lines; `ORCH-63` is closed by properties that make the reader promise
+  less, the page states the reader's contract, and the confirmer judges against the page and the base.
