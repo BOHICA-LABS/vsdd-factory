@@ -265,6 +265,118 @@ def run_rule(identifier: str, module: str) -> object:
     )
 
 
+def test_run_argument_keeps_the_last_repeated_run():
+    """A repeated ``--run`` is read the tool's parser reads it: the last
+    occurrence decides, whatever spelling each carries (finding
+    fix-no-abbrev-C1-3 — the reader kept the first, the parser of
+    ``gate red`` keeps the last, and the refresh duty passed the wrong run to
+    ``locks.lock_seen``)."""
+    from vsdd.hooks.liveness import _run_argument
+
+    # Both orders of the two spellings, the last one winning:
+    assert _run_argument(("gate", "red", "--run", "r-a", "--run", "r-b")) == "r-b"
+    assert _run_argument(("gate", "red", "--run=r-a", "--run=r-b")) == "r-b"
+    assert _run_argument(("gate", "red", "--run", "r-a", "--run=r-b")) == "r-b"
+    assert _run_argument(("gate", "red", "--run=r-a", "--run", "r-b")) == "r-b"
+    # One occurrence, and none, unchanged:
+    assert _run_argument(("gate", "red", "--run", "r-a")) == "r-a"
+    assert _run_argument(("gate", "red", "--run=r-a")) == "r-a"
+    assert _run_argument(("gate", "red")) == ""
+    assert _run_argument(("gate", "red", "--run")) == ""
+
+
+#: The leading ``-C`` forms of fix-no-abbrev-C1-3, as the dispatcher reads
+#: them: none, a plain directory, and a value that looks like a flag —
+#: ``dispatch.main`` takes the pair by hand and never gives it to a
+#: command's parser, so the reader must skip it too.
+MINUS_C_FORMS = (
+    ("none", ()),
+    ("plain", ("-C", "/tmp/proj")),
+    ("flagval", ("-C", "--run=r-other-1")),
+)
+
+#: The ``--run`` spellings the differential draws: plain, ``=``, repeated
+#: and mixed, the last occurrence deciding.
+RUN_FORMS = (
+    ("plain", ("--run", "r-a")),
+    ("eq", ("--run=r-a",)),
+    ("repeat", ("--run", "r-a", "--run", "r-b")),
+    ("mixed", ("--run=r-a", "--run", "r-b")),
+)
+
+
+def _parsers_as_dispatch_builds_them():
+    """The real parsers of the two commands the drawn calls name, each built
+    the way ``dispatch.main`` builds one: ``_Parser`` (``allow_abbrev`` off),
+    then ``--json`` and ``--wait``, then the command's own ``configure``."""
+    from vsdd.cli.dispatch import COMMAND_PACKAGES, _Parser, _resolve, _wait_type
+
+    for words in (("gate", "red"), ("status",)):
+        command = _resolve(COMMAND_PACKAGES, words)
+        parser = _Parser(prog="vsdd " + " ".join(words))
+        parser.add_argument("--json", action="store_true", help="print one JSON object")
+        parser.add_argument(
+            "--wait",
+            metavar="SECONDS",
+            type=_wait_type,
+            default=None,
+            help="re-attach to a long command",
+        )
+        if command.configure is not None:
+            command.configure(parser)
+        yield words, parser
+
+
+def test_run_argument_equals_the_parsers_on_accepted_spellings():
+    """The reader of ``--run`` equals the commands' real parsers on every
+    call the parser accepts (finding fix-no-abbrev-C1-3): ``--run`` in the
+    plain, ``=``, repeated and mixed forms, each with and without a leading
+    ``-C`` pair — a plain directory and one that looks like a flag. Where
+    the parser refuses the call (a usage error), the reader's answer is
+    free."""
+    from vsdd.cli.dispatch import Refuse
+    from vsdd.hooks.liveness import _run_argument
+
+    accepted = refused = 0
+    rows = []
+    for words, parser in _parsers_as_dispatch_builds_them():
+        for cname, cpair in MINUS_C_FORMS:
+            for sname, stokens in RUN_FORMS:
+                tail = stokens if words == ("status",) else ("--story", "S-1", *stokens)
+                args = (*cpair, *words, *tail)
+                try:
+                    namespace = parser.parse_args(list(tail))
+                except Refuse:
+                    refused += 1  # a usage error: the tool runs nothing
+                    continue
+                accepted += 1
+                mine = _run_argument(args)
+                theirs = getattr(namespace, "run", "") or ""
+                if mine != theirs:
+                    rows.append(f"{args!r}: parser {theirs!r} != reader {mine!r}")
+    assert accepted > 0, "the matrix drew no call a parser accepts"
+    assert refused > 0, "the matrix drew no call a parser refuses"
+    assert not rows, (
+        f"the reader disagrees with the parsers on {len(rows)} of "
+        f"{accepted} accepted spellings:\n" + "\n".join(rows[:10])
+    )
+    print(f"run-argument differential: {accepted} accepted, {refused} refused, 0 disagreements")
+
+
+def test_run_argument_skips_a_leading_minus_c_pair():
+    """A leading ``-C <dir>`` pair is the dispatcher's own: ``dispatch.main``
+    reads it by hand and never gives it to a command's parser, so the reader
+    of ``--run`` skips it too (finding fix-no-abbrev-C1-3). The explicit row
+    the confirmation measured — the parser of ``status`` has no ``--run`` —
+    reads ``""``."""
+    from vsdd.hooks.liveness import _run_argument
+
+    assert _run_argument(("-C", "--run=r-other-1", "status")) == ""
+    # A -C pair whose value is a plain directory leaves the rest of the
+    # command's --run readable as before:
+    assert _run_argument(("-C", "/tmp/proj", "status", "--run", "r-1")) == "r-1"
+
+
 def test_refresh_is_cheap_without_a_lock(tmp_path):
     project = repo_make_project(tmp_path)
     payload = _bash(project, "echo hi")
@@ -411,33 +523,43 @@ def test_release_wait_bounded(tmp_path, monkeypatch):
     The lock is held by another thread — the store's lock is re-entrant in
     one process, so the test's own thread would never block it: the session
     end comes back between ``RELEASE_WAIT`` and ``RELEASE_WAIT`` + 1.5 s,
-    after the store has given up on the lock."""
+    after the store has given up on the lock. The observation is retried once
+    (WB-delivery-pr-4): a window measured against the wall clock is a load
+    race — one run stretched by the machine's load is not the bound breached,
+    and the retry decides."""
     import threading
     from vsdd.hooks.liveness import RELEASE_WAIT
 
     project = repo_make_project(tmp_path)
     begun = _begin(project, "sess_end")
-    held = threading.Event()
-    release = threading.Event()
 
-    def hold():
-        with run_store.locked(project, "flush.lock", wait=5.0):
-            held.set()
-            release.wait(10.0)
+    def observe():
+        held = threading.Event()
+        release = threading.Event()
 
-    thread = threading.Thread(target=hold, daemon=True)
-    thread.start()
-    assert held.wait(5.0), "the probe thread never took the flush lock"
-    started = time.monotonic()
-    try:
-        code, out, err = helpers.run_hook(
-            _end(project, session="sess_end", reason="exit"), "notify",
-            env=base_env(project),
-        )
-        elapsed = time.monotonic() - started
-    finally:
-        release.set()
-        thread.join(5.0)
+        def hold():
+            with run_store.locked(project, "flush.lock", wait=5.0):
+                held.set()
+                release.wait(10.0)
+
+        thread = threading.Thread(target=hold, daemon=True)
+        thread.start()
+        assert held.wait(5.0), "the probe thread never took the flush lock"
+        started = time.monotonic()
+        try:
+            code, out, err = helpers.run_hook(
+                _end(project, session="sess_end", reason="exit"), "notify",
+                env=base_env(project),
+            )
+            elapsed = time.monotonic() - started
+        finally:
+            release.set()
+            thread.join(5.0)
+        return code, out, err, elapsed
+
+    code, out, err, elapsed = observe()
+    if elapsed >= RELEASE_WAIT + 1.5:
+        code, out, err, elapsed = observe()
     assert code == 0, err
     assert out == "" and err == ""
     assert elapsed >= RELEASE_WAIT, elapsed

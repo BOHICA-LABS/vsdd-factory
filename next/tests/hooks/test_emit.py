@@ -232,14 +232,33 @@ def test_ask_reason_names_the_command_and_not_the_key(tmp_path):
         assert f"({name})" in reason, (command, reason)
         assert "x y" not in reason, (command, reason)
 
+    # The longest match decides inside a nesting pair: `checkpoint brief` is
+    # registered as both (`checkpoint`,) and (`checkpoint`, `brief`), and the
+    # name is the two-word one (fix-hook-caller-C2-1).
+    code, out, err = helpers.run_hook(
+        bash_call(project, "vsdd checkpoint brief --json"), "gate",
+        entries=(), env=base_env(project))
+    assert code == 0, err
+    rendered = json.loads(out)["hookSpecificOutput"]
+    assert rendered["permissionDecision"] == "ask", rendered
+    assert "(vsdd checkpoint brief)" in rendered["permissionDecisionReason"], rendered
+
     # A bare `vsdd` is asked with no parenthesised name: no registered tuple
-    # matches it (fix-hook-caller-C1-2).
+    # matches it, and the reason is said whole (fix-hook-caller-C1-2).
     code, out, err = helpers.run_hook(
         bash_call(project, "vsdd"), "gate", entries=(), env=base_env(project))
     assert code == 0, err
     reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
-    assert "(vsdd" not in reason, reason
-    assert "waits for your approval" in reason, reason
+    assert reason == (
+        "vsdd-factory hook: this vsdd command from the main session waits for your approval"
+    ), reason
+
+    # The other nesting pair, named through _asked_vsdd_name directly:
+    # gate-guard blocks `config set` as person-only before any ask, so the
+    # hook path cannot carry it (fix-hook-caller-C2-1).
+    from vsdd.hooks.emit import _asked_vsdd_name
+
+    assert _asked_vsdd_name("vsdd config set a b") == "vsdd config set"
 
     # A name is taken past a -C whose word holds an apostrophe, whole:
     word = "'" + str(project).replace("'", "'\\''") + "'"

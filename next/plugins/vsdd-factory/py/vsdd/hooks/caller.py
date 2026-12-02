@@ -20,9 +20,9 @@ import os
 import re
 import secrets
 import shlex
-from datetime import datetime, timezone
 from pathlib import Path
 
+from ..events import stamp as _stamp
 from .model import Rewrite, _home
 
 __all__ = [
@@ -243,7 +243,7 @@ def write_marker(ctx, key: str, root: Path | str) -> Path:
         "agent_id": ctx.agent_id,
         "agent_type": ctx.agent_type,
         "cwd": ctx.cwd,
-        "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "ts": _stamp(),
     }
     origin = getattr(ctx, "origin", None)
     if origin is not None:

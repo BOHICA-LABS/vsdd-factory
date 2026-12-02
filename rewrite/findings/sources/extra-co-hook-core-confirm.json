@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-hook-core-C1-1",
+    "origin": "co-hook-core, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py (Policy.row) with next/plugins/vsdd-factory/py/vsdd/state/spikes.py (holdout_readers) and next/tests/unit/test_spike_walled_open.py::test_readers_examples",
+    "problem": "Caused by the fix of WB-walls-read-5; the fixer did not report it. The new refusal in Policy.row reaches state/spikes.py::holdout_readers. That function calls tables().row(segment), and its docstring says that 'a row with no read_deny list (a named table of walls.toml that is no caller's row) reads nothing'. tests/unit/test_spike_walled_open.py::test_readers_examples belongs to spike-walled, an earlier unit, and is outside this round's set. It asserts that reads(config, 'reveals') == (False, False) and reads(config, 'callers') == (False, False). On this tree it fails with 'vsdd.hooks.policy.PolicyInvalid: the agent_type reveals is a wall-table key, not a caller row' (spikes.py:260 calls policy.py:62). Run alone in the worktree: 1 failed. In a clone of the mark with the policy.py refusal removed: 1 passed. This is not on the path of ordinary use, since it needs an asker whose type is reveals or callers. But the full check of the commit that lands is red while it stands.",
+    "proposed_resolution": "Keep the core's refusal (rules/read-walls.md line 188 and H1's plan) and make the spike reading agree with it. Export the key set once from hooks/policy.py, as a public WALL_TABLE_KEYS = ('reveals', 'callers') that the refusal in Policy.row reads. In state/spikes.py::holdout_readers, read a segment that names one of those keys as reading nothing, before tables().row is called. _asker_deny lets the refusal pass, so it fails closed. test_readers_examples stays as written and is the test. Break: remove the check in spikes.py, and that test goes red again. The round needs state/spikes.py on its lines. If it cannot be given, revert the policy.py hunk and test_wb_walls_read_5_wall_table_keys_are_no_agent_rows, and record WB-walls-read-5 as left-for-builder, naming policy.py and spikes.py together.",
+    "packages": ["H1", "S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-hook-core-C1-2",
+    "origin": "co-hook-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_validated_row)",
+    "problem": "Caused by the fix of WB-walls-read-5. Ctx.row (hooks/model.py, the row property) now raises the core's PolicyInvalid for an agent_type of reveals or callers before the rule sees a row. So the check `if row.name in (\"reveals\", \"callers\")` in _validated_row is reached by no call. Measured in a clone of the mark with that branch deleted: tests/hooks/test_walls_read_rule.py::test_bad_rows_block (T27) and tests/hooks/test_co_hook_core_closeout.py pass, 5 passed. One judgment now has two homes and one of them is dead code. WHAT IS LEFT for WB-walls-read-5 asked for one judgment in the core.",
+    "proposed_resolution": "Delete the branch, and its clause in the docstring, from read_walls._validated_row. T27 stands and is then held by the core alone: with the rule's copy gone, the break wb-walls-read-5-table-as-row (the refusal deleted from Policy.row) turns T27 red. Add that pair to a table of breaks.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-hook-core-C1-3",
+    "origin": "co-hook-core, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/rule-model.md (the `row` row of the Ctx table, line 42)",
+    "problem": "Caused by the fix of WB-walls-read-5. The row says that `row` is the agent's own row, `main` for the main session or `other` for any type that is not listed. It says nothing of the refusal that is now in the core: reading `row` for an agent_type that names reveals or callers raises PolicyInvalid, which is policy_invalid for the rule that reads it. The fix changed that fact and not the page that owns it.",
+    "proposed_resolution": "Add to that row: 'an agent_type that names a wall-table key (`reveals`, `callers`) is a policy fault: reading `row` raises `PolicyInvalid`, `policy_invalid` for the reading rule'. Then run python3 -B rewrite/tools/spec_lint.py and expect 0 problems.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-hook-core-C1-4",
+    "origin": "co-hook-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_timestamp)",
+    "problem": "Not caused by this round. I met it while checking OV-5's fourth copy, and the file is not on co-hook-core's lines. hooks/main.py::_timestamp spells the millisecond UTC form a fifth time, for the capture's _meta.json captured_at: datetime.now(timezone.utc).isoformat(timespec=\"milliseconds\").replace(\"+00:00\", \"Z\"). Since OV-5 the form's one home is vsdd.events.stamp(). This is a second definition that agrees today.",
+    "proposed_resolution": "Make hooks/main.py::_timestamp return vsdd.events.stamp(), or have its one caller use that function and delete _timestamp. Extend tests/hooks/test_co_hook_core_closeout.py::test_hooks_side_carry_no_private_stamp_copy to main.py. Break: put the private spelling back, and that test goes red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

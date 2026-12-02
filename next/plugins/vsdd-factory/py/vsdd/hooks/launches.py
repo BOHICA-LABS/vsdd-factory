@@ -22,8 +22,9 @@ import json
 import os
 import stat
 import time
-from datetime import datetime, timezone
 from pathlib import Path
+
+from ..events import stamp as _event_stamp
 
 __all__ = [
     "MAX_BYTES",
@@ -81,10 +82,10 @@ def path(root, session_id) -> Path:
 
 
 def stamp() -> str:
-    """The event log's millisecond UTC form, the timestamp every line carries.
-    A fourth private copy of the stamp (finding OV-5): the event log's writer,
-    the marker's and the two here spell one form."""
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    """The event log's millisecond UTC form, the timestamp every line carries
+    (OV-5): one home, :func:`vsdd.events.stamp` — this name stays for the
+    rules that read a launch line, and spells no form of its own."""
+    return _event_stamp()
 
 
 def _safe(session_id) -> str:

@@ -110,12 +110,23 @@ def run_of(ctx: Ctx) -> str:
 
 
 def _run_argument(args: tuple[str, ...]) -> str:
+    """The value of ``--run`` as the tool's parser reads it (finding
+    fix-no-abbrev-C1-3): the word after ``--run``, or the part after
+    ``--run=``, the last occurrence deciding — the reading
+    ``rules/spike_bounds.py::_flag_value`` gives, so the duty passes the run
+    the command itself names. A leading ``-C <dir>`` pair is skipped, the way
+    ``dispatch.main`` reads the pair by hand and never gives it to a
+    command's parser: a ``-C`` value that looks like a flag is not read as
+    the command's option."""
+    if len(args) >= 2 and args[0] == "-C":
+        args = args[2:]
+    run = ""
     for index, argument in enumerate(args):
         if argument == "--run":
-            return args[index + 1] if index + 1 < len(args) else ""
-        if argument.startswith("--run="):
-            return argument[len("--run=") :]
-    return ""
+            run = args[index + 1] if index + 1 < len(args) else ""
+        elif argument.startswith("--run="):
+            run = argument[len("--run=") :]
+    return run
 
 
 def release(ctx: Ctx) -> list[dict]:

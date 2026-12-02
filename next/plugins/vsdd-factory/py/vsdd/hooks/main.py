@@ -860,11 +860,9 @@ def _version() -> str:
 
 
 def _timestamp() -> str:
-    from datetime import datetime, timezone
-
-    return (
-        datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-    )
+    """The capture's stamp, from the one home of the form (OV-5,
+    co-hook-core-C1-4): :func:`vsdd.events.stamp`."""
+    return _events.stamp()
 
 
 class _Alarm:

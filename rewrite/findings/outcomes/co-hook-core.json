@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-56",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for builder. Measured on this tree: emit.py::_asked_vsdd_name still imports vsdd.cli.dispatch.commands() and walks the whole table on the ask path, so the finding's price (every cmd_ module of the tool imported per ask) still stands. WHAT IS LEFT names the change as one public helper of vsdd.cli.dispatch that imports only the modules of the first word's family, gives the longest registered word tuple that prefixes the words (or nothing, and never raises), with emit.py calling it - but next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py is not on co-hook-core's lines in rewrite/plans/widen/wave-3/paths.txt (the round was given eight files; dispatch.py is not one of them), and the round's rules forbid hunks in files off the lines. What the owner must do: add the public helper to vsdd/cli/dispatch.py on the model of dispatch._resolve/_family_modules/_load_command (family-scoped import, longest prefix, () or '' when no family holds the word, no raise on a module that fails to import), switch emit.py::_asked_vsdd_name to it, and add the guard row 'after an ask for vsdd retire X the process holds no cmd_ module outside that family' with the break 'the whole table imported again'; my two fix-hook-caller-C2-1 rows keep holding through that change (they assert the naming rule, not the mechanism).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (unchanged; the change needs next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py)"
+  },
+  {
+    "id": "fix-hook-caller-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The code part was already fixed on this tree, as WHAT IS LEFT records: emit.py::_asked_vsdd_name holds no unreachable return and no broad except (verified by reading it; the docstring says why none is needed). The test part is now built: the bare-vsdd row in tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key asserts the reason whole - 'vsdd-factory hook: this vsdd command from the main session waits for your approval' - where it previously only checked fragments. Two breaks in next/tests/unit/co_hook_core_breaks.json guard the tightened row (c1-2-noname-text-changed, c1-2-noname-yields-a-name), both held by run_breaks.",
+    "where": "next/tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"
+  },
+  {
+    "id": "fix-hook-caller-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Added the two rows to tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key: through run_hook (main session, default mode) 'vsdd checkpoint brief --json' is asked and its reason carries '(vsdd checkpoint brief)'; through _asked_vsdd_name directly, 'vsdd config set a b' names 'vsdd config set' (direct because gate-guard blocks config set as person-only before any ask - measured). Two breaks, both held: c2-1-shortest-match and c2-1-first-match-in-table-order, each turning both rows red.",
+    "where": "next/tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"
+  },
+  {
+    "id": "OV-5",
+    "outcome": "fixed",
+    "what_was_done": "One public home of the millisecond UTC stamp: vsdd.events.stamp() (added to __all__), used by EventLog.build; the hooks-side copies now import it - hooks/caller.py::write_marker stamps through it (its private datetime spelling and the now-unused datetime import deleted) and hooks/launches.py::stamp() delegates to it (the private isoformat spelling deleted; the name stays because rules/script_origin.py, a file off my lines, imports launches.stamp). The fourth copy the finding names, the emitter's render, does not exist on this tree - emit.py carries no stamp of its own (checked: no ts/isoformat in emit.py) - so three copies folded into the one home. Test tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp stamps once (monkeypatched clock) and compares the writer's ts, the marker's and the launch record's to it; a companion holds that caller.py and launches.py carry no isoformat spelling. Four breaks held: ov5-stamp-form-drifts, ov5-writer-ignores-the-home, ov5-marker-owns-a-copy, ov5-launches-owns-a-copy. No spec page needed changing: the spec fixes the form, and the one-home wish is the finding's own.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/plugins/vsdd-factory/py/vsdd/hooks/launches.py; next/tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"
+  },
+  {
+    "id": "WB-walls-read-5",
+    "outcome": "fixed",
+    "what_was_done": "Policy.row now refuses an agent_type that names one of the wall table's own keys (reveals, callers) with PolicyInvalid - measured first: tables().row('reveals') returned a row named reveals and row('callers') one named callers (spike=True) before the change. The refusal is one judgment in the core; the read-walls rule's own _validated_row refusal stands unchanged. Test tests/hooks/test_co_hook_core_closeout.py::test_wb_walls_read_5_wall_table_keys_are_no_agent_rows holds the refusal for both keys and the unchanged main/other/agent rows. Break wb-walls-read-5-table-as-row (the refusal deleted: the table returns as a row again) held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py; next/tests/hooks/test_co_hook_core_closeout.py::test_wb_walls_read_5_wall_table_keys_are_no_agent_rows"
+  },
+  {
+    "id": "fix-no-abbrev-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "hooks/liveness.py::_run_argument now reads the last occurrence of --run, in both spellings (a plain --run <v> and --run=<v>), the reading rules/spike_bounds.py::_flag_value gives, so the refresh duty passes the run the tool's parser keeps. Test tests/hooks/test_liveness.py::test_run_argument_keeps_the_last_repeated_run holds a repeated --run in both orders (r-a then r-b, and the reversed and mixed spellings) alongside the single-occurrence rows. Break fix-no-abbrev-c1-3-first-wins-back (first-wins restored) held: the new row goes red.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py; next/tests/hooks/test_liveness.py::test_run_argument_keeps_the_last_repeated_run"
+  },
+  {
+    "id": "WB-delivery-pr-4",
+    "outcome": "fixed",
+    "what_was_done": "Read the place first: on this tree the named test test_flush_lock_held_never_blocks_session_end no longer measures a wall clock at all - its docstring records that the bound was moved into test_release_wait_bounded, in process (WSR-1, a later unit's change). The wall-clock window around the held flush lock therefore lives today in test_release_wait_bounded, and the remedy the record gives lands there: the observation is now retried once when the first run stretches past RELEASE_WAIT + 1.5 s, and the retry decides; no assertion was weakened (the lower and upper bounds stand as they were). Break wb-delivery-pr-4-wait-unbounded (the release's wait for the flush lock unbounded to 30 s) held: the retried observation still fails, so the changed test still guards the bounded wait.",
+    "where": "next/tests/hooks/test_liveness.py::test_release_wait_bounded"
+  }
+]

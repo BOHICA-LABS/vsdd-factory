@@ -1,0 +1,109 @@
+[
+  {
+    "id": "ov5-stamp-form-drifts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    return datetime.now(timezone.utc).isoformat(timespec=\"milliseconds\").replace(\"+00:00\", \"Z\")",
+    "new": "    return datetime.now(timezone.utc).isoformat(timespec=\"seconds\").replace(\"+00:00\", \"Z\")",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
+    "why": "The one home spelling the stamp in whole seconds drops the milliseconds every event line carries: the log's own millisecond reading (_TS_RE) refuses it, and the spellings compared in the test no longer agree."
+  },
+  {
+    "id": "ov5-writer-ignores-the-home",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "            \"ts\": stamp(),",
+    "new": "            \"ts\": \"1970-01-01T00:00:00.000Z\",",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
+    "why": "A writer that stops taking its ts from the one home writes a stamp no other spelling shares, and the stamped-once comparison in the test separates them."
+  },
+  {
+    "id": "ov5-marker-owns-a-copy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "old": "        \"ts\": _stamp(),",
+    "new": "        \"ts\": \"1970-01-01T00:00:00.000Z\",",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
+    "why": "A marker that carries its own constant stamp is the private copy OV-5 folded: the marker's ts departs from the stamped-once value and the test holds the tie."
+  },
+  {
+    "id": "ov5-launches-owns-a-copy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/launches.py",
+    "old": "    return _event_stamp()",
+    "new": "    return \"1970-01-01T00:00:00.000Z\"",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
+    "why": "A launch-record stamp that stops delegating to the one home is a fourth spelling again: the test compares it against the stamped-once value and it departs."
+  },
+  {
+    "id": "fix-no-abbrev-c1-3-minus-c-pair-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    if len(args) >= 2 and args[0] == \"-C\":\n        args = args[2:]\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_liveness.py::test_run_argument_skips_a_leading_minus_c_pair",
+      "tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+    ],
+    "why": "Without the -C skip the reader takes the dispatcher's own -C value as the run whenever it looks like a flag: for `vsdd -C --run=r-other-1 status` the refresh duty passes r-other-1 where the parser of status sees no --run at all (fix-no-abbrev-C1-3, second round)."
+  },
+  {
+    "id": "fix-no-abbrev-c1-3-first-wins-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    run = \"\"\n    for index, argument in enumerate(args):\n        if argument == \"--run\":\n            run = args[index + 1] if index + 1 < len(args) else \"\"\n        elif argument.startswith(\"--run=\"):\n            run = argument[len(\"--run=\") :]\n    return run",
+    "new": "    for index, argument in enumerate(args):\n        if argument == \"--run\":\n            return args[index + 1] if index + 1 < len(args) else \"\"\n        if argument.startswith(\"--run=\"):\n            return argument[len(\"--run=\") :]\n    return \"\"",
+    "tests": ["tests/hooks/test_liveness.py::test_run_argument_keeps_the_last_repeated_run"],
+    "why": "First-wins reading disagrees with the tool's parser, which keeps the last --run: for `gate red --run r-a --run r-b` the refresh duty passes r-a where locks.lock_seen is owed r-b."
+  },
+  {
+    "id": "wb-delivery-pr-4-wait-unbounded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "            wait=RELEASE_WAIT,",
+    "new": "            wait=30.0,",
+    "tests": ["tests/hooks/test_liveness.py::test_release_wait_bounded"],
+    "why": "The release that ignores its bounded wait holds the session end for the whole lock wait, thirty times the window: the bound the retried observation judges is breached in both attempts."
+  },
+  {
+    "id": "c1-2-noname-text-changed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "old": "            reason = (\n                f\"{_REASON_PREFIX} this vsdd command{named} from the main \"\n                \"session waits for your approval\"\n            )",
+    "new": "            reason = (\n                f\"{_REASON_PREFIX} this vsdd command{named} from the main \"\n                \"session awaits your approval\"\n            )",
+    "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
+    "why": "The no-name ask reason is said whole by the bare-vsdd row; any wording drift, here or on the prefix, must turn that row red (fix-hook-caller-C1-2)."
+  },
+  {
+    "id": "c1-2-noname-yields-a-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "old": "            named = f\" ({name})\" if name else \"\"",
+    "new": "            named = f\" ({name})\" if name else \" (vsdd)\"",
+    "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
+    "why": "A bare `vsdd` matches no registered tuple, so the reason must carry no parenthesised name; a marker on the empty name is the branch taken wrongly and the whole-reason row catches it (fix-hook-caller-C1-2)."
+  },
+  {
+    "id": "c2-1-shortest-match",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "old": "        if len(words) > len(best) and candidates[: len(words)] == words:",
+    "new": "        if (not best or len(words) < len(best)) and candidates[: len(words)] == words:",
+    "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
+    "why": "The naming rule is the longest registered tuple the dispatcher resolves; a shortest match names `vsdd checkpoint` for `vsdd checkpoint brief --json` and `vsdd config` for `vsdd config set a b`, and both added rows go red (fix-hook-caller-C2-1)."
+  },
+  {
+    "id": "c2-1-first-match-in-table-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py",
+    "old": "        if len(words) > len(best) and candidates[: len(words)] == words:",
+    "new": "        if not best and candidates[: len(words)] == words:",
+    "tests": ["tests/hooks/test_emit.py::test_ask_reason_names_the_command_and_not_the_key"],
+    "why": "A first match in table order stops the walk at the one-word registration in each nesting pair (cmd_checkpoint before cmd_checkpoint_brief, cmd_config before its set refinement): both rows of the pair test go red (fix-hook-caller-C2-1)."
+  },
+  {
+    "id": "c1-4-capture-carries-a-private-stamp-copy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py",
+    "old": "    return _events.stamp()",
+    "new": "    from datetime import datetime, timezone\n\n    return datetime.now(timezone.utc).isoformat(timespec=\"milliseconds\").replace(\"+00:00\", \"Z\")",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_hooks_side_carry_no_private_stamp_copy"],
+    "why": "The capture's stamp spelled privately in _timestamp is the second definition of the form again (co-hook-core-C1-4): the hooks-side scan that holds the one home finds an isoformat spelling in main.py and goes red."
+  },
+  {
+    "id": "c1-4-capture-stamps-a-constant",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py",
+    "old": "    return _events.stamp()",
+    "new": "    return \"1970-01-01T00:00:00.000Z\"",
+    "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
+    "why": "A capture stamp that stops taking the one home's value departs from the stamped-once instant the test fixes on the clock: the _meta.json comparison separates them."
+  }
+]

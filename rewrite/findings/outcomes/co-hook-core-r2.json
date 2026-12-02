@@ -1,0 +1,38 @@
+[
+  {
+    "id": "co-hook-core-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The round-1 refusal hunk in Policy.row (the wall-table keys reveals and callers refused as agent types, added by the fix of WB-walls-read-5) is taken back out of the core, as the orchestrating session's ruling of 2026-12-02 directs: hooks/policy.py reads exactly as at the base df1669a3 (git diff df1669a3 -- next/plugins/vsdd-factory/py/vsdd/hooks/policy.py prints nothing, as does git diff 4ec5bdf0 -- ...), the round's test test_wb_walls_read_5_wall_table_keys_are_no_agent_rows and the break row wb-walls-read-5-table-as-row are removed. state/spikes.py and rules/read_walls.py were not touched (the ruling forbids it). Measured before the change: tests/unit/test_spike_walled_open.py::test_readers_examples alone failed 1 with 'vsdd.hooks.policy.PolicyInvalid: the agent_type reveals is a wall-table key, not a caller row' (hooks/policy.py:62 through state/spikes.py:260), exactly the finding's trace; after the revert it passes (1 passed) and tests/hooks/test_walls_read_rule.py::test_bad_rows_block (T27) still passes, the read-walls rule keeping its own refusal.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py (reverted to the base text), next/tests/hooks/test_co_hook_core_closeout.py, next/tests/unit/co_hook_core_breaks.json; tests: tests/unit/test_spike_walled_open.py::test_readers_examples (alone: 1 passed), tests/hooks/test_walls_read_rule.py::test_bad_rows_block (passed)"
+  },
+  {
+    "id": "WB-walls-read-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for builder, for the close-out's last pass, per the ruling of 2026-12-02: the core's row() gives table data for the two table keys, the read-walls rule refuses them as agent types (next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_validated_row, lines 122-125), and state/spikes.py::holdout_readers reads them as 'reads nothing'; one judgment in the core needs both files (next/plugins/vsdd-factory/py/vsdd/hooks/policy.py and next/plugins/vsdd-factory/py/vsdd/state/spikes.py) on one round's lines and a reading of all nine callers of Policy.row (gates/planlib.py, state/spikes.py twice, state/cmd_review.py, hooks/model.py three times, hooks/emit.py, rules/spike_bounds.py).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py, next/plugins/vsdd-factory/py/vsdd/state/spikes.py (neither edited this round)"
+  },
+  {
+    "id": "fix-no-abbrev-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "hooks/liveness.py::_run_argument now skips a leading -C <dir> pair exactly as rules/spike_bounds.py::_flag_value does and as cli/dispatch.py takes the pair by hand (the dispatcher never gives it to a command's parser); rules/spike_bounds.py was not edited, not being on the round's lines. Held in tests/hooks/test_liveness.py by the explicit row 'vsdd -C --run=r-other-1 status' giving '' and by a differential: --run in the plain, =, repeated and mixed forms, each with and without a leading -C pair (a plain directory and one that looks like a flag), against the commands' real parsers of gate red and status built the way dispatch.main builds them (_Parser, --json, --wait, the command's configure) — the reader equals the parser on every call the parser accepts (measured in process: 12 accepted, 12 refused, 0 disagreements). Measured before the fix: _run_argument(('-C','--run=r-other-1','status')) gave 'r-other-1', and the tool's own entry over the same words (dispatch.main with HOME in a scratch folder) ran status with no usage error, the pair consumed. Break: fix-no-abbrev-c1-3-minus-c-pair-read (the skip removed) is held by the breaks tool.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py::_run_argument; tests: tests/hooks/test_liveness.py::test_run_argument_skips_a_leading_minus_c_pair and tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+  },
+  {
+    "id": "co-hook-core-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "hooks/main.py::_timestamp now returns vsdd.events.stamp() (the module's _events import), so the capture's _meta.json captured_at takes the one home of the form and the millisecond UTC spelling is gone from main.py: the plugin's py tree has exactly one isoformat(timespec=\"milliseconds\") spelling left, events.py:58, the home (grep measured over py/; no other file named). test_hooks_side_carry_no_private_stamp_copy reads main.py among the hooks-side copies, and the stamp-once test writes a real capture through _capture and compares captured_at against the stamped-once value fixed on the clock. Two breaks on the line are held by the breaks tool: the private spelling put back (c1-4-capture-carries-a-private-stamp-copy) and a constant stamp (c1-4-capture-stamps-a-constant). The docstring of vsdd.events.stamp now names the five places (the writer's ts, the caller marker's, the launch record's, the capture's, the emitters'), as the ruling asked ('check it names the places as they are').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_timestamp and next/plugins/vsdd-factory/py/vsdd/events.py::stamp (docstring); tests: tests/hooks/test_co_hook_core_closeout.py::test_hooks_side_carry_no_private_stamp_copy and ::test_ov5_one_home_of_the_event_stamp"
+  },
+  {
+    "id": "co-hook-core-C1-2",
+    "outcome": "rejected",
+    "what_was_done": "Rejected by reading, on the tree after the refusal came back out of the core, as the ruling of 2026-12-02 directs. The entry's premise - Ctx.row raising the core's PolicyInvalid for reveals and callers before the rule sees a row, leaving the check `if row.name in (\"reveals\", \"callers\")` in _validated_row reached by no call - fell away with that refusal: hooks/model.py:487 (Ctx.row) calls policy.tables().row, which after the revert returns the table's row data for the two keys without raising, so the rule's branch at rules/read_walls.py:122-125 is reached again and is the one live refusal of the wall-table keys (T27's bad-rows cases go through it). One judgment, one home, in the rule alone, as at the base; there is no dead code to delete, and the file belongs to another owner. Not edited.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py:116-125 (read); next/plugins/vsdd-factory/py/vsdd/hooks/model.py:475-488 (read)"
+  },
+  {
+    "id": "co-hook-core-C1-3",
+    "outcome": "rejected",
+    "what_was_done": "Rejected by reading, on the tree after the refusal came back out of the core, as the ruling of 2026-12-02 directs. The proposed sentence - reading `row` for an agent_type of reveals or callers raises PolicyInvalid in the core, policy_invalid for the reading rule - describes the refusal this round takes back out: after the revert, the `row` row of the Ctx table (rewrite/spec/topics/rule-model.md, 'What a rule receives') is true as written, the agent's own row, main, other, with the read-walls rule refusing the table keys as its own policy fault (its own page's fact). No fact the WB-walls-read-5 fix changed remains, so no page change is owed, and the spec file belongs to another owner. Not edited.",
+    "where": "rewrite/spec/topics/rule-model.md, the `row` row of the Ctx table (read, not edited)"
+  }
+]

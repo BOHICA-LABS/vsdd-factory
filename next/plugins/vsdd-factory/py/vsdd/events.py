@@ -45,7 +45,17 @@ __all__ = [
     "mask_all",
     "secret_values",
     "cut_command",
+    "stamp",
 ]
+
+
+def stamp() -> str:
+    """The millisecond UTC stamp every event line carries (OV-5): ISO 8601
+    UTC, millisecond precision, ``Z``-suffixed. This is the one home of the
+    form — the writer's ``ts``, the caller marker's, the launch record's, the
+    capture's and the emitters' spellings all come from here, so the five
+    places cannot drift apart."""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 SEVERITIES = ("info", "warn", "block", "error")
 
@@ -382,8 +392,7 @@ class EventLog:
             raise EventError("; ".join(problems))
         event: dict = {
             "v": 1,
-            "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z"),
+            "ts": stamp(),
             "type": type_,
             "severity": severity,
             "session_id": self.session_id,
