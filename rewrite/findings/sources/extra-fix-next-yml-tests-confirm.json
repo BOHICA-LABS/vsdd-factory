@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-next-yml-tests-C1-1",
+    "origin": "fix-next-yml-tests, confirmation",
+    "severity": "minor",
+    "where": "rewrite/tools/test_gen_next_yml.py",
+    "problem": "Caused by the fix of ORCH-96 part (7). TestKeptBehaviour.test_appended_job_below_the_marker_is_carried_byte_for_byte finds the jobs below the marker with `below = [jid for jid in src_doc[\"jobs\"] if source_lines.index(f\"  {jid}:\") > marker_at]`, which needs the id line of EVERY job of ci.yml to be spelled exactly `  <id>:`. A job whose id line carries a trailing comment, quotes, or a flow mapping makes list.index raise ValueError and the test errors, although the generator carries that ci.yml rightly. The rule broken: a test reads the file it judges and does not pin a spelling a later unit may write (ci.yml already carries trailing comments on other lines, e.g. `container: ubuntu:22.04   # git 2.34.1`). Reproduction, in a clone of refs/widen/fix-next-yml-tests/last: change `  workflows:` to `  workflows:   # node suites` in next/.github/workflows/ci.yml, then `python3 -B -m unittest rewrite.tools.test_gen_next_yml.TestKeptBehaviour.test_appended_job_below_the_marker_is_carried_byte_for_byte rewrite.tools.test_gen_next_yml.TestOutputMatchesCiExceptRuleTwo.test_equals_the_own_transform` gives `ValueError: '  workflows:' is not in list` for the first and passes the second (the generator's output equals the test's own transform). Not on the path of ordinary use: no shipped job runs these tests; it is the orchestrating session's guard before a regeneration, which a later ci.yml with such a line would stop on a test error rather than a generator fault.",
+    "proposed_resolution": "In rewrite/tools/test_gen_next_yml.py, TestKeptBehaviour.test_appended_job_below_the_marker_is_carried_byte_for_byte: take each job's line from the parser, not from its text: compose the real text with yaml.compose, walk the root mapping's `jobs` value pairs, and map each key node's raw text to key.start_mark.line; `below` is the jobs whose line is > marker_at, in line order; assert that the first of them starts at marker_at + 2 (the blank line after the marker is kept as the ruling of ORCH-96 asks). The test with its break: a new subtest, or a second fixture in the same test, that runs the same assertions on `_replace(_real_text(), \"\\n  workflows:\\n\", \"\\n  workflows:   # node suites\\n\")` must pass; the existing breaks still turn the test red (a line of a carried job changed below the marker, made parse-neutral; the source's last line rewritten quoted).",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-next-yml-tests-C1-2",
+    "origin": "fix-next-yml-tests, confirmation",
+    "severity": "minor",
+    "where": "rewrite/tools/gen_next_yml.py",
+    "problem": "Not caused by this unit; it stood at the base 16a3b5c2 (git show 16a3b5c2:rewrite/tools/gen_next_yml.py, lines 181-183), and the generator is not this unit's file. The comment above REVIEWED_GIT_LINES still says `Empty today; a refusal of (e) above names this set.`, while the set holds six lines of the job git-floor since 2026-12-02 (the paragraph dated 2026-12-02 just below says so, as does the module docstring at lines 82-83). A stale sentence that contradicts the set it introduces; met while reading the functions the fixed tests use.",
+    "proposed_resolution": "In rewrite/tools/gen_next_yml.py, the comment block above REVIEWED_GIT_LINES: replace `Empty today; a refusal of (e) above names this set.` with `A refusal of (e) above names this set.`, when the orchestrating session next edits the file (at the user's confirmation or striking of the six lines). A comment only: no behaviour changes, so no test or break; afterwards `python3 -B -m unittest rewrite/tools/test_gen_next_yml.py` stays green and `python3 -B rewrite/tools/gen_next_yml.py --check` exits 0.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

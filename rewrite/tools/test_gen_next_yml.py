@@ -640,10 +640,24 @@ class TestOutputMatchesCiExceptRuleTwo(Scratch):
                     self.assertEqual(step.get("with"), {"node-version-file": "next/.nvmrc"})
 
     def test_setup_uv_works_in_next(self):
-        for job in self.doc["jobs"].values():
-            for step in job.get("steps") or []:
+        # read from the source this test parses, not a constant: each
+        # setup-uv step's `with` in the output is that step's own `with` of
+        # the parsed source with working-directory: next added, so a key a
+        # later unit gives the step does not make this expectation stale
+        checked = 0
+        for job_id, src_job in self.src["jobs"].items():
+            src_steps = src_job.get("steps") or []
+            out_steps = self.doc["jobs"][job_id].get("steps") or []
+            self.assertEqual(len(out_steps), len(src_steps),
+                             f"jobs.{job_id}.steps are carried in order")
+            for src_step, step in zip(src_steps, out_steps):
                 if str(step.get("uses", "")).partition("@")[0] == SETUP_UV:
-                    self.assertEqual(step.get("with"), {"working-directory": "next"})
+                    checked += 1
+                    expected = dict(src_step.get("with") or {})
+                    expected["working-directory"] = "next"
+                    self.assertEqual(step.get("with"), expected)
+        self.assertGreater(checked, 0,
+                           "the source holds setup-uv steps and every one was judged")
 
     def test_marker_line_is_carried(self):
         self.assertIn(MARKER, self.text)
@@ -978,16 +992,25 @@ class TestRefusals(Scratch):
         self.assert_refusal(text_f, "with.sparse-checkout", "sparse-checkout: next")
 
     def test_setup_uv_working_directory_in_source(self):
-        text = _real_text().replace(
-            f"      - uses: {SETUP_UV}@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0",
-            f"      - uses: {SETUP_UV}@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0\n"
-            "        with:\n          working-directory: .", 1)
+        # job static's setup-uv step: the landed source already holds `with:`
+        # with `enable-cache: false` under the `uses` line (that pair occurs
+        # three times), so the refused key is spliced INSIDE the existing
+        # block, through a target -- the block plus the step after it -- that
+        # occurs once: job static's
+        tail = ("      - uses: actions/setup-node@v7\n"
+                "        with:\n"
+                "          node-version-file: .nvmrc\n"
+                "      - name: Install the locked environment")
+        text = _replace(_real_text(),
+                        "          enable-cache: false\n" + tail,
+                        "          enable-cache: false\n"
+                        "          working-directory: .\n" + tail)
         self.assert_refusal(text, "with.working-directory", "working-directory: .")
-        text_f = _real_text().replace(
-            f"      - uses: {SETUP_UV}@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0",
-            f"      - uses: {SETUP_UV}@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0\n"
-            "        with: {working-directory: .}", 1)
-        self.assert_refusal(text_f, "with.working-directory", "working-directory: .")
+        flow = _replace(_real_text(),
+                        "        with:\n          enable-cache: false\n" + tail,
+                        "        with: {enable-cache: false, working-directory: .}\n"
+                        + tail)
+        self.assert_refusal(flow, "with.working-directory", "working-directory: .")
 
     def test_setup_node_cache_without_cache_dependency_path(self):
         text = _real_text().replace(
@@ -1194,7 +1217,9 @@ class TestRefusals(Scratch):
         stderr = self.assert_refusal(text, "jobs.static.steps[3].run", line)
         self.assertIn("REVIEWED_GIT_LINES", stderr, stderr)
         self.addCleanup(setattr, GEN, "REVIEWED_GIT_LINES", GEN.REVIEWED_GIT_LINES)
-        GEN.REVIEWED_GIT_LINES = frozenset({line})
+        # the set under test is the shipped set joined with the line, not a
+        # replacement for it: the landed source's own reviewed lines must stay
+        GEN.REVIEWED_GIT_LINES = GEN.REVIEWED_GIT_LINES | {line}
         out = self.generate_into(text)
         self.assertEqual(parse(out.read_text(encoding="utf-8")),
                          expected_doc(parse(text)),
@@ -1213,11 +1238,58 @@ class TestRefusals(Scratch):
         text = _real_text().replace("        run: uv sync --frozen",
                                     "        run: git status -s", 1)
         self.addCleanup(setattr, GEN, "REVIEWED_GIT_LINES", GEN.REVIEWED_GIT_LINES)
-        GEN.REVIEWED_GIT_LINES = frozenset({"git status -s"})
+        # the set under test is the shipped set joined with the line, not a
+        # replacement for it: the landed source's own reviewed lines must stay
+        GEN.REVIEWED_GIT_LINES = GEN.REVIEWED_GIT_LINES | {"git status -s"}
         out = self.generate_into(text)
         self.assertEqual(parse(out.read_text(encoding="utf-8")),
                          expected_doc(parse(text)),
                          "a reviewed line is carried and the proof passes")
+
+    def test_reviewed_set_is_the_git_floor_lines_of_the_source(self):
+        # the shipped set is held to its lines: every member is a stripped run
+        # line of the job `git-floor` in the real ci.yml that the generator's
+        # own word rule matches, so a line that leaves ci.yml fails here; and
+        # every matched run line of the real source is a member, which the
+        # generator's acceptance of the real file (test_real_file_is_current)
+        # shows the same way.  Measured at 16a3b5c2 on 2026-12-02: six
+        # members, all of the job git-floor (not asserted).
+        src = parse(_real_text())
+        self.assertIn("git-floor", src["jobs"], "the job git-floor is in the source")
+
+        def matched_lines(job) -> set[str]:
+            out = set()
+            for step in job.get("steps") or []:
+                run = step.get("run")
+                if isinstance(run, str):
+                    out |= {stripped for stripped in
+                            (line.strip() for line in run.split("\n"))
+                            if GEN._GIT_WORD.search(stripped)}
+            return out
+
+        floor = matched_lines(src["jobs"]["git-floor"])
+        self.assertTrue(floor, "the git-floor job holds run lines the word rule matches")
+        self.assertEqual(set(GEN.REVIEWED_GIT_LINES), floor,
+                         "the shipped set is exactly the git-floor job's matched lines")
+        everywhere: set[str] = set()
+        for job in src["jobs"].values():
+            everywhere |= matched_lines(job)
+        self.assertEqual(everywhere, floor,
+                         "every matched run line of the real source is a member")
+
+    def test_removing_a_reviewed_line_refuses_the_real_source(self):
+        # the break behind the test above: with any one member taken out of
+        # the shipped set, the real ci.yml no longer generates -- the refusal
+        # names the now-unreviewed line and REVIEWED_GIT_LINES
+        shipped = GEN.REVIEWED_GIT_LINES
+        self.assertTrue(shipped, "the shipped set holds reviewed lines")
+        self.addCleanup(setattr, GEN, "REVIEWED_GIT_LINES", shipped)
+        for member in sorted(shipped):
+            with self.subTest(member=member):
+                GEN.REVIEWED_GIT_LINES = shipped - {member}
+                stderr = self.refusal(_real_text())
+                self.assertIn(member, stderr, stderr)
+                self.assertIn("REVIEWED_GIT_LINES", stderr, stderr)
 
     def test_duplicate_mapping_key(self):
         text = _real_text().replace("permissions:\n  contents: read",
@@ -1423,9 +1495,15 @@ class TestKeptBehaviour(Scratch):
                          expected_doc(parse(_real_text())))
 
     def test_appended_job_below_the_marker_is_carried_byte_for_byte(self):
+        # the appended job takes an id the source does not hold, asserted
+        # against the parsed source's jobs so the fixture cannot collide again
+        src_doc = parse(_real_text())
+        job_id = "probe-job"
+        self.assertNotIn(job_id, src_doc["jobs"],
+                         "the appended id does not collide with the source's jobs")
         job = (
-            "  git-floor:",
-            "    name: git-floor",
+            f"  {job_id}:",
+            f"    name: {job_id}",
             "    runs-on: ubuntu-latest",
             "    timeout-minutes: 10",
             "    container: git:latest",
@@ -1436,10 +1514,27 @@ class TestKeptBehaviour(Scratch):
         )
         text = _real_text() + "\n".join(job) + "\n"
         out = self.generate_into(text)
-        out_lines = out.read_text(encoding="utf-8").splitlines()
+        out_text = out.read_text(encoding="utf-8")
+        out_lines = out_text.splitlines()
         position = out_lines.index(job[0])
-        self.assertEqual(out_lines[position:position + len(job)], list(job))
-        self.assertTrue(out_lines[position - 1].startswith("# Jobs added"))
+        self.assertEqual(out_lines[position:position + len(job)], list(job),
+                         "the appended job is carried byte for byte")
+        self.assertEqual(out_lines[position - 1],
+                         _real_text().rstrip("\n").rsplit("\n", 1)[-1],
+                         "the appended job follows the source's last line")
+        # the marker line is carried, and that a job stands below it is held
+        # by what the source has: the marker is followed by a blank line and
+        # the id line of the source's first job below it (today `  git-floor:`)
+        self.assertIn(MARKER, out_text, "the marker line is carried")
+        source_lines = _real_text().splitlines()
+        marker_at = source_lines.index(MARKER)
+        self.assertEqual(source_lines[marker_at + 1], "",
+                         "the marker line is followed by a blank line in the source")
+        below = [jid for jid in src_doc["jobs"]
+                 if source_lines.index(f"  {jid}:") > marker_at]
+        self.assertTrue(below, "the source holds a job below the marker")
+        self.assertEqual(source_lines[marker_at + 2], f"  {below[0]}:",
+                         "the first job below the marker follows the blank line")
 
     def test_run_block_of_key_looking_lines_is_carried_byte_for_byte(self):
         deceptive = (
@@ -1515,8 +1610,13 @@ class TestKeptBehaviour(Scratch):
         for suffix, label in (("", "no final newline"), ("\n", "one"), ("\n\n", "two")):
             with self.subTest(label=label):
                 text = _real_text().rstrip("\n") + suffix
+                # the output ends with the built text's own last line, read
+                # from that text, and exactly one newline -- the marker line
+                # ceased to be the source's last line when job git-floor
+                # landed below it
+                last = text.rstrip("\n").rsplit("\n", 1)[-1].encode("utf-8")
                 body = self.generate_into(text, f"nl-{label}.yml").read_bytes()
-                self.assertTrue(body.endswith(b"one job each.\n"), "exactly one newline")
+                self.assertTrue(body.endswith(last + b"\n"), "exactly one newline")
                 self.assertFalse(body.endswith(b"\n\n"), "not two")
                 self.assertNotIn(b"\t", body, "no tab anywhere")
 
@@ -1608,8 +1708,8 @@ class TestOutputProof(Scratch):
     def test_setup_uv_rule_disabled(self):
         stderr, _ = self.proof_refusal("setup-uv", _real_text())
         self.assertIn("did not produce the document they must", stderr, stderr)
-        self.assertIn("$.jobs.static.steps[1]", stderr, stderr)
-        self.assertIn("`with`", stderr, stderr)
+        self.assertIn("$.jobs.static.steps[1].with", stderr, stderr)
+        self.assertIn("`working-directory`", stderr, stderr)
 
     def test_prefix_rule_disabled(self):
         stderr, _ = self.proof_refusal("prefix", _real_text())
