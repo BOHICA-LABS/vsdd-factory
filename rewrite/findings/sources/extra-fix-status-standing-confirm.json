@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-status-standing-C1-1",
+    "origin": "fix-status-standing, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_status_standing_decisions.py",
+    "problem": "The round's tests of 'nothing else changes' are typed listings that miss a double computation and pin a list later units add to. The product code at mark 1dc45061 is right; only the guard is thin. (1) A confirmer's break M1, the decisions part moved above the branch (`_decisions_part(obj, root, \"_standing\", problems)` before `if not open_cycles: return`, so it runs twice with a cycle open), fails no test of the round: test_status_standing_decisions.py, test_status_report.py and test_status_briefing.py, 55 passed in the clone. Measured on a project with the cycle auth-sso open and an unreadable `_standing/decisions/oops.json`: the mark gives one `section_failed` 'the decisions could not be listed', and M1 gives two. The ruling's part 'with a cycle open nothing changes' has no test of that failure path: test (f) covers only the no-cycle case, and test (e) checks only the ids. (2) test_no_decision_no_change holds the no-decision object against a typed listing (decisions, decisions_more, cycle, others, stories and `obj[\"problems\"] == []`, plus schema validity and equality with itself). The ruling's (c) said to hold it against the object computed at the base's behaviour. `problems == []` pins the whole status object's problem list. Every SECTIONS row's `problems` and `collect` verbs feed that list, and four units in flight add rows there. That is the ORCH-69 class: a test that goes red at a join although nothing of this fix changed. Today it holds: on a fresh project, `vsdd status --json` of the base tree and of the fixed tree are equal key for key, apart from `updated`, with problems [] (measured).",
+    "proposed_resolution": "In next/tests/unit/test_status_standing_decisions.py: (i) wrap status_report._decisions_part with a counting monkeypatch, and hold exactly one call with no cycle open and exactly one with a cycle open. Add a cycle-open twin of test (f) that holds exactly one decisions `section_failed` with auth-sso open and an unreadable standing record. (ii) In test_no_decision_no_change, compute the base's behaviour by monkeypatching `_decisions_part` to a no-op on the same project. Hold the two objects equal key for key, with `now` fixed, in place of `problems == []`. Add M1 to next/tests/unit/status_standing_breaks.json: old is the no-cycle branch as it stands, new is the `_decisions_part` call above `if not open_cycles: return`. Its tests are the new count test and the cycle-open twin of (f). Nothing in status_report.py changes.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-status-standing-C1-2",
+    "origin": "fix-status-standing, confirmation",
+    "severity": "minor",
+    "where": "base-line.Y2h4U0G5/ (repository root, in mark 1dc45061 only)",
+    "problem": "The fixer's mark commit 1dc45061 (refs/widen/fix-status-standing/last and fix-status-standing-1) holds six log files at the repository root, outside fix-status-standing's lines in rewrite/plans/widen/wave-3/paths.txt: base-line.Y2h4U0G5/base.code, base.out, breaks.code, breaks.out, fixed.code and fixed.out. They are the fixer's pytest and breaks logs. The worktree no longer holds them: `git status --porcelain --ignored` lists only the three new files, the edited status_report.py and next/.venv/. A landing that takes the tree of the mark would put them at the repository root.",
+    "proposed_resolution": "The commit that seals this unit is made from the worktree as it stands, which holds no base-line.Y2h4U0G5/. Or, when a commit is made from mark 1dc45061, base-line.Y2h4U0G5/ is dropped from it. Nothing in next/ changes. A fixer writes its logs under a directory its own mktemp -d made, never in the worktree.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

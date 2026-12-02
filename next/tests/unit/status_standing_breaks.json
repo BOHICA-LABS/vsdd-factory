@@ -1,0 +1,34 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        if not open_cycles:\n            # ORCH-113: with no cycle open the decisions part still runs: a\n            # decision opened in the standing cycle (the ingest's spec\n            # decision) is listed here and briefed. The cycle, stories and\n            # others parts stay empty — there is no cycle to describe.\n            _decisions_part(obj, root, \"_standing\", problems)\n            return",
+    "new": "        if not open_cycles:\n            return",
+    "tests": [
+      "tests/unit/test_status_standing_decisions.py::test_standing_decision_listed_with_no_cycle_open",
+      "tests/unit/test_status_standing_decisions.py::test_command_json_lists_the_standing_decision"
+    ],
+    "why": "the return put back above the decisions part: the standing decision is left out of the report again"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "        if not open_cycles:",
+    "new": "        if open_cycles:",
+    "tests": [
+      "tests/unit/test_status_standing_decisions.py::test_standing_decision_listed_with_no_cycle_open",
+      "tests/unit/test_status_standing_decisions.py::test_cycle_open_and_standing_decision_both_listed"
+    ],
+    "why": "the decisions part computed only when no cycle is open: the open cycle's own decisions, cycle entry, stories and others are lost"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "                if decision_status(root, qualified) != \"open\":",
+    "new": "                if False:",
+    "tests": [
+      "tests/unit/test_status_standing_decisions.py::test_settled_standing_decision_not_listed"
+    ],
+    "why": "the settled decision listed: the open filter dropped, so a settled standing decision waits on the reader forever"
+  }
+]

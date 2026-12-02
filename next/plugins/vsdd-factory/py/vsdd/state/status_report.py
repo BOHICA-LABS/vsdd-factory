@@ -259,11 +259,19 @@ def _config_of(root: Path):
 
 
 def _cycle_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
+    """The open cycle's entry and, whether or not a cycle is open, the open
+    decisions (ORCH-113: a decision opened in the standing cycle waits while
+    no cycle runs, and the report and the briefing name it)."""
     try:
         from .cycles import closures_list, cycle_read, cycles_open
 
         open_cycles = cycles_open(root)
         if not open_cycles:
+            # ORCH-113: with no cycle open the decisions part still runs: a
+            # decision opened in the standing cycle (the ingest's spec
+            # decision) is listed here and briefed. The cycle, stories and
+            # others parts stay empty — there is no cycle to describe.
+            _decisions_part(obj, root, "_standing", problems)
             return
         cycle = open_cycles[0]  # the oldest open one (cycles_open sorts)
         cycle_id = str(cycle.get("id", ""))
