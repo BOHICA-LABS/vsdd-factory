@@ -7,8 +7,7 @@ sources: [BLUEPRINT.md#4.9, state.md#2.16, pipeline.md#2.9.1, BLUEPRINT.md#4.13,
 
 # `vsdd story deliver`
 
-The only merge onto the integration branch: verdict check, push, pull request, CI wait, merge and worktree
-removal.
+The only merge onto the integration branch.
 
 ## Syntax
 
@@ -35,7 +34,10 @@ where the branch has one). This is why the builder wall rows hold only `git-comm
 privilege of the builder rows is unchanged.
 
 The target branch is the branch the story's base was read from ([[topic:worktrees]]): the integration
-branch, or `hotfix/<version>` in a hotfix cycle.
+branch, or `hotfix/<version>` in a hotfix cycle. In `pr` mode a hotfix branch the remote lacks is put
+there by one plain push at the release tag's commit (D7, D41); refused, the delivery answers
+G-T: `<target> is not on <remote>: a person pushes it once (git push <remote> <target>), then run the
+story again`.
 
 ## What it refuses
 
@@ -48,10 +50,13 @@ The tool merges only when every one of these holds, and returns `refused` naming
 - green evidence covers the head;
 - a converged verdict covers the head ([[topic:verdicts]]);
 - the demo gate holds ([[command:gate-demo]]);
-- in `pr` mode with `delivery.ci = "required"`, CI is green. With `delivery.ci = "none"` (the repository has
-  no CI, recorded by `vsdd init`) it does not wait for checks; only then does "no checks" count as a pass.
+- in `pr` mode with `delivery.ci = "required"`, CI is green. With `delivery.ci = "none"` (no CI, recorded
+  by `vsdd init`) it does not wait for checks; only then does "no checks" count as a pass.
   `none` stops counting once a chore story whose `impl_method` is `ci` is delivered
   ([[command:gate-plan]] reads the same fact through `vsdd.delivery.checks.ci_required`);
+- the files the story changes against the target can be listed by git (11a), and no `merge.<story>`
+  decision of the cycle is stored `rejected` — one that is refuses with
+  `<story> was descoped by decision merge.<story>: it is not delivered` (11b);
 
 Verdict binding: "The verdict and the green evidence are bound to the head commit and to the `git patch-id`
 of the story's diff. After a clean rebase the patch id is unchanged, so both still hold and the tool runs
@@ -62,7 +67,7 @@ with a cap of 2 over only the new commits" ([[topic:verdicts]]).
 ## Pull-request mode
 
 `pr` is the default `delivery.mode`; the machine has a remote where `vsdd init` set it. `pr` starts
-after the admission row and runs the built rows in the built order — the remote (P4), the host (P5),
+after the admission row and runs the built rows — the remote (P4), the host (P5),
 the strategy (P6), the worktree clean, the red record, the green record, the verdict match, the demo
 gate, needs-person — then the push, the pull request, the two forms, the CI wait and the merge. In
 `pr` mode the local target branch is never moved or read: the fetched head travels by commit id.
@@ -144,7 +149,7 @@ merge is made away from every checkout a person works in and then handed to the 
 3. If the branch moved after step 1 (a person committed to it), the tool starts again from step 1.
 4. If git refuses the fast-forward, delivery returns `checkout_dirty` with `ok: false` and an `error` that
    names the checkout and the fix: commit or stash the changes there, then run the story again. Nothing has
-   moved, the story stays undelivered, and the next delivery repeats the merge.
+   moved, and the next delivery repeats the merge.
 
 That fast-forward is the one thing the tool ever does in a checkout it does not own. `vsdd release` moves
 the release branch the same way in local mode ([[command:release]]).
@@ -166,7 +171,7 @@ checkout"; only the command's own output may stay absolute. A story worktree wit
 answered `conflict` again before the clean-worktree check, so a repair step that died is simply run again.
 
 The delivery tests cover, in local mode: the target branch checked out in the person's checkout and clean;
-with an uncommitted change the merge would overwrite; with an uncommitted change it does not touch; checked
+an uncommitted change the merge would overwrite and one it does not touch; checked
 out nowhere; and moved by a person between step 1 and step 2.
 
 ## Who may call it
@@ -187,7 +192,8 @@ out nowhere; and moved by a person between step 1 and step 2.
 
 - `merged`;
 - `awaiting_merge`: "a person must approve; the checkpoint opens a `merge` decision with the link, and once
-  it is approved the next `vsdd story deliver` for the story merges" ([[topic:governed-delivery]]);
+  it is approved the next `vsdd story deliver` for the story merges" ([[topic:governed-delivery]]); in
+  local mode `pr` is empty, and an approval counts for the patch it was given for;
 - `ci_failed`, `conflict`;
 - `review_stale`: "the story's patch changed since the converged review";
 - `refused`: something under "What it refuses" does not hold, named in `error`;

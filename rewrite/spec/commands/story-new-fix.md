@@ -39,8 +39,10 @@ One finding, one story (D9): a story records what it answers only in `source`, s
 findings is not found again after a restart. The findings are the blocking findings of the unit's
 rebuilt verdict (`wave`, `verify`), and, for `maintain`, the fixable findings of the run's last
 `done` step records whose data is a valid `sweep-data` record, then of the measured sweeps
-([[command:gate-sweep]]); a source that cannot be read answers `ok` false, exit 1, and nothing is
-written. The kind follows the finding's owner through the `[[story-kind]]` rows of the shipped
+([[command:gate-sweep]]; each measured check's sweep data as
+`local/evidence/sweep/data/<run>/<check>.json`, a [[schema:sweep-data]] record with `run`, `sha`,
+`truncated`; a skipped or crashed check has no file); a source that cannot be read answers `ok` false,
+exit 1, and nothing is written. The kind follows the finding's owner through the `[[story-kind]]` rows of the shipped
 policy table, read, never retyped: `fix` for a finding of category `holdout` and for an owner the
 `fix` row names; else the one row whose `implement_agent` is the owner; else the finding is not
 served — `finding <key>: owner <o> builds no story kind: a person decides` — and it stays blocking

@@ -84,10 +84,12 @@ the loopback for fact 10's sshd leg, and fails when the run reports a skip.
     `SSH_ASKPASS_REQUIRE=never` it did not. The git manual names `credential.interactive=false` as the
     setting that keeps git from asking and that some credential helpers honour. A credential helper
     that waits is ended only by the time limit, and only when the whole process group is killed:
-    killing git alone left the helper running. The manual's `credential.interactive=false` has no
-    effect below git 2.46 (the key arrived there, and git ignores a `-c` key it does not know), so
-    at the floor the guard against a prompt is `GIT_TERMINAL_PROMPT=0`, `core.askPass=` and
-    `GIT_ASKPASS=` alone.
+    killing git alone left the helper running. The manual's `credential.interactive=false` has no effect
+    below git 2.46 (the key arrived there, and git ignores a `-c` key it does not know). At the floor,
+    git's own prompt is held off by `GIT_TERMINAL_PROMPT=0` with `core.askPass=` and `GIT_ASKPASS=`
+    empty; ssh's by standard input from `/dev/null` in a session of its own and
+    `SSH_ASKPASS_REQUIRE=never`; and a credential helper that would interact only by the time limit, at
+    which the whole process group is killed.
 11. **Identity.** With nothing configured, `git -c user.useConfigOnly=true var GIT_AUTHOR_IDENT` exits
     128, where `git config user.name` exits 1. With `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL` in the
     environment it prints that identity, also when the configuration names another person.

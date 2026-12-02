@@ -1,0 +1,8 @@
+[
+  {
+    "id": "G4B-6",
+    "outcome": "fixed",
+    "what_was_done": "Spec text only, as ruled. In rewrite/spec/topics/governed-delivery.md, the sentence at the end of 'The manifests (5.4)' was replaced: the four forms without a reader (Pipfile, setup.py, pom.xml, build.gradle) are now distinguished from the four that lie in the rest of a manifest that is read (tool.poetry, npm overrides, go replace, cargo patch). Read back against the code before writing: next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py judges a basename with no reader only through _glob_hits (reason 'no reader reads this manifest kind', line 542, unglobbed files skipped unseen) while a manifest with a reader that differs in its rest between merge-base and head is unread with 'the rest of the manifest changed' (line 561) whatever the globs; _read_pyproject filters tool.* keys only against ruff, pytest, mypy and coverage, _read_package_json and _read_cargo remove only the entry and pass keys, and _read_go_mod keeps every line that is not module/go/toolchain or a require, so tool.poetry, overrides, replace and patch land in the rest; matches() compares spec text. Behaviour already held by tests/unit/test_delivery_governed_need.py case 7 (w7: overrides, no glob, awaiting_merge with 'package.json is not read as a manifest') and case w6c (a globbed lock file is skipped). No code and no test changed; no other sentence of the page changed.",
+    "where": "rewrite/spec/topics/governed-delivery.md, 'The manifests (5.4)' last sentence; behaviour held by next/tests/unit/test_delivery_governed_need.py case 7 (w7) and case w6c"
+  }
+]

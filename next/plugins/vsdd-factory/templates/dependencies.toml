@@ -1,2 +1,5 @@
 # dependencies: comments name the tables this file holds.
 # The dependencies the approved specification set may use.
+# One [[dependency]] table a dependency, with exactly ecosystem (of npm, pypi, cargo, go),
+# name and version, strings; version is the constraint as the manifest writes it, or *,
+# which approves any; anything else approves nothing.

@@ -156,7 +156,9 @@ moves, and so overwrites a commit a teammate pushed in between. The tool puts th
 `delivery.pushed` only when a fetch shows that the remote did not take the push, never because the
 push did not report success (T-BRANCH, which then brings in what arrived).
 No fix story is written as a revert of a hand commit: it changes the code forward.
-In `pr` mode the tool moves no target branch by a push of its own. A story, the merge of a hotfix
+In `pr` mode the tool moves no target branch by a push of its own. It creates one: `hotfix/<version>`,
+at the release tag's commit, by one plain push that is made only while the remote has no branch of
+that name (decision D41). A story, the merge of a hotfix
 branch back into the integration branch and a release commit each reach one through a pull request
 ([[command:release]])."""
 unmeasured = "Nothing: each test asserts that the hand commit's id is still on the branch afterwards, and one of them fetches between the teammate's push and the tool's"

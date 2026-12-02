@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-spec-delivery-team-C1-1",
+    "origin": "co-spec-delivery-team, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_sync_flush.py (the guard is next/plugins/vsdd-factory/py/vsdd/state/commits.py, _flush_locked, line 188)",
+    "problem": "This round's change did not cause this. It turned up while checking the evidence for WB-team-sync-2. T-LOCAL's runs cell says the check runs while team use is on, and _flush_locked guards the local_path rejection with `if _team_on(cfg):`. A test holds the team-on side: tests/unit/test_team_sync_flush.py::test_flush_team_rejects_local_paths. No test holds the team-off side. No test under next/tests flushes a force-staged path under .factory/local/ with team use off. A grep of next/tests for 'tracked-accident', 'local_path' and '_local_path_part', and of tests/unit/test_state_commits.py for '.factory/local', finds only the team-on test and the sync's own tests. WB-team-sync-2's outcome cites tests/unit/test_state_commits.py for 'team off: the flush commits', but that file has no case under .factory/local/. So the condition the spec sentence states is held on one side only. A break that drops the condition, refusing in every clone, is not known to fail any test. That break was not run, because the round's notes allow the confirmer no pytest line beyond its set.",
+    "proposed_resolution": "Add to tests/unit/test_team_sync_flush.py a test test_flush_team_off_commits_a_forced_local_path. It makes a project with team use off (the default), writes .factory/local/tracked-accident.txt, runs git add -A -f in .factory, then flushes, and asserts that the path is in result['files'] and in no rejected entry. Its break: in commits._flush_locked, replace `if _team_on(cfg):` before the local_path check with `if True:`. The new test then fails and test_flush_team_rejects_local_paths still passes.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

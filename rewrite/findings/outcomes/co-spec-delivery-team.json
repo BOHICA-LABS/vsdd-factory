@@ -1,0 +1,44 @@
+[
+  {
+    "id": "G4B-1",
+    "outcome": "fixed",
+    "what_was_done": "The grammar sentences of the topic are now on the artifact's page, in the template's comment and in the architecture method, each with 'version: the constraint as the manifest writes it, or *'. rewrite/spec/artifacts/dependencies.md gained the paragraph 'The form of the file ... read only as [[dependency]] tables of exactly ecosystem (of npm, pypi, cargo, go), name and version, strings; version is the constraint as the manifest writes it, or *, which approves any; anything else approves nothing', linked to [[topic:governed-delivery]]. next/plugins/vsdd-factory/templates/dependencies.toml gained the same form in its header comment (C2). next/plugins/vsdd-factory/methods/architecture.md step 5 gained the sentence after the dependencies.toml item (A2b). Verified against the built reader: py/vsdd/gates/../../delivery (the manifest grammar lives in rewrite/spec/topics/governed-delivery.md, whose 'dependencies.toml is read only as...' the sentence copies).",
+    "where": "rewrite/spec/artifacts/dependencies.md (new closing paragraph); next/plugins/vsdd-factory/templates/dependencies.toml (header comment); next/plugins/vsdd-factory/methods/architecture.md (step 5). Held by python3 -B rewrite/tools/spec_lint.py (0 problems) and next/tools/build.py --check; no test reads these files (grepped next/tests and next/tools)."
+  },
+  {
+    "id": "G4B-2",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/commands/story-deliver.md now takes the sentences whose one home is the topic governed-delivery: (1) a refusal bullet 'the files the story changes against the target can be listed by git (11a), and no merge.<story> decision of the cycle is stored rejected - one that is refuses with <story> was descoped by decision merge.<story>: it is not delivered (11b)' under 'What it refuses'; (2) after the target-branch sentence, 'In pr mode a hotfix branch the remote lacks is put there by one plain push at the release tag's commit (D7, D41); refused, the delivery answers G-T: <target> is not on <remote>: a person pushes it once (git push <remote> <target>), then run the story again'; (3) the awaiting_merge bullet gains 'in local mode pr is empty, and an approval counts for the patch it was given for'. The D7 push is true of py/vsdd/delivery/governed.py remote_target (ls-remote exit 2, one plain push at the tag's commit, checks.hotfix_target_refusal for G-T). Words the additions made needless were written in their place (the lede list repeated the pipeline quote; 'the story stays undelivered' repeated 'nothing has moved'); the page stands at its size cap, 16381 of 16384 bytes.",
+    "where": "rewrite/spec/commands/story-deliver.md ('What it refuses', the target-branch paragraph, the awaiting_merge state). Held by python3 -B rewrite/tools/spec_lint.py (0 problems); next/tests/unit/test_delivery_local.py exercises the five local-mode refusals the page lists and passes in the trunk battery."
+  },
+  {
+    "id": "G4B-6",
+    "outcome": "fixed",
+    "what_was_done": "The stated limit stands in the page that owns the fact, at the end of 'The manifests (5.4)': 'This is all 1.0 reads: Pipfile, setup.py, pom.xml, build.gradle, tool.poetry, npm overrides, go replace and cargo patch wait for a person where they are seen - a globbed one is a not read as a manifest reason on the delivery, an unglobbed one is not seen - and version ranges are not computed: the spec is the text as the manifest writes it (decision D41).' The person's sight of them is the built behaviour (an unread file a paths.manifests glob matches is a reason in the governed need; an unglobbed one is never judged); item 5 of rewrite/BACKLOG.md stays as it is; no code change.",
+    "where": "rewrite/spec/topics/governed-delivery.md (The manifests, last sentence). Held by python3 -B rewrite/tools/spec_lint.py (0 problems); no test reads the page (grepped next/tests and next/tools)."
+  },
+  {
+    "id": "G4B-8",
+    "outcome": "fixed",
+    "what_was_done": "T-NEVER's refuses cell now reads, after 'In pr mode the tool moves no target branch by a push of its own.': 'It creates one: hotfix/<version>, at the release tag's commit, by one plain push that is made only while the remote has no branch of that name (decision D41).' True of the built push: py/vsdd/delivery/governed.py remote_target pushes only after git ls-remote --exit-code --heads exits 2 (_remote_has), at refs/tags/<baseline>^{commit}, never forced, at most once in a call.",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml (row T-NEVER, refuses). Held by python3 -B rewrite/tools/spec_lint.py (0 problems, the TOML parses); the table is exercised by next/tests/unit/test_delivery_governed_hotfix.py against the same behaviour (ran in the trunk battery, unmodified)."
+  },
+  {
+    "id": "WB-gate-sweep-3",
+    "outcome": "fixed",
+    "what_was_done": "The --maintain sentence in 'How the findings are served' now says where the sweep data lies and what one entry holds: '(; each measured check's sweep data as local/evidence/sweep/data/<run>/<check>.json, a [[schema:sweep-data]] record with run, sha, truncated; a skipped or crashed check has no file)'. Read from the build: gate_sweep.py _wrapped writes run, sha, truncated into each data_record; _data_directory places them at evidence_dir(project, 'sweep')/data/<safe_segment(run)>/<check>.json, which is .factory/local/evidence/sweep/data/...; sweep_data's docstring and the frame's crash path leave a skipped or crashed check with no file.",
+    "where": "rewrite/spec/commands/story-new-fix.md (How the findings are served, first paragraph). Held by python3 -B rewrite/tools/spec_lint.py (0 problems); no test reads the page (grepped next/tests and next/tools)."
+  },
+  {
+    "id": "widen-team-sync-r4-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Fact 10's last sentence is replaced by the entry's two: 'The manual's credential.interactive=false has no effect below git 2.46 (the key arrived there, and git ignores a -c key it does not know). At the floor, git's own prompt is held off by GIT_TERMINAL_PROMPT=0 with core.askPass= and GIT_ASKPASS= empty; ssh's by standard input from /dev/null in a session of its own and SSH_ASKPASS_REQUIRE=never; and a credential helper that would interact only by the time limit, at which the whole process group is killed.' Every clause is true of the network form the fact describes: py/vsdd/state/gitrun.py _NETWORK_ARGS (-c core.askPass=), _NETWORK_ENV (GIT_ASKPASS empty, SSH_ASKPASS_REQUIRE=never), GIT_TERMINAL_PROMPT=0 on every call, stdin=DEVNULL with start_new_session=True, and os.killpg of the whole group at the limit. No code change; the git-floor job's fact 10 still measures the guard at 2.34.1.",
+    "where": "rewrite/spec/topics/team-git-facts.md (fact 10, last sentence). Held by python3 -B rewrite/tools/spec_lint.py (0 problems); the fact is held behaviourally by next/tests/gitfloor/test_git_facts.py::test_fact_10_prompts and test_fact_10_against_sshd, re-exported through next/tests/unit/test_team_sync_facts.py, which read the code, not the sentence."
+  },
+  {
+    "id": "WB-team-sync-2",
+    "outcome": "fixed",
+    "what_was_done": "Already made on the tree this round is cut from; nothing to do again. The settling sentence stands in T-LOCAL's runs cell: 'At every flush; at every sync before the push. It runs while team use is on.' (rewrite/spec/tables/team-checks.toml line 99, added by 18778cc82, the M1 build inside the base commit df1669a3), and T-LOCAL is not in the exceptions list at the table's head, so the head's default names it team-on. That is what the flush builds: py/vsdd/state/commits.py _flush_locked puts the tracked-path-under-.factory/local/ refusal inside 'if _team_on(cfg):', so a team-off clone can commit a forced-staged local path.",
+    "where": "rewrite/spec/tables/team-checks.toml (row T-LOCAL, runs cell, unchanged this round). Held by next/tests/unit/test_team_sync_flush.py::test_flush_team_rejects_local_paths (team on, local_path refusal) and next/tests/unit/test_state_commits.py (team off, the flush commits); both ran green in the trunk battery at this base."
+  }
+]
