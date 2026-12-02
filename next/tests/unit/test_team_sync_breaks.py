@@ -32,7 +32,7 @@ TABLE = Path(__file__).resolve().parent / "team_sync_breaks.json"
 #: each fragment stands in the file and is part of some entry's ``old``.
 GUARDED: dict[str, tuple[str, ...]] = {
     "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py": (
-        # decide: every decision branch
+        # decide: the branches a finding, 1.4 or 5.3 names
         'if ours[path] == "D" and theirs[path] == "D":',
         "if ours_blob == theirs_blob:",
         'if path == "notes.json":',
@@ -45,7 +45,7 @@ GUARDED: dict[str, tuple[str, ...]] = {
         'plan.stage[f"ours:{path}"] = ours_head',
         # the aside entry names the commit it kept (r3-C1-1, ruled)
         '{"path": path, "commit": ours_head, "who": "the remote\'s"}',
-        # build: every action
+        # build: the actions a finding or 5.3 names
         'git(root, "update-index", "--force-remove", "--", path, env=env)',
         "for path in plan.take:",
         'blob = git(root, "rev-parse", f"{source}:{path}")',
@@ -53,7 +53,7 @@ GUARDED: dict[str, tuple[str, ...]] = {
         'git(root, "commit-tree", tree, "-p", theirs_head, "-p", ours_head, "-m", message)',
         # the mode, read in a form git 2.34 has (r3-C2-4)
         'listing = git(root, "ls-tree", "-z", source, "--", path)',
-        # _merge_notes: every branch
+        # _merge_notes: the branches a finding names
         "if not _record_parses(theirs_text) or not _record_parses(ours_text):",
         "if theirs is None or ours is None:",
         "if marker not in theirs_keys and marker not in base_keys:",

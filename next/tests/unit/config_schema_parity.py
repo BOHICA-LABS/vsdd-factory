@@ -384,7 +384,16 @@ def _node_at(schema: dict, path: tuple[str, ...]) -> dict:
         if isinstance(node, dict) and node.get("type") == "array":
             node = node.get("items") or {}
         if isinstance(node, dict):
-            node = (node.get("properties") or {}).get(part, node)
+            prop = (node.get("properties") or {}).get(part)
+            if prop is not None:
+                node = prop
+            else:
+                # An open map's member (review WB-flags-core-2): the part
+                # names no declared property, so it is one of the map's own
+                # members and the member's schema carries the deeper paths.
+                extra = node.get("additionalProperties")
+                if isinstance(extra, dict):
+                    node = extra
     if isinstance(node, dict) and node.get("type") == "array":
         node = node.get("items") or {}
     return node if isinstance(node, dict) else {}

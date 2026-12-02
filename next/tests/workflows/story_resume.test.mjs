@@ -72,6 +72,30 @@ test('a resumed delivered story whose read-back names no merge claims none', asy
   assert.ok(run.result.summary.includes('could not be read back'), run.result.summary)
   assert.ok(!run.result.summary.includes('bh1'), `the summary fell back to the head: ${run.result.summary}`)
   assert.ok(!run.result.summary.includes('is merged at'), `the summary claims a merge: ${run.result.summary}`)
+  // The branch ends done, not failed: the close relay carries no --outcome failed (the end word
+  // is otherwise invisible here, the harness's checkpoint answering done whatever the word).
+  const close = first(run, 'close')
+  assert.ok(close, 'no close relay ran')
+  assert.doesNotMatch(close.prompt, /--outcome failed/)
+})
+
+test('a child whose delivered read-back names no merge ends done with empty fields', async () => {
+  // The child variant pins the end word itself: a child returns at once (no close relay), so the
+  // word lands in the result the parent script reads (fix-story-resume-C2-1).
+  const u = unit({ position: 'delivered', head: 'bh1' })
+  const run = await runStory({
+    unit: u,
+    args: CHILD_ARGS(u),
+    deliveries: [{ ok: false, state: '', error: 'The clerk step returned nothing, twice.' }],
+  })
+  assert.equal(run.error, null, String(run.error && run.error.message))
+  assert.deepEqual(run.problems, [], run.problems.join('\n'))
+  assert.deepEqual(names(run), ['deliver-1'])
+  assert.equal(run.result.status, 'done')
+  assert.equal(run.result.merged_sha, '')
+  assert.equal(run.result.pr, '')
+  assert.ok(run.result.summary.includes('could not be read back'), run.result.summary)
+  assert.ok(!run.result.summary.includes('bh1'), `the summary fell back to the head: ${run.result.summary}`)
 })
 
 test('an ordinary run is unchanged: its own delivery fills the fields once', async () => {

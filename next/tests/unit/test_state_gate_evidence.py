@@ -467,9 +467,6 @@ def test_gate_modules_are_discovered(tmp_path, monkeypatch):
     gate_evidence._GATES_LOADING = False
     try:
         # Discovery: the probe module registers at import.
-        import vsdd.state.gate_evidence as ge
-
-        importlib_reload_ge = ge
         found = gate_evidence.registered_gate("probe-gate")
         assert found is not None
         assert gate_evidence._GATES_LOADED is True

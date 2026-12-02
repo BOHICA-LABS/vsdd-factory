@@ -47,7 +47,7 @@
     "tests": [
       "tests/unit/test_no_abbrev_cli.py::test_every_long_option_reads_by_whole_name"
     ],
-    "why": "Every command whose first word is gate is classified out of the walk while it stays parsed in the table: the differential against the table sees parsed commands the walk never returned, and the test fails by name (the walk left out parsed commands: the nine gate commands). The break stands in the test's own walk, since the walk's iteration is derived from dispatch.commands() and no product line alone filters it; the product break of the same effect a later round could make is a command registered with raw=True so that the walk's own classification drops it — which CP3 measures through a command of ABBREVIATED, and which the differential now measures for any command, named or not."
+    "why": "Every command whose first word is gate is classified out of the walk while it stays parsed in the table: the differential against the table sees parsed commands the walk never returned, and the test fails by name (the walk left out parsed commands: the nine gate commands). The break stands in the test's own walk, since the walk's iteration is derived from dispatch.commands() and no product line alone filters it; the product break of the same effect a later round could make is a command registered with raw=True so that the walk's own classification drops it — which CP3 measures through a command of ABBREVIATED, and which, for any command, the exact listing of test_raw_commands_switch_row measures (the differential reads the same not-command.raw predicate, so a command made raw leaves both of its sides)."
   },
   {
     "id": "CP6-required-options-skipped",
@@ -58,5 +58,15 @@
       "tests/unit/test_no_abbrev_cli.py::test_every_long_option_reads_by_whole_name"
     ],
     "why": "The rows of every required option — 26 options, 82 prefix rows on this registry — are skipped while the commands stay in the walk: the differential wants a row for each of the parser's options, finds none under the option's name, and fails by name (the command, the option, tried None, not the wanted prefixes). What the old counts LONG_OPTIONS and PREFIXES guarded beyond --json and --wait is held by this differential instead. The break stands in the test's own walk; the product break of the nearest effect is a required option lost from a command's own configure in its cmd_*.py, which removes the option from both sides of the differential alike — guarded by the command's own tests and by NA1's row outcomes, not by this round."
+  },
+  {
+    "id": "CP7-product-command-made-raw",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+    "old": "        needs=\"mounted\",\n    ),\n)",
+    "new": "        needs=\"mounted\",\n        raw=True,\n    ),\n)",
+    "tests": [
+      "tests/unit/test_no_abbrev_cli.py::test_raw_commands_switch_row"
+    ],
+    "why": "A product command registered with raw=True drops out of the whole-name walk and out of the differential alike, and the registry's raw set grows past RAW_WORDS: the exact listing of test_raw_commands_switch_row fails by name, as the CP5 why gives."
   }
 ]

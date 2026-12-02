@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-small-C1-1",
+    "origin": "co-tests-small, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_config_set__flags_core.py",
+    "problem": "Caused by the fix of WB-flags-core-2, in a file that is not on this round's lines (flags-core owns next/tests/cross/test_config_set__flags_core*.py, wave-2/paths.txt). test_p10_the_parity_helper_measures_flags_and_passes still says that the parity helper's walk of a sampled open-map member misplaces the wrong-type mutation on the member's parent table and that the two phantom findings are named there, and it still lets up to two of them through (assert len(phantoms) <= 2). Since the fix of _node_at in next/tests/unit/config_schema_parity.py, problems(sections=('flags', 'repo'), samples=ST.samples()) returns [] (measured: the round's test test_parity_reports_no_member_phantoms_for_sampled_open_maps passes, and the cross test passes with zero phantoms), so the comment is untrue and the cross test's tolerance would hide the two phantoms if they came back. Nothing is unguarded today: the round's own unit test asserts found == [] for the same call and fails on the break CT-parity-member-node. Not on the path of ordinary use (a test file only).",
+    "proposed_resolution": "In next/tests/cross/test_config_set__flags_core.py, test_p10_the_parity_helper_measures_flags_and_passes: delete the comment about the misplaced mutation and the phantom filter, assert found == [] (the helper reports nothing since WB-flags-core-2 was fixed), and keep the three MEASURED asserts, adding flags.approved.repo.x.definitions_check to them. Break: CT-parity-member-node of next/tests/unit/co_tests_small_breaks.json (the former lookup '(node.get(\"properties\") or {}).get(part, node)' restored in _node_at) makes the cross test fail by the two phantom findings. Through the close-out, in a round whose lines give it that file.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  }
+]

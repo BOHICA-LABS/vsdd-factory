@@ -27,3 +27,8 @@ rule's own `<rule>.toml` may additionally carry `[[corpus_block]]` tables —
 `name` (the corpus entry), `code` and `reason` — naming an entry that rule
 must block and with what code; the corpus file itself carries the
 `[[corpus_block]]` tables of the built rules, under a `rule` key besides.
+
+A rule that records rather than refuses — `script-origin.toml` — is a third
+grammar: `[[verdict]]` and `[[launch]]` tables, with `want` naming the
+verdict's state instead of `expect.outcome`, run by
+`../test_origin_verdict_cases.py`.

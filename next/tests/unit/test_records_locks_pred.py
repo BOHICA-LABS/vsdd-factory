@@ -396,20 +396,18 @@ def test_path_forms(tmp_path):
 
 def test_frozen_kinds_tie(tmp_path):
     """Every shipped kind name ``FROZEN_KINDS`` holds is a row of the policy
-    table, every locked row is a frozen kind, and the three names are
-    exactly the plan's (plan records-locks 7, `frozen_kinds_tie`). The
-    shipped table carries `lock = "done"` on the story row only so far: the
-    adr and verification-property cells are the policy package's to add
-    (finding WR-records-locks-10, extra-widen-records-locks-fix.json), and
-    when they land the first assertion below tightens to
-    ``locked_rows == set(FROZEN_KINDS)`` — the plan's two-way tie."""
+    table, every locked row is a frozen kind, and the names are exactly the
+    plan's (plan records-locks 7, `frozen_kinds_tie`): the two directions
+    tie — ``locked_rows == set(FROZEN_KINDS)`` (finding
+    WR-records-locks-F1-1; the adr and verification-property lock cells
+    landed with catalogue: `lock = "accepted"` and `lock = "proven"`)."""
     table = load_policy("artifacts")
     locked_rows = {
         kind
         for kind, row in table.items()
         if isinstance(row, dict) and row.get("lock", "spec") != "spec"
     }
-    assert locked_rows <= set(FROZEN_KINDS)
+    assert locked_rows == set(FROZEN_KINDS)
     # flags-core adds the flag kind's computed state (its row's lock cell).
     assert set(FROZEN_KINDS) == {"adr", "verification-property", "story", "flag"}
     for kind in FROZEN_KINDS:

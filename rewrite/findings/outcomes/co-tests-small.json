@@ -1,0 +1,50 @@
+[
+  {
+    "id": "widen-team-sync-r4-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The three inline comments of GUARDED reworded to what the lines are, exactly the ruling's example: '# decide: the branches a finding, 1.4 or 5.3 names', '# build: the actions a finding or 5.3 names', '# _merge_notes: the branches a finding names'. No test changes: comments are not read. The phrases survive only in the module docstring's two negations ('no every decision branch, no every write' and the same at the guard test), which state the boundary of the list instead of claiming the breadth.",
+    "where": "next/tests/unit/test_team_sync_breaks.py, the GUARDED list (the three comments)"
+  },
+  {
+    "id": "fix-count-pins-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "CP5's why corrected: 'which the differential now measures for any command, named or not' replaced by 'which, for any command, the exact listing of test_raw_commands_switch_row measures (the differential reads the same not-command.raw predicate, so a command made raw leaves both of its sides)'. CP7-product-command-made-raw added to the same table (cmd_sync.py needs=\"mounted\" gains raw=True; test test_raw_commands_switch_row). The table ran through run_breaks.py (key co-tests-small, this worktree): 7/7 held, CP7 held, and test_count_pins_standin.py::test_the_break_table_keeps_itself_honest passes with the new entry.",
+    "where": "next/tests/unit/count_pins_breaks.json, CP5's why and the new CP7 entry"
+  },
+  {
+    "id": "fix-gate-registry-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The dead lines deleted from test_gate_modules_are_discovered: 'import vsdd.state.gate_evidence as ge', the blank after it, and 'importlib_reload_ge = ge'; the lookup of 'probe-gate' and the two asserts stay. uv run --no-sync ruff check --no-cache prints 'All checks passed!' and the file passes 13/13. Break CT-gate-evidence-dead-reload (in co_tests_small_breaks.json) puts the assignment back and is held by the new test_gate_evidence_test_file_is_ruff_clean, which runs ruff over the file by name.",
+    "where": "next/tests/unit/test_state_gate_evidence.py (test_gate_modules_are_discovered); guard test next/tests/unit/test_co_tests_small_1.py"
+  },
+  {
+    "id": "WB-flags-core-2",
+    "outcome": "fixed",
+    "what_was_done": "_node_at now walks a sampled open-map member's real node: when a path part names no declared property and the node carries an additionalProperties schema, the walk descends into it, so the leaf resolves to the member's own schema and the wrong-type mutation is of the leaf's own type. Measured first: with samples naming flags.approved.repo.x, problems() reported the two phantoms ('flags.approved.repo.x.definitions_check: the loader takes a wrongly typed value' and the same for runbook); after the fix it returns [] and MEASURED still carries flags.approved.repo.x, .definitions_check and .runbook (the paths are measured, not skipped). Break CT-parity-member-node (the former lookup restored) is held by the new test_parity_reports_no_member_phantoms_for_sampled_open_maps. The static paths and repo.flags unchanged.",
+    "where": "next/tests/unit/config_schema_parity.py (_node_at); guard test next/tests/unit/test_co_tests_small_1.py; cross test next/tests/cross/test_config_set__flags_core.py stays green"
+  },
+  {
+    "id": "WR-records-locks-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "The S1 part was already on the tree as the record gives (artifacts.toml: [adr] lock = \"accepted\", [verification-property] lock = \"proven\", story \"done\", flag \"removed\"), so what remained is the test: frozen_kinds_tie's first assertion tightened from the one-sided locked_rows <= set(FROZEN_KINDS) to the two-way tie locked_rows == set(FROZEN_KINDS), and its docstring now states the tie instead of the awaited cells. Measured first: with the [adr] lock cell dropped, the old subset assertion still passed; the tightened one fails. Break CT-frozen-tie-adr-lock-cell (the cell dropped) is held by the tightened test.",
+    "where": "next/tests/unit/test_records_locks_pred.py (test_frozen_kinds_tie); break on next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml in next/tests/unit/co_tests_small_breaks.json"
+  },
+  {
+    "id": "WB-origin-verdict-3",
+    "outcome": "fixed",
+    "what_was_done": "One sentence appended to the cases README: a rule that records rather than refuses - script-origin.toml - is a third grammar, [[verdict]] and [[launch]] tables with want naming the verdict's state instead of expect.outcome, run by ../test_origin_verdict_cases.py. No loader or case-file change: the shared loaders are untouched (D3 holds).",
+    "where": "next/tests/hooks/cases/README.md (final paragraph)"
+  },
+  {
+    "id": "WB-doctor-2",
+    "outcome": "fixed",
+    "what_was_done": "One sentence added to the double's docstring: a one-word key answers every path of that verb - api carries its path as its next word, so its single row is looked up by the first word alone. A test of the fallback added in the round's own test file (the positive: api -i <path> answers HTTP/2.0 200 from the seeded row; the negative: an unknown one-word verb answers 'unsupported in the test double'). Break CT-gh-double-one-word-fallback (the fallback dropped) is held twice over: by the new test and by the existing test_doctor_delivery.py::test_ruleset_never_and_pull_requests_only_hold - measured before the change: with the fallback dropped that doctor test fails ('protected' becomes 'unmeasured'), so the break doctor notices is named in the entry.",
+    "where": "next/tests/doubles/gh/gh_double.py (module docstring); guard test next/tests/unit/test_co_tests_small_1.py; break also naming next/tests/unit/test_doctor_delivery.py"
+  },
+  {
+    "id": "fix-story-resume-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "(a) The child variant of the failure scenario added to story_resume.test.mjs: runStory({unit: unit({position: 'delivered', head: 'bh1'}), args: CHILD_ARGS(u), deliveries: [{ok: false, state: '', error: 'The clerk step returned nothing, twice.'}]}) asserting names ['deliver-1'], status 'done', merged_sha '', pr '' and a summary with 'could not be read back' and without bh1 - a child returns the end word at once, so the word is pinned. (b) The standalone failure scenario now asserts the close relay's prompt does not match /--outcome failed/. story_scenario.mjs needed no change: the variant reuses the existing exports additively. The two breaks (the else's end('done' to end('blocked') and to end('failed')) live in this round's own table next/tests/unit/co_tests_small_breaks.json, not the earlier round's story_resume_breaks.json (not on this round's lines); both are held with runner node, and the suite passes 6/6 unbroken.",
+    "where": "next/tests/workflows/story_resume.test.mjs (new child test and close-line assertion); breaks in next/tests/unit/co_tests_small_breaks.json on next/plugins/vsdd-factory/workflows/story.js"
+  }
+]

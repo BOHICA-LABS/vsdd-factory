@@ -4,7 +4,9 @@ Started by the ``gh`` wrapper beside it. ``GH_DOUBLE_STATE`` names a state
 directory that holds ``state.json`` (written under a file lock), ``log.jsonl``
 and, inside the state, the path of the bare repository the double really
 merges in. ``HANDLERS`` has one row for each form of D2; a call with no row
-exits 1 with ``unsupported in the test double`` and is logged.
+exits 1 with ``unsupported in the test double`` and is logged. A one-word
+key answers every path of that verb: ``api`` carries its path as its next
+word, so its single row is looked up by the first word alone.
 
 The double answers the JSON of ``vsdd.delivery.host``'s tables: pull states
 ``OPEN``/``CLOSED``/``MERGED``, ``mergeable`` ``MERGEABLE``/``CONFLICTING``/

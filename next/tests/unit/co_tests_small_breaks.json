@@ -1,0 +1,65 @@
+[
+  {
+    "id": "CT-parity-member-node",
+    "file": "next/tests/unit/config_schema_parity.py",
+    "old": "        if isinstance(node, dict):\n            prop = (node.get(\"properties\") or {}).get(part)\n            if prop is not None:\n                node = prop\n            else:\n                # An open map's member (review WB-flags-core-2): the part\n                # names no declared property, so it is one of the map's own\n                # members and the member's schema carries the deeper paths.\n                extra = node.get(\"additionalProperties\")\n                if isinstance(extra, dict):\n                    node = extra",
+    "new": "        if isinstance(node, dict):\n            node = (node.get(\"properties\") or {}).get(part, node)",
+    "tests": [
+      "tests/unit/test_co_tests_small_1.py::test_parity_reports_no_member_phantoms_for_sampled_open_maps"
+    ],
+    "why": "The node lookup stopped at the open map, so a sampled member's leaf resolved to the map node and the wrong-type value was a string the leaf takes: the two phantom findings (flags.approved.repo.x.definitions_check and .runbook, 'the loader takes a wrongly typed value') return and the test fails by them."
+  },
+  {
+    "id": "CT-gate-evidence-dead-reload",
+    "file": "next/tests/unit/test_state_gate_evidence.py",
+    "old": "        # Discovery: the probe module registers at import.\n        found = gate_evidence.registered_gate(\"probe-gate\")",
+    "new": "        # Discovery: the probe module registers at import.\n        import vsdd.state.gate_evidence as ge\n\n        importlib_reload_ge = ge\n        found = gate_evidence.registered_gate(\"probe-gate\")",
+    "tests": [
+      "tests/unit/test_co_tests_small_1.py::test_gate_evidence_test_file_is_ruff_clean"
+    ],
+    "why": "The dead assignment back, ruff's default rule set reports F841 at the unused importlib_reload_ge and the ruff-clean test fails by it (fix-gate-registry-r2-C1-1)."
+  },
+  {
+    "id": "CT-frozen-tie-adr-lock-cell",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+    "old": "lock = \"accepted\"",
+    "new": "lock = \"spec\"",
+    "tests": [
+      "tests/unit/test_records_locks_pred.py::test_frozen_kinds_tie"
+    ],
+    "why": "The adr row's lock cell gone, locked_rows loses adr while FROZEN_KINDS keeps it: the two-way tie of the tightened assertion breaks and the test fails by name (WR-records-locks-F1-1)."
+  },
+  {
+    "id": "CT-gh-double-one-word-fallback",
+    "file": "next/tests/doubles/gh/gh_double.py",
+    "old": "    handler = HANDLERS.get(words)\n    if handler is None and words:\n        # a one-word key: `api` answers every path through one row\n        handler = HANDLERS.get((words[0],))",
+    "new": "    handler = HANDLERS.get(words)",
+    "tests": [
+      "tests/unit/test_co_tests_small_1.py::test_gh_double_answers_a_one_word_key_for_every_path_of_that_verb",
+      "tests/unit/test_doctor_delivery.py::test_ruleset_never_and_pull_requests_only_hold"
+    ],
+    "why": "The fallback dropped, a one-word api call answers 'unsupported in the test double': the double's own fallback test and doctor's ruleset answer both fail (WB-doctor-2)."
+  },
+  {
+    "id": "CT-story-delivered-end-word-blocked",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "new": "    else return end('blocked', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "runner": "node",
+    "tests": [
+      "tests/workflows/story_resume.test.mjs"
+    ],
+    "why": "The failure branch ends blocked instead of done: a child run returns the end word at once, so the child variant of the failure scenario reads status blocked and fails by it (fix-story-resume-C2-1)."
+  },
+  {
+    "id": "CT-story-delivered-end-word-failed",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    else return end('done', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "new": "    else return end('failed', `Story ${sid} is delivered; its merge could not be read back (${d.error || d.state || 'no answer'}).`)",
+    "runner": "node",
+    "tests": [
+      "tests/workflows/story_resume.test.mjs"
+    ],
+    "why": "The failure branch ends failed, which closes the real run with --outcome failed: the close relay's prompt then carries the flag and the child's result reads failed, so the close-line assertion and the child test fail (fix-story-resume-C2-1)."
+  }
+]
