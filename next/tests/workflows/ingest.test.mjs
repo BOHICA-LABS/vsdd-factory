@@ -652,6 +652,15 @@ test('syn::steps: synthesis first, the four together, synthesize last, and a sto
   for (const other of ['architecture', 'contracts', 'security', 'synthesize']) {
     assert.ok(!PROMPT_OF(twoRounds, other).includes('"parts"'), `${other} sees no baseline`)
   }
+  // The verification task names the architecture directory in the words the architecture task
+  // names them (ORCH-111), before the baseline, so the JSON stays the tail of its line and
+  // lifts out whole.
+  const archDirWords = (/Architecture directory: \S+\./.exec(PROMPT_OF(twoRounds, 'architecture')) || [''])[0]
+  assert.ok(archDirWords, 'the architecture task names the architecture directory')
+  assert.ok(verification.includes(archDirWords), 'the verification task names the directory too')
+  assert.match(verification, /Architecture directory: (?:\/proj)?\.factory\/specs\/architecture\./)
+  const baselineLine = (verification.match(/The measured baseline: (.*)/) || ['', ''])[1].trim()
+  assert.equal(typeof JSON.parse(baselineLine).parts, 'object', 'the baseline JSON stays whole')
   // The security task names the commit it reviews (WR-wf-ingest-2).
   assert.match(PROMPT_OF(run, 'security'), /The commit reviewed: h0\./)
   // A step that is not done stops the batch, failed for failed and blocked otherwise.

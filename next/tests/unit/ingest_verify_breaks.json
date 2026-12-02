@@ -1,0 +1,54 @@
+[
+  {
+    "id": "verification-task-directory-sentence",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "        open + `Assess the verification the codebase has today. Architecture directory: ${ARCH}.` +",
+    "new": "        open + `Assess the verification the codebase has today.` +",
+    "build": true,
+    "tests": [
+      "tests/lint/test_ingest_workflow.py::test_lint_node",
+      "tests/unit/test_ingest_verify_place.py::test_both_synthesize_rows_name_the_architecture_directory"
+    ],
+    "why": "ORCH-111: without the sentence the verification architect is given no architecture directory and looks for one of its own, as the rehearsal's blocked run did."
+  },
+  {
+    "id": "assessment-place-sentence",
+    "file": "next/plugins/vsdd-factory/methods/verification-assessment.md",
+    "old": "never write over another file. An assessment has no identifier: its file is `assessments/verification.md` under the architecture directory the task gives, `vsdd path` is not asked for it and no identifier is made for it.",
+    "new": "never write over another file.",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_method_places_the_assessment_without_an_identifier"
+    ],
+    "why": "ORCH-111: without the sentence the method's only place words sit inside the shared identifier sentence, which sends the agent to `vsdd path` for a kind that has none."
+  },
+  {
+    "id": "finish-validate-not-gate-sentence",
+    "file": "next/plugins/vsdd-factory/methods/verification-assessment.md",
+    "old": " The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_method_keeps_validate_out_of_gates"
+    ],
+    "why": "ORCH-111's rider: without the sentence the agent reads `validate`'s output as a gate result and puts it into `gates`, as the second rehearsal run did."
+  },
+  {
+    "id": "finish-only-when-sentence",
+    "file": "next/plugins/vsdd-factory/methods/verification-assessment.md",
+    "old": " `gate spec --only <part>` is run only when the task ends with that command.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_method_keeps_validate_out_of_gates"
+    ],
+    "why": "ORCH-111's rider: without the sentence the fix-pass close reads as an unconditional command, as the first rehearsal run's product-owner did."
+  },
+  {
+    "id": "result-gates-empty-sentence",
+    "file": "next/plugins/vsdd-factory/methods/verification-assessment.md",
+    "old": " `gates` is `[]` when the task names none, and the output of `validate` is not a gate result.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_ingest_verify_place.py::test_method_keeps_validate_out_of_gates"
+    ],
+    "why": "ORCH-111's rider: the result section must say the empty `gates` and the non-gate status of `validate`'s output beside the shared line it sits under."
+  }
+]

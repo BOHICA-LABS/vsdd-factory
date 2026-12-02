@@ -4717,7 +4717,8 @@ try {
         open + `Recover the architecture of the codebase: the recovered architecture, the criticality of each ` +
         `module, conventions, review rules, dependencies and toolchain. Scope: recovered. Architecture directory: ${ARCH}.`],
       ['verification', 'architect', 'verification-assessment',
-        open + 'Assess the verification the codebase has today. The measured baseline: ' +
+        open + `Assess the verification the codebase has today. Architecture directory: ${ARCH}.` +
+        ' The measured baseline: ' +
         JSON.stringify((LASTGATE.metrics && LASTGATE.metrics.baseline) || {})],
       ['contracts', 'product-owner', 'recover-contracts',
         open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${DIR}/inventory.md.`],
