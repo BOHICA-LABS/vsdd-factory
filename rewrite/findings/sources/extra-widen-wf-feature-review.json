@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-wf-feature-1",
+    "origin": "widening wf-feature, review",
+    "severity": "blocker",
+    "where": "next/tests/unit/test_wf_feature_import.py; next/tests/workflows/feature_scenario.mjs (dump)",
+    "problem": "Row 9 of 1.4 (IT::import_then_feature) and IT::order_refused fail, and the unit's own pytest line is red (2 failed, measured at the mark bea4368b). The builder's account blames the importer ('the imported project must satisfy the survey's ready condition', needs from S5); measured, that is not the cause: after run_import of legacy_project(tmp, 'in-flight'), vsdd.state.mount.detect(root) answers 'ready' and .factory/factory.toml exists. The fixture was never run to its end. Parts, each measured in a scratch clone of the mark: (1) _vsdd passes tmp=root, so HOME is the project root and vsdd.project.find_project_root stops at HOME: root None, 'this is not an initialised vsdd-factory project (condition 'ready')'. With tmp=root.parent the survey and 'feature route --delta-file' pass (route bugfix). (2) _story_md calls gate_plan_project.story_md(..., points=None): the plan gate refuses the first chore, 'S-9.01 has no points; split it until a story counts at most 13'. (3) NEXT is undefined at lines 164 and 166 (ruff F821). (4) With (1) to (3) fixed, every chore and the fix story admitted and merged, 'checkpoint feature' answers ok false, status partial, 'the review verdict is failed (no_result)' (WR-wf-feature-2), so status done and next verify cannot hold. (5) test_order_refused gates the fix story before any readiness chore exists; P-ORDER (gate_plan._p_order) holds only against an existing undelivered repo-setup or toolchain chore of the cycle, so the fix is admitted: measured passed true where the test asserts false. (6) The dump form ignores the file's 'survey' answer (and 'units' and 'elsewhere', which its comment names): clerkAnswer reads surveyAnswers/surveyShape/config, never sc.survey. Measured: a survey answer with run r-REAL, project /real/project and request CR-REAL gives prompts carrying r1, /proj and CR-1 only, so 'FJ runs on those answers' (3.6) does not hold. (7) The test asserts exactly one dictated 'feature route' line holding ' --delta-file '; the shipped script dictates two (the delta step's closing 'feature route --run <run>' and the clerk's relay) and neither carries --delta-file (the method adds it).",
+    "proposed_resolution": "In test_wf_feature_import.py: run each command with HOME at tmp_path (tmp=root.parent); story files with points (the default 3); NEXT = Path(__file__).resolve().parents[2]; test_order_refused in the plan's order: write and admit a scaffold or harness chore without delivering it, then the fix story is refused (P-ORDER:undelivered), deliver the chore, then the fix is admitted; compare the dictated commands by form (the delta's closing and the relay both 'feature route --run <run>'; the architect's --delta-file is the method's, not the prompt's). In feature_scenario.mjs dump: lay a given 'survey' answer whole (as surveyAnswers), and 'units' and 'elsewhere' over the canned survey, or drop them from the comment. Drop the account's need on the importer. After WR-wf-feature-2 lands (or with a stand-in converged review in the fixture), the IT holds status done and next verify. Break: 'draft the change story first' fails test_order_refused.",
+    "packages": ["W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-feature-2",
+    "origin": "widening wf-feature, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, JUDGED)",
+    "problem": "Every fast-route feature run ends partial instead of done. row_stages._review_verdict runs for every frame in JUDGED = ('spec', 'plan', 'ingest', 'feature') and reads the review verdict at subject '' with perimeter spec, but a fast route (trivial, bugfix, hotfix) runs no review loop, so the verdict is 'failed (no_result)' and the checkpoint holds, although feature.close_rule's _fast_close would close (every story closure merged). Measured on the imported in-flight project: survey feature, feature route --delta-file (bugfix), each readiness chore and the fix story admitted by gate plan --story and their delivery.merged_sha set by closure_update, then checkpoint feature --run <run> --json answers {ok: false, error: 'the review verdict is failed (no_result)', status: 'partial', next: {kind: workflow, command: feature}}. The spec (workflows/feature.md, close) says fast routes end with nothing to decide and next is verify. feature.js's end('done') then reports partial with M4's text (WR-wf-feature-12). No test of survey-build closes a fast-route feature run.",
+    "proposed_resolution": "In row_stages._review_verdict (and _stages_row where it judges 'review'), skip the feature frame when the cycle's route is a fast route (the same test feature.decision_kind uses: route in trivial, bugfix, hotfix). Test in tests/unit/test_survey_build_*.py: a fast-route feature cycle with every story merged checkpoints done with next verify; break: drop the route test and the checkpoint answers partial.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-feature-3",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (the words loop after parseArgs)",
+    "problem": "A given intent, severity, cycle or repo that fails safe() is dropped silently and the run goes on, where 3.1 and R1 (and RX P2: 'an argument that is given and not usable ends the run failed, with no step and no clerk call') refuse it; spec.js refuses the same case ('Bad argument <key>: identifiers and path segments only.'). Measured in the harness, each ends done with the survey line 'vsdd survey feature --request-uri r --wait 540 --json': (1) {cycle: '../x'}: the run surveys the default cycle; (2) {intent: 'bug fix'}; (3) {repo: '-C/etc'}: the survey's own refusal (P8) is never relayed; (4) {severity: 'crit;ical'}.",
+    "proposed_resolution": "For each of intent, severity, cycle and repo: given and !safe(value) ends R1, status failed, summary 'Bad argument <key>: identifiers and path segments only.', no agent. args::refused gains one case per key asserting the status, the summary and no call; break: drop the check and the case fails.",
+    "packages": ["W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-feature-4",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (scenarios-check reading); next/tests/workflows/feature.test.mjs (scen::probe 'no entry')",
+    "problem": "A scenarios-check step that returns done with no spec gate entry (the product-owner did not run the closing command) is read as 'no scenario file', logged, and the run goes on to end('done'), so the scenario review is skipped without any measurement. Plan 3.5 reads the entry three ways and gives every other case R10 with its failures; 'What cannot be measured ends on R2 to R11, never on done' (5.1). The test scen::probe asserts the departure ('no entry at all: no loop, logged, and the run goes on'); measured, the break that makes no entry R10 fails that test.",
+    "proposed_resolution": "In the scenarios-check branch, only 'last present, not passed, metrics.files === 0' skips the loop; no entry ends end('blocked', 'scenarios-check returned no gate spec entry') (or M1). scen::probe's no-entry case asserts blocked and that summary; break: read a missing entry as files 0 and the case fails.",
+    "packages": ["W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-feature-5",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/tests/workflows/feature.test.mjs; next/tests/lint/test_feature_workflow.py",
+    "problem": "Tests that do not fail on the break of what they guard (each applied to feature.js in a scratch clone of the mark; node --test tests/workflows/feature.test.mjs stayed 19/19): (1) fast::passes: every readiness chore collected and delivered after the last readiness step (D2: a chore's child ends before the next step is read); only the one-chore case checks order. (2) result::schema: the plan's own break 'drop stories on R1' survives: RESULTS_OF holds no R1 or R2 scenario. (3) walls::prompts: removing rowOf's 'if (!shown(f)) return FIXES[0]' (a held finding then routes by its owner, so a walled finding owned by the architect reaches the architect's fixer) survives: the walled finding's owner is 'implementer', no part's owner. (4) loop::regate: the passing re-check no longer replaces the set: survives. (5) loop::stops: the failing re-check after a fix round ignored: survives (the verdict stays failed only because the failing check's sha is empty). (6) R3: 'ok false with a run_id' closed blocked instead of failed: survives, no scenario. (7) R5: a null result of the parallel three ignored: survives, no test of the parallel three's table order. (8) scen::probe 'another head': the head check dropped survives; the case asserts only the status the canned close answers. (9) route::read's badNeed asserts assert.ok(badNeed), and end::precondition asserts deepEqual(next, next): neither can fail. (10) seam::child counts '>= 2' delivers and '>= 1' merged instead of one deliver per evidenced unit; route::owner accepts either of two names and asserts the subject only 'if (held)'. (11) tie::tables checks DR by substring and closure_path(<root>/.factory, ...) by suffix and parent only, never DR equal to closure_path(root, cycle, 'feature'). (12) loop::units and loop::clean, named in the plan's section 7, are not exercised.",
+    "proposed_resolution": "Per part: (1) passesHarnessCi and passesAll assert each chore's child starts after its readiness step and before the next readiness step; (2) RESULTS_OF adds badAmend, unmetPrecondition, surveyQueued, a route refusal and noAdmittedChore; (3) the walled scenario adds a held finding owned by the architect and asserts the marker reaches no architect prompt; (4) loopRegate asserts the next review prompt names the new sha; (5) loopCheckFails gives the failing re-check a sha and asserts the stop's summary; (6) a survey answer with ok false and a run_id asserts failed and '--outcome failed'; (7) a not-done evolve-scenarios beside a not-done evolve-ux asserts the scenarios summary; (8) the foreign-head case asserts the script's own summary; (9) assert the badNeed run's status and summary, and unmet.result.next equal to the survey's next; (10) exactly one 'story deliver --story <id> --run r1' per unit; one routed name each; (11) assert DR equals str(closure_path(root, cycle, 'feature')) for a sample root; (12) write the two cases. Each with its break in wf_feature_breaks.json (WR-wf-feature-9).",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-6",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-wf-feature.json; rewrite/findings/sources/extra-widen-wf-feature.json",
+    "problem": "The outcome file is []: the four findings rewrite/findings/triage/widen-wave4.json gives this unit (P3SEAM-01, P3REQ-02, P3REQ-03, CL-R1), each with the left-for-builder text the plan's section 6 dictates, have no outcome; their 'Built here: workflows/feature.md' parts are not built (WR-wf-feature-7). The five findings the plan says are written here (WF-1 to WF-5, texts in wave-4/ORDER.md 9.9, moved unchanged) are not in extra-widen-wf-feature.json, which holds only WB-wf-feature-1.",
+    "proposed_resolution": "Write the four outcomes as plan section 6 gives them (part 3 of P3SEAM-01: the story-writer is given DR, test fast::routes; P3REQ-02 part 2: the passes, fast::passes and IT; P3REQ-03 and CL-R1: workflows/feature.md, amend::route), each with its remainder and package, once WR-wf-feature-7 is built; append WF-1 to WF-5 word for word from ORDER.md 9.9 with their packages.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-7",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "rewrite/spec/workflows/feature.md",
+    "problem": "The spec file of section 2 was not edited (the account: 'spec_files_changed: []'), and it now says what the code does not do: (1) 'delta and route ... No clerk step' while feature.js runs the clerk step 'route' (D1); (2) 'the tool derives the route from the delta record the step just wrote' (plan 2 (b): the change analysis given as --delta-file, stored in the cycle's feature closure); (3) 'Gate: the script uses the route in the gate result the step returned' while the script reads the route from the relay under ROUTE; (4) the readiness sentence with its stale 'CI when delivery.ci = \"none\" and there is a remote' (plan 2 (d), P3REQ-03); (5) story-draft 'Produces: ... first the readiness chore stories the route listed', one gated each step, while the script runs one readiness pass a need without each, then story-draft (D2); (6) CL-R1's sentence (plan 2 (c)) is absent. spec_lint answers 0 problems: it does not read these claims.",
+    "proposed_resolution": "Make plan section 2's edits (a) to (d) in rewrite/spec/workflows/feature.md: D1 to D9, 3.3's step names and 3.4; P3SEAM-01's sentence; CL-R1's sentence; the route and readiness by [[command:feature-route]] and the gates by [[command:gate-plan]]; then python3 -B rewrite/tools/spec_lint.py.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-8",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "Row 10 of 1.4 has no test: the corpus entries wf-feature-1 to wf-feature-5 of plan section 2 were not appended, and the account neither adds nor reports them. Measured: with the five entries appended as section 2 gives them (where root, caller vsdd-factory:clerk; survey feature --request-uri CSV%20export --intent bug-fix; survey feature --amend; feature route --run r1; checkpoint feature --run r1; with --outcome failed; each 'vsdd -C {root} ...') in a scratch clone, tests/hooks/test_ordinary_commands.py answers 4 passed: the base blocks none.",
+    "proposed_resolution": "Append the five [[entry]] tables to ordinary-commands.toml exactly as plan section 2 gives them; tests/hooks/test_ordinary_commands.py holds them.",
+    "packages": ["W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-feature-9",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/tests/unit/wf_feature_breaks.json; next/tests/unit/test_wf_feature_close.py; next/tests/cross/test_team_claims__wf_feature.py; next/tests/cross/test_hub_state__wf_feature.py; next/tests/workflows/feature_scenario.mjs",
+    "problem": "Files the plan and the launch notes require are missing: (1) the breaks table wf_feature_breaks.json (fourth correction of the notes: the build is done when run_breaks.py exits 0 over it); (2) U/test_wf_feature_close.py, N1: the standard close by the tool's verdict through run_hook with OS.SHIPPED_ROW and a real checkpoint answering needs_human with decision spec; (3) X/test_team_claims__wf_feature.py (N2, through 'node FC batch'); (4) X/test_hub_state__wf_feature.py (N3), whose form 'node FC dump refused <file>' does not exist: measured, it is a usage error, exit 2, because dump accepts only a SCENARIOS name or 'imported' (and lays no survey answer, WR-wf-feature-1 part 6).",
+    "proposed_resolution": "Write the breaks table with an entry for every row of 1.4 and every break of section 7 and run run_breaks.py over it; write test_wf_feature_close.py as N1 gives it (break: close on the step named review); write both cross tests, each skipping with a reason naming team-claims or hub-state and the promise; add the 'refused' dump form that lays the given survey answer whole and reports the run's result.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-10",
+    "origin": "widening wf-feature, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (placeOf, shown); next/plugins/vsdd-factory/workflows/feature.js stamped walled(); next/plugins/vsdd-factory/py/vsdd/state/steps.py (under_holdout)",
+    "problem": "Closed surface 5.4.1 (a finding's path decides who sees its text): the script's reading and the tool's disagree on a location with a second '.factory/' segment. shown('.factory/holdout/.factory/specs/architecture/A-1.md') is true (placeOf cuts at the last '/.factory/', so the place is specs/architecture/A-1.md and the finding routes to the architect's fixer with its full text), while vsdd.state.steps.under_holdout, which the step-results rule and the verdict read, answers true (walled) for the same path. Measured: node feature_scenario.mjs wall gives shown true for '/a/.factory/holdout/.factory/specs/product/a.md'; under_holdout('.factory/holdout/.factory/specs/product/a.md') is True. The other direction is safe (an absolute '/proj/.factory/holdout/x' is held by the script and not walled by under_holdout). The LT differential generates no path with two '.factory/' segments, and its _tool_rel cuts at the first '.factory/' while placeOf cuts at the last. The rule is the prelude's walled() and spec.js's placeOf, copied here statement for statement; a reviewer must write the nested path, so it is not on the path of ordinary use.",
+    "proposed_resolution": "One reading of a location path for the wall: a path any of whose normalised segments sequence holds '.factory/holdout/' (or begins 'holdout/') is held, whatever follows; build it once (prelude walled() and the script's shown() calling it, the tool's under_holdout agreeing), and extend test_wall_differential's generator with nested '.factory/' forms and absolute holdout forms, compared against under_holdout as well as the class globs. Break: placeOf cutting at the last '/.factory/' again fails the differential.",
+    "packages": ["B4a", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-11",
+    "origin": "widening wf-feature, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (the survey's tier_override); the builder's return",
+    "problem": "R4's first half (no usable config.tier_override ends blocked) is not coded; the code's comment says it is unreachable through the typed S_SURVEY, as spec.js records (WR-wf-spec-7). The departure is right but the return does not report it as a departure of a section 3 promise.",
+    "proposed_resolution": "Record the departure in the unit's outcome and in rewrite/spec/workflows/feature.md beside R4 (the typed survey refuses an unusable override; end::tier holds it).",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-12",
+    "origin": "widening wf-feature, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (end, the M4 rewrite)",
+    "problem": "M4 is the standard route's word (R10), but the rewrite runs on every end('done'): a fast route whose checkpoint answers partial with no decision ends with 'The review ended (), but the checkpoint answered partial and opened no decision.' although no review ran (measured in the harness with a close answering partial). With WR-wf-feature-2 every real fast-route run would end with that text.",
+    "proposed_resolution": "Apply the M4 rewrite only when out.verdicts is not empty (the standard route); on a fast route keep the checkpoint's error in the summary. A fast-route case of end::not_closed asserts it; break: rewrite on every route.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-13",
+    "origin": "widening wf-feature, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (W on the fast route; R4 with amend; the architect thunk's condition)",
+    "problem": "Three departures from the plan's text, none reported: (1) W (specification directories, review rules, the person's direction) opens the fast route's delta, readiness and story-draft tasks, where 3.3 gives W on the standard route only; the contract in feature_scenario.mjs requires the opener on every step, so it encodes the departure (measured: dropping W from story-draft fails fast::routes and contract). The delta step runs before the route is known, which the plan's sentence does not settle. (2) 5.1's first row: with amend given and config.frame.amendment not true the relay decides and R4 applies only outside amend; the code ends M6 (measured: {amend: true} with frame {amendment: false} ends blocked, M6). (3) The architect's parallel thunk is pushed on 'todo(evolve-architecture) || !contractsIdle || !uiQuiet || todo(evolve-scenarios) || todo(evolve-ux)', not on any of the four architect steps being todo; with delta run in this run, contracts idle, ui false and evolve-architecture, -scenarios and -ux done, evolve-clones and evolve-port are never dispatched (not reachable through settle's revise, which clears the later entries).",
+    "proposed_resolution": "(1) Settle in rewrite/spec/workflows/feature.md whether W opens the fast route's tasks and make the contract follow that sentence; (2) follow 5.1 (inside amend no M6) or record the departure there; (3) push the architect's thunk when any of evolve-architecture, -properties, -clones, -port is todo, with a by-hand case in std::evolve.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-14",
+    "origin": "widening wf-feature, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_feature_workflow.py; next/tests/unit/test_wf_feature_import.py",
+    "problem": "The default ruff rule set over the unit's new files: F401 'shutil' imported but unused (test_feature_workflow.py:20); F841 'holdout_globs' assigned and never used (test_feature_workflow.py:175); F841 'line' assigned and never used (test_wf_feature_import.py:38); F541 f-string without placeholders (test_wf_feature_import.py:121). F821 'NEXT' (test_wf_feature_import.py:164, 166) is part 3 of WR-wf-feature-1.",
+    "proposed_resolution": "Remove the unused import and the two unused names, drop the f prefix; uv run --no-sync ruff check --no-cache over both files answers clean.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-feature-15",
+    "origin": "widening wf-feature, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "The cross test runs the hook runner with VSDD_FACTORY_ROOT set to the repository's next/ directory, so the runner writes an event file into the checkout: this worktree holds an ignored next/.factory/local/events/2026-12-02.jsonl with one step.recorded event of session sess-cross-ingest, agent agent-cross-1, workflow ingest, at 2026-12-02T05:46:10Z. It is not this unit's file; it shows that tests/cross ran in this worktree, which the plan's whole-suite line excludes (--ignore-glob='tests/cross/*').",
+    "proposed_resolution": "In test_survey_build__wf_ingest.py pass VSDD_FACTORY_ROOT=str(root) (the scratch project) or a temporary directory; a session check beside the cache-folder check of tests/conftest.py fails a run that leaves next/.factory/ behind.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

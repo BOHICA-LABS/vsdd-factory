@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-wf-feature-6",
+  "outcome": "not-fixed",
+  "what_was_done": "Part 1 holds: the four triage entries (P3SEAM-01, P3REQ-02, P3REQ-03, CL-R1) carry the plan section 6 texts word for word. Part 2 does not: WF-1 to WF-5 were put in the outcome file rewrite/findings/outcomes/widen-wf-feature.json as outcomes with \"outcome\": \"open\", not in rewrite/findings/sources/extra-widen-wf-feature.json, where wave-4/ORDER.md section 5 (lines 292-297) and plan section 8 put them. That sources file still holds only WB-wf-feature-1, and no file under rewrite/findings/sources/ names WF-1 to WF-5. rewrite/tools/findings.py makes a ledger entry only from a sources entry (load_sources, lines 97-105) and lays an outcome only over an id that exists (lines 132-171), so the five findings never reach the ledger and their outcomes match nothing.",
+  "where": "rewrite/findings/outcomes/widen-wf-feature.json; rewrite/findings/sources/extra-widen-wf-feature.json"
+ },
+ {
+  "id": "WR-wf-feature-7",
+  "outcome": "not-fixed",
+  "what_was_done": "Edits (b), (c) and (d) of plan section 2 are made, and spec_lint answers 0 problems. Edit (a) ('D1 to D9, 3.3's step names, 3.4') is made for D1 and D2 only. The spec does not state D3 (the survey's live stories are delivered first, before delta and the relay), D4 (a child that is not done ends the run), D5 (evolve steps close with no gate), D6 (scenarios-check: the scenario loop runs on the step's passing entry, no loop when the entry has metrics.files 0, otherwise R10), D7 or D9 (the first evolve step is named evolve, so revise stage=evolve clears it and the rest). It does not name 3.3's step names (readiness-<need>, evolve, evolve-architecture, evolve-properties, evolve-clones, evolve-port, evolve-scenarios, evolve-ux, scenarios-check, close, close-2) or state 3.4's skip rules. The evolve stage still says 'Gate: artifacts valid.' (line 92). The code runs those steps through step() with no closing gate (feature.js 4693-4760), so that line is stale. Part of (d) is also missing: the story-draft stage's Gate bullet does not say 'What the plan gate refuses and admits is [[command:gate-plan]]'.",
+  "where": "rewrite/spec/workflows/feature.md"
+ }
+]

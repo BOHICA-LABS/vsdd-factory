@@ -1,0 +1,42 @@
+[
+ {
+  "id": "WR-wf-feature-F1-4",
+  "origin": "widening wf-feature, fixer round 1",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+  "problem": "The cross test fails deterministically on this tree (in the unit's pytest line and alone): it runs `survey story --json` with no --subject over a team clone whose bare remote is moved away, and asserts the answer carries the sync's outcome ('no run starts: the opening sync ended'); the tree's dispatcher answers the usage refusal {'ok': false, 'error': 'usage: vsdd survey story --subject <story-id>'} before the sync row can speak, so the assertion '\"no run starts: the opening sync ended\" in text' fails. Either the story frame's argument handling (missing --subject must still run the table rows the promise RS P1 places after marker) or the test's expectation disagrees with the built survey; both files are outside this unit's lines.",
+  "proposed_resolution": "The owner of RS P1 reconciles the survey story frame's argument refusal with the team row's placement: a survey that stops on missing --subject still runs the opening sync, or the cross test feeds --subject and stops the sync another way. Measured 2026-12-02: exit code non-zero as asserted, but the error text is the usage line.",
+  "packages": ["team-sync"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-wf-feature-F1-1",
+  "origin": "widening wf-feature, fixer round 1",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, _stages_row)",
+  "problem": "_review_verdict judges every 'feature' close (JUDGED) by the verdict at subject '' with perimeter spec, where no review runs on a fast route. Measured on the fixture's imported project with every story merged (route bugfix): `checkpoint feature --run <id> --json` exits 1, answers {ok: false, status: partial, error: 'the review verdict is failed (no_result)', next: feature}. Every fast-route run therefore ends partial, never done with next verify. Demonstration test, marked xfail naming the finding: tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify; the fixture's close assertions accommodate the current answer until this lands.",
+  "proposed_resolution": "Skip the feature frame in _review_verdict (and in _stages_row's review judgement) when the cycle's route is trivial, bugfix or hotfix, so a fast close needs no verdict at subject ''. Test: a fast-route checkpoint with every story merged answers done, next verify (the xfail above then passes).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-wf-feature-F1-2",
+  "origin": "widening wf-feature, fixer round 1",
+  "severity": "major",
+  "where": "next/workflow-lib/prelude.js (walled()); cf. next/plugins/vsdd-factory/py/vsdd/state/steps.py (_under_holdout)",
+  "problem": "The closed surface 5.4.1 has two readings left after the fixer round. feature.js's placeOf/shown now read relative to the FIRST '.factory' segment, agreeing with under_holdout (the fixer's differential extends to nested and absolute forms and holds in both directions). The prelude's walled() still cuts at the LAST '/.factory/', so for '.factory/holdout/.factory/specs/architecture/A-1.md' it answers not-walled where under_holdout answers walled: a walled finding's claim would be treated as unheld at that nested form. One helper, built once and shared by prelude walled(), shown() and under_holdout, is the resolution the review asked for; it cannot be built in this unit's files.",
+  "proposed_resolution": "Build one wall helper (normalize segments, collapse dot segments, cut at the first '.factory', holdout at the wall means held) in workflow-lib/prelude.js and have py/vsdd/state/steps.py::_under_holdout delegate to the same rule; re-run tests/lint/test_feature_workflow.py::test_wall_differential over the nested forms.",
+  "packages": ["B4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-wf-feature-F1-3",
+  "origin": "widening wf-feature, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py (run_hook env, line 136)",
+  "problem": "The run_hook call sets VSDD_FACTORY_ROOT to the repository checkout (str(NEXT)) instead of the scratch project, so the hook's observe run writes next/.factory/local/events/<date>.jsonl into the checkout. Measured: next/.factory/local/events/2026-12-02.jsonl appeared after running the cross file in this worktree (session sess-cross-ingest).",
+  "proposed_resolution": "Pass the scratch project (the test's root) as VSDD_FACTORY_ROOT, and add a session-scoped check that fails a run leaving next/.factory behind.",
+  "packages": ["W9"],
+  "on_slice_path": false
+ }
+]

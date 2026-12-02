@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-wf-feature-C1-1",
+  "origin": "widening wf-feature, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (the R4 test and Q, lines 4555-4569); rewrite/spec/workflows/feature.md lines 44-48; next/tests/workflows/feature.test.mjs amend::route (the unmarked case)",
+  "problem": "Caused by the fix of WR-wf-feature-13 part 2. A run sent with amend whose survey answer does not mark the amendment (frame.amendment not true) and names no frame.request no longer ends M6. It goes on to delta, and Q is still keyed on amendMark alone, so the architect's delta-analysis task and the story-writer's story-draft task open with the empty 'Change request . '. Measured with runFeature({args: {request: 'r', amend: true}, config: frame {amendment: false, baseline: 'v1.2.0'}}): the delta prompt reads 'Change request . Specification directories: ...', the story-draft prompt reads 'Change request . The change analysis is at /proj/.factory/cycles/c-1/units/feature.json ...', and the run ends done on the route bugfix. Plan 3.3 gives Q's amendment form 'with amend', which means the argument, not the mark. The spec text the fixer wrote contradicts itself: 'A run with amend is always on the standard route', then 'the relay decides'. The new test asserts route 'bugfix' for an amend run. The case needs a survey answer the tool never prints, because frame_config sets amendment for every --amend (state/surveys/feature.py 406-412), so it is off the path of ordinary use.",
+  "proposed_resolution": "In feature.js, key Q's amendment form on (amendMark || amend), as plan 3.3 says 'with amend'. Then an amend run the survey did not mark opens with the amendment's requests sentence, never an empty change request. In rewrite/spec/workflows/feature.md, keep CL-R1's sentence and qualify the added one: such a survey answer, which the tool does not print, leaves the route to the relay and the tasks open with the amendment's requests. Test: amend::route's unmarked case asserts that the delta prompt begins 'The requests are the change requests under /proj/.factory/requests' and that no prompt holds 'Change request .'. Break: Q keyed on amendMark alone.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-wf-feature-C1-2",
+  "origin": "widening wf-feature, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_wf_feature_import.py (test_import_then_feature's close assertions; test_fast_close_answers_done_with_next_verify's xfail marker)",
+  "problem": "Caused by the fix of WR-wf-feature-1 and WR-wf-feature-2. Row 9's requirement (plan 3.6: checkpoint feature answers done, next verify) was moved out of test_import_then_feature. That test now admits code 0 or 1 and status done or partial. The requirement lives only in test_fast_close_answers_done_with_next_verify, marked xfail with strict=False. When survey-build's fix of WR-wf-feature-2 / F1-1 lands, that test XPASSes and no test fails, so nothing tells the replay to remove the marker. After that, a regression of the fast close fails no test: the xfail hides it, and the import test admits partial. Measured on this tree with --runxfail: the checkpoint exits 1 with {ok: false, status: partial, error: 'the review verdict is failed (no_result)', next: feature}, so the marker is right for now.",
+  "proposed_resolution": "Mark the xfail strict=True. Then the replay onto a survey-build that holds the fix turns it red, and the replay removes the marker and makes test_import_then_feature assert code 0, status done and 'verify' in next again, as plan 3.6 says. Break, after the replay: S3's route test removed from _review_verdict fails both tests.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-wf-feature-C1-3",
+  "origin": "widening wf-feature, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (placeOf, line 4344, and shown)",
+  "problem": "This is the class of WR-wf-feature-10, on the same closed surface (a finding's path decides who sees its text), in the script feature.js was copied from. This unit's change did not cause it. Its fix gave feature.js's placeOf a first-'.factory' reading, so feature.js no longer matches spec.js statement for statement (plan 3.5), and spec.js keeps the last-'/.factory/' cut. Measured: node tests/workflows/spec_scenario.mjs wall .factory/holdout/.factory/specs/architecture/A-1.md answers shown true, so the finding goes to the architect's fixer with its full text. node tests/workflows/feature_scenario.mjs wall on the same path answers shown false. vsdd.state.steps.under_holdout of the same path is True. WR-wf-feature-F1-2 (B4a) names the prelude's walled() and steps.py but not spec.js's placeOf, so this case has no owner. A reviewer must write the nested path, so it is not on the path of ordinary use.",
+  "proposed_resolution": "Use one wall reading in spec.js and feature.js: the shared helper of F1-2 once B4a builds it, or meanwhile feature.js's first-'.factory' placeOf copied into spec.js statement for statement. Extend spec.js's wall differential (its lint file) with the nested and absolute forms of tests/lint/test_feature_workflow.py::_generated_paths, compared against under_holdout. Break: spec.js's placeOf cutting at the last '/.factory/' fails that differential.",
+  "packages": ["W4"],
+  "on_slice_path": false
+ }
+]

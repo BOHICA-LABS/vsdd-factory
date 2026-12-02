@@ -1,0 +1,26 @@
+[
+ {
+  "id": "P3SEAM-01",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: 3's story-writer input, 4's `workflows/feature.md`; remainder for S3: the packet's reader",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; rewrite/spec/workflows/feature.md"
+ },
+ {
+  "id": "P3REQ-02",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: 2; remainder for E4: 4",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (one pass a readiness need, delivered alone); rewrite/spec/workflows/feature.md"
+ },
+ {
+  "id": "P3REQ-03",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: `workflows/feature.md`; remainder for S2c: the briefing line; E4: the assertion",
+  "where": "rewrite/spec/workflows/feature.md"
+ },
+ {
+  "id": "CL-R1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: `workflows/feature.md`; remainder for S2a: `records/cycle.md`",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (a run that holds the amendment makes no route call); rewrite/spec/workflows/feature.md"
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-wf-feature-F2-1",
+  "origin": "widening wf-feature, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+  "problem": "The same defect this round's unit already filed as WR-wf-feature-F1-4, still open on this base and found again in this round's pytest line: the cross test runs `survey story --json` with no --subject over a team clone whose bare remote is moved away and asserts the answer carries the sync's outcome, but the dispatcher answers the usage refusal {'ok': false, 'error': 'usage: vsdd survey story --subject <story-id>'} first, so the assertion fails. Deterministic: fails alone too (2026-12-02, 8.46 s), not only in the line. Not this unit's change: the tree's argument handling and the test are outside this unit's lines, and the failure predates this round's edits.",
+  "proposed_resolution": "As WR-wf-feature-F1-4 says: the owner of RS P1 reconciles the story frame's argument refusal with the team row's placement — a survey that stops on missing --subject still runs the opening sync, or the cross test feeds --subject and stops the sync another way.",
+  "packages": ["team-sync"],
+  "on_slice_path": false
+ }
+]

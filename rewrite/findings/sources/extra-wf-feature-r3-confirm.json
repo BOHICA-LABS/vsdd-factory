@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wf-feature-r3-C1-1",
+    "origin": "wf-feature-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js",
+    "problem": "Caused by the fix of ORCH-119, in end(). (1) Dead arm. The silent-twice branch still reads `out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : 'The checkpoint did not answer for run ...'`. closeClass answers 'not_on_path' before 'silent', so whenever kind === 'silent', notOnPath(c) is false and the NOT_ON_PATH_SUMMARY arm cannot be reached. The missing tool is now answered by the new `kind === 'not_on_path'` branch. (2) Two readings of an empty error in one function. closeClass tests `!String(c.error || '')`, untrimmed; the held clause tests `String(c.error || '').trim()`. Measured through runFeature on fastBugfix: a close of {ok: false, status: '', error: '   '} is classed a refusal and gives status failed, one close call, and the summary 'The run finished, but the checkpoint refused the close: the cycle is not closed.' with no reason and no second ask. On the sealed commit it was asked twice and gave the silence sentence.",
+    "proposed_resolution": "In feature.js's own region, give end() one predicate for an error that says something, String(c.error || '').trim(), used by both closeClass and the held clause. Make the silent-twice summary the silence sentence alone (drop the notOnPath ternary). Test: a row of end::close_table, 'silent-whitespace', whose two answers carry error ' \\n': two close calls, and the summary names that the checkpoint did not answer. Break row in next/tests/unit/wf_feature_breaks.json: drop the trim from closeClass; that row fails.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "wf-feature-r3-C1-2",
+    "origin": "wf-feature-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "problem": "Caused by the fix of WR-wf-feature-2. The frame guard of _fast_route_no_decision, `if ctx.frame.workflow != \"feature\": return False`, is held by no test; this is a guard with no test that fails on its break. In a clone of the mark the guard was widened to every frame in JUDGED (`if ctx.frame.workflow not in JUDGED:`). These files then all pass: tests/unit/test_wf_feature_close.py (2), test_survey_build_frames.py (44), test_survey_build_verdict_merge_routes.py (36), test_survey_plan_frame.py (14), test_survey_plan_routes.py (10) and test_packets.py (10). The only failures, tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference, also fail unbroken (control), so they measure nothing here. ingest.decision_kind answers '' for a reference ingest (subject set), so with the guard widened a reference ingest close would skip the review verdict. The ruling's part (b), 'the frames spec, plan and ingest are judged as today whatever their module answers', is right in the code but not held by a test. Not on the path of ordinary use: the code is right.",
+    "proposed_resolution": "In the unit's own tests/unit/test_wf_feature_close.py, add a test for a non-feature frame whose module's decision_kind answers '': a reference ingest (frame ingest, subject 'libfoo') with no counted review pass, closed through row_stages._review_verdict on a Ctx or through the real checkpoint. Assert that the hold names 'the review verdict is'. Add a break row to next/tests/unit/wf_feature_breaks.json that changes `    if ctx.frame.workflow != \"feature\":` (it stands once) to `    if ctx.frame.workflow not in JUDGED:`; the new test fails on it.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "wf-feature-r3-C1-3",
+    "origin": "wf-feature-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_wf_ingest_seam.py",
+    "problem": "This is not wf-feature's: it was met while measuring a break. tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference fail without any break, both at the sealed commit 3c8dab2d and at the mark 575db9b3 (each run alone as a file, in a scratch clone, with the worktree's .venv). The failures are KeyError 'run_id' and KeyError 'subject'. The real `survey ingest ... --wait 0 --json` answers {\"ok\": true, \"state\": \"pending\", \"retry\": \"vsdd -C <proj> survey ingest --guidance-uri read%20the%20codebase --wait 0 --json\"}. That is the survey's pending answer for a gate that has not answered (row_stages._gated_stages, path D, WR-survey-build-C2-2), where the tests expect a run. wf-feature's build changed no product Python, and this round's one hunk returns False for a non-feature frame, so the red belongs to the base level 17d8eaca (survey-build's preview). The file is outside wf-feature's pytest line, so a landing's full check will meet it.",
+    "proposed_resolution": "At survey-build's close (S3, fifth round in flight), run tests/unit/test_wf_ingest_seam.py. If the pending answer at --wait 0 is the ruled behaviour, the two tests of the landed unit wf-ingest (W9) should ask with a wait the gate can answer within (the script's own --wait 540), or follow `retry` until a run is answered. Otherwise the survey should answer a run when no gate is pending. Test: the two named tests pass. Break: restore --wait 0 with the pending answer, and they fail with KeyError 'run_id'.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-wf-feature-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The marker is strict=True, but it cannot fire at the replay, so the problem stands. Measured in a break clone of the mark 6228b8a1, with WR-wf-feature-2's proposed fix simulated (row_stages._review_verdict returns for a feature frame whose feature.decision_kind is '', a fast route): the checkpoint exits 0 with status done, but next is {kind: human, args.reason: \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>\"}. That is route.py row 13: the imported in-flight project's factory.toml holds test = \"\" and test_report = \"\". So test_fast_close_answers_done_with_next_verify fails on its last assertion ('verify' in next) and still reports 1 xfailed. With those two keys set in the fixture before the checkpoint, the same run reports [XPASS(strict)] and fails, as intended. Without the fixture change, nothing forces the marker out at the replay, plan 3.6's next verify cannot hold with this fixture, and a later regression of the fast close still fails no test. Without the simulated fix, the test xfails on this base either way (checkpoint code 1).",
+  "where": "next/tests/unit/test_wf_feature_import.py (test_fast_close_answers_done_with_next_verify; test_import_then_feature's close)"
+ }
+]

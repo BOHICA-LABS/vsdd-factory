@@ -1,0 +1,92 @@
+[
+ {
+  "id": "WR-wf-feature-1",
+  "outcome": "fixed",
+  "what_was_done": "HOME is the temporary root, never the project (find_project_root stops below HOME, so the survey refused 'condition ready'). The stories carry points (the plan gate's points line). NEXT is defined (F821 gone). test_order_refused admits a chore without delivering it, then the fix story is refused naming P-ORDER, then the chore is delivered and the fix is admitted. The dump form lays the given survey answer whole, plus units and elsewhere, and the dictated commands are compared by form with the real run id pinned; no --delta-file is expected of the script's own commands and the S5 need is gone from the fixture's account. The close's fixture requirement (done, next verify) stands in its own test, marked xfail naming WR-wf-feature-2, whose defect the close's answer is under.",
+  "where": "next/tests/unit/test_wf_feature_import.py; next/tests/workflows/feature_scenario.mjs (dump)"
+ },
+ {
+  "id": "WR-wf-feature-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The defect is in row_stages.py, a file of survey-build's (S3) this unit does not own: recorded as WR-wf-feature-F1-1 in rewrite/findings/sources/extra-widen-wf-feature-fix.json and demonstrated here with an expected failure: next/tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify (xfail, naming this finding id; strict=False, so it turns to a pass when S3's fix lands). The fixture's own test accommodates the current close answer without codifying it.",
+  "where": "next/tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify; rewrite/findings/sources/extra-widen-wf-feature-fix.json"
+ },
+ {
+  "id": "WR-wf-feature-3",
+  "outcome": "fixed",
+  "what_was_done": "For each of intent, severity, cycle and repo: a given value that fails safe() ends R1 with 'Bad argument <key>: identifiers and path segments only.', before any agent runs. args::refused gained one case per key, each with its break (wr3-safe-refusal-dropped).",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; next/tests/workflows/feature.test.mjs (args::refused); next/tests/unit/wf_feature_breaks.json"
+ },
+ {
+  "id": "WR-wf-feature-4",
+  "outcome": "fixed",
+  "what_was_done": "The loop is skipped only when the entry is present, not passed, and measures metrics.files 0; no entry at all ends R10 blocked with its own summary ('scenarios-check returned no usable spec gate entry.'). scen::probe asserts the blocked end and its summary, and its break (wr4-no-entry-logged) restores the old reading.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; next/tests/workflows/feature.test.mjs (scen::probe); next/tests/unit/wf_feature_breaks.json"
+ },
+ {
+  "id": "WR-wf-feature-5",
+  "outcome": "fixed",
+  "what_was_done": "Per part, an assertion that fails on its break: the pass-and-delivery order check in fast::passes (with the READY-order break); R1, R2 and R3 added to RESULTS_OF with R1's no-agent and R2's next-alone asserts (the close-keys check now reads R2's next-alone form); walls::prompts routes the architect-owned held finding to the first row and names the exact fix step and agent (the break routes it by owner); loop::regate asserts the second pass reviews the new sha; loop::stops' failing re-check carries a sha and the run's summary is its failures; a new R3 scenario (refusedWithRun) and an R5 scenario (parallelOrder) with the first-in-table-order assert; the foreign-head case asserts the script's own summary (M1); badNeed asserts the typed refusal's message and the R2 case asserts next against the survey's answer; seam::child counts exactly one deliver a unit over two distinct story ids; route::owner asserts the exact fix-step names; tie::tables compares DR against cycles.closure_path segment for segment; the two missing loop cases are written (loop::clean, loop::units). Every break is a row of next/tests/unit/wf_feature_breaks.json.",
+  "where": "next/tests/workflows/feature.test.mjs; next/tests/workflows/feature_scenario.mjs; next/tests/lint/test_feature_workflow.py; next/tests/unit/wf_feature_breaks.json"
+ },
+ {
+  "id": "WR-wf-feature-6",
+  "outcome": "fixed",
+  "what_was_done": "The outcome file holds the four triage entries as plan section 6 gives them (P3SEAM-01, P3REQ-02, P3REQ-03, CL-R1, each left-for-builder with its remainder and package) and appends WF-1 to WF-5 verbatim from ORDER.md 9.9. WR-wf-feature-11's departure is recorded in the outcome file too.",
+  "where": "rewrite/findings/outcomes/widen-wf-feature.json"
+ },
+ {
+  "id": "WR-wf-feature-7",
+  "outcome": "fixed",
+  "what_was_done": "Plan section 2's edits are made: (a) the route is read by a clerk relay in any run, the run refuses an unusable answer (R6's forms), and the readiness rows are the tool's; (b) P3SEAM-01's sentence: the route is derived from the change analysis the step gave as --delta-file, stored in the cycle's feature closure, whose path the story-writer is given; (c) CL-R1's sentence: a run with amend is always on the standard route and vsdd feature route writes route only in the run that opened the cycle; (d) the stale CI clause and the one-each-step story-draft paragraph are replaced by 'The route and its readiness are [[command:feature-route]]' and 'What the plan gate refuses and admits is [[command:gate-plan]]'. spec_lint answers 0 problems.",
+  "where": "rewrite/spec/workflows/feature.md"
+ },
+ {
+  "id": "WR-wf-feature-8",
+  "outcome": "fixed",
+  "what_was_done": "The five corpus entries wf-feature-1 to wf-feature-5 are appended (where = root, caller vsdd-factory:clerk), as plan section 2 gives them. tests/hooks/test_ordinary_commands.py answers 4 passed over them, and the new lint tie test_corpus_rows pins the rows by name and form (its break drops one entry).",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml; next/tests/lint/test_feature_workflow.py::test_corpus_rows"
+ },
+ {
+  "id": "WR-wf-feature-9",
+  "outcome": "fixed",
+  "what_was_done": "next/tests/unit/wf_feature_breaks.json is written, one row per line of the plan's 1.4 and per named break (27 rows), and run_breaks.py runs over it. The N1 close test is next/tests/unit/test_wf_feature_close.py: the real survey, the route standard, the dumped stdFresh records stored through the real hook runner with a located review-specs finding and coverage of the live check's items, and the real checkpoint answering needs_human with the spec decision. The N2 and N3 cross tests are written, each skipping with the unit and promise named (team-claims until its fixture is on the tree; hub-state until hub_project.py is). The dump 'refused' form exists and lays the file's survey answer whole; N3 gives it each real refusal.",
+  "where": "next/tests/unit/wf_feature_breaks.json; next/tests/unit/test_wf_feature_close.py; next/tests/cross/test_team_claims__wf_feature.py; next/tests/cross/test_hub_state__wf_feature.py; next/tests/workflows/feature_scenario.mjs"
+ },
+ {
+  "id": "WR-wf-feature-10",
+  "outcome": "fixed",
+  "what_was_done": "shown()/placeOf now read relative to the FIRST '.factory' segment — the one wall reading with under_holdout as the oracle: a nested '.factory' belongs to a tree of its own, so '.factory/holdout/.factory/specs/architecture/A-1.md' is held where shown() showed it before. The differential generates nested and absolute forms and holds the agreement in both directions against under_holdout. The shared one-built helper for prelude walled(), shown() and under_holdout is outside this unit's files: WR-wf-feature-F1-2 in the fix sources, package B4a.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (placeOf/shown); next/tests/lint/test_feature_workflow.py::test_wall_differential; rewrite/findings/sources/extra-widen-wf-feature-fix.json"
+ },
+ {
+  "id": "WR-wf-feature-11",
+  "outcome": "fixed",
+  "what_was_done": "The departure is recorded: the tier half of R4 is unreachable through the typed survey, whose schema refuses an unusable tier_override at the agent call, so the script codes no tier branch; the sentence stands in the spec's stops section, in the outcome file (WF-littered entries and this record), and the code comment names it; end::tier in the node tests holds the behaviour.",
+  "where": "rewrite/spec/workflows/feature.md; rewrite/findings/outcomes/widen-wf-feature.json; next/plugins/vsdd-factory/workflows/feature.js; next/tests/workflows/feature.test.mjs (end::tier)"
+ },
+ {
+  "id": "WR-wf-feature-12",
+  "outcome": "fixed",
+  "what_was_done": "M4's rewrite fires only when the run's verdicts are not empty, so a fast route keeps its own summary when the checkpoint answers partial with no decision. The fast end::not_closed case asserts the kept summary, a standard-route case (stdPartialNoDecision) asserts the M4 text, and the break (wr12-verdict-guard) drops the guard.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; next/tests/workflows/feature.test.mjs; next/tests/workflows/feature_scenario.mjs; next/tests/unit/wf_feature_breaks.json"
+ },
+ {
+  "id": "WR-wf-feature-13",
+  "outcome": "fixed",
+  "what_was_done": "(1) W on the fast route is settled in the spec: every non-clerk task of the delta, drafting and evolve stages opens with the change request, the change analysis path, and — on the fast routes too — the specification directories and review rules; the contract already demanded it and stands. (2) 5.1 is followed: with amend given and no amendment mark the relay decides, and only a run sent without amend ends M6; amend::route holds the case and its break. (3) The architect's thunk is pushed when any of the four architect steps is todo, with the archAssessTodo scenario showing the assessments asked while every other flag is quiet; its break restores the old guard.",
+  "where": "rewrite/spec/workflows/feature.md; next/plugins/vsdd-factory/workflows/feature.js; next/tests/workflows/feature.test.mjs (amend::route, std::evolve); next/tests/workflows/feature_scenario.mjs; next/tests/unit/wf_feature_breaks.json"
+ },
+ {
+  "id": "WR-wf-feature-14",
+  "outcome": "fixed",
+  "what_was_done": "The unused import shutil (F401) and the unused holdout_globs (F841) are gone from the lint file; the IT's unused line binding (F841) is gone with the helper rewritten; no f-string carries a stray prefix (F541). check.py static runs clean.",
+  "where": "next/tests/lint/test_feature_workflow.py; next/tests/unit/test_wf_feature_import.py"
+ },
+ {
+  "id": "WR-wf-feature-15",
+  "outcome": "not-fixed",
+  "what_was_done": "The defect is in tests/cross/test_survey_build__wf_ingest.py, a file of wf-ingest's (W9) this unit does not own: recorded as WR-wf-feature-F1-3 in rewrite/findings/sources/extra-widen-wf-feature-fix.json, with the measurement (next/.factory/local/events/2026-12-02.jsonl written into the checkout by the run_hook env's VSDD_FACTORY_ROOT=str(NEXT)). The litter this unit's runs produced is removed from the worktree.",
+  "where": "rewrite/findings/sources/extra-widen-wf-feature-fix.json"
+ }
+]

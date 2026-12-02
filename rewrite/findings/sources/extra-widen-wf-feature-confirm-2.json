@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-wf-feature-C2-1",
+  "origin": "widening wf-feature, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/workflows/feature.md (delta and route, lines 38-48; evolve, lines 100-102)",
+  "problem": "Three sentences of the spec file say more than the code does. Parts 1 and 2 were written by the fix of WR-wf-feature-7. Part 3 predates this round: it was written in fix round 1 and left in place beside the CL-R1 sentence this round edited. (1) 'Before delta and the relay the run delivers, in one call, the stories the survey lists as still live' (D3) has no qualifier. feature.js runs that block only under if (!amendMark) (line 4617), and amend::route asserts 'the amendment run starts no earlier story'. (2) 'Each task is told that, if the change analysis shows nothing of its part changes, it writes nothing' follows the sentence that names the evolve step. feature.js's EVOLVE_TASK is in the six later prompts only (evolve-architecture, -properties, -clones, -port, -scenarios, -ux). The evolve step's task (line 4701) does not carry it, and no test reads the sentence in any prompt. (3) 'a clerk relays vsdd feature route --run <id> --wait 540 --json and the run adopts the tool's word, in any run'. A run the survey marks as holding the amendment makes no route call (feature.js 4648-4649; amend::route asserts 0 route lines). D1's 'with no call' is not in the spec. The code is right in all three; the spec misleads a reader. Not on the path of ordinary use.",
+  "proposed_resolution": "In rewrite/spec/workflows/feature.md: (1) start the D3 bullet 'Outside a run the survey marks as holding the amendment, before delta and the relay ...'; (2) write 'Each of the six later tasks is told ...', or else add EVOLVE_TASK to the evolve step's task in feature.js as plan 3.3's evolve row gives it, and assert in std::evolve which prompts carry the sentence (break: drop EVOLVE_TASK from one step); (3) end the relay sentence 'in any run but one the survey marks as holding the amendment, which is standard with no call (D1)'. Then run python3 -B rewrite/tools/spec_lint.py.",
+  "packages": ["W6"],
+  "on_slice_path": false
+ }
+]

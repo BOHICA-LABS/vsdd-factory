@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-wf-feature-1",
+    "origin": "widening wf-feature, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-4/wf-feature.md section 7 (scen::probe row)",
+    "problem": "The plan's R10 row reads 'a readiness step whose passing entry's subject...' but the route schema makes metrics.readiness[].need the only need source; the plan's IT 3.6 presumes metrics.missing is [] on a passing plan gate, which the shipped gate_plan does emit, but no spec sentence of commands/gate-plan.md says the key is always present on a pass, so the fixture rests on an undocumented shape.",
+    "proposed_resolution": "One sentence in rewrite/spec/commands/gate-plan.md: a passing gate plan carries metrics.missing, empty when nothing is left.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WF-1",
+    "origin": "widening wf-feature, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spec.js; next/plugins/vsdd-factory/workflows/feature.js (the ROUTE type); next/tools/build.py (NON_PRELUDE_SCHEMAS, LITERAL_NAMES)",
+    "problem": "the specification's check and review stand in two scripts; `route-data` is no prelude literal (`tools/build.py`: `NON_PRELUDE_SCHEMAS` to `LITERAL_NAMES`, `S_ROUTE`), so `FJ` types `ROUTE`.",
+    "proposed_resolution": "One home for the check and review steps, shared by spec.js and feature.js instead of a second copy; route-data moved from NON_PRELUDE_SCHEMAS to LITERAL_NAMES in tools/build.py, so feature.js declares const S_ROUTE as the prelude's literals do. close-out takes it (ORDER.md 9 line 742).",
+    "packages": ["B4a", "B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WF-2",
+    "origin": "widening wf-feature, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (the nothing-to-check answer)",
+    "problem": "a standard route that changes no specification file cannot close: `gate spec` answers \"nothing to check\" and does not pass.",
+    "proposed_resolution": "A standard route whose delta names no specification file reaches the decision: either gate spec passes an empty scope with a word the run can read, or the feature run's check and review skip the gate that has nothing to measure, so the close is reached and decision spec is taken (the package S3 round or close-out).",
+    "packages": ["G5", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WF-3",
+    "origin": "widening wf-feature, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (units; the frame's request under --amend)",
+    "problem": "`FR/feature.py::units` lists delivered stories, descopes and settles none; with `--amend`, `config.frame.request` is the cycle's own request (wanted: `requests`, the ids).",
+    "proposed_resolution": "units leaves the delivered stories out (or descopes and settles them) instead of listing them again, and an amendment run's config.frame carries requests, the amendment request ids, where the run's tasks read their requests.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WF-4",
+    "origin": "widening wf-feature, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (items)",
+    "problem": "`gate_spec.items` names the whole specification in a `feature` run; \"in delta scope\" would be the delta's files.",
+    "proposed_resolution": "One reading everywhere: gate_spec.items reads the delta's files in a feature run, or the workflow's sentence is settled the other way at the plan's open question; the spec sentence, the gate and the loop's account agree.",
+    "packages": ["G5", "S2c"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WF-5",
+    "origin": "widening wf-feature, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict)",
+    "problem": "the `feature` close reads no verdict of the subject `scenarios` (`RS` P9 a: `spec` alone): a scenario loop that stops shows in the result's `summary`, not in the packet.",
+    "proposed_resolution": "The close's verdict row reads the subject scenarios beside the specification's, so a stopped scenario loop is carried in the close packet and not only in the summary (RS P9 a).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

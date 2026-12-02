@@ -2012,3 +2012,33 @@ name = "wf-wave-8"
 command = "vsdd -C {root} env start --subject w1 --head 0123456789abcdef0123 --json"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "wf-feature-1"
+command = "vsdd -C {root} survey feature --request-uri CSV%20export --intent bug-fix --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-feature-2"
+command = "vsdd -C {root} survey feature --amend --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-feature-3"
+command = "vsdd -C {root} feature route --run r1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-feature-4"
+command = "vsdd -C {root} checkpoint feature --run r1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-feature-5"
+command = "vsdd -C {root} checkpoint feature --run r1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"

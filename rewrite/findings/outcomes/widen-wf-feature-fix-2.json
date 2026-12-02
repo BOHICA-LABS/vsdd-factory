@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-wf-feature-6",
+  "outcome": "fixed",
+  "what_was_done": "Removed the five WF entries from rewrite/findings/outcomes/widen-wf-feature.json, which now holds only the four left-for-builder outcomes of the plan's section 6 (P3SEAM-01, P3REQ-02, P3REQ-03, CL-R1). Appended WF-1 to WF-5 to rewrite/findings/sources/extra-widen-wf-feature.json, each as {id, origin 'widening wf-feature, builder', severity, where, problem word for word from wave-4/ORDER.md section 9.9, proposed_resolution, packages, on_slice_path}: WF-1 major, packages [B4a, B5]; WF-2 major, [G5, S3]; WF-3 major, [S3]; WF-4 minor, [G5, S2c]; WF-5 major, [S3]. findings.py now builds the five ledger entries from the sources file and the outcomes lie over ids that exist.",
+  "where": "rewrite/findings/outcomes/widen-wf-feature.json; rewrite/findings/sources/extra-widen-wf-feature.json"
+ },
+ {
+  "id": "WR-wf-feature-7",
+  "outcome": "fixed",
+  "what_was_done": "Completed edit (a) of plan section 2 in rewrite/spec/workflows/feature.md. Added D3 (before delta and the relay the run delivers in one call the stories the survey lists as still live; a held story drafts nothing and the run ends partial), D4 (a child not done ends the run, in the deliver stage's Gate), the evolve stage rewritten with the step names evolve, evolve-architecture, evolve-properties, evolve-clones, evolve-port, evolve-scenarios, evolve-ux, the parallel-of-three shape, 3.4's skip rules (contracts both empty arrays quiet properties and scenarios, ui false quiets ux, the assessments over this run's evolve-architecture data, data not in hand the step runs), D9 (the first evolve step is named evolve, so revise stage=evolve clears it and the later ones) and D5's sentence replacing 'Gate: artifacts valid.'; the checks and review stage states scenarios-check's three readings (D6) and D7's whole-specification accounting; the story-draft stage names readiness-<need> and story-draft and its Gate bullet ends 'What the plan gate refuses and admits is [[command:gate-plan]].'; the close stage names close and, when the first printed nothing, close-2. Also qualified the amendment sentence the C1-1 review: a run the survey marks is always on the standard route; the unmarked amend answer the tool does not print leaves the route to the relay and the tasks open with the amendment's requests. spec_lint.py answers 0 problems.",
+  "where": "rewrite/spec/workflows/feature.md; test python3 -B rewrite/tools/spec_lint.py (0 problems)"
+ },
+ {
+  "id": "WR-wf-feature-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "feature.js keys Q's amendment form on (amendMark || amend), plan 3.3's 'with amend': a run sent with amend that the survey did not mark opens its tasks with the amendment's requests sentence, never the empty 'Change request .'. amend::route's unmarked case now asserts that a task body begins 'The requests are the change requests under /proj/.factory/requests' and that no task holds 'Change request .' (the prompts open with the method line, so the body is checked). The spec's CL-R1 sentence is qualified to a marked run and names the unmarked answer's two halves: the relay decides the route, the tasks open with the amendment's requests. New break row c1-q-follows-the-argument in next/tests/unit/wf_feature_breaks.json (Q keyed on amendMark alone).",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (Q, after the R4 test); next/tests/workflows/feature.test.mjs (amend::route); next/tests/unit/wf_feature_breaks.json; rewrite/spec/workflows/feature.md. Tests: node --test tests/workflows/feature.test.mjs (22 pass); the break row under rewrite/tools/run_breaks.py wf-feature."
+ },
+ {
+  "id": "WR-wf-feature-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "test_fast_close_answers_done_with_next_verify's xfail marked strict=True, with a reason that carries the replay's duty: on the replay onto a survey-build that holds the fix the test XPASSes and fails, and the replay removes the marker and restores test_import_then_feature's assertions (code 0, status done, 'verify' in next; plan 3.6). Measured on this tree with --runxfail before the change: the checkpoint exits 1 with status partial and 'the review verdict is failed (no_result)', so survey-build's fix is not in this base, the marker is right for now, and the widened admissions of test_import_then_feature (code 0 or 1, status done or partial) stay. The comment above test_import_then_feature's close assertions records the restoration.",
+  "where": "next/tests/unit/test_wf_feature_import.py. Test: uv run --no-sync python -B -m pytest -q -p no:cacheprovider --runxfail tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify (fails: the marker is live); the file in the unit's pytest line xfails it once."
+ }
+]

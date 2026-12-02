@@ -35,59 +35,95 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 
 ### delta and route
 
+- Outside a run the survey marks as holding the amendment, before delta and the relay the run
+  delivers, in one call, the stories the survey lists as still live: admitted by an earlier run
+  under the route stored then, they need no route now (D3). A listed story held elsewhere or
+  waiting on a decision drafts nothing: the run ends `partial` naming them.
 - Step and agent: architect (planner), method `delta-analysis`. Its closing command is
   `vsdd feature route --run <id>` ([[command:feature-route]]): the tool derives the route from the
-  delta record the step just wrote, writes it into `cycle.json`, and for the standard route marks the
-  run as an amendment. No clerk step.
+  change analysis the step gave as `--delta-file`, stored in the cycle's `feature` closure, whose
+  path the story-writer is given, writes it into `cycle.json`, and for the standard route marks the
+  run as an amendment. A clerk step reads the route: once `delta` is done, a clerk relays
+  `vsdd feature route --run <id> --wait 540 --json` and the run adopts the tool's word, in any run
+  but one the survey marks as holding the amendment, which is standard with no call (D1)
+  (the survey gives no `readiness`, and a step's gate object does not name the route's keys). A run
+  the survey marks as holding the amendment is always on the standard route; `vsdd feature route`
+  writes `route` only in the run that opened the cycle (CL-R1). One answer aside: a run the person
+  sent with `amend` that the survey did not mark as an amendment — an answer the tool does not
+  print — has no change request of its own: the relay decides its route, and its tasks open with
+  the amendment's requests; only a run sent without `amend` ends blocked when the survey named no
+  change request.
+- Every non-clerk task of the delta, drafting and evolve stages opens with the change request
+  (`Change request <CR>.`, or the amendment's requests directory), and, after `delta`, with the
+  change analysis's path in the cycle's `feature` closure — on the fast routes too, together with
+  the specification directories and the review rules, so the architect and the story-writer read
+  the same opening on either route.
 - Produces: delta record and delta data — intent, severity, contracts changed and added, modules,
-  whether any is critical, UI, cross-repository, estimated files. The route: `trivial` when the
-  intent is not a bug fix, no contract changes or additions, the estimate is within the story size
-  limit and no critical module is touched. `bugfix` when the intent is a bug fix and no contract
-  changes; `hotfix` when its severity is critical. Otherwise `standard`. With `cross_repo` a fast
-  route keeps its name and yields one story per repository, joined by `depends_on`. The route result
-  also lists `readiness`: the chore stories the project still needs (a test harness and JUnit report
-  when the baseline has no suite; CI when `delivery.ci = "none"` and there is a remote).
-- Gate: the script uses the route in the gate result the step returned. On a fast route the
-  specification stays locked, so no contract can change; the plan gate refuses a story whose criteria
-  cite a contract outside the approved set, and the green gate fails a `trivial`-route story whose
-  diff touches a critical module.
+  whether any is critical, UI, cross-repository, estimated files. The route and its `readiness` are
+  [[command:feature-route]]; the readiness rows are the chore stories the project still needs, in
+  the tool's own order.
+- Gate: the run refuses a route answer it cannot use (`ok` false, `passed` false, no route word, no
+  `readiness` array, a `need` the tool does not list) and ends blocked with its reason. On a fast
+  route the specification stays locked, so no contract can change; what the plan gate refuses and
+  admits is [[command:gate-plan]], and the green gate fails a `trivial`-route story whose diff
+  touches a critical module.
 
 ### story-draft (fast routes)
 
-- Step and agent: story-writer (planner), method `story`. Its closing command is
-  `vsdd gate plan --story <id> --run <id>` for each story it wrote; at most 2 attempts. No clerk
-  step.
-- Produces: one story per repository touched, and first the readiness chore stories the route
-  listed. For a bug the story must include a regression test criterion. When a story passes, the same
+- Step and agent: one step per readiness need, `readiness-<need>`, in the tool's order, each a
+  story-writer (planner), method `story`, its closing command `vsdd gate plan --story <id>
+  --run <id>`; the chore is delivered alone before the next pass is drafted. The change's own
+  stories are written last, one `story-draft` step, a story-writer with the closing command once
+  for each story; at most 2 attempts. No clerk step.
+- Produces: the readiness chore stories the route listed, then one story per repository touched.
+  For a bug the story must include a regression test criterion. When a story passes, the same
   command admits it and returns its unit in the gate result's `unit`, and run again for a story
   already admitted it returns the same unit; the step returns the units as `data.units`.
-- Gate: through `gated()` with `each`: every story's `plan` entry passed, and the unit whose `id` is
-  that entry's `subject` is in `data.units`. A story that fails is named in the retry note; if one
-  still fails after the last attempt the step is blocked with kind `gate`, and no story is delivered
-  while one is missing.
+- Gate: the readiness passes close with no `each`; the story-draft step closes through `gated()`
+  with `each`: every story's `plan` entry passed, and the unit whose `id` is that entry's `subject`
+  is in `data.units`. A story that fails is named in the retry note; if one still fails after the
+  last attempt the step is blocked with kind `gate`, and no story is delivered while one is
+  missing. What the plan gate refuses and admits is [[command:gate-plan]].
 
 ### deliver (fast routes)
 
 - Step and agent: `story` as a child through `runStories()`, readiness stories first.
 - Produces: story result.
-- Gate: `status == "done"`.
+- Gate: every child `done`; a child that is not `done` ends the run, for every later pass builds
+  on it (D4).
 
 ### evolve (standard route)
 
-- Step and agent: product-owner, architect, and ux-designer for UI (planner), contracts first and the
-  others in parallel.
+- Step and agent: the product-owner's `evolve` step first (planner, method `spec-delta`); then one
+  parallel pass of three thunks — the architect in turn `evolve-architecture` (architecture),
+  `evolve-properties` (verification-properties), `evolve-clones` (clone-assessment) and
+  `evolve-port` (port-assessment); the product-owner `evolve-scenarios` (holdout-scenarios); the
+  ux-designer `evolve-ux` (ux-spec) for UI. The first evolve step is named `evolve`, so
+  `revise stage=evolve` clears it and the later ones (D9). Each of the six later tasks is told
+  that, if the change analysis shows nothing of its part changes, it writes nothing.
+- Skip rules: `evolve-properties` and `evolve-scenarios` run only when this run's delta data does
+  not hold `contracts_changed` and `contracts_added` as arrays of length 0; `evolve-ux` only when
+  the delta's `ui` is not false; `evolve-clones` and `evolve-port` are the assessments, over this
+  run's `evolve-architecture` data. Data not in hand — the step ran in an earlier run — the step
+  runs.
 - Produces: contract, architecture, verification-property and UX deltas; new hidden scenarios;
   assessments again if a new external service or reference implementation appears.
-- Gate: artifacts valid.
+- Gate: none — the evolve steps close with no gate (D5): in delta scope
+  `gate spec --only <part>` fails a part the change does not touch, and the check judges the set.
 
 ### checks, review (standard route)
 
-- Step and agent: as `spec`, in delta scope.
+- Step and agent: as `spec`, in delta scope; the scenario check is its own `scenarios-check` step,
+  a `step()` closing with `gate spec --only scenarios`. Its last `spec` entry is read three ways
+  (D6): `passed` at the step's `head` with `metrics.items.scenarios` an array — the scenario loop
+  runs on it; not `passed` with `metrics.files` 0 — no loop, logged; otherwise the run ends on the
+  entry's `failures`. A pass accounts for the items the gate prints: the whole specification, as
+  `gate_spec.items`, reads the full scope for every workflow (D7).
 - Gate: as `spec`.
 
 ### close
 
-- Step and agent: clerk.
+- Step and agent: two clerk steps, `close` and, when the first printed nothing, `close-2`.
 - Produces: fast routes — `next` is `verify`. Standard route: decision `spec` with the delta packet.
 
 A deprecation is a standard-route feature whose delta removes contracts. A port from a reference
@@ -97,7 +133,13 @@ part of this workflow by default; `discover` in `assess` mode can be run on the 
 ## Where it stops for a person, and what it returns
 
 Ends: fast routes end with nothing to decide; the standard route ends at decision `spec`
-([[topic:human-stops]], [[topic:amendments]]). The return value is a workflow result
+([[topic:human-stops]], [[topic:amendments]]). The close is judged by the tool's verdict, never by
+the step names, and the result's summary is the script's own when the review did not converge.
+A close the checkpoint refuses is an answer: the run ends `failed` and the summary keeps the
+checkpoint's reason whole, naming the run's work finished when it is. A close the checkpoint
+holds returns the checkpoint's status with its reason after the summary. A
+`config.tier_override` the survey answers unusable is refused at the agent call by the survey's
+typed schema, so the script codes no tier half of its own. The return value is a workflow result
 ([[schema:workflow-result]]).
 
 ## Feature flags (decision D31; built when the build widens)

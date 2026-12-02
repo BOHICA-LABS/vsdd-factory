@@ -108,6 +108,18 @@ def _judge_subject(ctx) -> tuple[str, str]:
     return ctx.subject, ctx.subject or ctx.frame.workflow
 
 
+def _fast_route_no_decision(ctx) -> bool:
+    """WR-wf-feature-2: a ``feature`` frame whose cycle runs a fast route
+    closes with no decision — the frame module's own statement of that
+    (``feature.decision_kind``, D8), the reading its close_rule makes before
+    it asks ``_fast_close``. No review runs on a fast route, so the review
+    verdict cannot judge the close; the close is close_rule's own."""
+    if ctx.frame.workflow != "feature":
+        return False
+    kind_fn = getattr(ctx.module, "decision_kind", None)
+    return kind_fn is not None and kind_fn(ctx) == ""
+
+
 def _stages_row(ctx) -> None:
     """``review`` is done — and counts for the close — by the tool's
     verdict; ``spec`` also holds what the final ``intake`` records'
@@ -191,6 +203,8 @@ def _review_verdict(ctx) -> None:
     from ..unit_outcome import VERDICT_ROWS, verdict_closes
     from .packet import open_unit_decision
 
+    if _fast_route_no_decision(ctx):  # WR-wf-feature-2: no decision, no verdict
+        return
     if ctx.frame.workflow not in JUDGED:
         return
     if _runs_no_review(ctx):
