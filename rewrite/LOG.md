@@ -5000,3 +5000,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   and one failure, the hotfix test of `delivery-governed` that is already ruled.
 - The user asked where the work stands and that nothing be adjusted: a status by wave was given at 21:08 (31 units
   landed, 28 closed on the chain, 4 in rounds, 35 not started).
+
+- **The user answered item 27 (2026-12-01, about 21:15): 'we can raise the cap as much as we need for Item 27'.** Decision
+  D42 is recorded: the total cap is 10 MB, the file cap stands. The chain of forty-two closed levels lands, with the
+  round `fix-size-cap` first.
+- **The user adopted eight changes of how the work is done ('We will adopt all, I am pausing other projects')**, after
+  a measurement of where the time goes (16 cores at a load average of 340 to 370, shared with other projects; every
+  round ran the whole test line three to five times; guard rules reopened on new spellings; the critical path
+  waited for a last confirmation): one test line a round; a queue for test lines; guard rules judged against
+  their page and the base; dependents cut when a predecessor's fixes are done; a light round for small repairs;
+  the lifecycle workflows first; the stack lands. The model roles, the confirmation after each fix, the breaks,
+  the real runs, the proofs and the close-out stay.

@@ -1,7 +1,7 @@
 ---
 kind: doc
 id: decisions-later-2
-sources: [decisions.md#D39, decisions.md#D40, decisions.md#D41]
+sources: [decisions.md#D39, decisions.md#D40, decisions.md#D41, decisions.md#D42]
 ---
 
 # Decisions adopted from 2026-11-25, D39 onwards
@@ -148,3 +148,22 @@ changes" records what the other answer would have changed. A file that comes fro
   `author doc`. The capabilities the defaults leave out (5, 6, 11, 12, 14, 16, 17) are candidates for
   `rewrite/BACKLOG.md`, which holds only what you put there; 6 is there by this decision.
 
+### D42
+
+- **Question.** The lint check L-SIZE holds the shipped plugin under a total size: 3 MB (3,145,728 bytes), with
+  256 KB a file. Decision D40, answer 21, kept that cap and had the unit that crossed it report. It was crossed
+  in wave 2 of the widening, on 2026-11-29: the Python tool alone is 2.4 MB; with the forty-two closed levels
+  that waited to land on 2026-12-01 the plugin is 5,056,289 bytes; and at about 64 KB a unit the finished
+  plugin is estimated at 7 to 8 MB. Nothing built after the crossing could land. Three ways were put to you on
+  2026-11-29 and again on 2026-12-01: (a) raise the total cap, to 10 MB as recommended; (b) keep 3 MB and cut
+  what ships, for which no way within the design was seen (the tool compressed or stripped); (c) one cap per
+  kind of file in place of one total.
+- **Decided.** "we can raise the cap as much as we need for Item 27", on 2026-12-01. As built on that word: way
+  (a). The total cap is 10 MB (10 x 1024 x 1024 bytes), one named constant in the lint's own file with the two
+  spec sentences tied to it by a test (the round `fix-size-cap`, built and confirmed on 2026-11-29 and landed
+  first); the cap of 256 KB a file stands. Should the finished plugin need more than 10 MB, the constant is
+  raised again under this decision, and you are told the new figure when it is.
+- **What the answer changes.** (b) would have had the tool shipped compressed or stripped, a change of how the
+  plugin runs. (c) would have replaced one total by a table of caps by kind of file.
+- **Why.** The cap was set against what the old plugin had become, 102 MB of shipped files; 10 MB still stops
+  that, and it holds the estimate with a quarter to spare.
