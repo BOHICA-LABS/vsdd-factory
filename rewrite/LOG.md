@@ -4995,3 +4995,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   ran the red test alone and ruled its one line (the hotfix test's closure is the hotfix cycle's). Its
   confirmation runs.
 - **The review of `wf-spike-discover` returned fifteen findings, seven majors**; its first fix pass runs.
+
+- **The twelve test files that survey-build's entries name were run whole on the fixer's tree (20:58 to 21:10)**: 172 passed
+  and one failure, the hotfix test of `delivery-governed` that is already ruled.
+- The user asked where the work stands and that nothing be adjusted: a status by wave was given at 21:08 (31 units
+  landed, 28 closed on the chain, 4 in rounds, 35 not started).
