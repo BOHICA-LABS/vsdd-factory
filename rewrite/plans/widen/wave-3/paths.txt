@@ -1063,3 +1063,18 @@ fix-count-pins  own  rewrite/findings/outcomes/fix-count-pins*.json
 fix-count-pins  own  next/tests/unit/test_count_pins_*.py
 fix-count-pins  own  next/tests/unit/count_pins_breaks.json
 fix-count-pins  hunk next/tests/unit/test_no_abbrev_cli.py
+
+# The round fix-import-titles (2026-12-01, on the stack, cut from the top): the request an import mints
+# carries ids only (fix-battery-import-C1-1, ruled), and a rule row of the battery counts as covered only by
+# the import's own record of a file of its kind (ORCH-71). The battery's files are fix-battery-import's and
+# fix-index-wall's, the planner and its test the importer's: each a hunk here.
+fix-import-titles  own  rewrite/findings/outcomes/fix-import-titles*.json
+fix-import-titles  own  next/tests/unit/test_import_titles_*.py
+fix-import-titles  own  next/tests/unit/import_titles_breaks.json
+fix-import-titles  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py
+fix-import-titles  hunk rewrite/spec/topics/importer.md
+fix-import-titles  hunk next/tests/unit/test_importer_plan.py
+fix-import-titles  hunk next/tests/unit/test_index_wall_markers.py
+fix-import-titles  hunk next/tests/unit/test_battery_import_requests.py
+fix-import-titles  hunk next/tests/unit/test_battery_import_table.py
+fix-import-titles  hunk next/tests/unit/battery_import_breaks.json

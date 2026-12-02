@@ -4971,3 +4971,8 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   rest of the battery's coverage is `ORCH-71`, for the same round. The hunk read against the base; the breaks run
   by the orchestrating session, 5 of 5 held. Sealed and chained at 19:09 (`134ada56`), **the forty-second level and
   the new top**; its set was started at 19:09.
+
+- **The round `fix-import-titles` was cut from the top (`134ada56`) and launched at 19:14** (`wvgkm22j3`): the request an
+  import mints carries ids only, as ruled, and a rule row of the battery counts as covered only by the import's
+  own record (`ORCH-71`). Its confirmer plants the stories marker in every text field of an old story and epic
+  and judges every file the import wrote.
