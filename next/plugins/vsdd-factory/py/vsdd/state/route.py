@@ -87,9 +87,11 @@ def next_step(root) -> dict:
         # not converged, or its decision asked for revision (CL-R2: the
         # cycle's own decision is the one in cycles/<cycle>/decisions/).
         # A standard cycle's row: a hotfix or a maintenance cycle is cut
-        # from its tag and owes no specification of its own.
+        # from its tag and owes no specification of its own, and a fast
+        # route's cycle (bugfix, trivial or hotfix) owes no specification
+        # either (ORCH-140).
         if (
-            kind in ("product", "feature")
+            standard
             and _brief_approved(root)
             and _own_spec(root, cycle) in ("", "revise")
         ):

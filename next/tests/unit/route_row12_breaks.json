@@ -1,0 +1,26 @@
+[
+  {
+    "id": "kind-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            standard\n            and _brief_approved(root)\n",
+    "new": "            kind in (\"product\", \"feature\")\n            and _brief_approved(root)\n",
+    "tests": ["tests/unit/test_route_row12_fast.py"],
+    "why": "Row 12 reads the kind alone again: a fast route's closed feature cycle answers spec, and test_fast_route_cycle_closed_answers_verify fails on the verify assertion."
+  },
+  {
+    "id": "row-never-answers",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            standard\n            and _brief_approved(root)\n            and _own_spec(root, cycle) in (\"\", \"revise\")\n",
+    "new": "            False\n            and _brief_approved(root)\n            and _own_spec(root, cycle) in (\"\", \"revise\")\n",
+    "tests": ["tests/unit/test_route_row12_fast.py"],
+    "why": "The row never answers: the standard route's spec is lost, and test_standard_route_cycle_still_answers_spec fails."
+  },
+  {
+    "id": "every-route-set",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            standard\n            and _brief_approved(root)\n",
+    "new": "            route_name != \"\"\n            and _brief_approved(root)\n",
+    "tests": ["tests/unit/test_route_row12_fast.py"],
+    "why": "The row answers for every route that is set instead of the standard route: the fast routes are sent to spec again, and test_fast_route_cycle_closed_answers_verify fails."
+  }
+]
