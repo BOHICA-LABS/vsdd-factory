@@ -79,8 +79,8 @@ must decide.  It refuses:
      apart (`g"it"`), are not.  An interpreter call is caught only when the
      word git stands on the line: `python3 -c 'subprocess.run(["git", ...])'`
      is, `python3 -c 'subprocess.run([program])'` is not.  Excepted: lines in
-     REVIEWED_GIT_LINES (below, a frozenset of exact stripped lines, empty
-     today).  A git command's paths may be relative to the repository's top
+     REVIEWED_GIT_LINES (below, a frozenset of exact stripped lines; six
+     lines of the job git-floor since 2026-12-02).  A git command's paths may be relative to the repository's top
      level, which on this branch is not the working directory; a person
      reads the line and adds it to REVIEWED_GIT_LINES if it behaves the same
      from next/.  No other analysis of run texts is made.
@@ -181,7 +181,20 @@ _GITHUB_WORKSPACE = re.compile(
 # Reviewed git lines: exact stripped lines of run texts that a person has
 # read and found to behave the same with next/ as working directory.  Empty
 # today; a refusal of (e) above names this set.
-REVIEWED_GIT_LINES: frozenset[str] = frozenset()
+#
+# 2026-12-02, the six lines of ci.yml's job `git-floor` (team-sync, finding WR-team-sync-14), each read by the
+# orchestrating session at the landing of forty-four levels and held for the user's confirmation: none names a
+# path relative to the repository's top level. Two are no git command at all (a line of package names for
+# apt-get; a mkdir of absolute directories, where the word stands in /srv/git); two ask the version; one makes a
+# bare repository at an absolute path; one echoes a URL into $GITHUB_ENV. Each behaves the same from next/.
+REVIEWED_GIT_LINES: frozenset[str] = frozenset({
+    "git openssh-client openssh-server ca-certificates",
+    "git --version",
+    "git --version | grep -E '^git version 2\\.34(\\.[0-9]+)?$'",
+    'mkdir -p /root/.ssh "$HOME/.ssh" /run/sshd /srv/git',
+    "git init -q --bare /srv/git/probe.git",
+    'echo "VSDD_SSHD_URL=ssh://root@127.0.0.1/srv/git/probe.git" >> "$GITHUB_ENV"',
+})
 
 # The word `git` on a run line: not part of a longer word, not after a dot --
 # so `/usr/bin/git`, `\git`, `$(git ...`, `"git"`, `${GIT:-git}` and `git-lfs`
