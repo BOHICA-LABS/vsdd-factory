@@ -48,6 +48,13 @@ _ANSWER_STUB = (
     "sys.stdout.flush()\n"
 )
 
+#: The anti-hang bound of the threaded scan (ORCH-70): a guard that turns a
+#: break that never answers into a failure, not a measure of speed. Sized for
+#: this machine's load, where the stub's start alone once passed 20 s and
+#: failed the bound; the scan's own limits (START_SECONDS, the per-file
+#: deadline) measure the product.
+_SCAN_JOIN_SECONDS = 240
+
 #: The table of malformed answers (WR-flags-core-1b): ``(name, answer,
 #: with_added)``. Every row but the last is out of shape; the last is
 #: well shaped (line 100, end line 10**15) and stands for the whole class
@@ -394,9 +401,14 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        # ORCH-70: the bound is the class's anti-hang constant, not a wall
+        # clock a loaded machine cannot keep; the product limits are patched
+        # far past it, so a scan that waits out a limit fails the bound too
+        # and the test measures the product's prompt failure, not the load.
+        monkeypatch.setattr(SC, "START_SECONDS", 1000.0)
         started = time.monotonic()
-        scan = SC.scan(root, [rel, rel], ["needle"])
-        assert time.monotonic() - started < 20
+        scan = SC.scan(root, [rel, rel], ["needle"], limit=1000.0)
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.measured is False and scan.failed != ""
         assert scan.matches == ()
 
@@ -438,9 +450,10 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        monkeypatch.setattr(SC, "START_SECONDS", 1000.0)  # ORCH-70, see above
         started = time.monotonic()
-        scan = SC.scan(root, [first, second], ["needle"])
-        assert time.monotonic() - started < 20
+        scan = SC.scan(root, [first, second], ["needle"], limit=1000.0)
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.failed != "" and scan.measured is False
         assert scan.matches == () and scan.stopped == () and scan.unreadable == ()
 
@@ -460,9 +473,10 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        monkeypatch.setattr(SC, "START_SECONDS", 1000.0)  # ORCH-70, see above
         started = time.monotonic()
-        scan = SC.scan(root, [rel], ["needle"])
-        assert time.monotonic() - started < 20
+        scan = SC.scan(root, [rel], ["needle"], limit=1000.0)
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.measured is False and scan.failed != ""
         assert "shape" in scan.failed
         assert scan.matches == ()
@@ -484,9 +498,10 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        monkeypatch.setattr(SC, "START_SECONDS", 1000.0)  # ORCH-70, see above
         started = time.monotonic()
-        scan = SC.scan(root, [rel], ["needle"])
-        assert time.monotonic() - started < 20
+        scan = SC.scan(root, [rel], ["needle"], limit=1000.0)
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.measured is False and scan.failed != ""
         assert "shape" in scan.failed
         assert scan.matches == ()
@@ -515,17 +530,20 @@ class TestC5FailedStarts:
         started = time.monotonic()
         box: list[SC.Scan] = []
 
-        # the scan runs in a daemon thread joined on the 20 s bound, so a
-        # break that walks a range the answer chose — the huge end line —
-        # fails here instead of hanging the run (WR-flags-core-1c)
+        # the scan runs in a daemon thread joined on the _SCAN_JOIN_SECONDS
+        # anti-hang bound, so a break that walks a range the answer chose —
+        # the huge end line — fails here instead of hanging the run
+        # (WR-flags-core-1c; ORCH-70 renamed the 20 s wall clock)
         def run_scan() -> None:
             box.append(SC.scan(root, [rel], ["needle"], added=added))
 
         walker = threading.Thread(target=run_scan, daemon=True)
         walker.start()
-        walker.join(timeout=20)
-        assert not walker.is_alive(), "the scan ran past the 20 s bound"
-        assert time.monotonic() - started < 20
+        walker.join(timeout=_SCAN_JOIN_SECONDS)
+        assert not walker.is_alive(), (
+            f"the scan ran past the {_SCAN_JOIN_SECONDS} s bound"
+        )
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         scan = box[0]
         if with_added:
             assert scan.failed == ""
@@ -552,9 +570,10 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        monkeypatch.setattr(SC, "START_SECONDS", 1000.0)  # ORCH-70, see above
         started = time.monotonic()
-        scan = SC.scan(root, [rel], ["needle"])
-        assert time.monotonic() - started < 20
+        scan = SC.scan(root, [rel], ["needle"], limit=1000.0)
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.measured is False and scan.failed != ""
         assert scan.matches == ()
 
@@ -571,10 +590,12 @@ class TestC5FailedStarts:
             encoding="utf-8",
         )
         monkeypatch.setattr(SC, "_BASE_CMD", (sys.executable, "-B", str(stub), "--worker"))
+        # ORCH-70: the product measure is the patched 0.5 s the scan waits
+        # out; the bound itself is the anti-hang constant, not the load.
         monkeypatch.setattr(SC, "START_SECONDS", 0.5)
         started = time.monotonic()
         scan = SC.scan(root, [rel], ["needle"])
-        assert time.monotonic() - started < 20
+        assert time.monotonic() - started < _SCAN_JOIN_SECONDS
         assert scan.measured is False
         assert "not ready" in scan.failed
         assert scan.matches == ()

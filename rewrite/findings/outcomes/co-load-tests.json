@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-jobs-rest-2",
+    "outcome": "fixed",
+    "what_was_done": "The four boots of test_concurrent_starts_claim_distinct_ports meet a threading.Barrier(4, timeout=60) before they call start, so a thread descheduled before its start call cannot shrink the overlap the distinct-ports assertion is about (the change WHAT IS LEFT names). The rest of the test is untouched. Measured in the round's pytest line and alone: passes; the break (a live product record no longer marks its port taken in _pick_port) is held by run_breaks.",
+    "where": "next/tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports"
+  },
+  {
+    "id": "WR-jobs-rest-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The assertion in test_passing_record_returned_unmeasured now carries its evidence, exactly as WHAT IS LEFT names: assert code == 0 and first[\"passed\"] is True, (code, first, _err). The next sighting names the refusal or the internal error. The break (the unmeasured-return guard in gate_demo.measure switched off) is held by run_breaks: with the guard gone the second gate call fails and the test fails on the new message.",
+    "where": "next/tests/unit/test_gate_demo.py::test_passing_record_returned_unmeasured"
+  },
+  {
+    "id": "fix-battery-import-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_move_stories_and_the_measurement_continue no longer bets the machine finishes inside one wait: the first measure call waits 1 s and a pending answer is polled by re-calling measure on the same run until it is not pending, bounded by the job's own limit (limits.gate_minutes, read from the project's factory.toml, else one hour) - the poll option WHAT IS LEFT names. Asserted also that the answer is not pending. The break (polling stopped after the first pending answer) is held by run_breaks: the 1-second wait answers pending and the test fails on 'pending'. The test passed in the round's pytest line.",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"
+  },
+  {
+    "id": "fix-walls-anchor-r2-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The call helper of test_tests_first.py repeats once when the answer is tagged tests-first/runner_timeout and the assertion is made on the second answer, exactly as WHAT IS LEFT names - a real timeout repeats and still fails. Held by a unit test of the helper fed one runner_timeout answer then a pass, asserting two identical calls and the pass returned (test_call_helper_repeats_a_runner_timeout_once). The break (repeat removed) is held by run_breaks. test_mid_word_hash_hides_no_write passed in the round's line and in the whole-file run.",
+    "where": "next/tests/hooks/test_tests_first.py::call (helper), next/tests/unit/test_co_load_tests_round.py::test_call_helper_repeats_a_runner_timeout_once"
+  },
+  {
+    "id": "WR-rules-order-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Measured first: both tests reproduced on this tree under TMPDIR pointed at a symlink to '/tmp/dir with space' (with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed) - test_advise_is_announced got AssertionError: [] and test_block_texts_survive_the_wrapper lacked tests-first/no_red_evidence. Fixed as WHAT IS LEFT names: build()'s run() quotes the worktree path it substitutes into the command line with shlex.quote. The launcher path travels as one argv element and needed no change. Both tests pass under the spaced TMPDIR through the queue; the break (paths unquoted) is held by run_breaks through test_rules_fail_closed_holds_under_a_spaced_path, which builds on a spaced path and asserts the no_red_evidence block.",
+    "where": "next/tests/hooks/test_rules_fail_closed.py::build (run closure); test next/tests/unit/test_co_load_tests_round.py::test_rules_fail_closed_holds_under_a_spaced_path"
+  },
+  {
+    "id": "widen-origin-verdict-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Leg B of test_write_fault (the 0o500 launches directory, its three assertions) runs only when os.geteuid() != 0, as test_export_engine.py:726 does - exactly WHAT IS LEFT's change. The unsafe-id leg stays measured on every run. Held by test_write_fault_leg_b_skips_under_a_root_stand_in, which runs test_write_fault under a root stand-in (a pytest plugin in a private tmpdir that makes os.geteuid answer 0 and chmod to 0o500 do nothing) and expects the pass. The break (guard removed) is held by run_breaks: under the stand-in the leg runs and the not-LN.read assertion fails.",
+    "where": "next/tests/hooks/test_origin_verdict_recorder.py::test_write_fault; test next/tests/unit/test_co_load_tests_round.py::test_write_fault_leg_b_skips_under_a_root_stand_in"
+  },
+  {
+    "id": "fix-story-pr-note-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The gate leg of launcher_modes_on_a_live_project judges what the launcher does instead of the 4 s wall-clock deadline, settled with WR-team-core-C1-2's shape as WHAT IS LEFT directs: a gate answer tagged runner_timeout proves the runner was reached; the check then arms the quarantine for each timed-out rule (two rule.timeout lines in the project's .factory/local/events, HD5's arming) and retries with VSDD_FACTORY_HOOKS_QUARANTINE set, asserting the allow of `echo ok` on the retry. Non-gate legs untouched. Held by test_launcher_gate_leg_allows_on_a_quarantined_retry, which feeds the check one runner_timeout answer, runs the real launcher on the retry, and asserts the quarantine armed and the allow; the break (the bare returncode==0 expectation restored) is held by run_breaks.",
+    "where": "next/tools/check.py::launcher_modes_on_a_live_project (+ _arm_quarantine); test next/tests/unit/test_co_load_tests_round.py::test_launcher_gate_leg_allows_on_a_quarantined_retry"
+  },
+  {
+    "id": "ORCH-70",
+    "outcome": "fixed",
+    "what_was_done": "(1) The scanner test's anti-hang bound is named (_SCAN_JOIN_SECONDS = 240), sized for this machine's load where the stub's start alone passed 20 s; the bound stays a guard against a hang (a break that never answers fails it) while the product's own limits measure the product - the first option WHAT IS LEFT gives. (2) test_result_of_another_run_is_not_served is untouched per WHAT IS LEFT ('nothing to change in the test'): its 60 s git wait is the machine's state. Held by the parametrised row that failed under load (an end line of 10 to the 15th): the break removes the min(span, |set|) bound in _recorded, the walk of range(100, 10**15) hangs, and the row fails on the anti-hang bound - held by run_breaks.",
+    "where": "next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_table_answer_never_breaks_the_scan (+ _SCAN_JOIN_SECONDS)"
+  }
+]

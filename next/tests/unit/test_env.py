@@ -562,9 +562,15 @@ def test_start_retries_on_the_next_port(tmp_path: Path, monkeypatch):
 def test_concurrent_starts_claim_distinct_ports(root: Path):
     outcomes: list = []
     failures: list = []
+    # WB-jobs-rest-2: the four boots meet a rendezvous barrier first, so all
+    # four `start` calls run at once — a thread descheduled before it begins
+    # cannot shrink the overlap the test asserts about, as it once did under
+    # the machine's load.
+    barrier = threading.Barrier(4, timeout=60)
 
     def boot(n: int) -> None:
         try:
+            barrier.wait()
             output, code = start(root, f"demo-{n}", caller(f"sess-{n}", f"agent-{n}"))
             assert code == 0, f"start {n} failed: {output}"
             outcomes.append(output["port"])

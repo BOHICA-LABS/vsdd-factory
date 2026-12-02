@@ -726,6 +726,24 @@ def launcher_blocks_without_uv() -> None:
         expect(result.returncode == 0, f"uv-missing notify must exit 0, got {result.returncode}")
 
 
+def _arm_quarantine(base: Path, rule: str, env: dict | None = None) -> None:
+    """Two ``rule.timeout`` lines for ``rule`` in the event log arm the
+    quarantine (HD5, ``VSDD_FACTORY_HOOKS_QUARANTINE``): the gate leg's retry
+    then skips the rule and measures the launcher and the runner's allow path
+    (fix-story-pr-note-C2-1). The lines go where the runner reads them —
+    ``VSDD_EVENTS_DIR`` when the launch environment sets one, else
+    ``.factory/local/events`` under the project (``events.events_dir_of``).
+    The day file's name does not matter: the runner reads the two newest
+    ``*.jsonl`` files in the directory, whichever day, local or UTC, their
+    names carry."""
+    directory = Path((env or {}).get("VSDD_EVENTS_DIR")
+                     or base / ".factory" / "local" / "events")
+    directory.mkdir(parents=True, exist_ok=True)
+    line = json.dumps({"type": "rule.timeout", "rule": rule, "error": "deadline"}) + "\n"
+    with (directory / f"{time.strftime('%Y-%m-%d')}.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(line * 2)
+
+
 @check
 def launcher_modes_on_a_live_project() -> None:
     """With uv present: gate allows through the stub runner, cli answers --version."""
@@ -751,8 +769,28 @@ def launcher_modes_on_a_live_project() -> None:
                 "cwd": str(base),
             }
         )
+        # fix-story-pr-note-C2-1: the leg judges what the launcher does — it
+        # reaches the runner and the runner's allow path answers for
+        # `echo ok` — not whether a rule finishes inside its 4 s wall-clock
+        # deadline on a shared machine. A runner_timeout block is the
+        # documented answer of a reached runner under load (HD3); the allow
+        # is then asserted on a retry with the timed-out rule quarantined
+        # (HD5, two fault lines arm the quarantine), so the retry still
+        # measures the launcher and the runner's allow path.
         result = launch(["hook", "gate"], base, stdin_text=gate_payload)
-        expect(result.returncode == 0, f"gate through the runner must exit 0, got {result.returncode}: {result.stderr!r}")
+        if result.returncode != 0 and "runner_timeout" in result.stderr:
+            timed_out = sorted(set(re.findall(r"([\w-]+)/runner_timeout", result.stderr)))
+            # The arming goes through the same environment the retry's runner
+            # reads, so a VSDD_EVENTS_DIR it names is where the fault lines
+            # land (fix-story-pr-note-C2-1).
+            for rule in timed_out:
+                _arm_quarantine(base, rule, env=launcher_env(base))
+            result = launch(
+                ["hook", "gate"], base, stdin_text=gate_payload,
+                VSDD_FACTORY_HOOKS_QUARANTINE=timed_out[0],
+            )
+        expect(result.returncode == 0, "gate through the runner must allow `echo ok`, got "
+                                       f"{result.returncode}: {result.stderr!r}")
 
         result = launch(["hook", "brief"], base, stdin_text="{}")
         expect(result.returncode == 0, "brief on a live project must exit 0")
@@ -769,11 +807,17 @@ def launcher_modes_on_a_live_project() -> None:
         expect(result.returncode == 0, f"cli --version must exit 0, got {result.returncode}: {result.stderr!r}")
         expect(result.stdout.strip() == "vsdd 1.0.0", f"unexpected --version output: {result.stdout!r}")
 
-        result = run([str(PLUGIN / "bin" / "vsdd"), "--version"], cwd=str(base))
+        # ORCH-85: the direct bin/vsdd calls run under the scratch cache
+        # environment too, as the launch() calls beside them have — the
+        # launcher's bytecode belongs under the check's own scratch project,
+        # never under the person's real ~/.cache/vsdd-factory.
+        result = run([str(PLUGIN / "bin" / "vsdd"), "--version"], cwd=str(base),
+                     env=launcher_env(base))
         expect(result.returncode == 0, f"bin/vsdd --version must exit 0, got {result.returncode}: {result.stderr!r}")
         expect(result.stdout.strip() == "vsdd 1.0.0", f"unexpected bin/vsdd output: {result.stdout!r}")
 
-        result = run([str(PLUGIN / "bin" / "vsdd", )], cwd=str(base))
+        result = run([str(PLUGIN / "bin" / "vsdd", )], cwd=str(base),
+                     env=launcher_env(base))
         expect(result.returncode == 2, f"bin/vsdd with no subcommand must exit 2, got {result.returncode}")
 
         # Legacy project: inert everywhere except the session-start briefing.

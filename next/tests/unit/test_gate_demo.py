@@ -140,7 +140,10 @@ def test_passing_record_returned_unmeasured(tmp_path):
     later failing measurement never replaces it (plan gates.md 3.3)."""
     root, run, env, green = demo_ready(tmp_path)
     code, first, _err = run_gate(root, "gate", "demo", "--story", STORY, "--run", run, env=env)
-    assert code == 0 and first["passed"] is True
+    # WR-jobs-rest-C1-3: the assertion carries its evidence — the code, the
+    # first record and the error text — so a sighting under load names the
+    # refusal or the internal error instead of `assert (2 == 0)`.
+    assert code == 0 and first["passed"] is True, (code, first, _err)
     stamp = Path(first["evidence"]).stat().st_mtime_ns
     # a measurement now would fail: the green report copy is gone
     Path(green["evidence"]).with_suffix(".xml").unlink()

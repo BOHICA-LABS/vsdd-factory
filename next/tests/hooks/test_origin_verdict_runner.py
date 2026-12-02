@@ -114,17 +114,46 @@ def test_marker_origin(tmp_path):
     assert set(answer["origin"]) == {"state", "run", "workflow", "digest", "keys", "name"}
 
 
-def test_late_line_shipped(tmp_path):
+def test_late_line_shipped(tmp_path, monkeypatch):
     """D9 on the shipped path through ``run_hook``: the launch line lands
-    while the step's call is being judged (0.3 s in, the wait is 1 s), and
-    the marker's verdict is ``shipped`` — the wait is not only the refusal's."""
+    while the step's call is being judged, and the marker's verdict is
+    ``shipped`` — the wait is not only the refusal's.
+
+    How the wait is given: ``judge`` takes it as the keyword ``wait``, whose
+    default is the constant ``WAIT_SECONDS = 1.0`` (vsdd/hooks/origin.py); the
+    rule's ``_judge`` (vsdd/rules/script_origin.py) calls ``judge`` without
+    it, and the rule reads no configuration and no environment variable. The
+    hook runs in process here (``run_hook``), so the test wraps
+    ``vsdd.hooks.origin.judge`` — no product change — to (a) raise an event
+    the writer thread observes at the judge's own entry, and (b) widen the
+    wait to twelve product waits. The writer lands the line one fixed
+    ``WAIT_STEP`` after that event: arranged, not hoped for, and a fixed
+    slice of the widened window — a fraction keyed to ``WAIT_SECONDS`` would
+    vanish with it under the break. Break: ``WAIT_SECONDS`` at 0 (the break
+    names the line in origin.py) answers ``no_launch_record`` and fails the
+    test."""
     import threading
+    import time
 
     from tests.unit import origin_sessions as OSession
 
     fx = OSession.build(tmp_path, "A")
+    entered = threading.Event()
+    real_judge = OR.judge
+
+    def judging(payload, root, **kwargs):
+        entered.set()
+        return real_judge(payload, root, wait=OR.WAIT_SECONDS * 12, **kwargs)
+
+    monkeypatch.setattr(OR, "judge", judging)
 
     def late_line():
+        entered.wait()
+        # A fixed fifth of a second past the judge's entry: the windowed run
+        # lands the line deep inside the twelve product waits, and the broken
+        # run (wait 0) reads before the line stands, whoever the scheduler
+        # runs first.
+        time.sleep(max(OR.WAIT_STEP * 4, 0.2))
         script = fx.script_text("named-" + RUN + ".js")
         OSession.record(fx, [{
             "v": 1, "ts": "t", "run": RUN,
@@ -133,13 +162,13 @@ def test_late_line_shipped(tmp_path):
             "keys": ["args", "name"], "name": "vsdd-factory:story", "resume": False,
         }])
 
-    timer = threading.Timer(0.3, late_line)
-    timer.start()
+    writer = threading.Thread(target=late_line)
+    writer.start()
     payload = _bash("vsdd survey story --subject S-1 --json")
     payload["cwd"] = str(fx.project)
     payload["transcript_path"] = str(fx.transcript)
     code, out, err = helpers.run_hook(payload, "gate", env=_env(fx.project))
-    timer.join()
+    writer.join(timeout=OR.WAIT_SECONDS * 12)
     assert code == 0, err
     markers = _markers(fx.project)
     assert markers, "no marker written"
@@ -440,21 +469,26 @@ def test_clear_note(tmp_path):
     assert LN.read(project, SESSION) == []
 
     # A fault on the write: the briefing stands, the fault is logged.
-    payload["source"] = "clear"
-    launches = project / ".factory" / "local" / "hooks" / "launches"
-    launches.mkdir(parents=True, exist_ok=True)
-    os.chmod(launches, 0o500)
-    try:
-        code, out, err = helpers.run_hook(payload, "brief", env=_env(project))
-        assert code == 0, err
-        json.loads(out)
-        logged = _events(project)
-        assert any(
-            line.get("type") == "workflow.launch_unread" and line.get("reason") == "write"
-            for line in logged
-        ), logged
-    finally:
-        os.chmod(launches, 0o755)
+    # Root reads and writes anything: chmod to 0o500 does nothing for root,
+    # so the part would fail at the launch_unread assertion without measuring
+    # anything (widen-origin-verdict-r3-C2-1; the twin guard of
+    # test_export_engine.py and test_origin_verdict_recorder.py).
+    if os.geteuid() != 0:
+        payload["source"] = "clear"
+        launches = project / ".factory" / "local" / "hooks" / "launches"
+        launches.mkdir(parents=True, exist_ok=True)
+        os.chmod(launches, 0o500)
+        try:
+            code, out, err = helpers.run_hook(payload, "brief", env=_env(project))
+            assert code == 0, err
+            json.loads(out)
+            logged = _events(project)
+            assert any(
+                line.get("type") == "workflow.launch_unread" and line.get("reason") == "write"
+                for line in logged
+            ), logged
+        finally:
+            os.chmod(launches, 0o755)
 
 
 def test_record_guarded(tmp_path):

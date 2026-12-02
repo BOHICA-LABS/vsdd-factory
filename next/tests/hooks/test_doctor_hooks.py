@@ -121,11 +121,26 @@ def test_no_project_skips_the_live_row(tmp_path, home):
     assert sup.statuses_of(built, "hooks.live") == ["skipped"]
 
 
-def test_selftest_row_real_ok_and_off_fails(tmp_path, home):
-    project = helpers.make_project(tmp_path)
+def doctor_selftest_line(project, home):
+    """ORCH-89: one doctor call's ``hooks.selftest`` line, a first answer
+    whose only failing case is a rule's own ``runner_timeout`` repeated once
+    (as fix-walls-anchor-r2-C2-4 ordered for the tests-first helper): a
+    descheduled runner under the machine's load can let a case answer with
+    its rule's timeout code instead of the asked one, and the selftest counts
+    that as a failed hook; a real failure repeats and still fails."""
     code, out, _err = sup.doctor(project, "doctor", "--json", home=home, tty=True)
     built = json.loads(out)
     line = sup.find_line(built, "hooks.selftest")
+    if line["status"] == "fail" and "runner_timeout" in line["summary"]:
+        code, out, _err = sup.doctor(project, "doctor", "--json", home=home, tty=True)
+        built = json.loads(out)
+        line = sup.find_line(built, "hooks.selftest")
+    return line
+
+
+def test_selftest_row_real_ok_and_off_fails(tmp_path, home):
+    project = helpers.make_project(tmp_path)
+    line = doctor_selftest_line(project, home)
     assert line["status"] == "ok", line
     assert "all blocked as asked" in line["summary"]
 

@@ -610,6 +610,22 @@ def test_idle_caps(tmp_path: Path):
     assert json.loads(out.stdout) == [False, False, False, True]
 
 
+def _await_output(server, needle: str, timeout: float = 30.0) -> str:
+    """ORCH-88: poll the server child's output file for ``needle`` with a
+    deadline a loaded machine keeps; the helper keeps the child's stdout and
+    stderr both in the file ``server.err_log`` names. Returns the text."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            text = server.err_log.read_text(encoding="utf8", errors="replace")
+        except OSError:
+            text = ""
+        if needle in text:
+            return text
+        time.sleep(0.05)
+    raise AssertionError(f"the server's output never showed {needle!r}")
+
+
 def test_frame_and_event_caps(tmp_path: Path):
     """5.1 rows 12 and 13 at the server: a frame over the cap closes."""
     server = Server(tmp_path)
@@ -643,13 +659,27 @@ def test_frame_and_event_caps(tmp_path: Path):
         server2 = Server(tmp_path / "caps2")
         try:
             server2.start()  # a starting server empties the file (D6)
+            # ORCH-88: start() returns when the record exists, and the
+            # server writes its record, THEN empties the event file, then
+            # logs `server-started`, in one synchronous turn; a 1 MB write
+            # that fell between the record and the emptying was emptied, and
+            # the click's line went into the fresh file. The capped file is
+            # written only once the server has logged `server-started` —
+            # the helper keeps the child's output in the file server.err_log
+            # names, stdout and stderr both.
+            _await_output(server2, "server-started")
             (server2.session / "state" / "events.jsonl").write_text(
                 "x" * 1048576, encoding="utf8"
             )
             client = WsClient(server2.port, screen="a.html")
             client.handshake_response()
             client.send_text(json.dumps({"type": "click", "choice": "a"}))
-            time.sleep(0.6)
+            # The judged click is observable from outside: appendEvent's cap
+            # branch logs the drop to the child's output (`events file full
+            # or not a regular file`), so the wait on that line — not a fixed
+            # sleep — is what says the click has been judged before the size
+            # is read.
+            _await_output(server2, "events file full or not a regular file")
             size = (server2.session / "state" / "events.jsonl").stat().st_size
             assert size == 1048576, "the capped event file took no new line"
         finally:

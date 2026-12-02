@@ -41,6 +41,14 @@ def call(p, agent_type: str, *, file_path: str | None = None, command: str | Non
     }
     code, out, err = run_hook(payload, "gate", entries=(ROW,),
                               env=base_env(p.root))
+    # fix-walls-anchor-r2-C2-4: under the machine's load the rule's runner
+    # once missed its 4 s deadline and the answer came back tagged
+    # 'tests-first/runner_timeout'. That answer is repeated once and the
+    # assertion is made on the second answer; a real timeout repeats and
+    # still fails.
+    if "tests-first/runner_timeout" in err:
+        code, out, err = run_hook(payload, "gate", entries=(ROW,),
+                                  env=base_env(p.root))
     return code, err
 
 

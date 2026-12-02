@@ -353,30 +353,35 @@ def test_write_fault(tmp_path):
     step["session_id"] = "no/slashes"
     assert OR.judge(step, str(fx.project), wait=0.0)["state"] == "platform_unrecognised"
 
-    # An unwritable launches directory: the same event, exit 0.
-    fx2 = OSession.build(tmp_path, "B")
-    launches_dir = fx2.project / ".factory" / "local" / "hooks" / "launches"
-    launches_dir.mkdir(parents=True)
-    os.chmod(launches_dir, 0o500)
-    try:
-        code, out, err = helpers.run_hook(
-            fx2.launch_payload(0), "notify", entries=_entries(), env=_env(fx2.project)
-        )
-        assert code == 0, err
-        assert not LN.read(fx2.project, fx2.session_id)
-        logged = _event_lines(fx2.project)
-        assert any(
-            line.get("type") == "workflow.launch_unread" and line.get("reason") == "write"
-            for line in logged
-        ), logged
-        # And the run's steps meet no_launch_record: no line was written, as
-        # O-LAUNCH says of a write that fails.
-        assert (
-            OR.judge(fx2.step_payload(0), str(fx2.project), wait=0.0)["state"]
-            == "no_launch_record"
-        )
-    finally:
-        os.chmod(launches_dir, 0o755)
+    # An unwritable launches directory: the same event, exit 0. The leg runs
+    # only when the uid is not root's: a root process writes into a directory
+    # at mode 0o500, so the write fault never happens there and the leg's
+    # assertions fail (widen-origin-verdict-r3-C2-1). The unsafe-id leg above
+    # stays measured on every run.
+    if os.geteuid() != 0:
+        fx2 = OSession.build(tmp_path, "B")
+        launches_dir = fx2.project / ".factory" / "local" / "hooks" / "launches"
+        launches_dir.mkdir(parents=True)
+        os.chmod(launches_dir, 0o500)
+        try:
+            code, out, err = helpers.run_hook(
+                fx2.launch_payload(0), "notify", entries=_entries(), env=_env(fx2.project)
+            )
+            assert code == 0, err
+            assert not LN.read(fx2.project, fx2.session_id)
+            logged = _event_lines(fx2.project)
+            assert any(
+                line.get("type") == "workflow.launch_unread" and line.get("reason") == "write"
+                for line in logged
+            ), logged
+            # And the run's steps meet no_launch_record: no line was written, as
+            # O-LAUNCH says of a write that fails.
+            assert (
+                OR.judge(fx2.step_payload(0), str(fx2.project), wait=0.0)["state"]
+                == "no_launch_record"
+            )
+        finally:
+            os.chmod(launches_dir, 0o755)
 
 
 def test_launcher_named(tmp_path):

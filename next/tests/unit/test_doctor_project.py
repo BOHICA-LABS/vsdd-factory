@@ -54,7 +54,30 @@ def run_doctor(root, home):
     return code, (json.loads(out) if out.strip().startswith("{") else None), err
 
 
-def test_five_conditions(tmp_path, home):
+def _selftest_all_blocked(plugin_root, environ):
+    """ORCH-89: the gates' selftest stood in. The shape is one real run's
+    (``vsdd hooks selftest`` on this tree at 46a69e0e, 2026-12-02: exit 0,
+    every case blocked), so the test measures the project's states and their
+    exit codes, not the machine's speed."""
+    cases = [
+        {"rule": "decisions", "code": "bad_grammar", "status": "blocked"},
+        {"rule": "tests-first", "code": "no_red_evidence", "status": "blocked"},
+        {"rule": "merge-guard", "code": "commit_on_guarded", "status": "blocked"},
+        {"rule": "step-results", "code": "run_not_live", "status": "blocked"},
+        {"rule": "write-scopes", "code": "shell_state_write", "status": "blocked"},
+        {"rule": "gate-guard", "code": "person_only", "status": "blocked"},
+        {"rule": "read-walls", "code": "class_denied", "status": "blocked"},
+        {"rule": "artifacts", "code": "unknown_artifact_path", "status": "blocked"},
+        {"rule": "secrets", "code": "env_file_read_direct", "status": "blocked"},
+        {"rule": "spike-bounds", "code": "no_open_entry", "status": "blocked"},
+    ]
+    return ({"cases": cases, "gates": []}, 0)
+
+
+def test_five_conditions(tmp_path, home, monkeypatch):
+    from vsdd.cli import cmd_hooks
+
+    monkeypatch.setattr(cmd_hooks, "selftest", _selftest_all_blocked)
     # none: a directory with no factory at all
     none_root = tmp_path / "plain"
     none_root.mkdir()

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import stat
 import subprocess
 from pathlib import Path
@@ -45,7 +46,13 @@ def build(tmp_path: Path, toml_extra: str = ""):
     def run(command: str, interpreter: str = "sh", *, tool: str = "Bash",
             agent_type: str = "vsdd-factory:implementer", payload_override=None,
             cwd=None):
-        command = command.replace("{worktree}", str(p.worktree))
+        # WR-rules-order-C1-4: the worktree path goes into a shell command
+        # line, so it is quoted — under a temp root whose resolved path holds
+        # a space, the unquoted path tore the command into words and the rule
+        # and the launcher answered something other than what a real caller's
+        # quoted command line earns. The plugin path travels as one argv
+        # element of the subprocess call below and needs no quoting.
+        command = command.replace("{worktree}", shlex.quote(str(p.worktree)))
         tool_input = {"command": command} if tool == "Bash" else payload_override
         payload = {
             "hook_event_name": "PreToolUse",

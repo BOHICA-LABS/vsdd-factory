@@ -1,0 +1,153 @@
+[
+  {
+    "id": "WB-jobs-rest-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "            and _lock_held(store / f\"{record.get('key')}.lock\")",
+    "new": "            and False  # BREAK WB-jobs-rest-2: a live product no longer marks its port taken",
+    "tests": ["tests/unit/test_env.py::test_concurrent_starts_claim_distinct_ports"],
+    "why": "the scan for a free port no longer sees a live product's port, so the four barrier-aligned concurrent starts claim the same lowest port and the test's distinct-ports assertion fails."
+  },
+  {
+    "id": "WR-jobs-rest-C1-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+    "old": "    if cached is not None and cached.get(\"passed\"):",
+    "new": "    if False and cached is not None and cached.get(\"passed\"):",
+    "tests": ["tests/unit/test_gate_demo.py::test_passing_record_returned_unmeasured"],
+    "why": "the passing record for the head is measured again and, the green report copy being gone, the second answer fails instead of serving the record unmeasured."
+  },
+  {
+    "id": "fix-battery-import-C1-2",
+    "file": "next/tests/cross/test_gate_plan__gate_wave.py",
+    "old": "    result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=True, wait=1)\n    deadline = time.monotonic() + _job_limit_seconds(ns.root)\n    while result.get(\"state\") == \"pending\" and time.monotonic() < deadline:",
+    "new": "    result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=True, wait=0)\n    deadline = time.monotonic() + _job_limit_seconds(ns.root)\n    while False and result.get(\"state\") == \"pending\" and time.monotonic() < deadline:",
+    "tests": ["tests/cross/test_gate_plan__gate_wave.py::test_move_stories_follows_the_one_second_retry"],
+    "why": "the one-second variant's polling stops after the first pending answer, and the settle call with no wait to spend answers pending whatever the machine's load, so the variant's own `state != 'pending'` assertion fails."
+  },
+  {
+    "id": "fix-walls-anchor-r2-C2-4",
+    "file": "next/tests/hooks/test_tests_first.py",
+    "old": "    if \"tests-first/runner_timeout\" in err:\n        code, out, err = run_hook(payload, \"gate\", entries=(ROW,),\n                                  env=base_env(p.root))",
+    "new": "    if False and \"tests-first/runner_timeout\" in err:\n        code, out, err = run_hook(payload, \"gate\", entries=(ROW,),\n                                  env=base_env(p.root))",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_call_helper_repeats_a_runner_timeout_once"],
+    "why": "the repeat of a first runner_timeout answer is gone, and the unit test that feeds the helper one timeout answer then a pass sees a single call."
+  },
+  {
+    "id": "WR-rules-order-C1-4",
+    "file": "next/tests/hooks/test_rules_fail_closed.py",
+    "old": "        command = command.replace(\"{worktree}\", shlex.quote(str(p.worktree)))",
+    "new": "        command = command.replace(\"{worktree}\", str(p.worktree))",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_rules_fail_closed_holds_under_a_spaced_path"],
+    "why": "the worktree path enters the shell command line unquoted, so under a directory whose path holds a space the command tears into words and the rule answers something other than the no_red_evidence block."
+  },
+  {
+    "id": "widen-origin-verdict-r3-C2-1",
+    "file": "next/tests/hooks/test_origin_verdict_recorder.py",
+    "old": "    if os.geteuid() != 0:\n        fx2 = OSession.build(tmp_path, \"B\")",
+    "new": "    if True or os.geteuid() != 0:  # BREAK widen-origin-verdict-r3-C2-1: the root guard gone\n        fx2 = OSession.build(tmp_path, \"B\")",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_write_fault_leg_b_skips_under_a_root_stand_in"],
+    "why": "the root guard is gone, so under the root stand-in leg B runs, the 0o500 write succeeds, and the leg's assertion that no line was written fails."
+  },
+  {
+    "id": "fix-story-pr-note-C2-1",
+    "file": "next/tools/check.py",
+    "old": "        if result.returncode != 0 and \"runner_timeout\" in result.stderr:",
+    "new": "        if False and result.returncode != 0 and \"runner_timeout\" in result.stderr:",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_launcher_gate_leg_allows_on_a_quarantined_retry"],
+    "why": "the bare expectation is restored, so a first gate call that answers the documented runner_timeout block fails the check instead of retrying with the rule quarantined."
+  },
+  {
+    "id": "ORCH-70",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "        if lines_of and end_line - lineno + 1 <= len(lines_of):",
+    "new": "        if lines_of:  # BREAK ORCH-70: the span bound gone; the walk of a huge end line hangs",
+    "tests": ["tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_table_answer_never_breaks_the_scan[an end line of 10 to the 15th]"],
+    "why": "the match walk abandons the min(span, set) bound and walks range to the answer's end line of 10**15, so the scan thread never ends and the test's anti-hang bound fires."
+  },
+  {
+    "id": "ORCH-70-result-keeps-matches",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "old": "    if failed:",
+    "new": "    if False and failed:  # BREAK ORCH-70-result-keeps-matches: a failed scan keeps what it gathered",
+    "tests": [
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_worker_that_ends_silently_after_ready_returns",
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_failure_after_a_real_match_keeps_nothing",
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_short_match_row_is_out_of_shape",
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_an_infinite_number_in_a_row_is_out_of_shape",
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_line_no_json_reader_holds_is_malformed",
+      "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_the_start_bound_is_kept"
+    ],
+    "why": "the second kind of bound (ORCH-70): the six tightened tests' shape assertions rest on a failed scan reporting its reason and nothing else; with the product line broken each test fails on its shape or exit asserts, whose bounds are the anti-hang constant, not the wall clock."
+  },
+  {
+    "id": "co-load-tests-C1-1",
+    "file": "next/tests/cross/test_gate_plan__gate_wave.py",
+    "old": "    result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=True,\n                               wait=jobs.MAX_WAIT)\n    deadline = time.monotonic() + _job_limit_seconds(ns.root)\n    while result.get(\"state\") == \"pending\" and time.monotonic() < deadline:\n        result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=False, wait=30)",
+    "new": "    result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=True,\n                               wait=1)  # BREAK co-load-tests-C1-1: neither call waits out the job\n    deadline = time.monotonic() + _job_limit_seconds(ns.root)\n    while result.get(\"state\") == \"pending\" and time.monotonic() < deadline:\n        result = gate_wave.measure(ns.root, ns.wave, ns.run, settle=False, wait=0)",
+    "tests": ["tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"],
+    "why": "neither call waits out the job, so no call ever witnesses the job's end: every poll attaches to a running job and answers pending until the worker's record stands at the head, and the loop then returns the cached path F answer, whose metrics.moved is empty (the confirmer's probe measured exactly that answer) — the movers assertion fails."
+  },
+  {
+    "id": "ORCH-85",
+    "file": "next/tools/check.py",
+    "old": "        result = run([str(PLUGIN / \"bin\" / \"vsdd\"), \"--version\"], cwd=str(base),\n                     env=launcher_env(base))",
+    "new": "        result = run([str(PLUGIN / \"bin\" / \"vsdd\"), \"--version\"], cwd=str(base))",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_check_children_write_nothing_under_the_persons_cache"],
+    "why": "the --version child runs without the scratch cache environment, and the test's recorded environment of the two bin/vsdd children then lacks XDG_CACHE_HOME, so its environment assertion fails. (The walk alone cannot hold this break inside the tool of breaks: its tests inherit PYTHONDONTWRITEBYTECODE=1, under which no child writes bytecode.)"
+  },
+  {
+    "id": "confirm-arm-unarmed",
+    "file": "next/tools/check.py",
+    "old": "                _arm_quarantine(base, rule, env=launcher_env(base))",
+    "new": "                _arm_quarantine(base, rule + \"-unarmed\", env=launcher_env(base))",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_launcher_gate_leg_survives_a_real_deadline"],
+    "why": "the armed fault lines name another rule, so the retry's runner finds fewer than two matching rule.timeout lines for the timed-out rule and does not quarantine it: the retry waits out the 4 s deadline again and the check fails at the allow."
+  },
+  {
+    "id": "ORCH-88",
+    "file": "next/plugins/vsdd-factory/skills/preview/app/server.mjs",
+    "old": "    if (!info.isFile() || info.size >= EVENTS_FILE_MAX) {",
+    "new": "    if (false) { // BREAK ORCH-88: the events file's cap no longer drops events",
+    "tests": ["tests/unit/test_preview_server.py::test_frame_and_event_caps"],
+    "why": "the capped event file takes the click's line, so the size the test reads is no longer exactly the cap and its assertion fails."
+  },
+  {
+    "id": "ORCH-89-delivery",
+    "file": "next/tests/unit/test_doctor_delivery.py",
+    "old": "    return ({\"cases\": cases, \"gates\": []}, 0)",
+    "new": "    cases[0][\"status\"] = \"wrong_block\"  # BREAK ORCH-89-delivery: one case failed\n    return ({\"cases\": cases, \"gates\": []}, 1)",
+    "tests": ["tests/unit/test_doctor_delivery.py::test_branches_keys_and_exit"],
+    "why": "the stand-in answers one failed case, so it runs through doctor's real hooks.selftest row and the row fails: doctor exits 1 and the test's `assert code == 0` fails (the exit code is still asserted)."
+  },
+  {
+    "id": "ORCH-89-project",
+    "file": "next/tests/unit/test_doctor_project.py",
+    "old": "    return ({\"cases\": cases, \"gates\": []}, 0)",
+    "new": "    cases[0][\"status\"] = \"wrong_block\"  # BREAK ORCH-89-project: one case failed\n    return ({\"cases\": cases, \"gates\": []}, 1)",
+    "tests": ["tests/unit/test_doctor_project.py::test_five_conditions"],
+    "why": "the stand-in answers one failed case, so doctor's hooks.selftest row fails and the project test's first `assert code == 0` fails (the exit code is still asserted)."
+  },
+  {
+    "id": "ORCH-89-repeat",
+    "file": "next/tests/hooks/test_doctor_hooks.py",
+    "old": "    if line[\"status\"] == \"fail\" and \"runner_timeout\" in line[\"summary\"]:\n        code, out, _err = sup.doctor(project, \"doctor\", \"--json\", home=home, tty=True)",
+    "new": "    if False and line[\"status\"] == \"fail\" and \"runner_timeout\" in line[\"summary\"]:\n        code, out, _err = sup.doctor(project, \"doctor\", \"--json\", home=home, tty=True)",
+    "tests": ["tests/unit/test_co_load_tests_round.py::test_doctor_hooks_helper_repeats_a_runner_timeout_once"],
+    "why": "the repeat removed from the helper, a unit test that feeds it one runner_timeout answer and then a pass sees a single call and fails at its two-calls assertion."
+  },
+  {
+    "id": "ORCH-90",
+    "file": "next/plugins/vsdd-factory/py/find-root.sh",
+    "old": "    [ \"$fu_count\" -gt 20000 ] && break",
+    "new": "    # BREAK ORCH-90: the cap of 20,000 lines is gone from the configuration loop",
+    "tests": ["tests/hooks/test_status_launcher.py::test_the_config_loops_cap_at_twenty_thousand_lines"],
+    "why": "the launcher's configuration reader walks past the 20,000th line, finds the r20000 remote's factory-artifacts ref and prints the unmounted line, so the test's absence assertion fails; the helper's 180 s constant only bounds a wedged child."
+  },
+  {
+    "id": "ORCH-93",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "WAIT_SECONDS = 1.0",
+    "new": "WAIT_SECONDS = 0.0  # BREAK ORCH-93: the judge waits not at all",
+    "tests": ["tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"],
+    "why": "with the wait at 0 the judge's single immediate read of the record precedes the writer's line, which lands a fixed fifth of a second after the judge's own entry, and the marker answers no_launch_record instead of shipped."
+  }
+]

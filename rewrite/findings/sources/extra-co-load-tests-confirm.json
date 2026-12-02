@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-load-tests-C1-1",
+    "origin": "co-load-tests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py (test_move_stories_and_the_measurement_continue, the poll loop)",
+    "problem": "Caused by the fix of fix-battery-import-C1-2. The poll re-calls gate_wave.measure(..., settle=False, wait=30). If the worker records the wave (evidence_write in gate_wave._measured) while no poll is attached, the next poll is served path F by _cached before it attaches. Path F answers metrics.moved = [] (this call moved nothing) and metrics.cached = True, so the test fails at `assert result['metrics']['moved'] == ['S-9.02']`. Reproduced in a clone of refs/widen/co-load-tests/last. After the first 1 s answer, the probe waited without attaching until the job's result file existed (16.7 s at a load of about 440) and then let the loop run. The test failed with 'AssertionError: assert [] == [\"S-9.02\"]'. Unprobed, the window is the prefix of each poll before it attaches: measured at 0.08 to 0.23 s per call at a load of about 410, against a 30 s attach. So the test now fails rarely under load, and only when the job outlasts the first poll.",
+    "proposed_resolution": "In test_move_stories_and_the_measurement_continue, make the verdict independent of where the job's end falls. Option one: the settle call waits jobs.MAX_WAIT, so the movers are asserted on the settle call's own final answer in the ordinary case. Option two: when the followed retry is served path F (metrics.cached is True), assert the movers through the plan closure (plan.moved == {'S-9.02': 'W-02'}) and metrics.moved == []. Keep the 1 s variant as its own test, which follows the retry and asserts the final object and plan.moved. Test: the probe above (the job ends between polls) passes. Break: polling stopped after the first pending answer; the 1 s variant fails on 'pending'.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

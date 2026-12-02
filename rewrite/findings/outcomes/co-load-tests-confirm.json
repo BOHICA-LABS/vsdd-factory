@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-origin-verdict-r3-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) holds: leg B of test_write_fault runs only when os.geteuid() != 0; under a root stand-in (os.geteuid answers 0, chmod to 0o500 does nothing) test_write_fault passes, and the confirmer's break confirm-leg-b-runs (script_origin.py catches only LaunchesUnreadable) was held, so leg B still measures for a user who is not root. Part (2) is not built and the outcome 'fixed' does not say so: tests/hooks/test_origin_verdict_runner.py::test_clear_note still sets launches/ to 0o500 at line 446 with no root guard; under the same root stand-in it fails at line 452 (the launch_unread/write assertion). That file is not on co-load-tests' lines, so the part is left-for-builder for P4: guard the part 'A fault on the write' of test_clear_note with os.geteuid() != 0; test and break as the entry gives them.",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py (test_clear_note); next/tests/hooks/test_origin_verdict_recorder.py (part 1, holds)"
+  },
+  {
+    "id": "fix-story-pr-note-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The retry is built, and the fixer's break (bare returncode == 0 restored) is held. The quarantine the retry depends on has no test that fails without it. The confirmer's break confirm-arm-unarmed (the armed rule.timeout lines name rule + '-unarmed') was NOT HELD: test_launcher_gate_leg_allows_on_a_quarantined_retry fakes the first answer, and the real retry then runs gate-guard, which allows `echo ok` with or without a quarantine. The arming also has a second definition of where the log is: it writes .factory/local/events/<local date>.jsonl, while the runner reads VSDD_EVENTS_DIR first (inherited through launcher_env's copy of os.environ) and names its day files by UTC date. Resolution for B6: in test_co_load_tests_round.py, point check_mod.PLUGIN at a helpers.launch_copy with a stand-in rule on PreToolUse Bash that sleeps past the 4 s deadline. The first call then really answers <rule>/runner_timeout, and the check passes only if the retry's quarantine takes effect. Break: confirm-arm-unarmed, which must then be held. Arm through the runner's own path (events.events_dir_of with the launch env), not a second spelling of it.",
+    "where": "next/tools/check.py (_arm_quarantine, launcher_modes_on_a_live_project); next/tests/unit/test_co_load_tests_round.py (test_launcher_gate_leg_allows_on_a_quarantined_retry)"
+  },
+  {
+    "id": "ORCH-70",
+    "outcome": "not-fixed",
+    "what_was_done": "The named row is fixed: the join bound is _SCAN_JOIN_SECONDS = 240, and the hang break (the span bound removed in the scanner) was held at 252.5 s. Part (2), test_gate_cli, needs no change, as WHAT IS LEFT says. The class is not closed. The same 20 s wall-clock bound around a stub process start stands in six sibling tests of TestC5FailedStarts, at lines 406, 450, 472, 496, 566 and 586 (`assert time.monotonic() - started < 20`). Under the load that made the stub's start alone pass 20 s, each fails the same way. The comment at line 525 still says 'joined on the 20 s bound'. Resolution for F1: one rule for the class. Where a bound guards against a hang, use _SCAN_JOIN_SECONDS. Where it measures that the scan returns without waiting out a product limit, monkeypatch that limit (START_SECONDS, FILE_SECONDS) far past the anti-hang bound, so that waiting it out turns into a hang failure and no wall clock of the load is measured. Break: each test's own guard line broken, still held.",
+    "where": "next/tests/unit/test_flags_core_scanner.py (TestC5FailedStarts)"
+  }
+]

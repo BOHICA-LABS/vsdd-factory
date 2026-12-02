@@ -19,6 +19,16 @@ THE_LINE = (
     "factory gates are off here. Run /vsdd-factory:setup in this session to mount it."
 )
 
+#: ORCH-90: the anti-hang bound of one launcher call in ``_brief``, sized for
+#: a loaded machine — the launcher over the test's configuration of 40,009
+#: lines took 9.5 s of wall time (0.66 s of processor) under sh at a load
+#: average of 468 — so 180 s keeps the call nearly twentyfold inside the
+#: bound while a wedged child still ends the test. It bounds every call of
+#: the helper; it measures nothing about the launcher: the cap of 20,000
+#: lines stays measured by what the launcher prints (the line absent when
+#: the ref sits behind the cap).
+CALL_SECONDS = 180
+
 
 def _brief(project: Path, interpreter: str, mode: str = "brief") -> str:
     # CLAUDE_PROJECT_DIR is scrubbed: the finder reads the project under test,
@@ -30,7 +40,7 @@ def _brief(project: Path, interpreter: str, mode: str = "brief") -> str:
         capture_output=True,
         text=True,
         input="",
-        timeout=30,
+        timeout=CALL_SECONDS,
         env=environment,
     )
     return result.stdout

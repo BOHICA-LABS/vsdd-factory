@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-load-tests-r2-C1-1",
+    "origin": "co-load-tests-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped",
+    "problem": "Caused by the fix of ORCH-93. The writer thread late_line calls entered.wait() with no timeout, and the thread is not a daemon. When the judge is never entered (a regression on the rule's path, such as vsdd/rules/script_origin.py::_judge no longer calling origin.judge), the test fails at its verdict assertion and then the pytest process never exits, because the interpreter's shutdown joins the waiting thread. Measured in a clone of the mark, with `ctx.origin = _origin.judge(ctx.raw, ctx.root)` replaced by a no_launch_record verdict: pytest printed '1 failed in 13.20s' and was still running at 120 s, when the probe's own subprocess timeout killed it. A failing test becomes a hung run: a whole-suite run waits for its outer limit, and the tool of breaks reports such a break as NOT RUN at its timeout instead of held.",
+    "proposed_resolution": "In test_late_line_shipped's late_line, write `if not entered.wait(timeout=OR.WAIT_SECONDS * 12): return` (or start the writer with daemon=True), so that a judge that is never entered fails the test and the run ends. Test: the probe above (the rule's judge call replaced by a no_launch_record verdict) ends with exit 1 inside a 120 s subprocess bound. Break: the timeout removed, and the same probe hangs past the bound.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-load-tests-r2-C1-2",
+    "origin": "co-load-tests-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_load_tests_breaks.json",
+    "problem": "The table of breaks has no row for two guards this round added. The notes ask for a break for every line changed that guards behaviour and for every test added, and ORCH-70's ruling asks for a break for each kind of bound. (1) The root guard of test_clear_note (widen-origin-verdict-r3-C2-1, part 2) and its new test test_co_load_tests_round.py::test_clear_note_write_fault_skips_under_a_root_stand_in have no row: the account's 'break held' is not in the table. (2) ORCH-70's second kind of bound: ORCH-70-result-keeps-matches breaks the result builder, which the shape asserts catch. No row makes the scan wait out a product limit, which is what the patched START_SECONDS and limit and _SCAN_JOIN_SECONDS must catch. Both guards hold when broken (this confirmation: confirm-r2-root-guard held in 3.9 s; confirm-r2-scan-eof-waits held in 1002.5 s), so only the record is wrong: the orchestrating session's run of the table does not measure these two guards.",
+    "proposed_resolution": "Add the two rows as measured. First: {\"id\": \"confirm-r2-root-guard\", \"file\": \"next/tests/hooks/test_origin_verdict_runner.py\", \"old\": \"    if os.geteuid() != 0:\\n        payload[\\\"source\\\"] = \\\"clear\\\"\", \"new\": \"    if True:  # BREAK: the root guard removed\\n        payload[\\\"source\\\"] = \\\"clear\\\"\", \"tests\": [\"tests/unit/test_co_load_tests_round.py::test_clear_note_write_fault_skips_under_a_root_stand_in\"]}. Second: {\"id\": \"confirm-r2-scan-eof-waits\", \"file\": \"next/plugins/vsdd-factory/py/vsdd/flags/scanner.py\", \"old\": \"            if not chunk:\\n                return \\\"eof\\\", None\", \"new\": \"            if not chunk:\\n                time.sleep(max(0.0, deadline - time.monotonic()))\\n                return \\\"eof\\\", None\", \"tests\": [\"tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_worker_that_ends_silently_after_ready_returns\"]}. The second takes about 1000 s; run_breaks.py's --timeout 1800 covers it. test_breaks_table_old_texts_stand_exactly_once then holds both rows; each old text stands exactly once today.",
+    "packages": ["P4", "F1"],
+    "on_slice_path": false
+  }
+]

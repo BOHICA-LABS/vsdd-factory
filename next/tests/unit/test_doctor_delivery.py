@@ -335,12 +335,35 @@ def host_tool_status(ns, home):
 
 # --------------------------------------------------------------- td:lines ---
 
+def _selftest_all_blocked(plugin_root, environ):
+    """ORCH-89: the gates' selftest stood in. The shape is one real run's
+    (``vsdd hooks selftest`` on this tree at 46a69e0e, 2026-12-02: exit 0,
+    every case blocked), so the test measures the doctor's branch lines and
+    its exit, not the machine's speed."""
+    cases = [
+        {"rule": "decisions", "code": "bad_grammar", "status": "blocked"},
+        {"rule": "tests-first", "code": "no_red_evidence", "status": "blocked"},
+        {"rule": "merge-guard", "code": "commit_on_guarded", "status": "blocked"},
+        {"rule": "step-results", "code": "run_not_live", "status": "blocked"},
+        {"rule": "write-scopes", "code": "shell_state_write", "status": "blocked"},
+        {"rule": "gate-guard", "code": "person_only", "status": "blocked"},
+        {"rule": "read-walls", "code": "class_denied", "status": "blocked"},
+        {"rule": "artifacts", "code": "unknown_artifact_path", "status": "blocked"},
+        {"rule": "secrets", "code": "env_file_read_direct", "status": "blocked"},
+        {"rule": "spike-bounds", "code": "no_open_entry", "status": "blocked"},
+    ]
+    return ({"cases": cases, "gates": []}, 0)
+
+
 def test_branches_keys_and_exit(tmp_path, home, monkeypatch):
     ns = dpf.deliverable_pr(tmp_path, monkeypatch)
     set_api(ns.state_dir,
             **{"rules/branches/develop": [200, RULES_HELD],
                "rulesets/7": [200, RULESET_HELD],
                "rules/branches/main": [200, RULES_HELD]})
+    from vsdd.cli import cmd_hooks
+
+    monkeypatch.setattr(cmd_hooks, "selftest", _selftest_all_blocked)
     code, out, _err = sup.doctor(ns.root, "doctor", "--json", home=home,
                              environ=denv(ns, home), tty=True)
     built = json.loads(out)
