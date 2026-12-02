@@ -181,6 +181,22 @@ def _checked_case(rule_id: str, case) -> object:
     return SelfCase(rule=rule_id, code=code, payload=payload, files=files)
 
 
+def _with_root(value, root: str):
+    """``value`` with ``{root}`` replaced by ``root`` inside every string,
+    the structure walked at the value level — payloads and file texts alike —
+    so a root holding a double quote or a backslash reaches the case as a
+    value and ``json.dumps`` quotes it, never a splice into serialised JSON
+    text (co-support-cmds-C1-3). Lists and dict keys and values walked;
+    anything else carried through."""
+    if isinstance(value, str):
+        return value.replace("{root}", root)
+    if isinstance(value, list):
+        return [_with_root(item, root) for item in value]
+    if isinstance(value, dict):
+        return {_with_root(key, root): _with_root(item, root) for key, item in value.items()}
+    return value
+
+
 def _run_case(launch: Path, case, environ: dict) -> tuple[str, str]:
     """One case through the real launcher. Returns ``(status, detail)``."""
     try:
@@ -197,8 +213,11 @@ def _run_case(launch: Path, case, environ: dict) -> tuple[str, str]:
                 path = root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text.replace("{root}", str(root)), encoding="utf-8")
-            payload = json.loads(json.dumps(case.payload).replace("{root}", str(root)))
-        except OSError as error:
+            payload = _with_root(case.payload, str(root))
+        except (OSError, TypeError, ValueError) as error:
+            # a fault of the prepare itself — a path the filesystem refuses
+            # (a NUL byte), a value the JSON round trip cannot carry — is
+            # that case's launch_failed, never a crash of the command (5.1)
             return "launch_failed", f"cannot prepare the case project: {error}"
         env = dict(environ)
         env["CLAUDE_PROJECT_DIR"] = str(root)

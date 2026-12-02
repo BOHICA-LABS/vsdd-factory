@@ -24,8 +24,10 @@ matching entry, is the same refusal with the file named.
 release writes), `old` (a digest of an earlier release, replaced on install), `foreign` (a file this plugin did not
 write, a symlink or a directory) and `absent`. The installer writes a `.vsdd-<pid>.tmp` beside the target and
 renames it over the target, so a kill leaves the target whole; the next install removes a leftover whose bytes are a
-non-empty prefix of the shim and whose pid is no longer alive, and no other file — an empty leftover, a live
-process's temp and anything else beside the target are never touched.
+non-empty prefix of the shim and whose pid is no longer alive — the installing process's own pid counting as a dead
+one, since a name that carries it is that install's own earlier leftover — and no other file: an empty leftover, a
+live process's temp and anything else beside the target are never touched. The installing run's own error path
+unlinks the temporary file only when its own `open` had created it.
 
 So the person-only commands (`vsdd decide`, `vsdd import`, `vsdd init --fresh`, `vsdd config set`,
 `vsdd lock release --force`) always run the code of the version this project uses. With it, `vsdd decide`,

@@ -191,7 +191,11 @@ def write_registry_line(cfg: Path, lines, add: str | None, drop: str | None) -> 
     lines. True when the file changed. The caller holds the lock.
 
     A path with a line break cannot be one line of the registry: refused
-    before anything is written, for ``up`` and ``register`` alike (5.1 l)."""
+    before anything is written, for ``up`` and ``register`` alike (5.1 l).
+    A comma registers like any other character: a registered path never
+    enters the ownership lookup's join (D11), whose list is the plugin's
+    compose base and the override under ``$HOME`` and nothing else — while a
+    legacy entry keeps its right to be dropped."""
     path = registry_path(cfg)
     if add is not None:
         if "\n" in add or "\r" in add:
@@ -372,6 +376,13 @@ def owner(listing: dict | None, record: dict | None) -> str:
     ``ours`` needs a non-empty listed string that equals the join of a
     non-empty list of the record: an empty ``ConfigFiles`` matches nothing,
     and an empty ``previous`` (every first ``up`` writes one) owns nothing.
+
+    The limit of that join (D11): ``up`` records two paths only — the plugin's
+    compose base and the override under ``$HOME`` — so when the plugin root or
+    ``HOME`` holds a comma, a foreign observability project whose differently
+    split file list joins to the same string reads ``ours``; a stack that is
+    ours always reads ours, because compose and the record join with the same
+    comma. No registry path enters the join.
     """
     if listing is None:
         return "absent"

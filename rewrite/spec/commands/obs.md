@@ -79,11 +79,16 @@ the value written; `--replace` extends both to differing values. Key order is ke
   registers `find_project_root(PATH)` — never an ancestor of a mistyped path. `unregister` drops the entry line
   itself when the PATH is one — an entry may be gone or not initialised — and falls to `find_project_root` only
   for an existing directory; a gone path nested in a registered project removes nothing. A PATH with a line
-  break is refused by the registry writer before anything is written, for `up` and `register` alike.
+  break is refused by the registry writer before anything is written, for `up` and `register` alike; a PATH
+  with a comma registers like any other path, and a legacy entry that carries one can still be dropped.
 - **D11 Ownership.** `stack.json` = `{"config_files": [...], "previous": [...], "written": <stamp>}`. `absent`:
   the listing has no `observability`; `ours`: its `ConfigFiles` string is non-empty and equals the `",".join` of
   `config_files` or of a non-empty `previous` — an empty `ConfigFiles` and an empty `previous` own nothing; else
-  `foreign`. Compose v2 only.
+  `foreign`. Compose v2 only. The limit of the join: the owner test joins the plugin's compose base (`BASE`) and
+  the override under `$HOME`, which is what `up` records — when the plugin root or `HOME` holds a comma, a
+  foreign observability project whose differently split file list joins to the same string reads `ours`, while a
+  stack that is ours always reads ours (compose and the record join with the same comma); no registry path enters
+  the join.
 - **D12 `telemetry`.** The five keys above; a conflict stands only when a differing value is there without
   `--replace`, and then nothing is written and the answer is M4, exit 1.
 - **D13 `up --adopt` is person-only:** the caller check comes first, before docker is looked for.

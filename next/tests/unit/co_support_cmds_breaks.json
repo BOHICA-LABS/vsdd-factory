@@ -1,0 +1,113 @@
+[
+  {
+    "id": "CS1_PREPARE_EXCEPT",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "        except (OSError, TypeError, ValueError) as error:",
+    "new": "        except OSError as error:",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_case_prepare_fault_is_one_launch_failed"
+    ],
+    "why": "The prepare step narrowed to OSError: a case whose project cannot be built for a fault OSError does not carry - a NUL byte in a file path, which the case check lets through - raises out of _run_case and the whole command dies instead of answering one launch_failed case."
+  },
+  {
+    "id": "CS2_CASE_MAPPING_CHECK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "    if not isinstance(case, dict):\n        raise TypeError(f\"a case must be a mapping, got {type(case).__name__}\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_module_case_that_is_no_dict"
+    ],
+    "why": "The mapping check dropped: a case that is no dict reaches the check's attribute reads and is reported by the AttributeError net's wording, so the test's pin on 'a case must be a mapping' is gone from the gate's detail."
+  },
+  {
+    "id": "CS3_FAIL_DETAIL_ASSEMBLY",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "            shown = f\"{case.code}: {case_status}\"\n            if detail:\n                shown += f\" ({detail})\"\n            details.append(shown)",
+    "new": "            details.append(f\"{case.code}: {case_status}\")",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_off_switch_named_in_the_reply_text"
+    ],
+    "why": "Each case's detail left out of the gate's summary: the FAIL line of the text answer says not_blocked bare, so with VSDD_FACTORY_HOOKS=off the text no longer names the switch and only the JSON case detail does."
+  },
+  {
+    "id": "CS4_OWN_FLAG",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+    "old": "            if own and scratch.is_file() and text.startswith(scratch.read_bytes()):\n                scratch.unlink()",
+    "new": "            if scratch.is_file() and text.startswith(scratch.read_bytes()):\n                scratch.unlink()",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_empty_own_pid_tmp_survives_a_refused_install"
+    ],
+    "why": "The own-created flag dropped and the prefix-only condition restored: an empty .vsdd-<own pid>.tmp that stood before the install is a prefix of anything, so the refused install removes the file it did not create."
+  },
+  {
+    "id": "CS5_OWN_PID_COUNTS_DEAD",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+    "old": "            if pid != mine and pid_alive(pid):\n                continue",
+    "new": "            if pid_alive(pid):\n                continue",
+    "tests": [
+      "tests/unit/test_doctor_shim.py::test_own_pid_leftover_is_reclaimed"
+    ],
+    "why": "The sweep treats a live own pid as live again: this process's own earlier leftover is skipped, its open('xb') fails with Errno 17, and the reclaiming install refuses instead of writing the shim."
+  },
+  {
+    "id": "CS6_CONDITIONAL_UNLINK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+    "old": "        try:\n            if own and scratch.is_file() and text.startswith(scratch.read_bytes()):\n                scratch.unlink()\n        except OSError:\n            pass",
+    "new": "        try:\n            scratch.unlink()\n        except OSError:\n            pass",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_empty_own_pid_tmp_survives_a_refused_install",
+      "tests/unit/test_doctor_shim.py::test_own_pid_non_prefix_temp_keeps_the_refusal"
+    ],
+    "why": "The unconditional unlink restored on the error path: any .vsdd-<own pid>.tmp beside the target is removed by the refused install, a foreign file's and an empty leftover's alike, which 5.3 denies."
+  },
+  {
+    "id": "CS7_COMMA_CHECK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "old": "        if add in registry_entries(lines):",
+    "new": "        if \",\" in add:\n            raise StackError(\n                \"path_comma\", f\"a path with a comma cannot be registered: {add!r}\"\n            )\n        if add in registry_entries(lines):",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_registry_registers_a_comma"
+    ],
+    "why": "The first round's comma refusal back in the registry writer: a project whose path holds a comma is refused again on add, so vsdd obs up and vsdd obs register fail for it, and the test that holds the registration and mounting of a comma path fails."
+  },
+  {
+    "id": "CS8_OWN_MARK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+    "old": "            own = True\n",
+    "new": "            pass\n",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_write_fault_takes_the_partial_copy"
+    ],
+    "why": "The own-created mark lost: a write fault can no longer tell the partial copy this call created, the conditional unlink never fires, the .vsdd-<own pid>.tmp stays beside the target and the test's absence assert fails."
+  },
+  {
+    "id": "CS9_TEXT_LEVEL_REPLACE",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "            payload = _with_root(case.payload, str(root))",
+    "new": "            payload = json.loads(json.dumps(case.payload).replace(\"{root}\", str(root)))",
+    "tests": [
+      "tests/unit/test_co_support_cmds_round.py::test_case_prepares_under_a_quoted_root"
+    ],
+    "why": "The plain serialised-text replace back: the case root reaches the JSON text unquoted, so a root holding a double quote or a backslash yields invalid JSON and the case answers launch_failed 'cannot prepare the case project' instead of being judged."
+  },
+  {
+    "id": "CX1_ANSWER_OUT_OF_TRY",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py",
+    "old": "    try:\n        # The read is lazy: it happens here, inside the handler, so a file\n        # that cannot be opened or listed is the plan's exit 2, never an\n        # internal error of the command (plan 3.2, WR-review).\n        found, error = _answer(_rule_blocks(directory), wanted)\n    except OSError as error:\n        raise Refuse(f\"cannot read the event log at {directory}: {error}\") from error",
+    "new": "    found, error = _answer(_rule_blocks(directory), wanted)\n    try:\n        # The read is lazy: it happens here, inside the handler, so a file\n        # that cannot be opened or listed is the plan's exit 2, never an\n        # internal error of the command (plan 3.2, WR-review).\n        pass\n    except OSError as error:\n        raise Refuse(f\"cannot read the event log at {directory}: {error}\") from error",
+    "tests": [
+      "tests/unit/test_session_rules_explain.py::test_unreadable"
+    ],
+    "why": "The lazy log read driven outside the try: an OSError of the listing escapes _run as an internal fault instead of the plan's exit 2, so test_unreadable's unreadable-directory and sealed-file cases fail. Guards WR-session-rules-C1-1; changes no product line of this round."
+  },
+  {
+    "id": "CX2_GLOB_INSTEAD_OF_SCANDIR",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py",
+    "old": "    with os.scandir(directory) as entries:\n        days = sorted(\n            (\n                Path(entry.path)\n                for entry in entries\n                if entry.name.endswith(\".jsonl\") and entry.is_file()\n            ),\n            reverse=True,\n        )",
+    "new": "    days = sorted(directory.glob(\"*.jsonl\"), reverse=True)",
+    "tests": [
+      "tests/unit/test_session_rules_explain.py::test_unreadable"
+    ],
+    "why": "Path.glob back in place of os.scandir: glob swallows a listing fault and answers as if the directory were empty, so a chmod-000 events directory answers 'no block' (exit 1) instead of the refusal (exit 2) and test_unreadable fails. Guards WR-session-rules-C1-1; changes no product line of this round."
+  }
+]

@@ -30,7 +30,11 @@ workflow scripts and the route table is code ([[topic:single-sources]]).
 ### Python package
 
 `py/vsdd/` with `project.py`, `config.py`, `frontmatter.py`, `events.py`, `schema.py` (a small JSON Schema
-checker), and the sub-packages `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `cli/`.
+checker), and the sub-packages `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `cli/`. A
+cross-package import stays the exception and read-only: a package may import another package's reader of its
+own tables and helpers — `doctor` reads `gates.junit.file_from_classname` for D7's report (WB-doctor-3) —
+when the import writes nothing and the owning package keeps the fact. Everything a package owns it edits
+inside its own tree.
 
 ### Policy tables
 

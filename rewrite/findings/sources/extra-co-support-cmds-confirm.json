@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-support-cmds-C1-1",
+    "origin": "co-support-cmds, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (write_registry_line); rewrite/spec/commands/obs.md (D10); next/tests/unit/test_co_support_cmds_round.py::test_registry_refuses_a_comma; next/tests/unit/co_support_cmds_breaks.json (CS7)",
+    "problem": "Caused by this round's fix of WB-observe-6. The comma refusal added to write_registry_line blocks `vsdd obs up` and `vsdd obs register` for every project whose path holds a comma, and it protects nothing. The paths D11 compares are config_files, which cmd_obs._run_up writes as [str(base), str(ovr)]: the plugin's observability/docker-compose.yml and $HOME/.config/vsdd-factory/obs/docker-compose.override.yml. A registered project path never enters them; it is only the override's bind source. Measured on the mark 9f194abe, with a stub docker on PATH and the project at '<tmp>/Clients, 2026/app': `vsdd obs up` printed 'vsdd obs up: a path with a comma cannot be registered: ...' and exited 2, and `vsdd obs register <that path>` exited 2. The same two commands with the stack.py of the base df1669a3: up answered ok, registered true, the project mounted as app-559390a0, compose_exit 0, exit 0, and stack.json's config_files held only the two compose files; register answered added true, exit 0. A project folder named with a comma (for example 'Clients, 2026') is an ordinary macOS or Linux path, and nothing is written to get round a rule: before the round obs worked from it, and now it cannot be used at all.",
+    "proposed_resolution": "In stack.write_registry_line, remove the `if \",\" in add: raise StackError(\"path_comma\", ...)` block. Also remove the D10 sentences it added to rewrite/spec/commands/obs.md ('So is a PATH with a comma ... can still be dropped') and the docstring sentence. Replace test_registry_refuses_a_comma with a test that `write_registry_line(cfg, [], add='<tmp>/a,b/project', drop=None)` returns True and that `classify(registry_entries(read_registry(cfg)))` mounts it. Replace break CS7 with a break that puts the refusal back, which that test must fail on. Write the true limit in D11 (see WB-observe-6).",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-support-cmds-C1-2",
+    "origin": "co-support-cmds, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py (_write, the line `own = True`); next/tests/unit/co_support_cmds_breaks.json",
+    "problem": "Caused by this round's fix of WR-doctor-C1-3. The new line `own = True` has no break, and no test notices when it is lost. In a clone of the mark, replacing it with `pass` and running tests/unit/test_doctor_shim.py with tests/unit/test_co_support_cmds_round.py gave 31 passed. Without the line, the error path never removes the partial copy the call itself created. On the mark, an install whose os.replace raises refuses and leaves nothing beside the target; with the break, .vsdd-<pid>.tmp stays. The round's notes ask for a break for every product line changed. The effect is small, because a later install's sweep reclaims the leftover.",
+    "proposed_resolution": "Add a test to next/tests/unit/test_co_support_cmds_round.py: monkeypatch os.replace to raise OSError, call shim.install({'HOME': <tmp home>}), and assert that shim.Refuse is raised, that no `.vsdd-<os.getpid()>.tmp` stands beside the target, and that the target is absent. Add the break {\"old\": \"            own = True\\n\", \"new\": \"            pass\\n\"} to co_support_cmds_breaks.json, naming that test.",
+    "packages": ["T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-support-cmds-C1-3",
+    "origin": "co-support-cmds, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_run_case)",
+    "problem": "The substitution is the base's; what the round's widened `except (OSError, TypeError, ValueError)` changed is how its fault is reported. _run_case puts the case root into the payload with a plain text replace on the JSON, `json.loads(json.dumps(case.payload).replace(\"{root}\", str(root)))`, and does not JSON-escape root. A temporary directory whose path holds a double quote or a backslash therefore gives invalid JSON. Measured on the mark with TMPDIR='<tmp>/tmp\"q': `vsdd hooks selftest` printed 'decisions: FAIL launch_failed (bad_grammar: launch_failed (cannot prepare the case project: Expecting ',' delimiter: ...))', and the same for every gate. A working installation is reported broken, and vsdd doctor surfaces that as a failure of the installation. At the base the same ValueError crashed the command ('internal error'). The widened except now reports the tool's own fault as a verdict on each case.",
+    "proposed_resolution": "Substitute at the value level: `json.loads(json.dumps(case.payload).replace(\"{root}\", json.dumps(str(root))[1:-1]))`, or walk the payload and replace inside str values. Test in next/tests/unit/test_co_support_cmds_round.py: run a fixture module's case whose payload carries '{root}' through selftest() with tempfile.tempdir monkeypatched to a directory whose name holds a double quote and a backslash. The case's detail must not say 'cannot prepare the case project'. Break: the plain replace back.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-support-cmds-C1-4",
+    "origin": "co-support-cmds, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_session_rules_explain.py::test_unreadable",
+    "problem": "Not caused by this round, and the file is not on this unit's lines. The two chmod-000 halves of test_unreadable (the sealed daily file and the unlistable events directory) have no skip for root. Run as root, chmod 000 denies nothing, so `vsdd explain --last` exits 0 and the test fails although the code is right. The ledger's resolution of WR-session-rules-C1-1 asked for 'chmod with a skip when os.geteuid() == 0' or a monkeypatch. The file has no geteuid and no skipif (grep). The behaviour itself is fixed: the confirmer's breaks CX1 (_answer driven outside the try) and CX2 (Path.glob back) both fail the test.",
+    "proposed_resolution": "Guard those two halves with `if os.geteuid() != 0:` (or move them to their own test with `pytest.mark.skipif(os.geteuid() == 0, ...)`), or make the fault with a monkeypatched os.scandir and Path.open that raise PermissionError so that root runs them too. Breaks CX1 and CX2 must still fail the test.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-support-cmds-r2-C1-1",
+    "origin": "co-support-cmds-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "problem": "Caused by this round's fix of co-support-cmds-C1-3. The rule (hooks/model.py SelfCase: 'Strings hold {root} for the case project, replaced before the run') is that every string of a case's payload has {root} replaced. The new value-level walk _with_root does not do that for every string, and part of the walk no test reaches. (1) A tuple is carried through unwalked, so a string inside a tuple keeps the literal {root}. At the base the JSON round trip turned a tuple into a list and replaced inside it. Measured with python -B on this tree: _with_root({'cwd': '{root}', 'tool_input': {'edits': ('{root}/x', {'file_path': '{root}/y'})}}, '/tmp/R') sent as {\"cwd\": \"/tmp/R\", \"tool_input\": {\"edits\": [\"{root}/x\", {\"file_path\": \"{root}/y\"}]}}. The base's json.loads(json.dumps(p).replace('{root}', '/tmp/R')) gives ['/tmp/R/x', {'file_path': '/tmp/R/y'}]. A rule module's SELFTEST_CASES is Python, where a tuple is the natural spelling, and _checked_case accepts it (json.dumps takes tuples). (2) The list branch and the substitution inside dict keys are reached by no test. No shipped payload holds a list, a tuple or a key with {root} (measured over registry.SELFTEST and every vsdd.rules module's SELFTEST_CASES: 10 cases, none). In a clone of mark 8f7c45dd, with the list branch removed and keys no longer substituted, tests/unit/test_session_rules_selftest.py and tests/unit/test_co_support_cmds_round.py gave 18 passed. Off the path of ordinary use: no shipped case is affected, and `vsdd hooks selftest` blocks all 10 shipped cases under a quoted TMPDIR.",
+    "proposed_resolution": "In cmd_hooks._with_root, walk lists and tuples in one branch: `if isinstance(value, (list, tuple)): return [_with_root(item, root) for item in value]`. It returns a list, which json.dumps sends as an array, as the base's round trip did. Test in the H9 unit's tests or next/tests/unit/test_co_support_cmds_round.py: _with_root({'a': ['{root}/x', ('{root}/y', {'{root}': '{root}'})]}, 'q\"\\\\b') == {'a': ['q\"\\\\b/x', ['q\"\\\\b/y', {'q\"\\\\b': 'q\"\\\\b'}]]}. Breaks, each of which must fail that test: (1) `(list, tuple)` back to `list`; (2) the list branch removed; (3) the dict comprehension's key left unsubstituted (`{key: _with_root(item, root) ...}`).",
+    "packages": ["H9"],
+    "on_slice_path": false
+  }
+]

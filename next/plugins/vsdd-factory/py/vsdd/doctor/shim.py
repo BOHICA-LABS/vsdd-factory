@@ -108,18 +108,20 @@ def install(environ) -> tuple:
 def _write(target: Path) -> None:
     text = script_bytes()
     scratch = target.parent / f".vsdd-{os.getpid()}.tmp"
+    own = False  # true once this call's open(scratch, "xb") has succeeded
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(scratch, "xb") as handle:
+            own = True
             handle.write(text)
         os.chmod(scratch, SHIM_MODE)
         os.replace(scratch, target)
     except OSError as exc:
-        # only a file this call can prove its own — a partial copy of the
-        # shim — goes; a non-prefix temp beside the target keeps the refusal
-        # (5.3, WR-doctor-C1-3)
+        # only a file this call created — a partial copy of the shim — goes;
+        # a temp that stood before the call, empty included, and a non-prefix
+        # one keep the refusal (5.3, WR-doctor-C1-3)
         try:
-            if scratch.is_file() and text.startswith(scratch.read_bytes()):
+            if own and scratch.is_file() and text.startswith(scratch.read_bytes()):
                 scratch.unlink()
         except OSError:
             pass
