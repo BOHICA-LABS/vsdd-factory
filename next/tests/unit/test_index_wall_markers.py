@@ -317,17 +317,16 @@ IMPORT_CLASSES = (
 
 def import_plants() -> dict[str, str]:
     """The small pre-1.0 source beside the scratch project (ORCH-66): one
-    real old-layout file per row of the rules table — the rows are read from
-    ``vsdd.state.imports.rules`` by ``rule_rows_covered``, so a row added
-    there without a plant fails by name — each converted file landing in
-    the class its marker is of. The titles of the old story and the old
-    epic stay unmarked: the product's request copy (state/imports/plan.py
-    ``_plan_requests``) carries them whole into ``.factory/requests/CR-001.md``,
-    the requests class, and marked titles would leak to the rows that deny
-    ``stories`` (fix-battery-import-C1-1); the marked-title scene is held,
-    strict xfail, in tests/unit/test_battery_import_requests.py, and the
-    breaks ``conf-story-title-marker`` and ``conf-epic-title-marker`` of
-    battery_import_breaks.json inject the markers here. The old ADR and the
+    real old-layout file per row of the rules table — the rows are covered
+    from the import's own record by ``rule_rows_covered`` (ORCH-71), so a
+    row added there without a plant fails by name — each converted file
+    landing in the class its marker is of. The titles of the old story and
+    the old epic carry the stories marker (fix-battery-import-C1-1): the
+    product's request copy (state/imports/plan.py ``_plan_requests``) is
+    ids only, and the differential judges the marked titles; the breaks
+    ``conf-story-title-marker`` and ``conf-epic-title-marker`` of
+    battery_import_breaks.json copy the titles into the minted request
+    again. The old ADR and the
     old contract carry no marker: the ADR's converted file reads as
     ``spec-arch`` (the decisions glob names the cycles' decisions, which no
     old-layout file becomes) and the contract's answers ``spec-product``
@@ -399,14 +398,14 @@ def import_plants() -> dict[str, str]:
         ),
         "stories/E-2/epic.md": fm_text(
             "document_type: epic\nepic_id: E-2\n",
-            "\n# Epic E-2: the restored profile\n\n%s body of the old epic.\n"
-            % m["stories"],
+            "\n# Epic E-2: %s the restored profile\n\n%s body of the old epic.\n"
+            % (m["stories"], m["stories"]),
         ),
         "stories/E-2/S-2.01.md": fm_text(
-            "document_type: story\nstory_id: S-2.01\nstatus: in-progress\n"
-            "behavioral_contracts: [BC-1.02.003]\n",
-            "\n# Story S-2.01: fast login\n\n%s body of the old story.\n\n"
-            "## Acceptance criteria\n\n- works\n" % m["stories"],
+            "document_type: story\nstory_id: S-2.01\ntitle: %s fast login\n"
+            "status: in-progress\nbehavioral_contracts: [BC-1.02.003]\n" % m["stories"],
+            "\n# Story S-2.01: %s fast login\n\n%s body of the old story.\n\n"
+            "## Acceptance criteria\n\n- works\n" % (m["stories"], m["stories"]),
         ),
         "holdout-scenarios/HS-001.md": fm_text(
             "id: HS-001\ntitle: %s replay scenario\nstatus: active\n"
@@ -525,9 +524,8 @@ def _git(root: Path, *argv: str) -> None:
 def build_import(root: Path, plants: dict[str, str] | None = None) -> None:
     """The small pre-1.0 state beside the scratch project (ORCH-66): a
     repository whose ``factory-artifacts`` branch carries the import plants
-    (``import_plants``, or the given dict, which
-    tests/unit/test_battery_import_requests.py marks with the waiting title
-    markers), mounted at ``.factory`` — the arrangement the importer's own
+    (``import_plants``, or the given dict, a scene's variant of them),
+    mounted at ``.factory`` — the arrangement the importer's own
     tests build (tests/unit/importer_layouts.py), a marker in each kind of
     file the import reads."""
     subprocess.run(["git", "init", "-q", "-b", "develop", str(root)], check=True, capture_output=True)
@@ -570,21 +568,39 @@ def battery_import(root: Path) -> None:
     assert code == 0, (("import",), code, out)
 
 
-def rule_rows_covered() -> None:
-    """Every row of the import's rules table matches one planted old file
-    (fix-battery-import-2): the rows are read from the rules module itself,
-    so a row added there without a plant fails here by name."""
+def uncovered_rows(move_rows, leave_rows, report) -> list[str]:
+    """The import-rule rows no entry of the import's own record covers
+    (ORCH-71): a ``[[move]]`` row only by a ``converted`` entry whose kind is
+    the row's own and whose old path the row's glob matches, a ``[[leave]]``
+    row only by a ``not_imported`` path its glob matches — a plant whose path
+    another row's glob also matches covers nothing (the break
+    ``conf2-epic-plant-moved-out``). A failure is named ``kind: glob``."""
     from vsdd.globs import glob_regex
+
+    converted = report.get("converted", [])
+    not_imported = report.get("not_imported", [])
+    missing = ["leave %s" % row["glob"] for row in leave_rows
+               if not any(glob_regex(row["glob"]).match(rel) for rel in not_imported)]
+    missing.extend(
+        "%s: %s" % (row["kind"], row["from"]) for row in move_rows
+        if not any(entry.get("kind") == row["kind"]
+                   and glob_regex(row["from"]).match(str(entry.get("from", "")))
+                   for entry in converted)
+    )
+    return missing
+
+
+def rule_rows_covered(root) -> None:
+    """Every row of the import's rules table is covered by the import's own
+    record, ``.factory/local/import-report.json`` (fix-battery-import-2,
+    ORCH-71): the rows are read from the rules module itself, so a row added
+    there without a plant fails here by name."""
+    report = json.loads((root / ".factory" / "local" / "import-report.json")
+                        .read_text(encoding="utf-8"))
     from vsdd.state.imports import rules as import_rules
 
-    planted = tuple(import_plants())
-    missing: list[str] = []
-    for row in import_rules.load()["leave"]:
-        if not any(glob_regex(row["glob"]).match(rel) for rel in planted):
-            missing.append("leave %s" % row["glob"])
-    for row in import_rules.load()["move"]:
-        if not any(glob_regex(row["from"]).match(rel) for rel in planted):
-            missing.append("%s: %s" % (row["kind"], row["from"]))
+    table = import_rules.load()
+    missing = uncovered_rows(table["move"], table["leave"], report)
     assert not missing, missing
 
 
@@ -797,8 +813,8 @@ def world(tmp_path_factory):
     # paths and ids, never file text.
     import_root = root.parent / "factory-import"
     build_import(import_root)
-    rule_rows_covered()
     battery_import(import_root)
+    rule_rows_covered(import_root)
     import_project = _HookProject.build(import_root, {"HOME": str(import_root.parent)})
     import_hits = walk(import_root)
     import_planted = imported_sources(import_root, import_project, import_hits)
@@ -832,8 +848,8 @@ class TestMarkerDifferential:
         leaks = judge(root, project, hits, walls, classes, planted)
         assert not leaks, leaks
         # the import's conversion is judged by the same reading (ORCH-66): no
-        # row may read a marker of a denied class in what the import printed
-        # and stored
+        # row may read a marker of a denied class in what the import stored,
+        # the converted tree
         import_root, import_project, import_hits, import_planted = imported
         leaks = judge(import_root, import_project, import_hits, walls, classes,
                       import_planted)

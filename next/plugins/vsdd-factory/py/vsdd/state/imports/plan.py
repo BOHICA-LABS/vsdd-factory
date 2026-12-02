@@ -34,11 +34,6 @@ CONFORM_LATER_CODES = frozenset(
 #: Stories one request carries at most (plan 3.4: 60 stories a request).
 STORIES_PER_REQUEST = 60
 
-#: The bytes of a request's body budget the rendered frontmatter of the
-#: widest write (``requests._widest_meta``: the cycle id grown, the longest
-#: status word) and the line folds (WR-importer-16).
-REQUEST_BODY_HEADROOM = 1024
-
 #: A story number is two digits: 99 stories a epic, then it spills (D6).
 MAX_STORY_NUMBER = 99
 
@@ -97,7 +92,7 @@ class _Out:
     not_imported: list[str] = field(default_factory=list)
     now: str = ""
     epics: dict = field(default_factory=dict)       # epic number -> title
-    in_flight: list[tuple] = field(default_factory=list)  # (epic, id, title)
+    in_flight: list[tuple] = field(default_factory=list)  # (epic, id)
 
     def drop(self, rel: str, reason: str) -> None:
         self.left_out.append({"path": rel, "reason": reason})
@@ -645,12 +640,11 @@ def _plan_stories(out: _Out, stories: list, data: dict, kinds) -> None:
         if _emit_one(out, rel, text, tuned, data, kinds, ident=ident, extra=extra,
                      old_id=old):
             if verdict.status == "draft" and not verdict.done:
-                title = _title_of(fm, _body_of(ordered, rel), ident, old) or ""
                 epic = _epic_number(fm)
                 if epic is None:
                     match = _STORY_ID.fullmatch(ident)
                     epic = int(match.group(1)) if match else 1
-                out.in_flight.append((epic, ident, title))
+                out.in_flight.append((epic, ident))
 
 
 def _body_of(ordered, rel: str) -> str:
@@ -672,44 +666,43 @@ def _rewritten(dep: str, rename_map: dict) -> str:
 
 def _plan_requests(out: _Out) -> None:
     """One queued request per epic in flight (plan 3.4), in epic number
-    order, titles cut to 80 characters, 60 stories a request. The stories
-    also split by the change-request kind's byte cap (WR-importer-16): a
-    group of sixty long titles fits no single request, and an oversized body
-    would have ``request_new`` refuse ``over_cap`` on every run, so the
-    project could never be imported."""
-    cap = registry().kinds["change-request"].max_bytes
-    budget = (cap if cap is not None else 2 * STORIES_PER_REQUEST * 1000) - REQUEST_BODY_HEADROOM
+    order, 60 stories a request. The request carries ids only
+    (fix-battery-import-C1-1): its title is ``Resume E-<epic digits>`` and
+    its body one line per story, ``- S-<epic digits>.NN``, for a story's or
+    an epic's title is text of the stories class, and the request is the
+    requests class, which rows denying stories may read. Ids keep a full
+    request small but not bounded: at the longest title ``request_new``
+    admits (120 characters, an epic number of 111 digits) the sixty lines
+    measure 7139 bytes and the stored request 7369 against the
+    change-request kind's 8000-byte cap, and an epic number of more than
+    111 digits exceeds the title cap, which refuses the apply ``bad_title``
+    -- the limit stands as stated (topics/importer.md step 4;
+    fix-import-titles-C1-3, measured 2026-12-01). The split by the byte cap
+    (WR-importer-16) rides no more; the sixty-story split stays."""
     groups: dict[int, list] = {}
-    for epic, ident, title in out.in_flight:
-        groups.setdefault(epic, []).append((ident, title))
+    for epic, ident in out.in_flight:
+        groups.setdefault(epic, []).append(ident)
     for epic in sorted(groups):
         rows = sorted(groups[epic])
-        base = f"Resume E-{epic}"
-        epic_title = out.epics.get(epic)
-        if epic_title:
-            base = f"{base}: {epic_title}"
 
         def emit(chunk: list, body: list) -> None:
             out.requests.append(
                 {
                     "epic": f"E-{epic}",
-                    "title": base[:80],
+                    "title": f"Resume E-{epic}",
                     "body": "\n".join(body),
-                    "stories": [ident for ident, _one_title in chunk],
+                    "stories": list(chunk),
                 }
             )
 
         chunk: list = []
         body: list = []
-        size = 0
-        for ident, one_title in rows:
-            line = f"- {ident}: {one_title}"
-            spent = len(line.encode("utf-8")) + 1
-            if chunk and (len(chunk) >= STORIES_PER_REQUEST or size + spent > budget):
+        for ident in rows:
+            line = f"- {ident}"
+            if chunk and len(chunk) >= STORIES_PER_REQUEST:
                 emit(chunk, body)
-                chunk, body, size = [], [], 0
-            chunk.append((ident, one_title))
+                chunk, body = [], []
+            chunk.append(ident)
             body.append(line)
-            size += spent
         if chunk:
             emit(chunk, body)

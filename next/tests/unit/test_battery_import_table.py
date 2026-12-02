@@ -9,12 +9,13 @@ tool (``run_breaks.py``), never by this test.
 
 The second half guards the lines the round's finding names: the import's
 entry in the generated coverage, the argument that runs ``sync``, the
-planting the marker-through break cuts, the copy-path plantings the
-title-marker breaks cut (``conf-story-title-marker``,
-``conf-epic-title-marker``), and the wiring that runs the import
-beside the scratch project and judges its conversion with the same
-differential. A change of any of them fails here until the table is written
-again.
+planting the marker-through break cuts, the marked title plantings the
+markers ride in (ORCH-71), the minted request's id-only body and title the
+rewritten title-marker breaks cut in the planner
+(``conf-story-title-marker``, ``conf-epic-title-marker``), and the wiring
+that runs the import beside the scratch project and judges its conversion
+with the same differential. A change of any of them fails here until the
+table is written again.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[3]
 NEXT = ROOT / "next"
 TABLE = Path(__file__).resolve().parent / "battery_import_breaks.json"
 BATTERY = Path(__file__).resolve().parent / "test_index_wall_markers.py"
+PLANNER = ROOT / "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py"
 
 #: Lines of the battery file the finding names, per fragment: each stands in
 #: the file and is part of some entry's ``old``.
@@ -40,16 +42,26 @@ GUARDED: tuple[str, ...] = (
     "%s body of the old story.",
     # the argument that runs the whole-named sync command
     '("sync",): (),',
-    # the copy-path plantings the title-marker breaks cut (ORCH-66 part 1):
-    # the old story's heading, whose text the conversion reads as its
-    # title, and the old epic's heading, whose title the minted request
-    # carries
-    "# Story S-2.01: fast login",
-    "# Epic E-2: the restored profile",
+    # the marked title plantings (ORCH-71): the old story's heading, whose
+    # text the conversion reads as its title, and the old epic's plant,
+    # whose heading's title the minted request rode before the ruling
+    "# Story S-2.01: %s fast login",
+    '"stories/E-2/epic.md": fm_text(',
+)
+
+#: Lines of the planner the rewritten title-marker breaks cut: each stands in
+#: plan.py and is part of the entry's ``old``.
+PLANNER_GUARDED: tuple[str, ...] = (
+    # the in-flight record the story-title break cuts: the title rides in
+    # ident again (fix-import-titles-C1-2)
+    "out.in_flight.append((epic, ident))",
+    # the epic's title, back into the request's title
+    '"title": f"Resume E-{epic}",',
 )
 
 #: The wiring of the import scene: without it the battery runs no import and
-#: the differential judges nothing of what it printed and stored.
+#: the differential judges nothing of what the import stored (the converted
+#: tree).
 WIRED: tuple[str, ...] = (
     "def build_import(",
     "def battery_import(",
@@ -57,6 +69,17 @@ WIRED: tuple[str, ...] = (
     "build_import(import_root)",
     "battery_import(import_root)",
     "judge(import_root, import_project, import_hits, walls, classes,"
+)
+
+#: The marked title plantings the title-marker breaks ride on
+#: (fix-import-titles-C1-4): the old story's frontmatter title, which the
+#: importer reads first (plan D5) and which the story-title break copies into
+#: the minted request, and the old epic's heading, whose title the epic-title
+#: break copies. A line gone from the battery, the break's copy carries no
+#: marker and measures nothing.
+MARKED: tuple[str, ...] = (
+    "title: %s fast login",
+    "# Epic E-2: %s the restored profile",
 )
 
 
@@ -98,7 +121,8 @@ def _collected(test_ids: list[str], python: str, environment: dict[str, str]) ->
 def test_every_guarded_line_is_named_by_an_entry():
     """Every line the finding names stands in the battery and some entry's
     ``old`` carries it, so breaking it is measured, and the wires that run
-    the import and judge its conversion stand behind the fixture."""
+    the import and judge its conversion stand behind the fixture. The
+    planner's lines stand in plan.py, guarded the same way."""
     text = BATTERY.read_text(encoding="utf-8")
     entries = json.loads(TABLE.read_text(encoding="utf-8"))
     for fragment in GUARDED:
@@ -106,8 +130,16 @@ def test_every_guarded_line_is_named_by_an_entry():
         assert any(fragment in entry["old"] for entry in entries), (
             fragment, "no entry of the table guards it"
         )
+    planner = PLANNER.read_text(encoding="utf-8")
+    for fragment in PLANNER_GUARDED:
+        assert fragment in planner, (fragment, "stands in no file")
+        assert any(fragment in entry["old"] for entry in entries), (
+            fragment, "no entry of the table guards it"
+        )
     for fragment in WIRED:
         assert fragment in text, (fragment, "the import scene is unwired")
+    for fragment in MARKED:
+        assert fragment in text, (fragment, "the marked title planting is gone")
 
 
 def test_the_battery_runs_the_whole_word_register():

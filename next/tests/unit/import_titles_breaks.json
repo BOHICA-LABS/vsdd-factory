@@ -1,0 +1,72 @@
+[
+ {
+  "id": "fit-story-title-into-the-request-body",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+  "old": "out.in_flight.append((epic, ident))",
+  "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
+  "tests": [
+    "tests/unit/test_import_titles_round.py::test_two_epics_in_flight_mint_requests_carrying_ids_only"
+  ],
+  "why": "The story's title put back into the planner's in-flight record, whence the body line of the minted request reads '- S-2.01: <title>' and carries the stories marker planted in the old story's frontmatter title, so the id-only assertion of the real two-epic import fails (fix-battery-import-C1-1; fix-import-titles-C1-2)."
+ },
+ {
+  "id": "fit-epic-title-into-the-request-title",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+  "old": "                    \"title\": f\"Resume E-{epic}\",",
+  "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
+  "tests": [
+    "tests/unit/test_import_titles_round.py::test_two_epics_in_flight_mint_requests_carrying_ids_only"
+  ],
+  "why": "The epic's title put back into the request's title: the request's title reads 'Resume E-2: <epic title>' and carries the stories marker planted in the old epic's heading, so the id-only assertion of the real two-epic import fails (fix-battery-import-C1-1)."
+ },
+ {
+  "id": "fit-row-covered-by-a-foreign-plant",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "entry.get(\"kind\") == row[\"kind\"]",
+  "new": "True",
+  "tests": [
+    "tests/unit/test_import_titles_round.py::test_a_move_row_is_covered_only_by_a_converted_entry_of_its_own_kind"
+  ],
+  "why": "In the test's own check, a rule row counted as covered by a plant that is not its own (ORCH-71 part 2): with the kind comparison gone, the story's converted entry covers the epic row, the coverage names nothing, and the strictness test fails."
+ },
+ {
+  "id": "fit-row-covered-by-another-kinds-glob",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "and glob_regex(row[\"from\"]).match(str(entry.get(\"from\", \"\")))",
+  "new": "and True",
+  "tests": [
+    "tests/unit/test_import_titles_round.py::test_a_move_row_of_a_shared_kind_is_covered_by_no_other_rows_entry"
+  ],
+  "why": "In the test's own check, a row covered from an entry whose path its glob does not match (ORCH-71): with the from-glob clause gone, VP-001's converted entry covers the lower verification-property row by kind alone -- the two rows share one kind -- and the shared-kind test fails."
+ },
+ {
+  "id": "fit-leave-rows-never-uncovered",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "if not any(glob_regex(row[\"glob\"]).match(rel) for rel in not_imported)]",
+  "new": "if False]",
+  "tests": [
+    "tests/unit/test_import_titles_round.py::test_a_leave_row_is_covered_only_by_a_not_imported_path_of_its_own"
+  ],
+  "why": "In the test's own check, the leave rows' coverage dropped from the record check (ORCH-71): with the clause gone no leave row is ever named, and the leave-row test that holds the gitkeep and the evaluations rows uncovered fails."
+ },
+ {
+  "id": "fit-story-frontmatter-title-marker-dropped",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "title: %s fast login\\n",
+  "new": "title: fast login\\n",
+  "tests": [
+    "tests/unit/test_battery_import_table.py::test_every_guarded_line_is_named_by_an_entry"
+  ],
+  "why": "The marker dropped from the old story's frontmatter title, the line the importer reads first (plan D5) and the title-marker breaks copy into the minted request (fix-import-titles-C1-4): the MARKED fragment no longer stands in the battery file and the guarded-lines test fails, so the break's losing its marker is read aloud."
+ },
+ {
+  "id": "fit-request-title-cap-unbounded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+  "old": "TITLE_CAP = 120",
+  "new": "TITLE_CAP = 10**9",
+  "tests": [
+    "tests/unit/test_importer_plan.py::test_p6_an_oversized_epic_number_ends_at_the_title_cap"
+  ],
+  "why": "The bound removed (fix-import-titles-C1-3): the P6 leg holds the minted 121-character title of a 112-digit epic against the cap that refuses it bad_title; with the cap unbounded the title is no longer past it and the leg fails."
+ }
+]

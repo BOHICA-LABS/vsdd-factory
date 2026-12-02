@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-71",
+  "outcome": "fixed",
+  "what_was_done": "Extended tests/unit/test_import_titles_round.py with the two cases the check demanded. (a) test_a_move_row_of_a_shared_kind_is_covered_by_no_other_rows_entry takes the two verification-property rows of the rules table (specs/verification-properties/VP-*.md and vp-*.md) and a report whose only converted entry is VP-001's, and holds uncovered_rows == ['verification-property: specs/verification-properties/vp-*.md'] -- on the break, kind alone covering both rows, it gives []. (b) test_a_leave_row_is_covered_only_by_a_not_imported_path_of_its_own takes the three leave rows with not_imported ['specs/INDEX.md'] and holds ['leave **/.gitkeep', 'leave holdout-scenarios/evaluations/**'] -- on the break, no leave row ever named, it gives []. Added the two breaks to next/tests/unit/import_titles_breaks.json naming the new tests: fit-row-covered-by-another-kinds-glob (the from-glob clause to 'and True') and fit-leave-rows-never-uncovered (the leave clause to 'if False]'). run_breaks exits 0 over both tables (the round's 7 of 7, the battery's 6 of 7 prior plus conf-story-title-marker rewritten, 6 of 6).",
+  "where": "next/tests/unit/test_import_titles_round.py (two new tests); next/tests/unit/import_titles_breaks.json (breaks fit-row-covered-by-another-kinds-glob, fit-leave-rows-never-uncovered)"
+ },
+ {
+  "id": "fix-import-titles-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "out.in_flight is (epic, ident): the _title_of call in _plan_stories' in-flight branch is gone and the _Out comment reads (epic, id). _plan_requests reads ids only -- groups hold idents, the request's stories list the idents. The title again rides only through the breaks: conf-story-title-marker of battery_import_breaks.json and fit-story-title-into-the-request-body of import_titles_breaks.json both rewritten to old 'out.in_flight.append((epic, ident))' and new 'out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))', as the finding gives; _body_of stays for the breaks to call. PLANNER_GUARDED of test_battery_import_table.py names the append line now (the body line 'line = f\"- {ident}\"' carries no title data any more). run_breaks exits 0 over both tables.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_Out.in_flight, _plan_stories, _plan_requests); next/tests/unit/battery_import_breaks.json (conf-story-title-marker); next/tests/unit/import_titles_breaks.json (fit-story-title-into-the-request-body); next/tests/unit/test_battery_import_table.py (PLANNER_GUARDED)"
+ },
+ {
+  "id": "fix-import-titles-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Ruled: the limit stands as stated -- the planner leaves no story out and mints the request; request_new's title cap refuses it. The _plan_requests docstring corrected: the title is 'Resume E-<epic digits>' and each line '- S-<epic digits>.NN', and the measured bound is stated (measured with build_plan and request_new, 2026-12-01: sixty stories of a 111-digit epic give a title of 120 characters, a body of 7139 bytes and a stored request of 7369 bytes against the 8000-byte cap; a 112-digit epic gives a 121-character title and request_new refuses bad_title; the finding's 8279-byte body at 130 digits reproduces). rewrite/spec/topics/importer.md step 4 states the limit: an epic number of more than 111 digits exceeds request_new's 120-character title cap. New P6 leg test_p6_an_oversized_epic_number_ends_at_the_title_cap: sixty stories of a 112-digit epic number, nothing left out, one request, title 121 characters, past TITLE_CAP. Break fit-request-title-cap-unbounded in import_titles_breaks.json (TITLE_CAP = 120 to 10**9, the bound removed) is held by it. spec_lint: 0 problems.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_plan_requests docstring); rewrite/spec/topics/importer.md (step 4); next/tests/unit/test_importer_plan.py (test_p6_an_oversized_epic_number_ends_at_the_title_cap); next/tests/unit/import_titles_breaks.json (fit-request-title-cap-unbounded)"
+ },
+ {
+  "id": "fix-import-titles-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Added MARKED to test_battery_import_table.py, checked like WIRED in test_every_guarded_line_is_named_by_an_entry: 'title: %s fast login' (the old story's frontmatter title, which the importer reads first, plan D5, and which the story-title break copies into the minted request) and '# Epic E-2: %s the restored profile' (the old epic's heading). Added break fit-story-frontmatter-title-marker-dropped to import_titles_breaks.json: the marker dropped from the story's frontmatter title in import_plants, on which the MARKED fragment no longer stands in the battery file and the guarded-lines test fails. Held by run_breaks (exit 0 over both tables).",
+  "where": "next/tests/unit/test_battery_import_table.py (MARKED and its check); next/tests/unit/import_titles_breaks.json (fit-story-frontmatter-title-marker-dropped)"
+ }
+]

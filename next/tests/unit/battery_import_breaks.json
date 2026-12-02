@@ -12,8 +12,8 @@
  {
   "id": "orch66-import-marker-through",
   "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "            \"\\n# Story S-2.01: fast login\\n\\n%s body of the old story.\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % m[\"stories\"],",
-  "new": "            \"\\n# Story S-2.01: fast login\\n\\n%s body of the old story. %s\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"holdout\"]),",
+  "old": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story.\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"]),",
+  "new": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story. %s\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"], m[\"holdout\"]),",
   "tests": [
     "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
   ],
@@ -31,22 +31,32 @@
  },
  {
   "id": "conf-story-title-marker",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "\"\\n# Story S-2.01: fast login\\n\\n%s body of the old story.\\n\\n\"",
-  "new": "\"\\n# Story S-2.01: fast login MKLZ08\\n\\n%s body of the old story.\\n\\n\"",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+  "old": "out.in_flight.append((epic, ident))",
+  "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
   "tests": [
     "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
   ],
-  "why": "The stories marker ridden into the old story's heading, which the conversion reads as its title (plan D5): _plan_requests copies the title whole into .factory/requests/CR-001.md, the requests class, so the rows denying stories but not requests -- the holdout-evaluator and the scenario-reviewer -- read the marker, and the differential must name the leak (ORCH-66 part 1; the product side is fix-battery-import-C1-1, held as the strict xfail of tests/unit/test_battery_import_requests.py). The product line a later round could break to the same effect is _plan_requests' whole-title copy."
+  "why": "The story's title carried into the minted request again (ORCH-66 part 1; fix-battery-import-C1-1): with the title riding in the in-flight record, the request's body line '- S-2.01: <title>' lands the marked title in .factory/requests/CR-001.md, the requests class, and the rows denying stories but not requests -- the holdout-evaluator and the scenario-reviewer -- must name the leak. The marked title is the frontmatter line of stories/E-2/S-2.01.md, which the importer reads first (plan D5) and which MARKED of test_battery_import_table.py guards."
  },
  {
   "id": "conf-epic-title-marker",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "\"\\n# Epic E-2: the restored profile\\n\\n%s body of the old epic.\\n\"",
-  "new": "\"\\n# Epic E-2: the restored profile MKLZ08\\n\\n%s body of the old epic.\\n\"",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+  "old": "                    \"title\": f\"Resume E-{epic}\",",
+  "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
   "tests": [
     "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
   ],
-  "why": "The stories marker ridden into the old epic's title: the minted request's title is \"Resume E-2: <the epic's title>\" (plan 3.4), so the marked title lands in .factory/requests/CR-001.md and the differential must name the leak for the rows denying stories (ORCH-66 part 1; the product side is fix-battery-import-C1-1)."
+  "why": "The epic's title copied into the minted request's title again (ORCH-66 part 1; fix-battery-import-C1-1): the request's title rides the old epic's marked heading into .factory/requests/CR-001.md, the requests class, and the rows denying stories must name the leak. The marked titles live in import_plants of test_index_wall_markers.py."
+ },
+ {
+  "id": "conf2-epic-plant-moved-out",
+  "file": "next/tests/unit/test_index_wall_markers.py",
+  "old": "\"stories/E-2/epic.md\": fm_text(",
+  "new": "\"notes/E-2/epic.md\": fm_text(",
+  "tests": [
+    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+  ],
+  "why": "The old epic's plant moved out of the stories tree (ORCH-71 part 2): the epic row's glob stories/**/*.md then matches only the story's plant, and the record-based coverage names 'epic: stories/**/*.md' at the fixture, where the path-only check it replaces counted the row covered by the story's plant and passed."
  }
 ]

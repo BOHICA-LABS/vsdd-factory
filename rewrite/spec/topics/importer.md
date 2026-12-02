@@ -40,8 +40,13 @@ each turn, every step one killable unit, so a killed import resumes and finishes
      ([[topic:spec-lock]]), and it is the only approval the importer writes; the record carries no `files`
      (the digest's own file set is the truth).
    - One queued change request ([[artifact:change-request]]), `requests/CR-<NNN>.md`, for each epic that
-     had stories in flight, sixty stories a request and the stories split so the body fits the request's
-     cap, titled `Resume E-<n>: <epic title>`. The stories are
+     had stories in flight, sixty stories a request. Its title is `Resume E-<n>` and its body one line per
+     story in flight, `- <story id>`: ids only, for a story's or an epic's title is text of the `stories`
+     class (fix-battery-import-C1-1), and the request is `requests`, which rows denying `stories` may
+     read. Ids keep a request small but not bounded: at the longest title `request_new` admits (120
+     characters, an epic number of 111 digits) a full sixty-story body measures 7139 bytes under the
+     kind's 8000-byte cap, and an epic number of more than 111 digits exceeds the title cap, which
+     refuses the apply `bad_title` (fix-import-titles-C1-3). The stories are
      imported as `draft`; the request is what brings them back through `feature` and `plan`, so no story is
      "ready" with no plan or wave behind it.
 5. Writes a report: what was converted, what was left out, which files are over their cap, and the requests

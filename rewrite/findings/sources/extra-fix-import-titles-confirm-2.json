@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-import-titles-C2-1",
+  "origin": "fix-import-titles, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_Out.epics :94, _emit_one :251-254, _body_of :650); next/tests/unit/battery_import_breaks.json (conf-story-title-marker, conf-epic-title-marker); next/tests/unit/import_titles_breaks.json (fit-story-title-into-the-request-body, fit-epic-title-into-the-request-title)",
+  "problem": "Class not closed. This is the class of fix-import-titles-C1-2: text of the stories class that the planner keeps and no product line reads. C1-2's own case, the story titles in out.in_flight, is fixed. Two cases remain. (1) _Out.epics still maps each converted epic's number to its title: plan.py:94 is commented 'epic number -> title', and :254 stores 'out.epics[int(match.group(1))] = title'. The only product reader is 'in_use = set(occupied) | set(out.epics)' at :608, and it reads the keys. The titles are read only by the break texts conf-epic-title-marker and fit-epic-title-into-the-request-title (out.epics.get(epic, '')). The builder's notes named 'the epic titles gathered for it' among what goes when nothing else reads it. This case is older than the fix and came from the builder's round. (2) The fix of C1-2 caused this one. _body_of (plan.py:650) lost its one product caller when the _title_of call at the in-flight append went. grep -rn _body_of over next/plugins and next/tests finds only its definition and the two story-title break texts that call it. Measured on the mark 7da2a831: plan.writes['.factory/stories/E-2/epic.md'] holds 'title: \"MKLZ08 the restored profile\"', so a break can read the epic's title from the plan's own writes. The story-title break can use the loop's own _body, which is in scope at :627.",
+  "proposed_resolution": "In plan.py, _Out.epics becomes the set of converted epic numbers: 'epics: set = field(default_factory=set)  # epic numbers converted', and :254 becomes 'out.epics.add(int(match.group(1)))'. :608 stays as it is. _body_of goes. Rewrite the two story-title breaks to new 'out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body, ident, old) or \"\")))'. Rewrite the two epic-title breaks to read the title from the plan's writes, new '                    \"title\": f\"Resume E-{epic}: \" + re.search(r\"^title: (.*)$\", out.writes[f\".factory/stories/E-{epic}/epic.md\"].decode(), re.M).group(1),'. The tests stay as they are. run_breaks must exit 0 over both tables, and each title break must fail its named test by the leak or the id-only assertion, not by an error.",
+  "packages": ["S5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-import-titles-C2-2",
+  "origin": "fix-import-titles, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_battery_import_table.py (the GUARDED comment :45-47; the module docstring :13-14)",
+  "problem": "This sits beside the fix of fix-import-titles-C1-4. MARKED now guards the story's frontmatter title and the epic's heading. The GUARDED comment beside it still calls the old story's heading the text 'the conversion reads as its title', which is false. _title_of (plan.py:395-402, plan D5) returns the frontmatter title key first, and the story plant has one (test_index_wall_markers.py:405). The fragment '# Story S-2.01: %s fast login' is the line the break orch66-import-marker-through cuts, not the title the importer reads. The comment's 'the old epic's plant' is the key that conf2-epic-plant-moved-out cuts. The module docstring (:13-14) still says the rewritten title-marker breaks cut 'the minted request's id-only body'. Since C1-2, the story-title break cuts the planner's in-flight record instead (PLANNER_GUARDED :55-57). Only comments are wrong. No assertion is.",
+  "proposed_resolution": "Reword the comment at :45-47 to: 'the old story's heading, the line orch66-import-marker-through cuts, and the old epic's plant key, the line conf2-epic-plant-moved-out cuts; the titles the importer reads (plan D5: the frontmatter title first) are MARKED's'. Reword :13-14 to: 'the planner's in-flight record and the request's title, the lines the rewritten title-marker breaks cut'. No test or break changes. tests/unit/test_battery_import_table.py passes as it stands.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-import-titles-C2-3",
+  "origin": "fix-import-titles, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_importer_cmd.py (_prep_busy :518-538, the state-busy row :731-741; the M5 leg :277-292)",
+  "problem": "This test fails under load. It is not this unit's file, and this unit's change did not cause it. tests/unit/test_importer_cmd.py::test_c4_the_refusal_table_holds_and_its_remedies_run[state-busy] failed in the measured set. Run alone, it failed again five times: once in the worktree, and twice each in a scratch clone at the base 134ada56 and at the mark 7da2a831. The load averages were 423 to 464 (2026-12-02). The assertion 'code == 2' gets 0, because the import plans. The holder thread keeps flush.lock for time.sleep(4.0), and the store's locked() waits 3.0 s (state/store.py:276). So the import must reach the lock within 1 s of the holder taking it. Under load, _prove_before_the_lock (state/imports/apply.py:147) takes longer than that. The import then waits past the release, takes the lock and succeeds. The M5 leg of the earlier test holds the lock for 5.0 s against the same 3.0-s wait.",
+  "proposed_resolution": "End the hold on an event instead of a clock. In _prep_busy the worker runs 'with locked(root, \"flush.lock\"): released.set(); release.wait(60.0)', and a release Event is kept in _BUSY_HOLDERS beside the thread. _planned_after_release sets it before join. The M5 leg sets its own release after _raw returns. The refusal is then measured at any load. Break: release.wait(60.0) becomes release.wait(0.0), and the state-busy row fails with code 0, not 2.",
+  "packages": ["S5"],
+  "on_slice_path": false
+ }
+]

@@ -269,7 +269,7 @@ def test_p6_requests_group_epics_in_order_at_sixty():
     plan = _plan("in-flight")
     assert len(plan.requests) == 1
     request = plan.requests[0]
-    assert request["title"].startswith("Resume E-3")
+    assert request["title"] == "Resume E-3"
     assert request["stories"]
 
     files = {}
@@ -289,7 +289,7 @@ def test_p6_requests_group_epics_in_order_at_sixty():
     assert epics == ["E-2", "E-5", "E-5", "E-7"]
     assert len(plan.requests[1]["stories"]) == 60
     assert len(plan.requests[2]["stories"]) == 1
-    assert "Resume E-5: Five" == plan.requests[1]["title"]
+    assert "Resume E-5" == plan.requests[1]["title"]
 
 
 def test_p6_a_left_out_in_flight_story_is_in_no_request():
@@ -316,8 +316,37 @@ def test_p6_a_left_out_in_flight_story_is_in_no_request():
     reasons = {entry["path"]: entry["reason"] for entry in plan.left_out}
     assert reasons["stories/E-5/S-5.02.md"] == "frontmatter_invalid"
     assert len(plan.requests) == 1
-    assert plan.requests[0]["title"] == "Resume E-5: Five"
+    assert plan.requests[0]["title"] == "Resume E-5"
     assert plan.requests[0]["stories"] == ["S-5.01"]
+
+
+def test_p6_an_oversized_epic_number_ends_at_the_title_cap():
+    """P6, fix-import-titles-C1-3: ids alone bound no request -- the title
+    `Resume E-<epic digits>` and each line `- S-<epic digits>.NN` grow with
+    the number. Sixty in-flight stories of a 112-digit epic number mint one
+    request whose title is 121 characters, one past `request_new`'s
+    120-character cap, which refuses it `bad_title`; the planner leaves no
+    story out for it, for the limit stands as stated (topics/importer.md
+    step 4)."""
+    from vsdd.state.requests import TITLE_CAP
+
+    epic = "9" * 112
+    files = {}
+    for n in range(1, 61):
+        ident = f"S-{epic}.{n:02d}"
+        files[f"stories/E-{epic}/{ident}.md"] = (
+            f"---\ndocument_type: story\nstory_id: {ident}\nepic_id: E-{epic}\n"
+            "status: in-progress\nbehavioral_contracts: [BC-1.02.003]\n"
+            f"---\n# Story {ident}: fast login\n\n## Acceptance Criteria\n\n- w\n"
+        )
+    plan = build_plan({k: v.encode() for k, v in files.items()}, now=NOW, head="a" * 40,
+                      release_tag="", config_text=CONFIG)
+    assert not plan.left_out, plan.left_out
+    assert len(plan.requests) == 1
+    request = plan.requests[0]
+    assert len(request["title"]) == 121
+    assert len(request["title"]) > TITLE_CAP
+    assert sorted(request["stories"]) == sorted(f"S-{epic}.{n:02d}" for n in range(1, 61))
 
 
 # --------------------------------------------------------------------- P7 ---
@@ -622,30 +651,3 @@ def test_p7_the_old_templates_read_whole():
     # reference_malformed and empty lists)
     assert "BC-1.02.003" in plan.contracts
     assert "ADR-001" in plan.accepted
-
-
-def test_p6_sixty_long_titles_split_by_bytes():
-    """WR-importer-16: a group of sixty long titles splits by the
-    change-request kind's cap, so every body fits and `request_new` refuses
-    `over_cap` on no run. The titles stay under the frontmatter line's own
-    200-character cap: a longer one is not importable at all."""
-    from vsdd.state.artifacts import registry
-
-    cap = registry().kinds["change-request"].max_bytes
-    files = {}
-    long_title = "word " * 30
-    for n in range(1, 61):
-        ident = f"S-2.{n:02d}"
-        files[f"stories/E-2/{ident}.md"] = (
-            f"---\ndocument_type: story\nstory_id: {ident}\n"
-            "behavioral_contracts: [BC-1.02.003]\n"
-            f"---\n# Story {ident}: {long_title}\n\n## Acceptance Criteria\n\n- w\n"
-        )
-    plan = build_plan({k: v.encode() for k, v in files.items()}, now=NOW, head="a" * 40,
-                      release_tag="", config_text=CONFIG)
-    assert len(plan.requests) >= 2
-    covered: list = []
-    for request in plan.requests:
-        assert len(request["body"].encode("utf-8")) < cap
-        covered.extend(request["stories"])
-    assert sorted(covered) == sorted(f"S-2.{n:02d}" for n in range(1, 61))
