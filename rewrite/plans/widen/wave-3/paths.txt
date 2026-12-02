@@ -256,6 +256,16 @@ survey-build  hunk next/tests/cross/test_baseline__survey_plan.py
 survey-build  hunk next/tests/cross/test_gate_plan__survey_plan.py
 survey-build  hunk next/tests/cross/test_team_core__survey_plan.py
 survey-build  hunk rewrite/spec/topics/verdicts.md
+# Read and sanctioned on 2026-12-01, from the fourth round's change (its starting mark to its fixer's mark):
+# state/surveys/outcome.py (survey-plan's): two lines, the import of the public name story_decision_id.
+survey-build  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+# Three stand-ins of the verdict take the keyword the round added (**_waivers); no assertion touched.
+survey-build  hunk next/tests/unit/survey_plan_project.py
+survey-build  hunk next/tests/unit/test_survey_story_routes.py
+survey-build  hunk next/tests/unit/test_survey_story_settle.py
+# test_delivery_governed_need.py (delivery-governed's): one line, the hotfix test's closure is the hotfix
+# cycle's (the ruling of the round: the fixture takes a cycle id hotfix-<version>); to be made.
+survey-build  hunk next/tests/unit/test_delivery_governed_need.py
 
 # After baseline, delivery-pr, team-core, status; After survey-build.
 survey-upkeep  own  next/plugins/vsdd-factory/py/vsdd/state/adoption.py

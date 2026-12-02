@@ -4988,3 +4988,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   20:53: no row the base refuses passes. Sealed as not closed (`d91a5a4f`). **`fix-walls-paths-r3` launched at 20:54**
   (`wff9d102z`): the hunk is on the round's lines; `ORCH-63` is closed by properties that make the reader promise
   less, the page states the reader's contract, and the confirmer judges against the page and the base.
+
+- **The fixer of `widen-survey-build-r4` returned (read from the journal at 20:58)**: all thirteen fixes kept, 39 breaks held in
+  its own run, and one test of `delivery-governed` left red because its file was not on the unit's lines. The
+  orchestrating session read the round's thirty-one files by its two marks, sanctioned four small hunks as made,
+  ran the red test alone and ruled its one line (the hotfix test's closure is the hotfix cycle's). Its
+  confirmation runs.
+- **The review of `wf-spike-discover` returned fifteen findings, seven majors**; its first fix pass runs.
