@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-skills-control-17",
+    "outcome": "fixed",
+    "what_was_done": "Measured first: the Inputs first clause stood unqualified and no test named it (grep over tests/ empty). Qualified the clause exactly as WHAT IS LEFT gives it: 'The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names;', so an architect reading it alone beside setup's P1 does not stop blocked on a typed setup 11(c). Nothing was already made at the place.",
+    "where": "next/plugins/vsdd-factory/methods/conventions.md (## Inputs, first clause); test next/tests/unit/test_co_methods_texts.py::TestConventionsInputsQualifier::test_the_build_rules_clause_is_qualified; break co1-conv-qualifier held by tools/run_breaks.py (8/8 held)"
+  },
+  {
+    "id": "WB-prelude-3",
+    "outcome": "fixed",
+    "what_was_done": "Measured first: build.py's is_reviewer('technical-writer') was False and the file carried neither the `## Severity` heading nor any stamped marker. Added the heading `## Severity` above `## Inputs`, laid out as adversary.md's, and ran tools/build.py, which stamped the severity table and the finding-key rule directly beneath it (14 lines generated, part of the change). After the fix is_reviewer is true by the heading.",
+    "where": "next/plugins/vsdd-factory/agents/technical-writer.md (## Severity + the two stamped regions); test next/tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity (both cases); breaks co1-tw-heading and co1-tw-keyrule held by tools/run_breaks.py"
+  },
+  {
+    "id": "WB-story-rest-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured first: both clauses stood as the finding gives them and no test named them. In fix-findings.md the Do-not bullet now reads '- Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage and in a repair.' and step 5 gains 'A frozen test that must change: resolve and stage what is yours, then `blocked`, listing it in `test_defects`.'. In test-fixes.md the When row names the delivery round's step: ', the `test-defects` step (...) or, in a delivery round, `test-defects-r<n>` (a repairing builder's report of a frozen test a merge changed). All are the test-writer's; ...'.",
+    "where": "next/plugins/vsdd-factory/methods/fix-findings.md (## Do not, ## Steps item 5); next/plugins/vsdd-factory/methods/test-fixes.md (## When); tests next/tests/unit/test_co_methods_texts.py::TestFixFindingsRepair (both) and ::TestTestFixesPendingGreen::test_when_row_names_the_delivery_round_step; breaks co1-ff-dobullet, co1-ff-step5, co1-tf-when held by tools/run_breaks.py"
+  },
+  {
+    "id": "WR-story-rest-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured first: step 4 still read 'run it once and return its output as it is', disagreeing with story.js's also-run sentence about a pending green. Step 4 now reads 'A green gate command in the task: run it as given, again while it prints state `pending` (it re-attaches to the same job), and return its final output as it is; a failing green sends the implementer next, so never act on it.', exactly as the FIX gives it; made together with WB-story-rest-1's edit of the same file. The beside-check holds that story.js's also-run sentence names `pending` too.",
+    "where": "next/plugins/vsdd-factory/methods/test-fixes.md (## Steps item 4); tests next/tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_step4_reruns_a_pending_green and ::TestStoryAlsoRunSentence::test_also_run_sentence_reruns_a_pending_green; breaks co1-tf-step4 and co1-story-alsorun (applied to a scratch copy by run_breaks.py) held"
+  }
+]

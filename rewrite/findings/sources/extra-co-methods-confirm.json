@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-methods-C1-1",
+    "origin": "co-methods, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_methods_texts.py (TestTechnicalWriterSeverity); next/tests/unit/co_methods_breaks.json (co1-tw-heading)",
+    "problem": "Caused by the fix: the round's own new test file. (1) The default ruff rule set reports a finding in the new file (REVIEW-CHECKLIST reviewer step 3): `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_co_methods_texts.py` prints `F841 Local variable `heading` is assigned to but never used --> tests/unit/test_co_methods_texts.py:52:9` and `Found 1 error.` (test_severity_heading_and_stamped_regions assigns heading = lines.index(\"## Severity\") and never reads it). (2) test_severity_heading_precedes_result compares text.find(\"## Severity\") with text.find(\"## Result\"); with the heading absent the first is -1, so the test passes. Measured in a clone of refs/widen/co-methods/last (2c05ad55) with the co1-tw-heading break applied: test_severity_heading_precedes_result alone `1 passed`, test_severity_heading_and_stamped_regions alone `1 failed`. The break table names both tests under co1-tw-heading as guards of the heading; only the first fails on it (run_breaks.py reports it held because pytest runs with -x and the first test fails). The heading's presence is still guarded by the sibling test, and the order test fails when the heading is moved below ## Result (confirmer's break co1c-tw-order: held).",
+    "proposed_resolution": "In TestTechnicalWriterSeverity.test_severity_heading_and_stamped_regions use the heading index: assert that the line after `## Severity` is `<!-- >>> stamped:severity -->` (lines[heading + 1]), the layout adversary.md carries, which also removes F841. In test_severity_heading_precedes_result assert the heading is found before comparing (assertIn(\"## Severity\", lines), then lines.index(\"## Severity\") < lines.index(\"## Result\")), so an absent heading fails this test too. Break: co1-tw-heading split so that each named test is run alone (one entry per test); both held by rewrite/tools/run_breaks.py, and the ruff default line over the file prints `All checks passed!`.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-methods-C1-2",
+    "origin": "co-methods, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/fix-findings.md (## Result); next/plugins/vsdd-factory/methods/test-fixes.md (## Result, Steps item 6)",
+    "problem": "Pre-existing, made visible by the fix of WB-story-rest-1 (not caused by it). (1) fix-findings.md ## Result reads '`data` holds `resolutions`: one entry per key, `fixed` with the commit or `disputed` with evidence in `note` (an implement-stage step instead carries `test_defects`, `[]` when there are none)'. The `repair-<n>` step runs fix-findings with `data: S_IMPLEMENT_DATA` (workflows/story.js, the repair closure of the delivery loop), whose schema requires `test_defects` (story.js, const S_IMPLEMENT_DATA); and after this round the same file's Do-not bullet ('`test_defects` in the implement stage and in a repair') and step 5 ('listing it in `test_defects`') say a repair carries `test_defects`. The Result's parenthetical is the one sentence of the file that still leaves the repair out, and tells a repairing builder that `data` holds `resolutions`. The step's StructuredOutput schema governs, so a run still converges. (2) test-fixes.md ## Result reads 'on a `test-defects` step, `{}`' and step 6 'Answering a `test-defects` report', while the When now names `test-defects-r<n>` as a step beside 'the `test-defects` step'; the Result and step 6 name one of the two.",
+    "proposed_resolution": "In methods/fix-findings.md ## Result: '(an implement-stage step and a repair instead carry `test_defects`, `[]` when there are none)'. In methods/test-fixes.md ## Result: 'on a `test-defects` or `test-defects-r<n>` step, `{}`', and step 6: 'Answering a `test-defects` or `test-defects-r<n>` report: ...'. Test in the close-out's method texts test (tests/unit/test_co_methods_texts.py, or the method lint the close-out keeps): read each file's ## Result section and assert it names the repair (fix-findings.md) and `test-defects-r<n>` (test-fixes.md). Break: the added words dropped, each test fails.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

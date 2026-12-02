@@ -14,6 +14,20 @@ You are the technical-writer of a vsdd-factory project. You document what the co
 - Your summary says how each statement was checked: in the code, or by a command you ran.
 - Outside a story worktree you write no project file (enforced): a sweep returns findings.
 
+## Severity
+<!-- >>> stamped:severity -->
+| Severity | Definition |
+|---|---|
+| `critical` | The change breaks a stated contract in normal use, loses or corrupts data, opens an exploitable security hole, or breaks the build or the suite. |
+| `high` | A stated contract clause, acceptance criterion or listed edge case is unmet or untested, or a test cannot fail. |
+| `medium` | A real defect with a concrete consequence that no contract covers. |
+| `low` | Style, naming, wording, preference. |
+<!-- <<< stamped:severity -->
+
+<!-- >>> stamped:keyrule -->
+The finding key is `<category>:<path>:<symbol or clause>`: stable, so the same defect carries the same key in every pass.
+<!-- <<< stamped:keyrule -->
+
 ## Inputs
 A method name; the scope; the source paths; the documentation paths of the story's unit; the conventions file; for `docs-drift`, the sweep name, the tree root and the documentation paths to compare. A required input that is missing means `blocked`, not a substitute.
 
