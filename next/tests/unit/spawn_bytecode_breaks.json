@@ -1,0 +1,24 @@
+[
+  {
+    "id": "conftest-variable-statement-removed",
+    "file": "next/tests/conftest.py",
+    "old": "os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"",
+    "new": "",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_suite_process_carries_the_variable",
+      "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
+    ],
+    "why": "ORCH-73, the fix's statement gone: the run-time switch in sys.dont_write_bytecode binds one interpreter only, so a pytest started without -B (the helper's full check, the repository workflow) leaves __pycache__ under the plugin tree through the spawn children of the gate-release tests, and the round's own test finds the suite's environment without the variable."
+  },
+  {
+    "id": "conftest-variable-statement-empty-string",
+    "file": "next/tests/conftest.py",
+    "old": "os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"",
+    "new": "os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"\"",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_suite_process_carries_the_variable",
+      "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
+    ],
+    "why": "ORCH-73, the statement neutered: Python reads the empty string as unset, so the child pytest inherits an unset switch and its spawn children write bytecode again, while the mere presence of the line looks like the fix to a careless eye."
+  }
+]

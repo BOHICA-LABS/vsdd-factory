@@ -2,7 +2,10 @@
 
 Bytecode: the tests import the shipped package in place, and the plugin tree
 must stay free of generated files (tools/check.py enforces that), so this
-file turns bytecode writing off before any ``vsdd`` import.
+file turns bytecode writing off before any ``vsdd`` import. A child that is
+a new interpreter, a spawn child of multiprocessing among them, takes the
+run-time switch from nowhere; the variable ``PYTHONDONTWRITEBYTECODE``
+reaches it through the environment (ORCH-73).
 
 Cache folder (ORCH-19): the real launcher keeps its bytecode under the
 person's cache folder, in a tree that mirrors each source path, and every
@@ -31,6 +34,7 @@ from pathlib import Path
 import pytest
 
 sys.dont_write_bytecode = True
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
 NEXT = Path(__file__).resolve().parents[1]
 

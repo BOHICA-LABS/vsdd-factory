@@ -1,0 +1,157 @@
+"""The suite's bytecode switch reaches the children of the run (ORCH-73).
+
+tests/conftest.py turns bytecode writing off with the run-time statement
+``sys.dont_write_bytecode = True`` and, beside it, by putting
+``PYTHONDONTWRITEBYTECODE=1`` into ``os.environ``. The statement binds one
+interpreter; a child that is a new interpreter -- a spawn child of
+multiprocessing among them, as the gate-release tests start -- takes its
+flags from ``sys.flags`` and never loads the conftest, and so knows the
+run-time switch of its parent from nowhere. The variable travels where
+statements do not: the environment.
+
+These tests hold the line however this suite was started, with or without
+``-B``: without the conftest's statement, both fail under ``python -B -m
+pytest`` and under ``python -m pytest`` alike, because the child pytest of
+the second test always starts without ``-B`` and without the variable.
+
+The module imports nothing of the plugin package: it measures the
+mechanism, not a side effect of a ``vsdd`` import.
+"""
+
+import multiprocessing
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+# The suite's root, next/: two levels above this file's tests/unit folder,
+# where the child pytest must run for the node id to resolve.
+NEXT = Path(__file__).resolve().parents[2]
+
+#: The variable that arms the inner test with a scratch directory. The
+#: outer test of the second pair sets it in the child pytest's environment
+#: only; a run that does not carry it skips, which the outer test reads
+#: from the child's output and refuses.
+ARM_VARIABLE = "VSDD_SPAWN_BYTECODE_TEST_SCRATCH"
+
+#: The node id the child pytest runs: the inner test alone, one process.
+INNER_NODE = (
+    "tests/unit/test_spawn_bytecode_environ.py"
+    "::test_probe_imports_a_package_under_a_spawn_child"
+)
+
+#: The package the outer test writes into the scratch directory, one
+#: module whose only content is its own presence.
+PROBE_PACKAGE_NAME = "spawn_probe_pkg"
+
+
+def _probe_target(scratch: str) -> None:
+    """The spawn child's whole work: import the scratch package.
+
+    Runs in a new interpreter dressed by whatever ``sys.flags`` and
+    environment it was born with -- which is exactly what the outer test
+    measures. It imports nothing else, least of all the plugin package.
+    """
+    import importlib
+
+    sys.path.insert(0, scratch)
+    importlib.import_module(PROBE_PACKAGE_NAME)
+
+
+def test_suite_process_carries_the_variable():
+    """(1) The suite's own process has the variable set to ``1``.
+
+    The conftest sets it at import, before any test can start a child, so
+    every descendant that reads its environment -- a spawn child of
+    multiprocessing, a process pool, a plain subprocess -- inherits the
+    switch however the suite was started (ORCH-73)."""
+    assert os.environ.get("PYTHONDONTWRITEBYTECODE") == "1", (
+        "PYTHONDONTWRITEBYTECODE is not 1 in the suite's own environment: "
+        "tests/conftest.py must put it beside its run-time statement, or a "
+        "spawn child of multiprocessing writes bytecode again"
+    )
+
+
+def test_spawn_pytest_child_leaves_no_pycache(tmp_path):
+    """(2) A pytest started without -B and without the variable still
+    leaves no bytecode under a package its spawn child imports.
+
+    The outer test writes a small package into the scratch directory, then
+    starts a child pytest WITHOUT ``-B`` and with the variable taken out of
+    the child's environment -- a suite started as the helper starts it. The
+    child's own run loads the conftest, and whatever switch the conftest
+    gives its children is what the spawn grandchild of the inner test
+    carries when it imports the scratch package. The outer test holds that
+    the child pytest passed, that the inner test ran rather than skipped --
+    read from the child's own output -- and that no ``__pycache__`` stands
+    under the scratch package afterwards."""
+
+    scratch = tmp_path / "spawn-probe"
+    package = scratch / PROBE_PACKAGE_NAME
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text(
+        '"""A package to import: its content is only its presence."""\n'
+        "\n"
+        'NAME = "spawn-probe"\n',
+        encoding="utf-8",
+    )
+
+    # The child pytest starts as a fresh suite does: no -B on its command
+    # line, no bytecode variable in its environment (nor the cache-prefix
+    # one, which would move the writes somewhere else and blur the
+    # measurement). The switch can reach its children only through the
+    # conftest's own statement.
+    child_environment = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")
+    }
+    child_environment[ARM_VARIABLE] = str(scratch)
+    child = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         INNER_NODE],
+        cwd=NEXT,
+        env=child_environment,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    output = (child.stdout + child.stderr)[-4000:]
+    assert child.returncode == 0, f"the child pytest failed:\n{output}"
+
+    # The inner test ran in the child, not skipped: the child's own output
+    # says one test passed. A skipped inner test measures nothing.
+    assert "1 passed" in child.stdout, (
+        f"the inner test did not pass in the child pytest:\n{output}"
+    )
+
+    leftovers = sorted(
+        str(path.relative_to(scratch)) for path in scratch.rglob("__pycache__")
+    )
+    assert leftovers == [], (
+        "__pycache__ stands under the scratch package: the spawn child "
+        "imported it with bytecode writing on, so the conftest's variable "
+        f"did not reach the grandchildren: {leftovers}"
+    )
+
+
+def test_probe_imports_a_package_under_a_spawn_child():
+    """Armed only where ``ARM_VARIABLE`` names a scratch directory.
+
+    In the suite's own process it skips (nothing armed it); it is meant for
+    the child pytest of ``test_spawn_pytest_child_leaves_no_pycache``, where
+    it starts the spawn child that imports the probe package. The import is
+    the whole experiment: the bytecode it writes, or does not, is the only
+    thing the outer test reads."""
+    scratch = os.environ.get(ARM_VARIABLE)
+    if not scratch:
+        pytest.skip(f"not armed: {ARM_VARIABLE} does not name a scratch directory")
+    context = multiprocessing.get_context("spawn")
+    process = context.Process(target=_probe_target, args=(scratch,))
+    process.start()
+    process.join(300)
+    assert process.exitcode == 0, (
+        f"the spawn child of the probe exited {process.exitcode}"
+    )
