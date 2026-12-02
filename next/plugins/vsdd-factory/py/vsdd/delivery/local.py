@@ -93,23 +93,62 @@ def without_root(root, text: str) -> str:
     return text
 
 
-_ABSOLUTE_TOKEN = re.compile(r"(?<![\w/@.~-])/(?:[\w.@+-]+/)*[\w.@+-]+")
+def outside_holders(root) -> list[str]:
+    """The spellings of the worktrees of ``root`` that lie outside it, longest
+    first (S4R-delivery-C2-1): the exact paths of ``git worktree list``, with
+    their resolved forms beside them, this project's own path left out. A
+    holder is named in a stored detail by such an exact string, never by a
+    pattern — a pattern over any absolute path also swallows git's and a
+    hook's own lines (``error: /usr/local/bin/black: not found``) and stops
+    at a space in a path."""
+    try:
+        raw = gitrun.git(root, "worktree", "list", "--porcelain")
+    except gitrun.GitError:
+        return []
+    own = {str(Path(root)), _resolve(Path(root)).as_posix()}
+    spellings: list[str] = []
+    for line in raw.splitlines():
+        if not line.startswith("worktree "):
+            continue
+        path = line[len("worktree "):].strip().rstrip("/")
+        if not path or path in own:
+            continue
+        for form in dict.fromkeys([path, _resolve(Path(path)).as_posix()]):
+            if form not in own and form not in spellings:
+                spellings.append(form)
+    spellings.sort(key=len, reverse=True)  # a holder inside a holder: longest first
+    return spellings
 
 
 def for_record(root, text: str) -> str:
     """The tracked form of an output text (D33-21): this project's absolute
-    path gone, and any checkout outside the project named without its
-    absolute path — only the command's own output may stay absolute
-    (S4R-delivery-11). The absolute paths such a text still names are the
-    tool's own: a holder of the target branch that lies outside the project,
-    which git's ``worktree list`` reports absolutely."""
+    path gone, and a checkout outside the project named by its exact path —
+    the spellings of :func:`outside_holders` are replaced, where they end a
+    path component, with ``a checkout outside the project (<basename>)``
+    (S4R-delivery-C2-1), so a holder whose path holds a space is named whole
+    and under its right basename. A path that only begins with a holder's
+    spelling (``<holder>-venv/bin/black``) is no mention of the checkout and
+    stays as it was written (co-state-C1-5). Any other absolute path is git's
+    or a hook's own line and stays as it was written (S4R-delivery-11)."""
     text = without_root(root, text)
-
-    def basename_only(match: re.Match) -> str:
-        token = match.group(0).rstrip("/")
-        return f"a checkout outside the project ({token.rsplit('/', 1)[-1]})"
-
-    return _ABSOLUTE_TOKEN.sub(basename_only, text)
+    for holder in outside_holders(root):
+        name = f"a checkout outside the project ({Path(holder).name})"
+        # co-state-C1-5, third round: the rule is turned round so that it
+        # fails safe (D33-21). A list of the characters that may follow a
+        # holder leaves the path in the record at every character the list
+        # forgot — the space alone for whitespace, and ';'. So the spelling
+        # is replaced UNLESS what follows continues the path component: a
+        # word character, '_' or '-', or a '.' that a word character
+        # follows. Every terminator — the end of the text, a separator, a
+        # quote, whitespace of every kind (a newline inside the text, a tab,
+        # a carriage return), ':' ',' ';' ')' ']' '>' '|' and a '.' that
+        # closes or ends a sentence — replaces; '<holder>-venv',
+        # '<holder>2' and '<holder>.bak' are other paths and stay as
+        # written. A plain str.replace renamed a tool path that merely
+        # begins with the holder's path.
+        ends_component = re.compile(re.escape(holder) + r"(?![\w\-]|\.[\w\-])")
+        text = ends_component.sub(lambda _match: name, text)
+    return text
 
 
 def checkout_message(root, story: str, checkout: Path) -> str:

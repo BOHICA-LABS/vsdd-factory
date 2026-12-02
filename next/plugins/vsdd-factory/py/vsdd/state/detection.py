@@ -41,17 +41,15 @@ _INTEGRATION_BRANCHES = ("develop",)
 
 
 def _branch_exists(root: Path, branch: str) -> bool:
-    try:
-        return bool(git(root, "show-ref", "--verify", f"refs/heads/{branch}", check=False).strip())
-    except Exception:
-        return False
+    """GitError passes: a repository whose git fails is an error, never a
+    branch that is absent (WB-init-detect-1)."""
+    return bool(git(root, "show-ref", "--verify", f"refs/heads/{branch}", check=False).strip())
 
 
 def _current_branch(root: Path) -> str:
-    try:
-        return git(root, "symbolic-ref", "--short", "HEAD", check=False).strip() or "main"
-    except Exception:
-        return "main"
+    """The checked-out branch; an empty answer (a detached head) is ``main``.
+    GitError passes (WB-init-detect-1)."""
+    return git(root, "symbolic-ref", "--short", "HEAD", check=False).strip() or "main"
 
 
 def _languages(root: Path) -> list[str]:
@@ -108,13 +106,20 @@ def _has_ci(root: Path) -> bool:
 
 
 def detect_values(root: Path) -> tuple[dict, list[str]]:
-    """The detected values as ``dotted.key -> value``, and the undetected keys."""
+    """The detected values as ``dotted.key -> value``, and the undetected keys.
+
+    A :class:`~vsdd.state.gitrun.GitError` passes (WB-init-detect-1): the
+    caller — ``init``, the importer — refuses a repository whose git fails
+    instead of receiving a plausible configuration."""
     root = Path(root)
     detected: dict = {}
-    try:
-        has_remote = bool(git(root, "remote", check=False).strip())
-    except Exception:
-        has_remote = False
+    # The first git call runs with check=True (WB-init-detect-1): `git remote`
+    # exits 0 in any repository, with or without remotes, and non-zero only
+    # when git fails (128 where there is no repository), so a GitError passes
+    # to the caller instead of a plausible configuration.
+    # _branch_exists and _current_branch keep check=False for their lawful
+    # non-zero answers (an absent ref, a detached head).
+    has_remote = bool(git(root, "remote", check=True).strip())
     detected["project.name"] = root.name
     detected["project.languages"] = _languages(root)
     integration = next(
@@ -478,10 +483,11 @@ def run_port_check(command: str) -> str:
 def _kill_group(pids) -> None:
     """SIGKILL each of the trial's process groups.
 
-    Called on the interrupt path (the runner has not reaped the child) and on
-    the deadline-cut path (after ``JobContext.run`` reaped the group's leader;
-    see :func:`_one_trial`). A group with no member left answers ``ESRCH``,
-    which is caught — there is nothing of the trial's left to signal.
+    Called on the interrupt path (the runner has not reaped the child); the
+    deadline-cut path needs no kill of its own, ``ctx.run``'s deadline branch
+    having KILLed and reaped the whole group (ORCH-12, JR-5). A group with no
+    member left answers ``ESRCH``, which is caught — there is nothing of the
+    trial's left to signal.
     """
     for pid in pids:
         try:
@@ -533,19 +539,13 @@ def _one_trial(root: Path, key: str, command: str, seconds: float) -> dict:
         try:
             result = ctx.run(command, cwd=root, output=out_path)
         except JobTimeout:
-            # 5.1 row 3, and 5.3 as amended: the runner sent TERM, then KILL
-            # only while the leader still lived after the grace, and reaped
-            # the leader — so a member that ignores TERM outlives a leader
-            # that dies of it, and the cut path kills the group itself. The
-            # proof: POSIX does not reuse a process-group id while any member
-            # of the group lives, so the signal reaches only what this trial
-            # started; when no member is left the call answers ESRCH, caught
-            # in _kill_group. Outside the proof, and said plainly: once no
-            # member lives the id is free, and a new process that took it and
-            # made itself a group leader in the moment between the runner's
-            # reap and this call would be signalled. The trial is cut, and
-            # the command it ran has started by definition.
-            _kill_group(seen)
+            # 5.1 row 3, and 5.3 as amended: the deadline branch of
+            # ``ctx.run`` (ORCH-12) sent TERM to the whole group, granted the
+            # grace with the leader unreaped, KILLed the group in every case
+            # and reaped the leader — the trial needs no kill of its own
+            # (JR-5): a second kill of the same group can only meet an empty
+            # one, and once no member lives the id is free. The trial is
+            # cut, and the command it ran has started by definition.
             trial["cut"] = True
             trial["started"] = True
             trial["tail"] = _tail_of(out_path)

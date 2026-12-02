@@ -1,0 +1,192 @@
+[
+  {
+    "id": "CO-1-mint-compare",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    minted_heads = [_canonical(items, ident) for ident, _title in heads]",
+    "new": "    minted_heads = [ident for ident, _title in heads]",
+    "tests": [
+      "tests/hooks/test_artifacts_rule_rule.py::test_r_taken",
+      "tests/unit/test_co_state_closeout.py::test_taken_compares_ids_through_the_mint",
+      "tests/unit/test_co_state_closeout.py::test_taken_same_heading_twice_still_counts"
+    ],
+    "why": "taken compares raw spellings again, so one number in two spellings is two ids and the twice-defined count is per spelling, not per heading"
+  },
+  {
+    "id": "CO-2-fold-remedy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        if folded:\n            # Every error of a folded form carries the fact (WB-flags-core-8);\n            # the remedies that read it are id_mismatch's and\n            # frontmatter_invalid's.\n            facts[\"folded\"] = folded",
+    "new": "        if False and folded:\n            facts[\"folded\"] = folded",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_folded_path_remedy_states_the_case_folding_fact",
+      "tests/unit/test_co_state_closeout.py::test_id_mismatch_remedy_states_the_case_folding_fact"
+    ],
+    "why": "facts['folded'] is set for no error of a folded form, so neither the frontmatter_invalid nor the id_mismatch remedy states the case-folding fact"
+  },
+  {
+    "id": "CO-3-spare-kill",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "            trial[\"cut\"] = True\n            trial[\"started\"] = True\n            trial[\"tail\"] = _tail_of(out_path)\n            return trial",
+    "new": "            _kill_group(seen)\n            trial[\"cut\"] = True\n            trial[\"started\"] = True\n            trial[\"tail\"] = _tail_of(out_path)\n            return trial",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_deadline_cut_adds_no_kill_of_its_own"
+    ],
+    "why": "the trial's own kill after JobTimeout is back beside ORCH-12's group kill, and the test that counts _kill_group calls fails"
+  },
+  {
+    "id": "CO-4-blind-git",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "    has_remote = bool(git(root, \"remote\", check=True).strip())",
+    "new": "    try:\n        has_remote = bool(git(root, \"remote\", check=True).strip())\n    except Exception:\n        has_remote = False",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_detect_values_lets_a_git_fault_pass",
+      "tests/unit/test_co_state_closeout.py::test_init_refuses_when_detection_git_blind",
+      "tests/unit/test_co_state_closeout.py::test_detect_values_raise_on_a_plain_directory"
+    ],
+    "why": "detect_values swallows a git fault and answers a plausible configuration again, so the blind-git tests and the no-repository tests fail (WB-init-detect-1)"
+  },
+  {
+    "id": "CO-5-exact-holder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")\n        text = ends_component.sub(lambda _match: name, text)",
+    "new": "        text = text.replace(holder, name)",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_only_at_a_component_end",
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator"
+    ],
+    "why": "the holder's spelling is replaced as a bare substring again, so a tool path that only begins with it is stored as the checkout (co-state-C1-5). Re-anchored by co-state-r3 on the negative lookahead, the line of behaviour the third round left; the break stays 'the plain str.replace back', which the -venv case fails"
+  },
+  {
+    "id": "CO-6-pattern-validate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "        pattern = schema.get(\"pattern\")\n        if pattern is not None and re.fullmatch(pattern, instance) is None:\n            fail(f\"{instance!r} does not match the pattern {pattern!r}\")",
+    "new": "        pattern = schema.get(\"pattern\")\n        if False and pattern is not None and re.fullmatch(pattern, instance) is None:\n            fail(f\"{instance!r} does not match the pattern {pattern!r}\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_validate_enforces_a_pattern_on_strings",
+      "tests/unit/test_co_state_closeout.py::test_baseline_head_pattern"
+    ],
+    "why": "validate ignores a declared pattern again, so a bad head and a mismatching string pass"
+  },
+  {
+    "id": "CO-7-pattern-keyword",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "        \"minLength\",\n        \"pattern\",\n        \"minimum\",",
+    "new": "        \"minLength\",\n        \"minimum\",",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_the_subset_checker_admits_pattern",
+      "tests/unit/test_co_state_closeout.py::test_shipped_schemas_still_load"
+    ],
+    "why": "pattern is outside the subset again, so the subset check refuses it and the shipped baseline schema no longer loads"
+  },
+  {
+    "id": "CO-8-head-pattern",
+    "file": "next/plugins/vsdd-factory/schemas/baseline.schema.json",
+    "old": "          \"type\": \"string\",\n          \"pattern\": \"^(?:[0-9a-f]{40}|[0-9a-f]{64})$\",",
+    "new": "          \"type\": \"string\",",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_baseline_head_pattern",
+      "tests/unit/test_co_state_closeout.py::test_the_two_baseline_schema_copies_agree_on_the_head_pattern"
+    ],
+    "why": "the lexical bound of the baseline head lives in no schema, so the schema alone cannot refuse a bad head"
+  },
+  {
+    "id": "CO-9-harness-pattern",
+    "file": "next/tests/workflows/harness.mjs",
+    "old": "    if (schema.pattern != null && !new RegExp(`^(?:${schema.pattern})$`).test(value)) {\n      throw new Error(`${where}: ${JSON.stringify(value)} does not match the pattern ${schema.pattern}`)\n    }",
+    "new": "    // the pattern branch is broken out: the harness enforces nothing here",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_the_node_harness_enforces_the_pattern_too"
+    ],
+    "why": "the node harness ignores a declared pattern again, so the platform's validator agrees with no schema that states one"
+  },
+  {
+    "id": "CO-10-every-problem-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "        raise ValueError(\"; \".join(problems))",
+    "new": "        raise ValueError(problems[0])",
+    "tests": [
+      "tests/unit/test_schema.py::TestBehaviour::test_unknown_keywords_are_refused_by_the_subset_check"
+    ],
+    "why": "the subset check names only its first unsupported keyword again, so no test holds it to naming every one (co-state-C1-1, the guard restored)"
+  },
+  {
+    "id": "CO-11-id-mismatch-fold",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "        return Block(code, why, \"Correct that and write the file again.\" + _fold_fact(facts))",
+    "new": "        return Block(code, why, \"Correct that and write the file again.\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_id_mismatch_remedy_states_the_case_folding_fact"
+    ],
+    "why": "the id_mismatch remedy drops the one fold sentence again, so a content clash on a folded path carries no case-folding fact (WB-flags-core-8, second round)"
+  },
+  {
+    "id": "CO-12-anchored-pattern",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "                elif not (value.startswith(\"^(?:\") and value.endswith(\")$\")):\n                    problems.append(\n                        f\"{where}.pattern: the pattern {value!r} is not of the \"\n                        \"anchored form ^(?:...)$, under which the checker's \"\n                        \"whole-string sense and JSON Schema's search sense agree\"\n                    )\n                else:",
+    "new": "                else:",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_the_subset_checker_demands_the_anchored_pattern_form"
+    ],
+    "why": "an unanchored pattern is admitted again, so the checker's whole-string sense and JSON Schema's search sense can diverge (co-state-C1-2)"
+  },
+  {
+    "id": "CO-13-holder-any-whitespace",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")",
+    "new": "        ends_component = re.compile(re.escape(holder) + r\"(?=$|[/\\\"' :,)])\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator"
+    ],
+    "why": "the second round's terminator list again: its $ misses a newline inside the text (no MULTILINE) and the tab, the carriage return and ';' are no members, so the holder's absolute path is stored (co-state-C1-5, third round)"
+  },
+  {
+    "id": "CO-14-holder-short-class",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")",
+    "new": "        ends_component = re.compile(re.escape(holder) + r\"(?=[/:])\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator",
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_only_at_a_component_end"
+    ],
+    "why": "the lookahead cut to the two separators: the quotes, the space and the end of the text are no terminators, so the holder's absolute path is stored there (co-state-C1-5, third round)"
+  },
+  {
+    "id": "CO-15-holder-sibling-dot",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")",
+    "new": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-])\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator"
+    ],
+    "why": "the negative lookahead loses its '.' arm: a sibling spelled with a dot ('<holder>.bak') is read as the checkout and stored as 'a checkout outside the project' (co-state-C1-5, third round)"
+  },
+  {
+    "id": "CO-16-holder-sentence-dot",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")",
+    "new": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.)\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator"
+    ],
+    "why": "the '.' arm widened to every dot: at a sentence's end ('at <holder>.', 'at <holder>. Then') the checkout is read as the start of a longer path and the absolute path stays in the record (co-state-C1-5, third round)"
+  },
+  {
+    "id": "CO-17-inner-group-compiles",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "                    try:\n                        re.compile(value)\n                    except re.error as exc:\n                        problems.append(f\"{where}.pattern: invalid pattern {value!r}: {exc}\")\n                    else:\n                        # co-state-C1-2, third round: one anchored group. The\n                        # outer group must close at the final ')', so the\n                        # inner text has to compile by itself: '^(?:a)|(?:b)$'\n                        # spells the form and compiles whole, yet means two\n                        # things again.\n                        try:\n                            re.compile(value[4:-2])\n                        except re.error:\n                            problems.append(\n                                f\"{where}.pattern: the pattern {value!r} is not of the \"\n                                \"anchored form ^(?:...)$, under which the checker's \"\n                                \"whole-string sense and JSON Schema's search sense agree\"\n                            )",
+    "new": "                    try:\n                        re.compile(value)\n                    except re.error as exc:\n                        problems.append(f\"{where}.pattern: invalid pattern {value!r}: {exc}\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_the_subset_checker_demands_one_whole_anchored_group"
+    ],
+    "why": "the inner-compile demand gone: '^(?:a)|(?:b)$' is admitted again, and its two senses disagree (co-state-C1-2, third round)"
+  },
+  {
+    "id": "CO-18-half-anchor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "old": "                elif not (value.startswith(\"^(?:\") and value.endswith(\")$\")):",
+    "new": "                elif not value.startswith(\"^(?:\"):",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_the_subset_checker_demands_one_whole_anchored_group"
+    ],
+    "why": "the end anchor of the spelling demand gone: '^(?:a|b)' is admitted again, and its two senses disagree (co-state-C1-2, third round)"
+  }
+]

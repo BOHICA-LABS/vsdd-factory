@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WB-artifacts-rule-6",
+    "outcome": "fixed",
+    "what_was_done": "state/artifact_lock.py's taken() now compares item ids through the item's mint: _canonical reads the id back through the item's mint source (A._mint_source) and renders the one spelling (A._render_mint), for the file's heads and the neighbours' alike, so one number in two spellings (CAP-001 and CAP-0001) is one id; the twice-defined and already-taken messages name the mint's spelling. The id no item answers for, or that cannot be split, is its own spelling. Measured first: taken returned [] for CAP-001 (neighbour) against CAP-0001 before the fix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py; tests next/tests/unit/test_co_state_closeout.py (test_taken_compares_ids_through_the_mint, test_taken_mint_comparison_runs_both_ways, test_taken_two_spellings_in_one_file_are_one_id_twice, test_taken_same_heading_twice_still_counts) and tests/hooks/test_artifacts_rule_rule.py::test_r_taken; break CO-1-mint-compare held"
+  },
+  {
+    "id": "WB-artifacts-rule-5",
+    "outcome": "fixed",
+    "what_was_done": "Already made at this worktree's base commit df1669a3 (the trunk round fix-artifacts-rule built it): state/digests.py publishes SPEC_CLASSES, BRIEF_CLASS, GUIDANCE_CLASS and OUTSIDE_CLASSES as module constants and state/artifact_lock.py imports them with no second spelling of the names. Recorded fixed on the evidence, not built twice: no change made.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/digests.py and next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py; the test that holds it: tests/unit/test_artifacts_rule_lock.py::test_l_tie (green in this round's pytest line)"
+  },
+  {
+    "id": "WB-flags-core-8",
+    "outcome": "fixed",
+    "what_was_done": "The artifacts rule states the case-folding fact in the remedy of a frontmatter_invalid on a folded path: _folded_twin(ctx, rel) measures the fold from the call's own spelling (ctx.target_literal) against the spelling on disk (rel, resolved), and where the two differ only in case the remedy adds 'Where the platform folds case, a write to a name that differs only in case lands in the existing file: this one went into <file>.'. No change of flags code, as the owner record directs. Measured first: the remedy carried no fold fact (and the platform resolves .factory/stories/flags/Auto-Allow.md onto auto-allow.md before the rule sees it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; tests next/tests/unit/test_co_state_closeout.py (test_folded_path_remedy_states_the_case_folding_fact, skipif not darwin; test_unfolded_path_remedy_carries_no_case_folding_fact; test_folded_twin_reads_the_call_spelling); break CO-2-fold-remedy held"
+  },
+  {
+    "id": "JR-5",
+    "outcome": "fixed",
+    "what_was_done": "The trial's own kill after JobTimeout is dropped: detection.py's _one_trial JobTimeout branch no longer calls _kill_group (the deadline branch of JobContext.run, ORCH-12, TERMs the group, grants the grace, KILLs the group in every case and reaps; the caller's second kill can only meet an empty group). The interrupt path's kill stays. The finding names gates/job_worker.py, whose file holds no kill; the kill lived in state/detection.py, which is on this round's lines, owned by S1 as the record says. Measured first: the JobTimeout path issued one caller's _kill_group beside the runner's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py; test next/tests/unit/test_co_state_closeout.py::test_deadline_cut_adds_no_kill_of_its_own; break CO-3-spare-kill held"
+  },
+  {
+    "id": "WB-init-detect-1",
+    "outcome": "fixed",
+    "what_was_done": "GitError passes out of detect_values: the three built handlers that answered the loader's defaults when git fails are gone (_branch_exists, _current_branch, and the remote check), so a git fault reaches the caller and init refuses (dispatch exit 2) instead of returning a plausible configuration. The empty-output fallback of _current_branch (a detached head reads main) stays. Measured first: with detection.git blind, detect_values returned delivery.mode=local, branches.release=main and raised nothing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py; tests next/tests/unit/test_co_state_closeout.py (test_detect_values_lets_a_git_fault_pass, parametrized remote/show-ref/symbolic-ref; test_init_refuses_when_detection_git_blind); break CO-4-blind-git held"
+  },
+  {
+    "id": "S4R-delivery-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "delivery/local.py's for_record no longer runs a regex over every stored detail: _ABSOLUTE_TOKEN is gone, and the holder of a dirty checkout is named by its exact path - outside_holders(root) reads the spellings of git worktree list (with their resolved forms, this project's own worktree left out, longest first) and for_record replaces those exact strings with 'a checkout outside the project (<basename>)', so a holder path with a space is stored whole under its right basename. Any other absolute path in git's or a hook's line is left as it was written (the record's 'named neutrally ... or left as it is'): 'error: /usr/local/bin/black: not found' stays a tool path, not a false checkout. D33-21's halves still hold (this project's absolute path removed by without_root). Measured first: 'error: /usr/local/bin/black: not found' became 'a checkout outside the project (black): not found' and '/Users/John Smith/co' became 'a checkout outside the project (John) Smith/co'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py; tests next/tests/unit/test_co_state_closeout.py (test_for_record_names_the_holder_by_its_exact_path, test_for_record_leaves_a_tool_line_alone, test_for_record_still_drops_this_projects_path, test_outside_holders_leaves_the_projects_own_worktree_out) with the standing tests/unit/test_delivery_checks.py pair; break CO-5-exact-holder held"
+  },
+  {
+    "id": "WR-baseline-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "vsdd.schema.validate learns 'pattern' (re.fullmatch on string instances, strings only), SUPPORTED_KEYWORDS and _check_subset admit it and demand that a declared pattern be a string that compiles; the node harness's validateValue learns it with the same full-match sense (anchored RegExp); baseline.schema.json's 'head' gains \"pattern\": \"[0-9a-f]{40}|[0-9a-f]{64}\" and the spec copy rewrite/spec/schemas/baseline.schema.json mirrors it. Two tests of tests/unit/test_schema.py pinned pattern as refused; their fixture keyword moved to 'format' (still refused), the guard intact, the bound moved by this finding - no assertion weakened. Measured first: check_subset refused $.pattern.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/schema.py, next/plugins/vsdd-factory/schemas/baseline.schema.json, rewrite/spec/schemas/baseline.schema.json, next/tests/workflows/harness.mjs; tests next/tests/unit/test_co_state_closeout.py (test_validate_enforces_a_pattern_on_strings, test_the_subset_checker_admits_pattern, test_the_subset_checker_demands_a_compiling_pattern, test_shipped_schemas_still_load, test_baseline_head_pattern, test_the_node_harness_enforces_the_pattern_too); breaks CO-6-pattern-validate, CO-7-pattern-keyword, CO-8-head-pattern, CO-9-harness-pattern all held"
+  }
+]

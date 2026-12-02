@@ -11,6 +11,13 @@ Ships in the plugin, standard library only. It validates the result schemas of
 - ``enum`` (type-sensitive: ``True`` does not match ``1``),
 - ``maxLength`` / ``minLength`` on strings, ``minimum`` / ``maximum`` on
   numbers, ``maxItems`` / ``minItems`` and ``items`` on arrays,
+- ``pattern`` on strings: a regular expression the whole string must match
+  (``re.fullmatch``; WR-baseline-F1-1), so a shipped schema can state a
+  lexical bound, the baseline head's 40-or-64-hex being the case at hand. A
+  declared pattern takes the anchored form ``^(?:...)$``: JSON Schema, which
+  the platform applies, searches, the checker and the node harness match the
+  whole string, and only the anchored form gives the two senses the same
+  answer (co-state-C1-2),
 - ``anyOf`` / ``oneOf``: a list of subschemas, each checked as the schema itself,
 - ``$ref``: a whole-document reference to a sibling schema by file name
   (``"finding.schema.json"``), resolved through a registry from
@@ -30,6 +37,7 @@ JSON path (``$.step.attempt``) and a readable message.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 __all__ = [
@@ -55,6 +63,7 @@ SUPPORTED_KEYWORDS = frozenset(
         "enum",
         "maxLength",
         "minLength",
+        "pattern",
         "minimum",
         "maximum",
         "maxItems",
@@ -166,6 +175,9 @@ def validate(
         min_length = schema.get("minLength")
         if min_length is not None and len(instance) < min_length:
             fail(f"string is {len(instance)} characters; the minimum is {min_length}")
+        pattern = schema.get("pattern")
+        if pattern is not None and re.fullmatch(pattern, instance) is None:
+            fail(f"{instance!r} does not match the pattern {pattern!r}")
 
     if isinstance(instance, (int, float)) and not isinstance(instance, bool):
         minimum = schema.get("minimum")
@@ -313,6 +325,44 @@ def _check_subset(schema: object, where: str, problems: list[str]) -> None:
                     continue  # the one boolean form the checker implements
                 if isinstance(value, dict):
                     _check_subset(value, f"{where}.additionalProperties", problems)
+                continue
+            if key == "pattern":
+                # Honest by construction: a shipped pattern is one the checker
+                # can apply (a string that compiles) and one whose sense is the
+                # same however it is applied. JSON Schema, which the platform
+                # applies, gives `pattern` the unanchored search sense; the
+                # checker and the node harness match the whole string. The
+                # anchored form ^(?:...)$ makes the two agree (co-state-C1-2).
+                if not isinstance(value, str):
+                    problems.append(
+                        f"{where}.pattern: the pattern is a "
+                        f"{type(value).__name__}, not a string"
+                    )
+                elif not (value.startswith("^(?:") and value.endswith(")$")):
+                    problems.append(
+                        f"{where}.pattern: the pattern {value!r} is not of the "
+                        "anchored form ^(?:...)$, under which the checker's "
+                        "whole-string sense and JSON Schema's search sense agree"
+                    )
+                else:
+                    try:
+                        re.compile(value)
+                    except re.error as exc:
+                        problems.append(f"{where}.pattern: invalid pattern {value!r}: {exc}")
+                    else:
+                        # co-state-C1-2, third round: one anchored group. The
+                        # outer group must close at the final ')', so the
+                        # inner text has to compile by itself: '^(?:a)|(?:b)$'
+                        # spells the form and compiles whole, yet means two
+                        # things again.
+                        try:
+                            re.compile(value[4:-2])
+                        except re.error:
+                            problems.append(
+                                f"{where}.pattern: the pattern {value!r} is not of the "
+                                "anchored form ^(?:...)$, under which the checker's "
+                                "whole-string sense and JSON Schema's search sense agree"
+                            )
                 continue
             if key in ("anyOf", "oneOf"):
                 if isinstance(value, list):

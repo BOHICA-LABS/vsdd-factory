@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-state-r3-C1-1",
+    "origin": "co-state-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_state_closeout.py",
+    "problem": "One arm of for_record's new negative lookahead is held by no test: the '-' member of the '.' arm of re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\" in next/plugins/vsdd-factory/py/vsdd/delivery/local.py. Measured in a scratch clone of refs/widen/co-state/last (a7deeb15), each arm taken out in turn and the five for_record tests of tests/unit/test_co_state_closeout.py run (test_for_record_replaces_a_holder_before_every_terminator, test_for_record_replaces_a_holder_only_at_a_component_end, test_for_record_names_the_holder_by_its_exact_path, test_for_record_leaves_a_tool_line_alone, test_for_record_still_drops_this_projects_path): the first arm without \\w, the first arm without \\-, the whole first arm gone, the whole '.' arm gone, the '.' arm without \\w and the '.' arm widened to any '.' each fail a test; the '.' arm without \\- ((?![\\w\\-]|\\.[\\w])) gives '5 passed', NOT HELD. The effect of that break, measured with a real linked worktree: 'error: <holder>.-x: not found' is stored as 'error: a checkout outside the project (co).-x: not found', so a line that is no mention of the checkout is changed (the fail-safe direction: no absolute path is kept). The product line is right as the ruling gives it; the round's test lists as strangers only '-venv', '.bak' and '2/x'. Not caused by a wrong product line; not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator (or, once co-state is closed, in the owner's own test of vsdd.delivery.local.for_record), add f\"error: {holder}.-x: not found\" and f\"error: {holder}_old: not found\" to the strangers, each held to be stored unchanged. Add a row to next/tests/unit/co_state_breaks.json (or the owner's table of breaks) whose old is the lookahead line and whose new is re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w])\"; the '.-x' case fails it. No product line changes. Owner G4a, left-for-builder (team-delivery-a, wave 6).",
+    "packages": [
+      "G4a"
+    ],
+    "on_slice_path": false
+  }
+]

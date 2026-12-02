@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-state-C1-1",
+    "origin": "co-state, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_schema.py",
+    "problem": "Caused by the fix of WR-baseline-F1-1. The round changed next/tests/unit/test_schema.py, a file outside co-state's lines in rewrite/plans/widen/wave-3/paths.txt (the notes say an entry that needs such a file names it and leaves it; the account does report the change). The edit of TestBehaviour::test_unknown_keywords_are_refused_by_the_subset_check replaced a schema with two unsupported keywords (pattern, format) by one with a single one (format) and deleted `assert \"$.pattern\" in str(excinfo.value)`. With it went the only test that held check_subset to naming every unsupported keyword, as its docstring promises. Measured in a clone of refs/widen/co-state/last: with check_subset broken to `raise ValueError(problems[0])`, tests/unit/test_schema.py, tests/unit/test_co_state_closeout.py and tests/unit/test_schemas_widen.py all pass (89 passed). At base df1669a3 the same break fails test_unknown_keywords_are_refused_by_the_subset_check (test_schema.py:120). The fixture change of TestRegistryLoading::test_unknown_keyword_names_the_file_and_path (pattern to format) keeps its assertion's meaning.",
+    "proposed_resolution": "In next/tests/unit/test_schema.py::TestBehaviour::test_unknown_keywords_are_refused_by_the_subset_check keep two unsupported keywords: check_subset({\"type\": \"string\", \"const\": \"x\", \"format\": \"uri\"}) and assert that both \"$.const\" and \"$.format\" are in the message (const is outside SUPPORTED_KEYWORDS). Break: check_subset raises ValueError(problems[0]), and the test fails. The orchestrating session gives the round that lands this a hunk line for next/tests/unit/test_schema.py in wave-3/paths.txt: WR-baseline-F1-1 cannot land without changing the two tests that pinned pattern as refused.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-state-C1-2",
+    "origin": "co-state, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/schema.py",
+    "problem": "Caused by the fix of WR-baseline-F1-1. `pattern` gets a whole-string sense: re.fullmatch in vsdd.schema.validate, and `^(?:p)$` in tests/workflows/harness.mjs validateValue. JSON Schema, which the platform applies to the prelude schemas, gives `pattern` the unanchored search sense. schema.py's docstring calls the shipped schemas the single source for the platform (the prelude literals) and for the tool and the hook runner, and _check_subset now admits `pattern` in every shipped schema, the prelude's included. An unanchored pattern then means two things. Under the search sense the shipped head pattern `[0-9a-f]{40}|[0-9a-f]{64}` accepts 'zz' + 40 hex digits + 'zz'. Today only baseline.schema.json carries a pattern, and it is a non-prelude schema (tools/build.py NON_PRELUDE_SCHEMAS), so nothing diverges yet. But the harness, which stands in for the platform, now encodes the non-standard sense, and its test (test_the_node_harness_enforces_the_pattern_too) says the platform and the tool cannot drift apart.",
+    "proposed_resolution": "In schema.py _check_subset, demand that a declared pattern be anchored in the form ^(?:...)$, so that the search sense and the whole-string sense agree, and write baseline.schema.json's head (the shipped copy and rewrite/spec/schemas/) as \"^(?:[0-9a-f]{40}|[0-9a-f]{64})$\". validate's fullmatch and the harness's anchoring may stay. Test: check_subset refuses {\"type\": \"string\", \"pattern\": \"a|b\"} naming $.pattern and admits \"^(?:a|b)$\". Break: the anchor demand removed, and the test fails.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-state-C1-3",
+    "origin": "co-state, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "Caused by the fix of WB-artifacts-rule-6. _canonical calls two private names of state/artifacts.py, A._mint_source and A._render_mint. It also repeats the split of an id into group and number that artifacts.py's own allocator does (state/artifacts.py, the scans around lines 1407-1488 that next_id uses). The read-back of an id through its mint then has a second definition in another module, kept equal by hand (one home).",
+    "proposed_resolution": "Give state/artifacts.py one public function, e.g. mint_spelling(item, ident) -> str: the id read back through the item's mint and rendered again, or ident itself when it cannot be split. next_id's scan uses it where it parses, and artifact_lock._canonical uses it, so artifact_lock imports no underscore name. Test: a test of mint_spelling (CAP-0001 -> CAP-001, and a grouped item), with the four taken tests of tests/unit/test_co_state_closeout.py still green. Break: mint_spelling returns ident, and test_taken_compares_ids_through_the_mint fails.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-state-C1-4",
+    "origin": "co-state, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "problem": "Caused by the fix of WR-baseline-F1-1. Now that baseline.schema.json carries the head's pattern, _check_summary_shape's own head check after _validate_against_schema (`_HEAD_RE.fullmatch`, gates/baseline.py lines 404 and 426) can no longer be reached. head is required, and the schema refuses every head the regex refuses (a non-string by type), raising corrupt first with the schema's message. The docstring still says 'then the semantic bounds the schema cannot state — the head is 40 or 64 hex'. The bound has two homes, and the second is dead code. The file is outside co-state's lines, so the round could not change it.",
+    "proposed_resolution": "In gates/baseline.py _check_summary_shape, drop the _HEAD_RE branch, the constant _HEAD_RE, and the docstring's clause on the head: the schema is the one home of the bound. create()'s check of its head argument stays, because it bounds an argument before any write. Test: a stored summary whose head is 'z'*40 reads as BaselineError('corrupt') naming the pattern (tests/unit/test_baseline_record.py). Break: the head's pattern removed from baseline.schema.json, and the test fails.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-state-C1-5",
+    "origin": "co-state, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "problem": "Caused by the fix of S4R-delivery-C2-1. for_record replaces a holder's spelling wherever it stands as a substring (text.replace), with no boundary after it. So a path that only begins with a holder's path is still stored as a checkout: a tool path, the class of the original finding. Measured: with a linked worktree at <tmp>/co, for_record(root, 'error: <tmp>/co-venv/bin/black: not found') answers 'error: a checkout outside the project (co)-venv/bin/black: not found'. This happens on a failure path only.",
+    "proposed_resolution": "In delivery/local.py for_record, replace a holder's spelling only where it ends a path component: re.escape(holder) followed by the end of the text, '/', a quote, whitespace, ':', ',' or ')'. Test in tests/unit/test_co_state_closeout.py: a holder at <tmp>/co, the line 'error: <tmp>/co-venv/bin/black: not found' is stored unchanged, while '<tmp>/co' and '<tmp>/co/src/x' are still named as the checkout. Break: the boundary dropped (a plain str.replace), and the test fails.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  }
+]

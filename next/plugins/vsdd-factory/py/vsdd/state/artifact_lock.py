@@ -17,6 +17,7 @@ without saying so is the worst defect this project can have.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -146,8 +147,10 @@ def _placed(row, posix: str) -> bool:
 def taken(root, rel: str, text: str) -> list[A.Problem]:
     """The ``id_mismatch`` problems of the item headings of ``text``: an id
     the file defines twice, or one another file of its directory and kind
-    defines. An unreadable neighbour is one ``unreadable`` problem. Never
-    raises."""
+    defines. Ids compare through the item's mint — the one spelling it
+    renders is the id, so one number in two spellings is one id
+    (WB-artifacts-rule-6). An unreadable neighbour is one ``unreadable``
+    problem. Never raises."""
     problems: list[A.Problem] = []
     posix = Path(rel).as_posix()
     kind_name = A.kind_of(posix)
@@ -159,40 +162,64 @@ def taken(root, rel: str, text: str) -> list[A.Problem]:
         return problems
     root = Path(root)
     heads = A.defined_items(text, kind_name)
+    minted_heads = [_canonical(items, ident) for ident, _title in heads]
     seen: set[str] = set()
     counted: dict[str, int] = {}
-    for ident, _title in heads:
-        counted[ident] = counted.get(ident, 0) + 1
-    for ident, _title in heads:
-        if counted[ident] > 1 and ident not in seen:
-            seen.add(ident)
+    for minted in minted_heads:
+        counted[minted] = counted.get(minted, 0) + 1
+    for minted in minted_heads:
+        if counted[minted] > 1 and minted not in seen:
+            seen.add(minted)
             problems.append(
                 A.Problem(
                     posix,
                     "id_mismatch",
-                    f"{ident} is defined more than once by this file",
+                    f"{minted} is defined more than once by this file",
                     "error",
                 )
             )
-    defined_elsewhere = _neighbour_items(root, posix, kind_name, problems)
-    for ident, _title in heads:
-        if counted.get(ident, 0) > 1:
+    defined_elsewhere = _neighbour_items(root, posix, kind_name, items, problems)
+    for (_ident, _title), minted in zip(heads, minted_heads):
+        if counted.get(minted, 0) > 1:
             continue  # the twice-defined answer is given above
-        other = defined_elsewhere.get(ident)
+        other = defined_elsewhere.get(minted)
         if other is None:
             continue
-        message = f"{ident} is already taken: {other} defines it"
-        nxt = _next_free(root, items, ident)
+        message = f"{minted} is already taken: {other} defines it"
+        nxt = _next_free(root, items, minted)
         if nxt:
             message += f"; the next free id is {nxt}"
         problems.append(A.Problem(posix, "id_mismatch", message, "error"))
     return problems
 
 
-def _neighbour_items(root: Path, rel: str, kind_name: str, problems: list) -> dict[str, str]:
+def _canonical(items, ident: str) -> str:
+    """The one spelling of the item id ``ident``: the id read back through
+    the mint of the first item whose pattern it matches and rendered again
+    (WB-artifacts-rule-6), so ``CAP-0001`` and ``CAP-001`` compare equal.
+    An id no item of ``items`` answers for, or that cannot be split into
+    group and number, is its own spelling."""
+    for item in items:
+        if item.pattern.fullmatch(ident) is None:
+            continue
+        try:
+            source = re.compile(A._mint_source(item.mint, item.group_re), re.ASCII)
+            match = source.fullmatch(ident)
+            if match is None:
+                return ident
+            group = match.group("g") if "g" in source.groupindex else ""
+            return A._render_mint(item.mint, group, int(match.group("n")))
+        except (A.RegistryError, re.error, KeyError, ValueError):
+            return ident
+    return ident
+
+
+def _neighbour_items(
+    root: Path, rel: str, kind_name: str, items: list, problems: list
+) -> dict[str, str]:
     """The item ids the other files of ``rel``'s directory and kind define,
-    as ``id -> defining path``; an unreadable neighbour is one ``unreadable``
-    problem in ``problems``."""
+    as ``mint spelling -> defining path``; an unreadable neighbour is one
+    ``unreadable`` problem in ``problems``."""
     defined: dict[str, str] = {}
     directory = Path(rel).parent
     try:
@@ -213,7 +240,7 @@ def _neighbour_items(root: Path, rel: str, kind_name: str, problems: list) -> di
             )
             continue
         for ident, _title in A.defined_items(other_text, kind_name):
-            defined.setdefault(ident, other)
+            defined.setdefault(_canonical(items, ident), other)
     return defined
 
 

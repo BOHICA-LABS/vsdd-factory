@@ -18,7 +18,8 @@
         },
         "head": {
           "type": "string",
-          "description": "The integration head the baseline was measured on: 40 or 64 hex digits."
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "description": "The integration head the baseline was measured on: 40 or 64 lowercase hex digits (WR-baseline-F1-1)."
         },
         "release_tag": {
           "type": "string",

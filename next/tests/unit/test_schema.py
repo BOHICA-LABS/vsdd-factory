@@ -113,10 +113,13 @@ class TestBehaviour:
     def test_unknown_keywords_are_refused_by_the_subset_check(self):
         """The checker ignores nothing silently: a keyword outside the subset is
         refused at load time with its JSON path (the files are the single source
-        for the platform and for the tool and hook runner alike)."""
+        for the platform and for the tool and hook runner alike). ``pattern``
+        joined the subset (WR-baseline-F1-1); ``const`` and ``format`` are
+        still outside, and the check names every one of them, not only its
+        first problem (co-state-C1-1)."""
         with pytest.raises(ValueError) as excinfo:
-            check_subset({"type": "string", "pattern": "^x$", "format": "uri"})
-        assert "$.pattern" in str(excinfo.value)
+            check_subset({"type": "string", "const": "x", "format": "uri"})
+        assert "$.const" in str(excinfo.value)
         assert "$.format" in str(excinfo.value)
 
     def test_typo_of_a_supported_keyword_is_refused(self):
@@ -188,12 +191,12 @@ class TestRegistryLoading:
 
     def test_unknown_keyword_names_the_file_and_path(self, tmp_path):
         (tmp_path / "fancy.schema.json").write_text(
-            json.dumps({"type": "string", "pattern": "^x$"}), encoding="utf-8"
+            json.dumps({"type": "string", "format": "uri"}), encoding="utf-8"
         )
         with pytest.raises(ValueError) as excinfo:
             load_registry(tmp_path)
         assert "fancy.schema.json" in str(excinfo.value)
-        assert "$.pattern" in str(excinfo.value)
+        assert "$.format" in str(excinfo.value)
 
     def test_clean_directory_loads(self, tmp_path):
         (tmp_path / "simple.schema.json").write_text(

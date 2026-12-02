@@ -152,6 +152,10 @@ export function validateValue(schema, value, where) {
   if (type === 'string') {
     if (typeof value !== 'string') throw new Error(`${where}: expected a string`)
     if (schema.maxLength != null && value.length > schema.maxLength) throw new Error(`${where}: longer than ${schema.maxLength}`)
+    // The pattern is a full match, as vsdd.schema's re.fullmatch is (WR-baseline-F1-1).
+    if (schema.pattern != null && !new RegExp(`^(?:${schema.pattern})$`).test(value)) {
+      throw new Error(`${where}: ${JSON.stringify(value)} does not match the pattern ${schema.pattern}`)
+    }
     return
   }
   if (type === 'integer') {

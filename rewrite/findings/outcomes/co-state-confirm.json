@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WB-flags-core-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The case-folding fact is attached to the frontmatter_invalid remedy only (rules/artifacts.py _form_outcomes: `if problem.code == \"frontmatter_invalid\" and folded`). The finding's exposed case is a content mismatch, the flag register's folded spelling, and it is answered id_mismatch without the fact. Measured on darwin through the hook runner (helpers.run_hook, the artifacts row): with .factory/stories/flags/auto-allow.md on disk, a Write to .factory/stories/flags/Auto-Allow.md of the record with `id: Auto-Allow` exits 10 with [artifacts/id_mismatch] 'a flag with id Auto-Allow belongs at .factory/stories/flags/%41uto-%41llow.md, not .factory/stories/flags/auto-allow.md' and the remedy 'Correct that and write the file again.', with no case-folding fact (the same for AUTO-ALLOW.md). The fact is stated only for a frontmatter_invalid (a required key gone), which is refused whether or not the path folds. Remedy to build: set facts['folded'] for every error of a folded form and let _block append the one fold sentence to the id_mismatch remedy too; test (skipif not darwin): auto-allow.md on disk, a Write to Auto-Allow.md with id Auto-Allow is artifacts/id_mismatch and its remedy holds 'differs only in case' and names auto-allow.md; break: the fold sentence dropped from the id_mismatch remedy.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py"
+  },
+  {
+    "id": "WB-init-detect-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The three handlers are gone, and a GitError raised by git itself (a timeout, 124; git not runnable, 127) now passes out of detect_values (measured: with PATH=/nonexistent it raises 'git is not available'). The finding's own example still holds: every git call of detect_values runs with check=False, so a git that exits non-zero raises nothing. Measured: detect_values(<a plain directory that is no repository>) returns branches.integration 'main', branches.release 'main', delivery.mode 'local', state.push False and the rest, with no error: a missing repository still reads as no remote and the current-branch fallback. The fixer's tests stand git in with a function that raises GitError, which a failing git under check=False never does. Remedy to build: in state/detection.py detect_values, run the first git call with check=True (`git remote` exits 0 in any repository, with or without remotes, and non-zero only when git fails, 128 outside a repository), or a `git rev-parse --git-dir` with check=True before the probes; _branch_exists and _current_branch keep check=False for their legitimate non-zero answers. Test: detect_values on a tmp directory with no repository (GIT_CEILING_DIRECTORIES at its parent) raises GitError; break: check=False on that call.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py"
+  }
+]

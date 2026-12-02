@@ -141,8 +141,15 @@ def _form_outcomes(ctx, project, form, outcomes) -> None:
         rel, text, config=project.config, references=None, old_size=_old_size(ctx.target)
     )
     problems.extend(AL.taken(project.root, rel, text))
+    folded = _folded_twin(ctx, rel)
     for problem in problems:
-        outcomes.append(_outcome(problem, _facts(kind_name)))
+        facts = _facts(kind_name)
+        if folded:
+            # Every error of a folded form carries the fact (WB-flags-core-8);
+            # the remedies that read it are id_mismatch's and
+            # frontmatter_invalid's.
+            facts["folded"] = folded
+        outcomes.append(_outcome(problem, facts))
 
 
 def _old_size(target) -> int | None:
@@ -154,6 +161,23 @@ def _old_size(target) -> int | None:
         return os.path.getsize(target)
     except OSError:
         return None
+
+
+def _folded_twin(ctx, rel: str) -> str:
+    """The name the write's own spelling folds onto, or ``""``: the call names
+    one spelling and the platform resolves it onto the existing file, spelled
+    differently (WB-flags-core-8, the measured fact: where the platform folds
+    case, a write to a name that differs only in case lands in the existing
+    file). A platform that folds nothing answers ``""`` everywhere: there the
+    call's spelling is the file's spelling, so the remedy says nothing."""
+    literal = ctx.target_literal
+    if literal is None:
+        return ""
+    called = literal.name
+    name = Path(rel).name
+    if called == name or called.casefold() != name.casefold():
+        return ""
+    return name
 
 
 def _facts(kind_name) -> dict:
@@ -196,15 +220,31 @@ def _block(code: str, rel: str, why: str = "", **facts) -> Block:
             "Give the file's text as content." if tool == "Write" else "Write the whole file with the Write tool.",
         )
     if code == "frontmatter_invalid":
-        return Block(
-            code,
-            why,
+        remedy = (
             "Correct the frontmatter and write again. Keys of a "
-            f"{facts.get('kind', '')}: {facts.get('keys', '')}.",
+            f"{facts.get('kind', '')}: {facts.get('keys', '')}."
         )
+        return Block(code, why, remedy + _fold_fact(facts))
+    if code == "id_mismatch":
+        return Block(code, why, "Correct that and write the file again." + _fold_fact(facts))
     if code == "unreadable":
         return Block(code, why, "Return blocked, kind environment.")
     return Block(code, why, "Correct that and write the file again.")
+
+
+def _fold_fact(facts: dict) -> str:
+    """The one case-folding sentence of the remedies (WB-flags-core-8): a
+    write to a name that differs only in case lands in the existing file, so
+    the remedy names the file the write went into. Empty when the form is no
+    folded one. One helper, one wording: the remedies of ``id_mismatch`` and
+    ``frontmatter_invalid`` append it alike."""
+    folded = facts.get("folded", "")
+    if not folded:
+        return ""
+    return (
+        " Where the platform folds case, a write to a name that differs only"
+        f" in case lands in the existing file: this one went into {folded}."
+    )
 
 
 def _lock_reason(lock) -> str:
