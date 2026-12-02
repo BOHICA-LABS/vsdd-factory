@@ -43,7 +43,9 @@ This design supplies the directories, the launcher test, the meta-test and the m
 
 ## Fixture tests
 
-Fixture tests in `tests/unit/`, each a small state tree and one call.
+Fixture tests in `tests/unit/`, each a small state tree and one call. The fixtures are synthetic, written
+in the shapes of the real projects — directory and key names only; nothing real is committed
+(decision D40, [[doc:decisions-later-2]]).
 
 - **Approve, survey, plan** (package S4) — a `spec` decision is settled; the next `plan` survey finds the approval
   current and the specification locked. Settling wrote the decision record and nothing else.
@@ -60,7 +62,8 @@ Fixture tests in `tests/unit/`, each a small state tree and one call.
 - **The preconditions, one fixture per predicate** (package S3) — the pipeline design's precondition predicates.
 - **The decision grammar** (package S4) — every documented choice parses to the right values: repeated `key=`,
   `item=`, `name=`, `stage=`, text after `--`, a qualified id; an ambiguous bare id is refused with the choices.
-- **Import, then one fast-route feature** (package S5) — after `vsdd import` on a fixture cut from a real project,
+- **Import, then one fast-route feature** (package S5) — after `vsdd import` on a synthetic fixture, written in
+  the shape of a real project,
   the route is `feature` with the oldest queued request when an epic was in flight, and steady state when none was;
   either way `feature` starts.
 - **Class precedence** (package S1) — `src/parser/tests.rs` is in `tests`; a path in no class is reported.

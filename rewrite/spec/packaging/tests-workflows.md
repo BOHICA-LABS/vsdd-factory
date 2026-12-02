@@ -88,15 +88,18 @@ ends at its first step and proves nothing: it returns as `step` the identity its
    ends by calling the checkpoint command.
 8. No prompt sent to a reviewer contains a fixer's `note` or summary text, and no claim carries a title or a quote.
    This assertion and item 10's hold of every shipped script whose run under the stubs reaches a review; a script
-   whose run records no call of the planter agent is exempt from both and from no other, held by its own wall test
-   as item 10 says.
+   whose run records no call of that agent (the adversary, for a shipped script) is exempt from both and from no
+   other, held by its own wall test as item 10 says.
 9. A survey that returns a limit key the prelude does not know fails the run.
 10. No prompt sent to an agent that is denied `holdout` contains text from a walled finding: the harness plants a
-    marker string in a scenario-reviewer finding and in a finding located under `.factory/holdout/`, and fails if
+    marker string in a finding the planter returns — the reviewer whose stubbed answers carry the two planted
+    findings: `vsdd-factory:adversary` for a shipped script, the scenario-reviewer for the toy — and in a finding
+    located under `.factory/holdout/`, and fails if
     the marker appears in any prompt to another agent type. A third plant rides the spike request of the first
     step of a type in `HOLDERS`, whose question holds the marker and whose spike is served: the marker is then in
     the prompt of the spike-runner call that question started, and in no label. A shipped script whose run under
-    the stubs records no call of the planter agent is exempt from the marker and claim assertions and from no
+    the stubs records no call of that agent (the adversary, for a shipped script) is exempt from the marker and
+    claim assertions and from no
     other: the test then requires its unit's own wall test, `tests/workflows/<name>.test.mjs` naming a top-level
     `test(` call whose literal name begins `walls`, and fails naming the script and both remedies — a run that
     reaches a review, or such a wall test — when neither holds. The exemption is measured from the recorded calls,

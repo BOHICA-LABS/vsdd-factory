@@ -16,7 +16,9 @@ All shipped Python is one standard-library package, `py/vsdd/`, shared by the ho
 Who owns what:
 
 - `py/vsdd/hooks/` and `py/vsdd/rules/` — the hooks design: the runner, whose modules are listed once, under
-  "Layout" in [[topic:hook-runner]], and one module per rule ([[table:rules]]).
+  "Layout" in [[topic:hook-runner]], and one module per rule ([[table:rules]]); beside it `workflow_manifest.py`
+  and the generated, committed `workflow-scripts.toml` it reads (the workflow manifest,
+  [[packaging:workflow-manifest]]).
 - `py/vsdd/policy/` — the three policy tables `walls.toml`, `classes.toml`, `artifacts.toml`
   ([[table:walls]], [[table:path-classes]], [[table:artifacts]]).
 - `py/vsdd/state/`, `py/vsdd/gates/`, `py/vsdd/delivery/` — the state design: stores, survey, checkpoint, routes,

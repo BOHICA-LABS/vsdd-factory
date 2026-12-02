@@ -176,13 +176,6 @@ methods = ["decompose", "story"]
 note = "decompose outlines; story writes, one step per epic"
 
 [[step]]
-workflow = "plan"
-stage = "review"
-agents = ["adversary"]
-methods = ["review-stories"]
-note = "positional"
-
-[[step]]
 workflow = "verify"
 stage = "adversarial; security; scenarios; UI review; arbitrate"
 agents = ["adversary", "security-reviewer", "holdout-evaluator", "ui-reviewer", "architect"]
@@ -212,13 +205,6 @@ note = "positional"
 
 [[step]]
 workflow = "ingest"
-stage = "synthesize"
-agents = ["architect", "architect", "product-owner", "security-reviewer", "product-owner"]
-methods = ["architecture", "verification-assessment", "recover-contracts", "security-review", "domain-spec"]
-note = "positional"
-
-[[step]]
-workflow = "ingest"
 stage = "review"
 agents = ["adversary"]
 methods = ["review-specs"]
@@ -226,9 +212,9 @@ note = "positional"
 
 [[step]]
 workflow = "ingest"
-stage = "disposition; port-analysis"
+stage = "port-analysis; disposition"
 agents = ["codebase-analyzer", "codebase-analyzer"]
-methods = ["disposition", "port-analysis"]
+methods = ["port-analysis", "disposition"]
 note = "positional; run when as: reference"
 
 [[step]]

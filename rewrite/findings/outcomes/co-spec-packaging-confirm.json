@@ -1,0 +1,8 @@
+[
+  {
+    "id": "SL1-42",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds: the *.githubusercontent.com row now gives a reason that can be checked (msg_py_floor, py/launch.sh line 29; uv run --offline --no-python-downloads at lines 164 and 185; Blueprint 4.1 names uv python install 3.12). Part 2 is not true of the server the plugin pins. The new sentence after the hosts table says @playwright/mcp directs a person to `npx playwright install` and that the binary comes from cdn.playwright.dev. The plugin's .mcp.json runs @playwright/mcp@0.0.86 with no option, and it depends on playwright-core 1.66.0-alpha-2026-11-18. In that version's coreBundle.js, validateBrowserConfig sets browserName chromium and channel 'chrome' when no browser is given, so the server drives the installed Google Chrome. When Chrome is missing, _createChromiumChannel('chrome') throws \"Chromium distribution 'chrome' is not found at ... Run \\\"npx playwright install chrome\\\"\". That command runs bin/reinstall_chrome_stable_mac.sh or _linux.sh, which download from dl.google.com (googlechrome.dmg; google-chrome-stable_current_<arch>.deb). cdn.playwright.dev (PLAYWRIGHT_CDN_MIRRORS, cftUrl) serves only Playwright's own builds (chromium/chrome-for-testing, firefox, webkit, ffmpeg), and the plugin's entry selects none of them. So the host and the command the sentence names are wrong for what ships.",
+    "where": "rewrite/spec/packaging/plugin-manifest.md"
+  }
+]

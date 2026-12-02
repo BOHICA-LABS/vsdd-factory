@@ -29,7 +29,8 @@ the plugin provides (`--json`): nothing the plugin provides is missing from the 
 `--complete` adds the other half when every package is built. The floor is installed by version and checked.
 
 `e2e.yml` holds the story and conformance tiers, on a weekly schedule and on manual dispatch, and is callable from
-the release workflow ([[packaging:e2e-story-tier]], [[packaging:plugin-release]]).
+the release workflow ([[packaging:e2e-story-tier]], [[packaging:plugin-release]]). It runs the story tier as one
+job a leg, `story (<leg>)`, with the secret `ANTHROPIC_API_KEY`; each uploads `e2e-story-<leg>`.
 
 `semgrep.yml` is kept as it is, with the branch names updated; it now scans Python, JavaScript and shell.
 

@@ -50,10 +50,16 @@ enforced_by = "Script; the tool recomputes"
 at_the_limit = "The convergence rule of [[topic:convergence]]."
 
 [[limit]]
-limit = "Review passes: plan, ingest"
+limit = "Review passes: plan"
 default = "2"
 enforced_by = "Script"
-at_the_limit = "Open findings go to the packet or report"
+at_the_limit = "Arbitration: the architect rules at the cap, the defects that remain get one more fix and pass, and findings still open then open a `finding` decision ([[topic:convergence]])"
+
+[[limit]]
+limit = "Review passes: ingest"
+default = "2"
+enforced_by = "Script"
+at_the_limit = "No arbiter: findings still open at the cap go to the packet as open issues ([[topic:convergence]])"
 
 [[limit]]
 name = "delivery_rounds"

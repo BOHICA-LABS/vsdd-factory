@@ -38,8 +38,9 @@ sources: [state.md#7]
    first import ([[topic:artifact-rules]]).
 7. **The importer meets eight different layouts.** The projects drifted: `prism` has flat contract files
    with slugs and free-form story identifiers, others have subsystem directories whose names do not follow
-   from the identifiers. Mitigation: a dry run that only reports; fixtures cut from the real projects; a
-   tag before anything changes; aliases for identifiers that cannot be kept ([[topic:importer]]).
+   from the identifiers. Mitigation: a dry run that only reports; synthetic fixtures in the shapes of the
+   eight real layouts (directory and key names only; nothing real is committed); a tag before anything
+   changes; aliases for identifiers that cannot be kept ([[topic:importer]]).
 8. **Records are only as true as the commands that write them.** A closure says a gate passed because
    `vsdd` measured it, which is sound. A verdict says findings were resolved because a reviewer's
    structured result said so, which is judgment. Mitigation: that line is the pipeline design's rule
