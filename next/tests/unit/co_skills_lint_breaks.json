@@ -1,0 +1,182 @@
+[
+  {
+    "id": "CO1-roots-found-unjudged",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if isinstance(carrier, (Glob, TaskWordsGlob, TaskWordsFound)):\n        return (carrier.root,)\n    return ()",
+    "new": "    if isinstance(carrier, (Glob, TaskWordsGlob)):\n        return (carrier.root,)\n    return ()",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_walls_judge_taskfound_roots"
+    ],
+    "why": "A TaskWordsFound root leaves the walls table: the holdout root of story stands unjudged by _walls_problems, so the loudness break l7-taskfound-walls finds no problem and the walls test finds none."
+  },
+  {
+    "id": "CO2-quote-free-prose",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if carrier.quote != _TASKFOUND_QUOTES.get(method):",
+    "new": "    if False and carrier.quote != _TASKFOUND_QUOTES.get(method):",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_taskfound_quote_is_the_tables"
+    ],
+    "why": "The TaskWordsFound quotation is free prose again: any quote passes the rule, so the prose-quote break of the loudness battery and the table test find no refusal."
+  },
+  {
+    "id": "CO3-cut-period-only",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "paragraph = _inputs_paragraph(inputs).split(\"Use paths as given\", 1)[0]",
+    "new": "paragraph = _inputs_paragraph(inputs)",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_fragments_hold_no_procedure_debris"
+    ],
+    "why": "The cut at the marker of every spelling is undone: the semicolon methods' fragments regain the 'build none' and marker debris, and the fragments test finds it."
+  },
+  {
+    "id": "CO4-glob-rule-string-root",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    return _root_rule(method, ctx, subject, carrier, carrier.tail)",
+    "new": "    return _root_rule(method, ctx, subject, carrier.root, carrier.tail)",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[root-pairing]"
+    ],
+    "why": "The Glob rule reads its root round the helper: the carrier's root string reaches _roots_of, which recognizes no kind in it and returns no root, so the Glob root rules fall silent and the lens-pairing break is unfound."
+  },
+  {
+    "id": "CO5-sources-declared-none",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    \"architecture\": (Glob, TaskWords, NoneUnless, NoneUnless),",
+    "new": "    \"architecture\": (Glob, TaskWords, None_, DeclaredNone, None_),",
+    "tests": [
+      "tests/lint/test_skills_authoring_files.py::test_rows_hold_the_sources_the_base_sentences_state"
+    ],
+    "why": "The DeclaredNone transcription of architecture is put into the source table, which the ruled row of the conditional sources contradicts: the differential names the differing kinds (widen-skills-authoring-r5-C2-2, the demanded break, on the alternative the ruling accepts)."
+  },
+  {
+    "id": "CO6-taskfound-review-row",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    problems = _root_rule(method, ctx, subject, carrier)\n    if ctx.skill != \"author\":\n        problems.append(f\"methods/{method}.md: the task's words stand in a review row\")\n    if carrier.quote != _TASKFOUND_QUOTES.get(method):",
+    "new": "    problems = _root_rule(method, ctx, subject, carrier)\n    if carrier.quote != _TASKFOUND_QUOTES.get(method):",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[taskfound-review]"
+    ],
+    "why": "The review-row branch of _taskfound_rule removed: a TaskWordsFound in a review row is no longer refused, and the loudness and the fast case find nothing."
+  },
+  {
+    "id": "CO7-taskglob-review-row",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    problems = _root_rule(method, ctx, subject, carrier)\n    if ctx.skill != \"author\":\n        problems.append(f\"methods/{method}.md: the task's words stand in a review row\")\n    if carrier.quote and not any(_has(f, _norm(carrier.quote)) for f in ctx.fragments):",
+    "new": "    problems = _root_rule(method, ctx, subject, carrier)\n    if carrier.quote and not any(_has(f, _norm(carrier.quote)) for f in ctx.fragments):",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[taskglob-review]"
+    ],
+    "why": "The review-row branch of _taskglob_rule removed: the task's words stand in a review row unheard."
+  },
+  {
+    "id": "CO8-task-review-row",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if ctx.skill != \"author\":\n        return [f\"methods/{method}.md: the task's words stand in a review row\"]\n    if carrier.default:",
+    "new": "    if False:\n        return [f\"methods/{method}.md: the task's words stand in a review row\"]\n    if carrier.default:",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[task-review]"
+    ],
+    "why": "The review-row branch of _task_rule removed: the author-only carrier goes unrefused in a review row."
+  },
+  {
+    "id": "CO9-label-block",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "        elif base not in ctx.labels:",
+    "new": "        elif False:",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[label-block]"
+    ],
+    "why": "The prompt-block membership branch of the label rule removed: a label no prompt block gives passes."
+  },
+  {
+    "id": "CO10-tail-prose",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if tail and not _TAIL_FORM.fullmatch(tail):",
+    "new": "    if False and tail and not _TAIL_FORM.fullmatch(tail):",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[tail]"
+    ],
+    "why": "The tail check removed: a Glob tail of prose ('Brief.md' capitalized) passes as a path tail."
+  },
+  {
+    "id": "CO11-root-lens-pairing",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "        elif stripped in {label.lower() for label in _SCOPE_AND_ROOT}:",
+    "new": "        elif False and stripped in {label.lower() for label in _SCOPE_AND_ROOT}:",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[root-pairing]"
+    ],
+    "why": "The Scope and Tree root pairing branch of the root rule removed: a Glob rooted in the Scope against the lens pairing passes."
+  },
+  {
+    "id": "CO12-scope-pair-has-no-entry",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "        if carrier is None:\n            problems.append(f\"methods/{method}.md: the carried input {fragment!r} has no entry\")\n            continue",
+    "new": "        if carrier is None:\n            continue",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[pair-entry]"
+    ],
+    "why": "The has-no-entry branch of the scope pairing removed: a dropped carried input goes unnamed."
+  },
+  {
+    "id": "CO13-root-review-block",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "            if ctx.skill != \"author\":\n                problems.append(\n                    f\"methods/{method}.md: the Glob root {root!r} is no root the review \"\n                    \"prompt block gives\"\n                )",
+    "new": "            if False:\n                problems.append(\n                    f\"methods/{method}.md: the Glob root {root!r} is no root the review \"\n                    \"prompt block gives\"\n                )",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[root-review-block]"
+    ],
+    "why": "The review branch of the root rule removed: a review Glob rooted in an author's directory line passes."
+  },
+  {
+    "id": "CO14-cites-nonglob",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "        if carrier.form == \"cites\" and not isinstance(target_carrier, Glob):",
+    "new": "        if False and carrier.form == \"cites\" and not isinstance(target_carrier, Glob):",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[cites-noglob]"
+    ],
+    "why": "The cites target check removed: a contract Glob may cite a head the Patch carries and no Glob found."
+  },
+  {
+    "id": "CO15-root-author-row",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "            elif name != \"project\" and name not in ctx.lines:",
+    "new": "            elif False and name != \"project\" and name not in ctx.lines:",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[root-author]"
+    ],
+    "why": "The directory-line membership branch of the author root rule removed: a Glob root the skill gives no dispatching row passes."
+  },
+  {
+    "id": "CO16-dirline-author-row",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "            if name != \"project\" and name not in ctx.lines:\n                return [\n                    f\"methods/{method}.md: the directory line {carrier.name!r}, which the \"",
+    "new": "            if False and name != \"project\" and name not in ctx.lines:\n                return [\n                    f\"methods/{method}.md: the directory line {carrier.name!r}, which the \"",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[dirline-author]"
+    ],
+    "why": "The same membership branch of the label rule removed: a Label carried by a directory line no dispatching row gives passes."
+  },
+  {
+    "id": "CO17-noun-table",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if carrier.noun and carrier.noun not in _TASK_NOUNS:",
+    "new": "    if False and carrier.noun and carrier.noun not in _TASK_NOUNS:",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[noun]"
+    ],
+    "why": "The closed noun table of TaskWords removed: any noun the row writes passes."
+  },
+  {
+    "id": "CO18-declared-nohead",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "        if not fragment:\n            return [f\"methods/{method}.md: {part!r} is no head of ## Inputs\"]",
+    "new": "        if False:\n            return [f\"methods/{method}.md: {part!r} is no head of ## Inputs\"]",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[declared-nohead]"
+    ],
+    "why": "The no-head branch of the declared rule removed: a DeclaredNone head the fragments do not carry passes to the declaration check."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-skills-lint-C1-1",
+    "origin": "co-skills-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_authoring_files.py (TaskWordsFound's docstring, _taskfound_rule's refusal message, _TASKFOUND_QUOTES)",
+    "problem": "Caused by the fix of widen-skills-authoring-r5-C2-1. _taskfound_rule now compares the quotation only with _TASKFOUND_QUOTES[method]. The old test, a content word of the quote standing in the head's own ## Inputs fragment, is gone. Yet the kind's docstring still says 'the quotation is held to the head's own ## Inputs fragment', and the refusal still reads \"the quotation ... is none of the head's ## Inputs\". Measured on a clone of the mark 47ccfafc: story with TaskWordsFound(root='the Stories directory line', quote='contracts changed and added and the modules') is refused with that message, though the real reason is that the quote is not the table's entry for story. And nothing now ties a table entry to its method's ## Inputs: if story.md's head changes, its quote stays lawful unseen.",
+    "proposed_resolution": "In next/tests/lint/test_skills_authoring_files.py: the TaskWordsFound docstring says the quotation is the method's entry in _TASKFOUND_QUOTES. _taskfound_rule's message says \"the quotation ... is not the one _TASKFOUND_QUOTES gives methods/<method>.md\". In next/tests/unit/test_co_skills_lint_round.py::test_taskfound_quote_is_the_tables, hold for each table entry that a content word of four letters or more stands in its method's head fragment: 'epic' for story, 'contracts' for spec-delta. Break: _TASKFOUND_QUOTES['story'] set to 'widgets and gadgets' is named by that assertion.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

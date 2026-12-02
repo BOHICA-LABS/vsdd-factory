@@ -1050,9 +1050,10 @@ ON_DEMAND_ROWS: dict[str, tuple[tuple[str, object], ...]] = {
     "architecture": _row(
         ("the product spec paths", Glob(root="the project directory line's .factory/specs/product/")),
         ("the scope", TaskWords(default="`full`")),
-        # The prompt's last line declares neither input, so the conditions
-        # are copied from ## Inputs (widen-skills-authoring-r4-C1-2 part 1,
-        # the strict declared rule).
+        # The conditions are the method's own, copied from ## Inputs: the
+        # prompt's last line declares the delta record alone, not the
+        # analysis directory or the merge dependencies
+        # (widen-skills-authoring-r5-C2-2, the ruling of 2026-11-30).
         ("the analysis directory and the delta record path", NoneUnless()),
         ("the dependencies of approved `merge` decisions", NoneUnless()),
     ),
@@ -1365,7 +1366,11 @@ _TAIL_FORM = re.compile(r"[a-z0-9/._-]*$")
 
 def _ctx_of(method: str, skill: str, inputs: str, lines: dict, registered: dict) -> _Ctx:
     """Everything the typed rules weigh, gathered once per method."""
-    paragraph = _inputs_paragraph(inputs).split("Use paths as given.", 1)[0]
+    # The cut at "Use paths as given" with no full stop, so the fragments are
+    # the head list proper for every wording of the marker -- the semicolon
+    # variant of review-diff and ui-review left "build none" behind
+    # (widen-skills-authoring-r4-C1-2, heads taken from the fragments).
+    paragraph = _inputs_paragraph(inputs).split("Use paths as given", 1)[0]
     fragments = [
         _norm(head.split(". ", 1)[0].strip(" ."))
         for head in re.split(r";", paragraph)
@@ -1457,13 +1462,28 @@ def _label_rule(method: str, ctx: _Ctx, subject: str, carrier: Label) -> list[st
     return []
 
 
-def _root_rule(method: str, ctx: _Ctx, subject: str, root: str, tail: str) -> list[str]:
+def _roots_of(carrier: object) -> tuple[str, ...]:
+    """The roots of every kind that has one (widen-skills-authoring-r5-C2-1),
+    read by the root rule and the walls check alike, so a new kind with a
+    root joins this table or is judged nowhere."""
+    if isinstance(carrier, (Glob, TaskWordsGlob, TaskWordsFound)):
+        return (carrier.root,)
+    return ()
+
+
+def _root_rule(method: str, ctx: _Ctx, subject: str, carrier: object, tail: str = "") -> list[str]:
     """The root a Glob clause globs: a label or directory line allowed as the
     label rule allows it, or a directory under ``<project dir>/.factory/``
     that the dispatched agent's walls row may read (judged through the real
     hook entry, ``_walls_problems`` below). The tail is no free prose,
-    whichever root the Glob takes (widen-skills-authoring-r4-C1-2 part 4)."""
+    whichever root the Glob takes (widen-skills-authoring-r4-C1-2 part 4).
+    The root is read through ``_roots_of``, of every kind that has one
+    (widen-skills-authoring-r5-C2-1)."""
     problems: list[str] = []
+    roots = _roots_of(carrier)
+    if not roots:
+        return problems
+    root = roots[0]
     low = _norm(root)
     if not low.startswith("<project dir>/.factory/"):
         stripped = low.removeprefix("the ").strip()
@@ -1502,11 +1522,11 @@ def _root_rule(method: str, ctx: _Ctx, subject: str, root: str, tail: str) -> li
 
 
 def _glob_rule(method: str, ctx: _Ctx, subject: str, carrier: Glob) -> list[str]:
-    return _root_rule(method, ctx, subject, carrier.root, carrier.tail)
+    return _root_rule(method, ctx, subject, carrier, carrier.tail)
 
 
 def _taskglob_rule(method: str, ctx: _Ctx, subject: str, carrier: TaskWordsGlob) -> list[str]:
-    problems = _root_rule(method, ctx, subject, carrier.root, "")
+    problems = _root_rule(method, ctx, subject, carrier)
     if ctx.skill != "author":
         problems.append(f"methods/{method}.md: the task's words stand in a review row")
     if carrier.quote and not any(_has(f, _norm(carrier.quote)) for f in ctx.fragments):
@@ -1516,17 +1536,25 @@ def _taskglob_rule(method: str, ctx: _Ctx, subject: str, carrier: TaskWordsGlob)
     return problems
 
 
+#: The quotation a TaskWordsFound row may carry, keyed by method
+#: (widen-skills-authoring-r5-C2-1): an argument is never free prose, so the
+#: table is the closed set of quotations the shipped rows argue and any
+#: other quote is refused.
+_TASKFOUND_QUOTES: dict[str, str] = {
+    "story": "epic and the contracts",
+    "spec-delta": "contracts changed and added and the modules",
+}
+
+
 def _taskfound_rule(method: str, ctx: _Ctx, subject: str, carrier: TaskWordsFound) -> list[str]:
     """The task's words of a quoted kind, found by Glob: the root judged as
-    every Glob root, the quotation held to the head's own ## Inputs fragment
-    by a content word of it (widen-skills-authoring-r5-C1-1). An author row
-    only."""
-    problems = _root_rule(method, ctx, subject, carrier.root, "")
+    every Glob root, the quotation taken from the method's own entry in
+    ``_TASKFOUND_QUOTES`` and no other (widen-skills-authoring-r5-C2-1). An
+    author row only."""
+    problems = _root_rule(method, ctx, subject, carrier)
     if ctx.skill != "author":
         problems.append(f"methods/{method}.md: the task's words stand in a review row")
-    fragment = _frag_of(ctx, subject)
-    quoted = re.findall(r"[a-z][a-z'-]{3,}", carrier.quote.lower())
-    if not fragment or not any(_has(fragment, word) for word in quoted):
+    if carrier.quote != _TASKFOUND_QUOTES.get(method):
         problems.append(
             f"methods/{method}.md: the quotation {carrier.quote!r} is none of the head's ## Inputs"
         )
@@ -1849,23 +1877,24 @@ def _coverage_rule(method: str, ctx: _Ctx, entries: tuple[tuple[str, object], ..
 
 def _walls_problems(method: str, dispatcher: str, entries: tuple[tuple[str, object], ...],
                     ) -> list[str]:
-    """A Glob rooted in a ``<project dir>/.factory/`` directory names a root
-    the dispatched agent's walls row may read, judged through the real hook
-    entry once per (agent, directory), never by a typed answer."""
+    """A carrier rooted in a ``<project dir>/.factory/`` directory names a
+    root the dispatched agent's walls row may read, judged through the real
+    hook entry once per (agent, directory), never by a typed answer. The
+    roots come from ``_roots_of``, so every kind that has a root is judged
+    (widen-skills-authoring-r5-C2-1)."""
     problems: list[str] = []
-    for subject, carrier in entries:
-        if not isinstance(carrier, (Glob, TaskWordsGlob)):
-            continue
-        clean = carrier.root.replace("`", "")
-        if not clean.lower().startswith("<project dir>/.factory/"):
-            continue
-        rel = clean[len("<project dir>/"):]
-        agent = _REVIEW_AGENTS.get(method) or min(_dispatch_agents(method) or {"adversary"})
-        if not _walls_allow(agent, rel):
-            problems.append(
-                f"methods/{method}.md: the Glob root {carrier.root}, which the {agent}'s "
-                "walls row may not read"
-            )
+    for _subject, carrier in entries:
+        for root in _roots_of(carrier):
+            clean = root.replace("`", "")
+            if not clean.lower().startswith("<project dir>/.factory/"):
+                continue
+            rel = clean[len("<project dir>/"):]
+            agent = _REVIEW_AGENTS.get(method) or min(_dispatch_agents(method) or {"adversary"})
+            if not _walls_allow(agent, rel):
+                problems.append(
+                    f"methods/{method}.md: the Glob root {root}, which the {agent}'s "
+                    "walls row may not read"
+                )
     return problems
 
 
@@ -2545,6 +2574,76 @@ def test_checks_are_loud(tmp_path, monkeypatch):
     _row_named(plugin, "domain-spec", entries, "_taskwordsnone_rule",
                "## Inputs states no condition of it")
 
+    # l7, the refusal branches the close-out measured silent under no rule
+    # but their own (widen-skills-authoring-r4-C1-2, a break for each refusal
+    # branch; r5-C2-1's three): each is a case its one rule refuses, the
+    # problems empty when that rule alone is silenced.
+    row = ON_DEMAND_ROWS["story"]
+    entries = ((row[0][0], TaskWordsFound(root="`<project dir>/.factory/holdout`",
+                                          quote="epic and the contracts")),) + row[1:]
+    plugin = _row_plugin("l7-taskfound-walls", "story", entries)
+    _row_named(plugin, "story", entries, "_walls_problems", "may not read")
+    entries = ((row[0][0], TaskWordsFound(root="the Stories directory line",
+                                          quote="epic, or every story file there is,")),) + row[1:]
+    plugin = _row_plugin("l7-taskfound-prose", "story", entries)
+    _row_named(plugin, "story", entries, "_taskfound_rule", "is none of the head's ## Inputs")
+    row = ON_DEMAND_ROWS["review-stories"]
+    entries = row[:2] + (("the module map",
+                          TaskWordsFound(root="`<project dir>/.factory/specs`",
+                                         quote="epic and the contracts")),) + row[3:]
+    plugin = _row_plugin("l7-taskfound-review", "review-stories", entries)
+    _row_named(plugin, "review-stories", entries, "_taskfound_rule", "stand in a review row")
+    entries = row[:2] + (("the module map",
+                          TaskWordsGlob(root="`<project dir>/.factory/specs`", quote="widgets")),)
+    plugin = _row_plugin("l7-taskglob-review", "review-stories", entries)
+    _row_named(plugin, "review-stories", entries, "_taskglob_rule", "stand in a review row")
+    entries = row[:2] + (("the module map", TaskWords()),) + row[3:]
+    plugin = _row_plugin("l7-task-review", "review-stories", entries)
+    _row_named(plugin, "review-stories", entries, "_task_rule", "stand in a review row")
+    row = ON_DEMAND_ROWS["review-specs"]
+    entries = row[:2] + (("the brief", Label(name="the Brief")),) + row[3:]
+    plugin = _row_plugin("l7-label-block", "review-specs", entries)
+    _row_named(plugin, "review-specs", entries, "_label_rule",
+               "is no label of the review prompt block")
+    entries = row[:2] + (("the brief", Glob(root="`<project dir>/.factory/specs`",
+                                            tail="Brief.md")),) + row[3:]
+    plugin = _row_plugin("l7-tail", "review-specs", entries)
+    _row_named(plugin, "review-specs", entries, "_root_rule", "is no path tail")
+    entries = row[:1] + (("the contracts of the unit", Glob(root="the Scope")),) + row[2:]
+    plugin = _row_plugin("l7-root-pairing", "review-specs", entries)
+    _row_named(plugin, "review-specs", entries, "_root_rule", "against the lens pairing")
+    entries = row[1:]
+    plugin = _row_plugin("l7-pair-entry", "review-specs", entries)
+    _row_named(plugin, "review-specs", entries, "_scope_pair_rule", "has no entry")
+    row = ON_DEMAND_ROWS["review-system"]
+    entries = row[:1] + (("the subsystem's architecture and properties",
+                          Glob(root="the Architecture directory line")),) + row[2:]
+    plugin = _row_plugin("l7-root-review-block", "review-system", entries)
+    _row_named(plugin, "review-system", entries, "_root_rule",
+               "is no root the review prompt block gives")
+    row = ON_DEMAND_ROWS["review-story-diff"]
+    entries = row[:1] + (("the changed files",
+                          Relation(form="cites", target="the diff patch")),) + row[2:]
+    plugin = _row_plugin("l7-cites-noglob", "review-story-diff", entries)
+    _row_named(plugin, "review-story-diff", entries, "_relation_rule", "cites a head no Glob found")
+    row = ON_DEMAND_ROWS["architecture"]
+    entries = row[:1] + (("the scope", Glob(root="the Research directory line")),) + row[2:]
+    plugin = _row_plugin("l7-root-author", "architecture", entries)
+    _row_named(plugin, "architecture", entries, "_root_rule",
+               "which the skill gives no row that dispatches it")
+    entries = row[:1] + (("the scope", Label(name="the Analysis directory line")),) + row[2:]
+    plugin = _row_plugin("l7-dirline-author", "architecture", entries)
+    _row_named(plugin, "architecture", entries, "_label_rule",
+               "which the skill gives no row that dispatches it")
+    row = ON_DEMAND_ROWS["docs"]
+    entries = row[:1] + (("the scope", TaskWords(noun="widget")),) + row[2:]
+    plugin = _row_plugin("l7-noun", "docs", entries)
+    _row_named(plugin, "docs", entries, "_task_rule", "is of no closed table")
+    row = ON_DEMAND_ROWS["review-diff"]
+    entries = (("the claims of the items", DeclaredNone()),)
+    plugin = _row_plugin("l7-declared-nohead", "review-diff", entries)
+    _row_named(plugin, "review-diff", entries, "_declared_rule", "is no head of ## Inputs")
+
     # l7, the row's shape (widen-skills-authoring-r5-C1-2, cases 1 and 3): a
     # head twice in one row, and a touches relation to a head no Patch
     # carries, are each named by the relation rule.
@@ -2641,9 +2740,10 @@ _BASE_SOURCES: dict[str, tuple[type, ...]] = {
     # alone) make it none, none unless, none.
     "security-review": (None_, NoneUnless, None_, ContractGlob, DeclaredNone),
     "ui-review": (Glob, DeclaredNone),
-    # base: DeclaredNone over the joined trio; the strict declared rule
-    # (r4-C1-2 part 1) holds DeclaredNone to the prompt's last line, which
-    # declares neither input, so the conditions come from ## Inputs.
+    # base: DeclaredNone over the joined trio; the ruling of 2026-11-30 on
+    # widen-skills-authoring-r5-C2-2 accepts the conditional sources as
+    # built: the prompt's last line declares the delta record alone, so
+    # NoneUnless keeps the method's own conditions for all three heads.
     "architecture": (Glob, TaskWords, NoneUnless, NoneUnless),
     "data-model": (Glob,),
     "requirements": (Glob, Glob, TaskWordsNone),
@@ -2663,7 +2763,12 @@ def test_rows_hold_the_sources_the_base_sentences_state():
     """Every row keeps the sources the sentences at 73dd43a8 stated,
     entry for entry in the row's order (widen-skills-authoring-r5-C1-1),
     security-review's story path the one corrected source and the other
-    deviations the comments name."""
+    deviations the comments name. The ruling of 2026-11-30 on
+    widen-skills-authoring-r5-C2-2 accepts architecture's conditional
+    sources as built -- the prompt's last line declares the delta record
+    alone -- and security-review's scanner output paths as ``none`` with
+    the test output ``none unless``, the method giving the scanner outputs
+    no condition."""
     lines = _directory_line_pairs(_body_of(PLUGIN, "author", []))
     dispatched = _dispatched_methods(PLUGIN)
     sentenced = set()
