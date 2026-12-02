@@ -145,11 +145,12 @@ class TestNotice:
         assert _record_of(built.clone) is None  # no record while team use is off
         assert git(built.clone, "config", "branch.factory-artifacts.remote") == "shared"
 
-    def test_the_notice_names_the_way_on(self, tmp_path):
+    def test_the_notice_names_the_clone_that_has_the_project(self, tmp_path):
         built = team(tmp_path, enabled=False)
         code, data, err = _joined(built)
-        assert "set enabled = true under [team]" in data["notice"]
-        assert "vsdd config set team.enabled true" in data["notice"]
+        assert "the clone that has the project" in data["notice"]
+        for token in ("[team]", "enabled", "config set"):
+            assert token not in data["notice"], token
 
 
 class TestJoin:

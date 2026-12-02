@@ -1,0 +1,42 @@
+[
+  {
+    "id": "TN-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "    \"This state was written on another clone. If both will run the factory, \"\n    \"first turn team use on, on the clone that has the project.\"",
+    "new": "    \"This state was written on another clone. If both will run the factory, \"\n    \"first turn team use on there: set enabled = true under [team] in its \"\n    \".factory/factory.toml (vsdd config set team.enabled true, in your own \"\n    \"terminal there).\"",
+    "tests": [
+      "tests/unit/test_fix_team_notice_1.py::TestNoticeOff::test_notice_off_is_the_ruled_sentence"
+    ],
+    "why": "the old four-line sentence back whole: the notice is no longer the ruled sentence and names the way on again"
+  },
+  {
+    "id": "TN-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "first turn team use on, on the clone that has the project.",
+    "new": "first turn team use on there under [team], on the clone that has the project.",
+    "tests": [
+      "tests/unit/test_fix_team_notice_1.py::TestNoticeOff::test_notice_off_is_the_ruled_sentence"
+    ],
+    "why": "the token [team] alone back in the ruled sentence: the notice names the [team] table again"
+  },
+  {
+    "id": "TN-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "first turn team use on, on the clone that has the project.",
+    "new": "first turn team use on: set enabled on the clone that has the project.",
+    "tests": [
+      "tests/unit/test_fix_team_notice_1.py::TestNoticeOff::test_notice_off_is_the_ruled_sentence"
+    ],
+    "why": "the token enabled alone back in the ruled sentence: the notice names the key again"
+  },
+  {
+    "id": "TN-4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "first turn team use on, on the clone that has the project.",
+    "new": "first turn team use on, on the clone that has the project (vsdd config set).",
+    "tests": [
+      "tests/unit/test_fix_team_notice_1.py::TestNoticeOff::test_notice_off_is_the_ruled_sentence"
+    ],
+    "why": "the token config set alone back in the ruled sentence: the notice names the config command again"
+  }
+]

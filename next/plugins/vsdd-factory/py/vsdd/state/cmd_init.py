@@ -219,9 +219,7 @@ class _Team:
 #: T-JOIN with team use off: advice, never a refusal (table:team-checks).
 _NOTICE_OFF = (
     "This state was written on another clone. If both will run the factory, "
-    "first turn team use on there: set enabled = true under [team] in its "
-    ".factory/factory.toml (vsdd config set team.enabled true, in your own "
-    "terminal there)."
+    "first turn team use on, on the clone that has the project."
 )
 
 _M_LABEL = "--label: a label is 1 to 40 characters with no control character"
