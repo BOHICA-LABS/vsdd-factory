@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-wf-spike-discover-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The reviewer's measured pair still loses its reason. Measured in a clone of the mark last (4a0efcb0): discover.js on assess ID-007 fed the close answers {ok: false, error: 'the brief .factory/specs/product/brief.md is not readable: missing', status: ''} then {ok: true, status: 'partial'} returns status 'partial' and summary 'Sources: 2. Tools: none.', the error lost exactly as before the fix, because `first` is read only when close-2 is refused too. spike.js fed {ok: false, error: 'run r1 is not live', status: ''} then {ok: true, status: 'done'} returns 'confirmed: it holds', the error lost. close-2 is still asked after an answer that is not silence (the resolution asked it only for a silent answer), and a refusal given twice keeps the script's own word (di::close_refused asserts 'done') where the resolution and plan 3.2 give the checkpoint's status or 'failed'. The new tests feed the same refusal twice and a single refusal that carries a status; none feeds the measured pair. The converse case the fix opened is WR-wf-spike-discover-C1-1.",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js end(); next/plugins/vsdd-factory/workflows/spike.js (the close in the body and end()); next/tests/workflows/{spike,discover}.test.mjs (sp::close_refused, di::close_refused)"
+  },
+  {
+    "id": "WR-wf-spike-discover-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3 and the five tests of part 5 are done (stripping --increment or --name from methods/spike.md fails ls::method_commands; rewording the stamped M6 line fails sp::close_unopened; B31 '>=' is held). Still open, each measured by a break in a clone of the mark: (4) the score range term `row.value >= 1 && row.value <= 10` of discover.js is still a branch no test reaches (dropped, every discover test passes) and was neither tested nor removed; the plan's 'a 0 or an 11: not registered' case is absent. (5) di::tier covers only the unknown limit key: replacing discover.js's tier_override check with `if (false)` passes every discover test, and SCENARIOS.badTierOverride (with surveySilent, surveyNotOnPath, doneThroughRegister) is still used by no test, though 5.1 names the misshapen tier_override row. (6) walls::spike still checks the labels for 'HS-007' with nothing planted. (7) The breaks table (33 rows, all node rows, 33 of 33 held by run_breaks.py) has no row for three breaks the plan's section 7 names: 'Relay register before score' (rp::scan), 'Create on the second open' (rp::named), 'Change one side' (the ls and ld ties).",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (the D9 loop, the tier_override check); next/tests/workflows/{spike,discover}.test.mjs (di::scores, di::tier, walls::spike); next/tests/unit/wf_spike_discover_breaks.json"
+  },
+  {
+    "id": "WR-wf-spike-discover-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 5 are done (the second agent's write and record --increment through the hook runner after twins; rp::close_unopened runs the R3 path; the scan and assess replays answer their steps and reach register and the close; the payloads are under tmp_path). Part 1 is done for row Q only: rp::named_and_second_session, rp::close and rp::close_unopened still hand-type the survey, the `spike open --name` command and the record and close commands, and no dump of the open, close or unopened-close scenario is run. The discover replays run hand-typed survey, collect, register and checkpoint commands and then replay the script with answers matched by substring, so no command line discover.js dictates reaches bin/vsdd: a dictated `--subject docs/brief.md`, which the real survey refuses with exit 2 (measured on the real tool in a scratch project), would pass every rp test, and no rp test runs a brief's survey (rp::assess_fixture_and_idea's docstring says 'assess the brief' and it runs --subject ID-007). The break 'register relayed before score' has no row.",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py (test_rp_named_and_second_session, test_rp_close, test_rp_close_unopened, test_rp_scan_and_scan_again, test_rp_assess_fixture_and_idea)"
+  },
+  {
+    "id": "WR-wf-spike-discover-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Cases 2, 3 and 4 and the NAME composition are done and held (B16, B17). Case 1 has no test: {open: 5, question: 'q'} and {close: 5, question: 'q'} are refused with M1 now (measured), but deleting `if (a.open !== undefined && typeof a.open !== 'string') return refused(M1)` or its close twin passes every spike test (both breaks measured, not held), because sp::usage's openNumeric is {open: 'bench', question: 5}, the reviewer's case 2.",
+    "where": "next/tests/workflows/spike.test.mjs sp::usage; next/tests/workflows/spike_scenario.mjs"
+  },
+  {
+    "id": "WR-wf-spike-discover-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The door is not ingest.js's and contradicts its own message: repo 'a/../../other' and 'x/..' pass safe() and ride `vsdd survey spike --question-uri q --repo a/../../other --json` and `vsdd survey discover --repo x/.. --json` (measured on both scripts), while M_REPO says \"and no '..'\" and ingest.js's repoOk refuses '..'. M_REF says a ref holds \"letters, digits, '.', '_' or '-'\" while safe() admits '/', and 'feature/x' runs (measured), so the message misstates what is accepted. The refusals of '../other' and 'HEAD~1' are built and held (B18, B33, and a measured break of the ref line).",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js (M_REPO, M_REF and the door); next/plugins/vsdd-factory/workflows/discover.js (M_REPO and the door)"
+  },
+  {
+    "id": "WR-wf-spike-discover-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Blocked with nothing scored, the resumed assessment's summary, the dropped stages' names and the absolute idea path are built and held (B23 to B26). The sentence separators have no test: changing `head + ' Establish the demand evidence` back to `head + 'Establish the demand evidence` (the reviewer's 'ID-007.md.Establish') passes every discover test (break measured, not held).",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (the assess research and synthesize prompts); next/tests/workflows/discover.test.mjs di::assess"
+  }
+]

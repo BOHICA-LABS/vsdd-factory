@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-wf-spike-discover-1",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/universal.test.mjs (the test 'the dictated vsdd lines', the announced assert) and workflow-lib/prelude.js runSpike()",
+    "problem": "The dictated-lines test requires every shipped run to have a prompt matching /^Project directory: (.*)\\.$/m, and demands it of spike.js, whose only calls are the prelude's relay() and runSpike() - neither prompt announces the project directory (the plan's WSD-5 family). Worked around in this unit by passing done_when with the announcement embedded, which is brittle; the prelude's runSpike() should announce 'Project directory: <RUN.dir>.' itself (one line; the prelude is at its cap, so the line competes with the cap or the test falls back to the run's first dictated 'vsdd -C <dir>' line).",
+    "proposed_resolution": "Either the prelude's runSpike() prompt gains the project-directory announcement, or the test reads the directory from the run's first dictated -C line when no step prompt exists. Owner: prelude (B4a).",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-spike-discover-2",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/universal.test.mjs (test 10 and 8, the 'the run stopped at its survey' assert)",
+    "problem": "Test 10 asserts that every shipped run dispatches an agent that is neither the clerk nor the spike-runner. spike.js's rows dispatch only those two (the survey and close are relays, the spike is runSpike), so the assertion is false for a healthy run and the test would stay red even though the run reached past its survey and served the spike. The runs on this tree pass because of this unit's tests/workflows/spike.test.mjs, which breaks the other arm of u10, not this one.",
+    "proposed_resolution": "The assert should treat a served spike-runner call as proof the run left the survey (or consult the scenario module's step table for a non-relay row). Owner: prelude (B4a), the file's editor this wave.",
+    "packages": ["B4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-spike-discover-3",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/discover.md, next/plugins/vsdd-factory/workflows/discover.js",
+    "problem": "WSD-2 as the plan's section 6 wrote it: the tool has no attach that never creates, so the script's close row relies on `spike open --name` opening an empty entry and closing it (R3); the refusal that proves it is the runner's built M6 answer, asserted verbatim in sp::close_unopened. The design could instead add such an attach; until then the workflow's R3 is the closed-form answer.",
+    "proposed_resolution": "If a later round wants the non-creating attach (a check that returns the entry's state without opening), it belongs to the spike state package (S6), with the workflow's close row switching to it.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-spike-discover-4",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/, next/tests/cross/test_survey_upkeep__wf_spike_discover.py",
+    "problem": "WSD-3 as the plan's section 6 wrote it: the three literal shapes of the script (OUT_COLLECT, OUT_REGISTER, DATA_CANDIDATES) have no schema files among the design's 51 (D11). The literals are tied to the command spec pages and to the script by tests/lint/test_discover_workflow.py, which is the interim home; a schema file each would let the harness validate them centrally.",
+    "proposed_resolution": "Cut three small schema files with the next schema round (packages C1), and switch the literals to the generated constants.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-spike-discover-5",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/discover.py, next/tests/cross/test_survey_upkeep__wf_spike_discover.py",
+    "problem": "WSD-4 as the plan's section 6 wrote it: until survey-upkeep lands, a discover scan cannot close on the register stage (register is a clerk relay and leaves no step record) and `spike open --name` answers the worktree remedy, which the run relays. The cross test test_survey_upkeep__wf_spike_discover.py holds the promise and skips until then, naming the unit and the promise.",
+    "proposed_resolution": "survey-upkeep builds the scan's and the spike's stage rows (its 3.8 and 3.5, create_spike); the cross test then runs and holds the scan closed on decision ideas and the spike checkpoint ok.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-spike-discover-6",
+    "origin": "widening wf-spike-discover, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js",
+    "problem": "WSD-5 as the plan's section 6 wrote it: what is left of a script's head after RW P5 is still a copy - the NAME constant of spike.js restates the tool's spike-name grammar, tied by the lint test_name_grammar to spikes.NAME_RE rather than read from it, because a script imports nothing.",
+    "proposed_resolution": "If the prelude grows a generated-names block (like TIER or the schemas), add the tool's name grammars there and drop the typed constant; until then the lint tie is the one enforcement.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

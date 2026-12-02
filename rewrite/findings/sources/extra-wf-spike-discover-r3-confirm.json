@@ -1,0 +1,12 @@
+[
+  {
+    "id": "wf-spike-discover-r3-C1-1",
+    "origin": "wf-spike-discover-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js",
+    "problem": "Caused by the fix of WR-wf-spike-discover-C1-1. The finding's close moved out of the try into closeRun(), and the try now ends `return closeRun(out.status, true)` with no await, so a throw inside the finding's close escapes the one catch: the stamped relay() calls agent() without a catch, and agent() throws on a clerk answer the schema check refuses or a platform error. On the sealed base such a throw fell to the catch, which closed the run failed (a second close with --outcome failed, status failed, the summary 'The script stopped on an error: ...'); now the whole script rejects after one close and the run is not closed failed. Plan 3.1's row 'a throw: failed, --outcome failed, closed' and 5.1's row 'a throw after the survey (the one catch)' changed, against the ruling's 'no behaviour of a close changes but the summary's composition'. Measured: runSpikeWorkflow({ close: [{ ok: 'not a boolean' }, { ok: true, error: '', status: 'failed', progress: false, decisions: [], next: { kind: '' } }] }): base: result.status 'failed', two close calls (the second 'vsdd checkpoint spike --run r1 --outcome failed --json'), summary 'The script stopped on an error: result of  · close.ok: expected a boolean'; mark: run.error 'result of  · close.ok: expected a boolean', result null, one close call. The paths that reach end() keep the catch (return await end(...)) and are unchanged (dead runner, same scenario: two failed closes, status failed, on both). No test fails when the await is added or removed. Discover is not affected (end() is awaited everywhere; the same scenario gives the same object on base and mark). Not on the path of ordinary use: it needs a close whose agent call throws once.",
+    "proposed_resolution": "In spike.js's own region, `return await closeRun(out.status, true)` inside the try. Test sp::close_throws in next/tests/workflows/spike.test.mjs: the scenario above gives status failed, two close calls, the second with --outcome failed, and a summary that begins 'The script stopped on an error:'. Break, a row of next/tests/unit/wf_spike_discover_breaks.json: `return await closeRun(out.status, true)` made `return closeRun(out.status, true)`, failing spike.test.mjs.",
+    "packages": ["W1"],
+    "on_slice_path": false
+  }
+]

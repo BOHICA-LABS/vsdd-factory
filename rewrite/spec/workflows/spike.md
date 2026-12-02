@@ -37,3 +37,18 @@ names are the same ([[topic:named-spikes]]). Named spikes are listed in the sess
 There is no spike skill: the slash command is this workflow, which calls the same `runSpike()`
 function as the wrapper. The main session on its own judgment dispatches the spike agent directly —
 in the platform probe the model never started a workflow unprompted.
+
+## As built
+
+The script is `workflows/spike.js`. Every row runs the survey first: the run id, the directories
+and the tier come from nowhere else. The run's status is the finding's: a cached or refused
+finding settles it, and the close records the word without moving it. The text grammar is closed
+and the mission required: a bare `open <name>` is refused with "A named spike needs its mission,
+or what to do in this session: /vsdd-factory:spike open <name> -- <mission>.", and everything
+else typed is the question. Closing a name that is not open opens and closes an empty entry; the
+result is `blocked` and says so, in the built wording of [[topic:prelude-run-spike]]. The close's
+word — a refusal's reason, the missing tool's remedy, the sentence that the checkpoint did not
+answer — is kept whole at the summary's end, and the summary is what is cut, to the result's 600
+characters. While
+`survey-upkeep` is unlanded, `spike open --name` answers the worktree remedy (the `git worktree
+add` command to run) and the run relays it to the person.

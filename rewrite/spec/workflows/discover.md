@@ -41,7 +41,8 @@ Preconditions: none beyond the common one, and it takes no lock ([[table:precond
 
 - Step and agent: in parallel, each scoring every idea in one step with method `score-ideas`:
   product-owner (value, alignment, urgency), architect (feasibility, effort), adversary at the
-  reviewer tier (novelty and challenge). The script takes the geometric mean.
+  reviewer tier (novelty and challenge). 10 is best on every dimension, and the script takes the
+  geometric mean.
 - Produces: scores.
 
 ### register
@@ -76,3 +77,23 @@ survey sees an open cycle.
 
 Decision `ideas` (scan) or `brief` (assess) — human stops ([[topic:human-stops]]). The return value is
 a workflow result ([[schema:workflow-result]]).
+
+## As built
+
+The script is `workflows/discover.js`. `mode` is `assess` with a subject, else `scan`; a subject
+is an idea id (`ID-<n>`), the brief, or a request text. A subject that ends `brief.md`, and the
+word `brief`, name the brief: the survey command carries `--subject brief`, and the brief's path
+rides the research prompt alone. Market and competitors always run; a stored input feeds the lane
+its source's name begins with — usage, market, competitors, else feedback — and feedback and
+usage run only with an input. A stage whose result travels in the script (the synthesis of a
+scan, the scores) runs in every run that reaches it; one whose result is a file is skipped when
+the survey's `done` holds it, and collect and register repeat safely. A candidate scores every
+dimension of its scorers' methods with a value from 1 to 10; the idea's score is the mean of its
+seven values rounded to two decimals before it is compared or sent, and a value absent, not a
+number or outside 1 to 10 leaves the idea unregistered and named. A brief is written for each
+registered row with status `proposed` and a score above 6 — an undecided duplicate too — when
+`brief-<ID>` is not in done. The close's word — a refusal's reason, the missing tool's remedy, the
+sentence that the checkpoint did not answer, the run's `Left out` note — is kept whole at the
+summary's end, and the summary is what is cut, to the result's 600 characters. The step names are
+survey, collect, `research-<lane>`, synthesize,
+`score-<agent>`, register, `brief-<ID>`, the assess research and synthesize, and the close.

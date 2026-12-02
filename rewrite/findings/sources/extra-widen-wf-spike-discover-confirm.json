@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wf-spike-discover-C1-1",
+    "origin": "widening wf-spike-discover, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js end(); next/plugins/vsdd-factory/workflows/spike.js (the close in the body and end()); next/tests/workflows/{spike,discover}_scenario.mjs (closeSilentTwice)",
+    "problem": "Class not closed, caused by the fix of WR-wf-spike-discover-5: a close answer is classified by whether its error is empty, so the relay's own lost answer ({ok: false, error: 'The clerk step returned nothing, twice.', status: ''}, built by relay() in the stamped prelude when the clerk returns nothing twice) now counts as the checkpoint's answer. Measured in a clone of the mark last (4a0efcb0), with the clerk returning nothing to every checkpoint call (four clerk calls): (1) discover.js's scan ends status 'done' with summary '1 registered, 0 duplicate, 0 in cool-down; 1 brief(s). The clerk step returned nothing, twice.', where plan 3.2 ('failed when it was silent twice') and the code at the mark built give 'failed' and 'The checkpoint did not answer for run r1; the run lock may still be held.'; a run whose close never ran is reported done. (2) spike.js ends 'confirmed: it holds The clerk step returned nothing, twice.' and never says 3.1's 'The checkpoint did not answer for run r1.'. (3) spike.js's close answering vsdd_not_on_path appends the bare word ('confirmed: it holds vsdd_not_on_path'), not NOT_ON_PATH_SUMMARY. di::lost_close and sp::lost_close pass only because their silence is `{}`, merged by the scenario stub to error '', which the platform's relay never returns for a lost answer. With WR-wf-spike-discover-5's measured pair still lost, this is the second case on the same mechanism: the fix covered the example (the same refusal twice) and opened the converse.",
+    "proposed_resolution": "Change of approach, not a patch: one classification of a close answer, used by every close path of both scripts. notOnPath(c): NOT_ON_PATH_SUMMARY (discover status 'failed'; spike status unchanged). Silence: the relay's own lost answer, matched by its literal and tied by a lint test to the stamped relay(), or ok false with an empty error and no status: asked once more as close-2, then discover 'failed' with 'The checkpoint did not answer for run <id>; the run lock may still be held.' and spike unchanged with 3.1's sentence. Any other answer: never asked again; its error after the summary (the result's 600-character cut applied after); status c.status or 'failed' for discover, the finding's for spike. Test: a table test in each of spike.test.mjs and discover.test.mjs that feeds each class through the real relay (a clerk returning null, which the stubs cannot do today; an empty JSON; a refusal with status ''; a refusal with a status; ok; and the reviewer's measured pair) and asserts status, summary and the number of close calls. Breaks: read the relay literal as an answer, and the null-clerk row fails; ask close-2 after a refusal, and the call count fails.",
+    "packages": ["W10", "W1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-C1-2",
+    "origin": "widening wf-spike-discover, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/by-package/W1.md; rewrite/findings/outcomes/widen-wf-spike-discover-fix.json (the P3REQ-11 row)",
+    "problem": "The fix's records. (1) The fixer hand-edited rewrite/findings/by-package/W1.md (two lines under P3REQ-11), a file `findings.py build` writes from the ledger, outside the unit's lines of wave-3/paths.txt; the edit was made after the mark last, whose tree does not hold it, so the tree differs from its last mark by those two lines. (2) The P3REQ-11 outcome is 'fixed', which is right (rewrite/spec/rules/spike-bounds.md 'Who asked' already names the run record of a spike run as the third source, and the spike workflow calls runSpike with the empty step key), but its text says 'the hooks.md who-asked row (the run record as the third source) remains H8's', a remainder that does not exist; the same stale sentence is in the W1.md edit.",
+    "proposed_resolution": "Drop the hand edit of rewrite/findings/by-package/W1.md (findings.py build regenerates it from the outcome files); reword the P3REQ-11 row's what_was_done to say the who-asked row stands in rewrite/spec/rules/spike-bounds.md. No test; checked by `git diff` of rewrite/findings/by-package/ against the mark being empty.",
+    "packages": ["W1"],
+    "on_slice_path": false
+  }
+]

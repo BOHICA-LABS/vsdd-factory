@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-wf-spike-discover-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts for rows O and C, the discover replays and the brief replay are built. test_rp_assess_brief fails when the raw path is put on the survey line, and B35 fails rp::named. Row R3 is not done, although the fix's account and outcome say it is. rp::close_unopened was not changed in this round: it still types its own `survey spike --subject ghost --question-uri close%20ghost`, `vsdd -C <dir> spike open --name ghost --run <id> --json` and `spike close --name ghost --json-file ...` commands, and no dump of the closeUnopened scenario runs there. The dump does exist (measured): `vsdd survey spike --subject ghost --question-uri close%20ghost --json`, `vsdd -C /proj spike open --name ghost --run r1 --json`, `vsdd -C /proj spike close --name ghost --json-file <that file>`, `vsdd -C /proj checkpoint spike --run r1 --json`. Smaller point: in rp::named_and_second_session the attached agent's own record (line 382) is still typed by hand after its dumped line is fired through the hook. Resolution (W1): in test_rp_close_unopened, take the four lines from _dumped_commands('closeUnopened') and assert each exactly. Materialise them with the real run id, directory and finding file, then run them through bin/vsdd and bounds.open_as the way rp::close does. Run the attached agent's record from the materialised record_command. Add a breaks row that changes the dictated close-row survey question (`mission = 'close ' + closeName`) and fails rp::close_unopened.",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py"
+  },
+  {
+    "id": "WR-wf-spike-discover-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 4, 5 and 6 are built and their breaks fail in a clone of the mark: B48, an `if (false)` on discover's tier_override guard (fails di::tier), and the survey relay labelled with the question (fails walls::spike). In part 7, B34 and B36 to B38 are added and fail. The plan's 7 break 'Create on the second open' still has no row. B35 breaks the named-open dictation, which is another break. Measured: in a clone of the mark, `if outcome == \"attach\":` changed to `if False:` in next/plugins/vsdd-factory/py/vsdd/state/spikes.py (the named branch of the open) fails test_rp_named_and_second_session. So the guard exists and only the table row is missing. Resolution (W1): add that change as a row of next/tests/unit/wf_spike_discover_breaks.json (file spikes.py, tests [tests/unit/test_wf_spike_discover_replay.py::test_rp_named_and_second_session]) and run run_breaks.py over the whole table.",
+    "where": "next/tests/unit/wf_spike_discover_breaks.json"
+  },
+  {
+    "id": "WR-wf-spike-discover-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The classification is right on every close path. Measured in a clone of the mark: discover's scan with the clerk null at every close fails with the lock sentence after two closes. Spike's dead runner answers each class correctly: the measured pair gives one close and the reason; not-on-path gives one close and the remedy; null gives two closes and the did-not-answer sentence. B43 to B46 fail as they should. But spike.js keeps a second copy of the close handling in end(), which a dead or thrown runner, a survey with a run id and unmet preconditions, a misshapen tier_override and an unknown limit all reach, and no test feeds that path any class but ok. Each of four breaks there passes every test of tests/workflows/spike.test.mjs: asking close-2 after an answer (`if (!c.ok && !c.status)`), dropping its notOnPath branch, dropping the reason's append, and dropping the 'The checkpoint did not answer for run <id>.' sentence. The ruling's table 'through every close path' does not reach that path. Resolution (W1): build one close function in spike.js that both the finding's close and end() call, with the status kept by an argument. Or run sp::close_classes's seven rows on SCENARIOS.dead as well as on quick. Add the four breaks as table rows.",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js"
+  }
+]

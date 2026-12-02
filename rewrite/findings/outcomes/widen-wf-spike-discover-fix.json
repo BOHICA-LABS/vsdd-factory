@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-wf-spike-discover-1",
+  "outcome": "fixed",
+  "what_was_done": "The guard of universal test '10 and 8' now counts any call that is not the clerk's, dropping the spike-runner exemption exactly as the ruling sanctioned; nothing else of the file changed. All 31 universal tests pass on the tree, the red test included.",
+  "where": "next/tests/workflows/universal.test.mjs (the test's one assert); verified by the suite itself"
+ },
+ {
+  "id": "WR-wf-spike-discover-2",
+  "outcome": "fixed",
+  "what_was_done": "The nothing-returned test is keyed to row Q: a named spike's increment owes only answer and follow_up (the answer-only schema), so its lacking a ledger_id is the recorded increment, not silence. New sp::open_increment runs the open row with a runner result of {answer, follow_up} and holds done with 'Named spike bench: ... Next: ...'.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js (the nothing-returned test); next/tests/workflows/spike.test.mjs (sp::open_increment); next/tests/workflows/spike_scenario.mjs (openIncrement). Break B15 drops the row condition."
+ },
+ {
+  "id": "WR-wf-spike-discover-3",
+  "outcome": "fixed",
+  "what_was_done": "researchDir is '.factory/research', so every lane, synthesis, brief and assess prompt names '<dir>/.factory/research' as the methods, the [research-report] glob, the spec and the researcher's write wall have it. ld::paths now compares the script's directory with the glob's directory exactly, no prefix added, and di::scan asserts 'Research directory: /proj/.factory/research.' on every lane.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js (researchDir); next/tests/lint/test_discover_workflow.py (test_paths); next/tests/workflows/discover.test.mjs (di::scan). Break B20 restores 'research'."
+ },
+ {
+  "id": "WR-wf-spike-discover-4",
+  "outcome": "fixed",
+  "what_was_done": "A brief subject rides '--subject brief' on the clerk's command line always; the brief's path ('docs/my brief.md', '$(touch x)/brief.md') rides the research prompt alone. New di::brief_subject holds both forms; di::assess expects 'vsdd survey discover --subject brief --json'; the spec's As-built sentence is corrected.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js (subjectPart); next/tests/workflows/discover.test.mjs (di::brief_subject, di::assess); rewrite/spec/workflows/discover.md. Break B21 restores the raw subject."
+ },
+ {
+  "id": "WR-wf-spike-discover-5",
+  "outcome": "fixed",
+  "what_was_done": "In both scripts a close that answers ok false with a real error is an answer: its reason rides after the summary (discover takes the checkpoint's status when it gives one, spike keeps the finding's word), and the first answer's error is kept when the close was asked again; 'The checkpoint did not answer' is said only of a close that answers nothing at all. The silence scenario now models true silence (no keys), and new sp::close_refused and di::close_refused feed the measured refusal pair.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js (the close and end()); next/plugins/vsdd-factory/workflows/discover.js (end()); next/tests/workflows/{spike,discover}.test.mjs (sp::close_refused, di::close_refused, sp::lost_close, di::lost_close); next/tests/workflows/{spike,discover}_scenario.mjs. Breaks B19 and B22 drop the append."
+ },
+ {
+  "id": "WR-wf-spike-discover-6",
+  "outcome": "fixed",
+  "what_was_done": "ls::method_commands now reads the dictated commands from the dumped runs of quick, open and close and asserts every option and subcommand is taught in methods/spike.md. sp::close_unopened also asserts the runner prompt's built M6 line, so rewording the stamped prelude line fails it. di::briefs gained the 6.00 and 6.13 cases; di::no_frame, di::scores, di::refused_survey, di::lost_close and di::throws exist and pass; sp::quick's tautology is gone. The breaks table grew from 12 to 33 rows, one for each break the plan names that a script edit can express, plus the new tests' own.",
+  "where": "next/tests/lint/test_spike_workflow.py (test_method_commands); next/tests/workflows/spike.test.mjs (sp::close_unopened, sp::quick, sp::usage); next/tests/workflows/discover.test.mjs (the five new tests, di::briefs, di::usage); next/tests/unit/wf_spike_discover_breaks.json"
+ },
+ {
+  "id": "WR-wf-spike-discover-7",
+  "outcome": "fixed",
+  "what_was_done": "rp::quick now takes the survey, close and First-run commands from the scenario dump and runs them through bin/vsdd and the hook runner with the real ids (the dump's '-C /proj' and 'r1' substituted), asserting the row-Q survey shape on the dumped line. rp::second_session gained the attached agent's write in the named worktree and its record --increment, each through run_hook with its blocked twin first (a no-entry agent's record refused no_open_entry, its write refused). New rp::close_unopened holds the R3 path: the opening that creates the empty entry, then the close with the M6 finding. The scan and assess replays answer their steps (the replay form matches step names now) and run to the close, asserting the register relay's order after the scorers, the brief, the ideas, the synthesis summary; _dump writes its payload under the test's tmp_path. Unused sys, pytest and make_project imports and the unused project_dir are gone.",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py; next/tests/workflows/{spike,discover}_scenario.mjs (the replay forms). Break B13 is the --subject-on-row-Q break."
+ },
+ {
+  "id": "WR-wf-spike-discover-8",
+  "outcome": "fixed",
+  "what_was_done": "The closed grammar refuses {open: 5} and every non-string open, close or question with M1; kind is looked up with Object.hasOwn, so 'constructor' and every other inherited name is refused instead of hinting 'function Object() { [native code] }'; 'open bench --' is read as a bare open and refused with M2; and the inline open and close regexes are composed from the NAME constant's own body, one grammar. sp::usage holds all four beside their accepted forms.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js (the row and grammar); next/tests/workflows/spike.test.mjs (sp::usage); next/tests/workflows/spike_scenario.mjs. Breaks B16 and B17 revert the kind lookup and the separator."
+ },
+ {
+  "id": "WR-wf-spike-discover-9",
+  "outcome": "fixed",
+  "what_was_done": "Both scripts refuse an unusable repo before the survey with a usage message in ingest.js's manner (spike refuses an unusable ref too, which otherwise rode the prelude's default 'integration'); no agent runs. sp::usage and di::usage hold the refusals beside their accepted forms.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js and discover.js (the door refusals); next/tests/workflows/{spike,discover}.test.mjs (sp::usage, di::usage); next/tests/workflows/{spike,discover}_scenario.mjs (repoUnsafe, refUnsafe). Breaks B18 and B33 drop the refusals again."
+ },
+ {
+  "id": "WR-wf-spike-discover-10",
+  "outcome": "fixed",
+  "what_was_done": "A scan with no idea scored ends blocked at the close, naming the ideas left out, instead of riding to done with progress. A resumed assessment says where its summary lives instead of returning an empty string. A stage the platform dropped keeps its own name at the close, taken from the plans the results answer, so 'the lane' and 'a scorer' are gone. Prompt sentences are joined with spaces (head built of the subject and request lines), and the idea file's path is absolute, the survey's relative ideas_dir under the run's directory (A3). di::scores, di::resume and di::assess hold each, each with its break.",
+  "where": "next/plugins/vsdd-factory/workflows/discover.js; next/tests/workflows/discover.test.mjs (di::scores, di::resume, di::assess, di::throws). Breaks B23, B24, B25, B26 and B27 revert each."
+ },
+ {
+  "id": "WR-wf-spike-discover-11",
+  "outcome": "fixed",
+  "what_was_done": "discover.md's brief sentence carries --subject brief and the prompt-alone path; the dimension rule ('10 is best on every dimension, and the script takes the geometric mean') is stated once in the score stage and the As-built no longer repeats the mean; the plan's decision-number citations are replaced by plain sentences on both pages; spike.md quotes M2's built wording and its R3 sentence carries the A8 worktree-remedy caveat; methods/discovery.md names the 150-character title cap. spec_lint: 0 problems.",
+  "where": "rewrite/spec/workflows/{spike,discover}.md; next/plugins/vsdd-factory/methods/discovery.md"
+ },
+ {
+  "id": "WR-wf-spike-discover-12",
+  "outcome": "fixed",
+  "what_was_done": "The unused sys, pytest and make_project imports and the unused project_dir assignment are gone; ruff check over the unit's files is clean (E741 gremlins renamed in the same pass).",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py"
+ },
+ {
+  "id": "WR-wf-spike-discover-13",
+  "outcome": "fixed",
+  "what_was_done": "ld::relay_literals also compares the literals' required keys with the keys of registers._collect_result() and registers._idea_result(), the tool's own result builders, so drift in the tool, the spec page or the literal is seen on any side.",
+  "where": "next/tests/lint/test_discover_workflow.py (test_relay_literals); verified by running it (the tool's keys agree today). Break: adding a key to _idea_result in a copy is the measured form."
+ },
+ {
+  "id": "WR-wf-spike-discover-14",
+  "outcome": "fixed",
+  "what_was_done": "P3REQ-11's W1 part (the spike workflow calls runSpike with the empty step key) was built by the builder and is held by sp::quick's exact open command; an outcome of fixed for the W1 part is recorded in this file below, with the hooks.md who-asked row left to H8, and W1.md's entry names it.",
+  "where": "rewrite/findings/outcomes/widen-wf-spike-discover-fix.json (the P3REQ-11 row); rewrite/findings/by-package/W1.md (annotated)"
+ },
+ {
+  "id": "WR-wf-spike-discover-15",
+  "outcome": "fixed",
+  "what_was_done": "The cross test stores the synthesis record and the three final score-* records, registers the candidate's title through the real idea register, and asserts 'register' among the closed stages of the run record beside decision 'ideas'; the negative case withholds a candidate ('Withheld idea' never registered) and holds the close at partial naming it (survey-upkeep 3.8 row 20). It collects unconditionally now and skips inside with the reason naming the unit and the promise, so a skip is visible.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+ },
+ {
+  "id": "P3REQ-11",
+  "outcome": "fixed",
+  "what_was_done": "The W1 part is built and held: the spike workflow's rows Q, O and C call the prelude's runSpike with the empty step key, so the person's quick spike dictates 'spike open --run <id> --ref <ref> --json' with no --step, held by sp::quick's exact command assert (and by the dump, which rp::quick runs). The design half was already settled by the prelude unit; the who-asked row that names a spike run's run record as the third source stands in rewrite/spec/rules/spike-bounds.md.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js (the runSpike call); next/tests/workflows/spike.test.mjs (sp::quick); next/tests/unit/test_wf_spike_discover_replay.py (test_rp_quick)"
+ }
+]

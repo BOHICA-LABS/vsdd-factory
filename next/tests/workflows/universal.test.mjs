@@ -677,7 +677,7 @@ test('10 and 8. walled scenario text reaches no other agent, and claims carry no
     const holderStepsRan = run.calls.some((c) => HOLDERS.includes(c.agentType))
     const spikeCalls = run.calls.filter((c) => c.agentType === 'vsdd-factory:spike-runner')
     if (holderStepsRan) assert.ok(spikeCalls.length >= 1, `${name}: the HOLDERS step's spike was not served`)
-    assert.ok(run.calls.some((c) => c.agentType !== 'vsdd-factory:clerk' && c.agentType !== 'vsdd-factory:spike-runner'), `${name}: the run stopped at its survey`)
+    assert.ok(run.calls.some((c) => c.agentType !== 'vsdd-factory:clerk'), `${name}: the run stopped at its survey`)
     claimPrompts.push(...holdWalls(name, run, planterAgent))
   }
   // Claim shape: the next reviewer's prompt carries the key and resolution, never a title, note or quote.

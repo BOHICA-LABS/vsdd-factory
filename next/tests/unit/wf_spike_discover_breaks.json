@@ -1,0 +1,654 @@
+[
+  {
+    "id": "B1-row1-stepkey",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const f = await runSpike(req, '', 'Spike', named)",
+    "new": "const f = await runSpike(req, 'spike/manual.1', 'Spike', named)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::quick holds the runner's open command to the exact form with no --step; a step key sneaks in and the command differs."
+  },
+  {
+    "id": "B2-row2-named-mode",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const named = SUBJECT ? { name: SUBJECT, mode: row === 'O' ? 'open' : 'close' } : undefined",
+    "new": "const named = SUBJECT ? { name: SUBJECT, mode: 'open' } : undefined",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::open and sp::close hold the named form's mode; wiring both rows to open breaks the close row's prompt and label."
+  },
+  {
+    "id": "B3-row3-object-close-question",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  if (closeName) mission = 'close ' + closeName // the survey's question is the close (3.1, row C)",
+    "new": "  if (closeName) mission = text // the object close loses its question",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close asserts the survey of row C carries the question close <name>; dropping it silences the survey."
+  },
+  {
+    "id": "B4-row4-done-for-refused",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  if (f.verdict === 'refused') {\n    out.status = 'blocked'",
+    "new": "  if (f.verdict === 'refused') {\n    out.status = 'done'",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::refused and sp::keys hold the status to the finding's (D2): a refused finding reported done is the loudest wrong word."
+  },
+  {
+    "id": "B5-row8-drop-enc",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "'vsdd survey spike' + subjectPart + ' --question-uri ' + enc(mission) + repoPart + ' --json'",
+    "new": "'vsdd survey spike' + subjectPart + ' --question-uri ' + mission + repoPart + ' --json'",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::encoded holds the free text to one percent-encoded shell word; the raw mission puts spaces and quotes on the command line."
+  },
+  {
+    "id": "B6-R1-open-bare-as-question",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "    if (!mission) return refused(M2)",
+    "new": "    if (!mission) mission = 'open ' + SUBJECT",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage holds a bare open at the M2 refusal; accepting it as a row-O run with an empty mission fails the test."
+  },
+  {
+    "id": "B7-R1-m1-message",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const M1 = 'Give one question: /vsdd-factory:spike <question>; or a named spike: ' +",
+    "new": "const M1 = 'Give a question: /vsdd-factory:spike <question>; or a named spike: ' +",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage asserts the M1 remedy word for word; a reworded message fails the test."
+  },
+  {
+    "id": "B8-R2-refused-survey-word",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if ((!s.ok || unmet.length) && !s.run_id) {\n  // Nothing opened, so there is no run to close: the reason is the survey's, its next with it.\n  out.status = 'blocked'",
+    "new": "if ((!s.ok || unmet.length) && !s.run_id) {\n  // Nothing opened, so there is no run to close: the reason is the survey's, its next with it.\n  out.status = 'failed'",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::refused_survey holds the R2 path to blocked after the one clerk call; a refused survey reported failed is caught."
+  },
+  {
+    "id": "B9-R3-refused-summary",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "out.summary = String(f.answer || 'The spike was refused.')",
+    "new": "out.summary = 'the spike was closed'",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_unopened asserts the runner's built refusal answer verbatim (the M6 text); burying it fails the test."
+  },
+  {
+    "id": "B10-row5-score-agent",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      ['score-product-owner', 'product-owner'], ['score-architect', 'architect'], ['score-adversary', 'adversary'],",
+    "new": "      ['score-product-owner', 'researcher'], ['score-architect', 'architect'], ['score-adversary', 'adversary'],",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::scan holds each scoring step to its agent through contract(); scoring with the researcher is caught."
+  },
+  {
+    "id": "B11-row6-subject-form",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": ": (kind === 'brief' ? ' --subject brief' : (kind === 'text' ? ' --request-uri ' + enc(subject) : ''))",
+    "new": ": (kind === 'brief' ? ' --subject brief' : (kind === 'text' ? ' --subject ' + subject : ''))",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::encoded and di::assess hold a text subject to --request-uri; sending it as --subject breaks the survey command."
+  },
+  {
+    "id": "B12-row7-lane-done-inverse",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      if (done.has('research-' + lane)) continue",
+    "new": "      if (!done.has('research-' + lane)) continue",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::resume holds the lane skip when the stage is in done; the inverse runs every lane again after a kill."
+  },
+  {
+    "id": "B13-row1-subject-on-quick",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const subjectPart = SUBJECT ? ' --subject ' + SUBJECT : ''",
+    "new": "const subjectPart = ' --subject ' + (SUBJECT || 'none')",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::quick holds the row-Q survey to the question alone; --subject on a quick spike fails it."
+  },
+  {
+    "id": "B14-R2-step-after-refusal",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if ((!s.ok || unmet.length) && !s.run_id) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::refused_survey holds a refused survey to one clerk call and no close; stepping after the refusal runs more."
+  },
+  {
+    "id": "B15-drop-row-condition",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (!f || (row === 'Q' && !f.ledger_id && f.verdict !== 'refused')) {",
+    "new": "if (!f || (!f.ledger_id && f.verdict !== 'refused')) {",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::open_increment holds the named increment's answer-only result to done; the dropped row condition calls it silence."
+  },
+  {
+    "id": "B16-R1-kind-hasown",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (a.kind !== undefined && a.kind !== '' && !Object.hasOwn(KIND_TABLE, String(a.kind))) return refused(M4_KIND(a.kind))",
+    "new": "if (a.kind !== undefined && a.kind !== '' && !KIND_TABLE[String(a.kind)]) return refused(M4_KIND(a.kind))",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage holds kind 'constructor' at the refusal; the inherited name sneaks past a plain lookup."
+  },
+  {
+    "id": "B17-R1-bare-separator",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "(?:\\\\s+--\\\\s*([\\\\s\\\\S]*))?$",
+    "new": "(?:\\\\s+--\\\\s*([\\\\s\\\\S]+))?$",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage holds 'open bench --' at the M2 refusal; with the mission mandatory again it rides as a question."
+  },
+  {
+    "id": "B18-R1-repo-door",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (a.repo !== undefined && a.repo !== '' && (!safe(a.repo) || String(a.repo).includes('..'))) return refused(M_REPO)",
+    "new": "if (false) return refused(M_REPO)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage holds an unusable repo at the door; the dropped refusal rides the default repository silently."
+  },
+  {
+    "id": "B19-drop-close-append",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  } else if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why (its status never moves this run's).\n    out.summary = fitSummary(out.summary, String(c.error))",
+    "new": "  } else if (false) {\n    // A close that answers with a refusal keeps saying why (its status never moves this run's).\n    out.summary = fitSummary(out.summary, String(c.error))",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_refused and sp::close_classes (the finding's close) and sp::close_fit_end (the dead path) hold the refusing close's reason in the summary; dropping the append calls it silence again."
+  },
+  {
+    "id": "B20-research-dir-bare",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "const researchDir = '.factory/research'",
+    "new": "const researchDir = 'research'",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::scan and ld::paths hold the research directory to .factory/research; the bare name leaves the write wall's region."
+  },
+  {
+    "id": "B21-row6-raw-brief-subject",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": ": (kind === 'brief' ? ' --subject brief' : ",
+    "new": ": (kind === 'brief' ? ' --subject ' + subject : ",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::brief_subject holds the brief's path off the clerk's command line; the raw path back splits and rides shell."
+  },
+  {
+    "id": "B22-drop-close-append-discover",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (!c.ok && c.error) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = fitSummary(out.summary, String(c.error))",
+    "new": "  if (false) {\n    // A close that answers with a refusal keeps saying why, after the summary.\n    out.summary = fitSummary(out.summary, String(c.error))",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::close_refused and di::close_fit_table hold the refusing close's reason after the summary, whole; dropping the append loses the measured reason again."
+  },
+  {
+    "id": "B23-nothing-scored-done",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    if (!scored.length) {",
+    "new": "    if (scored.length < 0) {",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::scores holds a run with no idea scored at blocked; skipped, it ends done with nothing registered."
+  },
+  {
+    "id": "B24-resumed-assessment-silent",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      out.summary = 'The assessment was already synthesized by an earlier run of this run id; its record holds the summary.'",
+    "new": "      out.summary = ''",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::resume holds a resumed assessment to a summary that says where the record is; empty is the lost word again."
+  },
+  {
+    "id": "B25-dropped-stage-unnamed",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "      const name = (entry && entry.name) || lanePlans[i].name",
+    "new": "      const name = (entry && entry.name) || 'the lane'",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::throws holds a dropped lane to its own name at the close; the generic the-lane names nothing."
+  },
+  {
+    "id": "B26-idea-path-relative",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  const ideasRoot = ideasDir.startsWith('/') ? ideasDir : (RUN.dir ? RUN.dir + '/' + ideasDir : ideasDir)",
+    "new": "  const ideasRoot = ideasDir",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::assess holds the idea file's path absolute in the prompt; the relative form sends the researcher hunting from her own directory."
+  },
+  {
+    "id": "B27-register-unscored",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "if (row && row.idea === key && DIMENSIONS.includes(row.dimension)",
+    "new": "if (row && DIMENSIONS.includes(row.dimension)",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::scores holds a scorer's stray-key rows to no registration; dropping the idea match registers the idea on another key's scores."
+  },
+  {
+    "id": "B28-lane-startswith",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    if (new RegExp('^' + lane + '([._-]|$)').test(name)) return lane",
+    "new": "    if (name.startsWith(lane)) return lane",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::lanes holds the boundary to . _ - or the end; startsWith feeds usagex to the usage lane."
+  },
+  {
+    "id": "B29-mean-unrounded",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "        const score = Math.round(mean * 100) / 100",
+    "new": "        const score = mean",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::mean holds the sent score to the two-decimal rounding; the unrounded mean differs in the register payload."
+  },
+  {
+    "id": "B30-mean-arithmetic",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "        const mean = Math.exp(DIMENSIONS.reduce((acc, d) => acc + Math.log(values[d]), 0) / DIMENSIONS.length)",
+    "new": "        const mean = DIMENSIONS.reduce((acc, d) => acc + values[d], 0) / DIMENSIONS.length",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::mean holds the mean to the geometric form; the arithmetic mean of 9,9,9,4,4,9,9 is 7.57, not 7.14."
+  },
+  {
+    "id": "B31-brief-threshold-ge",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    const briefRows = registryRows.filter((row) => row.status === 'proposed' && row.score > 6)",
+    "new": "    const briefRows = registryRows.filter((row) => row.status === 'proposed' && row.score >= 6)",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::briefs holds a 6.00 score to no brief; the >= form writes one."
+  },
+  {
+    "id": "B32-scan-synth-skip-in-done",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    // ------------------------------------------------------- synthesize (scan, always, D8)\n    phase('Synthesize')",
+    "new": "    // ------------------------------------------------------- synthesize (scan, always, D8)\n    if (done.has('synthesize')) {\n      return await end('blocked', 'the synthesis is in done')\n    }\n    phase('Synthesize')",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::resume holds the scan's synthesis to every run that reaches it; skipped in done, the candidates of the earlier run are lost."
+  },
+  {
+    "id": "B33-repo-door-discover",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  out.summary = M_REPO",
+    "new": "  out.summary = ''",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::usage holds the unusable repo's refusal message; blanked, the reason is lost."
+  },
+  {
+    "id": "B34-register-before-score",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    const scoreResults = await parallel(scorePlans.map(([name, agent]) => async () => ({",
+    "new": "    await relay('register', SUBJECT, 'vsdd idea register --json', OUT_REGISTER, 'Register')\n    const scoreResults = await parallel(scorePlans.map(([name, agent]) => async () => ({",
+    "tests": [
+      "tests/unit/test_wf_spike_discover_replay.py::test_rp_scan_and_scan_again"
+    ],
+    "why": "test_rp_scan_and_scan_again holds the register relay after the scorers (the dump's stage order); an early register rides before the scores and the order assert fails."
+  },
+  {
+    "id": "B35-named-open-ref",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  const req = { question: mission, why_blocking: 'A person asked.', method_hint: kindHint(), ref: a.ref }",
+    "new": "  const req = { question: mission, why_blocking: 'A person asked.', method_hint: kindHint(), ref: a.ref || 'integration' }",
+    "tests": [
+      "tests/unit/test_wf_spike_discover_replay.py::test_rp_named_and_second_session"
+    ],
+    "why": "test_rp_named_and_second_session holds the dumped named-open command to its exact form with no --ref; a slipped-in ref changes the dictation."
+  },
+  {
+    "id": "B36-name-grammar-side",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/",
+    "new": "const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,46}$/",
+    "tests": [
+      "tests/lint/test_spike_workflow.py::test_name_grammar"
+    ],
+    "why": "test_name_grammar ties the script's NAME constant to the tool's spikes.NAME_RE; changing one side of the tie is seen."
+  },
+  {
+    "id": "B37-relay-literal-side",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  type: 'object', required: ['ok', 'code', 'ideas', 'registered', 'duplicates', 'cooldown', 'problems', 'error'],",
+    "new": "  type: 'object', required: ['ok', 'ideas', 'registered', 'duplicates', 'cooldown', 'problems', 'error'],",
+    "tests": [
+      "tests/lint/test_discover_workflow.py::test_relay_literals"
+    ],
+    "why": "test_relay_literals ties OUT_REGISTER's required keys to the command page and the tool's own result builder; changing one side of the tie is seen."
+  },
+  {
+    "id": "B38-dimensions-side",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "    const DIMENSIONS = ['value', 'alignment', 'urgency', 'feasibility', 'effort', 'novelty', 'challenge']",
+    "new": "    const DIMENSIONS = ['value', 'alignment', 'urgency', 'effort', 'feasibility', 'novelty', 'challenge']",
+    "tests": [
+      "tests/lint/test_discover_workflow.py::test_dimensions"
+    ],
+    "why": "test_dimensions ties the script's seven dimensions to methods/score-ideas.md's role lines, in order; changing one side of the tie is seen."
+  },
+  {
+    "id": "B39-open-number-door",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (a.open !== undefined && typeof a.open !== 'string') return refused(M1)",
+    "new": "if (false) return refused(M1)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage's openNumber case holds {open: 5} at M1; the dropped check rides the number as an unnamed run."
+  },
+  {
+    "id": "B40-close-number-door",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (a.close !== undefined && typeof a.close !== 'string') return refused(M1)",
+    "new": "if (false) return refused(M1)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage's closeNumber case holds {close: 5} at M1; the dropped check rides the number as a question."
+  },
+  {
+    "id": "B41-repo-dotdot-spike",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "if (a.repo !== undefined && a.repo !== '' && (!safe(a.repo) || String(a.repo).includes('..'))) return refused(M_REPO)",
+    "new": "if (a.repo !== undefined && a.repo !== '' && !safe(a.repo)) return refused(M_REPO)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::usage holds repo 'x/..' at the door (the ingest.js rule); the dropped '..' term lets a climbing repo ride."
+  },
+  {
+    "id": "B42-repo-dotdot-discover",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "if (a.repo !== undefined && a.repo !== '' && (!safe(a.repo) || String(a.repo).includes('..'))) {",
+    "new": "if (a.repo !== undefined && a.repo !== '' && !safe(a.repo)) {",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::usage holds repo 'x/..' at the door (the ingest.js rule); the dropped '..' term lets a climbing repo ride."
+  },
+  {
+    "id": "B43-close-asked-after-answer-spike",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  // missing tool, a refusal, the checkpoint's word \u2014 ends the exchange at once.\n  if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "new": "  // missing tool, a refusal, the checkpoint's word \u2014 ends the exchange at once.\n  if (!c.ok && !c.status) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_refused and sp::close_classes hold an answered close to one call; the empty-error test asks close-2 after a refusal again."
+  },
+  {
+    "id": "B44-close-asked-after-answer-discover",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "new": "  if (!c.ok && !c.status) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::close_refused and di::close_classes hold an answered close to one call; the empty-error test asks close-2 after a refusal again."
+  },
+  {
+    "id": "B45-relay-literal-as-answer-spike",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "const closeSilent = (c) => !!c && !c.ok && !c.status &&\n  (String(c.error || '') === '' || String(c.error || '') === RELAY_LOST)",
+    "new": "const closeSilent = (c) => !!c && !c.ok && !c.status &&\n  (String(c.error || '') === '')",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_classes's null-clerk row holds the relay's own lost answer to silence, matched by its literal; read as an answer, the row fails."
+  },
+  {
+    "id": "B46-relay-literal-as-answer-discover",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "const closeSilent = (c) => !!c && !c.ok && !c.status &&\n  (String(c.error || '') === '' || String(c.error || '') === RELAY_LOST)",
+    "new": "const closeSilent = (c) => !!c && !c.ok && !c.status &&\n  (String(c.error || '') === '')",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::close_classes's null-clerk row holds the relay's own lost answer to silence, matched by its literal; read as an answer, the row fails."
+  },
+  {
+    "id": "B47-sentence-space",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "        head + ' Establish the demand evidence, the alternatives and the risks, and write the report in ' +",
+    "new": "        head + 'Establish the demand evidence, the alternatives and the risks, and write the report in ' +",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::assess holds the head and the demand sentence to one separating space; dropped, the prompt closes up into 'ID-007.md.Establish'."
+  },
+  {
+    "id": "B48-score-bounds-side",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "          \"value\": {\n            \"type\": \"number\",\n            \"minimum\": 1,\n            \"maximum\": 10,\n            \"description\": \"From 1 to 10.\"\n          }",
+    "new": "          \"value\": {\n            \"type\": \"number\",\n            \"description\": \"From 1 to 10.\"\n          }",
+    "tests": [
+      "tests/lint/test_discover_workflow.py::test_score_bounds"
+    ],
+    "why": "test_score_bounds holds S_SCORE_DATA's value to minimum 1 and maximum 10, the range the schema holds at the agent beside the script's own; the dropped bounds lose it."
+  },
+  {
+    "id": "B49-composer-room-no-word-length",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  const room = 600 - w.length - 1",
+    "new": "  const room = 599",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_fit_table holds every composed summary to 600 characters; a room computed without the word's length overflows it again."
+  },
+  {
+    "id": "B50-composer-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
+    "new": "  return sum + ' ' + w",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::close_fit holds the summary to 600 characters with the word whole at its end; the plain append of yesterday lets result()'s cut take the word's tail."
+  },
+  {
+    "id": "B51-composer-word-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "  if (!sum || room < 1) return w.slice(0, 600)",
+    "new": "  if (!sum || room < 1) return ''",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::close_fit_table's zero-length rows hold the word alone when no summary stands; a composer that drops the word fails them."
+  },
+  {
+    "id": "B52-composer-path-off",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)",
+    "new": "    out.summary = (String(out.summary || '').trim() + ' ' + NOT_ON_PATH_SUMMARY).trim()",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_fit and sp::close_fit_end hold the remedy whole at the summary's end; one close path taken off the composer loses its tail to result()'s cut."
+  },
+  {
+    "id": "B53-close-2-asked-after-answer",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  if (closeSilent(c)) c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "new": "  c = await relay('close-2', SUBJECT, cmd, S_CLOSE, 'Close')",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_classes (the finding's close) and sp::close_fit_end (the dead path) hold one close for an answered close and two for silence; an unconditional second ask fails both."
+  },
+  {
+    "id": "B54-close-notonpath-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  if (notOnPath(c)) {\n    // The missing tool gets its remedy whole, never the bare word.\n    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)",
+    "new": "  if (false) {\n    // The missing tool gets its remedy whole, never the bare word.\n    out.summary = fitSummary(out.summary, NOT_ON_PATH_SUMMARY)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_classes's not-on-path row (the finding's close) and sp::close_fit_end's dead notOnPath row hold the remedy said; a dropped branch fails both."
+  },
+  {
+    "id": "B55-close-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "    out.summary = fitSummary(out.summary, 'The checkpoint did not answer for run ' + RUN.id + '.')",
+    "new": "    out.summary = String(out.summary || '')",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_classes's silent rows and sp::close_fit_end's dead silent row hold the sentence 'The checkpoint did not answer for run r1.'; dropping it fails both."
+  },
+  {
+    "id": "B56-range-low-bound",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "row.value >= 1 && row.value <= 10",
+    "new": "row.value > 1 && row.value <= 10",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::score_range feeds a bounded one and holds the idea registered; a low bound gone strict excludes the one and fails it."
+  },
+  {
+    "id": "B57-range-high-bound",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "row.value >= 1 && row.value <= 10",
+    "new": "row.value >= 1 && row.value < 10",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::score_range feeds a bounding ten and holds the idea registered; a high bound gone strict excludes the ten and fails it."
+  },
+  {
+    "id": "B58-range-term-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "&& typeof row.value === 'number' && row.value >= 1 && row.value <= 10 &&",
+    "new": "&& typeof row.value === 'number' &&",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::score_range feeds an eleven and a zero past the schema check and holds the idea unregistered; a dropped range term registers it and fails the test."
+  },
+  {
+    "id": "B59-named-open-second-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "            if outcome == \"attach\":",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_wf_spike_discover_replay.py::test_rp_named_and_second_session"
+    ],
+    "why": "test_rp_named_and_second_session holds that a second agent's open attaches to the same entry with no second entry created (the plan's 7, 'Create on the second open'); the attach branch taken out creates one."
+  },
+  {
+    "id": "B60-close-row-survey-question",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  if (closeName) mission = 'close ' + closeName // the survey's question is the close (3.1, row C)",
+    "new": "  if (closeName) mission = closeName // the survey's question is the close (3.1, row C)",
+    "tests": [
+      "tests/unit/test_wf_spike_discover_replay.py::test_rp_close_unopened"
+    ],
+    "why": "test_rp_close_unopened asserts the close row's dictated survey line exactly (--question-uri close%20ghost); a mission without the close word dictates another question and fails it."
+  }
+]

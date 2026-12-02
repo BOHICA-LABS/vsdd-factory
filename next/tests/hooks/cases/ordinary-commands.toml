@@ -1876,3 +1876,48 @@ name = "fix-walls-rule-r2-c2-05-rev"
 command = "sh -c 'for d in /tmp/out; do ls -lrt \"$d\" | grep json; done'"
 where = "root"
 caller = "vsdd-factory:scenario-reviewer"
+
+# --- the spike and discover workflows' clerk commands (wave 3, wf-spike-discover) -------------
+
+# The six clerk commands of the spike and discover runs (plan widen/wave-3/
+# wf-spike-discover.md 3.1 and 3.2, the corpus row of its section 2): the survey
+# of a question spike, of a named open, the spike close, the discover survey of
+# an assessed idea, the collect relay, and the register relay (the idea payload
+# is enc() of {"title":"A","summary":"s","score":6.13}). Both workflows take no
+# lock, so no survey here carries --wait.
+
+[[entry]]
+name = "wf-spike-discover-1"
+command = "vsdd -C {root} survey spike --question-uri cold%20start%20of%20uv --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spike-discover-2"
+command = "vsdd -C {root} survey spike --subject parser --question-uri how%20the%20parser%20dies --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spike-discover-3"
+command = "vsdd -C {root} checkpoint spike --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spike-discover-4"
+command = "vsdd -C {root} survey discover --subject ID-007 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spike-discover-5"
+command = "vsdd -C {root} discover collect --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-spike-discover-6"
+command = "vsdd -C {root} idea register --idea-uri %7B%22title%22%3A%22A%22%2C%22summary%22%3A%22s%22%2C%22score%22%3A6.13%7D --json"
+where = "root"
+caller = "vsdd-factory:clerk"

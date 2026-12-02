@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-wf-spike-discover-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The entry's three measured cases are fixed (by probe on the mark: discover assess with a 564-character synthesis and a refusing close ends with the reason whole in 600 characters; the spike's 1,000-character answer with 'run r1 is not live' ends with it whole; the vsdd_not_on_path close after a 300-character answer ends with the remedy whole; all three cut on the sealed base), and the six new node tests fail on the base scripts. Still wrong, on discover.js's 'Left out' word: (1) end()'s test `!String(out.summary).includes('Left out')` runs after the refusal's fitSummary, so when the refusal's compose cuts into the 'Left out' word of a scan summary that already ends with the note, the note is added again whole after the refusal and the refusal's reason is cut in its middle, against the fixer's own stated order (the refusal the later word, whole). Measured on the mark: a scan with 20 failed sources named feedback.support-00 to -19, C2 scored incompletely and a 150-character refusal returns 600 characters ending 'Left out: C2 scored incompletely.' with 116 of the refusal's 150 characters; with 30 failed sources even a 100-character refusal is cut. (2) No test fails when any of the three 'Left out' sites is taken off the composer (the plain append at the blocked path, at the complete scan or in end(): 31 of 31 discover tests pass each time); di::close_fit's leftout+refusal case has a 70-character summary, where nothing is cut. Not on the path of ordinary use: it needs a summary of over about 450 characters before the note (many failed sources) and a refusing close.",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js"
+  },
+  {
+    "id": "WR-wf-spike-discover-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The range term is back beside the typeof test and di::score_range holds the eleven out (B56, B57, B58 held; the high bound made <= 11 fails di::score_range). Still wrong: (1) the low bound has no test that fails on its removal: dropping `row.value >= 1 &&` entirely, or making it `>= 0`, passes 31 of 31 discover tests, because the test's 0 is also refused by the later `score > 0` check (Math.log(0) is -Infinity, the score 0); a value between 0 and 1, such as 0.5, is refused by the low bound alone and no test feeds one. (2) The docstring of tests/lint/test_discover_workflow.py::test_score_bounds, written by the second pass, still says 'the scoring loop no longer re-checks the range, so the schema the platform validates each scorer's answer against is what holds a 0 or an 11 out', false now; the ruling said such a sentence says both. That file was outside this round's list of the fixer's files.",
+    "where": "next/tests/workflows/discover.test.mjs, next/tests/lint/test_discover_workflow.py"
+  }
+]

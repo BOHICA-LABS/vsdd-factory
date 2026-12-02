@@ -1,0 +1,8 @@
+[
+  {
+    "id": "P3SEAM-18",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 3 were in the base (steps.step_key; --id in cmd_spike._configure_record; spikes._run_asker) and part 4a in the prelude (runSpike omits --step for an empty key). Part 4b is built: the spike workflow's rows Q, O and C call the prelude's runSpike() with the empty step key, so a person's spike dictates 'spike open --run <id> --ref <ref> --json' with no --step; the node tests hold the exact open command and the label for all three rows.",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js (the runSpike call); next/tests/workflows/spike.test.mjs (sp::quick, sp::open, sp::close)"
+  }
+]

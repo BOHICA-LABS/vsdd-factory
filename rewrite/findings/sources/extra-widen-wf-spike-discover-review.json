@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-wf-spike-discover-1",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/tests/workflows/universal.test.mjs (test '10 and 8', line 680, the guard that a run went past its survey)",
+    "problem": "The node suites are red on the unit's tree: 322 tests, 321 pass, one failure, universal test '10 and 8. walled scenario text reaches no other agent, and claims carry no title or note' with 'AssertionError: spike: the run stopped at its survey' (universal.test.mjs:680). The guard counts only a call that is neither the clerk's nor the spike runner's. That was right while every shipped script dispatched another agent. spike.js is a script whose own work is a spike: its survey and close are clerk relays, and its one other call is the spike runner, so a healthy run fails the guard. This is the builder's WB-wf-spike-discover-2, which it filed as minor for B4a. The orchestrating session ruled on it on 2026-12-01 and sanctioned one line of the file to this unit (the wf-spike-discover hunk line of wave-3/paths.txt). The hunk is not made on the tree.",
+    "proposed_resolution": "Per the ruling, change line 680 only, from `run.calls.some((c) => c.agentType !== 'vsdd-factory:clerk' && c.agentType !== 'vsdd-factory:spike-runner')` to `run.calls.some((c) => c.agentType !== 'vsdd-factory:clerk')`. The guard then holds that some call is not the clerk's. Nothing else of the file changes, and the walls assertions and the demand of a script's own wall test stay. Measured in a scratch clone of the mark: with that one line, `node --test tests/workflows/universal.test.mjs` gives 31 of 31. Breaks (rows of next/tests/unit/wf_spike_discover_breaks.json): (a) the guard as it was fails for spike.js; (b) a run that dispatches the clerk alone still fails the guard, for example a stamped temporary script whose body relays the survey and the close only, run through runWalled.",
+    "packages": ["W1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-2",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js (the test after runSpike(): `if (!f || (!f.ledger_id && f.verdict !== 'refused'))`)",
+    "problem": "A named spike's increment that carries no ledger_id is reported as a run whose runner returned nothing. The script closes it with --outcome failed and returns status failed. Plan 3.1's status table applies the ledger_id test to row Q only ('null; row Q: a finding with no ledger_id'), and the script's own comment says the same, but the code applies it to every row. Row O's schema is S_SPIKE_FINDING with `required` cut to `answer` (D4). spike-record.md says an increment's file is that schema with no verdict, and methods/spike.md step 5 and Finish tell the runner to write a file with `answer` and no `verdict` and to return the finding it recorded. So a runner that follows its method returns `{answer, follow_up}`, which the schema accepts. Repro, the shipped script under the unit's own harness: runSpikeWorkflow({args: {open: 'bench', question: 'how fast'}, finding: () => ({answer: 'the state', follow_up: 'next step'})}) gives status 'failed', summary 'the state', and the close `vsdd -C /proj checkpoint spike --run r1 --outcome failed --json`. This is row 2 of 1.4 (`spike open <name> -- <mission>`). sp::open passes only because its stub returns ledger_id SP-002.",
+    "proposed_resolution": "In spike.js, treat as 'returned nothing' only a null result on rows O and C, and on row Q a finding with no ledger_id that is not refused: `if (!f || (row === 'Q' && !f.ledger_id && f.verdict !== 'refused'))`. Add the test sp::open_increment, whose runner returns {answer, follow_up} only, and assert status done, the summary 'Named spike bench: the state Next: next step' and a close with no --outcome. Break, a row of the breaks table: drop `row === 'Q' &&` and the test fails.",
+    "packages": ["W1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-3",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (`const researchDir = 'research'` and every prompt built from `RUN.dir + '/' + researchDir`); next/tests/lint/test_discover_workflow.py::test_paths",
+    "problem": "Every research step of discover is told to write in the wrong directory. Measured on the shipped script under the unit's harness: the lanes get 'Research directory: /proj/research.', the scan's synthesis 'Write the report in /proj/research', a brief 'Report directory: /proj/research.' and the assessment 'write the report in /proj/research.'. The research reports' home is `<project>/.factory/research/`. methods/discovery.md step 6 and methods/market-intel.md step 5 name it, artifacts.toml's [research-report] glob is `.factory/research/<yyyy-mm-dd>-<slug>.md`, and spec workflows/discover.md says briefs are 'stored as `.factory/research/<date>-idea-<ID>.md`'. The researcher's write wall grants only the class `research` (walls.toml). So the task contradicts the method, and a researcher that obeys the task writes outside its grant or into the project tree, where the checkpoint, market-intel's step 1 Glob and the artifacts rule never see the report. The lint ld::paths cannot catch this: it checks `.factory/<researchDir>/` against the glob, adding the `.factory/` prefix the script never writes. This touches rows 5 and 6 of 1.4.",
+    "proposed_resolution": "In discover.js set `const researchDir = '.factory/research'`, so every prompt names `<project dir>/.factory/research`, or drop the directory sentence and let the method name it. Change ld::paths to compare the exact text the script puts in a prompt (`RUN.dir + '/' + researchDir`, read from a dumped call) with the directory of the [research-report] glob, with no prefix added. Break: `researchDir = 'research'` fails it. Also add one assertion in di::scan that a lane's prompt holds '/proj/.factory/research'.",
+    "packages": ["W10"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-4",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (`subjectPart`: `' --subject ' + subject` for kind 'brief'); rewrite/spec/workflows/discover.md (As built, 'or a path ending `brief.md`')",
+    "problem": "A brief subject other than the bare word reaches the clerk's command line raw: not percent-encoded, not quoted, not passed through safe(). This breaks the closed surface of plan 5.4, item 1 ('everything else ... through enc()'), and departs from plan 3.2, which dictates `--subject brief` for the brief. There are three parts, each measured. (1) A path with a directory is refused by the real survey, which accepts only `[A-Za-z0-9][A-Za-z0-9._-]{0,63}` (surveys/__init__.py _checked_subject). `vsdd survey discover --subject docs/brief.md --json` exits 2 with '--subject 'docs/brief.md' is not a subject name (letters, digits, ., _, -)'. So D6's path form, which the spec now states, can never work, and an ordinary `/vsdd-factory:discover mode=assess docs/brief.md` ends blocked on a usage error. (2) A path with a space splits into several words: args 'mode=assess docs/product brief.md' gives the survey line `vsdd survey discover --subject docs/product brief.md --json`. (3) A command substitution rides through: subject `$(touch /tmp/x)/brief.md` gives `vsdd survey discover --subject $(touch /tmp/x)/brief.md --json`, which the clerk is told to run exactly. The raw text also becomes the step subject and every label.",
+    "proposed_resolution": "For kind 'brief', the survey line is always `vsdd survey discover --subject brief --json`, as 3.2 says, and SUBJECT is 'brief'. A path other than the project brief rides only in the prompt's subject line, through JSON.stringify, and never on a command line. Otherwise drop the path form from D6 and from the spec's As built sentence, and refuse it with an M5-like message. Tests in di::assess: 'docs/my brief.md' and '$(touch x)/brief.md' each give exactly `vsdd survey discover --subject brief --json`, and the dumped command passes the real survey in rp. Breaks: restore `' --subject ' + subject` and both fail. Correct the sentence of rewrite/spec/workflows/discover.md.",
+    "packages": ["W10"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-5",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js end(); next/plugins/vsdd-factory/workflows/spike.js (the close in the body and in end())",
+    "problem": "A checkpoint that refuses, answering ok false with an error and status '', is treated as silence. Plan 3.2 says every path that reached the close has the checkpoint's status 'and, when its `ok` is false, its `error` after the summary'. Neither script ever appends c.error. Measured on the real tool in a scratch project: an assessment of ID-007 with its research and synthesize records stored and no brief. The first `checkpoint discover --run <id> --json` exits 1 with {ok: false, error: 'the brief .factory/specs/product/brief.md is not readable: ...', status: ''}, and the second answers {ok: true, status: 'partial'}. Fed that pair, discover.js asks the close twice, returns status 'partial' and the summary 'Sources: 2. Tools: none.', and the reason is lost. Fed the same refusal twice, it returns status 'failed' and the summary 'The checkpoint did not answer for run r1; the run lock may still be held.', which is false. spike.js, fed {ok: false, error: 'run r1 is not live', status: ''}, says 'The checkpoint did not answer for run r1.' though the checkpoint answered. This is row 6 of 1.4 ('discover mode=assess ID-007'; the plan's rp::assess_idea: 'An idea with no brief.md: the answer as returned').",
+    "proposed_resolution": "In both close paths, an answer with ok false and a non-empty error, other than the relay's own 'The clerk step returned nothing, twice.', is an answer and not silence. discover.js: keep its error, take status c.status or 'failed', put ' ' + c.error after the summary (cut to 600), and ask close-2 only for a silent answer. When close-2 is asked, keep the first answer's error in the summary. spike.js: keep the run's status (D2) and add the checkpoint's error instead of 'did not answer'. Tests di::close_refused and sp::close_refused feed the measured pair and the same refusal twice. Breaks: drop the append and each fails. ingest.js shares this close shape; that file is not this unit's, and its owner may want the same change.",
+    "packages": ["W10", "W1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-spike-discover-6",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_spike_workflow.py::test_method_commands; next/tests/workflows/spike.test.mjs; next/tests/workflows/discover.test.mjs; next/tests/unit/wf_spike_discover_breaks.json",
+    "problem": "Several guards have no test that fails, measured by breaks in a scratch clone of the mark. (1) ls::method_commands cannot fail. Its regex finds three strings in spike.js ('`vsdd -C ${shellWord(RUN.dir)} spike', '`spike ${mode} ${name}', and the label template), none of which holds an option or a subcommand. With `--increment`, `--name`, `--json-file`, `--ref` and `--id` stripped from methods/spike.md the test still passes. (2) sp::close_unopened asserts the stub's echoed answer and not the built close-mode line of the prompt. Rewording 'no named spike ${name} was open; this call's empty one is closed' in the stamped script fails none of the 20 spike tests, which is the break launch note [4] requires to fail. (3) di::briefs has neither the plan's '6.00 none' nor '6.13 one' case, and the plan's own break `row.score >= 6` passes all 18 discover tests. (4) di::mean lacks 'seven 6s give 6' (fact 3) and 'a 0 or an 11: not registered'. Under the harness's schema an out-of-range value makes the scorer's stage null, so the script's range check is a branch no test reaches. (5) Tests named by the plan's 5.1 and 7 do not exist: di::no_frame, di::scores, di::refused_survey, di::lost_close, di::throws. Seven scenarios of discover_scenario.mjs no test uses: surveySilent, surveyNotOnPath, badTierOverride, scorePartial, assessDone, doneThroughRegister, untitledCandidate. di::tier covers only the unknown limit key. (6) sp::quick's `assert.equal(r.result.counts, undefined || r.result.counts)` is always true, and walls::spike's 'HS-007' label check plants nothing. (7) The breaks table has 12 rows and holds none of the breaks the plan names for `>=`, 'Compare unrounded; average', 'Match by startsWith', 'skip synthesize when in done', 'Relay register before score', 'Create on the second open', '--subject on a quick spike', 'register an unscored idea' or 'Change one side'. The launch notes ask for one row each.",
+    "proposed_resolution": "(1) test_method_commands reads the commands from a dumped run of rows Q, O and C (spike_scenario.mjs dump), not from the source with a regex, and asserts it found at least the options --name, --run, --ref, --id, --json-file and --increment. Break: strip `--increment` from a copy of the method and the test fails. (2) sp::close_unopened asserts that the runner's prompt holds the line of rewrite/spec/topics/prelude-run-spike.md verbatim. Break: reword it in the stamped script. (3) and (4) Add score cases of 6.00 (seven 6s: no brief, score 6 sent) and 6.13 (one brief). Either test the range check by a stub that bypasses the schema or remove the check as unreachable. (5) Write the five tests over the existing scenarios. (6) Drop the tautology, and plant the marker in walls::spike's question to assert that only the runner's prompt carries it. (7) Add one row of the breaks table for each break the plan names, and run rewrite/tools/run_breaks.py over the whole table.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-7",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py",
+    "problem": "The replay tests do not run the commands the scripts dictate, which is their purpose by the plan's 1.1, 1.4 and 7 ('the dumped commands through bin/vsdd, the runner's through run_hook'). (1) rp::quick, rp::named and rp::close hand-type every survey, open, record and close, and never dump spike.js. A script that dictates a command the tool refuses still passes, for example the plan's own break '--subject on a quick spike'. WR-wf-spike-discover-4 is a live case the real survey refuses and no rp test met. (2) rp::second_session lacks what 4.2's spike-walled row and ORDER.md 6.4 ask: the attached second agent's write in the named worktree and its `record --increment`, each through run_hook with its blocked twin first. The test's records go straight to bin/vsdd with a caller marker, never through the spike-bounds row. Its worktree equality `(entry.get('worktree') or entry.get('path') or '') == str(worktree_path)` also passes when both sides are empty. (3) rp::close_unopened's twin runs `spike close --name ghost` with no open, which is not the script's R3 path (open --name, then close). (4) The scan and assess replays answer only the relays, so every step gets 'the replay answers ran out'. The replayed run fails at its first lane or research step, and `dumped['result']['status'] == closed['status']` holds trivially (the plan's break 'Relay register before score' cannot fail it). (5) _dump writes under tempfile.mkdtemp in the system temp folder and never removes it.",
+    "proposed_resolution": "Feed the `dump` of spike_scenario.mjs (rows Q, O, C, R3) and of discover_scenario.mjs (scan and assess) to bin/vsdd. Substitute the real run id, project directory and ledger id, run each relay command as the clerk and each runner command through bounds.open_as or run_hook as the runner, and assert each exit code and state. Add the second agent's Write in the named worktree and its `spike record --increment` through run_hook, each after its blocked twin. Make rp::close_unopened run the R3 path. Let the scan and assess replays answer the step calls too, through the scenario's step stub, so the run reaches register and the close. Write the replay payload under tmp_path. Breaks: '--subject' on row Q, and register relayed before the score.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-8",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js (argument routing: KIND_TABLE, the open/close/question checks, the openText and closeText regexes)",
+    "problem": "The closed argument grammar of 3.1 and 5.4 item 1 accepts four inputs it should refuse, each measured on the shipped script. (1) `{open: 5, question: 'q'}` runs a quick spike on 'q' (status done), though 5.1 says '`open` a number' is R1. (2) `{open: 'x', question: 5}` sends the number 5 as the mission. (3) `kind=constructor what slows the boot` passes the M4 check, because KIND_TABLE['constructor'] is Object.prototype.constructor; toString, valueOf and hasOwnProperty pass too. The runner is then told 'Suggested method: function Object() { [native code] }'. (4) `open foo --` with nothing after the separator becomes a quick spike whose question is 'open foo --', where R1 wants M2. Also, the two inline regexes of the text grammar retype NAME's pattern, and the lint test_name_grammar ties only `const NAME`.",
+    "proposed_resolution": "Use `Object.hasOwn(KIND_TABLE, k)` for the kind check and the hint. Refuse with M1 an `open`, `close` or `question` that is present and not a string. In the text grammar, read `open NAME --` followed by blanks or nothing as M2. Build openText and closeText from NAME.source so that one pattern stays. Add the four cases to sp::usage. Break: restore `KIND_TABLE[String(a.kind)]` and the kind=constructor case fails.",
+    "packages": ["W1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-9",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js and discover.js (`safe(a.repo) ? ' --repo ' + safe(a.repo) : ''`; spike's `ref` through runSpike's safe())",
+    "problem": "A `repo` or `ref` that fails safe() is dropped without a word. Measured: `{question: 'q', repo: '../other'}` runs the spike on the default repository with no --repo and status done. A `ref=HEAD~1` becomes `--ref integration` in the runner's First run line. ingest.js, the scripts' model, refuses an unusable repo at the door with a message (repoOk). Plan 5.1 expects the tool's refusal of --repo as the blocked reason, which a dropped value never reaches.",
+    "proposed_resolution": "Before the survey, refuse a `repo` or `ref` that is present and fails the shape (the shape of ingest.js repoOk, and REF_RE for ref) with an M4-like usage message, status blocked and no agent. Test in sp::usage and di::usage. Break: restore the silent drop.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-10",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (after the score loop; the assess branch; the lane and score result loops; subjectLine and textLine)",
+    "problem": "Five behaviours differ from plan 5.1 and 3.2. Each is measured on the shipped script except part 3. (1) When no idea is scored, the run goes on instead of stopping blocked as 5.1 says: progress true, end('done'), summary '0 registered, 0 duplicate, 0 in cool-down; 0 brief(s). Left out: C1 scored incompletely.'. (2) A resumed assessment with research and synthesize in done returns an empty summary, though 3.2 says a complete assessment's summary is the synthesize step's. (3) A lane or a scorer whose stage the parallel dropped to null is named 'the lane' or 'a scorer', not by its step name. (4) Sentences run together in the assess prompts: 'The idea file to read: .factory/ideas/ID-007.md.Establish the demand evidence...'. (5) The idea file path is relative, because frame.ideas_dir is '.factory/ideas' as built, where 4.2 row A3 promised it absolute; the prompt gives it bare.",
+    "proposed_resolution": "(1) When `scored` is empty, call end('blocked', 'No candidate was scored on all seven dimensions.' plus what was left out), with no register. (2) When synthesize is in done, the summary says the assessment was synthesized in an earlier session and names its step. (3) Keep the step name outside the awaited closure, so a dropped stage is still named. (4) Join subjectLine, textLine and the task with ' ' or '\\n'. (5) Give the idea path as `RUN.dir + '/' + ideasDir + '/' + id + '.md'` when ideasDir is relative. Tests di::scores, di::resume (assessDone) and di::assess, each with its break.",
+    "packages": ["W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-11",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/discover.md, rewrite/spec/workflows/spike.md, next/plugins/vsdd-factory/methods/discovery.md",
+    "problem": "The spec files say things the code does not do, or leave out what the plan asks. (1) discover.md's As built says a subject may be 'a path ending `brief.md`', which the survey refuses (WR-wf-spike-discover-4). (2) Launch note [1] asks the page to state once '10 best on every dimension; the script takes a geometric mean'. The first half is absent, and the geometric mean is now stated twice, in the score stage and in As built. (3) The plan's section 2 asks spike.md to carry M2, and the page paraphrases it instead. (4) spike.md says closing a name that is not open 'opens and closes an empty entry'. At this base, with no create_spike (A8), the runner's `spike open --name` refuses worktree_not_built before any entry, so the person is given a worktree remedy. (5) Both As built sections cite the unit plan's decision numbers ('(D6)', '3.2 of the unit plan'), so a spec page points at a plan. (6) The sanctioned sentence in methods/discovery.md names the cap of 12 candidates and of 600 characters a summary, but not the 150-character title cap of DATA_CANDIDATES.",
+    "proposed_resolution": "Correct the brief sentence along with WR-wf-spike-discover-4. Write '10 best on every dimension; the script takes a geometric mean' once, in the score stage, and drop the repeat. Quote M2. Add that until the worktree maker exists, the open answers the worktree remedy. Replace the plan references with the spec's own words. Add 'a title of at most 150 characters' to the discovery.md sentence. Run spec_lint after.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-12",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py",
+    "problem": "The default ruff rule set (checklist step 3, wave 2 or later) finds four problems in this new file: F401 `sys` (line 15), F401 `pytest` (line 19) and F401 `tests.unit._repo.make_project` (line 27) are imported and unused, and F841 the local `project_dir` (line 313) is assigned and never used. `ruff check --select F821,F822` over the unit's four Python files is clean.",
+    "proposed_resolution": "Remove the three imports and the unused binding; `uv run --no-sync ruff check --no-cache` over the unit's files then reports nothing.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-13",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_discover_workflow.py::test_relay_literals",
+    "problem": "Plan 4.3 and the launch notes tie OUT_COLLECT and OUT_REGISTER to 'the keys the two commands print' (state/cmd_idea.py, state/cmd_discover.py). The lint instead reads them from the sentence 'One JSON object with ...' of rewrite/spec/commands/discover-collect.md and idea-register.md. Today the three sources agree, measured against registers._collect_result and _idea_result. But a key the code adds or drops without the page changing goes unseen, and the literal would then require a key the command never prints.",
+    "proposed_resolution": "Also compare each literal's `required` list with the keys of registers._collect_result() and registers._idea_result(), called with their defaults. Break: add a key to _idea_result in a copy, and the lint fails.",
+    "packages": ["W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-14",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-wf-spike-discover.json",
+    "problem": "The outcome file records P3SEAM-18 only. P3REQ-11 is listed open for W1 in rewrite/findings/by-package/W1.md as left-for-builder: 'still owed by their owners: the spike workflow that calls it without a step key'. The launch notes say 'spike.js's call of runSpike is yours (P3REQ-11 part 2)'. The part is built, by the same call that P3SEAM-18 part 4b names: rows Q, O and C pass '' and sp::quick holds the open command with no --step. Breaking that call (step key 'spike/_/manual.1') makes sp::quick and sp::forms fail. But no outcome says so.",
+    "proposed_resolution": "Add an outcome for P3REQ-11: fixed for its W1 part, at spike.js (the runSpike call) with sp::quick as the test, and the hooks.md 2.11.6 who-asked row left to its owner (H8), as the entry's earlier outcome names.",
+    "packages": ["W1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-spike-discover-15",
+    "origin": "widening wf-spike-discover, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py",
+    "problem": "Read against promise 8 of wave-3/ORDER.md 6.1, the cross test does not hold it. The promise: 'a discover scan's register is done when the three score-* records are final and done and every candidate title of the final synthesize record is in the idea registry by registers.idea_key'. The test's docstring speaks of 'three scoring records', but the test stores only one synthesize record, registers nothing, and asserts decision `ideas`. Measured at this base without the provider: the real `checkpoint discover` of a scan with that one synthesize record answers {ok: true, status: 'needs_human'} with decision `ideas`, because surveys/discover.py close_rule accepts 'synthesize' in done. So the test would pass without survey-upkeep and cannot tell whether promise 8 holds. The same measurement contradicts the promise's 'until it lands a scan ends partial' and the builder's WB-wf-spike-discover-5 ('a discover scan cannot close on the register stage'): the scan closes, on synthesize. The skip condition, hasattr(worktrees, 'create_spike'), and its reason do name the unit and the promise as the notes ask.",
+    "proposed_resolution": "Store the three score-* step records final and done, register the synthesize record's candidate titles through `vsdd idea register`, and assert that the closed run's stages hold `register` (read from the closure the checkpoint wrote) as well as decision `ideas`. Add the negative case: with one candidate title missing from the registry, `register` is not among the stages. The orchestrating session may also want promise 8's 'until it lands a scan ends partial' read against the measured close on synthesize.",
+    "packages": ["W10"],
+    "on_slice_path": false
+  }
+]

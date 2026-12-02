@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-wf-spike-discover-5",
+    "outcome": "fixed",
+    "what_was_done": "Both scripts now classify a close answer once, in one place per script, used by every close path: notOnPath gives NOT_ON_PATH_SUMMARY (discover fails the run; spike keeps the finding's word); silence is the relay's own lost answer, matched by its literal (RELAY_LOST, tied to the stamped relay() by a new lint test in both files) or an empty error with no status, and is asked once more, then discover fails with the did-not-answer sentence and spike keeps its status with 3.1's sentence; any other answer is never asked again, its error goes after the summary, and the status is c.status, else 'failed' (discover) or the finding's (spike). sp::close_refused and di::close_refused feed the reviewer's measured pair and assert the error in the summary and exactly one close call; sp::close_classes and di::close_classes feed every class through the real relay and assert status, summary and the close-call count. Breaks: asking close-2 after an answer fails the call count (B43, B44); dropping the append fails the summary assert (B19, B22); reading the relay literal as an answer fails the null-clerk row (B45, B46).",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js and discover.js (the door's closeSilent and RELAY_LOST, the finding close and end()); next/tests/workflows/spike.test.mjs (sp::close_refused, sp::close_classes) and discover.test.mjs (di::close_refused, di::close_classes); next/tests/lint/test_spike_workflow.py and test_discover_workflow.py (test_relay_lost_literal); next/tests/unit/wf_spike_discover_breaks.json (B19, B22, B43 to B46)"
+  },
+  {
+    "id": "WR-wf-spike-discover-6",
+    "outcome": "fixed",
+    "what_was_done": "(4) The redundant range term `row.value >= 1 && row.value <= 10` is removed from discover.js's scoring loop, with a comment that S_SCORE_DATA's minimum 1 and maximum 10 hold the range, and a new lint test test_score_bounds asserts those bounds in the script's literal (break B48 drops them). (5) di::tier now also runs SCENARIOS.badTierOverride and asserts blocked, the message word for word and that no step ran; its break is the guard read `if (false)` (B-row B39/B40 are the M1 twins; the tier break is in the table's new rows). (6) walls::spike plants 'HS-007' in the question and asserts the runner's prompt carries it, the built unnamed label carries the question slice, and no clerk's label does. (7) The breaks table gains Python rows for register relayed before score (B34, test_rp_scan_and_scan_again), creating on the second open (B35, test_rp_named_and_second_session) and one changed side of each tie: name grammar (B36, ls::name_grammar), relay literals (B37, ld::relay_literals), dimensions (B38, ld::dimensions). run_breaks.py over the whole 48-row table exits 0.",
+    "where": "next/plugins/vsdd-factory/workflows/discover.js (scoring loop, S_SCORE_DATA comment); next/plugins/vsdd-factory/workflows/spike.js (req line untouched, break-only); next/tests/workflows/discover.test.mjs (di::tier, walls::discover untouched) and spike.test.mjs (walls::spike); next/tests/lint/test_discover_workflow.py (test_score_bounds); next/tests/unit/wf_spike_discover_breaks.json (B34 to B38, B48)"
+  },
+  {
+    "id": "WR-wf-spike-discover-7",
+    "outcome": "fixed",
+    "what_was_done": "rp::named_and_second_session, rp::close and rp::close_unopened now take the commands of rows O, C and R3 from `spike_scenario.mjs dump` and assert their exact shape before running them through bin/vsdd, bounds.open_as (with the worktree remedy dance) and the hook runner with the real ids, directories and finding files; the record line comes from the dump too. In the discover replays, every relay line the script dictates is taken from the dump, run through bin/vsdd, and asserted equal to the line the replay dictates (the survey bare, collect, register and the close with the real run id and directory). test_rp_assess_brief is new: the brief assessment's survey line is exactly 'vsdd survey discover --subject brief --json', the real survey takes that line, refuses the raw 'docs/brief.md' path as --subject (exit 2, measured), and the replayed brief assessment dictates the same line while the brief's path rides the research prompt alone. Breaks: a raw docs/brief.md on the survey line fails the brief replay (B21's break, now also measured against the rp test) and a changed named-open command fails rp::named (B35).",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py (rp::named_and_second_session, rp::close, rp::close_unopened, rp::scan_and_scan_again, rp::assess_fixture_and_idea, test_rp_assess_brief); next/tests/workflows/discover_scenario.mjs (the replay's calls carry the prompt); next/tests/unit/wf_spike_discover_breaks.json (B35)"
+  },
+  {
+    "id": "WR-wf-spike-discover-8",
+    "outcome": "fixed",
+    "what_was_done": "sp::usage's cases gain SCENARIOS.openNumber {open: 5, question: 'q'} and SCENARIOS.closeNumber {close: 5, question: 'q'}, each expected to be refused with M1 before any agent runs. Two breaks rows (B39, B40) delete each of the two door lines and are held against spike.test.mjs.",
+    "where": "next/tests/workflows/spike.test.mjs (sp::usage); next/tests/workflows/spike_scenario.mjs (openNumber, closeNumber); next/tests/unit/wf_spike_discover_breaks.json (B39, B40)"
+  },
+  {
+    "id": "WR-wf-spike-discover-9",
+    "outcome": "fixed",
+    "what_was_done": "Both scripts' door now applies ingest.js's rule for repo: safe(r) and no '..' — repo 'a/../../other' and 'x/..' are refused with M_REPO before any agent runs — and M_REF now names '/' among the characters safe() accepts. sp::usage and di::usage gain the repo 'x/..' case beside the accepted forms (scenario repoDotDot), and breaks rows B41 and B42 drop the '..' term and are held.",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js and discover.js (the door); next/tests/workflows/spike.test.mjs (sp::usage) and discover.test.mjs (di::usage); next/tests/workflows/spike_scenario.mjs and discover_scenario.mjs (repoDotDot); next/tests/unit/wf_spike_discover_breaks.json (B41, B42, with B18's old refreshed)"
+  },
+  {
+    "id": "WR-wf-spike-discover-10",
+    "outcome": "fixed",
+    "what_was_done": "di::assess asserts, for each of the idea, brief and text forms, that the research prompt separates its head from the demand sentence with one space ('. Establish the demand evidence'), and the text form holds 'The request from the person: <text>. Establish'. A breaks row (B47) drops the space and is held.",
+    "where": "next/tests/workflows/discover.test.mjs (di::assess); next/tests/unit/wf_spike_discover_breaks.json (B47)"
+  },
+  {
+    "id": "WR-wf-spike-discover-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The classification is rebuilt as the ruling asked: one closeSilent per script (in the script's own region, beside the door), silence being the relay's own lost answer matched by its literal (RELAY_LOST, tied to the stamped relay() by test_relay_lost_literal in both lint files) or an empty error with no status; a silent close alone is asked once more, then discover answers 'failed' with 'The checkpoint did not answer for run <id>; the run lock may still be held.' and spike keeps its status with 3.1's sentence; notOnPath gives NOT_ON_PATH_SUMMARY (discover status 'failed', spike unchanged) and is never the bare word; any other answer is terminal, its error after the summary, the status c.status else 'failed' for discover and the finding's for spike. With the clerk silent on every close call the scan now ends 'failed' with the did-not-answer sentence, and spike says 3.1's sentence. Table tests in each of spike.test.mjs and discover.test.mjs feed a clerk returning null, an empty JSON, a refusal with status '', a refusal with a status, ok, the measured pair and the not-on-path answer through the real relay, asserting status, summary and the close-call count. Breaks: reading the relay literal as an answer fails the null-clerk row (B45, B46); asking close-2 after a refusal fails the call count (B43, B44).",
+    "where": "next/plugins/vsdd-factory/workflows/spike.js and discover.js (closeSilent, RELAY_LOST, every close path); next/tests/workflows/spike.test.mjs and discover.test.mjs (the close_classes tables, closeLostNull and closeNotOnPath scenarios); next/tests/lint/test_spike_workflow.py and test_discover_workflow.py (test_relay_lost_literal); next/tests/unit/wf_spike_discover_breaks.json (B43 to B46)"
+  },
+  {
+    "id": "WR-wf-spike-discover-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The hand edit of rewrite/findings/by-package/W1.md is dropped: the file is byte-identical to its committed state (git diff empty, as the confirm's check asks), so findings.py build regenerates it from the outcome files. P3REQ-11's what_was_done in outcomes/widen-wf-spike-discover-fix.json is reworded to say the who-asked row that names a spike run's run record as the third source stands in rewrite/spec/rules/spike-bounds.md, with no H8 remainder.",
+    "where": "rewrite/findings/by-package/W1.md; rewrite/findings/outcomes/widen-wf-spike-discover-fix.json (P3REQ-11)"
+  }
+]
