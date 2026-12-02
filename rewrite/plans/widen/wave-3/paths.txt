@@ -1525,3 +1525,95 @@ fix-route-waits  hunk rewrite/spec/tables/routes.toml
 # The second round of ci-legs (2026-12-02): the page says what the workflow is since the split; the page is the
 # stacked batch co-spec-packaging's, below this round.
 ci-legs  hunk rewrite/spec/packaging/ci.md
+
+# fix-spec-files, at its report (2026-12-02): three hunks its two passes made beyond its first lines.
+fix-spec-files  hunk next/tests/unit/test_survey_story_close.py
+fix-spec-files  hunk next/plugins/vsdd-factory/py/vsdd/state/digests.py
+fix-spec-files  hunk rewrite/spec/tables/flag-checks.toml
+
+# The light round fix-reopen-packet (2026-12-02; fix-spec-files-C1-3), cut from the round fix-spec-files: the
+# packet of a specification's stale re-open is fitted into the packet's budget, its list of changed files cut
+# with "(and N more)". settle.py is survey-plan's with a hunk of survey-story (both landed; team-records, not
+# cut, sorts in another function of it); test_survey_story_close.py is survey-story's: the new tests stand
+# beside test_reopen and no other line of it changes.
+fix-reopen-packet  own  rewrite/findings/outcomes/fix-reopen-packet*.json
+fix-reopen-packet  own  next/tests/unit/test_reopen_packet_*.py
+fix-reopen-packet  own  next/tests/unit/reopen_packet_breaks.json
+fix-reopen-packet  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+fix-reopen-packet  hunk next/tests/unit/test_survey_story_close.py
+# The one sentence of D9 that says the packet lists the files changed since the approval, only as far as it
+# must change to stay true (the fixer says what it wrote, or that it stands).
+fix-reopen-packet  hunk rewrite/spec/commands/survey.md
+
+# The light round fix-ingest-verify (2026-12-02; ORCH-111), cut from the stack's level ci-tests: the task of the
+# ingest's step verification names the architecture directory, and the method says where an assessment goes
+# without an identifier. ingest.js and its test are wf-ingest's, the method agents-architect's (both landed): a
+# hunk in each; the script's change is one task string below the stamped prelude, and the manifest of the shipped
+# scripts is rebuilt by tools/build.py (the line `*  any  .../hooks/workflow-scripts.toml` above holds it).
+fix-ingest-verify  own  rewrite/findings/outcomes/fix-ingest-verify*.json
+fix-ingest-verify  own  next/tests/unit/test_ingest_verify_*.py
+fix-ingest-verify  own  next/tests/unit/ingest_verify_breaks.json
+fix-ingest-verify  hunk next/plugins/vsdd-factory/workflows/ingest.js
+fix-ingest-verify  hunk next/plugins/vsdd-factory/methods/verification-assessment.md
+fix-ingest-verify  hunk next/tests/workflows/ingest.test.mjs
+
+# The light round fix-status-standing (2026-12-02; ORCH-113), cut from the stack's level ci-tests: the status
+# computes its decisions whether or not a cycle is open, so a standing decision (the ingest's spec) is listed in
+# the JSON and in the briefing. status_report.py is the unit status's (landed): one branch of _cycle_part; the
+# other units' hunks in the file are rows of SECTIONS (lines 76 to 78) and, for origin-report, _fit.
+fix-status-standing  own  rewrite/findings/outcomes/fix-status-standing*.json
+fix-status-standing  own  next/tests/unit/test_status_standing_*.py
+fix-status-standing  own  next/tests/unit/status_standing_breaks.json
+fix-status-standing  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+# Only where an assertion holds today's answer for a project with no cycle open and an open decision (the fixer
+# names each); no other line of these two files changes.
+fix-status-standing  hunk next/tests/unit/test_status_report.py
+fix-status-standing  hunk next/tests/hooks/test_status_briefing.py
+
+# The light round fix-launch-by-name (2026-12-02; ORCH-114), cut from the stack's level ci-tests: with no script
+# in the payload the recorder of the rule script-origin digests the saved copy the response names, inside the
+# session's own workflows/scripts/ folder. origin.py and script_origin.py are origin-verdict's (landed): a hunk
+# in each. It joins the stack before origin-refusals, which refuses the state this repairs.
+fix-launch-by-name  own  rewrite/findings/outcomes/fix-launch-by-name*.json
+fix-launch-by-name  own  next/tests/hooks/test_launch_by_name_*.py
+fix-launch-by-name  own  next/tests/unit/launch_by_name_breaks.json
+fix-launch-by-name  hunk next/plugins/vsdd-factory/py/vsdd/hooks/origin.py
+fix-launch-by-name  hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py
+# The design: the one row of the routes page ('A shipped workflow started by name'; origin-refusals has hunks
+# lower in the page, from its line 47 on), and the cells `reads` and `refuses` of O-LAUNCH in the checks table,
+# which name the payload's script text as the only source.
+fix-launch-by-name  hunk rewrite/spec/topics/script-origin-routes.md
+fix-launch-by-name  hunk rewrite/spec/tables/script-origin-checks.toml
+# Only if an assertion of the recorder's own tests holds the old answer for a payload with no script and a
+# saved copy (the fixer names it; co-load-tests has a hunk in test_write_fault of that file).
+fix-launch-by-name  hunk next/tests/hooks/test_origin_verdict_recorder.py
+
+# The light round fix-close-refusal (2026-12-02; ORCH-115), cut from the stack's level ci-tests: in the four
+# landed workflow scripts a close that refuses is an answer, and what it said is kept whole after the summary.
+# Each script's hunk is its end() and one composer directly above it, below the stamped prelude.
+fix-close-refusal  own  rewrite/findings/outcomes/fix-close-refusal*.json
+fix-close-refusal  own  next/tests/workflows/close_refusal.test.mjs
+fix-close-refusal  own  next/tests/unit/test_close_refusal_*.py
+fix-close-refusal  own  next/tests/unit/close_refusal_breaks.json
+fix-close-refusal  hunk next/plugins/vsdd-factory/workflows/ingest.js
+fix-close-refusal  hunk next/plugins/vsdd-factory/workflows/story.js
+fix-close-refusal  hunk next/plugins/vsdd-factory/workflows/spec.js
+fix-close-refusal  hunk next/plugins/vsdd-factory/workflows/plan.js
+# The one existing test line that reads 'did not answer' for a scenario whose error texts name silence in words
+# (ingest's test 'H', line 110): it reads true silence, built from the scenario's own rows.
+fix-close-refusal  hunk next/tests/workflows/ingest.test.mjs
+# The design, each only as far as it must change to stay true.
+fix-close-refusal  hunk rewrite/spec/topics/workflow-shape.md
+fix-close-refusal  hunk rewrite/spec/workflows/plan.md
+
+# The light round co-check-bound (2026-12-01, the close-out in batches, cut beside the units in flight): entries
+# that units left for the close-out, grouped by owner where no unit in flight or planned writes the file.
+# 2 files of other units, each a hunk here; the table is U/.orch/co_batches.py.
+co-check-bound  own  next/tests/unit/test_co_check_bound_*.py
+co-check-bound  own  next/tests/unit/co_check_bound_breaks.json
+co-check-bound  hunk next/tools/check.py
+co-check-bound  hunk next/tests/lint/test_check.py
+
+# fix-route-waits, at its report (2026-12-02): one assertion of test_drive_loop_and_decide_resume (the drive row for a
+# cycle's own open decision is the row with ids, as ORCH-107 rules).
+fix-route-waits  hunk next/tests/unit/test_skills_control_commands.py

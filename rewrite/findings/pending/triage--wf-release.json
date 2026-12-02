@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WREL-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WREL-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-wf-release-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-120",
+  "unit": "wf-release"
+ },
+ {
+  "id": "ORCH-121",
+  "unit": "close-out"
+ }
+]

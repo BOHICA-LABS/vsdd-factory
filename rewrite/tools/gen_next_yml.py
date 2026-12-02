@@ -183,7 +183,7 @@ _GITHUB_WORKSPACE = re.compile(
 # of (e) above names this set.
 #
 # 2026-12-02, the six lines of ci.yml's job `git-floor` (team-sync, finding WR-team-sync-14), each read by the
-# orchestrating session at the landing of forty-four levels and held for the user's confirmation: none names a
+# orchestrating session at the landing of forty-four levels and CONFIRMED BY THE USER on 2026-12-02 (12:39): none names a
 # path relative to the repository's top level. Two are no git command at all (a line of package names for
 # apt-get; a mkdir of absolute directories, where the word stands in /srv/git); two ask the version; one makes a
 # bare repository at an absolute path; one echoes a URL into $GITHUB_ENV. Each behaves the same from next/.

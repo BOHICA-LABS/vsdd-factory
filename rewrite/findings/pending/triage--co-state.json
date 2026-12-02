@@ -1,18 +1,14 @@
 [
  {
-  "id": "co-state-C1-5",
-  "unit": "co-state"
- },
- {
-  "id": "co-state-C1-2",
-  "unit": "co-state"
- },
- {
   "id": "co-state-C1-3",
   "unit": "close-out"
  },
  {
   "id": "co-state-C1-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-state-r3-C1-1",
   "unit": "close-out"
  }
 ]

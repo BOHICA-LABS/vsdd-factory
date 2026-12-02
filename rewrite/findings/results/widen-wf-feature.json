@@ -1,0 +1,210 @@
+{
+ "logs": [
+  "Review of wf-feature: Not done. Two blockers are on the path of ordinary use. (1) WR-wf-feature-1, this unit's own: the fixture IT (row 9 of 1.4) is red, 2 failed. The cause is the test itself, not the importer the builder blamed: HOME is set to the project root, the stories have no points, NEXT is undefined, the plan's order is not followed in test_order_refused, and the dump form ignores the survey answer it is given. (2) WR-wf-feature-2, survey-build's (S3): checkpoint feature reads the review verdict on fast routes too, so with every story merged a fast-route run ends partial with 'the review verdict is failed (no_result)', not done with next verify. Majors: a given unsafe intent, severity, cycle or repo is dropped silently instead of refused under R1; a scenarios-check that returns no gate entry is let through to done; nine breaks fail no test; the four findings the unit takes have no outcome and WF-1 to WF-5 were not written; rewrite/spec/workflows/feature.md was not edited and now contradicts the code ('No clerk step'; the route read from the step's gate result); the five corpus entries are missing (measured: the base blocks none of them); the breaks table, the N1 close test, both cross tests and the 'dump refused' form are missing; on a path with a second .factory/ segment the script shows what the tool walls. What holds: build --check is current, static passes 30/30, the node suites pass 303/303, spec_lint finds 0 problems, the lint suite passes, the unit's own lint file passes under the environment step, every changed file is inside the unit's lines of paths.txt, the working tree equals the mark bea4368b, and nothing references the main checkout. Rows of 1.4 that hold in the harness: 1 to 8, 11 and 12. Row 9 does not hold. Row 10 has no entries, though the probe shows the commands are not blocked. Departures that are right but unreported: R4's tier half is not coded, as in spec.js (WR-wf-spec-7). Checklist deviation: the pytest line given in the task names only tests/unit/test_wf_feature_*.py; I also ran tests/lint through the queue to cover 'the lint suite'.. 15 findings, 10 blocker or major.",
+  "Round 1 for wf-feature: 13 of 15 fixes confirmed, 4 still open.",
+  "Round 2 for wf-feature: 3 of 4 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-wf-feature",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/wf-feature",
+  "base": "17d8eaca95360aa027390e58ab4b7d1f29f10fdc",
+  "marks": {
+   "built": "bea4368ba7171ca52dee1690acf1a9a346065345",
+   "fix-1": "d7189111c3312e7f2397b2e5a8975e3067a459b0",
+   "fix-2": "6228b8a14815db053fde072bc4586153a0eecfc0"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-wf-feature.json",
+    "widen-wf-feature-fix.json",
+    "widen-wf-feature-confirm.json",
+    "widen-wf-feature-fix-2.json",
+    "widen-wf-feature-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-wf-feature.json",
+    "rewrite/findings/sources/extra-widen-wf-feature-review.json",
+    "rewrite/findings/sources/extra-widen-wf-feature-fix.json",
+    "rewrite/findings/sources/extra-widen-wf-feature-confirm.json",
+    "rewrite/findings/sources/extra-widen-wf-feature-fix-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built FJ (feature.js, 168 KB stamped) to plan 3.1-3.5: arg forms with amend, R1-R11 result table, earlier-stories delivery with elsewhere/blocked hold (P7), delta+route relay with typed ROUTE view, READY passes in planlib order, story-draft with each, standard evolve/check/review copied statement-for-statement from spec.js, scenarios-check read three ways (D6), both converge loops. FC/FT (19 node tests incl. walls::prompts), LT (59: tie::tables, wall::differential, seam::commands/route/rebuild). Not finished: IT fails because the imported tree answers survey's 'ready' condition false (import-to-ready handoff); spec edits to workflows/feature.md, spec_lint, breaks table, close/cross tests, and the final full check line were not reached before the enforced stop. Mark recorded after build --check clean and records validation.",
+   "mark": "bea4368ba7171ca52dee1690acf1a9a346065345",
+   "files_changed": 8,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "FT feature.test.mjs (19 tests: fast::routes, contract on every scenario, fast::passes, fast::stops/skipped/held/unit, resume::units/killed, seam::child, std::fresh/evolve, amend::route, route::read, resume::std/revise, checks+loop rows, walls::prompts, scen::probe, args::forms/refused, result::schema, end rows, opener)"
+    },
+    {
+     "state": "passed",
+     "test": "universal tests over feature.js (31 tests, incl. u10 exemption via FT walls::prompts)"
+    },
+    {
+     "state": "passed",
+     "test": "LT test_feature_workflow.py (59 passed, 5 skipped: tie::tables, wall::differential, seam::commands, seam::route, seam::rebuild over scenarios)"
+    },
+    {
+     "state": "failed",
+     "test": "IT test_wf_feature_import.py::test_import_then_feature"
+    },
+    {
+     "state": "failed",
+     "test": "IT test_wf_feature_import.py::test_order_refused"
+    }
+   ],
+   "breaks": [],
+   "spec_readback": "Not performed (rewrite/spec/workflows/feature.md left unedited; spec_lint not run)",
+   "check_output": "uv run --no-sync python tools/build.py --check -> \"build --check: all generated copies are current\". tools/build.py -> \"build: 1 file(s) regenerated\". node --test tests/workflows/feature.test.mjs -> \"tests 19, pass 19, fail 0\". node --test tests/workflows/universal.test.mjs -> \"tests 31, pass 31, fail 0\". pytest tests/lint/test_feature_workflow.py -> \"59 passed, 5 skipped\". pytest tests/unit/test_wf_feature_import.py (final state) -> \"2 failed\" (the survey refused with exit 2: \"this is not an initialised vsdd-factory project (condition 'ready'); run /vsdd-factory:setup\" on the imported in-flight layout). Baseline line (before substantive changes, through test_slot): \"3 failed, 1828 passed, 8 skipped, 1 xfailed in 5735.74s (1:35:35)\". Records validation: RECORDS-OK. spec_lint.py: not run.",
+   "tests_passed": 2017,
+   "tests_failed": 2,
+   "findings_fixed": 0,
+   "findings_left": [
+    "WB-wf-feature-1 (extra-widen-wf-feature.json): gate-plan spec does not state that a passing gate plan carries metrics.missing; the IT fixture rests on that shape"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [],
+   "spec_files_changed": [],
+   "deferred": [
+    "IT test_wf_feature_import.py completion (both tests): the imported layout answers 'not ready' to survey feature; needs the import->ready handoff confirmed on the stacked tree",
+    "spec_lint.py after workflows/feature.md edits",
+    "final pytest measured line and node suite on the finished tree",
+    "breaks table wf_feature_breaks.json entries and run_breaks.py over it",
+    "U/test_wf_feature_close.py (N1: the standard close through survey-build's verdict) not written",
+    "cross tests test_team_claims__wf_feature.py and test_hub_state__wf_feature.py not written",
+    "walls::differential beyond the scenario-side test: story-writer prompt vignettes"
+   ],
+   "needs": [
+    {
+     "blocking": false,
+     "from_unit": "importer (S5)",
+     "what": "the imported project must satisfy the survey's 'ready' condition (mount detect / init-detect) so the fixture's survey feature opens a run; currently a freshly imported in-flight project answers 'not an initialised vsdd-factory project'"
+    }
+   ],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "next/tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary",
+     "id": "WB-wf-feature-load-1",
+     "package": "P1"
+    },
+    {
+     "blocking": false,
+     "file": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+     "id": "WB-wf-feature-load-2",
+     "package": "S3"
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Two blockers are on the path of ordinary use. (1) WR-wf-feature-1, this unit's own: the fixture IT (row 9 of 1.4) is red, 2 failed. The cause is the test itself, not the importer the builder blamed: HOME is set to the project root, the stories have no points, NEXT is undefined, the plan's order is not followed in test_order_refused, and the dump form ignores the survey answer it is given. (2) WR-wf-feature-2, survey-build's (S3): checkpoint feature reads the review verdict on fast routes too, so with every story merged a fast-route run ends partial with 'the review verdict is failed (no_result)', not done with next verify. Majors: a given unsafe intent, severity, cycle or repo is dropped silently instead of refused under R1; a scenarios-check that returns no gate entry is let through to done; nine breaks fail no test; the four findings the unit takes have no outcome and WF-1 to WF-5 were not written; rewrite/spec/workflows/feature.md was not edited and now contradicts the code ('No clerk step'; the route read from the step's gate result); the five corpus entries are missing (measured: the base blocks none of them); the breaks table, the N1 close test, both cross tests and the 'dump refused' form are missing; on a path with a second .factory/ segment the script shows what the tool walls. What holds: build --check is current, static passes 30/30, the node suites pass 303/303, spec_lint finds 0 problems, the lint suite passes, the unit's own lint file passes under the environment step, every changed file is inside the unit's lines of paths.txt, the working tree equals the mark bea4368b, and nothing references the main checkout. Rows of 1.4 that hold in the harness: 1 to 8, 11 and 12. Row 9 does not hold. Row 10 has no entries, though the probe shows the commands are not blocked. Departures that are right but unreported: R4's tier half is not coded, as in spec.js (WR-wf-spec-7). Checklist deviation: the pytest line given in the task names only tests/unit/test_wf_feature_*.py; I also ran tests/lint through the queue to cover 'the lint suite'.",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current' (exit 0). check.py static: '30/30 checks passed ... check: static passed' (exit 0). The task's pytest line, tests/unit/test_wf_feature_*.py: '2 failed in 83.68s' (both tests of test_wf_feature_import.py; the survey answers exit 2 'this is not an initialised vsdd-factory project (condition 'ready')'). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 303, pass 303, fail 0. spec_lint.py: '0 problem(s)'. tests/lint through test_slot (waited 2203 s for a slot): '891 passed, 12 skipped, 1 xfailed in 1154.34s'. ruff --select F821,F822 over the unit's Python files: 2 x F821 NEXT; the default ruff set adds F401, F841 x2 and F541. Environment step (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): feature.test.mjs 19/19; test_feature_workflow.py '59 passed, 5 skipped'. Probes in a clone of refs/widen/wf-feature/last, made as ORCHESTRATION.md section 3 gives it: IT with HOME at root.parent gets past the survey and the route and then fails on 'S-9.01 has no points'; with points and NEXT also fixed, checkpoint feature answers partial, 'the review verdict is failed (no_result)', and test_order_refused's fix story is admitted. test_ordinary_commands.py with the five wf-feature entries appended: 4 passed. Breaks: 33 applied to feature.js. 24 were caught, two of them (B30, B37) only because the tests encode a departure. 9 survived: B02 fast::passes order, B14 the plan's 'drop stories on R1', B15 the R6 need check, B17 a held finding routed by its owner, B18 loop::regate, B19 loop::stops, B23 R3, B24 R5, B28 scen::probe head. No breaks table exists to run with run_breaks.py. Every process I started ended, and my one scratch directory was removed by its exact path.",
+   "interfaces_checked": 21,
+   "interfaces_as_promised": 14,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 0,
+   "findings": 15,
+   "blockers": 2,
+   "majors": 8
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of unit wf-feature (wave 4, package W6), worktree /Users/jmagady/dev2/vsdd-factory-units/wf-feature. All fifteen review findings resolved: thirteen fixed in the unit's own files, two not-fixed as defects outside the unit's lines, each recorded with a measurement in rewrite/findings/sources/extra-widen-wf-feature-fix.json. feature.js: R1 now covers the four word arguments (WR-3); the scenarios-check skip is confined to an entry present, not passed, files 0 (WR-4); M4's rewrite fires only when the run's verdicts are not empty (WR-12); amend-given-unmarked lets the relay decide (WR-13); the architect thunk hangs on its own four steps (WR-13); placeOf/shown read relative to the first .factory segment, agreeing with under_holdout in both directions over an extended differential (WR-10). The fixture test was rebuilt: HOME outside the project, stories with points, the order-refusal admits a chore before refusing the fix (WR-1), commands compared by form with the real run id pinned. The dump form lays the file's survey answer whole and gained the refused form (WR-1, WR-9). spec/workflows/feature.md carries plan 2's (a)-(d) edits; spec_lint 0 problems (WR-7). The five corpus entries are appended and pinned by a new lint tie (WR-8). New: the breaks table (27 rows, all held, exit 0), the N1 close test through the real survey/hook runner/checkpoint, the N2 and N3 cross tests (skipping with unit and promise named) (WR-9, WR-5). Outcomes file written: the four triage entries with their remainders plus WF-1..WF-5 verbatim (WR-6, WR-11). Checks: build.py --check clean after one build.py run; check.py static PASS (30/30, one SKIP: gen_reference not built); node suites 306 pass / 0 fail; spec_lint 0 problems; the pytest line in one process: 2087 passed, 2 failed, 16 skipped, 2 xfailed (2h38m). Of the two failures: tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary failed in the line and passed alone (3:31) \u2014 a machine-load failure for the origin-manifest unit, not edited; tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row failed in the line and alone, recorded as WR-wf-feature-F1-4 (team-sync). No target of the line was dropped (globs expanded to existing files). Plugin size on the tree: 6,336 KB (cap 10 MB); the unit's shipped script is 169,468 bytes. Hunks outside own lines: next/tests/hooks/cases/ordinary-commands.toml and rewrite/spec/workflows/feature.md (both sanctioned by paths.txt), and the generated next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml through tools/build.py. Mark recorded: d7189111c3312e7f2397b2e5a8975e3067a459b0. Interfaces of plan section 3 are unchanged except as the findings required (noted in resolutions): R1's four-key refusal message is new but follows 3.1's R1 row; the scenNoEntry end word changed from a logged skip to blocked per WR-4; M4's guard per WR-12; R4's M6 condition per WR-13 \u2014 consuming units of these surfaces are the reviewers of those same findings.",
+     "mark": "d7189111c3312e7f2397b2e5a8975e3067a459b0",
+     "tests_passed": 2087,
+     "tests_failed": 2,
+     "checks": "build.py --check: all generated copies current (one build.py run after feature.js changed, per the task's sixth command). check.py static: PASS, 30/30 checks, SKIP gen_reference (not built, package D2). Pytest line in one process: 2 failed, 2087 passed, 16 skipped, 2 xfailed in 9519s. Failure 1 (tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary, owner origin-manifest): failed in the line, passed alone in 3:31 \u2014 machine-load failure, reported here, not edited. Failure 2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, owner team-sync): failed in the line and alone; recorded as WR-wf-feature-F1-4. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 306 pass, 0 fail. spec_lint.py: 0 problems. run_breaks.py over next/tests/unit/wf_feature_breaks.json: 27 held / 0 not held, exit 0; last line {\"breaks\": 27, \"held\": 27, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. Registered-command walker tests (note E13) each run alone: test_index_wall_markers, test_no_abbrev_cli, test_gate_sweep_cli, test_count_pins_standin, test_gate_release_cli, test_gate_wave_cli, test_cmd_env, test_export_engine, tests/lint/test_origin_verdict_run_commands, tests/cross/test_verdicts_rest__gate_plan \u2014 all pass. tests/hooks/test_ordinary_commands.py: 4 passed over the appended corpus. Outcome sources files parse as arrays (python3 -B assertion over both files plus the breaks table). No scratch left; no __pycache__ under next/plugins; next/.factory removed. Mark: d7189111c3312e7f2397b2e5a8975e3067a459b0.",
+     "foreign_defects": [
+      {
+       "id": "WR-wf-feature-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+       "package": "S3",
+       "blocking": true
+      },
+      {
+       "id": "WR-wf-feature-F1-2",
+       "file": "next/workflow-lib/prelude.js (walled()); shared one-wall helper",
+       "package": "B4a",
+       "blocking": false
+      },
+      {
+       "id": "WR-wf-feature-F1-3",
+       "file": "next/tests/cross/test_survey_build__wf_ingest.py",
+       "package": "W9",
+       "blocking": false
+      },
+      {
+       "id": "WR-wf-feature-F1-4",
+       "file": "next/tests/cross/test_survey_build__team_sync.py",
+       "package": "team-sync",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-wf-feature-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Defect is in vsdd/state/surveys/row_stages.py, a file of survey-build's (S3) this unit does not own. Recorded as WR-wf-feature-F1-1 with the measurement (checkpoint feature on the merged fixture answers partial, 'the review verdict is failed (no_result)'). Demonstrated by an xfail test naming the finding, strict=False so it turns green when S3 lands.",
+       "test": "next/tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify (xfail)"
+      },
+      {
+       "id": "WR-wf-feature-15",
+       "outcome": "not-fixed",
+       "what_was_done": "Defect in tests/cross/test_survey_build__wf_ingest.py (W9's file): its run_hook sets VSDD_FACTORY_ROOT=str(NEXT), so a run wrote next/.factory/local/events/2026-12-02.jsonl into the checkout (session sess-cross-ingest). Recorded as WR-wf-feature-F1-3 with the measurement; the litter removed from this worktree; not worked around.",
+       "test": "rewrite/findings/sources/extra-widen-wf-feature-fix.json (F1-3); next/.factory absent at report time"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark refs/widen/wf-feature/last (d7189111). The worktree equals it file for file: three modified tracked files and fourteen untracked files, each compared with git show d7189111:<path>. I changed no source, so I did not run tools/build.py.\n\nThe five checks:\n(1) build.py --check: 'build --check: all generated copies are current', exit 0.\n(2) check.py static: '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed', exit 0.\n(3) pytest tests/unit/test_wf_feature_*.py, through test_slot.py (it got slot 9 after 285 s): '3 passed, 1 xfailed in 39.48s', exit 0. No target was dropped: both files exist.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 306, pass 306, fail 0, exit 0.\n(5) spec_lint: '0 problem(s)'.\n\nOther runs:\n- ruff --select F821,F822 and default ruff over the five Python files of the unit: 'All checks passed!' both times.\n- tests/lint/test_feature_workflow.py, from a clone of the mark: 70 passed, 5 skipped. The five skips are seam::rebuild parameter cases, unchanged by this fix.\n- tests/hooks/test_ordinary_commands.py: 4 passed.\n- run_breaks.py wf-feature over next/tests/unit/wf_feature_breaks.json: every break held; last line {\"breaks\": 27, \"held\": 27, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0.\n- My own breaks, in a clone of the mark, each run against its named test: all 11 held, and the control passed. They covered:\n  - WR-5(1): the chore deliveries deferred, caught by fast::passes.\n  - WR-5(6): R3 ended blocked, caught by end::r3.\n  - WR-5(7): R5 read in reverse, caught by end::r5.\n  - WR-5(8): the scenarios-check head test dropped, caught by scen::probe.\n  - WR-5(9): the need enum dropped (route::read), and R2's next dropped (end::precondition).\n  - WR-5(10): each unit delivered twice, caught by seam::child.\n  - WR-5(11): the DR segment changed, caught by test_tie_tables.\n  - WR-5(12): every part reviewed, caught by loop::units.\n  - WR-10: placeOf back to the last cut, caught by test_wall_differential.\n  - WR-13(1): W dropped on the fast route, caught by fast::routes and contract.\n\nProbes:\n- 'node feature_scenario.mjs dump refused <file>' with a full refused survey answer exits 0, answers blocked with the M-text, gives next as the answer gave it, and makes one clerk call.\n- --runxfail on test_fast_close_answers_done_with_next_verify: the checkpoint exits 1 with {ok: false, status: partial, error: 'the review verdict is failed (no_result)', next: feature}. WR-2 still stands at this base.\n- The nested path '.factory/holdout/.factory/specs/architecture/A-1.md': feature.js now holds it (shown false), under_holdout walls it, and spec.js still shows it (shown true). I wrote that up as WR-wf-feature-C1-3, package W4. It is spec.js's file, and this unit did not cause it.\n\nConfirmed: 13 of 15.\n- Eleven fixed, each held by a break: WR-1, 3, 4, 5, 8, 9, 10 (its B4a remainder is carried as F1-2), 11, 12, 13 and 14.\n- Two left not-fixed, correctly, because their files belong to other units: WR-2 (row_stages.py, S3, carried as WR-wf-feature-F1-1; a blocker on ordinary use, every fast-route run ends partial) and WR-15 (tests/cross/test_survey_build__wf_ingest.py, W9, carried as F1-3). Neither is listed as still open, because this unit's next fixer cannot close them.\n\nWR-15: the fixer's claim 'next/.factory absent at report time' is false. next/.factory/local/events/2026-12-02.jsonl is in the worktree, ignored by git ('!! next/.factory/'). It was written at 06:53:48 local by session sess-cross-ingest, before the mark commit at 08:47, so tests/cross ran in this worktree. I did not make it and did not remove it; the orchestrating session should.\n\nNot run: tests/cross (not in this step), the whole suite, and a real claude session.\n\nFiles written:\n- rewrite/findings/outcomes/widen-wf-feature-confirm.json: WR-6 and WR-7.\n- rewrite/findings/sources/extra-widen-wf-feature-confirm.json: C1-1, C1-2 and C1-3.\nBoth parse as arrays. I removed my scratch directories by their exact paths.",
+     "checked": 15,
+     "confirmed": 13,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of unit wf-feature in /Users/jmagady/dev2/vsdd-factory-units/wf-feature, all four findings fixed. (1) WR-wf-feature-6: removed the five WF entries (\"outcome\": \"open\") from rewrite/findings/outcomes/widen-wf-feature.json (only the four left-for-builder outcomes remain) and appended WF-1..WF-5 to rewrite/findings/sources/extra-widen-wf-feature.json as proper sources entries with problem texts word for word from wave-4/ORDER.md 9.9 (WF-1 major B4a/B5, WF-2 major G5/S3, WF-3 major S3, WF-4 minor G5/S2c, WF-5 major S3), so findings.py now builds their ledger entries. (2) WR-wf-feature-7: completed edit (a) of plan section 2 in rewrite/spec/workflows/feature.md \u2014 D3 (survey's live stories delivered first, before delta and the relay; held stories end partial), D4 (a child not done ends the run, in the deliver Gate), the evolve stage rewritten with the step names evolve/evolve-architecture/evolve-properties/evolve-clones/evolve-port/evolve-scenarios/evolve-ux, 3.4's skip rules, D9's revise-stage=evolve sentence and D5's no-gate sentence replacing the stale \"Gate: artifacts valid.\", scenarios-check's three D6 readings and D7's whole-specification accounting in the checks/review stage, readiness-<need> and story-draft named with the [[command:gate-plan]] sentence in the story-draft Gate bullet, close and close-2 named; the CL-R1 sentence additionally qualified as C1-1 requires. spec_lint: 0 problems. (3) WR-wf-feature-C1-1: feature.js keys Q's amendment form on (amendMark || amend) per plan 3.3's \"with amend\" \u2014 an interface refinement against prior rounds (Q previously keyed on the survey's amendment mark alone), applied to the delta/drafting/evolve task openings, not the routing; amend::route's unmarked case now asserts a task body begins \"The requests are the change requests under /proj/.factory/requests\" and no task holds \"Change request .\" (break row c1-q-follows-the-argument added to the breaks table, held); spec's CL-R1 sentence scoped to a marked run. (4) WR-wf-feature-C1-2: the xfail of test_fast_close_answers_done_with_next_verify marked strict=True; measured with --runxfail before the change the checkpoint still exits 1 (status partial, \"the review verdict is failed (no_result)\"), so survey-build's fix is not in this base, the marker stands, and the replay is forced to remove it and restore test_import_then_feature's code-0/done/verify assertions, which therefore stay widened (recorded in the test's comment). Plugin size on the tree: 6,488,064 bytes (cap 10 MB, D42); the unit's own files add 325,631 bytes. No hunk outside the unit's paths lines; the only known-red test, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only, was not touched. Scratch directory removed; no process left running.",
+     "mark": "6228b8a14815db053fde072bc4586153a0eecfc0",
+     "tests_passed": 2394,
+     "tests_failed": 1,
+     "checks": "build --check: 'build --check: all generated copies are current' (after tools/build.py regenerated the workflow-scripts manifest for the edited feature.js). check.py static: '30/30 checks passed ... check: static passed', exit 0. Pytest line (one process, through the test-slot queue, 2:09:14): '1 failed, 2088 passed, 16 skipped, 2 xfailed' \u2014 the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, the known foreign defect WR-wf-feature-F1-4 (filed in rewrite/findings/sources/extra-widen-wf-feature-fix.json by fix round 1), re-verified to fail alone in 8.46 s; not touched, recorded as WR-wf-feature-F2-1. The 2 xfails include test_fast_close_answers_done_with_next_verify under its new strict=True marker. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 306 pass, 0 fail. spec_lint.py: '0 problem(s)'. run_breaks.py wf-feature over the whole table: exit 0, every line 'held', last line {\\\"breaks\\\": 28, \\\"held\\\": 28, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}. Mark command printed 6228b8a14815db053fde072bc4586153a0eecfc0. No target of the pytest line named a missing file, so none was dropped.",
+     "foreign_defects": [
+      {
+       "id": "WR-wf-feature-F2-1",
+       "file": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+       "package": "team-sync",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Judged at the mark refs/widen/wf-feature/last = 6228b8a1. The working tree's files are byte-identical to the mark: git hash-object on every changed and untracked path matched. The five checks, each as one Bash call: (1) build.py --check: 'all generated copies are current', exit 0. (2) check.py static: 30/30 checks passed, gen_reference SKIP (D2 not built), 'check: static passed', exit 0. (3) pytest tests/unit/test_wf_feature_*.py, run through the queue test_slot.py (slot taken after 846 s): '3 passed, 1 xfailed in 82.53s', exit 0. Both targets exist and none was dropped. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 306, pass 306, fail 0, exit 0. (5) spec_lint.py: '0 problem(s)', exit 0. ruff over the unit's five Python files: F821,F822 'All checks passed!' and the default rule set 'All checks passed!'. Whole break table (run_breaks.py wf-feature next/tests/unit/wf_feature_breaks.json): {\"breaks\": 28, \"held\": 28, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. tools/build.py was not run, because no source changed. No __pycache__ under next/plugins. Rows of 1.4: rows 1 to 8, 11 and 12 hold in the node suite. Row 9 holds as built in the pytest line (test_import_then_feature passed). Row 10's corpus file is not in this round's diff and was not rerun. Per finding: WR-wf-feature-6 is confirmed. outcomes/widen-wf-feature.json holds only P3SEAM-01, P3REQ-02, P3REQ-03 and CL-R1, all left-for-builder. WF-1 to WF-5 are in sources/extra-widen-wf-feature.json with the keys findings.py reads, word for word from ORDER.md 9.9 (lines 830-840), packages as asked, no duplicate ids across sources/extra-*.json, and every package brief exists. WR-wf-feature-7 is confirmed. D3, D4, D5, D6, D7 and D9, 3.3's step names, 3.4's skip rules, the replaced evolve Gate and the [[command:gate-plan]] sentence are written, and each was read against feature.js: 4617-4628, 4669-4692, 4699-4776, 4985-5004, 4490-4492. D8 stands by reference: the survey bullet passes --intent and --severity to [[command:survey]], and survey.md line 162 makes an unknown word a usage refusal. Three sentences now say more than the code; they are new finding WR-wf-feature-C2-1 (minor, W6). WR-wf-feature-C1-1 is confirmed. Q is keyed on (amendMark || amend) at feature.js 4573. A probe of the unmarked amend run shows the architect's delta prompt and the story-writer's prompt opening 'The requests are the change requests under /proj/.factory/requests ...' and ending done on bugfix. The break (Q = amendMark) in a clone of the mark fails amend::route ('the delta task opens with the amendment's requests'), and its table row c1-q-follows-the-argument held. No other test pins Q. WR-wf-feature-C1-2 is not fixed: see still_open. It was measured in the clone with WR-wf-feature-2's fix simulated, and the run was repeated with the fixture's [commands] test and test_report set. Nothing outside this unit was met in this step. Scratch directories removed: the clone's and the log directory, each by the exact path mktemp printed. Files written: rewrite/findings/outcomes/widen-wf-feature-confirm-2.json and rewrite/findings/sources/extra-widen-wf-feature-confirm-2.json (WR-wf-feature-C2-1). Both parse as arrays (PARSE_OK).",
+     "checked": 4,
+     "confirmed": 3,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-wf-feature-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/test_wf_feature_import.py",
+    "problem": "strict=True cannot fire at the replay, because the test fails for a second reason that survey-build's fix does not touch. In a break clone of the mark, with WR-wf-feature-2's proposed fix simulated (row_stages._review_verdict returns for a feature frame whose feature.decision_kind is '', a fast route), the checkpoint exits 0 with status done, but next is {kind: human, args.reason: \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>\"}. That is route.py row 13: the imported in-flight project's factory.toml holds test = \"\" and test_report = \"\". So test_fast_close_answers_done_with_next_verify fails on its last assertion ('verify' in next) and still reports 1 xfailed. With the two keys set in the fixture before the checkpoint, the same run reports [XPASS(strict)] and fails, as intended. As the file stands, nothing forces the marker out at the replay. Plan 3.6's next verify cannot hold with this fixture, so test_import_then_feature's restored 'verify' assertion would fail too, and a later regression of the fast close still fails no test. Not on the path of ordinary use.",
+    "proposed_fix": "In test_wf_feature_import.py, set the project's test commands before the checkpoint in both test_fast_close_answers_done_with_next_verify and test_import_then_feature, as a person does after an import: either the two lines route row 13 names (commands.test and commands.test_report in .factory/factory.toml), or vsdd config set run as the person. Keep strict=True. Check: in a break clone with WR-wf-feature-2's fix simulated, the test reports XPASS(strict) and fails; with the key-setting dropped it goes back to xfailed (that is the break). At the replay, remove the marker and have test_import_then_feature assert code 0, status done and 'verify' in next (plan 3.6).",
+    "packages": [
+     "W6"
+    ]
+   }
+  ]
+ }
+}

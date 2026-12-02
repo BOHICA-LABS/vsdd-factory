@@ -1,0 +1,64 @@
+{
+ "logs": [
+  "fix-status-standing, round 1: 1 of 1 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "name": "fix-status-standing",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-status-standing",
+  "base": "198097b78ad23fc6e89ca3ab8374c8d182f2b4fe",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "ORCH-113 fixed in one pass: _cycle_part (next/plugins/vsdd-factory/py/vsdd/state/status_report.py, +8 lines incl. docstring) now calls _decisions_part on its no-open-cycle branch before returning, so the standing cycle's open decisions \u2014 the ingest's spec decision \u2014 are listed in `vsdd status --json` and briefed whether or not a cycle is open; cycle stays null and stories/others stay empty there. Measured at base: status() gave \"decisions\": [] and the text report no waiting line, through status_report.status and the real `vsdd status --json`/`vsdd status`; post-change the four red cases pass and no existing assertion changed (none stands in a project with an open standing decision). Readers checked: status.schema.json row shape fits the standing decision (fixtures still validate), briefing already reads obj[\"decisions\"], the route's next.args.decisions now agrees, the prelude's `decisions` keys are unrelated result schemas; spec topics already state the unconditional rule (spec_lint 0 problems, no spec change). Tests: next/tests/unit/test_status_standing_decisions.py (7 tests, (a)-(g) of the notes). Breaks table next/tests/unit/status_standing_breaks.json: 3/3 held (return above the decisions part; decisions part only when no cycle open; settled decision listed). Worktree clean of scratch; the round's pytest line: base 4 failed/298 passed, after the change 302 passed, exit 0. Mark commit: 1dc45061d6ddc7f3b12ba7df426c8eb05ef2ac31.",
+     "mark": "1dc45061d6ddc7f3b12ba7df426c8eb05ef2ac31",
+     "tests_passed": 302,
+     "tests_failed": 0,
+     "checks": "(1) Round's pytest line through the queue (test_slot.py; test_status_standing_*, test_status_report, test_status_cmd, test_status_checks, hooks/test_status_briefing, test_status_notes_driver, test_schema_fixtures): on base 198097b7 \"4 failed, 298 passed in 247.97s\" (red: standing decision listed, text report, unreadable record, real command \u2014 the cases the entry measured); after the change \"302 passed in 252.43s\", exit 0. (2) python3 -B rewrite/tools/run_breaks.py fix-status-standing .../status_standing_breaks.json --timeout 1800: \"B1 held\", \"B2 held\", \"B3 held\", last line {\"breaks\": 3, \"held\": 3, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. (3) uv run --no-sync python tools/build.py --check: \"build --check: all generated copies are current\". (4) python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". (5) .venv/bin/ruff check --no-cache over test_status_standing_decisions.py and status_report.py: \"All checks passed!\". No load-only flakes in the line; no existing assertion modified; nothing skipped or weakened.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks were run by the confirmer in /Users/jmagady/dev2/vsdd-factory-units/fix-status-standing. Each pytest line went through the queue (test_slot.py), as the launch notes require.\n(1) `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n(2) `tools/check.py static`: \"30/30 checks passed ... check: static passed\", exit 0. gen_reference was skipped as not built (D2).\n(3) pytest line `tests/unit/test_status_standing_*.py tests/unit/test_status_report.py tests/hooks/test_status_briefing.py`: \"55 passed in 145.65s\", exit 0. The 7 new tests were collected. Nothing failed under load.\n(4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 285, pass 285, fail 0.\n(5) `rewrite/tools/spec_lint.py`: \"0 problem(s)\".\n(6) ruff `--select F821,F822` and the default rule set over status_report.py and test_status_standing_decisions.py: \"All checks passed!\". status_report.py at base 198097b7 also passes the default set, so nothing was added.\n(7) `run_breaks.py fix-status-standing next/tests/unit/status_standing_breaks.json --timeout 1800`: B1, B2 and B3 held; {\"breaks\": 3, \"held\": 3, \"not_held\": 0, \"control_failed\": 0}.\n(8) My own breaks, in clones of refs/widen/fix-status-standing/last. The control run of the unbroken clone passed: 41 passed. M2 named the packet by the passed cycle_id instead of the decision's own cycle; it held, and test_status_report.py::test_decisions_packet_paths_and_others_case failed at line 531. M1 moved `_decisions_part` above the branch, so it runs twice with a cycle open; it was NOT held (55 passed). Measured: with auth-sso open and an unreadable standing record, M1 gives 2 decisions `section_failed` and the mark gives 1. Filed as fix-status-standing-C1-1, minor.\n(9) Notes step (iii), through the tree's tool. I ran cli.py, the launcher's entry, with next/.venv/bin/python -B, `env -i` and a scratch HOME. I did not call uv: the launcher's `uv run --script` has no --no-sync. On a scratch project with no cycle and an open spec@_standing decision (kind spec, spec digest bound), `status --json` gives cycle null, others [] and decisions [{id spec, kind spec, the question, packet .factory/cycles/_standing/decisions/spec.md, blocked false}]. next.args.decisions is [\"spec\"], so the two agree. `status` prints 'No cycle is open.', 'Waiting on you (1): spec ...' and 'Read .factory/cycles/_standing/decisions/spec.md, then /vsdd-factory:decide spec <choice>'. The base tree's cli.py (git archive of 198097b7) gives decisions [] on the same project with the same `next`, and no waiting line: the finding's reproduction. After `vsdd decide spec approve` under a pty (exit 0, settled_by terminal), decisions is [] and no waiting line is printed. On a fresh project with no decision, the base and fixed objects are equal key for key apart from `updated`.\n(10) Notes step (iv): the diff against 198097b7 is one branch of _cycle_part plus a docstring, 8 lines in status_report.py. No tracked test file changed, so no existing assertion changed.\n(11) Notes step (v): no test was weakened, skipped or deleted. The new file has no skip or xfail mark.\n(12) Beside the fix: _cycle_part's only caller is _object. _decisions_part ignores its cycle_id argument and takes each decision's cycle from its qualified id (M2 proves the existing test holds this). _brief_waiting is unchanged and prints from obj[\"decisions\"]. fit() still bounds decisions. The spec topics status-report.md:53 and briefing.md:39 state the rule without a cycle condition, so no sentence went stale. No __pycache__ appeared under next/plugins.\n(13) Mark commit 1dc45061 also holds base-line.Y2h4U0G5/, the fixer's six log files, at the repository root, outside the unit's lines. The worktree no longer holds them. Filed as fix-status-standing-C1-2, minor; it is the landing's to drop.\n(14) No plan file exists for this unit, so there are no rows of 1.4; the finding's own reproduction was rerun instead (item 9).\nI recorded no mark: SCRIPTS.md gives the mark to builders and fixers with labels, and this return has no mark field. I wrote rewrite/findings/outcomes/fix-status-standing-confirm.json ([]) and rewrite/findings/sources/extra-fix-status-standing-confirm.json (the two new findings), and both parse as arrays. Every scratch directory I made was removed by its exact path, and every process I started has ended.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-status-standing-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_status_standing_decisions.py",
+    "problem": "The product code is right; the tests of 'nothing else changes' are thin. (1) The confirmer's break M1 moves `_decisions_part(obj, root, \"_standing\", problems)` above `if not open_cycles: return`, so the decisions part runs twice with a cycle open. It fails no test of the round (55 passed). Measured with auth-sso open and an unreadable _standing/decisions/oops.json: the mark gives 1 decisions section_failed and M1 gives 2. (2) test_no_decision_no_change holds a typed listing that includes `obj[\"problems\"] == []`, where the ruling's (c) said to compare with the object at the base's behaviour. That pins the whole problem list, which every SECTIONS row feeds and which units in flight add rows to (the ORCH-69 class). Today the base and fixed objects are equal key for key (measured).",
+    "proposed_fix": "(i) Wrap status_report._decisions_part with a counting monkeypatch and hold exactly one call with no cycle open and exactly one with a cycle open. Add a cycle-open twin of test (f) that holds exactly one decisions section_failed. (ii) In test_no_decision_no_change, compare against the same project's object with `_decisions_part` patched to a no-op, key for key with `now` fixed, in place of `problems == []`. (iii) Add M1 to status_standing_breaks.json, held by the new tests. No product change.",
+    "packages": [
+     "S2c"
+    ]
+   },
+   {
+    "id": "fix-status-standing-C1-2",
+    "severity": "minor",
+    "file": "base-line.Y2h4U0G5/",
+    "problem": "Mark commit 1dc45061 (refs/widen/fix-status-standing/last) holds six fixer log files at the repository root: base-line.Y2h4U0G5/base.code, base.out, breaks.code, breaks.out, fixed.code and fixed.out. They are outside the unit's lines in wave-3/paths.txt. The worktree no longer holds them, but a commit made from the mark's tree would land them.",
+    "proposed_fix": "Seal the unit from the worktree as it stands, which holds none of them, or drop base-line.Y2h4U0G5/ from any commit made from 1dc45061. No change under next/. Fixers keep their logs under their own mktemp -d.",
+    "packages": [
+     "S2c"
+    ]
+   }
+  ],
+  "marks": {
+   "fix-status-standing-1": "1dc45061d6ddc7f3b12ba7df426c8eb05ef2ac31"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-status-standing.json",
+    "fix-status-standing-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-status-standing-confirm.json"
+   ]
+  }
+ }
+}

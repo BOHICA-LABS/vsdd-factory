@@ -1,0 +1,93 @@
+{
+ "logs": [
+  "co-load-tests-r2, round 1: 8 of 10 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-load-tests-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-load-tests",
+  "base": "df1669a32b9cf7ba3323f45c80e8440703f1b1d3",
+  "given": 10,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Second light round on the close-out batch co-load-tests, worktree /Users/jmagady/dev2/vsdd-factory-units/co-load-tests, branch widen/co-load-tests, base 46a69e0e. All ten findings addressed; nine fixed, one not-fixed with its measurement; no file under next/plugins changed; no assertion weakened, deleted or skipped.\n\nco-load-tests-C1-1: chose the confirmer's option one \u2014 the settle call of test_move_stories_and_the_measurement_continue waits jobs.MAX_WAIT, so its own final answer carries the movers and the verdict is independent of where the job's end falls; the probe was reproduced first (settle wait=1 answered pending, the job's result file stood 0.8 s later unattached, and the poll was served the cached path F with cached=True, moved=[] \u2014 red), and the one-second variant stays as its own test following the retry and asserting the final object and plan.moved.\n\nfix-story-pr-note-C2-1: _arm_quarantine arms through the directory the runner reads (VSDD_EVENTS_DIR of the launch environment, else .factory/local/events; the docstring says the runner reads the two newest day files, name immaterial), and a new test makes the first gate call really answer wall_sitter/runner_timeout through a stand-in rule sleeping past the 4 s deadline on a launch copy \u2014 the check passes only if the retry's quarantine takes effect. Hunks kept to launcher_modes_on_a_live_project and _arm_quarantine.\n\nwiden-origin-verdict-r3-C2-1: the 'A fault on the write' part of test_clear_note now runs only when os.geteuid() != 0; the rest of the test stays measured on every run.\n\nORCH-70: the six sibling 20 s bounds of TestC5FailedStarts are now _SCAN_JOIN_SECONDS with the product limits monkeypatched far past the bound (START_SECONDS and per-call limit 1000 s; the start-bound test keeps its 0.5 s product measure), and the stale comment is corrected; test_gate_cli untouched.\n\nORCH-85: both direct bin/vsdd calls of launcher_modes_on_a_live_project gained env=launcher_env(base); the other run/subprocess calls of check.py were audited (shell_syntax and shell_lint parse or statically analyse, _git runs git only \u2014 none starts the launcher). The new test walks the persona cache folders empty after the check and records the children's environment; measured before: 128 entries under the persona cache (among them the worktree mirror vsdd-factory/pycache), after: none.\n\nORCH-88: the preview test waits for 'server-started' in the child output before writing the capped file, and the fixed 0.6 s sleep became a wait on the observable drop line ('events file full or not a regular file') that appendEvent logs; the size assertion stays.\n\nORCH-89: only part (3), the tests: both doctor tests run the selftest as a stand-in shaped by one real run on this tree (exit 0, ten cases all blocked), so exit-code assertions no longer rest on the machine's speed; the real selftest stays measured in test_doctor_hooks, whose new helper repeats a first runner_timeout answer once. Pre-measurement: both tests passed alone through the queue before the repair.\n\nORCH-90: _brief's 30 s subprocess limit is now the named constant CALL_SECONDS = 180 (measured: 9.5 s wall, 0.66 s processor, at load 468); the cap stays measured by the launcher's printed line; the cap lives in py/find-root.sh (the ruling said py/launch.sh \u2014 the code on the tree wins, the break names the real line).\n\nORCH-92: not-fixed with exactly the ruled measurement \u2014 five queued runs of tests/lint/test_story_workflow.py with -rf, nothing else on the tree: all five passed (10 passed, 5.4-10.9 s). The file is unchanged; the entry returns to the close-out's last pass.\n\nORCH-93: the judge's wait was read (keyword wait, constant WAIT_SECONDS=1.0, no env or config; the hook runs in process); the test wraps judge to raise an event at the judge's own entry and to widen the wait to twelve product waits, the line lands a fixed fifth of a second after that event, and the break (WAIT_SECONDS=0) deterministically answers no_launch_record.\n\nVerification: the round's table of breaks holds 18 of 18 (run_breaks exit 0, final pass); the measured pytest line passed 1056, 7 skipped, 1 xfailed in 2456 s (exit 0, no red, none to name as load-flakes); node suites 284 pass 0 fail; tools/build.py --check green; tools/check.py static green; spec_lint 0 problems (no spec change was needed); outcomes file parses as an array. Files changed: the seven hunk lines of the round plus the cross test and tools/check.py, the round's own test file and breaks table, and the outcomes record \u2014 git diff --name-only against 46a69e0e is all on the co-load-tests lines of wave-3/paths.txt. Scratch directories of this round were removed by exact path.",
+     "mark": "89e1b22c0cf0737df16bce76a4a52046eb043209",
+     "tests_passed": 1056,
+     "tests_failed": 0,
+     "checks": "tools/build.py --check: 'all generated copies are current', exit 0. tools/check.py static: 'check: static passed', exit 0. The round's pytest line through the queue, one process: 1056 passed, 7 skipped, 1 xfailed in 2456.31 s, exit 0 \u2014 no red, so no test to name as a load-flake. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. rewrite/tools/spec_lint.py: 0 problem(s) (no spec change was needed). The table of breaks: run_breaks.py co-load-tests ... --timeout 1800, 18/18 held, exit 0. Outcomes file rewrite/findings/outcomes/co-load-tests-r2.json parses as a JSON array (checked). Mark: sh rewrite/tools/unit.sh mark co-load-tests co-load-tests-r2-1 printed 89e1b22c0cf0737df16bce76a4a52046eb043209. Changed files: next/tests/cross/test_gate_plan__gate_wave.py, next/tests/hooks/test_doctor_hooks.py, next/tests/hooks/test_origin_verdict_runner.py, next/tests/hooks/test_status_launcher.py, next/tests/unit/co_load_tests_breaks.json, next/tests/unit/test_co_load_tests_round.py, next/tests/unit/test_doctor_delivery.py, next/tests/unit/test_doctor_project.py, next/tests/unit/test_flags_core_scanner.py, next/tests/unit/test_preview_server.py, next/tools/check.py \u2014 all on the co-load-tests lines of wave-3/paths.txt; nothing under next/plugins; rewrite/findings/outcomes/co-load-tests-r2.json added. Scratch directories of this round removed by exact path.",
+     "not_fixed": [
+      {
+       "id": "ORCH-92",
+       "outcome": "not-fixed",
+       "what_was_done": "Left-for-builder with exactly the ruled measurement, nothing changed: five queued runs of tests/lint/test_story_workflow.py with -rf, one at a time with nothing else on the tree, all five passed (10 passed; 5.85, 10.76, 10.05, 10.85, 5.36 s). Whether the sighting was a two-runs-on-one-tree collision stays the close-out's last pass's question",
+       "test": "five queued runs, exit 0 each; no node tail produced"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check once, one at a time in the worktree, with nothing else running in the tree.\n\n1. `tools/build.py --check`: \"all generated copies are current\", exit 0.\n2. `tools/check.py static`: \"30/30 checks passed\", \"SKIP gen_reference\" (D2 not built), \"check: static passed\", exit 0, 7 min 25 s.\n3. The node suites: 284 tests, 284 pass, 0 fail, exit 0.\n4. `rewrite/tools/spec_lint.py`: 0 problems.\n5. Ruff over the ten changed .py files: `--select F821,F822` reports \"All checks passed!\". The default rule set finds 10, all in `tests/unit/test_preview_server.py` (2 F401, 8 F541). The same 10 stand at 46a69e0e, so none was added.\n6. The pytest set, in one process with `-rfE` added for reporting only: 236 passed in 2224.40 s, exit 0, at a load average of about 430 to 460. No failure, and no FAIL cache-folder line. ORCH-92's test passed in it.\n\nAfterwards: no `__pycache__` under `next/plugins`. Every changed file is on co-load-tests' lines in `wave-3/paths.txt`, and nothing under `next/plugins` changed. In `check.py` only `_arm_quarantine` and `launcher_modes_on_a_live_project` changed.\n\nThere is no plan file for this unit (no `wave-*/co-load-tests.md`), so there are no 1.4 rows. I reran each entry's own reproduction instead.\n\n**Departure from the launch notes.** The notes say to run pytest through `test_slot.py` and `run_breaks.py` of the main checkout. My task forbids running anything there, so:\n- The pytest line ran directly.\n- The breaks ran with the worktree's own `rewrite/tools/run_breaks.py`, through a wrapper in my own scratch dir that links the unit's `.venv` into the copy.\n- The table could not take my rows, so my breaks went into my own table file.\n\n**Breaks.**\n- The fixer's table: 18 breaks, 18 held, 0 not held, 0 control failed. ORCH-70's anti-hang break held at 242.5 s.\n- My own three, all held:\n  - confirm-r2-arm-dir: `_arm_quarantine` ignores `VSDD_EVENTS_DIR`; held in 14.1 s.\n  - confirm-r2-root-guard: the `geteuid` guard removed; held in 3.9 s.\n  - confirm-r2-scan-eof-waits: the scanner waits out its limit on EOF; held in 1002.5 s.\n\n**Reproductions, in a clone of mark 89e1b22c.**\n- ORCH-88: I put a 2 s busy-wait between `writeRecord` and `emptyEvents` in `server.mjs`. The fixed test passes. The 46a69e0e test fails with 'assert 102 == 1048576', the failure the entry gives.\n- ORCH-85: I ran `launcher_modes_on_a_live_project` with HOME and XDG_CACHE_HOME in scratch dirs and PYTHONDONTWRITEBYTECODE unset. Both stay empty with the fix. With the two `env=` keywords reverted, 84 files land under the cache dir. The other `run`/`subprocess` calls of `check.py` either go through `launch()`/`launcher_env` or do not start the launcher.\n- fix-story-pr-note-C2-1: a first gate call that really times out is exercised by `test_launcher_gate_leg_survives_a_real_deadline`. Breaks confirm-arm-unarmed and confirm-r2-arm-dir show part (1) and part (2), and the first round's bare-expectation break still holds part (3). The docstring matches `hooks/main.py::_recent_rule_faults`.\n- co-load-tests-C1-1: the main test's settle call now waits `jobs.MAX_WAIT` (540 s), which is option one. Break co-load-tests-C1-1 (every poll with wait 0) reproduces the path-F answer and fails. The one-second variant is its own test, guarded by the rewritten fix-battery-import-C1-2 break. The race is still possible only for a job that outlasts 540 s, as option one accepts.\n- ORCH-93: `script_origin` calls `_origin.judge` through the module, so the test's wrapper takes effect. The WAIT_SECONDS=0 break held.\n- ORCH-89: a probe of doctor's real `selftest_row` shows that the hooks helper's repeat never fires (still open).\n- One real `vsdd hooks selftest --json` run under a scratch HOME exits 0 with 10 cases all blocked, matching the stand-in's cases. Its `gates` field is 10, where the stand-in has `[]`.\n\n**Changed bounds, and what still fails each.**\n- ORCH-70: `_SCAN_JOIN_SECONDS` (240 s). With the limits patched to 1000 s, a scan that waits out a limit fails after about 1000 s.\n- ORCH-90: `CALL_SECONDS` (180 s). The cap break in `find-root.sh` fails the test through the printed line.\n- ORCH-88: the waits on server output. The cap-branch break fails at the drop-line wait.\n- ORCH-93: the widened wait. The WAIT_SECONDS=0 break fails it.\n\nNo assertion was weakened or deleted. The one new skip is the ruled root guard.\n\n**A nit, recorded nowhere else.** The docstring of `_SCAN_JOIN_SECONDS` still calls it the bound \"of the threaded scan\", though it now bounds six non-threaded tests too.\n\n**Files written.**\n- `rewrite/findings/outcomes/co-load-tests-r2-confirm.json` (ORCH-89, ORCH-92)\n- `rewrite/findings/sources/extra-co-load-tests-r2-confirm.json` (co-load-tests-r2-C1-1, co-load-tests-r2-C1-2)\n\nBoth parse as arrays.\n\nThe mark is `refs/widen/co-load-tests/last` = cef73aa7, label co-load-tests-r2-confirm-1. Every scratch dir I made has been removed.",
+     "checked": 10,
+     "confirmed": 8,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-89",
+    "severity": "major",
+    "file": "next/tests/hooks/test_doctor_hooks.py",
+    "problem": "An outcome of fixed that is not true in a part; off the path of ordinary use. The two doctor tests' stand-ins are built as ruled, and breaks ORCH-89-delivery and ORCH-89-project held. But the hooks half of part (3) never takes effect. doctor_selftest_line repeats only when 'runner_timeout' is in the hooks.selftest line's summary. Doctor's real row (vsdd/doctor/checks_hooks.py::selftest_row) writes each case that is not blocked as '<rule>:<asked code> (<status>)' and drops the detail (this entry's part 1). So the load failure the entry measured reads 'the selftest failed: tests-first:no_red_evidence (wrong_block)' and never holds 'runner_timeout'. Measured in a clone of the mark: a stand-in selftest answering the measured shape (tests-first wrong_block, detail 'blocked as tests-first/runner_timeout instead of tests-first/no_red_evidence', exit 1) fed to the real selftest_row gives exactly that summary, and 'runner_timeout' is not in it. doctor_selftest_line, fed that row and then a pass, calls doctor once and returns the fail. So test_selftest_row_real_ok_and_off_fails still fails under load as before. The unit test test_doctor_hooks_helper_repeats_a_runner_timeout_once feeds a hand-written summary ('tests-first:door (runner_timeout)') that the row cannot produce, so break ORCH-89-repeat is held against an impossible shape. Also, the stand-ins' docstrings say the shape is one real run's, but their gates list is empty where a real in-process run has ten gate rows; no assertion reads it.",
+    "proposed_fix": "Left-for-builder for the close-out's last pass (co-tests-late), together with this entry's parts (1) and (2). In tests/hooks/test_doctor_hooks.py::doctor_selftest_line, judge the first answer from the selftest's own case records, not from the summary. sup.doctor runs doctor in process, so wrap vsdd.cli.cmd_hooks.selftest with monkeypatch, calling the real one and keeping its result. Repeat once only when every case that is not blocked is a wrong_block whose detail begins 'blocked as <its own rule>/runner_timeout'; a real failure repeats and still fails. The unit test in tests/unit/test_co_load_tests_round.py drives the helper through doctor's real row with a stand-in selftest: first the measured shape (exit 1), then all blocked. It asserts two selftest calls and an ok line. Break: the trigger put back to the summary test fails it. Optionally give the two doctor stand-ins the ten gate rows of a real run.",
+    "packages": [
+     "T1",
+     "H9"
+    ]
+   },
+   {
+    "id": "ORCH-92",
+    "severity": "minor",
+    "file": "next/tests/lint/test_story_workflow.py",
+    "problem": "Not fixed, as ruled. The fixer measured five queued runs alone; all passed, and it changed nothing. In this confirmation's line (one process, load average about 430 to 460) the test passed again. No node tail of a failure exists, so whether the sighting was a collision of two runs on one tree is still not known.",
+    "proposed_fix": "Left-for-builder for the close-out's last pass (co-tests-late), with exactly this measurement. When the test fails again, keep the pytest -rf output (the node tail the assertion prints). If the cause is the 600 s limit or another time in tests/lint/test_story_workflow.py, replace it with one named anti-hang constant sized for a loaded machine, with a break. If the cause is a scenario or the harness under next/tests/workflows, name the scenario and the line for W2.",
+    "packages": [
+     "W2"
+    ]
+   },
+   {
+    "id": "co-load-tests-r2-C1-1",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_origin_verdict_runner.py",
+    "problem": "New, caused by the fix of ORCH-93. In test_late_line_shipped the writer thread calls entered.wait() with no timeout, and the thread is not a daemon. If the judge is never entered, for example because script_origin._judge stops calling origin.judge, the test fails and then the pytest process never exits: interpreter shutdown joins the waiting thread. Measured in a clone of the mark: pytest printed '1 failed in 13.20s' and was still alive at 120 s. A failing test turns into a hung run, and the tool of breaks would report such a break as NOT RUN at its timeout.",
+    "proposed_fix": "In late_line, write `if not entered.wait(timeout=OR.WAIT_SECONDS * 12): return` (or start the writer with daemon=True). Test: the probe above (the rule's judge call replaced by a no_launch_record verdict) ends with exit 1 inside a 120 s subprocess bound. Break: the timeout removed, and the probe hangs.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "co-load-tests-r2-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/co_load_tests_breaks.json",
+    "problem": "New, a gap in the record of this round's fix. The table of breaks has no row for two guards the round added. (1) The root guard of test_clear_note and its new test test_clear_note_write_fault_skips_under_a_root_stand_in. (2) ORCH-70's second kind of bound: ORCH-70-result-keeps-matches breaks the result builder, and no row makes the scan wait out a product limit. Both guards hold when broken (this confirmation's confirm-r2-root-guard and confirm-r2-scan-eof-waits held), but the orchestrating session's run of the table does not measure them.",
+    "proposed_fix": "Add the two rows that are written out in rewrite/findings/sources/extra-co-load-tests-r2-confirm.json. Each old text stands exactly once today. The scanner row takes about 1000 s, within --timeout 1800.",
+    "packages": [
+     "P4",
+     "F1"
+    ]
+   }
+  ],
+  "marks": {
+   "co-load-tests-r2-1": "89e1b22c0cf0737df16bce76a4a52046eb043209"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-load-tests-r2.json",
+    "co-load-tests-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-load-tests-r2-confirm.json"
+   ]
+  }
+ }
+}

@@ -253,6 +253,19 @@ waves 2 to 4. The tool is `rewrite/tools/make_unit_args_w5.py`, which `RESOLUTIO
   planning close of wave 6, `../wave-6/RESOLUTIONS.md` 3, item 3 (b); added on 2026-12-02 after the unit was
   launched: it reaches the unit at its report.)
 
+## From rounds closed since the planning close
+
+- `flags-lifecycle`, `flags-approve` (from the round `fix-spec-files`, closed on 2026-12-02; it holds over
+  your plan): D1 of `flags-lifecycle.md` is corrected: a decision record of kind `spec` holds no `files`
+  (`state/decisions.py::decision_open` drops them, so that a mid-sized project's spec decision stays under the
+  record's cap); the row F-APPROVE of `rewrite/spec/tables/flag-checks.toml` now reads the toolchain file
+  `specs/architecture/toolchain.toml` of the specification set as it stands, which is the set the digest
+  approved because settling refuses a stale decision. So `confirmation` reads the toolchain file at
+  `toolchain.TOOLCHAIN_REL` or through `digests.spec_file_set`, never through `record['files']`; the test
+  opens a spec decision with `files` passed and holds that a plain approve is refused; its break reads the
+  file from `record.get('files')` (`fix-spec-files-C1-1`, parts 2 to 4, which are yours); the row's text test
+  that holds only the old phrase is superseded by that behavioural test.
+
 ## For the orchestrating session at a cut
 
 1. `wf-release`, `release-tools`: cut at once from the stack's top (or the trunk once the stack has

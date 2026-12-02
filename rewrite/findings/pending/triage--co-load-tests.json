@@ -1,18 +1,10 @@
 [
  {
-  "id": "widen-origin-verdict-r3-C2-1",
-  "unit": "co-load-tests"
+  "id": "co-load-tests-r2-C1-1",
+  "unit": "close-out"
  },
  {
-  "id": "fix-story-pr-note-C2-1",
-  "unit": "co-load-tests"
- },
- {
-  "id": "ORCH-70",
-  "unit": "co-load-tests"
- },
- {
-  "id": "co-load-tests-C1-1",
-  "unit": "co-load-tests"
+  "id": "co-load-tests-r2-C1-2",
+  "unit": "close-out"
  }
 ]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-wf-wave-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-wf-wave-8",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-wf-wave-9",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-wf-wave-C2-1",
+  "unit": "fix-walls-paths"
+ },
+ {
+  "id": "WR-wf-wave-F2-1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WB-wf-wave-2",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WB-wf-wave-3",
+  "unit": "WW-3"
+ },
+ {
+  "id": "WB-wf-wave-5",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WW-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "P3OPS-22",
+  "unit": "WW-2"
+ },
+ {
+  "id": "P3OPS-07",
+  "unit": "survey-build"
+ },
+ {
+  "id": "ORCH-116",
+  "unit": "wf-wave"
+ }
+]

@@ -507,3 +507,6 @@ origin-proof  hunk next/.github/workflows/e2e.yml
 origin-proof  hunk next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py
 # test_eight_cases_through_the_real_binary rewrites the line by a pattern that takes any value.
 origin-proof  hunk next/tests/unit/test_origin_manifest_install.py
+
+# wf-release, at its report (2026-12-02): four rows of the frame package's allow-list for row_release.py's broad handlers (WR-wf-release-10).
+wf-release  hunk next/tests/unit/test_survey_plan_lint.py

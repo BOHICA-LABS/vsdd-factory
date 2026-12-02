@@ -1,18 +1,14 @@
 [
  {
+  "id": "ORCH-109",
+  "unit": "spec-round"
+ },
+ {
   "id": "ci-legs-C1-1",
-  "unit": "ci-legs"
+  "unit": "close-out"
  },
  {
-  "id": "ci-legs-C1-2",
-  "unit": "ci-legs"
- },
- {
-  "id": "ci-legs-C1-3",
-  "unit": "ci-legs"
- },
- {
-  "id": "ci-legs-C1-4",
-  "unit": "ci-legs"
+  "id": "ci-legs-r2-C1-1",
+  "unit": "close-out"
  }
 ]

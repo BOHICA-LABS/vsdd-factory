@@ -1,0 +1,110 @@
+[
+ {
+  "id": "WR-wf-release-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Every path's summary is at most 600 characters and every result of the node tests is checked against workflow-result: M1 is cut after it is composed, M6 and M7 are cut (badRestLong and closePartialLongError are exactly 600; breaks B32 and B34 held). THE UNIT'S TABLE OF BREAKS held 37 of 37 in the run of the fork that took the report, before the seal (U/.check/wf-release-breaks.txt).",
+  "where": "next/plugins/vsdd-factory/workflows/release.js"
+ },
+ {
+  "id": "WR-wf-release-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The scenario file's dump form reads its optional overlay file and never writes it: survey, release and close are laid over the scenario and the form prints {result, error, calls, prompts}; p3 passes real facts through the script.",
+  "where": "next/tests/workflows/release_scenario.mjs"
+ },
+ {
+  "id": "WR-wf-release-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The seam tests count only real release relays (a prompt whose last line holds ' release --run ' without 'checkpoint release'), relay and close on the real survey's run id, and s2 retires a real report of the research class. s1 and s2 skip on this tree (the command release is not registered) and first run at the meeting with `release` and survey-build's frame.",
+  "where": "next/tests/unit/test_wf_release_seam.py"
+ },
+ {
+  "id": "WR-wf-release-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The two cross tests hold 9.7 and P11 as promised: no invented option, the dictated `survey release --repo api --wait 540 --json`, the real checkpoint's answer laid as the close overlay; both skip until hub-state and hub-deliver stand.",
+  "where": "next/tests/cross/test_hub_deliver__wf_release.py"
+ },
+ {
+  "id": "WR-wf-release-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. WREL-1 and WREL-2 stand in the unit's sources file for S3 and their last outcomes in outcomes/widen-wf-release.json are left-for-builder, which the ledger takes; the remainders are triaged below.",
+  "where": "rewrite/findings/outcomes/widen-wf-release.json"
+ },
+ {
+  "id": "WR-wf-release-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The story row's eight counts are pairwise distinct in both languages and a swap of two of them fails a test (B35 in release.js; the confirmer's own swap in row_release._perimeters fails two Python tests).",
+  "where": "next/tests/workflows/release.test.mjs"
+ },
+ {
+  "id": "WR-wf-release-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. facts() carries each failing source's exception out through an optional third parameter and facts_row leaves a line in config.notes for each, and for its own broad handler (B33 held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py"
+ },
+ {
+  "id": "WR-wf-release-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. A published flag carries M7's prefix 'Release <V> is published. ' whenever the release is published, with 'not shown' for a version that is not words (B30 and B31 held).",
+  "where": "next/plugins/vsdd-factory/workflows/release.js"
+ },
+ {
+  "id": "WR-wf-release-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. 'Where it stops' keeps one 'Ends: done.' and says the loud unclosed case in words; no plan label is left in rewrite/spec.",
+  "where": "rewrite/spec/workflows/release.md"
+ },
+ {
+  "id": "WR-wf-release-10",
+  "outcome": "fixed",
+  "what_was_done": "No code change, as the review rules: the four rows of test_survey_plan_lint.py's ALLOWED table for row_release.py are the unit's one hunk outside its lines. THE FORK READ THE FOUR HANDLERS AT THE REPORT: facts (one handler a source: an advisory answer, the source named in not_measured and its reason in config.notes), facts_row (a best-effort attachment that leaves a note) and published_row (a checkpoint row's never-raise contract, failing towards the decision standing) are right by the lint's own rule and are the three the plan's 5.1 asks for; published()'s is a fourth, right in what it gives (5.1's row 'the release closure unreadable: released empty') and entered apart as a minor because a helper that is no boundary should name the store's typed error. THE PATH LINE IS OWED BY THE ORCHESTRATING SESSION (given in the fork's return): `wf-release  hunk next/tests/unit/test_survey_plan_lint.py` in rewrite/plans/widen/wave-5/paths.txt; until it stands `unit.sh scope wf-release` names that one file.",
+  "where": "next/tests/unit/test_survey_plan_lint.py"
+ },
+ {
+  "id": "WR-wf-release-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Ruff's default rules pass over the unit's Python files.",
+  "where": "next/tests/lint/test_release_workflow.py"
+ },
+ {
+  "id": "WR-wf-release-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the first confirmer's own entry, minor). end() cuts the summary to 600 before each of its two returns, the silent branch with its whole run id included (a 700-character run id gives exactly 600; B36 held).",
+  "where": "next/plugins/vsdd-factory/workflows/release.js"
+ },
+ {
+  "id": "WB-agents-analysis-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the reviewer (ledger outcomes: 4 checked, 2 confirmed, this one among them). The survey's answer of a release run carries the cycle's measured facts under config.frame.retro and the script puts them into the retrospective's task (r6, rw::examples, p3).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py"
+ },
+ {
+  "id": "WREL-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, package S3, not on the path of ordinary use by itself (the code is built). BUILT HERE: row_release.published_row, a checkpoint row after `assess`, drops the decision of a release run whose release is published, so `decide` asks the frame's close rule and the cycle closes (rw::assess_row, break B11). LEFT: the sentence of rewrite/spec/commands/checkpoint.md that says so ('a release run whose release is published opens no decision for its records'): the page is the survey package's and not on this unit's lines. The page carries hunks of survey-build, survey-upkeep, team-claims, hub-state and team-handoff (waves 3 to 5 paths.txt); the sentence rides in a spec round or in the next of those units' rounds that the orchestrating session names.",
+  "where": "rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "WREL-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, package S3. BUILT HERE: the release frame's survey answer carries `released` and `retro` under config.frame (row_release.facts_row), and rewrite/spec/workflows/release.md says so in its survey step. LEFT: the line of rewrite/spec/commands/survey.md (D5, the release frame's config.frame) that names the two keys; the page is survey-build's. A spec round, or survey-build's close, as the orchestrating session names it.",
+  "where": "rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "WB-wf-release-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package W2, not this unit's: in the builder's whole-set run of tools/check.py static (2026-12-02 05:20) tests/workflows/spec.test.mjs failed once as a file inside tests/lint/test_spec_workflow.py::test_spec_scenarios_pass_in_node and passed whole when run alone (31 of 31); the third round of wf-spike-discover saw the same file fail once under load. The same class as ORCH-105 (ingest.test.mjs failed once as a file under load). For the last pass of the close-out, with the tests that fail only under load.",
+  "where": "next/tests/lint/test_spec_workflow.py"
+ },
+ {
+  "id": "ORCH-120",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, ON THE PATH OF ORDINARY USE; the part of ORCH-115 that is release.js's. Measured by the fork at the report with the unit's own scenario runner (node tests/workflows/release_scenario.mjs dump clean <overlay>, the overlay's close answering twice {ok: false, error: 'the release checkpoint could not finish: release.json is 8088 bytes; the cap is 4000', status: ''}): the result is status `failed`, summary 'The checkpoint did not answer for run r1; the run lock may still be held.', the same words as for a close that is silent twice. end() reads `!c.ok && !c.status` as silence (release.js:4362 and :4364), asks a second time, and puts the silence sentence in the summary's place; the refusal's error is lost and the lock sentence is false where the checkpoint's fault path has released the lock. It keeps the unit open: the third round wf-release-r3 (U/.orch/wrl_r3.py), on the unit's own lines.",
+  "where": "next/plugins/vsdd-factory/workflows/release.js"
+ },
+ {
+  "id": "ORCH-121",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, W7, found by the fork at the report while reading the unit's outside hunk. row_release.published() holds a broad `except Exception: pass` around its read of the release closure. It gives what 5.1 asks (an unreadable closure reads as no release published: the command is asked, the decision stands), it fails safe, and both of its callers hold a reasoned broad handler of their own; but it is a helper and no boundary, the plan's sentence asks for three broad handlers (one a source in facts, one around each row) and this is a fourth, and a store's typed error on the release closure leaves no trace anywhere. THE REPAIR: the handler names the store's typed error (StoreError, and OSError if the read can raise it), its row leaves test_survey_plan_lint.py's ALLOWED table, rw::published keeps its unreadable-closure case, and a break (the handler dropped) fails it. For the last pass of the close-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py"
+ }
+]

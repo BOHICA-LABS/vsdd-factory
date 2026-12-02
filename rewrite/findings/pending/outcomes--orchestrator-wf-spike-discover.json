@@ -2,7 +2,7 @@
  {
   "id": "WR-wf-spike-discover-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the first confirmation. The guard of universal test '10 and 8' counts any call that is not the clerk's (the one sanctioned line of tests/workflows/universal.test.mjs), so a served spike-runner call proves that the run left its survey; all universal tests pass. THE UNIT'S TABLE OF BREAKS held 48 of 48 in the run of the fork that took the report, before the seal (U/.check/wf-spike-discover-breaks.txt).",
+  "what_was_done": "Confirmed in the first confirmation. The guard of universal test '10 and 8' counts any call that is not the clerk's (the one sanctioned line of tests/workflows/universal.test.mjs), so a served spike-runner call proves that the run left its survey; all universal tests pass. THE UNIT'S TABLE OF BREAKS held 60 of 60 in the run of the fork that took the third round's report, before the seal (U/.check/wf-spike-discover-r3-breaks.txt; 48 of 48 after the second pass, U/.check/wf-spike-discover-breaks.txt).",
   "where": "next/tests/workflows/universal.test.mjs"
  },
  {
@@ -31,14 +31,14 @@
  },
  {
   "id": "WR-wf-spike-discover-6",
-  "outcome": "left-for-builder",
-  "what_was_done": "Major, not on the path of ordinary use; after two passes one thing is left: the plan's break 'Create on the second open' has no row in the table (the guard exists: `if outcome == \"attach\":` changed to `if False:` in state/spikes.py fails test_rp_named_and_second_session, measured by the confirmer). One row of the table; it rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines, which runs the table anyway.",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round. Row B59 (state/spikes.py's attach branch made False) closes the plan's break 'Create on the second open'; the table holds 60 rows.",
   "where": "next/tests/unit/wf_spike_discover_breaks.json"
  },
  {
   "id": "WR-wf-spike-discover-7",
-  "outcome": "left-for-builder",
-  "what_was_done": "Major, not on the path of ordinary use; after two passes row R3 is left: test_rp_close_unopened still types its own survey, open and close commands instead of taking the four lines of the closeUnopened dump, and in rp::named_and_second_session the attached agent's own record is typed by hand. A test repair with one break; it rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines.",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round. test_rp_close_unopened asserts the four dictated closeUnopened lines exactly and runs them through bin/vsdd; rp::named_and_second_session's last record runs from the materialised record_command; break B60.",
   "where": "next/tests/unit/test_wf_spike_discover_replay.py"
  },
  {
@@ -91,8 +91,8 @@
  },
  {
   "id": "WR-wf-spike-discover-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Major; the second confirmation reads it as not on the path of ordinary use (the code is right on every close path, measured by probe) and leaves one path untested: spike.js keeps a second copy of the close handling in end(), reached by a dead or thrown runner, a survey with a run id and unmet preconditions, a misshapen tier_override and an unknown limit, and no test feeds it any class of answer but ok; four breaks there pass every spike test. It rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines because the ruling of C2-1 makes ONE close function a script, which both the finding's close and end() call: the copy goes, and the classes are run on the dead-runner scenario too.",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round. spike.js has one close, closeRun(status, withProgress), which the finding's close and end() both call; the second copy in end() is gone; the classes of answer run on the dead-runner scenario and on the survey-error path (sp::close_fit_end), and its four breaks (B19, B53, B54, B55) each fail a test of the finding's close and the dead-path test. ITS FIX CAUSED wf-spike-discover-r3-C1-1 (the try's return lost its await), which is left for the close-out.",
   "where": "next/plugins/vsdd-factory/workflows/spike.js"
  },
  {
@@ -104,14 +104,20 @@
  {
   "id": "WR-wf-spike-discover-C2-1",
   "outcome": "left-for-builder",
-  "what_was_done": "MAJOR, ON THE PATH OF ORDINARY USE, new in the second confirmation and partly caused by the fix of WR-wf-spike-discover-5: THE ENTRY THAT KEEPS THE UNIT OPEN; for the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines. Every close path of both scripts appends the close's reason, the missing tool's remedy or the sentence 'The checkpoint did not answer' AFTER the summary, and result() then cuts the summary at 600 characters, so the appended word is what is lost. Measured by the confirmer: a discover assessment with a 564-character synthesis summary (the step schema allows 600) and a refusing close returns `failed` without the reason; a spike with a 1,000-character answer (the finding schema allows 1,200) and the refusal 'run r1 is not live' loses the reason; a spike whose close answers vsdd_not_on_path after a 300-character answer has the remedy cut before its last sentence ends. RULED: one composer a script, used by every close path, that keeps the word whole and cuts the summary to fit; a test over the summary's lengths for each class of answer on each close path; breaks.",
+  "what_was_done": "Major by its id; what is left of it is NOT on the path of ordinary use. THE THIRD ROUND FIXED AND THE CONFIRMER HELD ITS THREE MEASURED CASES: each script has one composer, fitSummary(summary, word), used by every close path, which keeps the close's word whole and cuts the summary to fit (sp::close_fit_table, sp::close_fit_end, di::close_fit_table; a probe on the mark gives each word whole within 600 characters, on the base each was cut). LEFT: discover.js's 'Left out' word when two words meet. (1) In end() the test `!String(out.summary).includes('Left out')` runs after the refusal's compose; when that compose cuts into a note the summary already ends with, the note is added again whole after the refusal and the refusal's reason is cut in its middle (measured: 20 failed sources, one candidate scored incompletely and a 150-character refusal keep 116 of the 150 characters; it needs a summary of over about 450 characters before the note and a refusing close). (2) No test fails when any of the three 'Left out' sites is taken off the composer. THE CONFIRMER'S REPAIR: `const hadNote = String(out.summary).includes('Left out')` right after the why is laid down, the note composed in again only when !hadNote; test di::close_fit_leftout (the 20-source case ends with the refusal whole; a 560-character summary with an ok close ends with the note whole); breaks for hadNote computed late and for each of the three sites on a plain append; one sentence in discover.md on two words meeting. For the last pass of the close-out.",
   "where": "next/plugins/vsdd-factory/workflows/discover.js"
  },
  {
   "id": "WR-wf-spike-discover-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "Minor, new in the second confirmation, caused by the fix of WR-wf-spike-discover-6 part 4. (1) discover.md's As built section still says that a value outside 1 to 10 leaves the idea unregistered and named, and di::scores' title says 'or out of range', while the script no longer checks the range. (2) The removal rests on the platform's schema check enforcing minimum and maximum, which no proven platform item records; if the platform does not, an 11 registers. It rides in the third round wf-spike-discover-r3 (U/.orch/wsd_r3.py), on the unit's own lines with a ruling: the script's range term is restored (a term that costs one line and holds whatever the platform does), with a test through a stub that bypasses the schema, and the sentence then stays true as it stands.",
-  "where": "rewrite/spec/workflows/discover.md"
+  "what_was_done": "Minor, not on the path of ordinary use. The third round put the range term back and the high bound is guarded (di::score_range; B56, B57, B58 held). LEFT: (1) the low bound is guarded only at its inclusive edge: dropping `row.value >= 1 &&` or making it `>= 0` passes every discover test, because the test's 0 is also refused by the later `score > 0` check; a 0.5 is refused by the low bound alone and no test feeds one. (2) The docstring of tests/lint/test_discover_workflow.py::test_score_bounds still says the scoring loop no longer re-checks the range, which is false again. THE CONFIRMER'S REPAIR: feed a 0.5 in di::score_range, one breaks row dropping the low bound, the docstring saying both. For the last pass of the close-out.",
+  "where": "next/tests/workflows/discover.test.mjs"
+ },
+ {
+  "id": "wf-spike-discover-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "MAJOR, CAUSED BY THE THIRD ROUND'S FIX OF WR-wf-spike-discover-C1-1; the confirmer reads it as not on the path of ordinary use (it needs the close's own agent call to throw: a clerk answer the schema check refuses, or a platform error). The finding's close moved out of the try into closeRun(), and the try ends `return closeRun(out.status, true)` with no await (spike.js:4494), so a throw inside it escapes the one catch: on the sealed base such a throw closed the run failed (a second close with --outcome failed, status failed, 'The script stopped on an error: ...'); on the round's tree the whole script rejects after one close and the run is not closed failed. Plan 3.1's row 'a throw: failed, --outcome failed, closed' and 5.1's row 'a throw after the survey (the one catch)' no longer hold on that path, against the ruling 'no behaviour of a close changes but the summary's composition'. Measured by the confirmer with runSpikeWorkflow({close: [{ok: 'not a boolean'}, {ok: true, status: 'failed', ...}]}). No test fails when the await is added or removed. THE REPAIR IS ONE WORD: `return await closeRun(out.status, true)`; test sp::close_throws (status failed, two close calls, the second with --outcome failed, the summary beginning 'The script stopped on an error:'); one breaks row. It is placed in the last pass of the close-out by the stop rule; THE ORCHESTRATING SESSION MAY RULE A FOURTH SMALL ROUND FOR IT BEFORE THE UNIT JOINS THE STACK, since it is a regression of a planned row made by the round.",
+  "where": "next/plugins/vsdd-factory/workflows/spike.js"
  },
  {
   "id": "WB-wf-spike-discover-1",

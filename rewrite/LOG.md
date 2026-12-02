@@ -5297,3 +5297,67 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`co-state` was sealed not closed after its second round and a small third round launched**: the repair of a mangled tool path had let a checkout's absolute path back into a stored delivery record in four shapes (measured); ruled: a holder is replaced unless what follows continues the path component. Written at 09:56.
 
 - **The rehearsals' twelve measured facts were written into the launch notes of waves 6 and 7**, in the form the launch tools pick up for the proof units. The stack was verified from git: nineteen levels, one signed commit each. Written at 10:02.
+
+- **`ci-git-identity-r2` reported with both entries fixed**; a fork takes the report and folds the round. The record was committed locally. Written at 10:03.
+
+- **`ci-git-identity` closed after its second round and was folded into one signed commit at 10:08**; it waits with `ci-pathclass` to join the stack. Written at 10:13.
+
+- **`fix-spec-files` reported with its finding fixed and confirmed**: a spec decision stores no list of files, so a mid-sized project's spec decision opens. A fork takes the report and syncs the round onto `co-spec-state`. Written at 10:26.
+
+- **`ci-tool-path-r2` reported with its three entries confirmed**; a fork takes the report and folds the round. Written at 10:29.
+
+- **`fix-spec-files` closed after two passes and was synced onto `co-spec-state` at 10:33.** Its confirmer met a major beside it: the stale re-open's packet has no budget, so past about 195 changed specification files the specification cannot be opened again; a light round `fix-reopen-packet` is being prepared. Written at 10:38.
+
+- **The brownfield rehearsal on survey-build's tree got to the spec decision in two typed runs**, and showed: the first run ends partial because its verification step cannot write its assessment; the decision's packet holds eight empty sentences; the status lists no decision; the launch is recorded as unread. A fork establishes each with its evidence. Written at 10:40.
+
+- **The round `fix-reopen-packet` was cut and launched**: the stale re-open's packet is fitted into the packet's budget. Written at 10:43.
+
+- **`ci-tool-path` closed after its second round and was folded into one signed commit at 10:37**; green over the stack's top; two minor leftovers go to the close-out. Written at 10:44.
+
+- **`fix-commit-made` reported with `ORCH-106` fixed**; its confirmer found that one undecodable line in the event log made a gate job crash; a fork measures whether the round's helper is the cause. Written at 10:46.
+
+- **`wf-spike-discover-r3` reported with its five entries fixed**; a fork takes the report, checks whether the four landed workflow scripts lose a refusing close's error, and measures what the unit's join will meet. Written at 10:48.
+
+- **The brownfield rehearsal gave four findings (`ORCH-111` to `ORCH-114`)**: the ingest's verification step lacks its directory; the spec packet of an ingest is placeholders; the status hides a decision opened with no cycle; a workflow launched by name with no argument is unread by the origin rule, which will refuse it once `origin-refusals` lands. Three light rounds are being prepared. **The spec approval was typed and recorded.** `co-load-tests-r2` reported. Written at 10:57.
+
+- **`fix-commit-made` was sealed not closed and its small second round launched**: measured, the new helper's strict read of the event log makes a gate job crash on one undecodable byte (the base does not); the round makes the helper unable to raise into the gate. Written at 10:59.
+
+- **`origin-refusals` was built at about 11:00**, after more than twelve hours; a fork cuts `origin-report` from its tree, with a paragraph on the launch-by-name finding. Written at 11:00.
+
+- **`ci-legs-r2` reported with its five entries fixed, and `wf-spike-discover` closed after its third round.** One fork now closes the `ci-legs` level and joins six closed levels to the stack in order. **A new finding, `ORCH-115`**: the four landed workflow scripts replace a refusing checkpoint's error with 'The checkpoint did not answer' (measured); a light round is being prepared. Written at 11:02.
+
+- **`co-state-r3` reported with both entries confirmed**: no absolute path of a checkout is left in a stored delivery detail (measured with real linked worktrees). A fork takes the report and folds the batch's three commits. Written at 11:05.
+
+- **Three light rounds for the brownfield findings were launched** (`fix-ingest-verify`, `fix-status-standing`, `fix-launch-by-name`). **`co-load-tests` closed after its second round**; its repair of the static check's launcher calls also settles two entries other confirmers had raised. Written at 11:12.
+
+- **`origin-report` was cut from `origin-refusals`' built tree and launched.** Read on that tree: a workflow launched by name with no argument would be refused at the survey, the dispatcher and the step store, so the round `fix-launch-by-name` must join the stack below `origin-refusals`. Written at 11:13.
+
+- **The unit `wf-release` reported after two fix passes**; a fork takes the report and measures whether `release.js` loses a refusing close's error. Written at 11:16.
+
+- **The round `fix-close-refusal` was launched** for `ORCH-115`; five entries (`ORCH-116` to `ORCH-120`) name the same lost refusal in the scripts of the workflow units in flight. Written at 11:18.
+
+- **The stack reached 27 levels and its landing began at 11:29**: six levels joined by one fork with no real conflict, then `co-load-tests` and `co-state`; the full check and the real story legs run on the top. `wf-release` was sealed not closed (its script loses a refusing close's error, measured) and its third round launched; `co-check-bound` was cut and launched. Written at 11:30.
+
+- **The landing's record step was verified in its dry form** for the 27 levels: 139 outcome files in order, none missing and none unlisted. Written at 11:33.
+
+- **`fix-route-waits` reported with `ORCH-107` fixed**: with the brief or the spec decision open the route now answers the decisions' ids. A fork takes the report, and rehearsal G-R2 runs again from a tree that holds the fix. Written at 11:36.
+
+- **`fix-route-waits` was sealed not closed and its small second round launched**: the fix had also put fast-route feature cycles behind the specification's approval (measured: `verify` on the base, the list of decisions after), and the round restores the gate's scope with tests that hold it. Written at 11:47.
+
+- **The real story legs `plain` and `pr` passed on the stack's top at 11:51** (27 levels; under the guard; the pull request merged on the double). Written at 11:51.
+
+- **`fix-reopen-packet` reported with its finding fixed** (the stale re-open's packet fits its budget; measured: 199 changed files reopened and 200 refused before). A fork takes the report and measures the brief's packet, the one other writer with no budget. Written at 12:03.
+
+- **`fix-reopen-packet` closed and was sealed at 12:10**; it joins after the landing. The brief's packet has no budget either (`ORCH-122`, minor: no caller reaches the cap today). Written at 12:12.
+
+- **`team-claims` was built at about 12:17**, after thirteen hours; a fork makes its two cuts: `hub-state`, the head of the longest chain left, and `team-records`. Written at 12:19.
+
+- **The unit `wf-wave` reported after two fix passes**; a fork takes the report and measures whether `wave.js` loses a refusing close's error. Written at 12:27.
+
+- **`fix-ingest-verify` reported with `ORCH-111` fixed**; a fork takes the report and reads the same sentence in six other methods. Written at 12:31.
+
+- **Rehearsal G-R2 on the route fix: the driver pauses at the brief decision and a typed decision in the resumed session launches `spec`** (the proof's premise holds). The `spec` workflow then ended partial: its contract writer cannot learn the form of a capability reference. A fork reads the run into findings. Written at 12:33.
+
+- 12:42 fix-status-standing and wf-feature reported, a fork takes each report; the user's three answers acted on: the stray /private/tmp/.venv removed, the six reviewed git lines confirmed in gen_next_yml.py, the REL-5 probe run on a private scratch repository and answering yes (rewrite/findings/results/rel5-probe.json) Written at 12:42.
+
+- 12:43 fix-commit-made-r2 reported, ORCH-106 fixed and confirmed; a fork takes the report Written at 12:44.

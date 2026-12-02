@@ -31,26 +31,74 @@
  },
  {
   "id": "widen-origin-verdict-r3-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Part (1) is made and confirmed: leg B of test_write_fault (the launches directory at mode 0o500) runs only when the uid is not root's, the other leg stays measured on every run, and under the round's root stand-in the test passes (break held; the confirmer's own break showed that leg B still measures for a user who is not root). Part (2) is NOT made, though the fixer recorded the entry as fixed: tests/hooks/test_origin_verdict_runner.py::test_clear_note ('A fault on the write') still sets launches/ to 0o500 with no root guard and fails under the root stand-in at its launch_unread/write assertion. That file was not on the round's lines. In the second light round co-load-tests-r2 in the same worktree, which gains the hunk line.",
-  "where": "next/tests/hooks/test_origin_verdict_recorder.py::test_write_fault (made); next/tests/hooks/test_origin_verdict_runner.py::test_clear_note (left)"
+  "outcome": "fixed",
+  "what_was_done": "Both parts are made. Part (1), first round: leg B of test_write_fault (the launches directory at mode 0o500) runs only when the uid is not root's. Part (2), second round: in test_clear_note the part 'A fault on the write' (the 0o500 launches directory, the hook call and its two assertions, moved under the guard and not changed) runs only when os.geteuid() is not 0; every other part of the test is measured on every run. Under the root stand-in the test passes; the new test test_clear_note_write_fault_skips_under_a_root_stand_in holds the guard, and the confirmer's own break (the guard removed) was held. That break is not a row of the table: co-load-tests-r2-C1-2.",
+  "where": "next/tests/hooks/test_origin_verdict_recorder.py::test_write_fault; next/tests/hooks/test_origin_verdict_runner.py::test_clear_note; next/tests/unit/test_co_load_tests_round.py"
  },
  {
   "id": "fix-story-pr-note-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Made in part. The gate leg of tools/check.py::launcher_modes_on_a_live_project now takes a first answer that is a rule's documented runner_timeout block as 'the runner was reached', arms the quarantine for the rule named (two rule.timeout lines) and asserts the allow on a retry; any other first answer still fails the check (the break of the bare expectation is held). NOT measured: that the quarantine is armed. The round's test fakes the first answer, and the real retry runs gate-guard, which allows `echo ok` with or without a quarantine: the confirmer's break (the armed lines name another rule) was not held. `_arm_quarantine` also spells the log's place a second time (.factory/local/events and the local date), where the runner reads VSDD_EVENTS_DIR first and names its day files by the UTC date. Off the path of ordinary use (in 8 runs of the leg at a load near 450 the first call was allowed every time). In the second light round co-load-tests-r2 in the same worktree: a test in which the first call really times out, the confirmer's break in the table, and the arming through the directory the runner reads.",
+  "outcome": "fixed",
+  "what_was_done": "Made whole in the second round. The gate leg of tools/check.py::launcher_modes_on_a_live_project takes a first answer that is a rule's documented runner_timeout block as 'the runner was reached', arms the quarantine for the rule named and asserts the allow on a retry (first round). Second round: _arm_quarantine writes its two rule.timeout lines where the runner reads them (VSDD_EVENTS_DIR of the launch environment, else .factory/local/events; the day file's name does not matter), and the new test test_launcher_gate_leg_survives_a_real_deadline makes the first gate call REALLY answer wall_sitter/runner_timeout (a stand-in rule on a launch copy sleeps past the 4 s deadline), so the check passes only if the retry's quarantine takes effect. Breaks held: the bare expectation put back; the armed lines naming another rule (confirm-arm-unarmed, now a row); the confirmer's own, _arm_quarantine ignoring VSDD_EVENTS_DIR.",
   "where": "next/tools/check.py::launcher_modes_on_a_live_project, ::_arm_quarantine; next/tests/unit/test_co_load_tests_round.py"
  },
  {
   "id": "ORCH-70",
-  "outcome": "left-for-builder",
-  "what_was_done": "The named row is made: the anti-hang bound of test_c5_a_table_answer_never_breaks_the_scan is the named constant _SCAN_JOIN_SECONDS = 240 (it was 20 s; what still fails it: the break that makes the match walk run to the answer's end line, held at 252.5 s), and part (2), tests/unit/test_gate_cli.py, needed no change. The class is not closed: six sibling tests of TestC5FailedStarts keep `assert time.monotonic() - started < 20` around a stub process start, and a comment still says 'joined on the 20 s bound'. In the second light round co-load-tests-r2 in the same worktree: one rule for the class (a bound against a hang is the named constant; a bound that measures that the scan does not wait out a product limit moves that limit far past the anti-hang bound).",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed in the second round. The anti-hang bound of test_c5_a_table_answer_never_breaks_the_scan is the named constant _SCAN_JOIN_SECONDS = 240 (first round), and the six sibling 20 s bounds of TestC5FailedStarts are that constant too, with the product's limits moved far past it for the test (START_SECONDS and the per-call limit at 1,000 s), so a scan that waits out a product limit still fails the bound and the tests measure the product's prompt failure, not the machine's load; test_c5_the_start_bound_is_kept keeps its 0.5 s product measure; the stale comment is corrected; tests/unit/test_gate_cli.py needed no change. Break held at 242.5 s (the match walk run to the answer's end line); the confirmer's own, a scan that waits out its limit on EOF, held at 1,002.5 s and is not a row of the table (co-load-tests-r2-C1-2). A nit the confirmer names: the constant's docstring still calls it the bound 'of the threaded scan'.",
   "where": "next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts"
  },
  {
   "id": "co-load-tests-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Caused by this round's fix of fix-battery-import-C1-2, minor, a test's race: when the worker records the wave while no poll is attached, the next poll is served the cached record (metrics.moved [], cached true) and the test fails at its assertion of the movers. Reproduced by the confirmer in a clone (the probe waited without attaching until the job's result file stood); unprobed the window is 0.08 to 0.23 s in each 30 s poll at a load near 410. In the second light round co-load-tests-r2 in the same worktree: the verdict is made independent of where the job's end falls.",
+  "outcome": "fixed",
+  "what_was_done": "Caused by the first round's fix of fix-battery-import-C1-2; made in the second by the confirmer's option one: the settle call of test_move_stories_and_the_measurement_continue waits jobs.MAX_WAIT (540 s), so it is attached from the start, its own final answer carries the movers and the verdict no longer depends on where the job's end falls; the one-second variant is its own test, which follows the retry and asserts the final object and plan.moved. The probe was reproduced first (red: the poll served the cached record with no movers). Break held (every poll with wait 0 reproduces the cached answer and fails). The race is still possible only for a job that outlasts 540 s, which option one accepts.",
   "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"
+ },
+ {
+  "id": "ORCH-85",
+  "outcome": "fixed",
+  "what_was_done": "Both direct bin/vsdd calls of tools/check.py::launcher_modes_on_a_live_project (`--version` and the bare call) run with env=launcher_env(base), as the launch() calls beside them do, so the launcher's bytecode goes under the check's own scratch project (XDG_CACHE_HOME assigned to <base>/.cache) and never under the person's ~/.cache/vsdd-factory. The other calls of check.py were read: none starts the launcher outside launch()/launcher_env. Test test_check_children_write_nothing_under_the_persons_cache (128 entries under the stand-in cache before, none after); break ORCH-85 held (the env dropped from the --version call). Confirmer: with the two keywords reverted 84 files land under the cache folder. MEASURED BY THE FORK THAT TOOK THE REPORT, on the round's tree at 10:59 to 11:03 on 2026-12-02: the whole `tools/check.py static` (30 of 30 checks passed) with HOME a scratch folder, XDG_CACHE_HOME and PYTHONDONTWRITEBYTECODE unset: nothing at all was written under that home (U/.check/co-load-tests-r2-static-home.txt). NOT MEASURED END TO END BY ANYONE: the entry's own case, a first pytest session in a fresh worktree ending without FAIL cache-folder; it is a measurement in the notes of the batch co-check-bound.",
+  "where": "next/tools/check.py::launcher_modes_on_a_live_project; next/tests/unit/test_co_load_tests_round.py"
+ },
+ {
+  "id": "ORCH-88",
+  "outcome": "fixed",
+  "what_was_done": "The test's part: test_frame_and_event_caps waits for 'server-started' in the child's output before it writes the capped file, and the fixed 0.6 s sleep became a wait on the drop line appendEvent's cap branch logs; the size assertion stands. Confirmer: with a 2 s busy-wait put between the server's record and its emptying of the event file the repaired test passes and the first round's fails with 'assert 102 == 1048576', the failure the entry gives. Break held (the cap branch).",
+  "where": "next/tests/unit/test_preview_server.py::test_frame_and_event_caps"
+ },
+ {
+  "id": "ORCH-89",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part (3), the tests, is made for the two doctor tests and NOT for the hooks helper. test_doctor_delivery.py::test_branches_keys_and_exit and test_doctor_project.py::test_five_conditions run the selftest as a stand-in shaped by one real run (exit 0, ten cases all blocked), so their exit-code assertions no longer rest on the machine's speed (breaks ORCH-89-delivery and ORCH-89-project held). The helper tests/hooks/test_doctor_hooks.py::doctor_selftest_line repeats only when 'runner_timeout' is in the row's summary, and doctor's real row (vsdd/doctor/checks_hooks.py::selftest_row) writes '<rule>:<asked code> (<status>)' and drops the detail, so the measured load failure reads 'tests-first:no_red_evidence (wrong_block)' and the repeat never fires: test_selftest_row_real_ok_and_off_fails still fails under load as before, and the break ORCH-89-repeat is held against a summary the row cannot produce (the confirmer fed the measured shape to the real row). Major by the checklist (an outcome of fixed that is not true in a part), off the path of ordinary use: a test under load. To the last pass of the close-out with the entry's parts (1) and (2), with the confirmer's repair: the helper judges the first answer from the selftest's own case records (repeat once only when every case not blocked is a wrong_block whose detail begins 'blocked as <its own rule>/runner_timeout'), a unit test through doctor's real row, a break. Also: the stand-ins' gates list is empty where a real run has ten rows; no assertion reads it.",
+  "where": "next/tests/hooks/test_doctor_hooks.py::doctor_selftest_line (left); next/tests/unit/test_doctor_delivery.py, next/tests/unit/test_doctor_project.py (made)"
+ },
+ {
+  "id": "ORCH-90",
+  "outcome": "fixed",
+  "what_was_done": "The helper _brief's subprocess limit of 30 s is the named constant CALL_SECONDS = 180 (measured: 9.5 s of wall clock, 0.66 s of processor, at a load of 468); the cap of 20,000 lines stays measured by the line the launcher prints. The cap lives in py/find-root.sh, which launch.sh sources; the ruling named py/launch.sh, the fixer followed the code, and the break names find-root.sh's line. Break held (the cap taken out: the launcher walks past the 20,000th line and prints the unmounted line).",
+  "where": "next/tests/hooks/test_status_launcher.py::_brief, ::test_the_config_loops_cap_at_twenty_thousand_lines"
+ },
+ {
+  "id": "ORCH-92",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed, as ruled: measured first and repaired only if the measurement showed a cause in a file of the round. Five queued runs of tests/lint/test_story_workflow.py with -rf, one at a time with nothing else on the tree, all passed (10 passed in 5.4 to 10.9 s); the test passed again in the confirmer's line at a load of 430 to 460. The file is unchanged. No node tail of a failure exists, so whether the sighting was two runs on one tree is not known. To the last pass of the close-out with this measurement: when it fails again the pytest -rf output is kept; a time in the test becomes one named anti-hang constant with a break, or the scenario and line are named for W2.",
+  "where": "next/tests/lint/test_story_workflow.py"
+ },
+ {
+  "id": "ORCH-93",
+  "outcome": "fixed",
+  "what_was_done": "The test's part: test_late_line_shipped wraps vsdd.hooks.origin.judge (test side only; the rule calls it through the module, so the wrapper takes effect), raises an event at the judge's own entry and widens the wait to twelve product waits; the line lands a fixed fifth of a second after that event. Break held (WAIT_SECONDS = 0 answers no_launch_record). The wrapper's writer thread brought co-load-tests-r2-C1-1.",
+  "where": "next/tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"
+ },
+ {
+  "id": "co-load-tests-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "New, minor, caused by the fix of ORCH-93, a test only: the writer thread of test_late_line_shipped calls entered.wait() with no timeout and is no daemon, so when the judge is never entered the test fails AND THE PYTEST PROCESS NEVER EXITS (measured by the confirmer in a clone: '1 failed in 13.20s', the process alive at 120 s); the tool of breaks would report such a break as not run at its timeout. It needs the product's rule to stop calling the judge, so it is no hang of a green run. To the last pass of the close-out: `if not entered.wait(timeout=OR.WAIT_SECONDS * 12): return` (or a daemon thread), a probe that ends inside a 120 s bound, a break.",
+  "where": "next/tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped (late_line)"
+ },
+ {
+  "id": "co-load-tests-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "New, minor, a gap of the round's own record: the table of breaks has no row for two guards the round added, the root guard of test_clear_note and ORCH-70's second kind of bound (a scan made to wait out a product limit). Both held when the confirmer broke them (3.9 s and 1,002.5 s); the rows are written out in rewrite/findings/sources/extra-co-load-tests-r2-confirm.json. To the last pass of the close-out: the two rows are added (the scanner row takes about 1,000 s, inside --timeout 1800).",
+  "where": "next/tests/unit/co_load_tests_breaks.json"
  }
 ]

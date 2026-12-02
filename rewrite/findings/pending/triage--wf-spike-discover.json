@@ -1,23 +1,15 @@
 [
  {
-  "id": "WR-wf-spike-discover-6",
-  "unit": "wf-spike-discover"
- },
- {
-  "id": "WR-wf-spike-discover-7",
-  "unit": "wf-spike-discover"
- },
- {
-  "id": "WR-wf-spike-discover-C1-1",
-  "unit": "wf-spike-discover"
- },
- {
   "id": "WR-wf-spike-discover-C2-1",
-  "unit": "wf-spike-discover"
+  "unit": "close-out"
  },
  {
   "id": "WR-wf-spike-discover-C2-2",
-  "unit": "wf-spike-discover"
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-spike-discover-r3-C1-1",
+  "unit": "close-out"
  },
  {
   "id": "WB-wf-spike-discover-1",

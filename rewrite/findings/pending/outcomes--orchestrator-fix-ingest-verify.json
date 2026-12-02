@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-111",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the round's one confirmation. The task of the ingest's step `verification` names the architecture directory in the words the step `architecture` is given ('Architecture directory: ${ARCH}.'), placed before the baseline's JSON so that the JSON stays the line's tail. The method verification-assessment says that an assessment has no identifier, that its file is `assessments/verification.md` under the architecture directory the task gives, and that `vsdd path` is not asked for it. The rider: its ## Finish and ## Result say that the output of `validate` is a check's and not a gate result, that `gates` is `[]` when the task names no closing command, and that `gate spec --only <part>` is run only when the task ends with that command. Three sentences added, none reworded; no other task of the script changed. The round's tests (tests/unit/test_ingest_verify_place.py, eight cases, and nine lines of the node test of the ingest) are red on the base where they read the changed words and green after; the confirmer's own two breaks held. The table of breaks, run by the orchestrating session before the seal: 5 of 5 held. Not yet measured by a real ingest: the rehearsal of the brownfield legs after the join is that check.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (the row `verification` of the synthesize batch); next/plugins/vsdd-factory/methods/verification-assessment.md"
+ },
+ {
+  "id": "fix-ingest-verify-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W9 through the close-out, minor, caused by the round: the regular expression of next/tests/workflows/ingest.test.mjs:661 has an optional group without its slash ((?:\\/proj)?), so the relative form passes, '/proj/.factory/specs/architecture.' fails and '/proj.factory/specs/architecture.' passes: it goes red the day the directory is rendered absolute (the unit hub-gates makes the prompts cite a member's path). The line above it (verification.includes(archDirWords)) already ties the two tasks, so the resolution is the group with its slash or no expression. And the docstring of next/tests/unit/test_ingest_verify_place.py:1-18 says four facts are red at the base where five of eight cases are.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-ingest-verify-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A2a and A2b through the close-out, minor, not caused by the round, found by reading: the fixer's two lists of places it named without changing are short. The rider's list misses methods/architecture.md:31,34 (the ingest dispatches it in the same batch); the list of methods that carry the shared sentence on `vsdd path <id>` while writing a kind with no identifier misses requirements.md:13, intake.md:11, domain-spec.md:12 and ux-spec.md:12. Read and measured by the orchestrating session on the round's tree with a scratch home on a scratch project: `vsdd path` answers a kind and a path only for an identifier of adr, subsystem, verification-property, screen, flow, contract and holdout-scenario among those tried, and neither for any name of an assessment, the overview, the module map, the conventions, the prd, a supplement, a domain section, the ux overview, nor for CAP-001 or NFR-001. The places are folded into two findings handed to the orchestrating session for an identifier each (the shared sentence over ten methods; the two Finish and Result sentences over the methods that carry them).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

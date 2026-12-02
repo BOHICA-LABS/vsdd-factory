@@ -505,3 +505,7 @@ release  own  next/tests/unit/release_breaks.json
 # Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the mark built
 # of flags-story, 2026-12).
 flags-jobs  own  next/tests/unit/flags_jobs_breaks.json
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the mark built
+# of origin-refusals, 2026-12).
+origin-report  own  next/tests/unit/origin_report_breaks.json

@@ -1,0 +1,16 @@
+{
+ "what": "The probe of REL-5 (rewrite/plans/widen/wave-6/RESOLUTIONS-team.md, T1): host.release's two calls on a scratch repository of github.com that holds the tag v0.0.1-probe. Run by the orchestrating session on the user's word (given 2026-12-02), with the user's gh, on a private repository made for it (one commit under a neutral identity, one lightweight tag).",
+ "when": "2026-12-02 12:41:53 to 12:41:59",
+ "gh": "gh version 2.104.0 (2026-11-12)",
+ "answers": {
+  "a": "gh release create v0.0.1-probe -R <slug> --verify-tag --title probe --notes-file notes.md: exit 0, prints the release's https URL",
+  "b": "gh release view v0.0.1-probe -R <slug> --json url,tagName: exit 0, {\"tagName\":\"v0.0.1-probe\",\"url\":\"https://github.com/<owner>/release-page-probe-20261202/releases/tag/v0.0.1-probe\"}",
+  "c": "(a) again: exit 1, 'HTTP 422: Validation Failed ... Release.tag_name already exists'",
+  "d": "(a) with v9.9.9-absent: exit 1, 'tag v9.9.9-absent doesn't exist in the repo <slug>, aborting due to --verify-tag flag'",
+  "b_after": "(b) again: exit 0, the same document; gh release view v9.9.9-absent: exit 1, 'release not found'",
+  "tags": "git ls-remote --tags origin: refs/tags/v0.0.1-probe only (no tag was made by (c) or (d))"
+ },
+ "verdict": "YES by T1's rule: (a) exits 0; (b) prints the tagName and a url beginning https://; (c) and (d) do not exit 0; (b) answers as before; no new tag on the remote. Step 8 (the release page) is built; team-delivery, built as on a yes, needs no light round for it.",
+ "left": "The scratch repository (private, named release-page-probe-20261202 under the user's own account) is left in place: the gh token has no delete_repo scope, so its removal is the user's.",
+ "log": "2026-12-02 12:41:53 start\n(a) create v0.0.1-probe exit=0\nhttps://github.com/<owner>/release-page-probe-20261202/releases/tag/v0.0.1-probe\n\n(b) view v0.0.1-probe exit=0\n{\"tagName\":\"v0.0.1-probe\",\"url\":\"https://github.com/<owner>/release-page-probe-20261202/releases/tag/v0.0.1-probe\"}\n\n(c) create v0.0.1-probe again exit=1\nHTTP 422: Validation Failed (https://api.github.com/repos/<owner>/release-page-probe-20261202/releases)\nRelease.tag_name already exists\n\n(d) create v9.9.9-absent exit=1\ntag v9.9.9-absent doesn't exist in the repo <owner>/release-page-probe-20261202, aborting due to --verify-tag flag\n\n(b) view again exit=0\n{\"tagName\":\"v0.0.1-probe\",\"url\":\"https://github.com/<owner>/release-page-probe-20261202/releases/tag/v0.0.1-probe\"}\n\n(b') view v9.9.9-absent exit=1\nrelease not found\n\ntags on the remote exit=0\nb182f6adb20fac468c07e79faaecc233d1cd5dc1\trefs/tags/v0.0.1-probe\n\nreleases listed exit=0\nprobe\tLatest\tv0.0.1-probe\t2026-12-02T18:41:54Z\n\n2026-12-02 12:41:59 end\n"
+}

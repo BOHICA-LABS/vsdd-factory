@@ -1,0 +1,38 @@
+[
+ {
+  "id": "co-spec-state-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, 1 of 1 (pass 1). next/plugins/vsdd-factory/py/vsdd/state/decisions.py::decision_open stores no `files` for a decision of kind `spec`, whatever its caller passes (one statement: `if files and kind != \"spec\"`); the four openers and surveys/packet.py are untouched and go on passing the list, which the open drops. Measured by the fixer and again by both confirmers: on the base a spec decision over 40 paths opens and over 60, 80 and 200 is refused over_cap, and the spec checkpoint of a project of 100 specification files answers exit 1 'spec.json is 8088 bytes; the cap is 4000'; on the round's tree all four open, each record is 219 bytes and holds no `files`, and the checkpoint opens the decision. A record written before the drop still reads, settles and goes stale. The page records/decision.md and both copies of the decision-record schema say what is built. One assertion of an existing test was turned to the new fact, in tests/unit/test_survey_story_close.py::test_reopen (the reopened record holds no `files`; the packet names the changed file): a named hunk outside the round's first lines, sanctioned at the report. Five new tests; the table of breaks held 3 of 3 in the run of the fork that took the report (B1 the statement put back, B2 the drop made for every kind, B3 the old wording of the F-APPROVE row). The round's line: 2,011 passed, 20 skipped, 1 expected failure in the second pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+ },
+ {
+  "id": "WB-importer-1",
+  "outcome": "fixed",
+  "what_was_done": "The sentence of rewrite/spec/records/decision.md that the batch co-spec-state left false ('A spec decision names at most a handful of files') is written again by this round with what a spec decision stores, as the orchestrating session ruled when it cut the batch's second round: a spec decision holds `accepted` and no `files`, the import's decision the same; the digest's own file set is the truth and staleness is judged by recomputing the digest over the set as it stands; a record written before the drop may still hold `files` and nothing reads it. Each sentence was read against decisions.py by the fork that took the report (decision_open's one statement; the spec branch of _stale, which returns before the branch that reads a stored list) and the reason clause carries the measured figure (the first refusal lies between 40 and 60 paths), corrected in the second pass (fix-spec-files-C1-2).",
+  "where": "rewrite/spec/records/decision.md"
+ },
+ {
+  "id": "fix-spec-files-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part 1 is done and confirmed (pass 2): the `reads` cell of the row [F-APPROVE] of rewrite/spec/tables/flag-checks.toml now says the toolchain file `specs/architecture/toolchain.toml` of the specification set as it stands (settling refuses a stale decision, so it is the set the digest approved; a spec decision stores no `files`), which is the orchestrating session's ruling; break B3 holds the old wording out. PARTS 2 TO 4 ARE THE BUILDER'S OF F-APPROVE, the unit flags-lifecycle (F3, wave 5, not cut; flags-approve enters it in `vsdd decide`): the check reads the toolchain file through vsdd.state.digests.spec_file_set or at its fixed path, never through record['files']; a test opens a spec decision with `files` passed, writes a toolchain file with `enabled = true` and holds that a plain approve is refused with the line to type; its break reads the file from record.get('files'). The plan of that unit still says the other thing (wave-5/flags-lifecycle.md, D1: 'The toolchain file is among the record's `files`'): the line that corrects it goes into its launch notes at its cut. ALSO LEFT (S2a, minor): the round's own text test of the row, test_the_approve_row_reads_the_toolchain_at_its_fixed_path, holds only the exact old phrase (the confirmer reworded the row to '... in the decision's `files`' and it passed); it is superseded by the behavioural test of part 3, and is tightened in the last pass of the close-out if F3 is not built by then. Not on the path of ordinary use until F-APPROVE is built.",
+  "where": "rewrite/spec/tables/flag-checks.toml; next/tests/unit/test_fix_spec_files_spec_open.py"
+ },
+ {
+  "id": "fix-spec-files-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in both parts (pass 2), text only: records/decision.md gives the measured reason (the specification set of a mid-sized project, about sixty files, passes the record's cap, so a spec decision carries no file list at any size), and the docstring of vsdd/state/digests.py::spec_digest says a spec decision stores the digest only. The docstring is a hunk outside the round's first lines, sanctioned at the report.",
+  "where": "rewrite/spec/records/decision.md; next/plugins/vsdd-factory/py/vsdd/state/digests.py"
+ },
+ {
+  "id": "fix-spec-files-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by this round and not its file: MAJOR, ON THE PATH OF ORDINARY USE (S3). vsdd/state/surveys/settle.py::reopen_stale_spec writes one line a changed specification file into the packet with no budget; past about 195 changed files the packet passes PACKET_CAP (12,000), decision_open refuses it over_cap, the decision stays approved and stale, and every `vsdd survey story` answers exit 1 'the stale specification could not be opened again: packet spec.md is 12004 bytes', naming no remedy. Measured by the first confirmer on the mark 79609fc7, driven as test_reopen drives it: 100 files added after the approval reopen (packet 6,104 bytes), 200 are refused. Before this round the record's cap refused the re-open already at about 55 files in the set, so the round moved the limit up and did not make it. The file is survey-plan's (own) with a hunk of survey-story, both landed; team-records (wave 5, not cut) has a hunk in it. Proposed to the orchestrating session as a light round of its own (fix-reopen-packet): the packet is built through packets.fit inside the budget, as surveys/packet.py builds a unit's, the cut list ending '(and N more)'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py"
+ },
+ {
+  "id": "fix-spec-files-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by this round and not its file (B6, minor): next/tools/check.py::launcher_modes_on_a_live_project runs `bin/vsdd --version` and a bare `bin/vsdd` with the inherited environment and not through launcher_env, so with XDG_CACHE_HOME unset it writes three bytecode files under the person's real ~/.cache/vsdd-factory/pycache; a pytest line running beside `check.py static` in the same checkout then fails its cache-folder guard (measured by the confirmer: 19 passed and exit 1; alone, 19 passed and exit 0). The same defect as ci-tool-path-C1-3; one repair in the last pass of the close-out closes both. It is also the likeliest cause of the stray __pycache__ the fixer met under next/plugins/vsdd-factory/py/vsdd; the worktree holds none now.",
+  "where": "next/tools/check.py"
+ }
+]
