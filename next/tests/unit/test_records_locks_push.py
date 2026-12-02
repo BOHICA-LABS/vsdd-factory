@@ -234,13 +234,13 @@ def test_rewound_remote(tmp_path):
     assert commits.flush(root, "a second state commit")["state"] == "committed"
     assert commits.push(root)["state"] == "synced"
     ancestor = fx.git_out(root / ".factory", "rev-parse", "HEAD~1").strip()
-    subprocess.run(
-        ["git", "push", "-q", "--force", str(bare), f"{ancestor}:refs/heads/{BRANCH}"],
-        cwd=str(root / ".factory"),
-        check=True,
-        capture_output=True,
-        env=fx.git_env(),
-    )
+    # The rewind is made where a rewind happens — outside the clone. A push
+    # from this clone by the bare repository's path moves this clone's
+    # tracking ref on git 2.56 (the pushed URL is a configured remote's), so
+    # the head the clone last saw would already name the ancestor and the
+    # product would rightly answer `synced` (CI-8). `update-ref` on the bare
+    # repository touches no ref of this clone, on every git.
+    fx.git(bare, "update-ref", f"refs/heads/{BRANCH}", ancestor)
     result = commits.push(root)
     assert result["state"] == "rewritten"
     assert _remote_head_of(bare) == ancestor  # the remote stays where it was

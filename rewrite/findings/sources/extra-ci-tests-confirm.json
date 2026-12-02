@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ci-tests-C1-1",
+    "origin": "ci-tests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py (module docstring, the sentence added for CI-5); rewrite/findings/outcomes/ci-tests.json (CI-5, the sentence proposed for rewrite/spec/packaging/tests-python.md)",
+    "problem": "The fix for CI-5 put a hosted-runner figure into the record that the run does not support. The docstring says a shared runner \"reads 261 to 268 ms against the 120 ms bound\", and the sentence the fixer proposed for the spec page uses the same range. Run 46810807935 measured three legs: 186 ms on ubuntu py3.11 (job 143220228329, 04:53:11Z: 'AssertionError: median gate launch 186 ms over 20 runs'), 268 ms on ubuntu py3.15 (job 143220228429) and 261 ms on macOS py3.15 (job 143220228475). So the range is 186 to 268 ms. The range came from the entry's text, which quoted only two legs. The skip and its test are not affected.",
+    "proposed_resolution": "In the module docstring of next/tests/hooks/test_latency.py, replace 'reads 261 to 268 ms' with 'read 186 to 268 ms in run 46810807935 (ubuntu py3.11 186, ubuntu py3.15 268, macOS py3.15 261)'. Give the same figures in the sentence handed to the round co-spec-packaging for rewrite/spec/packaging/tests-python.md, which holds that page. No test is needed for a docstring figure: the check is the three log lines above (python3 -B /Users/jmagady/dev2/vsdd-factory-units/.check/ci-46810807935/ci_e.py <job> test_gate_latency).",
+    "packages": ["H1", "B7"],
+    "on_slice_path": false
+  }
+]

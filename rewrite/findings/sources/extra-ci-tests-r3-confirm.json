@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ci-tests-r3-C1-1",
+    "origin": "ci-tests-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py",
+    "problem": "This round's fix of ci-tests-r2-C1-2 caused it. In hosted(environ=os.environ) -> bool (line 28), no caller and no test reaches the default. The only caller, limit_ms, passes its own argument (line 38). test_gate_latency calls limit_ms(os.environ) (line 64). The round's test passes dictionaries it built. Measured in a clone of refs/widen/ci-tests/last: changing 'def hosted(environ=os.environ) -> bool:' to 'def hosted(environ={}) -> bool:' leaves tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment green ('1 passed') with GITHUB_ACTIONS unset, set to 'true' and set to '1'. It is a branch that no test reaches. It is dead today, and the next caller of hosted() would read the real environment through it with no test behind it.",
+    "proposed_resolution": "Either of two fixes. (a) Reach the default with the arranged readings of the resolution for ci-tests-r2-C1-1 in test_latency_bound_follows_the_environment: monkeypatch.setenv('GITHUB_ACTIONS', 'true') then assert module.hosted() is True; monkeypatch.delenv('GITHUB_ACTIONS', raising=False) then assert module.hosted() is False. Then add the break entry CI-5-break-hosted-default to next/tests/unit/ci_tests_breaks.json: old 'def hosted(environ=os.environ) -> bool:', new 'def hosted(environ={}) -> bool:', with the round's test as its test. run_breaks.py ci-tests must hold it both as the machine is and with GITHUB_ACTIONS=true. (b) Drop the default, making it def hosted(environ) -> bool, because every caller passes the environment. The comparison then still stands once, in hosted, and CI-5-break-local-on-hosted keeps its line.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

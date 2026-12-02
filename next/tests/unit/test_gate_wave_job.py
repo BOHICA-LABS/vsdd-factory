@@ -393,7 +393,12 @@ def test_after_real_delivery(tmp_path):
         "import tally.blade\n\n\ndef test_the_behaviour():\n"
         "    assert tally.blade.sharpen(3) == 4\n"
     )
-    unbuilt = '"""The story\'s source: the behaviour, not written."""\n\n\ndef sharpen(teeth: int) -> int:\n    return teeth\n'
+    # The red source differs in length from gate_project.BLADE_FIXED (this
+    # one 109 bytes, that 105): two sources of one length, both gate runs
+    # inside one second, let Python trust the bytecode the red gate's test
+    # run wrote and the green gate then runs the old behaviour — so the
+    # lengths never agree, whatever the environment (CI-9).
+    unbuilt = '"""The story\'s source: the behaviour, not yet written."""\n\n\ndef sharpen(teeth: int) -> int:\n    return teeth\n'
     gate_project.commit_story(
         ns.root,
         {"tally/blade.py": unbuilt, "tests/test_blade.py": red_test},

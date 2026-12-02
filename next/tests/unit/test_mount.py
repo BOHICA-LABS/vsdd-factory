@@ -306,7 +306,13 @@ def test_state_remotes(tmp_path):
     # wrongly (the finding on the careful-looking parse).
     fourth = tmp_path / "team2.git"
     subprocess.run(["git", "init", "-q", "--bare", str(fourth)], check=True, capture_output=True)
-    git(root, "remote", "add", "team", str(fourth))
+    # `git remote add team` is refused by git 2.56 — 'team' is a superset of
+    # the existing remote 'team/up' — so the remote goes into the
+    # configuration directly, which no git refuses (CI-7; the two lines are
+    # what `git remote add` itself would write). `git remote` still lists
+    # the pair, which is the listing the product's state_remotes reads.
+    git(root, "config", "remote.team.url", str(fourth))
+    git(root, "config", "remote.team.fetch", "+refs/heads/*:refs/remotes/team/*")
     git(root, "push", "-q", "team", f"{F}:refs/heads/up/{F}")
     git(root, "fetch", "-q", "team")
     assert git(root, "show-ref", "--verify", f"refs/remotes/team/up/{F}", check=False).strip()

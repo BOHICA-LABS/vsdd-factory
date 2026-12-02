@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ci-tests-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_latency_bound_follows_the_environment no assertion reads the ambient environment any more: every reading of hosted() takes a dictionary the test built (hosted({}), hosted({\"GITHUB_ACTIONS\": value}) for true, True, TRUE, 1, false, yes), every limit_ms call already took such a dictionary, and each importlib.reload of the module is preceded by monkeypatch.setenv (inside the no-skip-marker loop) or monkeypatch.delenv(..., raising=False), as the ruling of 2026-12-02 orders. Red on the base shown first with run (b): GITHUB_ACTIONS=true through test_slot.py gave 'AssertionError: assert True is False' at line 58 (the old 'assert module.hosted() is False'), 1 failed, 4 passed. After the fix the line passes in all three environments run through the queue from next/, three last lines: (a) env -u GITHUB_ACTIONS: '5 passed in 2.70s'; (b) GITHUB_ACTIONS=true: '5 passed in 2.39s'; (c) GITHUB_ACTIONS=1: '5 passed in 2.40s'. The other four tests of the file read files, not the environment, and were left as they stand.",
+    "where": "next/tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"
+  },
+  {
+    "id": "ci-tests-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Two stand-in reading sets are now judged by median_under in test_latency_bound_follows_the_environment, so the verdict's statistic is held: (1) nineteen readings of 100 ms and one of 5,000 at 120 ms, 'assert under and median == 100.0' (the mean of that set, 345 ms, would fail it) — kept from the second round; (2) nine readings of 50 ms and eleven of 500 at 120 ms, 'assert not under and median == 500.0' — the minimum under the bound while the median is over it. Two break entries added to next/tests/unit/ci_tests_breaks.json, old 'median = statistics.median(durations)' of next/tests/hooks/test_latency.py: CI-5-break-median-to-min (new 'median = min(durations)'), which trips 'assert not under and median == 500.0' (shown by running the break by hand: 'assert (not True)'), and CI-5-break-median-to-mean (new 'median = statistics.mean(durations)'), which trips 'assert under and median == 100.0' (shown: 'assert (False)'). run_breaks.py ci-tests holds the whole table in both environments, last lines: ambient '{\"breaks\": 7, \"held\": 7, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}' and with GITHUB_ACTIONS=true the same 7/7/0; every entry line 'held', none 'not held'.",
+    "where": "next/tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment; next/tests/unit/ci_tests_breaks.json"
+  },
+  {
+    "id": "ci-tests-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "'import pytest' removed from next/tests/hooks/test_latency.py. Of the two shapes the ruling offered, the confirmer's was taken: hosted now takes the environment, hosted(environ=os.environ) -> bool, and limit_ms returns HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS, so the comparison of GITHUB_ACTIONS with 'true' stands exactly once in the file (inside hosted, counted) and hosted is what limit_ms calls, so no function is left that only a test calls. Break CI-5-break-local-on-hosted moved to the new line ('    return HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS'); it holds. The docstring's first lines now read 'stays under the bound in force (120 ms on a person's machine, 400 ms on a hosted runner)'. Ruff's default rule set with --no-cache over the two files reports one line and nothing else: F401 tests.hooks.test_runner.base_env imported but unused at tests/hooks/test_latency.py:21:37 — the older base_env finding that stood at df1669a3 before this round began, not this round's, left in place as ordered. test_gate_latency's measurement, constants and message are untouched.",
+    "where": "next/tests/hooks/test_latency.py"
+  }
+]

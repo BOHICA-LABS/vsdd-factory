@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ci-tests-r2-C1-1",
+    "origin": "ci-tests-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_ci_tests_round.py",
+    "problem": "Caused by this round's fix. The rewritten test test_latency_bound_follows_the_environment asserts 'assert module.hosted() is False' (line 58) on the ambient environment, before any monkeypatch.delenv of GITHUB_ACTIONS. On a GitHub hosted runner GITHUB_ACTIONS is 'true' in the pytest process, so the round's own test fails on every hosted leg of the workflow, the runs the round exists to make green. Reproduction, from next/ of a clone of refs/widen/ci-tests/last: GITHUB_ACTIONS=true .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/unit/test_ci_tests_round.py gives 'AssertionError: assert True is False ... where True = <function hosted ...>()' at tests/unit/test_ci_tests_round.py:58, '1 failed, 4 passed'. The test it replaced (test_latency_skip_is_exactly_true at 3e8be0ab) passed under GITHUB_ACTIONS=true, because it ran monkeypatch.delenv before 'assert fresh.hosted() is False'; the fixer's own runs had the variable unset and could not show it. A test that passes only away from the hosted runner, on the path of ordinary use (the workflow's unit job, 'uv run --frozen --python <v> pytest -q --ignore-glob=tests/lint/*', collects this file on every push).",
+    "proposed_resolution": "In next/tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment, begin the test with monkeypatch.setenv('GITHUB_ACTIONS', 'true'), so that the hosted runner's ambient value is the test's own starting state on every machine, and put monkeypatch.delenv('GITHUB_ACTIONS', raising=False) immediately before 'assert module.hosted() is False' (or drop that line, since the loop over values already holds hosted() and the final delenv-and-reload covers the unset case). With the setenv at its start the test holds the hosted runner's case on every machine: the break (the delenv before 'assert module.hosted() is False' removed, in a clone) then fails it on a person's machine too, where today only a hosted run shows it. Check: GITHUB_ACTIONS=true .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/unit/test_ci_tests_round.py passes, and so does the same line with the variable unset.",
+    "packages": ["H1", "B7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "ci-tests-r2-C1-2",
+    "origin": "ci-tests-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py",
+    "problem": "Caused by this round's fix: what the removal of the skip left behind. (1) 'import pytest' (line 19) is now unused: ruff's default rule set over the file reports F401 for it, where at the base df1669a3 and at the sealed commit 3e8be0ab it reports only the older F401 for base_env (uv run --no-sync ruff check --no-cache tests/hooks/test_latency.py: 2 errors now, 1 at each of those commits). (2) hosted() is now called by nothing but the round's own test; limit_ms repeats its predicate (environ.get('GITHUB_ACTIONS') == 'true'), a second definition that agrees today. (3) The docstring's first line still says the median of twenty launches 'stays under 120 ms', which is no longer true on a hosted runner (the second paragraph gives the 400 ms ceiling). Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_latency.py: remove 'import pytest'; make hosted take the environment, hosted(environ=os.environ) -> bool, with limit_ms returning HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS, so the predicate has one home (the round's test keeps its spelling cases through limit_ms and hosted; the break CI-5-break-local-on-hosted moves to the new line of limit_ms); change the first line of the docstring to 'stays under the bound in force (120 ms on a person's machine, 400 ms on a hosted runner)'. The test is test_latency_bound_follows_the_environment, whose break of the predicate (any set value) must still fail it; ruff's default set over the file then reports only the older base_env F401.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

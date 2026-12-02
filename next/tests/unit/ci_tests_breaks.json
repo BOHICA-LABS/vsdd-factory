@@ -1,0 +1,58 @@
+[
+  {
+    "id": "CI-5-break-hosted-ceiling",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "HOSTED_LIMIT_MS = 400.0",
+    "new": "HOSTED_LIMIT_MS = float(\"inf\")",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The hosted ceiling removed is the skip by another name: with the hosted bound made infinite the stand-in of 500 ms passes on a hosted runner, where the ruling holds it under the ceiling of 400 ms, and the round's test of the stand-in readings fails."
+  },
+  {
+    "id": "CI-5-break-local-on-hosted",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "    return HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS",
+    "new": "    return LIMIT_MS",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The local bound applied on a hosted runner reads the stand-in of 186 ms (a hosted reading of run 46810807935) against 120 ms, where the ruling holds it under the ceiling of 400 ms, and the round's test of the stand-in readings fails."
+  },
+  {
+    "id": "CI-5-break-median-to-min",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "median = statistics.median(durations)",
+    "new": "median = min(durations)",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The verdict taken on the minimum instead of the median: the stand-in of nine readings of 50 ms and eleven of 500 ms judged at 120 ms has its minimum under the bound while its median of 500 ms is over it, so the round's assertion that the set is not under fails with under=True and median 50.0."
+  },
+  {
+    "id": "CI-5-break-median-to-mean",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "median = statistics.median(durations)",
+    "new": "median = statistics.mean(durations)",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The verdict taken on the mean instead of the median: the stand-in of nineteen readings of 100 ms and one of 5,000 judged at 120 ms has the mean 345 ms over the bound while its median of 100.0 ms is under it, so the round's assertion that the set is under fails with under=False and median 345.0."
+  },
+  {
+    "id": "CI-7-break",
+    "file": "next/tests/unit/test_mount.py",
+    "old": "    git(root, \"config\", \"remote.team.url\", str(fourth))\n    git(root, \"config\", \"remote.team.fetch\", \"+refs/heads/*:refs/remotes/team/*\")",
+    "new": "    git(root, \"remote\", \"add\", \"team\", str(fourth))",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_mount_arrangement_holds_the_pair"],
+    "why": "The old arrangement (git remote add team after team/up) shows the CI-7 red only on git 2.56; this machine's git 2.50.1 accepts the superset name and the entry's own test passes with either arrangement, so the break is measured against the round's test that holds the new configuration arrangement."
+  },
+  {
+    "id": "CI-8-break",
+    "file": "next/tests/unit/test_records_locks_push.py",
+    "old": "    fx.git(bare, \"update-ref\", f\"refs/heads/{BRANCH}\", ancestor)",
+    "new": "    subprocess.run(\n        [\"git\", \"push\", \"-q\", \"--force\", str(bare), f\"{ancestor}:refs/heads/{BRANCH}\"],\n        cwd=str(root / \".factory\"),\n        check=True,\n        capture_output=True,\n        env=fx.git_env(),\n    )",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_rewind_moves_only_the_bare_ref"],
+    "why": "The old arrangement (a forced push from the clone under test, by the bare repository's path) shows the CI-8 red only on git 2.56, whose push moves the clone's tracking ref for a URL push to a configured remote; on this machine's git 2.50.1 the entry's own test passes either way, so the break is measured against the round's test that holds the update-ref arrangement."
+  },
+  {
+    "id": "CI-9-break",
+    "file": "next/tests/unit/test_gate_wave_job.py",
+    "old": "    unbuilt = '\"\"\"The story\\'s source: the behaviour, not yet written.\"\"\"\\n\\n\\ndef sharpen(teeth: int) -> int:\\n    return teeth\\n'",
+    "new": "    unbuilt = '\"\"\"The story\\'s source: the behaviour, not written.\"\"\"\\n\\n\\ndef sharpen(teeth: int) -> int:\\n    return teeth\\n'",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_unbuilt_differs_in_length_from_the_fixed_source"],
+    "why": "The old arrangement (the red source at 105 bytes, equal to gate_project.BLADE_FIXED) shows the CI-9 red only when both writes fall in one second on a fast runner; the round's test holds the inequality of the lengths that defeats the stale-bytecode check, and fails when the equal length is put back."
+  }
+]

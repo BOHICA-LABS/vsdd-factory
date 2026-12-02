@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ci-tests-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The ambient reading is gone, and the test is green in all three environments. The confirmer ran the file through the queue: GITHUB_ACTIONS unset gave '5 passed in 2.82s', 'true' gave '5 passed in 2.22s' and '1' gave '5 passed in 2.89s'. In a clone of f1fd6285 with GITHUB_ACTIONS=true the base gives 'assert True is False' at line 58, '1 failed, 4 passed'. One order of the ruling for this entry was not carried out, and the account does not mention it: 'The break the confirmer names (the delenv before the reading taken out: the test then fails on a machine where the variable is unset too) goes into the table, with an old that stands once in the test file'. ci_tests_breaks.json has no entry on next/tests/unit/test_ci_tests_round.py. In the shape that was built, no such break can hold. In a clone of refs/widen/ci-tests/last, taking out the delenv before the last reload (line 80) leaves the test green with GITHUB_ACTIONS unset, set to 'true' and set to '1' ('1 passed'), and so does taking out the setenv in the no-skip loop (line 77). An ambient reading put back into the test (line 60, 'module.hosted({})' made 'module.hosted()') fails only with GITHUB_ACTIONS=true ('assert True is False'); it passes when the variable is unset or '1'. So this finding's class would again be red only on a hosted leg, and a person's machine would not catch it. This is not on the path of ordinary use.",
+    "where": "next/tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment; next/tests/unit/ci_tests_breaks.json"
+  }
+]
