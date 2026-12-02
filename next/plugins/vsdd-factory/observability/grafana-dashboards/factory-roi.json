@@ -137,7 +137,7 @@
     {
       "id": 3,
       "title": "Commits",
-      "description": "Count of commit.made events from the capture-commit-activity hook (v0.77.0+). Replaces the previously-used claude_code_commit_count_total Prometheus metric, which Claude Code's OTel SDK doesn't actually emit in our environment. Includes --amend commits.",
+      "description": "Count of commit.made events. The story gates (red, green, re-freeze) write one when they measure a commit, once for a head of a story, so the count is the number of commits the gates measured.",
       "type": "stat",
       "datasource": {
         "type": "loki",
@@ -338,7 +338,7 @@
     {
       "id": 6,
       "title": "Cost per commit",
-      "description": "Cross-datasource divide: A = sum(cost) from Prometheus, B = count(commit.made) from Loki's capture-commit-activity stream, C = $A / $B. v0.77.0 rebuild — the original Prom-native query used claude_code_commit_count_total, which never appears in our Prometheus (Claude's SDK doesn't emit it). Now computed from hook-captured commits so the panel reflects reality.",
+      "description": "Cross-datasource divide: A = sum(cost) from Prometheus, B = count(commit.made) from Loki's stream, C = $A / $B. The commit.made events are written by the story gates (red, green, re-freeze), once for each commit they measure, so B is the number of commits the gates measured.",
       "type": "stat",
       "gridPos": {
         "h": 4,

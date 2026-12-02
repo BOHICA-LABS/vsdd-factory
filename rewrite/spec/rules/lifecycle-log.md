@@ -33,7 +33,8 @@ with the hook core, wired with no rule (decision D1).
 - On `SessionEnd` it also deletes event files older than the retention period. Claude Code gives plugin
   `SessionEnd` hooks 1.5 seconds, which a directory listing fits easily.
 - It records no commit or pull-request event: the tool writes `pr.created` and `pr.merged` when it
-  delivers a story, and the gates write `commit.made` for the commit they measure.
+  delivers a story, and the story gates (red, green, re-freeze) write `commit.made` once for a head
+  of a story they measure, with the head, the branch and the story and no url.
 
 The run lock and liveness are the core's, not the rule's (decision D1: the lock duties stay wired in
 the hook core with no rule, `main._liveness`); who is calling is [[topic:caller-identity]].

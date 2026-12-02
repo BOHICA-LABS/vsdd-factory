@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-commit-made-C1-1",
+    "origin": "fix-commit-made, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Caused by the fix. _commit_made_event takes the session from ctx.args['session'], but no story gate job carries that key. measure() (gatelib.py:434-441) and _measure_at() (320-330) build the job args without it, and the caller's session reaches only JobSpec.session_id. So every commit.made carries session_id 'terminal', even when an agent's session ran the gate, while the same job's own job.* events carry the caller's session (jobs.py _session_of(payload['session_id'])). The helper's 'session or' branch is reached by no test. Measured through bin/vsdd with a caller marker of session sess-1234-5678: commit.made had session_id 'terminal' and the job.* events had 'sess-1234-5678'.",
+    "proposed_resolution": "In gatelib.py measure() and _measure_at(), add 'session': session_id or '' to the job args, as delivery/cmd_story_deliver.py:72 does for delivery. job_key (jobs.py:450) reads only command, subject and commit, so the key does not change. Test in next/tests/unit/test_commit_made_story_gates.py: after a red gate run with env_with(IMPLEMENTER), event['session_id'] == story_ready.SESSION; a run without VSDD_CALLER gives 'terminal'. Break: drop the args key, and the first assertion fails.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-commit-made-C1-2",
+    "origin": "fix-commit-made, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "problem": "Not caused by this unit; found in the model the ruling named. _merged_event_fired (deliver.py:718-739) reads each day file with read_text(encoding='utf-8') and catches only OSError, and _events_and_flush (deliver.py:692) calls it outside any try. So a byte that is not UTF-8 in any retained day file (the log's own reader, events.py:445, replaces such a byte) raises UnicodeDecodeError after the merge is recorded. The delivery job crashes and the flush after the merge (D13) does not run, and every resumption crashes the same way while the byte is retained (30 days). pr.py:1154 _created_event_fired catches ValueError and is not affected. Found by reading, not run; the same read in the story gates' new helper crashed a gate when measured (see ORCH-106 part 2).",
+    "proposed_resolution": "In deliver.py _merged_event_fired, read through EventLog(directory, ...).days() and .read(day) (events.py:425-467), which never raise, in place of the hand-written loop. Test in the delivery tests: append b'{\"type\":\"x.y\",\"note\":\"\\xff\"}\\n' to today's day file before a local-merge delivery; the delivery answers ok, pr.merged is written once, and the flush runs. Break: read_text(encoding='utf-8') without errors='replace', and the delivery crashes.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  }
+]

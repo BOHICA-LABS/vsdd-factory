@@ -327,6 +327,7 @@ def _measure_at(root, subject: str, run: str, spec: dict, at: str, *, wait, retr
             "since": "",
             "refreeze": False,
             "at": at,
+            "session": session_id or "",
         },
         error_shape={"gate": "red"},
         session_id=session_id,
@@ -438,6 +439,7 @@ def measure(
             "cycle": spec["cycle"],
             "since": since_full,
             "refreeze": bool(refreeze),
+            "session": session_id or "",
         },
         error_shape={"gate": gate},
         session_id=session_id,
@@ -639,6 +641,7 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
                 metrics,
             ) from exc
         raise _failed([f"the evidence record was refused: {exc.code}: {exc}"], metrics) from exc
+    _commit_made_event(ctx, spec)
     if gate == "green":
         extra["diff_patch"] = record["diff_patch"]
         extra["changed_files"] = []
@@ -675,6 +678,40 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
     )
     built.update(extra)
     return built
+
+
+def _commit_made_event(ctx, spec: dict) -> None:
+    """The ``commit.made`` event (finding ORCH-106): a story gate that has
+    measured writes it here, where its record stands written. Once for a head
+    of a story: the log is read first, and a second gate, a re-freeze or a
+    re-run that measures the same head of the same story writes no second
+    event, so the count of the events is the count of the commits the gates
+    measured. The four extras of [[table:event-types]]: the head measured
+    (never the base), the story's branch as its specification holds it, the
+    story, and no url — a gate knows no page of a commit; a host's link is
+    delivery's to write. The read is the log's own reader (OBS-2): a torn
+    line is skipped, a byte that is not UTF-8 is replaced, a day file that
+    cannot be read answers empty, and it never raises. The edge catches
+    whatever still rises, of any class: the record stands written before the
+    helper runs, and a failure of the log never changes the gate's answer
+    or its exit. The helper adds no git call."""
+    from ..events import TERMINAL_SESSION, EventLog, events_dir_for
+
+    story, head = spec["story"], spec["head"]
+    try:
+        session = str(ctx.args.get("session", "") or "") or TERMINAL_SESSION
+        log = EventLog(events_dir_for(ctx.root), session)
+        for day in log.days():
+            for event in log.read(day):
+                if (event.get("type") == "commit.made"
+                        and event.get("story") == story
+                        and event.get("head") == head):
+                    return  # once for a head of a story
+        log.log(
+            "commit.made", head=head, branch=spec["branch"], story=story, url=""
+        )
+    except Exception:
+        pass  # the record stands written; an event failure never stops the gate
 
 
 def _run_command(ctx, name: str, command: str, cwd: Path) -> str:

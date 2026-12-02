@@ -44,7 +44,7 @@
 "compaction.start" = "around a compaction (extra: trigger)"
 "compaction.done" = "around a compaction (extra: trigger)"
 "compaction.flush_failed" = "the flush before a compaction failed, raised or passed its limit (extra: trigger, state, error)"
-"commit.made" = "written by the tool, not by a hook: a gate measured a commit, with the head it measured (extra: head, branch, story, url)"
+"commit.made" = "written by the tool, not by a hook: a story gate (red, green, re-freeze) measured a commit and wrote its record, once for a head of a story, with the head it measured (never the base), the story's branch, and no url — a gate knows no page of a commit (extra: head, branch, story, url)"
 "pr.created" = "written by the tool: vsdd story deliver opened a pull request (extra: head, branch, story, url)"
 "pr.merged" = "written by the tool: vsdd story deliver merged a pull request (extra: head, branch, story, url)"
 "web.call" = "a web tool call, or a web address in a shell command of an agent row (extra: host, tool)"

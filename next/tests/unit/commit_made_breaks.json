@@ -1,0 +1,84 @@
+[
+  {
+    "id": "cm-call-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    _commit_made_event(ctx, spec)\n",
+    "new": "    # break cm-call-dropped: the commit.made event is not written\n",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_red_writes_one_event_with_the_four_extras",
+      "tests/unit/test_commit_made_story_gates.py::test_a_new_head_writes_one_more"
+    ],
+    "why": "With the call dropped nothing writes the type, and the two dashboard panels read zero for every project."
+  },
+  {
+    "id": "cm-base-as-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            \"commit.made\", head=head, branch=spec[\"branch\"], story=story, url=\"\"",
+    "new": "            \"commit.made\", head=spec[\"base\"], branch=spec[\"branch\"], story=story, url=\"\"",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_red_writes_one_event_with_the_four_extras"
+    ],
+    "why": "The event names the base, not the commit the gate measured; the panels would count the wrong commits."
+  },
+  {
+    "id": "cm-fired-read-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                if (event.get(\"type\") == \"commit.made\"\n                        and event.get(\"story\") == story\n                        and event.get(\"head\") == head):\n                    return  # once for a head of a story",
+    "new": "                if (event.get(\"type\") == \"commit.made\"\n                        and event.get(\"story\") == story\n                        and event.get(\"head\") == head):\n                    continue  # break cm-fired-read-dropped: a second event for one head",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_green_on_the_same_head_writes_no_second"
+    ],
+    "why": "The log is not read first, so a second gate of the same head of the same story writes a second event and the counts lose their meaning."
+  },
+  {
+    "id": "cm-served-record-emits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    cached = _flag_cached(root, spec, gate, cached, since_full)\n    if cached is not None:\n        return cached",
+    "new": "    cached = _flag_cached(root, spec, gate, cached, since_full)\n    if cached is not None:\n        _commit_made_event(type(\"Ctx\", (), {\"root\": root, \"args\": {}})(), spec)\n        return cached",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_a_served_stored_record_writes_none"
+    ],
+    "why": "A stored record served without a measurement writes the event at a head the log lacks; the test runs at such a head now and its assertion on the empty log fails."
+  },
+  {
+    "id": "cm-dirty-result-emits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    if dirty:\n        return _dirty_result(gate, subject, head, dirty)",
+    "new": "    if dirty:\n        _commit_made_event(type(\"Ctx\", (), {\"root\": root, \"args\": {}})(), spec)\n        return _dirty_result(gate, subject, head, dirty)",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_a_path_that_measured_nothing_writes_none"
+    ],
+    "why": "A path that measured nothing writes the event for a head the log lacks; the test commits a new head before it makes the worktree dirty, and its assertion on the log fails."
+  },
+  {
+    "id": "cm-log-failure-rises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    except Exception:\n        pass  # the record stands written; an event failure never stops the gate",
+    "new": "    except Exception:\n        raise  # break cm-log-failure-rises: the failure of the log rises",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_an_unreadable_day_file_is_no_crash",
+      "tests/unit/test_commit_made_story_gates.py::test_a_writer_failure_of_any_class_stays_in_the_helper"
+    ],
+    "why": "With the edge narrowed to nothing a failure of the log, of whatever class, changes the gate's answer and its exit, which the ruling forbids."
+  },
+  {
+    "id": "cm-strict-read-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            for event in log.read(day):",
+    "new": "            (log.directory / f\"{day.isoformat()}.jsonl\").read_text(encoding=\"utf-8\")\n            for event in log.read(day):",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_an_undecodable_byte_is_no_crash"
+    ],
+    "why": "With the strict read back, a byte that is not UTF-8 raises inside the helper again; the edge swallows it and the new head loses its event, which the test's assertion on the two heads notices."
+  },
+  {
+    "id": "cm-args-session-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            \"refreeze\": bool(refreeze),\n            \"session\": session_id or \"\",",
+    "new": "            \"refreeze\": bool(refreeze),",
+    "tests": [
+      "tests/unit/test_commit_made_story_gates.py::test_the_event_carries_the_callers_session"
+    ],
+    "why": "Without the args key the helper reads no session and the event carries the terminal's name; the test's first assertion on session_id fails."
+  }
+]
