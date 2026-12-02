@@ -18,6 +18,9 @@ platform applies that rewrite only with an approval ([[topic:caller-identity]]).
 `log_retention_days`, `strength` for each rule, and the keys four rules take of their own (`bash-git`
 `attribution`, `bash-destructive` `allow_pr_close`, `secrets` `secret_globs`, `purity-advice` `pure_paths`
 and `side_effect_patterns`). The loader accepts exactly these and reports any other key under `[hooks]`.
+The retention `log_retention_days` sets covers a session's launch records beside its event files, and a
+launch record is kept whole across its floor of one day, whatever the key says (decision D36-6;
+[[record:workflow-launch]], "Its life").
 
 ## Shipped scripts only (decision D36; built when the build widens)
 

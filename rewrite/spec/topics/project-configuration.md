@@ -229,6 +229,11 @@ log_retention_days = 30              # event files older than this are deleted a
 
 [hooks.rules.auto-allow]
 scope = "off"                        # decision D4: off | core | extended. vsdd init writes the answer setup collected
+
+[flags]                              # decision D31: the loader reads the two tables and the repository flags table
+require = "high-risk"                # marked | high-risk | existing | all
+# enabled = true                     # unset until a person writes it; no vsdd command an agent can run writes it
+# [flags.approved]                   # the survey's table; only code writes it
 ```
 
 ## Sections this design owns and sections it hosts
@@ -253,9 +258,9 @@ Sections whose keys and defaults belong to another design, which this file only 
 
 ## Feature flags (decision D31; built when the build widens)
 
-Decision D31 adds one section, `[flags]` ([[config:flags]]). It is not in the example above; its nodes are
-in [[schema:config]] and its keys in [[table:flag-config-keys]]. Until package F1 adds the loader's rows,
-the loader rejects the section as an unknown key. The survey's third case also keeps the table
+Decision D31 adds one section, `[flags]` ([[config:flags]]), and the loader reads it — the two tables and
+the repository flags table of [[config:flags]]; its nodes are in [[schema:config]] and its keys in
+[[table:flag-config-keys]]. The survey's third case also keeps the table
 `[flags.approved]`, which only code writes; what it holds is in [[config:flags]].
 
 ## Team use (decision D33; built when the build widens)

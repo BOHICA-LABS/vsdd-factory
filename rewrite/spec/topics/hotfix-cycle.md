@@ -11,7 +11,8 @@ merge back.
 
 A critical bug fix may open a second cycle while the main one is open. Its `next` carries `cycle` in
 `args`, and `verify`, `release` and `feature` accept `cycle`. Where both cycles hold a decision with
-the same identifier, each is written `<id>@<cycle>` (for example `release@hotfix-1.2.1`); the
+the same identifier, each is written `<id>@<cycle>` (for example `release@hotfix-1.2.1`) — the
+qualified form whose rule is [[doc:conventions]], Identifiers; the
 briefing prints that form, and a bare identifier that is ambiguous is refused with the list of
 choices ([[topic:decisions]]).
 

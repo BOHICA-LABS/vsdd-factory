@@ -37,7 +37,15 @@ per wave. Nothing is lost in between: the files are on disk.
    the state tree (S3B-records-2).
 4. Runs `git -C .factory add` on the valid paths and `git -C .factory commit` with the message
    `factory: <kinds and identifiers changed>` and two trailers, `Run: <run id>` and `Code-Head: <head of
-   the integration branch>`. The path-taking git calls (add, `rm --cached`, commit) run with literal
+   the integration branch>`: `Run:` is `-` when there is no run to name, and `Code-Head:` is `-` when no
+   head could be read (a git or configuration error; with team use on also when no remote is chosen for
+   the integration branch); the head is twelve hex digits. With team use on, `Code-Head:` holds the
+   remote-tracking head of the integration branch (`_integration_head` with `remote_tracking=team`), and
+   the two trailers are joined by `Clone: <clone id>` and `Plugin: <plugin version>` (each when the
+   clone record and the plugin version give it; Team use below). That message form's home is the flush module
+   `vsdd.state.commits` (`_message`); `vsdd import` reproduces it for its own commit to read as a
+   state commit, and `vsdd sync`'s combined commit carries its own subject with the `Run`, `Clone` and
+   `Plugin` trailers ([[command:sync]]). The path-taking git calls (add, `rm --cached`, commit) run with literal
    pathspecs (`GIT_LITERAL_PATHSPECS=1`), because record names may carry glob characters and a pattern
    would widen the commit to files flush just rejected (finding step3-records-fix-3-C1-1), and they force
    the other global pathspec settings off (`0`), because literal is incompatible with an inherited

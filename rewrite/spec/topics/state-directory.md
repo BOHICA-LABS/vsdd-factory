@@ -37,6 +37,21 @@ own (`cache`, contained in `local`): one file holding every artifact's frontmatt
 and items gathered from every class, denied to every caller, the frontmatter itself read through
 `vsdd list <kind>` ([[topic:information-walls]]).
 
+The store's file locks are one context manager, `vsdd.state.store.locked`, at `.factory/local/<name>`:
+`flush.lock` (the default name: the lock of the store's own writes, among them the tracked records, the
+local clone record, `vsdd config set`, the fix-story mint, the sync's local steps and doctor's sandbox
+probe), `lock.flock` for the run lock, `sync.lock` for a sync, `spikes.lock` for the hook runner's
+admission store, `fingerprint.lock` for its configuration-fingerprint record
+([[record:config-fingerprint]]), `deliver.lock` for a delivery ([[command:story-deliver]]), which every
+gate that stands the integration worktree at a head also holds, through
+`vsdd.gates.gatelib.integration_under_lock` (the gate sweep, the wave gate, the release gate and
+`env start`), and the gates' own `baseline.lock`, `gate-release.lock` and `gate-<story>.lock`. The job
+locks under `local/jobs/` (`<key>.lock`, `<key>.settle.lock`, `<key>.cmd.lock`, `ports.lock`,
+`slots/<n>.lock`) are the job layer's own, taken through `vsdd.gates.jobs` (`take_lock`, or its flock
+helper `_acquire` on a descriptor opened in place; `vsdd.gates.env` uses both), not by this context
+manager. The lock is re-entrant in one thread, so a wait bound bites only across processes or threads:
+the holder's own thread re-enters, and a `busy` answer names a lock another process or thread holds.
+
 ## Decision: keep the separate branch, and take every chore away from agents and people
 
 The old design kept state on an orphan branch (`factory-artifacts`) mounted as a git worktree at

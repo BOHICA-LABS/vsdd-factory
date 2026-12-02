@@ -8,7 +8,8 @@ sources: [pipeline.md#2.6, BLUEPRINT.md#4.11]
 
 Decisions as a person meets them: the three routine stops, the exceptional ones, queuing, and how
 work is reopened. The nine decision kinds, their grammar and their statuses are one table,
-[[table:decision-kinds]]; this topic is how a person encounters them.
+[[table:decision-kinds]]; this topic is how a person encounters them. Each kind's choices are held
+once, in that table; where the wording here differs from the table's, the table's is the one.
 
 A human stop exists only where a person must decide. It is always a workflow boundary: the workflow's
 checkpoint opens a decision, returns, and nothing waits inside a running script. The decision kinds

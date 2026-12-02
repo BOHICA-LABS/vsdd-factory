@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-importer-1",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: the decision-record page said nothing about the size of a spec decision's files list. Added one sentence to 'How a decision is protected' in rewrite/spec/records/decision.md: a spec decision names at most a handful of files, and the digest's own file set is the truth for the specification set - an import's decision, whose specification set would not fit the record's cap, carries no files at all, and a spec decision's staleness is judged by recomputing the digest over the set as it stands. Read from the built code: vsdd/state/decisions.py (RECORD_CAP = 4_000; the spec branch of the staleness read calls spec_digest and never consults record['files']), and vsdd/state/imports/apply.py _write_records (decision_open for spec@_standing passes no files; the digest is spec_digest(work)[0]).",
+    "where": "rewrite/spec/records/decision.md ('How a decision is protected'); the sentences are true of vsdd/state/decisions.py and vsdd/state/imports/apply.py; spec_lint 0 problems, and the page's readers in next/tests (tests/unit/test_state_decisions.py, tests/unit/test_records_locks_push.py) cite it in docstrings only - the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "WB-skills-control-1",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree; recorded with the evidence, not made twice. rewrite/spec/commands/note.md, 'Syntax', already reads: \"`vsdd note '<text>'`: one single-quoted argument that holds no single quote; a double-quoted text gets no caller marker ([[topic:caller-identity]]).\" Checked the sentence against the built grammar: vsdd/hooks/caller.py, ARGUMENT_PATTERN's comment block and code - the grammar of a call that gets a caller marker reads single-quoted runs alone (one run, or several joined by an escaped quote), and '\"' opens a double-quoted span the grammar does not read, so a double-quoted text gets no marker. Nothing to change.",
+    "where": "rewrite/spec/commands/note.md lines 12-16 (unchanged, evidence); true of vsdd/hooks/caller.py ARGUMENT_PATTERN; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "WB-importer-2",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: step 4 gave the message form but named no home for it. Added one line to step 4 of rewrite/spec/topics/state-commits.md: the message form's home is the flush module vsdd.state.commits, which the one second writer of a state commit, vsdd import, cites and reproduces for its own commit to read as a state commit. Read from the built code: vsdd/state/commits.py (def flush at line 107; the message built at lines 584-585, 'factory: {reason}' with the 'Run:' and 'Code-Head:' trailers) and vsdd/state/imports/apply.py line 1050, where the import builds its own commit with the same form.",
+    "where": "rewrite/spec/topics/state-commits.md (step 4 of 'What flush does'); the line is true of vsdd/state/commits.py flush and vsdd/state/imports/apply.py; spec_lint 0 problems, and tests/unit/test_records_locks_push.py cites the page in a docstring - the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "WB-spike-bounds-3",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: no page of the state design described the store lock's re-entrancy. Added a short lock paragraph to rewrite/spec/topics/state-directory.md (the finding's file; no lock paragraph existed there or elsewhere in the state design, so the paragraph is new): the store serialises its writes with one file lock, vsdd.state.store.locked at .factory/local/<name> - flush.lock for the tracked records, spikes.lock for the hook runner's admission store - and the lock is re-entrant in one thread, so a wait bound bites only across processes or threads; the holder's own thread re-enters, and a busy answer names a lock another process or thread holds. Read from the built code: vsdd/state/store.py locked() (the key is (str(path), threading.get_ident()); the docstring says re-entrant in one process; StoreBusy 'is held by another process' after the wait) and vsdd/hooks/admissions.py (_LOCK = 'spikes.lock', via vsdd.state.store.locked, wait 1.0 s).",
+    "where": "rewrite/spec/topics/state-directory.md (new paragraph after the index-cache one); true of vsdd/state/store.py locked() and vsdd/hooks/admissions.py; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "WR-flags-core-F1-2",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: the paragraph said the loader rejects the section until F1 adds the loader's rows, and the annotated example carried no [flags] section. Rewrote the 'Feature flags' paragraph of rewrite/spec/topics/project-configuration.md to say the loader reads the section - the two tables and the repository flags table of [[config:flags]] - dropping the rejects-as-unknown-key sentence; and added the [flags] section to the annotated example (require with its default high-risk, enabled commented at unset, and the [flags.approved] table commented as the survey's, only code writes it). Read from the built code: vsdd/flags/settings.py (module docstring: [flags] a person's, [flags.approved] the survey's; a REPO_KEYS key also reads the [[repo]] entry's flags first and [flags.approved.repo.<name>] second) and rewrite/spec/tables/flag-config-keys.toml (defaults: enabled 'unset', require 'high-risk').",
+    "where": "rewrite/spec/topics/project-configuration.md ('Feature flags' paragraph and the annotated example); the sentences are true of vsdd/flags/settings.py; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "OV-2",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: the configuration record said nothing of the launch records or the floor. Added to rewrite/spec/config/hooks.md, straight after the loader's key list: the retention log_retention_days sets covers a session's launch records beside its event files, and a launch record is kept whole across its floor of one day, whatever the key says (decision D36-6; [[record:workflow-launch]], 'Its life'). Read from the built code: vsdd/hooks/launches.py (MIN_KEEP_DAYS = 1; prune keeps a record younger than max(days, MIN_KEEP_DAYS) days) and vsdd/rules/lifecycle_log.py _prune_launches (reads hooks.log_retention_days and hands it to launches.prune with keep=ctx.session_id); the linked [[record:workflow-launch]] section 'Its life' exists. No code or test was touched: the record sentence is the remainder, as the owner record says.",
+    "where": "rewrite/spec/config/hooks.md (after the key-list sentence); true of vsdd/hooks/launches.py and vsdd/rules/lifecycle_log.py; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  },
+  {
+    "id": "AU-S2-04",
+    "outcome": "fixed",
+    "what_was_done": "Parts 2 and 4 were already built by the unit cycles (topics/decisions.md points the identifier rule at [[doc:conventions]], Identifiers, and gives the store's own reading; commands/decide.md is theirs). What remained, parts 1 and 3, is made: (1) the choices-only-in-the-table sentence in rewrite/spec/topics/human-stops.md, after the opening link to the table: 'Each kind's choices are held once, in that table; where the wording here differs from the table's, the table's is the one' - which settles the two differing wordings the finding names ('reviewer', merge reject) in the table's favour without a second edit to either; (3) the link in rewrite/spec/topics/hotfix-cycle.md: the <id>@<cycle> form now points at its rule's home, [[doc:conventions]], Identifiers, beside the existing [[topic:decisions]] pointer. rewrite/spec/tables/decision-kinds.toml takes no hunk: it already holds every kind's choices and is the one home the sentence names. This is the resolution the audit's own record gives (conflicts/audit-2-structure.md, S2-04).",
+    "where": "rewrite/spec/topics/human-stops.md (intro paragraph) and rewrite/spec/topics/hotfix-cycle.md (first paragraph); the choices stay in tables/decision-kinds.toml unchanged; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers tests/unit/test_records_locks_scope.py's page citations"
+  },
+  {
+    "id": "WB-spike-bounds-2",
+    "outcome": "fixed",
+    "what_was_done": "Still as the record gives it: both pages gave the record test but not why a named runner's first finish passes without an increment. Settled the question as WHAT IS LEFT directs - the open's behaviour is not reopened; the sentences say what is built. Added one sentence to 'No finish without a finding' in rewrite/spec/rules/spike-bounds.md and one to the Increment paragraph of rewrite/spec/commands/spike-record.md: a named entry that the runner's own session opened carries that session's line from the open, so the refusal of a finish without an increment fires only for a named entry another session opened. Read from the built code: vsdd/state/spikes.py spike_open writes the entry with sessions = [{'at': stamped, 'run': run_id, 'agent': marker.get('agent_id', '')}] at the open itself, and the finish bound's record test is the one the rule page states (verdict set, or a named entry with a sessions line of this agent).",
+    "where": "rewrite/spec/rules/spike-bounds.md ('No finish without a finding') and rewrite/spec/commands/spike-record.md (Increment paragraph); the sentences are true of vsdd/state/spikes.py spike_open and the finish bound in vsdd/rules/spike_bounds.py; spec_lint 0 problems and the pytest line tests/lint (832 passed) covers the lint tests that read the spec tree"
+  }
+]
