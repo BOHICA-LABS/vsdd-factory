@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests.doubles.gh import control
+from tests.tool_path import with_tools
 from tests.unit import delivery_fixtures as fx
 from tests.unit import delivery_pr_fixtures as fp
 from tests.unit import _repo
@@ -1047,8 +1048,10 @@ def test_host_absent_or_logged_out(tmp_path, monkeypatch):
     (WR-delivery-pr-18)."""
     world = fp.deliverable_pr(tmp_path, monkeypatch)
     fp.remote_choice(monkeypatch)
-    # a path with no gh anywhere on it (the double is left off)
-    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    # a path with no gh anywhere on it (the double is left off): git, and
+    # what git starts (sh), on links of the test's own -- a PATH that cannot
+    # hold gh on any machine, where the bare system floor holds ubuntu's gh
+    monkeypatch.setenv("PATH", with_tools(["git", "sh"]))
     out = _work(world)
     assert out["state"] == "refused", out["error"]
     assert "gh is not on PATH" in out["error"]

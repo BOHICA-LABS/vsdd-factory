@@ -17,6 +17,7 @@ import unittest
 from pathlib import Path
 
 from ._helpers import INTERPRETERS, launch, make_fake_uv, make_project
+from tests.tool_path import with_uv
 
 GATE_MODES = ("gate", "brief", "notify")
 
@@ -408,7 +409,7 @@ class TestReadOnlyCache(unittest.TestCase):
                 with self.subTest(shell=interpreter):
                     result = launch(
                         interpreter, ["hook", "gate"], project,
-                        path="/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin",
+                        path=with_uv("/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"),
                         extra_env={"UV_CACHE_DIR": str(ro_cache)},
                     )
                     self.assertEqual(result.returncode, 2, result.stderr)

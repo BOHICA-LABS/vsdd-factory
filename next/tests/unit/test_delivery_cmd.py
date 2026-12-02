@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.tool_path import with_uv
 from tests.unit import delivery_fixtures as fx
 from tests.unit import story_ready
 
@@ -274,7 +275,7 @@ def test_launch_sh_cli_merges(tmp_path):
         cwd=ns.root,
         capture_output=True,
         text=True,
-        env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin"},
+        env={"HOME": str(tmp_path), "PATH": with_uv("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin")},
     )
     assert done.returncode == 0, done.stderr
     payload = json.loads(done.stdout.strip().splitlines()[-1])

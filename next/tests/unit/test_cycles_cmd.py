@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .state_fixtures import CYCLE, make_project, spec_file
 from .test_cycles_support import approved_release
+from tests.tool_path import with_uv
 from vsdd.cli import dispatch
 from vsdd.state import cycles, decisions, locks, requests
 from vsdd.state.store import write_record
@@ -220,7 +221,7 @@ def test_t14_command_rows(tmp_path):
 def test_t15_person_only(tmp_path):
     root = make_project(tmp_path)
     assert _BIN_VSDD.is_file(), "the launcher bin/vsdd is shipped with the plugin"
-    environ = {"HOME": str(root.parent), "PATH": "/usr/bin:/bin", "TERM": "dumb"}
+    environ = {"HOME": str(root.parent), "PATH": with_uv("/usr/bin:/bin"), "TERM": "dumb"}
     _approve(root, CYCLE)
     before = (root / ".factory" / "cycles" / CYCLE / "cycle.json").read_bytes()
 

@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from tests.doubles.gh import control
+from tests.tool_path import with_uv
 from tests.unit import delivery_fixtures as fx
 from tests.unit import delivery_pr_fixtures as fp
 
@@ -16,7 +17,7 @@ LAUNCH = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py"
 STORY = fp.STORY
 
 ENV_BASE = {"HOME": "", "PATH": ""}
-_PATH_FLOOR = ("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin")
+_PATH_FLOOR = with_uv("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin")
 
 def plugin_copy(tmp_path: Path) -> Path:
     """A scratch copy of the plugin's ``py`` tree (the launcher's child

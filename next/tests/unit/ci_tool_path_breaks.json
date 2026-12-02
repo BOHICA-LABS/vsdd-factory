@@ -1,0 +1,194 @@
+[
+ {
+  "id": "B1",
+  "file": "next/tests/hooks/test_hook_core_caller.py",
+  "old": "    environment = dict(os.environ, PATH=with_uv())",
+  "new": "    environment = dict(os.environ, PATH=\"/usr/bin:/bin\")",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/hooks/test_hook_core_caller.py::test_tc_rewrite_carries_plugin_bin"
+  ],
+  "why": "the converted environment of test_tc_rewrite_carries_plugin_bin back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B2",
+  "file": "next/tests/hooks/test_hook_core_prompt.py",
+  "old": "    result, code = cmd_hooks.selftest(plugin_root, {\"PATH\": with_uv()}, rules=entry)",
+  "new": "    result, code = cmd_hooks.selftest(plugin_root, {\"PATH\": \"/usr/bin:/bin\"}, rules=entry)",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/hooks/test_hook_core_prompt.py::test_tp_selftest"
+  ],
+  "why": "the converted selftest environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B3",
+  "file": "next/tests/hooks/test_launcher.py",
+  "old": "                        path=with_uv(\"/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin\"),",
+  "new": "                        path=\"/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin\",",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/hooks/test_launcher.py::TestReadOnlyCache::test_readonly_cache_names_uv_unusable"
+  ],
+  "why": "TestReadOnlyCache's PATH back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B4",
+  "file": "next/tests/hooks/test_sibling_import.py",
+  "old": "            \"PATH\": with_uv(\"/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin\"),",
+  "new": "            \"PATH\": \"/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin\",",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/hooks/test_sibling_import.py::TestSiblingImportSurvivesSafepath::test_copied_entry_imports_sibling_package"
+  ],
+  "why": "the copied entry's PATH back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B5",
+  "file": "next/tests/unit/test_delivery_cmd.py",
+  "old": "        env={\"HOME\": str(tmp_path), \"PATH\": with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")},",
+  "new": "        env={\"HOME\": str(tmp_path), \"PATH\": \"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\"},",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_delivery_cmd.py::test_launch_sh_cli_merges"
+  ],
+  "why": "test_launch_sh_cli_merges' PATH back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B6",
+  "file": "next/tests/unit/test_delivery_pr_cmd.py",
+  "old": "_PATH_FLOOR = with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")",
+  "new": "_PATH_FLOOR = \"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\"",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_delivery_pr_cmd.py::test_launcher"
+  ],
+  "why": "_PATH_FLOOR back to the literal; test_lock_span imports this environment, so it moves too; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B7",
+  "file": "next/tests/unit/test_cycles_cmd.py",
+  "old": "    assert _BIN_VSDD.is_file(), \"the launcher bin/vsdd is shipped with the plugin\"\n    environ = {\"HOME\": str(root.parent), \"PATH\": with_uv(\"/usr/bin:/bin\"), \"TERM\": \"dumb\"}",
+  "new": "    assert _BIN_VSDD.is_file(), \"the launcher bin/vsdd is shipped with the plugin\"\n    environ = {\"HOME\": str(root.parent), \"PATH\": \"/usr/bin:/bin\", \"TERM\": \"dumb\"}",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_cycles_cmd.py::test_t15_person_only"
+  ],
+  "why": "test_t15_person_only's bin/vsdd environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B8",
+  "file": "next/tests/unit/test_gate_plan_route.py",
+  "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\")},",
+  "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\"},",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_gate_plan_route.py::test_t21_kill_points"
+  ],
+  "why": "test_t21_kill_points' bin/vsdd environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B9",
+  "file": "next/tests/unit/test_verdicts_rest_review.py",
+  "old": "    environ = {\"HOME\": str(root.parent), \"PATH\": with_uv(\"/usr/bin:/bin\"), \"TERM\": \"dumb\"}",
+  "new": "    environ = {\"HOME\": str(root.parent), \"PATH\": \"/usr/bin:/bin\", \"TERM\": \"dumb\"}",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_verdicts_rest_review.py::test_launcher"
+  ],
+  "why": "the verdicts launcher environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+ },
+ {
+  "id": "B10",
+  "file": "next/tests/unit/test_delivery_governed_cmd.py",
+  "old": "ENV = {\"HOME\": \"\", \"PATH\": with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")}",
+  "new": "ENV = {\"HOME\": \"\", \"PATH\": \"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\"}",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted"
+  ],
+  "why": "the governed launcher environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); the row names the converted-arrangements test alone, for the governed launcher runs are minutes long"
+ },
+ {
+  "id": "B11",
+  "file": "next/tests/unit/test_delivery_pr_flow.py",
+  "old": "    monkeypatch.setenv(\"PATH\", with_tools([\"git\", \"sh\"]))",
+  "new": "    monkeypatch.setenv(\"PATH\", \"/usr/bin:/bin\")",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
+   "tests/unit/test_delivery_pr_flow.py::test_host_absent_or_logged_out"
+  ],
+  "why": "the first half's tools-only PATH back to the literal, whose claim 'no gh anywhere on it' holds on macOS and fails on ubuntu, which ships gh in /usr/bin (CI-6, run 46810807935); on this machine the refusal agrees either way, so only the converted-arrangements test shows it; the probe the entry prescribes, the half run with the directory empty, named git as the tool it missed"
+ },
+ {
+  "id": "B12",
+  "file": "next/tests/hooks/test_hook_core_caller.py",
+  "old": "        script = f\"{prefix} :; printf '%s\\\\n' \\\"$PATH\\\"\"",
+  "new": "        script = f\"{prefix} shift; printf '%s\\\\n' \\\"$PATH\\\"\"",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_caller_shell_line_reads_the_same_under_dash",
+   "tests/hooks/test_hook_core_caller.py::test_tc_rewrite_quotes_plugin_root"
+  ],
+  "why": "putting shift back: every sh runs the line, but dash answers \"shift: can't shift that many\" and exits 2 (CI-4); the round's own test reads the line from the file and runs it under /bin/dash, so it goes red here, where the original test passes under bash-as-sh"
+ },
+ {
+  "id": "B13",
+  "file": "next/tests/unit/test_init_detect_trials.py",
+  "old": "    trials = run_trials(root, {\"commands.build\": f\"printf '{long_line}\\\\n'\", \"commands.lint\": \"printf '\\\\377\\\\376 binary\\\\n'\"})",
+  "new": "    trials = run_trials(root, {\"commands.build\": f\"printf '{long_line}\\\\n'\", \"commands.lint\": \"printf '\\\\xff\\\\xfe binary\\\\n'\"})",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_printf_lint_line_is_octal_so_dash_emits_the_bytes",
+   "tests/unit/test_init_detect_trials.py::test_tail_capped_and_replacement_decoded"
+  ],
+  "why": "putting the \\x escapes back: dash's printf knows no \\x escape and prints the four characters, so the bytes never arrive (CI-4); the round's own test reads the lint command from the file and runs it under /bin/dash, so it goes red here"
+ },
+ {
+  "id": "B14",
+  "file": "next/tests/tool_path.py",
+  "old": "    if shutil.which(\"uv\") is None:\n        return base",
+  "new": "    if True:\n        return base",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_real_launcher_reaches_uv_through_the_helper"
+  ],
+  "why": "with_uv made blind: it hands back the bare system base, so the smoke test's launcher finds no uv wherever uv sits outside /usr/bin:/bin, and answers 'uv is not installed' (exit 2)"
+ },
+ {
+  "id": "M4",
+  "file": "next/tests/tool_path.py",
+  "old": "        _link_all(directory, [\"uv\"])",
+  "new": "        _link_all(directory, [\"uv\", \"git\"])",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_helper_adds_one_directory_with_one_link"
+  ],
+  "why": "a second link in with_uv's directory: the helper then adds something else to the PATH than the single uv link its claim promises, and a test proving 'no gh on the PATH' stops proving it (CI-2)"
+ },
+ {
+  "id": "M1",
+  "file": "next/tests/tool_path.py",
+  "old": "    directory = os.path.join(_session_root(), \"uv-bin\")",
+  "new": "    directory = os.path.dirname(shutil.which(\"uv\"))",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_helper_adds_one_directory_with_one_link"
+  ],
+  "why": "with_uv appends the ambient uv's own directory in place of the session's directory: where that directory holds a link named uv beside other tools, the one-entry promise breaks, and where the uv is a regular file the directory claim of the helper's test is not held either (CI-2)"
+ },
+ {
+  "id": "M3b",
+  "file": "next/tests/hooks/test_hook_core_caller.py",
+  "old": "        script = f\"{prefix} :; printf '%s\\\\n' \\\"$PATH\\\"\"",
+  "new": "        script = f\"{prefix} true; printf '%s\\\\n' \\\"$PATH\\\"\"",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_caller_shell_line_reads_the_same_under_dash"
+  ],
+  "why": "a regular command in place of the special built-in: in a POSIX sh the assignment before it is transient, so the printf prints the child's own PATH; the round's test sees it because the child now runs with PATH=/usr/bin:/bin and not with the directory the line assigns (CI-4)"
+ },
+ {
+  "id": "C1-1-atexit",
+  "file": "next/tests/tool_path.py",
+  "old": "        _dir_made = tempfile.mkdtemp(prefix=\"vsdd-tool-path-\")\n        atexit.register(shutil.rmtree, _dir_made, True)",
+  "new": "        _dir_made = tempfile.mkdtemp(prefix=\"vsdd-tool-path-\")",
+  "tests": [
+   "tests/unit/test_ci_tool_path_round.py::test_the_session_folder_is_removed_at_exit"
+  ],
+  "why": "the atexit line removed: the session's folder outlives the process, leaked one per session under the system temp folder (the entry ci-tool-path-C1-1, part 1)"
+ }
+]

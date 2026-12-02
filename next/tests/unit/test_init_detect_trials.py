@@ -205,7 +205,7 @@ def test_interrupt(tmp_path, bound, monkeypatch):
 def test_tail_capped_and_replacement_decoded(tmp_path):
     root = repo(tmp_path)
     long_line = "x" * 900
-    trials = run_trials(root, {"commands.build": f"printf '{long_line}\\n'", "commands.lint": "printf '\\xff\\xfe binary\\n'"})
+    trials = run_trials(root, {"commands.build": f"printf '{long_line}\\n'", "commands.lint": "printf '\\377\\376 binary\\n'"})
     by = {t["key"]: t for t in trials}
     assert len(by["commands.build"]["tail"]) <= 400
     assert by["commands.build"]["tail"].startswith("x")

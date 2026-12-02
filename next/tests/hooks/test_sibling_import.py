@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 
 from ._helpers import PLUGIN
+from tests.tool_path import with_uv
 
 ANCHOR = "sys.path.insert(0, str(Path(__file__).resolve().parent))"
 
@@ -56,7 +57,7 @@ class TestSiblingImportSurvivesSafepath(unittest.TestCase):
         (project / ".factory").mkdir(parents=True, exist_ok=True)
         (project / ".factory" / "factory.toml").write_text("schema = 1\n", encoding="utf-8")
         env = {
-            "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin",
+            "PATH": with_uv("/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"),
             "HOME": str(py_dir.parent),
             "CLAUDE_PROJECT_DIR": str(project),
         }

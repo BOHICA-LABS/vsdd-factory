@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tests.tool_path import with_uv
 from tests.unit import delivery_governed_fixtures as gf
 from tests.unit import delivery_fixtures as fx
 from tests.unit import story_ready
@@ -19,7 +20,7 @@ from tests.unit._repo import set_keys
 STORY = fx.STORY
 LAUNCH = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py" / "launch.sh"
 
-ENV = {"HOME": "", "PATH": "/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin"}
+ENV = {"HOME": "", "PATH": with_uv("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin")}
 
 
 def _launch(root, *argv: str) -> tuple:

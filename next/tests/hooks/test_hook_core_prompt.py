@@ -9,6 +9,7 @@ import re
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.tool_path import with_uv
 from vsdd.hooks import registry
 
 DECIDE = "UserPromptExpansion/hook-core-decide.json"
@@ -229,7 +230,7 @@ def test_tp_selftest(tmp_path):
     launch, plugin_root = helpers.launch_copy(tmp_path / "copy", [(row, source)])
     helpers.rule_module("fixture_decide_case", source)
     entry = helpers.entries_for((row["id"], "fixture_decide_case", dict(row)))
-    result, code = cmd_hooks.selftest(plugin_root, {"PATH": "/usr/bin:/bin"}, rules=entry)
+    result, code = cmd_hooks.selftest(plugin_root, {"PATH": with_uv()}, rules=entry)
     cases = [case for case in result["cases"] if case["rule"] == "fixture-decide"]
     assert cases and cases[0]["status"] == "blocked", cases
     assert code == 0

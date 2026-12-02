@@ -9,6 +9,7 @@ import subprocess
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from tests.tool_path import with_uv
 from vsdd.hooks import caller
 from vsdd.hooks import shell
 
@@ -121,7 +122,7 @@ def test_tc_rewrite_carries_plugin_bin(tmp_path):
     )
     assert rewritten == expected, (rewritten, expected)
 
-    environment = dict(os.environ, PATH="/usr/bin:/bin")
+    environment = dict(os.environ, PATH=with_uv())
     seen = {}
     interpreters = ["sh", "bash", "dash"]
     if shutil.which("zsh"):
@@ -153,7 +154,7 @@ def test_tc_rewrite_quotes_plugin_root(tmp_path):
         prefix = caller._path_prefix()
         assert "'plugín root/bin'" in prefix or "plugín" in prefix
         # One word: the shell reads the assignment whole.
-        script = f"{prefix} shift; printf '%s\\n' \"$PATH\""
+        script = f"{prefix} :; printf '%s\\n' \"$PATH\""
         result = subprocess.run(
             ["sh", "-c", script], capture_output=True, text=True, timeout=30,
             env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)},

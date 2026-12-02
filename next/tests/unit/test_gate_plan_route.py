@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from tests.tool_path import with_uv
 from tests.unit import gate_plan_project as gp
 from vsdd.gates import feature_route as FR
 from vsdd.gates import gate_plan
@@ -517,7 +518,7 @@ def test_t21_kill_points(tmp_path):
                                                contracts_changed=[], contracts_added=[])),
              "--json"],
             capture_output=True, text=True,
-            env={"HOME": str(Path(root).parent), "PATH": "/usr/bin:/bin"},
+            env={"HOME": str(Path(root).parent), "PATH": with_uv("/usr/bin:/bin")},
         )
         answer = json.loads(done.stdout)
         if gp.provider("vsdd.state.surveys.feature"):

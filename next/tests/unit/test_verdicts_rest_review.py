@@ -10,6 +10,7 @@ from pathlib import Path
 from vsdd.state.steps import store_step
 
 from . import story_ready, verdicts_rest_fixtures as support
+from tests.tool_path import with_uv
 from vsdd.state import runs
 
 SUBJECT = "S-9.01"
@@ -405,7 +406,7 @@ def test_launcher(tmp_path):
     support.store_pass(root, run, head, SUBJECT)
     launcher = PLUGIN / "bin" / "vsdd"
     assert launcher.is_file()
-    environ = {"HOME": str(root.parent), "PATH": "/usr/bin:/bin", "TERM": "dumb"}
+    environ = {"HOME": str(root.parent), "PATH": with_uv("/usr/bin:/bin"), "TERM": "dumb"}
     proc = subprocess.run(
         [str(launcher), "-C", str(root), "review", "show", SUBJECT, "--json"],
         capture_output=True, text=True, env=environ,
