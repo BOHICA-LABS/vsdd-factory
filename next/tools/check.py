@@ -675,27 +675,73 @@ def make_project(tmp: Path, factory: bool = True, legacy: bool = False) -> Path:
 
 @check
 def launcher_inert_outside_factory_projects() -> None:
-    """The inert path: no factory project -> exit 0, silent, fast (design: about 8 ms)."""
+    """The inert path judged by what it does, not by the clock (WR-team-core-C1-2):
+    no factory project -> exit 0, silent, no interpreter started and nothing
+    written (hooks-inert: "no uv, no Python, no file created"). The old 500 ms
+    wall-clock bound failed only under this machine's load and passed alone."""
     with tempfile.TemporaryDirectory(prefix="vsdd-check-") as td:
-        base = make_project(Path(td), factory=False, legacy=False)
-        started = time.perf_counter()
-        result = launch(["hook", "gate"], base, stdin_text='{"tool_name":"Bash"}')
-        elapsed_ms = (time.perf_counter() - started) * 1000
+        td = Path(td)
+        base = make_project(td, factory=False, legacy=False)
+        # Stand-in uv, python and python3 ahead of the system's PATH: the inert
+        # path must start none of them, and any call lands in the leg's log.
+        probe_bin = td / "probe-bin"
+        probe_bin.mkdir()
+        probe_text = "#!/bin/sh\nprintf '%s\\n' \"$0 $*\" >> \"$VSDD_LAUNCHER_PROBE_LOG\"\nexit 99\n"
+        for name in ("uv", "python", "python3"):
+            probe = probe_bin / name
+            probe.write_text(probe_text, encoding="utf-8")
+            probe.chmod(0o755)
+
+        def probe_env_of(log: Path) -> dict:
+            return {
+                "PATH": f"{probe_bin}{os.pathsep}/usr/bin{os.pathsep}/bin",
+                "VSDD_LAUNCHER_PROBE_LOG": str(log),
+            }
+
+        def probe_calls(log: Path) -> list[str]:
+            if not log.is_file():
+                return []
+            return [line for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+        def tree_state(root: Path) -> dict:
+            state = {}
+            for p in sorted(root.rglob("*")):
+                st = p.stat()
+                state[p.relative_to(root).as_posix()] = (st.st_size, st.st_mtime_ns)
+            return state
+
+        gate_log = td / "probe-gate.log"
+        # The environment's own priming — the scratch cache of ORCH-19 — runs
+        # before the walk, so the comparison holds the launcher to what it does
+        # and not the harness's preparatory mkdir.
+        launcher_env(base, **probe_env_of(gate_log))
+        started_tree = tree_state(base)
+        result = launch(["hook", "gate"], base, stdin_text='{"tool_name":"Bash"}', **probe_env_of(gate_log))
         expect(result.returncode == 0, f"inert gate must exit 0, got {result.returncode}: {result.stderr!r}")
         expect(result.stdout == "", f"inert gate must print nothing on stdout, got {result.stdout!r}")
         expect(result.stderr == "", f"inert gate must print nothing on stderr, got {result.stderr!r}")
-        expect(elapsed_ms < 500, f"inert path took {elapsed_ms:.0f} ms; expected a few ms")
+        expect(probe_calls(gate_log) == [], "the inert path must start no interpreter "
+                                            f"(uv, python, python3), got {probe_calls(gate_log)}")
+        expect(tree_state(base) == started_tree, "the inert path must touch nothing under the project")
         # A session inside a linked worktree of an unrelated repository is inert too:
         # the worktree's .git file points at the main checkout, which has no factory state.
-        worktree = Path(td) / "linked-worktree"
+        worktree = td / "linked-worktree"
         worktree.mkdir()
         (worktree / ".git").write_text(
             f"gitdir: {td}/main-repo/.git/worktrees/story-x\n", encoding="utf-8"
         )
-        (Path(td) / "main-repo" / ".git" / "worktrees" / "story-x").mkdir(parents=True)
-        result = launch(["hook", "gate"], worktree, stdin_text="{}")
+        (td / "main-repo" / ".git" / "worktrees" / "story-x").mkdir(parents=True)
+        worktree_log = td / "probe-worktree.log"
+        launcher_env(worktree, **probe_env_of(worktree_log))
+        worktree_tree = tree_state(worktree)
+        main_tree = tree_state(td / "main-repo")
+        result = launch(["hook", "gate"], worktree, stdin_text="{}", **probe_env_of(worktree_log))
         expect(result.returncode == 0 and result.stdout == "" and result.stderr == "",
                "a linked worktree of a non-factory repository must stay inert")
+        expect(probe_calls(worktree_log) == [], "the worktree leg of the inert path must start "
+                                                f"no interpreter, got {probe_calls(worktree_log)}")
+        expect(tree_state(worktree) == worktree_tree and tree_state(td / "main-repo") == main_tree,
+               "the worktree leg of the inert path must touch nothing")
 
 
 @check

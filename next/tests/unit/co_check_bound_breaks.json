@@ -1,0 +1,74 @@
+[
+  {
+    "id": "BRK-C1-2-gate-leg-probe-verdict",
+    "file": "next/tools/check.py",
+    "old": "        expect(probe_calls(gate_log) == [], \"the inert path must start no interpreter \"\n                                            f\"(uv, python, python3), got {probe_calls(gate_log)}\")",
+    "new": "        pass  # WR-team-core-C1-2 break: the gate leg's probe verdict is gone",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_raises_when_the_gate_leg_starts_an_interpreter",
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_passes_when_the_fake_launch_is_quiet"
+    ],
+    "why": "Without the gate leg's probe verdict a stand-in interpreter that the inert path starts goes unnoticed, so the raise test must fail; the quiet twin must keep passing."
+  },
+  {
+    "id": "BRK-C1-2-worktree-leg-probe-verdict",
+    "file": "next/tools/check.py",
+    "old": "        expect(probe_calls(worktree_log) == [], \"the worktree leg of the inert path must start \"\n                                                f\"no interpreter, got {probe_calls(worktree_log)}\")",
+    "new": "        pass  # WR-team-core-C1-2 break: the worktree leg's probe verdict is gone",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_raises_when_the_worktree_leg_starts_an_interpreter"
+    ],
+    "why": "Without the worktree leg's probe verdict an interpreter started on the linked-worktree leg goes unnoticed, so the raise test must fail."
+  },
+  {
+    "id": "BRK-C1-2-gate-leg-touch-verdict",
+    "file": "next/tools/check.py",
+    "old": "        expect(tree_state(base) == started_tree, \"the inert path must touch nothing under the project\")",
+    "new": "        pass  # WR-team-core-C1-2 break: the gate leg's tree verdict is gone",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_raises_when_the_gate_leg_touches_something"
+    ],
+    "why": "Without the tree walk's verdict a stray file written by the inert path goes unnoticed, so the raise test must fail."
+  },
+  {
+    "id": "BRK-C1-2-worktree-leg-touch-verdict",
+    "file": "next/tools/check.py",
+    "old": "        expect(tree_state(worktree) == worktree_tree and tree_state(td / \"main-repo\") == main_tree,\n               \"the worktree leg of the inert path must touch nothing\")",
+    "new": "        pass  # WR-team-core-C1-2 break: the worktree leg's tree verdict is gone",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_raises_when_the_worktree_leg_touches_something"
+    ],
+    "why": "Without the worktree leg's tree verdict a stray file written on the linked-worktree leg goes unnoticed, so the raise test must fail."
+  },
+  {
+    "id": "BRK-C1-2-wall-clock-bound-returning",
+    "file": "next/tools/check.py",
+    "old": "        result = launch([\"hook\", \"gate\"], base, stdin_text='{\"tool_name\":\"Bash\"}', **probe_env_of(gate_log))",
+    "new": "        _t0 = time.perf_counter()\n        result = launch([\"hook\", \"gate\"], base, stdin_text='{\"tool_name\":\"Bash\"}', **probe_env_of(gate_log))\n        _elapsed = (time.perf_counter() - _t0) * 1000\n        expect(_elapsed < 500, f\"inert path took {_elapsed:.0f} ms; expected a few ms\")",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_inert_check_carries_no_wall_clock_bound",
+      "tests/lint/test_check.py::TestRepositoryChecks::test_inert_check_passes_with_busy_processes_beside_it"
+    ],
+    "why": "Reintroducing the 500 ms wall-clock bound brings back the load-only failure the round was about, so the no-bound test must fail (and the busy-process run is named beside it)."
+  },
+  {
+    "id": "BRK-C1-2-inert-path-starts-interpreter",
+    "file": "next/plugins/vsdd-factory/py/launch.sh",
+    "old": "    if [ -z \"$FACTORY_ROOT\" ]; then",
+    "new": "    if ! [ -z \"$FACTORY_ROOT\" ]; then",
+    "tests": [
+      "tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check"
+    ],
+    "why": "The entry's own break: the inert branch skipped, the launcher proceeds to find and start an interpreter in a non-factory project, and the behavioural check must fail where the 500 ms bound could not see it calmly."
+  },
+  {
+    "id": "BRK-C1-2-table-integrity",
+    "file": "next/tests/unit/co_check_bound_breaks.json",
+    "old": "\"file\": \"next/plugins/vsdd-factory/py/launch.sh\"",
+    "new": "\"file\": \"next/plugins/vsdd-factory/py/launch.sh.broken\"",
+    "tests": [
+      "tests/unit/test_co_check_bound_1.py::TestCoCheckBound::test_breaks_table_old_texts_stand_exactly_once"
+    ],
+    "why": "The table test guards the breaks themselves: a break whose file no longer exists must be noticed by the test that reads the table."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-check-bound-C1-1",
+    "origin": "co-check-bound, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_check_bound_1.py",
+    "problem": "The fix's new test file fails the default ruff rule set (REVIEW-CHECKLIST reviewer step 3: a finding in a new file is a finding for a unit of wave 2 or later; co-check-bound's lines are in wave-3/paths.txt). Caused by this round's fix. Reproduction: cd next && uv run --no-sync ruff check --no-cache tests/unit/test_co_check_bound_1.py prints (1) F401 `subprocess` imported but unused at tests/unit/test_co_check_bound_1.py:15:8, 'Found 1 error', exit 1; and (2) the warning 'Invalid `# noqa` directive on tests/unit/test_co_check_bound_1.py:42: expected a comma-separated list of codes' for the comment `# noqa: matches check.py's launch()` on the def of the fake launch. The edited files next/tools/check.py and next/tests/lint/test_check.py are clean under the same command, and the F821,F822 line passes on all three files.",
+    "proposed_resolution": "In next/tests/unit/test_co_check_bound_1.py remove the unused `import subprocess` (line 15) and turn the `# noqa: matches check.py's launch()` comment on the def launch(...) line of _fake_launch into a plain comment (or drop it; no rule fires there). Test: cd next && uv run --no-sync ruff check --no-cache tests/unit/test_co_check_bound_1.py exits 0 and prints no warning; break: put the import back and the command exits 1 with F401.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

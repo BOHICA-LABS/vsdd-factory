@@ -9,6 +9,7 @@ and can never drift apart.
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -27,6 +28,28 @@ class TestRepositoryChecks(unittest.TestCase):
         for fn in expect_registered:
             with self.subTest(check=fn.__name__):
                 fn()
+
+    def test_inert_check_passes_with_busy_processes_beside_it(self) -> None:
+        """WR-team-core-C1-2: the inert check judges what the inert path does,
+        not its wall clock, so it passes with several busy processes beside it
+        (the old 500 ms bound failed under this machine's load, passed alone)."""
+        spinners = [
+            subprocess.Popen(
+                ["/bin/sh", "-c",
+                 'end=$(($(date +%s)+300)); while [ "$(date +%s)" -lt "$end" ]; do :; done']
+            )
+            for _ in range(4)
+        ]
+        try:
+            _check.launcher_inert_outside_factory_projects()
+        finally:
+            for p in spinners:
+                p.terminate()
+            for p in spinners:
+                try:
+                    p.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    p.kill()
 
     def test_registry_covers_the_expected_areas(self) -> None:
         names = {fn.__name__ for fn in _check.REGISTRY}
