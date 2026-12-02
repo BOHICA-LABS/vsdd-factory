@@ -1921,3 +1921,39 @@ name = "wf-spike-discover-6"
 command = "vsdd -C {root} idea register --idea-uri %7B%22title%22%3A%22A%22%2C%22summary%22%3A%22s%22%2C%22score%22%3A6.13%7D --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the release workflow's relays (widen wave 5, wf-release) -----------------
+
+# The clerk's five commands of a release run (widen wave-5 wf-release.md 2, the
+# corpus row of 1.4): the survey plain and with a cycle and a member, the one
+# release relay, and the close with both outcomes.
+
+[[entry]]
+name = "wf-release-1"
+command = "vsdd -C {root} survey release --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-release-2"
+command = "vsdd -C {root} survey release --cycle c-1 --repo api --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-release-3"
+command = "vsdd -C {root} release --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-release-4"
+command = "vsdd -C {root} checkpoint release --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-release-5"
+command = "vsdd -C {root} checkpoint release --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"

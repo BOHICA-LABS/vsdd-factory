@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-wf-release-3",
+    "outcome": "fixed",
+    "what_was_done": "All three. (1) The one-release-relay count reads each prompt's last line and holds it only when it carries ' release --run ' without 'checkpoint release', so the close's command no longer counts (new helper _release_relays, beside _dump_clean). (2) s2 case (a) writes a real report of the research class (<root>/.factory/research/2026-11-30-the-earlier-report.md, the glob of policy/artifacts.toml's research-report row), names its project-relative path in data.superseded through spp.step_record, and after the real checkpoint asserts that the file no longer exists and the status is done; the record is never re-read, retirement being a deletion through registers.retire and never a rewrite (survey-build.md D8). (3) s1 asserts answer['run_id'] equals the run make opened (the message carries both ids should the meeting disagree) and relays and closes on the survey answer's run id - the id the script adopts (RUN.id = s.run_id). Breaks: B37 (the close's command loses 'checkpoint', so its own prompt matches the count) is held over release.test.mjs on this tree and holds s1's count at the meeting; 'keep the report file' lives in survey-build's checkpoint code, absent from this tree, and 'remove published_row from ROWS' stands as B11, held over test_assess_row - no break naming the skipping s1/s2 can be held here, where those tests skip by design, so none was added to the table.",
+    "where": "next/tests/unit/test_wf_release_seam.py (s1, s2, _release_relays); next/tests/unit/wf_release_breaks.json (B37)"
+  },
+  {
+    "id": "WR-wf-release-4",
+    "outcome": "fixed",
+    "what_was_done": "All three. (1) test_hub_deliver's clean case counts only the release relay (the last line holds ' release --run ' and not 'checkpoint release'), through the same _release_relays helper. (2) The broken case runs the real 'vsdd checkpoint release --run <id> --json' after the failed release, asserts its status is blocked, and lays it as the overlay's 'close': [answer]; the dump then reads blocked with 'web:' in the summary; after the second real survey the same is done with its own real close, and 'never done' is asserted. (3) test_hub_state's survey runs 'survey release --repo api --wait 540 --json', the dictated command of 9.7. The prescribed breaks 'publish on a member's done' (hub-deliver's and release's gate and command code, absent from this tree) would name skipping cross tests, so they enter no table here; B17 (drop --repo) stands, held over release.test.mjs r3.",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py; next/tests/cross/test_hub_state__wf_release.py"
+  },
+  {
+    "id": "WR-wf-release-5",
+    "outcome": "fixed",
+    "what_was_done": "WREL-1 and WREL-2 gained later entries with outcome 'left-for-builder' in outcomes/widen-wf-release.json (findings.py takes a finding's last outcome), each with the what_was_done the check prescribed: WREL-1 - code built here (published_row, rw::assess_row, B11); remainder for S3, the commands/checkpoint.md sentence 'a release run whose release is published opens no decision for its records: the cycle closes', test s2. WREL-2 - S3, commands/survey.md D5's release line gains 'config.frame also holds released and retro'. The sources file already holds both for S3 with status left-for-builder; the ledger now reads the same.",
+    "where": "rewrite/findings/outcomes/widen-wf-release.json (two appended entries)"
+  },
+  {
+    "id": "WR-wf-release-6",
+    "outcome": "fixed",
+    "what_was_done": "The story row's eight counts are pairwise distinct, built from three story closures: S-1.01 (passes 2, rounds 1, converged, advisory 4), S-1.02 (passes 3, rounds 2, blocked, dismissed 5) and S-1.03 (passes 4, rounds 3, blocked, waived 7); story reads units 3, passes 9, rounds 6, converged 1, open 2, advisory 4, dismissed 5, waived 7, with verify unchanged. The same numbers stand in facts() of release_scenario.mjs, in STORY_ROW and the closures of test_wf_release_rows.py::test_examples and of test_release_workflow.py's p3, and in r1's sentence regex. The new break B35 swaps open and dismissed in release.js's perimeterEntry and is held (unbroken: node release.test.mjs 47 pass, 0 fail).",
+    "where": "next/tests/workflows/release_scenario.mjs (facts); next/tests/unit/test_wf_release_rows.py (STORY_ROW, test_examples); next/tests/lint/test_release_workflow.py (STORY_ROW, test_step_names_and_the_facts_example_agree); next/tests/workflows/release.test.mjs (r1); next/tests/unit/wf_release_breaks.json (B35)"
+  },
+  {
+    "id": "WR-wf-release-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "end() cuts out.summary to 600 once, immediately before each of its two returns, the silent branch included (the silent message carries the run id whole: a 700-character run_id gave 771 characters). The new r10 case runs closeSilentAlways with a survey run_id of 700 characters and asserts the result's summary is exactly 600 and reads 'The checkpoint did not answer for run '; runScenario's workflow-result check holds it. Break B36 removes the cut from the silent branch and is held.",
+    "where": "next/plugins/vsdd-factory/workflows/release.js (end, both returns); next/tests/workflows/release.test.mjs (r10 long-run-id case); next/tests/unit/wf_release_breaks.json (B36)"
+  }
+]

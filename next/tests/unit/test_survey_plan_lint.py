@@ -17,6 +17,26 @@ PACKAGE_DIR = Path(surveys.__file__).resolve().parent
 
 #: ``(file, function)`` -> (how many broad handlers it may hold, why).
 ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
+    ("row_release.py", "published"): (
+        1,
+        "an unreadable release closure is no release published: the command "
+        "is asked and the close rule keeps the cycle open (wf-release 5.1)",
+    ),
+    ("row_release.py", "facts_row"): (
+        1,
+        "the facts ride a best-effort frame: a faulting attachment is a "
+        "config note, the survey still answers (wf-release 5.1)",
+    ),
+    ("row_release.py", "published_row"): (
+        1,
+        "a row that raises would cost the release its lock; an unreadable "
+        "closure leaves assess's decision standing (wf-release 5.1)",
+    ),
+    ("row_release.py", "facts"): (
+        1,
+        "a source that does not read is an empty list named in "
+        "not_measured, never a broken survey (wf-release 5.1)",
+    ),
     ("push_rows.py", "push_rows"): (
         3,
         "the story checkpoint's push step never raises (plan widen/wave-2/"

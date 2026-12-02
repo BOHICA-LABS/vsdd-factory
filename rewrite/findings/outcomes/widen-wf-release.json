@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WB-agents-analysis-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 and part 3 built here. The survey's answer now carries the cycle's measured facts: row_release.facts_row sets config.frame.released and config.frame.retro (six keys, wf-release.md 3.5), and release.js writes them into the researcher's task through the grammar of 5.4 - no run record is read by any agent. Part 1 (the skill's page) was built by skills-tools; part 2's spec sentence is in rewrite/spec/workflows/release.md (the retro step's Does).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py, next/plugins/vsdd-factory/workflows/release.js; tests/workflows/release.test.mjs (r6, r8, r9), tests/unit/test_wf_release_rows.py, tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+  },
+  {
+    "id": "REL-6",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. Part 1: rewrite/spec/workflows/release.md names awaiting_merge in the release step and in Where it stops (the person's stop, needs_human, no retrospective, started again once merge.back is settled). Part 2: rewrite/spec/records/closure.md gains the release.json bullet after verify.json's - the top-level version and tag written by the command's last part alone, on which the release checkpoint closes the cycle, with the hub's release.repos.<name> form. No code changes: the closure keys are release (4)'s promise, held here only in words.",
+    "where": "rewrite/spec/workflows/release.md, rewrite/spec/records/closure.md; tests/workflows/release.test.mjs::r5 (awaiting_merge), tests/lint/test_release_workflow.py::test_release_scenarios_pass_in_node"
+  },
+  {
+    "id": "WREL-1",
+    "outcome": "fixed",
+    "what_was_done": "Built here as row_release.published_row, a checkpoint row after assess: in a release run whose release is published (published() reads both top-level keys non-empty) the decision assess named is dropped, so checkpoint_decide asks the frame's close rule and the cycle closes; the blocked record of the run and the stuck count are freed with it. Remainder for S3, as the plan's section 6 records: the spec sentence of commands/checkpoint.md (a release run whose release is published opens no decision for its records), not written here because commands/checkpoint.md is another package's file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py; tests/unit/test_wf_release_rows.py::test_assess_row, tests/workflows/release.test.mjs::r4 (published: no relay), tests/unit/test_wf_release_seam.py::test_s2_retired_reports_and_the_close (skips until release and survey-build stand)"
+  },
+  {
+    "id": "WREL-2",
+    "outcome": "fixed",
+    "what_was_done": "The survey side of the sentence: rewrite/spec/workflows/release.md's survey step answers released and retro under config.frame. The remainder for S3 (the sentence of commands/survey.md, the release frame's line) is not written here: commands/survey.md is another package's file.",
+    "where": "rewrite/spec/workflows/release.md; tests/unit/test_wf_release_seam.py::test_s1_real_survey_release_and_close (skips until survey-build's release frame stands)"
+  },
+  {
+    "id": "WREL-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Code built here (published_row, rw::assess_row, break B11); remainder for S3, the commands/checkpoint.md sentence 'a release run whose release is published opens no decision for its records: the cycle closes', test s2 (tests/unit/test_wf_release_seam.py::test_s2_retired_reports_and_the_close, once release and survey-build stand). Source: sources/extra-widen-wf-release.json, packages [S3, W7]. This entry supersedes the 'fixed' above, which the ledger read as the whole finding.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py; the remainder rewrite/spec/commands/checkpoint.md"
+  },
+  {
+    "id": "WREL-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "S3: rewrite/spec/commands/survey.md D5's release line gains 'config.frame also holds released and retro'. The workflows/release.md sentence (the survey stage's Answers) is W1 (b), built here and recorded fixed above; this remainder is the command spec's line. Source: sources/extra-widen-wf-release.json, packages [S3]. This entry supersedes the 'fixed' above.",
+    "where": "rewrite/spec/commands/survey.md (remainder); rewrite/spec/workflows/release.md (built)"
+  }
+]

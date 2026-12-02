@@ -31,6 +31,10 @@ validation; no command writes the record file itself.
   repository with stories in the wave (`wave.<W-NN>.<repo>.json`), and the wave is closed when every one of
   them is.
 - `verify.json` holds the checks per round and the properties proven.
+- `release.json` holds under `release` what `vsdd release` did, and at its top level `version` and
+  `tag`, written by the command's last part alone: on them the `release` checkpoint closes the cycle.
+  At a hub the keys under `release` are a member's, under `release.repos.<name>`, and the top level
+  is written once, after the last member: [[command:release]], 'At a hub'.
 - A story's record, a wave's record and `verify.json` also hold `flaky`, the identities of inherited tests a
   gate recorded as flaky; the command that writes the record copies them from the gate's evidence, which is
   not kept. A story's `admitted_by` says how it became ready: `plan`, or the run that admitted it through

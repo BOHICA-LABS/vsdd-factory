@@ -1,0 +1,40 @@
+[
+  {
+    "id": "WB-wf-release-1",
+    "origin": "widening wf-release, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_spec_workflow.py::test_spec_scenarios_pass_in_node",
+    "problem": "In the whole-set run of this unit's checks (tools/check.py static, 2026-12-02 05:20), tests/workflows/spec.test.mjs failed at file level ('test failed' at 1:1, 5.8 s) inside test_spec_scenarios_pass_in_node, and the check exited 1. Run alone immediately after, the same suite passes whole (31 pass, 0 fail). The failure carries no assertion of the suite - it is the node runner dying under the machine's load, as the wave's launch notes warn for the load-bound tests of other packages. None of this unit's files is read by spec.test.mjs.",
+    "proposed_resolution": "No code change. If it recurs in whole-suite runs, give the node scenario suites of the lint tier the same room the load-bound pytest tests were given (a retry or a raised bound). Owned by the package that ships the spec workflow's scenarios (W2, wave 3).",
+    "packages": [
+      "W2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WREL-1",
+    "origin": "widening wf-release, plan section 6",
+    "severity": "major",
+    "where": "rewrite/spec/commands/checkpoint.md",
+    "problem": "The frame checkpoint opens a `blocked` decision, or counts the unit stuck, before it asks the close rule. The code part is built in wf-release: `published_row` (a checkpoint row after `assess`, rw::assess_row, break B11) drops the decision of a release run whose release is published, so `decide` asks the frame's close rule and the cycle closes. The remainder is the spec sentence, which no wf-release file may write.",
+    "proposed_resolution": "left-for-builder (S3): rewrite/spec/commands/checkpoint.md gains 'a `release` run whose release is published opens no decision for its records: the cycle closes'. The test at the meeting is s2 of tests/unit/test_wf_release_seam.py, once release and survey-build stand.",
+    "packages": [
+      "S3"
+    ],
+    "status": "left-for-builder",
+    "on_slice_path": false
+  },
+  {
+    "id": "WREL-2",
+    "origin": "widening wf-release, plan section 6",
+    "severity": "major",
+    "where": "rewrite/spec/commands/survey.md",
+    "problem": "The `release` frame's answer carries two keys beside the ones survey-build's D5 lists: `config.frame` also holds `released` and `retro`. The sentence is written in rewrite/spec/workflows/release.md (the survey stage's Answers); the command spec's line is not wf-release's to write.",
+    "proposed_resolution": "left-for-builder (S3): rewrite/spec/commands/survey.md D5's `release` frame line gains `released` and `retro` ('config.frame also holds released and retro').",
+    "packages": [
+      "S3"
+    ],
+    "status": "left-for-builder",
+    "on_slice_path": false
+  }
+]

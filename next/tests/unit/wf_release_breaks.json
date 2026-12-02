@@ -1,0 +1,512 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  if (typeof released.version !== 'string') return end('failed', \"The survey's answer is unusable: config.frame.released.version is no string.\")",
+    "new": "  if (false) return end('failed', \"The survey's answer is unusable: config.frame.released.version is no string.\")",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "The frame check dropped: a released.version that is no string is no longer refused",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  if (released.version === '' || released.tag === '') {",
+    "new": "  if (true) {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "The survey says published, and the run relays the release command anyway",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "} else if (done.has('retro')) {",
+    "new": "} else if (false) {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "A retro the survey names done runs a second time instead of being skipped",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "} else if (rel.state === 'awaiting_merge') {",
+    "new": "} else if (false) {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "awaiting_merge read as published: the person's stop is lost",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  return parts.every((w) => safe(w)) ? v : ''",
+    "new": "  return safe(v) || ''",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "safe() on the whole string: a hub's multi-word version is never words",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    return { ...out, status: 'blocked', summary: why.slice(0, 560), next: s.next || { kind: '' }, counts: COUNTS() }",
+    "new": "    return { ...out, status: 'blocked', summary: why.slice(0, 600), next: s.next || { kind: '' }, counts: COUNTS() }",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "The refused survey's error is no longer cut at the 560 characters origin-report's rule holds",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  const cmd = `vsdd checkpoint release --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`",
+    "new": "  const cmd = `vsdd checkpoint release --run ${RUN.id} --json`",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "A thrown run closes without --outcome failed",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B8",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "if (cycleTyped && !safe(cycleTyped)) badArgs.push('cycle is no usable identifier')",
+    "new": "if (false) badArgs.push('cycle is no usable identifier')",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "why": "safe() dropped from cycle: an identifier that is not one is accepted",
+    "runner": "node",
+    "build": true
+  },
+  {
+    "id": "B9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        frame[\"released\"] = {\"version\": version, \"tag\": tag}",
+    "new": "        frame[\"released\"] = {\"version\": \"\", \"tag\": \"\"}",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_examples"
+    ],
+    "why": "The survey row never reports the published release: the frame's released is always empty",
+    "runner": "pytest"
+  },
+  {
+    "id": "B10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        version = record.get(\"version\", \"\") if isinstance(record, dict) else \"\"",
+    "new": "        version = \"\"",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_published"
+    ],
+    "why": "published() reads the top level no more: a published release reads unpublished",
+    "runner": "pytest"
+  },
+  {
+    "id": "B11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        if version and tag:\n            assessed[\"decision\"] = None",
+    "new": "        if version and tag:\n            pass",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_assess_row"
+    ],
+    "why": "WREL-1's row dropped: the published release no longer frees the close rule, and the decision opens",
+    "runner": "pytest"
+  },
+  {
+    "id": "B12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "    out[\"not_measured\"] = not_measured",
+    "new": "    out[\"not_measrd\"] = not_measured",
+    "tests": [
+      "tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree",
+      "tests/unit/test_wf_release_rows.py::test_examples"
+    ],
+    "why": "A key of the facts renamed: the six keys are no longer the ones the script's grammar reads",
+    "runner": "pytest"
+  },
+  {
+    "id": "B13",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    return `${name}: ${counts.units} units, ${counts.passes} passes, ${counts.rounds} rounds, ` +",
+    "new": "    return `${name}: ${counts.units} units, ${counts.rounds} passes, ${counts.passes} rounds, ` +",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "A count under the wrong name in the facts sentence (r6): passes and rounds are read each under the other's name"
+  },
+  {
+    "id": "B14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "            \"passes\": _count(verdict.get(\"passes\")),\n            \"rounds\": _count(verdict.get(\"rounds_used\")),",
+    "new": "            \"passes\": _count(verdict.get(\"rounds_used\")),\n            \"rounds\": _count(verdict.get(\"passes\")),",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_examples",
+      "tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+    ],
+    "runner": "pytest",
+    "why": "A count under the wrong name in the rows module: passes read from rounds_used, rounds from passes"
+  },
+  {
+    "id": "B15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "            if record.get(\"status\", \"\") == \"done\":\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_examples",
+      "tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+    ],
+    "runner": "pytest",
+    "why": "A done step counted: the failures list counts a record that ended done"
+  },
+  {
+    "id": "B16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        return\n    try:\n        assessed = getattr(ctx, \"assessed\", None)",
+    "new": "        pass\n    try:\n        assessed = getattr(ctx, \"assessed\", None)",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_other_frames"
+    ],
+    "runner": "pytest",
+    "why": "published_row's frame test dropped: the row answers in any frame, and the plan frame's project holds a published release"
+  },
+  {
+    "id": "B17",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    `vsdd survey release${cycleGiven ? ` --cycle ${cycleGiven}` : ''}${repoGiven ? ` --repo ${repoGiven}` : ''} --wait 540 --json`,",
+    "new": "    `vsdd survey release${cycleGiven ? ` --cycle ${cycleGiven}` : ''} --wait 540 --json`,",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "--repo dropped: a member repository given by the run never reaches the survey command (r3)"
+  },
+  {
+    "id": "B18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "    for _qualified, record in decisions_list(root, cycle=cycle):",
+    "new": "    for _qualified, record in decisions_list(root):",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_examples",
+      "tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+    ],
+    "runner": "pytest",
+    "why": "The decisions of any cycle counted: the cycle filter is dropped"
+  },
+  {
+    "id": "B19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        if isinstance(record, dict) and record.get(\"cycle\", \"\") == cycle:",
+    "new": "        if isinstance(record, dict):",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_examples",
+      "tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+    ],
+    "runner": "pytest",
+    "why": "Failures over every run: the run records of other cycles are read into this cycle's facts"
+  },
+  {
+    "id": "B20",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  const NAME_MAX = 40",
+    "new": "  const NAME_MAX = 4000",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The facts' name bound of 5.4 raised: a 41-character name is read (r8)"
+  },
+  {
+    "id": "B21",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {",
+    "new": "  if (word === 'done' && c.status !== 'done') {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "M6 over needs_human: the person's stop is said as an unclosed cycle (r10)"
+  },
+  {
+    "id": "B22",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "RUN.wf = 'release'",
+    "new": "RUN.wf = 'release'\n// B22 (U): a computed workflow( call: workflow(('vsdd-factory:' + RUN.wf), {})\nvoid 0",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "A computed workflow() call in the script: its first argument is no quoted literal, which the u14 scan reads"
+  },
+  {
+    "id": "B23",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  applyLimits(s.limits) // an unknown key fails the run, loudly, through the close",
+    "new": "  // applyLimits(s.limits): dropped, an unknown limit key rides (B23)",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The limits check dropped: an unknown limit key is no longer failed on (3.2 row 2)"
+  },
+  {
+    "id": "B24",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  if ((!s.ok || unmet.length) && !s.run_id) {",
+    "new": "  if (!s.ok || unmet.length) {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The run id adopted before the survey is classified: a refusal that opened no run takes the close's word (r3)"
+  },
+  {
+    "id": "B25",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  phase('Close')\n  return end('done', `Release ${version || 'not shown'} is published (tag ${tag || 'not shown'}). The retrospective is ${retroState}.`)",
+    "new": "  phase('Close')\n  if (retroState.startsWith('not written')) return { ...out, status: 'blocked', summary: 'The retrospective is not written: the run stops here.' }\n  return end('done', `Release ${version || 'not shown'} is published (tag ${tag || 'not shown'}). The retrospective is ${retroState}.`)",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The run closed as blocked when the retrospective could not be written, instead of letting the checkpoint close it (r7)"
+  },
+  {
+    "id": "B26",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    return `Facts measured by the tool. ${measured.join('. ')}.` +",
+    "new": "    return `Facts measured by the tool. ${JSON.stringify(raw).slice(0, 120)} ${measured.join('. ')}.` +",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The raw facts object JSON'd into the researcher's task ahead of the sentence (r8)"
+  },
+  {
+    "id": "B27",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "      `${factsSentence(frame.retro)} ` +",
+    "new": "      `${JSON.stringify(frame.retro)} ` +",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "frame.retro inlined whole: the facts reach the task unread, walls and grammar with them (r9)"
+  },
+  {
+    "id": "B28",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  phase('Close')\n  return end('done', `Release ${version || 'not shown'} is published (tag ${tag || 'not shown'}). The retrospective is ${retroState}.`)",
+    "new": "  phase('Close')\n  return { ...out, status: 'done', summary: `Release ${version || 'not shown'} is published (tag ${tag || 'not shown'}). The retrospective is ${retroState}.` }",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The run returned before the close: the checkpoint is never asked (r10)"
+  },
+  {
+    "id": "B29",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  return parts.every((w) => safe(w)) ? v : ''",
+    "new": "  return v.split(/\\s+/).every((w) => safe(w)) ? v : ''",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The words split on any white space: a double space in a version becomes words (r11)"
+  },
+  {
+    "id": "B30",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  const prefix = published ? `Release ${version || 'not shown'} is published. ` : ''",
+    "new": "  const prefix = version ? `Release ${version} is published. ` : ''",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "M7's prefix tests the version for truth: a published release whose version is not words loses the sentence (WR-wf-release-8)"
+  },
+  {
+    "id": "B31",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    const withoutDot = bare.endsWith('.') ? bare.slice(0, -1) : bare",
+    "new": "    const withoutDot = bare",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The step summary's trailing full stop kept: 'not written:' doubles it (WR-wf-release-8)"
+  },
+  {
+    "id": "B32",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  out.summary = `release reads retro=<true or false>, cycle=<id> and repo=<name>: ${badArgs.join('; ')}.`.slice(0, 600)",
+    "new": "  out.summary = `release reads retro=<true or false>, cycle=<id> and repo=<name>: ${badArgs.join('; ')}.`",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "M1 uncut: a long echoed word carries the summary past the 600 characters of workflow-result (WR-wf-release-1)"
+  },
+  {
+    "id": "B33",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+    "old": "        for name, error in errors.items():\n            _note(config, f\"the release facts: {name} did not read: {str(error)[:200]}\")",
+    "new": "        for name, error in errors.items():\n            pass",
+    "tests": [
+      "tests/unit/test_wf_release_rows.py::test_faults"
+    ],
+    "runner": "pytest",
+    "why": "The config.notes append dropped: a source that does not read loses its reason (WR-wf-release-7)"
+  },
+  {
+    "id": "B34",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {\n    out.summary = `Release ${version || 'not shown'} is published, but the checkpoint answered \"${c.status}\": the cycle is not closed. ${c.error || ''}`.slice(0, 600)\n  }\n  out.summary = out.summary.slice(0, 600)\n  return out",
+    "new": "  if (word === 'done' && c.status !== 'done' && c.status !== 'needs_human') {\n    out.summary = `Release ${version || 'not shown'} is published, but the checkpoint answered \"${c.status}\": the cycle is not closed. ${c.error || ''}`\n  }\n  return out",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "M6 uncut, the M6 cut and the cut before end()'s return both gone: the checkpoint's error appended whole carries the summary past 600 (WR-wf-release-1)"
+  },
+  {
+    "id": "B35",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    return `${name}: ${counts.units} units, ${counts.passes} passes, ${counts.rounds} rounds, ` +\n      `${counts.converged} converged, ${counts.open} not converged, ${counts.advisory} advisory, ` +\n      `${counts.dismissed} dismissed and ${counts.waived} waived findings`",
+    "new": "    return `${name}: ${counts.units} units, ${counts.passes} passes, ${counts.rounds} rounds, ` +\n      `${counts.converged} converged, ${counts.dismissed} not converged, ${counts.advisory} advisory, ` +\n      `${counts.open} dismissed and ${counts.waived} waived findings`",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "A count under the wrong name in the facts sentence: open and dismissed are read each under the other's name, which the distinct counts of the r6 example catch (WR-wf-release-6)"
+  },
+  {
+    "id": "B36",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "      out.next = surveyNext || { kind: '' }\n      // The silent message carries the run id whole; cut it to the 600 of\n      // workflow-result (WR-wf-release-C1-1).\n      out.summary = out.summary.slice(0, 600)\n      return out",
+    "new": "      out.next = surveyNext || { kind: '' }\n      return out",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The silent close's summary uncut: a long run id carries it past the 600 of workflow-result (WR-wf-release-C1-1)"
+  },
+  {
+    "id": "B37",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  const cmd = `vsdd checkpoint release --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`",
+    "new": "  const cmd = `vsdd release --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The close relayed as the release relay: its command line then matches the seam's one-release-relay count, which s1 holds at the meeting as well (WR-wf-release-3)"
+  },
+  {
+    "id": "B38",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  return !r.error || r.error === RELAY_LOST ? 'silent' : 'refused'",
+    "new": "  return 'silent'",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The classification's error clause dropped: the refusal is read as silence again, and the checkpoint's reason is lost (ORCH-120)"
+  },
+  {
+    "id": "B39",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  let kind = closeKind(c)\n  if (kind === 'silent') {",
+    "new": "  let kind = closeKind(c)\n  if (kind !== 'refused') {",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The second ask made after a refusal: a refusal no longer ends the exchange, and the close is paid twice (ORCH-120)"
+  },
+  {
+    "id": "B40",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "      : fitSummary(String(why || ''), String(c.error || ''))",
+    "new": "      : fitSummary(String(why || ''), '')",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The refusal's error dropped from the summary on the failed path: the run's own summary alone is said (ORCH-120)"
+  },
+  {
+    "id": "B41",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "    out.summary = word === 'done'\n      ? `Release ${version || 'not shown'} is published, but the checkpoint refused the close: the cycle is not closed. ${c.error || ''}`.slice(0, 600)\n      : fitSummary(String(why || ''), String(c.error || ''))",
+    "new": "    out.summary = fitSummary(String(why || ''), String(c.error || ''))",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The loud sentence dropped on the published path: the summary no longer names the release as published (ORCH-120)"
+  },
+  {
+    "id": "B42",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "  const room = 600 - w.length - 1",
+    "new": "  const room = 600 - 1",
+    "tests": [
+      "tests/workflows/release.test.mjs"
+    ],
+    "runner": "node",
+    "build": true,
+    "why": "The composer's room computed without the word's length: the summary and the reason together carry the result past 600 (ORCH-120)"
+  },
+  {
+    "id": "B43",
+    "file": "next/plugins/vsdd-factory/workflows/release.js",
+    "old": "const RELAY_LOST = 'The clerk step returned nothing, twice.'",
+    "new": "const RELAY_LOST = 'The clerk returned nothing, twice.'",
+    "tests": [
+      "tests/lint/test_release_workflow.py::test_the_silence_classifier_keeps_the_stamped_relays_sentence"
+    ],
+    "runner": "pytest",
+    "why": "The lost-answer constant changed: it is no longer the stamped relay's own sentence, which the lint tie holds (ORCH-120)"
+  }
+]

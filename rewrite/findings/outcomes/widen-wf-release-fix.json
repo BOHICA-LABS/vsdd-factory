@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-wf-release-1",
+    "outcome": "fixed",
+    "what_was_done": "M1 is cut at 600 after it is composed (the echoed rest and retro word ride inside it, so a 700-character rest yields a 600-character summary). M6 is composed and then cut at 600 with the checkpoint's error inside it. M7's failure path is cut at 600 too. Every runScenario now validates run.result against schemas/workflow-result.schema.json with harness.mjs validateValue and asserts summary length <= 600, so every r-row carries the validity the plan's section 7 promises. Added: r2 case badRestLong (700-character rest, summary exactly 600) and r10 case closePartialLongError (800-character checkpoint error, summary exactly 600). Breaks B32 and B34 (remove either cut) fail them.",
+    "where": "next/plugins/vsdd-factory/workflows/release.js (M1 cut, M6 cut, catch cut); next/tests/workflows/release.test.mjs (runScenario schema check, badRestLong, closePartialLongError); next/tests/unit/wf_release_breaks.json (B32, B34)"
+  },
+  {
+    "id": "WR-wf-release-2",
+    "outcome": "fixed",
+    "what_was_done": "dump(name, overlayFile) rebuilt in story_scenario.mjs's form: the optional file is read as JSON and never written; overlay.survey is laid over the scenario's survey answer, overlay.release over releaseAnswer() as the one answer the release relay reads, overlay.close as the close list; the payload prints on stdout only. p3 (test_step_names_and_the_facts_example_agree) now writes an overlay whose survey config.frame.retro is facts(root, 'c-1') of the real project it builds, dumps clean through it, and asserts the dumped retro prompt holds the real facts' sentence (distinct counts, Runs 1 story, Decisions 1 merge, Steps that did not end done: 3 story, Not measured: none) - the tie of F to RR is no longer two literals. Cross tests consume the same form.",
+    "where": "next/tests/workflows/release_scenario.mjs (dump); next/tests/lint/test_release_workflow.py::test_step_names_and_the_facts_example_agree"
+  },
+  {
+    "id": "WR-wf-release-3",
+    "outcome": "fixed",
+    "what_was_done": "s1 and s2 rewritten against the promises, skips kept. s1: opens no run of its own - it reads the release run release_cmd_project.make opens (the runs store, workflow release); runs the real survey release, checks 3.3's keys typed (run_id, workflow, cycle, done, preconditions, config, limits) and released empty; runs the real vsdd release --run <id> --wait 120 --json through survey_plan_project.vsdd with a caller marker (rcp.vsdd, which the promise does not name, is gone); asserts published(root, cycle) equals the command's words, the real checkpoint closes done; adds the unpublished case (another project: published () ,\"\" and the real checkpoint does not close) and lays the real survey and release answers over clean through the dump overlay (done, M5, one release relay). s2: three cases through the real checkpoint, the run opened by make and the retro record stored by spp.step_record - (a) done retro with data.superseded: published, the report retired, closed; (b) blocked retro record beside a published release: status done (WREL-1 through the real checkpoint; break B11 removes published_row from ROWS and fails it); (c) the same blocked record with no published release: status blocked with a decision opened.",
+    "where": "next/tests/unit/test_wf_release_seam.py; next/tests/unit/wf_release_breaks.json (B11 re-aimed at s2 case b)"
+  },
+  {
+    "id": "WR-wf-release-4",
+    "outcome": "fixed",
+    "what_was_done": "Both cross tests rewritten to 9.7 and P11, skips kept, no invented dispatcher option. test_hub_state__wf_release.py: a single project and a hub through tests/unit/hub_project.py (its makers' real names are read at the meeting; the call carries no option of another command), the survey release --repo api --wait 540 --json command the script dictates, run through bin/vsdd with a caller marker of story_ready.write_caller; asserts exit 2, ok false and the exact M1 ('--repo api: this project is not a hub') and M9 ('survey release runs once at the hub: run it without --repo') texts; lays each refusal over clean through the fixed dump overlay and asserts blocked, the M-text in the summary, next equal to the answer's, and one clerk step and no other. Break B17 (drop --repo from the survey command) fails r3. test_hub_deliver__wf_release.py: the broken case asserts exit 1 and ok false (P4); the clean case lays both real answers over clean and asserts done, M5 with each member's word (api-, web-) and exactly one release relay; the broken case asserts blocked with 'web:' in the summary, published() ('', ''), and runs a second real survey whose answer, given to the script through the overlay, never ends done.",
+    "where": "next/tests/cross/test_hub_state__wf_release.py; next/tests/cross/test_hub_deliver__wf_release.py; next/tests/unit/wf_release_breaks.json (B17)"
+  },
+  {
+    "id": "WR-wf-release-5",
+    "outcome": "fixed",
+    "what_was_done": "WREL-1 and WREL-2 are written into rewrite/findings/sources/extra-widen-wf-release.json as left-for-builder findings of package S3, with the exact sentences of plan section 6: WREL-1 - code built here (published_row, rw::assess_row, break B11), remainder the sentence of commands/checkpoint.md ('a release run whose release is published opens no decision for its records: the cycle closes'), its test s2 once WR-wf-release-3 is fixed; WREL-2 - the sentence of commands/survey.md D5 (the release frame's config.frame also holds released and retro); the release.md sentence is W1 (b), not WREL-2. The outcomes file no longer claims either wholly fixed here; S3 owns both remainders.",
+    "where": "rewrite/findings/sources/extra-widen-wf-release.json; rewrite/findings/outcomes/widen-wf-release.json"
+  },
+  {
+    "id": "WR-wf-release-6",
+    "outcome": "fixed",
+    "what_was_done": "Each part. (1) Every perimeter count a distinct value in facts() (story: passes 5, rounds 3, advisory 2, dismissed 1, waived 3), in rw::examples and in p3; breaks B13 (release.js swaps passes and rounds) and B14 (row_release reads each under the other's name) fail them. (2) A done step record stored in rw::examples and p3 (failures stay 2); break B15 counts done steps and fails both. (3) test_other_frames gives the plan-frame project a published release closure; break B16 drops the frame test and fails it. (4) r3 asserts '--repo api' on repoGiven's survey command and its absence on clean's; break B17. (5)-(6) A decision record in the cycle and one in another, and another cycle's run with a blocked step, stored in rw::examples and p3; breaks B18 (decisions_list without cycle=) and B19 (failures over every run) fail both. (7) r8 case factsNameTooLong with a 41-character perimeter name, left out and counted; break B20 (NAME_MAX 4000). (8) r10 case closeNeedsHuman: needs_human, no M6; break B21 removes the exemption. (9) The u14 scan replaced: firstArgument reads past quotes, nesting and the top-level comma of every workflow( call in stripStamped(body); break B22 plants a computed call and fails it. (10) unknownLimit run (failed, M7, --outcome failed); noDoneList and badTier removed with a comment (the survey schema refuses their stub answers, so they could not run); awkwardIds run (the answer's cycle prints 'not shown', no command grows one). (11) retroAgentDead (researcher dead twice, exact summary, one full stop), agentBudget (the agent limit spent: done, 'not written: The agent budget for this run is spent'), hubWordsRelay (the members' words from the relay's answer), noArgs (the survey command of corpus entry wf-release-1). (12) test_assess_row's stuck case is now the record outcome.assess builds: a blocked decision whose detail.reason is 'stuck', dropped beside a published release. (13) test_examples runs on a project path holding a space and an accent (tmp_path/'café projet').",
+    "where": "next/tests/workflows/release.test.mjs; next/tests/workflows/release_scenario.mjs; next/tests/unit/test_wf_release_rows.py; next/tests/lint/test_release_workflow.py; next/tests/unit/wf_release_breaks.json (B13-B22, B29-B31)"
+  },
+  {
+    "id": "WR-wf-release-7",
+    "outcome": "fixed",
+    "what_was_done": "facts() takes an optional third parameter, errors: when a dict is given, each failing source's exception is carried out under the source's name (an interface extension: the two-argument calls of the plan and the scenario are unaffected). facts_row passes one and appends 'the release facts: <source> did not read: <exception, 200 characters>' to config.notes per failing source, through a _note helper that keeps the survey's own notes; its broad handler appends 'the release facts could not be attached: <exception>' whenever config is a dict, so a fault after the frame is written no longer leaves released and retro absent without a word. test_faults asserts, for each of the five sources, one note naming it and the reason, and the frame still written whole. Break B33 drops the append and fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py (facts, facts_row, _note); next/tests/unit/test_wf_release_rows.py::test_faults; next/tests/unit/wf_release_breaks.json (B33)"
+  },
+  {
+    "id": "WR-wf-release-8",
+    "outcome": "fixed",
+    "what_was_done": "A published flag is set when the survey names both released keys or the relay answers published; M7's prefix is 'Release <V> is published. ' when it stands, with V the words or 'not shown' - a published release whose version is not words keeps the sentence (r10 case over badWords with a throwing researcher asserts the exact summary). The retro-not-written clause strips one trailing full stop from the step's summary before M5 adds its own (r7 case retroAgentDead asserts 'The retrospective is not written: The step returned no usable result.'). Breaks B30 and B31 revert each half and fail the new cases.",
+    "where": "next/plugins/vsdd-factory/workflows/release.js; next/tests/workflows/release.test.mjs (r10 retroThrows unwrapped twin, r7 retroAgentDead); next/tests/unit/wf_release_breaks.json (B30, B31)"
+  },
+  {
+    "id": "WR-wf-release-9",
+    "outcome": "fixed",
+    "what_was_done": "Where it stops keeps one 'Ends: done.' and says the M6 case in words: 'A published release whose checkpoint answers neither done nor a person's stop is said in the summary: the release is published, and the cycle is not closed.' The local label M6 is gone from the spec file. spec_lint.py passes (0 problems).",
+    "where": "rewrite/spec/workflows/release.md"
+  },
+  {
+    "id": "WR-wf-release-10",
+    "outcome": "fixed",
+    "what_was_done": "No code change, as the review rules: the four row_release.py entries (published, facts_row, published_row, facts) in test_survey_plan_lint.py's ALLOWED table are each a 5.1 handler and the test passes. The hunk line 'wf-release  hunk  next/tests/unit/test_survey_plan_lint.py' is the orchestrating session's to add to wave-5/paths.txt before the seal; this return records it.",
+    "where": "next/tests/unit/test_survey_plan_lint.py (unchanged this round); wave-5/paths.txt line asked of the orchestrating session"
+  },
+  {
+    "id": "WR-wf-release-11",
+    "outcome": "fixed",
+    "what_was_done": "Unused imports removed (pytest and tests.unit._repo, vsdd.state.decisions, vsdd.state.spikes from test_wf_release_rows.py - the last two now used; pytest from test_release_workflow.py) and every import moved to the top of both files (importlib.util beside the stdlib imports in test_release_workflow.py; NEXT after the package imports in test_wf_release_rows.py). ruff check --no-cache reports nothing for either file, nor for the seam and cross files this round rewrote.",
+    "where": "next/tests/lint/test_release_workflow.py; next/tests/unit/test_wf_release_rows.py; next/tests/unit/test_wf_release_seam.py; next/tests/cross/test_hub_state__wf_release.py; next/tests/cross/test_hub_deliver__wf_release.py"
+  }
+]

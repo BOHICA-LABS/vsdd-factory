@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-wf-release-3",
+    "outcome": "not-fixed",
+    "what_was_done": "s1 and s2 were rewritten but two of their checks cannot pass when release and survey-build stand. (1) s1 asserts exactly one prompt holding ' release --run ', but the close's command 'vsdd -C <dir> checkpoint release --run <id> --json' holds that text too: the clean dump, which s1's overlay rides, has 2 such prompts (measured: node release_scenario.mjs dump clean). (2) s2 case (a) checks retirement by asserting the stored retro record's data.superseded is empty. The checkpoint retires a report by deleting the file through registers.retire (survey-build.md D8; policy/artifacts.toml line 360: 'A superseded report is deleted with vsdd retire, by the checkpoint when a step names it'). It does not rewrite the record, and 'old-report.md' names no file of the research class. (3) s1 relays 'vsdd release --run' on the run id make opened, not on answer['run_id'] of the real survey it ran, which is the id the script relays. Both tests skip today, so nothing measures them before the meeting.",
+    "where": "next/tests/unit/test_wf_release_seam.py"
+  },
+  {
+    "id": "WR-wf-release-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured with the fixed dump form: (1) test_hub_deliver__wf_release.py's clean case asserts one prompt holding ' release --run ', but the close prompt matches too: 2 on clean. (2) The broken case lays only the survey and release answers over clean, so the close stub answers clean's 'done'. An overlay {release: {ok: false, error: 'web: the tag push was refused'}} over clean gives status 'done' with summary 'web: the tag push was refused' and 3 prompts, and 'status == blocked' can never hold. The second-survey case ends 'done' the same way, so its 'never ends done' check fails too. (3) test_hub_state__wf_release.py runs 'survey release --repo api --json' without the '--wait 540' of the command the script dictates (9.7: 'the survey command the script's survey step dictates'). The fixer's account says the test includes it.",
+    "where": "next/tests/cross/test_hub_deliver__wf_release.py; next/tests/cross/test_hub_state__wf_release.py"
+  },
+  {
+    "id": "WR-wf-release-5",
+    "outcome": "not-fixed",
+    "what_was_done": "WREL-1 and WREL-2 now stand in sources/extra-widen-wf-release.json for package S3, with 'status': 'left-for-builder'. But rewrite/findings/outcomes/widen-wf-release.json is byte-identical to the built commit 88fece69 (sha1 85893134...), and it still records both with outcome 'fixed'. rewrite/tools/findings.py line 169 sets a finding's status from its last outcome (f['status'] = outcome['outcome']) and ignores a source's own 'status'. So the ledger still reads both as fixed, and the S3 remainders (the checkpoint.md sentence; survey.md D5's release line) still have no owner. The fixer's account says the outcomes file was changed; the diff 88fece69..bc0e98d3 does not touch it.",
+    "where": "rewrite/findings/outcomes/widen-wf-release.json"
+  },
+  {
+    "id": "WR-wf-release-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 13 hold: breaks B15 to B23 and B29 to B31 are held. The harness's schema check refuses the stub answers of noDoneList and badTier (measured: 'survey.done: expected an array'; 'matches 0 of the 2 oneOf branches'), so their removal is justified. Part 1 is not closed. The perimeter counts are not distinct: story has converged = open = dismissed = 1, units = advisory = 2 and rounds = waived = 3; verify has open = dismissed = 0. A break that swaps open and dismissed in release.js's perimeterEntry ('${counts.dismissed} not converged' ... '${counts.open} dismissed') fails no test. Measured in a clone of the mark: node --test tests/workflows/release.test.mjs 46 pass, 0 fail; tests/lint/test_release_workflow.py 3 passed.",
+    "where": "next/tests/workflows/release_scenario.mjs; next/tests/unit/test_wf_release_rows.py; next/tests/lint/test_release_workflow.py"
+  }
+]

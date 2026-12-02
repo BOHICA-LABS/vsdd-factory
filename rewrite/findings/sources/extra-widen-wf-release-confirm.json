@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-release-C1-1",
+    "origin": "widening wf-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/release.js",
+    "problem": "Class not closed: WR-wf-release-1 (a summary of at most 600 characters on every path, valid against workflow-result). The fix cut the two named paths (M1, M6) and M7. A third path of the same mechanism is still uncut: in end(), when the close is silent twice, the summary is 'The checkpoint did not answer for run <id>; the run lock may still be held.' with the survey's run id inside it, and it is never cut. Measured: a survey answer with a 700-character run_id (survey.schema.json puts no length limit on run_id) and a close that never answers gives a summary of 771 characters, and validateValue(workflow-result) refuses it with 'summary: longer than 600'. Not caused by the fix: the branch was there before, and the fix covered only the examples. Reachable only with a run id the tool never makes, so it is not on the path of ordinary use.",
+    "proposed_resolution": "Change of approach: one cut at the single exit, not one per message. In release.js end(), cut out.summary to 600 characters immediately before each of its two returns, the silent-close branch included, so that every summary end() returns passes through one rule. The early blocked return keeps its 560 cut. Test: an r10 case of closeSilentAlways with a 700-character run_id; runScenario's workflow-result check and length assertion then hold it. Break: remove the cut from the silent branch.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]
