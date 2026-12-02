@@ -169,6 +169,7 @@ docs-contrib  own  next/tests/lint/docs_contrib_breaks.json
 docs-contrib  own  next/tests/cross/test_release_tools__docs_contrib.py
 # The skeleton brought to the file as built; the lint's caps; the marker sentence.
 docs-contrib  hunk rewrite/spec/packaging/repo-claude-md.md
+docs-contrib  hunk rewrite/spec/packaging/check-command.md
 
 # ------------------------------------------------------------------ team
 

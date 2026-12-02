@@ -1,0 +1,293 @@
+{
+ "logs": [
+  "Review of flags-duties-a: Not done: 6 majors and 4 minors are open; 2 of the majors are on the path of ordinary use.\n\nTen findings, written to rewrite/findings/sources/extra-widen-flags-duties-a-review.json. The JSON was checked: it parses as an array of 10. The tree equals the mark 405092806 (tracked files show no diff; the four untracked files have the same hashes as in the mark), so the mark's tree is the one judged. Every changed file is on the unit's lines of wave-6/paths.txt, apart from its own record files. Nothing ignored is read by the tests (the only `!!` line is next/.venv/). There is no sign of a read or write under the main checkout beyond the sanctioned files.\n\n**Checks match the builder's numbers.** build --check, static (30/30), the unit's own file (37 passed), node (284/284) and spec lint (0 problems) are all clean; the builder's 17 breaks all held. Ruff's default set reports 5 problems in the new file (WR-7).\n\n**The two majors on the path of ordinary use:**\n- **WR-1.** Each method is sent to its agent alone, and no agent file carries any flag text, yet some sections lack what their method needs.\n  - story.md says the flag record is one \"the request wrote\". The spec says the story-writer writes it. The section never names templates/flag.md or the fields an `author flag` task may change.\n  - decompose.md is never told how to learn whether flags are on or what `flags.require` holds.\n  - ui-tests, e2e-tests and equivalence-tests have no spelling of the state tokens. Only failing-tests.md has them.\n  - tdd, port-translation and fix-findings lack \"put every new behaviour behind the read\".\n- **WR-2.** The lint's rules give other answers than the spec's sentences:\n  - The 12-line bound counts the heading, so heading plus 12 lines is refused.\n  - The 8-line bound for methods under the builders' or the support lint is never checked.\n  - A method in two rows of the same agent is not named.\n  - The opener rule (S1) is read on the first line, not the first sentence; this errs both ways.\n  - The rule that only `checked` closes an item and `not_checkable` leaves it open is not in `flag_duty_problems`.\n  - The one-way rule (S4) checks where a span stands, not how a fact is read.\n  - The predicate raises on two malformed table shapes, though 3.2 says it raises nothing.\n\n**The other four majors:**\n- **WR-3.** Many guards have no test that fails when they are removed. Each was removed alone in a clone of the mark, and all 37 tests still passed:\n  - four sub-clauses of (b), one of them D31-5's part 2\n  - the condition of the six methods a story run executes (e)\n  - the blocked kind (h)\n  - S4 as a whole\n  - Two tests cannot fail at all.\n- **WR-4.** The S3 check returns [] when the flag-story table or the topic gives it nothing to read.\n- **WR-5.** The second checker of 5.4 calls the same section reader, so it cannot catch a reader defect. Under the fence break it passed, though the builder's account names it as the test that failed. The reader also accepts a heading inside a `~~~` fence, a heading indented four spaces, and a section whose end is hidden by a fenced `##` line.\n- **WR-6.** D31-8 is recorded `fixed`. It should be left-for-builder with the remainder for F2 (flags-story); the builder's own return lists it as left.\n\n**Minors:** WR-7 (ruff), WR-8 (TEST_WRITERS repeats the table's test-writer row), WR-9 (stale sentences in the lint-checks and flag-duties spec text), WR-10 (a sentence in docs.md's ## Inputs starts in lower case).\n\n**Interfaces:** 18 checked, 16 as promised. The two that differ are the S4 one-way rule in the shipped texts and the clauses of `flag_duty_problems`.\n\n**Outcomes:** 2 checked, 0 confirmed (D31-5 has an untested part; D31-8 is recorded wrongly).\n\n**Rows of 1.4:**\n- Row 1 holds in that every section exists and every lint passes, with WR-1's gaps.\n- Row 2's text is as promised (the type row, M3, step 4), but it leads to story.md as WR-1 part 1 describes.\n- R1 refuses each clause, with WR-2's differences.\n\n**Departures that are right:**\n- S4's check stands beside the predicate rather than inside it; its meaning is wrong (WR-2 part 7).\n- TestFlagRoom keeps only the line-budget tests.\n- The ## Inputs repairs in review-specs.md and docs.md follow launch note 2.\n\nMy two scratch directories were removed by their exact paths, and no `__pycache__` was left under next/plugins.. 10 findings, 6 blocker or major.",
+  "Round 1 for flags-duties-a: 9 of 10 fixes confirmed, 1 still open.",
+  "Round 2 for flags-duties-a: 0 of 1 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-flags-duties-a",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/flags-duties-a",
+  "base": "d1db3bc9fd45dc71722b71bb3ae4ea12d586d018",
+  "marks": {
+   "built": "405092806d07b904d7106812468da1f634a51d8e",
+   "fix-1": "8531c5b3cbff9b578694d8bd679f0232013c4b27",
+   "fix-2": "7cd63d74f3e8e9916a52f6378701b464370fbf1f"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-flags-duties-a.json",
+    "widen-flags-duties-a-fix.json",
+    "widen-flags-duties-a-confirm.json",
+    "widen-flags-duties-a-fix-2.json",
+    "widen-flags-duties-a-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-flags-duties-a.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-a-review.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-a-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built flags-duties-a: a `## Feature flags` section (1-5 content lines, 12-line bound) in each of the 24 method files of flag-duties.toml, directly before `## Do not`; the FLAG bullet out of architecture, decompose and story; L-FLAG in next/tests/lint/test_flag_duties.py (flag_duty_problems, clauses a-i; fact_way_problems for S4; a line-walk second checker over 300 generated files) with its row open=\"\" in both check tables; the `flag` type of author (row, step 4 = M3, SS.AUTHOR_TYPES, SF's flag-row refusal lifted); L9 lifted in the architect lint; the `## Inputs` heads of review-specs and docs made true. Checks green: build --check, static, 928 passed/7 skipped/1 xfailed, node 284/284, spec lint 0 problems, 17/17 breaks held. Plugin 5,074,432 bytes (+16,600 shipped). FD-1, FD-2 written. Mark recorded; no change after it.",
+   "mark": "405092806d07b904d7106812468da1f634a51d8e",
+   "files_changed": 36,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "fd::live (tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::homes (::TestFlagDutiesLive::test_homes)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::author_row (::TestFlagDutiesLive::test_author_row)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::fact_ways (::TestFlagDutiesLive::test_fact_ways, S4)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::walk_agrees (::TestFlagDutiesLive::test_walk_agrees_on_the_tree, 5.4)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::clauses (a to i) (::TestLoudness, 17 tests: test_a_missing_section_is_named, test_a_no_file_is_named, test_b_a_section_on_demo_is_named, test_b_folded_heading_is_named, test_b_two_sections_are_named, test_b_outside_the_window_is_named, test_c_agent_does_not_list_is_named, test_d_method_in_two_rows_is_named, test_d_row_lacking_a_key_is_named, test_d_empty_table_is_named, test_d_agent_off_the_roster_is_named, test_e_opener_is_named, test_f_dropped_span_is_named, test_g_moved_topic_lead_is_named, test_g_dropped_item_name_is_named, test_h_dropped_not_on_is_named, test_i_overlong_section_is_named)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::table 5.1 (TestInputForms::test_design_file_in_neither_home, ::test_not_toml_raises_tomldecode, ::test_span_with_specials_compared_as_text, ::test_a_fenced_heading_is_no_section)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::examples (TestExamples: test_span_in_one_of_two_passes, test_span_in_none_is_named, test_span_in_another_rows_method_only_is_named, test_own_method_name_exempt, test_no_span_passes)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::openers, ::not_on, ::kind_stop (TestOpeners::test_the_opener_out_of_tdd_is_named, ::test_s5_and_kind_stop)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::items (TestItems::test_items_accounted_and_open, ::test_not_checkable_out_of_review_story_diff_is_named)"
+    },
+    {
+     "state": "passed",
+     "test": "fd::differential (TestDifferential::test_three_hundred_files_agree, 301 generated files)"
+    },
+    {
+     "state": "passed",
+     "test": "SF::test_tables (tests/lint/test_skills_authoring_files.py::test_tables, whole file 13 passed)"
+    },
+    {
+     "state": "passed",
+     "test": "SF::test_texts (tests/lint/test_skills_authoring_files.py::test_texts)"
+    },
+    {
+     "state": "passed",
+     "test": "AL (tests/lint/test_agents_architect_files.py, L9 lifted, bounds kept; whole file passed in the line)"
+    },
+    {
+     "state": "passed",
+     "test": "SS (tests/unit/test_skills_authoring_support.py, AUTHOR_TYPES + M3; whole file passed in the line)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "clause (a) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_a_missing_section_is_named"
+    },
+    {
+     "applied": "clause (b) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_b_a_section_on_demo_is_named"
+    },
+    {
+     "applied": "clause (c) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_c_agent_does_not_list_is_named"
+    },
+    {
+     "applied": "clause (d) neutered in FDL (passes on an empty table)",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_d_empty_table_is_named"
+    },
+    {
+     "applied": "clause (e) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_e_opener_is_named"
+    },
+    {
+     "applied": "clause (f) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_f_dropped_span_is_named"
+    },
+    {
+     "applied": "clause (g) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_g_moved_topic_lead_is_named"
+    },
+    {
+     "applied": "clause (h) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_h_dropped_not_on_is_named"
+    },
+    {
+     "applied": "clause (i) neutered in FDL",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestLoudness::test_i_overlong_section_is_named"
+    },
+    {
+     "applied": "tdd.md heading to `## Flags`",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+    },
+    {
+     "applied": "a `## Feature flags` section added to demo.md",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+    },
+    {
+     "applied": "`none found` span unquoted in ingest-deepen.md (search every method)",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+    },
+    {
+     "applied": "the opener out of tdd.md",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_live"
+    },
+    {
+     "applied": "the `flag` row out of SKILL.md",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row"
+    },
+    {
+     "applied": "SKILL.md step 4 reverted to the old refusal",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestFlagDutiesLive::test_author_row"
+    },
+    {
+     "applied": "`not_checkable` out of review-story-diff.md",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestItems::test_items_accounted_and_open"
+    },
+    {
+     "applied": "fence blindness in the FDL heading reader (a fenced heading counts)",
+     "test_that_failed": "tests/lint/test_flag_duties.py::TestDifferential::test_three_hundred_files_agree"
+    }
+   ],
+   "spec_readback": "DT header now reads \"`next/tests/lint/test_flag_duties.py` reads this table (L-FLAG).\" and adds, as sentences: \"The section is the line `## Feature flags`, then at most 12 lines, directly before `## Do not` of the method file. Its first sentence opens with `Only when`, `Only while`, `Only for` or `In every` and says when the section applies; in the six methods a story run executes (failing-tests, tdd, test-fixes, fix-findings, review-story-diff, security-review) the condition is the story's `flag` key, or an item to account for named `flag-...` or `not-a-flag`. Every backticked span of a row's duty stands, in backticks, in the section of one method of the row; a span that is a method name of the row is exempt. A method names no two rows.\" FSC now opens \"Built with the widening (package F4): the method `architecture` names each heading below.\" SP/tables/lint-checks.toml gains [L-FLAG] whose `what` states clauses (a) to (i) and names the home file. Read back through design_path; spec lint: 0 problems.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"check: static passed\" | pytest line (through test_slot, one process): \"928 passed, 7 skipped, 1 xfailed in 601.01s (0:10:01)\" | node: \"tests 284, pass 284, fail 0\" | spec lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow / 0 problem(s)\" | run_breaks.py flags-duties-a (through test_slot): \"{\\\"breaks\\\": 17, \\\"held\\\": 17, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}\". Baseline before changes: build --check clean, check.py static exit 0, pytest line 894 passed / 7 skipped / 1 xfailed, skills-authoring files lint 13 passed.",
+   "tests_passed": 928,
+   "tests_failed": 0,
+   "findings_fixed": 2,
+   "findings_left": [
+    "D31-8: the item gating itself stays flags-story's; this unit built the reviewers' texts of the four items, recorded in its outcome entry"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "S4 has no letter in 3.2's clause list, so its one-way check (fact_way_problems) stands beside flag_duty_problems rather than inside its return: the promised (a)-(i) return is unchanged, and fd::fact_ways holds S4",
+    "AL's TestFlagRoom keeps its three line-budget tests; the three tests of the sentence and the heading, the constant FLAG, its planner_problems clause and flag_room_problems are removed outright (the plan's lifted items), leaving the bounds only",
+    "methods/review-specs.md and methods/docs.md carry the ## Inputs head repairs of launch note 2 beyond the section alone, as that note directs over the plan",
+    "The first run of the breaks table had one control failure (the break named a test of TestTable that stood only in an earlier draft of FDL); the test was restored in TestInputForms, the break's tests entry corrected, and the whole table re-run: 17 held"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/tables/flag-duties.toml",
+    "rewrite/spec/topics/flag-system-choice.md",
+    "rewrite/spec/tables/lint-checks.toml"
+   ],
+   "deferred": [
+    "The eight scenarios through the shipped scripts: flags-duties-b (over this part)",
+    "The overlay, its loader and the leg behind-flag: flags-duties (part C, over this part)",
+    "The kind a fast route dictates against the kind F-REQUIRE asks: G5, W6, F3 (FD-1); story stops blocked meanwhile (D4, fd::kind_stop)",
+    "The real story run: the orchestrating session, from its worktree (agent files)",
+    "Sync onto the batches co-skills-lint (tests/lint/test_skills_authoring_files.py) and co-tests-late (methods/fix-findings.md) before landing: the orchestrating session; this unit is cut At once"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "rewrite/spec/topics/flag-lifecycle.md",
+     "id": "WB-flags-duties-a-1",
+     "package": "F3 (with G5, W6)"
+    },
+    {
+     "blocking": false,
+     "file": "rewrite/spec/skills/author.md",
+     "id": "WB-flags-duties-a-2",
+     "package": "K2"
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 6 majors and 4 minors are open; 2 of the majors are on the path of ordinary use.\n\nTen findings, written to rewrite/findings/sources/extra-widen-flags-duties-a-review.json. The JSON was checked: it parses as an array of 10. The tree equals the mark 405092806 (tracked files show no diff; the four untracked files have the same hashes as in the mark), so the mark's tree is the one judged. Every changed file is on the unit's lines of wave-6/paths.txt, apart from its own record files. Nothing ignored is read by the tests (the only `!!` line is next/.venv/). There is no sign of a read or write under the main checkout beyond the sanctioned files.\n\n**Checks match the builder's numbers.** build --check, static (30/30), the unit's own file (37 passed), node (284/284) and spec lint (0 problems) are all clean; the builder's 17 breaks all held. Ruff's default set reports 5 problems in the new file (WR-7).\n\n**The two majors on the path of ordinary use:**\n- **WR-1.** Each method is sent to its agent alone, and no agent file carries any flag text, yet some sections lack what their method needs.\n  - story.md says the flag record is one \"the request wrote\". The spec says the story-writer writes it. The section never names templates/flag.md or the fields an `author flag` task may change.\n  - decompose.md is never told how to learn whether flags are on or what `flags.require` holds.\n  - ui-tests, e2e-tests and equivalence-tests have no spelling of the state tokens. Only failing-tests.md has them.\n  - tdd, port-translation and fix-findings lack \"put every new behaviour behind the read\".\n- **WR-2.** The lint's rules give other answers than the spec's sentences:\n  - The 12-line bound counts the heading, so heading plus 12 lines is refused.\n  - The 8-line bound for methods under the builders' or the support lint is never checked.\n  - A method in two rows of the same agent is not named.\n  - The opener rule (S1) is read on the first line, not the first sentence; this errs both ways.\n  - The rule that only `checked` closes an item and `not_checkable` leaves it open is not in `flag_duty_problems`.\n  - The one-way rule (S4) checks where a span stands, not how a fact is read.\n  - The predicate raises on two malformed table shapes, though 3.2 says it raises nothing.\n\n**The other four majors:**\n- **WR-3.** Many guards have no test that fails when they are removed. Each was removed alone in a clone of the mark, and all 37 tests still passed:\n  - four sub-clauses of (b), one of them D31-5's part 2\n  - the condition of the six methods a story run executes (e)\n  - the blocked kind (h)\n  - S4 as a whole\n  - Two tests cannot fail at all.\n- **WR-4.** The S3 check returns [] when the flag-story table or the topic gives it nothing to read.\n- **WR-5.** The second checker of 5.4 calls the same section reader, so it cannot catch a reader defect. Under the fence break it passed, though the builder's account names it as the test that failed. The reader also accepts a heading inside a `~~~` fence, a heading indented four spaces, and a section whose end is hidden by a fenced `##` line.\n- **WR-6.** D31-8 is recorded `fixed`. It should be left-for-builder with the remainder for F2 (flags-story); the builder's own return lists it as left.\n\n**Minors:** WR-7 (ruff), WR-8 (TEST_WRITERS repeats the table's test-writer row), WR-9 (stale sentences in the lint-checks and flag-duties spec text), WR-10 (a sentence in docs.md's ## Inputs starts in lower case).\n\n**Interfaces:** 18 checked, 16 as promised. The two that differ are the S4 one-way rule in the shipped texts and the clauses of `flag_duty_problems`.\n\n**Outcomes:** 2 checked, 0 confirmed (D31-5 has an untested part; D31-8 is recorded wrongly).\n\n**Rows of 1.4:**\n- Row 1 holds in that every section exists and every lint passes, with WR-1's gaps.\n- Row 2's text is as promised (the type row, M3, step 4), but it leads to story.md as WR-1 part 1 describes.\n- R1 refuses each clause, with WR-2's differences.\n\n**Departures that are right:**\n- S4's check stands beside the predicate rather than inside it; its meaning is wrong (WR-2 part 7).\n- TestFlagRoom keeps only the line-budget tests.\n- The ## Inputs repairs in review-specs.md and docs.md follow launch note 2.\n\nMy two scratch directories were removed by their exact paths, and no `__pycache__` was left under next/plugins.",
+   "tests_rerun": "build --check: \"build --check: all generated copies are current\" (exit 0). check.py static: \"30/30 checks passed\" / \"check: static passed\" (exit 0). pytest tests/lint/test_flag_duties.py, through test_slot: \"37 passed in 7.74s\". node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 284, pass 284, fail 0\". spec_lint.py: \"0 problem(s)\". Tests around the hunks, through test_slot (test_lint_homes, test_skills_authoring_files, test_skills_authoring_support, test_agents_architect_files, test_skills_authoring_calls, test_agents_builders, test_agents_support_files, test_agents_reviewers_files, test_agent_files): \"219 passed in 251.47s\". run_breaks.py over the builder's table: {\"breaks\": 17, \"held\": 17, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; fd-fence-blind-reader was \"1 failed, 1 passed\", and the differential is the test that passed. Environment rerun of test_flag_duties.py (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): 37 passed. ruff F821,F822 over the 4 Python files: \"All checks passed!\". ruff default set: 5 errors, all in test_flag_duties.py (E741 x4, F401 x1). My own breaks in a clone of the mark: 20 applied; 9 sub-clause breaks failed no test (37 passed each time): (b) unnamed method, two sections, window, follower; (e) the six's condition; (h) blocked kind; S4 neutered; S4 home check; and fence-blind, which failed only test_a_fenced_heading_is_no_section and not the differential. No target dropped from the line.",
+   "interfaces_checked": 18,
+   "interfaces_as_promised": 16,
+   "outcomes_checked": 2,
+   "outcomes_confirmed": 0,
+   "findings": 10,
+   "blockers": 0,
+   "majors": 6
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 10 review findings for unit flags-duties-a in /Users/jmagady/dev2/vsdd-factory-units/flags-duties-a. The bulk is a rewrite of next/tests/lint/test_flag_duties.py: (i) now counts the section's lines of text without the heading; the 8-line bound for the builders' TEN and the support SUPPORT_METHODS is measured, read from those modules; clause (d) names repeats whatever the agent and names malformed shapes (a [duty] table, an array duty, a non-text duty) without raising; (e) reads the first sentence across wrapped lines; the checked/not_checkable rule moved into _s3_clause for both item homes; the bold leads are searched in architecture's section only; S4 gained forbidden ways (NAME_HOMES) besides each fact's way; _s3_clause faults an emptied design read (F-STATES/F-ITEMS/topic); sections_of is a fence-aware reader (``` and ~~~, indent <= 3, matching closing fence, fenced ## lines do not end a section) and walk_problems is an independent walk whose differential now covers fences, indented headings, fenced ## lines and spans. Method files gained the clauses WR-1 listed (story: templates/flag.md, the <key> path, the author-changed fields; decompose: the status --json way, FACT_HOMES gains decompose; the three test-writers: the five tokens and the <k> rule; the three implementers: behind-the-read; failing-tests: the moved-test clause), held by a per-method carry table under (f). TEST_WRITERS is derived from the table; ruff E741/F401 cleaned; both spec tables reworded; docs.md capitalised. WR-6: the builder outcome file now records D31-8 left-for-builder (remainder named for flags-story) and D31-5 part 4 as D1. Two hunks beyond my paths, by necessity of WR-10: next/tests/lint/test_agent_files.py (the M2_SANDBOX_SENTENCE pin and its fixture literal) and the same one-word recase of the M2 sentence in 25 method files' ## Inputs, which the pin checks per method -- without them the capitalised docs.md fails two lints of the line. No foreign defects found (empty sources file written). Checks, run one process each: build --check clean; check.py static 30/30; node 284/284; spec lint 0 problems; the pytest line 951 passed, 7 skipped, 1 xfailed through the queue; run_breaks 40/40 held (fd-f-neuterd's test tightened to assert the duty-span message specifically, then re-run alone and held). tests/unit/test_agent_files.py scratch note: none; three tests failed only under load in an earlier full line and passed alone afterwards (the two M2-pin lints, resolved as described; test_preview_server/test_doctor_delivery/test_status_launcher untouched). Scratch directories removed by their own paths.",
+     "mark": "8531c5b3cbff9b578694d8bd679f0232013c4b27",
+     "tests_passed": 951,
+     "tests_failed": 0,
+     "checks": "uv run --no-sync python tools/build.py --check: 'all generated copies are current'. uv run --no-sync python tools/check.py static: '30/30 checks passed; check: static passed'. pytest line (one process, through the queue): '951 passed, 7 skipped, 1 xfailed in 917.46s'. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 284, fail 0. python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'. run_breaks.py flags-duties-a next/tests/unit/flags_duties_breaks.json: '{\"breaks\": 40, \"held\": 39, \"not_held\": 1}' on the first pass; the not-held fd-f-neutered was made precise (asserts the duty-span message) and then held alone: '{\"breaks\": 1, \"held\": 1, \"not_held\": 0}'. Outcome JSONs parse as arrays (outcomes/widen-flags-duties-a.json, outcomes/widen-flags-duties-a-fix.json, sources/extra-widen-flags-duties-a-fix.json). No target of the pytest line was dropped; every target named a file in the worktree.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark refs/widen/flags-duties-a/last (8531c5b3). The worktree equals it: no tracked diff, and every untracked file is byte-equal to the mark's. All break copies were clones of the mark made as ORCHESTRATION.md section 3 gives them, removed afterwards by their exact paths.\n\nThe five checks:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: 30/30 passed, SKIP gen_reference (package D2), exit 0.\n- pytest tests/lint/test_flag_duties.py (through test_slot): 60 passed in 5.99s, exit 0.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 tests, 284 pass, 0 fail.\n- spec_lint.py: 0 problems, exit 0.\nNo target was dropped. build.py was not run because I changed no source of it.\n\nTests around the fix, one process through test_slot: tests/lint, tests/unit/test_skills_authoring_support.py and tests/hooks/test_skills_authoring_calls.py gave 902 passed, 7 skipped, 1 xfailed in 577s, exit 0. Nothing failed under load.\n\nRuff:\n- F821,F822 over the unit's five test files: all checks passed.\n- The default set over the new test_flag_duties.py: all checks passed, so WR-7 is fixed.\n- test_agent_files.py shows 3 E731, the same three as at the base.\n\nBreaks: run_breaks.py over flags_duties_breaks.json gave {breaks 40, held 40, not_held 0, control_failed 0}. run_breaks stops at the first failure (-x), so I also ran fd-fence-blind-reader against both of its tests: both fail.\n\nMy own breaks in the clone, all held:\n- WR-1: the behind-the-read sentence out of port-translation, the moved-test clause out of failing-tests, both F-ON: spans out of test-fixes, the tokens out of e2e-tests, and the author fields out of story. Each fails test_live and test_live_carries.\n- WR-8: the writers retyped without ci fails test_a_method_gaining_the_test_writer_row_is_named.\n- WR-10: docs.md back to lower case fails the per-method pin of test_agent_files.py.\n\nRows of 1.4: row 1 holds (test_live; the lint suite is green). Row 2 holds (test_author_row; the SF tests are in the green lint run). R1 holds (the clause and loudness tests).\n\nFindings confirmed: WR-1, 2, 3, 4, 6, 7, 8, 9, 10.\n- WR-6: D31-8 is now left-for-builder with its remainder for F2, D31-5's part 4 is restated as D1, and the (b) part-2 break is held.\n- WR-2: the nine rules match the spec's sentences.\n- WR-2 part 1: the fixer counts the section's lines without the blank lines at its ends, where the reviewer proposed after-start-1. The spec's 'then at most 12 lines' does not settle blank lines, so I accepted the fixer's reading.\n\nStill open: WR-5, class not closed.\n- A heading inside an HTML comment is still read as the section, with no fault.\n- No test fails when a fenced '## ' line is let end the section: 60 passed.\n- The second checker shares the fence and heading helpers with the first. With the shared _opens_fence blinded, the differential still passes. With _is_heading taking any indent, all 60 tests pass.\n- Two branches of the fence reader are reached by no test.\n\nNew problems:\n- C1-1 (minor, caused by the WR-10 fix): '; A write refused' is now in 25 method files and in the M2 pin. That is 14 files outside paths.txt plus test_agent_files.py. It was not needed: with the base text restored and docs.md joined by a semicolon, the six lint files around it gave 233 passed.\n- C1-2 (minor): (f)'s carry table is not stated in [L-FLAG].what. The (i) docstring says 'blanks aside' but interior blank lines are counted. A non-array methods value gets no (d) fault.\n\nNo defect was found in another unit's file. The plugin has no __pycache__.\n\nFiles written:\n- rewrite/findings/outcomes/widen-flags-duties-a-confirm.json\n- rewrite/findings/sources/extra-widen-flags-duties-a-confirm.json\nBoth parse as arrays.",
+     "checked": 10,
+     "confirmed": 9,
+     "still_open": 1
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed the single finding WR-flags-duties-a-5 by adopting its proposed change of approach: the closed surface is narrowed instead of interpreting more Markdown. In next/tests/lint/test_flag_duties.py, sections_of lost all fence grammar (a section is the whole line '## Feature flags' at column zero, ending at the next column-zero '## ' line); the new _surface_problems refuses, in a method the duty names, each construct the readers no longer interpret with its own clause-(b) message -- a code-fence opener ('```'/~~~ with up to three spaces of indent, info string included), an HTML comment ('<!--'), and a '## ' heading indented one to three spaces -- which names the heading-inside-an-HTML-comment case the first fix missed; walk_problems was rewritten against no helper of the first checker (its own heading/fence/indent patterns, fold, trim, 8/12 bound via _walk_tight_bounds, and its own reading of the duty rows), so blinding either reader shows as a differential disagreement. Tests added or replaced: three loudness tests asserting each refusal's own message, test_a_fenced_heading_is_refused_not_hidden (replacing the outdated fenced-heading test), a fence-info-string generated case in the differential. The breaks table gained nine rows (three refusal-mutes, the walk's refusal mute, four reader-independence breaks, the whole-line reading off), each probed held; the obsolete fd-fence-blind-reader row was retired because its old text no longer exists. No shipped file changed; no interface the plan's section 3 promises changed (flag_duty_problems, fact_way_problems and walk_problems keep their signatures and clause letters). Checks, all run and green: the pytest line (tests/unit/test_skills_authoring_support.py tests/hooks/test_skills_authoring_calls.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint) through the queue in one process: 954 passed, 7 skipped, 1 xfailed, 0 failed; tools/build.py --check clean; tools/check.py static passed; node suites 284 of 284; spec lint 0 problems. No test of the line failed under load. No foreign defects found; extra-widen-flags-duties-a-fix-2.json is an empty array. The plugin is 6,225,920 bytes on this tree (under the 10 MB cap); this fix round added bytes only to test files. Outcome files: rewrite/findings/outcomes/widen-flags-duties-a-fix-2.json and rewrite/findings/sources/extra-widen-flags-duties-a-fix-2.json, both parse as arrays. Mark command succeeded.",
+     "mark": "7cd63d74f3e8e9916a52f6378701b464370fbf1f",
+     "tests_passed": 954,
+     "tests_failed": 0,
+     "checks": "pytest line (one process, through test_slot.py): 954 passed, 7 skipped, 1 xfailed in 712.50s, 0 failed; tools/build.py --check: 'all generated copies are current' (exit 0); tools/check.py static: 'check: static passed' (exit 0; SKIP gen_reference: tools/gen_reference.py is not built, package D2); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail; rewrite/tools/spec_lint.py: '0 problem(s)'. No target of the line was dropped: every named file exists in the worktree. Mark command exited 0 and printed 7cd63d74f3e8e9916a52f6378701b464370fbf1f. No __pycache__ under next/plugins; own scratch directory removed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All run in /Users/jmagady/dev2/vsdd-factory-units/flags-duties-a. Before I ran anything, the worktree equalled the mark refs/widen/flags-duties-a/last (7cd63d74): no tracked file differs from it, and every untracked file is byte-identical to the mark's copy. I judged the mark's tree.\n\nThe checks:\n(1) `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n(2) `tools/check.py static`: \"30/30 checks passed\", gen_reference skipped (package D2 not built), \"check: static passed\", exit 0.\n(3) pytest of tests/lint/test_flag_duties.py: 63 passed in 5.57s. No target was dropped.\n(4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: 284 tests, 284 pass, 0 fail, exit 0.\n(5) rewrite/tools/spec_lint.py: \"0 problem(s)\", exit 0.\n(6) ruff on test_flag_duties.py, both `--select F821,F822` and the default rules: \"All checks passed!\".\n\nThe rows of 1.4: tests/lint/test_skills_authoring_files.py with tests/unit/test_skills_authoring_support.py gave 13 passed. The 1.4 tests of test_flag_duties.py (live, author_row, opener, not_on, items, clauses, Loudness) gave 36 passed.\n\nBreaks: `run_breaks.py flags-duties-a` over the whole table, which it copies into its own temp folder, gave 48 breaks, 48 held. In my own clone of the mark I also ran each mutation over the whole file. Their results are in the findings.\n\nInterfaces: flag_duty_problems, fact_way_problems and walk_problems keep their signatures. Nothing in next/ outside the file used the removed helpers (_opens_fence, _closes_fence, _is_flag_heading) or the renamed test.\n\nNo __pycache__ is under next/plugins. No test outside this unit failed. I made no build and changed no source. I removed my three scratch folders by their exact paths.\n\nThe only files I wrote are rewrite/findings/outcomes/widen-flags-duties-a-confirm-2.json (one not-fixed entry) and rewrite/findings/sources/extra-widen-flags-duties-a-confirm-2.json (two new entries). Both parse as JSON arrays.",
+     "checked": 1,
+     "confirmed": 0,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-flags-duties-a-5",
+    "severity": "major",
+    "file": "next/tests/lint/test_flag_duties.py (_surface_problems, _is_heading, sections_of, _walk_surface, _walk_named, walk_problems, TestDifferential._cases)",
+    "problem": "Class not closed; off the path of ordinary use (no shipped method holds these forms). Fixed: part (2), and the example of part (1). A fenced '## ' line now ends the section in both readers, and the fence itself is refused. '<!--' in tdd.md is named. Still wrong:\n(1) The refusals are still a list, so other forms that CommonMark reads differently pass with no fault from either checker. '<details>' on the line before '## Feature flags' in tdd.md opens an HTML block (CommonMark 4.6, condition 6), which hides the heading. A heading written '##<tab>Feature flags' inside tdd.md's section is a second flags section to Markdown (CommonMark 4.2). For both, sections_of gives 1 section, flag_duty_problems names nothing and walk_problems gives [].\n(3) With _is_heading broken to accept any indent (r' *## '), the file gives 63 passed. Under that break, a section that holds an indented '  ## x' line and 15 body lines gives {(b)} from the first reader and {(b),(i)} from the walk, and the differential cannot see it: none of its 300 cases holds such a line.\n(4) The rewritten walk has branches no test reaches. _walk_surface's comment branch, switched off, gives 63 passed, because no generated case holds '<!--'. _walk_named's two shape guards, each switched off, give 63 passed. The account says fd-refusal-comment-off fails the differential; measured, only TestLoudness::test_b_an_html_comment_is_named fails.\nThe plan's 5.4 in the main checkout still says 'outside a code fence': it has not been amended.",
+    "proposed_fix": "Replace the list with a grammar. The orchestrating session amends 5.4 first.\nIn test_flag_duties.py, replace the three checks of _surface_problems with one loop, _line_form_problems(name, lines). In a method the duty names, a line is accepted only if it is one of these:\n- blank;\n- '# <text>' or '## <text>' at column zero, with one space after the hashes, no tab and no closing # run;\n- a text line whose first character after up to three spaces is not '#', '<' or '>', that is not a ``` or ~~~ run, and that is not an '=' or '-' run directly under a text line.\nEvery other line is '(b): line <n> is a Markdown form the readers do not read'.\nThe live tree passes this. Measured: no method line starts with '<' or '>' after up to three spaces; there is no '#' line other than '# ' and '## ' at column zero, no closing # run and no setext underline; spike.md, outside the 24, holds the only fences.\nGive walk_problems the same grammar with its own regexes. Remove _walk_named's shape guards, or reach them with a malformed table.\nThe differential gains one form for each refused kind ('<!--', '<details>', '##<tab>', '## x ##', '> ## x', a setext underline, a fence), plus a section of more than 12 lines that holds an indented '## ' line.\nBreaks:\n- each refused kind switched off in either reader fails the differential and a loudness test that asserts its message;\n- _is_heading accepting any indent fails the differential;\n- the walk's comment refusal switched off fails the differential.",
+    "packages": [
+     "F4"
+    ]
+   },
+   {
+    "id": "WR-flags-duties-a-C2-1",
+    "severity": "major",
+    "file": "next/tests/lint/test_flag_duties.py (_placement_clause, _is_heading, _folded_problems, sections_of, walk_problems)",
+    "problem": "Caused by the fix of WR-flags-duties-a-5, and a regression of the reading that fix-1 built and confirm-1 held. Off the path of ordinary use. The refusal of an indented heading runs only in methods the duty names, and the readers now read a heading only at column zero. So in a method no row names, a flags heading indented one to three spaces (a heading to CommonMark) is no longer named by (b). Measured on methods/arbitrate.md, with one line inserted before '## Do not':\n- '   ## Feature flags': at 8531c5b3 it was named '(b): the file carries a section and no duty names it'; at 7cd63d74 there are 0 sections and no fault.\n- '  ## Feature Flags': at 8531c5b3 it was named by the fold; at 7cd63d74 there is no fault.\nThe walk agrees with the first checker at both marks, so the differential does not see the change.",
+    "proposed_fix": "In _placement_clause, for a method no row names, name under (b) every line that starts an ATX heading after up to three spaces (#{1,6}, then a space or a tab) and whose text, with any closing # run stripped, folds to 'feature flag(s)': 'methods/<m>.md: (b): line <n> is a flags heading in a method no row names'. This needs no fence grammar (spike.md holds no such line). Give walk_problems the same rule with its own regex. Tests: two TestLoudness cases on a method no row names, with '   ## Feature flags' and with '  ## Feature Flags'. The differential gains a form placed in a file no row names; its table then names a second method. Break: the rule switched off in either reader fails these tests.",
+    "packages": [
+     "F4"
+    ]
+   },
+   {
+    "id": "WR-flags-duties-a-C2-2",
+    "severity": "minor",
+    "file": "rewrite/spec/tables/lint-checks.toml ([L-FLAG].what)",
+    "problem": "Caused by the fix of WR-flags-duties-a-5. _surface_problems adds three faults to clause (b): in a method the duty names, a line that opens a code fence, a line that holds an HTML comment, and a '## ' heading indented one to three spaces. [L-FLAG].what still gives (b) without them, so the spec no longer says what (b) checks. No spec sentence names the readers' closed surface: a search of lint-checks.toml, flag-duties.toml, flag-system-choice.md and packages/F4.md for fence, comment, indent and column finds nothing.",
+    "proposed_fix": "Add to (b) of [L-FLAG].what: 'and, in a method the duty names, a line that opens a code fence, a line that holds an HTML comment, or a ## heading indented one to three spaces'. Once WR-flags-duties-a-5's grammar is built, give that grammar here instead. Test: TestFlagDutiesLive::test_homes also asserts that the what names 'code fence' and 'HTML comment'. Break: the added words taken out fail test_homes.",
+    "packages": [
+     "F4"
+    ]
+   }
+  ]
+ }
+}

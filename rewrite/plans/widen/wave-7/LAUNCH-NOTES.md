@@ -220,9 +220,7 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `ingest` NEEDS survey-build ON THE TREE: without it an extraction review that has a finding is blocked
   `tree_unknown` (the reviewed tree is resolved for `story` alone) and the run ends failed after five tries.
   (10) AN IMPORTED PROJECT'S STATUS CARRIES THE PROBLEM `commands_unset` until `[commands]` holds `test` and
-  `test_report` (B-R3); a check that asserts no problem after `vsdd import` is wrong. (11) A LAUNCH OF A
-  WORKFLOW BY NAME WRITES THE EVENT `workflow.launch_unread` (reason `script`), once a launch; a check that
-  counts events of a run expects it. (12) THE CONTROL OF THE HOME RULE'S ITEM 3 IS NOISY HERE: other running
+  `test_report` (B-R3); a check that asserts no problem after `vsdd import` is wrong. (11) A LAUNCH OF A WORKFLOW BY NAME, with or without an `args` object, WRITES THE EVENT `workflow.launched` on a tree that holds the round `fix-launch-by-name` (the recorder reads the run's saved copy; measured for the driver's shape, `args` {} and no script, through the real launcher on 2026-12-02) and `workflow.launch_unread` (reason `script`) on a tree without it; a check that counts events of a run expects exactly one of the two for each launch, and a proof's yes for a launch is `workflow.launched`. Whether Claude Code has written the saved copy when PostToolUse fires is shown by no real session yet: the first rehearsal on such a tree reads it. (12) THE CONTROL OF THE HOME RULE'S ITEM 3 IS NOISY HERE: other running
   sessions rewrite `plugins/known_marketplaces.json`, files under `plugins/store/`,
   `backups/.claude.json.backup.*`, `policy-limits.json.*`, `remote-settings.json.*`, `projects/` and
   `sessions/` about once a minute; a control names each hit by its path and time and compares with a listing

@@ -1643,3 +1643,49 @@ fix-item-forms  hunk next/tests/hooks/cases/artifacts.toml
 fix-item-forms  hunk rewrite/spec/agents/product-owner.md
 fix-item-forms  hunk rewrite/spec/rules/artifacts.md
 fix-item-forms  hunk rewrite/spec/workflows/spec.md
+
+# The light round fix-ingest-tasks (2026-12-02; ORCH-129, ORCH-135, ORCH-136), cut from the sealed commit of
+# fix-ingest-verify (1062fe91) so that it stacks above it: the ingest's tasks for the steps contracts and
+# synthesize name the product spec directory, the module map and the recovered contracts; the architecture row
+# runs before the other three rows of its batch; the review's task names the product spec directory. ingest.js and
+# its test are wf-ingest's (landed): a hunk in each; the manifest of the shipped scripts is rebuilt by
+# tools/build.py; the page's synthesize stage says what the tasks name and the order.
+fix-ingest-tasks  own  rewrite/findings/outcomes/fix-ingest-tasks*.json
+fix-ingest-tasks  own  next/tests/unit/test_ingest_tasks_*.py
+fix-ingest-tasks  own  next/tests/unit/ingest_tasks_breaks.json
+fix-ingest-tasks  hunk next/plugins/vsdd-factory/workflows/ingest.js
+fix-ingest-tasks  hunk next/tests/workflows/ingest.test.mjs
+fix-ingest-tasks  hunk rewrite/spec/workflows/ingest.md
+
+# fix-launch-by-name, at its report (2026-12-02): the case table of the origin verdict gains a row and its test the
+# count (both origin-verdict's, landed; read by the fork that took the report, no assertion weakened).
+fix-launch-by-name  hunk next/tests/hooks/test_origin_verdict_cases.py
+fix-launch-by-name  hunk next/tests/hooks/cases/script-origin.toml
+
+# The close-out batch co-e2e (2026-12-02; ORCH-108 first, then ORCH-65, WR-e2e-story-C1-1, widen-e2e-story-r3-C1-2,
+# widen-e2e-story-r3-C2-1), cut from the trunk c1ee8375 after e2e-smoke's built tree was read (it changes none of the
+# driver files): no session of the tier, the smoke or a proof can reach a real gh (an empty GH_CONFIG_DIR, no token
+# name, the double led to by a run-owned vsdd, ZDOTDIR, BASH_ENV and an exported function, built in one new module),
+# and a remote leg fails by name when the double's log holds no call of the delivery. The driver files and their
+# tests are e2e-story's (landed): a hunk in each.
+co-e2e  own  rewrite/findings/outcomes/co-e2e*.json
+co-e2e  own  next/tests/unit/test_co_e2e_*.py
+co-e2e  own  next/tests/unit/co_e2e_breaks.json
+co-e2e  own  next/tests/e2e/shells.py
+co-e2e  hunk next/tests/e2e/probe.py
+co-e2e  hunk next/tests/e2e/legs.py
+co-e2e  hunk next/tests/e2e/kills.py
+co-e2e  hunk next/tests/unit/test_e2e_probe.py
+co-e2e  hunk next/tests/unit/test_e2e_story_legs.py
+co-e2e  hunk rewrite/spec/packaging/e2e-story-tier.md
+
+# The light round fix-route-row12 (2026-12-02; ORCH-140), cut from the sealed commit of fix-route-waits (64fdfe23) on
+# the preview of survey-build: row 12 of the route tests the `standard` the walk already computes, not the kind alone,
+# so that a fast-route change request whose feature unit has closed answers `verify` and is not sent to a refusing
+# `spec`. route.py is survey-plan's and survey-story's (landed), with hunks of survey-build, fix-route-waits,
+# hub-state and team-records: one condition; the table's row 12 changes only if a word of it is untrue after the fix.
+fix-route-row12  own  rewrite/findings/outcomes/fix-route-row12*.json
+fix-route-row12  own  next/tests/unit/test_route_row12_*.py
+fix-route-row12  own  next/tests/unit/route_row12_breaks.json
+fix-route-row12  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-route-row12  hunk rewrite/spec/tables/routes.toml

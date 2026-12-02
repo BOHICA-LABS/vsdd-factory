@@ -5377,3 +5377,27 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:03 fix-launch-by-name reported, ORCH-114 fixed; a fork takes the report and measures the driver's real launch shape Written at 13:04.
 
 - 13:18 THE LANDING: the full check of 27 levels green without a failure (8,607 tests, 11:29 to 13:09); the trunk fast-forwarded to 90b7a45d at 13:16 and the three record commits replayed above; the landing's record written; hub-state, team-records, fix-claims-adoption and fix-item-forms launched Written at 13:18.
+
+- 13:23 the landing committed (aec422321bd1) and pushed with the regenerated next.yml (c1ee83754030; the remote moved 32 commits); fix-launch-by-name closed (c477f1c16248) with the driver's launch shape measured; wf-release closed after its third round (57305e64cdba); ORCH-134 to ORCH-136 entered; fix-ingest-tasks launched (task w5kcfu90w) Written at 13:23.
+
+- 13:25 the joining fork started on the stack of the next landing (five closed rounds, on the trunk c1ee83754030); the hosted run 46950733850 of the push is watched Written at 13:25.
+
+- 13:26 team-harness reported after two fix passes; a fork takes the report Written at 13:26.
+
+- 13:28 fix-close-refusal closed (13097acdd4fa) with the real checkpoint measured; ORCH-137 and ORCH-138 entered; co-check-bound reported, a fork takes the report Written at 13:28.
+
+- 13:29 e2e-smoke built; a fork cuts the batch co-e2e with ORCH-108 by the record's rule Written at 13:29.
+
+- 13:41 docs-contrib not closed (ORCH-139: the documents' three minutes against 46 measured), its third round launched (task wmqwgguaz); co-check-bound closed (3a62eab646e4) and sent to the joining fork; fix-route-waits-r2 reported; the 27 landed worktrees dropped Written at 13:41.
+
+- 13:43 the hosted run's Linux legs ended inside the limit, 10 to 15 minutes each; five failed in five tests that pass here; a fork reads the logs and prepares the rounds Written at 13:43.
+
+- 13:46 the batch co-e2e cut from the trunk and launched (task wevf3w2er): ORCH-108, no session of the e2e drivers can reach a real gh, with four small entries Written at 13:46.
+
+- 13:50 the stack of the next landing stands at seven levels on the trunk (top co-check-bound ed315f3e973c); the real story legs plain and pr started on it under the guard Written at 13:50.
+
+- 13:50 fix-route-waits closed after its second round (64fdfe23b527); ORCH-140 entered (row 12 of the route sends a fast-route change request to a refusing spec); its light round is being prepared Written at 13:50.
+
+- 13:53 flags-duties-a reported after two fix passes; a fork takes the report Written at 13:53.
+
+- 13:55 the hosted run ended failed with every leg inside its limit; the macOS legs add the shim's fifteen tests (no interpreter for uv), the selftest and a latency bound; fix-route-row12 launched (task w54p1dqe5) Written at 13:55.
