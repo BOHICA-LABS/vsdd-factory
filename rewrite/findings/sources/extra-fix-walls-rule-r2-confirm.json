@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-walls-rule-r2-C1-1",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_move_targets)",
+    "problem": "Caused by this round's fix. The fixer removed the tilde branch of the move reading on the grounds that a tilde word resolves at no candidate. But a tilde move still leaves the candidates 'whole', although its target is no literal: only the shell expands a home. So R2's refusal for a row that denies a product class no longer fires for it. The first round refused it: an unplaced recursive segment of a row with globbed denied classes was refused ancestor_search. Measured through the gate with the whole registry, as the holdout-evaluator, with the payload's cwd at <root>/docs and HOME one level above the project root: `cd ~/proj/.factory/local && grep -rn attacker .` exits 0, and so does `cd ~/proj/.factory && grep -rn attacker .`. The $HOME spelling of the same move, `cd \"$HOME/proj/.factory/local\" && grep -rn attacker .`, exits 10 read-walls/ancestor_search. The grep walks .factory/local, and runs, which the evaluator is denied, is in it. Off the path of ordinary use.",
+    "proposed_resolution": "In _move_targets, a word that begins with '~' sets whole = False, as a word holding $ or a backtick does. Alternatively, resolve it at the HOME of the call (_home(ctx)) and add the target that exists. Test, in test_walls_rule_depth.py through the real hook entry: the two tilde rows refused ancestor_search for the holdout-evaluator with the cwd at docs, and the implementer's row still passing, which is the stated limit. Break, in walls_rule_breaks.json: the tilde condition taken out, and the evaluator rows exit 0.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-r2-C1-2",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, named_home)",
+    "problem": "R3 for a row that denies no product class is built for the state directory and not for a kept worktree's home. named_home tests the kept worktree's own path (_walled_prefix of the walled root, '.claude/worktrees/kept'), not its home, the parent that _walled_homes and _root_judged call the home. A string that names the worktree's own path is refused by B2's mention already, at the base too, so the branch decides nothing: the break named_home = False is NOT HELD. A string that names the home passes. Measured through the gate with the whole registry: sh -c 'for i in 1; do cd .claude/worktrees; cat kept/HS-001.md; done' and sh -c 'for i in 1; do grep -rn attacker .claude/worktrees; done' exit 0 for the implementer and the main session, and run, they print the walled scenario. Off the path of ordinary use.",
+    "proposed_resolution": "In _unreadable_strings, test the home: the parent of each walled root from _walled(ctx, row), relative to the project root and lower case, or absolute when it lies outside the project. Bound it as B2 bounds a mention (_mention_hit with that prefix). Test, in test_walls_rule_depth.py::test_a_string_that_names_the_state_directory_is_refused_for_every_row, on the build() project: the two rows refused class_denied for the implementer and the main session, and a loop over src still passing. Break, in walls_rule_breaks.json: named_home = False, and the two rows exit 0.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-r2-C1-3",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/rules/read-walls.md (the Bash bullet, the grammar paragraph)",
+    "problem": "Caused by this round's fix: two sentences of the grammar paragraph still state the first round's rule, which the one rule replaced. They are major because the findings marked fixed, fix-walls-rule-C2-1 and ORCH-45, are about these facts. (1) 'a relative word the segment's `where`, an unplaced segment's at the last placed directory and the move's literal target'. The code now judges an unplaced segment at every directory the command has been placed in so far and at every literal move target since the last placement, each resolved at every candidate (R1). (2) 'one holding cd, pushd or a recursive search is refused for a row that denies a state class'. Every row denies runs, a state class, so the sentence says the implementer's `bash -c 'cd src && for f in *.rs; do wc -l \"$f\"; done'` is refused, but it passes. After R3, a row that denies no product class is refused only for a string that names the state directory or a kept worktree's home; a row that denies a product class keeps the refusal of a string that moves or walks. The limit paragraph above them was updated; these two sentences were not. Off the path of ordinary use.",
+    "proposed_resolution": "Replace the two sentences in rewrite/spec/rules/read-walls.md with R1's wording (every placed directory so far and every literal move target, resolved at every candidate, the set only growing) and R3's wording (both rows, as ruled with fix-walls-rule-C2-1). Run python3 -B rewrite/tools/spec_lint.py, which must report 0 problems, and keep the page under 16,384 bytes; it stands at 15,115.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

@@ -2323,18 +2323,33 @@ def test_unicode_form_hand_rows(tmp_path):
     fix-walls-identity-C1-1): the tail below a search root above the project
     spells the café as the typed root carries it, rg walks and displays the
     form the disk carries, and the NFC glob is refused for the main session
-    and the implementer through the form fold. Skipped where the NFD
-    spelling names nothing. Break: the form fold out of
-    ``_gitignore_match``, and the rows exit 0."""
+    and the implementer through the form fold — the twelve rows of the
+    finding's probe: three globs with the path above the café, three with
+    the path above Src, each for the main session and the implementer.
+    Skipped where the NFD spelling names nothing. Break: the form fold out
+    of ``_gitignore_match``, and the rows exit 0."""
     project = make(tmp_path / "caps" / "Src" / "café" / "app")
     nfd_root = unicodedata.normalize("NFD", str(project))
     if nfd_root == str(project) or not (
         os.path.isdir(nfd_root) and os.path.samefile(nfd_root, project)
     ):
         pytest.skip("the NFD spelling of the project names nothing on this machine")
-    target = str(project.parents[2])
+    above_cafe = str(project.parents[2])
+    above_src = str(project.parents[3])
+    globs_at_cafe = (
+        "café/**",
+        "**/café/**",
+        f"café/app/{project.name}/**",
+    )
+    globs_at_src = (
+        "**/café/**",
+        "Src/café/**",
+        "Src/café/app/" + project.name + "/**",
+    )
     for agent in (None, IMPLEMENTER):
-        for glob_field in ("café/**", "**/café/**"):
+        for glob_field, target in [(g, above_cafe) for g in globs_at_cafe] + [
+            (g, above_src) for g in globs_at_src
+        ]:
             err = blocks(
                 project,
                 dict(
@@ -2355,8 +2370,14 @@ def test_product_ancestry_reads_spelled_worktrees(tmp_path):
     text refuses — and a search of ``.worktrees`` itself, contained by no
     worktree, judges the worktree roots it spans beside the project root,
     while the implementer, who denies no product class, stays allowed. Each
-    row skipped by its own measured condition. Break: the identity step, or
-    the listing, out of ``_product_ancestry``, and the rows exit 0."""
+    row skipped by its own measured condition. Breaks, and the rows each
+    fails: the located step AND the member dig both out of
+    ``_product_ancestry``, and the spelled-worktree rows and the
+    ``_integration`` rows exit 0 (either alone is covered by the other, so
+    the break is both out); the unlistable listing answered 'no worktrees',
+    and the two mode rows exit 0; the identity step out of the lookup, and
+    the case and NFD rows of the story worktree exit 0 (the on-disk row
+    stays refused by the class reading)."""
     project = make(tmp_path / "caps" / "Src" / "café" / "app", story="S-9.01")
     worktree = project / ".worktrees" / "S-9.01"
     (worktree / "src").mkdir(parents=True, exist_ok=True)
@@ -2412,15 +2433,83 @@ def test_product_ancestry_reads_spelled_worktrees(tmp_path):
         project,
         tool_payload("Grep", {"pattern": "attacker", "path": holder}, agent=IMPLEMENTER),
     )
+    # an _integration member with a .git pointer of its own, its product
+    # tree inside (finding fix-walls-identity-C2-1): the located step finds
+    # the containing worktree, and the member dig spans the holder's
+    # members beside it, so the holdout-evaluator is refused at the member
+    # at every spelling the root's case and Unicode forms give it
+    member = project / ".worktrees" / "_integration" / "repo"
+    (member / "src").mkdir(parents=True, exist_ok=True)
+    (member / "src" / "lib.rs").write_text("x\n", encoding="utf-8")
+    pointer_dir = project / ".git" / "worktrees" / "integration-member"
+    pointer_dir.mkdir(parents=True, exist_ok=True)
+    (member / ".git").write_text(f"gitdir: {pointer_dir}\n", encoding="utf-8")
+    (pointer_dir / "HEAD").write_text("0" * 40 + "\n", encoding="utf-8")
+    member_case = os.path.join(
+        str(project.parent), "Factory-Project", ".worktrees", "_integration", "repo"
+    )
+    member_nfd = unicodedata.normalize("NFD", str(member))
+    member_spellings = (
+        ("on-disk", str(member), True),
+        ("case", member_case, hook_paths._folds(project) and os.path.isdir(member_case)
+         and os.path.samefile(member_case, member)),
+        ("nfd", member_nfd, member_nfd != str(member) and os.path.isdir(member_nfd)
+         and os.path.samefile(member_nfd, member)),
+    )
+    for label, spelled, stands in member_spellings:
+        if not stands:
+            continue
+        err = blocks(
+            project,
+            tool_payload("Grep", {"pattern": "attacker", "path": spelled}, agent=HOLDOUT_EVALUATOR),
+            "ancestor_search",
+        )
+        assert "the search reaches a product class the row denies" in err, (label, err)
+    # an unlistable listing refuses, fail closed (finding
+    # fix-walls-identity-C1-3, its rows pinned by finding
+    # fix-walls-identity-C2-1): .worktrees itself, then an _integration
+    # holder, each restored before the next row. The target is a classless
+    # directory at the root, whose only refusal is the listing's: the state
+    # half answers it no verdict.
+    plain = project / "misc"
+    plain.mkdir(exist_ok=True)
+    for unlistable in (project / ".worktrees", project / ".worktrees" / "_integration"):
+        before = unlistable.stat().st_mode & 0o777
+        try:
+            unlistable.chmod(0o311)
+            if not _listing_fails(unlistable):
+                continue  # the mode cannot make the listing fail here
+            err = blocks(
+                project,
+                tool_payload(
+                    "Grep", {"pattern": "attacker", "path": str(plain)},
+                    agent=HOLDOUT_EVALUATOR),
+                "ancestor_search",
+            )
+            assert "the search reaches a product class the row denies" in err, err
+        finally:
+            unlistable.chmod(before)
 
 
-def test_resolved_parts_text_and_identity(tmp_path):
+def _listing_fails(directory) -> bool:
+    """Whether an ``os.listdir`` of ``directory`` raises, the mode row's own
+    measured condition."""
+    try:
+        os.listdir(directory)
+    except OSError:
+        return True
+    return False
+
+
+def test_resolved_parts_text_and_identity(tmp_path, monkeypatch):
     """The unit behaviour of ``_resolved_parts`` (finding ORCH-28): the
     text answers as it did — below by text, outside by both, an inner that
     does not exist below an outer that does, an outer that does not exist
     — and identity answers where the text says outside but the file system
     calls the two the same directory, for every spelling the resolver does
-    not unify."""
+    not unify. An ancestor whose stat raises is skipped and the walk goes
+    on upward (finding fix-walls-rule-C1-2; break: the walk aborted with
+    ``None``, and the identity row fails)."""
     from vsdd.rules import read_walls
 
     outer = tmp_path / "Src" / "app"
@@ -2437,6 +2526,22 @@ def test_resolved_parts_text_and_identity(tmp_path):
     assert read_walls._resolved_parts(outer / "missing", outer) == ("missing",)
     # an outer that does not exist: None by text and by identity
     assert read_walls._resolved_parts(inner, stranger / "nowhere") is None
+    # an ancestor whose stat raises is skipped, the walk going on upward:
+    # the walk's first same-file candidate — the resolved inner itself —
+    # answers OSError, and the parts below the next same-file ancestor (the
+    # outer) are read all the same, wherever the identity walk runs at all
+    # (the variant spellings below, whose text does not unify)
+    real_samefile = os.path.samefile
+    resolved_inner = os.path.realpath(str(inner))
+    touched = []
+
+    def raising_samefile(one, two):
+        touched.append(one)
+        if str(one) == resolved_inner:
+            raise OSError("the walk's first ancestor cannot be stat'ed")
+        return real_samefile(one, two)
+
+    monkeypatch.setattr(os.path, "samefile", raising_samefile)
     # identity, for every spelling of the outer that names the same
     # directory: the parts of the resolved inner below it
     stat = os.stat(outer)
@@ -2464,6 +2569,7 @@ def test_resolved_parts_text_and_identity(tmp_path):
         ), label
     if not weighed:
         pytest.skip("no variant spelling names the directory on this machine")
+    assert touched, "the identity walk ran at least one ancestor"
 
 
 def test_on_disk_spelling_asks_the_platform(monkeypatch, tmp_path):
@@ -2965,6 +3071,125 @@ def test_recursive_reader_walls(tmp_path):
         monkey.undo()
     assert code_ == 10, err
     assert "rule_error" in err, err
+
+
+def test_recursive_search_judged_inside_state_for_every_row(tmp_path):
+    """ORCH-52 part (1): a recursive search is judged for every row when its
+    root is the state directory or below it and lies above a class the row
+    denies that has globs — refused `ancestor_search` with the directory
+    below named — while a root that holds no denied class of the row, and a
+    root at or above the project root, answers as the limit states. Measured
+    for the implementer and the main session, whose recursive searches above
+    the state directory pass. Break: the row condition restored in `_bash`,
+    and the judged rows exit 0."""
+    project = make(tmp_path)
+    (project / ".factory" / "stories").mkdir(exist_ok=True)
+    (project / ".factory" / "local" / "runs").mkdir(parents=True, exist_ok=True)
+
+    def implementer(command):
+        return tool_payload("Bash", {"command": command})
+
+    err = blocks(project, implementer("grep -rn x .factory"), "ancestor_search")
+    assert "the search root is the state directory" in err, err
+    blocks(project, implementer("grep -rn x .factory/local"), "ancestor_search")
+    # a root of the state directory that holds no denied class of the row,
+    # and every root at or above the project root
+    allowed(project, implementer("grep -rn x .factory/stories"))
+    allowed(project, implementer("grep -rn x ."))
+    allowed(project, implementer("grep -rn x src"))
+    # the main session, likewise
+    err = blocks(
+        project, tool_payload("Bash", {"command": "grep -rn x .factory"}, agent=None),
+        "ancestor_search",
+    )
+    assert "the search root is the state directory" in err, err
+    allowed(project, tool_payload("Bash", {"command": "grep -rn x ."}, agent=None))
+    allowed(
+        project,
+        tool_payload("Bash", {"command": "grep -rn x .factory/specs"}, agent=None),
+    )
+    # the rows already judged keep their verdicts
+    blocks(project, tool_payload("Bash", {"command": "grep -rn x ."}, agent=HOLDOUT_EVALUATOR),
+           "ancestor_search")
+
+
+def test_unplaced_working_directory_is_judged(tmp_path):
+    """ORCH-45 (a): a Bash call whose working directory holds no factory
+    project is judged against the caller's row, every path taken as absolute
+    or refused — never passed unjudged. Measured through the real hook entry
+    at a working directory outside every project, for a row that denies
+    `outside`: an absolute path, a relative path the segment's working
+    directory resolves, and a search, each refused `class_denied`; a row
+    that denies none of them passes. Break: the read targets left unjudged
+    in `_bash`, and the refused rows exit 0."""
+    bare = "/dev"
+    if not os.path.isdir(bare):
+        pytest.skip("no /dev on this machine")
+    project = make(tmp_path / "placed")
+    HE = HOLDOUT_EVALUATOR
+
+    def at(command, agent):
+        payload = tool_payload("Bash", {"command": command}, agent=agent)
+        payload["cwd"] = bare
+        return payload
+
+    blocks(project, at("cat /etc/hosts", HE), "class_denied")
+    blocks(project, at("cat ../etc/hosts", HE), "class_denied")
+    blocks(project, at("grep -rn x .", HE), "class_denied")
+    allowed(project, at("cat /etc/hosts", IMPLEMENTER))
+
+
+def test_opaque_shell_string_limit(tmp_path):
+    """ORCH-45 (b): a shell string the reader cannot enter passes while it
+    holds no cd, no pushd and no recursive program — the written limit — and
+    the reads inside it are invisible to the rule, which is the limit's
+    stated cost: a read of a denied class the mentions check cannot hold
+    (`outside`, which has no path to mention) passes inside the string, and
+    the corpus's wait loops, opaque by their for headers, pass for the
+    holdout-evaluator. A string that moves the reader or walks is refused
+    for a row that denies a state class (finding ORCH-45 part (b), the
+    measured choice). Measured through the real hook entry, for every way
+    the grammar makes a string opaque. Break: an opaque segment refused for
+    a caller whose row denies `outside`, and the rows block."""
+    project = make(tmp_path)
+    outside = project.parent / "outsider.txt"
+    outside.write_text("secret\n", encoding="utf-8")
+    HE = HOLDOUT_EVALUATOR
+
+    def bash(command):
+        return tool_payload("Bash", {"command": command}, agent=HE)
+
+    # the exec with no operand, a for header, a substitution: one allowed
+    # read of a denied class inside each, by the limit
+    allowed(project, bash(f"sh -c 'exec 2>>{outside}; cat /dev/stderr'"))
+    allowed(project, bash(f"sh -c 'for i in 1 2 3; do cat {outside}; done'"))
+    allowed(project, bash(f"sh -c 'cat $(echo {outside})'"))
+    allowed(project, bash(f"eval 'exec 0<{outside}'; cat /dev/stdin"))
+    allowed(project, bash(f". /dev/stdin <<'EOF'\ncat {outside}\nEOF"))
+    # the wait loops of the reviewers, opaque by their for headers (the
+    # corpus of ordinary commands carries them)
+    allowed(project, bash(
+        "sh -c 'for i in 1 2 3; do curl -sf http://127.0.0.1:3000/ >/dev/null "
+        "&& break; sleep 1; done'; curl -s http://127.0.0.1:3000/ | "
+        "tee /dev/stderr | grep -c item"))
+    allowed(project, bash(
+        "timeout 60 sh -c 'for i in 1 2 3 4 5; do curl -sf "
+        "http://127.0.0.1:3000/ && exit 0; sleep 2; done; exit 1' | "
+        "tee /dev/stderr"))
+    allowed(project, bash(
+        "bash -c 'for p in / /items; do curl -s -o /dev/null -w "
+        "\"%{http_code}\\n\" http://127.0.0.1:3000$p; done' | tee /dev/stderr"))
+    # a string that moves the reader or walks is refused for the row that
+    # denies the classes its reads then reach (finding ORCH-45 part (b))
+    blocks(project, bash(
+        "sh -c 'for i in 1; do cd .factory; cat holdout/HS-001.md; done'"),
+        "class_denied")
+    blocks(project, bash(
+        "bash -c 'for i in 1; do grep -rn attacker .factory; done'"),
+        "class_denied")
+    blocks(project, bash(
+        "sh -c 'for i in 1; do cd .factory/local; cat runs/r1.md; done'"),
+        "class_denied")
 
 
 def test_device_words_are_matched_whole(tmp_path):

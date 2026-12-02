@@ -68,65 +68,79 @@ How "the paths the call would read" is found:
   `ancestor_search` ("the pattern
   climbs with .. out of a wildcard component below <E>, so where it leads cannot be read"; the fix names the
   climbed directory) whenever the row denies a class with shipped globs — for a spike
-  row they are `spike_walls_unbuilt`, judged before the tmp-and-plugin test. In order:
-  check 5; E denied; for a row that denies a product class, E above the project, or on one line of
-  ancestry with a configured glob of such a class, is an `ancestor_search` (containment read on
-  the resolved text and, where that says outside, by file identity — the nearest self-or-ancestor
-  that is `os.path.samefile` the resolved other side); the containing worktree is looked up at
-  the root's own spelling of E, read by that same identity, and when no worktree contains E the
-  globs are judged beside the project root at every worktree root under `.worktrees` that E
-  reaches, an unreadable listing refusing (findings fix-walls-identity-C1-2,
-  fix-walls-identity-C1-3, 2026-11-29); for a row that denies
-  a class with shipped globs, the climb refusal; then, for E above a denied class with shipped
-  globs, the call is an
-  `ancestor_search` when E is the state directory or under it, or the rest of the pattern holds
-  `.factory` in any case, or the platform's `Glob` would list the state directory from above
-  (item 75: a `Glob` from above lists what the exclusion hides from `Grep` — judged only when some
-  brace expansion of the rest holds `**` or reaches as deep as the
-  shortest denied-class prefix below E), or — a `Grep` that carries a `glob`, ripgrep's whitelist
-  ahead of the ignore files and the hidden filter ([[topic:hook-platform-facts]]) —
-  the field is split and judged as [[topic:grep-glob-readings]] states: the split of the field
-  the way the Grep tool splits it, the gitignore reading of every piece, the spelling of the
-  state directory each of the two rg spawns matches a piece at, read by ripgrep's own strip,
-  the fail-closed rule where no working directory is given, and the confinement of a search to
-  a glob's literal stem. A glob that can match the state directory at one of those readings is
-  an `ancestor_search` ("a Grep glob overrides the exclusion"; the fix narrows the path or
-  names the files; measured, ripgrep 15.2.0, [[topic:hook-platform-facts]]); so is any call above a
-  denied class for which the measured allowance (D6) fails. D6: `<project root>/.git/info/exclude` holds a line `.factory/`,
-  `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` passes
-  while its `glob`, where it carries one, cannot match the state directory at those readings —
-  a glob that can,
-  `*.*` as much as `**`, is refused — its root `Glob` only when
-  the pattern can reach it.
+  row they are `spike_walls_unbuilt`, judged before the tmp-and-plugin test. The order of
+  those verdicts, the measured allowance they stand on and the readings a `Grep` `glob`
+  carries are [[topic:ancestor-searches]].
 - **`Bash`** — the grammar and its limit: "In `Bash` the rule blocks what it can read: a word, an
   input redirect or a `file:` address that names a path in a denied class, that class's own path
   written out, a `vsdd` read command and, for a row denied product code, a recursive search
   (`grep -r`, `rg`, `find`, `ls -R`, `du`, `tree`) from above it. What reaches the path another way
   passes: a variable, a substitution, a script, `git show` of the state branch and, for other rows,
-  a recursive search from above the state directory. Give a walled agent no general shell. `vsdd
+  a recursive search from above the state directory. For every row a recursive search rooted in the
+  state directory or below, or at or below a kept worktree's parent, above a denied class
+  with globs, is `ancestor_search`, the directory below named; a search the reader places
+  nowhere is judged at its candidate placements, every directory the command has been placed
+  in so far and every literal move target since, and a recursive search whose candidates are
+  not whole, a move by a substitution, a variable or a tilde spelling, which only the shell
+  expands, is refused for a row that denies a
+  product class, a row that denies none never refused for being unplaced; a root at or above
+  the project root stays that limit,
+  the `Grep` tool reading the ignore line. The line is an allowance only for a
+  program reading it (`rg` without `--unrestricted`, `--no-ignore`, a `u` cluster or a
+  `-g`/`--glob`/`--iglob` glob). The rule refuses what its reader can positively read: it does
+  not follow a shell function's body to its call, a variable used as a directory, or a program
+  its reader does not know as a reader of files, an archiver, a stream tool
+  after a pipe or a command given to `xargs` or `eval`. Give a walled agent no general shell. `vsdd
   refs` and `coverage` print the paths and titles of files in the caller's denied classes other
   than `holdout` and `reviews`; `vsdd path` prints the path of any identified artifact, a holdout
-  scenario's included." The grammar reads, per segment: each argument word and the
+  scenario's included." The grammar reads, per segment at every depth: each argument word and the
   value of an `x=value` word; the target of an input redirect; a `file:` address in any of them,
   read beside the word or value that holds it, whose own path the address replaces not; the
   command string of a shell, one level, whose own targets are read the same way — the `-c` string
-  of a code interpreter (python, node, perl, ruby) is skipped, code and no path of its own; a
+  of a code interpreter is skipped, code and no path of its own; a
   word is dropped
   when it is empty, begins with `-`, or holds `$` or a backtick; `~` and `~/x` take the home, a
-  relative word the segment's `where`, and a glob word is expanded by the globber, sorted, 200 paths
+  relative word the segment's `where`, an unplaced segment's at its candidate placements, the
+  directories placed in and the literal targets of its moves, the set only
+  growing; a call placed in no factory project is judged likewise,
+  its paths absolute or refused, never unjudged — and a glob
+  word is expanded by the globber, sorted, 200 paths
   at most; a candidate text spelled exactly as one of /dev/null, /dev/stdin, /dev/stdout,
-  /dev/stderr, /dev/tty, /dev/fd/0, /dev/fd/1 or /dev/fd/2 is dropped where the word is read,
+  /dev/stderr, /dev/tty, /dev/fd/0-2 is dropped where the word is read,
   before `~`, the working directory, a glob or `os.path.abspath` is applied to it, at every
-  position that reads a path and at every depth — the exact spelling of eight names, as typed, is
-  the one exemption, and no spelling anything normalises onto a name (a climb, a relative word, a
-  glob, an expansion, a target merged with another word's) carries it, while `/dev/fd/<n>` for n
-  above 2 is classed as any path. A stream name, six of the eight names above, is exempt
+  position that reads a path — the exact spelling, as typed, is
+  the one exemption, and no spelling anything normalises onto a name carries it, while `/dev/fd/<n>` for n
+  above 2 is classed as any path. A stream name (the eight less /dev/null, /dev/tty) is exempt
   only while no redirect of the command opens a path; else every path any redirect opens is read
   beside it — in every segment and shell string it enters, an `exec` segment's among them, by
   every path-opening operator: `<`, `>`, `>>`, `>|`, `<>`, `&>`, `&>>`, and `>&word` for a
-  non-number word; a duplication opens none, and a program-less segment — a compound command's
+  word no number or `-`; a duplication opens none, and a program-less segment — a compound command's
   closer — holds the name by its input redirects, the question running over the whole command.
-  Opaque shell text passes as the written limit says, a stream name beside it included; the rule
+  Opaque shell text passes as the limit says, a stream name beside it: an
+  `exec`, a `for` header, a substitution has
+  no readable inside, every read in it unjudged but a denied class's own path
+  prefix typed whole; one holding a move or a recursive search is refused for
+  a row that denies a product class, cut into simple commands read as the
+  reader reads a segment; a row that denies none is refused when its words
+  name the state directory or reach a walled worktree through its home —
+  each word read as its literal text resolves — quotes and backslashes
+  removed, braces expanded as the shell expands them (an expansion past 256
+  counted), judged at the placement and its real path. A word that passes
+  through the home and climbs out over `..` is counted by where it
+  lands — the home, an ancestor of it, a walled worktree
+  below it, and a piece between the home and its last `..` holding
+  an expansion counts without a landing; one that resolves to the home
+  is counted, and one below it whose first part is a walled
+  worktree's own name, an unquoted glob matching that name, or an expansion
+  (`$` or a backtick, quoted or not); a first part that is a
+  literal name no walled worktree bears — a story worktree's path —
+  passes. The stated limits, which pass: a glob in or
+  above the home's own components, a tilde spelling of the home, a `cd` or
+  `pushd` inside the string, then a relative word, an
+  absolute word spelled through a symbolic link, a brace sequence expression
+  (`{a..b}`, read as its literal text) and an extended glob (`@(...)`, cut
+  at its parenthesis).
+  The rule
   over-approximates, following no descriptor. Beside the tokens, an
   occurrence of a denied class's own path prefix in the raw command
   text counts — compared without case, bounded by characters outside `[A-Za-z0-9_.-]`, and not

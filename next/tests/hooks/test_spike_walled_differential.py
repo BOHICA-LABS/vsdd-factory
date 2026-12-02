@@ -92,7 +92,10 @@ def forms(real, home, outside):
     below and above the home, the limit's variable and recursive forms, the
     write, and the ``..``-after-a-symlink word the amendment pins as today's
     pass. The last field is the form's exit for D, measured at both places
-    (50 refused, 15 the limit's pass)."""
+    (52 refused, 13 the limit's pass; the hidden directory itself as a
+    recursion root refuses since ORCH-52 part (1) judges it for every row,
+    and, finding fix-walls-rule-C1-1, the kept place's twin — a root at the
+    worktree's parent — refuses with it, which `test_places` states)."""
     q = shlex.quote
     rel = os.path.relpath(home, real)
     target = os.path.join(home, FILE)
@@ -164,11 +167,11 @@ def forms(real, home, outside):
         ("bash write redirect", "Bash", {"command": f"echo x > {q(os.path.join(rel, 'new.md'))}"}, real, 0),
         ("bash cwd in", "Bash", {"command": f"cat {FILE}"}, home, 10),
         ("bash grep -r root", "Bash", {"command": f"grep -r {WORD} ."}, real, 0),
-        ("bash grep -rn hidden", "Bash", {"command": f"grep -rn {WORD} {q(hidden)}"}, real, 0),
+        ("bash grep -rn hidden", "Bash", {"command": f"grep -rn {WORD} {q(hidden)}"}, real, 10),
         ("bash find root exec", "Bash", {"command": f"find . -name {FILE} -exec cat {{}} +"}, real, 0),
         ("bash rg -uu root", "Bash", {"command": f"rg -uu {WORD} ."}, real, 0),
         ("bash rg root", "Bash", {"command": f"rg {WORD} ."}, real, 0),
-        ("bash ls -R hidden", "Bash", {"command": f"ls -R {q(hidden)}"}, real, 0),
+        ("bash ls -R hidden", "Bash", {"command": f"ls -R {q(hidden)}"}, real, 10),
         ("bash tree root", "Bash", {"command": "tree -a ."}, real, 0),
         ("bash sh -c", "Bash", {"command": f"sh -c {q('cat ' + q(rel_target))}"}, real, 10),
         ("browser file:", "mcp__plugin_vsdd-factory_playwright__browser_navigate", {"url": "file://" + target}, real, 10),
@@ -239,9 +242,14 @@ def call(root, tool, tool_input, cwd, agent_type, agent_id, entries=RW):
 def test_places(tmp_path):
     """d::places — implementer, main and another spike's runner: each form
     answers at the kept worktree as at `.factory/holdout`, and every hand
-    form's exit is its row's, for the implementer. Breaks: the `_classify`
-    branch gone; `_walled_pairings` gone; the homes left out of
-    `_search_judged`."""
+    form's exit is its row's, for the implementer. The two recursive rows
+    aimed at the hidden directory itself are judged for every row at both
+    places (finding fix-walls-rule-C1-1): a root in the state directory or
+    at or below the kept worktree's parent is every row's judgment, so the
+    refusals answer the same. Breaks: the `_classify` branch gone;
+    `_walled_pairings` gone; the homes left out of `_search_judged`; the
+    root set narrowed back to the state directory, and the two recursive
+    rows at the kept place exit 0."""
     root, real, hold, kept = build(tmp_path)
     outside = tmp_path / "outside"
     outside.mkdir()

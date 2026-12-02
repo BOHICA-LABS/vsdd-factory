@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-52",
+    "outcome": "fixed",
+    "what_was_done": "Both halves as the check demanded. In _bash, every segment at every depth is judged: a new generator _walked yields the top-level segments and, recursively, each Segment.inner at the placement its parent was read at. The recursive-root, mention and read-target judgments run at the inner segment's own where. A recursive segment left at where '' that names no absolute directory is refused ancestor_search with the remedy 'Cd to a literal directory in a command of its own, or name the directory', for every row whose denied classes have globs. Unplaced segments have their relative words judged at the command's last placed directory and at the literal target of the move that unplaced it (ORCH-45's shared mechanism). The eight commands of the check (subshell-cd, bare subshell, brace group, true-&&-subshell, sh -c, bash -c, pushd, cd -) are refused for the implementer and the main session; the two evaluator rows are refused; (cd '{wt}' && git status), (cd src && grep -rn x .) and the state-directory searches that hold no denied class still pass. New test tests/hooks/test_walls_rule_depth.py::test_recursive_segments_at_every_depth through the real hook; break orch52-inner-walk (the walk back to the top-level segments) and break orch52-unplaced-refusal both held by run_breaks.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, _walked, _names_absolute); next/tests/hooks/test_walls_rule_depth.py::test_recursive_segments_at_every_depth; next/tests/hooks/walls_rule_breaks.json (orch52-inner-walk, orch52-unplaced-refusal)"
+  },
+  {
+    "id": "ORCH-45",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. (a) The inner walk of _walked judges a subshell's placed reads at the segment's own where; a segment left at where '' by pushd or cd - has each relative word judged at the command's last placed where and at the literal target of the move that unplaced it (_literal_move_target: pushd DIR, cd DIR where the directory exists; a move to an expansion stays the stated variable and substitution limit), the placements merged onto the segment with dataclasses.replace and read through the ordinary read_targets. pushd .factory >/dev/null && cat holdout/HS-001.md, (cd .factory && cat ...) and (cd .factory/local && cat runs/r1.md) are now class_denied for the implementer, the main session, the runner and the holdout-evaluator; cd -; cat ... likewise. (b) For a row whose denied classes include a state class (_unreadable_strings, reads.denies_state), a shell string the parse could not enter — an opaque segment with inner None — whose text holds cd, pushd or a recursive program (rg, find, du, tree, grep -r with its r/R cluster, ls -R, --recursive) is refused class_denied; the three measured r6 wait loops hold none of these and pass. The page's Bash bullet restates both. Tests: test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements, ::test_unreadable_strings_that_move_or_walk_are_refused, and the extended test_opaque_shell_string_limit; breaks orch45-placements and orch45-unreadable-strings held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, _walked, _literal_move_target, _unreadable_strings); rewrite/spec/rules/read-walls.md; next/tests/hooks/test_walls_rule_depth.py; next/tests/hooks/test_walls_read_rule.py::test_opaque_shell_string_limit; next/tests/hooks/walls_rule_breaks.json (orch45-placements, orch45-unreadable-strings, orch45-read-targets)"
+  },
+  {
+    "id": "ORCH-36",
+    "outcome": "fixed",
+    "what_was_done": "The allowance narrowed as proposed: _walk_reads_excludes credits rg with reading the exclusion only when none of its words is --unrestricted, a word beginning --no-ignore (the whole family, --no-ignore-vcs, -vcs, -exclude, -parent included), or a short cluster holding u (-u, -uu). The u-cluster branch and the --no-ignore branch each have their own break in the table, both held: with either branch disabled the six flag rows of test_recursive_walk_reads_the_exclusion exit 0. The test now refuses rg -u, -uu, --unrestricted, --no-ignore, --no-ignore-vcs, --no-ignore-exclude and --no-ignore-parent at .claude for the runner, with the exclude line standing, and keeps the with-and-without-line rows for the five walkers, the plain rg rows and the implementer rows. The page's parenthesis names the same set: 'rg without --unrestricted, --no-ignore, a u cluster'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_walk_reads_excludes); rewrite/spec/rules/read-walls.md; next/tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion; next/tests/hooks/walls_rule_breaks.json (orch36-u-cluster, orch36-no-ignore, orch36-allowance)"
+  },
+  {
+    "id": "widen-spike-bounds-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Text only, as proposed. The walls.toml header comment now says 'a device name rules/read-walls.md lists carries no class', read back against rules/read-walls.md line 105 and the eight names of the page's exemption sentence; the row table itself is untouched. The information-walls.md bullet (round 1) and this comment now agree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (header comment)"
+  },
+  {
+    "id": "fix-walls-rule-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The every-row judgment of a recursive root now covers the state directory and the parent of any _walled(ctx,row) worktree (_root_judged, replacing _root_in_state's .factory-only set), for every row. The implementer's grep -rn attacker .claude/worktrees and rg attacker .claude/worktrees are ancestor_search with the line standing and with it missing. d::places' equality is restored: the 'bash grep -rn hidden' and 'bash ls -R hidden' asymmetry special case is gone from test_places and the hand table's docstring states the symmetry. Break c1-1-walled-parent held (test_places and the new rows both fail).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_root_judged); next/tests/hooks/test_spike_walled_differential.py::test_places and the forms docstring; next/tests/hooks/test_walls_rule_depth.py::test_recursion_root_at_a_worktree_parent; next/tests/hooks/walls_rule_breaks.json (c1-1-walled-parent)"
+  },
+  {
+    "id": "fix-walls-rule-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "A new row in test_resolved_parts_text_and_identity patches os.path.samefile so the walk's first same-file candidate — the resolved inner itself — raises OSError, and asserts that _resolved_parts still answers the parts below the next same-file ancestor at every variant spelling the machine weighs (the row rides the existing spelling loop, its touched counter proving the patched walk ran). Break c1-2-oserror-return-none, 'continue' turned into 'return None', held.",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_resolved_parts_text_and_identity; next/tests/hooks/walls_rule_breaks.json (c1-2-oserror-return-none)"
+  }
+]

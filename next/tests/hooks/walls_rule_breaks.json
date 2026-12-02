@@ -1,0 +1,405 @@
+[
+  {
+    "id": "orch52-inner-walk",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if segment.inner:\n            yield from _walked(segment.inner, placed, moves, whole)",
+    "new": "        if segment.inner:\n            pass",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_recursive_segments_at_every_depth",
+      "tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements"
+    ],
+    "why": "ORCH-52: with the walk kept to the top-level segments, a subshell's or a shell string's recursive search and its reads are unjudged and the subshell rows exit 0."
+  },
+  {
+    "id": "orch52-unplaced-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if unplaced and not whole and product_row and deny_globs and _reader_is_recursive(segment):\n            return _block(\n                \"ancestor_search\",\n                \"the working directory of the recursive search cannot be \"\n                \"read, so the paths it walks cannot be judged.\",\n                \"Cd to a literal directory in a command of its own, or name \"\n                \"the directory.\",\n            )\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "ORCH-52 and R2: without the refusal of a recursive segment the reader placed nowhere whose candidates are not whole, the evaluator's and a runner's unplaced rows exit 0."
+  },
+  {
+    "id": "r1-candidate-judgment",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        placements = candidates if unplaced else (segment.where,)\n        walk_excludes = _walk_reads_excludes(segment)",
+    "new": "        placements = (segment.where,)\n        walk_excludes = _walk_reads_excludes(segment)",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "The one rule, R1: with the judgment at the candidate placements taken out, an unplaced segment's reads and recursive roots are judged nowhere, and the six measured rows exit 0."
+  },
+  {
+    "id": "r2-row-condition",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if unplaced and not whole and product_row and deny_globs and _reader_is_recursive(segment):",
+    "new": "        if unplaced and not whole and deny_globs and _reader_is_recursive(segment):",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "The one rule, R2: with the row condition taken out, a row that denies no product class is refused for being unplaced again, and the ten ordinary commands exit 10."
+  },
+  {
+    "id": "r3-row-condition",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    product_row = reads.denies_product(_joined_row(ctx, row), classes)\n    walked = _walked(command.segments)\n    if product_row:",
+    "new": "    product_row = True\n    walked = _walked(command.segments)\n    if product_row:",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "The one rule, R3: with the row condition taken out of the string refusal, a row that denies no product class is refused for every moving or walking string again, and the ten ordinary commands that hold one exit 10."
+  },
+  {
+    "id": "c2-1-word-list",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    for piece in _string_pieces(segment.text):\n        parsed = shell.parse(piece, segment.where)",
+    "new": "    words = set(re.findall(r\"[A-Za-z0-9_.\\-]+\", segment.text))\n    if any(word in words for word in (\"cd\", \"pushd\", \"rg\", \"find\", \"du\", \"tree\")):\n        return True\n    short = [word for word in words\n             if word.startswith(\"-\") and not word.startswith(\"--\")]\n    if any(word in (\"grep\", \"egrep\", \"fgrep\") for word in words) and any(\n        \"r\" in word or \"R\" in word for word in short\n    ):\n        return True\n    if \"ls\" in words and any(\"R\" in word for word in short):\n        return True\n    if \"--recursive\" in words:\n        return True\n    for piece in ():\n        parsed = shell.parse(piece, segment.where)",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused"
+    ],
+    "why": "fix-walls-rule-C2-1, R3: the word list of the first round restored in the string reader, and the five ordinary rows whose -r or -lrt belongs to xargs, sort or ls are refused again (exit 10)."
+  },
+  {
+    "id": "orch45-placements",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        for where in placements:\n            placed = dataclasses.replace(segment, where=where) if unplaced else segment\n            for target in reads.read_targets(placed, _home(ctx)):\n                block = _path_block(ctx, row, target)\n                if block is not None:\n                    return block",
+    "new": "        for where in placements:\n            placed = segment\n            for target in reads.read_targets(placed, _home(ctx)):\n                block = _path_block(ctx, row, target)\n                if block is not None:\n                    return block",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements"
+    ],
+    "why": "ORCH-45 (a): without the placement judgment, a segment left unplaced by pushd or cd - drops its relative words and the measured reads exit 0."
+  },
+  {
+    "id": "orch45-moves-reset",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if segment.where:\n            if segment.where not in placed:\n                placed.append(segment.where)\n            whole = True",
+    "new": "        if segment.where:\n            if segment.where not in placed:\n                placed.append(segment.where)\n            moves = []\n            whole = True",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements"
+    ],
+    "why": "ORCH-45 (a), the one rule R1: with the reset of the recorded move targets restored, a move recorded before the last placed directory is no candidate of a later unplaced segment, and the rows after `cd -` exit 0."
+  },
+  {
+    "id": "orch45-unreadable-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    block = _unreadable_strings(ctx, row, command, classes)\n    if block is not None:\n        return block\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_opaque_shell_string_limit",
+      "tests/hooks/test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused"
+    ],
+    "why": "ORCH-45 (b): without the refusal of an unread string that moves or walks, the three measured wait-loop-shaped rows print holdout and runs for the evaluator."
+  },
+  {
+    "id": "orch36-u-cluster",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                if letter == \"u\":\n                    return False",
+    "new": "                if letter == \"u\":\n                    continue",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion"
+    ],
+    "why": "ORCH-36: rg -u and rg -uu print the walled file whatever the exclude line says; credited with reading it, those rows exit 0."
+  },
+  {
+    "id": "orch36-no-ignore",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if arg == \"--unrestricted\" or arg.startswith(\"--no-ignore\"):",
+    "new": "            if False:",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion"
+    ],
+    "why": "ORCH-36: rg --unrestricted and the --no-ignore family print the walled file whatever the exclude line says; credited with reading it, those rows exit 0."
+  },
+  {
+    "id": "orch36-glob",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if arg == \"--glob\" or arg == \"--iglob\":\n                if not _ignoring_glob(args[index + 1:index + 2]):\n                    return False\n            elif arg.startswith(\"--glob=\") or arg.startswith(\"--iglob=\"):\n                if not _ignoring_glob([arg.split(\"=\", 1)[1]]):\n                    return False",
+    "new": "            if False:\n                return False\n            elif False:\n                return False",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion"
+    ],
+    "why": "ORCH-36: a whitelist glob of rg's own (-g, --glob, --iglob, word, attached and space forms) overrides the exclusion like --unrestricted does; credited with reading the exclusion, the four measured rows exit 0."
+  },
+  {
+    "id": "orch36-allowance",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if tool == \"Bash\" and not reads_excludes:\n        # Finding ORCH-36, the measured choice (a): the walking program\n        # reads no ignore file, so the line of .git/info/exclude is no\n        # allowance for it and the root above the hidden directory is\n        # refused whatever the line says.\n        return _ancestor_block(\n            shown,\n            f\"the recursive walk does not read the exclusion that hides {name}\",\n        )\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion"
+    ],
+    "why": "ORCH-36: with the allowance applied to grep -r again the verdict turns on a line grep ignores, and the test's refused rows exit 0."
+  },
+  {
+    "id": "c1-1-walled-parent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    for walled_root, _ident in _walled(ctx, row):\n        if _same_or_below(candidate, walled_root.parent):\n            return True\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_spike_walled_differential.py::test_places",
+      "tests/hooks/test_walls_rule_depth.py::test_recursion_root_at_a_worktree_parent"
+    ],
+    "why": "fix-walls-rule-C1-1: with the root set narrowed back to the state directory, the kept worktree's parent is judged no more and test_places' two recursive rows at the kept place exit 0."
+  },
+  {
+    "id": "c1-2-oserror-return-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        except OSError:\n            continue\n    return None\n\n\ndef _same_or_below",
+    "new": "        except OSError:\n            return None\n    return None\n\n\ndef _same_or_below",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_resolved_parts_text_and_identity"
+    ],
+    "why": "fix-walls-rule-C1-2: with the walk aborted at the first unreadable ancestor, the identity row's variant spelling answers None where the parts below the next same-file ancestor are owed."
+  },
+  {
+    "id": "orch45-read-targets",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            for target in reads.read_targets(placed, _home(ctx)):",
+    "new": "            for target in ():",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_unplaced_working_directory_is_judged"
+    ],
+    "why": "ORCH-45 (a): the word targets are the judgment of an unplaced call; left unjudged, the refused rows exit 0."
+  },
+  {
+    "id": "identity-c1-1-form-fold",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    forms = (\n        lambda text: text,\n        lambda text: unicodedata.normalize(\"NFC\", text),\n    )",
+    "new": "    forms = (\n        lambda text: text,\n    )",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_unicode_form_hand_rows"
+    ],
+    "why": "fix-walls-identity-C1-1: the Unicode-form fold is the reading the twelve probe rows hang on; without it they exit 0."
+  },
+  {
+    "id": "identity-c2-1-both-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    parts = _resolved_parts(evaluate, root)\n    located = root.joinpath(*parts) if parts is not None else evaluate\n    worktree = containing_worktree(located, root=root)\n    if worktree is not None:\n        bases = [Path(os.path.realpath(worktree.path))]\n    else:\n        bases = [root]\n        anchor = root / \".worktrees\"\n        try:\n            names = sorted(os.listdir(anchor))\n        except FileNotFoundError:\n            names = []\n        except OSError:\n            return True\n        for name in names:\n            kind = classify_worktree(name)\n            if kind is None:\n                continue\n            holder = anchor / name\n            bases.append(holder)\n            if kind.kind != \"integration\":\n                continue\n            try:\n                bases.extend(\n                    holder / repo\n                    for repo in sorted(os.listdir(holder))\n                    if not repo.startswith(\".\")\n                )\n            except FileNotFoundError:\n                pass\n            except OSError:\n                return True",
+    "new": "    parts = _resolved_parts(evaluate, root)\n    located = root.joinpath(*parts) if parts is not None else evaluate\n    containing_worktree(located, root=root)\n    bases = [root]\n    anchor = root / \".worktrees\"\n    try:\n        names = sorted(os.listdir(anchor))\n    except FileNotFoundError:\n        names = []\n    except OSError:\n        return True\n    for name in names:\n        bases.append(anchor / name)",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_product_ancestry_reads_spelled_worktrees"
+    ],
+    "why": "fix-walls-identity-C2-1 (a): the located step and the member dig together refuse the _integration rows; either alone is covered by the other, so the break is both out."
+  },
+  {
+    "id": "identity-c2-1-listing-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        try:\n            names = sorted(os.listdir(anchor))\n        except FileNotFoundError:\n            names = []\n        except OSError:\n            return True",
+    "new": "        try:\n            names = sorted(os.listdir(anchor))\n        except OSError:\n            names = []",
+    "tests": [
+      "tests/hooks/test_walls_read_rule.py::test_product_ancestry_reads_spelled_worktrees"
+    ],
+    "why": "fix-walls-identity-C2-1 (b): the fail-closed refusal of an unlistable listing turned into 'no worktrees', and the two mode rows exit 0."
+  },
+  {
+    "id": "r4c2-1-guard",
+    "file": "next/tests/hooks/test_spike_walled_worktree.py",
+    "old": "    return os.path.isdir(str(worktrees).upper()) and os.path.samefile(\n        str(worktrees), str(worktrees).upper())",
+    "new": "    return os.path.samefile(str(worktrees), str(worktrees).upper())",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_volume_fold_probe_answers_false_without_the_upper_spelling"
+    ],
+    "why": "widen-spike-walled-r4-C2-1: the bare probe asks the platform for the upper spelling and raises where a case-sensitive volume names nothing; the guarded one answers False."
+  },
+  {
+    "id": "r3c1-1-prefix-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if root is not None:\n        try:\n            return walled_root.relative_to(root).as_posix().lower()\n        except ValueError:\n            pass\n    return str(walled_root).lower()",
+    "new": "    return \".claude\"",
+    "tests": [
+      "tests/hooks/test_spike_walled_corpus.py::test_walled_present"
+    ],
+    "why": "widen-spike-walled-r3-C1-1's recorded remainder: the prefix cut to its first component makes the implementer's direct ls of .claude a block while the entry is walled."
+  },
+  {
+    "id": "orch36-short-cluster",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                    if letter == \"g\" and not _ignoring_glob([value]):\n                        return False",
+    "new": "                    if letter == \"g\" and False:\n                        return False",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion"
+    ],
+    "why": "ORCH-36: with the short-cluster reading of g out, rg -ig, rg -nig and rg -ng'*e*' are credited with the exclusion and the cluster rows exit 0."
+  },
+  {
+    "id": "r2c1-1-tilde-whole",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if \"$\" in word or \"`\" in word or word.startswith(\"~\"):\n        whole = False",
+    "new": "    if \"$\" in word or \"`\" in word:\n        whole = False",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_tilde_move_leaves_the_candidates_not_whole"
+    ],
+    "why": "fix-walls-rule-r2-C1-1: with the tilde condition out, a tilde move leaves the candidates whole, the R2 refusal does not fire, and the evaluator's tilde row exits 0."
+  },
+  {
+    "id": "c2-2-whole-unset",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if \"$\" in word or \"`\" in word or word.startswith(\"~\"):\n        whole = False",
+    "new": "    if False:\n        whole = False",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "fix-walls-rule-C2-2: with the not-whole marking out, a move whose target is a substitution leaves the candidates whole, the R2 refusal does not fire, and the evaluator's three unplaced rows exit 0."
+  },
+  {
+    "id": "c2-2-named-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        named_state = \".factory\" in words",
+    "new": "        named_state = False",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_string_that_names_the_state_directory_is_refused_for_every_row"
+    ],
+    "why": "fix-walls-rule-C2-2: with named_state out, the implementer's opaque loop that names the state directory passes (exit 0)."
+  },
+  {
+    "id": "c2-2-named-home",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        named_home = any(\n            _home_reached_by_words(segment.text, placements, home, names, root)\n            for home, names in homes_abs.items()\n        )",
+    "new": "        named_home = False",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_string_that_names_a_kept_worktrees_home_is_refused"
+    ],
+    "why": "fix-walls-rule-r2-C1-2: with named_home out, the opaque loops that name a kept worktree's home pass for the implementer and the main session (exit 0); the mention check holds the worktree's own path, never the home's."
+  },
+  {
+    "id": "r2c2-1-home-reach",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        named_home = any(\n            _home_reached_by_words(segment.text, placements, home, names, root)\n            for home, names in homes_abs.items()\n        )",
+    "new": "        named_home = any(\n            _mention_hit(segment.text, [(\"holdout\", home, ())]) is not None\n            for home in homes\n        )",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_walled_named_spike_leaves_its_sibling_worktrees_ordinary"
+    ],
+    "why": "fix-walls-rule-r2-C2-1: with the reach reading of the home's mention out, a bare mention counts again — a loop over a story worktree's own path is refused while a walled named spike is open, and the four rows exit 10."
+  },
+  {
+    "id": "r2c2-4-rg-value-shorts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "_RG_VALUE_SHORTS = frozenset(\"ABCdEefgjMmrTt\")",
+    "new": "_RG_VALUE_SHORTS = frozenset(\"ABCeEfgMmrRtT\")",
+    "tests": [
+      "tests/hooks/test_spike_walled_worktree.py::test_rg_value_short_clusters"
+    ],
+    "why": "fix-walls-rule-r2-C2-4: with the constant back as the second round had it, j takes no value and R is read as one, so the credit of the cluster rows flips — the credited rows are refused, the refused row credited."
+  },
+  {
+    "id": "c2-2-candidate-resolution",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    for base in list(placed) + list(moves):",
+    "new": "    for base in list(placed):",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+    ],
+    "why": "ORCH-45 (a), the resolution at every candidate: with the recorded move targets dropped from the bases a later move resolves at, cd local after pushd .factory names nothing, and the three second-hop rows exit 0."
+  },
+  {
+    "id": "r3c1-1-word-judgment",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        named_home = any(\n            _home_reached_by_words(segment.text, placements, home, names, root)\n            for home, names in homes_abs.items()\n        )",
+    "new": "        named_home = False\n        for _home, _names in homes.items():\n            lowered = segment.text.lower()\n            start = 0\n            while not named_home:\n                index = lowered.find(_home, start)\n                if index < 0:\n                    break\n                start = index + 1\n                if index > 0 and segment.text[index - 1] in _BOUNDARY_STOPS:\n                    continue\n                rest = lowered[index + len(_home):]\n                if not rest or (rest[0] not in _BOUNDARY_STOPS and rest[0] != \"/\"):\n                    named_home = True\n                    break\n                if not rest.startswith(\"/\"):\n                    continue\n                body = rest[1:]\n                if not body or body == \"..\" or body.startswith(\"../\"):\n                    named_home = True\n                    break\n                if body[0] in \"*?[$`{[\":\n                    named_home = True\n                    break\n                if any(\n                    body == name\n                    or (body.startswith(name) and body[len(name)] not in _BOUNDARY_STOPS)\n                    for name in _names\n                ):\n                    named_home = True\n                    break",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C1-1: with the word judgment replaced by the four character patterns of the third round's fix read off the text that follows the home, the differential's refusal rows — a glob that is no first character, a quoted or an escaped component, a folded component, the reach from the story seat — pass (exit 0)."
+  },
+  {
+    "id": "r3c1-1-climb",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if _climb_after_home_counts(pieces, index, base, lowered_home, names):\n                return True",
+    "new": "            if False:\n                return True",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C1-1: with the climb reading out, a word that names the home and climbs over `..` after it — `.worktrees/..`, `.worktrees/<sibling>/../<name>` — is judged by its landing alone, and the `..` rows exit 0."
+  },
+  {
+    "id": "r3c2-1-climb-landing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if any(piece == \"..\" for piece, _marks in pieces[index:]):\n            if _climb_after_home_counts(pieces, index, base, lowered_home, names):\n                return True\n            continue",
+    "new": "        if any(piece == \"..\" for piece, _marks in pieces[index:]):\n            return True",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C2-1: with the climb judged by any `..` after the home again, a word that passes through the home and climbs out of it is counted wherever it lands, and the ordinary climb rows of the finding — `../../README.md`, `../../src/*.py`, the two-glob loop from the story seat, wrapped in the shell string and typed as plain `for` loops at the seat — exit 10."
+  },
+  {
+    "id": "r3c2-2-placement-realpath",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        spellings: list[str] = []\n        for where in placements:\n            spellings.append(where)\n            if where:\n                real_where = os.path.realpath(where)\n                if real_where != where:\n                    spellings.append(real_where)\n        placements = tuple(spellings)",
+    "new": "        placements = tuple(placements)",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C2-2 (a): with the real-path spelling of the placement dropped, no word matches the home when the payload's working directory is spelled through a symbolic link to the project, and the linked-seat rows exit 0."
+  },
+  {
+    "id": "r3c2-2-brace-expansion",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        expansions = _expand_word(word, marks)\n        if expansions is None:\n            # finding fix-walls-rule-r3-C2-2 (b): braces that cannot be read\n            # count, fail closed\n            return True",
+    "new": "        expansions = [(word, marks)]",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C2-2 (b): with the brace expansion dropped, the brace spellings — `{spike-other,x}`, `{sp,x}ike-other`, `spike-ot{h,}er` among them — are read as literal words, and the brace rows exit 0."
+  },
+  {
+    "id": "r3c2-3-quoted-glob",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                if mark != \"q\"",
+    "new": "                if True",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r3-C2-3: with the quoted-glob mark ignored, a quoted or an escaped glob below the home — `.worktrees/\"sp*\"/HS-001.md`, `.worktrees/sp\\?ke-other/HS-001.md` — is counted as a reach, and the two rows exit 10."
+  },
+  {
+    "id": "r4c1-1-unpairable-brace",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            opener, close = span\n            if opener < 0:\n                # a brace without its pair, a quoted brace or a quoted\n                # comma: the shell reads literal text (finding\n                # fix-walls-rule-r4-C1-1)\n                outgoing.append(group)\n                continue",
+    "new": "            opener, close = span\n            if opener < 0:\n                return None",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r4-C1-1: with an unpairable or quoted brace group read as an unread word again, the seven ordinary rows that hold a `{` or a `}` — the `{` of a grep pattern, the `}` of a counters' loop, the awk, \"$@\" and printf forms, the \"^}\" of the story seat — are counted as a reach, and the seven rows exit 10."
+  },
+  {
+    "id": "r4c1-2-expansion-climb",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    climbs = [slot for slot, piece in enumerate(pieces) if piece[0] == \"..\"]\n    if any(\n        _expansion_part(piece)\n        for piece, _marks in pieces[index : climbs[-1]]\n    ):\n        return True",
+    "new": "    if False:\n        return True",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r4-C1-2: with the expansion-between-the-climb test removed, a word whose first part below the home is an expansion followed by `..` is judged by its lexical landing alone — `.worktrees/$n/../HS-001.md` with n=spike-other/sub and `../\"$n\"/../HS-001.md` from the story seat land on `.worktrees/HS-001.md`, and the two rows exit 0 while sh reads the walled file."
+  },
+  {
+    "id": "r4c1-3-parts-expansion",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "def _expansion_part(part: str) -> bool:\n    \"\"\"Whether a path part holds an expansion — ``$`` or a backtick, quoted\n    or not. The one expansion reading of the rule, shared by the landing\n    judgment and the climb (findings fix-walls-rule-r4-C1-2,\n    fix-walls-rule-r4-C1-3).\"\"\"\n    return \"$\" in part or \"`\" in part",
+    "new": "def _expansion_part(part: str) -> bool:\n    return False",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r4-C1-3 part 1: with the rule's one expansion reading — shared by the landing judgment and the climb — out, `.worktrees/$n/sub/../HS-001.md` with n=spike-other is judged by its landing and its climb pieces as literal text, and the row exits 0 while sh reads the walled file."
+  },
+  {
+    "id": "r4c1-3-parts-glob",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if any(char in \"*?[\" for char in lowered) and any(\n            fnmatch.fnmatch(name, lowered) for name in names\n        ):\n            return True\n        break",
+    "new": "        break",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r4-C1-3 part 2: with the landing's glob test removed, `.worktrees/sp?ke-other/sub/../HS-001.md` is judged by its literal landing, and the row exits 0 while sh reads the walled file."
+  },
+  {
+    "id": "r4c1-3-root-landing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if whole == \"/\" or whole == lowered_home or lowered_home.startswith(whole + \"/\"):",
+    "new": "    if whole == lowered_home or lowered_home.startswith(whole + \"/\"):",
+    "tests": [
+      "tests/hooks/test_walls_rule_depth.py::test_a_word_is_judged_as_the_shell_resolves_it"
+    ],
+    "why": "fix-walls-rule-r4-C1-3 part 3: with the root landing out, a climb whose whole word lands on `/` — `ls .worktrees/` over twenty `..` — is counted no more, and the row exits 0."
+  }
+]

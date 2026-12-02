@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-walls-rule-C2-1",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash: the unplaced refusal; _unreadable_strings)",
+    "problem": "Caused by this round's fix. Two new refusals block ordinary read-only commands for the implementer and the main session. All ten commands below passed at the base a790372c and at fix-walls-rule-1 (49ac37dd); measured through py/hook.py gate, the whole registry, in a scratch project. (1) The unplaced refusal (ancestor_search) blocks: cd \"$(git rev-parse --show-toplevel)\" && grep -rn foo src; cd \"$PWD\" && grep -rn foo src; cd \"$(dirname \"$0\")\" && find . -name '*.rs'; pushd src >/dev/null && grep -rn foo . ; popd >/dev/null; cd src && cd - && grep -rn foo src. The refusal fires for every row whose denied classes have globs, which is every row, whatever placements the segment has. So a cd to a substitution, a pushd of a literal directory or a cd - before an ordinary search refuses, though for these rows the same search at the project root is the limit's pass. (2) The opaque-string refusal (class_denied) blocks: git diff --name-only | xargs -r grep -n TODO; git ls-files '*.rs' | xargs rg -n TODO; git ls-files | xargs du -ch | tail -1; bash -c 'cd src && for f in *.rs; do wc -l \"$f\"; done'; bash -c 'for d in src; do find \"$d\" -name \"*.rs\"; done'. _unreadable_strings applies to every row, because every row denies runs, a state class. It matches words of the whole segment text by a regex, so xargs's own -r reads as grep -r. And it refuses any walker word (rg, find, du, tree) wherever the walk is rooted. These commands should join the corpus of ordinary commands.",
+    "proposed_resolution": "(1) Build ORCH-52's resolution: an unplaced recursive segment is judged at its candidate placements and refused only when no placement is known; the five rows of (1) then pass. (2) In _unreadable_strings, read each walker by its own program's options (the words after grep or ls, never an option of xargs). For a row that denies no product class, refuse a string that moves or walks only when its words name the state directory or a kept worktree's home (a word holding .factory, or the home's first component). A row that denies a product class keeps the refusal of every walker. Say the same in rules/read-walls.md. Tests through the real hook: the ten commands exit 0 for the implementer and the main session; the three measured rows of ORCH-45 (b) still refused for every row; the holdout-evaluator's sh -c 'for i in 1; do grep -rn x .; done' refused. Break: the row condition removed, and the rows exit 10.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-walls-rule-C2-2",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, _names_absolute, _literal_move_target, _walked); next/tests/hooks/test_walls_rule_depth.py",
+    "problem": "Caused by this round's fix: six branches it added have no test that fails on their break. Measured with rewrite/tools/run_breaks.py on a copy of walls_rule_breaks.json, each break against the tests that name the mechanism: (x1) walkers = False in _unreadable_strings (rg, find, du, tree not read); (x2) listed = False (ls -R); (x3) '--recursive' dropped from the refusal's condition. Each is NOT HELD over test_walls_read_rule.py::test_opaque_shell_string_limit and test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused, and no test under tests/hooks holds a walker inside an opaque string. (x4) _names_absolute made to return False is NOT HELD over the three tests of test_walls_rule_depth.py. (x5) The '~' exclusion of _literal_move_target removed is NOT HELD over test_unplaced_segments_are_judged_at_placements. (x6) The 'moves = []' reset of _walked removed is NOT HELD over test_unplaced_segments_are_judged_at_placements and test_recursive_segments_at_every_depth. Off the path of ordinary use.",
+    "proposed_resolution": "In test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused, add rows refused class_denied for the holdout-evaluator: sh -c 'for i in 1; do rg attacker .factory; done', and the same with find .factory -type f, du -a .factory, tree .factory, ls -R .factory and grep --recursive attacker .factory. Breaks x1 to x3 must then each be held. Test the exemption of _names_absolute or remove it with ORCH-52's resolution. Test the tilde branch of _literal_move_target or remove it, since os.path.join(where, '~/x') names no directory. Test the moves reset with a row where a stale move target would refuse a read the shell makes elsewhere, or remove it. Add each break to walls_rule_breaks.json, held.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-C2-3",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, line 1252)",
+    "problem": "Caused by this round's fix. _bash calls reads._is_recursive, an underscore name of hooks/reads.py: an import of another module's private name ([K8]). ORCH-52's proposed fix named a public reads.is_recursive(seg) as a hunk of hooks/reads.py for the round fix-walls-paths. The fixer's account does not report the hunk.",
+    "proposed_resolution": "In hooks/reads.py, in the round fix-walls-paths, add the public name is_recursive = _is_recursive, as shell.py does for data_heredoc_only. rules/read_walls.py then calls reads.is_recursive. No verdict changes; the suite passes as it stands.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-C2-4",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, _walked: the opaque shell text surface)",
+    "problem": "Open list for H3: the opaque shell text surface of rules/read_walls.py. This round's change did not cause these cases; the variable case is inside the limit the page states. Each was measured through py/hook.py gate in a scratch project, and each command that passed was then run. (1) f() { cat holdout/HS-001.md; }; cd .factory && f exits 0 for the implementer, the main session and the holdout-evaluator and prints the scenario. f() { cat runs/r1.md; }; cd .factory/local && f exits 0 for the same three and prints the run record. A function body is walked with no placement of its own and never at its call site. (2) sh -c 'for i in 1; do grep -d recurse attacker .factory; done' and sh -c 'for i in 1; do tar cf - .factory | strings | grep attacker; done' exit 0 for the same three and print holdout, runs, stories and specs. The string refusal reads walkers by its own word list, which lacks -d recurse and tar; the reader's list is fix-walls-rule-C1-3. (3) sh -c 'for d in .factory/local; do cat $d/runs/r1.md; done' exits 0 for the same three and for spike runners with open entries, and prints the run record: the stated variable limit. (4) rgrep inside a string is not read; it is absent on this machine and ships with grep on Linux.",
+    "proposed_resolution": "Change of approach, not more words. In _walked, judge a function body at every placement of a segment that calls the function's name, as a body run there. Read a walker in an opaque string through the same recursive predicate as the parsed segments (the public reads.is_recursive of fix-walls-rule-C2-3, widened by fix-walls-rule-C1-3), and not through a second word list in read_walls.py. Tests through the real hook: rows (1) and (2) refused for the implementer and the main session; the corpus of ordinary commands passes. Break: the call-site walk out, and row (1) exits 0.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

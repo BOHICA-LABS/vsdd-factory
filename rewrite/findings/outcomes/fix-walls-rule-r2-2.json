@@ -1,0 +1,68 @@
+[
+  {
+    "id": "STACK-fix-walls-rule-1",
+    "outcome": "fixed",
+    "what_was_done": "The stopped replay resolved as the entry rules, region by region. walls.toml, the rules-every-row-follows comment: the base's sentences stand (every row denies runs and also cache, ORCH-47, the main session's and other's included; the coverage note naming the cache inside local), and the round's two additions are folded into them (the spike runner 'whose shell runs git and vsdd in its own worktree'; a device name rules/read-walls.md lists carries no class). information-walls.md: the base's tool's-cache, scenario-reviewer and main-session bullets stand whole (the gate evidence named; the main session denied cache), and the round's outside-bullet additions are in. read-walls.md: the base's long passage of the verdict order, the measured D6 allowance and the Grep-glob readings moved whole and word for word into the section 'The verdicts, in order' of the topic page rewrite/spec/topics/ancestor-searches.md, with one pointer link left in its place at the Grep/Glob bullet (the unit spike-walled's device), the base's D6 sentence kept inside it; no sentence shortened. The round's other additions that had merged without a marker stay (the matcher form of the Runs-on cell, the tightened readings, the cache remedy paragraph). spec_lint reports 0 problems and the page is 15,366 bytes, under the 16,384 cap.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml; rewrite/spec/topics/information-walls.md; rewrite/spec/rules/read-walls.md; rewrite/spec/topics/ancestor-searches.md"
+  },
+  {
+    "id": "fix-walls-rule-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The string reader no longer keeps the first round's word list. _unreadable_strings, product half: the opaque string's text is cut into simple commands by _string_pieces (at ; | && || and a newline, at the reserved words do, then, else and done, quoted spans whole) and each piece is parsed by hooks/shell.parse at the segment's own where, a wrapper read by its own options; the refusal is one simple command that is a move (cd, pushd, popd) or that the reader's one recursive predicate holds for. _string_moves_or_walks and its three word tuples are gone. The five measured rows (printf | xargs -r grep -c, ls | xargs -r grep -l, ls .factory/holdout/*.md | xargs -r grep -c, the sort -rn loop, the ls -lrt loop) exit 0 for the holdout-evaluator and the scenario-reviewer and join the corpus of ordinary commands as ten entries (both callers), measured through the real hook with the full registry; the three ORCH-45 (b) rows, the six walker spellings and the three wait loops keep their verdicts; the ten ordinary commands of the finding still pass. Break c2-1-word-list restores the word list, and the five rows exit 10.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, _string_reader_refused, _string_pieces); next/tests/hooks/test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused; next/tests/hooks/cases/ordinary-commands.toml (fix-walls-rule-r2-c2-01..05); next/tests/hooks/walls_rule_breaks.json (c2-1-word-list)"
+  },
+  {
+    "id": "ORCH-52",
+    "outcome": "fixed",
+    "what_was_done": "Built as the one rule R1 with the round's remainder: an unplaced segment is judged at its candidate placements, the directories the command has been placed in and every literal target of a move, each resolved at every candidate, the set only growing. The moves=[] reset of _walked is dropped, so a move recorded before the last placement stays a candidate: the flip row (pushd .factory, cd to an absolute src, cd -, cat holdout/HS-001.md) now blocks class_denied for the implementer, the main session and a runner with an entry, where it exited 0; the runs row and the grep row beside it are refused for all four callers (class_denied and ancestor_search). The R2 refusal keeps its row condition. The page's Bash bullet states the candidates and that the set only grows; the grammar's stale sentence is replaced (fix-walls-rule-r2-C1-3). Breaks: r1-candidate-judgment, orch52-inner-walk, orch52-unplaced-refusal, orch45-moves-reset (restored), c2-2-candidate-resolution.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_walked, _bash); next/tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements and ::test_a_recursive_search_unplaced_is_judged_at_its_candidates; next/tests/hooks/walls_rule_breaks.json"
+  },
+  {
+    "id": "ORCH-45",
+    "outcome": "fixed",
+    "what_was_done": "(a) closed by the one rule R1: _move_targets resolves a later literal move at every candidate (the placed directories and each recorded target) and every existing target joins the set, so pushd .factory && cd local && cat runs/r1.md and its subshell and sh -c spellings are refused class_denied for all four callers; the resolution at every candidate has its own break (c2-2-candidate-resolution), the reset's absence its own reversed break (orch45-moves-reset). (b) narrowed by R3: the product half reads pieces and refuses a move or a recursive walk, the non-product half only the state-directory and kept-worktree-home namings, so the ten ordinary commands pass. The measured rows live in test_walls_rule_depth.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_walked, _move_targets, _unreadable_strings); next/tests/hooks/test_walls_rule_depth.py; next/tests/hooks/walls_rule_breaks.json"
+  },
+  {
+    "id": "ORCH-36",
+    "outcome": "fixed",
+    "what_was_done": "The short cluster is read the way rg parses it: a flag letter stands alone (u among them), a value-taking letter (the RG_VALUE_SHORTS of rg --help, ripgrep 15.2.0: A B C e E f g M m r t T) takes the rest of the cluster, or the next word, as its value, and g's value is judged with _ignoring_glob. rg -ig '*e*', rg -nig '*e*' and rg -ng'*e*' are refused ancestor_search with the exclude line standing, and rg -ig '!*.md' passes; the -u, -uu, --unrestricted, --no-ignore family and the word, attached and space glob forms keep their refusals. Breaks: orch36-short-cluster (the cluster reading of g out), beside the held orch36-u-cluster, orch36-no-ignore, orch36-glob and orch36-allowance.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_walk_reads_excludes, _RG_VALUE_SHORTS); next/tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion; next/tests/hooks/walls_rule_breaks.json"
+  },
+  {
+    "id": "fix-walls-rule-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Every branch that stands after the round has a row that fails on its break, and the break is in the table. Added: c2-2-named-state, c2-2-named-home, c2-2-whole-unset (the not-whole marking of a move by a substitution, variable or tilde), c2-2-candidate-resolution (a move resolved at every candidate), r2c1-1-tilde-whole and orch36-short-cluster; the first round's three word-list breaks are replaced by c2-1-word-list, and orch45-moves-reset is reversed to restore the reset. The dead startswith('-') return of _move_targets is removed (behaviour identical: a dash word joins no existing directory); the _names_absolute exemption is gone since ORCH-52's round, judged by no test of its own any more. run_breaks.py over the table: see the round's return.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_move_targets); next/tests/hooks/walls_rule_breaks.json; next/tests/hooks/test_walls_rule_depth.py"
+  },
+  {
+    "id": "fix-walls-rule-C2-4",
+    "outcome": "rejected",
+    "what_was_done": "Rejected for the function body and the pipe per the ruling: the rule refuses what its reader can positively read, and does not follow a shell function's body to its call, a variable used as a directory, or a program its reader does not know as a reader of files (an archiver over a directory, a stream tool after a pipe) — the stated limit, not another reading, so nothing is built. The page says so in one sentence beside the limits it already lists, names those forms and keeps the advice to give a walled agent no general shell (the sentence the round had already put into the Bash bullet, verified standing). The two walker spellings the ruling names for the reader's predicate (rgrep, grep -d recurse) belong to hooks/reads.py, the round fix-walls-paths': recorded for that owner, changed nothing there.",
+    "where": "rewrite/spec/rules/read-walls.md (Bash bullet, the limit sentence); owner of hooks/reads.py: fix-walls-paths"
+  },
+  {
+    "id": "fix-walls-rule-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not built in this round, as ruled: hooks/reads.py is the file of the round fix-walls-paths, which is running beside this one, and the public is_recursive alias is taken up when both rounds stand on one base. What this round owes it is done: the rule calls reads._is_recursive at exactly one place, the local helper _reader_is_recursive, used by the R2 refusal and by the string reader, so the later change is one line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_reader_is_recursive); owner: fix-walls-paths"
+  },
+  {
+    "id": "fix-walls-rule-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _move_targets, a word beginning with ~ now sets whole = False, like a substitution: only the shell expands a home, so the move's target names no directory the reader can read and the candidates are not whole (R2). The holdout-evaluator's cd ~/factory-project/.factory/local && grep -rn attacker . (cwd <root>/docs, HOME one level above the root) is refused ancestor_search, the $HOME spelling beside it, while the implementer and the main session pass; the stray_state_path refusal of the worktree-geometry does not arise in the test's project. Break r2c1-1-tilde-whole takes the condition out, and the tilde row exits 0.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_move_targets); next/tests/hooks/test_walls_rule_depth.py::test_a_tilde_move_leaves_the_candidates_not_whole; next/tests/hooks/walls_rule_breaks.json (r2c1-1-tilde-whole, c2-2-whole-unset)"
+  },
+  {
+    "id": "fix-walls-rule-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "named_home reads a kept worktree's home: the prefix it tests is the worktree's parent, _walled_prefix of walled_root.parent (relative and lower case, absolute when outside the project), judged with _mention_hit's bounds, not the worktree's own path, which the mention check already holds. sh -c 'for i in 1; do cd .claude/worktrees; cat kept/HS-001.md; done' and sh -c 'for i in 1; do grep -rn attacker .claude/worktrees; done' are refused class_denied for the implementer and the main session through the real hook with the kept worktree of a walled spike standing. Break c2-2-named-home sets named_home = False, and the rows exit 0.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, named_home); next/tests/hooks/test_walls_rule_depth.py::test_a_string_that_names_a_kept_worktrees_home_is_refused; next/tests/hooks/walls_rule_breaks.json (c2-2-named-home)"
+  },
+  {
+    "id": "fix-walls-rule-r2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Both sentences of the page replaced. The grammar paragraph's 'an unplaced segment's at the last placed directory and the move's literal target' now reads 'an unplaced segment's at its candidate placements, the directories the command has been placed in and the literal targets of its moves, the set only growing'. The opaque-text sentence's 'one holding cd, pushd or a recursive search is refused for a row that denies a state class' now reads that one holding a move or a recursive search is refused for a row that denies a product class, cut into simple commands and read as the reader reads a segment, and a row that denies none is refused when its words name the state directory or a kept worktree's home. spec_lint reports 0 problems; the page is 15,366 bytes, under the 16,384 cap.",
+    "where": "rewrite/spec/rules/read-walls.md (the Bash bullet's grammar paragraph and opaque-text sentence)"
+  }
+]

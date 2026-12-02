@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-walls-rule-C1-1",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_root_in_state, _bash); next/tests/hooks/test_spike_walled_differential.py (test_places); rewrite/spec/rules/read-walls.md (lines 31-33)",
+    "problem": "Caused by this round's fix for ORCH-52 part (1). The every-row judgment of a recursive root is built for the state directory alone (_root_in_state names root/.factory), while the page says that for a search from above a walled spike's kept worktree 'the worktree's parent directory stands where the state directory stands' and _search_judged judges both hidden directories by one sequence. Measured through py/hook.py gate, with a kept worktree of another spike at .claude/worktrees/kept-walker holding 'walled attacker text': for the implementer and the main session, grep -rn attacker .claude/worktrees and rg attacker .claude/worktrees exit 0 with the exclude line standing or missing and, run, print that file; the twin at the state directory (grep -rn attacker .factory) is refused. The fix amended d::places to accept the asymmetry ('bash grep -rn hidden' and 'bash ls -R hidden' answer 10 at .factory/holdout and 0 at the kept place). The page sentence is now stale for a recursive Bash root. Not on the path of ordinary use.",
+    "proposed_resolution": "In rules/read_walls.py, replace _root_in_state by a reading of every hidden directory _search_judged knows: a recursive root at or below root/.factory, or at or below the parent directory of a worktree of _walled(ctx, row), is judged for every row; a root above the home (.claude) stays the limit as the project root does above the state directory. In test_spike_walled_differential.py::test_places, the two rows back to equality (10 at both places). Break: the hidden set narrowed to .factory again, and test_places fails. Or, if the asymmetry is meant, say it in read-walls.md beside lines 31-33.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-C1-2",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_resolved_parts: the except OSError: continue of the identity walk); next/tests/hooks/test_walls_read_rule.py",
+    "problem": "Not caused by this round's fix: met by the confirmer's own breaks (task note v). The identity walk of _resolved_parts skips an ancestor whose stat raises OSError and goes on upward, as its docstring says; no test fails when the branch is broken. Measured with run_breaks.py on a copy of the worktree: 'except OSError: continue' turned into 'except OSError: return None' is NOT HELD over tests/hooks/test_walls_read_rule.py::test_resolved_parts_text_and_identity. A path of a containment reading the read walls rest on has no test. Not on the path of ordinary use.",
+    "proposed_resolution": "In test_resolved_parts_text_and_identity, a row with os.path.samefile patched (monkeypatch) to raise OSError at one ancestor of the resolved inner, asserting that the walk answers the parts below the next ancestor up that is the same file as the outer. Break: 'continue' there turned into 'return None', and the row fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-C1-3",
+    "origin": "fix-walls-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_is_recursive, _RECURSIVE_PROGRAMS)",
+    "problem": "Open list for H3's reader (hooks/reads.py, a file of the round fix-walls-paths, not of this unit; this round's change did not cause it). Recursive readers the reader does not read as recursive, so no root is judged and ORCH-52 part (1) does not reach them. Measured through py/hook.py gate in a scratch project, as the implementer, the main session, the holdout-evaluator and a spike runner: grep --directories=recurse attacker .factory exits 0 for all four and, run, prints .factory/holdout/HS-001.md and .factory/local/runs/r1.md (and stories and specs for the evaluator); tar cf - .factory | strings | grep attacker exits 0 for all four and prints the same lines. grep -d recurse attacker .factory/* was refused only by its glob's expansion (class_denied). Measured the same at the base a790372c.",
+    "proposed_resolution": "Change of approach in hooks/reads.py: _is_recursive reads grep's -d recurse, --directories=recurse and --directories recurse; and a directory operand of a program outside a short list of programs known not to walk (cat, head, tail, wc, ls without -R, stat, file, cd) is read as a recursive root, which covers tar c, zip -r, cp -r/-R, rsync -r/-a and scp -r without a list of walkers. Tests through the real hook: the two measured commands refused ancestor_search for the implementer and the main session; the corpus of ordinary commands passes. Break: the -d recurse reading out, and the grep row exits 0.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

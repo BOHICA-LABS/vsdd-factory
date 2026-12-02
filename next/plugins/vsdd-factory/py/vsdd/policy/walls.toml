@@ -26,10 +26,10 @@
 #
 # Rules every row follows: every row denies "runs", the main session's included; every row also
 # denies "cache", the tool's own index cache, the main session and `other` included (ORCH-47); rows
-# of agents that
-# have no shell or a vsdd-only shell, the clerk and the spike runner, deny "outside"; a builder row
-# grants the read and story-gate groups; a row with tool_only = true is the clerk or one of the four
-# planners.
+# of agents that have no shell or a vsdd-only shell, the clerk and the spike runner, whose shell
+# runs git and vsdd in its own worktree, deny "outside"; a device name rules/read-walls.md lists
+# carries no class; a builder row grants the read and story-gate groups; a row with
+# tool_only = true is the clerk or one of the four planners.
 #
 # Coverage: wherever a row's read_deny or write names a class, it also covers the classes nested
 # inside it (brief inside spec-product, guidance inside spec-arch, holdout-evaluations inside

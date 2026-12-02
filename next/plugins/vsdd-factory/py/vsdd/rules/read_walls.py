@@ -17,13 +17,15 @@ the order of the codes below.
 
 from __future__ import annotations
 
+import dataclasses
 import fcntl
 import fnmatch
 import os
+import re
 import unicodedata
 from pathlib import Path
 
-from ..hooks import paths, policy, reads
+from ..hooks import paths, policy, reads, shell
 from ..hooks.model import Block
 from ..hooks.policy import PolicyInvalid, tables
 
@@ -330,11 +332,13 @@ def _walled_homes(ctx, row, forms, stems, root: Path):
     return found
 
 
-def _from_above(ctx, row, forms, rest: str, tool: str, root: Path, hidden: Path, name: str, table, shown, spelled) -> Block | None:
+def _from_above(ctx, row, forms, rest: str, tool: str, root: Path, hidden: Path, name: str, table, shown, spelled, reads_excludes: bool = True) -> Block | None:
     """D5's allowances for a search from above one hidden directory — the
     state directory, or the home of a walled spike's kept worktree: the one
     sequence for both. ``table`` is the class table whose globs lie in the
-    hidden directory; ``None`` refuses every Glob, fail closed."""
+    hidden directory; ``None`` refuses every Glob, fail closed. A recursive
+    Bash root whose walking program reads no ignore file is refused whatever
+    the line of the exclude file says (finding ORCH-36)."""
     for form in forms:
         if _same_or_below(form, hidden):
             return _ancestor_block(form, f"the search root is {name}")
@@ -369,6 +373,15 @@ def _from_above(ctx, row, forms, rest: str, tool: str, root: Path, hidden: Path,
                 f"Narrow the path to a directory below {firing}, or name "
                 "the files, as in *.rs.",
             )
+    if tool == "Bash" and not reads_excludes:
+        # Finding ORCH-36, the measured choice (a): the walking program
+        # reads no ignore file, so the line of .git/info/exclude is no
+        # allowance for it and the root above the hidden directory is
+        # refused whatever the line says.
+        return _ancestor_block(
+            shown,
+            f"the recursive walk does not read the exclusion that hides {name}",
+        )
     if not _exclude_ok(root, hidden):
         return _ancestor_block(
             shown,
@@ -490,7 +503,7 @@ def _search_forms(lexical: str, physical: str) -> tuple[Path, ...]:
     return tuple(forms)
 
 
-def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=False) -> Block | None:
+def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=False, reads_excludes: bool = True) -> Block | None:
     evaluate = forms[0]
     classes = tables().classes
     # every form of E is judged — the lexical spelling and the physical form
@@ -555,7 +568,7 @@ def _search_judged(ctx, row, forms, rest: str, tool: str, stems=(), confined=Fal
     hidden.extend(_walled_homes(ctx, row, forms, stems, root))
     spelled: dict = {}
     for directory, name, table, shown in hidden:
-        block = _from_above(ctx, row, forms, rest, tool, root, directory, name, table, shown, spelled)
+        block = _from_above(ctx, row, forms, rest, tool, root, directory, name, table, shown, spelled, reads_excludes)
         if block is not None:
             return block
     return None
@@ -1210,26 +1223,73 @@ def _bash(ctx, row) -> Block | None:
         block = _path_block(ctx, row, target)
         if block is not None:
             return block
-    for segment in command.segments:
-        if reads.denies_product(_joined_row(ctx, row), classes):
-            # D13: a recursive search is judged only for a row that denies a
-            # product class — the row's own list, joined with the entry's for
-            # the spike row; every other row's recursive search passes (the
-            # spec's limit, the shell's own).
-            for root_text in reads.recursive_roots(segment, _home(ctx)):
-                verdict = _recursive_root(ctx, row, root_text)
+    # ORCH-45 (b): a shell string the parse could not enter is judged by what
+    # its text alone tells — for a caller whose row denies a state class, one
+    # that holds cd, pushd or a recursive program is refused, for its reads
+    # move or walk where no judgment reaches (the three wait loops the
+    # reviewers type hold none of these and pass).
+    block = _unreadable_strings(ctx, row, command, classes)
+    if block is not None:
+        return block
+    product_row = reads.denies_product(_joined_row(ctx, row), classes)
+    deny_globs = any(reads.has_globs(name, classes) for name in _deny_list(ctx, row))
+    # ORCH-52: every segment at every depth is judged — the top-level
+    # segments, and recursively what each runs inside itself at its own
+    # placement (a subshell's interior, a shell's command string).
+    seed = os.path.abspath(ctx.cwd) if ctx.cwd else ""
+    for segment, candidates, unplaced, whole in _walked(command.segments, (seed,) if seed else ()):
+        # The one rule of fix-walls-rule-C2-1. R0: a segment the reader
+        # placed is judged at its one placement. R1: a segment the reader
+        # cannot place is judged at its candidate placements — the reads and
+        # the recursive roots at each candidate by the judgment a placed
+        # segment gets there (an absolute operand is judged once, as
+        # absolute); a denial at any candidate refuses.
+        placements = candidates if unplaced else (segment.where,)
+        walk_excludes = _walk_reads_excludes(segment)
+        for where in placements:
+            placed = dataclasses.replace(segment, where=where) if unplaced else segment
+            # D13, extended by finding ORCH-52 part (1): a recursive search is
+            # judged for every row whose root is the state directory or below it,
+            # or at or below a kept worktree's parent (finding
+            # fix-walls-rule-C1-1) — the state half of D5, which
+            # `_search_judged` reads for a row that denies no product class; a
+            # root at or above the project root stays the limit of the rows that
+            # deny a product class, the search that reads the ignore line there
+            # being the Grep tool. For a row that denies a product class, every
+            # root is judged as it was.
+            for root_text in reads.recursive_roots(placed, _home(ctx)):
+                if not product_row and not _root_judged(ctx, row, root_text):
+                    continue
+                verdict = _recursive_root(ctx, row, root_text, walk_excludes)
                 if verdict is not None:
                     return verdict
+        # R2: when the candidates are not whole — a move since the last
+        # placement whose target is not a literal, a substitution or a
+        # variable — a row that denies a product class is refused as the
+        # first round refused it; a row that denies no product class is
+        # never refused for being unplaced: it is judged at the candidates
+        # the reader has, which is the limit the page states for a variable
+        # and a substitution.
+        if unplaced and not whole and product_row and deny_globs and _reader_is_recursive(segment):
+            return _block(
+                "ancestor_search",
+                "the working directory of the recursive search cannot be "
+                "read, so the paths it walks cannot be judged.",
+                "Cd to a literal directory in a command of its own, or name "
+                "the directory.",
+            )
         # B2: an occurrence of a denied class's own path in the raw text is
         # judged before the tokens, whose reading of an argument that is a
         # code string, not a path, is noise beside it
         block = _mentions(ctx, row, segment, mentions)
         if block is not None:
             return block
-        for target in reads.read_targets(segment, _home(ctx)):
-            block = _path_block(ctx, row, target)
-            if block is not None:
-                return block
+        for where in placements:
+            placed = dataclasses.replace(segment, where=where) if unplaced else segment
+            for target in reads.read_targets(placed, _home(ctx)):
+                block = _path_block(ctx, row, target)
+                if block is not None:
+                    return block
         block = _vsdd(ctx, row, segment)
         if block is not None:
             return block
@@ -1240,15 +1300,600 @@ def _home(ctx) -> str:
     return ctx.env.get("HOME", "") or ""
 
 
-def _recursive_root(ctx, row, root_text: str) -> Block | None:
+def _reader_is_recursive(segment) -> bool:
+    """The reader's one recursive predicate (finding fix-walls-rule-C2-3):
+    the rule calls ``reads._is_recursive`` at this one place, so the public
+    name the round fix-walls-paths adds becomes a one-line change."""
+    return reads._is_recursive(segment)
+
+
+#: The builtins whose move the reader's own tracking covers.
+_MOVE_BUILTINS = ("cd", "pushd", "popd")
+
+#: The reserved words an opaque shell string's text is cut at beside the
+#: operators, so a loop's body stands as simple commands of its own
+#: (finding fix-walls-rule-C2-1).
+_STRING_CUT_WORDS = ("do", "then", "else", "done")
+
+#: The move builtins an opaque shell string's simple commands are refused
+#: for (finding fix-walls-rule-C2-1).
+_STRING_MOVES = ("cd", "pushd", "popd")
+
+#: The short flags of ripgrep that take a value (rg --help, ripgrep
+#: 15.2.0): inside a short cluster such a letter takes the rest of the
+#: cluster, or the next word, as its value; every other letter stands alone
+#: (finding ORCH-36).
+_RG_VALUE_SHORTS = frozenset("ABCdEefgjMmrTt")
+
+
+def _walked(segments, placed=(), moves=(), whole=True):
+    """Every segment of the command at every depth (finding ORCH-52), with
+    the candidate placements an unplaced segment is judged at (the one rule
+    of fix-walls-rule-C2-1, R1), yielded as ``(segment, candidates,
+    unplaced, whole)``. ``candidates`` holds every directory the command has
+    been placed in so far — the payload's working directory among them — and
+    every literal target of a move since the last placement that exists,
+    each resolved at every candidate; the set only grows, for popd and
+    ``cd -`` add nothing and take nothing away. ``whole`` says whether the
+    candidates are whole (R2): a move since the last placement whose target
+    is not a literal — a substitution, a variable — leaves them wanting. An
+    inner level is judged with the state its parent left, which is where the
+    parse read it."""
+    placed = list(placed)
+    moves = list(moves)
+    for segment in segments:
+        unplaced = not segment.where
+        candidates: tuple[str, ...] = ()
+        if unplaced:
+            seen: dict[str, None] = {}
+            for one in placed + moves:
+                if one:
+                    seen.setdefault(one, None)
+            candidates = tuple(seen)
+        yield segment, candidates, unplaced, whole
+        if segment.where:
+            if segment.where not in placed:
+                placed.append(segment.where)
+            whole = True
+        if segment.program in _MOVE_BUILTINS:
+            moves, whole = _move_targets(segment.args, placed, moves, whole)
+        if segment.inner:
+            yield from _walked(segment.inner, placed, moves, whole)
+
+
+def _move_targets(args, placed, moves, whole):
+    """The candidate placements a move adds (the one rule of
+    fix-walls-rule-C2-1, R1): the literal directories the move's first word
+    names, resolved at every candidate — the placed directories and each
+    recorded target — every one that exists joining the set. ``cd DIR`` and
+    ``pushd DIR`` name one; ``cd -`` and a missing directory name none, and
+    a move whose word the reader cannot read whole — a substitution, a
+    variable, a tilde spelling, of which only the shell expands a home
+    (finding fix-walls-rule-r2-C1-1) — leaves the candidates not whole
+    (R2)."""
+    word = args[0] if args else ""
+    if not word:
+        return moves, whole
+    if "$" in word or "`" in word or word.startswith("~"):
+        whole = False
+    resolved: dict[str, None] = {}
+    for base in list(placed) + list(moves):
+        text = word if os.path.isabs(word) else os.path.join(base, word)
+        if os.path.isdir(text):
+            resolved.setdefault(os.path.abspath(text), None)
+    for one in resolved:
+        if one not in moves:
+            moves.append(one)
+    return moves, whole
+
+
+def _unreadable_strings(ctx, row, command, classes) -> Block | None:
+    """ORCH-45 (b), narrowed by R3 of the one rule (fix-walls-rule-C2-1): a
+    shell string the parse could not enter — an ``exec``, a ``for`` header, a
+    substitution, an unread string of the grammar's other kinds. For a row
+    that denies a product class the string is cut into simple commands and
+    each is read as the reader reads a segment: refused when one is a move
+    or a recursive walk, never by a word list of the rule's (``xargs -r`` is
+    not ``grep -r``). For a row that denies no product class the string is
+    refused only when its words name the state directory or can reach a walled
+    worktree through its home (findings fix-walls-rule-r2-C2-1,
+    fix-walls-rule-r3-C1-1); the rest passes the
+    written limit, its reads unjudged except a denied class's own path prefix
+    typed whole (the raw-text mention)."""
+    product_row = reads.denies_product(_joined_row(ctx, row), classes)
+    walked = _walked(command.segments)
+    if product_row:
+        for segment, _candidates, _unplaced, _whole in walked:
+            if not (segment.opaque and segment.inner is None and segment.text):
+                continue
+            if _string_reader_refused(segment):
+                return _block(
+                    "class_denied",
+                    "the shell string cannot be read, and it holds a move or "
+                    "a recursive search: what it reads cannot be judged.",
+                    "Write the reads out in commands of their own.",
+                )
+        return None
+    root = _project_root(ctx)
+    homes: dict[str, set[str]] = {}
+    for walled, _ident in _walled(ctx, row):
+        prefix = _walled_prefix(walled.parent, root)
+        if prefix:
+            homes.setdefault(prefix, set()).add(walled.name.lower())
+    if not homes and root is None:
+        return None
+    homes_abs: dict[str, set[str]] = {}
+    for prefix, names in homes.items():
+        if os.path.isabs(prefix) or root is None:
+            home = prefix
+        else:
+            home = os.path.normpath(os.path.join(str(root), prefix))
+        homes_abs[home] = names
+    for segment, candidates, unplaced, _whole in walked:
+        if not (segment.opaque and segment.inner is None and segment.text):
+            continue
+        words = {word.lower() for word in re.findall(r"[A-Za-z0-9_.\-]+", segment.text)}
+        named_state = ".factory" in words
+        placements = tuple(candidates) if unplaced else (segment.where,)
+        if not placements:
+            placements = (segment.where or "",)
+        # finding fix-walls-rule-r3-C2-2 (a): every placement is judged at
+        # the spelling the payload gives and at its real path, so a working
+        # directory spelled through a symbolic link to the project is judged
+        # as any other
+        spellings: list[str] = []
+        for where in placements:
+            spellings.append(where)
+            if where:
+                real_where = os.path.realpath(where)
+                if real_where != where:
+                    spellings.append(real_where)
+        placements = tuple(spellings)
+        named_home = any(
+            _home_reached_by_words(segment.text, placements, home, names, root)
+            for home, names in homes_abs.items()
+        )
+        if named_state or named_home:
+            return _block(
+                "class_denied",
+                "the shell string cannot be read, and it names the state "
+                "directory or can reach a walled worktree through its home: "
+                "what it reads cannot be judged.",
+                "Write the reads out in commands of their own.",
+            )
+    return None
+
+
+#: The characters an opaque string's text is cut at beside blank space: the
+#: metacharacters of the shell's grammar, which no word holds.
+_OPAQUE_CUTS = " \t\n;|&<>()"
+
+
+def _opaque_words(text: str) -> list[tuple[str, str]]:
+    """The shell words of an opaque string's text, each a ``(word, marks)``
+    pair: quotes and backslashes removed — the reading of hooks/shell.py's
+    tokenizer, which file the round fix-walls-paths owns — and ``marks``, one
+    character per character of the word: ``q`` where the quotes or an escape
+    hid it, a character that globs nothing, ``.`` where the character stands
+    bare (finding fix-walls-rule-r3-C1-1). An expansion character keeps its
+    own judgment beside the marks: ``$`` and a backtick count quoted or
+    not."""
+    words: list[tuple[str, str]] = []
+    parts: list[str] = []
+    marks: list[str] = []
+
+    def flush():
+        if parts:
+            words.append(("".join(parts), "".join(marks)))
+            parts.clear()
+            marks.clear()
+
+    index, size = 0, len(text)
+    while index < size:
+        char = text[index]
+        if char in _OPAQUE_CUTS:
+            flush()
+            index += 1
+            continue
+        if char == "'":
+            end = text.find("'", index + 1)
+            end = size if end < 0 else end
+            span = text[index + 1 : end]
+            parts.append(span)
+            marks.append("q" * len(span))
+            index = end + 1
+            continue
+        if char == '"':
+            index += 1
+            while index < size and text[index] != '"':
+                if text[index] == "\\" and index + 1 < size and text[index + 1] in '"\\$`':
+                    parts.append(text[index + 1])
+                    marks.append("q")
+                    index += 2
+                    continue
+                parts.append(text[index])
+                marks.append("q")
+                index += 1
+            index += 1
+            continue
+        if char == "\\":
+            if index + 1 < size:
+                following = text[index + 1]
+                if following == "\n":  # line continuation joins the words
+                    index += 2
+                    continue
+                parts.append(following)
+                marks.append("q")
+                index += 2
+                continue
+            index += 1
+            continue
+        parts.append(char)
+        marks.append(".")
+        index += 1
+    flush()
+    return words
+
+
+def _home_reached_by_words(
+    text: str, placements, home: str, names: set[str], root
+) -> bool:
+    """Whether any shell word of the opaque ``text`` can reach a walled
+    worktree through its home — the one reading of finding
+    fix-walls-rule-r3-C1-1, every word judged as the shell resolves it:
+    quotes and backslashes removed, joined at every candidate placement the
+    walk gives and normalized with :func:`os.path.normpath`, lexical. A word
+    is counted when it names the home and climbs over ``..`` after it, when
+    it resolves to the home itself, or when it resolves below the home and
+    its first part below the home is a walled worktree's own name, or holds
+    an unquoted glob that matches one of ``names``, or holds an expansion
+    (``$`` or a backtick, quoted or not). A first part that is a literal name
+    no walled worktree bears — a story worktree's own path, under the same
+    home — is an ordinary path and is not counted."""
+    for word, marks in _opaque_words(text):
+        expansions = _expand_word(word, marks)
+        if expansions is None:
+            # finding fix-walls-rule-r3-C2-2 (b): braces that cannot be read
+            # count, fail closed
+            return True
+        for expanded, expanded_marks in expansions:
+            pieces: list[tuple[str, str]] = []
+            start = 0
+            for piece in expanded.split("/"):
+                pieces.append((piece, expanded_marks[start : start + len(piece)]))
+                start += len(piece) + 1
+            for placement in placements:
+                if _word_reaches(pieces, placement, home, names, root):
+                    return True
+    return False
+
+
+def _expand_word(word: str, marks: str) -> list[tuple[str, str]] | None:
+    """The brace expansions of one shell word with the marks carried: each
+    alternative keeps the marks of the characters between the braces, so a
+    quoted character stays quoted through the expansion (finding
+    fix-walls-rule-r3-C2-2, part b). The braces expand as the shell expands
+    them: a group whose braces or commas are quoted does not expand, and a
+    brace without its pair is literal text, not an unread word (finding
+    fix-walls-rule-r4-C1-1). ``None`` only when the expansions pass the
+    cap, read as :func:`_expand_braces` reads them."""
+    groups: list[list[tuple[str, str]]] = [list(zip(word, marks))]
+    while True:
+        outgoing: list[list[tuple[str, str]]] = []
+        changed = False
+        for group in groups:
+            span = _group_span(group)
+            if span is None:
+                outgoing.append(group)
+                continue
+            opener, close = span
+            if opener < 0:
+                # a brace without its pair, a quoted brace or a quoted
+                # comma: the shell reads literal text (finding
+                # fix-walls-rule-r4-C1-1)
+                outgoing.append(group)
+                continue
+            for option in _brace_alternatives(group[opener + 1 : close]):
+                outgoing.append(group[:opener] + option + group[close + 1 :])
+            changed = True
+        groups = outgoing
+        if not changed:
+            return [
+                (
+                    "".join(char for char, _mark in group),
+                    "".join(mark for _char, mark in group),
+                )
+                for group in groups
+            ]
+        if len(groups) > _BRACE_CAP:
+            return None
+
+
+def _group_span(group):
+    """The span of the next brace group to expand in one marked word: a
+    ``(opener, close)`` pair of character indexes for a group the shell
+    expands — both braces unquoted, every comma between them unquoted —
+    ``(-1, -1)`` for a word that holds a brace but no group the shell would
+    expand (a brace without its pair, a quoted brace, a quoted comma, each
+    literal text, finding fix-walls-rule-r4-C1-1), and ``None`` for a word
+    that holds no brace character at all."""
+    if not any(pair[0] in "{}" for pair in group):
+        return None
+    close = -1
+    for index, (char, mark) in enumerate(group):
+        if char == "}" and mark != "q":
+            close = index
+            break
+    opener = -1
+    if close >= 0:
+        for index in range(close - 1, -1, -1):
+            if group[index][0] == "{" and group[index][1] != "q":
+                opener = index
+                break
+    if close < 0 or opener < 0 or any(
+        pair[0] == "," and pair[1] == "q" for pair in group[opener + 1 : close]
+    ):
+        return (-1, -1)
+    return opener, close
+
+
+def _brace_alternatives(group: list[tuple[str, str]]) -> list[list[tuple[str, str]]]:
+    """The comma alternatives of one brace group's characters, the commas the
+    cuts — the reading of :func:`_expand_braces`'s split."""
+    options: list[list[tuple[str, str]]] = [[]]
+    for pair in group:
+        if pair[0] == ",":
+            options.append([])
+        else:
+            options[-1].append(pair)
+    return options
+
+
+def _climb_after_home_counts(pieces, index, base, lowered_home: str, names) -> bool:
+    """The landing judgment of a word that passes through the home and
+    climbs out of it over ``..`` (finding fix-walls-rule-r3-C2-1): the whole
+    word, normalized at the placement, is counted when it is the home
+    itself, an ancestor of the home, or a path below the home that reaches a
+    walled worktree by :func:`_parts_reach`; a landing off the home —
+    ``../../README.md`` from a story worktree — counts nothing here, for the
+    later prefixes of the walk read it. A piece between the home and the
+    word's last ``..`` that holds ``$`` or a backtick counts the word
+    without a landing: the normalization folds the expansion into one
+    component, and the value it stands for may hold slashes (finding
+    fix-walls-rule-r4-C1-2)."""
+    climbs = [slot for slot, piece in enumerate(pieces) if piece[0] == ".."]
+    if any(
+        _expansion_part(piece)
+        for piece, _marks in pieces[index : climbs[-1]]
+    ):
+        return True
+    whole = os.path.normpath(
+        os.path.join(base, "/".join(piece for piece, _marks in pieces))
+    ).lower()
+    if whole == "/" or whole == lowered_home or lowered_home.startswith(whole + "/"):
+        return True
+    if not whole.startswith(lowered_home + "/"):
+        return False
+    below = whole.split("/")[len(lowered_home.split("/")) :]
+    return _parts_reach(below, names)
+
+
+def _expansion_part(part: str) -> bool:
+    """Whether a path part holds an expansion — ``$`` or a backtick, quoted
+    or not. The one expansion reading of the rule, shared by the landing
+    judgment and the climb (findings fix-walls-rule-r4-C1-2,
+    fix-walls-rule-r4-C1-3)."""
+    return "$" in part or "`" in part
+
+
+def _parts_reach(parts, names) -> bool:
+    """The mark-less judgment of the parts below the home, the reading the
+    suffix walk gives a word's own parts: a first part that is a walled
+    worktree's name, holds an expansion or holds a glob matching one counts;
+    a literal name no walled worktree bears is an ordinary path."""
+    for part in parts:
+        if part in ("", "."):
+            continue
+        lowered = part.lower()
+        if lowered in names or _expansion_part(part):
+            return True
+        if any(char in "*?[" for char in lowered) and any(
+            fnmatch.fnmatch(name, lowered) for name in names
+        ):
+            return True
+        break
+    return False
+
+
+def _word_reaches(pieces, placement: str, home: str, names: set[str], root) -> bool:
+    """Whether one word's parts reach ``home`` or a walled worktree below it
+    at the one placement, by the prefix walk of
+    :func:`_home_reached_by_words`."""
+    base = placement or ""
+    if not os.path.isabs(base):
+        base = str(root) if root is not None else "."
+    lowered_home = home.lower()
+    count = len(pieces)
+    for index in range(count + 1):
+        prefix = "/".join(piece for piece, _marks in pieces[:index])
+        if os.path.normpath(os.path.join(base, prefix)).lower() != lowered_home:
+            continue
+        if index == count:
+            return True
+        if any(piece == ".." for piece, _marks in pieces[index:]):
+            if _climb_after_home_counts(pieces, index, base, lowered_home, names):
+                return True
+            continue
+        for piece, piece_marks in pieces[index:]:
+            if piece in ("", "."):
+                continue
+            lowered = piece.lower()
+            if lowered in names or "$" in piece or "`" in piece:
+                return True
+            if any(
+                char in "*?["
+                for char, mark in zip(piece, piece_marks)
+                if mark != "q"
+            ) and any(fnmatch.fnmatch(name, lowered) for name in names):
+                return True
+            break
+    return False
+
+
+def _string_reader_refused(segment) -> bool:
+    """Whether an unread shell string holds a move or a recursive walk
+    (finding fix-walls-rule-C2-1, R3): the string's text is cut into simple
+    commands — at ``;``, ``|``, ``&&``, ``||`` and a newline, and at the
+    reserved words ``do``, ``then``, ``else`` and ``done`` — and each is
+    read as the reader reads a segment, a wrapper by its own options; the
+    refusal is one simple command that is a move or that the reader's one
+    recursive predicate holds for. No word list of the rule's stands in
+    between: ``xargs -r`` is not ``grep -r``, and ``sort -rn`` or
+    ``ls -lrt`` beside a grep walks nothing."""
+    for piece in _string_pieces(segment.text):
+        parsed = shell.parse(piece, segment.where)
+        for sub in parsed.segments:
+            stack = [sub]
+            while stack:
+                one = stack.pop()
+                if one.program in _STRING_MOVES:
+                    return True
+                if _reader_is_recursive(one):
+                    return True
+                if one.inner:
+                    stack.extend(one.inner)
+    return False
+
+
+def _string_pieces(text: str) -> tuple[str, ...]:
+    """The simple commands an opaque string's text cuts into, at ``;``,
+    ``|``, ``&&``, ``||`` and a newline, and at the reserved words ``do``,
+    ``then``, ``else`` and ``done``; a quoted span is kept whole."""
+    pieces: list[str] = []
+    current: list[str] = []
+    quote = ""
+
+    def flush() -> None:
+        piece = "".join(current).strip()
+        if piece:
+            pieces.append(piece)
+        current.clear()
+
+    index = 0
+    count = len(text)
+    while index < count:
+        char = text[index]
+        if quote:
+            current.append(char)
+            if quote == "\"" and char == "\\" and index + 1 < count:
+                current.append(text[index + 1])
+                index += 2
+                continue
+            if char == quote:
+                quote = ""
+            index += 1
+            continue
+        if char in "'\"":
+            quote = char
+            current.append(char)
+            index += 1
+            continue
+        if char in ";|&\n":
+            flush()
+            index += 1
+            continue
+        if char.isspace():
+            word = "".join(current).strip().lower()
+            if word in _STRING_CUT_WORDS:
+                current.clear()
+            else:
+                current.append(" ")
+            index += 1
+            continue
+        current.append(char)
+        index += 1
+    flush()
+    return tuple(pieces)
+
+
+def _walk_reads_excludes(segment) -> bool:
+    """Whether the recursive program reads ``.git/info/exclude`` as it walks
+    (finding ORCH-36): ``rg`` does, without ``--unrestricted``, a word of the
+    ``--no-ignore`` family, a short cluster holding ``u``, or a whitelist
+    glob — a ``-g``/``--glob``/``--iglob`` word, attachment or cluster
+    member whose value is not an ignoring glob, one beginning with ``!``
+    (a ``--no-ignore`` word, a ``u`` cluster or a glob overrides the ignore
+    files, the exclusion among them); ``grep -r``, ``find``, ``ls -R``,
+    ``du`` and ``tree`` read no ignore file, so the exclusion is no
+    allowance for them and a root above a hidden directory is refused
+    whatever the line says."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program != "rg":
+        return False
+    args = list(segment.args)
+    for index, arg in enumerate(args):
+        if arg.startswith("--"):
+            if arg == "--unrestricted" or arg.startswith("--no-ignore"):
+                return False
+            if arg == "--glob" or arg == "--iglob":
+                if not _ignoring_glob(args[index + 1:index + 2]):
+                    return False
+            elif arg.startswith("--glob=") or arg.startswith("--iglob="):
+                if not _ignoring_glob([arg.split("=", 1)[1]]):
+                    return False
+        elif arg.startswith("-") and len(arg) > 1:
+            # a short cluster, read the way rg parses it: a flag letter
+            # stands alone (u among them); a value-taking letter takes the
+            # rest of the cluster, or the next word, as its value
+            for position, letter in enumerate(arg[1:]):
+                if letter in _RG_VALUE_SHORTS:
+                    value = arg[position + 2:]
+                    if not value:
+                        value = args[index + 1] if index + 1 < len(args) else ""
+                    if letter == "g" and not _ignoring_glob([value]):
+                        return False
+                    break
+                if letter == "u":
+                    return False
+    return True
+
+
+def _ignoring_glob(values) -> bool:
+    """Whether the one value of a ``-g``/``--glob``/``--iglob`` word begins
+    with ``!``: an ignoring glob, which excludes and so may keep the
+    credit."""
+    if not values:
+        return False
+    return values[0].startswith("!")
+
+
+def _root_judged(ctx, row, root_text: str) -> bool:
+    """Whether a recursive root is judged for every row (findings ORCH-52
+    part (1), fix-walls-rule-C1-1): at or below the state directory, or at
+    or below the parent of a walled spike's kept worktree — where the page
+    holds every row to the same answer."""
+    root = _project_root(ctx)
+    if root is None:
+        return False
+    candidate = Path(os.path.abspath(root_text))
+    if _same_or_below(candidate, root / ".factory"):
+        return True
+    for walled_root, _ident in _walled(ctx, row):
+        if _same_or_below(candidate, walled_root.parent):
+            return True
+    return False
+
+
+def _recursive_root(ctx, row, root_text: str, reads_excludes: bool = True) -> Block | None:
     """One recursive root judged as D5 judges E (D13) — the same judgment of
     E as a search root gets, product half and state half alike (finding
     WR-walls-read-2). The rest is empty: a recursive root names the walked
-    directory itself."""
+    directory itself. Whether the walking program reads the ignore file is
+    the caller's reading (finding ORCH-36)."""
     if not root_text:
         return None
     evaluate = Path(os.path.abspath(root_text))
-    return _search_judged(ctx, row, (evaluate,), "", "Bash")
+    return _search_judged(ctx, row, (evaluate,), "", "Bash", reads_excludes=reads_excludes)
 
 
 def _product_ancestry(ctx, row, evaluate: Path, root: Path) -> bool:

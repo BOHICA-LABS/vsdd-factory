@@ -73,6 +73,17 @@ def test_walled_present(tmp_path):
         return out
 
     walled = run()
+    # while the entry is walled: the bound's second grammar reads a raw
+    # command's own text by the worktree's own path, so the implementer's
+    # direct ls of .claude is no block (the recorded remainder of
+    # widen-spike-walled-r3-C1-1; the break "the prefix cut to .claude"
+    # makes this row a block)
+    value = sup.payload(root, "Bash", {"command": f"ls {sup.quoted(root / '.claude')}"},
+                        agent_id="a-impl", agent_type="vsdd-factory:implementer")
+    code_w, _out, err = sup.fire(root, value, entries=ROWS)
+    assert code_w == 0, err
+    assert "spike-bounds/walled_worktree" not in err, err
+    assert "read-walls/" not in err, err
     # the public twin: the entry moved to the public place — every corpus
     # command at the root answers the same
     from tests.unit.test_registers_spikes_support import write_entry

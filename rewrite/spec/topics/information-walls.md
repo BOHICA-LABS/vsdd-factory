@@ -43,9 +43,11 @@ From BLUEPRINT.md#4.3 (authoritative for the roster's walls):
 - **Holdout evaluator.** Cannot read source, tests, CI, stories, or any specification except the
   brief.
 - **Scenario reviewer.** Cannot read source, tests or the gate evidence the review patch is kept in.
-- **Outside.** Agents with no shell or a `vsdd`-only shell, the clerk and the spike-runner cannot read
-  outside the project, the plugin and the temporary directory.
-- **The main session** is walled like an agent (decision D6): it cannot read `holdout`, `runs` or the `cache`;
+- **Outside.** Agents with no shell or a `vsdd`-only shell, the clerk and the spike runner, whose
+  shell runs git and vsdd in its own worktree, cannot read outside the project, the plugin and the
+  temporary directory; a device [[rule:read-walls]] lists carries no class.
+- **The main session** is walled like an agent (decision D6): it cannot read `holdout`, `runs` or
+  the `cache`;
   inside the state directory it writes only `brief` and `deferred`; and it cannot commit on the
   integration or release branch. When it dispatches an agent that can read hidden scenarios, the hook
   checks that agent's final message for scenario text before the message reaches the main session.

@@ -51,6 +51,15 @@ def test_corpus_passes(tmp_path):
         ("seam-2-7", "other"): "reveal_denied",
         ("seam-2-7", "vsdd-factory:verifier"): "reveal_denied",
     }
+    # the evaluator's and the scenario-reviewer's own read of
+    # `.factory/holdout/*.md` beside xargs (the round fix-walls-rule's
+    # entries r2-c2-03): the W8 callers' rows deny holdout by design, so the
+    # ls target is refused class_denied for each of them (the second design
+    # pair; the entries stand in the corpus as those two callers' ordinary
+    # rows, and the string reader's finding is fix-walls-rule-C2-1)
+    for name in ("fix-walls-rule-r2-c2-03-eval", "fix-walls-rule-r2-c2-03-rev"):
+        for caller in callers():
+            known[(name, caller)] = "class_denied"
     for entry in entries:
         for caller in callers():
             payload = {

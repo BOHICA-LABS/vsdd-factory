@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-walls-rule-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "named_home in _unreadable_strings counts a kept worktree's home only where the mention can reach the walled worktree, by the new _home_reachable beside the call: the home at the end of a word, the home followed by / and a glob or an expansion character, the home followed by /.., or the home followed by / and a walled worktree's own name; the home followed by / and a literal name that is no walled worktree is an ordinary path and is not counted. Measured through py/hook.py gate with the whole registry, on build() with a story worktree .worktrees/story-1 beside the walled .worktrees/spike-other and the walled step spike's kept worktree: before the fix the four commands exited 10 read-walls/class_denied for the implementer (project and story-worktree seats) and the main session, after the fix they exit 0, and the rows the entry says stay refused (cd .worktrees; cat spike-other/..., the .worktrees/* loop, the two .claude/worktrees rows) exit 10 read-walls/class_denied both ways. The four commands are rows of test_a_walled_named_spike_leaves_its_sibling_worktrees_ordinary in test_walls_rule_depth.py with a sentence saying why they do not join the corpus (the corpus's story project carries no walled entry, so no walled named spike can be open there). Break r2c2-1-home-reach added to walls_rule_breaks.json (the reach reading out, a bare mention counts again, and the four rows exit 10); the r2 break c2-2-named-home re-anchored on the new text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, _home_reachable); next/tests/hooks/test_walls_rule_depth.py::test_a_walled_named_spike_leaves_its_sibling_worktrees_ordinary; next/tests/hooks/walls_rule_breaks.json (r2c2-1-home-reach, c2-2-named-home)"
+  },
+  {
+    "id": "fix-walls-rule-C2-1",
+    "outcome": "rejected",
+    "what_was_done": "The part on the path of ordinary use was already fixed when the finding was written and the confirmer found it so: the five rows pass for the holdout-evaluator and the scenario-reviewer and the ten commands pass for the implementer and the main session (the green rows of test_unreadable_strings_that_move_or_walk_are_refused and test_a_recursive_search_unplaced_is_judged_at_its_candidates). The remainder - a wrapper read by its own options (xargs, timeout, env) - is rejected by the orchestrating session's ruling: the remainder is the stated limit, not another reading; a command handed to xargs or to eval is not read, for reading a second program's options to find a third program's is the open list again. As the ruling directs, the page's sentence of limits now names both beside the forms it already lists ('an archiver over a directory, a stream tool after a pipe or a command given to `xargs` or `eval`'); nothing is built.",
+    "where": "rewrite/spec/rules/read-walls.md (Bash bullet, the sentence of limits); the fixed on-path part measured by next/tests/hooks/test_walls_rule_depth.py::test_unreadable_strings_that_move_or_walk_are_refused"
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The sentence rewritten as the finding gives it: a move by a substitution, a variable or a tilde spelling, which only the shell expands, leaves the candidates not whole - the tilde named where _move_targets has read it since the r2 fix. spec_lint reports 0 problems and the page is 15,583 bytes, under the 16,384 cap.",
+    "where": "rewrite/spec/rules/read-walls.md (Bash bullet); checked by python3 -B rewrite/tools/spec_lint.py"
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "_RG_VALUE_SHORTS set to frozenset('ABCdEefgjMmrTt'): d (--max-depth) and j (--threads) take a value, R - which ripgrep does not know - stands in no more. The direct row test_rg_value_short_clusters added to test_spike_walled_worktree.py: rg -d1 and rg -j2 are credited with the exclusion, rg -jg '*e*' is credited (j takes g as its value, so the cluster holds no whitelist glob), and rg -Rg '*e*' is not (R stands alone, so g takes '*e*'). Break r2c2-4-rg-value-shorts added (the constant back as the second round had it, and the row fails).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_RG_VALUE_SHORTS); next/tests/hooks/test_spike_walled_worktree.py::test_rg_value_short_clusters; next/tests/hooks/walls_rule_breaks.json (r2c2-4-rg-value-shorts)"
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Record only, as the ruling sanctions: the nine lines of next/tests/hooks/test_walls_read_corpus.py name the known refusals of the two corpus entries fix-walls-rule-r2-c2-03-eval and -rev (class_denied for every W8 caller whose row denies holdout), the change is right because T22 runs every corpus entry as callers whose rows deny holdout and passes, and the orchestrating session read the nine lines, sanctioned them and added the hunk 'fix-walls-rule  hunk next/tests/hooks/test_walls_read_corpus.py' to wave-3/paths.txt. No line of the file changes in this round; the corpus test runs green in this round's pytest line.",
+    "where": "next/tests/hooks/test_walls_read_corpus.py (unchanged this round; its hunk sanctioned in rewrite/plans/widen/wave-3/paths.txt)"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "widen-spike-walled-r4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_relative_readings_by_identity: the probe is guarded (os.path.isdir before os.path.samefile, helper _volume_folds), the in-loop pytest.skip became continue so the plain and symlinked Grep/Glob rows and the direct call at the symlinked spelling still run where case does not fold, the skip by name moved after the direct calls, and the docstring states that break (a) is measurable only where the file system folds case. A guard test (test_volume_fold_probe_answers_false_without_the_upper_spelling) pins the probe's False where the upper spelling names nothing, with a case-sensitive platform substitute. Measured: 1 passed on the default volume; the bare-probe break fails the guard test.",
+    "where": "next/tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity, ::test_volume_fold_probe_answers_false_without_the_upper_spelling"
+  },
+  {
+    "id": "ORCH-52",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) only, as the fix directs: in _bash a recursive root is judged for every row when the root is the state directory or below it (_root_in_state) and lies above a denied class with globs, refused ancestor_search with the directory below named; a root at or above the project root stays the stated limit; rows that deny a product class keep the full judgment. Measured through py/hook.py gate: implementer and main refused at .factory and .factory/local, passing at .factory/stories, at the project root and at src; holdout-evaluator and spike rows unchanged. Part (2) is the user's question and is stated in the page (rewrite/spec/rules/read-walls.md), with the Grep tool named as the search that reads the ignore line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, _root_in_state); next/tests/hooks/test_walls_read_rule.py::test_recursive_search_judged_inside_state_for_every_row; rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "ORCH-45",
+    "outcome": "fixed",
+    "what_was_done": "Both parts measured through the real hook entry first: (a) a call placed at a working directory outside every project was passed unjudged (cat /etc/hosts at /dev, exit 0 for the holdout-evaluator) while the same row refuses at the project; (b) an opaque shell string passes by the written limit and the raw-text mentions hold no outside path inside it. Built, in the page's words: the unplaced call is judged the same way (its words are read against the placement the reader gives; the measured rows refuse class_denied), and the opaque string stays the stated limit with its reason now said (a class with no path of its own is what the mentions cannot hold). The three wait loops of the former r6 ruling pass for the holdout-evaluator, and join the new test. Breaks: the word targets unjudged; an opaque refusal rebuilt - each flips the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash unchanged in shape, the unplaced reading riding on the existing word reading); next/tests/hooks/test_walls_read_rule.py::test_unplaced_working_directory_is_judged, ::test_opaque_shell_string_limit; rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "ORCH-36",
+    "outcome": "fixed",
+    "what_was_done": "Measured choice (a): the exclusion line is an allowance only for a program that reads it. _walk_reads_excludes answers True for rg without --no-ignore/--no-ignore-vcs/-u and False for every other walker; _from_above refuses a Bash root above the hidden directory, with the exclusion standing or missing, when the walker does not read the line. Measured through the real hook: a spike runner with a product-denying entry is refused (grep -r, find, du, tree, ls -R) with the line standing and missing, and by rg only with the line missing; the implementer passes both ways. Test runs every reader both ways through the hook; break: the refusal removed, the rows exit 0.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_walk_reads_excludes, _from_above, _recursive_root reads_excludes); next/tests/hooks/test_spike_walled_worktree.py::test_recursive_walk_reads_the_exclusion; rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "fix-walls-identity-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Already built in the base by the landed round's own fix (the Unicode-form fold in _gitignore_match: the pattern and the parts compared again after unicodedata.normalize('NFC')), with test_unicode_form_hand_rows. This round widened the test to the finding's twelve measured rows: three globs at the path above the cafe (cafe/**, **/cafe/**, cafe/app/<project>/**) and three at the path above Src (**/cafe/**, Src/cafe/**, Src/cafe/app/<project>/**), cwd the root typed NFD, for the main session and the implementer, each refused 'a Grep glob overrides the exclusion'. Break: the form fold out of _gitignore_match, and the rows exit 0 (measured by the table).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_gitignore_match, in the base); next/tests/hooks/test_walls_read_rule.py::test_unicode_form_hand_rows"
+  },
+  {
+    "id": "fix-walls-identity-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_product_ancestry_reads_spelled_worktrees: (a) an _integration/repo member with a .git pointer and a product tree, weighed on disk and in the case and NFD spellings, each refused 'the search reaches a product class the row denies'; the break is the located step and the member dig both out (either alone is covered by the other, as the finding measures); (b) the unlistable-listing rows: .worktrees and the _integration holder each set to mode 0o311 and restored in finally, skipped where the listing still succeeds, the holdout-evaluator's Grep at a classless directory refused ancestor_search with the product sentence; the break is the refusal turned to 'no worktrees'; (c) the docstring names which break fails which row.",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_product_ancestry_reads_spelled_worktrees, _listing_fails; next/tests/hooks/walls_rule_breaks.json (identity-c2-1-both-out, identity-c2-1-listing-refusal)"
+  },
+  {
+    "id": "widen-spike-walled-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The recorded remainder only, as the entry's closing note directs: test_walled_present now makes the implementer's direct ls of .claude while the entry is walled (after run(), before the move), asserting exit 0 and no block; break: the prefix cut to .claude, and the row fails (measured by the table). The entry's other parts were measured fixed by the second confirmation and stand: test_limit_branch, the class_block reason assertions, the carrier-cache count, the all-row test_writes, the per-form exits of the differential (whose device this round updated for ORCH-52 part (1)'s lawful asymmetry, stated in the test), the corpus and carrier assertions, and the four reached-branches rulings.",
+    "where": "next/tests/hooks/test_spike_walled_corpus.py::test_walled_present; next/tests/hooks/walls_rule_breaks.json (r3c1-1-prefix-cut)"
+  },
+  {
+    "id": "widen-agents-reviewers-r6-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/rules/read-walls.md: 'A stream name (the eight less /dev/null, /dev/tty) is exempt' names its six, and '&>word for a word no number or -' reads as reads._redirect_opens reads it; the opaque-string sentence gained the reason the limit holds. The file is 16,378 bytes, under the lint's 16,384; spec_lint reports 0 problems.",
+    "where": "rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "widen-spike-bounds-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Both sentences rewritten so the spike runner is a row with a shell: the walls.toml header comment now reads 'rows of agents that have no shell or a vsdd-only shell (the clerk among them), and the spike runner, whose shell runs git and vsdd in its own worktree, deny outside; a device name a call reads carries no class', and the information-walls.md Outside bullet says the same with a device [[rule:read-walls]] reference. Checked against the spike-runner row of walls.toml (commands git-commit, git-read, git-other; vsdd read, spike) and rules/read-walls.md; spec_lint 0 problems. Text only; no verdict changes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (header comment); rewrite/spec/topics/information-walls.md"
+  }
+]

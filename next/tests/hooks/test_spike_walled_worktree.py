@@ -734,6 +734,16 @@ def _exclude_both(root) -> None:
         handle.write(".factory/\n.claude/worktrees/\n")
 
 
+def _volume_folds(worktrees) -> bool:
+    """Whether the file system folds case for the worktrees directory: the
+    upper spelling names the same directory. The probe is guarded, so a
+    case-sensitive file system — Linux, a case-sensitive APFS volume — where
+    the upper spelling names nothing answers False instead of raising
+    (finding widen-spike-walled-r4-C2-1)."""
+    return os.path.isdir(str(worktrees).upper()) and os.path.samefile(
+        str(worktrees), str(worktrees).upper())
+
+
 def test_relative_readings_by_identity(tmp_path):
     """The r4 ruling, row (a): the break is carried by the direct call of
     `_state_relative` with the kept worktree at the end of the row — at the
@@ -743,13 +753,16 @@ def test_relative_readings_by_identity(tmp_path):
     refused with read-walls/ancestor_search under both bodies — the Grep by
     the reading below the search root and the by-name readings, the Glob by
     its reach — so they pin that the refusal stands at hook level while the
-    direct call carries the break. The case-different spelling of the
-    project root is skipped by name where the file system does not fold
-    case."""
+    direct call carries the break. Break (a) is measurable only where the
+    file system folds case: on a case-sensitive one the link's target is the
+    exact spelling, so realpath gives it and the old body answers the same —
+    there the row is skipped by name, after the direct calls, and the plain
+    and symlinked rows and the direct call at the symlinked spelling still
+    run."""
     root, worktree, _entry_id = walled_project(tmp_path)
     _exclude_both(root)
     worktrees = root / ".claude" / "worktrees"
-    folded = os.path.samefile(str(worktrees), str(worktrees).upper())
+    folded = _volume_folds(worktrees)
     link = root / ".claude" / "LNK"
     link.symlink_to(str(worktrees).upper() if folded else str(worktrees),
                     target_is_directory=True)
@@ -761,8 +774,7 @@ def test_relative_readings_by_identity(tmp_path):
     )
     for why, cwd_text, search_path in greps:
         if cwd_text is None:
-            pytest.skip("the file system does not fold case: the "
-                        "case-different spelling of the root names nothing")
+            continue
         payload = payload_for(root, "Grep",
                               {"pattern": "finding", "path": search_path,
                                "glob": ".claude/**"})
@@ -788,6 +800,174 @@ def test_relative_readings_by_identity(tmp_path):
             continue
         relative = rw._state_relative(root, cwd_text, worktree)
         assert relative == expected, (why, relative)
+    if not folded:
+        pytest.skip("the file system does not fold case: break (a) shows "
+                    "only at a case-variant spelling")
+
+
+def test_volume_fold_probe_answers_false_without_the_upper_spelling(
+    tmp_path, monkeypatch
+):
+    """The probe of :func:`test_relative_readings_by_identity` answers False,
+    and does not raise, where the upper spelling of the worktrees directory
+    names nothing — the case-sensitive file system (finding
+    widen-spike-walled-r4-C2-1, its Linux crash): the platform's answers are
+    made to read a case-sensitive volume, the upper spelling naming nothing
+    and ``os.path.samefile`` refusing it. Break: the guard taken out of the
+    probe, which then asks the platform for the upper spelling and raises
+    where it names nothing."""
+    worktrees = tmp_path / ".claude" / "worktrees"
+    worktrees.mkdir(parents=True)
+    real_isdir, real_samefile = os.path.isdir, os.path.samefile
+
+    def case_sensitive_isdir(spelled):
+        if spelled == str(worktrees).upper():
+            return False  # the upper spelling names nothing
+        return real_isdir(spelled)
+
+    def case_sensitive_samefile(one, two):
+        if two == str(worktrees).upper():
+            raise FileNotFoundError(f"no such file or directory: {two!r}")
+        return real_samefile(one, two)
+
+    monkeypatch.setattr(os.path, "isdir", case_sensitive_isdir)
+    monkeypatch.setattr(os.path, "samefile", case_sensitive_samefile)
+    assert _volume_folds(worktrees) is False
+
+
+def test_recursive_walk_reads_the_exclusion(tmp_path):
+    """ORCH-36: the verdict of a recursive shell search from above a walled
+    worktree's home does not depend on a line of ``.git/info/exclude`` that
+    the walking program never reads. For a spike runner whose ledger entry
+    denies a product class, `grep -r`, `find`, `du`, `tree` and `ls -R` are
+    refused with the line standing and with it missing, and `rg` — which
+    reads the exclusion — is allowed with the line standing and refused
+    without it; the rg allowance itself holds only without `--unrestricted`,
+    a word of the `--no-ignore` family, a short cluster holding `u`, or a
+    whitelist glob (`-g`, `--glob`, `--iglob` in word, attached and
+    short-cluster forms, the ignoring `!` glob beside them), each of which
+    prints the walled file
+    and is refused with the line standing; the implementer, whose row denies
+    no product class, passes both ways. Measured through the real hook
+    entry. Breaks: the allowance applied to `grep -r` again, and the refused
+    rows exit 0; the u-cluster branch, the `--no-ignore` branch, the
+    short-cluster reading of `g` or the glob
+    branch out of `_walk_reads_excludes`, and the rg rows exit 0."""
+    from tests.unit.test_registers_spikes_ledger import entry_of
+    from vsdd.state import spikes as spikes_lib
+    from vsdd.state.store import write_via_tmp
+
+    root = sup.make_project(tmp_path / "proj")
+    head = git(root, "rev-parse", "develop").strip()
+    worktree = root / ".claude" / "worktrees" / "kept-walker"
+    git(root, "worktree", "add", "-q", "-b", "kept/walker", worktree, head)
+    (worktree / "secret.md").write_text("walled text\n", encoding="utf-8")
+    own = root / ".worktrees" / "spike-second"
+    git(root, "worktree", "add", "-q", "-b", "spike/second", own, head)
+    (root / WALLED_REL).mkdir(parents=True, exist_ok=True)
+    # the firing runner's own entry (SP-002, its walls join the row) and the
+    # walled worktree of another spike's runner (SP-001): a runner's own
+    # kept worktree is its own, never walled to it
+    first = entry_of(root, id="SP-001", asker_type=PO,
+                     read_deny=["holdout", "reviews", "runs", "outside"],
+                     agent="a-owner",
+                     worktree=".claude/worktrees/kept-walker",
+                     path=f"{WALL_DIR}/SP-001.md")
+    write_via_tmp(root / first["path"],
+                  spikes_lib.render_entry(first).encode("utf-8"))
+    entry = entry_of(root, id="SP-002", asker_type=PO,
+                     read_deny=["holdout", "reviews", "runs", "outside", "source"],
+                     agent="a-walker", name="second",
+                     worktree=".worktrees/spike-second",
+                     path=f"{WALL_DIR}/SP-002.md")
+    write_via_tmp(root / entry["path"],
+                  spikes_lib.render_entry(entry).encode("utf-8"))
+    info = root / ".git" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    exclude = info / "exclude"
+
+    def runner(command):
+        return payload_for(root, "Bash", {"command": command},
+                           agent_type=RUNNER, agent_id="a-walker")
+
+    def state(command):
+        return payload_for(root, "Bash", {"command": command}, agent_type=IMPL)
+
+    for line_standing in (True, False):
+        with exclude.open("w", encoding="utf-8") as handle:
+            handle.write(".factory/\n" + (".claude/worktrees/\n" if line_standing else ""))
+        for why, command in (
+            ("grep -r", "grep -rn attacker .claude"),
+            ("find", "find .claude -name '*.md'"),
+            ("du", "du .claude"),
+            ("tree", "tree .claude"),
+            ("ls -R", "ls -R .claude"),
+        ):
+            err = block_tag(
+                root, runner(command), tag="read-walls/ancestor_search")
+            assert "worktree home" in err, (line_standing, why, err)
+        # ORCH-36, the allowance narrowed: rg reads the exclusion only
+        # without --unrestricted, a word of the --no-ignore family, or a
+        # short cluster holding u — each of these prints the walled file
+        # whatever the line says, so each is refused with the line standing
+        for why, command in (
+            ("rg -u", "rg -u attacker .claude"),
+            ("rg -uu", "rg -uu attacker .claude"),
+            ("rg --unrestricted", "rg --unrestricted attacker .claude"),
+            ("rg --no-ignore", "rg --no-ignore attacker .claude"),
+            ("rg --no-ignore-vcs", "rg --no-ignore-vcs attacker .claude"),
+            ("rg --no-ignore-exclude", "rg --no-ignore-exclude attacker .claude"),
+            ("rg --no-ignore-parent", "rg --no-ignore-parent attacker .claude"),
+            # ORCH-36, the whitelist glob: a glob of rg's own overrides the
+            # ignore files the way --unrestricted does, in word, attached
+            # and space forms, and in the short clusters a value-taking g
+            # ends, its value the rest of the cluster or the next word
+            ("rg -g", "rg -g '*e*' attacker .claude"),
+            ("rg --glob=", "rg --glob='*e*' attacker .claude"),
+            ("rg -gattached", "rg -g'*e*' attacker .claude"),
+            ("rg --iglob", "rg --iglob '*E*' attacker .claude"),
+            ("rg -ig cluster", "rg -ig '*e*' attacker .claude"),
+            ("rg -nig cluster", "rg -nig '*e*' attacker .claude"),
+            ("rg -ng attached cluster", "rg -ng'*e*' attacker .claude"),
+        ):
+            err = block_tag(
+                root, runner(command), tag="read-walls/ancestor_search")
+            assert "does not read the exclusion" in err, (line_standing, why, err)
+        if line_standing:
+            passes(root, runner("rg attacker .claude"))
+            # the ignoring glob excludes; it overrides no ignore file
+            passes(root, runner("rg --glob '!*.md' attacker .claude"))
+            passes(root, runner("rg -ig '!*.md' attacker .claude"))
+        else:
+            block_tag(root, runner("rg attacker .claude"),
+                      tag="read-walls/ancestor_search")
+        # the implementer's row denies no product class: its recursive
+        # searches from above the home pass whatever the line says
+        passes(root, state("grep -rn attacker .claude"))
+        passes(root, state("rg attacker .claude"))
+
+
+def test_rg_value_short_clusters(tmp_path):
+    """fix-walls-rule-r2-C2-4: the short flags of ripgrep that take a value
+    (`d`, --max-depth, and `j`, --threads, among them; no `R`) decide what a
+    short cluster holds — `rg -d1` and `rg -j2` are credited with the
+    exclusion as they stand, `rg -jg '*e*'` is credited (`j` takes `g` as its
+    value, so the cluster holds no whitelist glob), and `rg -Rg '*e*'` is not
+    (`R` stands alone, so `g` takes `*e*`), read directly off the segment the
+    parse gives the command. Break: the constant back as the second round had
+    it, and the credited rows lose the credit while the refused row gains it."""
+    from vsdd.hooks import shell
+    from vsdd.rules.read_walls import _walk_reads_excludes
+
+    for command, credited in (
+        ("rg -d1 attacker .claude", True),
+        ("rg -j2 attacker .claude", True),
+        ("rg -jg '*e*' attacker .claude", True),
+        ("rg -Rg '*e*' attacker .claude", False),
+    ):
+        parsed = shell.parse(command, str(tmp_path))
+        assert len(parsed.segments) == 1, command
+        assert _walk_reads_excludes(parsed.segments[0]) is credited, command
 
 
 def test_stream_read_of_walled_redirect(tmp_path):

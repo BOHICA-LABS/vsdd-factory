@@ -1683,3 +1683,196 @@ name = "skills-control-17"
 command = "vsdd init --remote origin --label 'Ada laptop'"
 where = "root"
 caller = ""
+
+# The ten ordinary read-only commands of finding fix-walls-rule-C2-1 (the
+# round fix-walls-rule's second round), each as its caller's row must pass
+# them: the implementer's and the main session's searches through a
+# substitution, a directory stack and a pipe through xargs. Measured through
+# the real hook runner with the full registry, as every entry here is; each
+# also passes at the base the round was replayed onto.
+[[entry]]
+name = "fix-walls-rule-r2-01-impl"
+command = "cd \"$(git rev-parse --show-toplevel)\" && grep -rn foo src"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-01-main"
+command = "cd \"$(git rev-parse --show-toplevel)\" && grep -rn foo src"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-02-impl"
+command = "cd \"$PWD\" && grep -rn foo src"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-02-main"
+command = "cd \"$PWD\" && grep -rn foo src"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-03-impl"
+command = "cd \"$(dirname \"$0\")\" && find . -name '*.rs'"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-03-main"
+command = "cd \"$(dirname \"$0\")\" && find . -name '*.rs'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-04-impl"
+command = "pushd src >/dev/null && grep -rn foo ."
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-04-main"
+command = "pushd src >/dev/null && grep -rn foo ."
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-05-impl"
+command = "cd src && cd - && grep -rn foo src"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-05-main"
+command = "cd src && cd - && grep -rn foo src"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-06-impl"
+command = "git diff --name-only | xargs -r grep -n TODO"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-06-main"
+command = "git diff --name-only | xargs -r grep -n TODO"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-07-impl"
+command = "git ls-files '*.rs' | xargs rg -n TODO"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-07-main"
+command = "git ls-files '*.rs' | xargs rg -n TODO"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-08-impl"
+command = "git ls-files | xargs du -ch | tail -1"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-08-main"
+command = "git ls-files | xargs du -ch | tail -1"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-09-impl"
+command = "bash -c 'cd src && for f in *.rs; do wc -l \"$f\"; done'"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-09-main"
+command = "bash -c 'cd src && for f in *.rs; do wc -l \"$f\"; done'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "fix-walls-rule-r2-10-impl"
+command = "bash -c 'for d in src; do find \"$d\" -name \"*.rs\"; done'"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "fix-walls-rule-r2-10-main"
+command = "bash -c 'for d in src; do find \"$d\" -name \"*.rs\"; done'"
+where = "root"
+caller = ""
+
+# The five ordinary read-only rows of finding fix-walls-rule-C2-1 for the
+# two callers whose rows deny a product class: the first round's word list
+# read xargs's -r, sort's -rn and ls's -lrt as a recursive grep and refused
+# them; the string reader now cuts the opaque string into simple commands
+# and reads each as the reader reads a segment. Measured through the real
+# hook runner with the full registry, as every entry here is; each also
+# passes at the base the round was replayed onto.
+[[entry]]
+name = "fix-walls-rule-r2-c2-01-eval"
+command = "printf '%s\\n' /tmp/eval-out.log | xargs -r grep -c ERROR"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-01-rev"
+command = "printf '%s\\n' /tmp/eval-out.log | xargs -r grep -c ERROR"
+where = "root"
+caller = "vsdd-factory:scenario-reviewer"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-02-eval"
+command = "ls /tmp/*.log | xargs -r grep -l panic"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-02-rev"
+command = "ls /tmp/*.log | xargs -r grep -l panic"
+where = "root"
+caller = "vsdd-factory:scenario-reviewer"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-03-eval"
+command = "ls .factory/holdout/*.md | xargs -r grep -c Given"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-03-rev"
+command = "ls .factory/holdout/*.md | xargs -r grep -c Given"
+where = "root"
+caller = "vsdd-factory:scenario-reviewer"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-04-eval"
+command = "bash -c 'for f in /tmp/out/*.log; do grep -c ERROR \"$f\"; done | sort -rn'"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-04-rev"
+command = "bash -c 'for f in /tmp/out/*.log; do grep -c ERROR \"$f\"; done | sort -rn'"
+where = "root"
+caller = "vsdd-factory:scenario-reviewer"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-05-eval"
+command = "sh -c 'for d in /tmp/out; do ls -lrt \"$d\" | grep json; done'"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "fix-walls-rule-r2-c2-05-rev"
+command = "sh -c 'for d in /tmp/out; do ls -lrt \"$d\" | grep json; done'"
+where = "root"
+caller = "vsdd-factory:scenario-reviewer"

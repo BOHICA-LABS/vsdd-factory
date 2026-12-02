@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-walls-rule-r2-C2-1",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_unreadable_strings, named_home)",
+    "problem": "Caused by the fix of fix-walls-rule-r2-C1-2. It is on the path of ordinary use. named_home now tests the parent of every walled root. paths.walled_roots counts every named spike's worktree, and that worktree is .worktrees/spike-<name>, so its home is .worktrees, the directory every story worktree lives in. While a walled named spike is open, every opaque string (a for header, xargs, an unread shell string) that names any path under .worktrees/ is refused class_denied for the implementer and the main session, whatever worktree it names. Measured through py/hook.py gate with the whole registry, on the project of test_spike_walled_differential.build() with a story worktree .worktrees/story-1 beside the walled .worktrees/spike-other. Exits base d31a93cd | previous mark 0a7c8de | last mark c785720, the same for the implementer and the main session: `sh -c 'for f in .worktrees/story-1/*.md; do head -3 \"$f\"; done'` 0|0|10; `bash -c 'for f in <root>/.worktrees/story-1/*.md; do head -3 \"$f\"; done'` 0|0|10, also for the implementer seated in .worktrees/story-1; `for d in .worktrees/story-1; do git -C \"$d\" status --short; done` 0|0|10; `ls .worktrees/story-1 | xargs -I{} echo .worktrees/story-1/{}` 0|0|10. These are read-only commands of the main session over a story's worktree. The corpus has none of their kind: its project has no walled named spike, and with one added its 699 pairs are unchanged.",
+    "proposed_resolution": "In _unreadable_strings, count a mention of a home only when it can reach a walled worktree. That is the home followed by the end of the word (a boundary other than /), by / and a glob or expansion character (* ? [ { $ `), by /.., or by / and the name of a walled worktree in that home. The home followed by / and a literal name that is no walled worktree (a story worktree such as .worktrees/S-1) does not count. Rows in test_walls_rule_depth.py, through the real hook, on build() with a story worktree beside SP-002's: the four commands above pass for the implementer and the main session. These stay refused class_denied: `sh -c 'for i in 1; do cd .worktrees; cat spike-other/HS-001.md; done'`, `sh -c 'for d in .worktrees/*; do cat \"$d\"/HS-001.md; done'` and the two .claude/worktrees rows of test_a_string_that_names_a_kept_worktrees_home_is_refused. Break, in walls_rule_breaks.json: the sibling reading out, and the four rows exit 10.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-2",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_walls_read_corpus.py (test_corpus_passes)",
+    "problem": "Caused by this round's fix. It is off the path of ordinary use. The fixer changed a file that is not in fix-walls-rule's lines of rewrite/plans/widen/wave-3/paths.txt, and its account does not name it. The file is walls-read's own; fix-walls-read, fix-walls-glob, fix-walls-anchor, fix-walls-identity and fix-index-wall hold hunks of it. Nine lines were added: the known pairs (fix-walls-rule-r2-c2-03-eval and -rev, every W8 caller) -> class_denied. The change itself is right. T22 runs every corpus entry as the W8 callers, whose rows deny holdout, and those two entries read .factory/holdout/*.md. The pytest line passes with it.",
+    "proposed_resolution": "No code change. The orchestrating session records the hunk with a line 'fix-walls-rule  hunk next/tests/hooks/test_walls_read_corpus.py' under the round's second-round comment in wave-3/paths.txt. The outcome of fix-walls-rule-C2-1 names the file and the reason. The other way: keep the c2-03 rows out of the corpus, hold them in test_walls_rule_depth.py only, and take the hunk out.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-3",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/rules/read-walls.md (the Bash bullet)",
+    "problem": "Caused by the fix of fix-walls-rule-r2-C1-1. It is off the path of ordinary use. This is a stale spec sentence about the fact that a finding marked fixed was about. The Bash bullet says the candidates are not whole for 'a move by a substitution or a variable', and the grammar paragraph says '`~` and `~/x` take the home', which reads as though a tilde move were resolved at the home. _move_targets now leaves the candidates not whole for a word beginning with ~ as well. That is why the evaluator's `cd ~/proj/.factory/local && grep -rn attacker .` is refused ancestor_search, and why the implementer's same command passes as the stated limit. The page says neither.",
+    "proposed_resolution": "In the Bash bullet write 'a move by a substitution, a variable or a tilde spelling, which only the shell expands'. python3 -B rewrite/tools/spec_lint.py must report 0 problems, and the page must stay under 16,384 bytes (it is 15,366 now).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-rule-r2-C2-4",
+    "origin": "fix-walls-rule-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_RG_VALUE_SHORTS)",
+    "problem": "Caused by the fix of ORCH-36. It is off the path of ordinary use. _RG_VALUE_SHORTS = frozenset('ABCeEfgMmrRtT') says it comes from 'rg --help, ripgrep 15.2.0'. It lacks d (--max-depth) and j (--threads) and holds R, which ripgrep 15.2.0 does not know: `rg -R attacker .` prints 'rg: unrecognized flag -R' and exits 2, `rg -d1` and `rg -j2` take a value, and `rg -d1u` exits 2 ('value is not a valid number'). No verdict changes today. A cluster that goes on past d or j is an invalid number to rg, and one holding R is refused by rg, so neither prints a walled file.",
+    "proposed_resolution": "Set _RG_VALUE_SHORTS = frozenset('ABCdEefgjMmrTt'), the value-taking short flags rg --help 15.2.0 lists. Add a direct row in test_spike_walled_worktree.py: _walk_reads_excludes reads `rg -d1 attacker .claude` and `rg -j2 attacker .claude` as credited. It also reads `rg -jg '*e*' attacker .claude` as credited, because j takes g as its value and rg refuses it as no number, and `rg -Rg '*e*' attacker .claude` as not credited, because R is no flag. Break: the constant back as it is, and the row fails.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
