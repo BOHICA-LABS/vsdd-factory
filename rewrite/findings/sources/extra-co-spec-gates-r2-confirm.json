@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-spec-gates-r2-C1-1",
+    "origin": "co-spec-gates-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/verification-property.md",
+    "problem": "Caused by the fix of co-spec-gates-C1-1, in its gloss, not in its rule. The new sentence's main condition is exact (proven when a verify closure's `proven` key or the `_standing` import closure's `proven` key lists the id: state/decisions.py proven_properties). But the gloss of the import branch, '(imported with its verification lock, of any method; [[topic:importer]])', leaves out a condition of the code: state/imports/rules.py _side_marks marks `proven` only when verification_lock is true AND the mapped status is `draft`, so a property imported as `withdrawn` or `retired` (old status withdrawn, deprecated, retired or removed; rules.toml move rows of verification-property) with verification_lock true is imported with its lock and is not listed, so it is not proven. 'Of any method' is true (rules test r3: a lock with no proof_method, default manual, is proven).",
+    "proposed_resolution": "In rewrite/spec/artifacts/verification-property.md write the gloss as '(a property imported as `draft` with its verification lock, of any method; one imported as `withdrawn` or `retired` is not listed; [[topic:importer]])'. Read it back against state/imports/rules.py _side_marks and the verification-property move rows of state/imports/rules.toml. Run python3 -B rewrite/tools/spec_lint.py: 0 problems. Spec text only; the test that holds the condition is S5's entry co-spec-gates-r2-C1-2.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-gates-r2-C1-2",
+    "origin": "co-spec-gates-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_importer_rules.py",
+    "problem": "Met on the way, not caused by this unit: no test holds the `status == \"draft\"` condition of the import's proven mark. Measured in a clone of refs/widen/co-spec-gates/last (09b4a3db): with `and status == \"draft\"` removed from next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py _side_marks, every importer test file that names the lock or `proven` passes (tests/unit/test_importer_rules.py, test_importer_apply.py and test_importer_plan.py in one run: 86 passed in 413 s; test_importer_rules.py with test_importer_plan.py alone: 40 passed). test_importer_rules.py line 106 tests a withdrawn property without a lock only. So a property imported as withdrawn or retired with verification_lock true could be listed as proven, and locked, with every test green. The importer topic says the same loosely: rewrite/spec/topics/importer.md lines 33-34, 'the ids of the properties whose verification_lock was true'.",
+    "proposed_resolution": "In next/tests/unit/test_importer_rules.py add a case beside line 106: vp_verdict of '---\\nid: VP-002\\ntitle: t\\nstatus: withdrawn\\nverification_lock: true\\n---\\n' gives status 'withdrawn' and not proven, and the same with status 'retired'; break: drop `and status == \"draft\"` from state/imports/rules.py _side_marks, and the case fails. In rewrite/spec/topics/importer.md lines 33-34 write 'the ids of the properties imported as draft whose verification_lock was true'. Run spec_lint: 0 problems.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

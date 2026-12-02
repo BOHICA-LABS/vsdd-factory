@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-gate-sweep-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) states the wrong fact. rewrite/spec/commands/gate-sweep.md now says 'An audit tool that exits 0 while it reports a pass therefore defeats this exit-status grammar, and the sweep cannot catch it'. A tool that exits 0 and reports a pass agrees with itself, and there is nothing to catch. The standing in the code is the other case: vsdd/gates/sweeps/commands.py, the comment on AUDIT, 'An audit that exits 0 while it reports passes is GS-6' (it reports vulnerabilities, exits 0, and the check passes). The plan gate-sweep.md 5.4 (3) says the same: 'an audit tool that exits 0 while it reports passes'. The owner record (WHAT IS LEFT) gives 'exits 0 while it reports', and the sentence of the triage step just before it only makes sense for a report that lists vulnerabilities. Part (2), the drop_run sentence, is true of gate_sweep.py drop_run(), which has no caller on this tree, but its clause 'until then the next sweep of a head replacing its own records and outputs is what keeps the store' does not say that a dead run's data directory stays. Records and outputs are named by commit, and the data files are named by run, so the next sweep does not replace them. Not on the path of ordinary use.",
+    "where": "rewrite/spec/commands/gate-sweep.md"
+  }
+]

@@ -35,7 +35,9 @@ service clone's); `spec` when the project has specification files; `debt` always
 With a command check due the sweep runs in the integration worktree at the integration head, under the
 delivery lock; otherwise it takes neither. A command check passes on exit 0. The tool reads no audit
 report: the triage step says which vulnerability is critical or fixable, and the `maintain` checkpoint,
-not the gate, opens the `finding` decision. `commands.bench` names `{report}`, as the release gate asks,
+not the gate, opens the `finding` decision. An audit tool that exits 0 while its report lists vulnerabilities passes the audit check: the sweep
+reads only the exit status and cannot catch it; the triage step and the `maintain` checkpoint are
+what catch such a tool. `commands.bench` names `{report}`, as the release gate asks,
 and the sweep fills it; the report is not read, and `bench` is not compared with `perf.regression_pct`:
 the release gate's `perf` is.
 
@@ -62,7 +64,9 @@ measured check's sweep data
 ([[schema:sweep-data]], with `run`, `sha`, `truncated`) is kept as
 `local/evidence/sweep/data/<run>/<check>.json`, for `vsdd story new-fix --maintain` and the checkpoint,
 and a command's output beside the record as `sweep.<sha12>.<check>.out`
-(`metrics.checks.<check>.output`).
+(`metrics.checks.<check>.output`). Nothing removes a dead run's data files by itself: `drop_run` removes one run's data files and is the
+`maintain` checkpoint's to call; until it is called, the run's directory under `local/evidence/sweep/data/`
+stays, while the records and outputs, named by commit, are replaced by the next sweep of that head.
 
 `maintain.sweeps` names the workflow's sweeps and is not read here. A hub is refused until built.
 

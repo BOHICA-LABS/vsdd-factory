@@ -1,0 +1,44 @@
+[
+  {
+    "id": "GR-8",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree, not made twice: rewrite/spec/topics/gates.md, Checks inside a gate, lines 39-41 carry both Q4 sentences word for word ('--only <check> answers and records under <subject>.<check>' / 'passes, names the reason in metrics.skipped and writes that record') with the ingest exception behind them. True of the code: gate_release.py _served and _write_sub_record compose subject = f\"{cycle}.{only}\" (Q4), _stands_of/_stamp serve only a passed entry with today's stamp, and the skip reasons land in metrics.skipped (D8). Held by tests/unit/test_gate_release_cli.py, which asserts result['subject'] == f\"{ns.cycle}.baseline\" and serves <C>.perf likewise.",
+    "where": "rewrite/spec/topics/gates.md (no change needed); test next/tests/unit/test_gate_release_cli.py"
+  },
+  {
+    "id": "GR-3",
+    "outcome": "fixed",
+    "what_was_done": "The row commands.bench of rewrite/spec/tables/config-keys.toml gains its meaning, stating the one grammar: it must name {report}, unquoted, where the command takes the path of its report, and write a JSON array of objects with a unique name and a value of 0 or more, lower is better (decision D13). Read from: vsdd/gates/checks/reports.py placed() ('put {report}, unquoted, where the command takes the path of its report'), vsdd/gates/checks/bench.py read() (UTF-8 JSON array of objects, unique name, value 0 or more, refuses under 0), vsdd/gates/checks/perf.py reference()/judge (D13 comparison, shlex-filled placeholder), vsdd/gates/sweeps/commands.py BENCH (sweep places the same {report}). The table sat at exactly its 16384-byte cap, so the owners paragraph of the header (a prefix-to-owner summary restating every row's own owner field) was folded to one sentence pointing at the rows; the table is now 16372 bytes, spec_lint 0 problems.",
+    "where": "rewrite/spec/tables/config-keys.toml, [[config_key]] key = \"commands.bench\" row; spec_lint (rewrite/tools/spec_lint.py) 0 problems"
+  },
+  {
+    "id": "GR-4",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/artifacts/verification-property.md gains the two sentences: the harness frontmatter key is informative only (no part of the tool reads it; the formal check finds a harness among the tracked harness-class files whose bytes name the property's id), and proven — the artifact's lock — is when the verify closure's proven key lists it, which holds the proof, model-check and fuzz properties the release gate's formal check passed, not those of method unit, property or manual. Read from: vsdd/gates/checks/properties.py harnessed() (tracked harness-class files naming the id; 'the property\\'s harness frontmatter key has no reader here (GR-4)'), vsdd/policy/artifacts.toml [verification-property] (frontmatter harness = \"\", lock = \"proven\", lifecycle 'proven from the verify closure ... after the formal check of vsdd gate release passed for it'), vsdd/gates/gate_release.py formal set (D12; 'unit, property and manual ... listed, never proven' and the round entry carrying proven while the closure's frozen proven key is survey-build's).",
+    "where": "rewrite/spec/artifacts/verification-property.md; spec_lint (rewrite/tools/spec_lint.py) 0 problems"
+  },
+  {
+    "id": "GR-7",
+    "outcome": "fixed",
+    "what_was_done": "Three declared limits, one plain sentence each, in rewrite/spec/commands/gate-release.md where the reader of the fact looks: (1) after the D11 scan sentences — the report's security-severity field is not read, the level alone decides; read from vsdd/gates/checks/scan.py _resolved_level/_levels (result level, else the rule's defaultConfiguration.level, else warning; no other field read). (2) after the D13 bench sentences — a benchmark where higher is better is outside the grammar, a value under 0 refused with the reader's line, one that parses judged as lower is better; read from vsdd/gates/checks/bench.py read() ('benchmark <name> is under 0'; module docstring 'a benchmark where higher is better is outside the grammar (GR-7)') and perf.py _regressions (head*100 > base*(100+pct)). (3) after the D5 sentence — the carry of a pass across a fix round is by commit, never by patch id, though the record stores the subject's patch id; read from vsdd/gates/gate_release.py _record_at (evidence_read at the head), _stands_of (recorded passed with today's stamp) and _patch_of/the record's patch_id field (stored, not carried on).",
+    "where": "rewrite/spec/commands/gate-release.md; held by next/tests/unit/test_gate_release_scan.py and next/tests/unit/test_gate_release_serve.py, and spec_lint 0 problems"
+  },
+  {
+    "id": "WB-wave-checks-5",
+    "outcome": "fixed",
+    "what_was_done": "The open list of the report grammar G-R is stated in rewrite/spec/commands/gate-wave.md, Mutation/clone fidelity/UI section: the reader refuses a report in another interchange form (cargo-mutants, mutmut, PIT), a file key with a backslash, and an absolute key under another tree, with a line that says so, the file kept for the person; each form joins the grammar or keeps the refusal by the finding that asks for it. Read from: vsdd/gates/checks/report.py read()/_relative_of/_counts_of (backslash key refused, 'a POSIX path, never a Windows one (WC-5)'; absolute keys resolved under the tree the command ran in, else 'not under <base>'; mutant status none of the eight refused; module docstring 'WC-5 keeps the ledger of the forms outside the grammar' and 'the file itself is kept for the person').",
+    "where": "rewrite/spec/commands/gate-wave.md; held by next/tests/unit/test_gate_wave_*.py report-reader cases and spec_lint 0 problems"
+  },
+  {
+    "id": "WB-gate-sweep-6",
+    "outcome": "fixed",
+    "what_was_done": "Two standings, recorded in rewrite/spec/commands/gate-sweep.md. (1) After the exit-0/no-audit-report sentences: an audit tool that exits 0 while it reports a pass defeats the exit-status grammar and the sweep cannot catch it — the triage step and the checkpoint are what catch such a tool (D4 stands); read from vsdd/gates/sweeps/commands.py AUDIT ('judged by its exit status; the tool reads no audit report ... An audit that exits 0 while it reports passes is GS-6, the ledger\\'s entry — no grammar is read here'). (2) In the data-files paragraph: nothing removes a dead run's data files by itself; drop_run is the remover of one run's data files, for the maintain checkpoint to call, and until then the next sweep of a head replacing its own records and outputs is what keeps the store; read from vsdd/gates/gate_sweep.py drop_run() (docstring '(Q6)' and 'The records, logs and outputs beside them stay: the next sweep of that head replaces them (GS-6)'); no caller of drop_run exists on this tree besides its registration, matching the record (the maintain checkpoint is survey-build's).",
+    "where": "rewrite/spec/commands/gate-sweep.md; held by next/tests/unit/test_gate_sweep_data.py and spec_lint 0 problems"
+  },
+  {
+    "id": "WB-wave-checks-3",
+    "outcome": "fixed",
+    "what_was_done": "The gate-wave half was already made by the earlier unit: rewrite/spec/commands/gate-wave.md says 'A [[component]] that sets one of the three commands fails that check until component commands are built' (verified against the code, not made twice). The remaining piece, rewrite/spec/config/component.md, gains the standing: no gate reads a component's commands yet — a [[component]] that sets one of the wave gate's three command keys (commands.mutation, commands.fidelity, commands.ui_check) fails that check with a line naming the component commands; when component commands are built, the wave gate's command rows read them and the refusal goes. Read from: vsdd/gates/checks/__init__.py component_sets() (plan 1.3, WC-3) and command_row()'s refusal line 'a [[component]] sets commands.<key>: component commands are not built', vsdd/gates/checks/mutation.py _measure Unmeasured('component', ...), vsdd/gates/checks/fidelity.py due, vsdd/gates/checks/ui.py CHECK = command_row('ui', 'ui_check').",
+    "where": "rewrite/spec/config/component.md; held by the wave-check component cases of next/tests/unit and spec_lint 0 problems"
+  }
+]

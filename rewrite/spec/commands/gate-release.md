@@ -50,7 +50,8 @@ check (decision D8) under `gate-release.lock`.
 A check *stands* at the head when the record there holds it passed with today's stamp (decision D4): 16
 hex digits of the SHA-256 of `<row>⇥<due answer>` over the check's rows and, for `formal`,
 `<id>⇥<method>` of the formal set. A pass is served while the commit and what is due are unchanged; a
-failure never (decision D5). A full call's `passed` is `standing`'s complete; an `--only` call answers
+failure never (decision D5). The carry of a pass across a fix round is by commit, never by patch id, though
+the record stores the subject's patch id. A full call's `passed` is `standing`'s complete; an `--only` call answers
 and records under `<subject>.<check>` and merges into the record the full call reads (RG3 Q4).
 `standing` ([[workflow:verify]] closes a verify round on it) answers
 `{ok, error, cycle, sha, base, route, required, checks, out_of_date, complete, proven, flaky}` and never
@@ -66,7 +67,8 @@ carries one. The round's own entry carries
 Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it
 (decision D10, D40 answer 5). A scan result is severe when its SARIF level is `error`; the baseline's
 scan part decides which severe results are new, and a report that cannot be read leaves the exit code
-deciding (decision D11). The formal set: properties neither withdrawn nor retired, of method `proof`,
+deciding (decision D11). The report's `security-severity` field is not read: the level alone decides, so a
+result whose severity is marked only there is judged at its level. The formal set: properties neither withdrawn nor retired, of method `proof`,
 `model-check` or `fuzz`, whose module the range touched or cannot be told (decision D12) — a property
 has a harness when a tracked `harness`-class file names its id as a whole token, the `harness`
 frontmatter key has no reader; `commands.proofs` runs for proof and model-check, `commands.fuzz` for
@@ -74,7 +76,9 @@ fuzz with `{seconds}` filled from `limits.fuzz_seconds`; `unit`, `property` and 
 listed, never proven. `commands.bench` names `{report}` and writes a JSON array of `name` and `value`,
 lower is better (decision D13, RG3 Q5); the reference is the same command at the cycle's base, taken
 once per command text and kept beside the base reports; a benchmark fails when
-`head × 100 > base × (100 + perf.regression_pct)`, exactly.
+`head × 100 > base × (100 + perf.regression_pct)`, exactly. A benchmark where higher is better is outside
+the grammar: a value under 0 is refused with the reader's line, and one that parses is judged as lower is
+better.
 
 The baseline's `mutation` part (RG3 Q11, BL-1): the ingest take and the release measure it — one
 identity `<module> <detected>/<valid>` per module under its kill rate — and a module whose failing

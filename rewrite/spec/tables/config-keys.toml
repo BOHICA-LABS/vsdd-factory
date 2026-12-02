@@ -1,8 +1,7 @@
 # sources: state.md#2.12, BLUEPRINT.md#4.12, hooks.md#2.6, state.md#2.14. This table, with
 # [[table:flag-config-keys]], [[table:team-config-keys]] and [[table:hooks-config-keys]], is the one key
-# list: `default` is the loader's absent value; `init = "detected"` marks a key `vsdd init` detects. Owners: state owns schema, project, branches, commands, paths, state, caps,
-# component, reference and repo; the pipeline owns delivery, convergence, holdout, mutation, limits, stops,
-# evidence, notify, maintain, release and discover; pipeline and hooks own spikes; hooks owns hooks. A key
+# list: `default` is the loader's absent value; `init = "detected"` marks a key `vsdd init` detects. Each
+# row's `owner` field names its key's owner. A key
 # without a meaning has none in the originals.
 
 [[config_key]]
@@ -149,6 +148,7 @@ key = "commands.bench"
 type = "string (shell command)"
 default = "empty"
 owner = "state"
+meaning = "The benchmark run. It must name {report}, unquoted, where the command takes the path of its report, and write a JSON array of objects with a unique name and a value of 0 or more; lower is better (decision D13)."
 [[config_key]]
 key = "commands.proofs"
 type = "string (shell command)"

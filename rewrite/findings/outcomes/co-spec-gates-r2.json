@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-gate-sweep-6",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/commands/gate-sweep.md, replaced the wrong-case audit sentence with the ruled text (an audit tool that exits 0 while its report lists vulnerabilities passes the audit check: the sweep reads only the exit status and cannot catch it; the triage step and the `maintain` checkpoint are what catch such a tool), and rewrote the drop_run sentence to the ruled text (nothing removes a dead run's data files by itself: `drop_run` removes one run's data files and is the `maintain` checkpoint's to call; until it is called the run's directory under `local/evidence/sweep/data/` stays, while the records and outputs, named by commit, are replaced by the next sweep of that head). Code read before writing: next/plugins/vsdd-factory/py/vsdd/gates/sweeps/commands.py lines 33-36, the comment on AUDIT ('An audit that exits 0 while it reports passes is GS-6, the ledger's entry - no grammar is read here'); gates/gate_sweep.py drop_run (729-750, removes one run's data files, records and outputs stay, replaced by the next sweep of that head) and _data_directory (673-677, evidence_dir/<gate>/data). A grep of the plugin's py tree for drop_run found the definition and its __all__ entry and no caller, so the 'maintain checkpoint's to call' wording stands. The code on this tree agrees with the ruling on both sentences.",
+    "where": "rewrite/spec/commands/gate-sweep.md; test: spec_lint 0 problems (round ruled spec text only, no test changes)"
+  },
+  {
+    "id": "co-spec-gates-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/artifacts/verification-property.md, rewrote the proven sentence to the ruled two-branch text: a property is proven, its `lock`, when a cycle's verify closure's `proven` key lists it (the `proof`, `model-check` and `fuzz` properties the release gate's formal check passed, never `unit`, `property` or `manual`) or when the `_standing` import closure's `proven` key lists it (imported with its verification lock, of any method; [[topic:importer]]). Code read before writing: state/decisions.py proven_properties and _proven_of (605-622: every cycle's verify closure plus closure_read(project, '_standing', 'import')), state/imports/apply.py close_import (954-957: fills the import closure's record['proven']), state/imports/rules.py _side_marks (208-218: marks 'proven' from verification_lock true and status draft, no method restriction) and state/imports/rules.toml move rows (side = 'prove', method map kani->proof, proptest->property, tla+->model-check, fuzz->fuzz, unit->unit, default manual). The code on this tree agrees with the ruling: an imported property of any method can be proven and locked.",
+    "where": "rewrite/spec/artifacts/verification-property.md; test: spec_lint 0 problems, [[topic:importer]] resolves (round ruled spec text only, no test changes)"
+  },
+  {
+    "id": "co-spec-gates-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/config/component.md, rewrote the paragraph to name every command row the refusal holds for, listed from command_row's callers and component_sets' uses on this tree: the wave gate's commands.mutation (gates/checks/mutation.py _commands consults component_sets directly), commands.fidelity (gates/checks/fidelity.py CHECK) and commands.ui_check (gates/checks/ui.py CHECK); the release gate's commands.mutation (gates/checks/release_rows.py MUTATION wraps the wave's mutation check), commands.proofs (gates/checks/formal.py PROOFS), commands.fuzz (formal.FUZZ), commands.docs_check (release_rows.DOCS) and commands.ui_check (release_rows.UI); the sweep's commands.audit (gates/sweeps/commands.py AUDIT), commands.bench (sweeps BENCH) and commands.fidelity (the sweep's CHECKS table reuses gates/checks/fidelity:CHECK). The refusal itself was read in the shared judge, gates/checks/__init__.py 163-183, through component_sets (252-267), which holds for every row built by command_row whichever gate runs it. The release gate's ROWS (gate_release.py 60-77) and the sweep's CHECKS (gate_sweep.py 94-103) were read to place each row in its gate.",
+    "where": "rewrite/spec/config/component.md; test: spec_lint 0 problems (round ruled spec text only, no test changes)"
+  },
+  {
+    "id": "co-spec-gates-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/commands/gate-wave.md, changed 'It runs at the root of a worktree of its own at the measured commit, because mutation tools rewrite source.' to 'The command runs at the root of a worktree of its own at the measured commit, because mutation tools rewrite source.', so that after the open-list sentence the subject is the mutation command again and not the finding or the form.",
+    "where": "rewrite/spec/commands/gate-wave.md; test: spec_lint 0 problems (round ruled spec text only, no test changes)"
+  }
+]

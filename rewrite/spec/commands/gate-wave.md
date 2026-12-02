@@ -63,7 +63,10 @@ in project configuration."
 
 Mutation is due when `commands.mutation` is set and the wave's range changed a file of a module of the
 module map. The command must name `{report}`: the gate puts there the path at which the command writes a
-report in the mutation-testing-elements JSON form. It runs at the root of a worktree of its own at the
+report in the mutation-testing-elements JSON form. The reader refuses a report in another interchange form
+(cargo-mutants, mutmut, PIT), a file key with a backslash, and an absolute key under another tree, with a
+line that says so, the file kept for the person; each form joins the grammar or keeps the refusal by the
+finding that asks for it. The command runs at the root of a worktree of its own at the
 measured commit, because mutation tools rewrite source. A module's kill rate is its detected mutants
 (`Killed`, `Timeout`) over its valid ones (those and `Survived`, `NoCoverage`), over every file of the
 module in the report. Each module the range touched must reach `mutation.kill_rate` for its criticality;
