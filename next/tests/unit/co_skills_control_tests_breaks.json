@@ -1,0 +1,34 @@
+[
+ {
+  "id": "wr-skills-control-6-step5-team",
+  "file": "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+  "old": "Show `notice` word for word, `team`, and from `vsdd config --json`",
+  "new": "Show `notice` word for word, `driver`, and from `vsdd config --json`",
+  "tests": [
+   "tests/unit/test_skills_control_commands.py::test_setup_keys_are_the_replies"
+  ],
+  "why": "Step 5 is judged against its own two init replies (unmounted, mounted), so the renamed `driver` is neither a key of a reply nor a word of VALUE_WORDS and the closed rule fails; before the fix the status reply stood in for the unmounted init reply and hid it (WR-skills-control-6 c)."
+ },
+ {
+  "id": "wr-skills-control-c2-1-setup-step-9",
+  "file": "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+  "old": "9. Run `vsdd doctor`. Exit 0 or 1: show it and go on. Unless the scope allows the call, it asks for the person's approval.",
+  "new": "9. Run the line.",
+  "tests": [
+   "tests/unit/test_skills_control_commands.py::test_ask_clause_breaks_pin_the_whole_span_rule",
+   "tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line"
+  ],
+  "why": "Under the span rule a step that names no line is answered for by no other step: step 11's `vsdd doctor --install-shim` shares only a prefix with `vsdd doctor` and fronts for nothing (WR-skills-control-C2-1)."
+ },
+ {
+  "id": "wr-skills-control-c2-1-drive-step-1",
+  "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+  "old": "1. `vsdd driver on`. Unless the scope allows the call, it asks for the person's approval.",
+  "new": "1. Run the line.",
+  "tests": [
+   "tests/unit/test_skills_control_commands.py::test_ask_clause_breaks_pin_the_whole_span_rule",
+   "tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line"
+  ],
+  "why": "The rows' `vsdd driver pause <decision id>` and `vsdd driver off` share only the leading words `vsdd driver` with `vsdd driver on`: under the span rule they do not answer for it, and the stub is reported (WR-skills-control-C2-1)."
+ }
+]

@@ -371,7 +371,8 @@ def test_setup_keys_are_the_replies(ready, tmp_path):
     VALUE_WORDS; `condition` is asserted for legacy and ready as for none and
     unmounted; a blocked import --dry-run names `uncommitted` and the step
     names it (the plan's breaks, renaming `unclassed_count`, `condition` or
-    `uncommitted` in setup, each fail a leg)."""
+    `uncommitted` in setup, each fail a leg); step 5 is judged against its
+    own two init replies, so renaming `team` in step 5 fails a leg too."""
     # none: exit 2 with no condition (step 2 counts it as none)
     none_root = tmp_path / "none é"
     none_root.mkdir()
@@ -445,11 +446,12 @@ def test_setup_keys_are_the_replies(ready, tmp_path):
     _git(clone, "config", "user.name", "Clone")
     _git(clone, "remote", "add", "upstream", str(other))
     _git(clone, "fetch", "-q", "upstream")
-    code, data = _vsdd(clone, "init", "--label", "Ada laptop")
-    assert code == 1 and data.get("state") == "unmounted", (code, data)
-    assert data.get("remotes"), data
+    code, unmounted_init = _vsdd(clone, "init", "--label", "Ada laptop")
+    assert code == 1 and unmounted_init.get("state") == "unmounted", (code, unmounted_init)
+    assert unmounted_init.get("remotes"), unmounted_init
     step5 = _step_text("setup", 5)
-    assert "`remotes`" in step5 and "`state`" in step5 and "`notice`" in step5, step5
+    assert "`remotes`" in step5 and "`state`" in step5 and "`notice`" in step5 \
+        and "`team`" in step5, step5
     code, data = _vsdd(clone, "status", "--json")
     assert code == 1 and data.get("condition") == "unmounted", (code, data)
     _assert_step_names_reply_keys(2, step2, ready_status, legacy_status, data)
@@ -458,7 +460,9 @@ def test_setup_keys_are_the_replies(ready, tmp_path):
     code, mounted = _vsdd(clone, "init", "--remote", "origin", "--label", "Ada laptop")
     assert code == 0 and mounted.get("state") == "ready", mounted
     assert mounted.get("notice") and mounted.get("team"), mounted
-    _assert_step_names_reply_keys(5, step5, data, mounted)
+    # step 5 is judged against its own two init replies, never against the
+    # status reply standing in for the unmounted one (WR-skills-control-6 c)
+    _assert_step_names_reply_keys(5, step5, unmounted_init, mounted)
 
 
 def test_setup_mounts_fresh_clone(tmp_path):
@@ -678,16 +682,6 @@ def _steps_and_rows(body: str) -> list[str]:
     return out
 
 
-def _leading_words_held(step: str, raw_line: str) -> int:
-    """How many leading words of the raw (placeholder) line the step holds."""
-    words = raw_line.split()
-    best = 0
-    for k in range(2, len(words) + 1):
-        if KS.fold(" ".join(words[:k])) in KS.fold(step):
-            best = k
-    return best
-
-
 def _block_intros(body: str) -> list[tuple[str, list[str]]]:
     """For each fenced block, the paragraph immediately above it and the
     block's own lines."""
@@ -726,7 +720,10 @@ def _clause_missing(name: str, line: str, body: str | None = None) -> str:
     with no numbered step or table row at all (`decide`): in a file with
     steps, an ask line that no step or row names is itself a failure, and
     the intro — which always holds the clause — never answers for it
-    (WR-skills-control-3)."""
+    (WR-skills-control-3). A step or row names a line only when it holds
+    the line's whole placeholder form as one backticked span: a prefix of
+    the line, shared with a longer line a step does name, names nothing
+    (WR-skills-control-C2-1)."""
     if body is None:
         _front, body = KS.skill(name)
     raws = [raw for raw in KS.blocks(body, "sh") if KS.fill(raw, root="") == line]
@@ -740,15 +737,14 @@ def _clause_missing(name: str, line: str, body: str | None = None) -> str:
                     return f"no ask clause in the paragraph introducing the block of {line!r}"
                 return ""
         return f"no block of {name} holds {line!r}"
-    best, carriers = 0, []
+    carriers: list[str] = []
     for raw in raws:
+        wanted = KS.fold(raw)
         for step in steps:
-            k = _leading_words_held(step, raw)
-            if k > best:
-                best, carriers = k, [step]
-            elif k == best and k > 0:
+            held = {KS.fold(span) for span in re.findall(r"`([^`]+)`", step)}
+            if wanted in held and step not in carriers:
                 carriers.append(step)
-    if best >= 2:
+    if carriers:
         for step in carriers:
             if KS.ASK_CLAUSE not in KS.fold(step):
                 return f"no ask clause in the step naming the line: {step[:80]}"
@@ -767,3 +763,23 @@ def test_ask_clause_break_stub_step_gets_reported():
     assert stubbed != body
     assert _clause_missing("status", "vsdd status --fix", stubbed), "stub step 2 not reported"
     assert not _clause_missing("status", "vsdd status --fix", body)
+
+
+def test_ask_clause_breaks_pin_the_whole_span_rule():
+    """WR-skills-control-C2-1's breaks: a step written back as 'Run the
+    line.' is answered for by no other step, though a step beside it names a
+    longer line that shares its leading words (setup step 11 names
+    `vsdd doctor --install-shim`; drive's rows name `vsdd driver pause
+    <decision id>` and `vsdd driver off`)."""
+    for name, number, line in (
+        ("setup", 9, "vsdd doctor"),
+        ("drive", 1, "vsdd driver on"),
+    ):
+        _front, body = KS.skill(name)
+        stubbed = "\n".join(
+            f"{number}. Run the line." if one.startswith(f"{number}. ") else one
+            for one in body.split("\n")
+        )
+        assert stubbed != body
+        assert _clause_missing(name, line, stubbed), f"stub step {number} not reported"
+        assert not _clause_missing(name, line, body)
