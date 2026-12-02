@@ -4333,6 +4333,23 @@ if (child) {
 // end(word, why) is the one way out once a run id is known: standalone it runs the checkpoint
 // (D1), as a child it returns at once. The word shapes the close's --outcome and the summary only.
 const ORDER = ['ready', 'red', 'green', 'reviewed', 'evidenced', 'delivered']
+// A close that refuses is an answer, not silence (ORCH-115): its word is the error it printed,
+// trimmed, when that is not empty and not the relay's own sentence and not the missing tool's.
+const RELAY_LOST = 'The clerk step returned nothing, twice.'
+const saidIn = (r) => {
+  const t = String((r && r.error) || '').trim()
+  return t && !notOnPath(r) && t !== RELAY_LOST ? t : ''
+}
+// The word rides whole after the summary: the summary is cut to fit, and only a word over 600
+// characters is cut.
+const fitSummary = (summary, word) => {
+  const w = String(word || '')
+  if (!w) return String(summary || '').slice(0, 600)
+  const sum = String(summary || '').trim()
+  const room = 600 - w.length - 1
+  if (!sum || room < 1) return w.slice(0, 600)
+  return sum.slice(0, room).trimEnd() + ' ' + w
+}
 const end = async (word, why) => {
   out.status = word
   out.summary = String(why || '').slice(0, 600)
@@ -4340,20 +4357,34 @@ const end = async (word, why) => {
   if (child) return out
   const cmd = `vsdd checkpoint story --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`
   let c = await relay('close', sid, cmd, S_CLOSE, 'Deliver')
+  const spoken = saidIn(c)
   if (!c.ok && !c.status) { // a close that printed nothing is asked once more (D3)
     c = await relay('close-2', sid, cmd, S_CLOSE, 'Deliver')
     if (!c.ok && !c.status) {
       // The checkpoint heard nothing twice: the lock may still be held, and the script says so.
       // A missing tool is named as such, with its remedy, not as a lost checkpoint (E2RUN-3).
+      // A refusing close that said why is an answer, not silence: its word rides whole (ORCH-115).
       out.status = 'failed'
-      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
+      const lost = saidIn(c) || spoken
+      out.summary = notOnPath(c)
+        ? NOT_ON_PATH_SUMMARY
+        : lost
+          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)
+          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
       return out
     }
   }
+  // Standalone, the checkpoint's word is the run's (D1). The close may complain anyway: its
+  // word, or the first answer's when the checkpoint took the run, rides after the summary
+  // (ORCH-115). A close that then succeeded has nothing to explain.
   out.status = c.status // standalone, the checkpoint's word is the run's (D1)
   out.progress = c.progress
   out.decisions = c.decisions
   out.next = c.next || surveyNext
+  const lastWord = saidIn(c) || spoken
+  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {
+    out.summary = fitSummary(out.summary, lastWord)
+  }
   return out
 }
 

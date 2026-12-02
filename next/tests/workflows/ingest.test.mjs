@@ -107,7 +107,7 @@ test('result::paths: keys, types and status on A to H, against the shipped resul
   assert.equal(g.result.next.kind, 'human')
   assert.equal(g.result.review.outcome, 'converged')
   // H: the checkpoint silent twice: failed, the lock sentence.
-  const h = await runIngest(SCENARIOS.closeSilentTwice)
+  const h = await runIngest({ close: SCENARIOS.closeSilentTwice.close.map((row, n) => ({ ...row, error: n ? 'The clerk step returned nothing, twice.' : '' })) })
   assert.equal(h.result.status, 'failed')
   assertResultShape('H', h.result)
   assert.match(h.result.summary, /The checkpoint did not answer for run r1/)

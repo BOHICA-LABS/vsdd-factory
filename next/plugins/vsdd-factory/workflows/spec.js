@@ -4450,19 +4450,41 @@ let s = await askSurvey()
 if (!s.workflow && !notOnPath(s)) s = await askSurvey()
 
 // end(word, why) is the one way out once a run id is known: it runs the checkpoint (D1).
+// A close that refuses is an answer, not silence (ORCH-115): its word is the error it printed,
+// trimmed, when that is not empty and not the relay's own sentence and not the missing tool's.
+const RELAY_LOST = 'The clerk step returned nothing, twice.'
+const saidIn = (r) => {
+  const t = String((r && r.error) || '').trim()
+  return t && !notOnPath(r) && t !== RELAY_LOST ? t : ''
+}
+// The word rides whole after the summary: the summary is cut to fit, and only a word over 600
+// characters is cut.
+const fitSummary = (summary, word) => {
+  const w = String(word || '')
+  if (!w) return String(summary || '').slice(0, 600)
+  const sum = String(summary || '').trim()
+  const room = 600 - w.length - 1
+  if (!sum || room < 1) return w.slice(0, 600)
+  return sum.slice(0, room).trimEnd() + ' ' + w
+}
 const end = async (word, why) => {
   out.status = word
   out.summary = String(why || '').slice(0, 600)
   out.counts = COUNTS()
   const cmd = `vsdd checkpoint spec --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`
   let c = await relay('close', UNIT, cmd, S_CLOSE, 'Close')
+  const spoken = saidIn(c)
   if (!c.ok && !c.status) { // a close that printed nothing is asked once more (D3)
     c = await relay('close-2', UNIT, cmd, S_CLOSE, 'Close')
     if (!c.ok && !c.status) {
+      // A refusing close that said why is an answer, not silence: its word rides whole (ORCH-115).
       out.status = 'failed'
+      const lost = saidIn(c) || spoken
       out.summary = notOnPath(c)
         ? NOT_ON_PATH_SUMMARY
-        : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
+        : lost
+          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)
+          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
       return out
     }
   }
@@ -4475,6 +4497,12 @@ const end = async (word, why) => {
   if (word === 'done' && c.status === 'partial' && !(c.decisions || []).length) {
     const words = out.verdicts.map((v) => v.outcome).join(', ')
     out.summary = `The review ended (${words}), but the checkpoint answered partial and opened no decision.`
+  }
+  // The close may complain anyway: its word, or the first answer's when the checkpoint took the
+  // run, rides after the summary (ORCH-115). A close that then succeeded has nothing to explain.
+  const lastWord = saidIn(c) || spoken
+  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {
+    out.summary = fitSummary(out.summary, lastWord)
   }
   return out
 }

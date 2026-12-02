@@ -1,0 +1,266 @@
+[
+  {
+    "id": "cr-ingest-reason-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "      const lost = saidIn(c) || spoken\n      out.summary = notOnPath(c)\n        ? NOT_ON_PATH_SUMMARY\n        : lost\n          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)\n          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the reason dropped: a close that refuses says the sentence of true silence again"
+  },
+  {
+    "id": "cr-ingest-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
+    "new": "  return (String(summary || '') + ' ' + w).slice(0, 600)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the composer made a plain append cut at 600: the word's tail is cut away, not the summary's"
+  },
+  {
+    "id": "cr-ingest-first-word-forgotten",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "  const lastWord = saidIn(c) || spoken",
+    "new": "  const lastWord = saidIn(c)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first answer's word forgotten: the reason is taken from the last answer alone"
+  },
+  {
+    "id": "cr-ingest-done-exception-removed",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {",
+    "new": "  if ((!c.ok && saidIn(c)) || spoken) {",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the done exception removed: a close that then succeeded still carries the first answer's word"
+  },
+  {
+    "id": "cr-ingest-class-d-unread",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "  const lastWord = saidIn(c) || spoken\n  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {\n    out.summary = fitSummary(out.summary, lastWord)\n  }",
+    "new": "  // (ORCH-115 break: the ride of the close's word after the summary is gone)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "class d's error unread: an answer with a status loses its error, and the first answer's word is not ridden"
+  },
+  {
+    "id": "cr-ingest-silence-renamed",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "          : fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: nothing came back`)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "true silence given class c's words: the sentence of no answer is replaced by the did-not-close sentence"
+  },
+  {
+    "id": "cr-story-reason-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "      const lost = saidIn(c) || spoken\n      out.summary = notOnPath(c)\n        ? NOT_ON_PATH_SUMMARY\n        : lost\n          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)\n          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the reason dropped: a close that refuses says the sentence of true silence again"
+  },
+  {
+    "id": "cr-story-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
+    "new": "  return (String(summary || '') + ' ' + w).slice(0, 600)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the composer made a plain append cut at 600: the word's tail is cut away, not the summary's"
+  },
+  {
+    "id": "cr-story-first-word-forgotten",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  const lastWord = saidIn(c) || spoken",
+    "new": "  const lastWord = saidIn(c)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first answer's word forgotten: the reason is taken from the last answer alone"
+  },
+  {
+    "id": "cr-story-done-exception-removed",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {",
+    "new": "  if ((!c.ok && saidIn(c)) || spoken) {",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the done exception removed: a close that then succeeded still carries the first answer's word"
+  },
+  {
+    "id": "cr-story-class-d-unread",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "  const lastWord = saidIn(c) || spoken\n  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {\n    out.summary = fitSummary(out.summary, lastWord)\n  }",
+    "new": "  // (ORCH-115 break: the ride of the close's word after the summary is gone)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "class d's error unread: an answer with a status loses its error, and the first answer's word is not ridden"
+  },
+  {
+    "id": "cr-story-silence-renamed",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "          : fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: nothing came back`)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "true silence given class c's words: the sentence of no answer is replaced by the did-not-close sentence"
+  },
+  {
+    "id": "cr-spec-reason-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "      const lost = saidIn(c) || spoken\n      out.summary = notOnPath(c)\n        ? NOT_ON_PATH_SUMMARY\n        : lost\n          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)\n          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the reason dropped: a close that refuses says the sentence of true silence again"
+  },
+  {
+    "id": "cr-spec-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
+    "new": "  return (String(summary || '') + ' ' + w).slice(0, 600)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the composer made a plain append cut at 600: the word's tail is cut away, not the summary's"
+  },
+  {
+    "id": "cr-spec-first-word-forgotten",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  const lastWord = saidIn(c) || spoken",
+    "new": "  const lastWord = saidIn(c)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first answer's word forgotten: the reason is taken from the last answer alone"
+  },
+  {
+    "id": "cr-spec-done-exception-removed",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {",
+    "new": "  if ((!c.ok && saidIn(c)) || spoken) {",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the done exception removed: a close that then succeeded still carries the first answer's word"
+  },
+  {
+    "id": "cr-spec-class-d-unread",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  const lastWord = saidIn(c) || spoken\n  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {\n    out.summary = fitSummary(out.summary, lastWord)\n  }",
+    "new": "  // (ORCH-115 break: the ride of the close's word after the summary is gone)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "class d's error unread: an answer with a status loses its error, and the first answer's word is not ridden"
+  },
+  {
+    "id": "cr-spec-silence-renamed",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "          : fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: nothing came back`)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "true silence given class c's words: the sentence of no answer is replaced by the did-not-close sentence"
+  },
+  {
+    "id": "cr-plan-reason-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      const lost = saidIn(c) || spoken\n      out.summary = notOnPath(c)\n        ? NOT_ON_PATH_SUMMARY\n        : lost\n          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)\n          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the reason dropped: a close that refuses says the sentence of true silence again"
+  },
+  {
+    "id": "cr-plan-plain-append",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  return sum.slice(0, room).trimEnd() + ' ' + w",
+    "new": "  return (String(summary || '') + ' ' + w).slice(0, 600)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the composer made a plain append cut at 600: the word's tail is cut away, not the summary's"
+  },
+  {
+    "id": "cr-plan-first-word-forgotten",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  const lastWord = saidIn(c) || spoken",
+    "new": "  const lastWord = saidIn(c)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first answer's word forgotten: the reason is taken from the last answer alone"
+  },
+  {
+    "id": "cr-plan-done-exception-removed",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {",
+    "new": "  if ((!c.ok && saidIn(c)) || spoken) {",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the done exception removed: a close that then succeeded still carries the first answer's word"
+  },
+  {
+    "id": "cr-plan-class-d-unread",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  const lastWord = saidIn(c) || spoken\n  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {\n    out.summary = fitSummary(out.summary, lastWord)\n  }",
+    "new": "  // (ORCH-115 break: the ride of the close's word after the summary is gone)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "class d's error unread: an answer with a status loses its error, and the first answer's word is not ridden"
+  },
+  {
+    "id": "cr-plan-silence-renamed",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`",
+    "new": "          : fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: nothing came back`)",
+    "tests": [
+      "tests/workflows/close_refusal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "true silence given class c's words: the sentence of no answer is replaced by the did-not-close sentence"
+  }
+]

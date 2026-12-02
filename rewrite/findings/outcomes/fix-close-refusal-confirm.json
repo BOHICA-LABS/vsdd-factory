@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-115",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right in every case measured and the finding's reproduction is gone: the probe prints 'holds the error: false' for ingest, story, spec and plan on the base 198097b7 and 'true' for all four on the mark a2c2e6ae; 19 of the 35 tests of close_refusal.test.mjs are red on the base; the fixer's 24 breaks all held in a clone of the mark. Still open: three branches the fix added have no test that reaches them, in all four scripts. Breaks applied in a clone of the mark showed this. (1) Ruling (3) on the failed path, which keeps the first answer's word: changing `const lost = saidIn(c) || spoken` to `const lost = saidIn(c)` makes no test fail in ingest.js, story.js, spec.js or plan.js. With that break, a refusal followed by true silence (the error '' or the relay's own sentence) again says 'The checkpoint did not answer for run r1', the false sentence of the finding. Without the break the mark gives: failed, and the summary ends 'the run lock may still be held: <the error>', as ruled. (2) saidIn's exclusion of the missing tool: changing `return t && !notOnPath(r) && t !== RELAY_LOST ? t : ''` to `return t && t !== RELAY_LOST ? t : ''` makes no test fail in any script. (3) The three path cases never cut the path's own reason: ingest mapEmpty, story surveyOpenedRun and plan throwingStep give summaries of 257, 177 and 200 characters, so the notes' requirement 'the path's reason cut, the close's word whole' is not measured on a path of its own. This is not on the path of ordinary use: the behaviour is right, only the guards are missing.",
+    "where": "next/tests/workflows/close_refusal.test.mjs, next/tests/unit/close_refusal_breaks.json"
+  }
+]

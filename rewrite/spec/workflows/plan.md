@@ -71,8 +71,11 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 
 ### close
 
-- Step and agent: clerk relays named `close`, then `close-2` when the close printed nothing; a
-  close that answered nothing twice ends the run `failed`, the run lock's sentence.
+- Step and agent: clerk relays named `close`, then `close-2` when the close answered `ok` false
+  with no status, whatever its error; a close that answers so twice ends the run `failed` — the
+  summary keeps the script's own reason and, whole after it, the close's error when it said one,
+  `The checkpoint did not answer for run <id>; the run lock may still be held.` when it said
+  nothing, and the missing tool's remedy when the tool was not on the path.
 - Produces: `next` is `wave`. Decision `plan` only when configured or when the estimate is over
   `stops.plan_ceiling_agents` ([[topic:human-stops]]).
 

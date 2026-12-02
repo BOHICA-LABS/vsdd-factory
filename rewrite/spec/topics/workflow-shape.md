@@ -39,7 +39,11 @@ Every workflow is the same three parts.
    units the evidence supports, opens a decision packet for each blocked unit, saves state, releases
    the lock, removes expired spike worktrees and returns `status`, `progress`, the decisions it
    opened and `next`. That object is the workflow's return value, so the main session receives a few
-   hundred bytes per run. It decides from disk and takes no status from the script.
+   hundred bytes per run. It decides from disk and takes no status from the script. When the close
+   answers `ok` false with no status, the run's result keeps the script's own summary and, whole
+   after it, the close's error, cut only to fit the summary's 600 characters; `The checkpoint did
+   not answer` is said only when neither ask brought anything back, and a missing tool keeps its
+   own remedy.
 
 ## How a workflow knows what is already done
 

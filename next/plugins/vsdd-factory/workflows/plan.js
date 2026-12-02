@@ -4316,18 +4316,42 @@ if (!s.workflow && !notOnPath(s)) s = await ask()
 
 // end(word, why) is the one way out once a run id is known: the checkpoint's word is the run's
 // (D10) and its --outcome is the word's. The close is asked once more when it printed nothing.
+// A close that refuses is an answer, not silence (ORCH-115): its word is the error it printed,
+// trimmed, when that is not empty and not the relay's own sentence and not the missing tool's.
+const RELAY_LOST = 'The clerk step returned nothing, twice.'
+const saidIn = (r) => {
+  const t = String((r && r.error) || '').trim()
+  return t && !notOnPath(r) && t !== RELAY_LOST ? t : ''
+}
+// The word rides whole after the summary: the summary is cut to fit, and only a word over 600
+// characters is cut.
+const fitSummary = (summary, word) => {
+  const w = String(word || '')
+  if (!w) return String(summary || '').slice(0, 600)
+  const sum = String(summary || '').trim()
+  const room = 600 - w.length - 1
+  if (!sum || room < 1) return w.slice(0, 600)
+  return sum.slice(0, room).trimEnd() + ' ' + w
+}
 const end = async (word, why) => {
   out.status = word
   out.summary = String(why || '').slice(0, 600)
   out.counts = COUNTS()
   const cmd = `vsdd checkpoint plan --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`
   let c = await relay('close', '', cmd, S_CLOSE, 'Close')
+  const spoken = saidIn(c)
   if (!c.ok && !c.status) {
     c = await relay('close-2', '', cmd, S_CLOSE, 'Close')
     if (!c.ok && !c.status) {
+      // A refusing close that said why is an answer, not silence: its word rides whole (ORCH-115).
       out.status = 'failed'
-      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
       out.next = surveyNext || { kind: '' } // 3.3 promises next on every path (WR-wf-plan-12)
+      const lost = saidIn(c) || spoken
+      out.summary = notOnPath(c)
+        ? NOT_ON_PATH_SUMMARY
+        : lost
+          ? fitSummary(out.summary, `The checkpoint did not close run ${RUN.id}; the run lock may still be held: ${lost}`)
+          : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
       return out
     }
   }
@@ -4343,6 +4367,12 @@ const end = async (word, why) => {
     out.summary = earlier
       ? `The stages of the plan were finished by an earlier run, but the checkpoint answered "${c.status}": the plan is not closed.`
       : `Every stage of the plan finished in this run, but the checkpoint answered "${c.status}": the plan is not closed.`
+  }
+  // The close may complain anyway: its word, or the first answer's when the checkpoint took the
+  // run, rides after the summary (ORCH-115). A close that then succeeded has nothing to explain.
+  const lastWord = saidIn(c) || spoken
+  if ((!c.ok && saidIn(c)) || (spoken && c.status !== 'done')) {
+    out.summary = fitSummary(out.summary, lastWord)
   }
   return out
 }
