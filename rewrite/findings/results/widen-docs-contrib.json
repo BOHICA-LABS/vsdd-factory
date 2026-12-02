@@ -1,0 +1,286 @@
+{
+ "logs": [
+  "Review of docs-contrib: Not done: 5 majors are open, 3 of them on the path of ordinary use, plus 6 minors. Every check is green and all 16 breaks of the table held.\n\nTree: the worktree equals the mark ca7c0f0c, compared file by file. Every changed path is on the unit's lines of wave-6/paths.txt, or is one of its own record files. I found no sign of an agent writing under the main checkout.\n\nMajors on the path:\n- WR-docs-contrib-1: xr::first_release cannot pass as written. It runs `python -B git init`, copies a tools/checks_origin.py that does not exist, asserts a TESTED_THROUGH file where the spec has a constant, and uses a claude double that prints no version.\n- WR-docs-contrib-2: DL.section and HEADINGS match only a bare `## <v>`. After `prepare 1.0.1` writes `## 1.0.1 \u2014 <date>`, tf::changelog fails the static tier and xr::notes fails with it.\n- WR-docs-contrib-3: three facts of section 3 are missing and were not reported:\n  - CONTRIBUTING's Layout table lacks the tools/ and docs/ rows.\n  - CONTRIBUTING's Adding a rule lacks the generated hooks.json clause.\n  - RELEASING step 1 names only the usage refusal of prepare, not R1 to R6.\n\nMajors off the path:\n- WR-docs-contrib-4: tie_problems returns [] when it cannot measure. This holds for no `workflows` job, no indented install line and no floors. Dropping any one of its four halves leaves the test file green.\n- WR-docs-contrib-5: six cannot-measure and secret branches are reached by no test. Two of them, once dropped, give a silent pass.\n\nMinors:\n- WR-docs-contrib-6: the token check misses the Bearer shape.\n- WR-docs-contrib-7: second homes, including ANCHORS, whose comment claims a test that does not exist; also the 300 s child timeouts.\n- WR-docs-contrib-8: CONTRIBUTING says no ruff finding is tolerated while RUFF_KNOWN still lists rows.\n- WR-docs-contrib-9: tests/conformance/ is placed in different test layers by the two documents.\n- WR-docs-contrib-10: DC-F1 and DC-OPEN-1 are recorded nowhere, and the account claims a logged finding that does not exist.\n- WR-docs-contrib-11: an open list of grammar cases for DC-OPEN-1.\n\nRows of 1.4: U1, U2, U3, U4, U5 and U6 hold when run by hand. U7 cannot be run until release-tools stands. U8's lines are present, and gh was not run.\n\nDepartures that are right: the check_words subset is what the plan says, not a departure. The added name token_problems is fine.\n\nRecords: the outcomes file is empty. Of the plan's three section-6 items, the 1.0.0 heading (B10) and the two secrets (B12, tf::token) are confirmed, and DC-F1 is not written.\n\nAccidental write, now undone: my own U3 run wrote a `__pycache__` folder under the worktree's `next/tests/`, and I removed it. My scratch directory is removed.. 11 findings, 5 blocker or major.",
+  "Round 1 for docs-contrib: 6 of 11 fixes confirmed, 8 still open.",
+  "Round 2 for docs-contrib: 7 of 8 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-docs-contrib",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/docs-contrib",
+  "base": "4252401ae2bc5ecd9417ae68e9b01656eff8bd0e",
+  "marks": {
+   "built": "ca7c0f0c319af9e8ee1559b53298319916427cc2",
+   "fix-1": "34246c2aa1efe818cd0d288c7468a84a2e001d8b",
+   "fix-2": "fc2ce3692eee2a0afb783632f3d2c2f656f886c1"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-docs-contrib.json",
+    "widen-docs-contrib-fix.json",
+    "widen-docs-contrib-confirm.json",
+    "widen-docs-contrib-fix-2.json",
+    "widen-docs-contrib-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-docs-contrib.json",
+    "rewrite/findings/sources/extra-widen-docs-contrib-review.json",
+    "rewrite/findings/sources/extra-widen-docs-contrib-confirm.json",
+    "rewrite/findings/sources/extra-widen-docs-contrib-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built D3 whole: the five root documents (CLAUDE.md, CONTRIBUTING.md, README.md, RELEASING.md, CHANGELOG.md) written from plan section 3 against the tree; tests/lint/docs_contrib_lint.py (pure checks: paths with D4 waivers, counts, staging, caps, headings, tokens, secrets, jobs, map, ties); tf over it with the held files; the cross test xr (skipping, naming release-tools); the 16-break table, all held; RC brought to the file as built. Final battery: build --check 0; static 30/30; the unit line 917 passed, 8 skipped, 1 xfailed; node 284/284; spec lint 0 problems. Departure: tf::check_words proved as a subset of the usage line (plan ambiguous), logged as a finding. Nothing blocked; no story-path statement changed; plugin bytes unchanged (5,056,289 of 10 MB).",
+   "mark": "ca7c0f0c319af9e8ee1559b53298319916427cc2",
+   "files_changed": 12,
+   "tests": [
+    {
+     "test": "tf::path_examples (B1)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::paths_live (B2, B3)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::waits (B4)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::count_examples, tf::counts_live (B5)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::staging, tf::token (B6)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::caps, tf::headings (B8, B9)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::names_live (B7)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::changelog (B10)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::check_words, tf::build (B14, B11)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::secrets (B12)",
+     "state": "passed"
+    },
+    {
+     "test": "tf::check_exits, tf::jobs (B15, B16)",
+     "state": "check_exits passed as skip naming lint-first 3.2 (CK.SMOKE_EXITS absent at this base); jobs passed"
+    },
+    {
+     "test": "tf::ties, tf::map, tf::cannot (B13)",
+     "state": "passed"
+    },
+    {
+     "test": "xr::prepare, xr::notes, xr::jobs, xr::secrets, xr::first_release",
+     "state": "skipped, naming release-tools (tools/release.py and .github/workflows/release.yml do not stand yet; first run at the meeting)"
+    },
+    {
+     "test": "TestTheTable::test_the_table_is_an_array_whose_entries_hold",
+     "state": "passed"
+    },
+    {
+     "test": "all 16 breaks B1-B16 in next/tests/lint/docs_contrib_breaks.json",
+     "state": "held (15 in the full run; B16 held in its re-run after the one-line test fix)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1 DL: the cut before a pattern character dropped (named_paths returns tools/build for tools/build*)",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestPathExamples::test_a_pattern_character_cuts_back_to_the_directory"
+    },
+    {
+     "applied": "B2 CL: `check.py` to `chekc.py` in the Where-things-are table",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
+    },
+    {
+     "applied": "B3 CT: harness.mjs to harmess.mjs",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
+    },
+    {
+     "applied": "B4 DL: the WAITS marker test dropped",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_waits"
+    },
+    {
+     "applied": "B5 RM: '20 agents' added",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestCounts::test_counts_live"
+    },
+    {
+     "applied": "B6 CT: tests/design/ to rewrite/spec/",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_staging_live"
+    },
+    {
+     "applied": "B7 RM: vsdd doctor to vsdd doctr",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestNames::test_names_live"
+    },
+    {
+     "applied": "B8 DL: README line cap 149 to 150",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_caps_both_sides"
+    },
+    {
+     "applied": "B9 CL: ## Git renamed ## Version control",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_headings_live"
+    },
+    {
+     "applied": "B10 CH: ## 1.0.0 to ## 1.0.1",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog"
+    },
+    {
+     "applied": "B11 CL: the opening stamped:prelude marker restored in bullet two (slashes as u002f escapes in the table so build passes on the table itself)",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_build"
+    },
+    {
+     "applied": "B12 RE: ANTHROPIC_API_KEY renamed ANTHROPIC_KEY",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_secrets"
+    },
+    {
+     "applied": "B13 RM: the Python floor 3.11 to 3.12",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_ties"
+    },
+    {
+     "applied": "B14 CT: static to statik in ## The check command",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_check_words"
+    },
+    {
+     "applied": "B15 CT: exit 130 to 131",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_check_exits"
+    },
+    {
+     "applied": "B16 DL: the whole-span closing backtick dropped in job_names",
+     "test_that_failed": "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_jobs"
+    }
+   ],
+   "spec_readback": "rewrite/spec/packaging/repo-claude-md.md: the fenced skeleton now matches next/CLAUDE.md as built (the check line with --no-sync and 'about three minutes', the uv sync --frozen sentence, the two end-to-end sentences, the separator-row table with the eleven plugin directories incl. methods/, the workflow-lib/tests/docs rows); 'about forty lines' gained '; the lint holds it to 60 lines and 4,096 bytes'; after the skeleton the three new sentences stand: markers named without their leading characters with build.py's refusal, a line naming what a later package builds stands from the start and the lint passes such a path until that package's first file exists, and what the lint cannot read is held by review. The rewrite-mode paragraph and D3 pointer unchanged.",
+   "check_output": "build --check: 'build --check: all generated copies are current' (exit 0). check.py static: 'PASS policy_tables_are_consistent ... 30/30 checks passed / SKIP gen_reference: tools/gen_reference.py is not built (package D2) / check: static passed'. pytest line: '917 passed, 8 skipped, 1 xfailed in 1012.64s (0:16:52)'. node: 'pass 284 / fail 0 / cancelled 0 / skipped 0 / todo 0 / duration_ms 7999' (exit 0). spec lint: 'registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow / 0 problem(s)'. records: RECORDS-OK. breaks (full table): '{\"breaks\": 16, \"held\": 15, \"not_held\": 1, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'; B16 --only: '{\"breaks\": 1, \"held\": 1, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. mark: 'ca7c0f0c319af9e8ee1559b53298319916427cc2'.",
+   "tests_passed": 917,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [],
+   "new_findings": 2,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/repo-claude-md.md"
+   ],
+   "deferred": [
+    "tools/release.py, .github/workflows/release.yml, docs/migrating-from-rc.md, tests/design/ \u2014 release-tools (5); DL.WAITS row 1 passes them while tools/release.py is absent (tf::waits); xr skips naming RT 3.1-3.3",
+    "tools/gen_reference.py, docs/reference/, the pages of docs/ but migrating-from-rc.md \u2014 docs-user (7); DL.WAITS row 2",
+    "A page beyond DOC's set (team use) \u2014 docs-user, with its line of the map (DC-F1); tf::map fails on a docs/*.md the map lacks",
+    "The sort of the hook rows and its lint ES-1; COMPLETE, RT-F3 \u2014 lint-first; lint-close; tf::changelog passes the switch as true (SL.changelog_problems called with complete=True)",
+    "tf::check_exits's live half \u2014 skips naming lint-first 3.2 until CK.SMOKE_EXITS stands; the unit lands synced onto lint-first (OWED AT THE MEETING)"
+   ],
+   "needs": [
+    {
+     "from_unit": "release-tools (5)",
+     "what": "tools/release.py prepare/notes and .github/workflows/release.yml for xr's first run and RE read against both (coded against the plan's promise; OWED AT THE MEETING)",
+     "blocking": false
+    },
+    {
+     "from_unit": "lint-first",
+     "what": "CK.SMOKE_EXITS for the live half of tf::check_exits; docs-contrib lands synced onto lint-first (OWED AT THE MEETING)",
+     "blocking": false
+    },
+    {
+     "from_unit": "the round ci-legs",
+     "what": "tf::ties re-run at the sync onto it: CT's node --test line is the line of ci.yml's job workflows, which that round keeps",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_release_tools__docs_contrib.py (consumer docs-contrib of provider release-tools; five legs \u2014 prepare, notes, jobs, secrets, first_release; skips naming release-tools and the promise until tools/release.py and release.yml stand)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 5 majors are open, 3 of them on the path of ordinary use, plus 6 minors. Every check is green and all 16 breaks of the table held.\n\nTree: the worktree equals the mark ca7c0f0c, compared file by file. Every changed path is on the unit's lines of wave-6/paths.txt, or is one of its own record files. I found no sign of an agent writing under the main checkout.\n\nMajors on the path:\n- WR-docs-contrib-1: xr::first_release cannot pass as written. It runs `python -B git init`, copies a tools/checks_origin.py that does not exist, asserts a TESTED_THROUGH file where the spec has a constant, and uses a claude double that prints no version.\n- WR-docs-contrib-2: DL.section and HEADINGS match only a bare `## <v>`. After `prepare 1.0.1` writes `## 1.0.1 \u2014 <date>`, tf::changelog fails the static tier and xr::notes fails with it.\n- WR-docs-contrib-3: three facts of section 3 are missing and were not reported:\n  - CONTRIBUTING's Layout table lacks the tools/ and docs/ rows.\n  - CONTRIBUTING's Adding a rule lacks the generated hooks.json clause.\n  - RELEASING step 1 names only the usage refusal of prepare, not R1 to R6.\n\nMajors off the path:\n- WR-docs-contrib-4: tie_problems returns [] when it cannot measure. This holds for no `workflows` job, no indented install line and no floors. Dropping any one of its four halves leaves the test file green.\n- WR-docs-contrib-5: six cannot-measure and secret branches are reached by no test. Two of them, once dropped, give a silent pass.\n\nMinors:\n- WR-docs-contrib-6: the token check misses the Bearer shape.\n- WR-docs-contrib-7: second homes, including ANCHORS, whose comment claims a test that does not exist; also the 300 s child timeouts.\n- WR-docs-contrib-8: CONTRIBUTING says no ruff finding is tolerated while RUFF_KNOWN still lists rows.\n- WR-docs-contrib-9: tests/conformance/ is placed in different test layers by the two documents.\n- WR-docs-contrib-10: DC-F1 and DC-OPEN-1 are recorded nowhere, and the account claims a logged finding that does not exist.\n- WR-docs-contrib-11: an open list of grammar cases for DC-OPEN-1.\n\nRows of 1.4: U1, U2, U3, U4, U5 and U6 hold when run by hand. U7 cannot be run until release-tools stands. U8's lines are present, and gh was not run.\n\nDepartures that are right: the check_words subset is what the plan says, not a departure. The added name token_problems is fine.\n\nRecords: the outcomes file is empty. Of the plan's three section-6 items, the 1.0.0 heading (B10) and the two secrets (B12, tf::token) are confirmed, and DC-F1 is not written.\n\nAccidental write, now undone: my own U3 run wrote a `__pycache__` folder under the worktree's `next/tests/`, and I removed it. My scratch directory is removed.",
+   "tests_rerun": "build --check: 'all generated copies are current', exit 0. check.py static: 30/30 checks passed, then the SKIP gen_reference line (package D2), 'check: static passed', exit 0. pytest tests/lint/test_docs_contrib_files.py: 36 passed, 1 skipped (test_check_exits: 'lint-first 3.2: CK.SMOKE_EXITS does not stand yet') in 7.77s. The same file again with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space: 36 passed, 1 skipped. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 tests, 284 pass, 0 fail. spec_lint: 0 problem(s). ruff (F821,F822) and the default ruff set over the unit's three Python files: all checks passed. run_breaks.py over docs_contrib_breaks.json, through test_slot: 16 breaks, 16 held. Ten reviewer breaks in a clone of the mark: the tie halves (node line, install lines, description, floors), read_documents' not-UTF-8 branch, and secret_problems' Secrets-absent, no-file, no-directory, both and GITHUB_TOKEN branches; all 10 NOT HELD. U3's line 'uv run --no-sync pytest -q tests/unit/test_dispatch.py': 26 passed. check.py e2e-smoke, no-such-word and 'static extra': each exit 2. vsdd doctor --help with a scratch HOME: usage, exit 0. tests/cross was not run (it skips until release-tools; I read it against ORDER.md 6.4). No target of the line was dropped.",
+   "interfaces_checked": 27,
+   "interfaces_as_promised": 24,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 2,
+   "findings": 11,
+   "blockers": 0,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round 1 of docs-contrib (D3) in /Users/jmagady/dev2/vsdd-factory-units/docs-contrib, all 11 findings resolved as fixed. WR-1: xr::first_release rebuilt \u2014 git runs as a direct child under GIT_CONFIG_GLOBAL=/dev/null; checks_origin.py is copied from plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py to its own path (asserted present, no silent skip); the assertion reads the module's TESTED_THROUGH line against the double's --version, not a TESTED_THROUGH file; the --claude double is release-tools' own tests/doubles/claude_plugin/claude, probed first; the answer is parsed as JSON and held to state=prepared, files.changelog=already; xr::jobs now asserts push.branches holds main and develop. WR-2: DL.section and heading_problems take \"## <heading>\" or \"## <heading> \u2014 <text>\" via _title; worked dated-1.0.1-over-bare-1.0.0 case added (agrees with SL.changelog_problems); break B18 drops the dash clause. WR-3: CONTRIBUTING's Layout gains the tools/ and docs/ rows (held by a live test intersecting CLAUDE.md's table cells with Layout's, break B17 deletes tools/); \"Adding a rule\" gains the hooks.json clause; RELEASING step 1 states the R1-R6 refusals with remedies from release-tools 3.1 beside the exit-2 usage refusal. WR-4: tie_problems answers cannot-measure for every absent input (description, floors, install lines, job workflows, node --test line), measures install lines in both directions, names the right file in the message; one worked example per tie half, each with a break (B19-B22). WR-5: one workflow reader _workflow_texts that never skips in silence, message worded by exception kind; tf::cannot cases and break rows for read_documents' not-UTF-8, Secrets-absent, no-directory, no-file, unreadable-file branches (B23-B26, B28) and the GITHUB_TOKEN exclusion (B27); job_names gives cannot-measure when the job list is absent. WR-6: token_problems calls token_format per line (Bearer shape catches), _TOKENISH_RE gone, sys.path restored after import; Bearer worked case and break B34. WR-7: anchors tied to CK.SKELETON_DIRS by TestOneHome (break B33); DL.NEXT==SL.NEXT tied; tf's _waived replaced by the one home DL.waived_paths; test_check_exits asserts only against SMOKE_EXITS, the four-code pin moved to its own test that B15 also targets; all timeout=300 bounds dropped. WR-8: the ruff sentence reworded to the RUFF_KNOWN form. WR-9: CLAUDE.md's tests row reads \"conformance/ (pytest and node --test)\", CONTRIBUTING's layer 1 names tests/conformance/, the spec skeleton follows. WR-10: DC-F1 and DC-OPEN-1 written into rewrite/findings/sources/extra-widen-docs-contrib.json with the plan's texts. WR-11: G-COUNT allows three inter words, emphasis/backticks and hyphenated ones; G-STAGE and G-PATH take a leading \"./\"; the item reader takes -, * and + bullets; worked cases and breaks B29-B32; the forms still unread recorded in DC-OPEN-1 and DL's docstring. Interface change other units are built against: none of plan section 3's names or signatures moved \u2014 DL.section gained the documented dash-tail reading (its plan text 3.6 says section(text, heading), behaviour extended per the finding), tie_problems now returns cannot-measure strings where it returned nothing, and secret_names/job_names take an optional problems list (additive keyword). Breaks: 34 rows, all held (B1-B19 in the first run, B20-B34 in the rerun after a transient tool ENOENT; no break judged on the crashed pass was reused). Checks all run as directed: build --check clean (generated output on disk), check.py static 30/30 with the designed gen_reference SKIP, pytest line 937 passed / 8 skipped / 1 xfailed, node suites 284/284, spec lint 0 problems. One finding for another package: none new \u2014 rewrite/findings/sources/extra-widen-docs-contrib-fix.json holds an empty array. The launch file, wave-6 ORDER.md, paths.txt, docs-contrib.md and RESOLUTIONS-tree.md were read in the main checkout as sanctioned; nothing was written there. Mark recorded: 34246c2aa1efe818cd0d288c7468a84a2e001d8b. The scratch directory made for the breaks and pytest outputs was removed by its own path.",
+     "mark": "34246c2aa1efe818cd0d288c7468a84a2e001d8b",
+     "tests_passed": 937,
+     "tests_failed": 0,
+     "checks": "All run as one Bash call each, after the final sources were on disk: (1) uv run --no-sync python tools/build.py --check: \"all generated copies are current\" (the sixth command run after the source edits, before the final checks). (2) uv run --no-sync python tools/check.py static: \"30/30 checks passed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static passed\" \u2014 the designed skip. (3) The pytest line through the queue: 937 passed, 8 skipped, 1 xfailed in 565.84 s, exit 0. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail, 0 skipped. (5) python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". The breaks table, 34 rows, every break HELD (B1-B19 first run, B20-B34 rerun after a transient FileNotFoundError inside rewrite/tools/run_breaks.py's restore on the loaded machine; no break was judged on the crashed pass, and the rerun covered all remaining rows cleanly). The breaks tool's error was in the tool's own apply/restore over its scratch clone, not in a repository file, so no finding was written for it. Every JSON output file parses as an array (the task's parse check). No target of the pytest line was dropped: all five named targets exist in this worktree. tests/cross stayed out of the line as directed; the cross test compiles and its skip path names release-tools. Scratch directory removed; the mark command printed 34246c2aa1efe818cd0d288c7468a84a2e001d8b.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is the last mark. The worktree equals refs/widen/docs-contrib/last (34246c2a) file for file, and that is the end of the fix diff ca7c0f0c..34246c2a.\n\nThe five checks, each run as one Bash call:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: 30 of 30 checks passed, then \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\" and \"check: static passed\", exit 0.\n- pytest of tests/lint/test_docs_contrib_files.py, run through test_slot.py: 56 passed, 1 skipped. The skip is test_check_exits, whose reason is \"lint-first 3.2: CK.SMOKE_EXITS does not stand yet\", as the notes design it. No target was dropped from the line.\n- node --test over tests/workflows and tests/conformance: 284 of 284 passed, exit 0.\n- spec_lint.py: 0 problems, exit 0.\n\nruff over the unit's three Python files:\n- --select F821,F822 is clean.\n- The default rule set exits 1 with F811: test_cannot_unreadable_workflow is defined twice in test_docs_contrib_files.py. That is WR-docs-contrib-C1-1. The static tier cannot see it because RUFF_SCOPE in tools/check.py covers only plugins/vsdd-factory/py and tools.\n\nThe breaks table, docs_contrib_breaks.json, run with run_breaks.py docs-contrib: 34 breaks, 34 held, 0 not held, 0 control failures. B15 is held by its pin test while test_check_exits skips.\n\nMy own breaks: 20, applied to a clone of the mark made exactly as ORCHESTRATION.md section 3 and the task give it, each run with the worktree's .venv python -B. 17 held. 3 were not held:\n- the README-empty branch of tie_problems (WR-4);\n- the CONTRIBUTING-empty branch of tie_problems (WR-4);\n- the sys.path restore of _token_format (WR-6). Under pytest it never runs, because pyproject's pythonpath already puts the plugin's py/ on sys.path.\n\nProbes with python -B over the clone measured:\n- a roster with only one of its two floors gives [] (WR-4);\n- the widened G-COUNT refuses ordinary prose such as \"Node 24 runs the workflows\" (C1-2);\n- G-STAGE passes \"the `next` tree\", and \"twenty-two agents\" is now read, so DC-OPEN-1 is stale (WR-11).\n\nRows of 1.4 run again:\n- U1: check.py no-such-word prints \"usage: check.py [static | e2e-smoke]\" and exits 2.\n- U2: build --check exits 0.\n- U3: the example line tests/unit/test_dispatch.py gives 26 passed, and the named paths stand.\n- U4, U5, U6 and U8 are held by their live tests, all passing.\n- U7 and every xr test are owed at the meeting with release-tools. I could not check the double's name, tests/doubles/claude_plugin/claude, in any record I am allowed to read. xr asserts it and does not skip, so a wrong name fails loudly at the meeting.\n\nOwed at the meeting: xr's first run, and RELEASING.md's refusals R1 to R6 read against release-tools 3.1.\n\nNoted, not listed:\n- the spec skeleton in repo-claude-md.md differs from next/CLAUDE.md by one blank line after the table, which the fix did not touch;\n- secret_names and job_names still return in silence when the caller passes no problems list. Every caller measures through secret_problems first or passes the list, so I accepted them.\n\nDefects found outside this unit: none. No __pycache__ stands under next/plugins. Both scratch directories I made were removed by their exact paths.\n\nFiles written:\n- rewrite/findings/outcomes/widen-docs-contrib-confirm.json (5 entries);\n- rewrite/findings/sources/extra-widen-docs-contrib-confirm.json (3 entries).\nBoth parse as arrays.",
+     "checked": 11,
+     "confirmed": 6,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All eight findings fixed in the worktree /Users/jmagady/dev2/vsdd-factory-units/docs-contrib (branch widen/docs-contrib, base 4252401a). WR-docs-contrib-4: tie_problems now answers one `cannot measure: tests/lint/roster.toml [platform]: <key> absent` per absent floor key in place of the any() guard, and test_tie_cannot_measure asserts the exact messages for each key alone, both together, README-absent and CONTRIBUTING-absent; breaks B35-B38 added. WR-6: new test_token_import_restores_sys_path holds the sys.path restore that the suite never exercised (pytest's pythonpath preloads plugins/vsdd-factory/py); break B39 drops the restore. WR-7: test_exits_pin_the_command_sentence skips when CK.SMOKE_EXITS stands, reason 'held by test_check_exits against CK.SMOKE_EXITS' (at this base the pin is the active half, check_exits skips). WR-9: CONTRIBUTING's tests/ row now equals CLAUDE.md's word for word and the Layout tie also asserts the second cell of the tests/ row equal in both tables; break B42 reverts the row. WR-11: _INSTALL_LINE_RE is `(?m)^[ \\t]+(/plugin .+)$` with a worked unindented-line case (B40 restores the old \\s+ form); the DL docstring and the _COUNT_RE comment say 'above twenty-nine'; the G-STAGE unread forms ('the `next` tree', '`next`') are recorded and accepted in test_staging_example; DC-OPEN-1 in rewrite/findings/sources/extra-widen-docs-contrib.json is rewritten with the exact inputs and measurements, the still-unread cases named for review. C1-1: the duplicate test_cannot_unreadable_workflow is deleted; ruff check --no-cache over the unit's three Python files exits 0. C1-2: no function word of the new _FUNCTION_WORDS tuple may stand between number and noun (_COUNT_GAP); the six measured sentences are passing cases in test_count_examples; break B41 drops the guard. C1-3: one helper _secrets_read over _workflow_texts' pairs serves secret_names and secret_problems; B27 breaks that one home. Two pre-existing break rows were re-pointed because the fixes moved their targets, both re-run held: B20 (floors half, moved by the WR-4 refactor) and B30 (the {0,3} gap, now {0,1} on the break; the old row would have broken the format-string arity). No file outside the unit's paths.txt lines and the findings records was touched, and no promised interface changed signature: tie_problems, secret_names, secret_problems keep theirs (one cannot-measure message wording changed, read by no other file). OWED AT THE MEETING, unchanged from the builder: tf::check_exits skips until lint-first's CK.SMOKE_EXITS stands; xr (next/tests/cross/test_release_tools__docs_contrib.py) skips until release-tools' tools/release.py and release.yml stand. Plugin size ~6,052 KB, under the 10 MB cap; the round adds no shipped bytes (changes live under next/tests/lint, the root documents and the findings records). Scratch directories removed; no __pycache__ under next/plugins; no process left running.",
+     "mark": "fc2ce3692eee2a0afb783632f3d2c2f656f886c1",
+     "tests_passed": 1223,
+     "tests_failed": 0,
+     "checks": "All five checks, each as one Bash call in the worktree: (1) uv run --no-sync python tools/build.py --check -> 'build --check: all generated copies are current', exit 0. (2) uv run --no-sync python tools/check.py static -> 30/30 checks passed, SKIP gen_reference (tools/gen_reference.py not built, package D2), exit 0. (3) The pytest line, one process through the queue (test_slot.py): tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint -> 939 passed, 8 skipped, 1 xfailed in 859.63s (the skips are the designed ones, tf::check_exits naming lint-first's CK.SMOKE_EXITS among them; all four named target files exist, so none was dropped). (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs -> first run 258 pass, 1 fail (tests/workflows/ingest.test.mjs, a file this unit neither owns nor touches); it passes alone (26/26) and the full line re-run gives 284/284, so the single failure was the machine's load, named here for the owning package of the ingest workflow. (5) python3 -B rewrite/tools/spec_lint.py from the worktree root -> 0 problem(s), exit 0. The bare tools/build.py (sixth command) was not run: no build source changed this round, only the root documents, the lint and its tests, the breaks table and the findings records. The full breaks table (42 entries, B1-B42) was run through run_breaks.py docs-contrib: 42 held, 0 not-held, 0 control-failed, 0 cannot-apply (B20 and B30 after their re-pointing, re-run separately and held). Both JSON records parse as arrays (rewrite/findings/outcomes/widen-docs-contrib-fix-2.json with 8 entries; rewrite/findings/sources/extra-widen-docs-contrib-fix-2.json, an empty array). Mark: sh rewrite/tools/unit.sh mark docs-contrib fix-2 printed fc2ce3692eee2a0afb783632f3d2c2f656f886c1, confirmed as refs/widen/docs-contrib/fix-2 and refs/widen/docs-contrib/last; no branch or index moved, and no other tree changed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree is the unit's last mark: refs/widen/docs-contrib/last = fc2ce3692eee, and every changed or untracked file of the worktree has the same hash as at the mark. I took the break copy as ORCHESTRATION.md section 3 gives it: a clone of that mark. Checks, run from next/: (1) `uv run --no-sync python tools/build.py --check` printed 'build --check: all generated copies are current', exit 0. (2) `uv run --no-sync python tools/check.py static` printed '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed', exit 0. (3) The pytest line, run through test_slot.py (it waited 1091 s for a slot): `python -B -m pytest -q -p no:cacheprovider tests/lint/test_docs_contrib_files.py` gave '58 passed, 1 skipped in 6.46s', exit 0. The skip is test_check_exits ('lint-first 3.2: CK.SMOKE_EXITS does not stand yet'), as the cuts table says. No target was dropped. (4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` gave tests 284, pass 284, fail 0, exit 0. (5) `python3 -B rewrite/tools/spec_lint.py` gave '0 problem(s)', exit 0. Also: the default ruff rule set and `--select F821,F822` over docs_contrib_lint.py, test_docs_contrib_files.py and test_release_tools__docs_contrib.py both print 'All checks passed!', exit 0. `tools/check.py no-such-word` prints 'usage: check.py [static | e2e-smoke]', exit 2 (U1). run_breaks.py docs-contrib over the whole table: breaks 42, held 42, not_held 0, control_failed 0, cannot_apply 0, exit 0. My own breaks and probes, on the clone with the worktree's .venv python -B: the CK.SMOKE_EXITS constant added \u2192 the pin skips with 'held by test_check_exits against CK.SMOKE_EXITS' and test_check_exits passes. Constant plus B15 \u2192 test_check_exits fails. tie_problems over each floor key absent alone, both absent, roster {} or None, an empty or 0 floor, no README.md, no CONTRIBUTING.md, texts None \u2192 each gives its exact cannot measure. The live documents give [] for the ties, counts and staging. I did not run tools/build.py itself, because I changed no source. No problem was found in another unit's file and no test failed under load. tests/cross/ was not run, as the task says. Every scratch directory I made was removed by its own path. No __pycache__ is under next/plugins. The two __pycache__ folders under next/tests were there when I started.",
+     "checked": 8,
+     "confirmed": 7,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-docs-contrib-11",
+    "severity": "minor",
+    "file": "next/tests/lint/docs_contrib_lint.py; rewrite/findings/sources/extra-widen-docs-contrib.json",
+    "problem": "Part (3) is fixed: the install-line regex is now `[ \\t]+` (B40 held). Part (1) is fixed: G-STAGE's 'the `next` tree' and '`next`' are recorded. The docstring and comment now say 'above twenty-nine'. Not done: the rewritten DC-OPEN-1 and the module docstring (lines 17 to 24) leave out some of the finding's inputs, and these inputs are neither read nor recorded. '*20* agents' and '_20_ agents' were named in part (2); count_problems gives [] for each. '20 of the agents' gives [] since the function-word guard; it was refused at 34246c2a, and the resolution of C1-2 sent it to this list. count_problems' docstring says 'a number in emphasis' is refused, which is true only of ** and backticks. The open list as measured at fc2ce369 (each gives [] or set()): 'thirty agents', '*20* agents', '_20_ agents', '20 of the agents', 'one agents', a root-level file name, a path outside ANCHORS ('src/absent.py'), 'the `next` tree' and '`next`', 'secrets: inherit' and secrets['X'], and a '## ' line inside a fence.",
+    "proposed_fix": "(a) Extend _EMPHASIS to `(?:\\*\\*|__|\\*|_|`)?`. Measured on a scratch copy: '*20* agents', '_20_ agents' and '__20__ agents' are then refused; 'snake_20_ agents' and the six prose cases still pass; the live documents give []. Add '*20* agents' and '_20_ agents' as refused cases of TestCounts::test_count_examples, with a break row that restores `(?:\\*\\*|`)?`. If (a) is not built, record both in DC-OPEN-1 and the docstring. (b) Record '20 of the agents' in DC-OPEN-1 and in the module docstring. (c) Correct count_problems' docstring to match what is built. Review holds the rest (D6).",
+    "packages": [
+     "D3"
+    ]
+   },
+   {
+    "id": "WR-docs-contrib-C2-1",
+    "severity": "minor",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "New, caused by the fix of C1-2. _COUNT_GAP's lookahead `(?!(?:%s)\\b)` (line 167) also matches before a hyphen. So a hyphenated word whose first part is a function word counts as a function word. count_problems gives [] for '20 in-process hooks', '12 on-demand skills', '3 run-time checks', '3 for-each scripts', '20 to-do checks', '4 at-risk hooks' and '2 if-then rules'. At 34246c2a each was refused. No test case holds such a word. Not on the path of ordinary use: the live documents pass.",
+    "proposed_fix": "Write `(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}`, with whitespace in place of the word boundary. Measured on a scratch copy: all seven are refused again, TestCounts passes, and the live documents give []. test_count_examples gains '20 in-process hooks' and '12 on-demand skills' as refused cases. Break: restore `\\b)`.",
+    "packages": [
+     "D3"
+    ]
+   },
+   {
+    "id": "WR-docs-contrib-C2-2",
+    "severity": "minor",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "New, and not caused by this round. It was found in secret_problems, a function the C1-3 fix changed. The rule for what counts as a workflow file stands twice: the suffix tuple (\".yml\", \".yaml\") at line 453 (_workflow_texts) and again at line 524 (secret_problems' check for 'no workflow file stands'). Both agree today; a change to one alone would split the cannot-measure answer from what the reader reads.",
+    "proposed_fix": "Add one helper, `_workflow_files(directory) -> list`, giving the sorted *.yml and *.yaml paths. _workflow_texts and secret_problems both use it. Add a case with a lone ci.yaml that reads an unlisted secret, and a break row that drops \".yaml\" from the helper.",
+    "packages": [
+     "D3"
+    ]
+   }
+  ]
+ }
+}

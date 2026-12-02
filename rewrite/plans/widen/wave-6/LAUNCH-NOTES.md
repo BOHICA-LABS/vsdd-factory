@@ -289,7 +289,7 @@ Under "Every unit", the first six bullets are this wave's; the nine after them a
   sessions rewrite `plugins/known_marketplaces.json`, files under `plugins/store/`,
   `backups/.claude.json.backup.*`, `policy-limits.json.*`, `remote-settings.json.*`, `projects/` and
   `sessions/` about once a minute; a control names each hit by its path and time and compares with a listing
-  taken with no run going; a hit under `plugins` is never called the run's on its name alone.
+  taken with no run going; a hit under `plugins` is never called the run's on its name alone. THE LISTING WITH NO RUN GOING was taken on 2026-12-02 at 12:46 (files changed in ten minutes, by top folder): `projects/` (72), `backups/` (5), `sessions/`, `history.jsonl`, `file-history/` and the four stamp files of `remote-settings.json.*` and `policy-limits.json.*`; no file of the never-list changed, so the control compares the never-list's files and folders by time and size before and after a run, and reads the rest only to name a hit.
 
 ## For the orchestrating session at a cut
 
@@ -313,6 +313,12 @@ Under "Every unit", the first six bullets are this wave's; the nine after them a
 6. `team-delivery`: the probe of REL-5 (`RESOLUTIONS-team.md` T1: `gh release create --verify-tag` and
    `gh release view` on a scratch repository of a real host) is run on the user's word. A no is a
    light round on `team-delivery`'s files: step 8 out, M-HOST back, REL-5 `not-fixed`.
+   THE PROBE RAN ON 2026-12-02 (12:41, on the user's word, gh 2.104.0) AND ANSWERS YES
+   (`rewrite/findings/results/rel5-probe.json`): (a) exit 0 with the release's URL; (b) exit 0 with
+   `tagName` and an `https://` `url`; (c) exit 1, "HTTP 422: Validation Failed ... Release.tag_name
+   already exists"; (d) exit 1, "tag v9.9.9-absent doesn't exist in the repo <slug>, aborting due to
+   --verify-tag flag"; no tag was made. So step 8 stands as planned and no light round follows; the
+   double of `gh` answers (c) and (d) with those two texts and exit 1.
 7. `hand-commits`: cut when the builders of `team-delivery`, `flags-story` and `team-handoff` are
    done and the round that emits `commit.made` is sealed, from `team-delivery`'s tree, with that round
    and the batch `co-spec-gates` on it. Write `HC`'s names as `hand-commits-1` built them.

@@ -1,0 +1,84 @@
+{
+ "logs": [
+  "fix-launch-by-name, round 1: 1 of 1 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "fix-launch-by-name",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-launch-by-name",
+  "base": "198097b78ad23fc6e89ca3ab8374c8d182f2b4fe",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed ORCH-114 in /Users/jmagady/dev2/vsdd-factory-units/fix-launch-by-name: a workflow launched by name alone (Workflow({name: \"vsdd-factory:ingest\"}), no args) is no longer recorded unread by script-origin; the recorder digests the run's saved copy the response names, and the run's acceptance call is judged shipped. MEASUREMENTS DEMANDED, each taken on the base (commit 198097b7) before the change: (1) the recorder on a name-only payload through the real launcher (helpers.launch, sh): record line {\"v\":1,\"ts\":...,\"session_id\":...,\"unread\":\"script\"} and the event workflow.launch_unread with reason script, launcher rc 0, nothing printed; (2) origin.judge for an acceptance call of that run: platform_unrecognised with run wf_probe-01 and empty fields; (3) the saved copy of a launch by name is <session folder>/workflows/scripts/<name>-<runId>.js, exactly the file tool_response.scriptPath names (the judge's tests lay it out as leg A's named-wf_a2c47ea1-daa.js; the real capture was ingest-<runId>.js); (4) the record's readers are the judge (hooks/origin.py), the schema-checked writer/reader (hooks/launches.py) and, per the record page's \"Read by\", vsdd status, vsdd doctor and the session briefing \u2014 an entry made from the copy is the same shape key for key as one made from the payload, held by test_entry_shape_matches_a_payload_entry (two lines weighing a timestamp apart) and by every line passing launches.append's schema check. SENTENCES MY CHANGE MAKES UNTRUE, named unchanged as ruled (none is on my lines): next/plugins/vsdd-factory/schemas/workflow-launch.schema.json:35 (digest \"of tool_input.script encoded as UTF-8\" \u2014 by name alone it is of the saved copy's text) and :88 (the unread shape \"no run id, no script text, or neither\" \u2014 reason script now also covers no usable saved copy named); rewrite/spec/records/workflow-launch.md:29-31 (the digest/bytes bullet's \"for a call by name ... the platform has put the resolved text there\") and :45 (\"script (it had no script text)\"). Reviewed and still true: rewrite/spec/rules/script-origin.md:46 and rewrite/spec/topics/script-origin.md:40 (\"the digest of the text that launched\" \u2014 the copy is that text), rewrite/spec/tables/event-types.toml:31, rewrite/spec/packaging/proof-script-origin.md:36. No real claude session was started, nothing written under the user's Claude Code configuration or the main checkout, no git command that writes except the mark.",
+     "mark": "768f30636f0be5c057627d3f65e609ba3a1f220b",
+     "tests_passed": 106,
+     "tests_failed": 0,
+     "checks": "(1) Round's pytest line through the queue (test_slot.py), at the base clone first: \"5 failed, 100 passed in 85.96s\", EXIT=1 \u2014 red exactly in the entry's measured cases (test_name_alone_records_the_saved_copy, test_copy_of_another_text_has_no_name, test_unusable_copies_stay_unread, test_entry_shape_matches_a_payload_entry, test_judge_two_ends), the landed 100 green. On the round's tree: \"106 passed in 62.06s\", EXIT=0. (2) run_breaks.py fix-launch-by-name next/tests/unit/launch_by_name_breaks.json --timeout 1800, from the main checkout as ruled: every break held \u2014 launch-by-name-copy-never-read held, launch-by-name-folder-check-out held, launch-by-name-suffix-check-out held, launch-by-name-copy-read-despite-payload-script held, launch-by-name-bound-out held; last line {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, EXIT=0. (3) uv run --no-sync python tools/build.py --check from next/: \"build --check: all generated copies are current\", exit 0 (build.py proper not needed: its consumed sources \u2014 workflow-lib/prelude.js, schemas, workflows/*.js \u2014 are unchanged; the changed py hooks are not its inputs). (4) python3 -B rewrite/tools/spec_lint.py from the worktree root: \"0 problem(s)\", with the one routes-page row and the two [O-LAUNCH] cells changed and nothing else. (5) .venv/bin/ruff check --no-cache over the five changed/added Python files (origin.py, rules/script_origin.py, test_launch_by_name_origin.py, test_origin_verdict_recorder.py, test_origin_verdict_cases.py): \"All checks passed!\". tests/lint and tools/check.py static not run, per the round's ruling; the whole suite not run. Load: none of the five known load-fragile tests failed in any run; nothing to name. No test was weakened, skipped or deleted \u2014 test_unread_rows gained assertions, the case table gained a row (line count on the measured line rose 105 to 106). Scratch directories removed by their own mktemp paths.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks were run from the worktree /Users/jmagady/dev2/vsdd-factory-units/fix-launch-by-name. The tree equals the fixer's mark 768f3063: `git diff 768f3063` lists only the mark's three untracked files, which a plain diff does not show. My mark is f8bf595b (refs/widen/fix-launch-by-name/fix-launch-by-name-1-confirm). It adds only rewrite/findings/outcomes/fix-launch-by-name-confirm.json and rewrite/findings/sources/extra-fix-launch-by-name-confirm.json.\n\nWhat the checks printed:\n- `tools/build.py --check`: \"build --check: all generated copies are current\", run at the start and again at the end.\n- `tools/check.py static`: \"30/30 checks passed\", then its pytest gave \"1 failed, 835 passed, 7 skipped, 1 deselected, 1 xfailed in 498.87s\" and \"check: static failed\".\n  - The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node: `node --test tests/workflows/story.test.mjs` exited 1 at 738 ms.\n  - Run again by itself it passed (\"1 passed in 5.04s\"), and node alone passed 78/78. So it failed under the machine's load. It is not this unit's: written as fix-launch-by-name-C1-5 for W2, sources file only.\n- The round's pytest line, through the queue (slot 12 after 340 s): \"27 passed in 24.10s\".\n- node `tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: \"tests 285, pass 285, fail 0\".\n- `spec_lint.py`: \"0 problem(s)\", run twice.\n- ruff `--select F821,F822` and the default rule set over origin.py, script_origin.py, test_launch_by_name_origin.py, test_origin_verdict_cases.py and test_origin_verdict_recorder.py: \"All checks passed!\" both times.\n\nWhere I departed from the notes: I ran the worktree's own copies of rewrite/tools/test_slot.py and run_breaks.py instead of the main checkout's, because the task forbids running anything there. test_slot.py uses the same lock folder (vsdd-factory-units/.slots), so the queue was kept. run_breaks.py breaks a clone of the worktree with its changes laid over it, which here equals the last mark.\n\nBreaks:\n- The fixer's table, run_breaks.py: {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.\n- My own table, from a file in a scratch folder: {\"breaks\": 5, \"held\": 2, \"not_held\": 3}.\n  - Held: the folder compared as text instead of as a resolved path (the link case fails), and the copy of another run of the same session accepted (suffix `.js`).\n  - Not held, which measured gaps: lenient UTF-8 decoding; the second size bound after the read taken out; the `..` sub-case accepted unresolved (the test never writes the file at its target). These are C1-2.\n\nThe notes' confirmer items:\n- (iii) Nothing of the judge changed: the origin.py hunks touch the module docstring, `__all__`, COPY_TEXT_MAX, the two new functions and launch_line only. A payload that carries a script is recorded as before, byte for byte: 48 lines from every fixture leg's launch payloads and three variants of each (as is, no scriptPath, scriptPath elsewhere, inline text), made at base 198097b7 and at the mark with the same ts, were identical (`cmp`).\n- (iv) My own probe, through the real `sh py/launch.sh hook notify` with a scratch HOME:\n  - With the copy in place: a name-only `vsdd-factory:ingest` payload whose copy is the plugin's ingest.js gave one entry, workflow \"ingest\", digest b0d35c69... (the finding's measured hash), bytes 159081, the event workflow.launched, nothing printed. The acceptance call (StructuredOutput from the tied agent) was judged `shipped`.\n  - With the copy moved one folder up: {\"unread\":\"script\"}, workflow.launch_unread with reason script, judged `platform_unrecognised`.\n- (v) The new lines hold no listdir, scandir, glob, walk or exists. The path comes only from tool_response.scriptPath and transcript_path.\n- (vi) No test was skipped or deleted, and none was weakened.\n  - test_unread_rows now drops scriptPath for its unread leg and adds a leg that checks the entry made from the copy.\n  - The case launch-unread-script drops scriptPath as well, and the new row launch-entry-from-copy is red at the base. I replayed both by probe: base unread/unread, round unread/entry.\n  - The differential test reads only the judge, which did not change.\n\nNot measured here: whether Claude Code has written the saved copy by the time PostToolUse fires in a real session. The orchestrating session's rehearsal must show this.\n\nThe four new problems in still_open are off the path of ordinary use. Under the stop rule they go to their package as left-for-builder; none needs another round.\n\nFiles written: rewrite/findings/outcomes/fix-launch-by-name-confirm.json ([], since ORCH-114 is fixed) and rewrite/findings/sources/extra-fix-launch-by-name-confirm.json (C1-1 to C1-5). Both parse as arrays. I removed my scratch folders and stopped one hung `ps` call of my own by its task id.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-launch-by-name-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::_saved_copy_path, ::saved_copy_text",
+    "problem": "Caused by the fix, and not on the path of ordinary use. A NUL byte in tool_response.scriptPath or in transcript_path makes saved_copy_text raise ValueError ('lstat: embedded null character in path'). The cause: os.path.realpath runs outside any try, and only OSError is caught. Measured with leg A, script removed. At the base the record gets {unread: script} with the event workflow.launch_unread, and the step is judged platform_unrecognised. On the round's tree the runner logs rule.error for script-origin, the record gets no line, and the step is judged no_launch_record. This breaks the ruling's 'stays the unread line of reason script, and nothing raises', which the fixer's account also claims.",
+    "proposed_fix": "In _saved_copy_path, return \"\" when the path or the transcript_path holds \"\\x00\" (or catch (OSError, ValueError) around both realpath calls). In saved_copy_text, catch ValueError beside OSError. Add a test in tests/hooks/test_launch_by_name_origin.py: a name-only payload with a NUL in scriptPath, and one with a NUL in transcript_path, each give one {unread: script} line, workflow.launch_unread with reason script, and no rule.error. Add the matching break (the guard or the catch removed) to next/tests/unit/launch_by_name_breaks.json.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "fix-launch-by-name-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::saved_copy_text; next/tests/hooks/test_launch_by_name_origin.py::test_copy_outside_the_folder_is_not_read",
+    "problem": "Guards of the copy reader that no test fails on. run_breaks.py marked each NOT HELD over test_launch_by_name_origin.py: (1) decode('utf-8') changed to decode('utf-8','replace') \u2014 a copy that is not UTF-8 would become an entry with no name instead of the unread line; (2) the size check after the read (`if len(data) > COPY_TEXT_MAX`) changed to `if False` \u2014 no test reaches that branch; (3) the `..` case of test (c) names <scripts>/../story-<run>.js, a file the test never writes, so it passes whatever the folder check does (an inserted `if '..' in path: return path` passes). The folder check itself is held by the sibling and link cases.",
+    "proposed_fix": "Add tests: (1) a copy holding b'\\xff\\xfe' plus text gives the unread line of reason script; (2) monkeypatch vsdd.hooks.origin.os.stat, in process, to report a size within the bound for a copy of COPY_TEXT_MAX+1 bytes, and expect the unread line \u2014 or remove the branch and say in the docstring that the stat bound is the only bound; (3) write the file at the `..` target before the `..` case, so that a read there would be seen. Add the three breaks to next/tests/unit/launch_by_name_breaks.json; each must be held.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "fix-launch-by-name-C1-3",
+    "severity": "minor",
+    "file": "rewrite/spec/records/workflow-launch.md; rewrite/spec/topics/script-origin-routes.md; rewrite/spec/tables/script-origin-checks.toml",
+    "problem": "Spec sentences the fix leaves untrue or incomplete, outside the row and the two cells the round was given. (1) records/workflow-launch.md:45 says the reason `script` means 'it had no `script` text'. (2) topics/script-origin-routes.md:21 says a hook at PostToolUse sees 'The text that launched'. That is measured untrue for a launch by name alone, and it contradicts the fix's own row at line 32. (3) The `reads` cell of [O-LAUNCH] does not name transcript_path, from which the session folder is taken.",
+    "proposed_fix": "(1) Change workflow-launch.md:45 to: `script` (no `script` text, and no readable saved copy of the run named in the session's own workflows/scripts/). (2) Change routes.md:21 to: the run id; the text when the call carries `args`, a `scriptPath` or an inline script, else the path of the saved copy (ORCH-114). (3) Name transcript_path in the O-LAUNCH `reads` cell. spec_lint stays at 0 problems.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "fix-launch-by-name-C1-4",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_origin_verdict_cases.py; next/tests/hooks/cases/script-origin.toml",
+    "problem": "Two files were changed outside fix-launch-by-name's lines in rewrite/plans/widen/wave-3/paths.txt (lines 1577 to 1589). The notes say such a file is named in the return and left alone. The fixer changed them and reported it. The change is correct and needed: the old row launch-unread-script would be red on the round's tree, and the new row launch-entry-from-copy holds the fix. I replayed both by probe.",
+    "proposed_fix": "No code change. The orchestrating session adds `fix-launch-by-name  hunk next/tests/hooks/test_origin_verdict_cases.py` and `fix-launch-by-name  hunk next/tests/hooks/cases/script-origin.toml` to wave-3/paths.txt before sealing, so that unit.sh scope passes and the replay onto origin-refusals sees who owns each hunk.",
+    "packages": [
+     "P4"
+    ]
+   }
+  ],
+  "marks": {
+   "fix-launch-by-name-1": "768f30636f0be5c057627d3f65e609ba3a1f220b"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-launch-by-name.json",
+    "fix-launch-by-name-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-launch-by-name-confirm.json"
+   ]
+  }
+ }
+}

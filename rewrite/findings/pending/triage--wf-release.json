@@ -12,11 +12,15 @@
   "unit": "close-out"
  },
  {
-  "id": "ORCH-120",
-  "unit": "wf-release"
+  "id": "ORCH-121",
+  "unit": "close-out"
  },
  {
-  "id": "ORCH-121",
+  "id": "wf-release-r3-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-release-r3-C1-2",
   "unit": "close-out"
  }
 ]

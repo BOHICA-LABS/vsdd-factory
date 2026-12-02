@@ -1617,3 +1617,29 @@ co-check-bound  hunk next/tests/lint/test_check.py
 # fix-route-waits, at its report (2026-12-02): one assertion of test_drive_loop_and_decide_resume (the drive row for a
 # cycle's own open decision is the row with ids, as ORCH-107 rules).
 fix-route-waits  hunk next/tests/unit/test_skills_control_commands.py
+
+# The round fix-item-forms (2026-12-02; ORCH-123, ORCH-124, ORCH-125, from the greenfield rehearsal G-R2): the
+# methods and templates name each item's form as the registry mints it, a heading of an item file that reads as
+# an identifier and fits no item pattern is refused (id_mismatch) at the write and in validate, the refusal of a
+# malformed reference names the form, and `vsdd path` answers an item identifier. Cut from the stack's top
+# (widen/co-state); the methods and the lint are agents-product's, the templates and state/artifacts.py and
+# cmd_path.py catalogue's, rules/artifacts.py artifacts-rule's, imports/plan.py the importer's (one row: an item
+# heading's id_mismatch is conform-later, the file is imported and listed nonconforming): a hunk in each.
+fix-item-forms  own  rewrite/findings/outcomes/fix-item-forms*.json
+fix-item-forms  own  next/tests/unit/test_fix_item_forms_*.py
+fix-item-forms  own  next/tests/unit/fix_item_forms_breaks.json
+fix-item-forms  own  next/tests/hooks/payloads/PreToolUse/fix-item-forms-*.json
+fix-item-forms  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+fix-item-forms  hunk next/plugins/vsdd-factory/methods/requirements.md
+fix-item-forms  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+fix-item-forms  hunk next/plugins/vsdd-factory/templates/domain-spec.md
+fix-item-forms  hunk next/plugins/vsdd-factory/templates/supplement.md
+fix-item-forms  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-item-forms  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
+fix-item-forms  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py
+fix-item-forms  hunk next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
+fix-item-forms  hunk next/tests/lint/test_agents_product_files.py
+fix-item-forms  hunk next/tests/hooks/cases/artifacts.toml
+fix-item-forms  hunk rewrite/spec/agents/product-owner.md
+fix-item-forms  hunk rewrite/spec/rules/artifacts.md
+fix-item-forms  hunk rewrite/spec/workflows/spec.md

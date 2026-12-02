@@ -373,6 +373,9 @@ wf-wave  own  next/tests/cross/test_hub_state__wf_wave*.py
 wf-wave  hunk next/tests/hooks/cases/ordinary-commands.toml
 wf-wave  hunk rewrite/spec/topics/wave-script.md
 wf-wave  hunk rewrite/spec/workflows/wave.md
+wf-wave  hunk next/tests/lint/test_skills_control_files.py
+wf-wave  hunk next/tests/cross/test_survey_build__wf_ingest.py
+wf-wave  hunk next/tests/hooks/test_ordinary_commands.py
 
 # Also After delivery-governed, gate-wave, gate-release, verdicts-rest and the round
 # fix-measured-verdicts.
@@ -420,6 +423,7 @@ wf-feature  own  next/tests/cross/test_hub_state__wf_feature*.py
 # wf-feature-1 to wf-feature-5 (additive).
 wf-feature  hunk next/tests/hooks/cases/ordinary-commands.toml
 wf-feature  hunk rewrite/spec/workflows/feature.md
+wf-feature  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py
 
 # ------------------------------------------------------------------ end-to-end group
 
@@ -509,3 +513,25 @@ flags-jobs  own  next/tests/unit/flags_jobs_breaks.json
 # Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the mark built
 # of origin-refusals, 2026-12).
 origin-report  own  next/tests/unit/origin_report_breaks.json
+
+# Its table of breaks, as data for rewrite/tools/run_breaks.py (added at its cut from the joined base
+# refs/widen/preview-hub/base, 2026-12).
+hub-state  own  next/tests/unit/hub_state_breaks.json
+
+# The light round fix-claims-adoption (2026-12-02; D33-26, the part team-claims left for its meeting with
+# survey-upkeep), cut from the joined base of hub-state (refs/widen/preview-hub/base): the claim's state is
+# passed to the adoption's decide, and adoption.RULES gains `here` and `elsewhere`. units.py is survey-build's
+# (the call is survey-upkeep's, the state read team-claims'), adoption.py and its test are survey-upkeep's: a hunk
+# in each; the round is synced onto the stack once survey-upkeep and team-claims both stand on it.
+fix-claims-adoption  own  rewrite/findings/outcomes/fix-claims-adoption*.json
+fix-claims-adoption  own  next/tests/unit/test_claims_adoption_*.py
+fix-claims-adoption  own  next/tests/unit/claims_adoption_breaks.json
+fix-claims-adoption  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py
+fix-claims-adoption  hunk next/plugins/vsdd-factory/py/vsdd/state/adoption.py
+fix-claims-adoption  hunk next/tests/unit/test_survey_upkeep_adopt.py
+# ORCH-132: the one condition of admit that tells a first admission (team-claims and hub-state change other
+# statements of that function).
+fix-claims-adoption  hunk next/plugins/vsdd-factory/py/vsdd/state/admission.py
+# Only if a sentence must change to stay true (the fixer says which, or that none did).
+fix-claims-adoption  hunk rewrite/spec/commands/survey.md
+fix-claims-adoption  hunk rewrite/spec/topics/run-lock.md

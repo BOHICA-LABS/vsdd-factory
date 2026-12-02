@@ -226,7 +226,7 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   sessions rewrite `plugins/known_marketplaces.json`, files under `plugins/store/`,
   `backups/.claude.json.backup.*`, `policy-limits.json.*`, `remote-settings.json.*`, `projects/` and
   `sessions/` about once a minute; a control names each hit by its path and time and compares with a listing
-  taken with no run going; a hit under `plugins` is never called the run's on its name alone.
+  taken with no run going; a hit under `plugins` is never called the run's on its name alone. THE LISTING WITH NO RUN GOING was taken on 2026-12-02 at 12:46 (files changed in ten minutes, by top folder): `projects/` (72), `backups/` (5), `sessions/`, `history.jsonl`, `file-history/` and the four stamp files of `remote-settings.json.*` and `policy-limits.json.*`; no file of the never-list changed, so the control compares the never-list's files and folders by time and size before and after a run, and reads the rest only to name a hit.
 
 ## For the orchestrating session at a cut
 

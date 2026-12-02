@@ -5361,3 +5361,19 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:42 fix-status-standing and wf-feature reported, a fork takes each report; the user's three answers acted on: the stray /private/tmp/.venv removed, the six reviewed git lines confirmed in gen_next_yml.py, the REL-5 probe run on a private scratch repository and answering yes (rewrite/findings/results/rel5-probe.json) Written at 12:42.
 
 - 12:43 fix-commit-made-r2 reported, ORCH-106 fixed and confirmed; a fork takes the report Written at 12:44.
+
+- 12:45 the report of fix-ingest-verify taken: closed, sealed 1062fe915d64, three findings wait for ids; the record committed locally as 40db136d9d15 Written at 12:45.
+
+- 12:48 the control listing of the home rule taken (the listing itself at 12:46) with no real run going and written into the launch notes of waves 6 and 7; the probe's answer written into wave 6's launch notes Written at 12:48.
+
+- 12:52 the reports of wf-wave (not closed; ORCH-116 measured; sealed 60279db28eec as its second pass; third round wf-wave-r3 launched, task wepy95hb0) and fix-status-standing (closed, sealed e68b84ea1b54) taken; three path lines added for wf-wave Written at 12:52.
+
+- 12:52 fix-commit-made closed after its second round: one signed commit cd12fb44a093 on flags-story's built tree, 8 of 8 breaks, one thin-test entry to the close-out; it joins above flags-story Written at 12:53.
+
+- 12:58 the greenfield rehearsal G-R2-c read: ORCH-123 to ORCH-128 entered (a blocker: no text names an item identifier's form), ORCH-129 to ORCH-131 from the report of fix-ingest-verify; two rounds being prepared by forks (fix-item-forms, fix-ingest-tasks) Written at 12:58.
+
+- 12:59 the report of wf-feature taken: not closed, sealed 3c8dab2d4804 as its second pass; ORCH-119 measured; the third round wf-feature-r3 launched (task wouuista1) with a sanctioned hunk of survey-build's row_stages.py Written at 12:59.
+
+- 13:03 fix-launch-by-name reported, ORCH-114 fixed; a fork takes the report and measures the driver's real launch shape Written at 13:04.
+
+- 13:18 THE LANDING: the full check of 27 levels green without a failure (8,607 tests, 11:29 to 13:09); the trunk fast-forwarded to 90b7a45d at 13:16 and the three record commits replayed above; the landing's record written; hub-state, team-records, fix-claims-adoption and fix-item-forms launched Written at 13:18.
