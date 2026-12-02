@@ -419,12 +419,18 @@ def detect(path: Path | str) -> Project | None:
 
 def _holding_worktree_root(path: Path) -> Path | None:
     """The nearest ancestor of ``path`` that is a git worktree root: the
-    first directory upward whose ``.git`` (file or directory) exists."""
+    first directory upward whose ``.git`` (file or directory) exists.
+
+    The two questions are ``os.path`` ones, not pathlib predicates: a word
+    of a tool call can carry a component past the file-name limit, and on
+    Python 3.11 to 3.13 pathlib's ``is_file``/``exists`` raise ``OSError``
+    ``ENAMETOOLONG`` where ``os.path`` answers ``False`` (finding CI-1).
+    A path that cannot be asked about is a path that is not there."""
     current = Path(os.path.abspath(path))
-    if current.is_file():
+    if os.path.isfile(current):
         current = current.parent
     while True:
-        if (current / ".git").exists():
+        if os.path.exists(current / ".git"):
             return current
         parent = current.parent
         if parent == current:

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "CI1-isfile-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "    if os.path.isfile(current):\n        current = current.parent",
+    "new": "    if current.is_file():\n        current = current.parent",
+    "tests": [
+      "tests/unit/test_ci_longname_1.py::test_holding_worktree_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_longname_1.py::test_path_class_answers_when_predicates_raise",
+      "tests/unit/test_ci_longname_1.py::test_hook_entry_allows_a_word_past_the_name_limit_under_old_python"
+    ],
+    "why": "The first question of the walk upward made a pathlib predicate again: on Python 3.11 to 3.13, which the suite reaches through the monkeypatched predicates and through the real old-Python child, asking it of a word past the file-name limit raises ENAMETOOLONG, the walk never answers, and the read-walls rule refuses the call policy_invalid."
+  },
+  {
+    "id": "CI1-exists-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+    "old": "        if os.path.exists(current / \".git\"):",
+    "new": "        if (current / \".git\").exists():",
+    "tests": [
+      "tests/unit/test_ci_longname_1.py::test_holding_worktree_root_answers_when_predicates_raise",
+      "tests/unit/test_ci_longname_1.py::test_path_class_answers_when_predicates_raise",
+      "tests/unit/test_ci_longname_1.py::test_hook_entry_allows_a_word_past_the_name_limit_under_old_python"
+    ],
+    "why": "The second question of the walk upward made a pathlib predicate again: the word itself carries a component past the file-name limit, so on Python 3.11 to 3.13 the .git question raises ENAMETOOLONG before the walk reaches the project's .git, and the two project-answer tests and the real old-Python child all go red."
+  },
+  {
+    "id": "CI1-table-counter",
+    "file": "next/tests/unit/test_ci_longname_1.py",
+    "old": "        assert text.count(entry[\"old\"]) == 1, entry[\"id\"]",
+    "new": "        assert text.count(entry[\"old\"]) == 2, entry[\"id\"]",
+    "tests": [
+      "tests/unit/test_ci_longname_1.py::test_every_break_old_stands_once_in_its_file"
+    ],
+    "why": "The table's guard weakened to expecting two occurrences: every old stands exactly once in its file, so the guard itself fails, which is what holds the tool's replacement of one break unambiguous."
+  }
+]
