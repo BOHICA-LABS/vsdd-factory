@@ -40,6 +40,8 @@ Grep finds in the kind's files, for item ids (`CAP-`, `NFR-`, `E-`) are no kind 
 carries it to the module map. A scenario seed an ingest writes is a holdout scenario with
 `must_pass: false`.
 
+Limit: the `Scenarios:` answer of spec-delta is a labelled line of `summary` in 1.0, typed by no schema.
+
 Result schema: the common fields of [[schema:step-result]]; `resolutions` is the step data of
 [[schema:fix-data]], `covers` of [[schema:intake-data]] and, for scoring, `scores` of
 [[schema:score-data]]. An agent that finishes with a gate puts the

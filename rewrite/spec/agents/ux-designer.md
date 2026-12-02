@@ -30,6 +30,9 @@ Returns in `data`: `resolutions` when fixing ([[schema:fix-data]]); `recommended
 of the role fields are labelled lines of `summary`. A variant is a section of its screen's file. The
 design system starts as a copy of `<plugin>/assets/design-system/`.
 
+Limit: no schema types `recommended` in 1.0; it is returned in `data` as strings of the form
+`<screen id>: <letter>`, named in the method's Result, and the packet reads it as it comes.
+
 Result schema: the common fields of [[schema:step-result]]. An agent that finishes with a gate puts the gate's
 JSON in `gates`; it does not report whether it passed.
 

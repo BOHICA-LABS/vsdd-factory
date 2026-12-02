@@ -74,6 +74,12 @@ then approved by the first form that holds (below), or there is no permit.
 A command outside these forms is not refused: it meets the ordinary permission prompt. To have a
 routine command approved, run it as one of them.
 
+Limit: a routine command in one of these forms gets no permit and asks, though a person would call it
+ordinary: a here-document or a commit message with a line break inside one quoted `-m` (a message given as
+several `-m` gets its permit); a tilde in a bare word; a semicolon, `||` or a redirect to a file; an
+assignment before the command; `python3 -c`; a `cd` into a subdirectory of the worktree before a configured
+command. 1.0 ships with these; they are weighed again once the proofs have counted prompts.
+
 The forms, at the scope the row names, are:
 
 - `filter` (`core`), a call that follows `|`: `head`, `tail` or `wc` with options of the read table

@@ -126,16 +126,16 @@ runner's directory alone holds.
 
 Limit: on Bash this rule stops the plain forms listed here. A command that hides the call (a
 substitution, `eval`, a script file, a pseudo-terminal) is not read. On the run-operand reading an
-option value the grammar does not name reads as the operand, so a file under `py/vsdd/` behind such
-an option passes, while the three entry leaves are caught wherever they stand — as does a script
-behind the flags a script-running `-m` module takes before it (`python3 -m pdb -c continue
-<script>`). Do not rely on it
-against an agent that sets out to get round it: a person-only command also refuses a caller without
-a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list stands:
-the program `"$(which vsdd)"`, a here-document or piped body, `eval`, `xargs` and `script` forms, a
-second level of `-c`, `__import__("vsdd")` in a `-c`, `npx claude`, and a truncated flag that cannot
-be read (`status --fi$X`) all pass — closing the class, a segment that names the tool, `claude` or
-the plugin's package and cannot be read, reverses D39 question 9, which the user kept.
+option value the grammar does not name reads as the operand, so a file under `py/vsdd/` behind such an
+option passes, while the three entry leaves are caught wherever they stand — as does a script behind the
+flags a script-running `-m` module takes before it (`python3 -m pdb -c continue <script>`). Do not rely
+on it against an agent that sets out to get round it: a person-only command also refuses a caller
+without a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list
+stands: the program `"$(which vsdd)"`, a here-document or piped body, `eval`, `xargs` and `script`
+forms, a second level of `-c`, `__import__("vsdd")` in a `-c`, `npx claude`, a wrapper's short option
+with its value attached before the tool (`env -uNAME`, `nice -n5`, `stdbuf -oL`), and a truncated flag
+that cannot be read (`status --fi$X`) all pass — closing the class, a segment that names the tool,
+`claude` or the plugin's package and cannot be read, reverses D39 question 9, which the user kept.
 
 ## Settings files
 

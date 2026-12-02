@@ -40,6 +40,10 @@ Returns in `data`: `feasibility` (`ok`, `issues`); `recommended` (a list of one 
 `clones_required`, `port_candidates`; `resolutions` when fixing. `decisions`, `properties` and `requests`
 are labelled lines of `summary`.
 
+Limit: no schema types `feasibility`, `clones_required`, `port_candidates` or `recommended` in 1.0; each is
+returned in `data`, named in the Result of the method that returns it, and the spec script and the packet
+read them as they come.
+
 Result schema: the common fields of [[schema:step-result]].
 
 ## Walls
