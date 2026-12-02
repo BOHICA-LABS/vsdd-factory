@@ -4976,3 +4976,6 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   import mints carries ids only, as ruled, and a rule row of the battery counts as covered only by the import's
   own record (`ORCH-71`). Its confirmer plants the stories marker in every text field of an old story and epic
   and judges every file the import wrote.
+
+- **The set of `fix-battery-import` on the chained tree ended at 20:00**: 1,734 passed, node 284 of 284, and one failure, the size cap.
+  The forty-second level is whole.
