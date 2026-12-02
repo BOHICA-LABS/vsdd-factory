@@ -84,15 +84,19 @@ source stops the run `blocked` before any step.
 
 ### synthesize
 
-- First codebase-analyzer, method `ingest-synthesis` (`analysis/<scope>/synthesis.md`). Then, in
-  parallel: architect, method `architecture` (recovered architecture, module
+- First codebase-analyzer, method `ingest-synthesis` (`analysis/<scope>/synthesis.md`). Then
+  architect, method `architecture`, alone — the recovered contracts cite the subsystems it writes
+  and read its module map (recovered architecture, module
   criticality, `conventions.md`, `review-rules.md`, `dependencies.toml` with the current dependencies
   as the approved list, and `toolchain.toml` with the commands the project uses or, where it has
-  none, the ones a harness story will provide); architect, method `verification-assessment` (the
-  verification gap analysis, an assessment of kind `verification`, given the measured baseline);
-  product-owner, method `recover-contracts` (recovered contracts marked `origin: recovered`, scenario seeds);
+  none, the ones a harness story will provide). Then, in parallel: architect, method
+  `verification-assessment` (the verification gap analysis, an assessment of kind `verification`,
+  given the measured baseline); product-owner, method `recover-contracts` (recovered contracts
+  marked `origin: recovered`, scenario seeds; its task names the product spec directory
+  `.factory/specs/product` and the module map `specs/architecture/modules.toml`);
   security-reviewer, method `security-review` (security and dependency audit, written once to
-  `analysis/<scope>/security.md`). Then product-owner (project context, method `domain-spec`).
+  `analysis/<scope>/security.md`). Last product-owner (project context, method `domain-spec`; its
+  task names the product spec directory and the recovered contracts under it).
 - Produces: the baseline that `feature` and `spec` build on.
 - Gate: every step `done`; each method validates what it wrote.
 
@@ -100,7 +104,8 @@ source stops the run `blocked` before any step.
 
 - Step and agent: adversary (reviewer), method `review-specs`; fixes by the owning planner.
 - One adversary a pass, at the `spec` perimeter with a cap of 2 over the survey's used rounds
-  ([[topic:convergence]]). The fixer of a finding is its owner among codebase-analyzer (method
+  ([[topic:convergence]]). The review's task names the analysis, the architecture and the product
+  spec directories. The fixer of a finding is its owner among codebase-analyzer (method
   `ingest-deepen`), product-owner (method `recover-contracts`) and architect (method
   `architecture`), asked in that order; a `coverage` finding is routed by its item; any other
   owner is disputed by the script, with no step. A walled finding reaches no fixer

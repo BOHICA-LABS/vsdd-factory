@@ -637,12 +637,13 @@ test('cov::paths_are_data: a hostile path rides a prompt as JSON, never a comman
 
 // ---------------------------------------------------------------- the synthesis batch
 
-test('syn::steps: synthesis first, the four together, synthesize last, and a stop stops the rest', async () => {
+test('syn::steps: synthesis, the architect alone, then the three together, synthesize last, and a stop stops the rest', async () => {
   const run = await runIngest(SCENARIOS.clean)
   const names = NAMES(run)
   assert.ok(names.indexOf('synthesis') < names.indexOf('architecture'))
   assert.ok(names.indexOf('synthesize') > names.indexOf('security'))
-  // The four run as one batch between the synthesis and the synthesize step.
+  // The architect's row runs alone between the synthesis and the three, which run as one batch
+  // before the synthesize step: the contracts row reads the module map the architect writes.
   const at = names.indexOf('synthesis')
   assert.deepEqual(names.slice(at + 1, at + 5), ['architecture', 'verification', 'contracts', 'security'])
   // The measured baseline reaches the verification step alone.
@@ -677,6 +678,52 @@ test('syn::steps: synthesis first, the four together, synthesize last, and a sto
   assert.equal(failed.result.status, 'failed')
   assert.match(failed.result.summary, /The synthesis of the codebase did not run to done/)
   assert.match(CLOSE_LINE(failed), /--outcome failed/)
+})
+
+// Where the synthesis steps find their inputs: the product spec directory, the module map and
+// the recovered contracts named by the two tasks that write or read them (ORCH-129), the
+// architect's row ahead of the rows that read its outputs (ORCH-135), and the review's task
+// naming all three directories (ORCH-136).
+test('syn::product_dirs: the contracts, domain and review tasks name where their inputs are', async () => {
+  const run = await runIngest(SCENARIOS.clean)
+  // The contracts task keeps its inventory sentence and gains the product spec directory and
+  // the module map with the subsystem rule.
+  const contracts = PROMPT_OF(run, 'contracts')
+  assert.match(contracts, /Product spec directory: (?:\/proj\/)?\.factory\/specs\/product\./)
+  assert.match(contracts, /Module map: (?:\/proj\/)?\.factory\/specs\/architecture\/modules\.toml; a contract's subsystem is the one it gives the contract's module in the map\./)
+  assert.match(contracts, /Inventory: \/proj\/\.factory\/analysis\/codebase\/inventory\.md\./)
+  // The domain task names the product spec directory and the recovered contracts under it.
+  const domain = PROMPT_OF(run, 'synthesize')
+  assert.match(domain, /Product spec directory: (?:\/proj\/)?\.factory\/specs\/product\./)
+  assert.match(domain, /Recovered contracts: (?:\/proj\/)?\.factory\/specs\/product\/contracts\./)
+  assert.match(domain, /Write the product domain specification of the codebase, after an ingest\./)
+  // No other step's task names the product spec directory: the sentence is the two rows', not
+  // the shared head's.
+  for (const other of ['map', 'analyze-m-core', 'architecture', 'verification', 'security']) {
+    assert.ok(!PROMPT_OF(run, other).includes('Product spec directory'), `${other} is named no product directory`)
+  }
+  // The review's task names the analysis directory first and the product spec directory last,
+  // and keeps its items sentence when the frame gives no items (ORCH-136).
+  const review = PROMPT_OF(run, 'review-adversary-l1-p1')
+  assert.match(review, /Directories: \/proj\/\.factory\/analysis\/codebase, (?:\/proj\/)?\.factory\/specs\/architecture and (?:\/proj\/)?\.factory\/specs\/product\./)
+  assert.match(review, /Account for each of: nothing\./)
+  // A blocked architecture step dispatches none of the three rows that read its outputs: the
+  // architect's row runs first and alone, and its stop stops the rest.
+  const blocked = await runIngest({
+    steps: { architecture: (r) => ({ ...r, status: 'blocked', summary: 'no architecture', data: {} }) },
+  })
+  assert.match(blocked.result.summary, /The architecture step of the codebase stopped: no architecture\./)
+  const stopped = NAMES(blocked)
+  for (const late of ['verification', 'contracts', 'security', 'synthesize']) {
+    assert.equal(stopped.includes(late), false, `${late} is not dispatched when the architect stops`)
+  }
+  // A resume whose architecture is already done dispatches no architecture step and still the
+  // rows it owes.
+  const resumed = await runIngest(SCENARIOS.resumedMidSynthesize)
+  assert.equal(NAMES(resumed).includes('architecture'), false)
+  for (const owed of ['verification', 'contracts', 'security']) {
+    assert.ok(NAMES(resumed).includes(owed), `${owed} still runs on the resume`)
+  }
 })
 
 // ---------------------------------------------------------------- the review loop (D8)

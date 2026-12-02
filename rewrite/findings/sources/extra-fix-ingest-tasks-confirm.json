@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-ingest-tasks-C1-1",
+    "origin": "fix-ingest-tasks, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md (the bullet of the stage synthesize, lines 87 to 99)",
+    "problem": "Caused by the fix of ORCH-135. The page's bullet of the stage synthesize now says the order (the architect's architecture row alone, then verification, contracts and security in parallel) and why, but not what the order costs, which the round's notes ruled the bullet must say ('WHAT IT COSTS ... so a first ingest's synthesis grows by roughly the contracts step's time; say so in the page's sentence of the stage'). Read on the tree of the mark fix-ingest-tasks-1 (5692499865): the bullet holds no word of time or cost (git diff 1062fe915 -- rewrite/spec/workflows/ingest.md). In the same sentence the module map is written `specs/architecture/modules.toml` beside the product spec directory written in full, `.factory/specs/product`, two forms of a path in one sentence.",
+    "proposed_resolution": "In rewrite/spec/workflows/ingest.md, the bullet of the stage synthesize, after 'read its module map': one clause, 'so a first ingest's synthesis takes about one contracts step longer than a parallel batch would (ten to sixteen minutes in the two real runs of 2026-12-02)'; and write the module map as `.factory/specs/architecture/modules.toml`, the form the same sentence gives the product spec directory. No code changes; check: python3 -B rewrite/tools/spec_lint.py answers 0 problem(s). A spec sentence has no break.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

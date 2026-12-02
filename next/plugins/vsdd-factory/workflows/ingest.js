@@ -4305,13 +4305,16 @@ const a = parseArgs(args, 'guidance', ['source', 'as', 'repo'])
 
 // Limits and ties. MODULE_CAP plus RESERVED equals the artifact kind analysis's max_files of 40
 // (V/policy/artifacts.toml row [analysis]); ANALYSIS is that row's glob root, and the scope
-// codebase extends it to the ingest gate's analysis directory; ARCH is row [assessment]'s root.
+// codebase extends it to the ingest gate's analysis directory; ARCH is row [assessment]'s root;
+// PRODUCT is the root the rows [contract], [domain-spec] and [supplement] share (their globs
+// open with .factory/specs/product/contracts/, /domain/ and /supplements/).
 const MODULE_CAP = 30
 const RESERVED = 10
 const WIDTH = 8
 const GAP_FILES = 40
 const ANALYSIS = '.factory/analysis'
 const ARCH = '.factory/specs/architecture'
+const PRODUCT = '.factory/specs/product'
 
 const out = { status: '', summary: '', progress: false, decisions: [], next: { kind: '' } }
 const COVERAGE = { share: 0, threshold: 0, rounds: 0 }
@@ -4751,24 +4754,34 @@ try {
         ' The measured baseline: ' +
         JSON.stringify((LASTGATE.metrics && LASTGATE.metrics.baseline) || {})],
       ['contracts', 'product-owner', 'recover-contracts',
-        open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${DIR}/inventory.md.`],
+        open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${DIR}/inventory.md. ` +
+        `Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`],
       ['security', 'security-reviewer', 'security-review',
         open + `Audit the codebase and its declared dependencies for security. Write the audit at ${DIR}/security.md. ` +
           `The commit reviewed: ${HEAD}.`],
     ]
-    const four = await parallel(batch.map(([name, agent, method, task]) => async () => {
+    // The contracts row reads the module map and cites the subsystems the architecture row
+    // writes, so the architecture row runs first and alone, the other three in parallel after.
+    const runRow = async ([name, agent, method, task]) => {
       if (done.has(name)) return null
       const o = name === 'security' ? { phase: 'Synthesize', method, data: S_REVIEW_DATA } : { phase: 'Synthesize', method }
       return { name, r: await step(agent, name, SUBJ, task, o) }
-    }))
-    for (const entry of four) {
+    }
+    const arch = await runRow(batch[0])
+    if (arch) {
+      const stop = stopOf(arch.r, `${arch.name} step`, 'the codebase')
+      if (stop) return stop
+    }
+    const three = await parallel(batch.slice(1).map((row) => () => runRow(row)))
+    for (const entry of three) {
       if (!entry) continue
       const stop = stopOf(entry.r, `${entry.name} step`, 'the codebase')
       if (stop) return stop
     }
     if (!done.has('synthesize')) {
       const r = await step('product-owner', 'synthesize', SUBJ,
-        open + 'Write the product domain specification of the codebase, after an ingest.',
+        open + 'Write the product domain specification of the codebase, after an ingest. ' +
+        `Product spec directory: ${PRODUCT}. Recovered contracts: ${PRODUCT}/contracts.`,
         { phase: 'Synthesize', method: 'domain-spec' })
       const stop = stopOf(r, 'domain specification', 'the codebase')
       if (stop) return stop
@@ -4787,7 +4800,7 @@ try {
       perimeter: 'spec', subject: SUBJ, cap: 2, used: s.rounds_used || 0, waived: s.waived || [],
       review: async (pass, claims, gaps) => {
         const r = await step('adversary', `review-adversary-l1-p${pass}`, SUBJ,
-          open + `Review the recovered specifications on disk. Directories: ${DIR} and ${ARCH}. ` +
+          open + `Review the recovered specifications on disk. Directories: ${DIR}, ${ARCH} and ${PRODUCT}. ` +
           `Review rules: ${CONFIG.review_rules || 'none'}. Account for each of: ${items.join(', ') || 'nothing'}. ` +
           `Copy into reviewed_sha: ${HEAD}. Claims to verify from the last pass: ${JSON.stringify(claims)}. ` +
           `Not yet covered: ${gaps.join(', ') || 'nothing'}.`,

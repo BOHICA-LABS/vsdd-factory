@@ -1,0 +1,81 @@
+[
+  {
+    "id": "contracts-row-product-dir",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "`Product spec directory: ${PRODUCT}. Module map:",
+    "new": "`Module map:",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map"
+    ],
+    "why": "ORCH-129: without the sentence the product-owner recovering the contracts is told no product spec directory, the place its method writes and reads, as at the base."
+  },
+  {
+    "id": "contracts-row-module-map",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`],",
+    "new": "Product spec directory: ${PRODUCT}.`],",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map"
+    ],
+    "why": "ORCH-129 and ORCH-135: without the sentence the task names no module map, which the method's inputs require (missing means blocked), and no subsystem rule for the contract frontmatter."
+  },
+  {
+    "id": "synthesize-task-product-dir",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "Product spec directory: ${PRODUCT}. Recovered contracts:",
+    "new": "Recovered contracts:",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_synthesize_step_names_the_product_directory_and_the_contracts"
+    ],
+    "why": "ORCH-129: without the sentence the domain specification is written without being told the product spec directory its method places its files under, which vsdd path cannot answer for a section."
+  },
+  {
+    "id": "synthesize-task-recovered-contracts",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": " Recovered contracts: ${PRODUCT}/contracts.",
+    "new": "",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_synthesize_step_names_the_product_directory_and_the_contracts"
+    ],
+    "why": "ORCH-129: without the sentence the domain task is not told where the recovered contracts its method reads were written by the contracts row."
+  },
+  {
+    "id": "product-constant-root",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "const PRODUCT = '.factory/specs/product'",
+    "new": "const PRODUCT = '.factory/specs'",
+    "build": true,
+    "tests": [
+      "tests/unit/test_ingest_tasks_products.py::test_product_constant_is_tied_to_the_registry"
+    ],
+    "why": "The constant must stay the root the policy table's [contract], [domain-spec] and [supplement] globs share: another root writes the product artifacts where the registry does not look."
+  },
+  {
+    "id": "architecture-row-back-in-batch",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "    const arch = await runRow(batch[0])\n    if (arch) {\n      const stop = stopOf(arch.r, `${arch.name} step`, 'the codebase')\n      if (stop) return stop\n    }\n    const three = await parallel(batch.slice(1).map((row) => () => runRow(row)))",
+    "new": "    const three = await parallel(batch.map((row) => () => runRow(row)))",
+    "build": true,
+    "tests": [
+      "tests/workflows/ingest.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-135: with the architecture row back in the parallel batch the three rows that read its module map and cite its subsystems are dispatched while it writes them, and a blocked architecture step no longer stops them (the node test of the blocked architecture fails)."
+  },
+  {
+    "id": "review-task-third-directory",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "Directories: ${DIR}, ${ARCH} and ${PRODUCT}. ",
+    "new": "Directories: ${DIR} and ${ARCH}. ",
+    "build": true,
+    "tests": [
+      "tests/workflows/ingest.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-136: without the third directory the review at the spec perimeter is told two of its three directories and reviews no recovered contract and no file of the domain, as the real run rehearse-b-r2-pv did."
+  }
+]

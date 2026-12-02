@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-129",
+    "outcome": "fixed",
+    "what_was_done": "The contracts row's task keeps its inventory sentence and gains, after it, 'Product spec directory: ${PRODUCT}.' and 'Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.' (the prescribed tail '...the contract's module.' reworded by four words: the word 'module' before a period trips the universal harness test's forbidden-global scan of tests/workflows/universal.test.mjs, a file this round does not own). The synthesize step's task keeps 'Write the product domain specification of the codebase, after an ingest.' and gains 'Product spec directory: ${PRODUCT}. Recovered contracts: ${PRODUCT}/contracts.'. A new constant PRODUCT = '.factory/specs/product' stands beside ARCH, its comment tying it to the rows [contract], [domain-spec] and [supplement] of py/vsdd/policy/artifacts.toml; the shared head open names no product directory. Tests: tests/unit/test_ingest_tasks_products.py (4 tests, source-words and registry-tie assertions, red on the base 1062fe91) and the node test syn::product_dirs in tests/workflows/ingest.test.mjs.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (constants and the batch's contracts row, the synthesize step); next/tests/unit/test_ingest_tasks_products.py; next/tests/workflows/ingest.test.mjs (syn::product_dirs); next/tests/unit/ingest_tasks_breaks.json (4 breaks, all held)"
+  },
+  {
+    "id": "ORCH-135",
+    "outcome": "fixed",
+    "what_was_done": "In runSynthesize the batch array and its four rows keep their place and text; only the way they are run changed: the architecture row runs first and alone through a named mapper runRow, its stop returns with the words the loop gave a row ('The architecture step of the codebase stopped: ...'), and the rows verification, contracts and security then run together by parallel over batch.slice(1); the synthesize step stays last. A blocked architecture step therefore dispatches none of the three, and the contracts step reads the module map the architect wrote, so the method's 'a required input that is missing means blocked' holds as written. A two-line comment at the change says why. Tests: node test syn::product_dirs (blocked architecture dispatches none of verification, contracts, security, synthesize; the scenario resumedMidSynthesize dispatches no architecture step and still the rows it owes), red on the base; the test syn::steps keeps its id and every assertion, only its title words and batch comment were made true.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runSynthesize, the batch execution only); next/tests/workflows/ingest.test.mjs (syn::product_dirs, syn::steps title and comment); next/tests/unit/ingest_tasks_breaks.json (architecture-row-back-in-batch, held)"
+  },
+  {
+    "id": "ORCH-136",
+    "outcome": "fixed",
+    "what_was_done": "In runReview the task of review-adversary-l1-p<k> reads 'Directories: ${DIR}, ${ARCH} and ${PRODUCT}.' where it read 'Directories: ${DIR} and ${ARCH}.'; nothing else of the string changed and the fix tasks are untouched. The page rewrite/spec/workflows/ingest.md says the review's task names the analysis, the architecture and the product spec directories. Tests: the node test syn::product_dirs asserts the three directories in order with 'Account for each of: nothing.' kept on the scenario clean, red on the base.",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js (runReview, one clause); next/tests/workflows/ingest.test.mjs (syn::product_dirs); next/tests/unit/ingest_tasks_breaks.json (review-task-third-directory, held); rewrite/spec/workflows/ingest.md (review stage, one clause)"
+  }
+]
