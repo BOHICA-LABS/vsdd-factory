@@ -53,7 +53,16 @@ def _record(ctx) -> None:
         manifest = read_manifest(PLUGIN_ROOT)
     except ManifestUnreadable:
         manifest = None  # the line says so; the run's steps meet no_reference
-    line, unread = _origin.launch_line(ctx.raw, manifest, ts=_launches.stamp())
+    # The read is the caller's (O-LAUNCH): a launch by name alone carries no
+    # script text, so the saved copy the response names is read here and its
+    # text handed in; a payload with a script, or with no usable copy named,
+    # gets the empty text and the line it always made.
+    line, unread = _origin.launch_line(
+        ctx.raw,
+        manifest,
+        ts=_launches.stamp(),
+        saved_script=_origin.saved_copy_text(ctx.raw),
+    )
     try:
         _launches.append(ctx.root, ctx.session_id, line)
     except (LaunchesUnreadable, OSError):

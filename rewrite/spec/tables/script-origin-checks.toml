@@ -61,16 +61,18 @@ unmeasured = "Whether an installed copy still holds what was built: O-INSTALL re
 built_by = "P4"
 form = "The recording half of the rule `script-origin`, on `PostToolUse` of `Workflow`"
 runs = "After every `Workflow` call the tool accepted, a resume included. The handler is in `notify` mode"
-reads = "The payload's `session_id`, `tool_response.runId`, and of `tool_input` the `script` text, the names of the other keys, `name` and `resumeFromRunId`; the manifest"
+reads = "The payload's `session_id`, `tool_response.runId`, and of `tool_input` the `script` text, the names of the other keys, `name` and `resumeFromRunId`; when `tool_input` carries no `script`, the run's saved copy that `tool_response.scriptPath` names, read only when the path lies in the session's own `workflows/scripts/` and is the copy of the run (`-<runId>.js`); the manifest"
 refuses = """
 Nothing: the run has started, and decision D36 refuses no `Workflow` call (its wider form was not
 chosen). It appends one entry to the session's launch record ([[record:workflow-launch]]): the run id,
 the digest of the text, the manifest's name for that digest at this moment or none, the names of the
 call's keys and whether it is a resume. It logs `workflow.launched`. This is where "shipped" is judged:
 the manifest is read here and by no later check. A manifest that is missing or does not parse is written
-into the entry, and that run's steps meet `no_reference`. A payload with no `runId` or no `script` text
-gets a line that says what was missing and logs `workflow.launch_unread`; that session's steps then meet
-`platform_unrecognised`. A line the writer refuses even cut is recorded as the unread line with the
+into the entry, and that run's steps meet `no_reference`. A payload with no `runId`
+gets a line that says what was missing and logs `workflow.launch_unread`; a payload with no `script` text
+does the same unless the response names the run's saved copy in the session's own `workflows/scripts/`, and
+a copy that is missing, unreadable or over the platform's bound on a script's text reads as none; that
+session's steps then meet `platform_unrecognised`. A line the writer refuses even cut is recorded as the unread line with the
 reason `line`, and the run's steps meet `platform_unrecognised`. A write that fails logs the same
 event, and the run's steps meet
 `no_launch_record`. Beside it, the `SessionStart` of a cleared session writes the record's `began` line

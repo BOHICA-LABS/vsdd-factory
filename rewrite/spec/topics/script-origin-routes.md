@@ -29,7 +29,7 @@ the row says it was not probed; what was not probed is listed in [[topic:script-
 
 | A step comes to run through | At the launch | At an acceptance call |
 |---|---|---|
-| A shipped workflow started by name | One entry, with the manifest's name for its digest | One tie; the entry and the saved copy carry one digest: `shipped` |
+| A shipped workflow started by name | With `args` the text rides the payload; by name alone the entry digests the run's saved copy `tool_response.scriptPath` names, inside the session's `workflows/scripts/`, its own `-<runId>.js`; any other path or copy the read refuses leaves the unread line `script` | One tie; the entry and the saved copy carry one digest: `shipped` |
 | An inline `script` | One entry, with no name: the manifest holds no such digest | `not_shipped` |
 | `scriptPath` at a file, not a resume | One entry, with the digest of the file's text | `not_shipped`; for a byte-identical copy of a shipped script `no_saved_copy`, because such a run saves none. A person is told the same for both |
 | `scriptPath` at the plugin's own file | Where the plugin lies outside the directories the session may read, the tool rejects the call: no hook fires and no run starts (item 61, route 4). Elsewhere it is a `scriptPath` run | Nothing to judge; or as `scriptPath` |

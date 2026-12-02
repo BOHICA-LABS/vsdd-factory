@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-launch-by-name-C1-1",
+    "origin": "fix-launch-by-name, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::_saved_copy_path, ::saved_copy_text",
+    "problem": "CAUSED BY THE FIX. The copy reader raises on a path with an embedded NUL, where the ruling and the fixer's account say every fault is the unread line of reason script and nothing raises. _saved_copy_path calls os.path.realpath(path) and os.path.realpath(<transcript_path without .jsonl>/workflows/scripts) outside any try, and saved_copy_text catches only OSError; for a path holding \"\\x00\" realpath (and os.stat) raise ValueError ('lstat: embedded null character in path'). Measured with the leg A launch payload of tests/unit/fixtures/origin, its script removed, (a) tool_response.scriptPath = <folder>/workflows/scripts/na\\x00med-wf_a2c47ea1-daa.js and (b) transcript_path = <folder>\\x00.jsonl, through helpers.run_hook with the rule's row: on the base 198097b7 each records {\"v\":1,...,\"unread\":\"script\"} and logs workflow.launch_unread reason script, and the step's judge answers platform_unrecognised; on the round's tree (mark 768f3063) saved_copy_text raises ValueError, the runner logs rule.error for script-origin, the launch record gets no line at all, and the step of (a) is judged no_launch_record. Both answers refuse, but the record loses the unread line and a person is told another cause. Not on the path of ordinary use: Claude Code writes these paths and none holds a NUL.",
+    "proposed_resolution": "In hooks/origin.py::_saved_copy_path return \"\" when the scriptPath or the transcript_path holds \"\\x00\" (or wrap both realpath calls in try/except (OSError, ValueError) returning \"\"), and in saved_copy_text catch ValueError beside OSError around os.stat and open. Test in tests/hooks/test_launch_by_name_origin.py: a launch by name alone whose scriptPath holds \"\\x00\", and one whose transcript_path holds \"\\x00\", each give exactly one record line {\"unread\": \"script\"}, the event workflow.launch_unread with reason script, and no rule.error event. Break, added to next/tests/unit/launch_by_name_breaks.json: remove the NUL guard / the ValueError catch; the test fails.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-launch-by-name-C1-2",
+    "origin": "fix-launch-by-name, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::saved_copy_text, ::_saved_copy_path; next/tests/hooks/test_launch_by_name_origin.py",
+    "problem": "Guards of the copy reader that no test fails on (measured with rewrite/tools/run_breaks.py over a table of my own, from the worktree at mark 768f3063): (1) the strict UTF-8 decode of saved_copy_text: `return data.decode(\"utf-8\")` -> `return data.decode(\"utf-8\", \"replace\")` is NOT HELD by the whole of tests/hooks/test_launch_by_name_origin.py; a saved copy that is not UTF-8 would then be digested with replacement characters and recorded as an entry with no name (not_shipped) instead of the unread line the ruling gives a copy that cannot be read. (2) The second bound after the read, `if len(data) > COPY_TEXT_MAX:  # the copy grew between the stat and the read`, broken to `if False:`, is NOT HELD: no test reaches the branch. (3) The `..` case of test_copy_outside_the_folder_is_not_read names <scripts>/../story-<run>.js, a file the test never writes, so the case passes whatever the folder check does: inserting `if \"..\" in path: return path` before the folder comparison is NOT HELD. The folder check itself is held by the sibling and link cases (my break comparing the folder as text, without realpath, held: 1 failed), and my break accepting the copy of another run of the same session (suffix \".js\") held.",
+    "proposed_resolution": "In tests/hooks/test_launch_by_name_origin.py: (1) a copy at the run's own path holding b\"\\xff\\xfe\" followed by text gives the unread line of reason script and no entry; (2) through run_hook in process, monkeypatch vsdd.hooks.origin.os.stat so that it reports a size within COPY_TEXT_MAX for a copy that holds COPY_TEXT_MAX + 1 bytes: the unread line of reason script (or remove the branch and say in saved_copy_text's docstring that the stat bound is the only bound); (3) write a file at the `..` target (<folder>/workflows/story-<run>.js) before the `..` case, so that a read there would be recorded. Add the three breaks above to next/tests/unit/launch_by_name_breaks.json; each must be held.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-launch-by-name-C1-3",
+    "origin": "fix-launch-by-name, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/workflow-launch.md; rewrite/spec/topics/script-origin-routes.md; rewrite/spec/tables/script-origin-checks.toml",
+    "problem": "Spec sentences the fix leaves untrue or incomplete, beyond the row and the two cells the round was given: (1) records/workflow-launch.md:45 says the unread reason `script` means 'it had no `script` text'; after the fix it means no script text in the payload and no readable saved copy of the run named in the session's own workflows/scripts/. (2) topics/script-origin-routes.md:21, the table 'The places a check could sit', says a hook at PostToolUse of Workflow sees 'The text that launched and its run id': measured untrue for a launch by name alone (ORCH-114, 5 of 65 captures), and it now contradicts the fix's own row at line 32 of the same page. (3) tables/script-origin-checks.toml [O-LAUNCH] `reads` names tool_response.scriptPath but not the payload's transcript_path, from which the session's own workflows/scripts/ folder is taken (hooks/origin.py::_saved_copy_path).",
+    "proposed_resolution": "Amend the three sentences: (1) workflow-launch.md:45 to '`script` (it had no `script` text, and the response named no readable saved copy of the run in the session's own workflows/scripts/, O-LAUNCH)'; (2) script-origin-routes.md:21 to 'The run id; the text that launched when the call carries `args`, a `scriptPath` or an inline script, else the path of the run's saved copy (item 62; ORCH-114)'; (3) the O-LAUNCH `reads` cell to name `transcript_path` beside `tool_response.scriptPath`. spec_lint stays at 0 problems.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-launch-by-name-C1-4",
+    "origin": "fix-launch-by-name, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_origin_verdict_cases.py; next/tests/hooks/cases/script-origin.toml",
+    "problem": "Two files changed outside the unit's lines: the lines of fix-launch-by-name in rewrite/plans/widen/wave-3/paths.txt of the main checkout (1577 to 1589) grant neither test_origin_verdict_cases.py nor cases/script-origin.toml, and the round's notes say a file beyond them is named as a hunk with its reason and left alone. The fixer changed both (the drop script_no_copy in test_launch; the row launch-unread-script now drops scriptPath too, a new row launch-entry-from-copy) and reported them in its account. The change is right and needed: replayed by probe with leg A, the old row's payload (script dropped, the response naming the fixture's existing copy) is an entry on the round's tree and the unread line on the base, so the old row would be red; the new row is red on the base and holds the fix.",
+    "proposed_resolution": "No code change. The orchestrating session adds two lines to rewrite/plans/widen/wave-3/paths.txt, `fix-launch-by-name  hunk next/tests/hooks/test_origin_verdict_cases.py` and `fix-launch-by-name  hunk next/tests/hooks/cases/script-origin.toml`, before the level is sealed, so that unit.sh scope passes and the replay onto origin-refusals sees the owner of each hunk.",
+    "packages": ["P4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-launch-by-name-C1-5",
+    "origin": "fix-launch-by-name, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node",
+    "problem": "NOT THIS UNIT'S, failed under load only. In `tools/check.py static` on this worktree (1 failed, 835 passed, 7 skipped, 1 deselected, 1 xfailed in 498.87 s) the test failed: `node --test tests/workflows/story.test.mjs` exited 1 with a file-level failure after 738 ms ('test failed' at story.test.mjs:1:1). Run once more alone it passed (1 passed in 5.04 s), and `node --test tests/workflows/story.test.mjs` alone passed 78 of 78. The unit changes no JavaScript and no file this test reads. The last 30 lines of the run, which are what was kept, show only node's file-level line, not the scenario that failed.",
+    "proposed_resolution": "The owner of the story workflow's tests (W2): run tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node under the load of a full check and read node's whole output to name the scenario of tests/workflows/story.test.mjs that fails there (a file-level failure at 738 ms points at a time bound or a rejection while the file loads); make that scenario's bound independent of the machine's load. Until then it joins the list of tests that fail only under load in rewrite/STATE.md. Test: the scenario passes with the machine loaded as for a full check; break: the old bound, which fails there.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

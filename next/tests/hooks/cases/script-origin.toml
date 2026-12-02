@@ -134,8 +134,14 @@ kind = "run"
 [[launch]]
 name = "launch-unread-script"
 leg = "A"
-drop = "script"
+drop = "script_no_copy"
 kind = "script"
+
+[[launch]]
+name = "launch-entry-from-copy"
+leg = "A"
+drop = "script"
+kind = ""
 
 [[launch]]
 name = "launch-unread-both"

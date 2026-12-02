@@ -12,7 +12,9 @@ case difference on a case-insensitive volume cannot invent a tie.
 The launch line (:func:`launch_line`) is the recorder's half: one line of
 [[record:workflow-launch]] from a ``PostToolUse`` payload, carrying the
 manifest's answer of the moment — the one judgement that the plugin shipped
-the text. :func:`judge` names no manifest at all: the verdict takes the run's
+the text. A launch by name alone carries no text; its caller reads the run's
+saved copy the response names (:func:`saved_copy_text`) and hands it in.
+:func:`judge` names no manifest at all: the verdict takes the run's
 first entry and looks nothing up again.
 
 Standard library only; heavy neighbours (the rule's reader, the policy tables,
@@ -27,6 +29,7 @@ import time
 
 __all__ = [
     "CHECKS",
+    "COPY_TEXT_MAX",
     "RUN_COMMANDS",
     "SHIPPED",
     "STATES",
@@ -36,6 +39,7 @@ __all__ = [
     "is_run_command",
     "judge",
     "launch_line",
+    "saved_copy_text",
     "step_identity",
     "verdict",
 ]
@@ -88,7 +92,14 @@ _NAME_MAX = 200
 _KEYS_MAX = 32
 _KEY_MAX = 64
 
- #: The begun line of a cleared session (decision D5).
+#: The largest saved copy the recorder reads: the platform's own limit on a
+#: script's text is 524,288 characters. Measured on the copy's bytes the bound
+#: bites at least as early (UTF-8 spends at least one byte a character), so a
+#: copy no payload could have carried as its ``script`` is never read, and
+#: its launch keeps the unread line of reason ``script``.
+COPY_TEXT_MAX = 524_288
+
+#: The begun line of a cleared session (decision D5).
 _BEGAN = "began"
 _UNREAD = "unread"
 
@@ -219,12 +230,80 @@ def _clean(text: str) -> str:
     return text
 
 
-def launch_line(payload, manifest, *, ts) -> tuple[dict, str]:
+def _saved_copy_path(payload) -> str:
+    """The saved copy's path a launch by name alone may be read from, taken
+    from the payload and never guessed: the response's ``scriptPath``, only
+    when the payload itself carries no ``script``, the response names a
+    ``runId``, and the path is a string that ends ``-<runId>.js`` and
+    resolves inside the session's own ``workflows/scripts/`` folder — the
+    session folder is ``transcript_path`` without ``.jsonl``, as the judge's
+    reader takes it, and the comparison is of resolved paths, so ``..`` or a
+    link never reaches outside the folder. ``""`` when nothing usable is
+    named: no file is searched for and no name of the workflow is trusted."""
+    tool_input = payload.get("tool_input")
+    tool_input = tool_input if isinstance(tool_input, dict) else {}
+    script = tool_input.get("script")
+    if isinstance(script, str) and script != "":
+        return ""  # the payload carries its text; nothing is read beside it
+    response = payload.get("tool_response")
+    response = response if isinstance(response, dict) else {}
+    run = response.get("runId")
+    if not isinstance(run, str) or run == "":
+        return ""
+    path = response.get("scriptPath")
+    if not isinstance(path, str) or path == "":
+        return ""
+    transcript = payload.get("transcript_path")
+    if not isinstance(transcript, str) or not transcript.endswith(".jsonl"):
+        return ""
+    scripts = os.path.realpath(
+        os.path.join(transcript[: -len(".jsonl")], "workflows", "scripts")
+    )
+    if os.path.dirname(os.path.realpath(path)) != scripts:
+        return ""
+    name = os.path.basename(path)
+    suffix = f"-{run}.js"
+    if not name.endswith(suffix) or len(name) <= len(suffix):
+        return ""
+    return path
+
+
+def saved_copy_text(payload) -> str:
+    """The text of the run's saved copy the payload names for a launch by
+    name alone, ``""`` whenever nothing usable is named: a copy that is
+    missing, no regular file, unreadable or over :data:`COPY_TEXT_MAX` reads
+    as nothing. Nothing raises — the recorder is in notify mode and a launch
+    is never stopped — and the read is the caller's, whose text is handed to
+    :func:`launch_line` as ``saved_script``."""
+    path = _saved_copy_path(payload)
+    if not path:
+        return ""
+    try:
+        status = os.stat(path)
+        if not stat.S_ISREG(status.st_mode) or status.st_size > COPY_TEXT_MAX:
+            return ""
+        with open(path, "rb") as handle:
+            data = handle.read(COPY_TEXT_MAX + 1)
+    except OSError:
+        return ""
+    if len(data) > COPY_TEXT_MAX:  # the copy grew between the stat and the read
+        return ""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return ""
+
+
+def launch_line(payload, manifest, *, ts, saved_script="") -> tuple[dict, str]:
     """The record line for one ``PostToolUse`` payload, and its kind: ``""``
     for a launch line, else what the writer could not take — ``run``,
     ``script``, ``both`` or ``line``. Pure: the manifest's reader is not
     called, only its :meth:`name_of`; ``manifest`` ``None`` reads as an
-    unreadable manifest. Whatever the payload held, the line returned is one
+    unreadable manifest. ``saved_script`` is the text of the run's saved copy
+    the caller read when the payload itself carries no ``script`` (a launch
+    by name alone); the entry is then written exactly as for a script in the
+    payload, and an empty ``saved_script`` is the payload's recorder of old.
+    Whatever the payload held, the line returned is one
     :func:`launches.append` accepts: the names are cleaned of lone
     surrogates, the line is cut under the writer's cap, and a line the cap
     cannot hold is the unread line of reason ``line``."""
@@ -236,6 +315,9 @@ def launch_line(payload, manifest, *, ts) -> tuple[dict, str]:
     run_ok = isinstance(run, str) and run != ""
     script = tool_input.get("script")
     script_ok = isinstance(script, str) and script != ""
+    if not script_ok:
+        script = saved_script
+        script_ok = isinstance(script, str) and script != ""
     line = {
         "v": 1,
         "ts": ts,

@@ -125,6 +125,9 @@ def test_unread_rows(tmp_path):
     payload = fx.launch_payload(0)
     script = payload["tool_input"]["script"]
     del payload["tool_input"]["script"]
+    # The payload with no script text and no saved copy named: the unread
+    # line (ORCH-114 — a copy named in the response is digested instead).
+    saved_copy = payload["tool_response"].pop("scriptPath")
     code, out, err = helpers.run_hook(payload, "notify", entries=_entries(), env=_env(fx.project))
     assert code == 0, err
     assert LN.read(fx.project, fx.session_id)[0]["unread"] == "script"
@@ -135,6 +138,18 @@ def test_unread_rows(tmp_path):
         line.get("type") == "workflow.launch_unread" and line.get("reason") == "script"
         for line in logged
     ), logged
+
+    # The saved copy the response names is digested instead (ORCH-114): one
+    # entry, the copy's own text, which the shipped manifest does not hold.
+    LN.path(fx.project, fx.session_id).unlink()
+    payload["tool_response"]["scriptPath"] = saved_copy
+    code, out, err = helpers.run_hook(payload, "notify", entries=_entries(), env=_env(fx.project))
+    assert code == 0, err
+    line = LN.read(fx.project, fx.session_id)[0]
+    digest, size = WM.text_digest(fx.script_text("named-wf_a2c47ea1-daa.js"))
+    assert line["run"] == payload["tool_response"]["runId"]
+    assert line["digest"] == digest and line["bytes"] == size
+    assert line["manifest"] == "read" and line["workflow"] == ""
 
     # The launch itself logs workflow.launched with run, workflow, resume, keys.
     LN.path(fx.project, fx.session_id).unlink()

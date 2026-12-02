@@ -114,6 +114,11 @@ def test_launch(case, tmp_path):
         payload["tool_response"].pop("runId")
     elif drop == "script":
         payload["tool_input"].pop("script")
+    elif drop == "script_no_copy":
+        # No script text and no saved copy named: the unread line (ORCH-114;
+        # a payload whose response names the run's saved copy is an entry).
+        payload["tool_input"].pop("script")
+        payload["tool_response"].pop("scriptPath")
     elif drop == "both":
         payload["tool_response"].pop("runId")
         payload["tool_input"].pop("script")

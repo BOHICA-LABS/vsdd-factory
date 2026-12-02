@@ -1,0 +1,53 @@
+[
+  {
+    "id": "launch-by-name-copy-never-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "old": "        saved_script=_origin.saved_copy_text(ctx.raw),",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_name_alone_records_the_saved_copy",
+      "tests/hooks/test_launch_by_name_origin.py::test_copy_of_another_text_has_no_name"
+    ],
+    "why": "The base's behaviour, the copy never read at all: every launch by name alone is back to the unread line of reason script, so the entry with the manifest's name (and the judge's shipped end) is gone."
+  },
+  {
+    "id": "launch-by-name-folder-check-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    if os.path.dirname(os.path.realpath(path)) != scripts:\n        return \"\"",
+    "new": "    if False:\n        return \"\"",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_copy_outside_the_folder_is_not_read"
+    ],
+    "why": "The resolved-path containment taken out: a scriptPath in a sibling folder, a .. path and a link that leaves the folder are all digested, and the test's open record shows the foreign file read that the ruling forbids."
+  },
+  {
+    "id": "launch-by-name-suffix-check-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    if not name.endswith(suffix) or len(name) <= len(suffix):\n        return \"\"\n    return path",
+    "new": "    if False:\n        return \"\"\n    return path",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_unusable_copies_stay_unread"
+    ],
+    "why": "The run's suffix check taken out: the saved copy of another run of the same session is digested as this run's text, and the launch is recorded with a digest that is not what launched."
+  },
+  {
+    "id": "launch-by-name-copy-read-despite-payload-script",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    script = tool_input.get(\"script\")\n    if isinstance(script, str) and script != \"\":\n        return \"\"  # the payload carries its text; nothing is read beside it",
+    "new": "    script = tool_input.get(\"script\")\n    if False:\n        return \"\"  # the payload carries its text; nothing is read beside it",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_payload_script_wins_over_the_copy"
+    ],
+    "why": "The copy is read although the payload carries a script: the entry stays the payload's, but the test's open record catches the copy read beside it, which the ruling forbids."
+  },
+  {
+    "id": "launch-by-name-bound-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "        if not stat.S_ISREG(status.st_mode) or status.st_size > COPY_TEXT_MAX:\n            return \"\"\n        with open(path, \"rb\") as handle:\n            data = handle.read(COPY_TEXT_MAX + 1)\n    except OSError:\n        return \"\"\n    if len(data) > COPY_TEXT_MAX:  # the copy grew between the stat and the read\n        return \"\"",
+    "new": "        if not stat.S_ISREG(status.st_mode):\n            return \"\"\n        with open(path, \"rb\") as handle:\n            data = handle.read(COPY_TEXT_MAX + 1)\n    except OSError:\n        return \"\"",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_unusable_copies_stay_unread"
+    ],
+    "why": "The bound taken out: a copy larger than the platform's own limit on a script's text is read and recorded, and the case that must stay the unread line becomes an entry."
+  }
+]
