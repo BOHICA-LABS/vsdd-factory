@@ -423,7 +423,11 @@ def decision_open(
     }
     if reason:
         record["reason"] = reason
-    if files:
+    if files and kind != "spec":
+        # A spec decision stores no files (co-spec-state-C1-3): the
+        # specification set of a mid-sized project passes the record's cap,
+        # and nothing reads the list — the digest's own file set is the
+        # truth (records/decision.md).
         record["files"] = list(files)
     if accepted:
         record["accepted"] = list(accepted)

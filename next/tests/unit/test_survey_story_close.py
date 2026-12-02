@@ -176,13 +176,18 @@ def test_reopen(tmp_path, monkeypatch):
     assert code == 1
     assert "is open again" in data["error"]
     assert "spec" in data["error"]
-    # The reopen replaces the id's record: one decision, opened again,
-    # carrying the changed files.
+    # The reopen replaces the id's record: one decision, opened again, and
+    # no file list stored (co-spec-state-C1-3); the packet names the
+    # changed file.
     reopened = decisions_list(root, kind="spec")
     assert len(reopened) == before
     new_record = reopened[-1][1]
     assert new_record["status"] == "open"
-    assert ".factory/specs/product/added.md" in new_record["files"]
+    assert "files" not in new_record
+    packet = (
+        root / ".factory" / "cycles" / STORY_CYCLE / "decisions" / "spec.md"
+    ).read_text(encoding="utf-8")
+    assert "product/added.md" in packet
     # The second survey does not open it again: the unmet approval stands
     # (the reopened decision waits), and nothing is opened twice.
     code, data, err = _survey(root)

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fix-spec-files-C1-1",
+  "origin": "fix-spec-files, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/flag-checks.toml, row [F-APPROVE], key `reads` (line 63)",
+  "problem": "Caused by this round's fix. It makes a spec sentence stale. The row says F-APPROVE \"reads the toolchain file among the decision's `files`, and the decision's `accepted` list\". Since the drop, a `spec` decision opened by this tree holds no `files`. Measured on mark 79609fc7: decision_open(kind='spec', files=<40, 60, 80, 200 paths>) stores none, and neither does the checkpoint close over 100 specification files. So the row names a list that no new record has. This row is the one reader of a SPEC decision's list in the spec pages. The round's notes asked for the spec pages to be searched for exactly this. The fixer's account says only that no reader exists \"anywhere in production code\". F-APPROVE is not built yet: wave-3/flags-plan.md gives it to `flags-lifecycle` (5), package F3. A builder who follows the row would look for the toolchain file in record['files'], find nothing, and never refuse an `approve` of a specification whose toolchain file says `enabled = true`. That is a check that allows when it cannot measure. The ruling still holds. settle_decision refuses a stale decision (decisions.py, `if _stale(project, record): raise StoreRefused(\"stale\", ...)` before any write). So at the settle, the specification set as it stands is exactly the set the digest approved, and the toolchain file can be read from that set.",
+  "proposed_resolution": "1. Rewrite `reads` of [F-APPROVE] in rewrite/spec/tables/flag-checks.toml to: \"The toolchain file `specs/architecture/toolchain.toml` of the specification set as it stands (settling refuses a stale decision, so it is the set the digest approved; a `spec` decision stores no `files`, [[record:decision]]), and the decision's `accepted` list\".\n2. Build F-APPROVE in F3 (unit flags-lifecycle) reading the toolchain file through vsdd.state.digests.spec_file_set, or at its fixed path, and never through record['files'].\n3. Test: open a spec decision through decision_open with `files` passed (the open drops them), write a toolchain file with `enabled = true`, and check that a plain `approve` is refused with the line to type.\n4. Break: read the toolchain file from record.get('files'). The approve then passes and the test fails.",
+  "packages": ["F3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-spec-files-C1-2",
+  "origin": "fix-spec-files, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/decision.md lines 25-26; next/plugins/vsdd-factory/py/vsdd/state/digests.py spec_digest (docstring)",
+  "problem": "Caused by this round's fix. Two statements beside the drop say something false; the code is right.\n(1) The page's new clause \"the specification set of a project of any size passes the record's cap\" says every specification set passes the 4,000-byte cap. It does not. Measured with the statement put back: 40 paths make a record of 2,996 bytes and open; the first refusal comes between 40 and 60 paths (60 paths make 4,376 bytes). The rule, no `files` at any size, is the code. The reason given for it is overstated.\n(2) The docstring of digests.spec_digest still says it returns \"the digest of the specification file set and the set itself, as a ``spec`` decision stores them\". A spec decision now stores the digest only.",
+  "proposed_resolution": "(1) In rewrite/spec/records/decision.md, write: \"... and no `files`: the specification set of a mid-sized project (about sixty files) passes the record's cap, so a `spec` decision carries no file list at any size, the import's decision the same.\"\n(2) Give spec_digest the docstring \"The digest of the specification file set and the set itself; a ``spec`` decision stores the digest only (records/decision.md).\"\nBoth are text, so there is no test. spec_lint gives 0 problems either way.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-spec-files-C1-3",
+  "origin": "fix-spec-files, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py reopen_stale_spec (the packet it builds)",
+  "problem": "Not caused by this round. Found while measuring the stale re-open that co-spec-state-C1-3 names. reopen_stale_spec writes one line `- <name>` into the packet for every specification file changed since the approval, with no budget. Past about 195 changed files, with names like product/behavioral-contracts/BC-000.000-contract-name.md, the packet passes PACKET_CAP (12,000). decision_open then refuses it with over_cap. The decision stays approved-but-stale, and every `vsdd survey story` answers exit 1 \"the stale specification could not be opened again: packet spec.md is 12004 bytes\", naming no remedy. Longer paths lower the threshold. Measured on mark 79609fc7, driven as tests/unit/test_survey_story_close.py::test_reopen drives it (story project, survey, checkpoint, flush, digest made stale, flush, then n specification files added): n=100 reopened, packet 6,104 bytes; n=200 refused as above. At the base, the record cap refused this already at about 55 specification files in the set. surveys/packet.py's open_unit_decision fits its sections into _BUDGET through packets.fit, with the head and the choice block paid first. The re-open's packet does not.",
+  "proposed_resolution": "1. In surveys/settle.py reopen_stale_spec, build the packet through the same budget rule as surveys/packet.py: packets.fit over the changed-file lines inside _BUDGET, after the head and the choice section, with the cut list ending \"(and N more)\". The packet then never crosses PACKET_CAP.\n2. Test in tests/unit/test_survey_story_close.py: add 250 specification files after the approval. The survey answers \"is open again\", spec.md is at most 12,000 bytes, and its list ends with \"(and N more)\".\n3. Break: put back the uncut list. The survey then answers \"packet spec.md is N bytes\" and the test fails.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-spec-files-C1-4",
+  "origin": "fix-spec-files, confirmation",
+  "severity": "minor",
+  "where": "next/tools/check.py launcher_modes_on_a_live_project (its two run([... bin/vsdd ...]) calls)",
+  "problem": "Not caused by this round. The check runs `bin/vsdd --version` and a bare `bin/vsdd` through run() with the inherited environment, not through launcher_env. With XDG_CACHE_HOME unset (it is unset in this machine's shells), the launcher writes the bytecode of vsdd/__init__, vsdd/cli/__init__ and vsdd/cli/dispatch under the person's real ~/.cache/vsdd-factory/pycache/<checkout>/next/plugins/vsdd-factory/py/. ORCH-19 forbids that, and launcher_env exists to prevent it. Measured in this confirmation: `tools/check.py static` ran at the same time as the round's pytest line, in the same checkout. The pytest session's ORCH-19 guard failed that run with 19 passed and exit 1: \"FAIL cache-folder: the run wrote 3 entrie(s) under the real cache folder ... vsdd/__init__.cpython-314.pyc, vsdd/cli/__init__.cpython-314.pyc, vsdd/cli/dispatch.cpython-314.pyc\". The three files are dated 07:01:11, during check.py's run. No test of that pytest set starts the launcher: spp.vsdd calls dispatch.main in-process. `env -u XDG_CACHE_HOME HOME=<scratch> bin/vsdd --version`, run in a scratch factory project, wrote exactly those three plugin modules under <scratch>/.cache/vsdd-factory/pycache. Run alone, the same pytest line passed with 19 passed and exit 0.",
+  "proposed_resolution": "1. In launcher_modes_on_a_live_project, pass env=launcher_env(base) to both run([str(PLUGIN / \"bin\" / \"vsdd\"), ...]) calls.\n2. Test in tests/lint: run that check with HOME pointing at a scratch directory and XDG_CACHE_HOME unset, and assert that nothing appears under <scratch>/.cache/vsdd-factory.\n3. Break: drop the env from one call. The test then fails.",
+  "packages": ["B6"],
+  "on_slice_path": false
+ }
+]

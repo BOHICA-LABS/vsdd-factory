@@ -21,11 +21,13 @@ is settled only by a person, through the typed `decide` command or in their own 
 
 The record holds `id`, `kind`, `status` (open, approved, revise, rejected, stale), `choice`, `values` (the
 `key=value` pairs), `note`, `digest`, `opened`, `settled`, `settled_by` (`session`, `terminal` or `import`),
-`settled_by_session`, and for a `blocked` decision its `reason`. A `spec` decision also holds `files` (the
-paths the digest covers) and `accepted` (the ids of the decision records it accepted). A `spec` decision
-names at most a handful of files, and the digest's own file set is the truth for the specification set: an
-import's decision, whose specification set would not fit the record's cap, carries no `files` at all, and a
-`spec` decision's staleness is judged by recomputing the digest over the set as it stands. A `merge` decision
+`settled_by_session`, and for a `blocked` decision its `reason`. A `spec` decision also holds `accepted`
+(the ids of the decision records it accepted), and no `files`: the specification set of a mid-sized project
+(about sixty files) passes the record's cap, so a `spec` decision carries no file list at any size, the
+import's decision the same.
+The digest's own file set is the truth for the specification set, and a `spec` decision's staleness is judged
+by recomputing the digest over the set as it stands. A record written before the list was dropped may still
+hold `files`; nothing reads it. A `merge` decision
 holds `dependencies` (the names and versions it approved). A `release` decision holds `ref`, the ref
 (`refs/...`) the digest was measured on. `vsdd checkpoint` computes the digest of what is
 being decided (the specification file set for `spec`, the commit for `release`), over the files exactly as

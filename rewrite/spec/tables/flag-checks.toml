@@ -60,7 +60,7 @@ unmeasured = "Whether the patterns find every read, and whether a reason the rec
 [F-APPROVE]
 form = "A refusal of `vsdd decide` and of the typed decide command, inside `settle_decision`"
 runs = "When a `spec` decision is settled `approve`, and when a `merge` decision about a flag's removal is settled `reject`. It reads one small file, so settling stays inside the hook's deadline"
-reads = "The toolchain file among the decision's `files`, and the decision's `accepted` list"
+reads = "The toolchain file `specs/architecture/toolchain.toml` of the specification set as it stands (settling refuses a stale decision, so it is the set the digest approved; a `spec` decision stores no `files`, [[record:decision]]), and the decision's `accepted` list"
 refuses = """
 `approve` of a specification whose toolchain file says `enabled = true`, when the decision would accept the
 decision record that `flags.decision` names, unless it carries `flags=<source>` with that file's `source`,

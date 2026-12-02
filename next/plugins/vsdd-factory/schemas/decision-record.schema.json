@@ -24,7 +24,7 @@
     "files": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "A spec decision: the paths the digest covers, root-relative POSIX."
+      "description": "The paths the digest covers, root-relative POSIX, for a kind whose staleness digests exactly the files it stored."
     },
     "accepted": {
       "type": "array",

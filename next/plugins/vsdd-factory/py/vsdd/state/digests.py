@@ -126,7 +126,7 @@ def spec_file_set(project) -> list[str]:
 
 
 def spec_digest(project) -> tuple[str, list[str]]:
-    """The digest of the specification file set and the set itself, as a
-    ``spec`` decision stores them."""
+    """The digest of the specification file set and the set itself; a
+    ``spec`` decision stores the digest only (records/decision.md)."""
     paths = spec_file_set(project)
     return digest(paths, root=root_of(project)), paths

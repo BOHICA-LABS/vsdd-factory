@@ -27,7 +27,7 @@
     "files": {
       "type": "array",
       "items": {"type": "string"},
-      "description": "A spec decision: the paths the digest covers."
+      "description": "The paths the digest covers, for a kind whose staleness digests exactly the files it stored."
     },
     "accepted": {
       "type": "array",

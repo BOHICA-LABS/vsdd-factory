@@ -1,0 +1,33 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if files and kind != \"spec\":",
+    "new": "    if files:",
+    "tests": [
+      "tests/unit/test_fix_spec_files_spec_open.py::test_open_of_two_hundred_paths_carries_no_files",
+      "tests/unit/test_fix_spec_files_spec_open.py::test_the_spec_checkpoint_over_100_files_opens"
+    ],
+    "why": "The statement put back: the open of a spec decision stores the list again, the open of 200 paths is refused over_cap, and the checkpoint close over 100 specification files fails."
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if files and kind != \"spec\":",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_fix_spec_files_spec_open.py::test_a_non_spec_decision_keeps_the_files_it_stored"
+    ],
+    "why": "The drop made for every kind: a non-spec decision loses its files, its staleness is no longer judged over the files it stored, and its staleness test fails."
+  },
+  {
+    "id": "B3",
+    "file": "rewrite/spec/tables/flag-checks.toml",
+    "old": "reads = \"The toolchain file `specs/architecture/toolchain.toml` of the specification set as it stands (settling refuses a stale decision, so it is the set the digest approved; a `spec` decision stores no `files`, [[record:decision]]), and the decision's `accepted` list\"",
+    "new": "reads = \"The toolchain file among the decision's `files`, and the decision's `accepted` list\"",
+    "tests": [
+      "tests/unit/test_fix_spec_files_spec_open.py::test_the_approve_row_reads_the_toolchain_at_its_fixed_path"
+    ],
+    "why": "The [F-APPROVE] row reads the toolchain file among the decision's `files` again: a spec decision stores no files, so a check built on the row would never find the file and never refuse, and the row test fails."
+  }
+]
