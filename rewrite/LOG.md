@@ -5535,3 +5535,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:03 to 13:12, a fork read rehearse-g-r2-g (the driver's cap of 0.5 dollars a brief turn, not the product; ORCH-188 to ORCH-190 entered); 13:13 to 13:15, the guard of real runs gives a run a copy of plugins/store (test 43 lines ok, the real probes ok); 13:15 G-R2 started again as rehearse-g-r2-h under the guard Written at 13:16.
 
 - 13:17 to 13:22, the sync tool's resolver joins an additive TOML file of rows by whole rows (ORCH-180), with nine tests; tried on the real corpus with the three picks that meet it (313 entries, each name once) Written at 13:22.
+
+- 13:28 co-importer-r2 reported (its journal’s time); a fork takes the report Written at 13:28.
+
+- 13:16 to 13:28, a fork ported the wave 6 and 7 cut scripts to the Linux worker and proved fourteen keys dry Written at 13:30.
