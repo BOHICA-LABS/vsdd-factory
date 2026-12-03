@@ -1,0 +1,34 @@
+[
+ {
+  "id": "B1",
+  "file": "next/tests/unit/test_doctor_shim.py",
+  "old": "    environment.update(interpreter_env())\n    environment.update(extra_env or {})",
+  "new": "    environment.update(extra_env or {})",
+  "tests": [
+   "tests/unit/test_ci2_uv_python_round.py::test_shim_resolves_under_the_runner_stand_in"
+  ],
+  "why": "the interpreter folder dropped from run_shim's environment: under the runner stand-in (a PATH of with_uv() alone, a scratch HOME) uv's resolver finds no interpreter of 3.11 or newer and the shim's uv run dies with 'No interpreter found for Python >=3.11' (run 46950733850, the macOS legs); the round's test goes red here, where /usr/bin/python3 is 3.9.6"
+ },
+ {
+  "id": "B2",
+  "file": "next/tests/hooks/test_hook_core_prompt.py",
+  "old": "    return {\"PATH\": with_uv(), **interpreter_env()}",
+  "new": "    return {\"PATH\": with_uv()}",
+  "tests": [
+   "tests/unit/test_ci2_uv_python_round.py::test_selftest_blocks_under_the_runner_stand_in"
+  ],
+  "why": "the interpreter entries dropped from the environment the selftest's test gives its children: under the runner stand-in (a scratch HOME under that PATH) the launcher's floor check finds no interpreter and the case reads launch_failed instead of blocked (run 46950733850, the macOS hooks leg)"
+ },
+ {
+  "id": "B3",
+  "file": "next/tests/tool_path.py",
+  "old": "    return {\"UV_PYTHON_INSTALL_DIR\": folder} if folder else {}",
+  "new": "    return {}",
+  "tests": [
+   "tests/unit/test_ci2_uv_python_round.py::test_the_interpreter_env_answers_the_folder",
+   "tests/unit/test_ci2_uv_python_round.py::test_shim_resolves_under_the_runner_stand_in",
+   "tests/unit/test_ci2_uv_python_round.py::test_selftest_blocks_under_the_runner_stand_in"
+  ],
+  "why": "the one home answering nothing: the environment entries a child needs to find uv's interpreters are gone everywhere at once, so the folder-answer test fails its equality leg, and on this machine (a scratch HOME, no interpreter beside /usr/bin) the shim stand-in test and the selftest stand-in test go red with it (run 46950733850, the macOS legs)"
+ }
+]

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.tool_path import interpreter_env
 from tests.unit import _doctor_support as sup
 from vsdd.doctor import shim
 
@@ -38,6 +39,9 @@ def run_shim(home, *args, cwd=None, extra_env=None, shell="sh"):
         "PATH": REAL_PATH,
         "PYTHONDONTWRITEBYTECODE": "1",
     }
+    # where uv keeps its interpreters: the test's scratch HOME hides the real
+    # folder and no PATH entry brings it back (run 46950733850, the macOS legs)
+    environment.update(interpreter_env())
     environment.update(extra_env or {})
     return subprocess.run([shell, str(sup.PLUGIN / "py" / "vsdd" / "doctor" / "shim.sh"),
                            *args], cwd=cwd, env=environment, capture_output=True,

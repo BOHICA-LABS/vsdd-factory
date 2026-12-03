@@ -13,13 +13,13 @@
  {
   "id": "B2",
   "file": "next/tests/hooks/test_hook_core_prompt.py",
-  "old": "    result, code = cmd_hooks.selftest(plugin_root, {\"PATH\": with_uv()}, rules=entry)",
+  "old": "    result, code = cmd_hooks.selftest(plugin_root, selftest_env(), rules=entry)",
   "new": "    result, code = cmd_hooks.selftest(plugin_root, {\"PATH\": \"/usr/bin:/bin\"}, rules=entry)",
   "tests": [
    "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
    "tests/hooks/test_hook_core_prompt.py::test_tp_selftest"
   ],
-  "why": "the converted selftest environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+  "why": "the converted selftest environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv; the old re-pointed at the line as round ci2-uv-python left it (ORCH-150 adds the interpreter folder beside PATH, through selftest_env)"
  },
  {
   "id": "B3",

@@ -27,8 +27,10 @@ a literal of system directories alone finds no uv on a hosted runner.
 from __future__ import annotations
 
 import atexit
+import functools
 import os
 import shutil
+import subprocess
 import tempfile
 
 #: The system floor every literal in the suite spells: system directories only.
@@ -77,3 +79,29 @@ def with_tools(tools: list[str]) -> str:
     directory = tempfile.mkdtemp(prefix="vsdd-tools-", dir=_session_root())
     _link_all(directory, list(tools))
     return directory
+
+
+@functools.lru_cache(maxsize=1)
+def interpreter_env() -> dict[str, str]:
+    """The environment entries a child needs to find uv's interpreters:
+    ``UV_PYTHON_INSTALL_DIR``, as ``uv python dir`` prints it under the
+    ambient environment. This is not a PATH entry: a test's scratch ``HOME``
+    hides the folder, and a hosted runner's setup-uv keeps it where only
+    that variable names it, so a PATH of ``with_uv()`` alone left the
+    launcher's ``--python '>=3.11'`` with nothing to run (run 46950733850,
+    the macOS legs' 'No interpreter found for Python >=3.11'). Layer the
+    answer over the environment a child starts under, as ``run_shim`` does
+    in tests/unit/test_doctor_shim.py and the selftest's test does in
+    tests/hooks/test_hook_core_prompt.py. An empty mapping where uv is
+    absent or the command fails: the child then searches as it would
+    without this helper. The answer is cached for the session, as the uv
+    link's directory is."""
+    if shutil.which("uv") is None:
+        return {}
+    try:
+        done = subprocess.run(["uv", "python", "dir"], capture_output=True,
+                              text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    folder = done.stdout.strip() if done.returncode == 0 else ""
+    return {"UV_PYTHON_INSTALL_DIR": folder} if folder else {}

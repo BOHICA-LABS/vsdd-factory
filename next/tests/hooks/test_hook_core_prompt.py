@@ -9,7 +9,7 @@ import re
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
-from tests.tool_path import with_uv
+from tests.tool_path import interpreter_env, with_uv
 from vsdd.hooks import registry
 
 DECIDE = "UserPromptExpansion/hook-core-decide.json"
@@ -197,6 +197,17 @@ def test_tp_launcher(tmp_path):
     assert document["hookSpecificOutput"]["hookEventName"] == "UserPromptExpansion"
 
 
+def selftest_env() -> dict:
+    """The environment the selftest's children run under: the session's uv
+    link on the PATH, and beside it the interpreter folder, ``UV_PYTHON_INSTALL_DIR``
+    as tests.tool_path answers it. A PATH alone left the launcher's floor
+    check (`uv python find --no-python-downloads '>=3.11'`) with nothing to
+    run on a hosted macOS runner, where setup-uv keeps the interpreters in a
+    folder only that variable names, and every case read `launch_failed`
+    (run 46950733850)."""
+    return {"PATH": with_uv(), **interpreter_env()}
+
+
 def test_tp_selftest(tmp_path):
     """`vsdd hooks selftest` reads a fixture gate's `SELFTEST_CASES` on this
     event and reports the case `blocked`."""
@@ -230,7 +241,7 @@ def test_tp_selftest(tmp_path):
     launch, plugin_root = helpers.launch_copy(tmp_path / "copy", [(row, source)])
     helpers.rule_module("fixture_decide_case", source)
     entry = helpers.entries_for((row["id"], "fixture_decide_case", dict(row)))
-    result, code = cmd_hooks.selftest(plugin_root, {"PATH": with_uv()}, rules=entry)
+    result, code = cmd_hooks.selftest(plugin_root, selftest_env(), rules=entry)
     cases = [case for case in result["cases"] if case["rule"] == "fixture-decide"]
     assert cases and cases[0]["status"] == "blocked", cases
     assert code == 0

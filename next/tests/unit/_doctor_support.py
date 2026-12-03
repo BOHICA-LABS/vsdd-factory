@@ -17,7 +17,6 @@ import io
 import os
 import shutil
 import stat
-import subprocess
 import textwrap
 from pathlib import Path
 
@@ -34,16 +33,15 @@ def uv_bin_dir() -> str:
     return os.path.dirname(found) if found else ""
 
 
-@functools.lru_cache(maxsize=1)
 def uv_python_dir() -> str:
     """Where the real uv keeps its interpreters: a test's ``HOME`` hides them,
-    and the launcher's ``uv run`` must still find one at the floor."""
-    try:
-        done = subprocess.run(["uv", "python", "dir"], capture_output=True, text=True,
-                              timeout=60)
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return done.stdout.strip() if done.returncode == 0 else ""
+    and the launcher's ``uv run`` must still find one at the floor. One home:
+    the folder comes from tests.tool_path's ``interpreter_env`` — the same
+    answer ``run_shim`` and the selftest's environment carry — and is empty
+    where uv is absent or the command fails."""
+    from tests import tool_path
+
+    return tool_path.interpreter_env().get("UV_PYTHON_INSTALL_DIR", "")
 
 
 def make_home(tmp_path) -> Path:
