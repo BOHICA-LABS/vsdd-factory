@@ -5547,3 +5547,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:03 to 13:34, a fork took the report of survey-build's sixth round: sealed 4dacb180, trial join and trial chain run whole; 13:36 survey-build joined as the stack's thirteenth level (e3364f19); 13:37 its seventh, light round launched (ORCH-193) and fix-route-waits synced onto it; forks make the cut of hand-commits-1 and prepare the sync round of fix-route-waits (ORCH-194) Written at 13:38.
 
 - 13:38 the tree of b-r4 made (U/rehearse-g, 5bedbd0e); 13:39 the leg b-r4 started under the guard; rehearse-g-r2-h in its session c Written at 13:39.
+
+- 13:44 co-importer closed after two passes and sealed (3f8b959b); 13:45 the sync round widen-fix-route-waits-r3 launched (ORCH-194); 13:46 co-importer joined as the stack's fourteenth level (735585fc); ORCH-195 entered and ruled (the unkeyed dry run of the import), a fork cuts the round fix-import-unkeyed; the proof units' cut notes written and their four disagreements ruled Written at 13:47.

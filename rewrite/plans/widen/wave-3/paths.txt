@@ -1909,3 +1909,13 @@ survey-upkeep  hunk next/tests/unit/dated_tests_breaks.json
 # test of fix-spec-files that closes a spec run with no review stored goes red against the unit's review-verdict
 # hold; the test takes the unit's stand-in verdict and a second test holds the hold. Tests only.
 survey-build  hunk next/tests/unit/test_fix_spec_files_spec_open.py
+
+# widen-fix-route-waits-r3 (the sync round of fix-route-waits, 2026-12-03; ORCH-194): on the stack the test of the
+# round ci2-tests that tells a tie of two decisions inside one second from the right reading is red against this
+# unit's change of the route (ORCH-107: both legs answer row 2); the test tells them apart by the decision ids,
+# and the one row of ci2-tests' table of breaks that names it is re-pointed. Tests only.
+fix-route-waits  hunk next/tests/unit/test_ci2_tests_round.py
+fix-route-waits  hunk next/tests/unit/ci2_tests_breaks.json
+
+co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_import.py
+co-importer  hunk next/tests/unit/import_titles_breaks.json

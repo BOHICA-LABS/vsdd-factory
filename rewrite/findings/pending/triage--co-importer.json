@@ -1,10 +1,22 @@
 [
  {
   "id": "widen-importer-r6-C2-2",
-  "unit": "co-importer"
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-import-titles-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-importer-r2-C1-1",
+  "unit": "close-out"
  },
  {
   "id": "WR-importer-F2-1",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-195",
+  "unit": "co-importer"
  }
 ]
