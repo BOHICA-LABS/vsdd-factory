@@ -68,6 +68,15 @@ class FrontmatterError(ValueError):
         self.line = line
 
 
+def _reads_as_number(s: str) -> bool:
+    """Whether the bare value reads as a number once its underscores are
+    out (ORCH-169): digits with an optional sign, one dot or an exponent —
+    ``1_000``, ``-1_0``, ``1_000.5``, ``1_0e3`` are number spellings, while
+    ``snake_case`` and ``v1_2`` are text with an underscore."""
+    stripped = s.replace("_", "")
+    return bool(_INT_RE.fullmatch(stripped) or _FLOAT_RE.fullmatch(stripped))
+
+
 def _indent(line: str) -> int:
     return len(line) - len(line.lstrip(" "))
 
@@ -110,7 +119,23 @@ def _scalar(raw: str, line: int) -> object:
         raise FrontmatterError(f"{s!r} reads as a base-60 number in YAML; quote it to keep it as text", line)
     if s.lower().lstrip("+-") in (".inf", ".nan"):
         raise FrontmatterError(f"{s!r} is a YAML number spelling; quote it to keep it as text", line)
-    if s.startswith("+") or "_" in s or s.lower().startswith(("0x", "0o")):
+    if "_" in s:
+        number_spelling = (
+            s.startswith("+")
+            or s.lower().startswith(("0x", "0o"))
+            or _reads_as_number(s)
+        )
+        if not number_spelling:
+            # ORCH-169: most bare values that hold an underscore are text
+            # (`snake_case`, `junit_runner.py`), not numbers; the refusal
+            # says so instead of calling the value a number spelling.
+            raise FrontmatterError(
+                f"{s!r} a bare value with an underscore is outside the subset: "
+                "put it in quotes",
+                line,
+            )
+        raise FrontmatterError(f"{s!r} is a YAML number spelling; quote it to keep it as text", line)
+    if s.startswith("+") or s.lower().startswith(("0x", "0o")):
         raise FrontmatterError(f"{s!r} is a YAML number spelling; quote it to keep it as text", line)
     if s.lower() in _YAML11_SPELLINGS and s not in _ACCEPTED_SPELLINGS:
         raise FrontmatterError(f"{s!r} is a YAML 1.1 spelling; use true, false, null or quote it", line)

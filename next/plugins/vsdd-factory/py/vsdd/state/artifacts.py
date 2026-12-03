@@ -823,7 +823,7 @@ def _type_problem(spec: object, value, key: str) -> str | None:
         if value == "" and optional:
             return None  # the flat empty form of an optional list
         if not isinstance(value, list):
-            return f"{key} must be a list, got {type(value).__name__}"
+            return f"{key} is a list: write {key}: [A, B] on one line, [] for none"
         for item in value:
             inner_problem = _type_problem(inner, item, key)
             if inner_problem:
@@ -1174,6 +1174,17 @@ def _parse_problem(kind: Kind, rel: str, text: str) -> list[Problem]:
 _FLAT_LINE_LIMIT = 200
 
 
+def _flat_block_list_key(lines: list[str]) -> str:
+    """The key of the nearest line above that is a ``key:`` line with an
+    empty value, for the flat check's list hint (ORCH-169); the literal
+    ``key`` where there is none."""
+    for above in reversed(lines):
+        match = re.match(r"\s*([A-Za-z0-9_.-]+):\s*$", above)
+        if match:
+            return match.group(1)
+    return "key"
+
+
 def _check_flat_frontmatter(kind: Kind, rel: str, text: str) -> list[Problem]:
     """D6: for a row with a template, the frontmatter block is flat: a line
     over 200 characters, or one starting with a space or a dash (a nested
@@ -1198,12 +1209,22 @@ def _check_flat_frontmatter(kind: Kind, rel: str, text: str) -> list[Problem]:
                 )
             )
         elif line.startswith(" ") or line.startswith("-"):
+            message = (
+                f"{rel} frontmatter line {number} is not a flat key: value line "
+                "(no nested maps, no multi-line values)."
+            )
+            if line.startswith("-"):
+                # A block list under its key is how a writer writes a list the
+                # subset takes on one line (ORCH-169): name the flat form.
+                message += (
+                    " A list is written on its key's line: "
+                    f"{_flat_block_list_key(lines[: number - 1])}: [A, B]."
+                )
             problems.append(
                 Problem(
                     rel,
                     "frontmatter_invalid",
-                    f"{rel} frontmatter line {number} is not a flat key: value line "
-                    "(no nested maps, no multi-line values).",
+                    message,
                     "error",
                 )
             )

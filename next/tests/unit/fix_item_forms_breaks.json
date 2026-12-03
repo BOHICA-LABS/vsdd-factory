@@ -113,5 +113,15 @@
       "tests/unit/test_fix_item_forms_reference_forms.py::test_table_over_every_ref_cell_the_message_holds_the_form"
     ],
     "why": "the placeholder put back for a grouped kind: the refusal says `BC-<GROUP>.001` instead of the sampled `BC-1.11.001`, and the writer guesses the group again"
+  },
+  {
+    "id": "B15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "            if sample is not None:\n                form = _mint_example(target_kind.mint, sample)",
+    "new": "            form = _mint_example(target_kind.mint, sample if sample is not None else \"<GROUP>\")",
+    "tests": [
+      "tests/unit/test_fix_item_forms_reference_forms.py::test_a_grouped_kind_the_sampler_cannot_draw_names_its_pattern"
+    ],
+    "why": "the placeholder brought back for a group the sampler cannot draw: the fallback that names the kind's id pattern is skipped and the refusal carries a `<GROUP>` literal (fix-item-forms-C2-1)"
   }
 ]

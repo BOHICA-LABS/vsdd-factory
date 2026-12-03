@@ -1,0 +1,44 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        if not isinstance(value, list):\n            return f\"{key} is a list: write {key}: [A, B] on one line, [] for none\"",
+    "new": "        if not isinstance(value, list):\n            return f\"{key} must be a list, got {type(value).__name__}\"",
+    "tests": [
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_bare_list_value_is_refused_with_the_flat_form",
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_the_case_table_case_blocks_the_subsystem_with_the_form"
+    ],
+    "why": "the list words put back (the round's ruling 1): a list-typed key with a bare value is refused with the type wording again and names no form"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "            if line.startswith(\"-\"):\n                # A block list under its key is how a writer writes a list the\n                # subset takes on one line (ORCH-169): name the flat form.\n                message += (\n                    \" A list is written on its key's line: \"\n                    f\"{_flat_block_list_key(lines[: number - 1])}: [A, B].\"\n                )",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_block_list_under_its_key_names_the_flat_form",
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_dash_line_with_no_empty_key_above_names_the_generic_key"
+    ],
+    "why": "the dash clause dropped (the round's ruling 2): a block list under its key is refused without the flat list form again"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py",
+    "old": "        if not number_spelling:\n            # ORCH-169: most bare values that hold an underscore are text\n            # (`snake_case`, `junit_runner.py`), not numbers; the refusal\n            # says so instead of calling the value a number spelling.\n            raise FrontmatterError(\n                f\"{s!r} a bare value with an underscore is outside the subset: \"\n                \"put it in quotes\",\n                line,\n            )",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_bare_underscore_value_names_the_subset"
+    ],
+    "why": "the underscore branch folded back into the number words (the round's ruling 3): `snake_case` is called a YAML number spelling again"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": "; a list is one line, `key: [A, B]`, and `[]` for none.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_list_forms_refusal_forms.py::test_every_method_that_carries_p2b_carries_the_list_clause"
+    ],
+    "why": "the clause taken out of one method (the round's ruling 4): the method drifts from the planner sentence and the carrier test notices"
+  }
+]

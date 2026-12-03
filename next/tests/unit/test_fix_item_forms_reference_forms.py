@@ -72,6 +72,22 @@ def test_a_grouped_kind_names_a_sampled_form_not_a_placeholder():
     assert "<GROUP>" not in story, story
 
 
+def test_a_grouped_kind_the_sampler_cannot_draw_names_its_pattern(monkeypatch):
+    """A grouped kind whose group the sampler cannot draw is refused with the
+    kind's id pattern, not a `<GROUP>` placeholder (fix-item-forms-C2-1): the
+    fallback branch of `_form_clause` stays on the message's path, because a
+    refusal that names the pattern beats one that names a placeholder, and a
+    registry row a later unit adds may hold a group the sampler cannot
+    draw."""
+    monkeypatch.setattr(artifacts, "_group_sample", lambda source: None)
+    message = " ".join(p.message for p in reference_problems("story", {"contracts": ["BC-1"]}))
+    assert (
+        "a contract is written like " + artifacts.registry().kinds["contract"].id_re.pattern
+        in message
+    ), message
+    assert "<GROUP>" not in message, message
+
+
 @pytest.mark.parametrize("capability", TRIED_CAPABILITY_FORMS)
 def test_every_form_the_rehearsal_tried_gets_the_form(capability):
     problems = reference_problems("contract", {"capability": capability})

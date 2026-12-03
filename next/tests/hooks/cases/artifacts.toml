@@ -26,3 +26,10 @@ payload = "PreToolUse/artifacts-rule-write.json"
 set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/specs/product/contracts/9.09/BC-9.09.001.md", "tool_input.content" = "---\nid: BC-9.09.001\ntitle: Probe\nstatus: draft\nsubsystem: SS-01\ncapability: runner\norigin: new\n---\n## Behavior\nb\n## Preconditions\np\n## Postconditions\nq\n## Invariants\ni\n## Edge cases\ne\n## Test vectors\nt\n" }
 expect = { outcome = "block", rule = "artifacts", code = "reference_malformed" }
 launcher = true
+
+[[case]]
+name = "a subsystem's bare depends_on list is refused with the flat form"
+payload = "PreToolUse/artifacts-rule-write.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/specs/architecture/SS-01.md", "tool_input.content" = "---\nid: SS-01\ntitle: Ingest\nstatus: active\ndepends_on: SS-01 SS-02\n---\n\nThe ingest service.\n" }
+expect = { outcome = "block", rule = "artifacts", code = "frontmatter_invalid" }
+launcher = true
