@@ -5591,3 +5591,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:08 fix-route-waits closed and sealed (9ac05438); 15:09 seven joins: fix-route-waits, fix-route-row12, fix-route-revise, fix-route-blocked, wf-wave, wf-feature, wf-verify: twenty-two levels, the top wf-verify 8eb752c5; 15:10 the whole suite on the top started Written at 15:10.
 
 - 14:12 to 15:11, a fork pre-flighted the cuts of team-mint, flags-duties-b and flags-approve (three cut scripts; three whole suites on stand-ins); 15:12 the cut of flags-duties-b started; ORCH-202 given to the meeting of flags-story with the workflow units' canned story units Written at 15:12.
+
+- 15:10 to 15:15, the whole suite on the twenty-two-level top: three red, the known ones (ORCH-145, 176, 178); node 518 of 518 Written at 15:15.
+
+- 15:17 linux-reds closed and sealed (a768d86d); 15:18 joined as the twenty-third level (24baf840); the whole suite on the top started Written at 15:18.
