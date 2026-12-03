@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-verify-F1-1",
+    "origin": "widening wf-verify, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored",
+    "problem": "The test's run_hook call passes env VSDD_FACTORY_ROOT=<the repository's own next/> and pins no VSDD_EVENTS_DIR, so the hook's event stream is written into the repository tree: next/.factory/local/events/2026-12-02.jsonl gained three sess-cross-ingest events in this worktree. The test is a foreign file (the wf-ingest unit's cross test, package W9); not edited here, and not worked around.",
+    "proposed_resolution": "In that call, set VSDD_EVENTS_DIR to a directory under tmp_path (or aim VSDD_FACTORY_ROOT at a tmp root) and assert next/.factory gains nothing. A probe stands in this unit's own test file, tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream, marked xfail naming the finding id; it passes once the repair lands.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-wf-verify-3",
+    "outcome": "fixed",
+    "what_was_done": "The failed-measured branch of review() now carries the M4 guard the failed baseline carries: a measured answer with !passed and no findings stops the run 'failed' with M4('a failed measured round named no finding for the pass to answer') before any key is raised; the pass then returns the measured answer's own findings. The message differs from the baseline branch's only by 'measured', so both breaks stay unique. v9 gained the case (baseline passed, measured failed with findings []: failed, M4, no new-fix-r1, no baseline-r2) and the break wr3c-measured-no-finding-guard-off turns the guard off.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (the measured branch of review()); next/tests/workflows/verify.test.mjs (v9); next/tests/unit/wf_verify_breaks.json (wr3c)"
+  },
+  {
+    "id": "WR-wf-verify-6",
+    "outcome": "fixed",
+    "what_was_done": "measuredFixed now runs a review: its frame requires 'adversarial' and its passed gates carry diff_patch, so the passed round stores a review-adversary-l1-p2 record; holdoutFixed is unchanged besides the new claims override. Both dumps set the reviewer's claims to [] ('review-adversary-l1-p2': []), so only the script's D9 lines and the tool's _measured_review can resolve the measured or holdout claim. s3 asserts the p2 record exists with claim_checks == [] and holds the strong equality (outcome, reason, passes, head, blocking keys) on every dump with stored records, with an assertion that measuredFixed and holdoutFixed stored records. Break: wr6-measured-claims-off-s3 (the D9 lines removed; s3 fails) and wr6-measured-claims-off-v13 (v13 fails). Both held by run_breaks.",
+    "where": "next/tests/workflows/verify_scenario.mjs (measuredFixed, holdoutFixed); next/tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools; next/tests/unit/wf_verify_breaks.json (wr6-*)"
+  },
+  {
+    "id": "WR-wf-verify-8",
+    "outcome": "fixed",
+    "what_was_done": "Team-claims: the cross test holds each case's started to the first N units that start, N = min(stories_per_run, fit) with fit = (agents - attempts - CLOSE_RESERVE) // story_agents over the case's limits (D33-32, team-claims 3.3), attempts = 1 (the harness's survey relay) and CLOSE_RESERVE read from the prelude source, never retyped. The key names the fixture must carry, reported here and in the test's docstring: per case, 'units' (the survey's answer, in its order) and 'limits' carrying the prelude limit keys 'agents', 'story_agents' and 'stories_per_run'; 'cycle' optional; no other key is read. Hub-state: the single project now comes from this unit's own release_project.make, and the relay of its real refusal is measured today (exit 2, ok false, blocked, two survey asks, no step); the M1/M9 texts and the hub leg skip naming hub-state until hub_project lands, and the hub root is read only from the one attribute the fixture namespaces carry ('root'), else the leg skips naming the need, recorded here: hub-state's plan names no attribute of hub_project.make's return for the hub root -- hub-state is to name it.",
+    "where": "next/tests/cross/test_team_claims__wf_verify.py; next/tests/cross/test_hub_state__wf_verify.py"
+  },
+  {
+    "id": "WR-wf-verify-11",
+    "outcome": "fixed",
+    "what_was_done": "s2: the sample delivers one more story (release_project.deliver_story) between the cycle's base and the head, so metrics.base != sha, the patch is not empty by construction, and the comparison with the git diff of the range over the integration worktree is no vacuity; the diff is read through vsdd.state.gitrun.git, the one reader the patch writer itself uses (its trailing-newline rule included). Break wr11-s2-head-range-patch turns write_patch into write_patch(head, head) and s2 fails; held. p1: test_ties ties agents and methods over a new dump, allReviewed, whose round dispatches all four review methods (needs.security, needs.ui, one holdout batch), and asserts the seen methods cover the verdict row's methods and its scores pair -- swapping the security reviewer's agent now fails there (break wr11-p1-security-agent-swapped, held).",
+    "where": "next/tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch; next/tests/lint/test_verify_workflow.py::test_ties; next/tests/workflows/verify_scenario.mjs (allReviewed); next/tests/unit/wf_verify_breaks.json (wr11-*)"
+  },
+  {
+    "id": "WR-wf-verify-12",
+    "outcome": "fixed",
+    "what_was_done": "The seam test imports the survey-build sample only through the module's public surface: sbp.make, sbp.plan_waves and sbp.admit build it in the local _prepare, the survey runs through sbp.vsdd in the local _survey, and the import of _prepare and _survey (and of the private constants) from tests.unit.test_survey_build_frames is gone; WAVE is the literal 'w1', STORY and CYCLE the re-exported sbp.STORY and sbp.CYCLE. Ruff (check.py static) is clean.",
+    "where": "next/tests/unit/test_wf_verify_seam.py"
+  },
+  {
+    "id": "WR-wf-verify-5",
+    "outcome": "fixed",
+    "what_was_done": "held() is called on every run of every v test and on the walls-plant probe: the v2 loop and twin runs, v4's blocked and all-delivered runs, v5's absent run, v7's withPatch, v9's usable() loop, failedMeasured, m6 and the new failed-measured-no-finding case, v10's directAtCap, v11's stopCase, v14's unknown name, v15's foreignSha, blockedReviewer, noThreshold and override. Break wr5b-review-pass-dropped drops pass from the review step's identity and the newly held runs fail with it; held.",
+    "where": "next/tests/workflows/verify.test.mjs; next/tests/unit/wf_verify_breaks.json (wr5b)"
+  },
+  {
+    "id": "WR-wf-verify-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Departure reported; the key stays. The result's verdicts entry keeps {loop, outcome, reason, passes, rounds_used, head, coverage_missing, blocking}, because s3's equality and v1/v10/v13's deepEqual hold the blocking keys against the tool's rebuild and no other carrier keeps them beside the dump. The departure is now written where the promise lives: SP/workflows/verify.md 'Ends' names 'the keys of the findings still blocking (blocking)' beside the other six. For the orchestrating session to apply at the plan (this unit may not edit rewrite/plans/): plan wf-verify.md 3.2's entry grows the same seventh key -- 'verdicts: [] or the one entry {loop, outcome, reason, passes, rounds_used, head, coverage_missing, blocking}'; and the other script units (wf-wave W3, wf-maintain W11, wf-feature W6, story) are told so the entry keeps one shape: story.js's entry carries no such key today. v1's deepEqual holds the chosen shape.",
+    "where": "rewrite/spec/workflows/verify.md ('Ends'); next/plugins/vsdd-factory/workflows/verify.js (VERDICT, unchanged); next/tests/workflows/verify.test.mjs (v1's deepEqual)"
+  },
+  {
+    "id": "WR-wf-verify-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "verify.js carries one table, INPUT_ROWS, of each review method's inputs: review-system (tree root; scope with the whole system or the delta's patch and range; Architecture; 'Contracts: none.'; 'Properties: none.'; review rules; the items to account for; the claims), security-review (tree root; scope; 'Story file: none.'; 'Contract paths (bc_paths): none.'; review rules; the items; scanner and test output and evidence; the claims), ui-review (tree root; lens, subject, UX files and the final-demo sentence; the items; the product start line; the claims) and holdout-eval (the scenario ids; the scenario directory; the subject; the product start line). Every review task is joined from its method's rows; the arbiter's task states its three inputs in full (the findings with their keys, each with the builder's dispute note when one was given, the tree root). The node test v-table holds every dispatched review prompt to its method's rows across three runs and asserts each method was dispatched; the lint test_inputs_table holds the table's rows to each method's own '## Inputs' line (stems read from methods/*.md, so neither side drifts). Breaks c12-contracts-row-dropped-node and c12-contracts-row-dropped-lint drop one row ('Contracts: none.') and both tests fail; both held. For the orchestrating session to apply at the plan (this unit may not edit rewrite/plans/): plan wf-verify.md 3.3's rows for the adversary and the security reviewer grow the input sentences 'Architecture: <dir>/.factory/specs/architecture. Contracts: none. Properties: none.' and 'Story file: none. Contract paths (bc_paths): none.' respectively (the architecture sentence now rides the delta's task too), and the UI review's row keeps the tree-root sentence whose 'Commit reviewed' feeds the record's reviewed_sha.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (INPUT_ROWS and the four review tasks, the arbitrate task); next/tests/workflows/verify.test.mjs (v-table); next/tests/lint/test_verify_workflow.py::test_inputs_table; next/tests/unit/wf_verify_breaks.json (c12-*)"
+  },
+  {
+    "id": "WR-wf-verify-F2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Foreign defect found this round, not repaired here (not this unit's file): tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row calls 'vsdd survey story --json' without --subject and expects the opening sync's outcome in the answer; the tree's survey story answers the usage refusal 'usage: vsdd survey story --subject <story-id>' (exit 2) before any sync runs, so the test fails deterministically (measured in the cross run and alone; 1 failed of the line's 1475). Filed in rewrite/findings/sources/extra-widen-wf-verify-fix-2.json for package M1 (team-sync) with survey-build's frame as the second reader; no workaround and no edit in this unit, and the line's only failure is this one.",
+    "where": "next/tests/cross/test_survey_build__team_sync.py (owner M1); rewrite/findings/sources/extra-widen-wf-verify-fix-2.json"
+  }
+]

@@ -1,0 +1,993 @@
+// The verify workflow's node tests (plan widen/wave-4/wf-verify.md 7, rows v1 to v16). Run:
+//   node --test tests/workflows/verify.test.mjs
+// Every stub answer is shaped by tests/workflows/verify_scenario.mjs; the tie, build and seam
+// checks that need pytest or the tool run there (tests/lint/test_verify_workflow.py,
+// tests/unit/test_wf_verify_seam.py).
+//
+// Every v test ends with the run's contract held (the step table) and the result valid against
+// the shipped workflow-result schema. A stop test reads the script's own word: the scenario's
+// close answers by the --outcome the script sent, never a canned word.
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { runVerify, SCENARIOS, finding, score, unit, UNIVERSAL, VERIFY_FILE } from './verify_scenario.mjs'
+import { validateValue, HOLDERS } from './harness.mjs'
+
+// The result schema, read from the shipped prelude the script was stamped from: the result of
+// every path is judged against the very workflow-result schema the plugin ships.
+const PRELUDE = fs.readFileSync(new URL('../../workflow-lib/prelude.js', import.meta.url), 'utf8')
+const resultSchemaLiteral = /const S_WORKFLOW_RESULT = (\{[\s\S]*?\n\});/.exec(PRELUDE)
+assert.ok(resultSchemaLiteral, 'the prelude carries no S_WORKFLOW_RESULT to judge results by')
+const WORKFLOW_RESULT = new Function(`return ${resultSchemaLiteral[1]}`)()
+const SOURCE = fs.readFileSync(VERIFY_FILE, 'utf8')
+
+const NAMES = (run) => (run.calls || []).map((c) => /^([^·]*) · ([a-z0-9-]+)/.exec(c.label || '')?.[2])
+const IDX = (run, name) => NAMES(run).indexOf(name)
+const EXISTS = (run, name) => NAMES(run).includes(name)
+const CLERK_LINES = (run) => (run.calls || [])
+  .filter((c) => c.agentType === 'vsdd-factory:clerk')
+  .map((c) => c.prompt.split('\n').pop())
+const PROMPT_OF = (run, name) => (run.calls || []).find((c) => (c.label || '').includes(` · ${name} `))?.prompt || ''
+
+const held = (t, run) => {
+  assert.deepEqual(run.problems, [], `contract(run): ${run.problems.join(' | ')}`)
+  assert.doesNotThrow(() => validateValue(WORKFLOW_RESULT, run.result, `result of ${t}`),
+    `${t}: the result is not valid against the shipped workflow-result schema`)
+  assert.equal(run.result.workflow, 'verify')
+  assert.equal(run.result.subject, '')
+  assert.ok(run.result.summary.length <= 600, `${t}: the summary is over 600`)
+  assert.ok(Number.isInteger(run.result.spent), `${t}: no spent count`)
+  assert.ok(run.result.agents <= run.result.spent, `${t}: agents over spent`)
+  assert.ok(Array.isArray(run.result.verdicts), `${t}: verdicts is no array`)
+}
+
+test('v1: the calls of a full round, measured beside the reviews, the product steps after', async () => {
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: true, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', test_output: 'junit', evidence: 'ev', diff_patch: '/p/d.patch',
+        metrics: { required: ['baseline', 'mutation'], needs: { security: true, ui: false }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', test_output: 'junit', evidence: 'ev',
+        metrics: { required: ['baseline', 'mutation'], needs: { security: true, ui: false }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  })
+  held('v1', run)
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(NAMES(run)[0], 'survey')
+  assert.equal(IDX(run, 'baseline-r1'), 1, 'the baseline is the run\'s first call after the survey')
+  for (const call of run.calls || []) {
+    const identity = /Return step = ({.*?}) unchanged\./.exec(call.prompt || '')
+    if (identity && JSON.parse(identity[1]).workflow === 'verify') {
+      assert.equal(JSON.parse(identity[1]).subject, '', `${call.label}: the step's subject is not empty`)
+    }
+  }
+  assert.equal(EXISTS(run, 'measured-r1'), true, 'the measured check ran')
+  assert.equal(EXISTS(run, 'review-adversary-l1-p1'), true)
+  assert.equal(EXISTS(run, 'review-security-reviewer-l1-p1'), true)
+  assert.equal(EXISTS(run, 'review-ui-reviewer-l1-p1'), false, 'no UI review without needs.ui')
+  // The security review's task carries the review rules and the account-for sentence
+  // (3.3: 'the same, and ...'), beside its own scanner and evidence inputs.
+  const sec = PROMPT_OF(run, 'review-security-reviewer-l1-p1')
+  assert.match(sec, /Review rules: none\. Account for each of: nothing\./)
+  assert.match(sec, /Scanner and test output: junit; evidence: ev\./)
+  // D5: the reviews that run the product start after the measured answer returned. The UI review
+  // and the evaluators sit in a second parallel(); the adversary's task names the whole system.
+  const adv = PROMPT_OF(run, 'review-adversary-l1-p1')
+  assert.match(adv, /Scope: the whole system\. Architecture: \/proj\/\.factory\/specs\/architecture\./)
+  assert.doesNotMatch(adv, /Diff patch:/)
+  assert.match(adv, /Commit reviewed: h1\./)
+  assert.match(adv, /Account for each of: nothing\./)
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+  assert.match(run.result.summary, /Verify of c-1 converged at h1 after 1 round\(s\)\./)
+  assert.equal(run.result.verdicts.length, 1)
+  assert.deepEqual(JSON.parse(JSON.stringify(run.result.verdicts[0])), {
+    loop: 1, outcome: 'converged', reason: 'clean', passes: 1, rounds_used: 1, head: 'h1', coverage_missing: [],
+    blocking: [],
+  })
+})
+
+test('v1c: a full sha is shown whole and comes back as the reviewed commit', async () => {
+  // WR-wf-verify-1: the task and the delta range name the commit the gate measured, whole —
+  // the reviewer copies what the task shows, and the tool compares reviewed_sha exactly.
+  const SHA = '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c'
+  const BASE = '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3b'
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: SHA, diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: BASE, holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('v1c', run)
+  const adv = PROMPT_OF(run, 'review-adversary-l1-p1')
+  assert.ok(adv.includes(`Commit reviewed: ${SHA}.`), 'the task does not name the full commit')
+  assert.ok(adv.includes(`(range ${BASE}...${SHA})`), `the range does not name the full commit: ${adv}`)
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+  assert.match(run.result.summary, /Verify of c-1 converged at 0f1e2d3c4b5a after 1 round\(s\)\./)
+})
+
+test('v1b: the UI review and the evaluator start after measured returned (the second parallel)', async () => {
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline'], needs: { security: false, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h0', holdout: { seed: 's', contracts: { login: ['BC-1'] } } },
+    }],
+  })
+  held('v1b', run)
+  assert.equal(EXISTS(run, 'measured-r1'), false, 'nothing but the baseline is required')
+  const measuredAt = IDX(run, 'baseline-r1')
+  assert.ok(IDX(run, 'review-ui-reviewer-l1-p1') > measuredAt)
+  assert.ok(IDX(run, 'review-holdout-b1-l1-p1') > measuredAt)
+  const holdoutPrompt = PROMPT_OF(run, 'review-holdout-b1-l1-p1')
+  assert.match(holdoutPrompt, /Evaluate the hidden scenarios \["login"\] against the running product\./)
+  assert.match(holdoutPrompt, /Scenario directory: \/proj\/\.factory\/holdout\. Subject: c-1\./)
+  assert.match(holdoutPrompt, /env start --subject c-1 --head h1 --json/, 'the product start line names the subject and the measured commit')
+  const uiPrompt = PROMPT_OF(run, 'review-ui-reviewer-l1-p1')
+  assert.match(uiPrompt, /Lens: ui\. Subject: c-1\. UX files: \/proj\/\.factory\/specs\/ux\./)
+  assert.match(uiPrompt, /Account for each of: nothing\./, 'the UI review is not told what to account for')
+  assert.match(uiPrompt, /env start --subject c-1 --head h1 --json/, 'the UI review starts the product at the measured commit')
+  // The evaluation answered over the floors: no holdout finding, the run converged.
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+})
+
+test('v2: the argument grammar, each refusal beside its accepted twin', async () => {
+  const ok = await runVerify({ args: { cycle: 'c-1' } })
+  held('v2 ok', ok)
+  assert.equal(ok.result.status, 'needs_human', ok.result.summary)
+  assert.match(CLERK_LINES(ok).find((l) => l.includes('survey verify')), /--cycle c-1/)
+  for (const [args, re] of [
+    [{ cycle: '../x' }, /cycle="\.\.\/x"/],
+    [{ cycle: 'c-2', bogus: 'x' }, /"bogus" is not an argument of this workflow/],
+    ['cycle=c-1 only=perf only=ui', /only= is named twice/],
+    ['cycle=c-1 repo=a repo=b', /repo= is named twice/],
+  ]) {
+    const run = await runVerify({ args })
+    assert.equal(run.result.status, 'failed', `${JSON.stringify(args)}: ${run.result.summary}`)
+    assert.match(run.result.summary, /verify reads only=<checks>, cycle=<id> and repo=<name>/)
+    assert.match(run.result.summary, re)
+    assert.equal((run.calls || []).length, 0, `${JSON.stringify(args)}: a refused argument starts no step`)
+    held(`v2 ${JSON.stringify(args)}`, run)
+  }
+  // The accepted twins of the object and repeat cases.
+  const twinObject = await runVerify({ args: { cycle: 'c-2' } })
+  held('v2 twin object', twinObject)
+  assert.equal(twinObject.result.status, 'needs_human', twinObject.result.summary)
+  assert.match(CLERK_LINES(twinObject).find((l) => l.includes('survey verify')), /--cycle c-2/)
+  const twinRepeat = await runVerify({ args: 'cycle=c-1 only=perf' })
+  held('v2 twin repeat', twinRepeat)
+  assert.equal(twinRepeat.result.status, 'needs_human', twinRepeat.result.summary)
+  assert.match(twinRepeat.result.summary, /Measured only: perf: passed\. No review ran\./)
+  for (const args of [{ only: 'a,,b' }, { only: 'a,a' }, { only: '1,2,3,4,5,6,7,8,9' }, { only: '../x' }, { cycle: '../x' }]) {
+    const run = await runVerify({ args: { ...args } })
+    assert.equal(run.result.status, 'failed', `${JSON.stringify(args)}: ${run.result.summary}`)
+    assert.match(run.result.summary, /verify reads only=<checks>, cycle=<id> and repo=<name>/)
+    assert.equal((run.calls || []).length, 0, `${JSON.stringify(args)}: a refused argument starts no step`)
+  }
+  // An unread word is refused (the plan's row 8); the object form names the same arguments.
+  const word = await runVerify({ args: 'cycle=c-1 surprise' })
+  held('v2 unread word', word)
+  assert.equal(word.result.status, 'failed')
+  assert.match(word.result.summary, /surprise/)
+  const object = await runVerify({ args: { cycle: 'c-2', only: 'baseline' } })
+  held('v2 object only', object)
+  assert.equal(object.result.status, 'needs_human', object.result.summary)
+  assert.match(object.result.summary, /Measured only: baseline: passed\. No review ran\./)
+  assert.match(CLERK_LINES(object).find((l) => l.includes('gate release')), /--only baseline/)
+})
+
+test('v3: the survey paths, each as SS answers it, with --repo only when given', async () => {
+  // The survey printed nothing twice: blocked, its word, two calls.
+  const silent = await runVerify(SCENARIOS.surveySilent)
+  held('v3 silent', silent)
+  assert.equal(silent.result.status, 'blocked', silent.result.summary)
+  assert.match(silent.result.summary, /the terminal printed nothing/)
+  assert.equal(CLERK_LINES(silent).filter((l) => l.includes('survey verify')).length, 2)
+  // ok false with no run id: blocked, the survey's error, one call.
+  const refused = await runVerify(SCENARIOS.surveyRefused)
+  held('v3 refused', refused)
+  assert.equal(refused.result.status, 'blocked')
+  assert.equal(refused.result.summary, 'unmet: cycle_open')
+  // A lost tool: the one answer, no second call.
+  const lost = await runVerify(SCENARIOS.surveyNotOnPath)
+  held('v3 lost', lost)
+  assert.equal(lost.result.status, 'blocked')
+  assert.match(lost.result.summary, /vsdd_not_on_path/)
+  assert.equal(CLERK_LINES(lost).filter((l) => l.includes('survey verify')).length, 1)
+  // ok false with a run id: the close is asked with --outcome failed.
+  const opened = await runVerify(SCENARIOS.surveyOpenedRun)
+  held('v3 opened', opened)
+  assert.equal(opened.result.status, 'failed', opened.result.summary)
+  assert.match(CLERK_LINES(opened).find((l) => l.includes('checkpoint verify')), /--outcome failed/)
+  // The refusal of --repo is relayed: the survey's word is the run's, one clerk step.
+  const hub = await runVerify(SCENARIOS.surveyHubRefusal)
+  held('v3 hub', hub)
+  assert.equal(hub.result.status, 'blocked')
+  assert.equal(hub.result.summary, 'survey verify runs once at the hub: run it without --repo')
+  assert.equal((hub.calls || []).filter((c) => c.agentType === 'vsdd-factory:clerk').length, 1)
+  // --repo is sent only when the person gave it.
+  const withRepo = await runVerify({ survey: (s0) => ({ ...s0 }) , args: { cycle: 'c-1', repo: 'api' } })
+  held('v3 with repo', withRepo)
+  assert.match(CLERK_LINES(withRepo).find((l) => l.includes('survey verify')), /--repo api/)
+  const noRepo = await runVerify({})
+  held('v3 no repo', noRepo)
+  assert.doesNotMatch(CLERK_LINES(noRepo).find((l) => l.includes('survey verify')), /--repo/)
+})
+
+test('v4: the open stories are delivered first; a blocked unit stops before any gate call', async () => {
+  const short = await runVerify(SCENARIOS.openStoriesLeft)
+  held('v4 short', short)
+  assert.equal(short.result.status, 'needs_human', short.result.summary)
+  assert.match(short.result.summary, /1 of 2 open stories were delivered; not delivered: S-1\.02\./)
+  assert.equal(EXISTS(short, 'baseline-r1'), false, 'no gate call while a story is open')
+  const blocked = await runVerify(SCENARIOS.storyUndelivered)
+  held('v4 blocked', blocked)
+  assert.equal(blocked.result.status, 'needs_human', blocked.result.summary)
+  assert.match(blocked.result.summary, /not delivered: S-1\.01\./)
+  assert.equal(EXISTS(blocked, 'baseline-r1'), false, 'a unit left blocked.open stops the run')
+  // All delivered: the run proceeds to round 1.
+  const all = await runVerify(SCENARIOS.childThrows)
+  held('v4 all delivered', all)
+  assert.equal(all.result.status, 'needs_human', all.result.summary)
+  assert.equal(IDX(all, 'baseline-r1') > IDX(all, 'survey'), true)
+})
+
+test('v5: the hold note rides every review and the arbiter, and no command', async () => {
+  const note = 'Keep the launcher dumb.'
+  const withNote = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    config: { revise: { stage: 'verify', note } },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: { security: true, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: { security: true, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h3', diff_patch: '/p/d3.patch', metrics: { required: ['baseline'], needs: { security: true, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h2', holdout: { seed: '', contracts: {} } } },
+    ],
+    scores: { 'review-holdout-b1-l1-p1': [score({ satisfaction: 0.3 })], 'review-holdout-b1-l1-p2': [score({ satisfaction: 0.9 })], 'review-holdout-b1-l1-p3': [score({ satisfaction: 0.3 })] },
+    fixes: [
+      { units: [unit('S-9.94', { fixes: ['holdout:login'] })] },
+      { units: [unit('S-9.93', { fixes: ['holdout:login'] })] },
+    ],
+    limits: { rounds: 2 },
+  })
+  held('v5', withNote)
+  for (const name of ['review-adversary-l1-p1', 'review-security-reviewer-l1-p1', 'review-ui-reviewer-l1-p1']) {
+    assert.match(PROMPT_OF(withNote, name), new RegExp(note.replace('.', '\\.')), `${name}: the note is missing`)
+  }
+  assert.equal(EXISTS(withNote, 'arbitrate-l1'), false, 'the note stands for the arbiter (RX P6)')
+  assert.doesNotMatch(PROMPT_OF(withNote, 'review-holdout-b1-l1-p1'), /person's direction/, 'the evaluator\'s task is its own')
+  for (const line of CLERK_LINES(withNote)) {
+    assert.doesNotMatch(line, new RegExp(note.split(' ')[0]), `the note reached a command: ${line}`)
+  }
+  // Absent, no sentence.
+  const absent = await runVerify({})
+  held('v5 absent', absent)
+  assert.doesNotMatch(PROMPT_OF(absent, 'review-adversary-l1-p1') || 'x', /person's direction/) // no review runs
+  assert.equal((absent.calls || []).some((c) => (c.prompt || '').includes("person's direction")), false)
+})
+
+test('v6: the scope follows first_release; a value that is no boolean is refused', async () => {
+  const full = await runVerify({
+    frame: { route: 'standard', first_release: true, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: '', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v6 full', full)
+  assert.match(PROMPT_OF(full, 'review-adversary-l1-p1'), /Scope: the whole system\./)
+  const delta = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v6 delta', delta)
+  assert.match(PROMPT_OF(delta, 'review-adversary-l1-p1'), /Scope: the delta\. Diff patch: \/p\/d\.patch \(range h0\.\.\.h1\)\./)
+  const bad = await runVerify(SCENARIOS.frameFirstReleaseNoBoolean)
+  held('v6 bad', bad)
+  assert.equal(bad.result.status, 'failed', bad.result.summary)
+  assert.match(bad.result.summary, /The survey's answer is unusable/)
+  const noRequired = await runVerify(SCENARIOS.frameNoRequired)
+  held('v6 no required', noRequired)
+  assert.equal(noRequired.result.status, 'failed')
+  assert.equal((noRequired.calls || []).filter((c) => c.agentType === 'vsdd-factory:clerk').length, 2)
+})
+
+test('v7: a delta review needs the patch; a full review needs none', async () => {
+  const withPatch = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v7 with patch', withPatch)
+  assert.equal(withPatch.result.status, 'needs_human', withPatch.result.summary)
+  assert.equal(EXISTS(withPatch, 'review-adversary-l1-p1'), true)
+  const without = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v7', without)
+  assert.equal(without.result.status, 'needs_human', without.result.summary)
+  assert.match(without.result.summary, /named no diff patch for h1: the delta cannot be reviewed without it\./)
+  assert.equal(EXISTS(without, 'review-adversary-l1-p1'), false, 'no review without the patch')
+})
+
+test('v8: the routes by hand, read from the answer the survey gives', async () => {
+  // standard, both needs, two batches: the measured answer and five steps.
+  const standard = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline', 'mutation'], needs: { security: true, ui: false }, holdout_batches: [{}, {}], base: 'h0', holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('v8 standard', standard)
+  for (const name of ['measured-r1', 'review-adversary-l1-p1', 'review-security-reviewer-l1-p1', 'review-holdout-b1-l1-p1', 'review-holdout-b2-l1-p1']) {
+    assert.equal(EXISTS(standard, name), true, `${name} did not run`)
+  }
+  assert.equal(EXISTS(standard, 'review-ui-reviewer-l1-p1'), false)
+  // bugfix: no needs but the adversary, one batch: measured and two steps.
+  const bugfix = await runVerify({
+    frame: { route: 'bugfix', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [{}], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v8 bugfix', bugfix)
+  assert.equal(EXISTS(bugfix, 'review-adversary-l1-p1'), true)
+  assert.equal(EXISTS(bugfix, 'review-security-reviewer-l1-p1'), false)
+  assert.equal(EXISTS(bugfix, 'review-holdout-b1-l1-p1'), true)
+  // hotfix: the adversary alone; with a batch, one evaluator.
+  const hotfix = await runVerify({
+    frame: { route: 'hotfix', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v8 hotfix', hotfix)
+  assert.equal(EXISTS(hotfix, 'review-adversary-l1-p1'), true)
+  assert.equal(EXISTS(hotfix, 'review-holdout-b1-l1-p1'), false)
+  // trivial: no review step; converged in one round.
+  const trivial = await runVerify({
+    frame: { route: 'trivial', first_release: false, required: ['baseline'] },
+    gates: [{ passed: true, sha: 'h1', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v8 trivial', trivial)
+  assert.equal(trivial.result.status, 'needs_human', trivial.result.summary)
+  assert.equal(EXISTS(trivial, 'review-adversary-l1-p1'), false, 'trivial launches no review')
+  assert.equal(EXISTS(trivial, 'measured-r1'), false, 'trivial measures the baseline alone')
+  assert.equal((trivial.calls || []).some((c) => /Return step = /.test(c.prompt || '') && JSON.parse(/Return step = ({.*?}) unchanged\./.exec(c.prompt)[1]).workflow === 'verify'), false, 'trivial runs no step of its own')
+  // A route of "" reads as standard: whatever the required list says.
+  const emptyRoute = await runVerify({
+    frame: { route: '', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v8 empty route', emptyRoute)
+  assert.equal(EXISTS(emptyRoute, 'review-adversary-l1-p1'), true)
+  // flags in metrics.required is a name like any other: the measured answer runs.
+  const flags = await runVerify({
+    gates: [
+      { passed: true, sha: 'h1', metrics: { required: ['baseline', 'flags'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h1', metrics: { required: ['baseline', 'flags'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+  })
+  held('v8 flags', flags)
+  assert.equal(EXISTS(flags, 'measured-r1'), true)
+  assert.equal(flags.result.status, 'needs_human', flags.result.summary)
+})
+
+test('v9: each case of usable(), a failed round\'s consequences, and M6', async () => {
+  const cases = [
+    [{ ok: false, error: 'the baseline job died' }, 'blocked', /the baseline job died/],
+    [{ ok: true, gate: 'wave', passed: true, sha: 'h1', metrics: { required: [] } }, 'failed', /The release gate's answer is unusable: the answer names no release gate\./],
+    [{ ok: true, gate: 'release', passed: true, sha: '', metrics: { required: [] } }, 'failed', /no commit the run can measure at/],
+    [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: {} }, 'failed', /metrics\.required is no array/],
+    [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: { required: [], repos: { api: {} } } }, 'blocked', /The release gate answered for a hub: verify there is not built\./],
+  ]
+  for (const [gate, word, re] of cases) {
+    const run = await runVerify({
+      frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+      gates: [gate],
+    })
+    held(`v9 usable ${re.source.slice(0, 30)}`, run)
+    assert.equal(run.result.status, word === 'failed' ? 'failed' : 'needs_human',
+      `${JSON.stringify(gate).slice(0, 60)}: ${run.result.summary}`)
+    assert.match(run.result.summary, re)
+    assert.equal(EXISTS(run, 'review-adversary-l1-p1'), false, 'no review after an unusable answer')
+  }
+  // A failed baseline: no review, but new-fix and round 2.
+  const failed = await runVerify(SCENARIOS.measuredFixed)
+  held('v9 failed round', failed)
+  assert.equal(EXISTS(failed, 'review-adversary-l1-p1'), false, 'a failed round runs no review')
+  assert.equal(EXISTS(failed, 'new-fix-r1'), true)
+  assert.equal(EXISTS(failed, 'baseline-r2'), true)
+  assert.equal(failed.result.status, 'needs_human', failed.result.summary)
+  // A failed measured answer drops the round's reviews and ends the pass with its findings.
+  const failedMeasured = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline', 'perf'], needs: { security: true, ui: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [finding({ key: 'perf:wall' })], failures: ['perf under the bar'], metrics: { required: ['baseline', 'perf'], needs: { security: true, ui: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+    fixes: [{ units: [unit('S-9.90', { fixes: ['perf:wall'] })] }, { units: [] }],
+    gates_after: undefined,
+  })
+  held('v9 failed measured', failedMeasured)
+  assert.equal(EXISTS(failedMeasured, 'review-adversary-l1-p1'), true, 'the reviews ran beside the measured check')
+  assert.equal(EXISTS(failedMeasured, 'review-ui-reviewer-l1-p1'), false, 'a failed measured check drops the product steps')
+  // A failed measured round that names no finding answers no pass either: failed, M4 (the plan's
+  // 3.4, the same guard the failed baseline carries), and no fix story is written over nothing.
+  const failedMeasuredNoFinding = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline', 'perf'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: false, sha: 'h1', findings: [], failures: ['perf under the bar'], metrics: { required: ['baseline', 'perf'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+    ],
+    fixes: [{ units: [unit('S-9.91', { fixes: ['perf:wall'] })] }],
+  })
+  held('v9 failed measured, no finding', failedMeasuredNoFinding)
+  assert.equal(failedMeasuredNoFinding.result.status, 'failed', failedMeasuredNoFinding.result.summary)
+  assert.match(failedMeasuredNoFinding.result.summary, /a failed measured round named no finding/)
+  assert.equal(EXISTS(failedMeasuredNoFinding, 'new-fix-r1'), false, 'no fix story over nothing')
+  assert.equal(EXISTS(failedMeasuredNoFinding, 'baseline-r2'), false, 'the run ends at the failed round')
+
+  // M6: the fix command refused.
+  const m6 = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: false, sha: 'h1', findings: [finding()], failures: ['the suite is red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    fixes: [{ error: 'the story writer is busy' }],
+  })
+  held('v9 m6', m6)
+  assert.equal(m6.result.status, 'needs_human', m6.result.summary)
+  assert.match(m6.result.summary, /no fix story was written for them: the story writer is busy\./)
+
+  // A failed round that names no finding answers no pass: failed, M4 (the plan's 3.4), and no
+  // fix story is written over nothing.
+  const noFinding = await runVerify({
+    gates: [{ passed: false, sha: 'h1', findings: [], failures: ['the suite is red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v9 no finding', noFinding)
+  assert.equal(noFinding.result.status, 'failed', noFinding.result.summary)
+  assert.match(noFinding.result.summary, /The release gate's answer is unusable: a failed round named no finding/)
+  assert.equal(EXISTS(noFinding, 'new-fix-r1'), false, 'a failed round with no finding writes no fix story')
+  // M9 holds over failed rounds too: a round whose baseline names the commit of the round
+  // before stops partial, pass or fail (D7: no round measures the commit of the round before).
+  const roundGate = { passed: false, sha: 'h1', findings: [finding({ key: 'mut:a', category: 'test', owner: 'implementer', scope: 'integration' })], failures: ['red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }
+  const stuckHead = await runVerify({
+    gates: [roundGate, { ...roundGate }, { ...roundGate }],
+    fixes: [{ units: [unit('S-9.79', { fixes: ['mut:a'] })] }, { units: [unit('S-9.78', { fixes: ['mut:a'] })] }, { units: [unit('S-9.77', { fixes: ['mut:a'] })] }],
+  })
+  held('v9 stuck head', stuckHead)
+  assert.equal(stuckHead.result.status, 'needs_human', stuckHead.result.summary)
+  assert.match(stuckHead.result.summary, /The head is still h1 after the fix round of round 1\./)
+  assert.equal(EXISTS(stuckHead, 'baseline-r2'), true)
+  assert.equal(EXISTS(stuckHead, 'baseline-r3'), false, 'no third round over one commit')
+})
+
+test('v10: three rounds and the arbiter; claims fixed with the story\'s commit and no text', async () => {
+  // A reviewer's finding open after round 1, gone in round 2: converged with two passes.
+  const two = await runVerify(SCENARIOS.reviewFixed)
+  held('v10 two rounds', two)
+  assert.equal(two.result.verdicts[0].passes, 2, JSON.stringify(two.result.verdicts))
+  assert.equal(two.result.status, 'needs_human', two.result.summary)
+  // rounds_used 2 from the survey: the arbiter hears round 1's finding at the cap of 3.
+  const ruled = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })], 'review-adversary-l1-p2': [finding({ key: 'code:r1' })] },
+    rounds_used: 2,
+    rulings: { 'arbitrate-l1': [{ key: 'code:r1', ruling: 'defect', reason: 'a real defect' }] },
+    fixes: [{ units: [unit('S-9.89', { fixes: ['code:r1'] })] }],
+  })
+  assert.equal(EXISTS(ruled, 'arbitrate-l1'), true, 'the arbiter runs at the cap')
+  assert.equal(ruled.result.verdicts[0].rounds_used, 4, JSON.stringify(ruled.result.verdicts))
+  assert.equal(ruled.result.verdicts[0].outcome, 'blocked')
+  assert.equal(ruled.result.status, 'needs_human', ruled.result.summary)
+  held('v10 ruled', ruled)
+  // The arbiter's task is the verdict's own sentence, with the tree root and the commit (SS).
+  const arbiterPrompt = PROMPT_OF(ruled, 'arbitrate-l1')
+  assert.match(arbiterPrompt, /A reviewer and a builder still disagree after \d+ passes\. Rule on each finding: /)
+  assert.match(arbiterPrompt, /Tree root: \/proj\/\.worktrees\/_integration\. Commit reviewed: h1\./)
+  // The resolution claims every open key fixed, with the delivered story's commit and no text:
+  // the claims the next pass's reviewer sees carry the story's merged_sha and no title.
+  const later = (two.calls || []).map((c) => c.prompt || '').find((p) => p.includes('review-adversary-l1-p2'))
+  const claimed = /Claims to verify from the last pass: (\[[\s\S]*?\])\./.exec(later)
+  assert.ok(claimed, 'the second review shows no claims')
+  for (const claim of JSON.parse(claimed[1])) {
+    if (claim.key === 'code:r1') {
+      assert.equal(claim.commit, 'h1', `the claim's commit is the story's: ${JSON.stringify(claim)}`)
+      assert.ok(!('title' in claim) && !('observed' in claim), 'the claim carries fixer text')
+    }
+  }
+  assert.equal(EXISTS(ruled, 'new-fix-r1'), true, 'the fix round ran after the arbitration')
+  // rounds_used at the cap with no revise note: no pass runs, the run ends blocked, cap (WW-4).
+  const atCap = await runVerify({ rounds_used: 3, limits: { rounds: 3 } })
+  held('v10 at cap', atCap)
+  assert.equal(atCap.result.status, 'needs_human', atCap.result.summary)
+  assert.deepEqual(JSON.parse(JSON.stringify(atCap.result.verdicts[0])), {
+    loop: 1, outcome: 'blocked', reason: 'cap', passes: 0, rounds_used: 3, head: '', coverage_missing: [],
+    blocking: [],
+  })
+  // With the person's note the extra round runs without the arbiter (RX P6): the note stands
+  // for it. From rounds_used 2 the cap lands in the run's third pass.
+  const directAtCap = await runVerify({
+    config: { revise: { stage: 'verify', note: 'Ship it anyway.' } },
+    rounds_used: 2, limits: { rounds: 3 },
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h3', diff_patch: '/p/d3.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h2', holdout: { seed: '', contracts: {} } } },
+    ],
+    findings: {
+      'review-adversary-l1-p1': [finding({ key: 'code:r1' })],
+      'review-adversary-l1-p2': [finding({ key: 'code:r1' })],
+      'review-adversary-l1-p3': [finding({ key: 'code:r1' })],
+    },
+    fixes: [{ units: [unit('S-9.88', { fixes: ['code:r1'] })] }, { units: [unit('S-9.88', { fixes: ['code:r1'] })] }],
+  })
+  held('v10 direct at cap', directAtCap)
+  assert.equal(EXISTS(directAtCap, 'baseline-r2'), true, 'the note buys one more round')
+  assert.equal(EXISTS(directAtCap, 'arbitrate-l1'), false, 'the note stands for the arbiter')
+  assert.equal(directAtCap.result.status, 'needs_human', directAtCap.result.summary)
+})
+
+test('v11: the fix round\'s stops and recoveries', async () => {
+  const stopCase = (fixes, word, re) => async () => {
+    const run = await runVerify({
+      gates: [{ passed: false, sha: 'h1', findings: [finding()], failures: ['the suite is red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+      fixes,
+    })
+    held('v11 stop case', run)
+    assert.equal(run.result.status, 'needs_human', run.result.summary)
+    assert.match(run.result.summary, re)
+  }
+  await stopCase([{ error: 'no story fits the finding' }], 'needs_human', /no fix story was written for them: no story fits the finding\./)()
+  await stopCase([{ units: [] }], 'needs_human', /no fix story was written for them\./)()
+  // A delivered story whose commit the next round measures again: the head did not move (M9,
+  // over failed rounds as over passed ones, D7).
+  await stopCase([{ units: [unit('S-9.87', { fixes: ['code:verify:x'] })] }, { units: [unit('S-9.86', { fixes: ['code:verify:x'] })] }, { units: [unit('S-9.85', { fixes: ['code:verify:x'] })] }],
+    'needs_human',
+    /The head is still h1 after the fix round of round 1\./)()
+  // A fix story that does not deliver: partial, the head named.
+  const undelivered = await runVerify({
+    gates: [{ passed: false, sha: 'h1', findings: [finding()], failures: ['the suite is red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    fixes: [{ units: [unit('S-9.90')] }],
+    limits: { agents: 45, stories_per_run: 24 },
+  })
+  held('v11 undelivered', undelivered)
+  assert.equal(undelivered.result.status, 'needs_human', undelivered.result.summary)
+  assert.match(undelivered.result.summary, /A fix round did not fit in this run: S-9\.90\./)
+  // One of two stories delivered: the round goes on (the plan's 3.4 stops only when no fix
+  // story is delivered), the delivered key claims its commit, the failed one claims none.
+  const oneOfTwo = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: false, sha: 'h1', findings: [finding({ key: 'mut:a' }), finding({ key: 'mut:b' })], failures: ['two red'], metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    fixes: [{ units: [unit('S-9.61', { fixes: ['mut:a'] }), unit('S-9.62', { fixes: ['mut:b'], fail_child: true })] }],
+  })
+  held('v11 one of two', oneOfTwo)
+  assert.equal(oneOfTwo.result.status, 'needs_human', oneOfTwo.result.summary)
+  assert.match(oneOfTwo.result.summary, /Verify of c-1 converged at h2 after 2 round\(s\)\./)
+  assert.equal(EXISTS(oneOfTwo, 'baseline-r2'), true, 'one delivered story moves the head; the round goes on')
+  assert.doesNotMatch(oneOfTwo.result.summary, /The head is still h1/)
+  const laterReview = (oneOfTwo.calls || []).map((c) => c.prompt || '').find((p) => p.includes('review-adversary-l1-p2'))
+  const shown = JSON.parse(/Claims to verify from the last pass: (\[[\s\S]*?\])\./.exec(laterReview)[1])
+  const byKey = Object.fromEntries(shown.map((c) => [c.key, c]))
+  assert.equal(byKey['mut:a'].commit, 'h1', `the delivered story's commit claims its key: ${JSON.stringify(byKey)}`)
+  assert.equal(byKey['mut:b'].commit, '', `the failed story's key claims no commit: ${JSON.stringify(byKey)}`)
+})
+
+test('v12: a reviewer\'s experiment is isolated, labelled by the step key, without the question', async () => {
+  const QUESTION = 'why does the wall flake under load?'
+  let spikeAnswers = 0
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    steps: {
+      'review-adversary-l1-p1': (base, prompt) => {
+        if (!/Spike findings already obtained/.test(prompt)) {
+          return { ...base, status: 'needs_spike', summary: 'needs an experiment', head: '',
+            spike_request: { question: QUESTION, why_blocking: 'blocks the review', kind: 'experiment' } }
+        }
+        return { ...base, data: { reviewed_sha: 'h1', findings: [], claim_checks: [], coverage: [] } }
+      },
+    },
+  })
+  void spikeAnswers
+  held('v12', run)
+  const spike = (run.calls || []).find((c) => c.agentType === 'vsdd-factory:spike-runner')
+  assert.ok(spike, 'no spike ran for the reviewer')
+  assert.equal(spike.isolation, 'worktree', 'the spike is not isolated')
+  assert.match(spike.label, /^spike \d+ r1: verify\/\/review-adversary-l1-p1\./)
+  assert.ok(!spike.label.includes(QUESTION), 'the label carries the question')
+  assert.equal(EXISTS(run, 'review-adversary-l1-p1'), true, 'the review ran again with the finding')
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+})
+
+test('v13: D9 by hand, the measured claims and M2', async () => {
+  // A failed baseline, then a passed round: the claim is resolved, converged in 2.
+  const resolved = await runVerify(SCENARIOS.measuredFixed)
+  held('v13 resolved', resolved)
+  assert.equal(resolved.result.status, 'needs_human', resolved.result.summary)
+  assert.deepEqual(resolved.result.verdicts[0].rounds_used, 2)
+  // A scenario under its floor, then over: resolved; under again: not_resolved, open to the cap.
+  const fixed = await runVerify(SCENARIOS.holdoutFixed)
+  held('v13 fixed', fixed)
+  assert.equal(fixed.result.status, 'needs_human', fixed.result.summary)
+  assert.equal(fixed.result.verdicts[0].passes, 2)
+  const again = await runVerify(SCENARIOS.holdoutAgain)
+  held('v13 again', again)
+  assert.equal(again.result.status, 'needs_human', again.result.summary)
+  assert.equal(again.result.verdicts[0].outcome, 'blocked')
+  assert.equal(again.result.verdicts[0].reason, 'cap')
+  // A reviewer's finding no reviewer checks again stays open even when the round passed clean:
+  // the reviewers say nothing (no claim_checks), the measurement says nothing of a reviewer's
+  // key, and the loop runs to the cap.
+  const stuck = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h3', diff_patch: '/p/d3.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h2', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h4', diff_patch: '/p/d4.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h3', holdout: { seed: '', contracts: {} } } },
+    ],
+    findings: {
+      'review-adversary-l1-p1': [finding({ key: 'code:stay' })],
+      'review-adversary-l1-p2': [finding({ key: 'code:stay' })],
+    },
+    claims: { 'review-adversary-l1-p2': [], 'review-adversary-l1-p3': [], 'review-adversary-l1-p4': [] },
+    fixes: [{ units: [unit('S-9.84', { fixes: ['code:stay'] })] }, { units: [unit('S-9.83', { fixes: ['code:stay'] })] }],
+  })
+  held('v13 stuck', stuck)
+  assert.equal(stuck.result.verdicts[0].passes >= 2, true)
+  assert.equal(stuck.result.verdicts[0].outcome, 'blocked', JSON.stringify(stuck.result.verdicts))
+  assert.equal(stuck.result.verdicts[0].reason, 'cap', JSON.stringify(stuck.result.verdicts))
+  assert.deepEqual(JSON.parse(JSON.stringify(stuck.result.verdicts[0].blocking)), ['code:stay'])
+  // M2: the checkpoint answers neither done nor needs_human after a converged run.
+  const m2 = await runVerify({
+    close: [{ ok: true, error: '', status: 'blocked', progress: false, decisions: [], next: { kind: 'human', command: 'vsdd decide', args: {} } }],
+  })
+  held('v13 m2', m2)
+  assert.equal(m2.result.status, 'blocked')
+  assert.match(m2.result.summary, /Verify converged in this run, but the checkpoint answered "blocked": it is not closed\./)
+})
+
+test('v14: only measures, in order, and nothing else runs', async () => {
+  const run = await runVerify({ args: { only: 'perf,ui' }, units: [unit('S-1.01')] })
+  held('v14', run)
+  assert.equal(run.result.status, 'needs_human', run.result.summary)
+  assert.match(run.result.summary, /^Measured only: perf: passed; ui: passed\. No review ran\.$/)
+  assert.equal(EXISTS(run, 'baseline-r1'), false, 'no round runs under only')
+  assert.equal((run.calls || []).some((c) => (c.prompt || '').includes('story new-fix')), false, 'no fix story under only')
+  assert.equal((run.calls || []).filter((c) => c.agentType === 'vsdd-factory:implementer').length, 0, 'no child under only')
+  const lines = CLERK_LINES(run).filter((l) => l.includes('gate release'))
+  assert.match(lines[0], /--only perf/)
+  assert.match(lines[1], /--only ui/)
+  // An unknown name: the gate's error is quoted.
+  const unknown = await runVerify({ args: { only: 'nosuch' }, gates: [{ ok: false, error: "'nosuch' is not a check of the release gate" }] })
+  held('v14 unknown name', unknown)
+  assert.match(unknown.result.summary, /'nosuch' is not a check of the release gate/)
+  assert.equal(unknown.result.status, 'needs_human')
+  // A plain close: no --outcome on the close line.
+  assert.doesNotMatch(CLERK_LINES(run).find((l) => l.includes('checkpoint verify')), /--outcome failed/)
+})
+
+test('v15: unusable reviewers, the agent limit, the throw and the tier override', async () => {
+  const deadReviewer = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    steps: { 'review-adversary-l1-p1': (r) => ({ ...r, status: 'failed', summary: 'the reviewer fell over' }) },
+  })
+  held('v15 dead reviewer', deadReviewer)
+  assert.equal(deadReviewer.result.status, 'failed')
+  assert.match(deadReviewer.result.summary, /did not converge \(no_result\)/)
+  assert.match(CLERK_LINES(deadReviewer).find((l) => l.includes('checkpoint verify')), /--outcome failed/)
+  const foreignSha = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    steps: { 'review-adversary-l1-p1': (r) => ({ ...r, data: { ...r.data, reviewed_sha: 'elsewhere' } }) },
+  })
+  held('v15 foreign sha', foreignSha)
+  assert.equal(foreignSha.result.status, 'failed')
+  const blockedReviewer = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    steps: { 'review-adversary-l1-p1': (r) => ({ ...r, status: 'blocked', summary: 'cannot read the tree' }) },
+  })
+  held('v15 blocked reviewer', blockedReviewer)
+  assert.equal(blockedReviewer.result.status, 'needs_human')
+  assert.match(blockedReviewer.result.summary, /did not converge \(reviewer_blocked\)/)
+  // The agent limit reached inside a review: the step is blocked, the run needs a person.
+  const limit = await runVerify(SCENARIOS.agentBudget)
+  held('v15 limit', limit)
+  assert.equal(limit.result.status, 'needs_human', limit.result.summary)
+  assert.match(limit.result.summary, /not delivered: S-1\.01\./)
+  // No holdout thresholds: the prelude throws, loudly, and the run ends failed through the close.
+  const noThreshold = await runVerify({
+    survey: (s0) => ({ ...s0, config: { ...s0.config, holdout: undefined } }),
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [{}], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v15 no threshold', noThreshold)
+  assert.equal(noThreshold.result.status, 'failed', noThreshold.result.summary)
+  assert.match(noThreshold.result.summary, /stopped on an error|holdoutFind/)
+  // A tier override on the survey reaches every step after it.
+  const override = await runVerify({
+    config: { tier_override: { model: 'sonnet', effort: 'low' } },
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+  })
+  held('v15 tier override', override)
+  for (const call of override.calls || []) {
+    assert.equal(call.model, 'sonnet', `${call.label}: the override did not reach the step`)
+    assert.equal(call.effort, 'low')
+  }
+})
+
+// ORCH-117: the classification's word for a converged loop the checkpoint refuses the close on.
+const LOUD = 'Verify converged in this run, but the checkpoint refused the close: it is not closed.'
+// The stamped relay's own lost-answer sentence, spelled in the scenario module's closeLostRelay.
+const RELAY_SENTENCE = 'The clerk step returned nothing, twice.'
+
+const CLOSE_CALLS = (run) => NAMES(run).filter((n) => n === 'close' || n === 'close-2').length
+const CLERKS = (run) => CLERK_LINES(run).filter((l) => l.includes('checkpoint verify'))
+
+test('v17: a refusing close is an answer; its reason is kept whole (ORCH-117)', async () => {
+  // The measured refusal: the cycle converged and the checkpoint could not finish (a record
+  // over its cap, a store fault). One close call, status failed, the reason whole at the
+  // summary's end behind the loud sentence -- never the silence sentence.
+  const refused = await runVerify(SCENARIOS.closeRefused)
+  held('v17 refused', refused)
+  assert.equal(refused.result.status, 'failed', refused.result.summary)
+  assert.match(refused.result.summary, /Verify converged in this run, but the checkpoint refused the close: it is not closed\./)
+  assert.ok(refused.result.summary.endsWith('the verify checkpoint could not finish: verify.json is 8088 bytes; the cap is 4000'),
+    `the refusal's reason is not whole at the end: ${refused.result.summary}`)
+  assert.equal(CLOSE_CALLS(refused), 1, 'a refusal ends the exchange: one close call')
+  assert.equal(refused.result.progress, false)
+  assert.equal(refused.result.decisions.length, 0, 'a refusal carries no decisions')
+  assert.equal(refused.result.next.kind, '', `the close's own next is kept: ${JSON.stringify(refused.result.next)}`)
+  assert.doesNotMatch(refused.result.summary, /did not answer for run/, 'the silence sentence is said of a refusal')
+
+  // An empty error twice is silence, word for word: two calls, the checkpoint did not answer.
+  const silent = await runVerify(SCENARIOS.closeSilentTwice)
+  held('v17 silent twice', silent)
+  assert.equal(silent.result.status, 'failed', silent.result.summary)
+  assert.equal(silent.result.summary, 'The checkpoint did not answer for run r1; the run lock may still be held.')
+  assert.equal(CLOSE_CALLS(silent), 2, 'a silent close is asked once more')
+
+  // The relay's own lost-answer sentence is silence too: the same words, two calls.
+  const relayLost = await runVerify(SCENARIOS.closeLostRelay)
+  held('v17 relay lost', relayLost)
+  assert.equal(relayLost.result.status, 'failed', relayLost.result.summary)
+  assert.equal(relayLost.result.summary, 'The checkpoint did not answer for run r1; the run lock may still be held.')
+  assert.equal(CLOSE_CALLS(relayLost), 2)
+
+  // A silent first answer followed by a refusal: the refusal is what is kept.
+  const thenRefused = await runVerify(SCENARIOS.closeSilentThenRefused)
+  held('v17 silent then refused', thenRefused)
+  assert.equal(thenRefused.result.status, 'failed', thenRefused.result.summary)
+  assert.match(thenRefused.result.summary, /Verify converged in this run, but the checkpoint refused the close: it is not closed\./)
+  assert.ok(thenRefused.result.summary.endsWith('the verify checkpoint could not finish: verify.json is 8088 bytes; the cap is 4000'),
+    `the refusal's reason is not whole at the end: ${thenRefused.result.summary}`)
+  assert.equal(CLOSE_CALLS(thenRefused), 2)
+})
+
+test('v18: the close table, each class of answer through the real script (ORCH-117)', async () => {
+  const pad = (s, n) => (s + ' ' + 'x'.repeat(n)).slice(0, n)
+  const E20 = pad('the store is locked', 20)
+  const E200 = pad('the verify checkpoint could not finish: verify.json grew past its cap while the evidence was written', 200)
+  const E599 = pad('the verify checkpoint could not finish: verify.json is 8088 bytes and the cap is 4000', 599)
+  const E700 = pad('the verify checkpoint could not finish: the evidence directory vanished beneath the close', 700)
+  const refusal = (E) => [{ ok: false, error: E, status: '', progress: false, decisions: [], next: { kind: '' } }]
+  const ANSWER = [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } }]
+  const SILENT = [
+    { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' } },
+    { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' } },
+  ]
+  const LOST = [
+    { ok: false, error: RELAY_SENTENCE, status: '', progress: false, decisions: [], next: { kind: '' } },
+    { ok: false, error: RELAY_SENTENCE, status: '', progress: false, decisions: [], next: { kind: '' } },
+  ]
+  const NOT_ON_PATH = [
+    { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+    { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+  ]
+  // [label, close list, class, the refusal's error]; the class decides the close-call count and
+  // the summary's shape. Every row runs on the converged path and on a failed path.
+  const rows = [
+    ['answer ok', ANSWER, 'answer', ''],
+    ['refusal 20', refusal(E20), 'refused', E20],
+    ['refusal 200', refusal(E200), 'refused', E200],
+    ['refusal 599', refusal(E599), 'refused', E599],
+    ['refusal 700', refusal(E700), 'refused', E700],
+    ['not on path', NOT_ON_PATH, 'not-on-path', ''],
+    ['silent empty twice', SILENT, 'lost', ''],
+    ['silent relay twice', LOST, 'lost', ''],
+    ['silent then refusal', [SILENT[0]].concat(refusal(E20)), 'silent-refused', E20],
+    ['silent then ok', [SILENT[0]].concat(ANSWER), 'silent-answer', ''],
+  ]
+  for (const donePath of [true, false]) {
+    for (const [label, close, kind, E] of rows) {
+      const name = `v18 ${label}${donePath ? ' done' : ' failed'}`
+      const run = await runVerify(donePath ? { close } : { frame: undefined, close })
+      held(name, run)
+      const calls = CLOSE_CALLS(run)
+      for (const line of CLERKS(run)) {
+        assert.equal(line.includes('--outcome failed'), !donePath, `${name}: the --outcome argument moved`)
+      }
+      if (kind === 'answer' || kind === 'silent-answer') {
+        assert.equal(run.result.status, 'done', `${name}: ${run.result.summary}`)
+        assert.equal(calls, kind === 'answer' ? 1 : 2, `${name}: close calls`)
+        assert.equal(run.result.progress, true, `${name}: the close's progress rides`)
+        assert.equal(run.result.next.kind, 'done', `${name}: the close's next rides`)
+        if (donePath) assert.match(run.result.summary, /Verify of c-1 converged at h1 after 1 round\(s\)\./)
+      } else if (kind === 'refused' || kind === 'silent-refused') {
+        assert.equal(run.result.status, 'failed', `${name}: ${run.result.summary}`)
+        assert.equal(calls, kind === 'silent-refused' ? 2 : 1, `${name}: close calls`)
+        assert.equal(run.result.progress, false, `${name}: progress`)
+        assert.equal(run.result.decisions.length, 0, `${name}: decisions`)
+        assert.ok(run.result.summary.length <= 600, `${name}: summary over 600`)
+        assert.ok(!/^\s/.test(run.result.summary), `${name}: leading space in the summary`)
+        if (donePath) assert.ok(run.result.summary.includes(LOUD), `${name}: the loud sentence is gone`)
+        const overWord = E.length + (donePath ? LOUD.length + 1 : 0) > 600
+        const want = overWord ? E.slice(0, 600 - (donePath ? LOUD.length + 1 : 0)) : E
+        assert.ok(run.result.summary.endsWith(want), `${name}: the error is not at the summary's end: ${run.result.summary}`)
+      } else {
+        assert.equal(run.result.status, 'failed', `${name}: ${run.result.summary}`)
+        assert.equal(calls, 2, `${name}: close calls`)
+        if (kind === 'not-on-path') {
+          assert.match(run.result.summary, /vsdd_not_on_path: the session's shell snapshot failed/, `${name}: ${run.result.summary}`)
+        } else {
+          assert.equal(run.result.summary, 'The checkpoint did not answer for run r1; the run lock may still be held.',
+            `${name}: ${run.result.summary}`)
+        }
+      }
+    }
+  }
+  // One refusal whose answer carries no next at all: the survey's next is the run's.
+  const noNext = await runVerify({ close: [{ ok: false, error: E20, status: '', progress: false, decisions: [], next: undefined }] })
+  held('v18 refusal no next', noNext)
+  assert.equal(noNext.result.status, 'failed', noNext.result.summary)
+  assert.equal(noNext.result.next.kind, 'workflow', `the survey's next stands: ${JSON.stringify(noNext.result.next)}`)
+  assert.equal(noNext.result.next.command, 'vsdd-factory:verify')
+})
+
+// WR-wf-verify-C1-2: the inputs the script's own table (INPUT_ROWS in verify.js) states for
+// each review method, one label a row. Every dispatched review prompt carries every label of
+// its method; the lint test holds the same rows to each method's `## Inputs` line.
+const INPUT_LABELS = {
+  'review-system': ['Tree root: ', 'Scope: ', 'Architecture: ', 'Contracts: ', 'Properties: ', 'Review rules: ', 'Account for each of: ', 'Claims to verify from the last pass: '],
+  'security-review': ['Tree root: ', 'Scope: ', 'Diff patch: ', 'Story file: ', 'Contract paths (bc_paths): ', 'Review rules: ', 'Account for each of: ', 'Scanner and test output: ', 'Claims to verify from the last pass: '],
+  'ui-review': ['Tree root: ', 'Lens: ui. Subject: ', 'UX files: ', 'Account for each of: ', 'env start --subject', 'Claims to verify from the last pass: '],
+  'holdout-eval': ['Evaluate the hidden scenarios ', 'Scenario directory: ', 'Subject: ', 'env start --subject'],
+}
+
+test('v-table: every dispatched review prompt states each input of its method', async () => {
+  // One run a shape of dispatched reviews: the adversary beside the security reviewer, the
+  // product steps (UI review and an evaluator), and the arbiter.
+  const reviewers = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch', test_output: 'junit', evidence: 'ev',
+      metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('v-table reviewers', reviewers)
+  // WR-wf-verify-C1-2 (a): the security task carries the delta's patch and range...
+  const secDelta = PROMPT_OF(reviewers, 'review-security-reviewer-l1-p1')
+  assert.match(secDelta, /Scope: the delta\. Diff patch: \/p\/d\.patch \(range h0\.\.\.h1\)\./)
+  // ...and, in full scope, that there is none of either and which commit is the reviewed one.
+  const fullScope = await runVerify({
+    frame: { route: 'standard', first_release: true, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', test_output: 'junit', evidence: 'ev',
+      metrics: { required: ['baseline', 'mutation'], needs: { security: true }, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('v-table full scope', fullScope)
+  const secFull = PROMPT_OF(fullScope, 'review-security-reviewer-l1-p1')
+  assert.match(secFull, /Scope: the whole system\. Diff patch: none; commit range: none; the commit reviewed is the one named above\./)
+  const product = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline'], needs: { security: false, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h0', holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('v-table product steps', product)
+  const arbited = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [
+      { passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } },
+      { passed: true, sha: 'h2', diff_patch: '/p/d2.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h1', holdout: { seed: '', contracts: {} } } },
+    ],
+    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:r1' })], 'review-adversary-l1-p2': [finding({ key: 'code:r1' })] },
+    rounds_used: 2,
+    rulings: { 'arbitrate-l1': [{ key: 'code:r1', ruling: 'defect', reason: 'a real defect' }] },
+    fixes: [{ units: [unit('S-9.90', { fixes: ['code:r1'] })] }],
+  })
+  held('v-table arbiter', arbited)
+  const seen = new Set()
+  for (const run of [reviewers, fullScope, product, arbited]) {
+    for (const call of run.calls || []) {
+      const method = /^Method: (\S+)\./m.exec(call.prompt || '')?.[1]
+      if (!method) continue
+      seen.add(method)
+      const labels = INPUT_LABELS[method]
+      if (!labels) continue
+      for (const label of labels) {
+        assert.ok((call.prompt || '').includes(label), `${call.label}: the ${method} task lacks its input: ${label}`)
+      }
+    }
+  }
+  for (const method of Object.keys(INPUT_LABELS)) {
+    assert.ok(seen.has(method), `${method} was never dispatched; its rows are unproved`)
+  }
+  // The arbiter's own inputs (its rows are stated inline: the findings with their keys, the
+  // dispute notes, the tree root).
+  const arbiter = (arbited.calls || []).find((c) => c.agentType === 'vsdd-factory:architect')
+  assert.ok(arbiter, 'the arbiter did not run')
+  for (const label of ['Tree root: ', 'Rule on each finding: ', 'dispute note']) {
+    assert.ok(arbiter.prompt.includes(label), `the arbitrate task lacks its input: ${label}`)
+  }
+})
+
+test('walls: v16, walled text stays with its holders and out of every summary and command', async () => {
+  const MARK = 'WV16-walled-scenario-text-marker'
+  const planted = [
+    { key: 'holdout:login:clause', title: MARK, severity: 'high', category: 'holdout', scope: 'system',
+      owner: 'implementer', location: { path: '' }, spec_ref: '', repro: 'WV16', observed: MARK, expected: 'fine' },
+    { key: 'code:walled-path', title: MARK, severity: 'high', category: 'code', scope: 'system',
+      owner: 'implementer', location: { path: '.factory/specs/../holdout/WV16.md' }, spec_ref: '', repro: 'WV16', observed: MARK, expected: 'fine' },
+  ]
+  const gates = (sha, base) => ({
+    passed: true, sha, diff_patch: '/p/d.patch',
+    metrics: { required: ['baseline'], needs: {}, holdout_batches: [{ scenarios: ['login'] }], base, holdout: { seed: '', contracts: {} } },
+  })
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [gates('h1', 'h0'), gates('h2', 'h1')],
+    findings: { 'review-adversary-l1-p1': planted, 'review-adversary-l1-p2': [] },
+    symptoms: { 'review-holdout-b1-l1-p1': [{ scenario: 'login', observed: MARK, expected: 'fine' }], 'review-holdout-b1-l1-p2': [] },
+    scores: { 'review-holdout-b1-l1-p1': [score({ satisfaction: 0.3 })], 'review-holdout-b1-l1-p2': [score({ satisfaction: 0.9 })] },
+    fixes: [{ units: [unit('S-9.82', { fixes: ['holdout:login:clause'] })] }],
+    steps: {
+      'review-holdout-b1-l1-p1': (r) => ({ ...r, summary: `the wall holds: ${MARK}` }),
+    },
+  })
+  held('v16', run)
+  assert.equal(run.error, null, String(run.error))
+  // The marker reaches no agent outside HOLDERS but the spike runner: the arbiter and the clerks
+  // are outside it. (A spike needs a needs_spike step; none ran here, so no spike label at all.)
+  const arbiter = (run.calls || []).find((c) => c.agentType === 'vsdd-factory:architect')
+  if (arbiter) assert.ok(!arbiter.prompt.includes(MARK), 'the walled text reached the arbiter')
+  for (const call of run.calls || []) {
+    if (call.agentType === 'vsdd-factory:clerk') {
+      assert.ok(!call.prompt.includes(MARK), `the marker reached a clerk prompt (${call.label})`)
+      assert.ok(!call.prompt.split('\n').pop().includes(MARK), 'the marker reached a command line')
+    }
+  }
+  assert.ok(!run.result.summary.includes(MARK), 'the marker is in the summary')
+  // The walled path's claim is stripped to key, resolution and commit: no location rides it.
+  const laterReview = (run.calls || []).map((c) => c.prompt || '').find((p) => p.includes('review-adversary-l1-p2'))
+  assert.ok(laterReview, 'no second review ran')
+  const claimsShown = /Claims to verify from the last pass: (\[[\s\S]*?\])\./.exec(laterReview)
+  assert.ok(claimsShown, 'the second review shows no claims')
+  for (const claim of JSON.parse(claimsShown[1])) {
+    if (claim.key === 'code:walled-path') {
+      assert.ok(!('location' in claim) && !('path' in claim) && !('line_start' in claim), `the walled claim carries a location: ${JSON.stringify(claim)}`)
+    }
+  }
+})
+
+test('the walls plant of the measured exemption: the run under the universal stubs reaches no review', async () => {
+  // The exemption's own fact (RX P1, u10 by profile): the universal profile's minimal gate answer
+  // stops the run at baseline-r1 with M4, before any review step. Held here so the walls test
+  // above is the exemption's and not a silent escape.
+  const { runVerify: runOf } = await import('./verify_scenario.mjs')
+  const run = await runOf({
+    ...UNIVERSAL,
+    // Answer relays with the schema's minimal usable answers: metrics without required.
+    gates: [{ ok: true, gate: 'release', passed: true, sha: 'h1', metrics: { needs: {}, holdout_batches: [], base: '', holdout: {} } }],
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+  })
+  held('walls plant', run)
+  assert.equal(EXISTS(run, 'review-adversary-l1-p1'), false, 'the universal run reached a review; the walls exemption is wrongly claimed')
+})

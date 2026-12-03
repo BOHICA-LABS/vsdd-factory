@@ -578,6 +578,8 @@ def _finish(root, cycle, route, run, head, base, output, selected, only) -> dict
         output["metrics"]["holdout_batches"] = batches
         output["metrics"]["holdout"] = holdout
         output["metrics"]["proven"] = len(st.get("proven") or [])
+        output["metrics"]["base"] = base
+        output["diff_patch"] = _review_patch(root, cycle, base, head)
         failed_required = [one for one in st.get("checks", {})
                            if st["checks"][one] == "failed"]
         if st.get("ok") and (failed_required or st.get("complete")):
@@ -590,6 +592,26 @@ def _finish(root, cycle, route, run, head, base, output, selected, only) -> dict
     except (_RotationBroken, StoreRefused, StoreBusy, StoreCorrupt) as exc:
         return _not_attempted(cycle, f"the round could not be recorded: {exc}", sha=head)
     return output
+
+
+def _review_patch(root, cycle: str, base: str, head: str) -> str:
+    """H1 (WG4-workflows-18): the patch a delta review reads, written by the
+    one patch writer over the integration worktree. Empty when git, the store
+    or the worktree reader refuses — a hub raises ``WorktreeError`` there —
+    and a release result without a patch refuses the delta review (M5), so
+    nothing is substituted."""
+    from ..state import worktrees
+    from ..state.gitrun import GitError
+    from ..state.store import StoreError
+    from ..state.worktrees import WorktreeError
+
+    try:
+        from .diffpatch import write_patch
+
+        return write_patch(root, cycle, base, head,
+                           tree=worktrees.integration_path(root))
+    except (GitError, StoreError, WorktreeError):
+        return ""
 
 
 def _ensure_q4(root, cycle, route, head, base, selected, only) -> None:

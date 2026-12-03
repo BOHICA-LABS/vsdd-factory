@@ -1,0 +1,519 @@
+[
+  {
+    "id": "wr1-full-sha-sliced",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "Commit reviewed: ${b.sha}.",
+    "new": "Commit reviewed: ${String(b.sha).slice(0, 12)}.",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-1: the task names the commit whole — the reviewer copies what the task shows and the tool compares reviewed_sha exactly (v1c: a 40-hex run echoes the shown commit)."
+  },
+  {
+    "id": "wr2-ui-start-line-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'Account for each of: nothing.', startLine(b.sha),",
+    "new": "'Account for each of: nothing.',",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-2: the UI review runs the product at the measured commit; the dictated start line rides its task (v1b). (Old strings moved into INPUT_ROWS by WR-wf-verify-C1-2.)"
+  },
+  {
+    "id": "wr9-security-rules-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'Contract paths (bc_paths): none.', rulesLine,",
+    "new": "'Contract paths (bc_paths): none.',",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-9: the security review's task carries the review rules, as review-system's does (v1). (Old strings moved into INPUT_ROWS by WR-wf-verify-C1-2.)"
+  },
+  {
+    "id": "wr3a-m9-passed-only",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (k > 1 && b.sha === lastSha) {",
+    "new": "if (k > 1 && b.sha === lastSha && b.passed) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-3: the head-did-not-move guard holds over failed rounds too (D7); v9's three failed rounds at one commit stop at round 2."
+  },
+  {
+    "id": "wr3b-no-finding-guard-off",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (!got.length) return stop('failed', M4('a failed round named no finding for the pass to answer'))",
+    "new": "if (false) return stop('failed', M4('a failed round named no finding for the pass to answer'))",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-3: a failed round that names no finding does not answer a pass (M4, failed); v9 holds it."
+  },
+  {
+    "id": "wr4-any-bad-kid-stops",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (badKids.length === kids.results.length) {",
+    "new": "if (badKids.length) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-4: the fix round stops only when no fix story is delivered; one of two delivered goes on (v11)."
+  },
+  {
+    "id": "wr5-arbitrate-pass-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "{ phase: 'Review', method: 'arbitrate', data: S_RULING_DATA, loop: LOOP, pass: k })",
+    "new": "{ phase: 'Review', method: 'arbitrate', data: S_RULING_DATA, loop: LOOP })",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-5: the arbiter's record is keyed by pass — a record without one is dropped by the tool's replay; held() over v10 catches the identity."
+  },
+  {
+    "id": "wr10a-unknown-key-accepted",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (!ARG_NAMES.includes(key) && !CONTEXT_NAMES.includes(key) && key !== 'rest') {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-10: an object argument with an unknown key is refused (v2), never silently accepted."
+  },
+  {
+    "id": "wr10b-repeat-accepted",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (args.split(/\\s+/).filter((w) => w.startsWith(`${name}=`)).length > 1) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-10: a named word typed twice is refused; the last would silently win (v2)."
+  },
+  {
+    "id": "row1-v1-reviews-unconditional",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    if (needs.ui === true) {\n      second.push",
+    "new": "    if (true) {\n      second.push",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "D4: a round's reviews are the ones its gate result asks; v8's standard case holds that no UI review runs when needs.ui is false (row 1)."
+  },
+  {
+    "id": "row2-v2-drop-safe-cycle",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (a.cycle !== undefined && !safe(a.cycle)) wrong.push",
+    "new": "if (false) wrong.push",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "An unusable cycle= is refused with M7 before any step (row 2, v2's accepted twin)."
+  },
+  {
+    "id": "row2-v2-unread-word",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (a.rest) wrong.push",
+    "new": "if (false) wrong.push",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "An unread word is refused (row 8, v2): dropping the check silently ignores it."
+  },
+  {
+    "id": "row8-v3-adopt-run-early",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if ((!s.ok || unmet.length) && !s.run_id) {",
+    "new": "if (!s.ok) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A refusal that still holds a run id is closed failed through the checkpoint (3.2 E), never answered blocked (v3)."
+  },
+  {
+    "id": "row3-v4-round-with-open-story",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "  const leftBlocked = (s.units || []).filter((u) => u.blocked && u.blocked.open)\n  if (leftBlocked.length) {",
+    "new": "  const leftBlocked = (s.units || []).filter((u) => u.blocked && u.blocked.open)\n  if (false) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A unit left blocked.open stops the run before any gate call (row 3, D8, v4)."
+  },
+  {
+    "id": "row5-v5-direct-off",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "  const direct = note !== ''",
+    "new": "  const direct = false",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The person's direction buys one more round without the arbiter (RX P6, rows 5 and 8, v10)."
+  },
+  {
+    "id": "row1-v6-full-task-in-delta",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const where = scope === 'full'",
+    "new": "    const where = 'full' === 'full'",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The delta review is given the diff patch and its range; a full-scope task in delta scope hides it (row 5, v6)."
+  },
+  {
+    "id": "row5-v7-review-without-patch",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (due && scope === 'delta' && !b.diff_patch) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A delta review without the gate's diff patch is refused M5, never run blind (D12, row 5, v7)."
+  },
+  {
+    "id": "row5-v8-reviews-ignore-needs",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (due && needs.security === true) {",
+    "new": "if (due) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The security reviewer runs when the gate's needs ask it, not whenever a review is due (D4, row 5, v8)."
+  },
+  {
+    "id": "row4-v9-ok-false-is-failed",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "return { word: 'blocked', why: String(g.error || 'the release gate refused the call') }",
+    "new": "return { word: 'failed', why: String(g.error || 'the release gate refused the call') }",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A refused gate call blocks the run; reading it as a failed round words the stop wrong (row 4, v9)."
+  },
+  {
+    "id": "row4-v13-claims-always-resolved",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      for (const f of got) { raised.add(String(f.key)); shownFindings.set(String(f.key), f) }\n      lastSha = b.sha\n      return { ok: true, head: b.sha, findings: got, claim_checks: [], coverage_missing: [] }",
+    "new": "      lastSha = b.sha\n      return { ok: true, head: b.sha, findings: [], claim_checks: [], coverage_missing: [] }",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A failed round gives the pass its findings, which the fix story answers (rows 4 and 8, v9 and v13): a failed baseline that yields no findings converges a round early and opens nothing."
+  },
+  {
+    "id": "row7-v14-only-then-loop",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "  if (ONLY.length) {",
+    "new": "  if (false) {",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "only= measures and runs no review, child or fix; falling through to the loop breaks row 7 (v14)."
+  },
+  {
+    "id": "row8-v15-throw-no-close",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "  return await end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)",
+    "new": "  return result()",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A throw closes with --outcome failed (5.2, v15); returning before the close strands the lock silently."
+  },
+  {
+    "id": "u-second-safe",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "const LOOP = 1",
+    "new": "const LOOP = 1\nconst parseArgs = parseArgs",
+    "tests": [
+      "tests/workflows/universal.test.mjs"
+    ],
+    "runner": "node",
+    "why": "A script redeclares no prelude name (universal test 1, the plan's section 8 trap)."
+  },
+  {
+    "id": "p2-arbitrate-literal",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const r = await step('architect', `arbitrate-l${LOOP}`,",
+    "new": "    const r = await step('architect', 'arbitrate-l1',",
+    "tests": [
+      "tests/lint/test_verify_workflow.py"
+    ],
+    "runner": "pytest",
+    "why": "The step names stand inside converge( as template literals (P3, p2): a literal name breaks the lint and the p2 body check."
+  },
+  {
+    "id": "s1-v6-scope-blinded",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const where = scope === 'full'",
+    "new": "    const where = scope === 'delta'",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The scope the survey's first_release boolean decides is read, never swapped (the s1 row's tie; v6 reads both scopes)."
+  },
+  {
+    "id": "s2-more-from-out-of-date",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const more = (metrics.required || []).some((x) => x !== 'baseline')",
+    "new": "    const more = true",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "More measured checks are read from metrics.required, the one home _served leaves (section 4, s2): more-blind runs measure nothing on trivial and the routes that keep the baseline alone (v8)."
+  },
+  {
+    "id": "s3-cycle-as-holdout-unit",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      scores = scores.concat((r.data && r.data.scores) || [])",
+    "new": "      scores = []",
+    "tests": [
+      "tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools"
+    ],
+    "runner": "pytest",
+    "why": "The evaluator's scores reach holdoutFindings; a scores-blind round raises no scenario finding and the loop converges over a product that never ran (v13's under-its-floor case)."
+  },
+  {
+    "id": "s4-read-source",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    return { ok: true, resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: commitOf.get(f.key) || '' })) }",
+    "new": "    return { ok: true, resolutions: open.map((f) => ({ key: f.key, resolution: 'fixed', commit: '' })) }",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "The resolution's commit is the delivered story's merged_sha, matched by the unit's fixes list (s4): an empty commit is the WW-4 meanwhile form failing to bind (v10)."
+  },
+  {
+    "id": "s5-subject-c-1",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "      step(agent, `review-${lens}-l${LOOP}-p${k}`, '', task,",
+    "new": "      step(agent, `review-${lens}-l${LOOP}-p${k}`, CYCLE, task,",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "Every step's subject is empty (D1, s5's row): a cycle-named subject puts the cycle in every step identity the tool stores."
+  },
+  {
+    "id": "row9-corpus-entry",
+    "file": "next/tests/hooks/cases/ordinary-commands.toml",
+    "old": "name = \"wf-verify-5\"",
+    "new": "name = \"wf-verify-5b\"",
+    "tests": [
+      "tests/lint/test_verify_workflow.py::test_corpus_entries_are_named"
+    ],
+    "runner": "pytest",
+    "why": "The corpus entries wf-verify-1 to -8 are the unit's measured ordinary commands (row 9); renaming one drops it from the battery the pinned-names test reads."
+  },
+  {
+    "id": "wr3c-measured-no-finding-guard-off",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (!got.length) return stop('failed', M4('a failed measured round named no finding for the pass to answer'))",
+    "new": "if (false) return stop('failed', M4('a failed measured round named no finding for the pass to answer'))",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-3: a failed measured round that names no finding answers no pass (M4, failed); v9 holds it."
+  },
+  {
+    "id": "wr5b-review-pass-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "        { phase: 'Review', method, data: S_REVIEW_DATA, loop: LOOP, pass: k })",
+    "new": "        { phase: 'Review', method, data: S_REVIEW_DATA, loop: LOOP })",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-5: the run's contract is held on every run of every v test, so a review step identity without its pass fails the tests that reach one (v7, v9's failed measured, v15's foreign sha)."
+  },
+  {
+    "id": "wr6-measured-claims-off-s3",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const measuredChecks = claims\n      .filter((c) => raised.has(String(c.key)))\n      .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))\n    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: [] }",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: [] }",
+    "tests": [
+      "tests/unit/test_wf_verify_seam.py::test_s3_verdict_is_the_tools"
+    ],
+    "runner": "pytest",
+    "why": "WR-wf-verify-6: the D9 lines are the only resolver of the measured or holdout claim on the D9 dumps, whose reviewers state no claim_checks; s3's equality fails without them."
+  },
+  {
+    "id": "wr6-measured-claims-off-v13",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "    const measuredChecks = claims\n      .filter((c) => raised.has(String(c.key)))\n      .map((c) => ({ key: c.key, outcome: held.has(String(c.key)) ? 'not_resolved' : 'resolved' }))\n    return { ok: true, head, findings, claim_checks: measuredChecks.concat(checks), coverage_missing: [] }",
+    "new": "    return { ok: true, head, findings, claim_checks: checks, coverage_missing: [] }",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-6: v13 holds the D9 lines by hand (a failed round's claim resolved by the passed round)."
+  },
+  {
+    "id": "wr11-s2-head-range-patch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        return write_patch(root, cycle, base, head,",
+    "new": "        return write_patch(root, cycle, head, head,",
+    "tests": [
+      "tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch"
+    ],
+    "runner": "pytest",
+    "why": "WR-wf-verify-11: s2's range truly differs, so an empty patch by construction (base==head) fails the comparison."
+  },
+  {
+    "id": "wr11-p1-security-agent-swapped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "lane.push(async () => ({ security: await reviewStep('security-reviewer', 'security-reviewer', 'security-review',",
+    "new": "lane.push(async () => ({ security: await reviewStep('adversary', 'adversary', 'security-review',",
+    "tests": [
+      "tests/lint/test_verify_workflow.py::test_ties"
+    ],
+    "runner": "pytest",
+    "why": "WR-wf-verify-11: p1 ties every method of the verdict row over a dump that dispatches all four review methods; a swapped security agent is caught there."
+  },
+  {
+    "id": "c12-contracts-row-dropped-node",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'Contracts: none.', 'Properties: none.'",
+    "new": "'Properties: none.'",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-C1-2: dropping a row of INPUT_ROWS drops the input from the task; the v-table test fails."
+  },
+  {
+    "id": "c12-contracts-row-dropped-lint",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'Contracts: none.', 'Properties: none.'",
+    "new": "'Properties: none.'",
+    "tests": [
+      "tests/lint/test_verify_workflow.py::test_inputs_table"
+    ],
+    "runner": "pytest",
+    "why": "WR-wf-verify-C1-2: the lint holds the table's rows to each method's ## Inputs line; a dropped row fails it."
+  },
+  {
+    "id": "o117-refusal-read-as-silence",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "return err === '' || err === RELAY_LOST ? 'silent' : 'refused'",
+    "new": "return 'silent'",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: a close answer with ok false and a non-empty error is a refusal, not silence; collapsing the classes back to silence loses its reason and asks twice (v17)."
+  },
+  {
+    "id": "o117-second-ask-after-refusal",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "if (cls === 'silent' || cls === 'not_on_path') { // a close that answered nothing is asked once more (D3)",
+    "new": "if (cls !== 'answer') { // a close that answered nothing is asked once more (D3)",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: only a silent close is asked once more; a refusal ends the exchange (v17's one-close-call count)."
+  },
+  {
+    "id": "o117-error-dropped-from-summary",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "out.summary = fitSummary(String(why || ''),\n      word === 'done' ? `${REFUSED_DONE} ${String(c.error || '')}` : String(c.error || ''))",
+    "new": "out.summary = fitSummary(String(why || ''),\n      word === 'done' ? REFUSED_DONE : '')",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: the summary is the path's own summary with the refusal's error whole after it (v17's endsWith)."
+  },
+  {
+    "id": "o117-loud-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "out.summary = fitSummary(String(why || ''),\n      word === 'done' ? `${REFUSED_DONE} ${String(c.error || '')}` : String(c.error || ''))",
+    "new": "out.summary = fitSummary(String(why || ''),\n      String(c.error || ''))",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: on a converged loop the loud refusal sentence stands between the path's summary and the error (v18's refusal rows on the done path)."
+  },
+  {
+    "id": "o117-room-without-word-length",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "const room = 600 - tail.length - 1",
+    "new": "const room = 599",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: the composer's room is computed from the word's length, so the summary stays at most 600 characters (v18's refusal-599 row overruns and held() fails)."
+  },
+  {
+    "id": "o117-progress-true-in-refused-block",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "out.progress = false\n    out.decisions = []",
+    "new": "out.progress = true\n    out.decisions = []",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-117: a refusal gives progress false and no decisions (v17)."
+  },
+  {
+    "id": "o17-relay-lost-word-changed",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "const RELAY_LOST = 'The clerk step returned nothing, twice.'",
+    "new": "const RELAY_LOST = 'The clerk step returned nothing.'",
+    "tests": [
+      "tests/lint/test_verify_workflow.py::test_close_lost_answer_word_ties_to_the_relay"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-117: the silence class's lost-answer word is the stamped relay's own sentence, tied by the lint test; a paraphrase breaks the tie and the relay-sentence table row with it."
+  },
+  {
+    "id": "c12a-security-full-scope-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'security-review': [T, scope === 'full' ? 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' : where,",
+    "new": "'security-review': [T, where,",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-C1-2 (a): in full scope the security task names the patch and the range none and points reviewed_sha at the commit above (v-table's full-scope run)."
+  },
+  {
+    "id": "c12b-security-delta-range-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/verify.js",
+    "old": "'security-review': [T, scope === 'full' ? 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' : where,",
+    "new": "'security-review': [T, scope === 'full' ? 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' : 'Scope: the delta.',",
+    "tests": [
+      "tests/workflows/verify.test.mjs"
+    ],
+    "runner": "node",
+    "why": "WR-wf-verify-C1-2 (a): in delta scope the security task keeps the delta's patch and range as today (v-table's delta run)."
+  }
+]

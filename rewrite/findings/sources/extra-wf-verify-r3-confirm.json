@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wf-verify-r3-C1-1",
+    "origin": "wf-verify-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/wf-verify-r3.json",
+    "problem": "The round's outcome record says things about the tree that are not so (caused by this round's fix, in its record only; the code is right). (1) The entry WR-wf-verify-C1-2 names an identifier secWhere twice ('(secWhere)' in what_was_done, 'INPUT_ROWS's security-review row and secWhere' in where) and says the lint's fragments are '[T, secWhere,' and 'Diff patch: none; commit range: none;'. No secWhere exists anywhere in next/: verify.js inlines the sentence as `scope === 'full' ? 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' : where`, and tests/lint/test_verify_workflow.py::_TABLE_FRAGMENTS holds \"[T, scope === 'full'\" and 'Diff patch: none; commit range: none;'. Measured: grep -rn secWhere next/ prints nothing. A later fixer of part (b), which this record leaves to the close-out, would look for a name that is not there. (2) The record is written as rewrite/findings/outcomes/wf-verify-r3.json, where the round's notes asked for rewrite/findings/outcomes/widen-wf-verify-r3*.json; the ledger orders an unlisted file by its time, so the name changes no outcome, but the record is not where the notes say.",
+    "proposed_resolution": "The orchestrating session, as it takes the record: in rewrite/findings/outcomes/wf-verify-r3.json, entry WR-wf-verify-C1-2, write the tree's spelling in place of secWhere (\"the security row's own scope expression, scope === 'full' ? '<sentence>' : where\") and the fragment \"[T, scope === 'full'\" in place of '[T, secWhere,'; keep or rename the file as its ORDER wants. No code changes; nothing to break.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "wf-verify-r3-C1-2",
+    "origin": "wf-verify-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_verify_seam.py",
+    "problem": "test_s2_real_gate_release_diff_patch fails under the machine's load, not caused by this round's change (nothing it reads was changed: gate_release.py, the seam test and the CLI are as at the sealed commit). It calls the real `gate release --only baseline --wait 120 --json` once (through _gate) and asserts on that first answer; when the job has not finished in 120 s the command answers {'ok': True, 'retry': 'vsdd -C ... gate release --only baseline --run <id> --wait 120 --json', 'state': 'pending'} and the test fails at `assert whole.get('passed') is True` (line 137). Measured on 2026-12-02 at load averages of 441 to 495 on 16 cores: it failed in the round's pytest line (1 failed, 11 passed, 1 xfailed in 1673 s), again alone (334 s), and as the CONTROL of the break wr11-s2-head-range-patch in the break runner; it then passed alone on this tree (413 s) and, at the same time, on the sealed commit a2d1d2ce (389 s). The relay tells every clerk to run a pending command again until it is not pending; the test does not, so its one bound of 120 s is a race with the load.",
+    "proposed_resolution": "In next/tests/unit/test_wf_verify_seam.py, _gate (or test_s2_real_gate_release_diff_patch): while the answer's state is 'pending', call the same command again, a bounded number of times (say five calls of --wait 120), as the clerk does, and assert on the first answer that is not pending; a test that monkeypatches the gate to answer pending once then whole holds it. Break: the loop removed -> that test fails on the pending answer.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "wf-verify-r3-C1-3",
+    "origin": "wf-verify-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/security-review.md",
+    "problem": "The security method's Finish sentence has no reading in full scope. Its Before-returning paragraph says '`reviewed_sha` is the second commit of the range in the task.' Since this round (WR-wf-verify-C1-2 part (a)) a first release's security task says 'Commit reviewed: h1. Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' (quoted from the shipped verify.js through the unit's scenario module, first_release true, needs.security true): there is no range, so the method's sentence names no commit, and the task's own sentence is what tells the reviewer which commit to copy. review-system.md already says it for both cases: '`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.' The script accepts a review only when its reviewed_sha equals the round's commit. Read, not measured: only a real run would show whether a reviewer stops on the method's sentence; the task's sentence makes that unlikely. Not caused by this round and not this unit's file (agents-reviewers' hunk of A6a).",
+    "proposed_resolution": "In next/plugins/vsdd-factory/methods/security-review.md, the Before-returning paragraph: replace '`reviewed_sha` is the second commit of the range in the task.' with review-system's sentence, '`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.' A lint test (in the methods' own lint) holds that each reviewer method whose Inputs name a range states reviewed_sha as the commit the task names; break: the old sentence back -> that test fails.",
+    "packages": ["A6a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "WB-wf-verify-1",
+    "origin": "widening wf-verify, builder",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+    "problem": "Red at this unit's base (17d8eaca), before any change of this unit, and failing alone as well as in the line: the test renames the project's bare repository, runs 'vsdd survey story --json' expecting a stopped survey whose answer carries \"state\" or 'no run starts', and gets instead the usage error 'usage: vsdd survey story --subject <story-id>' with ok false. Either the moved-away bare repository is not what stops this survey any more, or the usage row answers before the sync row reads it. Not this unit's file; the failing cross test was left untouched.",
+    "proposed_resolution": "The owner of the story frame's opening sync (survey-build, with team-sync) reruns the cross test on its tree and repairs the row order or the test's world.",
+    "packages": [
+      "S3",
+      "M6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-verify-2",
+    "origin": "widening wf-verify, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md, 'ui review'; next/plugins/vsdd-factory/workflows/verify.js (the second parallel)",
+    "problem": "The plan's 3.3 gives the UI reviewer's task no tree or commit line, but the tool's rebuild requires every wanted review's data.reviewed_sha to equal the round's sha (state/verdicts.py::_measured_review), so a UI review that cannot name the commit silently fails its round. verify.js appends the same tree/commit line the adversary and security reviewer carry (T) to the UI reviewer's task; built and tested (v1b), recorded here because the plan's step table says otherwise.",
+    "proposed_resolution": "The spec round or the owner of SP/workflows/verify.md folds the tree/commit line into the ui review step's task text.",
+    "packages": [
+      "W7",
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WV-3",
+    "origin": "widening wf-verify (the plan's section 6; ORDER.md 9.9)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_finish, _covered_by_scores)",
+    "problem": "G6b. _finish draws the rotation on every route, and _covered_by_scores reads wave steps under the cycle id: every passed round asks every batch.",
+    "proposed_resolution": "The gate draws the rotation only for the routes whose spec asks the scenarios, and scores are read per workflow subject.",
+    "packages": [
+      "G6b"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WV-4",
+    "origin": "widening wf-verify (the plan's section 6; ORDER.md 9.9)",
+    "severity": "major",
+    "where": "rewrite/spec/workflows/verify.md, 'adversarial'; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "problem": "S3, G3. config.frame.subsystems, and a pass that counts each record of a method: one review a subsystem waits for the survey to name them.",
+    "proposed_resolution": "survey-build adds config.frame.subsystems and the verdict counts a pass per record of a method; verify.js then reviews per subsystem.",
+    "packages": [
+      "S3",
+      "G3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WV-6",
+    "origin": "widening wf-verify (the plan's section 6; ORDER.md 9.9)",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py (step_name_problems)",
+    "problem": "B6. step_name_problems reads nothing declared outside converge(: a step name built anywhere else is invisible to the lint.",
+    "proposed_resolution": "The harness's lint reads the whole script body for step-name constructions.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WV-7",
+    "origin": "widening wf-verify (the plan's section 6; ORDER.md 9.9)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (GH.joined), for hub-run",
+    "problem": "G6b, for hub-run. GH.joined of gate release must give what the joined answer's readers read: the union of required; needs true where a member's is; one rotation's holdout and batches; base; a patch a member, or none.",
+    "proposed_resolution": "hub-run (wave 5) builds the joined answer to hub-gates.md 1.3's list in those words.",
+    "packages": [
+      "G6b"
+    ],
+    "on_slice_path": true
+  }
+]

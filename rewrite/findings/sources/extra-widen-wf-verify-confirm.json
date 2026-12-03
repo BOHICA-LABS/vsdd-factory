@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wf-verify-C1-1",
+    "origin": "widening wf-verify, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (VERDICT); rewrite/spec/workflows/verify.md, 'Ends'",
+    "problem": "Caused by the fix of WR-wf-verify-6 and -5: the result's verdicts entry gains a key, blocking (the open findings' keys), so it is {loop, outcome, reason, passes, rounds_used, head, coverage_missing, blocking}. Plan 3.2 promises the entry without it. story.js's entry has no such key, and verify.md's 'Ends' lists the fields without it. The fixer's account does not report this as a change to a promise. The workflow-result schema does not constrain verdicts, and nothing in the tool reads the key, so nothing breaks today.",
+    "proposed_resolution": "Either take the key out of the result, so that the scenario module's dump carries the loop's blocking keys for s3, or report the departure: amend 3.2's entry and verify.md 'Ends' to name blocking, and tell the other script units (story, wf-wave, wf-feature) so the entry keeps one shape. Test: v1's deepEqual of the entry holds the chosen shape.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-verify-C1-2",
+    "origin": "widening wf-verify, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (review(): the adversary's and the security reviewer's tasks)",
+    "problem": "Class not closed (WR-wf-verify-9): a required input of a review method is missing from the task, and each method says 'A required input that is missing means blocked, not a substitute'. The fix added only the two sentences the finding named. Cases measured by reading the methods against the tasks: (1) security-review.md lists the story path and the contract paths (bc_paths); the security task gives neither. (2) review-system.md lists the subsystem's architecture, contracts and properties; the adversary's task gives the architecture in full scope only, and neither contracts nor properties in either scope. The methods' 'On an on-demand review ... none' defaults name on-demand reviews, which a workflow step is not. story.js, the form proven by the slice's real runs, states every such input, 'none' included ('Story file: <path>.', 'Contracts: <list or none>.'). Possible effect, which only a real run can measure: a reviewer stops blocked, so the round is reviewer_blocked and the run needs_human, on row 1 of 1.4.",
+    "proposed_resolution": "Change of approach: one table in verify.js of each review method's inputs (review-system, security-review, ui-review, holdout-eval), each given in the task or named 'none' (Story file: none. Contracts: none. Properties: none.), the sentences built from that table. A node test holds every dispatched review prompt to the table; a lint test holds the table's names to each method's '## Inputs' line. Break: drop one row and see both fail. Amend plan 3.3's rows to match.",
+    "packages": ["W7"],
+    "on_slice_path": true
+  }
+]

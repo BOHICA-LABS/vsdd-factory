@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-wf-verify-1",
+    "outcome": "fixed",
+    "what_was_done": "The review task's T line and the delta range name the round baseline's commit whole: 'Commit reviewed: <b.sha>.' and '(range <base>...<b.sha>)', as plan.js's task and H1's writer do; the summaries keep the sha12 the messages M5 and M9 spell. Added v1c, a 40-hex run whose stub review copies the commit the task shows and whose round converges only when the full sha rode the task; and the break wr1-full-sha-sliced.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (T, where); tests tests/workflows/verify.test.mjs v1c; break next/tests/unit/wf_verify_breaks.json wr1-full-sha-sliced"
+  },
+  {
+    "id": "WR-wf-verify-2",
+    "outcome": "fixed",
+    "what_was_done": "Appended the dictated start line, 'vsdd -C <dir> env start --subject <E> --head <b.sha> --json ...' (the launch note [2] line, through startLine(b.sha)), to the UI reviewer's task; the evaluator's already carried it. v1b asserts the line on review-ui-reviewer-l1-p1's prompt; break wr2-ui-start-line-dropped. The plan's 3.3 step table is amended by the finding itself (a plan file is not this unit's to edit).",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (the second parallel); test tests/workflows/verify.test.mjs v1b; break wf_verify_breaks.json wr2-ui-start-line-dropped"
+  },
+  {
+    "id": "WR-wf-verify-3",
+    "outcome": "fixed",
+    "what_was_done": "Two guards of plan 3.4 in review(): (1) the head-did-not-move check (k > 1 && b.sha === lastSha, partial, M9) now sits before the passed branch, so a round whose baseline names the commit of the round before stops whatever the round before passed or failed (D7); (2) a failed baseline or measured answer that names no finding stops failed with M4 ('a failed round named no finding for the pass to answer') instead of answering a clean pass. v9 gained both cases (a failed round with an empty findings list; three failed rounds at h1 with delivered fixes that stop at round 2 with M9); breaks wr3a-m9-passed-only and wr3b-no-finding-guard-off.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (review); test tests/workflows/verify.test.mjs v9; breaks wf_verify_breaks.json wr3a-m9-passed-only, wr3b-no-finding-guard-off"
+  },
+  {
+    "id": "WR-wf-verify-4",
+    "outcome": "fixed",
+    "what_was_done": "fix() stops the run partial with M9 only when no fix story is delivered (badKids.length === kids.results.length); when at least one story is done the round goes on, and each open key is claimed fixed with its done story's merged_sha — a not-done story's key claims commit ''. The scenario child honours unit.fail_child (rides args.position, which the prelude's runStories passes) so one of two stories can fail under the harness. v11's one-of-two case: the run converges in round 2, the delivered key claims 'h1', the failed key claims ''; break wr4-any-bad-kid-stops.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (fix); next/tests/workflows/verify_scenario.mjs (CHILD_BODY); test tests/workflows/verify.test.mjs v11; break wf_verify_breaks.json wr4-any-bad-kid-stops"
+  },
+  {
+    "id": "WR-wf-verify-5",
+    "outcome": "fixed",
+    "what_was_done": "The arbitrate step carries pass: k beside loop: LOOP (the identity the tool's replay keys a pass by — a record without a pass was dropped); the task is now W, the tree-root and commit line (the last baseline's sha), and SS's own sentence 'A reviewer and a builder still disagree after <cap> passes. Rule on each finding: ...', instead of the fixer's 'Fix each blocking finding' wording. The verdicts entry in the result also carries the loop's blocking keys, so the rebuild test can hold them to the tool's (WR-wf-verify-6); the result schema leaves verdicts entries open. held() now runs on every run of v3, v6, v8, v10, v11 and v13, so contract() covers the arbitrate identity; break wr5-arbitrate-pass-dropped.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (arbitrate, VERDICT); tests tests/workflows/verify.test.mjs v10, held() in v3, v6, v8, v10, v11, v13; break wf_verify_breaks.json wr5-arbitrate-pass-dropped"
+  },
+  {
+    "id": "WR-wf-verify-9",
+    "outcome": "fixed",
+    "what_was_done": "The security reviewer's task carries 'Review rules: <path or none>. Account for each of: nothing.' before its scanner and evidence inputs (3.3: 'the same, and ...'), and the UI reviewer's task carries 'Account for each of: nothing.'; ui-review.md's and security-review.md's required inputs are therefore on every review's task. v1 asserts the security sentence, v1b the UI's; break wr9-security-rules-dropped. (The plan's 3.3 row for the UI task is amended by the finding; the plan file is not this unit's.)",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (review's two lanes); test tests/workflows/verify.test.mjs v1, v1b; break wf_verify_breaks.json wr9-security-rules-dropped"
+  },
+  {
+    "id": "WR-wf-verify-6",
+    "outcome": "fixed",
+    "what_was_done": "s3 now compares the script's verdict blocking keys with the tool's (want reads verdict['blocking'], the result's new blocking key list — the old line compared rebuilt against itself), and runs over all five ORDER.md 9.6 dumps plus a new reviewerStuck dump: clean, reviewFixed, holdoutFixed, holdoutAgain, measuredFixed, reviewerStuck. In v13 the stuck reviewer answers claim_checks [] (claims: p2/p3/p4 = []) and the test asserts the strict blocked/cap verdict with blocking ['code:stay'] — the stub's auto-resolved claims no longer make the stuck case converge. The three breaks (the D9 measured claims removed; the measurement resolving every claim; the cycle as the holdout unit) each now fail a test.",
+    "where": "next/tests/unit/test_wf_verify_seam.py (s3); next/tests/workflows/verify_scenario.mjs (reviewerStuck); test tests/workflows/verify.test.mjs v13"
+  },
+  {
+    "id": "WR-wf-verify-7",
+    "outcome": "fixed",
+    "what_was_done": "rewritten rewrite/findings/outcomes/widen-wf-verify.json: AU-S2-01 is left-for-builder with the remainder named for W3 and W6 (only verify.md's part 5 was built); WV-1 is dropped (it is ORCH-38, whose entry the fix-measured-verdicts round owns in the ledger's sources); AU-P2-05 cites no test; WV-3's where no longer claims the sources file falsely. The four findings the plan writes — WV-3 (G6b), WV-4 (S3, G3), WV-6 (B6), WV-7 (G6b, for hub-run) — are now in rewrite/findings/sources/extra-widen-wf-verify.json with ORDER.md 9.9's texts, so findings.py joins their outcomes to real sources.",
+    "where": "rewrite/findings/outcomes/widen-wf-verify.json; rewrite/findings/sources/extra-widen-wf-verify.json"
+  },
+  {
+    "id": "WR-wf-verify-8",
+    "outcome": "fixed",
+    "what_was_done": "The hub cross test rewritten: the clerk count reads dump['relays'] (calls hold step results only) and asserts no step at all; both refused answers — the single project's M1 and the hub's M9 — are each given to the script as its survey's answer (the old loop fed only the hub's, by a leaked variable); the commands are driven through bin/vsdd with a story_ready.write_caller marker and the template environment, not through a world.vsdd API no plan promises (the two roots are read off the world by attribute with .root unwrapping, and the test fails loudly when the hub sample names neither); the no-op importorskip line is gone. The team-claims cross test takes N from the promise — every unit the filter keeps starts — and no longer reads case['started'], a key team-claims.md does not name; the need (a cap key, if team-claims' cases ever need one, is that unit's to name) is recorded in its docstring.",
+    "where": "next/tests/cross/test_hub_state__wf_verify.py; next/tests/cross/test_team_claims__wf_verify.py"
+  },
+  {
+    "id": "WR-wf-verify-10",
+    "outcome": "fixed",
+    "what_was_done": "Argument grammar: an object argument whose key is neither only/cycle/repo nor the runner's context keys (project_dir, plugin_root, run_id — the universal tests ride them, CATCHUP-R6) is refused; a named word typed twice in the typed form ('only=perf only=ui') is refused instead of keeping the last; M7's cycle word now names safe()'s grammar including the slash. v2's skipped object case is now a real case ('bogus' refused, {cycle:'c-2'} beside it), the typed repeat has its accepted twin ('cycle=c-1 only=perf'), and every refusal case starts no step; breaks wr10a-unknown-key-accepted and wr10b-repeat-accepted.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (the argument block); test tests/workflows/verify.test.mjs v2; breaks wf_verify_breaks.json wr10a-unknown-key-accepted, wr10b-repeat-accepted"
+  },
+  {
+    "id": "WR-wf-verify-11",
+    "outcome": "fixed",
+    "what_was_done": "s2: a passing project (build/lint commands 'true', as the gate's serve tests arrange), the gate called whole and then served on the same run, no early return on exit 2, the debug print gone, and H1's patch compared by content with git diff <base> <sha> --no-color --no-ext-diff over the integration worktree, for both answers. p1: the agents and methods are tied over a dumped due run (holdoutFixed: each dispatched review ran the verdict row's agent for its method, the evaluator the scores row's pair), 'verify' is asserted in the verdict row's workflows instead of pinning the whole tuple, the tree root is tied to worktrees.integration_path, and every .factory directory the script reads is the artifacts registry's territory (the plan's .factory/ux break now fails p1).",
+    "where": "next/tests/unit/test_wf_verify_seam.py (s2); next/tests/lint/test_verify_workflow.py (test_ties)"
+  },
+  {
+    "id": "WR-wf-verify-12",
+    "outcome": "fixed",
+    "what_was_done": "All six F401 removed (re, pytest, worktrees, sys in tests/lint/test_verify_workflow.py; _checkpoint and gr in tests/unit/test_wf_verify_seam.py); _rounds_of's doubled rounds declaration removed; s2's '_ = cycle_read' line gone with the rewrite; in verify.js the never-assigned surveyNext is gone and startLine's unreachable 'HEAD' fallback with it.",
+    "where": "next/tests/lint/test_verify_workflow.py; next/tests/unit/test_wf_verify_seam.py; next/plugins/vsdd-factory/workflows/verify.js"
+  },
+  {
+    "id": "WR-wf-verify-13",
+    "outcome": "fixed",
+    "what_was_done": "The spec's step names read the loop they mean: review-adversary-l1-p<k>, review-security-reviewer-l1-p<k>, review-holdout-b<i>-l1-p<k>, review-ui-reviewer-l1-p<k> and arbitrate-l1 (the loop is always 1, as the script builds its names). The ui review's Runs names the whole condition: the survey's frame.required holds adversarial and the gate's metrics.needs asks ui. 'They run the product in the tree the measured job resets' (stale since fix-env-head) is replaced by: the UI review and the scenarios start the product with env start --head at the baseline's commit, whatever reset the tree.",
+    "where": "rewrite/spec/workflows/verify.md (five step rows, 'ui review', 'Checks in each round')"
+  },
+  {
+    "id": "WR-wf-verify-14",
+    "outcome": "fixed",
+    "what_was_done": "Foreign defect recorded, not edited: rewrite/findings/sources/extra-widen-wf-verify-fix.json holds WR-wf-verify-F1-1 (package W9, the ingest cross test's run_hook call aiming VSDD_FACTORY_ROOT at the repository's next/ with no VSDD_EVENTS_DIR), and this unit's own test file carries the probe test_ingest_cross_test_scopes_its_event_stream, marked xfail naming the finding id, which passes once the repair lands.",
+    "where": "rewrite/findings/sources/extra-widen-wf-verify-fix.json; next/tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream"
+  }
+]

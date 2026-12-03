@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-wf-verify-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2), M9 over failed rounds, is fixed and its break wr3a fails v9 and v11. Part (1) is fixed for the baseline only: review()'s failed-measured branch (`if (!m.passed) { ... return { ok: true, head: m.sha, findings: m.findings || [], ... } }`) still has no M4 guard. Measured with the shipped script: a passed baseline (metrics.required ['baseline','perf']) and a failed measured answer with findings [] end 'Verify of c-1 converged at h1 after 1 round(s).', verdict converged/clean. Plan 3.4: 'not passed: the failed pass above' (with no finding failed, M4). Off the ordinary path: gate_release `_defaults` gives a failing row the default finding.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js"
+  },
+  {
+    "id": "WR-wf-verify-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (3) are fixed. The arbiter's identity carries loop 1 and pass k. Its task is W, the tree and commit line and story.js's sentence. Breaks for a dropped pass, the old task and a dropped commit each fail v10. Part (4) is partial: the proposed fix was held() on every run of every v test (plan 7: each ends with contract(run) empty). 21 runs still skip it: v2 ok, twinObject, twinRepeat, word, object; v4 blocked, all; v5 absent; v7 withPatch; v9 the usable() loop's run, failedMeasured, m6; v10 directAtCap; v11 the run in stopCase(); v14 unknown; v15 foreignSha, blockedReviewer, noThreshold, override. Measured: with held() forced on every run in a clone of the mark, all 19 tests pass, so nothing hides behind them today.",
+    "where": "next/tests/workflows/verify.test.mjs"
+  },
+  {
+    "id": "WR-wf-verify-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: s3 compares the script's blocking keys with the tool's. The plan's s3 break (holdoutFindings(E, ...)) and the 'every claim resolved' break now fail s3. Not fixed: s3 still cannot hold the D9 lines to the tool's verdict. The break 'D9 lines removed' (measuredChecks emptied in finishRound) leaves s3 passing in a clone of the mark; only v13, by hand, fails. Two causes. (a) measuredFixed and clean run no review (default frame required ['baseline']), so s3 only asserts the tool's failed/no_result for them, never equality with the script (ORDER.md 9.6 names measuredFixed among the dumps whose verdict must be the tool's). (b) holdoutFixed has no claims override, so the stub reviewer resolves every claim it is shown and masks D9.",
+    "where": "next/tests/unit/test_wf_verify_seam.py"
+  },
+  {
+    "id": "WR-wf-verify-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: clerk steps are counted in relays, both refusals are fed to the script, bin/vsdd is driven with a story_ready.write_caller marker, and the no-op line is gone. Part (5) is not fixed: the team-claims test expects every unit that starts. RX P7 holds 'each started to the first N units that starts'. team-claims 3.3 says 'with RUN.limits.stories_per_run as returned', and its fixture has cases with N 2 and N 4 and agent limits giving 1 and 0. prelude.js runStories starts units.slice(0, min(fit, RUN.limits.stories_per_run)). So the test goes red when team-claims lands. Part (3) is partial: the single project and the hub are both read from hub_project.make(tmp_path) through three guessed attribute pairs (single/hub, single_root/hub_root, project/hub). hub-state.md promises only a hub with api at repos/api and web at 'repos/web é'.",
+    "where": "next/tests/cross/test_team_claims__wf_verify.py; next/tests/cross/test_hub_state__wf_verify.py"
+  },
+  {
+    "id": "WR-wf-verify-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: s2 now uses a passing project, runs the whole gate then the served one on one run, has no early return and no debug print. The .factory/ux break fails p1, and 'verify' in row.workflows is read. Not fixed: s2's patch comparison is vacuous. In release_project the measured base equals the sha (3467c196...), so the patch and git diff <base> <sha> are both empty. The break write_patch(root, cycle, head, head, ...) in _review_patch leaves s2 passing. p1 now ties agents and methods over the holdoutFixed dump, which dispatches only review-system and holdout-eval. security-review and ui-review are no longer tied by p1: swapping the security reviewer's agent for adversary leaves p1 passing (node v1, v5 and v8 catch it).",
+    "where": "next/tests/unit/test_wf_verify_seam.py; next/tests/lint/test_verify_workflow.py"
+  },
+  {
+    "id": "WR-wf-verify-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the six F401s, the doubled `rounds` declaration, s2's '_ = cycle_read', verify.js's surveyNext and the 'HEAD' fallback are gone (ruff, default rules and F821/F822, is clean over the four Python files). Not fixed: the seam test still imports the underscore names _prepare and _survey from tests.unit.test_survey_build_frames ([K8]), though survey_build_project exports public builders (make, plan_waves, admit, vsdd) that those two wrap.",
+    "where": "next/tests/unit/test_wf_verify_seam.py"
+  }
+]

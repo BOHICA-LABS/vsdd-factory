@@ -2042,3 +2042,59 @@ name = "wf-feature-5"
 command = "vsdd -C {root} checkpoint feature --run r1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+# --- the verify workflow's commands (widen wave 4, plan wf-verify 2) ---------
+
+# wf-verify-1 to -6 are the clerk's relays of the plan's 3.3 with the cycle
+# c-1, the run r-1 and round 1: the survey, the baseline and the whole gate,
+# the fix-story command, and the close with and without --outcome failed.
+# wf-verify-7 and -8 are the product starts the round fix-env-head's line
+# gives the two reviewers of a verify run: the subject is the cycle's.
+
+[[entry]]
+name = "wf-verify-1"
+command = "vsdd -C {root} survey verify --cycle c-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-2"
+command = "vsdd -C {root} gate release --only baseline --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-3"
+command = "vsdd -C {root} gate release --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-4"
+command = "vsdd -C {root} story new-fix --verify --round 1 --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-5"
+command = "vsdd -C {root} checkpoint verify --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-6"
+command = "vsdd -C {root} checkpoint verify --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-verify-7"
+command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:holdout-evaluator"
+
+[[entry]]
+name = "wf-verify-8"
+command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+where = "root"
+caller = "vsdd-factory:ui-reviewer"

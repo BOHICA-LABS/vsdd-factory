@@ -1,0 +1,50 @@
+[
+  {
+    "id": "CL-R4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 1 built here: SP/workflows/verify.md's required-checks paragraph names the maintenance cycle ('all that apply, in delta scope') and is the home of which steps each route asks; the survey and the gate already read a route of none so (RS P2, GR.ROUTES). Remainder for G7 (wf-release, wave 5): part 2, the version rule.",
+    "where": "rewrite/spec/workflows/verify.md, 'Fix rounds and required checks'"
+  },
+  {
+    "id": "AU-P2-05",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 and 2 were survey-plan's. Part 3 (the home of each route's workflow steps) built here: the required-checks paragraph of verify.md is the one home, pointing at [[command:gate-release]] for the gate's half. No test is cited for it: the lint's tie test reads the gate's words, not the spec page.",
+    "where": "rewrite/spec/workflows/verify.md, 'Fix rounds and required checks'"
+  },
+  {
+    "id": "AU-S2-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 5 for verify.md built here: the 'Blocking when' bullets of the baseline and measured checks read 'as [[command:gate-release]] defines it.' instead of retyping the thresholds. Recorded left-for-builder because the entry's other parts remain open for their own packages: the wave gate's page (W3) and the feature workflow's page (W6) still retype theirs. Built here: verify.md only.",
+    "where": "rewrite/spec/workflows/verify.md, sections 'baseline' and 'measured'"
+  },
+  {
+    "id": "P3OPS-22",
+    "outcome": "left-for-builder",
+    "what_was_done": "The remainder is WW-2, one round once wf-wave and story-rest are closed. VJ meanwhile claims every open key fixed with the delivered story's commit (WW-2's meanwhile form) and takes its line after.",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (fix); test tests/workflows/verify.test.mjs v10"
+  },
+  {
+    "id": "WV-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Recorded as a finding of the gate packages (G6b) in the sources file (WR-wf-verify-7): _finish draws the rotation on every route and _covered_by_scores reads wave steps under the cycle id, so every passed round asks every batch. verify.js reads batches as the gate gives them; nothing to build in this unit.",
+    "where": "rewrite/findings/sources/extra-widen-wf-verify.json (WV-3); test tests/workflows/verify.test.mjs v8"
+  },
+  {
+    "id": "WV-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Recorded in the sources file (WR-wf-verify-7): one review a subsystem waits for survey-build's config.frame.subsystems and a pass that counts each record of a method (package S3, G3). Built meanwhile: one system review a round in both scopes (D3), the spec sentence written.",
+    "where": "rewrite/findings/sources/extra-widen-wf-verify.json (WV-4); rewrite/spec/workflows/verify.md, 'adversarial'"
+  },
+  {
+    "id": "WV-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "Recorded in the sources file (WR-wf-verify-7): step_name_problems reads nothing declared outside converge(. The finding's owner is B6 (the harness); verify.js writes its review and arbitrate names inside the call, and p2 holds the form.",
+    "where": "rewrite/findings/sources/extra-widen-wf-verify.json (WV-6); test tests/lint/test_verify_workflow.py::test_step_names_inside_converge"
+  },
+  {
+    "id": "WV-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "For hub-run (wave 5) by the wave table, recorded in the sources file (WR-wf-verify-7): GH.joined of gate release must give what WV-7 lists. Built meanwhile: a release answer holding metrics.repos ends verify.js blocked with M11 (v9), and the relays of the survey's --repo refusals are the run's (cross test with hub-state).",
+    "where": "rewrite/findings/sources/extra-widen-wf-verify.json (WV-7); tests tests/workflows/verify.test.mjs v9, tests/cross/test_hub_state__wf_verify.py"
+  }
+]

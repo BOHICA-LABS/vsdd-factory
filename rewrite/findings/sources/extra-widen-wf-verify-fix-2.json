@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-verify-F2-1",
+    "origin": "widening wf-verify, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+    "problem": "The cross test calls ``vsdd survey story --json`` without ``--subject`` and expects the opening sync's outcome in the answer ('no run starts: the opening sync ended', the WR-team-sync-12 era promise). The tree's ``survey story`` answers a subject-less call with the usage refusal 'usage: vsdd survey story --subject <story-id>' (exit 2) before any sync runs, so the test's assertions on the sync's outcome cannot hold; measured failing twice on this worktree (in the cross run and alone), independent of this unit's files.",
+    "proposed_resolution": "The test's call names the pair clone's story: add ``--subject <the story of tests.unit._team_sync.pair>`` so the frame runs and its opening sync refuses with the sync's own outcome; or, if the subject-less call is to stay the promise, the story survey's usage refusal must name the sync's outcome too, which the command's conventions (a refusal names a remedy) do not suggest. Owner: team-sync's cross file (the consumer), with survey-build's frame as the second reader.",
+    "packages": ["M1"],
+    "on_slice_path": true
+  }
+]
