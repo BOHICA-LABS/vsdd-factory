@@ -11,7 +11,8 @@ exactly these places, and nowhere else:
 
   - the first comment line gives way to a header comment;
   - `name:` is `next` (the old root workflow is `ci` as well);
-  - `on:` is a single push of rewrite/v1 -- no pull_request, and no
+  - `on:` is a single push, of rewrite/v1 or of a branch check/<n> (pushed
+    to see every hosted leg before a landing) -- no pull_request, and no
     workflow_dispatch: GitHub documents that a workflow_dispatch trigger
     only works from the default branch, which this file is not on;
   - the concurrency group's `ci-` prefix becomes `next-`;
@@ -79,8 +80,9 @@ must decide.  It refuses:
      apart (`g"it"`), are not.  An interpreter call is caught only when the
      word git stands on the line: `python3 -c 'subprocess.run(["git", ...])'`
      is, `python3 -c 'subprocess.run([program])'` is not.  Excepted: lines in
-     REVIEWED_GIT_LINES (below, a frozenset of exact stripped lines; six
-     lines of the job git-floor since 2026-12-02).  A git command's paths may be relative to the repository's top
+     REVIEWED_GIT_LINES (below, a frozenset of exact stripped lines, the
+     union of one named set a job of ci.yml: six lines of the job git-floor
+     since 2026-12-02, four of the job team since 2026-12-03).  A git command's paths may be relative to the repository's top
      level, which on this branch is not the working directory; a person
      reads the line and adds it to REVIEWED_GIT_LINES if it behaves the same
      from next/.  No other analysis of run texts is made.
@@ -103,7 +105,7 @@ value, and run lines such as `uv lock --check`, `python3 -B tools/build.py
 
 THE OUTPUT PROOF -- from the parsed source the generator computes, on the
 data, the document the output must be: name next; on exactly
-{push: {branches: [rewrite/v1]}}; the group with next- for ci-;
+{push: {branches: [rewrite/v1, check/**]}}; the group with next- for ci-;
 defaults.run.working-directory next; for each setup-uv step
 with.working-directory next; each prefix value with next/ before it;
 everything else equal.  Anchors and aliases are read the way GitHub
@@ -145,6 +147,12 @@ DEFAULT_SOURCE = REPO / "next" / ".github" / "workflows" / "ci.yml"
 DEFAULT_OUT = REPO / ".github" / "workflows" / "next.yml"
 
 BRANCH = "rewrite/v1"
+# 2026-12-03, by the user's word of that day: a branch `check/<n>` is pushed so that the hosted runners show every
+# leg (the macOS legs above all, which no local machine of the rewrite runs) BEFORE a landing; it carries the tree
+# a landing would make and is thrown away afterwards. The concurrency group holds the ref, so a check branch's
+# run and the trunk's never cancel each other.
+CHECK_BRANCHES = "check/**"
+BRANCHES = [BRANCH, CHECK_BRANCHES]
 WORKING_DIRECTORY = "next"
 
 HEADER = (
@@ -155,7 +163,7 @@ HEADER = (
 ON_BLOCK = (
     "on:",
     "  push:",
-    f"    branches: [{BRANCH}]",
+    f"    branches: [{BRANCH}, '{CHECK_BRANCHES}']",
 )
 
 GROUP_PREFIX_FROM = "ci-"
@@ -187,7 +195,7 @@ _GITHUB_WORKSPACE = re.compile(
 # path relative to the repository's top level. Two are no git command at all (a line of package names for
 # apt-get; a mkdir of absolute directories, where the word stands in /srv/git); two ask the version; one makes a
 # bare repository at an absolute path; one echoes a URL into $GITHUB_ENV. Each behaves the same from next/.
-REVIEWED_GIT_LINES: frozenset[str] = frozenset({
+REVIEWED_GIT_FLOOR: frozenset[str] = frozenset({
     "git openssh-client openssh-server ca-certificates",
     "git --version",
     "git --version | grep -E '^git version 2\\.34(\\.[0-9]+)?$'",
@@ -195,6 +203,28 @@ REVIEWED_GIT_LINES: frozenset[str] = frozenset({
     "git init -q --bare /srv/git/probe.git",
     'echo "VSDD_SSHD_URL=ssh://root@127.0.0.1/srv/git/probe.git" >> "$GITHUB_ENV"',
 })
+
+# 2026-12-03, the four lines of ci.yml's job `team` (unit team-harness), read by the orchestrating session and
+# CONFIRMED BY THE USER on 2026-12-03 (15:35, shown to them word for word): a line of package names for apt-get
+# in the bare container of the leg linux-git-floor, the version asked into a variable, and the two arms of the
+# `case` that fail the leg unless it is macOS or that leg with git 2.34. None names a path; each behaves the
+# same from next/.
+REVIEWED_TEAM: frozenset[str] = frozenset({
+    "apt-get install -y -q --no-install-recommends git openssh-server ca-certificates curl",
+    'have="$(git --version)"',
+    'macos:* | linux-git-floor:"git version 2.34."*) echo "$have" ;;',
+    '*) echo "This leg must run git 2.34, the floor of team use; it has: $have"; exit 1 ;;',
+})
+
+# Each reviewed set under the job of ci.yml whose run lines it holds: the generator's tests hold every set to the
+# matched run lines of its job, so a line that leaves the job, or a line reviewed for no job, fails there.
+REVIEWED_BY_JOB: dict[str, frozenset[str]] = {
+    "git-floor": REVIEWED_GIT_FLOOR,
+    "team": REVIEWED_TEAM,
+}
+
+# What the rule (e) reads: the union. A refusal names this set.
+REVIEWED_GIT_LINES: frozenset[str] = frozenset().union(*REVIEWED_BY_JOB.values())
 
 # The word `git` on a run line: not part of a longer word, not after a dot --
 # so `/usr/bin/git`, `\git`, `$(git ...`, `"git"`, `${GIT:-git}` and `git-lfs`
@@ -784,7 +814,7 @@ def _expected_document(source_doc):
     """The document the output must be, computed on the data (check 3)."""
     doc = _unshared(source_doc)
     doc["name"] = "next"
-    doc["on"] = {"push": {"branches": [BRANCH]}}
+    doc["on"] = {"push": {"branches": list(BRANCHES)}}
     conc = doc.get("concurrency")
     if isinstance(conc, dict):
         group = conc.get("group")

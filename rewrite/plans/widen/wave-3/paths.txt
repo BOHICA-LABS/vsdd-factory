@@ -2028,3 +2028,42 @@ flags-story  hunk next/tests/workflows/wave_scenario.mjs
 flags-story  hunk next/tests/workflows/feature.test.mjs
 flags-story  hunk next/tests/workflows/verify.test.mjs
 flags-story  hunk next/tests/workflows/wave.test.mjs
+
+# The round fix-spec-assessments (2026-12-03; ORCH-204, a blocker, with the rider ORCH-205), cut from the
+# stack's top (linux-reds 24baf840). ORCH-204: the architecture step always returns its two lists
+# (clones_required, port_candidates; an empty list is an answer) and its data schema requires them; a run
+# that resumes after the architecture is handed the stored lists by the survey (config.frame); the clone
+# and port assessment methods say what none is, never blocked for it; spec.js and feature.js (the same
+# shape at evolve-clones and evolve-port) by hand, the other scripts and the toys by their stamped prelude.
+# ORCH-205: the survey's schema names and requires config.notes, revise, guidance and frame, the prelude's
+# relay refuses an answer that lacks a required key in words that name it, the story survey prints the four
+# with their empty forms. Meetings at later joins: methods (fix-method-paths, in flight: other lines of the
+# three files); survey.schema.json and prelude.js (team-claims, flags-jobs, flags-story, in flight);
+# state/survey.py (hub-state, in flight, owns it); feature_scenario.mjs and feature.test.mjs (flags-story's
+# round for ORCH-202); commands/survey.md (hub-state, team-claims, hand-commits-1, survey-upkeep,
+# fix-claims-adoption, fix-feature-baseline); workflows/feature.md (team-mint, planned).
+fix-spec-assessments  own  rewrite/findings/outcomes/fix-spec-assessments*.json
+fix-spec-assessments  own  next/tests/unit/test_fix_spec_assessments_*.py
+fix-spec-assessments  own  next/tests/unit/fix_spec_assessments_breaks.json
+fix-spec-assessments  own  next/plugins/vsdd-factory/schemas/architecture-data.schema.json
+fix-spec-assessments  own  rewrite/spec/schemas/architecture-data.schema.json
+fix-spec-assessments  own  next/tests/unit/fixtures/schemas/architecture-data/*
+fix-spec-assessments  hunk next/plugins/vsdd-factory/workflows/*.js
+fix-spec-assessments  hunk next/tests/workflows/toys/*.js
+fix-spec-assessments  hunk next/workflow-lib/prelude.js
+fix-spec-assessments  hunk next/plugins/vsdd-factory/schemas/survey.schema.json
+fix-spec-assessments  hunk rewrite/spec/schemas/survey.schema.json
+fix-spec-assessments  hunk next/tests/unit/fixtures/schemas/survey/*
+fix-spec-assessments  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py
+fix-spec-assessments  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+fix-spec-assessments  hunk next/plugins/vsdd-factory/methods/architecture.md
+fix-spec-assessments  hunk next/plugins/vsdd-factory/methods/port-assessment.md
+fix-spec-assessments  hunk next/plugins/vsdd-factory/methods/clone-assessment.md
+fix-spec-assessments  hunk next/tests/workflows/*.mjs
+fix-spec-assessments  hunk next/tests/lint/test_seam_2_schema_names.py
+fix-spec-assessments  hunk next/tests/unit/test_schemas_widen.py
+fix-spec-assessments  hunk next/tests/cross/test_survey_build__wf_spec.py
+fix-spec-assessments  hunk rewrite/spec/workflows/spec.md
+fix-spec-assessments  hunk rewrite/spec/workflows/feature.md
+fix-spec-assessments  hunk rewrite/spec/commands/survey.md
+fix-spec-assessments  hunk rewrite/spec/topics/result-schemas.md

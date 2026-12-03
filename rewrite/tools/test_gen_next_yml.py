@@ -20,7 +20,7 @@ import copy
 import importlib.util
 import io
 import json
-import sys
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +33,7 @@ SOURCE = REPO / "next" / ".github" / "workflows" / "ci.yml"
 REAL_OUT = REPO / ".github" / "workflows" / "next.yml"
 
 BRANCH = "rewrite/v1"
+BRANCHES = [BRANCH, "check/**"]
 SETUP_UV = "astral-sh/setup-uv"
 MARKER = "# Jobs added by later units go below this line, one job each."
 
@@ -85,14 +86,14 @@ def _unshared(value):
 
 def expected_doc(src: dict) -> dict:
     """The document the output must be (check 3), implemented here from that
-    list: name next; on exactly {push: {branches: [rewrite/v1]}}; the group
+    list: name next; on exactly {push: {branches: [rewrite/v1, check/**]}}; the group
     with next- for ci-; defaults.run.working-directory next; for each
     setup-uv step with.working-directory next; each prefix value with next/
     before it; everything else equal.  Anchors are read as copies: the
     transform works on an unshared tree."""
     doc = _unshared(src)
     doc["name"] = "next"
-    doc["on"] = {"push": {"branches": [BRANCH]}}
+    doc["on"] = {"push": {"branches": list(BRANCHES)}}
     conc = doc.get("concurrency")
     if isinstance(conc, dict) and isinstance(conc.get("group"), str) \
             and conc["group"].startswith("ci-"):
@@ -308,6 +309,43 @@ def _emit_whole_file(steps_mode: str | None = None, *,
 
 def _real_text() -> str:
     return SOURCE.read_text(encoding="utf-8")
+
+
+# A job whose reviewed lines were confirmed before the unit that brings the job has landed: the branch its
+# ci.yml is read from WHILE the trunk's ci.yml has no such job. Once the trunk's file holds the job, only the
+# trunk's file is read (the branch may be gone), and an entry here is dead and may be removed.
+JOB_BROUGHT_BY = {"team": "widen/team-harness"}
+
+
+def _text_with_job(job: str) -> tuple[str, str]:
+    """(the text of the ci.yml that holds `job`, where it was read): the trunk's own file when it has the job,
+    else the file on the branch of the unit that brings it. A job that stands in neither is an AssertionError:
+    a set of reviewed lines must rest on a real file."""
+    real = _real_text()
+    if job in (yaml.safe_load(real).get("jobs") or {}):
+        return real, "the trunk's ci.yml"
+    branch = JOB_BROUGHT_BY.get(job)
+    assert branch, f"the job {job} is not in the trunk's ci.yml and no unit is named that brings it"
+    shown = subprocess.run(
+        ["git", "-C", str(REPO), "show", f"refs/heads/{branch}:next/.github/workflows/ci.yml"],
+        capture_output=True, text=True)
+    assert shown.returncode == 0, (
+        f"the job {job} is not in the trunk's ci.yml and the branch {branch} that brings it cannot be read: "
+        f"{shown.stderr.strip()}")
+    text = shown.stdout
+    assert job in (yaml.safe_load(text).get("jobs") or {}), f"{branch}'s ci.yml holds no job {job}"
+    return text, f"{branch}'s ci.yml"
+
+
+def _matched_run_lines(job: dict) -> set[str]:
+    """The stripped run lines of one job that the generator's own word rule matches."""
+    out: set[str] = set()
+    for step in job.get("steps") or []:
+        run = step.get("run")
+        if isinstance(run, str):
+            out |= {stripped for stripped in (line.strip() for line in run.split("\n"))
+                    if GEN._GIT_WORD.search(stripped)}
+    return out
 
 
 def _replace(text: str, old: str, new: str) -> str:
@@ -619,7 +657,7 @@ class TestOutputMatchesCiExceptRuleTwo(Scratch):
 
     def test_named_differences(self):
         self.assertEqual(self.doc["name"], "next")
-        self.assertEqual(self.doc["on"], {"push": {"branches": [BRANCH]}})
+        self.assertEqual(self.doc["on"], {"push": {"branches": BRANCHES}})
         self.assertEqual(self.doc["permissions"], self.src["permissions"])
         self.assertEqual(self.doc["defaults"],
                          {"run": {"shell": "bash", "working-directory": "next"}})
@@ -639,8 +677,20 @@ class TestOutputMatchesCiExceptRuleTwo(Scratch):
         self.assertIn("X3", self.text)
         self.assertIn("not edited by hand", self.text)
 
+    def test_the_trigger_is_the_trunk_and_the_check_branches(self):
+        # 2026-12-03: a push of rewrite/v1 or of a branch check/<n> starts the
+        # workflow and nothing else does; the group still holds the ref, so
+        # a check branch's run and the trunk's never share a group
+        self.assertIn("\non:\n  push:\n    branches: [rewrite/v1, 'check/**']\n", self.text)
+        self.assertEqual(self.doc["on"], {"push": {"branches": ["rewrite/v1", "check/**"]}})
+        self.assertEqual(list(self.doc["on"]), ["push"], "one trigger: no pull_request, no workflow_dispatch")
+        self.assertEqual(GEN.BRANCHES, ["rewrite/v1", "check/**"])
+        group = self.doc["concurrency"]["group"]
+        self.assertTrue(group.startswith("next-"), group)
+        self.assertIn("github.ref", group, "the concurrency group holds the ref")
+
     def test_blank_line_after_the_on_block_is_kept(self):
-        self.assertIn(f"    branches: [{BRANCH}]\n\npermissions:", self.text)
+        self.assertIn(f"    branches: [{BRANCH}, 'check/**']\n\npermissions:", self.text)
 
     def test_setup_node_reads_next_nvmrc(self):
         for job in self.doc["jobs"].values():
@@ -1162,13 +1212,17 @@ class TestRefusals(Scratch):
         # NY2-C1-4: git spelled through substitution, grouping, command
         # substitution, a quoted interpreter argument, or quoting of its own
         # -- each is refused, not carried unreviewed.
+        # (the first line was `have="$(git --version)"` until 2026-12-03, when
+        # that very line of the job team was reviewed; the shape, git inside
+        # a command substitution in an assignment, is kept)
         for line in (
-            'have="$(git --version)"',
+            'have="$(git rev-parse --short HEAD)"',
             "(git status)",
             "`git rev-parse HEAD`",
             "bash -c 'git status'",
             '"git" status',
         ):
+            self.assertNotIn(line, GEN.REVIEWED_GIT_LINES, "a fixture's line must not be a reviewed line")
             text = _real_text().replace(
                 "        run: uv sync --frozen", "        run: |-\n          " + line, 1)
             self.assert_refusal(text, "jobs.static.steps[3].run", line)
@@ -1220,7 +1274,11 @@ class TestRefusals(Scratch):
     def test_git_as_an_argument_token(self):
         # NY2-B-1 / NY2-R-5: the broad match flags any token `git`; the escape
         # hatch is a person's REVIEWED_GIT_LINES entry, not silent carrying.
-        line = "apt-get install -y -q --no-install-recommends git openssh-server ca-certificates curl"
+        # (the line was `... git openssh-server ca-certificates curl` until
+        # 2026-12-03, when that very line of the job team was reviewed; the
+        # fixture keeps its shape, git as one argument among package names)
+        line = "apt-get install -y -q --no-install-recommends git rsync ca-certificates"
+        self.assertNotIn(line, GEN.REVIEWED_GIT_LINES, "the fixture's line must not be a reviewed line")
         text = _real_text().replace(
             "        run: uv sync --frozen", "        run: |-\n          " + line, 1)
         stderr = self.assert_refusal(text, "jobs.static.steps[3].run", line)
@@ -1256,49 +1314,74 @@ class TestRefusals(Scratch):
                          "a reviewed line is carried and the proof passes")
 
     def test_reviewed_set_is_the_git_floor_lines_of_the_source(self):
-        # the shipped set is held to its lines: every member is a stripped run
-        # line of the job `git-floor` in the real ci.yml that the generator's
-        # own word rule matches, so a line that leaves ci.yml fails here; and
-        # every matched run line of the real source is a member, which the
-        # generator's acceptance of the real file (test_real_file_is_current)
-        # shows the same way.  Measured at 16a3b5c2 on 2026-12-02: six
-        # members, all of the job git-floor (not asserted).
+        # the shipped set is held to its lines, one named set a job: every
+        # member of a job's set is a stripped run line of THAT job that the
+        # generator's own word rule matches, in the real ci.yml -- or, for a
+        # job a unit brings that has not landed yet (JOB_BROUGHT_BY), in that
+        # unit's ci.yml, read only while the trunk's file has no such job --
+        # so a line that leaves its job fails here, and so does a member of a
+        # job that stands in no file; and every matched run line of the real
+        # source is a member, which the generator's acceptance of the real
+        # file (test_real_file_is_current) shows the same way.  Measured at
+        # 16a3b5c2 on 2026-12-02: six members, all of the job git-floor; on
+        # 2026-12-03 four more, of the job team (not asserted).
         src = parse(_real_text())
         self.assertIn("git-floor", src["jobs"], "the job git-floor is in the source")
-
-        def matched_lines(job) -> set[str]:
-            out = set()
-            for step in job.get("steps") or []:
-                run = step.get("run")
-                if isinstance(run, str):
-                    out |= {stripped for stripped in
-                            (line.strip() for line in run.split("\n"))
-                            if GEN._GIT_WORD.search(stripped)}
-            return out
-
-        floor = matched_lines(src["jobs"]["git-floor"])
-        self.assertTrue(floor, "the git-floor job holds run lines the word rule matches")
-        self.assertEqual(set(GEN.REVIEWED_GIT_LINES), floor,
-                         "the shipped set is exactly the git-floor job's matched lines")
+        self.assertEqual(set(GEN.REVIEWED_GIT_LINES),
+                         set().union(*GEN.REVIEWED_BY_JOB.values()),
+                         "the shipped set is the union of the sets of its jobs and nothing else")
+        self.assertEqual(set(GEN.REVIEWED_BY_JOB["git-floor"]), set(GEN.REVIEWED_GIT_FLOOR))
+        self.assertEqual(set(GEN.REVIEWED_BY_JOB["team"]), set(GEN.REVIEWED_TEAM))
+        on_the_trunk: set[str] = set()
+        for job, members in GEN.REVIEWED_BY_JOB.items():
+            with self.subTest(job=job):
+                text, where = _text_with_job(job)
+                doc = parse(text)
+                matched = _matched_run_lines(doc["jobs"][job])
+                self.assertTrue(matched, f"the job {job} holds run lines the word rule matches ({where})")
+                self.assertEqual(set(members), matched,
+                                 f"the set of the job {job} is exactly that job's matched lines ({where})")
+                if job in src["jobs"]:
+                    on_the_trunk |= matched
+                else:
+                    # the unit's file is a source in its own right: every
+                    # matched run line of it is a member of the shipped set
+                    everywhere_there: set[str] = set()
+                    for other in doc["jobs"].values():
+                        everywhere_there |= _matched_run_lines(other)
+                    self.assertEqual(everywhere_there - set(GEN.REVIEWED_GIT_LINES), set(),
+                                     f"every matched run line of {where} is a member")
+        self.assertEqual(on_the_trunk, set().union(
+            *(members for job, members in GEN.REVIEWED_BY_JOB.items() if job in src["jobs"])))
         everywhere: set[str] = set()
         for job in src["jobs"].values():
-            everywhere |= matched_lines(job)
-        self.assertEqual(everywhere, floor,
-                         "every matched run line of the real source is a member")
+            everywhere |= _matched_run_lines(job)
+        self.assertEqual(everywhere, on_the_trunk,
+                         "every matched run line of the real source is a member, of the set of its job")
 
     def test_removing_a_reviewed_line_refuses_the_real_source(self):
         # the break behind the test above: with any one member taken out of
-        # the shipped set, the real ci.yml no longer generates -- the refusal
-        # names the now-unreviewed line and REVIEWED_GIT_LINES
+        # the shipped set, the ci.yml that holds the member's job no longer
+        # generates -- the refusal names the now-unreviewed line and
+        # REVIEWED_GIT_LINES.  That file is the real ci.yml for a job the
+        # trunk holds, and the bringing unit's ci.yml for a job it does not
+        # hold yet (with the whole set, that file generates: shown first).
         shipped = GEN.REVIEWED_GIT_LINES
         self.assertTrue(shipped, "the shipped set holds reviewed lines")
         self.addCleanup(setattr, GEN, "REVIEWED_GIT_LINES", shipped)
-        for member in sorted(shipped):
-            with self.subTest(member=member):
-                GEN.REVIEWED_GIT_LINES = shipped - {member}
-                stderr = self.refusal(_real_text())
-                self.assertIn(member, stderr, stderr)
-                self.assertIn("REVIEWED_GIT_LINES", stderr, stderr)
+        tried: set[str] = set()
+        for job, members in GEN.REVIEWED_BY_JOB.items():
+            text, where = _text_with_job(job)
+            GEN.REVIEWED_GIT_LINES = shipped
+            self.generate_text(text)  # the whole set carries the file (a refusal would exit here)
+            for member in sorted(members):
+                with self.subTest(job=job, member=member, source=where):
+                    GEN.REVIEWED_GIT_LINES = shipped - {member}
+                    stderr = self.refusal(text)
+                    self.assertIn(member, stderr, stderr)
+                    self.assertIn("REVIEWED_GIT_LINES", stderr, stderr)
+                    tried.add(member)
+        self.assertEqual(tried, set(shipped), "every member of the shipped set was taken out once")
 
     def test_duplicate_mapping_key(self):
         text = _real_text().replace("permissions:\n  contents: read",
@@ -1630,7 +1713,7 @@ class TestKeptBehaviour(Scratch):
                 self.assertNotIn(b"\t", body, "no tab anywhere")
 
     def test_output_directory_holds_no_stray_files(self):
-        out = self.generate_into(_real_text())
+        self.generate_into(_real_text())
         names = sorted(p.name for p in self.scratch.iterdir())
         self.assertEqual(names, ["ci-src.yml", "next-out.yml"])
 

@@ -5603,3 +5603,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:27 to 15:37, the owner's five decisions (early cuts on the chain: yes; pushing at landings and check branches until Saturday noon: yes; the four run lines of the job team: confirmed; may slip: the last user docs and the final lint pass; effort: unchanged); 15:39 hub-gates cut and launched; 15:39 team-harness joined as the twenty-fourth level (775ab8eb) Written at 15:40.
 
 - 15:41 check/1 pushed (the twenty-four-level stack with the generated workflow), hosted run 47209308482 started; a fork builds the early cut of hub-run Written at 15:42.
+
+- 15:42 the generator's tests green again (83 passed), the tool committed; 15:43 fix-spec-assessments launched (ORCH-204, the greenfield blocker, with ORCH-205); ORCH-204 to ORCH-206 entered Written at 15:44.
