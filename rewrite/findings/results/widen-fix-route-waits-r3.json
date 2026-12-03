@@ -1,0 +1,55 @@
+{
+ "logs": [
+  "widen-fix-route-waits-r3, round 1: 1 of 1 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "widen-fix-route-waits-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-route-waits",
+  "base": "e3364f19f2a1704a1f331e479741c3e2741e96eb",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round widen-fix-route-waits-r3 (ORCH-194) done, one pass, tests only, no product file changed. THE RED, SHOWN FIRST: on the untouched tree the single test answered exit 1, `AssertionError: assert 2 == 3` at next/tests/unit/test_ci2_tests_round.py:120, 1 failed in 3.22s. THE THREE HUNKS: (1) test_a_spec_tie_inside_one_second_reads_the_approved_one \u2014 leg returns the row AND next.args.decisions AND opened['id']; the tied leg asserts drive row 2 with the story's qualified id 'spec.S-9.01@c-1' among the ids and the story's own id not among them (route row 16, the open wave's waiting-on-decisions row of _wave_rows, whose waiting ids come qualified from _open_decisions_on \u2014 named from the route's code); the later leg asserts row 2 with the ids exactly [opened['id']] (the route's last row, 'a cycle is open: only open decisions remain', tried before the specification's approval, ORCH-107); the docstring says what is true now, no longer 'the human row without ids (3)'. MY OWN BREAK, on a scratch copy with the later leg's stamp shift set to 0 (leg('later',1) -> leg('later',0)): red, 1 failed at tests/unit/test_ci2_tests_round.py:138 (the later leg's id assertion) in 3.34s \u2014 the test fails when the two legs answer one object. (2) test_skills_control_commands.py::test_drive_loop_and_decide_resume \u2014 beside KS.row_of(second.get('next', {})) == 2 one added assertion that next.args.decisions is exactly [ident]; the round ci2-tests' lines above (the later stamp and its comment) stay word for word; no assertion deleted or weakened. (3) ci2_tests_breaks.json row drive-later-stamp-dropped \u2014 only its `why` re-pointed to what the tests notice now (the tie names the story's decision by its qualified id where the tests hold the story's own id as the last row spells it); old, new and tests stayed (old still stands exactly once). SWEEPS AND RESTS: no other test on the tree holds row 3 or 'human without ids' for a cycle's own open specification decision (the only remaining words are the drive loop's historical comment, kept verbatim); the new assertions rest on the two things fix-route-blocked (ORCH-165) touches \u2014 the row a story cycle's own open spec decision answers and the id spelling in next.args.decisions \u2014 so that round's report-taker runs these tests on its synced tree; fix-route-row12 and fix-route-revise touch neither of the two facts. No load finding: the entry's test passed 20 of 20 in one loop. No missing modules, no uv without --no-sync, nothing installed. Outcome record: rewrite/findings/outcomes/widen-fix-route-waits-r3.json (parses as an array).",
+     "mark": "a313ee984332caa8e64ca2f5ecd2a2e3ec215977",
+     "tests_passed": 1572,
+     "tests_failed": 0,
+     "checks": "(1) Whole pytest line through the queue (test_slot.py, short temp root): 1141 passed, 7 skipped, 1 xfailed, none failed, in 125.73s. (2) run_breaks.py from the main checkout: ci2_tests_breaks.json \u2014 6 breaks, 6 held, control_failed 0 (last line {\"breaks\": 6, \"held\": 6, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}); route_waits_breaks.json \u2014 7 breaks, 7 held, control_failed 0 (every line 'held'). (3) The entry's test 20 times in one loop: passes=20 of 20. (4) tools/build.py --check: 'all generated copies are current'. (5) spec_lint.py from the worktree's top: '0 problem(s)'. (6) ruff check --no-cache over the changed py files: 'All checks passed!'. (7) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 431 pass, 0 fail. (8) tools/check.py static with a scratch XDG_CACHE_HOME: 30/30 checks passed. Worktree left with exactly the three changed test files and the new outcome file; mark printed by sh rewrite/tools/unit.sh mark fix-route-waits widen-fix-route-waits-r3-1: a313ee984332caa8e64ca2f5ecd2a2e3ec215977. Scratch directories removed by their own paths.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "ORCH-194 is fixed. I checked 1 finding and confirmed 1. The fix added one minor problem in its own text, entered as widen-fix-route-waits-r3-C1-1.\n\nEach check was run by me in the worktree, which equals the mark a313ee98: `git diff a313ee98 -- next` is empty.\n1. `tools/build.py --check`: \"all generated copies are current\", exit 0.\n2. `tools/check.py static`, run with XDG_CACHE_HOME in a scratch folder and only after the pytest line had ended: \"30/30 checks passed ... check: static passed\", one SKIP (gen_reference, D2 not built).\n3. The round's pytest line, whole, in one process, TMPDIR a short root of my own: \"69 passed in 32.13s\", exit 0. Nothing failed, so nothing failed under load.\n4. `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 431, pass 431, fail 0.\n5. `spec_lint.py`: \"0 problem(s)\".\n6. Ruff over the two changed .py files, both the F821,F822 line and the default rules: \"All checks passed!\".\n\nWhere I departed from the notes:\n- The notes ask for the pytest line through `test_slot.py` and for `run_breaks.py`, both in the main checkout. My task forbids running anything there, so the pytest line ran directly. Both tables of breaks ran with the worktree's own `rewrite/tools/run_breaks.py`, which makes its clone outside the repository.\n- Breaks results: `ci2_tests_breaks.json` held 6 of 6 (`drive-later-stamp-dropped held: 1 failed in 2.50s`). `route_waits_breaks.json` held 7 of 7. Every line said held.\n\nThe finding's own reproduction (there is no plan file for this unit, so no rows of 1.4):\n- **Red before the fix:** in a clone of the mark, the round test at a44bccbf's text failed with `assert 2 == 3` at `leg(\"later\", 1)`.\n- **The two answers:** I probed `vsdd status --json` for both legs.\n  - Tied leg: row 2, `{reason: 'the decisions: spec.S-9.01@c-1', decisions: ['spec.S-9.01@c-1']}`.\n  - Later leg: row 2, `{reason: 'the decisions: spec.S-9.01', decisions: ['spec.S-9.01']}`.\n\nMy breaks, all in a clone of `refs/widen/fix-route-waits/last`:\n- Later leg's shift set to 0: red at `test_ci2_tests_round.py:138`, `['spec.S-9.01@c-1'] == ['spec.S-9.01']`.\n- Tied leg's shift set to 1: red at line 132. So the test fails whichever single object both legs answer.\n- `now=one_second_later,` changed to `now=cycle_opened,` in the drive loop's test: red at `test_skills_control_commands.py:251`.\n- The same break with the fixer's new assertion removed: \"1 passed\". This confirms that before the fix nothing guarded the later stamp.\n- The two changed tests run 20 times in a row: 20 of 20 passed.\n\nBeside the fix:\n- No product file changed. The diff touches only three test files and the fixer's record, all inside the `fix-route-waits` lines of the main checkout's `wave-3/paths.txt`.\n- No assertion was deleted or weakened. The later leg's row went from 3 to 2 as ruling (e) allows, and it now also holds exactly the ids. The tied leg keeps row 2 and gains two id assertions. The drive loop's test gains one assertion, and its lines above stay word for word.\n- `old`, `new` and `tests` of the breaks row are unchanged, and `test_breaks_table_rows_stand_once` is green.\n- The fixer's part (f) holds: no other test on the tree still holds row 3 or \"human without ids\". The only remaining words are the drive loop's historical comment at line 247.\n\nNew problem caused by the fix (widen-fix-route-waits-r3-C1-1, minor, not on the path of ordinary use): the added texts call the tied leg's row \"row 16\". By the code's own numbering it is row 15, and in `tables/routes.toml` it is row 18. Details are in the entry below. The fixer's outcome record repeats the number; I left it as it is.\n\nWhat these assertions rest on: the route's last row and the spelling of the ids in `next.args.decisions`. fix-route-blocked (ORCH-165) changes `state/route.py` again, so its report-taker should run these two tests on its synced tree.\n\nI found no problem outside this unit. Files I wrote:\n- `rewrite/findings/outcomes/widen-fix-route-waits-r3-confirm.json` (an empty array).\n- `rewrite/findings/sources/extra-widen-fix-route-waits-r3-confirm.json` (one entry).\n\nBoth parse as arrays. I took the mark `widen-fix-route-waits-r3-confirm` (b317e455) with the worktree's `unit.sh mark`; it holds only those two files beyond the fixer's mark. Every scratch folder I made was removed.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "widen-fix-route-waits-r3-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_ci2_tests_round.py; next/tests/unit/test_skills_control_commands.py; next/tests/unit/ci2_tests_breaks.json",
+    "problem": "Caused by the fix of ORCH-194. The texts this round added call the row that answers the tied leg 'row 16': the docstring at line 83 and the comment at line 129 of test_ci2_tests_round.py, the comment at line 250 of test_skills_control_commands.py, and the why of the breaks row drive-later-stamp-dropped. That answer comes from the branch `waiting and not runnable` of route._wave_rows. In a clone I measured _wave_walk_state = ('w1', ['spec.S-9.01@c-1'], [], [], []); the wave's-own-decision branch answered nothing. The code numbers that branch row 15: route.py's docstring gives '12 to 16 (spec, missing commands, plan, waiting on decisions, wave)', and tail_rows calls verify, release and the last row 'Rows 17 to 19'. In rewrite/spec/tables/routes.toml it is row 18. Row 16 is the wave row in the code and the plan row in the table. The description beside the number ('the open wave's waiting-on-decisions row of _wave_rows') is right, and no assertion rests on the number.",
+    "proposed_fix": "Make the change at the next sync of the route family, for example fix-route-blocked's report-taker, whose round runs these tests. In those four places, replace 'row 16' with 'row 15', which is the numbering of route.py and _wave_rows, or name the row by its condition in tables/routes.toml ('every unit that could run waits on an open decision', row 18), and say which numbering is meant. Change no assertion. Check with grep -n 'row 16' over the three files; also keep test_breaks_table_rows_stand_once green and run_breaks.py on ci2_tests_breaks.json at 6 of 6.",
+    "packages": [
+     "S3",
+     "K1"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-fix-route-waits-r3-1": "a313ee984332caa8e64ca2f5ecd2a2e3ec215977"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-fix-route-waits-r3.json",
+    "widen-fix-route-waits-r3-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-fix-route-waits-r3-confirm.json"
+   ]
+  }
+ }
+}

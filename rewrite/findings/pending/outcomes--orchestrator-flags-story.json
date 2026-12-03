@@ -1,0 +1,212 @@
+[
+ {
+  "id": "WR-flags-story-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Gate.open answers None only while the flags are not on. When the flags are on and the story names no flag, the Gate carries an empty Scope (key \"\"), static() runs the every-story clauses (F-REGISTERED g1-g3, F-INTERFACE i1, F-DEFINITION d1 and the now-live d2, F-DEFAULT f1/f2, F-KEY k1), red() and refreeze() set counted and stand down, suite() answers [], and stamp() writes no metrics.flags. F-STATES, F-ON and F-USED run only when scope.key is set. Interface note: Gate.open and Gate.__init__ gained the keyword job_key=\"\" (WR-flags-story-14), which flags-jobs and later units build against.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.open, Gate.__init__, red, refreeze, static, suite, stamp); tests/unit/test_flags_story_grn.py::test_clauses_flagless; break gate-open-flagless-none in next/tests/unit/flags_story_breaks.json"
+ },
+ {
+  "id": "WR-flags-story-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. When the baseline's verdict has rerun identities and the gate carries the override, _flag_judge_of runs the on-suite a second time (the same override, through _flag_suite's write-back) and calls baseline.judge_tests again with second=<the second report's failed identities>, so a rerun identity that passes the second run is flaky and not new. suite() stores the override on the gate as _override.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_judge_of, _flag_gate); next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.suite); tests/unit/test_flags_story_on.py::test_rerun; break judge-no-second-run"
+ },
+ {
+  "id": "WR-flags-story-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _interface_clause computes the marked set (D5) and skips every bypass item whose path:line stands in it; unmarked added bypasses are still refused. The clause test holds an i1 pair: the unmarked bypass on src/more.py:5 is refused, a marked one is not.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_interface_clause); tests/unit/test_flags_story_grn.py::test_clauses (the marked line beside the refused one); break iface-marker-excuse-gone"
+ },
+ {
+  "id": "WR-flags-story-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. red() and refreeze() compute the own names of the base report's moved tests (back_own) and drop come-back identities from keep, so they stand in no share, tests list or criteria; the evidence's back list already recorded them. red::share holds the by-hand share arithmetic over the gate's own counted twins, and red::refreeze_back walks the re-freeze through the gate command.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (red, refreeze); tests/unit/test_flags_story_red.py::test_share, ::test_refreeze_back; breaks red-share-kept, red-refreeze-back-kept"
+ },
+ {
+  "id": "WR-flags-story-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. product_env catches FlagsUnmeasured and StoreCorrupt from its readings and answers the empty override with the line `# vsdd flags: on none; left all (...)`; a subject whose frontmatter cannot be read is treated as no story behind a flag. env.py::_launch_locked calls product_env before the starting record is written, so env start no longer fails after leaving a starting record with no pid.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (product_env); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked); tests/unit/test_flags_story_env.py::test_unmeasured (a record that does not parse, through both subjects); break prod-env-raises"
+ },
+ {
+  "id": "WR-flags-story-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. u1 requires an added read whose key is scope.key (a read of another key no longer silences it); u2 is built: no definition entry at the head has the flag's key. head_entries is computed once in static() and handed to _used_clause and _definition_clause.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (static, _used_clause); tests/unit/test_flags_story_grn.py::test_used_clauses; breaks used-any-key, used-u2-gone"
+ },
+ {
+  "id": "WR-flags-story-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The Gate carries the job's key (Gate.open/__init__ keyword job_key, handed by _flag_gate from ctx.key) and names the base tree flagdefs-<job key>; the encoded flag form is only the fallback without one. The test shows two gates naming two trees.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.open, Gate.__init__, _definition_clause); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_gate); tests/unit/test_flags_story_def.py::test_shifted_entry (the two-tree part); break def-tree-named-by-flag"
+ },
+ {
+  "id": "WR-flags-story-16",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The two re-serialised schemas were restored to the base layout and re-signed with insertions only: story-unit gains the review_items property (the required list untouched, no re-sort), evidence-record gains the metrics property and GR-6's one-line description of checks (wave and release records). valid_empty-contract-path.json's bc_paths reformat is reverted, the review_items insertion kept; valid_minimal.json keeps its one insertion.",
+  "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/schemas/evidence-record.schema.json; next/tests/unit/fixtures/schemas/story-unit/valid_empty-contract-path.json, valid_minimal.json; tools/build.py run (9 files regenerated)"
+ },
+ {
+  "id": "WR-flags-story-20",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. TAB's F-STATES row carries the D9 refusal in refuses, not reads. D8's full rule stays in one home, TAB's F-KEY cell; topics/flag-lifecycle.md points at it instead of repeating it. The other three sentences — the F-INTERFACE marker excuse, F-ON's `its rerun included`, F-ITEMS' later-loop — now describe the code as WR-flags-story-4, WR-flags-story-3 and WR-flags-story-7 fixed it.",
+  "where": "rewrite/spec/tables/flag-story-checks.toml (F-STATES); rewrite/spec/topics/flag-lifecycle.md (The product under review)"
+ },
+ {
+  "id": "WR-flags-story-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). The withdrawal now runs through the gate commands: red::withdraw is test_withdraw_through_cli, which gives the world's story flag_change withdraw, runs `vsdd gate red` (exit 0, the stored record carrying withdraw, a patch id and the whole evidence), commits another test file so the re-freeze's `changed or added` branch runs, and runs `vsdd gate red --refreeze`: the three-tuple is mapped (a refusal is _failed, the record stands with refreeze true and this head's patch id), and the stored record carries the frozen set and metrics.flags with the key and the zero reads.",
+  "where": "next/tests/unit/test_flags_story_red.py::test_withdraw_through_cli, ::test_withdraw_record_carries_frozen (_git_parent); next/tests/unit/flags_story_breaks.json (red-refreeze-mapping, red-withdraw-patch-id)"
+ },
+ {
+  "id": "WR-flags-story-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). red::clauses grew test_clauses_scoped_to_their_change: a removal story whose head lacks a base test and whose added test file sets an unregistered key is refused by neither s6 nor s7 (the behind-and-enable clauses), and a behind and an enable story whose head report holds a pending test of the flag are refused by s9 neither.",
+  "where": "next/tests/unit/test_flags_story_red.py::test_clauses_scoped_to_their_change; next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_removal_refusals); next/tests/unit/flags_story_breaks.json (red-s6s7-for-remove, red-s9-for-behind)"
+ },
+ {
+  "id": "WR-flags-story-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). item::later_loop's loop three now changes another source file (src/plain.py, no marker) while the marker loop two added to src/later.py stands at the head, so the two ranges truly differ: review_items(since=loop-two head, head=loop-three head) names flag-off:checkout_v2 and not not-a-flag, though the story's base range holds the marker. (The earlier form rewrote the marked file itself in loop three, which erased the marker from the base range's net diff too and let the break pass unnoticed.) Break item-base-not-range reads the marker from the story's base (range_base = _story_base_or_raise(...) always) and is held.",
+  "where": "next/tests/unit/test_flags_story_item.py::test_later_loop; next/tests/unit/flags_story_breaks.json (item-base-not-range)"
+ },
+ {
+  "id": "WR-flags-story-15",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). The cross test's second test builds a real green result in the flags world (Gate.stamp with _green on a gate whose story carries a marked line), takes the unit's real items from unit_items, and drives the shipped story.js through a node scenario whose unit carries the real items and whose fix step's green entries carry the real metrics.flags: the account sentence names flag-off:checkout_v2 and not-a-flag, `checked` converges (status done, coverage_missing empty) and `not_checkable` leaves the first pass open so a second pass runs. The skips name story-rest, the provider, in both tests. This round's repair: the node driver imported the scenario with a static `import ...",
+  "where": "next/tests/cross/test_story_rest__flags_story.py::test_checked_converges_not_checkable_does_not, ::test_seed_and_update (DRIVER)"
+ },
+ {
+  "id": "WR-flags-story-17",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). The unused `story_file` assignment of test_later_loop is gone; the unit's files pass the static check.",
+  "where": "next/tests/unit/test_flags_story_item.py::test_later_loop"
+ },
+ {
+  "id": "WR-flags-story-18",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). Gate._criteria_texts reads the story body through the public artifacts.load_artifact (the artifact's body), as _frontmatter reads the frontmatter; the private story_unit._story_meta call is gone. Held by the s4 clauses of red::clauses and the share, which read the criteria texts.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._criteria_texts)"
+ },
+ {
+  "id": "WR-flags-story-19",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). def::clauses: test_shifted_entry_on_a_story_that_names_no_flag runs a story that neither owns nor names the flag over a shifted entry (accepted: no d1 line) and over a changed value (refused: d1's line `the entry of checkout_v2 changed, and the story neither owns it nor names it`), and reads a scan over an empty diff (added_lines(head, head) == {}) keeping no match (break def-added-filter flips the added filter to `not added or match.added`, the scan then keeps the world's reads; break def-d1-flagless accepts the changed entry). Both held.",
+  "where": "next/tests/unit/test_flags_story_def.py::test_shifted_entry_on_a_story_that_names_no_flag; next/tests/unit/flags_story_breaks.json (def-added-filter, def-d1-flagless)"
+ },
+ {
+  "id": "WR-flags-story-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). The withdrawal's record carries patch_id(tree, base, head) (Gate._patch_id, the one home gate_evidence.patch_id), and the re-freeze's early answer adds refreeze true and the head's patch id in its mapping before the record is stored. Asserted through the CLI in red::withdraw (test_withdraw_through_cli) and in test_withdraw_record_carries_frozen; breaks red-withdraw-patch-id (patch_id '') and red-refreeze-mapping (the unmapped three-tuple) are held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._withdraw, Gate._patch_id); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze); next/tests/unit/test_flags_story_red.py; next/tests/unit/flags_story_breaks.json"
+ },
+ {
+  "id": "WR-flags-story-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 28 of 28 held, run by the fork on the worker before the seal). _flag_cached answers None on FlagsUnmeasured instead of raising _failed in the caller: the job measures, and the job's own flags gate (Gate.open) fails the reading by 3.3's FlagsUnmeasured row — ok true, passed false, exit 1. grn::unreadable asserts the None answer and the loud failure of the job layer through `vsdd gate green` (ok false with a StoreCorrupt record — 3.3's other row); break grn-flagcached-raise raises again and is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached); next/tests/unit/test_flags_story_grn.py::test_unreadable; next/tests/unit/flags_story_breaks.json (grn-flagcached-raise)"
+ },
+ {
+  "id": "d31-fix-2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit as an entry the close-out handed it. The description's shape is the plan's: `implement-data.schema.json`'s second sentence now reads 'test_defects lists tests the builder believes are wrong and may not edit: frozen tests, and existing tests that the green gate's run with a flag on names; it is empty when there are none.' The shape of test_defects is unchanged and the script's prompt untouched.",
+  "where": "next/plugins/vsdd-factory/schemas/implement-data.schema.json; tests/unit/test_flags_story_item.py::test_defects_description"
+ },
+ {
+  "id": "D31-11",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit as an entry the close-out handed it. s8 at red, re-freeze and green, held by a test of its own (WR-flags-story-12's correction of this entry): Gate._pending_move_lines refuses a new `pending` move of the flag while a delivered story has turned it on, is called from red() and refreeze() and from static() at green, and answers lines so the clause runs at all three gates. TAB's F-STATES row says the clause in refuses (WR-flags-story-20 moved it out of reads).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._pending_move_lines, Gate.static); rewrite/spec/tables/flag-story-checks.toml (F-STATES refuses); tests/unit/test_flags_story_red.py::test_pending_when_on with the break red-pending-clause-gone"
+ },
+ {
+  "id": "D31-8",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit as an entry the close-out handed it. Stays fixed with this round applied: the part the check found open — not-a-flag not carried from the green result for a story that names no flag — is C1-1's gap, closed here with its test (grn::flagless_items through `vsdd gate green`). Between the ledger's round and this one the entry was true only of stories that name a flag; if this round's C1-1 fix is not taken, the entry goes left-for-builder.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.stamp); next/tests/unit/test_flags_story_grn.py::test_flagless_items"
+ },
+ {
+  "id": "D31-9",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit as an entry the close-out handed it (left by the builder, made in the second fix pass: worlds B and E through product_env, confirmed by the second confirmation's own breaks). The outcome stays left-for-builder for F6's and F3's remainder; the sentence the check corrected now reads: `finished() is proved by hand (worlds A to F) through product_env, the line reaches the product's log through `vsdd env start` (env::log_line), and a wave subject with a record that does not parse starts with no flag on (env::wave_start_unmeasured)` — the env::wave tests call product_env in memory and never claimed otherwise after this round; worlds B (a live flag whose story is not delivered and not descoped) and E (inherited, type unknown) are built in test_wave_worlds with the plan's break. The record's sentence on env::wave is still wrong (WR-flags-story-12, open, minor).",
+  "where": "next/tests/unit/test_flags_story_env.py::test_wave_worlds, ::test_wave_start_unmeasured, ::test_log_line; next/tests/unit/flags_story_breaks.json (env-not-delivered)"
+ },
+ {
+  "id": "WR-flags-story-21",
+  "outcome": "rejected",
+  "what_was_done": "Not this unit's file: the cross test tests/cross/test_survey_build__wf_ingest.py (wf-ingest's) writes an event log under the repository's own next/.factory/local/events. The first fixer recorded it for its owner as WR-flags-story-F1-1; the first confirmation held that.",
+  "where": "rewrite/findings/sources/extra-widen-flags-story-fix.json (WR-flags-story-F1-1)"
+ },
+ {
+  "id": "WR-flags-story-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's test file (wf-ingest's cross test, landed): the scenario's project root and its event log go to tmp_path, with an assertion that next/.factory is not made in the repository tree; for the close-out's batch of late test entries.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WB-flags-story-1",
+  "outcome": "rejected",
+  "what_was_done": "Nothing to change: the plan's insert point in _refreeze names a spot where no report exists yet, and its one-line call of _extra_review cannot carry the FlagsUnmeasured line the same plan's 3.5 asks for; the unit is built with the clause pass inside the `if changed or added` branch and with _extra_review answering (review, problem). The review passed both departures on as right.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_extra_review)"
+ },
+ {
+  "id": "WB-flags-story-2",
+  "outcome": "rejected",
+  "what_was_done": "Not this unit's: team-sync's cross test tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row calls `vsdd survey story` without --run on the preview; it is red on every tree that is not cut from the trunk (the machine paragraph's list) and green on the stack since survey-build's later rounds (measured by the fork on the trial join of this unit onto the stack's top: U/.check/fs-join-full/).",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WR-flags-story-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, ON THE PATH OF ORDINARY USE of a project whose flags are on: With flags on no cached passing record is ever served, so every repeated gate call measures again (D10 and 3.3's cached row); for a story that names no flag this is caused by the second pass's own C1-1 fix. Read in the code by the fork: _cached() builds its result with no metrics, so the stamp _flag_cached compares is always empty. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, ON THE PATH OF ORDINARY USE of a project whose flags are on: Part (2) is fixed only at green: with flags.test_patterns empty (its default until a proposal sets it) F-STATES s7 still passes silently at red and at the re-freeze, where 5.1's first row asks for 'cannot measure'. Parts (1) and (3) hold. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The stored green record of a story with no flag carries review_items (3.3's Record column says it does not); the effect is small because the cache rule overwrites the key. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The code is fixed; two guards still fail no test (_is_source swallowing; Gate.static's except widened). An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The table of breaks (28 rows, all held) does not hold one row for every break of section 7 and every row of 1.4; the no-recorded-base row of item::unmeasured cannot fail; item::converges does not drive `vsdd story deliver`. THE FIRST FIXER'S 33-ROW TABLE WAS WRITTEN INTO THE MAIN CHECKOUT BY MISTAKE (2026-12-02 11:05) and never reached the unit: 23 of its rows are absent from the unit's table; the fork moved the file to U/.check/stray-flags_story_breaks-20261202.json and ran the 21 rows that still apply (U/.check/flags-story-stray-breaks.txt). An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: Part (2), a cached green record served with this --since's items, has no test that fails; it cannot have one while C2-1 stands. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: D31-9's outcome text still says env::wave drives the line through `vsdd env start`; the tests are right. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: No test fails when product_env is moved back under the ports lock. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "WR-flags-story-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: _flag_cached reads the private story_checks._flags_on and builds a second empty Scope literal beside Gate.__init__'s. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ }
+]
