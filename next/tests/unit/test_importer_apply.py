@@ -658,7 +658,9 @@ def test_a7_clean_worktrees_removed_dirty_kept(tmp_path, monkeypatch):
     # the locked worktree itself is clean: the lock alone keeps it
     # (WR-importer-11: with an untracked file it was kept as dirty, which
     # is vacuous)
-    monkeypatch.setattr(apply_mod, "_uncommitted_of", lambda root: ([], []))
+    monkeypatch.setattr(
+        apply_mod, "_uncommitted_of", lambda root: ([], False, False, [])
+    )
     git(root, "worktree", "lock", str(root / ".worktrees" / "with space é"))
     removals = {"args": []}
     original_git = apply_mod.run_git
@@ -918,7 +920,7 @@ def test_a9_each_site_judges_the_mount_by_its_registration(
 
     monkeypatch.setattr(apply_mod, "run_git", recording_git)
     if kind == "result":
-        assert call(root) == ([], []), (site, shape)
+        assert call(root) == ([], False, False, []), (site, shape)
     else:
         with pytest.raises(ImportRefused) as exc:
             call(root)

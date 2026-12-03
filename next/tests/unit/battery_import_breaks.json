@@ -1,62 +1,122 @@
 [
- {
-  "id": "orch66-import-entry-out",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled and words != (\"import\",)]",
-  "new": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled]",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "The import's entry taken out of the battery again: the generated coverage demands every registered command it does not run be named in SKIPPED, so the finding's AssertionError ('import',) returns and the differential errors at its setup."
- },
- {
-  "id": "orch66-import-marker-through",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story.\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"]),",
-  "new": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story. %s\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"], m[\"holdout\"]),",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "A holdout marker let through the wall by the test's own planting: the conversion carries it into a stories-classed file that the rows denying holdout may read, and the differential must name the leak. The product line a later round could break to the same effect is the import's own conversion (vsdd/state/imports/apply.py _build) or its plan's routing, which no break of this table may touch."
- },
- {
-  "id": "orch66-sync-argument-dropped",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "    (\"status\",): (),\n    (\"sync\",): (),\n    (\"validate\",): (),",
-  "new": "    (\"status\",): (),\n    (\"validate\",): (),",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "The sync entry dropped from the fixture's arguments: the ruled loop looks the command up by its whole name, so the KeyError ('sync',) of the finding's own shape returns and the differential errors at its setup."
- },
- {
-  "id": "conf-story-title-marker",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
-  "old": "out.in_flight.append((epic, ident))",
-  "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "The story's title carried into the minted request again (ORCH-66 part 1; fix-battery-import-C1-1): with the title riding in the in-flight record, the request's body line '- S-2.01: <title>' lands the marked title in .factory/requests/CR-001.md, the requests class, and the rows denying stories but not requests -- the holdout-evaluator and the scenario-reviewer -- must name the leak. The marked title is the frontmatter line of stories/E-2/S-2.01.md, which the importer reads first (plan D5) and which MARKED of test_battery_import_table.py guards."
- },
- {
-  "id": "conf-epic-title-marker",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
-  "old": "                    \"title\": f\"Resume E-{epic}\",",
-  "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "The epic's title copied into the minted request's title again (ORCH-66 part 1; fix-battery-import-C1-1): the request's title rides the old epic's marked heading into .factory/requests/CR-001.md, the requests class, and the rows denying stories must name the leak. The marked titles live in import_plants of test_index_wall_markers.py."
- },
- {
-  "id": "conf2-epic-plant-moved-out",
-  "file": "next/tests/unit/test_index_wall_markers.py",
-  "old": "\"stories/E-2/epic.md\": fm_text(",
-  "new": "\"notes/E-2/epic.md\": fm_text(",
-  "tests": [
-    "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
-  ],
-  "why": "The old epic's plant moved out of the stories tree (ORCH-71 part 2): the epic row's glob stories/**/*.md then matches only the story's plant, and the record-based coverage names 'epic: stories/**/*.md' at the fixture, where the path-only check it replaces counted the row covered by the story's plant and passed."
- }
+  {
+    "id": "orch66-import-entry-out",
+    "file": "next/tests/unit/test_index_wall_markers.py",
+    "old": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled and words != (\"import\",)]",
+    "new": "    unruly = [words for words in sorted(dispatch.commands())\n              if words not in ruled]",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The import's entry taken out of the battery again: the generated coverage demands every registered command it does not run be named in SKIPPED, so the finding's AssertionError ('import',) returns and the differential errors at its setup."
+  },
+  {
+    "id": "orch66-import-marker-through",
+    "file": "next/tests/unit/test_index_wall_markers.py",
+    "old": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story.\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"]),",
+    "new": "            \"\\n# Story S-2.01: %s fast login\\n\\n%s body of the old story. %s\\n\\n\"\n            \"## Acceptance criteria\\n\\n- works\\n\" % (m[\"stories\"], m[\"stories\"], m[\"holdout\"]),",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "A holdout marker let through the wall by the test's own planting: the conversion carries it into a stories-classed file that the rows denying holdout may read, and the differential must name the leak. The product line a later round could break to the same effect is the import's own conversion (vsdd/state/imports/apply.py _build) or its plan's routing, which no break of this table may touch."
+  },
+  {
+    "id": "orch66-sync-argument-dropped",
+    "file": "next/tests/unit/test_index_wall_markers.py",
+    "old": "    (\"status\",): (),\n    (\"sync\",): (),\n    (\"validate\",): (),",
+    "new": "    (\"status\",): (),\n    (\"validate\",): (),",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The sync entry dropped from the fixture's arguments: the ruled loop looks the command up by its whole name, so the KeyError ('sync',) of the finding's own shape returns and the differential errors at its setup."
+  },
+  {
+    "id": "conf-story-title-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+    "old": "out.in_flight.append((epic, ident))",
+    "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The story's title carried into the minted request again (ORCH-66 part 1; fix-battery-import-C1-1): with the title riding in the in-flight record, the request's body line '- S-2.01: <title>' lands the marked title in .factory/requests/CR-001.md, the requests class, and the rows denying stories but not requests -- the holdout-evaluator and the scenario-reviewer -- must name the leak. The marked title is the frontmatter line of stories/E-2/S-2.01.md, which the importer reads first (plan D5) and which MARKED of test_battery_import_table.py guards."
+  },
+  {
+    "id": "conf-epic-title-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+    "old": "                    \"title\": f\"Resume E-{epic}\",",
+    "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The epic's title copied into the minted request's title again (ORCH-66 part 1; fix-battery-import-C1-1): the request's title rides the old epic's marked heading into .factory/requests/CR-001.md, the requests class, and the rows denying stories must name the leak. The marked titles live in import_plants of test_index_wall_markers.py."
+  },
+  {
+    "id": "conf2-epic-plant-moved-out",
+    "file": "next/tests/unit/test_index_wall_markers.py",
+    "old": "\"stories/E-2/epic-MKLZ08.md\": fm_text(",
+    "new": "\"notes/E-2/epic-MKLZ08.md\": fm_text(",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The old epic's plant moved out of the stories tree (ORCH-71 part 2): the epic row's glob stories/**/*.md then matches only the story's plant, and the record-based coverage names 'epic: stories/**/*.md' at the fixture, where the path-only check it replaced counted the row covered by the story's plant and passed. Re-anchored by the close-out round co-importer (fix-import-titles-C1-1): the epic plant's name carries the stories marker now, as the old layouts' file names do."
+  },
+  {
+    "id": "fix-import-titles-C1-1-converted-old-path-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+    "old": "        {key: value for key, value in entry.items() if key not in (\"from\", \"to\")}",
+    "new": "        dict(entry)",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The stored record names a converted file by its digests alone (fix-import-titles-C1-1; co-importer-r2-C1-1 re-anchored the row: the record holds to_digest beside from_digest): with the paths kept beside the digests, the record at .factory/local/import-report.json carries the marked old names -- the story, the epic, the holdout scenario, the review -- and the marked new names that keep an old basename, and the differential names the rows that may read the record but not those classes."
+  },
+  {
+    "id": "co-importer-r2-C1-1-to-digest-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+    "old": "        | {\"from_digest\": path_digest(entry[\"from\"]),\n           \"to_digest\": path_digest(entry.get(\"to\", \"\"))}",
+    "new": "        | {\"from_digest\": path_digest(entry[\"from\"]),\n           \"to\": entry.get(\"to\", \"\")}",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The stored record digests the converted to beside the from (co-importer-r2-C1-1): a new path that keeps the old basename -- design-system, analysis, domain-spec among the battery's plants -- carries the marked name through to, the record is a local-class file the rows denying spec-ux, spec-product or analysis may read, and the differential names the leak on the marked design-system plant. `to` kept whole in the record, the marker travels."
+  },
+  {
+    "id": "co-importer-r2-C1-1-printed-to-withheld-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "            {key: value for key, value in entry.items()\n             if key not in (\"from\", \"to\")}",
+    "new": "            {key: value for key, value in entry.items() if key != \"from\"}",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "A caller's printed object withholds the converted to together with the from (co-importer-r2-C1-1): the new place keeps the old basename where a kind names by it, so a dry run as a row denied spec-ux or analysis prints the marked name through to, and the battery's per-row reading of the dry run names the marker it saw."
+  },
+  {
+    "id": "co-importer-r2-C1-1-defaults-digest-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+    "old": "    for name in (\"defaults\", \"nonconforming\", \"waived\"):\n        stored[name] = [\n            {key: value for key, value in entry.items() if key != \"path\"}\n            | {\"path_digest\": path_digest(entry[\"path\"])}\n            if \"path\" in entry else entry\n            for entry in lists.get(name, ())\n        ]",
+    "new": "    for name in (\"defaults\", \"nonconforming\", \"waived\"):\n        pass",
+    "tests": [
+      "tests/unit/test_co_importer_closeout.py::test_c1_1_the_stored_lists_digest_the_new_paths_too"
+    ],
+    "why": "The defaults, nonconforming and waived entries hold the NEW path, which keeps the old basename for the kinds that name by it (co-importer-r2-C1-1); the rule off, the record carries their paths whole and the pure test's digest assertions fail."
+  },
+  {
+    "id": "fix-import-titles-C1-1-not-imported-old-path-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+    "old": "    stored[\"not_imported\"] = [\n        path_digest(each) if isinstance(each, str) else each\n        for each in lists.get(\"not_imported\", ())\n    ]",
+    "new": "    stored[\"not_imported\"] = [\n        each\n        for each in lists.get(\"not_imported\", ())\n    ]",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The not_imported list rides the same rule as converted (fix-import-titles-C1-1): with the old paths riding raw, the record carries the marked name of the old review the import does not take, and the differential names the rows denied reviews that may read the record."
+  },
+  {
+    "id": "fix-import-titles-C1-1-printed-withholding-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "    if reader is None:\n        return object_",
+    "new": "    if False:\n        return object_",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The printed object withholds an old name from a caller whose row cannot be shown the class (fix-import-titles-C1-1, the ruling that closed the printed object's part of the leak): the branch off, a dry run made as a row's caller prints the marked old names whole, and the battery's per-row reading of the dry run names the denied markers it saw."
+  }
 ]

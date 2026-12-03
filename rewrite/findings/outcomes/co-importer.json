@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-importer-r6-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The refusal's second clause stood in _check_legacy_mount (`or \"STATE.md\" not in names`) and is now held by a test: the row 'no-state-md-at-tip' of REFUSALS in next/tests/unit/test_importer_cmd.py, whose prepare is legacy_project with `git -C .factory rm -q STATE.md && git -C .factory commit -qm drop` through the gitrun helper, words --dry-run, message 'no pre-1.0 state here to import', guards nothing under .factory/local and refs/heads/factory-artifacts unmoved (captured tip). Measured first on this tree: with the clause cut, the legacy project with the committed deletion answers exit 0 planned (probe of 2026-12-02 in the round's return), and the row then fails on `assert code == 2`. Break held by the round's tool: the row's test named in next/tests/unit/co_importer_breaks.json, break = drop `or \"STATE.md\" not in names` from apply.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (clause, unchanged); next/tests/unit/test_importer_cmd.py (row no-state-md-at-tip and its prepare)"
+  },
+  {
+    "id": "widen-importer-r6-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "In apply.py, _mount_deletes_state_md reads the mount's own porcelain records and _blocked_result gained the keyword state_md_deleted: when a deleted STATE.md is among the mount's uncommitted paths, the M1 part is replaced by 'the old state's STATE.md is deleted in .factory, and the import reads it: restore it (git -C .factory restore --staged --worktree STATE.md) and run again' -- the remedy that leads back to the import; the link case rides the same branch (its listed deletions include STATE.md and .factory is a link, which the restore command crosses). Measured first on this tree: the deletion blocked with M1's commit remedy, the remedy run as printed committed the deletion and the next dry run exited 2 'there is no pre-1.0 state here to import', the old tip surviving as the commit's parent. test_c2_a_deleted_working_file_is_blocked_never_no_pre_1_state extends without weakening any prior assertion: the printed remedy is extracted and run through _sh and the next dry run answers planned. Break held by the round's tool: the branch set to `if False`, M1's text again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (_mount_deletes_state_md, _blocked_result); next/tests/unit/test_importer_cmd.py (extended test)"
+  },
+  {
+    "id": "WR-importer-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "One public escape helper beside glob_regex: literal_glob(text) in next/plugins/vsdd-factory/py/vsdd/globs.py, lru_cached, compiling re.escape(text) onto the same end-anchored shape (r'\\Z'), exported in __all__ -- the pattern that matches a literal path alone, which the glob grammar (no escape, no character classes) cannot spell for a path holding * or ?. The importer's waived writer adopts it: _glob_literal and _factory_toml in apply.py now record the helper as the matcher's literal escape and D8's caveat ('until the matcher grows a literal escape') is gone from the writer; the spelling written to [caps] waived is unchanged -- the raw path is what the matcher reads plainly, and the helper is the narrow ask for a consumer holding the path in process, which the spec page now says too. Measured first: globs.__all__ held only glob_regex, and glob_regex of a waived path widened over its neighbours. Held by test_f2_1_the_matchers_literal_escape_matches_the_path_alone in next/tests/unit/test_co_importer_closeout.py; the maker of the spec sentence is rewrite/spec/topics/importer.md (spec_lint: 0 problems). Break held by the round's tool: the escape dropped (`re.escape(text)` -> `text`).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/globs.py (literal_glob); next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py (writer docstrings); rewrite/spec/topics/importer.md; next/tests/unit/test_co_importer_closeout.py"
+  }
+]

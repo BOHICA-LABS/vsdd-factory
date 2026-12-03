@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-importer-r2-C1-1",
+    "origin": "co-importer-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py::stored_lists; next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py::_withheld_entry; next/tests/unit/test_index_wall_markers.py::import_plants; rewrite/spec/commands/import.md; rewrite/spec/topics/importer.md",
+    "problem": "Class not closed (fix-import-titles-C1-1: an old file's name reaches a file that rows denied its class may read). A NEW path that keeps the old basename carries the marked name into the stored record's converted[].to and into the printed object. The lists the ruling asked about (defaults, nonconforming, waived) hold such new paths too. The withheld converted entry of a caller's dry run drops `from` but keeps `to`, so the printed object carries the name as well. The ruling named 'a new path that keeps the old name' as this entry's. The fixer planted only the four names, none of whose kinds keeps its name, and answered that those lists 'hold the NEW path'. Kinds that keep the old basename among the battery's own plants: design-system (to .factory/specs/ux/design-system/<name>), analysis (semport/SSO/notes.md to .factory/analysis/SSO/notes.md; phase-0-ingestion/overview.md), domain-spec (to .factory/specs/product/domain/<name>), research-report, subsystem and adr. Measured on a clone of refs/widen/co-importer/last with three plants renamed (design-system/MKLZ07-buttons.md, semport/SSO/MKLZ10-notes.md, specs/domain-spec/MKLZ05-markets.md). The stored record carries the spec-ux, analysis and spec-product markers. vsdd-factory:holdout-evaluator may read the record and is denied all three; vsdd-factory:scenario-reviewer may read it and is denied spec-ux and analysis. A dry run as holdout-evaluator, scenario-reviewer or code-reviewer prints the same markers through `to`. Both spec pages say the record 'names an old file by nothing its name can carry', which is false here. Not caused by this round: `to` stood in the record before it. The withheld entry's kept `to` is this round's.",
+    "proposed_resolution": "Change the approach to one rule in place of chosen lists. A path, old or new, is written whole into the stored record or a caller's printed object only where every row that may read the holder may read the path's class. Under the ruling's answer (a), extended: the stored record holds every path of a walled class as its digest (converted[].to as to_digest beside kind and id; the path of a defaults, nonconforming or waived entry likewise), and a caller's printed object withholds `to` together with `from`. Or under answer (b): H3 classes .factory/local/import-report.json so that every row denying a travelling class also denies it, and the printed object keeps (a)'s rule. Measure it with a differential in place of chosen names: import_plants marks the FILE NAME of every plant (each rule row's plant) with its class's marker, and test_no_row_may_read_a_marker_of_a_denied_class and battery_import_printed must hold with them. Break: `to` kept whole for a denied class, which fails on the marked design-system plant. The two pages then say what the record and the printed object hold.",
+    "packages": ["S5", "H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-importer-r2-C3-1",
+    "origin": "co-importer-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_importer_breaks.json",
+    "problem": "The round dropped the row WR-importer-F2-1 from the table: the break of globs.py::literal_glob's re.escape, held in the first round. The fixer's outcome says 'literal_glob and its standing test plus its break (co_importer_breaks.json WR-importer-F2-1, held) stand', and the notes say no break is dropped. The guard itself still holds: applied by hand in a clone, the break fails tests/unit/test_co_importer_closeout.py::test_f2_1_the_matchers_literal_escape_matches_the_path_alone (1 failed). Only the table no longer measures it.",
+    "proposed_resolution": "Put the row back as the first round had it: id WR-importer-F2-1, file next/plugins/vsdd-factory/py/vsdd/globs.py, old `    return re.compile(re.escape(text) + r\"\\Z\")`, new `    return re.compile(text + r\"\\Z\")`, test tests/unit/test_co_importer_closeout.py::test_f2_1_the_matchers_literal_escape_matches_the_path_alone. Then run the table with run_breaks.py.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-importer-r2-C4-1",
+    "origin": "co-importer-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_importer_cmd.py (_prep_busy; the M5 leg of test_c4_the_messages_carry_their_remedies)",
+    "problem": "The state-busy hold now ends on an event, but it still starts on a clock. _prep_busy and the M5 leg call released.wait(2.0) and do not assert it. Under a load where the holder thread takes flush.lock after the import has already reached locked(), the import takes the lock and plans, and the row reads code 0 where it pins 2. Five solo runs at load 480 to 490 passed. The race needs the thread's start to lag past the import's proofs.",
+    "proposed_resolution": "Use `assert released.wait(60.0)` in _prep_busy and in the M5 leg of next/tests/unit/test_importer_cmd.py. Break: drop `released.set()` from the holder, and the assertion then fails at once where today the test runs on unguarded.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

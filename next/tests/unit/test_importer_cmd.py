@@ -6,7 +6,6 @@ import json
 import os
 import subprocess
 import threading
-import time
 from pathlib import Path
 
 import pytest
@@ -108,6 +107,23 @@ def test_c1_an_unflushed_edit_after_the_import_still_answers_already(tmp_path):
     assert "a line of ordinary work" in tracked.read_text()
 
 
+def test_c1_1_a_keyed_call_with_no_marker_withholds_every_old_name(tmp_path):
+    """A call whose key is set but whose marker cannot be read is fail
+    closed (fix-import-titles-C1-1): every old path name is withheld -- no
+    ``from`` or ``to``, digests throughout -- and ``next`` says so, where
+    the fault once read as a person's run and printed them all."""
+    root = legacy_project(tmp_path)
+    code, planned = run_import(
+        root, "--dry-run", "--json", environ_extra={"VSDD_CALLER": "battnomrk01"}
+    )
+    assert code == 0 and planned["state"] == "planned", planned
+    assert planned["converted"], planned
+    for entry in planned["converted"]:
+        assert "from" not in entry and "to" not in entry, entry
+        assert "from_digest" in entry and "to_digest" in entry, entry
+    assert "withheld" in planned["next"], planned["next"]
+
+
 # --------------------------------------------------------------------- C2 ---
 
 
@@ -145,12 +161,26 @@ def test_c2_a_deleted_working_file_is_blocked_never_no_pre_1_state(tmp_path):
     uncommitted, is the blocked answer's row -- plan 1.4, exit 1 with the
     deletion named -- never the no-pre-1.0 refusal at exit 2, which would
     read the deletion as a project of another kind. The break reads the disk
-    again: the run then answers exit 2 with the no-pre-1.0 text."""
+    again: the run then answers exit 2 with the no-pre-1.0 text. And the
+    remedy restores what the import reads (widen-importer-r6-C2-2): every
+    uncommitted record of the mount is a deletion, so the one whole-mount
+    restore is printed and, run as printed, the next dry run answers
+    planned -- committing the deletions does not, and the next run refuses
+    as 1.0."""
     root = legacy_project(tmp_path)
     (root / ".factory" / "STATE.md").unlink()
     code, blocked = run_import(root, "--dry-run", "--json")
     assert code == 1 and blocked["state"] == "blocked", blocked
     assert blocked["uncommitted"] == ["STATE.md"], blocked
+    assert "STATE.md is deleted or moved in .factory" in blocked["next"], \
+        blocked["next"]
+    assert "restore them (git -C .factory restore --staged --worktree .)" \
+        in blocked["next"], blocked["next"]
+    remedy = blocked["next"][blocked["next"].find("(") + 1:blocked["next"].find(")")]
+    done = _sh(remedy, root)
+    assert done.returncode == 0, done.stderr
+    code, planned = run_import(root, "--dry-run", "--json")
+    assert code == 0 and planned["state"] == "planned", planned
 
 
 def test_c2_a_waived_path_with_brackets_passes_the_written_config(tmp_path):
@@ -278,17 +308,19 @@ def test_c4_the_messages_carry_their_remedies(tmp_path):
     import threading
 
     released = threading.Event()
+    release = threading.Event()
 
     def hold():
         with locked(root, "flush.lock"):
             released.set()
-            time.sleep(5.0)
+            release.wait(60.0)  # the M5 leg's hold, freed by the test
 
     worker = threading.Thread(target=hold)
     worker.start()
-    released.wait(2.0)
+    assert released.wait(60.0), "the holder never took the lock"
     code, _out, err = _raw(root, "import", "--json")
     assert "state is busy; run again" in err
+    release.set()
     worker.join(10.0)
     # M5's remedy: the import runs
     code, imported = run_import(root, "--json")
@@ -384,9 +416,10 @@ def _init_answers_ready(root):
 
 
 def _planned_after_release(root):
-    worker = _BUSY_HOLDERS.pop(id(root), None)
-    if worker is not None:
-        worker.join(10.0)
+    held = _BUSY_HOLDERS.pop(id(root), None)
+    if held is not None:
+        held[1].set()  # the hold ends on the event, at any load
+        held[0].join(10.0)
     _planned_again(root)
 
 
@@ -492,6 +525,22 @@ def _prep_one_point_oh_dirty(tmp_path):
     return root, [unmoved]
 
 
+def _prep_no_state_md_at_tip(tmp_path):
+    """The 1.0 refusal's second clause (widen-importer-r6-C2-1): the
+    deletion of STATE.md is committed, so the tip's tree holds no STATE.md
+    while the mount sits clean -- the shape the probe reads as no pre-1.0
+    state; no commit may be made by the refused run."""
+    root = legacy_project(tmp_path)
+    git(root / ".factory", "rm", "-q", "STATE.md")
+    git(root / ".factory", "commit", "-qm", "vsdd test: drop STATE.md")
+    tip = git(root, "rev-parse", "refs/heads/factory-artifacts")
+
+    def unmoved(state_root):
+        return git(state_root, "rev-parse", "refs/heads/factory-artifacts") == tip
+
+    return root, [unmoved]
+
+
 def _prep_dirt(tmp_path):
     root = legacy_project(tmp_path)
     (root / ".factory" / "dirty.md").write_text("work\n")
@@ -521,16 +570,17 @@ def _prep_busy(tmp_path):
     root = legacy_project(tmp_path)
     tip = git(root, "rev-parse", "refs/heads/factory-artifacts")
     released = threading.Event()
+    release = threading.Event()
 
     def hold():
         with locked(root, "flush.lock"):
             released.set()
-            time.sleep(4.0)
+            release.wait(60.0)  # the state-busy row's hold
 
     worker = threading.Thread(target=hold)
     worker.start()
-    released.wait(2.0)
-    _BUSY_HOLDERS[id(root)] = worker
+    assert released.wait(60.0), "the holder never took the lock"
+    _BUSY_HOLDERS[id(root)] = (worker, release)
 
     def unmoved(state_root):
         return git(state_root, "rev-parse", "refs/heads/factory-artifacts") == tip
@@ -695,6 +745,23 @@ REFUSALS = (
                 and (root / ".factory" / "notes.md").read_text() == "thinking\n"
             ),
         ),
+        "remedy": "",
+        "reason": "the refusal is final: a 1.0 project runs as it is, the message says so",
+        "after": None,
+        "words": ("--dry-run",),
+        "environ": None,
+        "tty": True,
+    },
+    {
+        # the second clause of the same refusal (widen-importer-r6-C2-1):
+        # the tip's tree holds no STATE.md, the deletion committed -- the
+        # break drops `or "STATE.md" not in names` from _check_legacy_mount
+        # and this run then answers exit 0 planned, an import of a tree the
+        # probe calls no pre-1.0 state
+        "name": "no-state-md-at-tip",
+        "prepare": _prep_no_state_md_at_tip,
+        "message": "no pre-1.0 state here to import",
+        "guards": (lambda root: not (root / ".factory" / "local").exists(),),
         "remedy": "",
         "reason": "the refusal is final: a 1.0 project runs as it is, the message says so",
         "after": None,

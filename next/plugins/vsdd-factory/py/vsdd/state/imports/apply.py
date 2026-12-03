@@ -121,10 +121,17 @@ class _Prepared:
     outside: list
 
 
-def run(root, *, dry_run: bool, auto_allow: str, now=None) -> dict:
+def run(root, *, dry_run: bool, auto_allow: str, now=None, caller=None,
+        keyed: bool = False) -> dict:
     """The whole import (plan 3.1's ``run``). Returns the printed object.
     Raises :class:`ImportRefused` for every refusal; the caller turns it
-    into the dispatcher's refusal."""
+    into the dispatcher's refusal. ``caller`` is the call's caller marker,
+    read the dispatcher's way (``callers.caller`` in the command, one read
+    off ``inv.caller_key``), or ``None``; ``keyed`` says the call carried a
+    key at all. A call that carries one has the old paths of a class its
+    row denies withheld from the printed object (fix-import-titles-C1-1);
+    a key set whose marker cannot be read is fail closed -- every old name
+    is withheld."""
     root = Path(root).resolve()
     if not (root / ".git").is_dir():
         raise ImportRefused(
@@ -132,6 +139,7 @@ def run(root, *, dry_run: bool, auto_allow: str, now=None) -> dict:
             "run vsdd import at the repository's own root"
         )
     now = now or now_stamp()
+    reader = _reader_of(caller, keyed)
     try:
         _require_identity(root)
         # The refusals of none, unmounted, partial and 1.0 are proved before
@@ -144,11 +152,12 @@ def run(root, *, dry_run: bool, auto_allow: str, now=None) -> dict:
         # are proved again from the disk, but the blocked answer and the
         # 1.0 refusal have no copies there (WR-importer-C1-3: their remedies
         # predate the lock's own file).
-        blocked = _prove_before_the_lock(root, dry_run=dry_run)
+        blocked = _prove_before_the_lock(root, dry_run=dry_run, reader=reader)
         if blocked is not None:
             return blocked
         with locked(root, "flush.lock"):
-            return _run_locked(root, dry_run=dry_run, auto_allow=auto_allow, now=now)
+            return _run_locked(root, dry_run=dry_run, auto_allow=auto_allow, now=now,
+                               reader=reader)
     except StoreBusy:
         raise ImportRefused("state is busy; run again") from None  # M5
     except GitError as exc:
@@ -388,7 +397,40 @@ def _free_aside(root: Path) -> str:
     return f".factory.aside-{number}"
 
 
-def _prove_before_the_lock(root: Path, *, dry_run: bool) -> dict | None:
+def _reader_of(caller: dict | None, keyed: bool = False):
+    """The caller's wall row as ``(deny, allow)``, ``None`` for a person's
+    own call, and the fail-closed sentinel for a keyed call the reader
+    cannot resolve (fix-import-titles-C1-1): the printed object withholds
+    an old path whose class the row denies, judged by the same shipped
+    tables the hook's read-walls rule judges. The row resolves the way the
+    rules resolve it, ``hooks.policy``'s ``row``: the empty ``agent_type``
+    of the main session's marker is the main row, an unlisted type is
+    ``other``. A table that will not load reads fail closed -- a missing
+    table relaxes nothing (hooks/policy.py)."""
+    if caller is None:
+        return _WITHHOLD_ALL if keyed else None
+    try:
+        from ...hooks.policy import PolicyInvalid, tables
+
+        row = tables().row(str(caller.get("agent_type", "")))
+    except PolicyInvalid:
+        return _WITHHOLD_ALL
+    return (
+        tuple(row.get("read_deny", []) or []),
+        tuple(row.get("read_allow", []) or []),
+    )
+
+
+class _WithholdAll:
+    """The fail-closed reader (fix-import-titles-C1-1): a keyed call whose
+    marker, table or classing cannot be read withholds every old name --
+    the tool never claims a person's run it cannot prove."""
+
+
+_WITHHOLD_ALL = _WithholdAll()
+
+
+def _prove_before_the_lock(root: Path, *, dry_run: bool, reader=None) -> dict | None:
     """The refusals that a run must raise while it has written nothing at
     all (plan 1.4: refused, nothing changed): the state branch; the mount
     -- whatever the tag stands (WR-importer-C1-3: a kill after the tag
@@ -410,10 +452,22 @@ def _prove_before_the_lock(root: Path, *, dry_run: bool) -> dict | None:
         _check_legacy_mount(root, tip)
     if not _import_commit_of(root, tip):
         # the blocked rows of 5.2 read only legacy and tagged, and git alone
-        mount_uncommitted, worktree_uncommitted = _uncommitted_of(root)
+        mount_uncommitted, all_deleted, state_md_edited, worktree_uncommitted = (
+            _uncommitted_of(root)
+        )
         if mount_uncommitted or worktree_uncommitted:
+            # widen-importer-r6-C2-2, the ruling of the close-out: ONE rule
+            # in the place of the status codes -- M1's `git add -A` commit
+            # drops STATE.md from the tip's tree exactly when the mount's
+            # working tree holds no regular file STATE.md, so the fact is
+            # os.path.isfile's (a pathlib predicate raises where os.path
+            # answers False, ORCH-75, ORCH-102)
             return _blocked_result(
-                root, tip, dry_run, mount_uncommitted, worktree_uncommitted
+                root, tip, dry_run, mount_uncommitted, worktree_uncommitted,
+                state_md_deleted=not os.path.isfile(root / ".factory" / "STATE.md"),
+                state_md_edited=state_md_edited,
+                all_deleted=all_deleted,
+                reader=reader,
             )
     return None
 
@@ -449,7 +503,8 @@ def _require_identity(root: Path) -> None:
 # ------------------------------------------------------------- the states --
 
 
-def _run_locked(root: Path, *, dry_run: bool, auto_allow: str, now: str) -> dict:
+def _run_locked(root: Path, *, dry_run: bool, auto_allow: str, now: str,
+                reader=None) -> dict:
     tip = run_git(
         root, "rev-parse", "--verify", "--quiet", f"refs/heads/{STATE_BRANCH}", check=False
     ).strip()
@@ -485,7 +540,7 @@ def _run_locked(root: Path, *, dry_run: bool, auto_allow: str, now: str) -> dict
     # WR-importer-C2-2).
     prepared = _prepare(root, tag_sha or tip, auto_allow, now, dry_run=dry_run)
     if dry_run:
-        return _planned(root, tip, prepared)
+        return _planned(root, tip, prepared, reader)
     if state == "legacy":
         # 5.2, legacy -> tagged: the update carries an empty old value, so a
         # tag that appeared meanwhile fails this run (5.3 a).
@@ -499,7 +554,7 @@ def _run_locked(root: Path, *, dry_run: bool, auto_allow: str, now: str) -> dict
         _reset_mount(root, tag_sha)
         state = "at-import"
     if state == "at-import":
-        return _finish(root, prepared, started)
+        return _finish(root, prepared, started, reader)
     raise ImportRefused(f"the old state is in a state the import cannot start from ({state})")
 
 
@@ -598,16 +653,23 @@ def _staged_paths(mount: Path) -> list[str]:
 # ------------------------------------------------------------- blocked (C4) --
 
 
-def _uncommitted_of(root: Path) -> tuple[list[str], list[dict]]:
+def _uncommitted_of(root: Path) -> tuple[list[str], bool, bool, list[dict]]:
     """The uncommitted paths of the old state and of the story worktrees
     (plan 5.2's blocked row); both empty when the import may start. The
-    worktree entries carry each worktree's path relative to the root, so the
-    message names it as the person sees it (WR-importer-10)."""
+    mount's answer carries beside the paths whether every uncommitted
+    record of the mount is a deletion or a rename of a tracked file -- the
+    shape the blocked answer's whole-mount restore reads
+    (widen-importer-r6-C2-2) -- and whether STATE.md's own record is a
+    staged edit whose worktree half is gone (``MD``): the one gone file
+    whose uncommitted content lives in the index alone, so the remedy that
+    restores it reads the index, not HEAD. The worktree entries carry each
+    worktree's path relative to the root, so the message names it as the
+    person sees it (WR-importer-10)."""
     uncommitted: list[str] = []
+    all_deleted = False
+    state_md_edited = False
     if _state_mount(root):
-        uncommitted.extend(_dirty_paths(
-            root / ".factory", ignore_local_untracked=True
-        ))
+        uncommitted, all_deleted, state_md_edited = _mount_uncommitted(root / ".factory")
     worktrees: list[dict] = []
     for entry in _story_worktrees(root):
         path = Path(entry["worktree"])
@@ -616,7 +678,57 @@ def _uncommitted_of(root: Path) -> tuple[list[str], list[dict]]:
         dirt = _dirty_paths(path)
         if dirt:
             worktrees.append({"path": str(path.relative_to(root)), "files": dirt})
-    return uncommitted, worktrees
+    return uncommitted, all_deleted, state_md_edited, worktrees
+
+
+def _mount_uncommitted(mount: Path) -> tuple[list[str], bool, bool]:
+    """One walk of the mount's porcelain records (widen-importer-r6-C2-2):
+    the uncommitted paths beside the fact that every one of them loses
+    nothing to the whole-mount restore -- a deletion whose index half is
+    HEAD's (``' D'`` or ``'D '``), or a rename whose worktree half is clean
+    and whose index blob is the old file's own. Every other record --
+    ``RM``, ``MD``, ``AD``, a rename with edits, untracked files -- reads
+    the fact false: the restore would discard a person's edit. The mount's
+    own ``local/`` untracked files ride as always ignored."""
+    raw = run_git(mount, "status", "--porcelain=v1", "-z", "-uall")
+    records = raw.split("\0")
+    out: list[str] = []
+    all_deleted = True
+    state_md_edited = False
+    index = 0
+    while index < len(records) and records[index]:
+        record = records[index]
+        status, path = record[:2], record[3:]
+        paired = status[0] == "R"
+        if path.startswith("local/") and status == "??":
+            index += 1
+            continue
+        out.append(path)
+        if status == " D" or status == "D ":
+            pass  # a deletion of a tracked, unedited file: nothing is lost
+        elif paired and status == "R " and _rename_lossless(
+            mount, records[index + 1], path
+        ):
+            pass  # a rename that moved the bytes: nothing is lost
+        else:
+            all_deleted = False
+        if path == "STATE.md" and status == "MD":
+            state_md_edited = True
+        index += 2 if paired else 1
+    return out, all_deleted and bool(out), state_md_edited
+
+
+def _rename_lossless(mount: Path, old: str, new: str) -> bool:
+    """True when a staged, worktree-clean rename carries no edit: the blob
+    under the new name in the index is the old name's blob at HEAD
+    (widen-importer-r6-C2-2). A rename the hashes cannot be read for reads
+    as an edit: the by-name remedy is printed, never the whole mount."""
+    try:
+        left = run_git(mount, "rev-parse", f"HEAD:{old}", check=False).strip()
+        right = run_git(mount, "rev-parse", f":{new}", check=False).strip()
+    except GitError:
+        return False
+    return bool(left) and left == right
 
 
 def _dirty_paths(mount: Path, *, ignore_local_untracked: bool = False) -> list[str]:
@@ -637,7 +749,9 @@ def _dirty_paths(mount: Path, *, ignore_local_untracked: bool = False) -> list[s
 
 
 def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list[str],
-                    worktree_uncommitted: list[dict]) -> dict:
+                    worktree_uncommitted: list[dict],
+                    *, state_md_deleted: bool = False, state_md_edited: bool = False,
+                    all_deleted: bool = False, reader=None) -> dict:
     uncommitted = [
         *mount_uncommitted,
         *(f"{entry['path']}/{one}" for entry in worktree_uncommitted
@@ -645,10 +759,55 @@ def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list
     ]
     parts = []
     if mount_uncommitted:  # M1, as 3.5 words it (WR-importer-10)
-        parts.append(
-            f"the old state has {len(mount_uncommitted)} uncommitted file(s): "
-            f"{', '.join(mount_uncommitted[:10])}; commit them in .factory and run again"
-        )
+        if all_deleted and state_md_deleted:
+            # widen-importer-r6-C2-2, the ruling of the close-out: every
+            # uncommitted record is a deletion or a rename of a tracked file
+            # and STATE.md is among the gone -- M1's commit remedy would
+            # take the file the pre-1.0 judgement reads out of the tip's
+            # tree, so the remedy restores the whole mount, which loses
+            # nothing a person wrote. The sentence says what is so: the
+            # records are deleted or moved files, STATE.md among them
+            # (co-importer-r2-C2-2)
+            others = len(mount_uncommitted) - 1
+            lead = "STATE.md" if others == 0 else (
+                f"STATE.md and {others} other file(s)"
+            )
+            parts.append(
+                f"{lead} {'is' if others == 0 else 'are'} deleted or moved in .factory: "
+                "restore them (git -C .factory restore --staged --worktree .) and "
+                "run again"
+            )
+        else:
+            if state_md_deleted:
+                # widen-importer-r6-C2-2: the deleted STATE.md is the one path
+                # the commit remedy would lead away from -- restored, the import
+                # reads its tree again; the rest of the dirt stays M1's. A
+                # staged edit of the gone file (co-importer-r2-C2-2) lives in
+                # the index alone, so its remedy reads the index: restored
+                # from HEAD it would be discarded, and the remedy must never
+                # lose what a person wrote
+                source = ("git -C .factory restore --worktree STATE.md"
+                          if state_md_edited else
+                          "git -C .factory restore --staged --worktree STATE.md")
+                parts.append(
+                    "the old state's STATE.md is deleted in .factory, and the import "
+                    f"reads it: restore it ({source}) and run again"
+                )
+            if reader is None:
+                parts.append(
+                    f"the old state has {len(mount_uncommitted)} uncommitted file(s): "
+                    f"{', '.join(mount_uncommitted[:10])}; commit them in .factory "
+                    "and run again"
+                )
+            else:
+                # fix-import-titles-C1-1: for a keyed caller the count and
+                # where the names show, never the paths -- an old file's name
+                # carries words of a walled class
+                parts.append(
+                    f"the old state has {len(mount_uncommitted)} uncommitted file(s) "
+                    "(git -C .factory status names them); commit them in .factory "
+                    "and run again"
+                )
     for entry in worktree_uncommitted:  # M2
         parts.append(
             f"the story worktree {entry['path']} has uncommitted work; "
@@ -667,7 +826,184 @@ def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list
                "named worktree) and run vsdd import again"
         ),
     )
-    return object_
+    return _withheld_object(root, object_, reader, dry_run=dry_run)
+
+
+# ---------------------------------------------- the caller's withheld names --
+
+
+def _path_classes(root: Path, rel: str) -> tuple[str, ...]:
+    """The classes the shipped policy tables name for one file's place: an
+    old file's place is the mount at ``.factory``, a converted entry's its
+    new path -- the place the entry's name travels to
+    (fix-import-titles-C1-1). A fault of the reading raises
+    :class:`~vsdd.hooks.policy.PolicyInvalid` and the entry is withheld: a
+    missing table relaxes nothing (hooks/policy.py)."""
+    from ...hooks import paths as hooks_paths
+    from ...project import Project
+
+    project = Project(root=root, state_dir=root / ".factory", worktree=None)
+    return hooks_paths.classes_of(root / rel, project)
+
+
+def _denied_of(reader, classes: tuple[str, ...]) -> list[str]:
+    """The classes of ``classes`` the caller's row denies, judged the
+    table's own way (the containment and read_allow included), or empty
+    when the row denies none of them."""
+    if reader is None or not classes:
+        return []
+    deny, allow = reader
+    from ...hooks import reads
+    from ...hooks.policy import tables
+
+    return list(reads.denied(list(classes), list(deny), list(allow), tables().classes))
+
+
+def _withheld_object(root: Path, object_: dict, reader, *, dry_run: bool = False) -> dict:
+    """The printed object of a call that carries a caller
+    (fix-import-titles-C1-1, the ruling of the close-out): an entry whose
+    old path is of a class the caller's row is denied prints the class and
+    the digest in place of the path -- a converted entry keeps kind, id
+    and the two digests, its old name and the new place withheld together,
+    for the new place keeps the old basename where a kind names by it
+    (co-importer-r2-C1-1); a left-out or not-imported entry prints
+    ``path_digest`` and ``path_classes``. ``next`` says once how many
+    names were withheld and where they show: for a dry run the state
+    branch's tip -- the tag stands only after the import -- and after it
+    the archive tag's tree. A person's run prints every name."""
+    if reader is None:
+        return object_
+    fail_closed = reader is _WITHHOLD_ALL
+    withheld = 0
+    out = dict(object_)
+    for name in ("converted", "left_out", "not_imported", "uncommitted"):
+        entries = out.get(name)
+        if not isinstance(entries, list) or not entries:
+            continue
+        revised = []
+        for entry in entries:
+            if fail_closed:
+                entry, count = _entry_name_withheld(root, name, entry)
+            else:
+                entry, count = _withheld_entry(root, reader, name, entry)
+            withheld += count
+            revised.append(entry)
+        out[name] = revised
+    if withheld:
+        place = (
+            f"the state branch's tip "
+            f"(git -C .factory ls-tree -r --name-only {object_.get('tip', '')})"
+            if dry_run else f"the archive tag {TAG}'s tree"
+        )
+        sentence = (
+            f"{withheld} old path name(s) are withheld from this object for the "
+            f"caller's row; the person's terminal or {place} shows them"
+        )
+        out["next"] = f"{out['next']} {sentence}" if out.get("next") else sentence
+    return out
+
+
+def _entry_name_withheld(root: Path, name: str, entry):
+    """One printed entry's withheld form for the fail-closed reader
+    (fix-import-titles-C1-1): the name is withheld whatever its class,
+    with the digest in its place and no claimed classes."""
+    if name == "converted" and isinstance(entry, dict) and "from" in entry:
+        return (
+            {key: value for key, value in entry.items() if key not in ("from", "to")}
+            | {
+                "from_digest": report_module.path_digest(entry["from"]),
+                "to_digest": report_module.path_digest(entry.get("to", "")),
+                "withheld_classes": [],
+            },
+            1,
+        )
+    if name == "left_out" and isinstance(entry, dict) and "path" in entry:
+        return (
+            {key: value for key, value in entry.items() if key != "path"}
+            | {
+                "path_digest": report_module.path_digest(entry["path"]),
+                "path_classes": [],
+            },
+            1,
+        )
+    if name in ("not_imported", "uncommitted") and isinstance(entry, str) \
+            and not entry.startswith(".worktrees/"):
+        return (
+            {
+                "path_digest": report_module.path_digest(entry),
+                "path_classes": [],
+            },
+            1,
+        )
+    return entry, 0
+
+
+def _withheld_entry(root: Path, reader, name: str, entry):
+    """One printed entry's withheld form and a count of the withholding:
+    the entry unchanged and 0 when the caller may be shown the old name.
+    ``converted`` is judged by its ``to`` path, the place the old name
+    travels to: withheld when the caller's row denies a class of that
+    place, the old and the new name going together -- a kind that names by
+    the basename keeps the old name in the new path
+    (co-importer-r2-C1-1). The entries with no new place -- ``left_out``,
+    ``not_imported`` and the ``uncommitted`` rows of the mount -- are
+    files of the OLD layout, and the shipped table classes the NEW tree:
+    what a path of the old layout reads as by place says nothing of the
+    file's own class, so the name is withheld whenever the caller is not
+    a person, with the classes of its old place beside the digest for
+    what they are worth. A story worktree's prefixed path is no old file
+    of the mount."""
+    if name == "converted":
+        if not isinstance(entry, dict) or "from" not in entry:
+            return entry, 0
+        from ...hooks.policy import PolicyInvalid
+
+        try:
+            denied = _denied_of(reader, _path_classes(root, entry.get("to", "")))
+        except PolicyInvalid:
+            denied = ["unreadable"]  # fail closed: the entry is withheld
+        if not denied:
+            return entry, 0
+        return (
+            {key: value for key, value in entry.items()
+             if key not in ("from", "to")}
+            | {
+                "from_digest": report_module.path_digest(entry["from"]),
+                "to_digest": report_module.path_digest(entry.get("to", "")),
+                "withheld_classes": denied,
+            },
+            1,
+        )
+    if name == "left_out":
+        if not isinstance(entry, dict) or "path" not in entry:
+            return entry, 0
+        try:
+            classes = _path_classes(root, f".factory/{entry['path']}")
+        except PolicyInvalid:
+            classes = ()  # the name is withheld whatever it reads as
+        return (
+            {key: value for key, value in entry.items() if key != "path"}
+            | {
+                "path_digest": report_module.path_digest(entry["path"]),
+                "path_classes": list(classes),
+            },
+            1,
+        )
+    if name in ("not_imported", "uncommitted"):
+        if not isinstance(entry, str) or entry.startswith(".worktrees/"):
+            return entry, 0
+        try:
+            classes = _path_classes(root, f".factory/{entry}")
+        except PolicyInvalid:
+            classes = ()
+        return (
+            {
+                "path_digest": report_module.path_digest(entry),
+                "path_classes": list(classes),
+            },
+            1,
+        )
+    return entry, 0
 
 
 # --------------------------------------------------------- moved-on (already) --
@@ -905,8 +1241,11 @@ def _factory_toml(prepared: _Prepared) -> str:
     TOML and spelled as the glob literal it is: brackets and backslashes
     read as plain characters and never widen the pattern, while a ``*`` or
     ``?`` in a path rides as written and waives the wider set its glob
-    spells, until the matcher grows a literal escape (WR-importer-15,
-    WR-importer-C1-4, WR-importer-C2-4)."""
+    spells -- the row is a glob row, and both readers of ``caps.waived``
+    compile each entry as a glob; that is a limit of 1.0 until they match
+    a waived entry as the path it is, through ``globs.literal_glob``,
+    which is built and has no caller yet (WR-importer-15, WR-importer-C1-4,
+    WR-importer-C2-4, WR-importer-F2-1)."""
     text = prepared.config_text
     if prepared.plan.waived:
         literals = ", ".join(
@@ -925,8 +1264,13 @@ def _glob_literal(text: str) -> str:
     """The waived path as the glob literal it is (plan D8): the matcher is
     ``globs.glob_regex``, which reads ``[``, ``]`` and ``\\`` as plain
     characters, so they are written as they stand (WR-importer-C1-4); a
-    ``*`` or ``?`` in a path has no escape in that matcher, so it rides
-    as-is and waives the wider set its glob spells."""
+    ``*`` or ``?`` has no spelling in that matcher that matches its own
+    path, so it rides as-is and waives the wider set its glob spells --
+    both readers of ``caps.waived`` compile each entry as a glob, a limit
+    of 1.0 until they match a waived entry as the path it is, through
+    ``globs.literal_glob``, which is built and has no caller yet
+    (WR-importer-F2-1); the spelling here is the raw path, whose reading
+    agrees with the helper's for every path the grammar spells exactly."""
     return text
 
 
@@ -1079,7 +1423,7 @@ def _untracked(mount: Path) -> list[str]:
     return [record[3:] for record in raw.split("\0") if record and record[:2] == "??"]
 
 
-def _finish(root: Path, prepared: _Prepared, started: str) -> dict:
+def _finish(root: Path, prepared: _Prepared, started: str, reader=None) -> dict:
     """The ``at-import`` step: the excludes stand, the clean story worktrees
     go (D10), the report is written, and ``W`` goes last (WR-importer-4: a
     kill before it leaves ``W`` in place, so the resumed run redoes the
@@ -1103,6 +1447,7 @@ def _finish(root: Path, prepared: _Prepared, started: str) -> dict:
         config={"detected": prepared.detected, "undetected": prepared.undetected},
         next_hint="the state is on the 1.0 layout; run vsdd status",
     )
+    object_ = _withheld_object(root, object_, reader, dry_run=False)
     object_ = _write_report(root, object_, lists)
     _discard_work_dir(root)
     return object_
@@ -1185,7 +1530,7 @@ def _worktree_actions(root: Path) -> list[dict]:
 # ----------------------------------------------------------------- the dry run --
 
 
-def _planned(root: Path, tip: str, prepared: _Prepared) -> dict:
+def _planned(root: Path, tip: str, prepared: _Prepared, reader=None) -> dict:
     """The dry run: state ``planned``, every action a ``would_remove``, the
     report the one file written."""
     worktrees = []
@@ -1222,20 +1567,25 @@ def _planned(root: Path, tip: str, prepared: _Prepared) -> dict:
         config={"detected": prepared.detected, "undetected": prepared.undetected},
         next_hint="vsdd import (a person, in a terminal) makes the import",
     )
-    return _write_report(root, object_, lists)
+    withheld = _withheld_object(root, object_, reader, dry_run=True)
+    return _write_report(root, withheld, lists)
 
 
 def _write_report(root: Path, object_: dict, whole_lists: dict) -> dict:
     """The report file under the state directory; its failure is the one
     broad except (plan 5.1): ``report`` empty, the error in ``next``. The
-    file alone holds the whole lists (WR-importer-6)."""
+    file alone holds the whole lists (WR-importer-6), every old path as
+    its digest (fix-import-titles-C1-1)."""
     try:
         path = root / ".factory" / REPORT_REL
         path.parent.mkdir(parents=True, exist_ok=True)
         write_via_tmp(
             path,
             json.dumps(
-                report_module.file_payload(object_, whole_lists), indent=2
+                report_module.file_payload(
+                    object_, report_module.stored_lists(whole_lists)
+                ),
+                indent=2,
             ).encode("utf-8"),
         )
         object_["report"] = str(path)

@@ -3,16 +3,21 @@
 Every printed object carries the same keys, whatever the state answered;
 the lists are cut to fifty in the object and whole in the report file,
 which holds the same object with every list uncapped (WR-importer-6: the
-printed object carries no whole-copy key of its own). ``report`` is the
-report file's path, empty when its write failed (plan 5.1's one broad
-except; the error then travels in ``next``).
+printed object carries no whole-copy key of its own) and every path of
+the conversion hashed to its digest (fix-import-titles-C1-1: the record
+names a file by nothing its name can carry, old name or new). ``report``
+is the report file's
+path, empty when its write failed (plan 5.1's one broad except; the error
+then travels in ``next``).
 """
 
 from __future__ import annotations
 
+import hashlib
+
 from . import TAG  # the one home of the archive tag's name (WR-importer-13)
 
-__all__ = ["LIST_CAP", "build", "file_payload"]
+__all__ = ["LIST_CAP", "build", "file_payload", "path_digest", "stored_lists"]
 
 #: How many entries of each list the printed object holds (plan 3.1).
 LIST_CAP = 50
@@ -95,3 +100,55 @@ def file_payload(object_: dict, whole_lists: dict) -> dict:
     payload = dict(object_)
     payload.update(whole_lists)
     return payload
+
+
+def path_digest(text: str) -> str:
+    """The SHA-256 of an old path as the plan holds it, in hex, whole
+    (fix-import-titles-C1-1): the stored record names an old file by
+    nothing its name can carry, and the archive tag's tree is where a
+    person finds the names these digests are of."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def stored_lists(lists: dict) -> dict:
+    """The whole lists as the report file stores them (plan 3.1,
+    fix-import-titles-C1-1): every path of the conversion is stored as its
+    digest, for a file's name travels whole -- an old file's name rides
+    into the record under ``from``, and a NEW path that keeps the old
+    basename carries it under ``to``, as the path kinds that name by
+    ``<name>`` do (co-importer-r2-C1-1). ``converted`` holds
+    ``from_digest`` and ``to_digest`` and neither path, ``left_out`` and
+    ``not_imported`` a ``path_digest``, and the path of a ``defaults``,
+    ``nonconforming`` or ``waived`` entry is digested likewise, so the
+    record's readers (``already``, the marker battery's rule coverage) see
+    a digest where a path stood. The lists that hold no path of the
+    conversion stand as they are: ``renamed`` the old and new story ids,
+    ``requests`` the rows of the minted requests, ``worktrees`` the
+    receiving repository's own story worktrees; ``uncommitted`` appears in
+    no stored record, the blocked answer writing no report file."""
+    stored = dict(lists)
+    stored["converted"] = [
+        {key: value for key, value in entry.items() if key not in ("from", "to")}
+        | {"from_digest": path_digest(entry["from"]),
+           "to_digest": path_digest(entry.get("to", ""))}
+        if "from" in entry else entry
+        for entry in lists.get("converted", ())
+    ]
+    stored["left_out"] = [
+        {key: value for key, value in entry.items() if key != "path"}
+        | {"path_digest": path_digest(entry["path"])}
+        if "path" in entry else entry
+        for entry in lists.get("left_out", ())
+    ]
+    stored["not_imported"] = [
+        path_digest(each) if isinstance(each, str) else each
+        for each in lists.get("not_imported", ())
+    ]
+    for name in ("defaults", "nonconforming", "waived"):
+        stored[name] = [
+            {key: value for key, value in entry.items() if key != "path"}
+            | {"path_digest": path_digest(entry["path"])}
+            if "path" in entry else entry
+            for entry in lists.get(name, ())
+        ]
+    return stored

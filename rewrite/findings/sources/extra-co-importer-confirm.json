@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-importer-C1-1",
+    "origin": "co-importer, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_importer_cmd.py",
+    "problem": "Caused by this round's fix. The round changed next/tests/unit/test_importer_cmd.py: the REFUSALS row no-state-md-at-tip, its prepare _prep_no_state_md_at_tip, and the extension of test_c2_a_deleted_working_file_is_blocked_never_no_pre_1_state. The file belongs to the unit importer (wave-2/paths.txt line 478, `importer own next/tests/unit/test_importer_*.py`). No line of co-importer in wave-3/paths.txt (lines 1150 to 1154) names it, and the round's notes say an entry that needs a file outside the lines is named in the return and left. The account names the file but not the departure. The change only adds: no assertion is removed or weakened. The entries' own proposed fixes name that file, and no other line of any wave's paths.txt names it, so no unit in flight writes it.",
+    "proposed_resolution": "Before landing, the orchestrating session adds `co-importer  hunk next/tests/unit/test_importer_cmd.py` to rewrite/plans/widen/wave-3/paths.txt, since the entries' proposed fixes name the file. Otherwise the next fixer moves the REFUSALS row and the extension of test_c2_a_deleted_working_file_is_blocked_never_no_pre_1_state into next/tests/unit/test_co_importer_closeout.py and keeps their breaks in co_importer_breaks.json.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

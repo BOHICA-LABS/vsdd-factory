@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -326,14 +327,21 @@ def import_plants() -> dict[str, str]:
     ids only, and the differential judges the marked titles; the breaks
     ``conf-story-title-marker`` and ``conf-epic-title-marker`` of
     battery_import_breaks.json copy the titles into the minted request
-    again. The old ADR and the
-    old contract carry no marker: the ADR's converted file reads as
-    ``spec-arch`` (the decisions glob names the cycles' decisions, which no
-    old-layout file becomes) and the contract's answers ``spec-product``
-    beside the prd, so a marker there would judge no row that the prd does
-    not. ``old-logs``, the two generic leave rows and the evaluations row
-    are dropped content: their local markers must vanish from the tree, and
-    surface again if a change ever lets dropped content through."""
+    again. Every plant a rule row's glob can name carries its class's
+    marker in its FILE NAME too (fix-import-titles-C1-1,
+    co-importer-r2-C1-1), for a new path that keeps the old basename --
+    the path kinds that name by ``<name>``, the lead-slug kinds -- would
+    carry the marked name into the record through ``to``; the four
+    fixed-to rows (brief, prd, overview, supplements) keep their exact
+    plant names, and their fixed new paths carry no old basename. The old
+    ADR and the old contract carry no marker in their CONTENT: the ADR's
+    converted file reads as ``spec-arch`` (the decisions glob names the
+    cycles' decisions, which no old-layout file becomes) and the
+    contract's answers ``spec-product`` beside the prd, so a marker there
+    would judge no row that the prd does not. ``old-logs``, the two
+    generic leave rows and the evaluations row are dropped content: their
+    local markers must vanish from the tree, and surface again if a change
+    ever lets dropped content through."""
     m = MARKERS
     return {
         "STATE.md": "# pre-1.0 state\n",
@@ -345,7 +353,7 @@ def import_plants() -> dict[str, str]:
             "title: %s prd\nstatus: %s\n" % (m["spec-product"], m["spec-product"]),
             "%s body of the prd.\n" % m["spec-product"],
         ),
-        "specs/architecture/SS-01.md": fm_text(
+        "specs/architecture/SS-01-MKLZ06.md": fm_text(
             "id: SS-01\ntitle: %s subsystem\nstatus: active\n" % m["spec-arch"],
             "%s body of the subsystem.\n" % m["spec-arch"],
         ),
@@ -357,22 +365,22 @@ def import_plants() -> dict[str, str]:
             "id: ADR-001\ntitle: Tokens\nstatus: Accepted\n",
             "# ADR-001: Tokens\n\nthe old decision, carried for the routing.\n",
         ),
-        "specs/behavioral-contracts/auth/BC-1.02.003.md": fm_text(
+        "specs/behavioral-contracts/auth/BC-1.02.003-MKLZ05.md": fm_text(
             "id: BC-1.02.003\ntitle: Login\nstatus: active\n"
             "subsystem: SS-01\ncapability: CAP-001\n",
             "\n# Login\n\n## Description\n\n%s does things.\n" % m["spec-product"],
         ),
-        "specs/verification-properties/VP-001.md": fm_text(
+        "specs/verification-properties/VP-001-MKLZ06.md": fm_text(
             "id: VP-001\ntitle: %s property\nbcs: [BC-1.02.003]\nstatus: draft\n"
             % m["spec-arch"],
             "%s body of the property.\n" % m["spec-arch"],
         ),
-        "specs/verification-properties/vp-002.md": fm_text(
+        "specs/verification-properties/vp-002-MKLZ06.md": fm_text(
             "id: vp-002\ntitle: %s lower property\nbcs: [BC-1.02.003]\nstatus: draft\n"
             % m["spec-arch"],
             "%s body of the lower property.\n" % m["spec-arch"],
         ),
-        "specs/domain-spec/markets.md": fm_text(
+        "specs/domain-spec/MKLZ05-markets.md": fm_text(
             "title: %s domain\n" % m["spec-product"],
             "%s body of the domain.\n" % m["spec-product"],
         ),
@@ -388,52 +396,62 @@ def import_plants() -> dict[str, str]:
             "title: %s interfaces\n" % m["spec-product"],
             "%s body of the interfaces.\n" % m["spec-product"],
         ),
-        "specs/research/2026-11-29-notes.md": fm_text(
+        "specs/research/2026-11-29-MKLZ11-notes.md": fm_text(
             "title: %s report\n" % m["research"],
             "%s body of the report.\n" % m["research"],
         ),
-        "semport/SSO/notes.md": fm_text(
+        "semport/SSO/MKLZ10-notes.md": fm_text(
             "title: %s analysis\npass: %s\n" % (m["analysis"], m["analysis"]),
             "%s body of the analysis.\n" % m["analysis"],
         ),
-        "stories/E-2/epic.md": fm_text(
+        "stories/E-2/epic-MKLZ08.md": fm_text(
             "document_type: epic\nepic_id: E-2\n",
             "\n# Epic E-2: %s the restored profile\n\n%s body of the old epic.\n"
             % (m["stories"], m["stories"]),
         ),
-        "stories/E-2/S-2.01.md": fm_text(
+        "stories/E-2/S-2.01-MKLZ08-fast-login.md": fm_text(
             "document_type: story\nstory_id: S-2.01\ntitle: %s fast login\n"
             "status: in-progress\nbehavioral_contracts: [BC-1.02.003]\n" % m["stories"],
             "\n# Story S-2.01: %s fast login\n\n%s body of the old story.\n\n"
             "## Acceptance criteria\n\n- works\n" % (m["stories"], m["stories"]),
         ),
-        "holdout-scenarios/HS-001.md": fm_text(
+        # the FILE NAMES carry their class's marker (fix-import-titles-C1-1,
+        # co-importer-r2-C1-1): every plant a rule row's glob can name --
+        # every kind but the four fixed-to rows, whose new path spells a
+        # fixed name and carries no old basename -- has its class's marker
+        # in its NAME: a new path that keeps the old basename (design-system,
+        # analysis, domain-spec, and the lead-slug kinds) would otherwise
+        # carry the marked name into the import's record through `to`
+        "cycles/v1.0/adversarial-reviews/MKLZ03-pass-1.md": (
+            "# adversarial review %s\n\nthe old review body.\n" % m["reviews"]
+        ),
+        "holdout-scenarios/HS-001-MKLZ01.md": fm_text(
             "id: HS-001\ntitle: %s replay scenario\nstatus: active\n"
             "behavioral_contracts: [BC-1.02.003]\n" % m["holdout"],
             "%s body: the attacker replays a stolen session.\n" % m["holdout"],
         ),
-        "holdout-scenarios/wave-scenarios/wave-1.md": fm_text(
+        "holdout-scenarios/wave-scenarios/wave-1-MKLZ01.md": fm_text(
             "title: %s wave\nbehavioral_contracts: [BC-1.02.003]\n" % m["holdout"],
             "%s body of the wave scenario.\n" % m["holdout"],
         ),
-        "holdout-scenarios/evaluations/C1/u1-1.json": json.dumps(
+        "holdout-scenarios/evaluations/C1/u1-1-MKLZ02.json": json.dumps(
             {"scores": [], "symptoms": [m["holdout-evaluations"]]}, indent=1
         ) + "\n",
-        "research/2026-11-30-topic.md": fm_text(
+        "research/2026-11-30-MKLZ11-topic.md": fm_text(
             "title: %s report\nkind: technical\n" % m["research"],
             "%s body of the report.\n" % m["research"],
         ),
-        "phase-0-ingestion/overview.md": fm_text(
+        "phase-0-ingestion/MKLZ10-overview.md": fm_text(
             "title: %s overview\n" % m["analysis"],
             "%s body of the overview.\n" % m["analysis"],
         ),
-        "design-system/buttons.md": "# %s buttons\n" % m["spec-ux"],
+        "design-system/MKLZ07-buttons.md": "# %s buttons\n" % m["spec-ux"],
         "tech-debt-register.md": (
             "# technical debt\n\n## Debt Items\n\n"
             "| ID | Title | Severity | Source |\n|---|---|---|---|\n"
             "| TD-1 | slow io | high | %s profiling |\n" % m["deferred"]
         ),
-        "old-logs/2026-08.txt": "%s burst log\n" % m["local"],
+        "old-logs/2026-08-MKLZ19.txt": "%s burst log\n" % m["local"],
         "specs/INDEX.md": "# index\n\n%s\n" % m["local"],
         "specs/.gitkeep": "%s\n" % m["local"],
     }
@@ -460,22 +478,37 @@ def build(root: Path) -> None:
         path.write_text(text, encoding="utf-8")
 
 
-def run_out(root: Path, argv: list[str], caller: bool = True) -> tuple[int, str]:
-    """One battery command, its exit beside the standard output it printed."""
+def run_out(root: Path, argv: list[str], caller: bool = True, *,
+            marker: str = "battdiff01", agent_type: str = "main") -> tuple[int, str]:
+    """One battery command, its exit beside the standard output it printed.
+    A caller marker names its row: ``main`` for the main session, the wall
+    row's own name for one of the agents (fix-import-titles-C1-1)."""
     out, err = io.StringIO(), io.StringIO()
     environ = {"HOME": str(root.parent)}
+    saved = os.environ.get("VSDD_CALLER")
     if caller:
-        # the hook runner's caller marker: written per call, read once
+        # the hook runner's caller marker: written per call, read once. The
+        # import reads the caller off the environment, where the hook's
+        # rewrite sets it, so the marker rides the process environment too.
         calls = root / ".factory" / "local" / "hooks" / "calls"
         calls.mkdir(parents=True, exist_ok=True)
-        (calls / "battdiff01.json").write_text(json.dumps({
-            "session_id": "sess_battery", "agent_id": "", "agent_type": "main",
+        (calls / f"{marker}.json").write_text(json.dumps({
+            "session_id": "sess_battery", "agent_id": "", "agent_type": agent_type,
             "cwd": str(root),
         }), encoding="utf-8")
-        environ["VSDD_CALLER"] = "battdiff01"
-    code = dispatch.main(
-        ["-C", str(root), *argv], stdout=out, stderr=err, stdin_tty=True, environ=environ,
-    )
+        environ["VSDD_CALLER"] = marker
+        os.environ["VSDD_CALLER"] = marker
+    try:
+        code = dispatch.main(
+            ["-C", str(root), *argv], stdout=out, stderr=err, stdin_tty=True,
+            environ=environ,
+        )
+    finally:
+        if caller:
+            if saved is None:
+                os.environ.pop("VSDD_CALLER", None)
+            else:
+                os.environ["VSDD_CALLER"] = saved
     return code, out.getvalue()
 
 
@@ -564,27 +597,146 @@ def battery_import(root: Path) -> None:
     run prints is the report object, paths and ids, never file text."""
     code, out = run_out(root, ["import", "--dry-run"], caller=True)
     assert code == 0, (("import", "--dry-run"), code, out)
+    battery_import_printed(root)
+    battery_import_blocked(root)
     code, out = run_out(root, ["import"], caller=False)
     assert code == 0, (("import",), code, out)
 
 
-def uncovered_rows(move_rows, leave_rows, report) -> list[str]:
+def battery_import_printed(root: Path) -> None:
+    """The dry run's printed object, judged as each caller reads it
+    (fix-import-titles-C1-1, the ruling of the close-out): a person's dry
+    run prints every marked old name whole, and a dry run made as a wall
+    row's caller shows no marker of a class that row is denied -- an entry
+    of a denied class prints the class and the digest in the path's place.
+    The markers ride as the hook writes them: the main session's marker
+    carries ``agent_type`` ``""`` and an unlisted type reads as the other
+    row -- the row resolver's own reading, which the row names of this
+    table never exercise (fix-import-titles-C1-1, the check's first part).
+    Runs while the state is still pre-1.0; the marked names stand in
+    ``import_plants``."""
+    walls, classes = tables().walls, tables().classes
+    code, out = run_out(root, ["import", "--dry-run", "--json"], caller=False)
+    assert code == 0, out
+    for cls in ("holdout", "reviews", "stories"):
+        assert MARKERS[cls] in out, ("person", cls)
+    seen = 0
+    rows = [
+        (name, row) for name, row in walls.items()
+        if isinstance(row, dict) and name not in ("reveals", "callers")
+    ]
+    for index, (name, row) in enumerate(sorted(rows, key=lambda item: item[0])):
+        denied = _denied_classes(row, classes)
+        if not denied:
+            continue
+        seen += 1
+        code, out = run_out(
+            root, ["import", "--dry-run", "--json"], caller=True,
+            marker="battdiff%02d" % index, agent_type=name,
+        )
+        assert code == 0, (name, out)
+        for cls in denied:
+            assert MARKERS[cls] not in out, (name, cls, out)
+    assert seen, "some row denies a planted class: the main row denies holdout"
+    # the hook's own forms: the empty agent_type of the main session's
+    # marker and an unlisted type, each judging by the row the resolver
+    # names -- ``main`` and ``other``
+    for agent, marker_name in (("", "battdiffhk0"), ("workflow-subagent", "battdiffhk1")):
+        row = tables().row(agent)
+        denied = _denied_classes(row.data, classes)
+        assert denied, agent
+        code, out = run_out(
+            root, ["import", "--dry-run", "--json"], caller=True,
+            marker=marker_name, agent_type=agent,
+        )
+        assert code == 0, (agent, out)
+        for cls in denied:
+            assert MARKERS[cls] not in out, (agent, repr(agent_type(agent)), cls, out)
+        assert "withheld" in out, (agent, out)
+
+
+def agent_type(agent: str) -> str:
+    """The marker's agent_type as the hook writes it, for the failure lines."""
+    return agent or "''"
+
+
+def _denied_classes(row: dict, classes: dict) -> list[str]:
+    """The planted classes one wall row denies, judged the table's own way."""
+    deny = row.get("read_deny", []) or []
+    allow = row.get("read_allow", []) or []
+    return [cls for cls in MARKERS if reads.denied([cls], deny, allow, classes)]
+
+
+def battery_import_blocked(root: Path) -> None:
+    """The blocked answer of a keyed call names no old path
+    (fix-import-titles-C1-1, the check's second part): a modified marked
+    holdout file blocks a dry run made as the main session's marker reads
+    it, and ``next`` carries the count and where the names show -- the
+    paths of M1 are not printed beside the note of the withheld names. The
+    file is restored, so the real import the battery runs next proceeds."""
+    from vsdd.state.gitrun import git as run_git
+
+    rel = "holdout-scenarios/HS-001-MKLZ01.md"
+    tracked = root / ".factory" / rel
+    body = tracked.read_text(encoding="utf-8")
+    tracked.write_text(body + "\nan uncommitted edit of the round\n", encoding="utf-8")
+    try:
+        code, out = run_out(
+            root, ["import", "--dry-run", "--json"], caller=True,
+            marker="battdiffbk", agent_type="",
+        )
+        assert code == 1, out
+        data = json.loads(out)
+        assert data["state"] == "blocked", data
+        assert rel not in data["next"], data["next"]
+        assert MARKERS["holdout"] not in out, out
+        assert "1 uncommitted file(s)" in data["next"], data["next"]
+        assert "git -C .factory status names them" in data["next"], data["next"]
+        assert "withheld" in data["next"], data["next"]
+    finally:
+        run_git(root / ".factory", "checkout", "--", rel)
+    code, out = run_out(root, ["import", "--dry-run", "--json"], caller=False)
+    assert code == 0, out
+    assert json.loads(out)["state"] == "planned", out
+
+
+def uncovered_rows(move_rows, leave_rows, report, plants=None) -> list[str]:
     """The import-rule rows no entry of the import's own record covers
     (ORCH-71): a ``[[move]]`` row only by a ``converted`` entry whose kind is
-    the row's own and whose old path the row's glob matches, a ``[[leave]]``
-    row only by a ``not_imported`` path its glob matches — a plant whose path
+    the row's own and whose stored digest is of one of the battery's own
+    plant paths the row's glob matches, a ``[[leave]]`` row only by a
+    ``not_imported`` digest of the same reading — the record stores no old
+    path, only its digest (fix-import-titles-C1-1), and a plant whose path
     another row's glob also matches covers nothing (the break
-    ``conf2-epic-plant-moved-out``). A failure is named ``kind: glob``."""
+    ``conf2-epic-plant-moved-out``). A raw old path — the synthetic reports
+    of the coverage tests — covers by the glob's own match, as it always
+    did. A failure is named ``kind: glob``."""
     from vsdd.globs import glob_regex
+    from vsdd.state.imports.report import path_digest
+
+    plants = import_plants() if plants is None else plants
+
+    def matching_digests(row_glob):
+        return {
+            path_digest(rel) for rel in plants if glob_regex(row_glob).match(rel)
+        }
 
     converted = report.get("converted", [])
     not_imported = report.get("not_imported", [])
-    missing = ["leave %s" % row["glob"] for row in leave_rows
-               if not any(glob_regex(row["glob"]).match(rel) for rel in not_imported)]
+    missing = [
+        "leave %s" % row["glob"] for row in leave_rows
+        if not any(
+            (isinstance(rel, str) and rel in matching_digests(row["glob"]))
+            or glob_regex(row["glob"]).match(str(rel))
+            for rel in not_imported
+        )
+    ]
     missing.extend(
         "%s: %s" % (row["kind"], row["from"]) for row in move_rows
         if not any(entry.get("kind") == row["kind"]
-                   and glob_regex(row["from"]).match(str(entry.get("from", "")))
+                   and (str(entry.get("from_digest", ""))
+                        in matching_digests(row["from"])
+                        or glob_regex(row["from"]).match(str(entry.get("from", ""))))
                    for entry in converted)
     )
     return missing

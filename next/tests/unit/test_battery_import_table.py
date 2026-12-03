@@ -43,10 +43,11 @@ GUARDED: tuple[str, ...] = (
     # the argument that runs the whole-named sync command
     '("sync",): (),',
     # the marked title plantings (ORCH-71): the old story's heading, whose
-    # text the conversion reads as its title, and the old epic's plant,
-    # whose heading's title the minted request rode before the ruling
+    # text the conversion reads as its title, and the old epic's plant
+    # (its name marked too, fix-import-titles-C1-1), whose heading's title
+    # the minted request rode before the ruling
     "# Story S-2.01: %s fast login",
-    '"stories/E-2/epic.md": fm_text(',
+    '"stories/E-2/epic-MKLZ08.md": fm_text(',
 )
 
 #: Lines of the planner the rewritten title-marker breaks cut: each stands in

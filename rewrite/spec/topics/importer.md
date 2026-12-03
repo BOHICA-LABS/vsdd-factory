@@ -50,7 +50,20 @@ each turn, every step one killable unit, so a killed import resumes and finishes
      imported as `draft`; the request is what brings them back through `feature` and `plan`, so no story is
      "ready" with no plan or wave behind it.
 5. Writes a report: what was converted, what was left out, which files are over their cap, and the requests
-   it queued.
+   it queued. The report file `local/import-report.json` holds the whole lists, and it names a file by
+   nothing its name can carry (fix-import-titles-C1-1): every path of the conversion holds its SHA-256
+   digest in its place — `converted` under `from_digest` and `to_digest`, `left_out` and `not_imported`
+   under `path_digest`, and the path of a `defaults`, `nonconforming` or `waived` entry likewise — for an
+   old file's name can carry words of a walled class, and a NEW path that keeps the old basename carries
+   them too, while the record is a file of the `local` class that rows denying that class may read
+   (co-importer-r2-C1-1). The printed object keeps the old
+   paths (cut to fifty) for a person's own call; a call that carries a caller marker — read the
+   dispatcher's way, and a key set whose marker cannot be read withholds every name — has a converted
+   entry whose new place the row is denied withhold the old and the new name together, and every entry
+   that stays an old file, whose class the old layout alone knows, printed as the class and the digest,
+   with a count of the withheld names and where they show (`next`): a person's terminal, or, for a dry
+   run the state branch's tip and after the import the archive tag's tree, whose paths
+   (`git -C .factory ls-tree -r --name-only factory-pre-1.0`) hash to the record's digests.
 
 `vsdd init` never runs the importer ([[command:init]]). On pre-1.0 state it reports `legacy` and prints the
 dry-run command and the import command. The importer is exercised against synthetic fixtures in the shapes
@@ -147,8 +160,9 @@ as NUL-separated records; a record of another form stops the run.
 ## Files over their cap
 
 A file over its cap is imported as it is and listed under `[caps] waived` ([[config:caps]]) by path. A
-waived path holding `*` or `?` waives what its glob spells, until the glob matcher has a literal escape
-(a limitation for S1 to lift in `globs.py`). A
+waived path holding `*` or `?` waives what its glob spells: both readers of `caps.waived` compile each
+entry as a glob. That is a limit of 1.0 until they match a waived entry as the path it is, through
+`globs.literal_glob`, which is built and has no caller yet (WR-importer-F2-1). A
 waived file can be made smaller but not larger, and `vsdd status` counts them. Bringing one under the cap is
 ordinary work for the owning agent: `/vsdd-factory:author conform <path>` for a file that is not locked (a
 draft story, research, analysis), and the next amendment run for a file in the specification set, which the

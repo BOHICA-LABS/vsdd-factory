@@ -34,7 +34,27 @@ Every printed object carries `state`, `root`, `tag`, `tip`, `commit`, `report`, 
 | Uncommitted work in the old state or a story worktree | false, 1 | `blocked`; `uncommitted` set |
 | Any other refusal; git failed | exit 2 | the dispatcher's `{ok: false, error}` alone |
 
-Pending, cached: none. The report file `local/import-report.json` holds the whole lists.
+Pending, cached: none. The report file `local/import-report.json` holds the whole lists, every path of
+the conversion as its digest -- a converted entry under `from_digest` and `to_digest`, a left-out or
+not-imported one under `path_digest`, and the path of a `defaults`, `nonconforming` or `waived` entry
+likewise -- so the record names a file by nothing its name can carry, old name or new
+(fix-import-titles-C1-1): a new path that keeps the old basename carries the old name's words. The
+printed object keeps the old paths, cut to fifty, for a person's own call; a call that carries a caller
+marker -- read the dispatcher's way, `caller(inv.caller_key, project=inv.root)`, and a key set whose
+marker cannot be read withholds every name -- has a converted entry whose new place the row is denied
+withhold the old and the new name together, the class and the digests printed in their place, and every
+entry that stays an old file, whose class the old layout alone knows, printed as the class and the
+digest; `next` counts the withheld names and says where they show, the state branch's tip for a dry run
+-- the tag stands only after the import -- and the archive tag's tree after it.
+
+The blocked answer names its remedy, and the remedy works as printed (widen-importer-r6-C2-2): when every
+uncommitted record of the mount is a deletion or a rename of a tracked file -- a deleted `STATE.md`
+among them, whose committed deletion is the one change that takes the file the pre-1.0 judgement reads out
+of the tip's tree -- the answer tells the person to restore them all
+(`git -C .factory restore --staged --worktree .`); a deleted `STATE.md` beside dirt of another kind is
+restored by name, from the index when a staged edit of the gone file would otherwise be discarded; the
+rest is committed as M1 says, and to a caller that carries a marker M1 gives the count and where the
+names show, never the paths.
 
 ## Who may call it
 

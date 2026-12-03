@@ -1,0 +1,106 @@
+[
+  {
+    "id": "widen-importer-r6-C2-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "    if \"factory.toml\" in names or \"STATE.md\" not in names:",
+    "new": "    if \"factory.toml\" in names:",
+    "tests": ["tests/unit/test_importer_cmd.py::test_c4_the_refusal_table_holds_and_its_remedies_run[no-state-md-at-tip]"],
+    "why": "the second clause of _check_legacy_mount refuses a state tip whose tree holds no STATE.md; dropped, the run answers exit 0 planned -- an import of a tree the probe calls no pre-1.0 state -- and the refusal row no longer holds"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-mv",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "                state_md_deleted=not os.path.isfile(root / \".factory\" / \"STATE.md\"),",
+    "new": "                state_md_deleted=False,",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_a_moved_state_md_gets_a_remedy_that_works_as_printed"],
+    "why": "the one rule of the close-out reads the disk -- the mount's working tree holds no regular file STATE.md -- where the old reading read status codes and missed the staged rename (an R record carries no D); without the fact M1's commit remedy is printed for a moved STATE.md, its commit takes the file out of the tip's tree, and the remedy chain runs into the exit-2 refusal the test forbids"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-staged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "                state_md_deleted=not os.path.isfile(root / \".factory\" / \"STATE.md\"),",
+    "new": "                state_md_deleted=False,",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_a_staged_deletion_gets_a_remedy_that_works_as_printed"],
+    "why": "the staged deletion has its own test, the confirmer's finding having been that the staged half of the class went untested; the break turns the disk-reading fact off and the printed remedy commits the staged deletion, whence the next dry run refuses as 1.0"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-link",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "                state_md_deleted=not os.path.isfile(root / \".factory\" / \"STATE.md\"),",
+    "new": "                state_md_deleted=False,",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_the_link_shape_gets_a_remedy_that_works_as_printed"],
+    "why": "in the link shape every file of the old state reads as deleted, and the fact that STATE.md is gone from the working tree is what turns M1 away from committing the deletions; the break prints M1 alone, whose remedy empties the tip's tree, and the test's final dry run never answers planned with the clean layout's counts"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-all-deleted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "        if all_deleted and state_md_deleted:",
+    "new": "        if False and state_md_deleted:",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_the_link_shape_gets_a_remedy_that_works_as_printed"],
+    "why": "the whole-mount restore is printed only where every uncommitted record of the mount is a deletion or a rename and STATE.md is among the gone; the branch off, the remedy chain restores STATE.md by name and commits the other deletions, so the tip loses the files the plan converts and the test's converted count falls short of the clean layout's"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-status-rule",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "        if status == \" D\" or status == \"D \":",
+    "new": "        if \"D\" in status:",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_a_staged_edit_behind_a_deletion_survives"],
+    "why": "the records the whole-mount restore may be printed for lose nothing: a deletion whose index half is HEAD's, or a rename whose index blob is the old file's own (co-importer-r2-C2-2). The 'D'-anywhere reading back, the MD record -- a staged edit whose worktree half is gone -- counts as a plain deletion, the whole-mount restore is printed for it, and the test finds the staged edit discarded instead of the index-source remedy"
+  },
+  {
+    "id": "widen-importer-r6-C2-2-by-name-branch-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "            if state_md_deleted:",
+    "new": "            if False:",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_a_deletion_beside_other_dirt_is_restored_by_name"],
+    "why": "the by-name restore of a deleted STATE.md beside dirt of another kind was the branch the first pass left untested; off, the blocked answer names the commit remedy alone, its commit takes STATE.md out of the tip's tree, and the chain runs into the exit-2 refusal the test forbids"
+  },
+  {
+    "id": "co-importer-r2-C2-2-md-remedy-source",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "                          if state_md_edited else",
+    "new": "                          if False else",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_c2_2_a_staged_edit_behind_a_deletion_survives"],
+    "why": "the gone file whose uncommitted content lives in the index alone is restored from the index, not from HEAD (co-importer-r2-C2-2); the reading off, the MD shape is handed the HEAD-source remedy, the staged edit is discarded, and the test's survival assertion fails"
+  },
+  {
+    "id": "fix-import-titles-C2-3",
+    "file": "next/tests/unit/test_importer_cmd.py",
+    "old": "            released.set()\n            release.wait(60.0)  # the state-busy row's hold",
+    "new": "            release.wait(60.0)  # the state-busy row's hold",
+    "tests": ["tests/unit/test_importer_cmd.py::test_c4_the_refusal_table_holds_and_its_remedies_run[state-busy]"],
+    "why": "the hold ends on an event and starts on one: the holder sets released when it takes the lock and the test waits on that event, asserted, where the clock-bound wait ran on unguarded (co-importer-r2-C4-1). released.set() dropped from the holder, the assertion fails at once, where today the row runs on"
+  },
+  {
+    "id": "fix-import-titles-C1-1-row-resolution",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "        row = tables().row(str(caller.get(\"agent_type\", \"\")))",
+    "new": "        row = tables().walls.get(str(caller.get(\"agent_type\", \"\")))",
+    "tests": ["tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"],
+    "why": "the caller's row resolves the rules' way (hooks.policy's row: the empty agent_type of the main session's marker is the main row, an unlisted type the other row) -- fix-import-titles-C1-1, the check's first part. The raw walls.get back, a marker written as the hook writes it (agent_type \"\") reads as a person's run, the dry run prints the holdout marker, and the battery's hook-form legs name it"
+  },
+  {
+    "id": "fix-import-titles-C1-1-fail-closed-reader",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "        return _WITHHOLD_ALL if keyed else None",
+    "new": "        return None",
+    "tests": ["tests/unit/test_importer_cmd.py::test_c1_1_a_keyed_call_with_no_marker_withholds_every_old_name"],
+    "why": "a keyed call whose marker or table cannot be read is fail closed: every old name withheld (fix-import-titles-C1-1). The fault branch returning None back, an unresolvable marker reads as a person's run and the keyed dry run prints every old path the test names"
+  },
+  {
+    "id": "fix-import-titles-C1-1-m1-paths-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "            if reader is None:\n                parts.append(",
+    "new": "            if True:\n                parts.append(",
+    "tests": ["tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"],
+    "why": "for a keyed caller the blocked answer gives the count and where the names show, never the paths (fix-import-titles-C1-1, the check's second part): an old file's name carries words of a walled class. The person's paths back, the blocked dry run as the main session's marker reads it names the modified marked holdout file beside its own note of the withheld names, and the battery's blocked leg fails"
+  },
+  {
+    "id": "WR-importer-F2-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/globs.py",
+    "old": "    return re.compile(re.escape(text) + r\"\\Z\")",
+    "new": "    return re.compile(text + r\"\\Z\")",
+    "tests": ["tests/unit/test_co_importer_closeout.py::test_f2_1_the_matchers_literal_escape_matches_the_path_alone"],
+    "why": "the helper's re.escape dropped, a literal path's ``*`` widens into a glob and the pattern no longer matches the path alone; the table's row restored (co-importer-r2-C3-1), the first round's break measures again"
+  }
+]

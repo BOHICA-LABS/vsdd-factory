@@ -11,7 +11,18 @@ from __future__ import annotations
 import functools
 import re
 
-__all__ = ["glob_regex"]
+__all__ = ["glob_regex", "literal_glob"]
+
+
+@functools.lru_cache(maxsize=None)
+def literal_glob(text: str) -> re.Pattern:
+    """Compile one literal path into the pattern that matches it alone
+    (WR-importer-F2-1). The glob grammar has no escape and no character
+    classes, so a path holding ``*`` or ``?`` cannot be spelled as a glob
+    whose pattern stays as wide as the one path: a caller holding a literal
+    path asks for the literal instead, the same end-anchored shape
+    :func:`glob_regex` compiles to, built on ``re.escape``."""
+    return re.compile(re.escape(text) + r"\Z")
 
 
 @functools.lru_cache(maxsize=None)
