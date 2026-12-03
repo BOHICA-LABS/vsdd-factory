@@ -5571,3 +5571,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:37 fix-hook-limits reported (its journal's time); a fork takes the report Written at 14:38.
 
 - 14:25 to 14:41, a fork read rehearse-b-r4: a blocker in the product (ORCH-198: a standard-route feature cycle on an ingest or import baseline cannot be surveyed again once its evolve changed the specification), ORCH-199 and ORCH-200; the round fix-feature-baseline is being cut Written at 14:44.
+
+- 14:44 widen-fix-route-waits-r3 reported (ORCH-194 fixed); a fork takes the report; the route family and the workflow units join above the top without waiting for survey-build's seventh round Written at 14:45.
+
+- 14:47 widen-survey-build-r7 reported (ORCH-193 fixed); a fork takes the report and folds the level Written at 14:47.
+
+- 14:49 linux-reds reported (its journal's time); a fork takes the report Written at 14:50.
