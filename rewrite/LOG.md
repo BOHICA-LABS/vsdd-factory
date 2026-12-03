@@ -5631,3 +5631,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 16:38 co-e2e reported (two passes); a fork takes the report Written at 16:39.
 
 - 16:47 the hosted run of check/1 read: fix-team-hosted launched (ORCH-209 to 212); 17:06 co-e2e closed (ec68ee71), 17:19 joined as the twenty-seventh level (b42edd9e) and the real leg pr started; 17:19 fix-validate-strict launched under the owner's ruling (ORCH-213); 17:20 origin-refusals synced onto the top and its third round launched (ORCH-215); origin-proof built at 16:55, the cut of proof-drivers being made; lint-first, survey-upkeep's third round and rules-bash's fourth reported and being taken; the record made whole for a compaction Written at 17:25.
+
+- The real story leg pr passed on the stack's top with co-e2e under the guard (898 s, 0.45 dollars); result saved as stack-co-e2e-story.json. Written at 17:36.
