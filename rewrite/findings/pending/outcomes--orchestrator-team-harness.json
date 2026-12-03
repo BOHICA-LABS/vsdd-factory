@@ -97,15 +97,15 @@
  },
  {
   "id": "WR-team-harness-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, the second confirmer's own, caused by the fixes of WR-team-harness-12 and -C1-1: two new tests count on a fixed time margin, against the launch notes' rule that every wait of the harness is a wait for an event with a limit. (1) In test_tc_close_timeout the frozen pre marker is owned by `sleep 30`, which must outlive hold(), hold_fetches(), the listing's start, a wait_for of up to 10 s and an sshd start; if that takes 30 s under load, clear does not time out and the test fails for no fault of the harness. (2) test_tr_finish_default_limit asserts that finish() returned inside a 15 s thread join, though its break needs no clock. Both passed at loads of 340 to 600. THE REPAIR: the marker's owner is a `sleep 3600` of the test's own, killed by its pid in the finally; finish() is called directly, with no thread and no join, and the test asserts timed_out True, code None and data == {}; the rows TH-TR-FINLIMIT and TH-TM-CLOSE-SEQ are run again. It rides the unit's sync round, which opens the unit's test files on a tree whose landing check runs under this machine's load; else the last pass of the close-out.",
-  "where": "next/tests/team/test_team_harness_clones.py"
+  "outcome": "fixed",
+  "what_was_done": "(1) In test_tc_close_timeout the frozen pre marker's owner is now the test's own subprocess.Popen([\"sleep\", \"3600\"]) (was `sleep 30`), killed by its own pid in the finally (sleeping.kill(); sleeping.wait(timeout=10)): no margin of the clock between the marker and the setup. (2) test_tr_finish_default_limit calls child.finish() directly, with no thread and no join, and asserts timed_out is True, code is None and data == {}; the 15 s join is gone, `import threading` removed (nothing else of the file uses it), and the finally keeps only team.close(). Under TH-TR-FINLIMIT the direct call now takes the child's own 30 seconds and fails on timed_out, as ruled. Both rows were run again and held: TH-TR-FINLIMIT held with 1 failed in 31.07 s, TH-TM-CLOSE-SEQ held with 1 failed in 2.37 s. Fixed in the sync round widen-team-harness-r3 (mark d293da55) and confirmed by its confirmer on the Linux worker on 2026-12-03 (5 of 5); the fork that took the report ran the round's whole line through the queue (89 passed, 1 skipped), check.py static (30 of 30), the node suites (342 of 342) and the whole table (57 of 60 held; the three not held are widen-team-harness-r3-C1-1).",
+  "where": "next/tests/team/test_team_harness_clones.py::test_tc_close_timeout; next/tests/team/test_team_harness_run.py::test_tr_finish_default_limit"
  },
  {
   "id": "WR-team-harness-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, the second confirmer's own, caused by the fix of WR-team-harness-12: `import signal` at line 8 of tests/team/test_team_harness_run.py is used nowhere; the default ruff set over tests/team reports F401, 1 error (measured again by the fork on the replayed tree). The static check's ruff step reads the shipped Python and the two tools only, so nothing is red by it. THE REPAIR: the line goes. One line of a file the unit's sync round opens; else the last pass of the close-out.",
-  "where": "next/tests/team/test_team_harness_run.py"
+  "outcome": "fixed",
+  "what_was_done": "`import signal` removed from the import block (with the now-unused subprocess and threading imports of the same block). The default ruff set over tests/team and the unit's lint file reports 'All checks passed!' (checked with .venv/bin/ruff check --no-cache tests/team tests/lint/test_team_harness_ci.py). Fixed in the sync round widen-team-harness-r3 (mark d293da55) and confirmed by its confirmer on the Linux worker on 2026-12-03 (5 of 5); the fork that took the report ran the round's whole line through the queue (89 passed, 1 skipped), check.py static (30 of 30), the node suites (342 of 342) and the whole table (57 of 60 held; the three not held are widen-team-harness-r3-C1-1).",
+  "where": "next/tests/team/test_team_harness_run.py (imports)"
  },
  {
   "id": "WB-team-harness-1",
@@ -124,5 +124,41 @@
   "outcome": "fixed",
   "what_was_done": "Confirmed by the review. Part 4, the sentence of proof-team.md this unit records, is added to the spec: a record that fails its check is on the remote when B joins at its push, and B's sync reports it through T-INCOMING. Parts 1 to 3 are team-sync's, as the ledger says; the harness builds their premise (Q13's three steps in make_team(team=True)) and require_records() names the missing record.",
   "where": "rewrite/spec/packaging/proof-team.md (scenario 17); next/tests/team/test_team_harness_clones.py::test_tc_joined"
+ },
+ {
+  "id": "ORCH-141",
+  "outcome": "fixed",
+  "what_was_done": "The red was shown first on the sealed assertion: test_tl_job on 2c529bf0 fails with 'AssertionError: [...] assert 4 == 1' at the len(calls) == 1 line (reader gives one pytest call per leg of the job `team`, four legs). The assertion block was then rewritten to what it means, read from the workflow file and never from a constant: {call[\"job\"] for call in calls} == {TEAM_ID} (exactly one job names tests/team); len(calls) == len(leg_matrices(_team_job())) with leg_matrices imported from test_ci_workflow beside the names the file already imports; every call's dirs == ['tests/team'] and ignores == [] (per-call loop); plus a non-empty guard `assert calls`. No count, no Python version and no leg name is typed into the test; the docstring says 'exactly one job names it, on every leg of its matrix'. After the change the test passes on the trunk's four-leg job, so no line of ci.yml and no line of test_ci_workflow.py changes. Two break rows added to next/tests/team/team_harness_breaks.json, each with file next/.github/workflows/ci.yml applied by the tool to its scratch copy only: TH-TL-SECONDJOB (the pytest line of the job `git-floor` gains tests/team) and TH-TL-IGNORE (the job's own line gains --ignore-glob=\"tests/team/*\" — the ruling's allowance, for the reader refuses a plain --ignore of one file before the test can assert; --ignore-glob lands in the call's ignores, so the per-call assertion fires). Both rows held in the tool's run (1 failed each, at the test's assertions: the job set and the per-call ignores). The four git run lines of the job `team` stand byte for byte; the job keeps its four legs. Fixed in the sync round widen-team-harness-r3 (mark d293da55) and confirmed by its confirmer on the Linux worker on 2026-12-03 (5 of 5); the fork that took the report ran the round's whole line through the queue (89 passed, 1 skipped), check.py static (30 of 30), the node suites (342 of 342) and the whole table (57 of 60 held; the three not held are widen-team-harness-r3-C1-1).",
+  "where": "next/tests/lint/test_team_harness_ci.py::test_tl_job; next/tests/team/team_harness_breaks.json rows TH-TL-SECONDJOB and TH-TL-IGNORE"
+ },
+ {
+  "id": "ORCH-142",
+  "outcome": "fixed",
+  "what_was_done": "The row TH-TS-LOGIN's `new` gains the one line \"StrictModes no\", so with the guard off the offered key logs in wherever the temp root stands, and its `why` says so (under /tmp, StrictModes alone would refuse the key before the guard is asked). Nothing of sshd.py changes: the shipped configuration keeps PubkeyAuthentication no and AuthorizedKeysFile none. The docstring sentence was added: 'StrictModes alone would refuse this key under /tmp; the break turns it off.' The row was held in the tool's run under the default temp root (1 failed in 1.40 s), and test_ts_no_login passed inside the queued pytest line as well. Fixed in the sync round widen-team-harness-r3 (mark d293da55) and confirmed by its confirmer on the Linux worker on 2026-12-03 (5 of 5); the fork that took the report ran the round's whole line through the queue (89 passed, 1 skipped), check.py static (30 of 30), the node suites (342 of 342) and the whole table (57 of 60 held; the three not held are widen-team-harness-r3-C1-1).",
+  "where": "next/tests/team/team_harness_breaks.json row TH-TS-LOGIN; next/tests/team/test_team_harness_sshd.py::test_ts_no_login (docstring sentence)"
+ },
+ {
+  "id": "ORCH-143",
+  "outcome": "fixed",
+  "what_was_done": "test_tc_close_timeout stops what it started: `sshd = None` before the try, the handle kept at the existing `sshd = team.sshd()` (the test already holds it for its own alive assertion), and in the finally, before team.close(), `if sshd is not None:` sshd.stop() in its own try that lets a HarnessError pass (the daemon may be gone already). One finally after the round: it kills the test's own sleep by its pid, stops the test's own sshd in its own try, and closes the team. Team.close itself is not changed. Measured with the rule-(b) listings: pgrep -fl 'sshd -D -e -f' before and after the queued pytest line and before and after the table's run — no sshd daemon appears in any listing, and a run of the row TH-TM-CLOSE-SEQ (held, 1 failed in 2.37 s) leaves no process. Fixed in the sync round widen-team-harness-r3 (mark d293da55) and confirmed by its confirmer on the Linux worker on 2026-12-03 (5 of 5); the fork that took the report ran the round's whole line through the queue (89 passed, 1 skipped), check.py static (30 of 30), the node suites (342 of 342) and the whole table (57 of 60 held; the three not held are widen-team-harness-r3-C1-1).",
+  "where": "next/tests/team/test_team_harness_clones.py::test_tc_close_timeout (finally)"
+ },
+ {
+  "id": "widen-team-harness-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit's fourth round (widen-team-harness-r4): the trunk's tests/conftest.py (ci-git-identity) sets GIT_CONFIG_GLOBAL for every test, so test_tr_own_config, which lays its stand-in git configuration through HOME alone, cannot fail on its guard: the rows TH-TR-OWNCONFIG, TH-TR-CLONE-B and TH-TR-CLONE-C are NOT HELD (the whole table: 57 of 60, run by the fork on 2026-12-03, 12:50 to 12:57). No line of harness.py is wrong. Measured by the fork in a scratch tree of the trial join: with GIT_CONFIG_GLOBAL taken out of the runner's environment (the arrangement of a person and of a proof's driver, where git reads HOME) the test passes unbroken and fails on each of the three breaks; the confirmer measured the same with GIT_CONFIG_GLOBAL set to the stand-in file. RULED: the test holds both arrangements.",
+  "where": "next/tests/team/test_team_harness_run.py"
+ },
+ {
+  "id": "widen-team-harness-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit's fourth round, as a rider: the read `fetch_hold.waiting() == 0` right after the first close counts on the clock; it moves behind the listing's finish, the event it depends on.",
+  "where": "next/tests/team/test_team_harness_clones.py"
+ },
+ {
+  "id": "widen-team-harness-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit's fourth round, as a rider: the guard at the end of test_tl_job can never fail and moves to directly after the read; the docstring of _team_pytest_lines says one call for each leg.",
+  "where": "next/tests/lint/test_team_harness_ci.py"
  }
 ]

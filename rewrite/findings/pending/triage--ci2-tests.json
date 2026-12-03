@@ -1,15 +1,11 @@
 [
  {
-  "id": "ORCH-151",
-  "unit": "ci2-tests"
- },
- {
-  "id": "ci2-tests-C1-1",
-  "unit": "ci2-tests"
- },
- {
   "id": "ci2-tests-C1-2",
-  "unit": "ci2-tests"
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "ci2-tests-r2-C1-1",
+  "unit": "co-tests-late"
  },
  {
   "id": "ci2-tests-C1-3",

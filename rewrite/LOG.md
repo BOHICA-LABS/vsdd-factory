@@ -5509,3 +5509,23 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - survey-upkeep reported at 12:35: two entries open after two passes; a fork takes the report, prepares its third round and the round fix-packet-sections (ORCH-112, ORCH-166). Written at 12:35.
 
 - fix-walls-paths synced onto the stack's top (ae4dbfa6) and its fourth round launched at 12:40 on one rule (a set of places); ORCH-180 entered; the brownfield ingest ran to its end on the worker (1.43 dollars), a fork reads it. Written at 12:41.
+
+- fix-item-forms joined as the stack's eleventh level (5a4f4379) at 12:43; fix-list-forms launched at 12:43; the greenfield rehearsal G-R2 started again at 12:43 on a tree that holds fix-item-forms. Written at 12:44.
+
+- widen-team-harness-r3 reported at 12:47: 5 of 5 confirmed; a fork takes the report; the unit stays off the stack until the owner confirms the four CI lines. Written at 12:48.
+
+- 12:49 the brownfield continuation read: B-R2 passes in substance on the worker (the ingest end to end, 34 validating files, no hook time-out; 1.43 dollars); ORCH-181 to ORCH-185 entered. Written at 12:50.
+
+- ci2-tests-r2 reported at 12:52: 2 of 3 confirmed; closed by the stop rule, two test entries to co-tests-late; a fork seals it for the join. Written at 12:53.
+
+- wf-maintain sealed not closed (97d1a11e) and its third round launched at 12:55 (ORCH-118, WR-6, WR-12, C2-1 by the run's id). Written at 12:55.
+
+- release-tools reported at 12:55 (seven minors open; a fork takes the report); proof-team-1 built at 12:55. Written at 12:56.
+
+- survey-upkeep sealed not closed (fcf34499) and its third round launched at 12:58; ORCH-186 entered; fix-packet-sections and fix-run-leftovers (ORCH-182) ruled for its close. Written at 12:58.
+
+- team-handoff cut at 22cc1b44 and launched at 13:00; ORCH-187 entered (four reds of team-records' own build); both full-check scripts cover the real gh after a second whole-suite run reached it. Written at 13:01.
+
+- 13:04 the record made whole for a compaction: widen-team-harness-r4 launched at 13:01; survey-build's sixth round reported at 13:02 and a fork takes it; the greenfield rehearsal stopped at its first session on a budget cap, a fork reads why. Written at 13:04.
+
+- 13:05 ci2-tests joined as the stack's twelfth level (505957e3); the warm-up file rewritten for the compaction. Written at 13:05.

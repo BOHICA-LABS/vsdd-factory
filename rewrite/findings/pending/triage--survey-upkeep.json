@@ -1,0 +1,50 @@
+[
+ {
+  "id": "P3REQ-04",
+  "unit": "close-out"
+ },
+ {
+  "id": "D33-26",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "WR-survey-upkeep-9",
+  "unit": "survey-upkeep"
+ },
+ {
+  "id": "WR-survey-upkeep-C2-1",
+  "unit": "survey-upkeep"
+ },
+ {
+  "id": "WR-survey-upkeep-F2-1",
+  "unit": "survey-upkeep"
+ },
+ {
+  "id": "WB-survey-upkeep-1",
+  "unit": "survey-upkeep"
+ },
+ {
+  "id": "WR-survey-upkeep-F1-1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WR-survey-upkeep-C2-F1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WR-survey-upkeep-C2-F2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-survey-upkeep-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-181",
+  "unit": "survey-upkeep"
+ },
+ {
+  "id": "ORCH-186",
+  "unit": "close-out"
+ }
+]

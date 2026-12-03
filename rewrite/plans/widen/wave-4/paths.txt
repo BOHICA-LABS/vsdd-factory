@@ -535,3 +535,9 @@ fix-claims-adoption  hunk next/plugins/vsdd-factory/py/vsdd/state/admission.py
 # Only if a sentence must change to stay true (the fixer says which, or that none did).
 fix-claims-adoption  hunk rewrite/spec/commands/survey.md
 fix-claims-adoption  hunk rewrite/spec/topics/run-lock.md
+
+# wf-maintain's third round (2026-12-03; WR-wf-maintain-C2-1, ruled as a repair by the run's id): while the
+# closure stands closed, a run the closure names in `closed_runs` lends no record to a later run; the write is a
+# checkpoint row of the unit's own row_maintain.py, the read is this one hunk inside the candidates loop of
+# survey-build's stages(), as wf-feature took its hunk of row_stages.py.
+wf-maintain  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py

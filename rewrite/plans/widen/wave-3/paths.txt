@@ -1832,3 +1832,75 @@ fix-walls-paths  hunk next/tests/hooks/test_writes.py
 fix-walls-paths  hunk next/tests/hooks/test_walls_write_shell.py
 fix-walls-paths  hunk next/tests/hooks/test_walls_write_rule.py
 fix-walls-paths  hunk next/tests/hooks/test_walls_rule_depth.py
+
+# The light round fix-list-forms (2026-12-03; ORCH-169 and the rider fix-item-forms-C2-1), cut from the sealed
+# commit of fix-item-forms (a649cc50) so that the two rounds of the family stand in order: the refusal of a
+# list-typed frontmatter key names the one-line form, the refusal of a line that begins with a dash says how a
+# list is written, a bare value with an underscore that is no number is told to take quotes, and the shared
+# planner sentence P2b of the nineteen methods that carry it names the list's form (the skeletons keep every
+# key but status empty, D11: no template changes). state/artifacts.py: the list branch of _type_problem and
+# the flat-line check only (lint-first and flags-plan hold hunks elsewhere in the file). frontmatter.py: the
+# one underscore branch of the scalar reader. The methods: one clause inside the sentence P2b, in the line
+# that holds it; flags-duties-a adds a section to each, elsewhere. The two files of fix-item-forms and the
+# one new case of the hook's cases file are named below.
+fix-list-forms  own  rewrite/findings/outcomes/fix-list-forms*.json
+fix-list-forms  own  next/tests/unit/test_fix_list_forms_*.py
+fix-list-forms  own  next/tests/unit/fix_list_forms_breaks.json
+fix-list-forms  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-list-forms  hunk next/plugins/vsdd-factory/py/vsdd/frontmatter.py
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/architecture.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/brief.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/clone-assessment.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/conventions.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/data-model.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/decision-record.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/decompose.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/intake.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/multi-repo-synthesis.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/port-assessment.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/requirements.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/spec-delta.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/story.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/ux-spec.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/verification-assessment.md
+fix-list-forms  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+fix-list-forms  hunk next/tests/lint/test_agents_product_files.py
+fix-list-forms  hunk next/tests/hooks/cases/artifacts.toml
+fix-list-forms  hunk next/tests/unit/test_fix_item_forms_reference_forms.py
+fix-list-forms  hunk next/tests/unit/fix_item_forms_breaks.json
+fix-list-forms  hunk rewrite/spec/rules/artifacts.md
+fix-list-forms  hunk rewrite/spec/topics/artifact-rules.md
+
+# survey-upkeep at its report (2026-12-03): the twelve files its scope named outside its lines, each read against the
+# unit's base by the fork that took the report. Product files, each a shared helper or a reading a review finding
+# asked for: gates/baseline.py (the contract renewal of create and the public reader tag_format: WR-survey-upkeep-5,
+# C1-2), state/steps.py (the one home of the retry suffix and of the walk of a run's final records:
+# WR-survey-upkeep-15), surveys/discover.py (the public alias mode), surveys/done.py (final_stages on that walk),
+# surveys/steps.py (_lock_scope reads a reserved hotfix id: WR-survey-upkeep-2), state/verdicts.py (the suffix read
+# from its one home). Test files of other units, each a base pin of a refusal 'not built yet' that this unit builds,
+# changed to the built behaviour with no guard lost (the guard 'a refused attach writes nothing' stands in a new
+# test): test_registers_spikes_named.py, test_registers_spikes_open.py (the spike creator, survey-upkeep 3.5),
+# test_survey_plan_frame.py and test_survey_plan_request.py (M5's leg answers M9's built message),
+# test_survey_plan_lint.py (one row of the allowed broad catches: spike_prune). The page commands/status.md: the
+# survey_build section's two repairs and its proven row.
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/state/steps.py
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/discover.py
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+survey-upkeep  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+survey-upkeep  hunk next/tests/unit/test_registers_spikes_named.py
+survey-upkeep  hunk next/tests/unit/test_registers_spikes_open.py
+survey-upkeep  hunk next/tests/unit/test_survey_plan_frame.py
+survey-upkeep  hunk next/tests/unit/test_survey_plan_lint.py
+survey-upkeep  hunk next/tests/unit/test_survey_plan_request.py
+survey-upkeep  hunk rewrite/spec/commands/status.md
+# survey-upkeep's third round (widen-survey-upkeep-r3; 2026-12-03): the unit's cross test with the ingest workflow,
+# red on the unit's tree by the test's own arrangement (WR-survey-upkeep-9; the file is the landed wf-ingest's), and
+# two rows of the landed round fix-dated-tests' table of breaks that this unit's hunk in status_fix.py left without
+# their text (WB-survey-upkeep-1).
+survey-upkeep  hunk next/tests/cross/test_survey_upkeep__wf_ingest.py
+survey-upkeep  hunk next/tests/unit/dated_tests_breaks.json

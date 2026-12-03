@@ -1,0 +1,74 @@
+{
+ "logs": [
+  "widen-team-harness-r3, round 1: 5 of 5 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "name": "widen-team-harness-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-harness",
+  "base": "c1ee83754030a4ba727b1d800de934f666360ee2",
+  "given": 5,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round widen-team-harness-r3-1 complete in the worktree /Users/jmagady/dev2/vsdd-factory-units/team-harness. The worktree already held a stopped predecessor agent's uncommitted hunks for exactly this round's five findings (five files changed vs the sealed commit 2c529bf0, no outcome file); per the launch notes I read, checked and completed that work rather than starting over: every hunk was verified against the entry texts and rulings, and I supplied the dynamic verification (the red demonstration, the queued pytest line, the breaks table, ruff, build --check, spec lint, daemon listings). All five findings are fixed; nothing was rejected; no file outside the round's mandate was touched (git diff --name-only 2c529bf0 lists exactly the five files plus the new outcomes record). Mark commit: d293da55a5d098f0f38e555dcc3749604155c5a6. ADDITIONAL FINDING (written as text per the notes' rule, not repaired, owners named): the breaks-table run reports 3 of 60 rows NOT HELD, all naming tests/team/test_team_harness_run.py::test_tr_own_config \u2014 TH-TR-OWNCONFIG, TH-TR-CLONE-B, TH-TR-CLONE-C. This predates the round: on a scratch export of the sealed tree 2c529bf0 (git archive) the same breaks are equally not held, so no line of this round causes it. Mechanism, for the owner: next/tests/conftest.py line 158 sets an ambient GIT_CONFIG_GLOBAL into the pytest process environment, so when these rows set the harness's env argument to None (subprocess inheritance), the git calls read the conftest's global config instead of the stand-in HOME's .gitconfig; init.templateDir is therefore never seen and no marker is laid, so the test passes on the break. A standalone probe confirmed git 2.43.0 itself honors init.templateDir and lays the marker under a scratch HOME, isolating the cause to the ambient environment variable. Owner: the holder of next/tests/conftest.py (lint-shared rounds) together with the unit's rows in team_harness_breaks.json \u2014 harness.py, its tests and these rows are outside this round's mandate, and the notes say the unit's entry WR-team-harness-C1-1/C2-1 wait for the close-out besides. Minor environment note: pgrep -fl 'sshd -D -e -f' persistently matches one foreign zsh process (its argv carries the literal pattern, from another session); the pid changes between listings. Zero real sshd daemons appeared in any before/after listing, so rule (b) holds in substance everywhere it was applied, and no daemon of this round survives.",
+     "mark": "d293da55a5d098f0f38e555dcc3749604155c5a6",
+     "tests_passed": 89,
+     "tests_failed": 0,
+     "checks": "Checks run, per the launch notes' ruling that these five stand in the place of the round's checks (the notes explicitly forbid tools/check.py, the node suites and whole-suite runs for this round): (1) The measured pytest line through the queue (test_slot.py, short own temp root /tmp/W5EkR0 via TMPDIR): 89 passed, 1 skipped, 0 failed in 110.74 s over tests/team + the three lint files. The single skip is next/tests/lint/test_ci_workflow.py:1525, gated behind CI_LIVE_VALIDATE=1 (environment opt-in, not this round). Supplementary direct single-node runs, all green: test_tl_job after the fix, the three changed tests (test_tc_close_timeout, test_tr_finish_default_limit, test_ts_no_login), and the three lint files with -rs to name the skip. (2) The breaks table: python3 -B rewrite/tools/run_breaks.py team-harness <worktree table full path> --timeout 1800 from the main checkout \u2014 last line {\"breaks\": 60, \"held\": 57, \"not_held\": 3, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; the 3 not held are the pre-existing trio named in the summary (proven pre-existing by the sealed-tree experiment; every line is quoted in the summary and in the table output). (3) tools/build.py --check: 'all generated copies are current'. (4) ruff default set --no-cache: 'All checks passed!'. (5) rewrite/tools/spec_lint.py: 0 problems (20 agent, 32 artifact, 65 command, ... 12 workflow). Designed reds seen: the sealed assertion's 'assert 4 == 1' (ORCH-141's proof) and each held break row's named-test failure \u2014 57 held rows plus controls, as the tool intends. Hygiene at close: git status shows exactly the five round files modified plus the new rewrite/findings/outcomes/widen-team-harness-r3.json (parsed as a JSON array, PARSE_OK); no __pycache__ under next/tests/team or next/plugins, no .ruff_cache; the four scratch directories of mine (/tmp/QChQuI, /tmp/W5EkR0, /tmp/vbhf0a, /tmp/F1zWei) removed by their own paths; nothing written in the main checkout; the four protected git run lines of ci.yml stand once each (grep -c -F each = 1); next/.github/workflows/ci.yml, test_ci_workflow.py and all harness modules are byte-identical to 2c529bf0. Mark taken: sh rewrite/tools/unit.sh mark team-harness widen-team-harness-r3-1 -> d293da55a5d098f0f38e555dcc3749604155c5a6.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Linux worker, 2026-12-03, 12:34 to 12:46, load 76 to 82 on 128 threads. I followed the launch notes' five checks. The notes' ruling forbids tools/check.py (any word of it) and the node suites for this round, so I did not run `check.py static` or `node --test`, although the task's template and ORCHESTRATION.md section 3 list them. I ran no tools/build.py either, because I changed no source. I took no mark: SCRIPTS.md gives the mark to builders and fixers only, no earlier confirmer of this unit took one, and the return has no mark field.\n\nResults:\n- **build.py --check:** \"build --check: all generated copies are current\", run at the start and at the end.\n- **Default ruff set** (.venv/bin/ruff check --no-cache tests/team tests/lint/test_team_harness_ci.py): \"All checks passed!\". The same with --select F821,F822: \"All checks passed!\".\n- **spec_lint:** \"0 problem(s)\".\n- **pytest line**, through the main checkout's test_slot.py, from next/, TMPDIR a short root of my own under /tmp: tests/team, tests/lint/test_team_harness_ci.py, tests/lint/test_ci_workflow.py and tests/lint/test_ci_legs_split.py in one process. This is a superset of the task's four-file line. Output: \"89 passed, 1 skipped, 3 warnings in 112.52s\". tests/team collected 61 and all passed. The one skip is not the unit's: tests/lint/test_ci_workflow.py:1525, \"set CI_LIVE_VALIDATE=1 to run the validator steps\".\n- **Breaks table, whole** (run_breaks.py team-harness <full path of the table> --timeout 1800, from the main checkout): last line {\"breaks\": 60, \"held\": 57, \"not_held\": 3, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. The lines that are not `held` are TH-TR-OWNCONFIG, TH-TR-CLONE-B and TH-TR-CLONE-C, each NOT HELD on test_tr_own_config. That is the new finding widen-team-harness-r3-C1-1. It was not caused by this fix: the trunk's tests/conftest.py (ci-git-identity, 47a5aabbb, which is not in fix-2 or built) sets GIT_CONFIG_GLOBAL for every test, so the test's stand-in HOME is never read. The fixer's account does not report these three rows.\n- **This round's rows, all held:** TH-TL-SECONDJOB (1 failed in 0.43s), TH-TL-IGNORE (0.43s), TH-TM-CLOSE-SEQ (2.46s), TH-TS-LOGIN (1.57s), TH-TR-FINLIMIT (31.30s).\n- **Rule (b) daemon listings** (pgrep with the [s]shd pattern so the shell does not match itself): empty before and after the pytest line, the table, every --only run and every clone run. One exception: my own deliberate break of ORCH-143 left pid 940506, `/usr/sbin/sshd -D -e -f /tmp/mKbM5m/c2/.../test_tc_close_timeout0/sshd/sshd_config`, parent 1, in my own temp root. I stopped it by that pid. The final listing was empty.\n\nConfirmer steps (i) to (viii):\n- **(i) The diff 2c529bf0..d293da55:** only the five unit files and the fixer's outcome file. The diff of ci.yml, every harness module, test_ci_workflow.py, pyproject.toml, next/plugins and rewrite/spec is 0 bytes. The working tree equals the mark.\n- **(ii) ORCH-141,** tested in a clone of refs/widen/team-harness/last:\n  - The sealed assertion on today's ci.yml fails with \"assert 4 == 1\" at line 61.\n  - test_tl_job holds no typed count, version or leg name.\n  - It still passes with a third Python (6 legs) and with a third leg value.\n  - A second job naming tests/team fails at line 61: assert {'git-floor','team'} == {'team'}.\n  - --ignore-glob=\"tests/team/*\" fails at line 65: assert ['tests/team'] == [].\n  - A second pytest step in the job fails at line 62: 8 == 4.\n  - An extra directory on the job's line fails at line 64.\n  - A plain --ignore is refused by the reader at _team_pytest_lines:40 (\"unreadable pytest line\"), so the fixer's glob form is the one the ruling allows.\n  - The rows applied by hand fail at the same assertion lines.\n- **(iii) WR-team-harness-C2-2:**\n  - Both tests run three times by node id, at 1-minute loads 79.85, 78.82 and 79.00, all passed: test_tc_close_timeout in 2.20, 2.21 and 2.12 s; test_tr_finish_default_limit in 2.30, 2.32 and 2.32 s.\n  - There is no thread or join left.\n  - The margin part (1) named did not occur: the base's sleep 30, with the setup slowed by 31 s, still passes, because the child is never reaped and stays a zombie. The fix is harmless.\n  - A different margin is left in the same test: new minor C1-2.\n- **(iv) ORCH-142:** TH-TS-LOGIN is held with TMPDIR under /tmp/<mine> (1.66s) and with the default root, /tmp (1.55s). The sealed row, without \"StrictModes no\", is NOT HELD under both. Applied by hand, the test fails at its own assertion (git ls-remote exits 0 instead of 128).\n- **(v) ORCH-143:** TH-TM-CLOSE-SEQ alone is held with equal (empty) listings. With the test's sshd.stop removed and the row applied, there is one daemon more: pid 940506 above, stopped.\n- **(vi) Changed assertions:** the four lines of test_tl_job are replaced by a stronger set, and the 15 s join is replaced by a direct call keeping the three assertions on the result. Nothing else was deleted or weakened.\n- **(vii) Files:** every changed file is on the unit's lines (next/tests/team/*, next/tests/lint/test_team_harness_*.py). There is no __pycache__, .ruff_cache, log or scratch folder in the worktree, and nothing was written in the main checkout.\n- **(viii)** Each of the four git run lines stands once in ci.yml (grep -c -F gives 1 each).\n\nRows 1 to 11 of 1.4 hold through their tests in the line (tc, tr, tk, to, tm, tg, td, th, ts, tl). Row 11's run at git 2.34, and every macOS leg, can only be shown by the hosted run.\n\nI wrote rewrite/findings/outcomes/widen-team-harness-r3-confirm.json (an empty array) and rewrite/findings/sources/extra-widen-team-harness-r3-confirm.json (3 entries). Both parse as arrays. I removed my scratch directories /tmp/mKbM5m, /tmp/vbkhYH and /tmp/SGUPT6 by their exact paths.",
+     "checked": 5,
+     "confirmed": 5,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "widen-team-harness-r3-C1-1",
+    "severity": "major",
+    "file": "next/tests/team/test_team_harness_run.py",
+    "problem": "Not caused by this round's fix. The sync onto c1ee8375 brought in tests/conftest.py from ci-git-identity (47a5aabbb), which sets GIT_CONFIG_GLOBAL and GIT_CONFIG_NOSYSTEM=1 for every test. test_tr_own_config sets its stand-in git configuration only through HOME, so a git run in the runner's environment never reads it. As a result, the breaks TH-TR-OWNCONFIG, TH-TR-CLONE-B and TH-TR-CLONE-C (env -> None in harness.py) are NOT HELD. The whole table gives 57 of 60 held. WR-team-harness-5 is left with no test that fails on its break. This is not on the path of ordinary use: the harness still closes its git environment, and only the test is blind.",
+    "proposed_fix": "In test_tr_own_config, directly after monkeypatch.setenv(\"HOME\", str(standin)), add monkeypatch.setenv(\"GIT_CONFIG_GLOBAL\", str(standin / \".gitconfig\")). Measured in a clone of d293da55: the test passes unbroken. TH-TR-OWNCONFIG is held, with make_team failing (git_failed: bare.git/hooks/pre-receive missing). TH-TR-CLONE-B and TH-TR-CLONE-C are held at the test's marker assertion. Then run the three rows, and the table whole, again.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-team-harness-r3-C1-2",
+    "severity": "minor",
+    "file": "next/tests/team/test_team_harness_clones.py",
+    "problem": "Not caused by this round's fix (the line came from the fix of WR-team-harness-C1-1). test_tc_close_timeout reads `fetch_hold.waiting() == 0` right after close. That read counts on the released bin/upload-pack wrapper having removed its marker within the monkeypatched CLEAR_BOUND of 1.0 s, which is a clock margin against rule (a). Measured: with the wrapper made to sleep 3 s after the release, the test fails at line 269 with 'assert 1 == 0'. Also: the margin that WR-team-harness-C2-2 part (1) named did not occur here, because the unreaped sleep stays a zombie; the base's sleep 30 with the setup slowed by 31 s passes.",
+    "proposed_fix": "Move `assert fetch_hold.waiting() == 0` to after `done = listing.finish(timeout=30)` and its assertion, so the read follows a bounded wait for the event it depends on. Measured: under the 3 s wrapper delay the reordered test passes. Then run TH-TM-CLOSE-SEQ again: it must be held, with equal daemon listings before and after.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-team-harness-r3-C1-3",
+    "severity": "minor",
+    "file": "next/tests/lint/test_team_harness_ci.py",
+    "problem": "(1) Caused by the fix of ORCH-141: the guard `assert calls, ...` on the last line of test_tl_job can never fail, because an empty read fails line 61 first. Measured: with the job's line naming tests/teamx, it fails at line 61 with 'assert set() == {'team'}'. (2) Left by the sync, outside the round's scope: _team_pytest_lines's docstring still says '(3.6: one)', but the reader gives one call per leg.",
+    "proposed_fix": "(1) Move the guard to directly after `calls = _team_pytest_lines()`. Break: the job's pytest line names tests/teamx, and the test must fail at the guard with its own message. (2) Change the docstring to '(3.6: one job; one call for each leg of its matrix)'.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-team-harness-r3-1": "d293da55a5d098f0f38e555dcc3749604155c5a6"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-harness-r3.json",
+    "widen-team-harness-r3-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-harness-r3-confirm.json"
+   ]
+  }
+ }
+}
