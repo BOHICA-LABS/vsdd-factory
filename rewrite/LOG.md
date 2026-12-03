@@ -5553,3 +5553,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:38 to 13:49, a fork cut hand-commits-1 at e3364f19 (the whole suite on the base: 8,903 tests, four known reds); 13:49 the unit launched Written at 13:50.
 
 - 13:47 to 13:54, a fork measured the joined co-importer (1,797 passed, breaks 32 of 32) and cut fix-import-unkeyed from 735585fc; 13:55 the round launched (ORCH-195 and four riders) Written at 13:55.
+
+- 14:04 fix-route-blocked reported (its journal's time); a fork takes the report Written at 14:05.
+
+- 14:05 flags-story reported (its journal's time); a fork takes the report Written at 14:06.
