@@ -5559,3 +5559,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:05 flags-story reported (its journal's time); a fork takes the report Written at 14:06.
 
 - 14:15 rehearse-g-r2-h ended: a and b yes, c killed at its cap of 45 minutes with spec launched and its decision not open; a fork reads it; 14:15 widen-team-harness-r4 reported; a fork takes the report; settings.json under the person's configuration carries the time 14:11:57, not ours by what can be shown Written at 14:17.
+
+- 14:24 rehearse-b-r4 ended: the terminal rows and the feature launch pass, the feature session killed at its cap of 45 minutes with the run live; a fork reads it and writes the continuation Written at 14:25.
