@@ -12,6 +12,11 @@ The story path; the worktree path; the reference's path, as the story file gives
 3. Refactor on green. Lint and format pass before you commit.
 The reference and a contract differ: stop, `blocked`, kind `spec_gap`.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: read a flag only through the one interface, with the key as a literal and the record's default as the fallback — the interface, the override variable, the definitions and the runbook are the `flags` of `vsdd -C <project dir> config --json`; the test double is the one the decision record names, and `decision` there is that record's identifier. Put every new behaviour of a story behind a flag behind the read.
+Where a bypass pattern matches a line that is not a flag read, mark it `VSDD-NOT-A-FLAG:` with the reason. Where the run of F-ON names a test, change the code only where the code is at fault; otherwise return `blocked` with the test under `test_defects` and the reason. Never call the flag service, never write a key.
+
 ## Do not
 - Edit, skip, delete or re-freeze a test (enforced).
 - Change the reference or its fixtures.

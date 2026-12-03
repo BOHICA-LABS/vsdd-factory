@@ -7,8 +7,8 @@ sources: [decisions.md#D31]
 
 # How the flag system is chosen
 
-Built when the build widens past the thin slice ([[packaging:build-plan]]). Decision D31; the capability
-from end to end is [[topic:feature-flags]].
+Built with the widening (package F4): the method `architecture` names each heading below. Decision D31; the
+capability from end to end is [[topic:feature-flags]].
 
 Which flag system the product uses is asked once per project, when the project opts in. The factory uses an
 established system, a person confirms which, and it never picks silently.

@@ -16,6 +16,14 @@ On an on-demand review the diff patch is the Patch; the changed files are those 
 5. Shape each finding: `scope` `unit`, or the level that must handle it; `owner` as the task says, and when the task names none, `test-writer` for category `test` or `coverage`, else `implementer` (for scope `spec`, the spec's owner); `location.path` relative to the tree root, under `.factory/` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. This is the only file the method writes, never in a story's review loop.
 
+## Feature flags
+
+Only when the story names `flag`, or carries an item to account for named `flag-off`, `flag-removed` or `not-a-flag`: account for each item, and only `checked` accounts for one; `not_checkable` leaves it open, because no other evidence covers what it asks.
+`flag-off:<key>`: with the flag off or unset no new behaviour is reachable; where the flag is read in code that runs on a user's device, the server refuses the new behaviour too, and a check on the device is never the only guard; no read is hidden from the patterns; the owning story's definition serves the default in every environment it defines; nothing behind the flag has an effect that turning it off cannot undo, unless `flag_irreversible` names it; where the diff reads another flag, a test holds the new behaviour with that flag on and with it off; tests set flags only through the test double and none reaches the flag service; nothing creates or changes a flag in an outside service; each test the diff moves has its assertions unchanged, one moved as `old` asserts only behaviour that a criterion of a story behind the flag replaces, and the diff deletes, renames or weakens no other existing test; a split's parts together hold every assertion of the original, unchanged, and the moved part holds only what the on state breaks.
+`flag-removed:<key>`: the code that only the behaviour that goes reached is deleted, not only the read; no test sets the key; the tests the diff deletes are those of the behaviour that goes and the test of the flag's definition; each test a withdrawal brings back or renames has its assertions unchanged, and the diff weakens no other test.
+`not-a-flag`: each marked line is not a flag read, and its reason holds.
+In stories, specifications and extraction: the checks the other duty rows assign to the adversary.
+
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.
 - Fix anything, or write a file.

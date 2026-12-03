@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-flags-duties-a-C2-1",
+    "origin": "widening flags-duties-a, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_flag_duties.py (_placement_clause, _is_heading, _folded_problems, sections_of, walk_problems)",
+    "problem": "Caused by the fix of WR-flags-duties-a-5; a regression of the reading that fix-1 built and confirm-1 held. The refusal of an indented '## ' heading runs only in a method the duty names (_placement_clause: 'if name in named'), and the readers now read a heading only at column zero. So in a method no row names, a flags heading indented one to three spaces is no longer named by clause (b), although CommonMark reads it as a heading. Measured on methods/arbitrate.md, with one line inserted before '## Do not'. '   ## Feature flags': at 7cd63d74 sections_of gives 0 sections and there is no fault; at 8531c5b3 it was named '(b): the file carries a section and no duty names it'. '  ## Feature Flags': at 7cd63d74 there is no fault; at 8531c5b3 it was named '(b): the heading ... folds to feature flag(s) and is not the line'. walk_problems agrees with the first checker at both marks, so the differential does not see the change. Off the path of ordinary use: no shipped method holds an indented heading.",
+    "proposed_resolution": "In _placement_clause, for a method no row names, name under (b) every line that starts an ATX heading after an indent of up to three spaces (#{1,6}, then a space or a tab) and whose text, with any closing # run stripped, folds to 'feature flag(s)': 'methods/<m>.md: (b): line <n> is a flags heading in a method no row names'. This needs no fence grammar: spike.md, the one method with a fence, holds no such line. Give walk_problems the same rule with its own regex. Tests: two TestLoudness cases on a method no row names, one with '   ## Feature flags' and one with '  ## Feature Flags', each asserting the message. The differential gains a form with either line in a file that no row names; its table then names a second method. Break: the new rule switched off in either reader fails its loudness test and the differential. This can be built as part of the line grammar that WR-flags-duties-a-5's resolution gives.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-C2-2",
+    "origin": "widening flags-duties-a, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml ([L-FLAG].what)",
+    "problem": "Caused by the fix of WR-flags-duties-a-5. The fix added three faults to clause (b) of the code, in _surface_problems: in a method the duty names, a line that opens a code fence, a line that holds an HTML comment, and a '## ' heading indented one to three spaces. [L-FLAG].what still gives (b) as 'a section in a method no row names, a heading that folds to feature flag(s) and is not that line, two in a file, one outside `## Steps` to `## Do not`', so the spec no longer says what (b) checks. The module docstring of test_flag_duties.py does list the three. No sentence of rewrite/spec names the closed surface of the readers: a search of lint-checks.toml, flag-duties.toml, flag-system-choice.md and packages/F4.md for fence, comment, indent and column finds nothing.",
+    "proposed_resolution": "Add to (b) of [L-FLAG].what in rewrite/spec/tables/lint-checks.toml: 'and, in a method the duty names, a line that opens a code fence, a line that holds an HTML comment, or a ## heading indented one to three spaces'. Once the grammar of WR-flags-duties-a-5's resolution is built, give that grammar here instead. Test: TestFlagDutiesLive::test_homes already asserts '## Do not' in the what; add assertions that the what names 'code fence' and 'HTML comment'. Break: the added words taken out of the what fail test_homes.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]

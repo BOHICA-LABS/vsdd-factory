@@ -1,0 +1,14 @@
+[
+  {
+    "id": "D31-5",
+    "outcome": "fixed",
+    "what_was_done": "(1) to (3): the lint's clauses (a) to (c) hold every method of a row to its `## Feature flags` section directly before `## Do not`, name a section no row names, and hold each row's agent to its listed methods through AF.listed_methods; clause (b)'s part 2 (a section in a method no row names) has a loudness test of its own, over its sub-clauses, in TestLoudness (the fix round's WR-flags-duties-a-3). (4) One source (D1): the lint reads tables/flag-duties.toml through check.design_path, the design home; no second copy of the table is shipped, and the test-writers S3 checks are read from the table's rows, not retyped. (5) The row [L-FLAG] with open = \"\" in next/tests/lint/checks.toml and in rewrite/spec/tables/lint-checks.toml, whose `what` states the clauses.",
+    "where": "next/tests/lint/test_flag_duties.py (flag_duty_problems, _design_files through CK.design_path, _test_writer_methods; clauses proved by TestLoudness, the differential by TestDifferential); the 24 method files of rewrite/spec/tables/flag-duties.toml; next/tests/lint/checks.toml and rewrite/spec/tables/lint-checks.toml"
+  },
+  {
+    "id": "D31-8",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the reviewers' texts of the four items. review-story-diff carries `flag-off:<key>` with every clause, `flag-removed:<key>` with what a removal and a withdrawal each delete, and `not-a-flag`; security-review carries `flag-system` with the same rule; both reviewers say that only `checked` accounts for one and `not_checkable` leaves it open (held by tests/lint/test_flag_duties.py::TestItems and the S3 guard). Remainder for flags-story (F2), which the later outcome closes: the survey and admission commands append the items the story's keys decide to the unit's acs and the schema description of acs is widened; `not-a-flag` is carried to the reviewers from the green evidence; `flag-off` and `flag-removed` are added again in a later review loop whose commits touch a file of class source or tests; and the harness scenario proves that a story behind a flag converges only when a reviewer marks flag-off checked and that not_checkable does not converge it.",
+    "where": "next/plugins/vsdd-factory/methods/review-story-diff.md and next/plugins/vsdd-factory/methods/security-review.md (`## Feature flags`); held by tests/lint/test_flag_duties.py::TestItems. Remainder: next/plugins/vsdd-factory/py/vsdd/state (acs append), next/plugins/vsdd-factory/schemas/story-unit.schema.json, the story workflow script and its scenario, all flags-story's"
+  }
+]

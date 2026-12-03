@@ -38,6 +38,7 @@ The directory line of the prompt block, by agent, under `<project dir>/.factory/
 | `requirements`; `domain` | `product-owner` | `requirements` (`methods/requirements.md`); `domain-spec` (`methods/domain-spec.md`) |
 | `holdout` | `product-owner` | `holdout-scenarios` (`methods/holdout-scenarios.md`) |
 | `story` | `story-writer` | `story` (`methods/story.md`) |
+| `flag` | `story-writer` | `story` (`methods/story.md`) |
 | `ux`; `design-system` | `ux-designer` | `ux-spec` (`methods/ux-spec.md`); `design-system` (`methods/design-system.md`) |
 | `doc <story id>` | `technical-writer` | `docs` (`methods/docs.md`) |
 
@@ -77,7 +78,7 @@ This is an on-demand task: no change request, delta record, outline, findings or
 
 2. A file that is locked: say That file is locked. A specification file changes in an amendment run: /vsdd-factory:feature <the change>. Guidance changes between cycles.
 3. `doc` outside a story worktree: say Documentation is written inside a story worktree: /vsdd-factory:author doc <story id> <what>. Outside a story this session edits the file on your word.
-4. The type `flag` is not here: say author has no type flag in this version.
+4. `flag`: the task names the flag's key and what changes in its record. Turning a flag on, or removing one, is a change request: /vsdd-factory:feature <the change>.
 5. `conform <path>`: run line 1 first; never read the file yourself. Line 1 exits 1 with `problems`: dispatch with the block above, the `Task:` line replaced by the two lines `File: <path>.` and `Problems: <the problems array as printed>.` Line 1 exits 0: nothing to conform — say so and dispatch nobody.
 6. After `diagram`: offer line 2 with the source from ARTIFACTS and a target outside the state directory that the person names; the default is `docs/diagrams/<name>.svg`: make its directory with `mkdir -p 'docs/diagrams'`, then render. `rendered` false: the source is the deliverable.
 7. A path that holds a single quote is not run: tell the person and stop.

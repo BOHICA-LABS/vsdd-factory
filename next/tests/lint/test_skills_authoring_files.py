@@ -247,8 +247,7 @@ def _file_form_cell(cell: str, problems: list[str]) -> list[str]:
 def table_problems(plugin: Path = PLUGIN) -> list[str]:
     """l3: the lens, type and conform tables equal the constants; each method
     is in F-h's form, listed by the agent's file and ``AF.AGENT_METHODS``,
-    with its file on the tree; no `flag` row; every table keeps its
-    separator row."""
+    with its file on the tree; every table keeps its separator row."""
     problems: list[str] = []
     for name in S.NAMES:
         problems.extend(
@@ -293,8 +292,6 @@ def table_problems(plugin: Path = PLUGIN) -> list[str]:
     for _lens, agent, method in S.TABLE_REVIEW:
         _tie(plugin, "skills/review/SKILL.md", agent, (method,), problems)
     _conform_problems(plugin, author_body, problems)
-    if re.search(r"\|\s*`flag`\s*\|", author_body or ""):
-        problems.append("skills/author/SKILL.md: the type table holds a flag row")
     return problems
 
 

@@ -1,6 +1,6 @@
 # sources: decisions.md#D31
-# Built when the build widens past the thin slice (package F4). Not read by anything on the slice path.
-# The capability from end to end: [[topic:feature-flags]].
+# Built with the widening (package F4). `next/tests/lint/test_flag_duties.py` reads
+# this table (L-FLAG). The capability from end to end: [[topic:feature-flags]].
 #
 # Each agent's flag duty, the method files that carry it, and what holds the agent to it: a check of
 # [[table:flag-checks]], [[table:flag-story-checks]] or [[table:flag-release-checks]], or a named reviewer
@@ -9,6 +9,15 @@
 # lint check L-FLAG, which package F4 adds to the lint suite ([[table:lint-checks]]), fails when a method
 # named here has no such section, when a method that has one is not named here, or when an agent named here
 # does not list the method.
+#
+# The section is the line `## Feature flags`, then at most 12 lines (at most 8 in a method the builders' or
+# the support lint bounds), directly before `## Do not` of the
+# method file. Its first sentence opens with `Only when`, `Only while`, `Only for` or `In every` and says
+# when the section applies; in the six methods a story run executes (failing-tests, tdd, test-fixes,
+# fix-findings, review-story-diff, security-review) the condition is the story's `flag` key, or an item to
+# account for named `flag-...` or `not-a-flag`. Every backticked span of a row's duty stands, in backticks,
+# in the section of one method of the row; a span that is a method name of the row is exempt. A method
+# names no two rows.
 #
 # A reviewer's own duty is held by the verdict: its items must be marked checked before a story can be
 # delivered (F-ITEMS). This table is where the text of each item is. The clerk, the verifier, the

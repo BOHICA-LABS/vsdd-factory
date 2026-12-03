@@ -11,6 +11,12 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 2. Take one failing test: write the least code that passes it honestly, run the suite, commit. Drop the `VSDD-STUB` marker as a stub becomes real.
 3. Refactor on green. Lint and format pass before you commit.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: read a flag only through the one interface, with the key as a literal and the record's default as the fallback — the interface, the override variable, the definitions and the runbook are the `flags` of `vsdd -C <project dir> config --json`; the test double is the one the decision record names, and `decision` there is that record's identifier. In the flag's owning story write its definition, serving the default in every environment it defines; in a story with `flag_change: enable`, change that flag's entry and nothing else. Put every new behaviour of a story behind a flag behind the read.
+Where a bypass pattern matches a line that is not a flag read, mark it `VSDD-NOT-A-FLAG:` with the reason. Where the run of F-ON names a test, change the code only where the code is at fault: the story must keep, with the flag on, what the test asserts; otherwise return `blocked` with the test under `test_defects` and the reason, so that the test-writer moves it or gives it its name back.
+In a story that removes a flag delete every read, the definition and the code that only the behaviour that goes reached. Never call the flag service, never write a key.
+
 ## Do not
 - Edit, skip, delete or re-freeze a test (enforced).
 - Leave a `VSDD-STUB` marker behind.

@@ -17,6 +17,10 @@ On an on-demand review the source root is the Tree root; the module's analysis f
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
 7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
 
+## Feature flags
+
+Only when an analysis is reviewed: the claim against the code, either way — every flag mechanism the module uses, with its citations, and `none found` where that is the answer.
+
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.
 - Correct the analysis.

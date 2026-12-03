@@ -128,3 +128,18 @@ what = """
 The compose file and the YAML configuration parse. Dashboards are valid JSON and refer to data sources by the
 pinned identifiers. Every image has a version tag. The check lives in tests/unit/test_observe_stack_files.py.
 """
+
+[L-FLAG]
+what = """
+Every method [[table:flag-duties]] names carries its `## Feature flags` section, directly before `## Do not`,
+at most 12 lines, at most 8 in a method the builders' or the support lint bounds: (a) a method of a row with no
+section, or no file; (b) a section in a method no row names, a heading that folds to feature flag(s) and is not
+that line, two in a file, one outside `## Steps` to `## Do not`; (c) an agent of a row that has no file or does
+not list a method of its row; (d) no row, a row without `agent`, `methods`, `duty` or `checked_by`, an agent off
+the roster, a method in two rows; (e) the first sentence opens with an opener and, in the six methods a story
+run executes, names the story's `flag` key or a flag item; (f) every backticked span of the row's duty stands
+in a section of the row; (g) the state tokens stand in a test-writer section, the item names in
+review-story-diff or security-review, the record's bold leads in architecture; (h) decompose and story hold
+name-no-flag and the blocked kind for a task that asks; (i) a section over its lines. The check lives in
+tests/lint/test_flag_duties.py.
+"""

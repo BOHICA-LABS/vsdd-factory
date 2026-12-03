@@ -17,6 +17,10 @@ Each scanner entry given becomes a finding, or is dismissed with a reason.
 5. In an ingest only: Write the audit once, as a new file, at the path the task gives (frontmatter `title` and `pass`), and name it in `artifacts`.
 6. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes. Steps 5 and 6 are the only files the method writes, never in a story's review loop.
 
+## Feature flags
+
+Only when the story cites a contract in `flags.contracts`: account for the item `flag-system`, and only `checked` accounts for one; `not_checkable` leaves it open. The fallback is returned when the source fails, and the product starts while the source cannot be reached; the suite's setup installs the test double for every test and takes its values from the override variable, and while that variable is set nothing connects to the flag source; a client cannot turn on, through the override or its own copy of the flag values, what the server does not allow; no key or secret of the flag source is in the diff; nothing creates or changes a flag in an outside service at build, test or start; the evaluation context sends the flag source no personal data the contracts do not allow.
+
 ## Do not
 - Put project code in a web query.
 - Return an empty finding list in place of a refusal: unable or unwilling to review means `blocked`.

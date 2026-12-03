@@ -15,6 +15,10 @@ The story path; the worktree path; the release or commit range and the file to w
 A story that names no release and no commit range: `blocked`, kind `spec_gap`.
 Never edit the change log the tool renders (`release.changelog` of the configuration).
 
+## Feature flags
+
+Only when a release turns a flag on or removes one: say which flags of the release are turned on or removed, and keep the runbook at `flags.runbook` — `Kill switch`, `Verify a rollback` — current for the release. It describes; it operates nothing.
+
 ## Do not
 - Copy commit subjects as notes.
 - Describe plans, hopes or behaviour the code does not have.

@@ -14,6 +14,10 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 5. Run the suite: each new test is in the report and fails on an assertion or the stub's error, none on a build error; one the report lacks is a command missing. Commit.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: write tests in the three states `on`, `off` and `default`, each named with its state token and a criterion, and set a flag only through the test double the decision record names; never reach the flag service. A test the on state breaks is moved, never dropped, and an `off` or `default` test is named for the `flag off` criterion alone. A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`; a moved test is its own name with `__flag_old_<k>` or `__flag_pending_<k>` added; `<k>` is the key in lower case, each run outside `a-z0-9` one `_`, none at the ends.
+
 ## Do not
 - Write outside `paths.tests`, but for a stub in `paths.source` before the red gate (enforced).
 - Implement a component.

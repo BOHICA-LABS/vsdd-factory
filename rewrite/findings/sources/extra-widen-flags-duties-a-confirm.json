@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-flags-duties-a-C1-1",
+    "origin": "widening flags-duties-a, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/*.md (## Inputs of 25 files); next/tests/lint/test_agent_files.py (M2_SANDBOX_SENTENCE, TestAgentFileFixtureLoudness.M2_INPUTS)",
+    "problem": "Caused by the fix of WR-flags-duties-a-10. To keep the pin of test_agent_files.py passing against the capitalised docs.md, the fixer recased the pinned sandbox sentence in 25 other method files and in the pin and its fixture. Every one of those files now reads '... in a commit message; A write refused with `Operation not permitted` means ...', a capital letter after a semicolon in the middle of a sentence: the same class of casing defect as WR-10, now in 25 shipped files. 14 of the files (claude-md, clone-fidelity, data-migration, fuzzing, mutation, observability, performance, proofs, repo-setup, sdk-generation, security-scan, service-clone, toolchain, ui-implementation) and test_agent_files.py are outside the unit's lines of wave-6/paths.txt. In 11 more (ci, e2e-tests, equivalence-tests, failing-tests, fix-findings, port-translation, regression-test, release-notes, tdd, test-fixes, ui-tests), the hunk goes beyond the section the launch notes allow. The account reports these hunks, but they were not needed. Measured in a clone of the mark, with the 25 files and the pin as at the base, and docs.md reading '... `cd <worktree> && ...`; a write refused with `Operation not permitted` means ...': test_agent_files, test_skills_authoring_files, test_agents_support_files, test_agents_architect_files, test_agents_builders and test_flag_duties gave 233 passed.",
+    "proposed_resolution": "Put the ## Inputs line of the 25 method files back as at the base (lower-case 'a write refused' after the semicolon). Put M2_SANDBOX_SENTENCE and the M2_INPUTS fixture of tests/lint/test_agent_files.py back as at the base. In methods/docs.md, join the sentence to the one before it with a semicolon ('Project commands run as `cd <worktree> && ...`; a write refused with ...'). Test: TestShippedAgentAndMethodFiles::test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order holds docs.md to the lower-case pin, and tests/lint/test_skills_authoring_files.py still passes. Break: docs.md '. a write refused' (a sentence starting in lower case after a period) makes the pin test fail. Measured: the per-method pin failed (1 failed) on a docs.md that does not carry the pinned text.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-a-C1-2",
+    "origin": "widening flags-duties-a, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml ([L-FLAG].what); next/tests/lint/test_flag_duties.py (module docstring, _trimmed, _table_clause, _row_methods)",
+    "problem": "Met beside the fixes of WR-flags-duties-a-1 and -2. (1) The fix added CARRIES, the per-method carry of the plan's 3.1 table, to clause (f). [L-FLAG].what of lint-checks.toml and the header of flag-duties.toml still give (f) as S2 alone, so the spec no longer says what (f) checks. (2) The module docstring says (i) counts 'its lines of text ... blanks aside', but _trimmed drops blank lines only at the body's ends and counts interior ones. A body of 12 text lines with one blank line between them gives 'methods/m.md: (i): the section runs 13 lines, over 12'. (3) A duty row whose `methods` is not an array of method names (methods = \"ci\", or [[\"ci\"]]) loses those methods with no (d) fault: flag_duty_problems gives no (d) line. The live tree would show it only as a misattributed (b) 'carries a section and no duty names it'.",
+    "proposed_resolution": "(1) Add to [L-FLAG].what's (f): 'and each method carries what the plan's carry table gives it'. (2) Either make the docstring say 'blank lines at its ends aside', or count no blank line in both _length_clause and walk_problems. Add a TestComputedRules case with an interior blank line asserting the chosen count. (3) In _table_clause, name 'flag-duties.toml: (d): a duty row's methods is not an array of method names' when methods is not a list of str. Add a shape to test_malformed_shapes_are_named_not_raised, and a break: the new check off.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]

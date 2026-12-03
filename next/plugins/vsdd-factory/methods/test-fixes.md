@@ -14,6 +14,10 @@ The story path; the worktree path; the blocking findings, or the reported defect
 5. A fix step: one `resolutions` entry per finding key, `fixed` with the commit or `disputed` with evidence in `note`.
 6. Answering a `test-defects` report: your summary says, per test, what changed or why it did not.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: move the test returned under `test_defects` that the gate's `F-ON:` line named, and give a moved test its own name back when `F-ON:` reports that it passes with the flag on; say why for each test left as it was. Delete or rename no other existing test.
+
 ## Do not
 - Touch product source (enforced).
 - Weaken or delete a test so code passes.

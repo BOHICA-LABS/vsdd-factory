@@ -17,6 +17,10 @@ On an on-demand review the story and epic paths are what Glob finds under the Sc
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
 7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
 
+## Feature flags
+
+Only when stories are reviewed: account for the adversary's flag duty — each exemption, each lifetime and removal condition, each permanent flag's two reasons, each `flag_irreversible`, whether a story behind a flag has an effect it does not name, each `flag_change` against the request it answers, and the planned stories against the record's heading "Existing flag reads".
+
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.
 - Fix anything.

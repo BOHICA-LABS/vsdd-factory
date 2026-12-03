@@ -15,6 +15,10 @@ The codebase path; the scope; the module or the targets, verbatim from the workf
 4. Findings in the task make it a correction round: per key, read the cited code, then correct the file or dispute with the citation, and fill `resolutions`, one entry per key. A claim the code contradicts moves under `## Retracted` in the file that made it.
 5. Cap: at most 24,000 bytes a file and 40 files a scope — split before the cap, merge before the count.
 
+## Feature flags
+
+Only when the task reads existing code: list every flag mechanism each module uses, with file citations: a flag library or client, and hand-made switches such as environment variables, configuration booleans or a settings table that turn behaviour on and off. For each: the shape of a read and where definitions are kept. Say `none found` when that is the answer.
+
 ## Do not
 - Run the suite: you analyse, the gates measure.
 - Copy a claim unread from an earlier analysis.

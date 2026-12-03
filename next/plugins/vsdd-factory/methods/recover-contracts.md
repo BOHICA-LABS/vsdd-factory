@@ -13,6 +13,10 @@ The analysis paths; the module map. Use paths as given. An id becomes a path wit
 4. What the analysis marks uncertain is no contract: say so in `summary`.
 5. When the task gives findings: per blocking finding read the cited file and clause, then change the artifact or dispute the finding with evidence; advisory findings where cheap. One `resolutions` entry a key: `fixed` (`commit` stays empty) or `disputed` with the evidence in `note`. A missing key reads as fixed. A fix that is another role's file is `disputed`, naming the role.
 
+## Feature flags
+
+Only when the specification is recovered from existing code: recover the four contracts and add what an existing system lacks as new contracts, each stating the behaviour its name stands for. They are `fallback`: every read returns the fallback passed at the read when the source cannot be reached or does not know the flag, and raises no error into the product; `startup`: the product starts, within a stated time, while the source cannot be reached; `kill_switch`: a change to a flag's value takes effect in a running product within `flags.kill_switch_seconds`, without a restart; `offline`: while the override variable is set, even to `{}`, the wiring takes flag values from it and opens no connection to the flag source.
+
 ## Do not
 - Write outside your scope (enforced).
 - Correct the observed behaviour: a defect is recorded as the code behaves, not as it ought to.

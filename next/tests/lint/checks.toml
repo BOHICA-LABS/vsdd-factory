@@ -74,3 +74,7 @@ open = "clause (c) waits for COMPLETE (lint-close); the generated reference page
 [L-OBS]
 home = "tests/unit/test_observe_stack_files.py"
 open = ""
+
+[L-FLAG]
+home = "tests/lint/test_flag_duties.py"
+open = ""

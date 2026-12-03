@@ -12,6 +12,10 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 3. Write a stub for a new symbol only: the signature, a not-implemented body, a `VSDD-STUB` comment.
 4. Run the suite: the new test fails on the defect, none on a build error. Commit.
 
+## Feature flags
+
+Only when the story names `flag` with `flag_change: remove` or `flag_change: withdraw`: a removal leaves no test that sets the key. With `remove`, the tests that go are the flag's `off`, `default` and `old` tests: delete the tests of the behaviour that goes and the test of the flag's definition, take the flag setting out of every other test, and write the regression test that shows the behaviour that stays with no flag set. With `withdraw`, the tests that go are the flag's `on` tests and every other test that turns the flag on: give each moved test its own name back, take the token out of the names of the `off` and `default` tests, and write no failing test.
+
 ## Do not
 - Fix the defect.
 

@@ -12,6 +12,11 @@ The story path; the worktree path; the contract paths (`bc_paths`: skip an empty
 3. Write the stubs the tests need: a new symbol's signature, a body raising the language's not-implemented error, or a `VSDD-STUB` comment, in the file where the symbol belongs. Existing behaviour does not change.
 4. Run the suite: every new test fails on an assertion or the stub's error, none on a build error. Commit the tests and the stubs.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: write tests in three states and name each with its state token and a criterion. `on` sets the flag on and asserts the new behaviour; `off` sets it off and asserts the behaviour that exists today; `default` sets nothing, or makes the flag source fail, and asserts the same. Name an `off` or `default` test for the `flag off` criterion and for no other. A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`; a moved test is its own name with `__flag_old_<k>` or `__flag_pending_<k>` added; `<k>` is the key in lower case, each run outside `a-z0-9` one `_`, none at the ends.
+Where the on path writes stored data, one `off` test turns the flag on, writes, turns it off and reads. Move an existing test that the on state breaks, and no other, by adding `__` and a token: `old` where a criterion replaces everything it asserts, `pending` where the product must keep what it asserts and the flag's stories do not provide it yet; change nothing else in a moved test — leave its assertions as they are and set no flag in it; split a test the on state breaks only in part, the moved part taking the token. For a story that turns a flag on, one test reads the repository's definitions and asserts that the flag's entry serves it on. For the `startup` contract, one test runs the real source's client against a local address nothing listens on. Set a flag only through the test double the decision record names; never reach the flag service.
+
 ## Do not
 - Implement behaviour.
 - Touch product source beyond a stub.

@@ -13,6 +13,10 @@ The story path; the worktree path; the reference's path, as the story file gives
 4. Write the stubs for the port's entry points: signatures, not-implemented bodies, `VSDD-STUB` comments.
 5. Run the suite: every new test fails on the stub's error or an assertion, none on a build error. Commit.
 
+## Feature flags
+
+Only when the story names `flag`, or an item to account for named `flag-off` or `not-a-flag`: write tests in the three states `on`, `off` and `default`, each named with its state token and a criterion, and set a flag only through the test double the decision record names; never reach the flag service. A test the on state breaks is moved, never dropped, and an `off` or `default` test is named for the `flag off` criterion alone. A test is in a state when its name holds the token `flag_on_<k>`, `flag_off_<k>` or `flag_default_<k>`; a moved test is its own name with `__flag_old_<k>` or `__flag_pending_<k>` added; `<k>` is the key in lower case, each run outside `a-z0-9` one `_`, none at the ends.
+
 ## Do not
 - Change the reference or its fixtures to suit the port.
 

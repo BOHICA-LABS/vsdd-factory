@@ -4,7 +4,7 @@
 The `implement` step of a docs story. Documentation of the code the story covers, each statement checked.
 
 ## Inputs
-The story path; the worktree path; the documentation paths of the story's unit; the scope; the conventions file; the commands and globs, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only, with no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
+The story path; the worktree path; the documentation paths of the story's unit; the scope; the conventions file; the commands and globs, from `vsdd -C <project dir> config --json`, that command run as the whole command of its own Bash call; the git writes, `add`, `commit`, `rm`, `mv`, `restore` and read commands only, with no attribution line in a commit message. Project commands run as `cd <worktree> && ...`; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
 
 On an on-demand task the story path is what `vsdd -C <project dir> path <story id>` prints for the story id the task's words name, else none; the scope is the code the task's words name; the documentation paths of the story's unit and the conventions file are what the task's words name or Glob finds under the project directory line, else none.
 
@@ -13,6 +13,10 @@ On an on-demand task the story path is what `vsdd -C <project dir> path <story i
 2. Write the files of `paths.docs` for that code, in the project's voice.
 3. Check each statement: in the code, or by running it. Note the check your summary keeps.
 4. Run the configured build, test and documentation-check commands; they pass. Commit.
+
+## Feature flags
+
+Only when the story's code touches the flag system's documentation: keep the runbook at `flags.runbook` — `Kill switch` (how, how soon, and what a restart during an outage does to a flag that was turned off), `Verify a rollback`, where definitions are applied and how a difference between the repository and the service is found. Write the rollout plan when a story asks for one. It describes; it operates nothing.
 
 ## Do not
 - Describe plans, hopes or behaviour the code does not have.

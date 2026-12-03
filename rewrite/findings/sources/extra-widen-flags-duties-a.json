@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WB-flags-duties-a-1",
+    "origin": "widening flags-duties-a, builder",
+    "severity": "major",
+    "where": "rewrite/spec/topics/flag-lifecycle.md, the headings \"Who turns a flag on\" and \"Removal\" (FD-1 of the plan)",
+    "problem": "The kind a fast route dictates (`feature` on `trivial`, `fix` on `bugfix` and `hotfix`) is judged against the kind F-REQUIRE asks with `flag_change`, so a person filing a flag request can be handed a stop with no stated way out: which intent to file the request with is in no spec page this unit may edit.",
+    "proposed_resolution": "Write the two sentences on the lifecycle page: \"The request is filed with intent `enhancement` to turn a flag on and `bug-fix` to remove or withdraw one: the fast route then asks for the kind F-REQUIRE needs.\" Until then `story` stops `blocked`, kind `other`, with the sentence that names the request to file again (D4, carried in methods/story.md).",
+    "packages": ["F3", "G5", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-duties-a-2",
+    "origin": "widening flags-duties-a, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/author.md, the type table (FD-2 of the plan)",
+    "problem": "The shipped author skill carries the type row `flag` | `story-writer` | `story` and step 4's flag sentence, but the spec page's type table does not; the shipped file and its page differ.",
+    "proposed_resolution": "Add the row `flag` | `story-writer` | `story` beside the `story` row of the spec page's table and step 4's text, M3 of tests/unit/test_skills_authoring_support.py, taken word for word.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  }
+]

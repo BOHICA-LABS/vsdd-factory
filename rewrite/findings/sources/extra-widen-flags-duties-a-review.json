@@ -1,0 +1,102 @@
+[
+  {
+    "id": "WR-flags-duties-a-1",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/story.md, decompose.md, ui-tests.md, e2e-tests.md, equivalence-tests.md, tdd.md, port-translation.md, fix-findings.md, failing-tests.md (## Feature flags)",
+    "problem": "Rule broken: plan 3.1's carry table gives each method the clauses of its row's duty it needs, and each method is dispatched alone (no agent file holds any flag text: grep 'flag' in agents/test-writer.md, implementer.md, story-writer.md, adversary.md finds nothing). Several sections lack a clause their method needs, and L-FLAG cannot see it because the clause is not a backticked span of the duty. (1) story.md: the story-writer's 'name a flag and write its record' is absent; the section says 'a story behind a flag carries the record the request wrote', but rewrite/spec/artifacts/flag.md 'Who writes' says 'The story-writer writes a record with the story that owns it, and changes title, type, default, lifetime, remove_when or the two reasons later when a person asks through /vsdd-factory:author flag'. Neither the skeleton templates/flag.md (shipped; step 5 names only templates/story.md) nor the fields an author task may change are named (the carry table: 'the record; ... the author task (the record's fields)'). Row 2 of 1.4, /vsdd-factory:author flag <key> <what>, dispatches the story-writer with method story and this text only. (2) decompose.md: 'Only while the project's flags are on: apply flags.require to every story of the outline' with no way to learn whether flags are on or what flags.require holds; S4 gives that fact one way, flags.state and flags.require of vsdd -C <project dir> status --json (the story-writer's walls grant status: policy/walls.toml read), and only story.md says it; FACT_HOMES confines that span to story, so the lint would refuse the repair. R1 of 1.4 ('decompose ... asked for a flag while not on: blocked') cannot be judged by the agent. (3) ui-tests.md, e2e-tests.md, equivalence-tests.md: 'each named with its state token' with no spelling; flag_on_<k>, flag_off_<k>, flag_default_<k>, __flag_old_<k>, __flag_pending_<k> and the <k> rule stand in failing-tests.md alone (grep count 0 in the three), though the carry table gives the three 'three states and tokens' and F-STATES reads those names. S3 joins the six test-writer sections, so it passes. The plan lacks the row for test-fixes, which moves a test 'by adding __ and a token' and holds no token spelling either. (4) tdd.md, port-translation.md, fix-findings.md: the duty's 'Put every new behaviour of a story behind a flag behind the read' stands in none (grep count 0 in each). (5) failing-tests.md: the duty's 'Change nothing else in it: leave its assertions as they are and set no flag in it' for a moved test is absent.",
+    "proposed_resolution": "Add to each section the clause it lacks, within its line bound: story.md, 'In the owning story write the flag's record from templates/flag.md at the path vsdd -C <project dir> path <key> --json prints; on an author task for flag change only title, type, default, lifetime, remove_when, permanent_because or default_because, and write no story'; decompose.md, the S4 sentence on flags.state and flags.require of vsdd -C <project dir> status --json, with FACT_HOMES gaining decompose for that span; ui-tests.md, e2e-tests.md and equivalence-tests.md, failing-tests' token sentence; tdd.md, port-translation.md and fix-findings.md, 'put every new behaviour of a story behind a flag behind the read'; failing-tests.md, the moved test's 'change nothing else in it'. Hold it in FDL with one table of required spans per method taken from 3.1's carry table (templates/flag.md for story, the five token spans for each test-writer method that writes state tests, status --json for decompose), checked under (f); breaks: templates/flag.md out of story.md, flag_on_<k> out of ui-tests.md, status --json out of decompose.md, each named. Report to the plan that test-fixes needs the token spans too.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-a-2",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_flag_duties.py (flag_duty_problems: _length_clause, _table_clause, _opener_clause, _s3_clause, _placement_clause; fact_way_problems)",
+    "problem": "Rule broken: a computed rule gives the answer of the spec's sentence (K16). Worked by hand and run against the live tree (probe in a scratch copy): (1) (i) counts the heading line: rewrite/spec/tables/flag-duties.toml says 'the line ## Feature flags, then at most 12 lines'; ci.md with the heading and 12 lines gives 'methods/ci.md: (i): the section runs 13 lines, over 12', and heading plus 11 passes. (2) (i) never measures 3.1's '8 under a builders' or the support's lint': ui-tests.md (test_agents_builders.TEN) with a 9-line body gives no fault; the methods concerned are ui-tests, e2e-tests, ci and release-notes. (3) (d) 'a method in two rows' is named only when the two rows' agents differ (seen[name] != agent): a second adversary row naming review-specs, or review-specs twice in one row, gives []. (4) (e) S1 is read on the first line, not the first sentence: tdd.md with 'Only when tests run. The story names `flag`, ...' passes (its first sentence names no flag), and a first sentence wrapped after 'Only when the story' is refused ('the opener names neither the story's `flag` key nor a flag item'). (5) (g) S3's 'which says that only `checked` accounts for one and `not_checkable` leaves it open' is not in the predicate: the rule dropped from review-story-diff.md or from security-review.md gives flag_duty_problems == []; only TestItems::test_items_accounted_and_open asserts review-story-diff's live text, outside the predicate lint-close takes, and security-review's is held nowhere. (6) (g) the bold leads of flag-system-choice.md are looked for anywhere in architecture.md by plain substring, not in its section. (7) S4: fact_way_problems measures where a span stands, not that a fact is read one way: story.md's section with 'Or read the state from `.factory/state/flags.json`' added gives [], and tdd.md reading the interface from `.factory/toolchain.toml` instead of config --json gives []; FACT_HOMES is a hand list the spec does not state, and it refuses status --json in decompose where S4 needs it (WR-flags-duties-a-1 part 2). (8) 3.2 says 'It raises nothing': a [duty] table written as a table raises AttributeError ('str' object has no attribute 'get'), and a duty value that is an array raises TypeError. (9) (b)'s follower check accepts ## Commits made by hand after the section in every method; 3.1 allows it in review-story-diff only. R1 of 1.4 ('Refused by L-FLAG: each clause of 3.2') and the promise of flag_duty_problems to lint-close are these clauses.",
+    "proposed_resolution": "In next/tests/lint/test_flag_duties.py: (1) measure the body, after - start - 1 > 12; (2) a bound per method, 8 for the methods of test_agents_builders.TEN and test_agents_support_files.SUPPORT_METHODS read from those modules, 12 otherwise; (3) name a method seen twice whatever the agent, in one row or two; (4) take the first sentence (up to the first '. ' or ': ' that ends it, across wrapped lines) for S1 and its condition; (5) move the checked/not_checkable rule into _s3_clause for both item homes; (6) look for the leads in architecture's section; (7) rewrite S4 as forbidden ways per fact (a path under .factory/ for the state or the record, the toolchain file for the interface, double, override, definitions and runbook) plus each fact's way where its fact is read, from 3.1's S4 sentence; (8) (d) names a [duty] that is not an array of tables and a cell of the wrong type, and returns; (9) allow ## Commits made by hand as the follower in review-story-diff only. Test: a class TestComputedRules with the examples above, each worked from the spec sentence; breaks: the old comparison of each part restored in a scratch copy, each failing its test.",
+    "packages": ["F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-duties-a-3",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_flag_duties.py (TestLoudness, TestOpeners, TestItems, TestInputForms; fact_way_problems); next/tests/unit/flags_duties_breaks.json",
+    "problem": "Rule broken: every guard has a test that fails on its break (K1). The loudness tests assert only the clause letter, so a sub-clause whose sibling also fires on the same broken text is never measured, and S4 has no loudness test at all. Measured in a clone of the mark (405092806), each sub-clause neutered alone with 'if False:', then .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/lint/test_flag_duties.py: 37 passed every time for (1) (b) a section in a method no row names (D31-5's part 2, recorded fixed); (2) (b) two sections in one file; (3) (b) a section outside ## Steps to ## Do not; (4) (b) a section not directly before ## Do not; (5) (e) the six executed methods' condition (`flag`, `flag-`, `not-a-flag`); (6) (h) '`blocked`, kind `other`'; (7) fact_way_problems returning [] always; (8) its home check (if name not in homes). test_b_a_section_on_demo_is_named appends after ## Result, so the follower fires; test_b_two_sections_is_named also trips the follower; test_s5_and_kind_stop asserts the live text and runs no predicate. Two tests cannot fail on any change of the unit: (9) TestItems::test_not_checkable_out_of_review_story_diff_is_named asserts only that its own str.replace happened and runs no checker; (10) TestInputForms::test_not_toml_raises_tomldecode calls tomllib.loads on a literal. The breaks table hides this: fd-b-neutered, fd-e-neutered and fd-h-neutered neuter whole clauses.",
+    "proposed_resolution": "Each loudness test feeds a text that trips its sub-clause alone and asserts that sub-clause's own message (for (1), demo.md's section directly before its ## Do not, as fd-demo-section-added does, asserting 'no duty names it'; for (2), two sections each directly before a ## Do not; for (3), a file with no ## Steps; for (4), a section followed by another heading inside the window). Add a loudness test of fact_way_problems per fact (a span in a method outside its homes; a span in no section). Make test (9) run flag_duty_problems on the broken text and assert the (g) line (after WR-flags-duties-a-2 part 5), and test (10) load a non-TOML text through _toml. Add one row per sub-clause to flags_duties_breaks.json, each naming the test that alone must fail.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-4",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_flag_duties.py (_s3_clause)",
+    "problem": "Rule broken: a check that cannot measure must not pass. _s3_clause reads design.get('flag-story-checks') or {}, then .get('F-STATES', {}).get('reads', ''), .get('F-ITEMS', {}).get('refuses', '') and the topic's bullets, and returns [] when any of them yields nothing. Measured: _s3_clause({'flag-story-checks': {'F-STATE': <the F-STATES row>}, 'flag-system-choice': ''}, methods) returns [], and _s3_clause({}, methods) returns []. Today it reads 6 state spans, 4 item names and 10 leads, but the table is flags-story's design and that unit is not built (plan 4: 'Redone if it changes: S3'): a renamed row or key would turn S3 off in silence.",
+    "proposed_resolution": "_s3_clause names a fault '(g): read no state token from F-STATES.reads', '(g): read no item name from F-ITEMS.refuses' and '(g): read no bold lead from flag-system-choice' when the read yields none. Tests: each read emptied in turn gives its line; break: the three guards removed, each test failing.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-5",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_flag_duties.py (sections_of, walk_problems, TestDifferential)",
+    "problem": "Rule broken: plan 5.4 makes surface (1) closed ('a heading is a whole line ## Feature flags outside a code fence') with a second checker 'a line walk from 3.2's sentences over 300 generated files'. (1) walk_problems calls sections_of, the reader 5.4 is about, and repeats _placement_clause line for line; the generated files hold no code fence and no span. So the differential cannot fail on a defect of the reader: with the break fd-fence-blind-reader (elif line.strip() == HEADING:) run_breaks prints 'held: 1 failed, 1 passed', and test_three_hundred_files_agree is the one that passed (only TestInputForms::test_a_fenced_heading_is_no_section failed), though the builder's account names the differential as the test that failed. Texts the grammar accepts that are outside the grant (probe on ci.md): (2) a heading inside a ~~~ fence is read as the section; (3) a heading indented four spaces (a Markdown code block) is the section, with no fault; (4) the section's end ignores fences: a fenced '## not a heading' line inside the section ends it, and 20 lines after it escape (i) with no fault; (5) a heading inside an HTML comment is the section.",
+    "proposed_resolution": "One fence-aware line reader in FDL for a section's start and its end (``` and ~~~ fences with up to three spaces of indent, closed by the same character at least as long; a heading line with no indent of four or more spaces). Write walk_problems from 3.2's sentences with its own line grammar and no call of sections_of or _placement_clause, and generate cases with fences of both kinds, indented headings, fenced ## lines inside a section and spans. Test: the differential over those cases; break: the fence break above must fail test_three_hundred_files_agree.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-6",
+    "origin": "widening flags-duties-a, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-flags-duties-a.json (D31-8, D31-5)",
+    "problem": "Rule broken: a part built for an id another unit holds is recorded left-for-builder, 'Built here: ...; remainder for <package>: ...' (wave-6/ORDER.md 9: 'flags-duties-a | D31-5 | D31-8 (flags-story): what each item asks of a reviewer'; the form of widen-delivery-pr.json, widen-team-sync.json and others). (1) D31-8 is recorded 'fixed'. The ledger holds it left-for-builder for F2 (unit flags-story): the survey and admission commands appending the items to acs, the schema's description, not-a-flag carried from the green evidence, the items added again in a later loop, and the harness scenario are not built. The later outcome wins in findings.py, so the remainder would lose its owner. The builder's own return lists D31-8 under findings_left. (2) D31-5's part (4) is described as S4 'held by fact_way_problems', which no test holds (WR-flags-duties-a-3 part 7), instead of D1 (the table read through design_path, no second copy), and TEST_WRITERS retypes the table's test-writer row. Part (2), 'no other method has one', has no test that fails on its break (WR-flags-duties-a-3 part 1).",
+    "proposed_resolution": "Record D31-8 as left-for-builder: 'Built here: the reviewers' texts of the four items (review-story-diff.md and security-review.md, ## Feature flags, held by TestItems); remainder for F2 (flags-story): the items appended to acs by the survey and the admission commands, the schema description, not-a-flag from the green evidence, the later-loop re-add, and the harness scenario that a story behind a flag converges only when flag-off is marked checked.' Restate D31-5's part (4) as D1, and keep D31-5 fixed only once WR-flags-duties-a-3 part 1 has its test and its break.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-7",
+    "origin": "widening flags-duties-a, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_flag_duties.py",
+    "problem": "The default ruff rule set reports five findings in this new file (uv run --no-sync ruff check --no-cache tests/lint/test_flag_duties.py): E741 ambiguous variable name `l` at lines 155, 156, 384 and 385; F401 `tomllib` imported but unused at line 415 (_design_files). The unit's edited files report none.",
+    "proposed_resolution": "Rename `l` to `line` in the four generator expressions and drop the unused import in _design_files; the ruff line above prints 'All checks passed!'.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-8",
+    "origin": "widening flags-duties-a, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_flag_duties.py (TEST_WRITERS)",
+    "problem": "Rule broken: one home (K8; plan D1, 'no second copy of DT'). TEST_WRITERS retypes the methods of rewrite/spec/tables/flag-duties.toml's test-writer row (equal today). A method added to that row would escape S3's token check.",
+    "proposed_resolution": "Derive the test-writer methods from the rows whose agent is test-writer in the parsed table, passed in through `table`. Test: a table whose test-writer row gains a method without the tokens is named under (g); break: TEST_WRITERS restored as a constant.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-9",
+    "origin": "widening flags-duties-a, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml ([L-FLAG].what); rewrite/spec/tables/flag-duties.toml (header)",
+    "problem": "Spec read-back (K9). (1) [L-FLAG].what (e) says 'the first sentence opens with an opener and names the story's `flag` key or a flag item' for every method; the table's header and the code ask the condition of the six executed methods only. (2) The what and the table's header say 'at most 12 lines' and are silent on 3.1's 8 under a builders' or the support's lint. (3) The table's header keeps 'Built when the build widens past the thin slice (package F4).' before the new 'reads this table (L-FLAG)'; the plan replaced that sentence, and flag-system-choice.md now says 'Built with the widening (package F4)'.",
+    "proposed_resolution": "Make (e) in the what say 'in the six methods a story run executes'; state the 8-line bound in both places once WR-flags-duties-a-2 part 2 builds it; replace the table's 'Built when ...' sentence with 'Built with the widening (package F4).' Read back with design_path; spec lint 0 problems.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-duties-a-10",
+    "origin": "widening flags-duties-a, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/docs.md (## Inputs)",
+    "problem": "The rewrite of the ## Inputs heads leaves a sentence that begins in lower case: 'Project commands run as `cd <worktree> && ...`. a write refused with `Operation not permitted` means `blocked`, kind `environment`, ...'. It is the tail of the old 'Git writes: ...; a write refused ...' sentence, cut when the git writes moved into the list of inputs.",
+    "proposed_resolution": "Capitalise 'A write refused with `Operation not permitted` ...', with tests/lint/test_skills_authoring_files.py still passing.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  }
+]

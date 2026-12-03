@@ -4,7 +4,7 @@
 The spec loop of a `spec` and a `feature` run, once a review unit; the review of an `ingest`; the lens `specs` of an on-demand review.
 
 ## Inputs
-The unit's files; the brief; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
+The unit's files; the contracts of the unit; the brief; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
 On an on-demand review the unit's files are what Glob finds under the Scope, else none; the contracts of the unit are what the contract Glob above finds; a cited contract that is not found stays blocked, and they are none when no contract is cited; the brief is the brief.md Glob finds under `<project dir>/.factory/specs`, else none; the claims to verify are none, as the prompt's last line declares.
 
@@ -16,6 +16,10 @@ On an on-demand review the unit's files are what Glob finds under the Scope, els
 5. Shape each finding: `scope` `spec`; `owner` the file's planner (`product-owner`, `architect`, `ux-designer`; `codebase-analyzer` for an analysis file); category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
 7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
+
+## Feature flags
+
+Only when a specification is reviewed: the stated source against the brief, the request or the analysis; the reasons and alternatives of a researched choice; the patterns against the reads the analysis cites, and that no bypass pattern matches configuration reads in general; a fate under "Existing flag reads" for every mechanism the analysis found; a `standard` other than `openfeature` against what "Interface" states about an SDK for each language; and `removal = "auto"`, and each key the table leaves empty, against "Definitions and keys".
 
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.

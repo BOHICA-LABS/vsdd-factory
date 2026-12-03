@@ -1,0 +1,12 @@
+[
+ {
+  "id": "flags-duties-a-r3-C1-1",
+  "origin": "flags-duties-a-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_agent_files.py (method_file_problems, the M2 check of M2_SANDBOX_SENTENCE)",
+  "problem": "The M2 pin is a substring check, so it cannot see the casing defect WR-flags-duties-a-10 was about: a sentence of `## Inputs` that starts in lower case after a period. Ruling (f) of WR-flags-duties-a-C1-1 asked for a break row in which docs.md reads '... `cd <worktree> && ...`. a write refused with `Operation not permitted` means ...' and named the pin's per-method test as the one that fails on it; it does not. Measured in a clone of refs/widen/flags-duties-a/last (2686995d) with only that change: tests/lint/test_agent_files.py and tests/lint/test_skills_authoring_files.py gave 57 passed and 1 failed under a load of about 500, and the one failure, test_skills_authoring_files.py::test_checks_are_loud, passed when run alone with the same break (twice: 670 s unbroken, 825 s broken), so it was the load. The fixer saw the same thing (58 passed), said so in its record, and wrote the row as '. A write refused' instead. That row is held, because the capital loses the pinned text. Not caused by this round. This round only put the pin back to the base, as the ruling asked, and the gap was already in the base's pin. Not on the path of ordinary use: every one of the 26 method files that carry the sentence reads '; a write refused with `Operation not permitted`' now.",
+  "proposed_resolution": "In method_file_problems of next/tests/lint/test_agent_files.py, check the sandbox clause together with the separator before it: require '; ' + M2_SANDBOX_SENTENCE in the `## Inputs` of each method in COMMITTING_METHODS. Every committing method has that form at 2686995d. The problem names the method and says that the clause must follow a semicolon. Test: TestShippedAgentAndMethodFiles::test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order stays green on the tree. Break: methods/docs.md '`cd <worktree> && ...`; a write refused' changed to '`cd <worktree> && ...`. a write refused' fails it, naming docs.md. A loudness case goes in TestAgentFileFixtureLoudness: M2_INPUTS with '. a write refused' is reported.",
+  "packages": ["B6"],
+  "on_slice_path": false
+ }
+]

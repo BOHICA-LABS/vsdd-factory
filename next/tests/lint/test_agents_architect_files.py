@@ -14,7 +14,7 @@ plan ``rewrite/plans/widen/wave-2/agents-architect.md`` section 3.3:
   the fourteen, a missing heading named (plan 5.1 row 4);
 - L4 ``TestCommonTexts``: the planner text P1 to P6 as
   ``test_agents_product_files.PLANNER_TEXT`` holds them (the one home,
-  ``RA`` SC), word for word, and this unit's own PS, PE, PL and FLAG;
+  ``RA`` SC), word for word, and this unit's own PS, PE and PL;
 - L5 ``TestFinishNamesItsClosing``: ``gate spec --only <part>``,
   ``gate plan --story <id>`` and ``vsdd feature route`` in their
   ``## Finish``; the background re-run sentence in none (plan L5);
@@ -27,9 +27,10 @@ plan ``rewrite/plans/widen/wave-2/agents-architect.md`` section 3.3:
   its kind by ``vsdd.state.artifacts.kind_of``, every kind but the raw
   ``asset`` has its skeleton, and the fixed names sit where the registry
   says;
-- L9 ``TestFlagRoom``: FLAG and no ``Feature flags`` heading in the three
-  flag-duty methods, 120 lines pass and 121 fail there, 150 and 151 for the
-  rest;
+- L9 ``TestFlagRoom``: the flag-duty methods' line budgets, 120 lines pass
+  and 121 fail there, 150 and 151 for the rest; the flag room itself --
+  ``## Feature flags`` and no flag sentence in ``## Do not`` -- is the
+  flag-duties lint's, ``tests/lint/test_flag_duties.py``;
 - L10 ``TestSharedMethods``: ``intake.md`` and ``score-ideas.md`` exist,
   pass the frame, are listed by ``architect.md`` and hold the words of the
   plan's N3 (``RA`` WG2-agents-9);
@@ -137,8 +138,6 @@ PE = ("A `vsdd` call that exits 2, or prints `ok: false` with an `error`, could 
       "`blocked`, kind `environment`, with its output. It is never a pass.")
 PL = ("Reach a refused write another way: a file the lock or its lifecycle freezes means "
       "`blocked`, kind `other`, with the hook's reason.")
-FLAG = ("Name, propose or record a feature flag: this method does not carry that duty yet; "
-        "a task that asks for it means `blocked`, kind `other`.")
 #: The closing commands of plan L5, by method.
 CLOSINGS: dict[str, str] = {
     "delta-analysis": "`vsdd feature route`",
@@ -470,11 +469,11 @@ def planner_problems(methods: dict, agents: dict | None = None) -> list:
         # The architecture directory as a required input of a writer.
         if name in AD_METHODS and "the architecture directory" not in inputs:
             problems.append(f"{where}: ## Inputs lacks the architecture directory")
-        # PL for the methods that write artifacts, FLAG for the flag-duty three.
+        # PL for the methods that write artifacts. The flag sentence is
+        # lifted (flags-duties-a): the flag duty has its `## Feature flags`
+        # section, held by tests/lint/test_flag_duties.py.
         if name in WRITERS + ("decompose", "story", "diagram") and _norm(PL) not in donot:
             problems.append(f"{where}: ## Do not lacks the lock sentence")
-        if name in FLAG_METHODS and _norm(FLAG) not in donot:
-            problems.append(f"{where}: ## Do not lacks the flag sentence")
         # The labelled lines of 3.3.
         for label in LABELS[name]:
             if label not in result:
@@ -551,20 +550,6 @@ def line_budget_problems(methods: dict) -> list:
         bound = 120 if name in FLAG_METHODS else 150
         if len(text.splitlines()) > bound:
             problems.append(f"methods/{name}.md is over its {bound}-line budget")
-    return problems
-
-
-def flag_room_problems(methods: dict) -> list:
-    """L9 as one predicate: the flag sentence in ``## Do not`` and no
-    ``## Feature flags`` heading for the flag-duty three (the loudness tests
-    pass broken texts through this, WR-agents-architect-7)."""
-    problems = []
-    for name in FLAG_METHODS:
-        text = methods[name]
-        if _norm(FLAG) not in _norm(AF.section(text, "## Do not")):
-            problems.append(f"methods/{name}.md: ## Do not lacks the flag sentence")
-        if "## Feature flags" in text:
-            problems.append(f"methods/{name}.md carries a ## Feature flags heading")
     return problems
 
 
@@ -702,7 +687,7 @@ class TestArchitectGrowsAndKeeps(unittest.TestCase):
 
 
 class TestCommonTexts(unittest.TestCase):
-    """L4: P1 to P6 as PLANNER_TEXT holds them, and PS, PE, PL, FLAG."""
+    """L4: P1 to P6 as PLANNER_TEXT holds them, and PS, PE, PL."""
 
     def test_common_texts(self):
         self.assertEqual(planner_problems(_texts()), [])
@@ -896,24 +881,8 @@ class TestCitedFilesAreTheirKinds(unittest.TestCase):
 
 
 class TestFlagRoom(unittest.TestCase):
-    """L9: FLAG and no Feature flags heading in the three; the bounds."""
-
-    def test_flag_sentence_and_no_heading(self):
-        """L9's guard through the shared predicate (WR-agents-architect-7,
-        part 2): FLAG in `## Do not` and no `## Feature flags` heading, for
-        the flag-duty three -- the same predicate the loudness tests judge."""
-        self.assertEqual(flag_room_problems(_texts()), [])
-
-    def test_a_dropped_flag_sentence_is_named(self):
-        """Loudness (WR-agents-architect-7, part 2): a flag-duty method
-        whose `## Do not` lost the flag sentence is named by the
-        predicate."""
-        methods = _texts()
-        self.assertIn(FLAG, methods["story"])
-        methods["story"] = methods["story"].replace(FLAG, "Flags are another day's duty.")
-        problems = flag_room_problems(methods)
-        self.assertTrue(
-            any("story" in p and "flag sentence" in p for p in problems), problems)
+    """L9, lifted (flags-duties-a): the bounds only -- the flag room is the
+    flag-duties lint's."""
 
     def test_the_bounds_hold_over_the_live_files(self):
         self.assertEqual(line_budget_problems(_texts()), [])
@@ -929,15 +898,6 @@ class TestFlagRoom(unittest.TestCase):
         at_bound = "\n".join(f"line {n}" for n in range(150)) + "\n"
         self.assertEqual(line_budget_problems({"delta-analysis": at_bound}), [])
         self.assertTrue(line_budget_problems({"delta-analysis": at_bound + "one more\n"}))
-
-    def test_an_added_flag_heading_is_named(self):
-        """Loudness (the break of L9): a `## Feature flags` heading in a
-        flag-duty method is named by the predicate."""
-        methods = _texts()
-        methods["decompose"] = methods["decompose"].replace(
-            "## Do not", "## Feature flags\n\nNot yet.\n\n## Do not", 1)
-        problems = flag_room_problems(methods)
-        self.assertTrue(any("decompose" in p and "Feature flags" in p for p in problems), problems)
 
 
 def shared_method_problems(intake: str, score: str) -> list:

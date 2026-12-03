@@ -16,6 +16,10 @@ A first run of the pipeline on its host is named in `summary` as not run. `summa
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add. A file the story asks for outside your write scope: `blocked`, kind `spec_gap`, naming the file. Do not write it another way.
 No secret value in any file: name the host's secret by reference. Change no setting of the repository on its host.
 
+## Feature flags
+
+Only when the decision record says the project's pipeline applies flag definitions: build that job in a chore story. It reads its key from the pipeline's secret store, and it fails on a dry run that shows the service differs from the repository. It never applies definitions itself.
+
 ## Do not
 - Change existing source or tests (enforced).
 - Push, open a pull request, merge, tag or make a worktree (enforced).

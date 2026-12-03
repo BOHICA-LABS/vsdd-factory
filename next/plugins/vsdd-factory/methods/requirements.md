@@ -15,6 +15,10 @@ On an on-demand task the brief path is the brief.md Glob finds under the Product
 4. Per feasibility issue: revise the contract, or say in `summary` why the contract stands.
 5. When the task gives findings: per blocking finding read the cited file and clause, then change the artifact or dispute the finding with evidence; advisory findings where cheap. One `resolutions` entry a key: `fixed` (`commit` stays empty) or `disputed` with the evidence in `note`. A missing key reads as fixed. A fix that is another role's file is `disputed`, naming the role.
 
+## Feature flags
+
+Only when the flag system's own behaviour is specified: write the four contracts, each stating the behaviour its name stands for. They are `fallback`: every read returns the fallback passed at the read when the source cannot be reached or does not know the flag, and raises no error into the product; `startup`: the product starts, within a stated time, while the source cannot be reached; `kill_switch`: a change to a flag's value takes effect in a running product within `flags.kill_switch_seconds`, without a restart; `offline`: while the override variable is set, even to `{}`, the wiring takes flag values from it and opens no connection to the flag source.
+
 ## Do not
 - Write outside your scope (enforced).
 - Describe a design: a contract says what, never how.

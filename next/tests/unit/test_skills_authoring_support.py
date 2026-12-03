@@ -86,7 +86,10 @@ M2 = (
     "Documentation is written inside a story worktree: /vsdd-factory:author doc <story id> <what>. "
     "Outside a story this session edits the file on your word."
 )
-M3 = "author has no type flag in this version."
+M3 = (
+    "`flag`: the task names the flag's key and what changes in its record. Turning a flag on, "
+    "or removing one, is a change request: /vsdd-factory:feature <the change>."
+)
 M4 = "An entry of that name exists: <path>. Adding it under another name."
 M5 = "<path> has no owner agent."
 M6 = {
@@ -318,6 +321,7 @@ AUTHOR_TYPES: tuple[tuple[tuple[str, ...], str, tuple[str, ...]], ...] = (
     (("requirements", "domain"), "product-owner", ("requirements", "domain-spec")),
     (("holdout",), "product-owner", ("holdout-scenarios",)),
     (("story",), "story-writer", ("story",)),
+    (("flag",), "story-writer", ("story",)),
     (("ux", "design-system"), "ux-designer", ("ux-spec", "design-system")),
     (("doc <story id>",), "technical-writer", ("docs",)),
 )
