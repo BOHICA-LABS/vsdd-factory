@@ -299,15 +299,29 @@ def test_command_line_and_environment(template, tmp_path):
         # pass through, the stripped ones are gone, and the additions are
         # exactly the rows of 3.5 (and the plan file of the stand-in).
         caller_keys = set(os.environ)
-        added = sorted(set(environment) - caller_keys)
+        # Whether the child's own dump carries an exported-function variable
+        # whose name is no identifier is the shell's doing, not the
+        # driver's: a POSIX sh drops it at its shebang boundary (measured
+        # 2026-12-03: dash, /bin/sh here, does not carry BASH_FUNC_gh%% or
+        # __BASH_FUNC<gh>() to the children it execs), and Apple's bash 3.2
+        # keeps them -- so names holding BASH_FUNC are dropped before the
+        # comparison. The driver builds both variables; they are asserted in
+        # the session environment by test_the_double_leads_every_session_path.
+        added = sorted(name for name in set(environment) - caller_keys
+                       if "BASH_FUNC" not in name)
         # VSDD_TEST_TIER sits in the added set only when the caller did not
         # plant it; here it was planted, and its value is asserted above.
+        # BASH_ENV, ZDOTDIR and GH_CONFIG_DIR are the gh guidance of
+        # ORCH-108.
         assert added == [
+            "BASH_ENV",
             "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
             "CLAUDE_CONFIG_DIR",
             "FAKE_CLAUDE_PLAN",
+            "GH_CONFIG_DIR",
             "VSDD_FACTORY_HOOKS_CAPTURE",
             "VSDD_FACTORY_HOOKS_DEBUG",
+            "ZDOTDIR",
         ]
         for key, value in planted.items():
             if key == "FAKE_PASSTHROUGH_VAR":
@@ -399,17 +413,23 @@ def test_session_variables_never_reach_the_session(template, tmp_path):
 
 
 def test_the_plugins_bin_leads_the_session_path(template, tmp_path):
-    """The run's own ``<plugin>/bin`` is first on the PATH the session is
-    started with, and command.json records the entry (E2RUN-12; platform
+    """The run's own ``shell/bin`` -- the run's ``vsdd`` launcher -- the gh
+    test double's folder and the ``<plugin>/bin`` of the run lead the PATH
+    the session is started with, each before every entry of the caller, and
+    command.json records the plugin entry (E2RUN-12; ORCH-108; platform
     item 99): the shell snapshot taken as the session's first Bash call
     starts can fail -- a slow shell start-up, a loaded machine -- and the
     Bash tool then falls back to a login shell whose path holds no entry of
-    the plugin, but keeps an entry the session itself was started with. No
-    variable does this (item 99); the strip of the outer session's CLAUDE*
-    variables is hygiene, tested by
+    the session's own, but keeps an entry the session itself was started
+    with; the double's folder rides second, so a login shell's start files
+    cannot put a real ``gh`` in its place (ORCH-108). No variable does this
+    (item 99); the strip of the outer session's CLAUDE* variables is
+    hygiene, tested by
     :func:`test_session_variables_never_reach_the_session`. The run
     directory here has a space in its name, so the entry must survive
     quoting."""
+    from tests.e2e import shells
+
     run = Run(tmp_path / "run dir with a space", template)
     run.plan.update({"result": BASE_RESULT, "num_records": 0, "dump_env": "env.json",
                      "exit_code": 0})
@@ -417,7 +437,13 @@ def test_the_plugins_bin_leads_the_session_path(template, tmp_path):
     assert code == 1  # the unloaded template: loud, and the env is dumped
     entry = str(run.dir / "plugin" / "bin")
     environment = json.loads((run.dir / "project" / "env.json").read_text())
-    assert environment["PATH"].split(os.pathsep)[0] == entry, environment["PATH"]
+    entries = environment["PATH"].split(os.pathsep)
+    assert entries[:3] == [
+        str(run.dir / "shell" / "bin"),
+        str(shells.DOUBLE_DIR),
+        entry,
+    ], environment["PATH"]
+    assert (run.dir / "shell" / "bin" / "vsdd").is_file()
     command = json.loads((run.dir / "attempt-1" / "command.json").read_text())
     assert command["path_entry"] == entry
 

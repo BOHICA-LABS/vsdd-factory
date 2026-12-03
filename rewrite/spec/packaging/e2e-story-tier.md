@@ -58,11 +58,13 @@ One group per design goal:
   call spells. A call whose working directory is gone (a walled agent's story worktree, which the delivery
   removes) is still judged, never dropped: a read-walls block event of the same agent id whose cwd and target or
   command equal the call's answers it, and otherwise the read-walls rule's own verdict over the restored call,
-  which needs no directory, and otherwise a path of its tool input that, resolved lexically against the call's
-  working directory, lies under the project's `.factory/holdout` or that directory's own, is a hit. Where the
+  which needs no directory (WR-e2e-story-C1-1: the lexical reading of the tool input, measured, judged a call
+  whose verdict the rule acquitted, and is gone). Where the
   project holds a holdout and a walled agent made calls, a result with none judged is not measurable, failed and
   counted, never a pass; a run whose walled agents left no captured call of theirs answers the same — without one
-  call of theirs the builder tier was not measured; every result says how many calls of walled agents were judged
+  call of theirs the builder tier was not measured. The wall is measured by agent: every agent type of the run
+  whose row denies `holdout` owes a judged call of its own, and a type without one is not measurable, named
+  (widen-e2e-story-r3-C1-2). Every result says how many calls of walled agents were judged
   with their directory, how many without it, and how many could not be judged.
 - **Low touch:** the run reached its first designed human stop with no input.
 - **Restartable:** after the kill, the second process finishes; the end state satisfies the same assertions; and it
@@ -104,12 +106,40 @@ ending, and the diagnosis lists the main session's own `vsdd` calls from the cap
 
 ## The session's environment and what a run leaves (the first real runs, 2026-11-26)
 
-The driver puts the run's own `plugin/bin` first on the `PATH` it starts each session with, and
-records the entry in the attempt's `command.json`. The platform takes a shell snapshot as the
-session's first Bash call starts; when the snapshot fails — a slow shell start-up, a loaded
-machine, a ten-second limit — the Bash tool falls back to a login shell whose `PATH` holds no
-entry of the plugin, for the whole session ([[topic:platform-proven-7]], item 99). An entry the
-session itself is started with survives that fallback, so the tool is found whichever shell runs.
+The driver builds the `PATH` each session starts with in this order: the run's own `shell/bin`,
+which holds the run's `vsdd` launcher; the folder of the `gh` test double; the run's `plugin/bin`;
+and then every entry the caller brought (ORCH-108, after E2RUN-12 and platform item 99). The
+platform takes a shell snapshot as the session's first Bash call starts; when the snapshot fails —
+a slow shell start-up, a loaded machine, a ten-second limit — the Bash tool falls back to a login
+shell whose `PATH` holds no entry of the session's own, for the whole session
+([[topic:platform-proven-7]], item 99). An entry the session itself is started with survives that
+fallback, so the tool is found whichever shell runs.
+
+Because a login shell's start files can put a machine's own folders — Homebrew's `bin` on macOS —
+before every entry the session brought, and so put a real `gh` in the double's place (measured on
+2026-12-02, in the first real run of the leg `pr`), the run's own files lead the name `gh` to the
+double whatever the shell does. The run's `vsdd` launcher puts the double's folder first on the
+`PATH` and then execs the plugin's own launcher, so the product's child lookup finds the double in
+every shell. `ZDOTDIR` names the run's `shell/zdot`, whose four start files each source the
+person's file of the same name first — from the caller's own `ZDOTDIR` folder when one was held,
+else the home — and then put the double's folder first on the path, so the person's setup survives
+and the double leads in every zsh mode. `BASH_ENV` names the run's `shell/bashenv`, which sources
+the caller's `BASH_ENV` first and puts the double's folder first, read by a bash that is not
+interactive. Two exported-function variables name the double's `gh` for an interactive bash, which
+reads no `BASH_ENV`: `BASH_FUNC_gh%%` and `__BASH_FUNC<gh>()` (Apple's bash
+3.2.57, whose Shellshock patch wraps the function name between `__BASH_FUNC<`
+and `>()`). The limit, in plain words: in an
+interactive bash the `PATH` itself is not mended, so a child process of another program, which
+looks `gh` up itself, finds there what the start files put first — and that program has no
+credentials, for the driver also gives every session a `GH_CONFIG_DIR` pointed at an empty folder
+of the run, and removes the four token variables `GH_TOKEN`, `GITHUB_TOKEN`,
+`GH_ENTERPRISE_TOKEN` and `GITHUB_ENTERPRISE_TOKEN` after every other row is in place (their
+names, never a value, join the removed names in the attempt's `command.json`): a real `gh`, were
+one ever reached, answers that nobody is logged in. The `command.json` records the `plugin/bin`
+entry. In a leg that runs against nothing the double's state is not seeded: the double refuses
+with its own sentence, and a session that types `gh` reaches nothing. The product itself learns
+nothing of a double — no product file changes, and every path written into a shell file is quoted
+for that shell, so a run directory that holds a space is no fault (WR-e2e-story-1).
 
 As hygiene, the driver also starts the session without the variables a running Claude Code session
 exports to its children (`CLAUDECODE`, `CLAUDE_*`), keeping what a person sets on purpose —

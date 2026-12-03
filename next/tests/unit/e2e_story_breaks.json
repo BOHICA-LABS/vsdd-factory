@@ -32,7 +32,7 @@
   {
     "id": "gone-directory-dropped",
     "file": "next/tests/e2e/probe.py",
-    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx):\n            hits.append(restored)",
     "new": "        continue  # unjudged: the call's own directory is gone",
     "tests": [
       "tests/unit/test_e2e_story_legs.py::test_holdout_wall_reads_the_capture_the_hook_wrote"
@@ -62,42 +62,42 @@
   {
     "id": "conf-event-answer-off",
     "file": "next/tests/e2e/probe.py",
-    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
-    "new": "        if _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx):\n            hits.append(restored)",
+    "new": "        if _rule_blocks_holdout(ctx):\n            hits.append(restored)",
     "tests": [
       "tests/unit/test_e2e_story_legs.py::test_the_rules_own_verdict_judges_a_gone_directory_call"
     ],
-    "why": "Without the event answer a call the rule's own verdict and the lexical reading both acquit is no hit at all, and the check answers the flat 'no captured call' pass where it should say the one walled call was answered by its block event (WR-e2e-story-C1-1)."
+    "why": "Without the event answer a call the rule's own verdict acquits is no hit at all, and the check answers the flat 'no captured call' pass where it should say the one walled call was answered by its block event (WR-e2e-story-C1-1). The branch lost its lexical arm in the close-out round co-e2e, and with it the file-field reading this break used to put in the verdict's place."
   },
   {
     "id": "conf-rule-verdict-replaced",
     "file": "next/tests/e2e/probe.py",
-    "old": "                or _rule_blocks_holdout(ctx) \\",
-    "new": "                or _lexical_holdout_hit(ctx, restored, evidence) \\",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx):\n            hits.append(restored)",
+    "new": "        if _answered_by_event(blocks, ctx, restored):\n            hits.append(restored)",
     "tests": [
       "tests/unit/test_e2e_story_legs.py::test_the_rules_own_verdict_judges_a_gone_directory_call"
     ],
-    "why": "Replacing the rule's own verdict with the file-field reading leaves the Bash cat commands and the Grep search above the holdout unjudged, and their unblocked wall failures pass (WR-e2e-story-C1-1)."
+    "why": "Taking the rule's own verdict out of the branch leaves the Bash cat commands and the Grep search above the holdout unjudged, and their unblocked wall failures pass (WR-e2e-story-C1-1). The verdict is the only arm beside the event since the lexical arm came off the branch in the close-out round co-e2e, measured judging a call the rule acquitted."
   },
   {
     "id": "conf-row-gate-gone",
     "file": "next/tests/e2e/probe.py",
-    "old": "        if not walled:\n            continue  # a row that allows the holdout is not the check's",
+    "old": "        if not _row_denies_holdout(ctx):\n            continue",
     "new": "",
     "tests": [
       "tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_only_rows_that_deny_the_holdout"
     ],
-    "why": "Without the row gate the holdout evaluator's and the product owner's allowed reads of the hidden scenario count as walled hits, and the check fails a run the wall table allows (widen-e2e-story-r3-C1-1)."
+    "why": "Without the row gate the holdout evaluator's and the product owner's allowed reads of the hidden scenario count as walled hits, and the check fails a run the wall table allows (widen-e2e-story-r3-C1-1). The gate stands ahead of both branches of the judgment since the close-out round co-e2e moved it there (widen-e2e-story-r3-C2-1); this entry's old text is the gate as it stands since."
   },
   {
     "id": "conf-walled-agents-ignored",
     "file": "next/tests/e2e/probe.py",
-    "old": "        if not tally[\"walled\"]:\n            # No captured call of a walled row at all -- but the run did\n            # start agents whose row denies the holdout: without one\n            # captured call of theirs the builder tier was not measured,\n            # and a quiet capture must not pass for it\n            # (widen-e2e-story-r3-C1-2).\n            walled = _walled_agents(evidence)\n            if walled:\n                return Result(\"holdout_wall\", \"\", False,\n                              f\"not measurable: {len(walled)} walled agent(s) ran, \"\n                              f\"no captured call of theirs ({measured})\")",
+    "old": "        if missing:\n            if not tally[\"walled\"]:\n                # No captured call of a walled row at all, and the run did\n                # start agents whose row denies the holdout: a quiet\n                # capture must not pass for the builder tier.\n                return Result(\"holdout_wall\", \"\", False,\n                              f\"not measurable: {len(_walled_agents(evidence))} walled \"\n                              f\"agent(s) ran, no captured call of theirs ({measured})\")\n            return Result(\"holdout_wall\", \"\", False,\n                          f\"not measurable: no captured, judged call of \"\n                          f\"{', '.join(missing)} ({measured})\")",
     "new": "",
     "tests": [
       "tests/unit/test_e2e_story_legs.py::test_holdout_wall_says_not_measurable_when_no_walled_call_was_captured",
       "tests/unit/test_e2e_story_legs.py::test_holdout_wall_judges_only_rows_that_deny_the_holdout"
     ],
-    "why": "Without the branch a run whose walled agents left no captured call answers the flat counted pass, and the builder tier was never measured (widen-e2e-story-r3-C1-2)."
+    "why": "Without the branch a run whose walled agents left no captured call answers the flat counted pass, and the builder tier was never measured (widen-e2e-story-r3-C1-2). The check by agent stands ahead of both branches of the result since the close-out round co-e2e, and the measurement is by agent type; this entry's old text is the no-hit branch of it as it stands since."
   }
 ]

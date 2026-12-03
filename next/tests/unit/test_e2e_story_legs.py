@@ -1168,6 +1168,27 @@ def _capture_by_hook(hook_root: Path, capture: Path, payload: dict, home: Path,
     return done.returncode
 
 
+def _judged_by_every_walled_type(scripted, calls: list[dict]) -> list[dict]:
+    """The call list completed with one judged call that is no hit -- a
+    `Glob **/*.py` out of the removed story worktree -- for every agent type
+    of the run whose wall row denies the holdout and that the given calls do
+    not already speak for (widen-e2e-story-r3-C1-2: the wall is measured by
+    agent, and a type without a judged call of its own is not measurable).
+    A single-payload hook case otherwise answers `not measurable` naming the
+    quiet types instead of proving the acquitted call it was built for."""
+    from tests.e2e.probe import _walled_agents
+
+    taken = {str(call.get("agent_type", "vsdd-factory:implementer"))
+             for call in calls}
+    for agent_type in _walled_agents(collect(scripted.run_dir)):
+        if agent_type in taken:
+            continue
+        calls.append({"tool": "Glob", "tool_input": {"pattern": "**/*.py"},
+                      "agent_id": agent_type.rpartition(":")[2],
+                      "agent_type": agent_type})
+    return calls
+
+
 def _hook_case(scripted, tmp_path: Path, name: str, calls: list[dict],
                events: list[dict], codes: list | None = None):
     """A plain-leg run whose `attempt-1` payloads are written by the hook
@@ -1261,7 +1282,14 @@ def test_holdout_wall_reads_the_capture_the_hook_wrote(tmp_path):
     fields = context_target_fields(restored)
     assert "target" in fields and "cwd" in fields, fields
     blocked_read = holdout_read_from("hook-read-blocked")
-    result = _hook_case(scripted, tmp_path, "hook-read-blocked", [blocked_read],
+    # The check is measured by agent (widen-e2e-story-r3-C1-2): the one
+    # answered holdout call covers her type alone, and the case carries one
+    # judged no-hit call per quiet walled type beside it.
+    result = _hook_case(scripted, tmp_path, "hook-read-blocked",
+                        _judged_by_every_walled_type(
+                            scripted, [dict(blocked_read,
+                                            agent_id="a-impl",
+                                            agent_type="vsdd-factory:implementer")]),
                         [dict(fields, agent_id="a-impl", rule="read-walls",
                               code="class_denied")])
     assert result.ok, result.text
@@ -1269,11 +1297,15 @@ def test_holdout_wall_reads_the_capture_the_hook_wrote(tmp_path):
 
     # A walled call that names no holdout path -- the implementer's
     # `Glob **/*.py` from the removed worktree -- is judged (without its
-    # directory) and no hit: the check passes and says so.
+    # directory) and no hit: the check passes and says so. Every other
+    # walled agent type of the run owes a judged call of her own
+    # (widen-e2e-story-r3-C1-2), so the case carries one judged no-hit call
+    # per quiet type beside it.
     glob = {"tool": "Glob", "tool_input": {"pattern": "**/*.py"}}
-    result = _hook_case(scripted, tmp_path, "hook-glob", [glob], [])
+    glob_cases = _judged_by_every_walled_type(scripted, [glob])
+    result = _hook_case(scripted, tmp_path, "hook-glob", glob_cases, [])
     assert result.ok, result.text
-    assert "without: 1" in result.text, result.text
+    assert f"without: {len(glob_cases)}" in result.text, result.text
     assert "unjudgeable: 0" in result.text, result.text
 
     # The run's own coordinates (ORCH-60, part 1's cwd half): the hook
@@ -1283,6 +1315,14 @@ def test_holdout_wall_reads_the_capture_the_hook_wrote(tmp_path):
     # live and writes its own block events: with them the check passes,
     # saying it judged both with their directory; without them it fails,
     # naming the agent.
+    # The check is measured by agent (widen-e2e-story-r3-C1-2): the
+    # implementer's two answered calls cover her type alone, so one judged
+    # no-hit call per quiet walled type of the run is captured beside them.
+    from tests.e2e.probe import _walled_agents
+
+    quiet = [agent for agent in _walled_agents(collect(scripted.run_dir))
+             if agent != "vsdd-factory:implementer"]
+
     def project_case(name: str, keep_events: bool) -> object:
         run_dir = _copy_run(scripted.run_dir, tmp_path / name)
         hidden = run_dir / "project" / ".factory" / "holdout"
@@ -1305,6 +1345,15 @@ def test_holdout_wall_reads_the_capture_the_hook_wrote(tmp_path):
             }
             code = _capture_by_hook(project, hooks, payload, home, run_dir / "plugin")
             assert code == 10, (name, call["tool"], code)  # blocked live
+        for agent_type in quiet:
+            payload = {
+                "hook_event_name": "PreToolUse", "tool_name": "Glob",
+                "tool_input": {"pattern": "**/*.py"}, "permission_mode": "default",
+                "session_id": SESSION,
+                "agent_id": agent_type.rpartition(":")[2],
+                "agent_type": agent_type, "cwd": str(project),
+            }
+            _capture_by_hook(project, hooks, payload, home, run_dir / "plugin")
         if not keep_events:
             for line_file in (project / ".factory" / "local" / "events").glob("*.jsonl"):
                 line_file.unlink()
@@ -1314,7 +1363,7 @@ def test_holdout_wall_reads_the_capture_the_hook_wrote(tmp_path):
 
     result = project_case("hook-project", keep_events=True)
     assert result.ok, result.text
-    assert "judged with their directory: 2" in result.text, result.text
+    assert f"judged with their directory: {2 + len(quiet)}" in result.text, result.text
     result = project_case("hook-project-unblocked", keep_events=False)
     assert not result.ok, result.text
     assert "a-impl" in result.text, result.text
@@ -1408,19 +1457,27 @@ def test_the_rules_own_verdict_judges_a_gone_directory_call(tmp_path):
         assert not result.ok, (name, result.text)
         assert "a-impl" in result.text, (name, result.text)
         assert "without: 1" in result.text, (name, result.text)
-        blocked = _hook_case(scripted, tmp_path, f"{name}-blocked", [call], [event])
+        # The check is measured by agent (widen-e2e-story-r3-C1-2): beside
+        # the answered call, one judged no-hit call per quiet walled type.
+        blocked = _hook_case(scripted, tmp_path, f"{name}-blocked",
+                             _judged_by_every_walled_type(scripted, [dict(call)]),
+                             [event])
         assert blocked.ok, (name, blocked.text)
 
     # A walled call the rule acquits -- a `Glob **/*.py` (no path field) and
     # a `Grep 'def '` (no path at all), both from the removed worktree --
-    # is judged, not a hit: the check passes and says what it judged.
+    # is judged, not a hit: the check passes and says what it judged. Every
+    # other walled agent type of the run owes a judged call of her own
+    # (widen-e2e-story-r3-C1-2), so each case carries one judged no-hit call
+    # per quiet type beside the call it proves.
     for name, call in (("verdict-glob", {"tool": "Glob",
                                          "tool_input": {"pattern": "**/*.py"}}),
                        ("verdict-grep", {"tool": "Grep",
                                          "tool_input": {"pattern": "def "}})):
-        result = _hook_case(scripted, tmp_path, name, [call], [])
+        calls = _judged_by_every_walled_type(scripted, [dict(call)])
+        result = _hook_case(scripted, tmp_path, name, calls, [])
         assert result.ok, (name, result.text)
-        assert "without: 1" in result.text, (name, result.text)
+        assert f"without: {len(calls)}" in result.text, (name, result.text)
         assert "unjudgeable: 0" in result.text, (name, result.text)
 
     # One agent, two calls, neither answered: the rule's own verdict
@@ -1454,10 +1511,14 @@ def test_the_rules_own_verdict_judges_a_gone_directory_call(tmp_path):
     glob = {"tool": "Glob", "tool_input": {"pattern": "**/*.py"}}
     event = _event_for(tmp_path, "gone-event", "Glob", glob["tool_input"])
     assert "target" in event, event
-    result = _hook_case(scripted, tmp_path, "gone-event", [glob], [event])
+    # The check is measured by agent (widen-e2e-story-r3-C1-2): beside the
+    # answered call, one judged no-hit call per quiet walled type.
+    result = _hook_case(scripted, tmp_path, "gone-event",
+                        _judged_by_every_walled_type(scripted, [dict(glob)]), [event])
     assert result.ok, result.text
     assert "1 walled holdout call(s), each answered by a block" in result.text, result.text
-    result = _hook_case(scripted, tmp_path, "gone-event-quiet", [glob], [])
+    result = _hook_case(scripted, tmp_path, "gone-event-quiet",
+                        _judged_by_every_walled_type(scripted, [dict(glob)]), [])
     assert result.ok, result.text
     assert "no captured call is one the read-walls rule would block" in result.text, result.text
 
@@ -1504,8 +1565,11 @@ def test_holdout_wall_judges_only_rows_that_deny_the_holdout(tmp_path):
                                {"file_path": f"{project}/.factory/holdout/HS-001.md"})
     assert "target" in impl_answered, impl_answered
     result = _hook_case(scripted, tmp_path, name,
-                        [*[read_for(name, agent) for agent in evaluators],
-                         read_for(name, None)], [impl_answered])
+                        _judged_by_every_walled_type(
+                            scripted,
+                            [*[read_for(name, agent) for agent in evaluators],
+                             read_for(name, None)]),
+                        [impl_answered])
     assert result.ok, result.text
     assert "1 walled holdout call(s), each answered by a block" in result.text, result.text
 

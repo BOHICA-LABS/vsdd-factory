@@ -27,6 +27,7 @@ from pathlib import Path
 
 KILL_JSON = "kill.json"
 LOCK_WAIT = 60  # seconds snapshot waits for the run lock to free (3.3)
+TRIGGER_KEPT = "trigger.txt"  # in the attempt's folder: the text the kill fired on (ORCH-65)
 
 Kill = namedtuple("Kill", "name mode due restart_watch")
 
@@ -156,14 +157,24 @@ def kill_watch(kill: Kill):
     """The ``watch`` of a first attempt: the answer ``"kill"`` once the
     kill's trigger is due. A fault of the trigger is never a raise out of
     the watch: the wait loop would end the session with no record
-    (WR-e2e-story-4) -- here it answers ``""``, not yet."""
+    (WR-e2e-story-4) -- here it answers ``""``, not yet. The text the
+    trigger fired on is kept with the attempt (ORCH-65): a later look can
+    answer differently, and the record has to hold the text of the moment
+    the kill fired."""
 
     def watch(run_dir: Path, attempt_dir: Path) -> str:
         try:
-            fired, _text = kill.due(run_dir)
+            fired, text = kill.due(run_dir)
         except Exception:
             return ""
-        return "kill" if fired else ""
+        if not fired:
+            return ""
+        try:
+            Path(attempt_dir).mkdir(parents=True, exist_ok=True)
+            (Path(attempt_dir) / TRIGGER_KEPT).write_text(text + "\n", encoding="utf-8")
+        except OSError:
+            pass  # the kill stands; the snapshot asks the trigger again
+        return "kill"
 
     return watch
 
@@ -174,7 +185,11 @@ def snapshot(run_dir: Path, attempt, kill: Kill, *, trigger: str = "") -> dict:
     The wait at most :data:`LOCK_WAIT` for the run lock to empty, then the
     record is written atomically. Every key is written on every path: a
     fact that cannot be read is ``""``, ``False`` or ``[]``, never absent
-    (3.2), so the leg's checks and a later command read one shape.
+    (3.2), so the leg's checks and a later command read one shape. The
+    ``trigger`` is the text the kill fired on, kept with the attempt by
+    the watch (ORCH-65); where none was kept -- a kill the watch answered
+    before this record existed, or a lost file -- the trigger is asked
+    again at the moment of the record.
     """
     run_dir = Path(run_dir)
     project = run_dir / "project"
@@ -183,7 +198,8 @@ def snapshot(run_dir: Path, attempt, kill: Kill, *, trigger: str = "") -> dict:
     record = {
         "kill": kill.name,
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "trigger": trigger or _trigger_of(run_dir, kill),
+        "trigger": trigger or _kept_trigger(getattr(attempt, "directory", None))
+        or _trigger_of(run_dir, kill),
         "session_id": attempt.session_id,
         "recorded": _recorded_names(run_dir, attempt),
         "verdict": verdict,
@@ -266,6 +282,17 @@ def _trigger_of(run_dir: Path, kill: Kill) -> str:
     except Exception as exc:  # pragma: no cover - due never raises
         return f"unreadable trigger ({exc})"
     return text
+
+
+def _kept_trigger(attempt_dir) -> str:
+    """The trigger's text as the watch kept it with the attempt (ORCH-65),
+    ``""`` when none was kept -- then the trigger is asked again."""
+    if not attempt_dir:
+        return ""
+    try:
+        return (Path(attempt_dir) / TRIGGER_KEPT).read_text(encoding="utf-8").strip()
+    except (OSError, ValueError):
+        return ""
 
 
 def _in_flight(attempt) -> list[str]:

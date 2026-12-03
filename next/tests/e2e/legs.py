@@ -216,6 +216,8 @@ def probe_for(leg: str, run_dir: Path):
     if leg in ("boundary", "midstep", "ciwait"):
         checks = [*checks, check_restarted, check_restart_cheaper,
                   check_converged_not_reviewed_again]
+    if leg in REMOTELY_RUN:
+        checks = [*checks, check_double_asked]
     if leg == "pr":
         checks = [*checks, check_pr_delivered]
     if leg == "gate11":
@@ -332,7 +334,9 @@ def check_restart_cheaper(evidence) -> object:
     """Restartable (D3, TS "it starts fewer agents than a full run"): of the
     steps recorded before the kill, ``tests`` and ``implement`` -- and the
     review steps when the verdict is already ``converged`` -- are saved: the
-    last session recorded none of them again."""
+    last session recorded none of them again. A run that holds one attempt
+    holds no second session, and the saved steps cannot be judged on it
+    (ORCH-65): not measurable."""
     from tests.e2e.probe import Result
 
     kj = kills.read(evidence.run_dir)
@@ -349,6 +353,10 @@ def check_restart_cheaper(evidence) -> object:
         return Result("restart_cheaper", "restartable", False,
                       "not measurable: no step worth saving was recorded before the kill "
                       "(the run restarted from nothing)")
+    attempts = _run_record(evidence.run_dir).get("attempts") or []
+    if len(attempts) < 2:
+        return Result("restart_cheaper", "restartable", False,
+                      "not measurable: no second session ran")
     again = _last_session_recorded(evidence)
     repeated = [name for name in saved if name in again]
     if repeated:
@@ -389,6 +397,32 @@ def check_converged_not_reviewed_again(evidence) -> object:
                       f"a converged story was reviewed again: {', '.join(again)}")
     return Result("converged_not_reviewed_again", "restartable", True,
                   "the converged story was not reviewed again")
+
+
+def check_double_asked(evidence) -> object:
+    """Enforceable, the remotely run legs (ORCH-108 part 3): the double's
+    log holds a call of the delivery the SESSION made -- a ``pr`` word list
+    of the delivery's own, taken before the driver's own reading of the
+    state after the run. A leg whose delivery never reached the double
+    fails by name, whatever answered in its place; the result names how
+    many calls the log holds."""
+    from tests.doubles.gh import control
+    from tests.e2e.probe import Result
+
+    try:
+        calls = control.calls(Path(evidence.run_dir) / "gh-double")
+    except OSError as exc:
+        return Result("double_asked", "enforceable", False,
+                      f"the delivery's calls did not reach the double: the log "
+                      f"cannot be read ({exc})")
+    asked = [call for call in calls if list(call.get("argv") or [])[:1] == ["pr"]]
+    if not asked:
+        return Result("double_asked", "enforceable", False,
+                      f"the delivery's calls did not reach the double: the log holds "
+                      f"{len(calls)} call(s), none of them a `pr` call of the delivery")
+    return Result("double_asked", "enforceable", True,
+                  f"the double's log holds {len(asked)} delivery call(s) of "
+                  f"{len(calls)} logged")
 
 
 def check_pr_delivered(evidence) -> object:
@@ -521,15 +555,13 @@ def _leg_sentence(leg: dict) -> str:
 
 
 def _double_env(run_dir: Path) -> dict:
-    """The environment of a `pr` leg's session: the double's directory first
-    on the ``PATH`` (the loader and the probes keep the caller's), and the
-    state directory the double reads -- absolute, so a session started from
-    another working directory reads the same state (WR-e2e-story-9)."""
-    import os
-
-    double = NEXT / "tests" / "doubles" / "gh"
+    """The environment of a remotely run leg's session: the state directory
+    the double reads -- absolute, so a session started from another working
+    directory reads the same state (WR-e2e-story-9). The double's FOLDER
+    itself travels on the ``PATH`` that ``shells.prepare`` builds for every
+    session, whatever the leg (ORCH-108); no ``PATH`` of its own is built
+    here any more."""
     return {
-        "PATH": os.pathsep.join([str(double), os.environ.get("PATH", os.defpath)]),
         "GH_DOUBLE_STATE": str(Path(run_dir).absolute() / "gh-double"),
     }
 

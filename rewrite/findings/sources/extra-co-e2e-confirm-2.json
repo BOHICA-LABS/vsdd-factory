@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-e2e-C2-1",
+    "origin": "co-e2e, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_e2e_round.py",
+    "problem": "Caused by this pass's fix. test_not_measurable_names_the_type_without_a_call lost its positive half: 'With every walled type's calls captured and judged, the run passes' (whole = _with_holdout(scripted, tmp_path, 'all-judged'); assert result.ok; assert 'not measurable' not in result.text). That half still holds on the tree. Measured on the last mark 224aeca7, _holdout_result(_with_holdout(scripted, ..., 'all-judged')) answers ok True: 'no captured call is one the read-walls rule would block (judged with their directory: 6, without: 0, unjudgeable: 0)'. So the fix did not force the removal. The comment put in its place says that test_an_answered_hit_does_not_cover_a_type_without_a_judged_call 'holds both halves here'. That test builds a _hook_case, whose stored payloads are taken away. It is not this test's scripted run. The guard is not lost: test_a_blocked_read_of_a_standing_source_is_no_hit still passes the scripted run with one evaluator payload added. But a passing assertion was deleted, and the comment says something that is not true.",
+    "proposed_resolution": "In test_not_measurable_names_the_type_without_a_call, put back the three lines of the positive half (the 'all-judged' copy passes, and its text holds no 'not measurable'). Replace the comment with them. Test: the restored assertion passes on the tree. Break: _unmeasured_agent_types made to name every walled type whatever was judged; this test then fails on the restored half.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

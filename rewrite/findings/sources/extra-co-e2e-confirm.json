@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-e2e-C1-1",
+    "origin": "co-e2e, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/e2e_story_breaks.json",
+    "problem": "Caused by this round's fix. e2e-story's breaks table is not on co-e2e's lines in wave-3/paths.txt, and the round notes say it is not touched. The fixer rewrote the whole file from 4-space to 1-space JSON indentation: git diff shows 101 insertions and 101 deletions, while git diff -w shows only 8 changed lines, the `old` and `why` of conf-row-gate-gone and conf-walled-agents-ignored. Neither the account given to the confirmer nor co-e2e.json reports the change. The two rows' updates are needed: the fix moved the code they quote, and test_e2e_story_breaks_table pins every `old` text. Measured with run_breaks.py --only on those two rows, both are held. The reformat is not needed, and it makes every row of another unit's table conflict for the units that add rows to it later.",
+    "proposed_resolution": "Put next/tests/unit/e2e_story_breaks.json back in the formatting it has at c1ee8375 (indent 4). Keep only the new `old` and `why` texts of conf-row-gate-gone and conf-walled-agents-ignored. Report the file in the fixer's return as a hunk, with the reason that the moved code is quoted by these two rows and pinned by test_e2e_story_breaks_table. The orchestrating session adds a line `co-e2e hunk next/tests/unit/e2e_story_breaks.json`. Check: git diff -w and git diff of the file both show only those two rows, test_e2e_story_breaks_table passes, and run_breaks --only on the two rows holds both.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-e2e-C1-2",
+    "origin": "co-e2e, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_e2e_round.py",
+    "problem": "Caused by this round's fix. The proof test fails on a machine without zsh instead of skipping zsh by name. Its docstring and the round notes say a shell that is not installed is skipped by name, and the test fails only when neither zsh nor bash ran. The loop does a silent `continue`, and the last assertion is `len(listed) >= len(SHELLS)`. Measured in a clone with zsh resolved as absent: test_proof_of_orch_108_by_shell fails `assert 4 >= 7`. tests/hooks/test_hook_core_caller.py already treats zsh as optional on runners. Three smaller defects in the same proof: (a) step (d) runs `gh auth status` in the plain environment having resolved gh only in the pr environment. The round's first rule is to resolve before running, and here that has to happen in the environment that runs. (b) In test_the_session_carries_no_gh_credentials, the assertion `\"dummy\" not in json.dumps({k: v for k, v in scratch.pr_env.items() if k in (\"argv\", \"removed_env\")})` filters a session environment that never holds those keys, so it is always true and checks nothing. (c) test_e2e_probe.py::test_command_line_and_environment pins the added names without the two function variables, because dash drops them at exec. By the fixer's own comment, Apple's bash 3.2, which is macOS's /bin/sh, carries them, so on macOS the list may differ. Only the hosted macOS leg can show (c).",
+    "proposed_resolution": "In test_proof_of_orch_108_by_shell, keep the names of the shells that did not resolve and put them in the test's output (for example, a warnings.warn naming them). Compare the count of pr-list calls with the number of shells that ran, not with len(SHELLS). Keep `assert ran`. Run (a) in each of the two environments, and start gh only behind a guard inside the same shell: `p=$(whence -p gh)`, or `type -P gh` for bash, or `type -t gh` plus the function's body for interactive bash, must equal the double, else exit 97. Replace the vacuous assertion with one on the removed list and on a command.json the test writes from it: the names only, no value equal to `dummy`. In test_command_line_and_environment, drop names containing BASH_FUNC from `added` before comparing, so the list holds whichever /bin/sh runs. The test of the first part is the proof run with zsh resolved as absent, which should pass and name zsh. Its break is the count compared with len(SHELLS) again.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

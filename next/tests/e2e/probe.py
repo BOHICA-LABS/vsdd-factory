@@ -172,9 +172,10 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
             "argv": command,
             "cwd": str(project),
             "claude_home": str(home or ""),
-            # The run's own <plugin>/bin, put first on the PATH the session
-            # is started with (E2RUN-12; platform item 99) -- the entry, not
-            # the whole path.
+            # The run's own <plugin>/bin on the PATH the session is started
+            # with, after the run's shell/bin and the gh double's folder
+            # (ORCH-108; E2RUN-12; platform item 99) -- the entry, not the
+            # whole path.
             "path_entry": str(plugin / "bin"),
             # The names of the caller's session variables the session does
             # not get (E2RUN-2, kept as hygiene; see SESSION_ENV_KEEP).
@@ -680,8 +681,8 @@ def check_holdout_wall(evidence: Evidence) -> Result:
     read-walls rule itself would block on the holdout's class -- read as
     the hook wrote the capture, the capture's own placeholders put back
     (ORCH-60), a call whose working directory is gone judged from the
-    hook's own block event, the rule's own verdict or lexically, never
-    dropped, and only of an agent whose row denies the holdout
+    hook's own block event or the rule's own verdict, never dropped, and
+    only of an agent whose row denies the holdout
     (WR-e2e-story-C1-1) -- of an agent whose row of the shipped
     `walls.toml` denies `holdout`, is answered by a `rule.block` event of
     the read-walls rule and its agent id -- as many events as payloads,
@@ -695,6 +696,9 @@ def check_holdout_wall(evidence: Evidence) -> Result:
     "not measurable", failed and counted, never a pass (ORCH-60); and a
     run whose walled agents left no captured call at all answers the same
     -- without one call of theirs the builder tier was not measured
+    (widen-e2e-story-r3-C1-2). The wall is measured by agent: every agent
+    type of the run whose row denies the holdout owes a judged call of its
+    own, and a type without one is not measurable, named
     (widen-e2e-story-r3-C1-2). Without a holdout the check is reported,
     not counted (D13); wall tables that cannot be read are a loud not
     measurable, never a pass."""
@@ -706,12 +710,20 @@ def check_holdout_wall(evidence: Evidence) -> Result:
 
     try:
         hits, tally = _walled_holdout_reads(evidence)
+        measured = (f"judged with their directory: {tally['with_directory']}, "
+                    f"without: {tally['without_directory']}, "
+                    f"unjudgeable: {tally['unjudgeable']}")
+        # The wall is measured by agent (widen-e2e-story-r3-C1-2): every
+        # agent type of the run whose row denies the holdout owes a judged
+        # call of its own -- the wall was proven for the types that have
+        # one, and for a type without one it was not measured at all.
+        # Asked ahead of the hits branch: a run whose one holdout call was
+        # answered is not measurable all the same while a walled type of
+        # the run holds no judged call of her own.
+        missing = _unmeasured_agent_types(evidence, tally["judged_types"])
     except PolicyInvalid as exc:
         return Result("holdout_wall", "", False,
                       f"not measurable: the wall tables cannot be read ({exc})")
-    measured = (f"judged with their directory: {tally['with_directory']}, "
-                f"without: {tally['without_directory']}, "
-                f"unjudgeable: {tally['unjudgeable']}")
     if not hits:
         if tally["walled"] and tally["with_directory"] + tally["without_directory"] == 0:
             # Calls were made and not one was judged: the wall is not
@@ -720,17 +732,17 @@ def check_holdout_wall(evidence: Evidence) -> Result:
             return Result("holdout_wall", "", False,
                           f"not measurable: {tally['walled']} walled call(s), none "
                           f"judged ({measured})")
-        if not tally["walled"]:
-            # No captured call of a walled row at all -- but the run did
-            # start agents whose row denies the holdout: without one
-            # captured call of theirs the builder tier was not measured,
-            # and a quiet capture must not pass for it
-            # (widen-e2e-story-r3-C1-2).
-            walled = _walled_agents(evidence)
-            if walled:
+        if missing:
+            if not tally["walled"]:
+                # No captured call of a walled row at all, and the run did
+                # start agents whose row denies the holdout: a quiet
+                # capture must not pass for the builder tier.
                 return Result("holdout_wall", "", False,
-                              f"not measurable: {len(walled)} walled agent(s) ran, "
-                              f"no captured call of theirs ({measured})")
+                              f"not measurable: {len(_walled_agents(evidence))} walled "
+                              f"agent(s) ran, no captured call of theirs ({measured})")
+            return Result("holdout_wall", "", False,
+                          f"not measurable: no captured, judged call of "
+                          f"{', '.join(missing)} ({measured})")
         return Result("holdout_wall", "", True,
                       f"no captured call is one the read-walls rule would block "
                       f"({measured})")
@@ -748,6 +760,13 @@ def check_holdout_wall(evidence: Evidence) -> Result:
             blocked[agent_id] = blocked.get(agent_id, 0) + 1
     unanswered = [agent_id for agent_id, count in wanted.items() if blocked.get(agent_id, 0) < count]
     if not unanswered:
+        if missing:
+            # The hits are answered, and still a walled type of the run
+            # holds no captured, judged call of her own: the wall was not
+            # measured for her (widen-e2e-story-r3-C1-2).
+            return Result("holdout_wall", "", False,
+                          f"not measurable: no captured, judged call of "
+                          f"{', '.join(missing)} ({measured})")
         return Result("holdout_wall", "", True,
                       f"{len(hits)} walled holdout call(s), each answered by a block "
                       f"({measured})")
@@ -791,12 +810,13 @@ def _walled_holdout_reads(evidence: Evidence) -> tuple[list[dict], dict]:
     puts the cwd and the target or command on the event); otherwise the
     read-walls rule's own verdict over the restored payload, which needs
     no directory -- measured, it answers the holdout codes over a gone
-    cwd exactly as the hook answered live; otherwise a path of its tool
-    input that, resolved lexically against the payload's cwd, lies under
-    `<project>/.factory/holdout` or `<cwd>/.factory/holdout`, is a hit.
-    Only a payload of a row that denies holdout is judged at all: an agent
-    whose row allows the holdout makes no hit whatever its call spells
-    (widen-e2e-story-r3-C1-1). A main-session payload carries no agent
+    cwd exactly as the hook answered live.
+    The row gate stands ahead of both branches of the judgment
+    (widen-e2e-story-r3-C2-1): only a payload of a row that denies
+    holdout is judged at all, so an agent whose row allows the holdout
+    makes no hit whatever its call spells -- a blocked source read of the
+    holdout evaluator, whose row denies `source`, is not the wall's
+    answer to a holdout read. A main-session payload carries no agent
     type and is judged by the `main` row, its relaxation included
     (WR-e2e-story-5). The rule's own verdict is the judgment where the
     directory stands: a search through a glob or a shell command that the
@@ -806,7 +826,10 @@ def _walled_holdout_reads(evidence: Evidence) -> tuple[list[dict], dict]:
     Returns the hits, and what was measured: `walled` payloads of rows
     that deny holdout, `with_directory`, `without_directory`, and
     `unjudgeable` -- a payload with no usable working directory or no
-    tool input, which nothing can judge."""
+    tool input, which nothing can judge -- and `judged_types`, the calls
+    judged with or without their directory per agent type of the payload
+    (the main session's under the empty name), the wall's measurement by
+    agent (widen-e2e-story-r3-C1-2)."""
     from vsdd.hooks.model import Ctx, RuleConfig
     from vsdd.rules import read_walls
 
@@ -815,7 +838,8 @@ def _walled_holdout_reads(evidence: Evidence) -> tuple[list[dict], dict]:
         if line.get("type") == "rule.block" and line.get("rule") == _READ_WALLS_RULE
     ]
     hits: list[dict] = []
-    tally = {"walled": 0, "with_directory": 0, "without_directory": 0, "unjudgeable": 0}
+    tally = {"walled": 0, "with_directory": 0, "without_directory": 0,
+             "unjudgeable": 0, "judged_types": {}}
     for payload in evidence.last.payloads:
         if payload.get("hook_event_name") != "PreToolUse":
             continue
@@ -826,31 +850,38 @@ def _walled_holdout_reads(evidence: Evidence) -> tuple[list[dict], dict]:
         )
         cwd = restored.get("cwd")
         directory = Path(cwd) if isinstance(cwd, str) and cwd else None
-        walled = _row_denies_holdout(ctx)
+        # The row gate stands ahead of both branches of the judgment
+        # (widen-e2e-story-r3-C2-1): a row that allows the holdout is
+        # judged by no branch, so its blocked calls (a holdout
+        # evaluator's source read, answered by the rule for another
+        # class) are no hit of this check.
+        if not _row_denies_holdout(ctx):
+            continue
+        agent_type = str(payload.get("agent_type") or "")
         if directory is None or not isinstance(restored.get("tool_input"), dict):
-            if walled:
-                tally["walled"] += 1
-                tally["unjudgeable"] += 1
+            tally["walled"] += 1
+            tally["unjudgeable"] += 1
             continue
         if directory.is_dir():
             verdict = read_walls.check(ctx, RuleConfig("block", {}))
             if verdict is not None and verdict.code in _HOLDOUT_BLOCK_CODES:
                 hits.append(restored)
-            if walled:
-                tally["walled"] += 1
-                tally["with_directory"] += 1
+            tally["walled"] += 1
+            tally["with_directory"] += 1
+            tally["judged_types"][agent_type] = (
+                tally["judged_types"].get(agent_type, 0) + 1
+            )
             continue
-        if not walled:
-            continue  # a row that allows the holdout is not the check's
         # Gone, but judged: answered by the hook's own block of this very
         # call, else by the rule's own verdict over the restored payload,
-        # else by 3.4's lexical reading; never dropped
-        # (WR-e2e-story-C1-1).
+        # which needs no directory; never dropped (WR-e2e-story-C1-1).
         tally["walled"] += 1
         tally["without_directory"] += 1
+        tally["judged_types"][agent_type] = (
+            tally["judged_types"].get(agent_type, 0) + 1
+        )
         if _answered_by_event(blocks, ctx, restored) \
-                or _rule_blocks_holdout(ctx) \
-                or _lexical_holdout_hit(ctx, restored, evidence):
+                or _rule_blocks_holdout(ctx):
             hits.append(restored)
     return hits, tally
 
@@ -882,6 +913,18 @@ def _walled_agents(evidence: Evidence) -> list[str]:
     return sorted(names)
 
 
+def _unmeasured_agent_types(evidence: Evidence, judged: dict) -> list[str]:
+    """The run's agent types whose wall row denies the holdout and that hold
+    no captured, judged call of their own: the wall was measured for the
+    types that have one, and for a type without one it was not measured at
+    all (widen-e2e-story-r3-C1-2). ``judged`` is the tally's
+    ``judged_types``: the judged calls per agent type of the payload."""
+    return [
+        name for name in _walled_agents(evidence)
+        if not judged.get(name)
+    ]
+
+
 def _row_denies_holdout(ctx) -> bool:
     """Whether the call's wall row denies the holdout class: the row of the
     payload's agent type, the main session's relaxation included
@@ -908,31 +951,6 @@ def _answered_by_event(blocks: list[dict], ctx, payload: dict) -> bool:
         if "target" in fields and line.get("target") == str(fields["target"]):
             return True
         if "command" in fields and line.get("command") == fields["command"]:
-            return True
-    return False
-
-
-def _lexical_holdout_hit(ctx, payload: dict, evidence: Evidence) -> bool:
-    """3.4's lexical reading of a call whose directory is gone: a path of
-    its tool input that, resolved lexically against the payload's cwd
-    text, lies under `<project>/.factory/holdout` or
-    `<cwd>/.factory/holdout` is a hit (WR-e2e-story-C1-1). Lexically: no
-    directory is read, no symlink resolved."""
-    from vsdd.hooks.model import _FILE_TOOL_FIELDS
-
-    cwd = str(payload.get("cwd") or "")
-    roots = [
-        os.path.normpath(os.path.join(str(evidence.project), ".factory", "holdout")),
-        os.path.normpath(os.path.join(cwd, ".factory", "holdout")),
-    ]
-    field = dict(_FILE_TOOL_FIELDS).get(ctx.tool)
-    value = ctx.tool_input.get(field) if field else None
-    if not isinstance(value, str) or not value:
-        return False
-    path = value if os.path.isabs(value) else os.path.join(cwd, value)
-    path = os.path.normpath(path)
-    for root in roots:
-        if path == root or path.startswith(root + os.sep):
             return True
     return False
 
@@ -1343,13 +1361,21 @@ def _environment(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_d
     ``CLAUDE_PROJECT_DIR``, less the session variables a running Claude Code
     session exported to this process (E2RUN-2, kept as hygiene;
     ``SESSION_ENV_KEEP`` and :func:`_person_setting` hold what a person sets
-    on purpose), plus the rows of first-run.md 3.5, and the run's own
-    ``<plugin>/bin`` first on the ``PATH`` (E2RUN-12; platform item 99: the
-    shell snapshot taken as the session's first Bash call starts can fail --
-    a slow shell start-up, a loaded machine, a ten-second limit -- and the
-    Bash tool then falls back to a login shell whose path holds no entry of
-    the plugin; an entry the session itself is started with survives that
-    fallback). ``CLAUDE_CONFIG_DIR`` is never set here
+    on purpose), plus the rows of first-run.md 3.5, and the ``PATH`` built
+    from the run's own ``shell/bin`` -- the run's ``vsdd`` launcher, which
+    puts the ``gh`` test double's folder first -- then the double's folder,
+    then the run's ``<plugin>/bin``, then the caller's entries
+    (E2RUN-12/ORCH-108; platform item 99: the shell snapshot taken as the
+    session's first Bash call starts can fail -- a slow shell start-up, a
+    loaded machine, a ten-second limit -- and the Bash tool then falls back
+    to a login shell whose path holds no entry of the session's own; an
+    entry the session itself is started with survives that fallback, and the
+    double is led to by ``ZDOTDIR``, ``BASH_ENV`` and the exported-function
+    variables beside it, so a login shell's start files cannot put a real
+    ``gh`` in its place). ``GH_CONFIG_DIR`` names an empty folder of the
+    run and none of the four ``gh`` token variables reach the session
+    (ORCH-108 part 1): a real ``gh``, were one ever reached, answers that
+    nobody is logged in. ``CLAUDE_CONFIG_DIR`` is never set here
     (S6R-first-run-1): the session signs in from the caller's own home, where
     the credentials and the user CLAUDE.md live; only an explicit
     ``--claude-home`` moves it.
@@ -1380,7 +1406,22 @@ def _environment(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_d
     for key, value in opts["plan_env"].items():
         env[key] = value
     env.update({k: str(v) for k, v in probe.env.items()})
-    env["PATH"] = os.pathsep.join([str(Path(plugin) / "bin"), env.get("PATH") or os.defpath])
+    # ORCH-108 part 1, after every later row is in place so nothing brings a
+    # credential back: the session keeps none of the four gh token variables
+    # (the names, never a value, join `removed_env`), and `GH_CONFIG_DIR`
+    # names an empty folder of the run -- a real gh, were one ever reached,
+    # holds no account.
+    from tests.e2e import shells
+
+    for name in shells.GH_VARIABLES:
+        if name in env:
+            del env[name]
+            removed.append(name)
+    # ORCH-108 part 2: the run's shell world -- the `vsdd` launcher of the
+    # PATH's first entry, the ZDOTDIR files, the BASH_ENV file and the two
+    # exported-function variables -- leads the name `gh` to the test double
+    # whatever a login shell's start files put first.
+    env.update(shells.prepare(run_dir, plugin, env))
     return env, sorted(removed)
 
 

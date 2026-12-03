@@ -1,0 +1,184 @@
+[
+  {
+    "id": "shells-vsdd-out-of-path",
+    "file": "next/tests/e2e/shells.py",
+    "old": "        \"PATH\": os.pathsep.join([\n            str(bin_dir), str(DOUBLE_DIR), str(Path(plugin) / \"bin\"),\n            env.get(\"PATH\") or os.defpath,\n        ]),",
+    "new": "        \"PATH\": os.pathsep.join([\n            str(DOUBLE_DIR), str(Path(plugin) / \"bin\"),\n            env.get(\"PATH\") or os.defpath,\n        ]),",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_double_leads_every_session_path",
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "Without the run's own shell/bin first on the session PATH the run's vsdd launcher is not what the name vsdd means, so (b) of the proof fails and the PATH order is wrong (ORCH-108 part 2, means W)."
+  },
+  {
+    "id": "shells-zlogin-path-line-out",
+    "file": "next/tests/e2e/shells.py",
+    "old": "    _write_zsh_file(zdir / \".zlogin\", \".zlogin\", source_dir)",
+    "new": "    _write_zsh_file(zdir / \".zlogin\", \".zlogin\", source_dir, with_path=False)",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "The last line taken out of the run's .zlogin: a login zsh reads the person's .zlogin after the run's .zprofile, whose line put the person's brew first again, so `zsh -lc` resolves gh to the stand-in and the proof's (a) fails (ORCH-108 part 2, means Z1)."
+  },
+  {
+    "id": "shells-bash-env-dropped",
+    "file": "next/tests/e2e/shells.py",
+    "old": "        \"BASH_ENV\": str(shell / BASH_ENV_FILE),\n        \"BASH_FUNC_gh%%\": _function_value(),",
+    "new": "        \"BASH_FUNC_gh%%\": _function_value(),",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "With BASH_ENV unset a bash that is not interactive reads the person's profile alone, which puts the person's brew first, so `bash -lc` resolves gh to the stand-in and the proof's (a) fails (ORCH-108 part 2, means B2)."
+  },
+  {
+    "id": "shells-function-vars-dropped",
+    "file": "next/tests/e2e/shells.py",
+    "old": "        \"BASH_FUNC_gh%%\": _function_value(),\n        \"__BASH_FUNC<gh>()\": _function_value(),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "An interactive bash reads no BASH_ENV; without the two exported-function variables its typed gh resolves by the person's PATH, `type -t gh` is no function, and the proof's (a) fails for -lic and -ic (ORCH-108 part 2, means B1; Apple's bash 3.2.57 name `__BASH_FUNC<gh>()` held literally by test_the_double_leads_every_session_path)."
+  },
+  {
+    "id": "shells-config-dir-dropped",
+    "file": "next/tests/e2e/shells.py",
+    "old": "        \"GH_CONFIG_DIR\": str(run_dir / CONFIG_DIRNAME),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_session_carries_no_gh_credentials"
+    ],
+    "why": "Without GH_CONFIG_DIR the session's gh reads the caller's own configuration, credentials included, and the credentials assertion fails (ORCH-108 part 1)."
+  },
+  {
+    "id": "shells-one-token-kept",
+    "file": "next/tests/e2e/shells.py",
+    "old": "GH_VARIABLES = (\"GH_TOKEN\", \"GITHUB_TOKEN\", \"GH_ENTERPRISE_TOKEN\",\n                \"GITHUB_ENTERPRISE_TOKEN\")",
+    "new": "GH_VARIABLES = (\"GITHUB_TOKEN\", \"GH_ENTERPRISE_TOKEN\",\n                \"GITHUB_ENTERPRISE_TOKEN\")",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_session_carries_no_gh_credentials"
+    ],
+    "why": "With one token name kept the caller's GH_TOKEN passes into the session, the environment carries it, and the credentials assertion fails (ORCH-108 part 1)."
+  },
+  {
+    "id": "shells-double-remote-legs-only",
+    "file": "next/tests/e2e/shells.py",
+    "old": "            str(bin_dir), str(DOUBLE_DIR), str(Path(plugin) / \"bin\"),",
+    "new": "            str(bin_dir), str(Path(plugin) / \"bin\"),",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_double_leads_every_session_path",
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "Giving the double's folder to the remotely run legs only undoes ORCH-108's ruling that every session's gh is the double: the plain environment's PATH loses the double, the order assertion fails, and the plain leg's shells resolve the stand-in."
+  },
+  {
+    "id": "shells-launcher-path-unquoted",
+    "file": "next/tests/e2e/shells.py",
+    "old": "        \"exec \" + shlex.quote(str(plugin / \"bin\" / \"vsdd\")) + \" \\\"$@\\\"\\n\"",
+    "new": "        \"exec \" + str(plugin / \"bin\" / \"vsdd\") + \" \\\"$@\\\"\\n\"",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_proof_of_orch_108_by_shell"
+    ],
+    "why": "The launcher's exec line written without quoting: the proof's run directory holds a space, the exec of the plugin launcher fails in every shell, and (b) fails -- a run directory with a space is no fault (WR-e2e-story-1)."
+  },
+  {
+    "id": "leg-check-let-through",
+    "file": "next/tests/e2e/legs.py",
+    "old": "    asked = [call for call in calls if list(call.get(\"argv\") or [])[:1] == [\"pr\"]]\n    if not asked:",
+    "new": "    asked = [call for call in calls if list(call.get(\"argv\") or [])[:1] == [\"pr\"]]\n    if False:",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_leg_check_demands_the_deliverys_calls"
+    ],
+    "why": "With the empty-log case let through, a leg whose delivery never reached the double passes the check, and the empty-log assertion fails (ORCH-108 part 3)."
+  },
+  {
+    "id": "restart-cheaper-one-attempt-gone",
+    "file": "next/tests/e2e/legs.py",
+    "old": "    attempts = _run_record(evidence.run_dir).get(\"attempts\") or []\n    if len(attempts) < 2:\n        return Result(\"restart_cheaper\", \"restartable\", False,\n                      \"not measurable: no second session ran\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_restart_cheaper_says_not_measurable_with_one_attempt"
+    ],
+    "why": "Without the one-attempt branch the check judges the killed session itself as the second session and says 'the second session ran the saved step(s) again' of a run in which no second session ran (ORCH-65)."
+  },
+  {
+    "id": "kill-trigger-relooked",
+    "file": "next/tests/e2e/kills.py",
+    "old": "        \"trigger\": trigger or _kept_trigger(getattr(attempt, \"directory\", None))\n        or _trigger_of(run_dir, kill),",
+    "new": "        \"trigger\": trigger or _trigger_of(run_dir, kill),",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_kill_json_records_the_text_the_kill_fired_on"
+    ],
+    "why": "Asking the trigger again at the moment of the record writes the later look's 'not yet: the story worktree is clean' over a kill that fired -- the untrue text of ORCH-65 -- and the kept-text assertion fails."
+  },
+  {
+    "id": "holdout-substitution-restored",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\",
+    "new": "        restored[\"cwd\"] = str(evidence.project)\n        ctx = Ctx(restored, {\"CLAUDE_PLUGIN_ROOT\": str(evidence.plugin)},\n                  \"PreToolUse\", str(evidence.project))\n        if _answered_by_event(blocks, ctx, restored) \\",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_a_glob_from_the_removed_worktree_passes_unblocked"
+    ],
+    "why": "Judging a gone-directory call at the project is the measured fault of WR-e2e-story-C1-1: the implementer's Glob **/*.py then reads as ancestor_search of the holdout, an unanswered hit, and a correct run fails the counted check."
+  },
+  {
+    "id": "holdout-not-measurable-by-agent-gone",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if missing:\n            if not tally[\"walled\"]:\n                # No captured call of a walled row at all, and the run did\n                # start agents whose row denies the holdout: a quiet\n                # capture must not pass for the builder tier.\n                return Result(\"holdout_wall\", \"\", False,\n                              f\"not measurable: {len(_walled_agents(evidence))} walled \"\n                              f\"agent(s) ran, no captured call of theirs ({measured})\")\n            return Result(\"holdout_wall\", \"\", False,\n                          f\"not measurable: no captured, judged call of \"\n                          f\"{', '.join(missing)} ({measured})\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_not_measurable_names_the_type_without_a_call"
+    ],
+    "why": "Without the check by agent, a run whose implementer made no captured call while its test-writer did passes on the test-writer's calls alone (widen-e2e-story-r3-C1-2), and the not-measurable assertion fails. The measurement by agent stands ahead of both branches of the result since the close-out round co-e2e; the second break of it, at the hits branch, is holdout-not-measurable-in-hits-branch."
+  },
+  {
+    "id": "holdout-row-gate-standing-branch-only",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if not _row_denies_holdout(ctx):\n            continue",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_a_blocked_read_of_a_standing_source_is_no_hit"
+    ],
+    "why": "With the row gate only on the gone branch, the standing-directory branch makes a hit of the holdout evaluator's blocked source read -- a row that allows the holdout -- and the check fails naming a-eval (widen-e2e-story-r3-C2-1)."
+  },
+  {
+    "id": "tokens-removed-before-probe-env",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    env.update({k: str(v) for k, v in probe.env.items()})\n    # ORCH-108 part 1, after every later row is in place so nothing brings a\n    # credential back: the session keeps none of the four gh token variables\n    # (the names, never a value, join `removed_env`), and `GH_CONFIG_DIR`\n    # names an empty folder of the run -- a real gh, were one ever reached,\n    # holds no account.\n    from tests.e2e import shells\n\n    for name in shells.GH_VARIABLES:\n        if name in env:\n            del env[name]\n            removed.append(name)",
+    "new": "    from tests.e2e import shells\n\n    for name in shells.GH_VARIABLES:\n        if name in env:\n            del env[name]\n            removed.append(name)\n    env.update({k: str(v) for k, v in probe.env.items()})",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_the_tokens_leave_after_probe_env_and_plan_env"
+    ],
+    "why": "The removal moved before env.update(probe.env): the probe's own GH_TOKEN and the plan's GITHUB_TOKEN come back into the session environment behind the driver's back, and the ordering test fails (ORCH-108 part 1; co-e2e-C1-2, part 2 held by no test)."
+  },
+  {
+    "id": "lexical-arm-restored",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx):\n            hits.append(restored)",
+    "new": "        if _answered_by_event(blocks, ctx, restored) \\\n                or _rule_blocks_holdout(ctx) \\\n                or _lexical_holdout_hit(ctx, restored, evidence):\n            hits.append(restored)",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_an_edit_of_the_holdout_from_the_removed_worktree_passes"
+    ],
+    "why": "The arm restored convicts the very call the confirmation measured: the hook-allowed Edit of the holdout file from the removed worktree becomes a hit without a block event, the check fails a correct run, and the Edit assertion fails -- the arm, judged by no test in the branch before, is measured here and is gone (WR-e2e-story-C1-1)."
+  },
+  {
+    "id": "holdout-not-measurable-in-hits-branch",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    if not unanswered:\n        if missing:\n            # The hits are answered, and still a walled type of the run\n            # holds no captured, judged call of her own: the wall was not\n            # measured for her (widen-e2e-story-r3-C1-2).\n            return Result(\"holdout_wall\", \"\", False,\n                          f\"not measurable: no captured, judged call of \"\n                          f\"{', '.join(missing)} ({measured})\")",
+    "new": "    if not unanswered:",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_an_answered_hit_does_not_cover_a_type_without_a_judged_call"
+    ],
+    "why": "The check by agent taken off the hits branch: a run whose one holdout call was answered passes on it while the implementer holds no judged call of her own, and the not-measurable assertion fails (widen-e2e-story-r3-C1-2, the round's remaining part)."
+  },
+  {
+    "id": "proof-count-compared-with-all-shells",
+    "file": "next/tests/unit/test_co_e2e_round.py",
+    "old": "    assert len(ran) == 4, ran  # bash: -lc, -c, -lic, -ic\n    from tests.doubles.gh import control\n\n    calls = control.calls(scratch.run_dir / \"gh-double\")\n    listed = [call for call in calls if list(call.get(\"argv\") or [])[:2] == [\"pr\", \"list\"]]\n    assert len(listed) >= len(ran), (ran, calls)",
+    "new": "    assert len(ran) == 4, ran  # bash: -lc, -c, -lic, -ic\n    from tests.doubles.gh import control\n\n    calls = control.calls(scratch.run_dir / \"gh-double\")\n    listed = [call for call in calls if list(call.get(\"argv\") or [])[:2] == [\"pr\", \"list\"]]\n    assert len(listed) >= len(SHELLS), (ran, calls)",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_proof_names_a_skipped_shell_and_counts_what_ran"
+    ],
+    "why": "The count compared with the whole matrix again: with zsh absent four shells ran and logged four `pr list` calls, seven are demanded, and the proof fails instead of skipping the absent shell by name (co-e2e-C1-2)."
+  }
+]
