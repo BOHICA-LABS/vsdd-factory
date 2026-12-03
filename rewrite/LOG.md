@@ -5485,3 +5485,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:11 to 00:18 on 2026-12-03: the 26 runs stopped at the user's word; no lock and no new unfinished git operation in any worktree; ready for the reboot. Written at 00:19.
 
 - 00:21 the leftover test lines stopped; 00:22 test_slot.py made first come, first served with its test (3 passed). Written at 00:23.
+
+- 2026-12-03 11:17 to 11:35: the session resumed on the Linux worker claude-01 (128 threads; the whole suite in 7 minutes); the 26 stopped runs relaunched by their run ids with no finished agent repeated; survey-build's sixth round launched; the stack's top has five red tests on this machine, being read; the guard of real runs must be rebuilt for Linux. Written at 11:35.

@@ -1,20 +1,21 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-02 at 23:49, BEFORE A REBOOT OF THE MACHINE that the
-user asked for at 23:27 (part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
-moment and wins; THE FIRST ROW OF ITS LIST 'OWED BY THE ORCHESTRATING SESSION' HOLDS THE STEPS AFTER THE
-REBOOT; part (0.10) holds every step as one dated sentence). The user's date for all planned functionality
-is **Saturday 2026-12-05 at midnight**, and it was told as not reachable at the machine's speed of that
-evening: the machine was limited by heat (macOS allowed 6 to 8 of its 16 cores; a computation got a
-twentieth of a core; the test queue was full with waits of two hours). Twenty-seven levels landed at 13:16
-and were pushed (`c1ee8375`); ten closed levels stand stacked on that point for the next landing; four
-local record commits stand above it, not pushed; seventeen unit builds and nine rounds were in flight and
-die with the reboot: each is relaunched IN THE SAME SESSION (`claude --resume`, this session) by its run id
-(`python3 -B /Users/jmagady/dev2/vsdd-factory-units/.orch/in_flight.py` lists them); the sixth round of
-survey-build is prepared and not launched; the report of `wf-verify-r3` is not taken. The numbered steps of
-the block below that name files or commands of the morning (step 2's launch files, step 3's commands) are
-history where the index says otherwise: follow the index.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 11:35 (part (0.0) of the block 'RESUME HERE'
+in `rewrite/STATE.md` is the index of that moment and wins; THE FIRST ROW OF ITS LIST 'OWED BY THE
+ORCHESTRATING SESSION' holds the facts of the machine; part (0.10) holds every step as one dated sentence).
+SINCE 2026-12-03 THE WORK RUNS ON A LINUX WORKER (`claude-01`: Ubuntu 24.04, x86_64, 128 threads; read
+`~/MOVED-TO-WORKER.md` first; every folder keeps its path; there is no macOS, so every Mac form in older
+text of the record is history): the whole suite runs in seven minutes as 32 processes, the test queue has
+48 slots, and nothing is 'load' any more. The user's date for all planned functionality is **Saturday
+2026-12-05 at midnight**; the owner's word of 2026-12-03 is to run flat out. Twenty-seven levels landed on
+2026-12-02 and were pushed (`c1ee8375`); ten closed levels stand stacked on that point; local record commits
+stand above it, not pushed; seventeen unit builds and ten rounds are in flight, relaunched on the worker by
+their run ids. A STOPPED RUN IS RELAUNCHED from `U/.orch/relaunch/<run id>.js` with
+`Workflow({scriptPath, resumeFromRunId})` (`U/.orch/launch_args.py --write`, then
+`U/.orch/relaunch_scripts.py`), never by typing its arguments. No real claude run until the guard
+`U/.orch/claude_guarded.sh` is rebuilt for Linux. The numbered steps of the block below that name files or
+commands of 2026-12-02 are history where the index says otherwise: follow the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
