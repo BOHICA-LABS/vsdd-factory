@@ -2,7 +2,7 @@
  {
   "id": "WR-wf-verify-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the first confirmation. The review task's T line and the delta range name the round baseline's commit whole: 'Commit reviewed: <b.sha>.' and '(range <base>...<b.sha>)', as plan.js's task and H1's writer do; the summaries keep the sha12 the messages M5 and M9 spell. Added v1c, a 40-hex run whose stub review copies the commit the task shows and whose round converges only when the full sha rode the task; and the break wr1-full-sha-sliced. THE UNIT'S TABLE OF BREAKS held 38 of 38 in the run of the fork that took the report, before the seal (U/.check/wf-verify-breaks.txt).",
+  "what_was_done": "Confirmed in the first confirmation. The review task's T line and the delta range name the round baseline's commit whole: 'Commit reviewed: <b.sha>.' and '(range <base>...<b.sha>)', as plan.js's task and H1's writer do; the summaries keep the sha12 the messages M5 and M9 spell. Added v1c, a 40-hex run whose stub review copies the commit the task shows and whose round converges only when the full sha rode the task; and the break wr1-full-sha-sliced. AFTER THE THIRD ROUND (taken on the Linux worker on 2026-12-03): the unit's table of breaks held 47 of 47, no control failed (U/.check/wf-verify-breaks.txt); the whole suite on the unit's tree shows no failure that its base, the preview of survey-build, does not show on the same machine (U/.check/wf-verify-r3-whole against U/.check/linux-base-full), apart from tests/unit/test_gate_wave_job.py::test_after_real_delivery (it fails by chance on this machine on the base too: alone, 2 of 8 runs on the base 17d8eaca and 5 of 8 on the unit's tree, U/.check/wf-verify-r3-after-real-*.txt; the fixture's two versions of tally/blade.py have one byte length and are written inside one second, so the fixture's own test command reads the stale bytecode; not this unit's file and nothing the unit changes is read by it). THE UNIT IS CLOSED: nothing of its own is open on the path of ordinary use; it joins the stack after survey-build is closed and on it, in the order fix-route-waits, fix-route-row12, wf-wave, wf-feature, wf-verify.",
   "where": "next/plugins/vsdd-factory/workflows/verify.js (T, where); tests tests/workflows/verify.test.mjs v1c; break next/tests/unit/wf_verify_breaks.json wr1-full-sha-sliced"
  },
  {
@@ -92,8 +92,8 @@
  {
   "id": "WR-wf-verify-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "Major, the first confirmer's own (the class of WR-wf-verify-9: a required input of a review method missing from its task); what the second confirmation left is three parts. (a) ON THE PATH OF A FIRST RELEASE, by reading: in full scope (first_release true) the security reviewer's task holds 'Scope: the whole system.' and neither a diff patch and a commit range nor the word none, where methods/security-review.md names 'the diff patch and the commit range' among its inputs and ends 'reviewed_sha is the second commit of the range in the task'; the script then requires reviewed_sha to equal the round's commit, so a reviewer that stops for the missing range or names no commit fails its round (the class of ORCH-111, which a real run showed for another task). IN THE THIRD ROUND: the security row says, in full scope, that there is no patch and no range and that the commit reviewed is the one named; v-table runs both scopes. (b) NOT ON THE PATH, for the last pass of the close-out: test_inputs_table holds the table in one direction only (a clause added to a method's Inputs line leaves it passing: measured by the confirmer). (c) The page: the step of the security review says what its task carries in each scope (no architecture sentence), with part (a)'s sentence, in the third round; the plan is not amended.",
-  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+  "what_was_done": "BUILT IN THE THIRD ROUND AND CONFIRMED, parts (a) and (c): Part (a), as ruled: the security row of INPUT_ROWS carries its own scope sentence -- in full scope 'Scope: the whole system. Diff patch: none; commit range: none; the commit reviewed is the one named above.' (written in the row itself as scope === 'full' ? '<that sentence>' : where; no name secWhere exists), which names each of the two inputs none and says which commit reviewed_sha is; in delta scope the row keeps the shared where with the delta's patch and range as today. v-table now runs both scopes: the delta reviewers run asserts the security task's 'Scope: the delta. LEFT, part (b), as ruled: tests/lint/test_verify_workflow.py::test_inputs_table holds the table of inputs in one direction only (each fragment the lint names stands in the row; a row's own input the lint does not name is not seen). Minor, not on the path of ordinary use: for the close-out's last pass of the lint.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (INPUT_ROWS's security-review row and its own scope expression, scope === 'full' ? '<the full-scope sentence>' : where); next/tests/workflows/verify.test.mjs (v-table, both scopes); next/tests/lint/test_verify_workflow.py::_TABLE_FRAGMENTS; next/tests/unit/wf_verify_breaks.json (c12a-*, c12b-*); rewrite/spec/workflows/verify.md (the security step)"
  },
  {
   "id": "WR-wf-verify-F1-1",
@@ -169,14 +169,38 @@
  },
  {
   "id": "ORCH-117",
-  "outcome": "left-for-builder",
-  "what_was_done": "VERIFY.JS LOSES A REFUSING CLOSE'S ERROR: entered on 2026-12-02 by reading (from ORCH-115) and MEASURED at the unit's report on its tree at the second pass (the mark 2935d299), with the unit's own scenario runner (runVerify({close: [...]}) by import; U/.orch/verify_close_probe.mjs, its output kept as U/.check/wf-verify-close-probe.txt): (1) the close answering twice {ok: false, error: 'the verify checkpoint could not finish: verify.json is 8088 bytes; the cap is 4000', status: ''} gives status `failed`, summary 'The checkpoint did not answer for run r1; the run lock may still be held.', next {kind: ''}, after two close calls (close, close-2); (2) an EMPTY error twice gives the same result word for word; (3) a refusal and then an answer with status `partial` gives 'Verify converged in this run, but the checkpoint answered \"partial\": it is not closed.' and a refusal and then `done` gives the converged summary: the refusal's reason is in neither. No fix pass touched end(); no test of the unit holds a close's silence or refusal at all (the scenarios closeSilent, closeSilentTwice and closeNotOnPath of the scenario module are asserted by no test, and their two 'silent' answers carry the errors 'printed nothing' and 'still nothing', which are no shape of silence). A major on the path of ordinary use: THE THIRD ROUND wf-verify-r3 (U/.orch/wvf_r3.py), with the ruling wave.js got and held in its third round.",
-  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the unit's third round (wf-verify-r3) and confirmed there, 2 of 2. verify.js's own region classifies the close's answer once (closeClass): an answer with a status or ok true; the missing tool (notOnPath, its NOT_ON_PATH_SUMMARY remedy kept); SILENCE, ok false with no status and an error that is empty or the stamped relay's own lost-answer sentence, named once as the constant RELAY_LOST; A REFUSAL, ok false with no status and any other error. Only a silent close (or a lost tool) is asked once more (close-2); a refusal ends the exchange, and when a silent first answer is followed by a refusal the refusal is kept. The confirmer measured the answers through the unit's scenario module (a refusal twice: failed, ONE close call, the loud sentence and the reason whole; silence twice: the old sentence, two calls) and held ten breaks of its own.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js (end(), closeClass, fitSummary, RELAY_LOST, REFUSED_DONE); next/tests/workflows/verify_scenario.mjs (closeSilent, closeSilentTwice, closeLostRelay, closeRefused, closeSilentThenRefused); next/tests/workflows/verify.test.mjs (v17, v18); next/tests/lint/test_verify_workflow.py::test_close_lost_answer_word_ties_to_the_relay; next/tests/unit/wf_verify_breaks.json (o117-*, o17-*); rewrite/spec/workflows/verify.md (Ends)"
  },
  {
   "id": "ORCH-154",
   "outcome": "left-for-builder",
   "what_was_done": "Minor, a failure under the machine's load: tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked failed once in the builder's measured line (54 minutes, 1,484 tests, beside some thirty other workflows) and passed alone in 31.8 s; it failed in no later line of the unit (the confirmer's run of the file: 4 passed in 64 s). The cause was not measured. For the list of tests that fail only under load (the close-out's last pass of the tests).",
   "where": "next/tests/hooks/test_ordinary_commands.py"
+ },
+ {
+  "id": "wf-verify-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The confirmer's entry on the round's own record: the outcome entry of WR-wf-verify-C1-2 named an identifier secWhere twice and gave the lint's fragment as '[T, secWhere,'; no such name stands in next/ (verify.js writes the sentence in the row itself, scope === 'full' ? '<sentence>' : where, and the lint's fragment is \"[T, scope === 'full'\"). Corrected by the fork that took the report, in the unit's worktree before the seal: the three places of rewrite/findings/outcomes/wf-verify-r3.json say the tree's spelling. No code changed. The file keeps its name: it lies on the unit's lines of the paths file (scope prints nothing).",
+  "where": "rewrite/findings/outcomes/wf-verify-r3.json"
+ },
+ {
+  "id": "wf-verify-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package W7, not caused by the round: tests/unit/test_wf_verify_seam.py::test_s2_real_gate_release_diff_patch calls the real `gate release --only baseline --wait 120` once and asserts on that first answer; on the Mac under a load of 441 to 495 the job was still running at 120 s, the answer was `pending` and the test failed (in the round's line, alone, and as the control of the break wr11-s2-head-range-patch). MEASURED ON THE LINUX WORKER on 2026-12-03 by the fork that took the report: it passes in the whole suite on the unit's tree, in the unit's own line through the queue and as that break's control (the break held in 3 s). The test still does not do what the relay tells a clerk to do with a pending answer: for the close-out's last pass of the tests (repeat the command while the state is pending, a bounded number of times; a test that stubs one pending answer; a break).",
+  "where": "next/tests/unit/test_wf_verify_seam.py"
+ },
+ {
+  "id": "wf-verify-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package A6a, met by the confirmer and not this unit's: methods/security-review.md says '`reviewed_sha` is the second commit of the range in the task.', which has no reading in full scope, where the security task now says 'Diff patch: none; commit range: none; the commit reviewed is the one named above.' (the task's own sentence tells the reviewer which commit to copy, so nothing is read wrong today). For the close-out's last pass of the methods: review-system's sentence ('the commit the task names as reviewed, copied; of a range, its second commit'), and a lint that holds each reviewer method whose inputs name a range to it.",
+  "where": "next/plugins/vsdd-factory/methods/security-review.md"
+ },
+ {
+  "id": "ORCH-175",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package W7, for this unit at its sync onto the closed survey-build: the unit's scenario module cans the survey's refusal as 'unmet: cycle_open' (tests/workflows/verify_scenario.mjs, the scenario surveyRefused) and verify.test.mjs asserts that summary; since survey-build's fifth round the verify frame asks `picked_cycle_open` in place of `cycle_open`, so the canned word is no longer the real survey's. The test is green as canned (the script hands the survey's error on unread). At the sync the two strings are re-spelt and the node suite run; nothing else of the unit names the precondition.",
+  "where": "next/tests/workflows/verify_scenario.mjs; next/tests/workflows/verify.test.mjs"
  }
 ]

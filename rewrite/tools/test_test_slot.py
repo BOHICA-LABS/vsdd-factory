@@ -69,3 +69,34 @@ def test_a_stopped_waiter_takes_its_ticket_with_it(tmp_path):
     assert tickets(tmp_path) == []
     assert holder.wait(timeout=300) == 0
     assert out.read_text().split() == ['holder']
+
+
+def _real_gh():
+    import shutil
+    try:
+        elf = open('/usr/bin/gh', 'rb').read(4) == b'\x7fELF'
+    except OSError:
+        elf = False
+    return sys.platform.startswith('linux') and shutil.which('bwrap') and elf
+
+
+def test_a_line_cannot_start_the_real_gh(tmp_path):
+    """On a machine with bwrap and a real gh at /usr/bin/gh: a line through the queue cannot execute it, a script
+    named gh on the line's own PATH still runs, and TEST_SLOT_SHIELD=0 leaves the command as it is."""
+    import pytest
+    if not _real_gh():
+        pytest.skip('no bwrap or no program file at /usr/bin/gh on this machine')
+    double = tmp_path / 'bin'
+    double.mkdir()
+    (double / 'gh').write_text('#!/bin/sh\necho double\n')
+    (double / 'gh').chmod(0o755)
+    env = dict(os.environ, TEST_SLOT_DIR=str(tmp_path / 'slots'), TEST_SLOT_POLL='0.2')
+    line = [sys.executable, '-B', str(TOOL), '--slots', '1', '--']
+    real = subprocess.run(line + ['/usr/bin/gh', '--version'], env=env, capture_output=True, text=True)
+    assert real.returncode != 0 and 'gh version' not in real.stdout
+    scripted = subprocess.run(line + ['sh', '-c', f'PATH={double}:/usr/bin:/bin gh'], env=env, capture_output=True, text=True)
+    assert scripted.returncode == 0 and scripted.stdout.strip() == 'double'
+    built = subprocess.run(line + ['sh', '-c', 'PATH=/usr/bin:/bin gh --version'], env=env, capture_output=True, text=True)
+    assert built.returncode != 0 and 'gh version' not in built.stdout
+    off = subprocess.run(line + ['/usr/bin/gh', '--version'], env=dict(env, TEST_SLOT_SHIELD='0'), capture_output=True, text=True)
+    assert off.returncode == 0 and 'gh version' in off.stdout

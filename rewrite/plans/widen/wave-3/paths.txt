@@ -1737,6 +1737,8 @@ fix-route-revise  own  next/tests/unit/test_route_revise_*.py
 fix-route-revise  own  next/tests/unit/route_revise_breaks.json
 fix-route-revise  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
 fix-route-revise  hunk rewrite/spec/tables/routes.toml
+# the ruled answer of state 1b (ORCH-156: `feature`, was `spec`) unpins one test of the level below, renamed with it
+fix-route-revise  hunk next/tests/unit/test_route_row12_fast.py
 
 # The round fix-hook-limits (2026-12-02; ORCH-161, ORCH-162, ORCH-168, from the full reading of the brownfield
 # leg B-R2-f), cut from the pushed trunk c1ee8375: the platform's limits of the hook wires are raised (PreToolUse
@@ -1767,3 +1769,45 @@ fix-hook-limits  hunk rewrite/spec/topics/hook-failure.md
 fix-hook-limits  hunk rewrite/spec/topics/rule-model.md
 fix-hook-limits  hunk rewrite/spec/rules/decisions.md
 fix-hook-limits  hunk rewrite/spec/rules/script-origin.md
+
+# The light round linux-reds (2026-12-03; the first full check on the Linux worker, the stack's top c0ce5073:
+# 8,745 tests, five failed), cut from the pushed trunk c1ee8375: four tests that held on the Mac only. The
+# variant differential of the read walls checks a closed row only at a placement it weighed; the chain builder
+# of the main differential takes a swept cut only whole; one row of the merge guard's test states both things
+# git does with a planted link in a worktree (2.43 and 2.50); the one test that starts a real server takes a
+# port span of its own. TESTS ONLY. test_walls_read_rule.py: `_walked_chains` and the closing loop of
+# test_differential_on_variant_spellings, not the functions fix-walls-paths changes
+# (test_stream_redirect_rule_property, the file's end). test_merge_guard.py: the story-worktree row of
+# test_unreadable_head_forms_block_at_every_placement, not fix-walls-paths' functions
+# (test_unknown_directory_blocks, test_opaque, the file's end) nor rules-bash's
+# (test_global_option_table_is_one). The fifth red, ORCH-145, is fix-walls-paths'.
+linux-reds  own  rewrite/findings/outcomes/linux-reds*.json
+linux-reds  own  next/tests/unit/test_linux_reds_*.py
+linux-reds  own  next/tests/unit/linux_reds_breaks.json
+linux-reds  hunk next/tests/hooks/test_walls_read_rule.py
+linux-reds  hunk next/tests/hooks/test_merge_guard.py
+linux-reds  hunk next/tests/unit/test_jobs_rest_ready.py
+
+THE ROUND'S PATH LINES, for rewrite/plans/widen/wave-3/paths.txt (add them before the launch):
+# The light round fix-route-blocked (2026-12-03; ORCH-165 and the rider fix-route-revise-C1-1), cut from the
+# sealed commit of fix-route-revise (90e5d148) so that the four route rounds stand in order on the preview of
+# survey-build: the route never names a workflow whose survey refuses the state for a waiting decision
+# (blocked.<unit>, spec-gap.<unit>, finding.<unit>, in the standing cycle as in an open one): it answers
+# human with the decisions; and a survey that refuses for a waiting decision lists it in `decisions`.
+# state/route.py: one predicate's use around next_step (a decorator line above the `def`, which hub-state
+# changes: both are kept at hub-state's sync) and its helper at the file's foot; hub-state's lines (22, 24, 49
+# to 50) and team-records' sort are not touched. surveys/steps.py: survey_waits only (lines 128 to 169).
+# surveys/story.py: the one Stop of an open decision (lines 402 to 408). routes.toml: new comment lines after
+# line 17, no existing line. commands/survey.md: one sentence at lines 62 to 65. The two files of
+# fix-route-row12 are the rider's (its table's row and the module docstring).
+fix-route-blocked  own  rewrite/findings/outcomes/fix-route-blocked*.json
+fix-route-blocked  own  next/tests/unit/test_route_blocked_*.py
+fix-route-blocked  own  next/tests/unit/route_blocked_breaks.json
+fix-route-blocked  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-route-blocked  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+fix-route-blocked  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+fix-route-blocked  hunk rewrite/spec/tables/routes.toml
+fix-route-blocked  hunk rewrite/spec/commands/survey.md
+fix-route-blocked  hunk next/tests/unit/route_row12_breaks.json
+fix-route-blocked  hunk next/tests/unit/test_route_row12_fast.py
+

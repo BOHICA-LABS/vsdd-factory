@@ -4,10 +4,6 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-wf-verify-C1-2",
-  "unit": "wf-verify"
- },
- {
   "id": "WR-wf-verify-F1-1",
   "unit": "wf-wave"
  },
@@ -48,11 +44,23 @@
   "unit": "WW-2"
  },
  {
-  "id": "ORCH-117",
-  "unit": "wf-verify"
- },
- {
   "id": "ORCH-154",
   "unit": "close-out"
+ },
+ {
+  "id": "WR-wf-verify-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-verify-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-verify-r3-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-175",
+  "unit": "wf-verify"
  }
 ]

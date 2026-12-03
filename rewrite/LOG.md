@@ -5487,3 +5487,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:21 the leftover test lines stopped; 00:22 test_slot.py made first come, first served with its test (3 passed). Written at 00:23.
 
 - 2026-12-03 11:17 to 11:35: the session resumed on the Linux worker claude-01 (128 threads; the whole suite in 7 minutes); the 26 stopped runs relaunched by their run ids with no finished agent repeated; survey-build's sixth round launched; the stack's top has five red tests on this machine, being read; the guard of real runs must be rebuilt for Linux. Written at 11:35.
+
+- fix-route-revise reported on the worker: ORCH-156 confirmed; a fork takes the report and prepares fix-route-blocked (ORCH-165 with the rider C1-1). Written at 11:42.
+
+- wf-verify closed after its third round (c1c35ecc, 47 of 47 breaks, nothing of its own red on the worker); ORCH-174 (a test that fails by chance on a fast machine) and ORCH-175 entered. Written at 11:51.
+
+- The real-run guard rebuilt for Linux with bubblewrap and tested (38 of 38); the real story legs on the stack's top and the continuation of the brownfield leg started under it at 11:51. Written at 11:52.
+
+- The Linux reds read: ORCH-176 to ORCH-179 entered, the round linux-reds launched at 11:59; fix-route-revise closed (90e5d148) and fix-route-blocked launched at 12:00; fix-walls-paths-r3 not closed, a fourth round ruled as one rule over a set of places; the test queue covers the person's real gh on Linux. Written at 12:01.
+
+- 12:06 the full check of the stack's top under the cover of the real gh: four red, all known (ORCH-145, ORCH-146, ORCH-176, ORCH-178); the cover changes nothing else. Written at 12:06.
