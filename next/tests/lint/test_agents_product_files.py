@@ -1081,16 +1081,19 @@ class TestCommands:
     def test_items_are_no_kind_of_the_list(self, l8):
         """The exit-2 fact behind P2's item rule (WR-agents-product-4): item
         ids (CAP-, NFR-, E-) are no kind -- `list` refuses the kind with
-        exit 2, and `path` answers with no kind and no path -- so the item
-        identifier is minted from the files' headings, not from `list`."""
+        exit 2 -- so the item identifier is minted from the files' headings,
+        not from `list`; `path` answers the item's name as the kind, the
+        kind of its files and the defining file (ORCH-125)."""
         root, env = l8
         proc = self.run_vsdd(env, "-C", str(root), "list", "capability", "--json")
         assert proc.returncode == 2, proc.stdout + proc.stderr
         assert "no artifact kind named 'capability'" in proc.stdout + proc.stderr
         proc = self.run_vsdd(env, "-C", str(root), "path", "CAP-001", "--json")
         payload = json.loads(proc.stdout)
-        assert payload["kind"] == ""
-        assert payload["path"] == ""
+        assert payload["kind"] == "capability"
+        assert payload["file_kind"] == "domain-spec"
+        assert payload["path"].endswith("domain/capabilities.md"), payload
+        assert payload["exists"] is True
 
     def test_p2_and_p3_hold_those_words(self):
         for name in ("requirements", "holdout-scenarios"):
@@ -1098,6 +1101,57 @@ class TestCommands:
             assert "`exists` must be `false` (exit 1 is that answer, not a failure)" in text
             assert "vsdd -C <project dir> validate <path>" in text
             assert "`dangling_reference`" in text
+
+
+#: The writer of each kind that holds items (ORCH-123): the method whose
+#: step starts the kind's files, keyed by the registry's ``in`` cell.
+_ITEM_KIND_WRITERS = {"domain-spec": "domain-spec", "supplement": "requirements"}
+
+#: The group cell of the error-code mint, spelled as the methods spell it.
+_ITEM_GROUP = "<AREA>"
+
+
+def _mint_example(mint: str) -> str:
+    """A ``mint`` cell rendered with its lowest ``n`` (1), the group written
+    ``<AREA>``: the form the methods and templates name."""
+    return mint.format(n=1, group=_ITEM_GROUP)
+
+
+def item_forms() -> list[tuple[str, str, str]]:
+    """``(item id, in-kind, mint rendered with n = 1)`` of every ``[[item]]``
+    row of the registry, read from the table so a row a later unit adds is
+    demanded too; the walk holds by name that it is not empty and asserts
+    no count."""
+    rows = [
+        (row["id"], row["in"], _mint_example(row["mint"]))
+        for row in _registry()["item"]
+    ]
+    assert rows, "the registry holds no [[item]] row"
+    by_id = {name: (in_kind, form) for name, in_kind, form in rows}
+    for name in ("capability", "error-code"):
+        assert name in by_id, name
+    return rows
+
+
+class TestItemFormsAreNamed:
+    """ORCH-123: nothing an agent can read said what an item identifier
+    looks like, so the methods and the templates name each [[item]] row's
+    form as the registry mints it, and a row a later unit adds is demanded
+    of them in turn."""
+
+    def test_the_first_form_stands_in_the_writer_and_the_template(self):
+        registry = _registry()
+        for name, in_kind, form in item_forms():
+            writer = _ITEM_KIND_WRITERS[in_kind]
+            assert form in _read(f"methods/{writer}.md"), (name, in_kind, form)
+            assert form in _read(f"templates/{registry[in_kind]['template']}"), (name, form)
+
+    def test_capability_is_also_named_where_contracts_are_written(self):
+        """The contract's `capability` is a heading of the domain's
+        capabilities file, which `requirements` reads and the recovery of an
+        ingest adds to: both methods name `CAP-001`."""
+        assert "CAP-001" in _read("methods/requirements.md")
+        assert "CAP-001" in _read("methods/recover-contracts.md")
 
 
 if __name__ == "__main__":

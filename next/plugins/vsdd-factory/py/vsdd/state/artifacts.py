@@ -734,6 +734,23 @@ def path_for(ident: str) -> tuple[str, str] | None:
     return None
 
 
+def item_rel(root, ident: str) -> tuple[str, str, str | None] | None:
+    """``(item, the kind of its files, the defining file)`` when ``ident``
+    matches an ``[[item]]`` pattern (ORCH-125): ``vsdd path`` answers the
+    item's name as ``kind`` and the path of the file whose heading defines
+    it, ``None`` for that path when no heading does. ``None`` for an
+    identifier that matches no item, where today's answer stands."""
+    for item in (registry().items or {}).values():
+        if item.pattern is not None and item.pattern.fullmatch(ident):
+            rel = None
+            if root is not None:
+                known = _items_in_tree(root, tree_rels(root))
+                found = known.get(item.name, {}).get(ident)
+                rel = found[0] if found else None
+            return item.name, item.in_kind, rel
+    return None
+
+
 def load_artifact(root, ident_or_rel) -> Artifact:
     """Read one artifact by identifier or by project-relative path."""
     root = Path(root)
@@ -1122,6 +1139,7 @@ def check_text(
     problems.extend(_size_problem(kind, rel, text, config, old_size))
     problems.extend(_line_problem(kind, rel, body))
     problems.extend(_check_forbidden(kind, rel, body))
+    problems.extend(_check_item_headings(registry_, kind, rel, body))
     if kind.tables:
         problems.extend(_check_tables(kind, rel, body))
     problems.extend(
@@ -1251,6 +1269,93 @@ def _check_forbidden(kind: Kind, rel: str, body: str) -> list[Problem]:
     return problems
 
 
+def _mint_example(mint: str, group: str = "<GROUP>") -> str:
+    """A ``mint`` cell rendered with its lowest ``n`` (1): the example form
+    a refusal and a method name. ``group`` stands in for a ``{group}``
+    cell."""
+    try:
+        return mint.format(n=1, group=group)
+    except (KeyError, IndexError, ValueError):
+        return ""
+
+
+def _article(name: str) -> str:
+    return "an" if name[:1].lower() in "aeiou" else "a"
+
+
+#: The two sections of the item-holding kinds that hold no item: the
+#: glossary, named by the ``[domain-spec]`` row's lifecycle sentence, and
+#: the interfaces supplement, named by requirements.md's step. Their files
+#: are not read by :func:`_check_item_headings`.
+_ITEMLESS_SECTIONS = frozenset({("domain-spec", "glossary"), ("supplement", "interfaces")})
+
+#: A heading whose text before the colon is one word that ends in a hyphen
+#: followed by digits and dots (``cap-1``, ``CAP-1.00.001``, ``E-AUTH-1``,
+#: in any case) reads as an item identifier gone wrong; a word that ends
+#: otherwise (``OAuth2``, ``IPv6``) and a heading with no colon or several
+#: words before the colon stay prose.
+_IDENTIFIERISH = re.compile(r"\S+-[0-9.]*[0-9][0-9.]*$")
+
+
+def _check_item_headings(registry_: Registry, kind: Kind, rel: str, body: str) -> list[Problem]:
+    """ORCH-124: in a kind that holds items, a level-2 heading that reads as
+    an identifier yet matches no item pattern of the kind is an
+    ``id_mismatch`` — the registry's reader would skip it as prose, and a
+    file of headings the tool cannot see defines nothing. A section that
+    holds no item is not read."""
+    items = [item for item in (registry_.items or {}).values() if item.in_kind == kind.name]
+    if not items:
+        return []
+    if (kind.name, Path(rel).stem) in _ITEMLESS_SECTIONS:
+        return []
+    forms = ", ".join(_mint_example(item.mint, "<AREA>") for item in items)
+    problems: list[Problem] = []
+    for level, heading in _headings(body):
+        if level != 2:
+            continue
+        ident, sep, _title = heading.partition(":")
+        ident = ident.strip()
+        if not sep or not _IDENTIFIERISH.fullmatch(ident):
+            continue
+        if any(item.pattern.fullmatch(ident) for item in items):
+            continue
+        problems.append(
+            Problem(
+                rel,
+                "id_mismatch",
+                f"{ident!r} is no item identifier of a {kind.name} file; its items are {forms}",
+                "error",
+            )
+        )
+    return problems
+
+
+def _form_clause(item, target_kind) -> str:
+    """The ``; a capability is written like CAP-001 ...`` clause of a
+    malformed reference (ORCH-125): the form the registry mints, and where
+    the identifiers of an item live."""
+    if item is not None:
+        form = _mint_example(item.mint, "<AREA>")
+        if form:
+            return (
+                f"; {_article(item.name)} {item.name} is written like {form} "
+                f"and is a heading of a {item.in_kind} file"
+            )
+    if target_kind is not None:
+        form = ""
+        if target_kind.group_re:
+            sample = _group_sample(target_kind.group_re)
+            if sample is not None:
+                form = _mint_example(target_kind.mint, sample)
+        else:
+            form = _mint_example(target_kind.mint)
+        if not form and target_kind.id_re is not None:
+            form = target_kind.id_re.pattern
+        if form:
+            return f"; {_article(target_kind.name)} {target_kind.name} is written like {form}"
+    return ""
+
+
 def _check_references(
     registry_: Registry,
     kind: Kind,
@@ -1278,7 +1383,8 @@ def _check_references(
                     Problem(
                         rel,
                         "reference_malformed",
-                        f"{key}: {ident!r} is not a well-formed {target} identifier",
+                        f"{key}: {ident!r} is not a well-formed {target} identifier"
+                        + _form_clause(item, target_kind),
                         "error",
                     )
                 )

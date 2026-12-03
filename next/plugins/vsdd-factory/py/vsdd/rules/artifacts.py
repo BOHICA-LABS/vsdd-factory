@@ -229,6 +229,14 @@ def _block(code: str, rel: str, why: str = "", **facts) -> Block:
         return Block(code, why, "Correct that and write the file again." + _fold_fact(facts))
     if code == "unreadable":
         return Block(code, why, "Return blocked, kind environment.")
+    if code == "reference_malformed":
+        return Block(
+            code,
+            why,
+            "Look the identifier up: `vsdd list <kind> --json` lists a kind's"
+            " identifiers, an item's are the headings of its kind's files."
+            " Take one from there and write the file again.",
+        )
     return Block(code, why, "Correct that and write the file again.")
 
 

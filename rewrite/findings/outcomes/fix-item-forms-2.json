@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-item-forms-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Added test_a_kind_that_holds_no_item_judges_no_heading_against_items to next/tests/unit/test_fix_item_forms_headings.py: a file of a kind no [[item]] row points at (.factory/specs/product/prd.md) holding '## R-1: Release one' and '## SS-1: Core' gives no id_mismatch from check_text; the test asserts only on the id_mismatch problems, as test_prose_headings_stay_prose does. Added break B13 to next/tests/unit/fix_item_forms_breaks.json (old 'if item.in_kind == kind.name]', new ']'), naming that test, so taking the kind guard out turns the test red. run_breaks.py over the table: {\"breaks\": 14, \"held\": 14, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+    "where": "next/tests/unit/test_fix_item_forms_headings.py::test_a_kind_that_holds_no_item_judges_no_heading_against_items; next/tests/unit/fix_item_forms_breaks.json row B13"
+  },
+  {
+    "id": "fix-item-forms-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/rules/artifacts.md the paragraph under the table now qualifies the already-taken heading sentence: 'An already-taken item heading's refusal names the next free identifier when the allocator answers (a grouped item, such as an error code, gets none)', which is what state/artifact_lock.py::_next_free and its caller do (a grouped item gets no next-free clause). '(stories by epic)' is back, in the paragraph under the table: 'The write checks the form, not the existence: stages write in an order (contracts before subsystems) and in parallel (stories by epic).' — the row stays within spec_lint's line limit with the paragraph carrying it. spec_lint: 0 problem(s).",
+    "where": "rewrite/spec/rules/artifacts.md (paragraph under the id_mismatch/reference_malformed rows); checked by rewrite/tools/spec_lint.py"
+  },
+  {
+    "id": "fix-item-forms-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In state/artifacts.py::_form_clause a kind whose mint takes a group now has its mint rendered with the registry's own sampler, _group_sample(target_kind.group_re): a story's `contracts: [BC-1]` and a contract's `replaced_by: BC-1` get 'a contract is written like BC-1.11.001' and `depends_on: [S-1]` gets 'a story is written like S-1.01'; when the sampler returns None the clause falls back to the kind's id pattern, and the error-code item keeps its '<AREA>' form (the item branch is unchanged). The test table (test_table_over_every_ref_cell_the_message_holds_the_form) now renders each grouped kind's expectation through the same sampler, and new test_a_grouped_kind_names_a_sampled_form_not_a_placeholder holds the sampled forms and that no '<GROUP>' placeholder leaks into the refusal. Break B14 puts the placeholder branch back; run_breaks.py: 14 of 14 held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_form_clause; next/tests/unit/test_fix_item_forms_reference_forms.py::test_a_grouped_kind_names_a_sampled_form_not_a_placeholder and ::test_table_over_every_ref_cell_the_message_holds_the_form; next/tests/unit/fix_item_forms_breaks.json row B14"
+  }
+]

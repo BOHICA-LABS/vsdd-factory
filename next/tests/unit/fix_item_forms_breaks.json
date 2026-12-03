@@ -1,0 +1,117 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "    problems.extend(_check_forbidden(kind, rel, body))\n    problems.extend(_check_item_headings(registry_, kind, rel, body))",
+    "new": "    problems.extend(_check_forbidden(kind, rel, body))",
+    "tests": ["tests/unit/test_fix_item_forms_headings.py::test_rehearsal_domain_files_are_refused_with_the_forms"],
+    "why": "the heading check taken out of check_text: a domain of `## cap-1:` headings validates again and the rehearsal's files pass"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "    if (kind.name, Path(rel).stem) in _ITEMLESS_SECTIONS:\n        return []\n",
+    "new": "",
+    "tests": ["tests/unit/test_fix_item_forms_headings.py::test_rehearsal_supplements_but_interfaces_are_refused"],
+    "why": "the check made to read the two sections that hold no item: the interfaces supplement's `IF-1` and the glossary's `UTF-8` are refused where the ruling keeps them prose"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "f\"{ident!r} is no item identifier of a {kind.name} file; its items are {forms}\"",
+    "new": "f\"{ident!r} is no item identifier of a {kind.name} file\"",
+    "tests": ["tests/unit/test_fix_item_forms_headings.py::test_rehearsal_domain_files_are_refused_with_the_forms"],
+    "why": "the forms taken out of the heading check's message: the refusal stops saying what the kind's items look like"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "                        f\"{key}: {ident!r} is not a well-formed {target} identifier\"\n                        + _form_clause(item, target_kind),",
+    "new": "                        f\"{key}: {ident!r} is not a well-formed {target} identifier\",",
+    "tests": ["tests/unit/test_fix_item_forms_reference_forms.py::test_the_refusal_names_the_form_the_registry_mints"],
+    "why": "the form taken out of the reference's message: the refusal names no form, today's four lines again"
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "old": "    if code == \"reference_malformed\":\n        return Block(\n            code,\n            why,\n            \"Look the identifier up: `vsdd list <kind> --json` lists a kind's\"\n            \" identifiers, an item's are the headings of its kind's files.\"\n            \" Take one from there and write the file again.\",\n        )\n",
+    "new": "",
+    "tests": ["tests/unit/test_fix_item_forms_reference_forms.py::test_the_hook_refuses_the_contract_with_four_lines"],
+    "why": "the remedy's branch taken out: the block falls to the generic remedy and stops saying where the identifiers are"
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
+    "old": "    item = artifacts.item_rel(inv.root, ident)",
+    "new": "    item = None",
+    "tests": ["tests/unit/test_fix_item_forms_reference_forms.py::test_path_answers_the_item_defined_by_a_heading"],
+    "why": "the item answer of `vsdd path` taken out: `vsdd path CAP-001` answers kind '' again"
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+    "old": "    later = _conform_later(verdict.kind)\n    fatal = [problem for problem in errors if problem.code not in later]",
+    "new": "    fatal = [problem for problem in errors if problem.code not in CONFORM_LATER_CODES]",
+    "tests": ["tests/unit/test_fix_item_forms_headings.py::test_import_takes_an_old_cap_heading_nonconforming"],
+    "why": "the import's case made fatal again: an old project's domain file with `## CAP-01:` is left out of the import instead of listed nonconforming"
+  },
+  {
+    "id": "B8",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": "`CAP-001`",
+    "new": "`CAP-0100`",
+    "tests": ["tests/lint/test_agents_product_files.py::TestItemFormsAreNamed::test_the_first_form_stands_in_the_writer_and_the_template"],
+    "why": "one form taken out of the domain-spec method: the lint fails, so the method cannot drift from the registry's mint"
+  },
+  {
+    "id": "B9",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "`E-<AREA>-001`",
+    "new": "`E-<AREA>-01`",
+    "tests": ["tests/lint/test_agents_product_files.py::TestItemFormsAreNamed::test_the_first_form_stands_in_the_writer_and_the_template"],
+    "why": "one form taken out of the requirements method: the lint fails on the error-code's form"
+  },
+  {
+    "id": "B10",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "`CAP-001`",
+    "new": "`CAP-0100`",
+    "tests": ["tests/lint/test_agents_product_files.py::TestItemFormsAreNamed::test_capability_is_also_named_where_contracts_are_written"],
+    "why": "one form taken out of the recover-contracts method: the ingest's recovery stops naming the capability's form"
+  },
+  {
+    "id": "B11",
+    "file": "next/plugins/vsdd-factory/templates/domain-spec.md",
+    "old": "CAP-001 in capabilities.md",
+    "new": "CAP-0001 in capabilities.md",
+    "tests": ["tests/lint/test_agents_product_files.py::TestItemFormsAreNamed::test_the_first_form_stands_in_the_writer_and_the_template"],
+    "why": "one form taken out of the domain-spec template: the lint fails, so the skeleton cannot drift from the registry's mint"
+  },
+  {
+    "id": "B12",
+    "file": "next/plugins/vsdd-factory/templates/supplement.md",
+    "old": "NFR-001 in nfr.md",
+    "new": "NFR-0001 in nfr.md",
+    "tests": ["tests/lint/test_agents_product_files.py::TestItemFormsAreNamed::test_the_first_form_stands_in_the_writer_and_the_template"],
+    "why": "one form taken out of the supplement template: the lint fails on the nfr's form"
+  },
+  {
+    "id": "B13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "if item.in_kind == kind.name]",
+    "new": "]",
+    "tests": ["tests/unit/test_fix_item_forms_headings.py::test_a_kind_that_holds_no_item_judges_no_heading_against_items"],
+    "why": "the kind guard taken out: every kind's files are judged against every item pattern, and a prd's `R-1` and `SS-1` are refused where the guard keeps them prose"
+  },
+  {
+    "id": "B14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        form = \"\"\n        if target_kind.group_re:\n            sample = _group_sample(target_kind.group_re)\n            if sample is not None:\n                form = _mint_example(target_kind.mint, sample)\n        else:\n            form = _mint_example(target_kind.mint)",
+    "new": "        form = _mint_example(target_kind.mint)",
+    "tests": [
+      "tests/unit/test_fix_item_forms_reference_forms.py::test_a_grouped_kind_names_a_sampled_form_not_a_placeholder",
+      "tests/unit/test_fix_item_forms_reference_forms.py::test_table_over_every_ref_cell_the_message_holds_the_form"
+    ],
+    "why": "the placeholder put back for a grouped kind: the refusal says `BC-<GROUP>.001` instead of the sampled `BC-1.11.001`, and the writer guesses the group again"
+  }
+]

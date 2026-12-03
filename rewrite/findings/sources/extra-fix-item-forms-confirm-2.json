@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-item-forms-C2-1",
+    "origin": "fix-item-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_form_clause; next/tests/unit/test_fix_item_forms_reference_forms.py; next/tests/unit/fix_item_forms_breaks.json",
+    "problem": "Introduced by the fix of fix-item-forms-C1-3: the new fallback of _form_clause for a grouped kind whose group the sampler cannot draw (`_group_sample(target_kind.group_re)` returns None, so the clause names the kind's id pattern) is reached by no test. No shipped row reaches it: every group cell of the registry is sampled (contract BC-1.11.001, story S-1.01, review-report 1111-11-11-aa-1). Measured in a clone of mark bac1834c: a probe `raise AssertionError` put into the branch left the round's whole pytest line plus tests/unit/test_policy.py at '358 passed'; replacing the branch with `form = _mint_example(target_kind.mint, sample if sample is not None else \"<GROUP>\")`, which brings the placeholder back for that case, left all 16 tests of test_fix_item_forms_reference_forms.py passing. The checklist's rule: a branch no test reaches is tested or removed. Not on the path of ordinary use today.",
+    "proposed_resolution": "Add to next/tests/unit/test_fix_item_forms_reference_forms.py a test test_a_grouped_kind_the_sampler_cannot_draw_names_its_pattern(monkeypatch): monkeypatch.setattr(artifacts, '_group_sample', lambda source: None); the message of reference_problems('story', {'contracts': ['BC-1']}) holds 'a contract is written like ' + registry().kinds['contract'].id_re.pattern and no '<GROUP>' (measured in the clone: it passes on bac1834c and fails on the break above). Add break B15 to fix_item_forms_breaks.json (old '            if sample is not None:\\n                form = _mint_example(target_kind.mint, sample)', new '            form = _mint_example(target_kind.mint, sample if sample is not None else \"<GROUP>\")') naming that test; run_breaks: 15 of 15 held. Or remove the branch and say in rewrite/spec/rules/artifacts.md that a group the sampler cannot draw is a registry error.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-item-forms-C1-1",
+    "origin": "fix-item-forms, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_check_item_headings (the filter `if item.in_kind == kind.name`); next/tests/unit/test_fix_item_forms_headings.py; next/tests/unit/fix_item_forms_breaks.json",
+    "problem": "THE NEW HEADING CHECK'S KIND GUARD HAS NO TEST. ORCH-124's ruling limits the check to a kind that holds items (the `in` of an [[item]] row). That limit is the line `items = [item for item in (registry_.items or {}).values() if item.in_kind == kind.name]`. The confirmer's break (the round's notes, (viii): 'the check applied to a kind that holds no item') removed the filter in a clone of the mark 6a713999, so every kind's files are checked against every item pattern. Measured: tests/unit/test_fix_item_forms_headings.py, test_fix_item_forms_reference_forms.py, test_catalogue_validate.py, test_e2e_fixture.py and test_catalogue_templates.py gave '64 passed in 1877.49s' (NOT HELD). A grep of next/ (the .md fixtures and the Python test strings) finds no level-2 identifier-like heading in a file of a kind without items, so no other test of the round's line can hold it either. With the break, a prd, architecture, module-map or ADR file with a heading such as `## R-1: release one` or `## SS-1: core` would be refused with a message listing domain and supplement item forms. No test would notice that regression.",
+    "proposed_resolution": "In next/tests/unit/test_fix_item_forms_headings.py add a test: a file of a kind that holds no item, for instance `.factory/specs/product/prd.md` with `## R-1: Release one` and `## SS-1: Core` (identifier-like, matching no item pattern), gives no `id_mismatch` from check_text. Assert only on the id_mismatch problems, as test_prose_headings_stay_prose does. Add a break row B13 to next/tests/unit/fix_item_forms_breaks.json: old `if item.in_kind == kind.name]`, new `]`, naming that test. Run rewrite/tools/run_breaks.py over the table: 13 rows held.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-item-forms-C1-2",
+    "origin": "fix-item-forms, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/artifacts.md (the id_mismatch row and the paragraph under the table; the reference_malformed row)",
+    "problem": "THE FIX DROPPED TWO QUALIFIERS FROM THE DESIGN ROWS WHEN IT MOVED TEXT UNDER THE TABLE. (1) The base row of id_mismatch said the taken refusal names the next free id 'when the allocator answers'. The new paragraph says, with no condition: 'An already-taken item heading's refusal names the next free identifier.' The code still names one only when the allocator answers: state/artifact_lock.py::_next_free returns '' for a grouped item (the error code E-<group>-), and line 190 adds the clause only when that value is not empty. (2) The reference_malformed row lost '(stories by epic)' after 'in parallel'. The fix changed no code behind either sentence, so the page now says less, or something other, than the code does.",
+    "proposed_resolution": "In rewrite/spec/rules/artifacts.md write the paragraph's sentence as 'An already-taken item heading's refusal names the next free identifier when the allocator answers (a grouped item, such as an error code, gets none)'. Put '(stories by epic)' back, in the row if it stays within spec_lint's line limit, else in the paragraph under the table. Then run python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-item-forms-C1-3",
+    "origin": "fix-item-forms, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_form_clause (with _mint_example); next/tests/unit/test_fix_item_forms_reference_forms.py::test_table_over_every_ref_cell_the_message_holds_the_form",
+    "problem": "FOR A KIND WHOSE MINT TAKES A GROUP, THE REFUSAL SHOWS A PLACEHOLDER, NOT A FORM. _form_clause renders a kind's mint with the group '<GROUP>'. Measured on the worktree with _check_references: a story's `contracts: [BC-1]` and a contract's `replaced_by: BC-1` get '... a contract is written like BC-<GROUP>.001'. A story's `depends_on: [S-1]` gets '... a story is written like S-<GROUP>.01'. Neither is the kind's example or its pattern, which is what the entry asked for ('for a kind its example or pattern as id_mismatch gives it'). The contract's group is two numbers (\\d+\\.\\d{2}), so 'BC-<GROUP>.001' leaves the writer to guess, where the id_mismatch of the same kind gives the pattern '^BC-(\\d+)\\.(\\d{2})\\.(\\d{3})$'. The test table fixes the placeholder in place: it asserts `kind.mint.format(n=1, group='<GROUP>')`.",
+    "proposed_resolution": "In _form_clause, render a grouped kind's mint with the registry's own sampler, `_group_sample(target_kind.group_re)`, which already checks the mints at load. It gives '1.11' for the contract and '1' for the story, so the messages read 'a contract is written like BC-1.11.001' and 'a story is written like S-1.01'. Fall back to the kind's id pattern when the sampler returns None. Keep '<AREA>' for the error-code item, which the methods spell that way. Change the test table to expect the sampled form for grouped kinds, and add a break row to fix_item_forms_breaks.json that puts '<GROUP>' back.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

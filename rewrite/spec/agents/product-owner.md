@@ -36,6 +36,12 @@ Returns in `data`: the fields of the step's schema (`resolutions`, `covers`, `sc
 fields are labelled lines of `summary`. It holds no `author` group: a new identifier is one above the
 highest `vsdd list` shows; an item inside a file takes one above the highest heading of its prefix that
 Grep finds in the kind's files, for item ids (`CAP-`, `NFR-`, `E-`) are no kind of the registry.
+The role's methods and the two templates of the item-holding kinds name each item's form as the
+registry mints it (`CAP-001`, `NFR-001`, `E-<AREA>-001`), which a lint holds to the registry's
+[[item]] rows. In a `spec` run the contracts step names only a capability that is a heading of the
+domain's `capabilities.md`, which the step reads; a capability it misses is a `Requests:` line to the
+domain, never an identifier of the writer's own — naming a capability before it is written is the
+ingest's recovery order (`recover-contracts`), where the contracts are recovered before the domain.
 `requirements` states each capability's criticality in `prd.md`; the architect
 carries it to the module map. A scenario seed an ingest writes is a holdout scenario with
 `must_pass: false`.

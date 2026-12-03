@@ -31,6 +31,18 @@ CONFORM_LATER_CODES = frozenset(
     {"heading_missing", "criterion_contract", "forbidden_pattern", "table_malformed", "size_cap"}
 )
 
+
+def _conform_later(kind: str) -> frozenset:
+    """``CONFORM_LATER_CODES`` for one file's kind, widened by the heading
+    ``id_mismatch`` of a kind that holds items (ORCH-124): an old project's
+    domain or supplement file with one heading such as ``## CAP-01:`` is
+    imported as it is and listed ``nonconforming`` — today it is imported
+    without a word — where an ``id_mismatch`` of any other kind stays
+    fatal."""
+    if any(item.in_kind == kind for item in (registry().items or {}).values()):
+        return CONFORM_LATER_CODES | {"id_mismatch"}
+    return CONFORM_LATER_CODES
+
 #: Stories one request carries at most (plan 3.4: 60 stories a request).
 STORIES_PER_REQUEST = 60
 
@@ -280,13 +292,14 @@ def _accept(out: _Out, rel: str, verdict: rules.Verdict, new_text: str, data: di
     ident = verdict.id if ident is None else ident
     problems = check_text(verdict.to, new_text, config=_WaivingConfig(data, verdict.to))
     errors = [problem for problem in problems if problem.severity == "error"]
-    fatal = [problem for problem in errors if problem.code not in CONFORM_LATER_CODES]
+    later = _conform_later(verdict.kind)
+    fatal = [problem for problem in errors if problem.code not in later]
     if fatal:
         out.drop(rel, fatal[0].code)
         return False
     out.writes[verdict.to] = new_text.encode("utf-8")
     out.converted.append({"from": rel, "to": verdict.to, "kind": verdict.kind, "id": ident})
-    codes = sorted({problem.code for problem in errors} & CONFORM_LATER_CODES)
+    codes = sorted({problem.code for problem in errors} & later)
     if codes:
         out.nonconforming.append({"path": verdict.to, "codes": codes})
     cap = kinds[verdict.kind].max_bytes

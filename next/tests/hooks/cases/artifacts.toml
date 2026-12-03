@@ -19,3 +19,10 @@ payload = "PreToolUse/artifacts-rule-story.json"
 set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/stories/E-9/S-9.02.md" }
 expect = { outcome = "allow", rule = "artifacts" }
 launcher = true
+
+[[case]]
+name = "the contract's malformed capability identifier is refused with the form"
+payload = "PreToolUse/artifacts-rule-write.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/specs/product/contracts/9.09/BC-9.09.001.md", "tool_input.content" = "---\nid: BC-9.09.001\ntitle: Probe\nstatus: draft\nsubsystem: SS-01\ncapability: runner\norigin: new\n---\n## Behavior\nb\n## Preconditions\np\n## Postconditions\nq\n## Invariants\ni\n## Edge cases\ne\n## Test vectors\nt\n" }
+expect = { outcome = "block", rule = "artifacts", code = "reference_malformed" }
+launcher = true

@@ -44,14 +44,34 @@ The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` pol
 | The call cannot be computed from what the platform gives — another tool, a field missing or of another type, a target that is no file or cannot be read, an `old_string` that is empty, absent or ambiguous, a file that mixes CRLF and lone LF line ends, or a quote case the placement rule refuses (below). `Write` is always a way through | `edit_unmeasured` |
 | A record the lock must read does not parse, a lock cell nothing answers for, or a form of the call's path the project cannot place | `lock_unreadable` |
 | Frontmatter missing, outside the supported subset, or a required key absent or of the wrong type | `frontmatter_invalid` |
-| Identifier does not match the pattern, the file name, or the directory `dir` derives from it; a stem no record of the kind can carry; or the identifier is already taken: an item heading another file of the directory defines it (the message names the next free one, when the allocator answers) | `id_mismatch` |
+| Identifier does not match the pattern, the file name, or the directory `dir` derives from it; a stem no record of the kind can carry; or the identifier is already taken: an item heading another file of the directory defines it. In a kind that holds items, a level-2 heading that reads as an identifier and matches no item pattern is also an `id_mismatch` (below) | `id_mismatch` |
 | The status value is not one the kind's frontmatter lists. The lists hold only values an agent may set (`draft`, `retired`, `dropped`, and so on); `approved`, `ready`, `done`, `proven` and `accepted` are computed from records and are in no list, so an agent that writes one is refused by the ordinary frontmatter check. There is no separate `code_only_value` check | `frontmatter_invalid` |
-| A reference is not a well-formed identifier of the referenced kind. Whether the artifact exists is not checked at the write, because stages write in an order (contracts before subsystems) and in parallel (stories by epic); `vsdd gate spec`, `vsdd gate plan`, `vsdd validate` and approval check existence | `reference_malformed` at the write; `dangling_reference` at a gate |
+| A reference is not a well-formed identifier of the referenced kind; the message names the form (below). Whether the artifact exists is not checked at the write, because stages write in an order (contracts before subsystems) and in parallel; `vsdd gate spec`, `vsdd gate plan`, `vsdd validate` and approval check existence | `reference_malformed` at the write; `dangling_reference` at a gate |
 | An acceptance criterion names a contract the grammar refuses | `criterion_contract` |
 | A required heading is missing | `heading_missing` |
 | Content exceeds the size cap; a write that does not make an over-cap file larger is allowed | `size_cap` |
 | A forbidden pattern is present | `forbidden_pattern` |
 | A table row has the wrong number of cells | `table_malformed` |
+
+The heading case of `id_mismatch`: in a kind that holds items (the `in` of an [[item]] row), a
+level-2 heading that reads as an identifier — the one word before its colon ends in a hyphen
+followed by digits and dots (`cap-1`, `CAP-1.00.001`, `E-AUTH-1`, in any case) — and matches no
+item pattern of the kind is an `id_mismatch`, severity error, whose message names the kind's forms
+from the registry's mints, in the registry's order. A heading with no colon, with several words
+before it, or a word that ends otherwise (`OAuth2`, `IPv6`) stays prose; the two sections that hold
+no item (a domain-spec's `glossary.md`, the supplement's `interfaces.md`) are not read; a heading
+inside a fenced block is no heading. An already-taken item heading's refusal names the next free
+identifier when the allocator answers (a grouped item, such as an error code, gets none). The
+import takes the case as it takes a missing heading: the
+file is converted and listed `nonconforming`, never dropped.
+
+The form the reference refusal names: for an item target, its mint rendered with n = 1 and the kind
+whose files define it — `capability: 'runner' is not a well-formed capability identifier; a
+capability is written like CAP-001 and is a heading of a domain-spec file`; for a kind, its mint
+rendered with n = 1 (`a subsystem is written like SS-01`), with a group sampled from the row's
+`group` cell where it has one (`a contract is written like BC-1.11.001`, `a story is written like
+S-1.01`), and its `id` pattern when nothing renders. The write checks the form, not the existence:
+stages write in an order (contracts before subsystems) and in parallel (stories by epic).
 
 The placement rule refuses two quote cases (the quote row of the edit model, which the platform probe
 measured only in part): a straight quote of `new_string` in an opening position — its start, after
