@@ -5607,3 +5607,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:42 the generator's tests green again (83 passed), the tool committed; 15:43 fix-spec-assessments launched (ORCH-204, the greenfield blocker, with ORCH-205); ORCH-204 to ORCH-206 entered Written at 15:44.
 
 - 15:40 to 16:00, a fork wrote the early-cut tools for the chain and rehearsed the early cut of hub-run; the early signal gains about 0.8 hours a link on this machine, less than estimated; the watcher of hub-gates' early signal started Written at 16:01.
+
+- 16:02 widen-release-tools-r3 reported (eight of eight given as fixed); a fork takes the report and joins the unit by order Written at 16:03.
+
+- 16:04 ORCH-207 and ORCH-208 entered (hub-state: the hub-level head's set and the verify close's commit), for its next round Written at 16:05.
