@@ -5481,3 +5481,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The machine measured again: not short of memory but limited by heat (thermal pressure 2, 6 to 8 of 16 cores allowed, a computation gets a twentieth of a core, a program start costs 0.2 to 0.7 s); 82 leaked waiting loops stopped at 21:43; caffeinate held; origin-proof launched at 21:28; ci2-tests-r2 launched at 22:11; ORCH-172 entered. Written at 22:16.
 
 - Paused for a reboot at the user's word (23:27): nothing more launched; the stack at ten levels (flags-duties-a 2316d602, ci2-uv-python c0ce5073); fix-hook-limits launched at 23:08; survey-build's sixth round prepared and not launched (ORCH-173: a reference ingest cannot close); wf-verify-r3 reported and its result saved; the steps after the reboot are the first owed row of the index. Written at 23:44.
+
+- 00:11 to 00:18 on 2026-12-03: the 26 runs stopped at the user's word; no lock and no new unfinished git operation in any worktree; ready for the reboot. Written at 00:19.
