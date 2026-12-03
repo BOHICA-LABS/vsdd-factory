@@ -9,13 +9,18 @@ for a free slot, runs the command with the slot held, and returns the command's 
         uv run --no-sync python -B -m pytest -q -p no:cacheprovider <targets>
 
 A slot is an exclusive lock on a file under the units root (.slots/slot-<i>.lock); the lock goes when this
-process ends, however it ends. The number of slots is --slots, else the number in .slots/limit, else 6. While
+process ends, however it ends. Slots are given FIRST COME, FIRST SERVED: a line that waits writes a ticket
+(.slots/queue/<its arrival in nanoseconds>-<its process id>) and takes a slot only while its ticket is the
+oldest of a living process; before 2026-12-03 a free slot went to whichever waiter polled first, and on a full
+queue a line waited three hours while later lines ran. A ticket whose process is gone is removed by the next
+waiter that sees it. The number of slots is --slots, else the number in .slots/limit, else 6. While
 it waits it prints one line a minute to standard error, so a caller that watches its output sees it alive. The
 command runs in the caller's working directory with the caller's environment; nothing else is changed.
 
 Standard library only. It starts no session and reaches no network."""
 import fcntl
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -47,6 +52,39 @@ def take(slots):
     return None
 
 
+def ticket():
+    """This process's ticket in the queue: a file named by its arrival and its process id."""
+    folder = os.path.join(ROOT, 'queue')
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f'{time.time_ns():020d}-{os.getpid()}')
+    open(path, 'x').close()
+    return path
+
+
+def first_in_line(mine):
+    """True while no older ticket of a living process stands in the queue; a dead process's ticket is removed."""
+    folder = os.path.dirname(mine)
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return True
+    for entry in names:
+        if entry == os.path.basename(mine):
+            return True
+        try:
+            os.kill(int(entry.rsplit('-', 1)[1]), 0)
+        except (ProcessLookupError, ValueError, IndexError):
+            try:
+                os.unlink(os.path.join(folder, entry))
+            except OSError:
+                pass
+            continue
+        except PermissionError:
+            pass  # a living process of another account
+        return False
+    return True  # this process's own ticket is gone: do not wait for ever on that
+
+
 def main(argv):
     given, name = 0, ''
     while argv and argv[0] != '--':
@@ -64,14 +102,23 @@ def main(argv):
     os.makedirs(ROOT, exist_ok=True)
     began = time.time()
     told = 0.0
-    while True:
-        held = take(limit(given))
-        if held:
-            break
-        if time.time() - told >= 60:
-            told = time.time()
-            print(f'test_slot: waiting for a slot ({int(told - began)} s so far)', file=sys.stderr, flush=True)
-        time.sleep(5)
+    pause = float(os.environ.get('TEST_SLOT_POLL', '5'))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that a stopped waiter takes its ticket with it
+    mine = ticket()
+    try:
+        while True:
+            held = take(limit(given)) if first_in_line(mine) else None
+            if held:
+                break
+            if time.time() - told >= 60:
+                told = time.time()
+                print(f'test_slot: waiting for a slot ({int(told - began)} s so far)', file=sys.stderr, flush=True)
+            time.sleep(pause)
+    finally:
+        try:
+            os.unlink(mine)
+        except OSError:
+            pass
     index, handle = held
     handle.seek(0)
     handle.truncate()

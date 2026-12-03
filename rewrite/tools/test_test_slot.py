@@ -1,0 +1,71 @@
+"""The queue of test lines gives its slots first come, first served (test_slot.py). Standard library and pytest."""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+TOOL = Path(__file__).with_name('test_slot.py')
+
+
+def start(root, out, label, hold):
+    """One line through the queue: it appends its label to `out` when it gets the slot, then holds it."""
+    code = f"import time,sys;open({str(out)!r},'a').write({label!r}+'\\n');time.sleep({hold})"
+    env = dict(os.environ, TEST_SLOT_DIR=str(root), TEST_SLOT_POLL='0.2')
+    return subprocess.Popen([sys.executable, '-B', str(TOOL), '--slots', '1', '--', sys.executable, '-c', code],
+                            env=env, stderr=subprocess.DEVNULL)
+
+
+def wait_for(predicate, seconds=120):
+    end = time.time() + seconds
+    while time.time() < end:
+        if predicate():
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def tickets(root):
+    folder = root / 'queue'
+    return sorted(os.listdir(folder)) if folder.is_dir() else []
+
+
+def test_slots_are_given_in_the_order_of_arrival(tmp_path):
+    out = tmp_path / 'order.txt'
+    out.write_text('')
+    holder = start(tmp_path, out, 'holder', 6)
+    assert wait_for(lambda: 'holder' in out.read_text())
+    lines = []
+    for label in ('first', 'second', 'third'):  # each arrives after the one before it stands in the queue
+        before = len(tickets(tmp_path))
+        lines.append(start(tmp_path, out, label, 0))
+        assert wait_for(lambda: len(tickets(tmp_path)) == before + 1), label
+    for line in [holder] + lines:
+        assert line.wait(timeout=300) == 0
+    assert out.read_text().split() == ['holder', 'first', 'second', 'third']
+    assert tickets(tmp_path) == []
+
+
+def test_a_dead_waiters_ticket_does_not_hold_the_queue(tmp_path):
+    (tmp_path / 'queue').mkdir()
+    (tmp_path / 'queue' / f'{0:020d}-999999999').write_text('')  # older than any, and of no living process
+    out = tmp_path / 'order.txt'
+    out.write_text('')
+    line = start(tmp_path, out, 'alone', 0)
+    assert line.wait(timeout=300) == 0
+    assert out.read_text().split() == ['alone']
+    assert tickets(tmp_path) == []
+
+
+def test_a_stopped_waiter_takes_its_ticket_with_it(tmp_path):
+    out = tmp_path / 'order.txt'
+    out.write_text('')
+    holder = start(tmp_path, out, 'holder', 8)
+    assert wait_for(lambda: 'holder' in out.read_text())
+    waiter = start(tmp_path, out, 'waiter', 0)
+    assert wait_for(lambda: len(tickets(tmp_path)) == 1)
+    waiter.terminate()
+    assert waiter.wait(timeout=60) == 143
+    assert tickets(tmp_path) == []
+    assert holder.wait(timeout=300) == 0
+    assert out.read_text().split() == ['holder']

@@ -5483,3 +5483,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Paused for a reboot at the user's word (23:27): nothing more launched; the stack at ten levels (flags-duties-a 2316d602, ci2-uv-python c0ce5073); fix-hook-limits launched at 23:08; survey-build's sixth round prepared and not launched (ORCH-173: a reference ingest cannot close); wf-verify-r3 reported and its result saved; the steps after the reboot are the first owed row of the index. Written at 23:44.
 
 - 00:11 to 00:18 on 2026-12-03: the 26 runs stopped at the user's word; no lock and no new unfinished git operation in any worktree; ready for the reboot. Written at 00:19.
+
+- 00:21 the leftover test lines stopped; 00:22 test_slot.py made first come, first served with its test (3 passed). Written at 00:23.
