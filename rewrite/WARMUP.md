@@ -1,21 +1,23 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 16:32 on the Linux worker. Part (0.0) of the
-block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over everything older in the
-record; part (0.10) holds every step as one dated sentence, newest last.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 17:25 for a compaction on the Linux worker.
+Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over
+everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION says what is in flight
+and what to do at each return; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05 (their word of 2026-12-03), and their
-five decisions of that afternoon stand in the first row of the index under WAITING ON THE USER (early cuts on
-the longest chain; leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that
-noon, the owner told after every push; the four run lines of the CI job `team` confirmed; the last user docs
-and the final lint pass may slip, the team proofs may not; effort unchanged). Twenty-five closed levels stand
-stacked on the pushed trunk `c1ee8375` (the top is `release-tools`); the stack has one red test on this
-machine (ORCH-145, the round `fix-walls-paths-r4`). About seventeen unit builds and seventeen rounds run; the
-longest chain stands at `hub-gates` (cut 15:39), a link takes about seven hours, and the team proofs cannot
-make noon at that pace (told to the owner). The first check branch showed nine red hosted legs, which a fork
-reads into rounds. Two blockers found by real runs have their rounds in flight (`fix-feature-baseline`,
-`fix-spec-assessments`).
+Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
+2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
+leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that noon, the owner told
+after every push; the four run lines of the CI job `team` confirmed; the last user docs and the final lint
+pass may slip, the team proofs may not; effort unchanged). Twenty-seven closed levels stand stacked on the
+pushed trunk `c1ee8375` (the top is `co-e2e`); one test is red on the stack here (ORCH-145, the round
+`fix-walls-paths-r4`). Fifteen unit builds and thirteen rounds run, four forks take reports or make a cut,
+and one real story leg runs under the guard. The first check branch showed nine red hosted legs; each has
+its round in flight. Two blockers that the real runs found have their rounds in flight
+(`fix-feature-baseline`, `fix-spec-assessments`). The longest chain stands at `hub-gates` (cut 15:39); a
+link takes about seven hours, so the team proofs cannot make noon at that pace (told to the owner). The
+branch `check/1` still stands on the remote: its deletion was denied and is the owner's.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

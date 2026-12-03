@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-108",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in two passes and confirmed. (1) No credentials: probe._environment takes GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN and GITHUB_ENTERPRISE_TOKEN out of the session's environment after every later row (probe.env and the plan's variables included; held by test_the_tokens_leave_after_probe_env_and_plan_env and its break), records the names, never a value, in command.json, and gives every session an empty GH_CONFIG_DIR of the run: a real gh, were one reached, answers that nobody is logged in. (2) The shell world, the new module tests/e2e/shells.py: the run's own bin/vsdd first on the session PATH, which puts the double's folder first and starts the plugin's launcher; ZDOTDIR with four start files that source the person's own and then put the double first, for every zsh mode; BASH_ENV for a bash that is not interactive; two exported-function variables for an interactive bash, BASH_FUNC_gh%% and, for Apple's bash 3.2.57, __BASH_FUNC<gh>() (the second pass corrected that name; it is held as a literal). PROVED BY HAND BY BOTH CONFIRMERS on this machine (zsh 5.9, GNU bash 5.2.21, dash) with a stand-in that only logs and was never started: in all seven shell modes and both the pr and the plain environment gh resolves to the double (in an interactive bash as the function that names it) and vsdd to the run's own; with every means taken away all fourteen guarded runs exit 97. Both remote legs fail by name when the double's log holds no call. THE ONE DELIBERATE LIMIT, said in plain words in shells.py and in rewrite/spec/packaging/e2e-story-tier.md: in an interactive bash the PATH itself is not mended, so a child process of another program, which looks gh up itself, finds what the start files put first; that program has no credentials. WHAT THIS MACHINE CANNOT SHOW: Apple's bash 3.2 (the hosted macOS legs or the Mac). No product file, tier.py, run.py or file of the double changed; every name the waiting units import from probe.py keeps its signature (48 names compared by the fork).",
+  "where": "next/tests/e2e/shells.py; next/tests/e2e/probe.py (_environment); next/tests/e2e/legs.py (check_double_asked); next/tests/unit/test_co_e2e_round.py; rewrite/spec/packaging/e2e-story-tier.md"
+ },
+ {
+  "id": "ORCH-65",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first pass and confirmed: the kill watch writes the text its kill fired on to trigger.txt in the attempt's own folder and kills.snapshot records that kept text, so kill.json's trigger is the text of the moment the kill fired and never a later look's 'not yet'; legs.check_restart_cheaper answers 'not measurable: no second session ran' when the run record holds fewer than two attempts.",
+  "where": "next/tests/e2e/kills.py; next/tests/e2e/legs.py; next/tests/unit/test_co_e2e_round.py"
+ },
+ {
+  "id": "WR-e2e-story-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in two passes and confirmed: the identity of the answering block event is held (the same agent id and code with the event's own cwd and target equal to the call's; both breaks held), and the lexical arm is gone from the gone-directory branch with its helper: it convicted an implementer's Edit that the hook allowed (measured by the first confirmation), where the rule's own verdict over the restored payload matched the live hook in every measured case. The deleted test was the helper's own. The table's row lexical-arm-restored is held by the NameError of the deleted helper; the second confirmer put arm and helper back together and got the real failure.",
+  "where": "next/tests/e2e/probe.py (_walled_holdout_reads, _answered_by_event); next/tests/unit/test_co_e2e_round.py; next/tests/unit/e2e_story_breaks.json (three rows follow)"
+ },
+ {
+  "id": "widen-e2e-story-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in two passes and confirmed: the holdout check measures by agent type; _unmeasured_agent_types is asked once, after the tally and ahead of the hits branch, so a run whose every hit is answered and one of whose walled types holds no judged call answers 'not measurable: no captured, judged call of <types>', failed and counted. Three hook cases of test_e2e_story_legs.py carry one judged no-hit call a quiet walled type and their count assertions follow (read by the fork: each removed assertion has a stronger or equal one in its place).",
+  "where": "next/tests/e2e/probe.py (check_holdout_wall); next/tests/unit/test_co_e2e_round.py; next/tests/unit/test_e2e_story_legs.py"
+ },
+ {
+  "id": "widen-e2e-story-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first pass and confirmed: the row gate (_row_denies_holdout) stands ahead of both branches of the judgment, so a payload of a row that allows the holdout is judged by no branch; sentence (f) of the tier's page holds as written.",
+  "where": "next/tests/e2e/probe.py (_walled_holdout_reads); rewrite/spec/packaging/e2e-story-tier.md"
+ },
+ {
+  "id": "co-e2e-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: e2e_story_breaks.json stands in its landed formatting again (eleven changed lines with and without -w, where the first pass had re-indented 202); five rows whose texts quote lines this round moved follow the code (gone-directory-dropped, conf-event-answer-off, conf-rule-verdict-replaced, conf-row-gate-gone, conf-walled-agents-ignored). The table whole, run by the fork: 10 of 10 held. THE FILE IS OUTSIDE THE ROUND'S LINES: its path line is given to the orchestrating session (U/.orch/co-e2e-take-paths.txt).",
+  "where": "next/tests/unit/e2e_story_breaks.json"
+ },
+ {
+  "id": "co-e2e-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE DEFECT IS FIXED IN THE CODE (the proof counts against the shells that ran, names a skipped shell and keeps `assert ran`; every gh of the proof runs behind a guard inside the same shell in both environments; the removed-names check is real; test_e2e_probe.py drops the BASH_FUNC names). WHAT IS LEFT, MINOR, TESTS ONLY, not on the path of ordinary use: asured, 14 of 14 guarded runs exit 97 when the stand-in leads, and the stand-in was never started. The removed-names check is real, and test_e2e_probe.py drops the BASH_FUNC names. Still wrong: the break this finding named, 'the count compared with len(SHELLS) again' in test_proof_of_orch_108_by_shell (line 287), is NOT HELD: 14 passed over test_co_e2e_round.py on this machine, which has zsh. The new test test_proof_names_a_skipped_shell_and_counts_what_ran calls the helper _proof_of_orch_108, not the proof test, and repeats the count in its own lines. The table's break proof-count-compared-with-all-shells changes that repeated line, so it measures the new test, not the proof. The zsh-absent run also never makes the proof's standin.log assertion (f). TO co-tests-late with the confirmer's repair: Left for the builder of E2. In test_proof_names_a_skipped_shell_and_counts_what_ran, call test_proof_of_orch_108_by_shell(without_zsh) in place of the repeated count, keeping the capsys assertion that zsh is named and that four shells ran. Or move the count and the standin.log assertion into _proof_of_orch_108, so that one line serves both tests. Then point the break proof-count-compared-with-all-shells at that one count line, with test_proof_names_a_skipped_shell_and_counts_what_ran as its test; the break must then be held on a machine that has zsh.",
+  "where": "next/tests/unit/test_co_e2e_round.py (test_proof_of_orch_108_by_shell, test_proof_names_a_skipped_shell_and_counts_what_ran); next/tests/unit/co_e2e_breaks.json"
+ },
+ {
+  "id": "co-e2e-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "CAUSED BY THE SECOND PASS, MINOR, TESTS ONLY, not on the path of ordinary use: Caused by this pass's fix. The positive half of test_not_measurable_names_the_type_without_a_call was deleted: the whole scripted run with a holdout passes, with no 'not measurable'. It still holds on the tree. Measured: ok True, 'no captured call is one the read-walls rule would block (judged with their directory: 6, without: 0, unjudgeable: 0)'. The comment that replaced it says test_an_answered_hit_does_not_cover_a_type_without_a_judged_call holds both halves 'here'. That test is a _hook_case whose stored payloads are taken away, not this scripted run. The guard is kept elsewhere, by test_a_blocked_read_of_a_standing_source_is_no_hit. TO co-tests-late with the confirmer's repair: Put back the three lines (whole = _with_holdout(scripted, tmp_path, 'all-judged'); assert result.ok; assert 'not measurable' not in result.text) in the place of the comment. Break: _unmeasured_agent_types made to name every walled type whatever was judged; the restored half then fails.",
+  "where": "next/tests/unit/test_co_e2e_round.py (test_not_measurable_names_the_type_without_a_call)"
+ }
+]

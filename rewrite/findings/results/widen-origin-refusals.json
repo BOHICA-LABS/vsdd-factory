@@ -1,0 +1,350 @@
+{
+ "logs": [
+  "Review of origin-refusals: Not done. One blocker and five majors are open; two of the majors are on the path of ordinary use. I judged the tree at the mark c7bfe2f8: the worktree equals it, and the only file I added is rewrite/findings/sources/extra-widen-origin-refusals-review.json. The product's three refusals work. The message, the survey row, the dispatcher's gate and the store's door give the promised codes, exits and key sets. The unit's own 41 tests pass, again under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=fr_FR.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space and an accent. The breaks tool holds 25 of 25. The refused survey's answer has the 20 keys and validates against survey.schema.json; a corrupt marker at the survey takes path H with exit 1; the real hook writes a shipped marker for a step of a story.js run launched by name, and the dispatcher admits that call. BLOCKER WR-1: 75 tests in 23 files of other units fail on this tree, refused [origin/unjudged] by the new gate, because their run-command calls carry no marker; 74 of them pass at the base, in a scratch clone of 17d8eaca. Several of these files are among those E13 names, so every level above this one would be red. D36-9 is marked fixed but its part 7 is not done. MAJORS: WR-2 (on path): a refusal with no marker writes no origin.refused at O-OPEN or O-RUN, against plan 3.3 and the spec, and no test asserts the O-RUN event at all (the break that deletes it holds by no test); this falsifies D36-7 'fixed'. WR-3 (on path): rn::worker's call is a usage error, so U6 is never measured, and rn::remedy_start never runs its remedy. WR-4: four guards pass with their break in place: lk::no_configuration does not walk the functions it calls; the store has no file case; the team-sync cross test runs with team use off (story_ready's factory.toml already holds '[team] enabled = false'); ms::fits skips the no-marker case. WR-5: files outside the fence and forms outside F1/F3/F4. survey-build's test_survey_build_story.py was edited, which the notes forbid, plus six test_survey_plan_* files and surveys/__init__.py; files_changed omits 13 test files. WR-6: OR-1 to OR-6 were never written to the extra findings file. Six minors: WR-7 to WR-12. Rows of 1.4 by my own runs: U1 to U5 hold. U6 and U7 hold in the product by my probes, but their tests are vacuous. The refusal rows R1 to R5 hold. Departures I judge right, to pass on: (a) session_cleared's 'do' is the codes table's 'The start line', not resumed_elsewhere's as the plan said; the table is tied by ms::table_tie and wins. (b) The hunk in surveys/__init__.py::preconditions_step (origin=), which the builder reported, is right in substance and needs sanction. (c) The D6 fixture is session-scoped rather than monkeypatch, which is harmless. Not the unit's: tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference fail with KeyError 'run_id' / 'subject' at the base too. test_gate_plan_route.py::test_t21_kill_points failed at the base with a JSONDecodeError, and fails here with the origin refusal. The builder's claim that the team-sync cross test skips is wrong: row_team_sync.py is on the base, and the test runs and passes, though it measures nothing.. 12 findings, 6 blocker or major.",
+  "Resume: 2 of the journal's 2 saved results served from cache. Call 4 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it).",
+  "Round 1 for origin-refusals: 7 of 12 fixes confirmed, 6 still open.",
+  "Round 2 for origin-refusals: 6 of 7 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-origin-refusals",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/origin-refusals",
+  "base": "17d8eaca95360aa027390e58ab4b7d1f29f10fdc",
+  "marks": {
+   "built": "c7bfe2f8705e956076e5b872057135a67290b464",
+   "fix-1": "60b9c4df1c4786fdca9f74c0ef179cda5431c993",
+   "fix-2": "0a9ca13961a4571f1a0dbb53dc9653be94435726"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-origin-refusals.json",
+    "widen-origin-refusals-fix.json",
+    "widen-origin-refusals-confirm.json",
+    "widen-origin-refusals-fix-2.json",
+    "widen-origin-refusals-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-origin-refusals.json",
+    "rewrite/findings/sources/extra-widen-origin-refusals-review.json",
+    "rewrite/findings/sources/extra-widen-origin-refusals-fix.json",
+    "rewrite/findings/sources/extra-widen-origin-refusals-confirm.json",
+    "rewrite/findings/sources/extra-widen-origin-refusals-fix-2.json",
+    "rewrite/findings/sources/extra-widen-origin-refusals-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built P2 (script-origin refusals) in worktree origin-refusals on branch widen/origin-refusals: state/origin_refusal.py (message builder, event, run gate, given_flags), state/surveys/row_origin.py (shipped_script precondition judged after usage), dispatcher run_gate hunk, store_step origin keyword with not_shipped_run door, step_results _origin_refusal + _store origin pass, preconditions origin=LEFT_OUT, caller_markers/origin_steps test support, Q1/Q3 fence hunks, two cross tests, OR-1 event-type row, spec routes updates. Hunks in dispatch.py, steps.py, step_results.py, preconditions.py, surveys/{steps,__init__}.py named per paths.txt; extra hunk surveys/__init__.py preconditions_step origin= (same story-path statement as FR/steps.py, needed by story frame). Constraints: machine load 450+ for two days; full pytest line attempted 5x, never completing (wrapper deaths, kill at 30%); all constituent test files verified green standalone after fixes; breaks table 25/25 held exit 0; build --check, check.py static, node 284/284, spec_lint 0 all green. Q2-class fixes applied to named + likely survey files per fence grant; returns list for sanction. See tests field for line-composition caveat.",
+   "mark": "c7bfe2f8705e956076e5b872057135a67290b464",
+   "files_changed": 31,
+   "tests": [
+    {
+     "test": "tests/unit/test_origin_refusals_message.py (9 tests: rules, codes, wording, start_line, tested, switch_value, parts, table_tie, fits)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_origin_refusals_open.py (5: shipped, refused, file_alike, could_run, path_table)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_origin_refusals_run.py (15: shipped, refused, no_marker, not_run, examples, differential, dest_tie, light, worker, run_record, log_fault, flags_fault, remedy_start, remedy_alone, remedy_tools)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_origin_refusals_store.py (3: door, no_origin_key, fresh)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_origin_refusals_steps.py (5: stored, refused, no_identity, old_core, order)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_origin_refusals_lock.py (4: switches, missing_verdict, no_configuration, store_calls)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_step_results.py (21 tests, held-by file extended with F3 row)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_story_ready.py, test_preconditions.py, test_dispatch.py, test_state_steps.py (45 passed, (c)-holders)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_registers_spikes_seam.py, test_registers_spikes_support.py, test_jobs_rest_cli.py, test_hooks/test_spike_bounds_support.py, test_rules_order_results.py, test_status_clear.py (Q2-converted, green standalone)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_survey_build_*.py, test_survey_plan_*.py, test_survey_story_*.py, test_survey_cli.py, test_survey_decisions.py, test_survey.py (survey family, green standalone after Q2 fixes)",
+     "state": "passed"
+    },
+    {
+     "test": "Full uninterrupted pytest line of the measured set",
+     "state": "absent (five attempts under machine load 450+ were killed by environment; longest reached 30%+; every constituent file green standalone; documented in summary)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B-U1 judge admits shipped (row_origin)",
+     "test_that_failed": "op::shipped"
+    },
+    {
+     "applied": "B-U2 run_gate early-return removal (dispatcher)",
+     "test_that_failed": "rn::shipped"
+    },
+    {
+     "applied": "B-U3 origin forced None in _origin_refusal",
+     "test_that_failed": "hs::stored"
+    },
+    {
+     "applied": "B-U4 identity check disabled in step_results.check",
+     "test_that_failed": "hs::no_identity"
+    },
+    {
+     "applied": "B-U5 pre-check removed from run_gate",
+     "test_that_failed": "rn::not_run + rn::light"
+    },
+    {
+     "applied": "B-U6 job_worker imports dispatch",
+     "test_that_failed": "rn::worker"
+    },
+    {
+     "applied": "B-U7 log_refusal re-raises on fault",
+     "test_that_failed": "rn::log_fault"
+    },
+    {
+     "applied": "B-ms-echo why echoes workflow",
+     "test_that_failed": "ms::parts"
+    },
+    {
+     "applied": "B-ms-map no_saved_copy code_if_file removed",
+     "test_that_failed": "ms::codes"
+    },
+    {
+     "applied": "B-ms-start start_line condition loosened",
+     "test_that_failed": "ms::start_line"
+    },
+    {
+     "applied": "B-ms-tie session_cleared remapped",
+     "test_that_failed": "ms::table_tie"
+    },
+    {
+     "applied": "B-ms-lead lead returns told-first",
+     "test_that_failed": "ms::fits"
+    },
+    {
+     "applied": "B-op-row row moved after marker",
+     "test_that_failed": "op::refused + cross test_team_sync"
+    },
+    {
+     "applied": "B-op-default check origin=None default",
+     "test_that_failed": "op::could_run"
+    },
+    {
+     "applied": "B-rn-exempt no-marker callers spared",
+     "test_that_failed": "rn::refused + rn::no_marker"
+    },
+    {
+     "applied": "B-rn-longer callers-length check dropped",
+     "test_that_failed": "rn::examples + rn::differential"
+    },
+    {
+     "applied": "B-rn-after-dashes -- filtered from second parse",
+     "test_that_failed": "rn::flags_fault"
+    },
+    {
+     "applied": "B-rn-dest --run dest renamed run_id",
+     "test_that_failed": "rn::dest_tie"
+    },
+    {
+     "applied": "B-rn-light rules import on status path",
+     "test_that_failed": "rn::light"
+    },
+    {
+     "applied": "B-st-default store_step origin default bent",
+     "test_that_failed": "st::fresh"
+    },
+    {
+     "applied": "B-hs-order origin block removed from check",
+     "test_that_failed": "hs::order + hs::refused"
+    },
+    {
+     "applied": "B-lk-force --refreeze exempts run_gate",
+     "test_that_failed": "lk::switches"
+    },
+    {
+     "applied": "B-lk-admit admits(None) true",
+     "test_that_failed": "lk::missing_verdict"
+    },
+    {
+     "applied": "B-lk-config config read in run_gate",
+     "test_that_failed": "lk::no_configuration"
+    },
+    {
+     "applied": "B-lk-calls origin dropped from _store call",
+     "test_that_failed": "lk::store_calls"
+    }
+   ],
+   "spec_readback": "topics/script-origin-routes.md: added session_cleared row (items 68,106) to the ways table; case 3 gains \"a refused step result also leaves the runner's own rule.block line\"; new section \"The refused survey's error\" stating lead/LEAD_CHARS 560, the row's detail staying the full message, and the shipped script's blocked-answer duty. tables/event-types.toml: OR-1 row origin.refused = \"an acceptance call was refused (extra: check, code, state, run, workflow, command or step)\". spec_lint: 0 problems.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"check: static passed\" | node --test: \"tests 284, pass 284, fail 0\" | spec_lint: \"0 problem(s)\" | run_breaks: \"{\\\"breaks\\\": 25, \\\"held\\\": 25, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}\" exit 0 | pytest measured set: every file green standalone (unit refusals 80 passed as one batch; survey family 310+17+49+... green; neighbors green); one uninterrupted full-line pass not achieved (5 attempts, machine load 450+, longest 30% before environment kill)",
+   "tests_passed": 380,
+   "tests_failed": 0,
+   "findings_fixed": 5,
+   "findings_left": [
+    "WB-origin-refusals-1 (D2 three-row listing vs survey-build's no-marker test, fixed here in test_survey_build_story.py as a named hunk; finding records the pattern for later replays)",
+    "D36-8 part 7 (codes table header OR-2) left for S3 hub-state",
+    "D36-10 signature in topics/state-api.md OR-3 left for S1"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/topics/script-origin-routes.md",
+    "rewrite/spec/tables/event-types.toml"
+   ],
+   "deferred": [
+    "Probes and command line of D36-18 for e2e-smoke (4): cross test parses E/ for the flag and skips until E/smoke exists",
+    "Report lines and universal tests 14/15 of origin-report (4)",
+    "TESTED_THROUGH driver check of origin-proof (5): message drops (<tested>) while it is empty",
+    "docs/troubleshooting.md origin/<code> headings: D2 (7) to write (OR-5); message already names the file"
+   ],
+   "needs": [
+    {
+     "from_unit": "e2e-smoke",
+     "what": "E/smoke runner existence for cross test test_e2e_smoke__origin_refusals (skips until then); a session it starts gets no --no-session-persistence and no CLAUDE_CODE_SKIP_PROMPT_HISTORY=1",
+     "blocking": false
+    },
+    {
+     "from_unit": "team-sync",
+     "what": "survey row team_sync for cross test test_team_sync__origin_refusals (skips until then); the refused-survey-leaves-remote property holds meanwhile by construction",
+     "blocking": false
+    },
+    {
+     "from_unit": "hub-state",
+     "what": "OR-2 sentence in tables/preconditions.toml + commands/survey.md, and OR-3 in topics/state-api.md (D36-8 part 7, D36-10 signature)",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_e2e_smoke__origin_refusals.py",
+    "next/tests/cross/test_team_sync__origin_refusals.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. One blocker and five majors are open; two of the majors are on the path of ordinary use. I judged the tree at the mark c7bfe2f8: the worktree equals it, and the only file I added is rewrite/findings/sources/extra-widen-origin-refusals-review.json. The product's three refusals work. The message, the survey row, the dispatcher's gate and the store's door give the promised codes, exits and key sets. The unit's own 41 tests pass, again under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=fr_FR.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space and an accent. The breaks tool holds 25 of 25. The refused survey's answer has the 20 keys and validates against survey.schema.json; a corrupt marker at the survey takes path H with exit 1; the real hook writes a shipped marker for a step of a story.js run launched by name, and the dispatcher admits that call. BLOCKER WR-1: 75 tests in 23 files of other units fail on this tree, refused [origin/unjudged] by the new gate, because their run-command calls carry no marker; 74 of them pass at the base, in a scratch clone of 17d8eaca. Several of these files are among those E13 names, so every level above this one would be red. D36-9 is marked fixed but its part 7 is not done. MAJORS: WR-2 (on path): a refusal with no marker writes no origin.refused at O-OPEN or O-RUN, against plan 3.3 and the spec, and no test asserts the O-RUN event at all (the break that deletes it holds by no test); this falsifies D36-7 'fixed'. WR-3 (on path): rn::worker's call is a usage error, so U6 is never measured, and rn::remedy_start never runs its remedy. WR-4: four guards pass with their break in place: lk::no_configuration does not walk the functions it calls; the store has no file case; the team-sync cross test runs with team use off (story_ready's factory.toml already holds '[team] enabled = false'); ms::fits skips the no-marker case. WR-5: files outside the fence and forms outside F1/F3/F4. survey-build's test_survey_build_story.py was edited, which the notes forbid, plus six test_survey_plan_* files and surveys/__init__.py; files_changed omits 13 test files. WR-6: OR-1 to OR-6 were never written to the extra findings file. Six minors: WR-7 to WR-12. Rows of 1.4 by my own runs: U1 to U5 hold. U6 and U7 hold in the product by my probes, but their tests are vacuous. The refusal rows R1 to R5 hold. Departures I judge right, to pass on: (a) session_cleared's 'do' is the codes table's 'The start line', not resumed_elsewhere's as the plan said; the table is tied by ms::table_tie and wins. (b) The hunk in surveys/__init__.py::preconditions_step (origin=), which the builder reported, is right in substance and needs sanction. (c) The D6 fixture is session-scoped rather than monkeypatch, which is harmless. Not the unit's: tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference fail with KeyError 'run_id' / 'subject' at the base too. test_gate_plan_route.py::test_t21_kill_points failed at the base with a JSONDecodeError, and fails here with the origin refusal. The builder's claim that the team-sync cross test skips is wrong: row_team_sync.py is on the base, and the test runs and passes, though it measures nothing.",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current', exit 0. check.py static: the first run overlapped my own pytest line, which also ran tests/lint in this worktree. It gave '738 passed, 7 skipped, 1 deselected, 1 xfailed, 97 errors' (FileNotFoundError at setup in test_skills_authoring_files, test_skills_tools_files and test_spec_workflow), 'check: static failed'. The erroring test test_spec_workflow.py::test_seam_stages passed on its own (1 passed in 3.73s). Rerun on its own: '30/30 checks passed ... check: static passed', exit 0. pytest, one process through the queue (37 targets: the six own files, tests/lint whole, test_story_ready, test_e2e_fixture, test_preconditions, test_dispatch, test_state_steps, test_step_results, test_ordinary_commands, test_rule_tables, the E13 walkers test_index_wall_markers, test_no_abbrev_cli, test_cmd_env, test_count_pins_standin, test_gate_release_cli, test_gate_sweep_cli, test_gate_wave_cli, test_gate_cli, test_agents_architect_walls, the Q2 files, test_survey_build_story, the six test_survey_plan_* files, test_observe_event_types; no target dropped): '34 failed, 1245 passed, 7 skipped, 1 xfailed in 2682.66s'. All 34 are [origin/unjudged]: test_gate_release_cli 13, test_gate_sweep_cli 14, test_gate_wave_cli 6, test_gate_cli::test_through_launcher; one of each file failed again in a short run of its own. The own tests alone, under the checklist's environment: '41 passed in 268.86s'. node --test: 'tests 284, pass 284, fail 0'. spec_lint: '0 problem(s)'. ruff --select F821,F822: 'All checks passed!'. ruff default set: 3 F401 in test_origin_refusals_run.py, and 1 new F401 each in test_spike_bounds_support.py and test_registers_spikes_support.py (0 at the base). run_breaks.py origin-refusals: '{\"breaks\": 25, \"held\": 25, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. My breaks, in a clone of refs/widen/origin-refusals/last: not held were the O-RUN event deleted, an os.environ read in _marker, the store admitting the file case, every --wait call refused, and shipped_script moved after 'request' (team-sync cross test); held were a --since switch admitting any dict (lk::switches), the no-marker open event dropped (op::refused), P9A-3b 'is set' (ms::switch_value), _store passing origin=None (hs::stored) and session_cleared mapped to main_session (ms::codes). Probes: the 49 other files that pass '--run': '37 failed, 1185 passed, 1 skipped, 1 xfailed in 7791.99s'. The four files calling gate spec, gate plan or idea register without --run, plus test_origin_verdict_runner: '10 failed, 45 passed'. At the base, in a scratch clone: 64 of the 65 failing node ids pass, and 30 of 30 for the second set. The cross tests run as probes: team_sync '1 passed' (no skip), e2e_smoke skipped. build.py was not run: no source changed. Every scratch directory I made is removed, and no process I started is left.",
+   "interfaces_checked": 44,
+   "interfaces_as_promised": 41,
+   "outcomes_checked": 10,
+   "outcomes_confirmed": 8,
+   "findings": 12,
+   "blockers": 1,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round for unit origin-refusals, resumed on the Linux worker per ~/MOVED-TO-WORKER.md (Ubuntu 24.04, 128 threads, 188 GiB; no macOS). The worktree already held a stopped fixer's complete-looking round (all 12 findings drafted fixed, all files modified); per the launch notes I verified it against the task instead of restarting, found and corrected two real defects in it, extended it to ten further fence members the first full line exposed, and ran every check.\n\nVerification and corrections: (1) WR-10's given_flags raw branch returned no flags at all \u2014 the tail filter `dest in defaults` drops a raw command's own flags (dests of the second parse alone), and unsuppressed implicit defaults posed as given; rebuilt per plan 3.3, caught by its own three-leg test (test_raw_command_flags failed before, passes after). (2) WR-5's test_launcher unconditional leg asserted exit 1 no_caller where `spike record` without --json-file answers a usage error, exit 2, first; the leg now supplies a finding file and asserts the no_caller refusal unconditionally, so it can fail. Ten further members of the fence's Q2 grant (tests the first full line showed refused [origin/unjudged] or not_shipped_run) were brought to their forms and are returned for sanction: form F2 \u2014 tests/cross/test_baseline__gate_plan.py, test_baseline__gate_wave.py, test_baseline__survey_plan.py, test_gate_plan__survey_plan.py, test_survey_build__gate_release.py, test_registers_spikes__cycles.py (hand-written _marker rewritten onto caller_markers.write; unused uuid import dropped), tests/unit/test_wf_plan_seam.py (dumped_plan_run's plan schedule and checkpoint plan); form F3 (the stand-in verdict row) \u2014 tests/cross/test_survey_build__wf_plan.py, test_survey_build__wf_spec.py, test_survey_build__wf_ingest.py; form F4 (session keys of a real recorder session, full registry kept whole) \u2014 tests/cross/test_verdicts_rest__rules_order.py. Each is a sanctioned-form hunk in a file another unit owns; the orchestrating session sanctions or refuses at the report.\n\nForeign defect (not worked around; hooks/registry.py is not this unit's and holds no hunk for it): the shipped registry's step-results SelfCase sends a step identity with no verdict, so the O-STORE refusal preempts the run_not_live block the case expects \u2014 `hooks selftest` reports wrong_block, defeating the command's proof for this rule; the two whole-registry selftest cross readings fail by exactly this case. Recorded as WR-origin-refusals-F1-1 in rewrite/findings/sources/extra-widen-origin-refusals-fix.json, owner H7, and demonstrated by the expected-failure test rn::test_selftest_step_results_case_blocks_as_expected (xfails today).\n\nResults: breaks table 32/32 held, exit 0 (B-rn-after-dashes' anchor widened to the unique judged-branch block after WR-10's fix duplicated its old text); final measured pytest line 1404 passed, 9 skipped, 2 xfailed, 3 failed \u2014 the two selftest cross readings (foreign defect above) and tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, the known red of this tree the launch notes name; every other failure from the first run is green. build --check clean, check.py static 30/30, node suites 284/284, spec lint 0 problems, both finding files parse as arrays. Sizes: plugin 6.3 MB under the 10 MB cap, no file over 256 KB; this round's shipped addition is two new modules (origin_refusal.py 605 lines, row_origin.py 113 lines) plus 82 insertions across 6 hunk files \u2014 above the plan's 'about 17 KB' mainly by the terminal-session logging, safe_run publicity and the raw-flag branch, as the reviewer's WR-5 anticipated. Measurements for the return: vsdd.state.origin_refusal imports in a median 15.4 ms and pulls in no vsdd.rules module (rn::light holds); a fresh-interpreter `vsdd status --json` answers in a median 131 ms on the idle worker. Interfaces of plan section 3 all stand unchanged. Mark: 60b9c4df1c4786fdca9f74c0ef179cda5431c993.",
+     "mark": "60b9c4df1c4786fdca9f74c0ef179cda5431c993",
+     "tests_passed": 1404,
+     "tests_failed": 3,
+     "checks": "uv run --no-sync python tools/build.py: 0 file(s) regenerated; build.py --check: all generated copies current; tools/check.py static: 30/30 passed (SKIP gen_reference: not built, package D2); measured pytest line in one process: 1404 passed, 9 skipped, 2 xfailed, 3 failed in 377s \u2014 the 3 being tests/cross/test_hook_core__rules_order.py::test_hooks_selftest_reports_the_case and tests/cross/test_session_rules__gate_guard.py::test_x3_selftest_reports_the_case_blocked (both stand on the foreign defect WR-origin-refusals-F1-1 in hooks/registry.py, not repaired here) and tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row (the known red of this tree the launch notes name; not this unit's file); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail; spec_lint.py: 0 problems; both finding files parse as arrays (JSON_OK); run_breaks.py origin-refusals: {\"breaks\": 32, \"held\": 32, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Every pytest line target names files in the worktree; none dropped.",
+     "foreign_defects": [
+      {
+       "id": "WR-origin-refusals-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the step-results SelfCase, code run_not_live)",
+       "package": "H7",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark refs/widen/origin-refusals/last (60b9c4df). The worktree is identical to it: all 78 changed paths compared byte for byte. The break copy was a clone of that mark, as ORCHESTRATION.md section 3 gives it.\n\nThe five checks:\n- build.py --check: 'all generated copies are current'.\n- check.py static: 30/30 passed (gen_reference skipped, package D2).\n- pytest of the unit's own files, through the queue: 40 passed, 1 xfailed (the xfail is rn::test_selftest_step_results_case_blocks_as_expected).\n- node --test: 284 passed, 0 failed.\n- spec_lint: 0 problems.\n- ruff F821,F822 over the 69 changed .py files: all passed. Default ruff: the same 2 errors as on those files at the base (step_results.py F841 'stored', test_status_report.py:631 F401), none new.\n- tools/build.py was not run, since I changed none of its sources.\n\nBreaks tool over the unit's table: 32 breaks, 32 held, 0 not held, 0 control failures, 0 that could not apply, 0 not run.\n\nMy own breaks:\n- Held: the reviewer's scriptPath-only admit at the store door (st::door fails) and in the rule (hs::test_refused_file_wording fails); a longer HOOKS_ALIVE_UNMET (ms::fits fails); the stray blank put back in start_line (test_start_line fails); the old raw branch (test_raw_command_flags fails); a state write in run_gate (rn::refused fails); no event without a session id (op::refused fails); the row after 'request' (op::refused fails).\n- Not held: 'return ()' in the raw branch's failed-parse leg (no test reaches it); the team-sync cross test with the row after 'request' and after 'marker' (passes both times; with the fix's pre-sync line removed, the 'request' break fails it); the product default set to shipped against test_door_default_put_back (expected: by ORDER 1.2 rule 3 that leg is a pattern, and the default itself is held by B-st-default).\n\nWider set, in one process through the queue (tests/lint plus 49 files: every changed non-cross test file, WR-1's 23 files, and the files that walk dispatch.commands()): 12 failed, 1419 passed, 8 skipped, 2 xfailed.\n- Eight of the 12 are on the launch notes' known-red list and fail identically at the base 17d8eaca on this machine ('uv is not installed', because launch.sh finds no uv on the test's PATH): test_delivery_cmd::test_launch_sh_cli_merges, test_delivery_governed_cmd::test_launcher_delivers_a_wait_and_a_merge and ::test_launcher_new_fix_relays_the_survey, test_delivery_governed_newfix::test_a_corrupt_step_record_answers_ok_false, test_delivery_pr_cmd::test_launcher and ::test_pending, test_delivery_pr_flow::test_lock_span, test_gate_plan_route::test_t21_kill_points. Not the unit's, so no finding written. They also mean WR-1's new markers in those files cannot be measured here.\n- The other four fail alone too, and pass at the base: test_gate_sweep_cli::test_pending_then_result and ::test_printed_weight_is_the_dispatchers, test_gate_plan_cli::test_t4_relayed_result_through_the_step_results_rule, test_gate_refreeze::test_refreeze_only_for_the_test_writer. All four are WR-1's.\n\nProbes:\n- Ten run-command callers with no marker mention: 2 failed, 153 passed. Both failures are in tests/hooks/test_spike_bounds_seam.py (::test_step refused [origin/platform_unrecognised], WR-1; ::test_selftest, C1-1). That file passes 4/4 at the base.\n- Eight files that read the selftest: 6 failed, 109 passed. test_hook_core_prompt::test_tp_selftest is known-red and fails at the base too. The other five (test_doctor_hooks::test_selftest_row_real_ok_and_off_fails, test_doctor_sandbox::test_all_needs_ok_on_a_ready_project, test_session_rules_selftest::test_shipped_cases, ::test_uncovered, ::test_clean) pass at the base.\n- 'vsdd hooks selftest --json' answers ok false with 9 of 10 gates confirmed (step-results/run_not_live is wrong_block) on both the last and the built marks, and ok true with 10 of 10 at the base.\n- Rows through bin/vsdd: R2 (no marker, gate red) exits 2 with [origin/unjudged]. U2 (shipped marker) is admitted and exits 1 on the gate's own 'no run'. R1 (not_shipped survey) exits 1 listing project_ready, hooks_alive and shipped_script. U5 doctor with no marker is not origin-refused, but reports hooks.selftest fail.\n\nNot run: tests/cross/ (read only; the breaks tool ran the team-sync cross test under B-op-row) and the whole suite (as this step says). There were no targets to drop.\n\nMeasured: plugin 5,189,782 bytes on the tree against 5,157,211 at the base, so the unit adds 32,571 bytes (the plan says about 17 KB), under the 10 MB cap. No __pycache__ under next/plugins. Every scratch directory I made is removed, and both background runs ended.",
+     "checked": 12,
+     "confirmed": 7,
+     "still_open": 6
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of origin-refusals, cut from the fix-1 state (mark 60b9c4df1). All six findings fixed; the mark printed 0a9ca13961a4571f1a0dbb53dc9653be94435726 (refs/widen/origin-refusals/fix-2 and last). Checks: build.py regenerated 0 files and build --check is current; check.py static 30/30 PASS; the pytest line in one process (queue) 1407 passed, 9 skipped, 1 xfailed, 1 failed - the failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, a preview-tree red named in the launch notes (tree 17d8eaca is a preview, the file is not this unit's, not edited); node --test 284 pass / 0 fail; spec_lint 0 problems; run_breaks over the whole 36-entry table: {\"breaks\": 36, \"held\": 36, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0 (after test_not_run was refined, see below, the first run's B-U5 control failure gone). Plugin size 6.28 MB under the 10 MB cap. FINDING 1: the five reds fixed by the prescribed forms - (1)(2) the sweep-cli tests take fresh F2 keys (Sweep.marker gained its required agent_type, a foreign hunk, F2-3); (3) test_t4 gained F3 (entries=(OS.SHIPPED_ROW, ROW)) and F4 (**OS.session(...)); (4) gate_project.run_gate mints only for env=None, the refreeze leg's explicit no-marker env keeps the origin refusal exit 2, and the twelve test_gate_wave_cli.py callers pass env=None (a named hunk); (5) open_as gained run= and sends the OS.session keys, so the real judge reads a shipped session (test_spike_walled_seam.py untouched and green). Breaks B-f2-sweep-key and B-f2-run-gate hold. C1-1: settled by option (b) through the granted hunk - the step-results SelfCase expects not_shipped_run (the probe carries no verdict, so the store door's refusal is what the case demonstrates; a static run_not_live case cannot carry an admitted verdict without re-typing the recorder's launch record, so no second case was added); hooks selftest answers 10 of 10 and doctor is green on a ready project; the xfail is a plain assertion of the block and exit 0; the test_shipped_cases pin follows the code (a named hunk, F2-2); break B-or-case holds. 4: the pre-sync dropped; the admitted twin is a shipped-marker survey on one pair whose refs move (asserted), the refused survey on a fresh pair leaves refs and state frozen; B-op-row re-anchored after request holds. 6: OR-2's writer named hub-state (S3) in the entry and in D36-8. 9: gates/env.py reads RF.SUBJECT_RE (fullmatch unchanged, import re removed); no remainder for G1. 10: the failed-parse leg of given_flags is tested with a refused token before the lone --, namespace Namespace(tokens=...) only; break B-rf-raw-leg holds. One refinement this round made to a test of the line: test_not_run's raw-code ban is scoped to non-doctor commands, because doctor's hooks check names its selftest cases by code in the launch-failed detail this machine produces (launch.sh finds no uv on the test's PATH here, at the base as well) - the [origin/ tag ban, the refusal's actual form, still covers every command. The eight delivery launcher tests and test_t21_kill_points measure nothing of the markers on this machine (no uv on the test PATH), at the base as well, as the confirmation already recorded. NAMED HUNKS outside this unit's paths.txt lines, for sanction at the report: next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the C1-1 granted hunk); next/tests/unit/test_session_rules_selftest.py (the two case-code pins); next/tests/unit/sweep_project.py (marker arity); next/tests/unit/test_gate_wave_cli.py (env=None, twelve sites); and the finding-prescribed Q2-form files next/tests/unit/test_gate_sweep_cli.py, next/tests/unit/test_gate_plan_cli.py, next/tests/hooks/test_spike_bounds_support.py, next/tests/hooks/test_spike_bounds_seam.py. No load-flaky observations: nothing failed alone and passed in the line or the reverse. Scratch directory removed.",
+     "mark": "0a9ca13961a4571f1a0dbb53dc9653be94435726",
+     "tests_passed": 1407,
+     "tests_failed": 1,
+     "checks": "build: 0 file(s) regenerated; build --check: all generated copies current. check.py static: 30/30 PASS (SKIP gen_reference, unbuilt as at base). pytest line (one process, through the queue): 1407 passed, 9 skipped, 1 xfailed, 1 failed - tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, the preview-tree red the launch notes name (not this unit's file, not edited). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. spec_lint: 0 problems. run_breaks origin-refusals (whole table, second run after the final tree): {\"breaks\": 36, \"held\": 36, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Both outcomes JSONs and the breaks table parse as arrays. Plugin: 6.28 MB, under the 10 MB cap. Mark: 0a9ca13961a4571f1a0dbb53dc9653be94435726. Scratch directory removed.",
+     "foreign_defects": [
+      {
+       "id": "WR-origin-refusals-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+       "package": "P2",
+       "blocking": true
+      },
+      {
+       "id": "WR-origin-refusals-F2-2",
+       "file": "next/tests/unit/test_session_rules_selftest.py",
+       "package": "session-rules",
+       "blocking": true
+      },
+      {
+       "id": "WR-origin-refusals-F2-3",
+       "file": "next/tests/unit/sweep_project.py",
+       "package": "gate-sweep",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark refs/widen/origin-refusals/last (0a9ca139). The worktree equals it file for file: tracked files match, and the 23 untracked files match the mark's copies. I read the launch notes and ~/MOVED-TO-WORKER.md.\n\nThe five checks, each run as one call:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: '30/30 checks passed', gen_reference skipped (D2), exit 0.\n- The pytest line (tests/unit/test_origin_refusals_*.py and tests/hooks/test_origin_refusals_*.py, five files, through test_slot.py, one process): '41 passed in 19.02s', exit 0. No target was dropped.\n- node --test over workflows and conformance: 284 pass, 0 fail.\n- spec_lint.py: 0 problems.\n\nRuff over the unit's and the round's files:\n- --select F821,F822: 'All checks passed!'.\n- The default rule set: 5 findings. Three are in test_session_rules_selftest.py and stand at the base too. step_results.py:145 F841 `stored` is at the base too (then line 114). test_origin_refusals_run.py:13 F401 `pytest` unused is new this round (WR-origin-refusals-C2-1).\n\nBreaks, all made in a clone of the mark and never in the worktree. Every named test passes unbroken there (12 passed), and the clone imports its own code.\n- My own breaks: 10 of 12 held.\n  - Held: first sweep key dropped; second sweep key dropped (so the key really is fresh per call); weight-call key dropped; t4's stand-in row dropped; run_gate minting for an explicit env (refreeze leg exits 1, not 2); open_as without run= (platform_unrecognised); registry code back to run_not_live (fails both test_selftest_step_results_case_blocks_as_expected and test_doctor_sandbox::test_all_needs_ok_on_a_ready_project); `return ()` in the failed-parse leg (flags ()); shipped_script after `request` (the cross test fails: factory-artifacts ref moves).\n  - Not held, and neither is a defect: dropping only t4's session keys (the stand-in row sets the shipped verdict whatever the keys say; E10 asks for both forms, and both are there); shipped_script after `marker` (rows at one step run in module order, so row_origin still runs before row_team_sync and nothing is misordered against the sync; op::refused holds this break, KeyError 'shipped_script').\n- run_breaks.py over the whole table: last line {\"breaks\": 36, \"held\": 36, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0.\n\nReal entry point: bin/vsdd hooks selftest --json (scratch HOME and cache) answers ok true, confirmed 10 of 10 gates, with step-results not_shipped_run blocked.\n\nProbe set on the tree, 51 files run in one process through the queue: every run_gate caller file, the e2e_scripted users, every file that walks dispatch.commands(), the open_as and sweep users, the selftest and doctor files, test_rules_fail_closed, test_gate_plan_cli, test_env and test_env_head_*, test_state_steps, test_step_results. Result: 707 passed, 3 failed.\n- tests/hooks/test_hook_core_prompt.py::test_tp_selftest fails at the base too. It runs the selftest with PATH=/usr/bin:/bin, where this machine has no uv (launch_failed). It is in the notes' list (3), it is not this unit's, and no finding is written for it.\n- tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper fail alone on the tree and pass at the base in a clone (11 passed). They are this unit's: WR-origin-refusals-1 stays open.\n- Five more files that send a step identity without the forms pass (test_hooks_inert, test_liveness, test_origin_verdict_runner, test_spike_bounds_rule, test_status_clear: 86 passed).\n- No other test asserts a step-results code.\n- The whole suite was not run, as this step orders.\n\nPer finding:\n- WR-6: OR-2 and D36-8 now name hub-state (package S3), which matches plan row D36-8 and wave-4 ORDER.md lines 280 and 462.\n- WR-9: the pattern is compiled once (RF.SUBJECT_RE). env.py's alias is the same object, and old and new give the same answers on 12 inputs. No test holds the one home, which the finding's chosen route did not ask for.\n- WR-10: the new leg builds Namespace(tokens=...) as dispatch.main does for a raw command.\n- WR-4: D36-17's outcome text matches the test.\n\nHunks outside this unit's lines of paths.txt, for the orchestrating session to sanction: hooks/registry.py (C1-1); gates/env.py (WR-9; env.py is also a hunk of flags-jobs and fix-env-head, so a replay may conflict); tests/unit/test_gate_sweep_cli.py, test_gate_plan_cli.py, test_gate_wave_cli.py, sweep_project.py, test_session_rules_selftest.py; tests/hooks/test_spike_bounds_seam.py.\n\nClean-up: no __pycache__ under next/plugins, git status unchanged (87 lines), every run of mine ended, and my scratch directory /tmp/2ZdevL is removed. The only files written are rewrite/findings/outcomes/widen-origin-refusals-confirm-2.json and rewrite/findings/sources/extra-widen-origin-refusals-confirm-2.json, and both parse as arrays.",
+     "checked": 7,
+     "confirmed": 6,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-origin-refusals-1",
+    "severity": "blocker",
+    "file": "next/tests/hooks/test_rules_fail_closed.py",
+    "problem": "The class is still not closed. The five named reds are closed, and each fails on its break in a clone of the mark. But tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper fail on the tree, alone, and pass at the base 17d8eaca. Both send a step identity (run r-none) through the real launcher with no session keys. The store's door therefore refuses first, with 'step-results/not_shipped_run' and '[origin/platform_unrecognised]', where both assert 'step-results/run_not_live'. The whole-suite differential that the finding named as done was not run. These two were found by a probe over the files that send a step identity without the forms, not by the whole suite, so there may be more.",
+    "proposed_fix": "Give both payloads form F4: the keys of tests/hooks/origin_steps.session for the run r-none, as open_as now does, so the real judge answers shipped and the store's run_not_live stands. Keep their run_not_live assertions, and name the file as a Q2 hunk. Then do what the finding named done: run the whole suite on the tree and at the base on this machine (about seven minutes each here) and bring every node id that is red on the tree and green at the base, outside the notes' lists, to form F1, F3 or F4. Return both lists. Break: drop the session keys from test_locked_rule_ignores_strength's payload, and it fails.",
+    "packages": [
+     "P2"
+    ]
+   },
+   {
+    "id": "WR-origin-refusals-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_origin_refusals_run.py",
+    "problem": "Caused by the fix. Removing the xfail decorator left 'import pytest' unused at line 13, and ruff reports F401. The file is new in this unit and was clean at the mark fix-1.",
+    "proposed_fix": "Remove the import. ruff check --no-cache over the unit's files then reports nothing in this file.",
+    "packages": [
+     "P2"
+    ]
+   },
+   {
+    "id": "WR-origin-refusals-C2-2",
+    "severity": "minor",
+    "file": "rewrite/spec/commands/hooks-selftest.md",
+    "problem": "Caused by the fix of C1-1. The shipped SELFTEST case is now ('step-results', 'not_shipped_run'), but line 23 of the spec page still lists `step-results`/`run_not_live` among the runner table's three cases. The page is H9's, and H9's units are closed.",
+    "proposed_fix": "Through a hunk granted to P2, the sentence names `step-results`/`not_shipped_run`, the store door's refusal of a result with no verdict (O-STORE). Add a test in test_origin_refusals_run.py that reads the page's three pairs and compares them with registry.SELFTEST. Break: run_not_live back in the registry, and that test fails.",
+    "packages": [
+     "P2"
+    ]
+   },
+   {
+    "id": "WR-origin-refusals-C2-3",
+    "severity": "minor",
+    "file": "rewrite/findings/sources/extra-widen-origin-refusals-fix-2.json",
+    "problem": "The round's entries F2-1, F2-2 and F2-3 are severity blocker, though each one's own text says it is settled in this tree. None has an outcome, so after ingest they stand as open blockers. F2-2 and F2-3 name the unit keys 'session-rules' and 'gate-sweep' where package ids belong (H9, G7), so findings.py files them under no package and they stand open with no owner.",
+    "proposed_fix": "In the next P2 fix round's outcomes file, give each of the three an outcome fixed, naming its hunk (hooks/registry.py; test_session_rules_selftest.py::test_shipped_cases; sweep_project.py::Sweep.marker). Write package ids in place of the unit keys. Check: after ingest, the ledger holds none of the three as open.",
+    "packages": [
+     "P2"
+    ]
+   }
+  ]
+ }
+}

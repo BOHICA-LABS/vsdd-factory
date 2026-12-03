@@ -541,3 +541,77 @@ fix-claims-adoption  hunk rewrite/spec/topics/run-lock.md
 # checkpoint row of the unit's own row_maintain.py, the read is this one hunk inside the candidates loop of
 # survey-build's stages(), as wf-feature took its hunk of row_stages.py.
 wf-maintain  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+
+# origin-refusals (wave 4, package P2), the outside files of its build and its two fix passes, each read at its
+# report on 2026-12-03: three product hunks (the subject pattern's one home in gates/env.py and surveys/__init__.py
+# with the origin handed to the story path's preconditions; the selftest case of the step store's door in
+# hooks/registry.py) and forty-one test files brought to the fence's forms (a fresh caller marker a run command,
+# the stand-in verdict row and the session keys of a shipped run), with the assertions that follow the unit's
+# ruled refusal of a caller with no verdict (exit 2, [origin/unjudged]) ahead of a command's own answer.
+origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
+origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+origin-refusals  hunk next/tests/cross/test_baseline__gate_plan.py
+origin-refusals  hunk next/tests/cross/test_baseline__gate_wave.py
+origin-refusals  hunk next/tests/cross/test_baseline__survey_plan.py
+origin-refusals  hunk next/tests/cross/test_gate_plan__survey_plan.py
+origin-refusals  hunk next/tests/cross/test_registers_spikes__cycles.py
+origin-refusals  hunk next/tests/cross/test_survey_build__gate_release.py
+origin-refusals  hunk next/tests/cross/test_survey_build__wf_ingest.py
+origin-refusals  hunk next/tests/cross/test_survey_build__wf_plan.py
+origin-refusals  hunk next/tests/cross/test_survey_build__wf_spec.py
+origin-refusals  hunk next/tests/cross/test_verdicts_rest__rules_order.py
+origin-refusals  hunk next/tests/hooks/test_spike_bounds_seam.py
+origin-refusals  hunk next/tests/unit/sweep_project.py
+origin-refusals  hunk next/tests/unit/test_baseline_ingest.py
+origin-refusals  hunk next/tests/unit/test_delivery_cmd.py
+origin-refusals  hunk next/tests/unit/test_delivery_governed_cmd.py
+origin-refusals  hunk next/tests/unit/test_delivery_pr_cmd.py
+origin-refusals  hunk next/tests/unit/test_delivery_pr_flow.py
+origin-refusals  hunk next/tests/unit/test_gate_cli.py
+origin-refusals  hunk next/tests/unit/test_gate_plan_cli.py
+origin-refusals  hunk next/tests/unit/test_gate_plan_route.py
+origin-refusals  hunk next/tests/unit/test_gate_plan_schedule.py
+origin-refusals  hunk next/tests/unit/test_gate_plan_spec.py
+origin-refusals  hunk next/tests/unit/test_gate_refreeze.py
+origin-refusals  hunk next/tests/unit/test_gate_release_cli.py
+origin-refusals  hunk next/tests/unit/test_gate_release_formal.py
+origin-refusals  hunk next/tests/unit/test_gate_sweep_cli.py
+origin-refusals  hunk next/tests/unit/test_gate_wave_cli.py
+origin-refusals  hunk next/tests/unit/test_gate_wave_job.py
+origin-refusals  hunk next/tests/unit/test_registers_ideas_support.py
+origin-refusals  hunk next/tests/unit/test_registers_spikes_open.py
+origin-refusals  hunk next/tests/unit/test_session_rules_selftest.py
+origin-refusals  hunk next/tests/unit/test_status_report.py
+origin-refusals  hunk next/tests/unit/test_survey_build_story.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_close.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_done.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_fixture.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_frame.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_request.py
+origin-refusals  hunk next/tests/unit/test_survey_plan_routes.py
+origin-refusals  hunk next/tests/unit/test_wave_checks_gate.py
+origin-refusals  hunk next/tests/unit/test_wf_plan_seam.py
+
+# widen-origin-refusals-r3 (the third round of origin-refusals, 2026-12-03): on the unit synced onto the stack. The
+# class of the unit's blocker with its meeting on the stack: landed test files that make an acceptance call with no
+# verdict are brought to the fence's forms (tests only), and two rows of ci-tool-path's table of breaks are
+# re-pointed to the two lines the unit's form extends.
+origin-refusals  hunk next/tests/hooks/test_rules_fail_closed.py
+origin-refusals  hunk next/tests/unit/test_wf_spike_discover_replay.py
+origin-refusals  hunk next/tests/unit/test_fix_spec_files_spec_open.py
+origin-refusals  hunk next/tests/unit/test_wf_feature_close.py
+origin-refusals  hunk next/tests/hooks/test_hook_limits_late.py
+origin-refusals  hunk next/tests/team/harness.py
+origin-refusals  hunk next/tests/unit/ci_tool_path_breaks.json
+# the one sentence of the selftest's page (WR-origin-refusals-C2-2)
+origin-refusals  hunk rewrite/spec/commands/hooks-selftest.md
+# the four entries of the record that waited for this round (ORCH-158, ORCH-163, ORCH-164, ORCH-170): the origin
+# rule and the recorder, the rule's hook cases and page, the step store's page, the checkpoint's page. (The unit
+# already holds lines for hooks/registry.py, state/surveys/steps.py, rules/step_results.py and state/steps.py.)
+origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py
+origin-refusals  hunk next/plugins/vsdd-factory/py/vsdd/hooks/origin.py
+origin-refusals  hunk next/tests/hooks/cases/script-origin.toml
+origin-refusals  hunk rewrite/spec/rules/script-origin.md
+origin-refusals  hunk rewrite/spec/rules/step-results.md
+origin-refusals  hunk rewrite/spec/commands/checkpoint.md

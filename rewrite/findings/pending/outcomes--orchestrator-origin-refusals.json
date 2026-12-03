@@ -1,0 +1,230 @@
+[
+ {
+  "id": "WR-origin-refusals-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. log_refusal no longer returns without a session id: a refusal whose caller gives none — no marker, a corrupt one, a terminal — is logged under events.TERMINAL_SESSION, at both doors (run_gate and row_origin._refuse_event share the function). rn::refused asserts one event per case with its fields (check, code, run, command, state only when a verdict came, session_id the marker's, and the terminal session on the no-marker leg) and that an admitted call writes none; op::refused's no-marker leg asserts the same. Breaks: B-rn-event (the run_gate log call deleted) and B-rn-terminal (the log skipped without a session id) both fail their tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (log_refusal); next/tests/unit/test_origin_refusals_run.py::test_refused, next/tests/unit/test_origin_refusals_open.py::test_refused; next/tests/unit/origin_refusals_breaks.json (B-rn-event, B-rn-terminal)"
+ },
+ {
+  "id": "WR-origin-refusals-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. rn::worker spells its call with --story (it reaches the gate), asserts the detach with --wait 0 is answered, re-attaches with a fresh shipped marker and is served (exit 0 or 1, no origin refusal), and re-attaches with no marker: refused, exit 2, and no job record added under .factory/local/jobs. The worker's imports are read by ast: no module of vsdd.cli (break B-U6 fails it as before). rn::remedy_start sends the same command through run_hook with the real registry and the OS.session keys, takes the key from updatedInput's rewritten command, and asserts the call is admitted.",
+  "where": "next/tests/unit/test_origin_refusals_run.py (test_worker, test_remedy_start); next/tests/unit/origin_refusals_breaks.json (B-rn-wait, B-rn-remedy)"
+ },
+ {
+  "id": "WR-origin-refusals-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The return now lists every changed file outside this unit's paths.txt lines, with its form: test_survey_build_story.py (survey-build's file: the no-marker test rewritten to the D2 three-row listing — kept in place because restoring the base text leaves the stale assertion red in this line; the hunk is sanctioned in the return and routes to survey-build's confirmer through WB-origin-refusals-1); the six test_survey_plan_* files (37 checkpoint and survey calls gain key=spp.caller_key(root), form F2); state/surveys/__init__.py (preconditions_step's check call gains origin=(ctx.marker or {}).get('origin') — the survey frames that answer through preconditions_step would otherwise list no shipped_",
+  "where": "next/tests/unit/test_survey_build_story.py, next/tests/unit/test_survey_plan_{close,done,fixture,frame,request,routes}.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py, next/tests/hooks/test_status_clear.py, next/tests/unit/test_registers_spikes_support.py, next/tests/unit/test_registers_spikes_seam.py (test_launcher); this outcome file and the round's return"
+ },
+ {
+  "id": "WR-origin-refusals-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The three outcome texts are rewritten after the fixes: D36-17 tells that the team-sync cross test runs on this tree (the admitted twin syncs, the refused survey leaves the remote and state alone) and skips only where the team_sync row is absent; D36-7 tells the event written at all three doors with the terminal-session leg; D36-21 names origin-verdict's test_origin_verdict_run_commands.py as the run-command list's lint and credits the dispatcher's gate to the rn tests.",
+  "where": "rewrite/findings/outcomes/widen-origin-refusals.json (D36-17, D36-7, D36-21)"
+ },
+ {
+  "id": "WR-origin-refusals-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The five unused imports are removed: 'shipped' and two function-level 'import argparse' in test_origin_refusals_run.py, and the unused 'import uuid' in test_spike_bounds_support.py and test_registers_spikes_support.py, whose rewrite to CM.write had left them behind. ruff --no-cache runs clean on the tree (see the round's checks).",
+  "where": "next/tests/unit/test_origin_refusals_run.py, next/tests/hooks/test_spike_bounds_support.py, next/tests/unit/test_registers_spikes_support.py"
+ },
+ {
+  "id": "WR-origin-refusals-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. rn::refused compares the state directory on every leg, the no-marker one included (events and consumed markers excluded, as lk::state_frozen does). op::refused validates the real launcher answer against schema_of('survey') on every case — the hand-built object of op::could_run stays as the shape's own check. st::door gains test_door_default_put_back: monkeypatch.setitem(store_step.__kwdefaults__, 'origin', None), then a call that passes no origin is refused — the product default held against the D6 fixture the way ORDER 1.2 rule 3 tells later units to copy.",
+  "where": "next/tests/unit/test_origin_refusals_run.py (test_refused), next/tests/unit/test_origin_refusals_open.py (test_refused), next/tests/unit/test_origin_refusals_store.py (test_door_default_put_back); the round's return (the D6 scope)"
+ },
+ {
+  "id": "WR-origin-refusals-12",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. start_line adds ' ' + subject only when a subject is given: '/vsdd-factory:plan, or call ...' has no stray space. test_start_line asserts the exact text for ('story', 'S-9.01') and ('plan', ''), besides the older prefix and blindness checks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (start_line); next/tests/unit/test_origin_refusals_message.py (test_start_line)"
+ },
+ {
+  "id": "WR-origin-refusals-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The pre-sync 'assert sync(root, \"sync\")' is dropped. The cross test's contrast is now what the finding prescribes: on one pair(), the survey a CM.write shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), asserted out loud; the refused survey on a fresh pair() leaves the remote's refs and the state directory as they were. The break holds: with shipped_script anchored after request (B-op-row's new text; the reviewer's variant), team_sync runs first and the refused survey syncs, so the refs-move assertion of the refused leg fails. D36-17's outcome text is rewritten to the same shape.",
+  "where": "next/tests/cross/test_team_sync__origin_refusals.py; rewrite/findings/outcomes/widen-origin-refusals.json (D36-17); break B-op-row in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). OR-2's writer is named hub-state (package S3) in both places: the entry's proposed_resolution in rewrite/findings/sources/extra-widen-origin-refusals.json and D36-8's outcome text in rewrite/findings/outcomes/widen-origin-refusals.json, matching the plan's D36-8 row and wave-4 ORDER.md.",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json (OR-2); rewrite/findings/outcomes/widen-origin-refusals.json (D36-8)"
+ },
+ {
+  "id": "WR-origin-refusals-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The subject pattern has one home again, in the direction that keeps the public home public: gates/env.py imports SUBJECT_RE from vsdd.state.origin_refusal as _SUBJECT_RE (the same call sites fullmatch it, so the old anchored spelling is equivalent) and the module-local re.compile is gone with its now-unused import re. RF.SUBJECT_RE stays the one pattern the survey's _checked_subject and the message module read; no remainder is left for G1, so no ledger entry is needed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (imports, and the comment at the import names the finding)"
+ },
+ {
+  "id": "WR-origin-refusals-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). test_raw_command_flags gained the leg: a token before the lone -- that the stand-in's parser refuses ('--bogus'), with the namespace built as dispatch.main builds a raw command's (Namespace(tokens=...) and nothing else), asserting that every dest of the second parser is given (('--json', '--wait', '--run')). The leg is reachable (the parser's error raises Refuse, which the except Exception catches). Break: B-rf-raw-leg replaces the leg's return every_given() with return () and the test fails.",
+  "where": "next/tests/unit/test_origin_refusals_run.py::test_raw_command_flags; break B-rf-raw-leg in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). Settled through the granted hunk, option (b) of the finding: the shipped step-results SelfCase's expected code becomes not_shipped_run (the case's probe carries no verdict, so the rule's own O-STORE refusal is judged first and is exactly what the case demonstrates); a second case coded run_not_live was not added, because a static case cannot carry an admitted verdict - the launch record the real judge reads is the recorder's own writing, never a second text. `vsdd hooks selftest` answers ok true (10 of 10) and doctor is green on a ready project. The xfail(strict=False) test is now a plain assertion of the case's block and of exit 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the granted hunk); next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected; next/tests/unit/test_session_rules_selftest.py::test_shipped_cases; break B-or-case in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The round-1 fixer's routed-away finding, closed with WR-origin-refusals-C1-1: the router's xfail test is a plain assertion and the case's repair stands in hooks/registry.py under the confirmation's remedy, so this unit lands with doctor green rather than routed away.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected"
+ },
+ {
+  "id": "D36-9",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). The dispatcher's refusal of a run command built whole (O-RUN): the decision from the dispatcher's own parse (given_flags, plan 3.3), no caller exempt, the start line from the run record, the detached worker judged nowhere (its entry is not the dispatcher's), the switch, missing-verdict and cases of O-LOCK held by the rn and lk tests, and the marker helper CM with the tests moved onto it (Q1: story_ready.write_caller, gate_project._write_caller, state_fixtures.caller_marker).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_run.py, next/tests/lint/test_origin_refusals_lock.py, next/tests/unit/caller_markers.py"
+ },
+ {
+  "id": "P9A-3b",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). The built text of platform_unrecognised names CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 and --no-session-persistence as the codes table spells them, and ms::switch_value asserts the =1 spelling and the absence of 'is set'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (CODES.platform_unrecognised); next/tests/unit/test_origin_refusals_message.py::test_switch_value"
+ },
+ {
+  "id": "D36-3",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). This wave's part: the rule step-results reads Ctx.origin and passes it to the store (_store's origin=getattr(ctx, \"origin\", None)), with the block on any other verdict, held by the hs tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/hooks/test_origin_refusals_steps.py"
+ },
+ {
+  "id": "D36-7",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). This wave's part: the event origin.refused written once by each of the three refusals through RF.event_fields and RF.log_refusal, with check, code, run, and command or step, state only when a verdict came, workflow only when the start line names one — a refusal whose caller gives no session id (no marker, a corrupt one, a terminal) writes under events.TERMINAL_SESSION, so it is told too; held by the event assertions of rn::refused (no-marker leg included) and op::refused's no-marker leg. OR-1's row added to rewrite/spec/tables/event-types.toml.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; rewrite/spec/tables/event-types.toml; next/tests/hooks/test_origin_refusals_steps.py, next/tests/unit/test_origin_refusals_open.py"
+ },
+ {
+  "id": "D36-21",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). This wave's part: the dispatcher's gate (O-RUN) wired in cli/dispatch.py::main after _needs_check, the decision from the dispatcher's own parse, held by the rn tests (rn::examples, rn::differential over every registered command). The run-command list's own lint is origin-verdict's tests/unit/test_origin_verdict_run_commands.py, not this unit's; lk::store_calls holds the store_step calls beside it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py, next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_run.py"
+ },
+ {
+  "id": "D36-17",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). This wave's part: the row judged before team_sync - after usage, the first row that can stop a survey (decision D1 and RS P3's order). The cross test next/tests/cross/test_team_sync__origin_refusals.py runs on this tree (team-sync's row is landed): with [team] enabled against a bare remote, the survey a shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), and the refused survey on a fresh pair leaves the remote's refs and the state directory as they were; the break - shipped_script anchored after request, with team_sync run first - fails it. It skips, naming the unit and the promise, only where the team_sync row is absent.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py; next/tests/cross/test_team_sync__origin_refusals.py"
+ },
+ {
+  "id": "OV-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit (its part of this wave). This unit's part: the clear of a session is a state of its own — session_cleared stands in RF.STATE_CODES tied to OR.STATES and in the codes table's tie, its /clear wording is in the message, and ms::rules names /clear an allowed command; the clear line itself is the origin-verdict unit's recorder, built there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_message.py::test_rules, test_table_tie"
+ },
+ {
+  "id": "D36-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "The unit's parts are built; the remainder is the entry OR-2, which hub-state writes. Parts 1, 2, 3, 4, 5, 6 and 8 built here: the survey row shipped_script judged after usage (state/surveys/row_origin.py), the three listed rows on the refusal, code unjudged for a call with no verdict, the row left out of the could-run form (preconditions.LEFT_OUT), next and the start line from the survey's arguments (RS P3), nothing written but one event, and the message function with its test. Part 7, the codes table's header row, is OR-2: left for hub-state (S3), which writes tables/preconditions.toml in this wave.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py; next/tests/unit/test_origin_refusals_open.py, next/tests/unit/test_origin_refusals_message.py"
+ },
+ {
+  "id": "D36-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "The unit's parts are built; the remainder is the entry OR-3, which hub-state writes. Parts 1 to 8 built here: the origin block first in the rule step-results (O-STORE, D36-10 part 1), the start line from the live run, the store's keyword origin with None refused and not_shipped_run raised, nothing written by the door, a result with no step identity passing unstored, no verdict in the record, the two launcher cases in tests/hooks/cases/step-results.toml, and the one fixture (the case projects shipped-run and improvised-run in tests/hooks/rule_projects.py). The signature sentence of topics/state-api.md is OR-3: left for S1 (state), which owns the spec file.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py, next/plugins/vsdd-factory/py/vsdd/state/steps.py, next/tests/hooks/test_origin_refusals_steps.py, next/tests/unit/test_origin_refusals_store.py, next/tests/hooks/rule_projects.py, next/tests/hooks/cases/step-results.toml"
+ },
+ {
+  "id": "D36-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "The unit's parts are built; the remainder is the entry OR-6, which e2e-smoke writes. Nothing built here, as the plan's row gives: every line of the smoke probes is in E/, which e2e-smoke writes. Entered as OR-6: the remainder of D36-18 is for E1 (e2e-smoke), the 4 Seams lines. Held meanwhile by the cross test next/tests/cross/test_e2e_smoke__origin_refusals.py, which skips until E/ holds a smoke runner; a probe's own script is refused at the survey (op::refused) is held by op::refused.",
+  "where": "next/tests/cross/test_e2e_smoke__origin_refusals.py, next/tests/unit/test_origin_refusals_open.py"
+ },
+ {
+  "id": "WB-origin-refusals-1",
+  "outcome": "fixed",
+  "what_was_done": "Made here as a named hunk: the no-marker test of tests/unit/test_survey_build_story.py asserts decision D2's listing (the three rows judged so far: project_ready, hooks_alive, shipped_script; the error led by hooks_alive, then shipped_script: [origin/unjudged]); the hunk is the model for a landed no-marker test met at a later replay.",
+  "where": "next/tests/unit/test_survey_build_story.py"
+ },
+ {
+  "id": "OR-1",
+  "outcome": "fixed",
+  "what_was_done": "Applied by the builder as the plan words it: the one row origin.refused in rewrite/spec/tables/event-types.toml ('an acceptance call was refused (extra: check, code, state, run, workflow, command or step)').",
+  "where": "rewrite/spec/tables/event-types.toml"
+ },
+ {
+  "id": "OR-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's text, entered by the builder with its owner: the common precondition's wording in tables/preconditions.toml and the sentence of decision D2 in commands/survey.md name the row shipped_script and the three-row refusal (package S3).",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json"
+ },
+ {
+  "id": "OR-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's text, entered by the builder with its owner: the store_step sentence of topics/state-api.md names the keyword origin and the refusal not_shipped_run (package S1).",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json"
+ },
+ {
+  "id": "OR-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's text, entered by the builder with its owner: the routes topic gains the decision lines of O-OPEN, O-RUN and O-STORE and the codes table its lead and the empty <tested> (package P4, whose units are closed).",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json"
+ },
+ {
+  "id": "OR-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's text, entered by the builder with its owner: a heading origin/<code> for each code of the refusal messages in docs/troubleshooting.md, held by a test that reads it (package D2: the refused runs with a heading a code are docs-user-2's).",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json"
+ },
+ {
+  "id": "OR-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Another unit's text, entered by the builder with its owner: the four Seams lines of D36-18 with the smoke probes (package E1).",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json"
+ },
+ {
+  "id": "WR-origin-refusals-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled in the unit's tree by the second fix pass, as the entry's own text says, and held by the second confirmation's runs: next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: the shipped step-results selftest case expects not_shipped_run, with the reasoning in a comment at the row. (The entry's severity and package ids as the fixer wrote them are WR-origin-refusals-C2-3's.)",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+ },
+ {
+  "id": "WR-origin-refusals-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled in the unit's tree by the second fix pass, as the entry's own text says, and held by the second confirmation's runs: next/tests/unit/test_session_rules_selftest.py::test_shipped_cases: the two pins read ('step-results', 'not_shipped_run'). (The entry's severity and package ids as the fixer wrote them are WR-origin-refusals-C2-3's.)",
+  "where": "next/tests/unit/test_session_rules_selftest.py"
+ },
+ {
+  "id": "WR-origin-refusals-F2-3",
+  "outcome": "fixed",
+  "what_was_done": "Settled in the unit's tree by the second fix pass, as the entry's own text says, and held by the second confirmation's runs: next/tests/unit/sweep_project.py::Sweep.marker: the agent_type keyword with the sweep's implementer default, forwarded to write_caller. (The entry's severity and package ids as the fixer wrote them are WR-origin-refusals-C2-3's.)",
+  "where": "next/tests/unit/sweep_project.py"
+ },
+ {
+  "id": "WR-origin-refusals-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), blocker, off the path of ordinary use: The class is not closed: the five tests the first confirmation named are repaired and each fails on its break, but tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper are red on the unit's tree (run by the fork on the worker: 2 failed, 9 passed) and green at the base: both send a step identity through the real launcher with no session keys, so the store's door refuses first; and the whole-suite differential the finding asked for was never run on the unit's tree. The same class at the join is ORCH-215.",
+  "where": "rewrite/findings/results/widen-origin-refusals.json"
+ },
+ {
+  "id": "WR-origin-refusals-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: An unused `import pytest` left in tests/unit/test_origin_refusals_run.py by the second fix pass (ruff F401).",
+  "where": "rewrite/findings/results/widen-origin-refusals.json"
+ },
+ {
+  "id": "WR-origin-refusals-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: rewrite/spec/commands/hooks-selftest.md still lists step-results/run_not_live among the runner table's three cases where the shipped case is now not_shipped_run; no test reads the page against registry.SELFTEST.",
+  "where": "rewrite/findings/results/widen-origin-refusals.json"
+ },
+ {
+  "id": "WR-origin-refusals-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: The second fix pass entered -F2-1, -F2-2 and -F2-3 as blockers with no outcome and with unit keys where package ids belong (session-rules, gate-sweep for H9, G7); this record gives each its outcome, the package ids are the round's to write.",
+  "where": "rewrite/findings/results/widen-origin-refusals.json"
+ },
+ {
+  "id": "ORCH-215",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: A MEETING, not a fault of the unit's own tree: on the stack every landed test that came after the unit's base and makes an acceptance call without a verdict is refused by the unit's rule; the count by cause and the repair a group stand in the entry.",
+  "where": "rewrite/findings/results/widen-origin-refusals.json"
+ }
+]

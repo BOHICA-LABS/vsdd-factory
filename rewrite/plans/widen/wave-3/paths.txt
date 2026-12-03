@@ -2067,3 +2067,47 @@ fix-spec-assessments  hunk rewrite/spec/workflows/spec.md
 fix-spec-assessments  hunk rewrite/spec/workflows/feature.md
 fix-spec-assessments  hunk rewrite/spec/commands/survey.md
 fix-spec-assessments  hunk rewrite/spec/topics/result-schemas.md
+
+# The round fix-team-hosted (2026-12-03), cut from the commit of team-harness on the stack (775ab8eb): the four
+# causes for which the job `team` was red on all four legs of the hosted run of check/1, tests only: one
+# liveness reader that takes a zombie for gone (harness.py, sshd.py, remote.py, the hook, test_tr_limit); the
+# gh double's trial merge and merge with commands the floor git 2.34 has (gh_double.py; team-delivery, not yet
+# cut, holds a hunk of the file: a meeting at its cut); the clock's cover of date.today() under Python 3.15;
+# the detached waiter of the receive hook closes every inherited descriptor above 2. tests/team is
+# team-harness's, on the stack; proof-team-1 (in its fix round) holds a hunk of harness.py and its own files
+# under tests/team: a meeting at its sync. The new tests and the table are the round's own.
+fix-team-hosted  own  rewrite/findings/outcomes/fix-team-hosted*.json
+fix-team-hosted  own  next/tests/team/test_team_hosted_*.py
+fix-team-hosted  own  next/tests/team/team_hosted_breaks.json
+fix-team-hosted  hunk next/tests/team/harness.py
+fix-team-hosted  hunk next/tests/team/sshd.py
+fix-team-hosted  hunk next/tests/team/remote.py
+fix-team-hosted  hunk next/tests/team/bin/receive-hook
+fix-team-hosted  hunk next/tests/team/clockpath/sitecustomize.py
+fix-team-hosted  hunk next/tests/team/test_team_harness_run.py
+fix-team-hosted  hunk next/tests/team/test_team_harness_clock.py
+fix-team-hosted  hunk next/tests/doubles/gh/gh_double.py
+fix-team-hosted  hunk next/tests/unit/test_delivery_pr_double.py
+fix-team-hosted  hunk rewrite/spec/packaging/proof-team.md
+
+# The round fix-validate-strict (2026-12-03), cut from the commit of team-harness on the stack (775ab8eb): the
+# newest Claude Code (2.1.336) warns that claude.ai refuses a plugin with files in its bin/ folder, and the job
+# `validate` ran the validator with --strict as its verdict, so the leg `validate (claude latest)` is red on
+# every tree. The plugin keeps bin/vsdd; the job judges the validator's JSON answer by its content: no error,
+# and every warning on a short dated list kept in test_ci_validate.py. ci.yml: the two steps of the job
+# `validate` only (lint-close, wave 6, holds a hunk of test_ci_workflow.py and switches --complete on in the
+# roster step: a meeting at its cut; e2e-smoke holds a hunk of ci.yml for a job of its own). The two spec pages
+# say what the leg holds.
+fix-validate-strict  own  rewrite/findings/outcomes/fix-validate-strict*.json
+fix-validate-strict  own  next/tests/lint/fix_validate_strict_breaks.json
+fix-validate-strict  hunk next/.github/workflows/ci.yml
+fix-validate-strict  hunk next/tests/lint/test_ci_validate.py
+fix-validate-strict  hunk next/tests/lint/test_ci_workflow.py
+fix-validate-strict  hunk rewrite/spec/packaging/ci.md
+fix-validate-strict  hunk rewrite/spec/packaging/plugin-manifest.md
+
+# co-e2e (the close-out batch of the e2e drivers, closed on 2026-12-03): five rows of e2e-story's table of
+# breaks quote lines of probe.py that this round moved (the lexical arm taken off the gone-directory branch, the
+# row gate ahead of both branches, the check by agent ahead of the hits branch); their `old`, `new` and `why`
+# texts follow the code, eleven changed lines, the file's formatting as landed. Read by the fork that took the report.
+co-e2e  hunk next/tests/unit/e2e_story_breaks.json
