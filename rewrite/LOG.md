@@ -5621,3 +5621,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 16:17 widen-fix-hook-limits-r3 reported (ORCH-201 fixed); a fork takes the report; 16:18 origin-report's run stopped after 27 minutes on one model answer and started again by its run id Written at 16:18.
 
 - 16:22 release-tools closed after its sync round (f100c6f1) and joined at 16:13 as the twenty-fifth level (f3487663); its proof of the cut-over layout green on the joined tree Written at 16:23.
+
+- 16:27 origin-refusals reported (its journal's time); a fork takes the report; the pace measured: about seven hours a link, the machine saturated, told to the owner Written at 16:28.
